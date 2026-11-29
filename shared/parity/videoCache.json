@@ -1,0 +1,35 @@
+{
+  "favoriteCases": [
+    {
+      "name": "favourite with videos",
+      "plans": [{ "isFavorite": true, "items": [{ "exerciseId": "a" }, { "exerciseId": "b" }] }],
+      "exercises": [{ "id": "a", "videoUrl": "exercise-videos/a.mp4" }, { "id": "b", "videoUrl": null }],
+      "expected": ["exercise-videos/a.mp4"]
+    },
+    {
+      "name": "non-favourite ignored",
+      "plans": [{ "isFavorite": false, "items": [{ "exerciseId": "a" }] }],
+      "exercises": [{ "id": "a", "videoUrl": "exercise-videos/a.mp4" }],
+      "expected": []
+    },
+    {
+      "name": "exercise not visible skipped",
+      "plans": [{ "isFavorite": true, "items": [{ "exerciseId": "gone" }, { "exerciseId": "a" }] }],
+      "exercises": [{ "id": "a" }],
+      "expected": []
+    },
+    {
+      "name": "duplicates across plans deduped and sorted",
+      "plans": [
+        { "isFavorite": true, "items": [{ "exerciseId": "c" }, { "exerciseId": "a" }] },
+        { "isFavorite": true, "items": [{ "exerciseId": "a" }] }
+      ],
+      "exercises": [{ "id": "a", "videoUrl": "exercise-videos/a.mp4" }, { "id": "c", "videoUrl": "exercise-videos/c.mp4" }],
+      "expected": ["exercise-videos/a.mp4", "exercise-videos/c.mp4"]
+    }
+  ],
+  "diffCases": [
+    { "name": "add and remove", "cached": ["a", "b"], "wanted": ["b", "c"], "expected": { "add": ["c"], "remove": ["a"] } },
+    { "name": "nothing to do", "cached": ["a"], "wanted": ["a"], "expected": { "add": [], "remove": [] } }
+  ]
+}
