@@ -8,8 +8,12 @@ function fakeStore(initial: string[], failing: string[] = []): VideoStore & { fi
     exists: (name) => files.has(name),
     uri: (name) => `file:///cache/exercise-videos/${name}`,
     download: async (url, name) => {
+      files.add(name); // the native downloader writes into the destination as it streams
       if (failing.includes(url)) throw new Error("offline");
-      files.add(name);
+    },
+    rename: (from, to) => {
+      files.delete(from);
+      files.add(to);
     },
     remove: (name) => void files.delete(name),
   };
@@ -26,6 +30,13 @@ describe("syncFavoriteVideos (app)", () => {
     const store = fakeStore([], ["https://x/a.mp4"]);
     await syncFavoriteVideos(["https://x/a.mp4", "https://x/b.mp4"], store);
     expect([...store.files]).toEqual(["b.mp4"]);
+  });
+
+  it("an interrupted download leaves no file that counts as cached; leftovers are cleaned on the next sync", async () => {
+    const store = fakeStore(["old.mp4.part"], ["https://x/a.mp4"]);
+    await syncFavoriteVideos(["https://x/a.mp4"], store);
+    expect([...store.files]).toEqual([]);
+    expect(localVideoUri("https://x/a.mp4", store)).toBeNull();
   });
 
   it("localVideoUri points at the cached file, or null", () => {
