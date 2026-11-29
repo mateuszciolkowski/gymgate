@@ -47,6 +47,7 @@ export interface WorkoutItem {
     name: string;
     muscleGroups: string[];
     description?: string | null;
+    videoUrl?: string | null;
     photos?: Array<{
       id: string;
       photoStage: string;

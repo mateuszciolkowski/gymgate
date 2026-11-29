@@ -63,6 +63,7 @@ export const exercises = sqliteTable("exercises", {
   muscleGroups: text("muscle_groups", { mode: "json" }).$type<string[]>().notNull(),
   description: text("description"),
   creatorUserId: text("creator_user_id"),
+  videoUrl: text("video_url"),
   photos: text("photos", { mode: "json" })
     .$type<Array<{ id: string; photoStage: string; photoUrl: string }>>()
     .notNull()
