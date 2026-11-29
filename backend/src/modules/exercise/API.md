@@ -140,6 +140,7 @@
   createdAt: string
   updatedAt: string
   photos: ExercisePhoto[] // ordered by photoStage: START, MIDDLE, END
+  videoUrl: string | null  // optional demo video (relative path under /uploads), read-only; set by scripts/exercise-videos.ts
   creator: {            // null for global exercises; never contains the password hash (B2 fix)
     id: string
     firstName: string
