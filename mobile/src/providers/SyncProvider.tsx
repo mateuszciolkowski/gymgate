@@ -1,6 +1,11 @@
 import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AppState } from "react-native";
+import { resolveUploadUrl } from "@/api/uploadUrl";
+import { listExercises } from "@/db/repositories/exercises";
+import { listAllPlans } from "@/db/repositories/plans";
+import { favoriteVideoUrls } from "@/domain/videoCache";
+import { syncFavoriteVideos } from "@/features/exercises/videoCache";
 import { makeClock } from "@/sync/clock";
 import { createSyncEngine, type SyncEngine, type SyncEngineState, type SyncEventSource, type SyncReason } from "@/sync";
 import { useDbOptional } from "./DbProvider";
@@ -63,6 +68,13 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const state = useSyncExternalStore(engine?.subscribe ?? noSubscribe, engine?.getState ?? (() => IDLE));
   const offline = net.isConnected === false || state.status === "offline";
+
+  // After every successful sync (pull, favourite toggle pushed), keep favourite-plan videos cached on the device (best-effort).
+  useEffect(() => {
+    if (!db || !state.lastSuccessAt) return;
+    const urls = favoriteVideoUrls(listAllPlans(db), listExercises(db)).map(resolveUploadUrl);
+    void syncFavoriteVideos(urls).catch(() => undefined);
+  }, [db, state.lastSuccessAt]);
   const value = useMemo(() => ({ engine, state, offline }), [engine, state, offline]);
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }

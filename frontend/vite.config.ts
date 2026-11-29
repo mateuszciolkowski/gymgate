@@ -39,6 +39,19 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
+        // Exercise videos: served from the favourite-plan cache when present (filled only by utils/videoCacheSync.ts),
+        // otherwise streamed from the network without being stored. Range requests make iOS Safari able to play cached files.
+        runtimeCaching: [
+          {
+            urlPattern: /\/uploads\/exercise-videos\/[^/]+\.mp4$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'gg-exercise-videos',
+              rangeRequests: true,
+              plugins: [{ cacheWillUpdate: async () => null }],
+            },
+          },
+        ],
       },
     }),
   ],

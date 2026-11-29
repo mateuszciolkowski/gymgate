@@ -90,7 +90,7 @@ const Card = memo(function Card({
           <Text style={[styles.cardName, { color: c.text }]}>{e.name}</Text>
         </View>
         <View style={styles.actions}>
-          <ExercisePhotoButton photos={e.photos} exerciseName={e.name} />
+          <ExercisePhotoButton photos={e.photos} exerciseName={e.name} videoUrl={e.videoUrl} />
           {mode === "select" ? (
             <View style={[styles.action, { backgroundColor: c.btnBg }]}>
               <Icon name="plusLines" size={14} color="#ffffff" />

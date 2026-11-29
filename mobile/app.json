@@ -27,7 +27,8 @@
       "expo-sqlite",
       "expo-dev-client",
       "expo-image",
-      "expo-widgets"
+      "expo-widgets",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

@@ -204,7 +204,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
           ) : null}
         </View>
         <View style={styles.headerButtons}>
-          <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} />
+          <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} videoUrl={item.exercise.videoUrl} />
           {canEdit ? (
             <Pressable
               hitSlop={8}

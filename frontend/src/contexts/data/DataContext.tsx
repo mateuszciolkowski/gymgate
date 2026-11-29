@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import type { DataContextType } from "./types";
 import { DataContext } from "./context";
 import { useDataStore } from "./useDataStore";
@@ -7,6 +7,9 @@ import { useWorkoutActions } from "./useWorkoutActions";
 import { useWorkoutItemActions } from "./useWorkoutItemActions";
 import { useExerciseActions } from "./useExerciseActions";
 import { usePlanActions } from "./usePlanActions";
+import { favoriteVideoUrls } from "@/utils/videoCache";
+import { syncFavoriteVideos } from "@/utils/videoCacheSync";
+import { resolveUploadUrl } from "@/utils/uploadUrl";
 
 /**
  * DataProvider - Global store for application data
@@ -20,6 +23,15 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const workoutItemActions = useWorkoutItemActions(store);
   const exerciseActions = useExerciseActions(store);
   const planActions = usePlanActions(store);
+
+  // Keep favourite-plan exercise videos cached for offline playback (best-effort; tap-to-stream never fills this cache).
+  const favoriteVideos = useMemo(
+    () => favoriteVideoUrls(store.plans, store.exercises).map(resolveUploadUrl).join("\n"),
+    [store.plans, store.exercises],
+  );
+  useEffect(() => {
+    void syncFavoriteVideos(favoriteVideos ? favoriteVideos.split("\n") : []).catch(() => undefined);
+  }, [favoriteVideos]);
 
   const {
     workouts,

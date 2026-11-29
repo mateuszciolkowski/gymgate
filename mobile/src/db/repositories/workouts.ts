@@ -45,6 +45,7 @@ function hydrate(db: Db, rows: WorkoutRow[]): Workout[] {
         name: ex?.name ?? "",
         muscleGroups: ex?.muscleGroups ?? [],
         description: ex?.description ?? null,
+        videoUrl: ex?.videoUrl ?? null,
         photos: ex?.photos ?? [],
       },
       sets: setsByItem.get(i.id) ?? [],

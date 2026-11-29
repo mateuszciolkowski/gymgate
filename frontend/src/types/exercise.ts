@@ -10,6 +10,7 @@ export interface Exercise {
     lastName: string;
     email: string;
   } | null;
+  videoUrl?: string | null;
   photos?: Array<{
     id: string;
     photoStage: string;
