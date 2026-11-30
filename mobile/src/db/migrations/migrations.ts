@@ -31,13 +31,5 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1794737447371,
     "hash": "0000_init"
-  },
-  {
-    "sql": [
-      "ALTER TABLE `exercises` ADD `video_url` text;",
-      "-- Force a full snapshot so rows synced before this build get video_url (pull only re-sends changed rows).\nUPDATE sync_state SET cursor = NULL;"
-    ],
-    "folderMillis": 1795992158821,
-    "hash": "0001_exercise_video_url"
   }
 ];

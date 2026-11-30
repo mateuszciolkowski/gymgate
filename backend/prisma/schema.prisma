@@ -54,7 +54,6 @@ model Exercise {
   muscleGroups    MuscleGroup[]
   description     String?
   creatorUserId   String?
-  videoUrl        String?       // relative path under /uploads, e.g. exercise-videos/<slug>_<id>.mp4
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 

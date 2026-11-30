@@ -50,7 +50,7 @@ describe("pullAll snapshot", () => {
     db.insert(workoutItems).values({ id: "i-old", workoutId: "old", exerciseId: "ex-keep", orderInWorkout: 1, notes: null, previousNote: null, createdAt: stamp, updatedAt: stamp }).run();
     db.insert(workoutSets).values({ id: "s-old", itemId: "i-old", setNumber: 1, weight: "50", repetitions: 5, createdAt: stamp, updatedAt: stamp }).run();
     const local = createWorkout(ctx, { workoutName: "local only" });
-    const snap = emptyPull({ upserts: { ...emptyPull().upserts, exercises: [{ id: "ex-keep", name: "Keep", muscleGroups: ["CHEST"], description: null, creatorUserId: null, videoUrl: null, photos: [], createdAt: stamp, updatedAt: stamp }] } });
+    const snap = emptyPull({ upserts: { ...emptyPull().upserts, exercises: [{ id: "ex-keep", name: "Keep", muscleGroups: ["CHEST"], description: null, creatorUserId: null, photos: [], createdAt: stamp, updatedAt: stamp }] } });
     await pullAll({ db, api: fakeApi(() => snap) });
     expect(db.select().from(workouts).all().map((w) => w.id)).toEqual([local.id]);
     expect(db.select().from(workoutItems).all()).toHaveLength(0);
@@ -149,15 +149,5 @@ describe("pullAll incremental", () => {
     expect(paths).toEqual(["/api/sync/pull?cursor=c0", "/api/sync/pull"]);
     expect(cursorOf(db)).toBe("fresh");
     expect(db.select().from(workouts).where(eq(workouts.id, w.id)).get()).toBeDefined(); // pending create survived the prune
-  });
-});
-
-describe("pullAll exercise video", () => {
-  it("stores exercise videoUrl and ignores unknown pull fields", async () => {
-    const { db } = setupWorld();
-    const ex = { id: "ex-v", name: "V", muscleGroups: ["CHEST"], description: null, creatorUserId: null, videoUrl: null, photos: [], createdAt: stamp, updatedAt: stamp };
-    const snap = emptyPull({ upserts: { ...emptyPull().upserts, exercises: [{ ...ex, videoUrl: "exercise-videos/v_x.mp4", futureField: 1 } as unknown as typeof ex] } });
-    await pullAll({ db, api: fakeApi(() => snap) });
-    expect(db.select().from(exercises).where(eq(exercises.id, "ex-v")).get()?.videoUrl).toBe("exercise-videos/v_x.mp4");
   });
 });

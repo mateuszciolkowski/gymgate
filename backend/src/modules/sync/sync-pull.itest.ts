@@ -195,18 +195,6 @@ describe("GET /api/sync/pull", () => {
       expect(listed?.photos.map((p: Row) => p.photoStage)).toEqual(["START", "END"]);
     });
 
-    it("ćwiczenie niesie videoUrl (null bez filmiku), też w REST", async () => {
-      const withVideo = await createTestExercise(null);
-      const without = await createTestExercise(null);
-      const url = `exercise-videos/x_${withVideo.id}.mp4`;
-      await prisma.exercise.update({ where: { id: withVideo.id }, data: { videoUrl: url } });
-      const snap = await snapshotAll(user);
-      expect(snap.upserts.exercises.find((e) => e.id === withVideo.id)?.videoUrl).toBe(url);
-      expect(snap.upserts.exercises.find((e) => e.id === without.id)?.videoUrl).toBeNull();
-      const rest = await api.get(user, "/api/exercises");
-      expect((rest.body.data as Row[]).find((e) => e.id === withVideo.id)?.videoUrl).toBe(url);
-    });
-
     it("dzieli treningi na strony po 200 i pozostałe dane daje tylko na pierwszej", async () => {
       const ex = await createTestExercise(null);
       const rows = Array.from({ length: 205 }, () => ({ id: uuid(), userId: user.id }));

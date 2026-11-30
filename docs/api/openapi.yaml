@@ -71,10 +71,6 @@ components:
           items: { $ref: "#/components/schemas/MuscleGroup" }
         description: { type: string, nullable: true }
         creatorUserId: { type: string, format: uuid, nullable: true }
-        videoUrl:
-          type: string
-          nullable: true
-          description: Optional demo video (one rep and the return, silent), relative path under /uploads, e.g. exercise-videos/<slug>_<id>.mp4. Read-only; set by admin tooling.
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
         photos:

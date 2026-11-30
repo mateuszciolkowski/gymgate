@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Image } from "expo-image";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { resolveUploadUrl } from "@/api/uploadUrl";
+import { API_BASE } from "@/api/config";
 import { sortPhotosByStage } from "@/domain/photoOrder";
 import type { WorkoutItem } from "@/domain/types";
 import { fonts, useTheme } from "@/theme";
 import { Icon, Modal } from "@/ui";
-import { ExerciseVideoButton } from "./ExerciseVideoButton";
 
 type Photos = NonNullable<WorkoutItem["exercise"]["photos"]>;
 
@@ -16,15 +15,16 @@ const STAGE_LABELS: Record<string, string> = {
   END: "Pozycja końcowa",
 };
 
+const resolveUrl = (url: string): string =>
+  /^https?:\/\//.test(url) ? url : `${API_BASE}/uploads/${url.replace(/^\/?uploads\//, "")}`;
+
 /** "Pokaż zdjęcie" button of the exercise card plus its photo modal (PWA ExercisePhotoButton). Renders nothing without photos. */
 export function ExercisePhotoButton({
   photos,
   exerciseName,
-  videoUrl,
 }: {
   photos?: Photos;
   exerciseName: string;
-  videoUrl?: string | null;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -52,7 +52,7 @@ export function ExercisePhotoButton({
                 </Text>
               ) : null}
               <Image
-                source={{ uri: resolveUploadUrl(p.photoUrl) }}
+                source={{ uri: resolveUrl(p.photoUrl) }}
                 cachePolicy="disk"
                 accessibilityLabel={STAGE_LABELS[p.photoStage] ?? p.photoStage}
                 contentFit="contain"
@@ -60,7 +60,6 @@ export function ExercisePhotoButton({
               />
             </View>
           ))}
-          <ExerciseVideoButton videoUrl={videoUrl} exerciseName={exerciseName} />
         </View>
       </Modal>
     </>

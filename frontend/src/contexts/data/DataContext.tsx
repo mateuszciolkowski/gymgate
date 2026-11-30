@@ -7,7 +7,6 @@ import { useWorkoutActions } from "./useWorkoutActions";
 import { useWorkoutItemActions } from "./useWorkoutItemActions";
 import { useExerciseActions } from "./useExerciseActions";
 import { usePlanActions } from "./usePlanActions";
-import { useFavoriteVideoCache } from "@/utils/useFavoriteVideoCache";
 
 /**
  * DataProvider - Global store for application data
@@ -21,9 +20,6 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const workoutItemActions = useWorkoutItemActions(store);
   const exerciseActions = useExerciseActions(store);
   const planActions = usePlanActions(store);
-
-  // Keep favourite-plan exercise videos cached for offline playback (best-effort; tap-to-stream never fills this cache).
-  useFavoriteVideoCache(store.plans, store.exercises, store.isLoading);
 
   const {
     workouts,

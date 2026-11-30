@@ -36,7 +36,6 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
       muscleGroups: input.muscleGroups,
       description: input.description || null,
       creatorUserId: input.isGlobal ? null : ctx.userId,
-      videoUrl: null,
       photos: [],
       createdAt: at,
       updatedAt: at,
