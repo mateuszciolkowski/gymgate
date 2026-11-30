@@ -36,12 +36,6 @@ describe("migrations", () => {
     expect(rows[0]?.n).toBe(migrations.length);
   });
 
-  it("the videoUrl migration forces a full re-pull (cursor reset) so old rows get video_url", () => {
-    const last = migrations[migrations.length - 1]!.sql.join("\n");
-    expect(last).toContain("ADD `video_url` text");
-    expect(last).toContain("UPDATE sync_state SET cursor = NULL");
-  });
-
   it("keeps existing data when a later run happens on a populated database", () => {
     const db = openNodeDb();
     db.run(sql`INSERT INTO exercises (id, name, muscle_groups, photos, created_at, updated_at) VALUES ('e1','Squat','["QUADS"]','[]','t','t')`);

@@ -74,7 +74,7 @@ const setSelect = {
 } as const;
 
 const exerciseSelect = {
-  id: true, name: true, muscleGroups: true, description: true, creatorUserId: true, videoUrl: true, createdAt: true, updatedAt: true,
+  id: true, name: true, muscleGroups: true, description: true, creatorUserId: true, createdAt: true, updatedAt: true,
   photos: { select: { id: true, photoStage: true, photoUrl: true }, orderBy: { photoStage: "asc" } },
 } as const;
 
