@@ -2,7 +2,8 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Modal } from "@/components/ui/Modal";
 import { PhotoIcon } from "@/components/icons";
-import { API_BASE } from "@/config/api";
+import { resolveUploadUrl } from "@/utils/uploadUrl";
+import { ExerciseVideoButton } from "./ExerciseVideoButton";
 import { sortPhotosByStage } from "@/utils/photoOrder";
 
 interface ExercisePhoto {
@@ -17,12 +18,15 @@ const STAGE_LABELS: Record<string, string> = {
   END: "Pozycja końcowa",
 };
 
-function resolvePhotoUrl(photoUrl: string): string {
-  if (/^https?:\/\//.test(photoUrl)) return photoUrl;
-  return `${API_BASE}/uploads/${photoUrl.replace(/^\/?uploads\//, "")}`;
-}
-
-export function ExercisePhotoButton({ photos, exerciseName }: { photos?: ExercisePhoto[]; exerciseName: string }) {
+export function ExercisePhotoButton({
+  photos,
+  exerciseName,
+  videoUrl,
+}: {
+  photos?: ExercisePhoto[];
+  exerciseName: string;
+  videoUrl?: string | null;
+}) {
   const [isOpen, setIsOpen] = useState(false);
 
   if (!photos || photos.length === 0) return null;
@@ -53,13 +57,14 @@ export function ExercisePhotoButton({ photos, exerciseName }: { photos?: Exercis
                   </p>
                 )}
                 <img
-                  src={resolvePhotoUrl(photo.photoUrl)}
+                  src={resolveUploadUrl(photo.photoUrl)}
                   alt={STAGE_LABELS[photo.photoStage] ?? photo.photoStage}
                   className="w-full rounded-xl"
                   style={{ border: "1px solid var(--gg-border)" }}
                 />
               </div>
             ))}
+            <ExerciseVideoButton videoUrl={videoUrl} exerciseName={exerciseName} />
           </div>
         </Modal>,
         document.body,

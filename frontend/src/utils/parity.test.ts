@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { planChecklist } from "./planChecklist";
 import { sortPhotosByStage } from "./photoOrder";
+import { diffCache, favoriteVideoUrls } from "./videoCache";
 import { computePreviousSets } from "./previousSets";
 import { bestE1RM, estimate1RM, sessionSeries } from "./strengthMetrics";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
@@ -52,6 +53,12 @@ describe("shared parity fixtures", () => {
     }
     expect(bestE1RM(f.workouts, f.exerciseId)).toBe(f.expected.best);
     expect(bestE1RM(f.workouts, "nope")).toBe(f.expected.bestWithoutData);
+  });
+
+  it("videoCache", () => {
+    const vc = fixture("videoCache");
+    for (const c of vc.favoriteCases) expect([c.name, favoriteVideoUrls(c.plans, c.exercises)]).toEqual([c.name, c.expected]);
+    for (const c of vc.diffCases) expect([c.name, diffCache(c.cached, c.wanted)]).toEqual([c.name, c.expected]);
   });
 
   it("photoOrder", () => {

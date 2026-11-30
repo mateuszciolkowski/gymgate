@@ -58,7 +58,7 @@ Row shapes (all dates ISO strings, `weight` a decimal string):
 | workout | id, userId, workoutDate, status, workoutName, gymName, location, workoutNotes, durationSeconds, workoutPlanId, skippedPlanExerciseIds, createdAt, updatedAt |
 | workoutItem | id, workoutId, exerciseId, orderInWorkout, notes, previousNote, createdAt, updatedAt |
 | workoutSet | id, itemId, setNumber, weight, repetitions, createdAt, updatedAt |
-| exercise | id, name, muscleGroups, description, creatorUserId, createdAt, updatedAt, photos `[{ id, photoStage, photoUrl }]` |
+| exercise | id, name, muscleGroups, description, creatorUserId, videoUrl (nullable), createdAt, updatedAt, photos `[{ id, photoStage, photoUrl }]` |
 | plan | id, name, shortName, creatorUserId, isPublic, isFavorite, createdAt, updatedAt, items `[{ id, exerciseId, orderInPlan }]` |
 | pendingNote | exerciseId (the id of the note), note, updatedAt |
 | profile | id, email, firstName, lastName, phone, isAdmin, activeWorkoutId (never the password) |

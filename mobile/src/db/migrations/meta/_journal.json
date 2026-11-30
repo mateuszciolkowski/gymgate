@@ -8,6 +8,13 @@
       "when": 1794737447371,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795992158821,
+      "tag": "0001_exercise_video_url",
+      "breakpoints": true
     }
   ]
 }
