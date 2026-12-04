@@ -164,6 +164,16 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-76 (2026-11-22) Lista ćwiczeń planu w treningu (tylko apka, na życzenie właściciela).** Stuknięcie w „Plan x/y” na ekranie aktywnego treningu otwiera listę ćwiczeń planu ze stanem (dodane / następne / pominięte); każde niedodane, także pominięte, można dodać poza kolejnością. „Kolejne z planu” dalej proponuje pierwsze pozostałe. PWA tego nie ma; do dodania, jeśli właściciel zechce.
 
+## Niezawodność apki (audyt kodu, bez zmian w protokole)
+
+**D-77 (2026-12-04) Operacja, której serwer uparcie nie przyjmuje, trafia do odrzuconych zmian.** Błąd obciążający paczkę (4xx poza 401/408/429, 500, odpowiedź bez wyników) dzieli paczkę na pół aż do pojedynczej operacji; gdy ta zawiedzie sama 3 razy, a pobranie w tym samym cyklu się udało (serwer działa), dostaje kod `push_failed` i pojawia się w banerze z „Ponów” i „Odrzuć zmiany”. Brak sieci, timeout, 429 i 502–504 niczego nie liczą. Paczka ma najwyżej 60 kB. Pobieranie działa także po nieudanym wysłaniu; tylko „Odśwież pamięć podręczną” nadal czeka na czyste wysłanie (D-69). Powód: jedna zła operacja blokowała kolejkę i pobieranie na zawsze. PWA ma własną kolejkę i tego mechanizmu nie ma.
+
+**D-78 (2026-12-04) Zegar apki nie cofa się.** Poprawka czasu liczona jest od środka żądania, a ostatni wydany znacznik `at` jest zapisywany (`sync_state.last_issued_at_ms`, migracja lokalna 0001); kolejny jest zawsze późniejszy. Zapisany znacznik wyprzedzający czas o ponad minutę jest pomijany (zły zegar telefonu sprzed synchronizacji). Powód: po wolnej odpowiedzi nowsza poprawka serii dostawała wcześniejszy czas i przegrywała na serwerze jako `superseded`.
+
+**D-79 (2026-12-04) Rekord z odrzuconym utworzeniem zostaje na urządzeniu przy pełnym odświeżeniu,** dopóki użytkownik nie wybierze „Ponów” albo „Odrzuć zmiany”. Odrzucenie usuwa też niewysłane operacje ćwiczeń i serii tego rekordu.
+
+**D-80 (2026-12-04) Nieudany odczyt sesji przy starcie to ekran „Spróbuj ponownie”, nie wylogowanie.** Ponowienie także po powrocie apki na pierwszy plan. Klucze w Keychain mają dostępność „po pierwszym odblokowaniu” (przycisk Live Activity budzi apkę przy zablokowanym telefonie). Profil zapisuje się już przy logowaniu, a baza otwiera się po zapisanym identyfikatorze konta. Błąd renderowania ekranu pokazuje ten sam ekran (`ErrorBoundary` routera) zamiast zamykać apkę.
+
 ## Otwarte, do rozstrzygnięcia w trakcie
 
 - Biblioteka przeciągania w formularzu planu (Etap 8).
