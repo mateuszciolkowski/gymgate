@@ -30,13 +30,14 @@ export async function pullSnapshot({ db, api }: PullDeps): Promise<PullOutcome> 
   let token: string | null = null;
   let pages = 0;
   for (;;) {
+    const sentAt = Date.now();
     const data = await get(api, token ? `?snapshotToken=${encodeURIComponent(token)}` : "");
     const first = pages === 0;
     pages++;
     if (data.hasMore && !data.snapshotToken) throw new Error("Snapshot page without snapshotToken");
     if (!data.hasMore && !data.cursor) throw new Error("Snapshot without cursor");
     db.transaction((tx) => {
-      recordServerTime(tx, data.serverTime);
+      recordServerTime(tx, data.serverTime, sentAt);
       applyPull(tx, data, { seen, prune: first ? "first" : undefined });
       if (!data.hasMore) {
         pruneWorkouts(tx, seen);
@@ -55,13 +56,14 @@ export async function pullAll(deps: PullDeps, opts: { forceSnapshot?: boolean } 
   if (!cursor || opts.forceSnapshot) return pullSnapshot(deps);
   let pages = 0;
   for (;;) {
+    const sentAt = Date.now();
     const data = await get(api, `?cursor=${encodeURIComponent(cursor)}`);
     if (data.resyncRequired) return pullSnapshot(deps);
     if (!data.cursor) throw new Error("Pull response without cursor");
     const next: string = data.cursor;
     pages++;
     db.transaction((tx) => {
-      recordServerTime(tx, data.serverTime);
+      recordServerTime(tx, data.serverTime, sentAt);
       applyPull(tx, data);
       saveCursor(tx, next, null);
     });

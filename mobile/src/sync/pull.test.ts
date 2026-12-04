@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { exercises, pendingNotes, planItems, plans, profile, syncState, workoutItems, workoutSets, workouts } from "../db/schema";
-import { addItem, createWorkout, updateWorkout } from "../db/repositories";
+import { addItem, addSet, createWorkout, updateWorkout } from "../db/repositories";
 import { seedExercise, setupWorld } from "../db/testing";
+import { markRejected, nextBatch } from "./outbox";
 import { pullAll } from "./pull";
 import { emptyPull, fakeApi } from "./testApi";
 
@@ -56,6 +57,22 @@ describe("pullAll snapshot", () => {
     expect(db.select().from(workoutItems).all()).toHaveLength(0);
     expect(db.select().from(workoutSets).all()).toHaveLength(0);
     expect(db.select().from(exercises).all().map((e) => e.id)).toEqual(["ex-keep"]);
+  });
+});
+
+describe("pullAll snapshot and rejected operations", () => {
+  it("keeps a record whose create was rejected (open issue) together with its items and sets", async () => {
+    const { db, ctx } = setupWorld();
+    seedExercise(db, "ex", "E");
+    const w = createWorkout(ctx);
+    const item = addItem(ctx, w.id, "ex");
+    addSet(ctx, item.id, { weight: 50, repetitions: 5 });
+    for (const op of nextBatch(db)) markRejected(db, op.opId, { code: "not_found", error: "x" }, stamp);
+    const snap = emptyPull({ upserts: { ...emptyPull().upserts, exercises: [{ id: "ex", name: "E", muscleGroups: ["CHEST"], description: null, creatorUserId: null, photos: [], createdAt: stamp, updatedAt: stamp }] } });
+    await pullAll({ db, api: fakeApi(() => snap) }, { forceSnapshot: true });
+    expect(db.select().from(workouts).all().map((r) => r.id)).toEqual([w.id]);
+    expect(db.select().from(workoutItems).all()).toHaveLength(1);
+    expect(db.select().from(workoutSets).all()).toHaveLength(1);
   });
 });
 

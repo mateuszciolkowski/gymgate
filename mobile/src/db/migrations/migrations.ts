@@ -31,5 +31,12 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1794737447371,
     "hash": "0000_init"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `sync_state` ADD `last_issued_at_ms` integer;"
+    ],
+    "folderMillis": 1796404683774,
+    "hash": "0001_bored_captain_britain"
   }
 ];

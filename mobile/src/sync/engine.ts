@@ -6,7 +6,7 @@ import type { Clock, Db } from "../db/types";
 import { openIssueCount } from "./issues";
 import { pendingCount } from "./outbox";
 import { pullAll } from "./pull";
-import { pushAll } from "./push";
+import { parkStuckOp, pushAll, PushFailedError } from "./push";
 
 export type SyncStatus = "idle" | "syncing" | "offline" | "error" | "paused";
 export type SyncReason = "start" | "foreground" | "network" | "local-write" | "timer" | "manual";
@@ -49,6 +49,8 @@ export function createSyncEngine(opts: SyncEngineOptions) {
   let running: Promise<void> | null = null;
   let again = false;
   let forceSnapshot = false;
+  /** Set by stop(): a cycle still in flight must not touch the database (it may be closed) or arm a new timer. */
+  let stopped = false;
   let failures = 0;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -71,18 +73,36 @@ export function createSyncEngine(opts: SyncEngineOptions) {
   const clear = (t: ReturnType<typeof setTimeout> | null) => t && clearTimeout(t);
 
   async function cycle(): Promise<void> {
+    if (stopped) return;
     if (opts.isPaused?.()) return set({ status: "paused" });
     set({ status: "syncing" });
     try {
-      await pushAll({ db, api, deviceId, now });
-      const snapshot = forceSnapshot;
-      forceSnapshot = false;
+      let pushError: PushFailedError | null = null;
+      try {
+        await pushAll({ db, api, deviceId, now, isStopped: () => stopped });
+      } catch (error) {
+        if (!(error instanceof PushFailedError)) throw error;
+        pushError = error;
+      }
+      if (stopped) return;
+      // A push the server keeps refusing must not hold back incoming changes. Only the forced snapshot still waits
+      // for a clean push (D-69).
+      const snapshot = forceSnapshot && !pushError;
+      if (snapshot) forceSnapshot = false;
       await pullAll({ db, api }, { forceSnapshot: snapshot });
+      if (stopped) return;
+      if (pushError) {
+        // The pull worked, so the server is up and the failure belongs to the operation: park it once it has had
+        // its attempts, then go on with the rest of the queue.
+        if (!parkStuckOp(db, pushError.message, now())) throw pushError;
+        again = true;
+      }
       const at = now();
       db.insert(syncState).values({ id: 1, lastSyncAt: at }).onConflictDoUpdate({ target: syncState.id, set: { lastSyncAt: at } }).run();
       failures = 0;
       set({ status: "idle", lastSuccessAt: at, lastError: null });
     } catch (error) {
+      if (stopped) return;
       if (error instanceof ReauthRequiredError) {
         set({ status: "paused", lastError: error.message });
       } else {
@@ -102,6 +122,7 @@ export function createSyncEngine(opts: SyncEngineOptions) {
 
   /** One cycle (push, then pull). Single-flight: callers during a running cycle share it and trigger one more run. */
   function syncNow(): Promise<void> {
+    if (stopped) return Promise.resolve();
     if (running) {
       again = true;
       return running;
@@ -118,6 +139,7 @@ export function createSyncEngine(opts: SyncEngineOptions) {
   }
 
   function requestSync(reason: SyncReason): void {
+    if (stopped) return;
     if (reason === "local-write") refreshCounts();
     if (RESETTING.has(reason)) {
       clear(retryTimer);
@@ -157,11 +179,13 @@ export function createSyncEngine(opts: SyncEngineOptions) {
     refreshCounts,
     start(): void {
       if (periodTimer) return;
+      stopped = false;
       periodTimer = setInterval(() => requestSync("timer"), periodMs);
       unsubscribe = (opts.sources ?? []).map((source) => source(requestSync));
       requestSync("start");
     },
     stop(): void {
+      stopped = true;
       if (periodTimer) clearInterval(periodTimer);
       periodTimer = null;
       clear(retryTimer);

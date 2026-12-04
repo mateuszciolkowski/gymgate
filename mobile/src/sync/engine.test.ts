@@ -1,5 +1,6 @@
 import { HttpError, NetworkError, ReauthRequiredError } from "../api/errors";
 import { createWorkout } from "../db/repositories";
+import { syncIssues } from "../db/schema";
 import { setupWorld } from "../db/testing";
 import { createSyncEngine, retryDelayMs } from "./engine";
 import { pendingCount } from "./outbox";
@@ -152,6 +153,57 @@ describe("sync engine", () => {
     expect(unsubscribed).toBe(true);
     await jest.advanceTimersByTimeAsync(600_000);
     expect(pulls()).toBe(3);
+  });
+
+  it("a push the server keeps refusing does not block pulls; the operation is parked as an issue and the rest is sent", async () => {
+    const { db, ctx } = setupWorld();
+    const bad = createWorkout(ctx, { workoutName: "bad" });
+    createWorkout(ctx, { workoutName: "good" });
+    const api = fakeApi((c) => {
+      if (!c.path.includes("push")) return emptyPull();
+      const ops = (c.body as { ops: Array<{ opId: string; id: string }> }).ops;
+      if (ops.some((o) => o.id === bad.id)) throw new HttpError(500, "boom", null);
+      return pushData(ops.map((o) => ok(o.opId)));
+    });
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    const engine = createSyncEngine({ db, api, deviceId: "d", now });
+    await engine.syncNow();
+    expect(engine.getState()).toMatchObject({ status: "error", lastError: "boom", pending: 2, openIssues: 0 });
+    expect(api.calls.at(-1)!.path).toContain("/api/sync/pull"); // pulled although the push failed
+    for (let i = 0; i < 5 && engine.getState().openIssues === 0; i++) await jest.advanceTimersByTimeAsync(300_000);
+    expect(engine.getState()).toMatchObject({ status: "idle", pending: 0, openIssues: 1, lastError: null });
+    expect(db.select().from(syncIssues).get()).toMatchObject({ entityId: bad.id, code: "push_failed", status: "open" });
+    warn.mockRestore();
+  });
+
+  it("a failed push does not park anything while the pull fails too (server down, not a bad operation)", async () => {
+    const { db, ctx } = setupWorld();
+    createWorkout(ctx);
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    const engine = createSyncEngine({ db, api: fakeApi(() => { throw new HttpError(500, "down", null); }), deviceId: "d", now });
+    await engine.syncNow();
+    for (let i = 0; i < 12; i++) await jest.advanceTimersByTimeAsync(300_000);
+    expect(engine.getState()).toMatchObject({ status: "error", pending: 1, openIssues: 0 });
+    warn.mockRestore();
+  });
+
+  it("stop() during a cycle: the cycle neither arms a retry nor reports state afterwards; later requests do nothing", async () => {
+    const { db, ctx } = setupWorld();
+    createWorkout(ctx);
+    let fail: (e: Error) => void = () => undefined;
+    const api = fakeApi(() => new Promise((_, reject) => (fail = reject)));
+    const engine = createSyncEngine({ db, api, deviceId: "d", now });
+    const running = engine.syncNow();
+    await jest.advanceTimersByTimeAsync(0);
+    engine.stop();
+    const states: string[] = [];
+    engine.subscribe(() => states.push(engine.getState().status));
+    fail(new NetworkError("down"));
+    await running;
+    engine.requestSync("manual");
+    await jest.advanceTimersByTimeAsync(600_000);
+    expect(api.calls).toHaveLength(1);
+    expect(states).toEqual([]);
   });
 
   it("resync() sends the outbox first and then runs a full snapshot", async () => {
