@@ -190,7 +190,22 @@ describe("workout.service", () => {
       },
     );
     expect(workoutRepo.clearPendingExerciseNote).toHaveBeenCalledWith("u1", "e1");
-    expect(workoutRepo.clearActiveWorkout).toHaveBeenCalledWith("u1");
+    expect(workoutRepo.clearActiveWorkoutIfMatches).toHaveBeenCalledWith("u1", "w1");
+  });
+
+  it("updateWorkout: editing an already COMPLETED workout leaves the active workout pointer alone", async () => {
+    vi.mocked(workoutRepo.findWorkoutById).mockResolvedValue({
+      id: "w1",
+      userId: "u1",
+      status: "COMPLETED",
+      items: [{ exerciseId: "e1" }],
+    } as any);
+    vi.mocked(workoutRepo.updateWorkout).mockResolvedValue({ id: "w1", status: "COMPLETED" } as any);
+
+    await workoutService.updateWorkout("w1", "u1", { workoutName: "Nowa nazwa" });
+
+    expect(workoutRepo.clearActiveWorkout).not.toHaveBeenCalled();
+    expect(workoutRepo.clearActiveWorkoutIfMatches).not.toHaveBeenCalled();
   });
 
   it("updateWorkout: on transition from COMPLETED to DRAFT recalculates stats and does not clear active workout", async () => {

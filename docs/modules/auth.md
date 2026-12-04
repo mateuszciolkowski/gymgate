@@ -73,7 +73,7 @@ File: `frontend/src/contexts/AuthContext.tsx`
 | ---- | ------------------------------------------------------ |
 | 401  | Invalid email or password / missing or expired token   |
 | 409  | Email already taken (registration)                     |
-| 422  | Zod validation error                                   |
+| 400  | Zod validation error                                   |
 | 500  | Missing `JWT_SECRET` in env                            |
 
 ## Files

@@ -9,7 +9,7 @@ import express, {
 import cors from "cors";
 import { ZodError } from "zod";
 
-import { AppError } from "./common/errors.js";
+import { AppError, sendError } from "./common/errors.js";
 import { exerciseRouter } from "./modules/exercise/exercise.routes.js";
 import userRouter from "./modules/user/user.routes.js";
 import workoutRouter from "./modules/workout/workout.routes.js";
@@ -67,7 +67,9 @@ export const createApp = (): Express => {
     next();
   });
 
-  app.use(express.json());
+  // 1 MB: a full sync push (100 operations with notes) must fit; the 100 kb default
+  // would answer 413 forever and block the app's outbox.
+  app.use(express.json({ limit: "1mb" }));
 
   // Serves files from backend/uploads (e.g. exercise photos) under /uploads/...
   const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -92,8 +94,10 @@ export const createApp = (): Express => {
   // Centralny error-handler: AppError -> jego status, ZodError -> 400, reszta -> 500.
   app.use(
     (err: Error, _req: Request, res: Response, _next: NextFunction): void => {
-      if (err instanceof AppError) {
-        res.status(err.status).json({ success: false, error: err.message });
+      // Malformed JSON or an oversized body (body-parser): the client's fault, not a 500.
+      const httpStatus = (err as { status?: number }).status;
+      if (!(err instanceof AppError) && httpStatus && httpStatus >= 400 && httpStatus < 500) {
+        res.status(httpStatus).json({ success: false, error: "Nieprawidłowe żądanie" });
         return;
       }
 
@@ -109,9 +113,7 @@ export const createApp = (): Express => {
         return;
       }
 
-      console.error("Unhandled error:", err.message);
-      console.error("Stack:", err.stack);
-      res.status(500).json({ success: false, error: "Internal server error" });
+      sendError(res, err);
     },
   );
 

@@ -134,8 +134,10 @@ export const updateWorkout = async (
     }
   }
 
-  if (nextStatus === "COMPLETED") {
-    await workoutRepo.clearActiveWorkout(userId);
+  // Only on the transition, and only when the pointer is THIS workout: editing an old
+  // completed workout (or completing an older draft) must not drop the active one.
+  if (previousStatus !== "COMPLETED" && nextStatus === "COMPLETED") {
+    await workoutRepo.clearActiveWorkoutIfMatches(userId, id);
   }
 
   return updatedWorkout;
@@ -163,6 +165,14 @@ export const addExerciseToWorkout = async (
   stamp?: WriteStamp,
 ) => {
   const workout = await getWorkoutById(workoutId, userId);
+
+  // Retry of an already applied request: return the existing item. Checked up front because
+  // inside a transaction a unique violation would abort it (the catch below is for callers
+  // outside one).
+  if (data.clientId) {
+    const existing = await workoutRepo.findWorkoutItemByClientId(workoutId, data.clientId);
+    if (existing) return existing;
+  }
 
   let orderInWorkout = data.orderInWorkout;
   if (!orderInWorkout) {

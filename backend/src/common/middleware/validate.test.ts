@@ -37,6 +37,27 @@ describe("validate middleware", () => {
     expect(res.statusCode).toBe(0);
   });
 
+  it("podmienia dane na sparsowane: usuwa nieznane klucze, stosuje transformacje", async () => {
+    const withQuery = z.object({
+      body: z.object({ name: z.string() }),
+      query: z.object({ limit: z.string().transform(Number).optional() }),
+    });
+    const req: any = {
+      body: { name: "Jan", planItems: { create: { planId: "cudzy" } } },
+      query: { limit: "10" },
+      params: { id: "1" },
+    };
+    const next = vi.fn();
+
+    await validate(withQuery)(req, makeRes(), next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(req.body).toEqual({ name: "Jan" });
+    expect(req.query).toEqual({ limit: 10 });
+    // Not declared in the schema, so left untouched.
+    expect(req.params).toEqual({ id: "1" });
+  });
+
   it("zwraca 400 z details gdy dane niepoprawne", async () => {
     const req: any = { body: { name: "J", age: -1 }, query: {}, params: {} };
     const res = makeRes();
