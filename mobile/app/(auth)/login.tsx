@@ -12,5 +12,5 @@ export default function Login() {
       (pending) => confirmAlert(switchPrompt(pending), "Zaloguj"),
       "Nieprawidłowy email lub hasło",
     );
-  return <LoginScreen onSubmit={submit} onSwitchToRegister={() => router.replace("/register")} />;
+  return <LoginScreen onSubmit={submit} onSwitchToRegister={() => router.replace("/register")} onForgotPassword={() => router.replace("/forgot-password")} />;
 }

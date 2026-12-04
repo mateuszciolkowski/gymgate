@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Icon, Spinner, TextField, type TextFieldProps } from "@/ui";
+import { PRIVACY_URL, TERMS_URL } from "@/api/config";
+import { Icon, openUrl, Spinner, TextField, type TextFieldProps } from "@/ui";
 
 /** Centered column of the PWA auth screens: p-5, max-w-sm (384). */
 export function AuthLayout({ subtitle, logoGap, children }: { subtitle: string; logoGap: number; children: ReactNode }) {
@@ -81,6 +82,15 @@ export function SubmitButton({ label, loading, onPress, testID }: { label: strin
   );
 }
 
+export function ForgotLink({ onPress }: { onPress: () => void }) {
+  const { theme } = useTheme();
+  return (
+    <Text accessibilityRole="link" testID="login-forgot" onPress={onPress} style={[styles.forgot, { color: theme.colors.a2 }]}>
+      Nie pamiętasz hasła?
+    </Text>
+  );
+}
+
 export function SwitchFooter({ text, link, onPress, testID }: { text: string; link: string; onPress: () => void; testID: string }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -94,7 +104,58 @@ export function SwitchFooter({ text, link, onPress, testID }: { text: string; li
   );
 }
 
+/** Neutral notice (e.g. "link sent"); the counterpart of ErrorBanner. */
+export function InfoBanner({ message }: { message: string }) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  return (
+    <View accessibilityRole="alert" style={[styles.banner, { backgroundColor: c.surface2, borderColor: c.borderMed }]}>
+      <Text style={[styles.bannerText, { color: c.text }]}>{message}</Text>
+    </View>
+  );
+}
+
+/** Required consent of the register form; the two names open the legal pages in the browser. */
+export function TermsCheckbox({ checked, onChange, error, disabled }: { checked: boolean; onChange: (checked: boolean) => void; error?: string; disabled?: boolean }) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  const toggle = () => !disabled && onChange(!checked);
+  const link = [styles.footerLink, { color: c.a2 }];
+  return (
+    <View style={styles.field}>
+      <View style={styles.terms}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel="Akceptuję Regulamin i Politykę prywatności"
+          accessibilityState={{ checked, disabled }}
+          testID="register-terms"
+          hitSlop={10}
+          onPress={toggle}
+          style={[styles.box, { borderColor: error ? c.error : c.borderMed, backgroundColor: checked ? c.btnBg : c.surface }]}
+        >
+          {checked ? <Icon name="check" size={14} strokeWidth={3} color="#ffffff" /> : null}
+        </Pressable>
+        <Text onPress={toggle} style={[styles.termsText, { color: c.textSub }]}>
+          Akceptuję{" "}
+          <Text accessibilityRole="link" testID="register-terms-link" onPress={() => openUrl(TERMS_URL)} style={link}>
+            Regulamin
+          </Text>{" "}
+          i{" "}
+          <Text accessibilityRole="link" testID="register-privacy-link" onPress={() => openUrl(PRIVACY_URL)} style={link}>
+            Politykę prywatności
+          </Text>
+        </Text>
+      </View>
+      {error ? <Text style={[styles.fieldError, { color: c.error }]}>{error}</Text> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  terms: { flexDirection: "row", alignItems: "center", gap: 10 },
+  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  termsText: { flex: 1, fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
+  forgot: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5, textAlign: "right" },
   scroll: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 20 },
   column: { width: "100%", maxWidth: 384, alignSelf: "center" },
   logoBlock: { alignItems: "center" },

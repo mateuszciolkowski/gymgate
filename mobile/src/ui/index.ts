@@ -13,6 +13,6 @@ export { ScreenContainer } from "./ScreenContainer";
 export { ScreenHeader } from "./ScreenHeader";
 export { Spinner } from "./Spinner";
 export { Switch } from "./Switch";
-export { chooseLogout, confirmAlert, guardWrite, showAlert } from "./alerts";
+export { chooseLogout, confirmAlert, guardWrite, openUrl, showAlert } from "./alerts";
 export { useBarClearance } from "./navigation/BottomBar";
 export { successHaptic, tapHaptic } from "./haptics";
