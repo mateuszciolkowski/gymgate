@@ -42,3 +42,25 @@ export const deleteUser = (id: string) => {
     where: { id },
   })
 }
+
+// Everything the account owns, for the data export (RODO art. 15 and 20). No password hash.
+export const findUserExport = (id: string) => {
+  return prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      email: true,
+      firstName: true,
+      lastName: true,
+      phone: true,
+      termsVersion: true,
+      termsAcceptedAt: true,
+      exercises: true,
+      workouts: { include: { items: { include: { sets: true } } }, orderBy: { workoutDate: 'asc' } },
+      workoutPlans: { include: { items: true } },
+      favoritePlans: true,
+      stats: true,
+      pendingNotes: true,
+    },
+  })
+}

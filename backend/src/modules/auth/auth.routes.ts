@@ -44,6 +44,7 @@ router.post("/change-password", authMiddleware, authRateLimiter, validate(change
 router.post("/change-email", authMiddleware, authRateLimiter, validate(changeEmailSchema), authController.changeEmail);
 router.patch("/me", authMiddleware, validate(updateProfileSchema), authController.updateProfile);
 router.post("/renew", authMiddleware, authController.renewSession);
+router.get("/export", authMiddleware, authRateLimiter, authController.exportData);
 
 // Mobile sessions (access JWT 1 h + rotating refresh token). Same rate limit as login/register.
 router.post("/mobile/register", authRateLimiter, validate(mobileRegisterSchema), authController.mobileRegister);

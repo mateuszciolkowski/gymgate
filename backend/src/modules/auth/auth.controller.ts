@@ -98,3 +98,5 @@ export const updateProfile = (req: AuthRequest, res: Response) =>
   ok(res, () => accountService.updateProfile(req.userId!, req.body));
 export const renewSession = (req: AuthRequest, res: Response) =>
   ok(res, () => accountService.renewSession(req.userId!));
+export const exportData = (req: AuthRequest, res: Response) =>
+  ok(res, () => accountService.exportData(req.userId!));

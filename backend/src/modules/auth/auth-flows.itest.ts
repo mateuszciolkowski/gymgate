@@ -161,6 +161,17 @@ describe("account flows", () => {
     expect(res.body.data.password).toBeUndefined();
   });
 
+  it("GET /api/auth/export zwraca dane konta bez hasła i bez cudzych danych", async () => {
+    const other = await createTestUser();
+    await prisma.workout.create({ data: { userId: user.id, workoutName: "Mój" } });
+    await prisma.workout.create({ data: { userId: other.id, workoutName: "Cudzy" } });
+    const res = await request(app).get("/api/auth/export").set("Authorization", `Bearer ${token}`);
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(res.body.data.email).toBe(user.email);
+    expect(res.body.data.workouts.map((w: { workoutName: string }) => w.workoutName)).toEqual(["Mój"]);
+    expect(JSON.stringify(res.body)).not.toMatch(/password|\$2[aby]\$/);
+  });
+
   it("POST /api/auth/renew wydaje nowy działający token", async () => {
     const res = await post("/api/auth/renew", {}, token);
     expect(res.status).toBe(200);

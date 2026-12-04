@@ -145,3 +145,10 @@ export const renewSession = async (userId: string) => {
   if (!user) throw new UnauthorizedError("Użytkownik nie znaleziony");
   return { token: signAccessToken(user) };
 };
+
+/** All data of the account as one JSON document (the user's copy of their data). */
+export const exportData = async (userId: string) => {
+  const data = await userRepo.findUserExport(userId);
+  if (!data) throw new UnauthorizedError("Użytkownik nie znaleziony");
+  return { exportedAt: new Date().toISOString(), ...data };
+};
