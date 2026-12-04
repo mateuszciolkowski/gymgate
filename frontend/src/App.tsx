@@ -2,15 +2,31 @@ import { useState } from "react";
 import { useNavigation, useTheme } from "./hooks";
 import { useAuth } from "./contexts/AuthContext";
 import { AuthenticatedApp } from "./components/app/AuthenticatedApp";
-import { LoginScreen, RegisterScreen } from "./features/auth";
+import {
+  ConfirmEmailScreen,
+  ForgotPasswordScreen,
+  LoginScreen,
+  RegisterScreen,
+  ResetPasswordScreen,
+} from "./features/auth";
+
+// Pages opened from links in e-mails. They are shown whether or not a user is
+// logged in here: the native app's users open them in a browser too.
+const PUBLIC_PAGES: Record<string, () => React.ReactElement> = {
+  "/reset-password": ResetPasswordScreen,
+  "/confirm-email": ConfirmEmailScreen,
+};
 
 function App() {
   const { user, isLoading, login, register } = useAuth();
   const { theme, setTheme } = useTheme();
-  const [authScreen, setAuthScreen] = useState<"login" | "register">("login");
+  const [authScreen, setAuthScreen] = useState<"login" | "register" | "forgot">("login");
 
   const { activeTab, setActiveTab, screen, setScreen } =
     useNavigation("trainings");
+
+  const PublicPage = PUBLIC_PAGES[window.location.pathname.replace(/\/+$/, "")];
+  if (PublicPage) return <PublicPage />;
 
   if (isLoading) {
     return (
@@ -35,10 +51,14 @@ function App() {
         />
       );
     }
+    if (authScreen === "forgot") {
+      return <ForgotPasswordScreen onBackToLogin={() => setAuthScreen("login")} />;
+    }
     return (
       <LoginScreen
         onLogin={login}
         onSwitchToRegister={() => setAuthScreen("register")}
+        onForgotPassword={() => setAuthScreen("forgot")}
       />
     );
   }

@@ -1,0 +1,233 @@
+import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useData } from "@/contexts/data";
+import { Button, FormField, ScreenHeader } from "@/components/ui";
+import { PRIVACY_URL, TERMS_URL } from "@/constants";
+import { accountRequest, downloadAccountExport, MIN_PASSWORD_LENGTH } from "@/utils/account";
+
+const fieldStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "13px 14px",
+  borderRadius: 14,
+  fontSize: 14,
+  color: "var(--gg-text)",
+  background: "var(--gg-surface2)",
+  border: "1.5px solid var(--gg-border)",
+  outline: "none",
+  fontFamily: "'DM Sans', sans-serif",
+};
+
+function Field({ label, optional, ...input }: { label: string; optional?: boolean } & InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <FormField label={label} optional={optional} className="mb-3">
+      <input aria-label={label} style={fieldStyle} {...input} />
+    </FormField>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section
+      className="rounded-2xl p-4 mb-4"
+      style={{
+        background: "var(--gg-surface)",
+        border: "1px solid var(--gg-border)",
+        boxShadow: "var(--gg-shadow)",
+      }}
+    >
+      <h2 className="font-barlow font-bold text-[18px] m-0 mb-3" style={{ color: "var(--gg-text)" }}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** One request at a time per section: loading flag, error text, success note. */
+function useAction() {
+  const [state, setState] = useState({ loading: false, error: "", notice: "" });
+  const run = async (action: () => Promise<string>) => {
+    setState({ loading: true, error: "", notice: "" });
+    try {
+      setState({ loading: false, error: "", notice: await action() });
+    } catch (err) {
+      setState({
+        loading: false,
+        error: err instanceof Error ? err.message : "Coś poszło nie tak. Spróbuj ponownie.",
+        notice: "",
+      });
+    }
+  };
+  const fail = (error: string) => setState({ loading: false, error, notice: "" });
+  return { ...state, run, fail };
+}
+
+function Result({ error, notice }: { error: string; notice: string }) {
+  if (!error && !notice) return null;
+  return (
+    <p
+      role={error ? "alert" : "status"}
+      className="text-[13px] m-0 mt-3 font-medium"
+      style={{ color: error ? "var(--gg-error)" : "var(--gg-a2)" }}
+    >
+      {error || notice}
+    </p>
+  );
+}
+
+export function AccountScreen({ onBack }: { onBack: () => void }) {
+  const { user, refreshUser, changePassword, deleteAccount } = useAuth();
+  const { isOnline } = useData();
+
+  const [firstName, setFirstName] = useState(user?.firstName ?? "");
+  const [lastName, setLastName] = useState(user?.lastName ?? "");
+  const [phone, setPhone] = useState(user?.phone ?? "");
+  const profile = useAction();
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [repeatPassword, setRepeatPassword] = useState("");
+  const password = useAction();
+
+  const [emailPassword, setEmailPassword] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const email = useAction();
+
+  const exportData = useAction();
+
+  const [deletePassword, setDeletePassword] = useState("");
+  const removal = useAction();
+
+  const saveProfile = (e: FormEvent) => {
+    e.preventDefault();
+    void profile.run(async () => {
+      await accountRequest("/me", "PATCH", {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        phone: phone.trim(),
+      });
+      await refreshUser();
+      return "Zapisano zmiany.";
+    });
+  };
+
+  const savePassword = (e: FormEvent) => {
+    e.preventDefault();
+    if (newPassword !== repeatPassword) return password.fail("Hasła nie są identyczne");
+    if (newPassword.length < MIN_PASSWORD_LENGTH) return password.fail("Hasło musi mieć minimum 6 znaków");
+    void password.run(async () => {
+      await changePassword(currentPassword, newPassword);
+      setCurrentPassword("");
+      setNewPassword("");
+      setRepeatPassword("");
+      return "Hasło zostało zmienione. Pozostałe urządzenia zostały wylogowane.";
+    });
+  };
+
+  const saveEmail = (e: FormEvent) => {
+    e.preventDefault();
+    void email.run(async () => {
+      const address = newEmail.trim();
+      await accountRequest("/change-email", "POST", { password: emailPassword, newEmail: address });
+      await refreshUser();
+      setEmailPassword("");
+      setNewEmail("");
+      return `Wysłaliśmy link potwierdzający na adres ${address}. Adres zmieni się po jego otwarciu (link jest ważny 24 godziny).`;
+    });
+  };
+
+  const removeAccount = (e: FormEvent) => {
+    e.preventDefault();
+    if (!window.confirm("Na pewno usunąć konto i wszystkie dane? Tej operacji nie można cofnąć.")) return;
+    void removal.run(async () => {
+      await deleteAccount(deletePassword);
+      return "";
+    });
+  };
+
+  return (
+    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+      <ScreenHeader title="Konto" label="Ustawienia" subtitle={user?.email} onBack={onBack} />
+
+      {!isOnline && (
+        <p
+          role="status"
+          className="rounded-xl text-[13px] mb-4"
+          style={{ padding: "12px 14px", background: "var(--gg-surface2)", border: "1px solid var(--gg-border-med)", color: "var(--gg-text)" }}
+        >
+          Jesteś offline. Zmiany na koncie wymagają połączenia z internetem.
+        </p>
+      )}
+
+      <Section title="Profil">
+        <form onSubmit={saveProfile}>
+          <Field label="Imię" value={firstName} onChange={(e) => setFirstName(e.target.value)} required minLength={2} maxLength={100} />
+          <Field label="Nazwisko" value={lastName} onChange={(e) => setLastName(e.target.value)} required minLength={2} maxLength={100} />
+          <Field label="Telefon" optional type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
+          <Button type="submit" fullWidth disabled={!isOnline} loading={profile.loading}>Zapisz profil</Button>
+          <Result {...profile} />
+        </form>
+      </Section>
+
+      <Section title="Zmiana hasła">
+        <form onSubmit={savePassword}>
+          <Field label="Obecne hasło" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
+          <Field label="Nowe hasło" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={MIN_PASSWORD_LENGTH} placeholder="Min. 6 znaków" />
+          <Field label="Powtórz nowe hasło" type="password" autoComplete="new-password" value={repeatPassword} onChange={(e) => setRepeatPassword(e.target.value)} required minLength={MIN_PASSWORD_LENGTH} />
+          <Button type="submit" fullWidth disabled={!isOnline} loading={password.loading}>Zmień hasło</Button>
+          <Result {...password} />
+        </form>
+      </Section>
+
+      <Section title="Zmiana adresu e-mail">
+        <form onSubmit={saveEmail}>
+          <Field label="Nowy adres e-mail" type="email" autoComplete="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} required />
+          <Field label="Hasło" type="password" autoComplete="current-password" value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} required />
+          <Button type="submit" fullWidth disabled={!isOnline} loading={email.loading}>Zmień adres e-mail</Button>
+          <Result {...email} />
+        </form>
+      </Section>
+
+      <Section title="Twoje dane">
+        <p className="text-[13px] m-0 mb-3" style={{ color: "var(--gg-text-muted)" }}>
+          Plik JSON ze wszystkimi danymi konta: profil, ćwiczenia, treningi, plany i statystyki.
+        </p>
+        <Button
+          variant="secondary"
+          fullWidth
+          disabled={!isOnline}
+          loading={exportData.loading}
+          onClick={() =>
+            void exportData.run(async () => {
+              await downloadAccountExport();
+              return "Plik z danymi został pobrany.";
+            })
+          }
+        >
+          Pobierz moje dane
+        </Button>
+        <Result {...exportData} />
+      </Section>
+
+      <Section title="Dokumenty">
+        <div className="flex flex-col gap-2 text-[14px] font-bold">
+          <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" style={{ color: "var(--gg-a2)" }}>Regulamin</a>
+          <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" style={{ color: "var(--gg-a2)" }}>Polityka prywatności</a>
+        </div>
+      </Section>
+
+      <Section title="Usuwanie konta">
+        <form onSubmit={removeAccount}>
+          <p className="text-[13px] m-0 mb-3" style={{ color: "var(--gg-error)" }}>
+            Usunięcie konta jest nieodwracalne. Trwale usuniemy wszystkie Twoje dane: profil,
+            treningi, własne ćwiczenia, plany i statystyki, także zmiany niezsynchronizowane
+            na tym urządzeniu.
+          </p>
+          <Field label="Hasło" type="password" autoComplete="current-password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} required />
+          <Button type="submit" variant="danger" fullWidth disabled={!isOnline} loading={removal.loading}>Usuń konto</Button>
+          <Result {...removal} />
+        </form>
+      </Section>
+    </div>
+  );
+}
