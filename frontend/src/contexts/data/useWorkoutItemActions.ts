@@ -20,7 +20,6 @@ export function useWorkoutItemActions(store: DataStore) {
     isOfflineError,
     mustQueue,
     queueSyncOperation,
-    purgeLocalWorkout,
     invalidateProgressionCache,
     refreshStatsData,
     refreshWorkout,
@@ -74,6 +73,16 @@ export function useWorkoutItemActions(store: DataStore) {
         clientTempItemId: tempItemId,
       };
 
+      const rollbackOptimisticItem = async () => {
+        const rolledBackWorkout = applyWorkoutUpdate(workoutId, (w) => ({
+          ...w,
+          items: w.items.filter((i) => i.id !== tempItemId),
+        }));
+        if (rolledBackWorkout) {
+          await localStore.put("workouts", rolledBackWorkout);
+        }
+      };
+
       if (await mustQueue(realWorkoutId)) {
         await queueSyncOperation({
           type: "create",
@@ -96,9 +105,12 @@ export function useWorkoutItemActions(store: DataStore) {
           },
         );
         if (response.status === 404) {
-          await purgeLocalWorkout(realWorkoutId);
-          alert("Ten trening nie istnieje już na serwerze — został usunięty z urządzenia.");
-          throw new WorkoutNotFoundError(`Workout ${realWorkoutId} no longer exists`);
+          // The exercise (or the workout) is gone on the server, e.g. deleted
+          // in the other client. Drop the optimistic item and reconcile THIS
+          // workout; refreshWorkout purges it only if the workout itself is gone.
+          await rollbackOptimisticItem();
+          await refreshWorkout(realWorkoutId);
+          return;
         }
         if (!response.ok) throw new Error("Błąd dodawania ćwiczenia");
         const result = await response.json();
@@ -143,13 +155,7 @@ export function useWorkoutItemActions(store: DataStore) {
           return;
         }
 
-        const rolledBackWorkout = applyWorkoutUpdate(workoutId, (w) => ({
-          ...w,
-          items: w.items.filter((i) => i.id !== tempItemId),
-        }));
-        if (rolledBackWorkout) {
-          await localStore.put("workouts", rolledBackWorkout);
-        }
+        await rollbackOptimisticItem();
       }
     },
     [
@@ -160,9 +166,9 @@ export function useWorkoutItemActions(store: DataStore) {
       invalidateProgressionCache,
       isOfflineError,
       mustQueue,
-      purgeLocalWorkout,
       queueSyncOperation,
       refreshStatsData,
+      refreshWorkout,
       workoutsRef,
     ],
   );
@@ -209,9 +215,10 @@ export function useWorkoutItemActions(store: DataStore) {
             },
           );
           if (response.status === 404) {
-            await purgeLocalWorkout(realWorkoutId);
-            alert("Ten trening nie istnieje już na serwerze — został usunięty z urządzenia.");
-            throw new WorkoutNotFoundError(`Workout ${realWorkoutId} no longer exists`);
+            // The item is already gone on the server (e.g. removed in the other
+            // client) — reconcile THIS workout (do not purge the whole one).
+            await refreshWorkout(realWorkoutId);
+            return;
           }
           if (!response.ok) {
             throw new Error("Błąd usuwania ćwiczenia z treningu");
@@ -269,9 +276,9 @@ export function useWorkoutItemActions(store: DataStore) {
       invalidateProgressionCache,
       isOfflineError,
       mustQueue,
-      purgeLocalWorkout,
       queueSyncOperation,
       refreshStatsData,
+      refreshWorkout,
       workoutsRef,
     ],
   );
@@ -322,9 +329,10 @@ export function useWorkoutItemActions(store: DataStore) {
         });
 
         if (response.status === 404) {
-          await purgeLocalWorkout(realWorkoutId);
-          alert("Ten trening nie istnieje już na serwerze — został usunięty z urządzenia.");
-          throw new WorkoutNotFoundError(`Workout ${realWorkoutId} no longer exists`);
+          // The item no longer exists on the server (e.g. removed in the other
+          // client) — reconcile THIS workout (do not purge the whole one).
+          await refreshWorkout(realWorkoutId);
+          return;
         }
 
         if (!response.ok) {
@@ -357,7 +365,7 @@ export function useWorkoutItemActions(store: DataStore) {
         }
       }
     },
-    [applyWorkoutUpdate, getRealId, isOfflineError, mustQueue, purgeLocalWorkout, queueSyncOperation, workoutsRef],
+    [applyWorkoutUpdate, getRealId, isOfflineError, mustQueue, queueSyncOperation, refreshWorkout, workoutsRef],
   );
 
   const addSet = useCallback(

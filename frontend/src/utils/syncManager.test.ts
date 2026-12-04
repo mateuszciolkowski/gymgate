@@ -17,6 +17,8 @@ vi.mock("./localStore", () => {
     putMany: vi.fn(),
     replaceAll: vi.fn(),
     getWorkoutWriteEpoch: vi.fn(() => 0),
+    getWorkoutsWithFailedCreate: vi.fn(),
+    getActiveWorkoutId: vi.fn(),
   };
   return { localStore, default: localStore };
 });
@@ -78,6 +80,10 @@ describe("syncManager", () => {
     setOnline(true);
     (syncManager as unknown as { isSyncing: boolean }).isSyncing = false;
     (syncManager as unknown as { lastFailureSignature: string }).lastFailureSignature = "";
+    // Sync runs only between start() and stop(); tests drive syncNow() directly.
+    (syncManager as unknown as { stopped: boolean }).stopped = false;
+    mockedStore.getWorkoutsWithFailedCreate.mockResolvedValue([]);
+    mockedStore.getActiveWorkoutId.mockResolvedValue(null);
     // Sensible defaults — overridden per test.
     mockedStore.getPendingSyncOperations.mockResolvedValue([]);
     mockedStore.getIdMappings.mockResolvedValue({});
@@ -204,7 +210,7 @@ describe("syncManager", () => {
     const off2 = syncManager.onSyncFailure(onFailure);
 
     mockedStore.getPendingSyncOperations.mockResolvedValue([
-      baseOp({ entity: "workout", endpoint: "/api/workouts/w1", method: "PATCH", workoutId: "w1" }),
+      baseOp({ type: "update", entity: "workout", endpoint: "/api/workouts/w1", method: "PATCH", workoutId: "w1" }),
     ]);
     mockedFetch.mockResolvedValueOnce(makeRes(404, {}));
 
@@ -489,5 +495,136 @@ describe("syncManager", () => {
     expect(String(childUrl)).toContain("/api/workouts/items/item-real-X/sets");
     expect(mockedStore.removePendingSync).toHaveBeenCalledWith("parent");
     expect(mockedStore.removePendingSync).toHaveBeenCalledWith("child");
+  });
+
+  it("replays a queued skip-plan-exercise of an offline workout against its real id", async () => {
+    mockedStore.getPendingSyncOperations.mockResolvedValue([
+      baseOp({
+        id: "create",
+        entity: "workout",
+        endpoint: "/api/workouts",
+        data: { workoutPlanId: "p1", clientTempId: "temp_workout_1" },
+        timestamp: 1,
+      }),
+      baseOp({
+        id: "skip",
+        type: "update",
+        entity: "workout",
+        workoutId: "temp_workout_1",
+        endpoint: "/api/workouts/temp_workout_1/skip-plan-exercise",
+        data: { exerciseId: "e1" },
+        timestamp: 2,
+      }),
+    ]);
+    mockedFetch
+      .mockResolvedValueOnce(makeRes(201, { data: { id: "w-real" } }))
+      .mockResolvedValueOnce(makeRes(200, { data: {} }));
+
+    await syncManager.syncNow();
+
+    const [skipUrl, skipInit] = mockedFetch.mock.calls[1];
+    expect(String(skipUrl)).toMatch(/\/api\/workouts\/w-real\/skip-plan-exercise$/);
+    expect((skipInit as RequestInit).method).toBe("POST");
+    expect(JSON.parse((skipInit as RequestInit).body as string)).toEqual({ exerciseId: "e1" });
+    expect(mockedStore.removePendingSync).toHaveBeenCalledWith("skip");
+  });
+
+  it("workout create rejected with 404 (plan deleted) is retried once without the plan", async () => {
+    mockedStore.getPendingSyncOperations.mockResolvedValue([
+      baseOp({
+        entity: "workout",
+        endpoint: "/api/workouts",
+        data: { workoutName: "W", workoutPlanId: "p-gone", clientTempId: "temp_workout_1" },
+      }),
+    ]);
+    mockedFetch
+      .mockResolvedValueOnce(makeRes(404, {}))
+      .mockResolvedValueOnce(makeRes(201, { data: { id: "w-real" } }));
+
+    await syncManager.syncNow();
+
+    const retryBody = JSON.parse((mockedFetch.mock.calls[1][1] as RequestInit).body as string);
+    expect(retryBody).toEqual({ workoutName: "W", clientId: "temp_workout_1" });
+    // The op is persisted without the dead plan id before the retry.
+    expect(mockedStore.updatePendingSync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "op-1",
+        data: { workoutName: "W", clientTempId: "temp_workout_1" },
+      }),
+    );
+    expect(mockedStore.addIdMappings).toHaveBeenCalledWith({ temp_workout_1: "w-real" });
+    expect(mockedStore.removePendingSync).toHaveBeenCalledWith("op-1");
+  });
+
+  it("a rejected workout create is never dropped from the queue (the offline workout must survive)", async () => {
+    const onNotFound = vi.fn();
+    const off = syncManager.onWorkoutNotFound(onNotFound);
+    mockedStore.getPendingSyncOperations.mockResolvedValue([
+      baseOp({
+        entity: "workout",
+        endpoint: "/api/workouts",
+        data: { workoutName: "W", clientTempId: "temp_workout_1" },
+        retries: 3,
+      }),
+    ]);
+    mockedFetch.mockResolvedValueOnce(makeRes(404, {}));
+
+    await syncManager.syncNow();
+
+    expect(mockedStore.removePendingSync).not.toHaveBeenCalled();
+    expect(onNotFound).not.toHaveBeenCalled();
+    expect(mockedStore.updatePendingSync).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "op-1", permanentlyFailed: true }),
+    );
+    off();
+  });
+
+  it("a server refresh keeps local-only workouts whose create failed, and keeps one active", async () => {
+    const localOnly = { id: "temp_workout_1", items: [] };
+    mockedStore.getWorkoutsWithFailedCreate.mockResolvedValue([localOnly]);
+    mockedStore.getActiveWorkoutId.mockResolvedValue("temp_workout_1");
+    mockedFetch.mockImplementation(async (url: unknown) => {
+      const u = String(url);
+      if (u.endsWith("/api/workouts")) return makeRes(200, { data: [{ id: "w-server" }] });
+      if (u.endsWith("/api/workouts/active")) return makeRes(200, { data: { activeWorkoutId: null } });
+      return makeRes(200, { data: null });
+    });
+
+    await syncManager.syncNow();
+
+    expect(mockedStore.replaceAll).toHaveBeenCalledWith("workouts", [localOnly, { id: "w-server" }]);
+    expect(mockedStore.setActiveWorkoutId).not.toHaveBeenCalled();
+  });
+
+  it("does not sync after stop() until start() (no replay after logout)", async () => {
+    syncManager.stop();
+    mockedStore.getPendingSyncOperations.mockResolvedValue([baseOp()]);
+
+    await syncManager.syncNow();
+    expect(mockedFetch).not.toHaveBeenCalled();
+  });
+
+  it("shutdown() aborts the pass in flight and resolves only after it finished, without burning a retry", async () => {
+    mockedStore.getPendingSyncOperations.mockResolvedValue([baseOp()]);
+    mockedFetch.mockImplementation(
+      (_url: unknown, init?: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "AbortError")),
+          );
+        }),
+    );
+
+    const pass = syncManager.syncNow();
+    await vi.waitFor(() => expect(mockedFetch).toHaveBeenCalledTimes(1));
+    await syncManager.shutdown();
+
+    expect((syncManager as unknown as { isSyncing: boolean }).isSyncing).toBe(false);
+    expect(mockedStore.updatePendingSync).not.toHaveBeenCalled();
+    expect(mockedStore.removePendingSync).not.toHaveBeenCalled();
+    // Nothing is fetched or persisted after the abort.
+    expect(mockedFetch).toHaveBeenCalledTimes(1);
+    expect(mockedStore.setLastSync).not.toHaveBeenCalled();
+    await pass;
   });
 });

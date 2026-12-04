@@ -165,6 +165,13 @@ class SyncManager {
   private workoutNotFoundListeners: Set<WorkoutNotFoundCallback> = new Set();
   private isOnline = navigator.onLine;
   private lastFailureSignature = "";
+  // A sync pass may start only between start() and stop() - never before the
+  // data layer has verified who owns the local cache, and never after logout.
+  // shutdown() (logout) also aborts the pass in flight, so it cannot write
+  // into a cache being wiped.
+  private stopped = true;
+  private abortController = new AbortController();
+  private currentSync: Promise<void> | null = null;
 
   constructor() {
     // Listen for online/offline state changes
@@ -197,6 +204,7 @@ class SyncManager {
    * Start automatic synchronization.
    */
   start() {
+    this.stopped = false;
     if (this.syncInterval) return;
 
     console.log("[SyncManager] Starting background sync");
@@ -211,14 +219,28 @@ class SyncManager {
   }
 
   /**
-   * Stop automatic synchronization.
+   * Stop synchronization: no further pass starts (not from the interval, the
+   * online/visibility listeners or queueOperation) until start() is called
+   * again. A pass already in flight is left to finish.
    */
   stop() {
     if (this.syncInterval) {
       clearInterval(this.syncInterval);
       this.syncInterval = null;
     }
+    this.stopped = true;
     console.log("[SyncManager] Stopped background sync");
+  }
+
+  /**
+   * Logout: stop, abort the pass in flight and wait until it has finished,
+   * i.e. until it is safe to wipe the local stores.
+   */
+  async shutdown(): Promise<void> {
+    this.stop();
+    this.abortController.abort();
+    await this.currentSync;
+    this.abortController = new AbortController();
   }
 
   /**
@@ -252,12 +274,16 @@ class SyncManager {
     // navigator.onLine is read live: on iOS the "online" event is frequently
     // missed, which would leave the event-tracked flag stuck on false forever.
     this.isOnline = navigator.onLine;
-    if (this.isSyncing || !this.isOnline) {
+    if (this.stopped || this.isSyncing || !this.isOnline) {
       return;
     }
 
     this.isSyncing = true;
+    this.currentSync = this.runSync(options);
+    await this.currentSync;
+  }
 
+  private async runSync(options: { retryFailed?: boolean }): Promise<void> {
     try {
       if (options.retryFailed) {
         await this.resurrectFailedOperations();
@@ -265,6 +291,7 @@ class SyncManager {
 
       // 1. Send pending operations
       await this.processPendingOperations();
+      if (this.stopped) return;
 
       // 2. Fetch fresh data from the server
       await this.fetchFreshData();
@@ -364,6 +391,8 @@ class SyncManager {
     operations.sort((a, b) => a.timestamp - b.timestamp);
 
     for (const op of operations) {
+      if (this.stopped) break;
+
       // Trwale nieudana — nie ponawiamy automatycznie, ale nadal raportujemy
       // ją do banera (i trzymamy w IndexedDB) aż do ręcznego "Ponów".
       if (op.permanentlyFailed) {
@@ -400,23 +429,43 @@ class SyncManager {
           continue;
         }
 
-        const apiData = isPlainObject(resolvedData)
-          ? mapInternalSyncFieldsToClientId(resolvedData)
-          : resolvedData;
+        const send = (data: unknown) => {
+          const apiData = isPlainObject(data)
+            ? mapInternalSyncFieldsToClientId(data)
+            : data;
 
-        const fetchOptions: RequestInit = {
-          method: op.method,
+          const fetchOptions: RequestInit = {
+            method: op.method,
+            signal: this.abortController.signal,
+          };
+
+          if (apiData) {
+            fetchOptions.headers = getAuthHeaders();
+            fetchOptions.body = JSON.stringify(apiData);
+          }
+
+          return authFetch(`${API_BASE}${resolvedEndpoint}`, fetchOptions);
         };
 
-        if (apiData) {
-          fetchOptions.headers = getAuthHeaders();
-          fetchOptions.body = JSON.stringify(apiData);
-        }
+        let response = await send(resolvedData);
 
-        const response = await authFetch(
-          `${API_BASE}${resolvedEndpoint}`,
-          fetchOptions,
-        );
+        // A 404 for a workout create means its plan was deleted meanwhile; the
+        // workout itself is still valid. Retry once without the plan, and
+        // persist that so a later retry does not send the dead plan id again.
+        const isWorkoutCreate = op.type === "create" && op.entity === "workout";
+        if (
+          response.status === 404 &&
+          isWorkoutCreate &&
+          isPlainObject(resolvedData) &&
+          resolvedData.workoutPlanId
+        ) {
+          const withoutPlan = { ...resolvedData };
+          delete withoutPlan.workoutPlanId;
+          const storedWithoutPlan = { ...(op.data as Record<string, unknown>) };
+          delete storedWithoutPlan.workoutPlanId;
+          await localStore.updatePendingSync({ ...op, data: storedWithoutPlan });
+          response = await send(withoutPlan);
+        }
 
         if (response.ok) {
           const responseBody = await response
@@ -430,7 +479,13 @@ class SyncManager {
           );
           await localStore.removePendingSync(op.id);
           console.log(`[SyncManager] Operation ${op.id} completed`);
-        } else if (response.status === 404 && op.entity === "workout") {
+        } else if (
+          response.status === 404 &&
+          op.entity === "workout" &&
+          // A rejected create is never dropped: the workout exists only on this
+          // device, so the op stays (retried, then kept as permanently failed).
+          !isWorkoutCreate
+        ) {
           // Cały trening zniknął z serwera — usuń go lokalnie.
           await localStore.removePendingSync(op.id);
           permanentlyFailed.push({
@@ -486,6 +541,8 @@ class SyncManager {
           );
         }
       } catch (error) {
+        // Aborted by shutdown(): not a failure of the operation.
+        if (error instanceof DOMException && error.name === "AbortError") break;
         const isNetworkError = !navigator.onLine || error instanceof TypeError;
         if (isNetworkError) {
           // Do not increment retries — the operation will be retried on the next connection
@@ -579,18 +636,19 @@ class SyncManager {
       const workoutEpochBefore = localStore.getWorkoutWriteEpoch();
 
       // Fetch all data in parallel
+      const get = (path: string) =>
+        authFetch(`${API_BASE}${path}`, {
+          signal: this.abortController.signal,
+        }).catch(() => null);
       const [workoutsRes, exercisesRes, activeRes, statsRes, overviewRes] =
         await Promise.all([
-          hasPendingWorkoutMutations
-            ? Promise.resolve(null)
-            : authFetch(`${API_BASE}/api/workouts`).catch(() => null),
-          authFetch(`${API_BASE}/api/exercises`).catch(() => null),
-          hasPendingWorkoutMutations
-            ? Promise.resolve(null)
-            : authFetch(`${API_BASE}/api/workouts/active`).catch(() => null),
-          authFetch(`${API_BASE}/api/workouts/stats/all`).catch(() => null),
-          authFetch(`${API_BASE}/api/workouts/stats/overview`).catch(() => null),
+          hasPendingWorkoutMutations ? null : get("/api/workouts"),
+          get("/api/exercises"),
+          hasPendingWorkoutMutations ? null : get("/api/workouts/active"),
+          get("/api/workouts/stats/all"),
+          get("/api/workouts/stats/overview"),
         ]);
+      if (this.stopped) return;
 
       // Dane treningów z serwera są przestarzałe, jeśli w trakcie zapytania
       // pojawiła się lokalna zmiana treningu albo nowa operacja w kolejce.
@@ -600,11 +658,20 @@ class SyncManager {
         localStore.getWorkoutWriteEpoch() !== workoutEpochBefore ||
         (await hasPendingWorkoutMutationsNow());
 
+      // Workouts whose create the server rejected exist only locally - a
+      // refresh must keep them (and keep one of them active).
+      const localOnlyWorkouts = workoutDataIsStale
+        ? []
+        : await localStore.getWorkoutsWithFailedCreate();
+
       // Persist workouts
       if (workoutsRes?.ok && !workoutDataIsStale) {
         const data = await workoutsRes.json();
         if (data.data) {
-          await localStore.replaceAll("workouts", data.data);
+          await localStore.replaceAll("workouts", [
+            ...localOnlyWorkouts,
+            ...data.data,
+          ]);
         }
       }
 
@@ -619,7 +686,14 @@ class SyncManager {
       // Persist the active workout
       if (activeRes?.ok && !workoutDataIsStale) {
         const data = await activeRes.json();
-        await localStore.setActiveWorkoutId(data.data?.activeWorkoutId || null);
+        const serverActiveId = data.data?.activeWorkoutId || null;
+        const localActiveId =
+          !serverActiveId && localOnlyWorkouts.length > 0
+            ? await localStore.getActiveWorkoutId()
+            : null;
+        if (!localOnlyWorkouts.some((workout) => workout.id === localActiveId)) {
+          await localStore.setActiveWorkoutId(serverActiveId);
+        }
       }
 
       // Persist stats
