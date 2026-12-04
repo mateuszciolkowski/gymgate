@@ -38,7 +38,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        // Static legal pages are real files, not SPA routes.
+        navigateFallbackDenylist: [/^\/api\//, /^\/(regulamin|polityka-prywatnosci)\.html$/],
       },
     }),
   ],
