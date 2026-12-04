@@ -1,4 +1,4 @@
-import { addItem, createPlan, createWorkout, getPlan, updatePlan } from "../db/repositories";
+import { addItem, addSet, createPlan, createWorkout, deleteItem, getPlan, updatePlan, updateSet } from "../db/repositories";
 import { outbox, workouts } from "../db/schema";
 import { seedExercise, setupWorld } from "../db/testing";
 import { describeIssue, discardIssue, groupIssues, listOpenIssues, openIssueCount, retryIssue } from "./issues";
@@ -7,18 +7,25 @@ import { markApplied, markRejected, nextBatch } from "./outbox";
 const at = "2026-01-01T12:00:00.000Z";
 
 describe("sync issues", () => {
-  it("discard with no server version deletes the local record (cascade); other records' ops stay", () => {
+  it("discard with no server version deletes the local record (cascade) and the unsent ops of its items and sets; other records' ops stay", () => {
     const { db, ctx } = setupWorld();
     seedExercise(db, "ex", "E");
     const w = createWorkout(ctx);
-    addItem(ctx, w.id, "ex");
+    const kept = addItem(ctx, w.id, "ex");
+    const set = addSet(ctx, kept.id, { weight: 50, repetitions: 5 });
+    updateSet(ctx, set.id, { repetitions: 6 });
+    const removed = addItem(ctx, w.id, "ex");
+    addSet(ctx, removed.id, { weight: 40, repetitions: 8 });
+    deleteItem(ctx, removed.id); // its rows are gone locally, its ops are found through the payload
+    const other = createWorkout(ctx);
+    addItem(ctx, other.id, "ex");
     const [create] = nextBatch(db);
     markRejected(db, create!.opId, { code: "stale_start", error: "too old" }, at);
     expect(openIssueCount(db)).toBe(1);
     discardIssue(db, listOpenIssues(db)[0]!.id);
-    expect(db.select().from(workouts).all()).toHaveLength(0);
+    expect(db.select().from(workouts).all().map((r) => r.id)).toEqual([other.id]);
     expect(openIssueCount(db)).toBe(0);
-    expect(db.select().from(outbox).all().map((o) => o.type)).toEqual(["item.add"]); // will be rejected as not_found and grouped
+    expect(db.select().from(outbox).all().map((o) => `${o.type}:${o.entityId}`)).toEqual([`workout.create:${other.id}`, expect.stringMatching(/^item\.add:/)]);
   });
 
   it("discard with a server version restores it, dropping the local edit", () => {

@@ -9,6 +9,7 @@ import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
+import { guardWrite } from "@/ui/alerts";
 import { proposedSet, reconcile, staleDateOf, workoutToActivity, type ActivityApi, type ActivityProps, type Reconciler } from "./content";
 
 /** iOS only; lazy so Android never touches `createLiveActivity` (it throws there in SDK 58, expo#52675). */
@@ -97,10 +98,10 @@ export function useLiveActivity(): void {
         if (!w || !g) return;
         if (target === "add-set" && g.proposal) {
           const { itemId, weight, repetitions } = g.proposal;
-          act((ctx) => addSet(ctx, itemId, { weight, repetitions }));
+          guardWrite(() => act((ctx) => addSet(ctx, itemId, { weight, repetitions })));
         } else if (target === "next-exercise" && g.nextExerciseId) {
           const exerciseId = g.nextExerciseId;
-          act((ctx) => addItem(ctx, w.id, exerciseId));
+          guardWrite(() => act((ctx) => addItem(ctx, w.id, exerciseId)));
         } else return;
         // The app may be in the background (no React render until it is opened): push the new content now.
         api.current ??= iosApi();

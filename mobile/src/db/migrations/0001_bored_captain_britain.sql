@@ -1,0 +1,1 @@
+ALTER TABLE `sync_state` ADD `last_issued_at_ms` integer;

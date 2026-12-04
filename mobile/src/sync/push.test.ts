@@ -5,7 +5,7 @@ import { setupWorld } from "../db/testing";
 import { createWorkout, updateWorkout } from "../db/repositories";
 import { getClockOffset } from "./clock";
 import { enqueue, nextBatch, pendingCount } from "./outbox";
-import { pushAll } from "./push";
+import { MAX_BATCH_BYTES, PARK_AFTER_ATTEMPTS, PARKED_CODE, parkStuckOp, pushAll, PushFailedError } from "./push";
 import { fakeApi, ok, pushData } from "./testApi";
 
 const now = () => "2026-01-01T12:00:00.000Z";
@@ -82,6 +82,71 @@ describe("pushAll", () => {
     expect(ids[1]).toEqual(ids[2]);
     expect(nextBatch(db)).toHaveLength(0);
     expect(getClockOffset(db)).not.toBe(0);
+  });
+
+  it("connection-type failures count no attempts (the batch is never halved for being offline)", async () => {
+    const { db } = setupWorld();
+    queue(db, 2);
+    const api = fakeApi(() => { throw new HttpError(503, "busy", null); });
+    await expect(pushAll({ db, api, deviceId: "d", now })).rejects.toBeInstanceOf(HttpError);
+    expect(nextBatch(db).map((r) => r.attempts)).toEqual([0, 0]);
+  });
+
+  it("a 413 halves the batch down to single operations; only the operation that still fails stays, as PushFailedError", async () => {
+    const { db } = setupWorld();
+    queue(db, 8);
+    const sizes: number[] = [];
+    const api = fakeApi((c) => {
+      const ops = (c.body as { ops: Array<{ opId: string }> }).ops;
+      sizes.push(ops.length);
+      if (ops.some((o) => o.opId === "op3")) throw new HttpError(413, "Payload too large", null);
+      return pushData(ops.map((o) => ok(o.opId)));
+    });
+    await expect(pushAll({ db, api, deviceId: "d", now })).rejects.toBeInstanceOf(PushFailedError);
+    expect(sizes.slice(0, 6)).toEqual([8, 8, 8, 8, 6, 3]); // 100, 50, 25, 12 still cover all 8; then 6, 3
+    expect(nextBatch(db)[0]!.opId).toBe("op3"); // op1 and op2 went through once the batch was small enough
+    const refused = new PushFailedError(new HttpError(413, "Payload too large", null));
+    expect(parkStuckOp(db, refused, now())).toBe(false); // not yet: it has failed alone only once
+    for (let i = 1; i < PARK_AFTER_ATTEMPTS; i++) await expect(pushAll({ db, api, deviceId: "d", now })).rejects.toBeInstanceOf(PushFailedError);
+    expect(parkStuckOp(db, refused, now())).toBe(true);
+    const issue = db.select().from(syncIssues).get()!;
+    expect(issue).toMatchObject({ opId: "op3", code: PARKED_CODE, status: "open" });
+    expect(issue.error).toContain("Serwer nie przyjął tej zmiany");
+    await pushAll({ db, api, deviceId: "d", now }); // the rest is no longer blocked
+    expect(pendingCount(db)).toBe(0);
+  });
+
+  it("a 500 (or a response without results) on a single operation is never parked, however many attempts", async () => {
+    const { db } = setupWorld();
+    queue(db, 3);
+    let mode: "500" | "empty" = "500";
+    const api = fakeApi(() => {
+      if (mode === "500") throw new HttpError(500, "boom", null);
+      return pushData([]);
+    });
+    for (let i = 0; i < 40; i++) {
+      mode = i % 2 ? "empty" : "500";
+      const error = await pushAll({ db, api, deviceId: "d", now }).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(PushFailedError);
+      expect(parkStuckOp(db, error as PushFailedError, now())).toBe(false);
+    }
+    expect((api.calls.at(-1)!.body as { ops: unknown[] }).ops).toHaveLength(1); // still halved, to isolate a bad operation
+    expect(nextBatch(db).map((r) => r.opId)).toEqual(["op1", "op2", "op3"]); // all still queued, the same one first
+    expect(db.select().from(syncIssues).all()).toHaveLength(0);
+  });
+
+  it("caps a batch by serialized size, well under the server's 100 kB body limit", async () => {
+    const { db } = setupWorld();
+    for (let i = 1; i <= 5; i++) db.transaction((tx) => enqueue(tx, { ...op(i), fields: { id: `w${i}`, workoutNotes: "ż".repeat(12_000) } }));
+    const bodies: string[] = [];
+    const api = fakeApi((c) => {
+      bodies.push(JSON.stringify(c.body));
+      return pushData((c.body as { ops: Array<{ opId: string }> }).ops.map((o) => ok(o.opId)));
+    });
+    await pushAll({ db, api, deviceId: "d", now });
+    expect(bodies.length).toBeGreaterThan(1);
+    for (const b of bodies) expect(Buffer.byteLength(b)).toBeLessThanOrEqual(MAX_BATCH_BYTES + 200);
+    expect(pendingCount(db)).toBe(0);
   });
 
   it("fails loudly when the server answers without results for the sent ops (no endless loop)", async () => {

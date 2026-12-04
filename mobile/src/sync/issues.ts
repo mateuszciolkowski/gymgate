@@ -1,5 +1,5 @@
 import { and, asc, count, eq } from "drizzle-orm";
-import { outbox, syncIssues } from "../db/schema";
+import { outbox, syncIssues, workoutItems, workoutSets } from "../db/schema";
 import type { Ctx, Db } from "../db/types";
 import { applyPull, currentToPull, deleteLocal } from "./apply";
 import { enqueue, type OutboxEntity } from "./outbox";
@@ -37,8 +37,23 @@ export function discardIssue(db: Db, issueId: number): void {
     if (issue.current) {
       applyPull(tx, { cursor: null, hasMore: false, resyncRequired: false, deletes: [], serverTime: "", upserts: currentToPull(entity, JSON.parse(issue.current) as object) });
     } else {
+      // The record's own unsent ops and those of its items and sets go with it: without the parent the server would
+      // reject each of them as `not_found` and they would come back as new issues. Children are found through the
+      // local rows and, for rows already deleted locally, through the parent id in the op payload.
+      const gone = new Set([`${entity}:${issue.entityId}`]);
+      const items = entity === "workout" ? tx.select({ id: workoutItems.id }).from(workoutItems).where(eq(workoutItems.workoutId, issue.entityId)).all().map((r) => r.id) : entity === "item" ? [issue.entityId] : [];
+      for (const itemId of items) {
+        gone.add(`item:${itemId}`);
+        for (const s of tx.select({ id: workoutSets.id }).from(workoutSets).where(eq(workoutSets.itemId, itemId)).all()) gone.add(`set:${s.id}`);
+      }
       deleteLocal(tx, entity, issue.entityId);
-      tx.delete(outbox).where(and(eq(outbox.entity, entity), eq(outbox.entityId, issue.entityId), eq(outbox.state, "pending"))).run();
+      for (const op of tx.select().from(outbox).where(eq(outbox.state, "pending")).orderBy(asc(outbox.seq)).all()) {
+        const p = JSON.parse(op.payload) as { workoutId?: string; itemId?: string };
+        const parent = op.entity === "item" ? `workout:${p.workoutId}` : op.entity === "set" ? `item:${p.itemId}` : null;
+        const key = `${op.entity}:${op.entityId}`;
+        if (parent && gone.has(parent)) gone.add(key); // seq order: item.add comes before its sets
+        if (gone.has(key)) tx.delete(outbox).where(eq(outbox.seq, op.seq)).run();
+      }
     }
   });
 }
