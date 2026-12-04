@@ -1,5 +1,5 @@
 export { DataProvider } from "./DataContext";
-export { WorkoutNotFoundError } from "./types";
+export { WorkoutNotFoundError, CacheResetRefusedError } from "./types";
 export type { DataContextType } from "./types";
 export {
   useData,

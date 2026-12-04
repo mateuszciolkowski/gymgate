@@ -17,6 +17,14 @@ export class WorkoutNotFoundError extends Error {
   }
 }
 
+/** resetLocalCache refused to clear anything; `message` is user-facing (Polish). */
+export class CacheResetRefusedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CacheResetRefusedError";
+  }
+}
+
 export interface DataContextType {
   // Data
   workouts: Workout[];

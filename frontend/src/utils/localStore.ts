@@ -38,6 +38,16 @@ export interface SyncOperation {
   unresolvedCycles?: number;
 }
 
+const ALL_STORES: Array<keyof StoreConfig> = [
+  "exercises",
+  "workouts",
+  "activeWorkout",
+  "stats",
+  "plans",
+  "pendingSync",
+  "metadata",
+];
+
 let db: IDBDatabase | null = null;
 
 // Counter of local (optimistic) writes to a single workout.
@@ -244,6 +254,30 @@ export const localStore = {
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve();
     });
+  },
+
+  /**
+   * Wipes every store (data, offline queue, metadata incl. id mappings).
+   * Used when the cache belongs to another account and on logout.
+   */
+  async clearAll(): Promise<void> {
+    await Promise.all(ALL_STORES.map((storeName) => this.clear(storeName)));
+  },
+
+  /**
+   * Offline-created workouts whose create was rejected by the server (the
+   * create op is kept as permanently failed). They exist only locally, so a
+   * server refresh must not erase them.
+   */
+  async getWorkoutsWithFailedCreate<T extends { id: string }>(): Promise<T[]> {
+    const tempIds = (await this.getPendingSyncOperations())
+      .filter(
+        (op) => op.permanentlyFailed && op.type === "create" && op.entity === "workout",
+      )
+      .map((op) => (op.data as { clientTempId?: string } | undefined)?.clientTempId);
+    if (tempIds.length === 0) return [];
+    const workouts = await this.getAll<T>("workouts");
+    return workouts.filter((workout) => tempIds.includes(workout.id));
   },
 
   // Pending sync operations

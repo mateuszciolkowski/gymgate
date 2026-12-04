@@ -84,13 +84,7 @@ const renderData = async () => {
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  await Promise.all([
-    localStore.clear("workouts"),
-    localStore.clear("exercises"),
-    localStore.clear("stats"),
-    localStore.clear("pendingSync"),
-    localStore.clear("metadata"),
-  ]);
+  await localStore.clearAll();
   // Default: every GET during initial load returns empty data.
   mockedFetch.mockResolvedValue(makeRes(200, { data: [] }));
   mockedSync.queueOperation.mockResolvedValue("op-x");
@@ -520,6 +514,440 @@ describe("DataContext.addExerciseToWorkout", () => {
     );
     const sentBody = JSON.parse((postCall?.[1] as RequestInit).body as string);
     expect(sentBody).toEqual({ exerciseId: "e1", clientId: expect.stringMatching(/^temp_item_/) });
+  });
+});
+
+// --- Reliability fixes ------------------------------------------------------
+
+const draftWorkout = (overrides: Record<string, unknown> = {}) => ({
+  id: "w1",
+  userId: "u1",
+  status: "DRAFT",
+  workoutDate: new Date().toISOString(),
+  workoutName: "W",
+  gymName: null,
+  location: null,
+  workoutNotes: null,
+  workoutPlanId: "p1",
+  skippedPlanExerciseIds: [] as string[],
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+  items: [
+    {
+      id: "i1",
+      workoutId: "w1",
+      exerciseId: "e1",
+      orderInWorkout: 1,
+      notes: null,
+      previousNote: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      exercise: { id: "e1", name: "Squat", muscleGroups: [], description: null, photos: [] },
+      sets: [],
+    },
+  ],
+  ...overrides,
+});
+
+const squat = {
+  id: "e1",
+  name: "Squat",
+  muscleGroups: [],
+  description: undefined,
+  photos: [],
+  creator: { id: "u1", firstName: "T", lastName: "U", email: "t@e.com" },
+};
+
+type Handler = (url: string, method: string, init?: RequestInit) => unknown;
+
+// Server with one workout "w1"; `handler` may answer a request first
+// (return undefined to fall through to the defaults).
+const installServer = (workout: unknown, handler: Handler = () => undefined) => {
+  mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+    const u = String(url);
+    const init = opts as RequestInit | undefined;
+    const method = init?.method ?? "GET";
+    const handled = handler(u, method, init);
+    if (handled !== undefined) return handled;
+    if (u.endsWith("/api/workouts/active")) {
+      return Promise.resolve(makeRes(200, { data: { activeWorkoutId: "w1" } }));
+    }
+    if (u.endsWith("/api/workouts/w1")) return Promise.resolve(makeRes(200, { data: workout }));
+    if (u.endsWith("/api/workouts")) return Promise.resolve(makeRes(200, { data: [workout] }));
+    if (u.includes("/api/exercises")) return Promise.resolve(makeRes(200, { data: [squat] }));
+    return Promise.resolve(makeRes(200, { data: [] }));
+  });
+};
+
+const setOnline = (value: boolean) =>
+  Object.defineProperty(navigator, "onLine", { value, configurable: true });
+
+const queuedOp = (overrides: Record<string, unknown> = {}) => ({
+  type: "create" as const,
+  entity: "set" as const,
+  endpoint: "/api/workouts/items/i1/sets",
+  method: "POST",
+  timestamp: 1,
+  retries: 0,
+  ...overrides,
+});
+
+describe("DataContext cache ownership (previous user's data must not leak)", () => {
+  const seedCache = async (ownerUserId: string | null, workoutUserId: string) => {
+    await Promise.all([
+      localStore.put("workouts", draftWorkout({ id: "w-old", userId: workoutUserId })),
+      localStore.put("exercises", { id: "e-old" }),
+      localStore.put("plans", { id: "p-old" }),
+      localStore.addPendingSync(queuedOp()),
+      localStore.addIdMappings({ temp_item_9: "i9" }),
+    ]);
+    if (ownerUserId) await localStore.setMetadata("ownerUserId", ownerUserId);
+  };
+
+  // Offline: nothing is refetched, so what the user sees is exactly the cache.
+  const renderOffline = async () => {
+    setOnline(false);
+    try {
+      return await renderData();
+    } finally {
+      setOnline(true);
+    }
+  };
+
+  it("wipes every store, the queue and the id mappings when the cache belongs to another user, before the sync starts", async () => {
+    await seedCache("someone-else", "someone-else");
+    let queueAtSyncStart = -1;
+    mockedSync.start.mockImplementation(() => {
+      void localStore.getPendingSyncOperations().then((ops) => {
+        queueAtSyncStart = ops.length;
+      });
+    });
+
+    const { result } = await renderOffline();
+    await waitFor(() => expect(mockedSync.start).toHaveBeenCalled());
+    await waitFor(() => expect(queueAtSyncStart).toBe(0));
+
+    expect(result.current.workouts).toEqual([]);
+    expect(result.current.exercises).toEqual([]);
+    expect(result.current.plans).toEqual([]);
+    expect(await localStore.getPendingSyncOperations()).toEqual([]);
+    expect(await localStore.getIdMappings()).toEqual({});
+    expect(await localStore.getMetadata("ownerUserId")).toBe("u1");
+  });
+
+  it("keeps the cache and the offline queue when it belongs to the logged-in user (e.g. after a 401 + re-login)", async () => {
+    await seedCache("u1", "u1");
+
+    const { result } = await renderOffline();
+    await waitFor(() => expect(mockedSync.start).toHaveBeenCalled());
+
+    expect(result.current.workouts.map((w) => w.id)).toEqual(["w-old"]);
+    expect((await localStore.getPendingSyncOperations()).length).toBe(1);
+    expect(await localStore.getIdMappings()).toEqual({ temp_item_9: "i9" });
+  });
+
+  it("adopts a cache without an owner stamp (written by an older version) when its workouts are the user's", async () => {
+    await seedCache(null, "u1");
+
+    await renderOffline();
+    await waitFor(() => expect(mockedSync.start).toHaveBeenCalled());
+
+    expect((await localStore.getPendingSyncOperations()).length).toBe(1);
+    expect(await localStore.getMetadata("ownerUserId")).toBe("u1");
+  });
+
+  it("wipes a cache without an owner stamp when its workouts belong to another user", async () => {
+    await seedCache(null, "someone-else");
+
+    const { result } = await renderOffline();
+    await waitFor(() => expect(mockedSync.start).toHaveBeenCalled());
+
+    expect(result.current.workouts).toEqual([]);
+    expect(await localStore.getPendingSyncOperations()).toEqual([]);
+  });
+});
+
+describe("DataContext.resetLocalCache (must not destroy unsynced work)", () => {
+  it("refuses offline with a Polish message and clears nothing", async () => {
+    installServer(draftWorkout());
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    await localStore.addPendingSync(queuedOp());
+
+    setOnline(false);
+    try {
+      await act(async () => {
+        await expect(result.current.resetLocalCache()).rejects.toThrow(
+          /Brak połączenia z internetem/,
+        );
+      });
+    } finally {
+      setOnline(true);
+    }
+
+    expect(result.current.workouts.length).toBe(1);
+    expect((await localStore.getAll("workouts")).length).toBe(1);
+    expect((await localStore.getPendingSyncOperations()).length).toBe(1);
+  });
+
+  it("flushes the queue first and refuses, naming the count, when the flush did not empty it", async () => {
+    installServer(draftWorkout());
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    await localStore.addPendingSync(queuedOp());
+    await localStore.addPendingSync(queuedOp());
+    // syncNow is a no-op here: the queue stays as it was.
+
+    await act(async () => {
+      await expect(result.current.resetLocalCache()).rejects.toThrow(/oczekujące: 2/);
+    });
+
+    expect(mockedSync.syncNow).toHaveBeenCalledWith({ retryFailed: true });
+    expect((await localStore.getPendingSyncOperations()).length).toBe(2);
+    expect((await localStore.getAll("workouts")).length).toBe(1);
+  });
+
+  it("resets and refetches once the flush emptied the queue", async () => {
+    installServer(draftWorkout());
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    await localStore.addPendingSync(queuedOp());
+    mockedSync.syncNow.mockImplementation(async () => {
+      await localStore.clear("pendingSync");
+    });
+
+    await act(async () => {
+      await result.current.resetLocalCache();
+    });
+
+    expect(await localStore.getPendingSyncOperations()).toEqual([]);
+    expect(result.current.workouts.map((w) => w.id)).toEqual(["w1"]);
+    // The fresh cache is stamped again, so the next load does not treat it as foreign.
+    expect(await localStore.getMetadata("ownerUserId")).toBe("u1");
+  });
+});
+
+describe("DataContext.skipPlanExercise queueing", () => {
+  const skipOps = () =>
+    mockedSync.queueOperation.mock.calls
+      .map(([op]) => op)
+      .filter((op) => String(op.endpoint).endsWith("/skip-plan-exercise"));
+  const skipped = (result: { current: ReturnType<typeof useData> }) =>
+    result.current.workouts.find((w) => w.id === "w1")?.skippedPlanExerciseIds;
+
+  it("queues the skip when offline instead of keeping it local only", async () => {
+    installServer(draftWorkout());
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+
+    setOnline(false);
+    try {
+      await act(async () => {
+        await result.current.skipPlanExercise("w1", "e1");
+      });
+    } finally {
+      setOnline(true);
+    }
+
+    expect(skipOps()).toEqual([
+      expect.objectContaining({
+        entity: "workout",
+        workoutId: "w1",
+        endpoint: "/api/workouts/w1/skip-plan-exercise",
+        method: "POST",
+        data: { exerciseId: "e1" },
+      }),
+    ]);
+    expect(skipped(result)).toEqual(["e1"]);
+  });
+
+  it("queues the skip on a network error instead of rolling it back", async () => {
+    installServer(draftWorkout(), (u, method) =>
+      method === "POST" && u.endsWith("/skip-plan-exercise")
+        ? Promise.reject(new TypeError("Failed to fetch"))
+        : undefined,
+    );
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+
+    await act(async () => {
+      await result.current.skipPlanExercise("w1", "e1");
+    });
+
+    expect(skipOps().length).toBe(1);
+    expect(skipped(result)).toEqual(["e1"]);
+  });
+
+  it("rolls the skip back when the server rejects it (response.ok is checked)", async () => {
+    installServer(draftWorkout(), (u, method) =>
+      method === "POST" && u.endsWith("/skip-plan-exercise")
+        ? Promise.resolve(makeRes(400, { success: false }))
+        : undefined,
+    );
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+
+    await act(async () => {
+      await result.current.skipPlanExercise("w1", "e1");
+    });
+
+    expect(skipOps()).toEqual([]);
+    expect(skipped(result)).toEqual([]);
+  });
+});
+
+describe("DataContext.createWorkout idempotency", () => {
+  it("sends the same clientId on the direct POST and on the queued fallback after a lost response", async () => {
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      // The request may have reached the server; the response never arrives.
+      if (isWorkoutPost(url, opts)) return Promise.reject(new TypeError("Request timed out"));
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+    const { result } = await renderData();
+
+    await act(async () => {
+      await result.current.createWorkout({ workoutName: "A" });
+    });
+
+    const postCall = mockedFetch.mock.calls.find(([url, opts]) => isWorkoutPost(url, opts));
+    const directBody = JSON.parse((postCall?.[1] as RequestInit).body as string);
+    const queued = mockedSync.queueOperation.mock.calls
+      .map(([op]) => op)
+      .find((op) => op.entity === "workout" && op.type === "create");
+
+    expect(directBody.clientId).toMatch(/^temp_workout_/);
+    expect(queued.data.clientTempId).toBe(directBody.clientId);
+  });
+});
+
+describe("DataContext item-level 404 (item deleted in the other client)", () => {
+  const serverWorkoutWithoutItem = draftWorkout({ items: [] });
+
+  // The item is gone on the server: item requests 404, the workout GET returns it without the item.
+  const installItemGone = () =>
+    installServer(serverWorkoutWithoutItem, (u, method) => {
+      if (method !== "GET" && (u.includes("/items/i1") || u.endsWith("/w1/exercises"))) {
+        return Promise.resolve(makeRes(404, { success: false }));
+      }
+      return undefined;
+    });
+
+  const renderWithLocalItem = async () => {
+    // Local cache still has the item; the initial refresh is skipped (offline).
+    await localStore.put("workouts", draftWorkout());
+    await localStore.put("exercises", squat);
+    setOnline(false);
+    let hook: Awaited<ReturnType<typeof renderData>>;
+    try {
+      hook = await renderData();
+    } finally {
+      setOnline(true);
+    }
+    expect(hook.result.current.workouts[0].items.length).toBe(1);
+    return hook;
+  };
+
+  const expectReconciledNotPurged = async (
+    result: { current: ReturnType<typeof useData> },
+    alertSpy: ReturnType<typeof vi.fn>,
+  ) => {
+    const workout = result.current.workouts.find((w) => w.id === "w1");
+    expect(workout).toBeTruthy();
+    expect(workout?.items).toEqual([]);
+    expect((await localStore.getAll("workouts")).length).toBe(1);
+    expect(alertSpy).not.toHaveBeenCalled();
+  };
+
+  it("updateWorkoutItem 404 reconciles the workout instead of purging it", async () => {
+    const alertSpy = vi.fn();
+    vi.stubGlobal("alert", alertSpy);
+    installItemGone();
+    const { result } = await renderWithLocalItem();
+
+    await act(async () => {
+      await result.current.updateWorkoutItem("w1", "i1", { notes: "x" });
+    });
+
+    await expectReconciledNotPurged(result, alertSpy);
+    vi.unstubAllGlobals();
+  });
+
+  it("removeExerciseFromWorkout 404 reconciles the workout instead of purging it", async () => {
+    const alertSpy = vi.fn();
+    vi.stubGlobal("alert", alertSpy);
+    installItemGone();
+    const { result } = await renderWithLocalItem();
+
+    await act(async () => {
+      await result.current.removeExerciseFromWorkout("w1", "i1");
+    });
+
+    await expectReconciledNotPurged(result, alertSpy);
+    vi.unstubAllGlobals();
+  });
+
+  it("addExerciseToWorkout 404 drops the optimistic item and keeps the workout", async () => {
+    const alertSpy = vi.fn();
+    vi.stubGlobal("alert", alertSpy);
+    installItemGone();
+    const { result } = await renderWithLocalItem();
+
+    await act(async () => {
+      await result.current.addExerciseToWorkout("w1", "e1");
+    });
+
+    await expectReconciledNotPurged(result, alertSpy);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("DataContext.getWorkout id mapping", () => {
+  it("resolves a temp workout id to the synced workout (the open workout screen keeps working)", async () => {
+    await localStore.addIdMappings({ temp_workout_1: "w1" });
+    installServer(draftWorkout());
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+
+    expect(result.current.getWorkout("temp_workout_1")?.id).toBe("w1");
+    expect(result.current.getWorkout("w1")?.id).toBe("w1");
+    expect(result.current.getWorkout("temp_workout_unknown")).toBeUndefined();
+  });
+});
+
+describe("DataContext server refresh vs a rejected workout create", () => {
+  it("keeps the offline workout (and keeps it active) while its create op is permanently failed", async () => {
+    await localStore.put("workouts", draftWorkout({ id: "temp_workout_1", items: [] }));
+    await localStore.setActiveWorkoutId("temp_workout_1");
+    await localStore.addPendingSync(
+      queuedOp({
+        entity: "workout",
+        endpoint: "/api/workouts",
+        data: { workoutName: "W", clientTempId: "temp_workout_1" },
+        permanentlyFailed: true,
+      }),
+    );
+    mockedFetch.mockImplementation((url: unknown) => {
+      const u = String(url);
+      if (u.endsWith("/api/workouts/active")) {
+        return Promise.resolve(makeRes(200, { data: { activeWorkoutId: null } }));
+      }
+      if (u.endsWith("/api/workouts")) {
+        return Promise.resolve(makeRes(200, { data: [draftWorkout({ id: "w-server" })] }));
+      }
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+
+    const { result } = await renderData();
+    await waitFor(() =>
+      expect(result.current.workouts.map((w) => w.id)).toEqual(["temp_workout_1", "w-server"]),
+    );
+
+    expect(result.current.activeWorkoutId).toBe("temp_workout_1");
+    expect((await localStore.getAll<{ id: string }>("workouts")).map((w) => w.id).sort()).toEqual([
+      "temp_workout_1",
+      "w-server",
+    ]);
+    expect(await localStore.getActiveWorkoutId()).toBe("temp_workout_1");
   });
 });
 

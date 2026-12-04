@@ -48,11 +48,30 @@ export async function authFetch(url: string, options: RequestInit = {}) {
     window.clearTimeout(timer);
   }
 
-  if (response.status === 401 && token) {
+  if (token && (await isSessionRejected(response))) {
     localStorage.removeItem("gymgate_token");
     window.location.reload();
     throw new Error("Sesja wygasła. Zaloguj się ponownie.");
   }
 
   return response;
+}
+
+/**
+ * True only when OUR API rejected the token: a 401 carrying the API's JSON
+ * error shape (`{ success: false, ... }`). A captive Wi-Fi portal or a proxy
+ * can answer 401/403 or an HTML page - that must never end the session.
+ */
+export async function isSessionRejected(response: Response): Promise<boolean> {
+  if (response.status !== 401) return false;
+  try {
+    const body: unknown = await response.clone().json();
+    return (
+      !!body &&
+      typeof body === "object" &&
+      (body as { success?: unknown }).success === false
+    );
+  } catch {
+    return false;
+  }
 }

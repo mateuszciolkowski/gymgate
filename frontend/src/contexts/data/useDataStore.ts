@@ -404,9 +404,15 @@ export function useDataStore() {
         localStore.getWorkoutWriteEpoch() !== workoutEpochBefore ||
         (await hasPendingWorkoutMutationsNow());
 
+      // Workouts whose create the server rejected exist only locally - a
+      // refresh must keep them (and keep one of them active).
+      const localOnlyWorkouts = workoutDataIsStale
+        ? []
+        : await localStore.getWorkoutsWithFailedCreate<Workout>();
+
       if (workoutsRes?.ok && !workoutDataIsStale) {
         const data = await workoutsRes.json();
-        const newWorkouts = data.data || [];
+        const newWorkouts = [...localOnlyWorkouts, ...(data.data || [])];
         setWorkouts(newWorkouts);
         persistenceJobs.push(
           (async () => {
@@ -429,8 +435,14 @@ export function useDataStore() {
       if (activeRes?.ok && !workoutDataIsStale) {
         const data = await activeRes.json();
         const id = data.data?.activeWorkoutId || null;
-        setActiveWorkoutId(id);
-        persistenceJobs.push(localStore.setActiveWorkoutId(id));
+        const localActiveId =
+          !id && localOnlyWorkouts.length > 0
+            ? await localStore.getActiveWorkoutId()
+            : null;
+        if (!localOnlyWorkouts.some((workout) => workout.id === localActiveId)) {
+          setActiveWorkoutId(id);
+          persistenceJobs.push(localStore.setActiveWorkoutId(id));
+        }
       }
 
       if (statsRes?.ok) {

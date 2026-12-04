@@ -39,11 +39,16 @@ export function useWorkoutActions(store: DataStore) {
       }
 
       const run = async (): Promise<Workout> => {
+        // Generated up front and sent as `clientId` on the direct call AND on
+        // the queued fallback: if the request reached the server but the
+        // response was lost (timeout), the replay is deduplicated instead of
+        // creating a second workout.
+        const tempWorkoutId = `temp_workout_${Date.now()}`;
         try {
           const response = await authFetch(`${API_BASE}/api/workouts`, {
             method: "POST",
             headers: getAuthHeaders(),
-            body: JSON.stringify(data),
+            body: JSON.stringify({ ...data, clientId: tempWorkoutId }),
           });
 
           if (!response.ok) {
@@ -67,7 +72,6 @@ export function useWorkoutActions(store: DataStore) {
         } catch (error) {
           if (!isOfflineError(error)) throw error;
 
-          const tempWorkoutId = `temp_workout_${Date.now()}`;
           const nowIso = new Date().toISOString();
           const tempWorkout: Workout = {
             id: tempWorkoutId,
@@ -270,9 +274,14 @@ export function useWorkoutActions(store: DataStore) {
     ],
   );
 
+  // Falls back to the id mapping: once an offline-created workout is synced
+  // its temp id is replaced by the server id, but callers (e.g. the open
+  // workout screen) may still hold the temp id.
   const getWorkout = useCallback(
-    (id: string) => workoutsRef.current.find((w) => w.id === id),
-    [workoutsRef],
+    (id: string) =>
+      workoutsRef.current.find((w) => w.id === id) ??
+      workoutsRef.current.find((w) => w.id === getRealId(id)),
+    [getRealId, workoutsRef],
   );
 
   const completeWorkout = useCallback(
@@ -306,34 +315,58 @@ export function useWorkoutActions(store: DataStore) {
         }
       }
 
-      if (!realWorkoutId.startsWith("temp_") && navigator.onLine) {
-        try {
-          await authFetch(`${API_BASE}/api/workouts/${realWorkoutId}/skip-plan-exercise`, {
+      // Same queue path as the other workout mutations: offline, on a temp
+      // workout or behind earlier queued changes the skip is replayed by the
+      // SyncManager (which resolves the temp workout id) instead of being lost.
+      const queueSkip = () =>
+        queueSyncOperation({
+          type: "update",
+          entity: "workout",
+          workoutId: realWorkoutId,
+          endpoint: `/api/workouts/${realWorkoutId}/skip-plan-exercise`,
+          method: "POST",
+          data: { exerciseId },
+        });
+
+      if (await mustQueue(realWorkoutId)) {
+        await queueSkip();
+        return;
+      }
+
+      try {
+        const response = await authFetch(
+          `${API_BASE}/api/workouts/${realWorkoutId}/skip-plan-exercise`,
+          {
             method: "POST",
             headers: getAuthHeaders(),
             body: JSON.stringify({ exerciseId }),
-          });
-        } catch {
-          // Cofamy WYŁĄCZNIE to, co dodała ta operacja (jedno exerciseId).
-          // Przywrócenie całego snapshotu `previousWorkout` skasowałoby
-          // zmiany zrobione w międzyczasie (np. równolegle pominięte inne
-          // ćwiczenie albo dodaną serię) — starszy rollback nigdy nie może
-          // nadpisać nowszych danych użytkownika.
-          if (previousWorkout && !alreadySkipped) {
-            const rolledBackWorkout = applyWorkoutUpdate(workoutId, (w) => ({
-              ...w,
-              skippedPlanExerciseIds: (w.skippedPlanExerciseIds ?? []).filter(
-                (skippedId) => skippedId !== exerciseId,
-              ),
-            }));
-            if (rolledBackWorkout) {
-              await localStore.put("workouts", rolledBackWorkout);
-            }
+          },
+        );
+        if (!response.ok) throw new Error("Błąd pomijania ćwiczenia z planu");
+      } catch (error) {
+        if (isOfflineError(error)) {
+          await queueSkip();
+          return;
+        }
+        // Cofamy WYŁĄCZNIE to, co dodała ta operacja (jedno exerciseId).
+        // Przywrócenie całego snapshotu `previousWorkout` skasowałoby
+        // zmiany zrobione w międzyczasie (np. równolegle pominięte inne
+        // ćwiczenie albo dodaną serię) — starszy rollback nigdy nie może
+        // nadpisać nowszych danych użytkownika.
+        if (previousWorkout && !alreadySkipped) {
+          const rolledBackWorkout = applyWorkoutUpdate(workoutId, (w) => ({
+            ...w,
+            skippedPlanExerciseIds: (w.skippedPlanExerciseIds ?? []).filter(
+              (skippedId) => skippedId !== exerciseId,
+            ),
+          }));
+          if (rolledBackWorkout) {
+            await localStore.put("workouts", rolledBackWorkout);
           }
         }
       }
     },
-    [applyWorkoutUpdate, getRealId, workoutsRef],
+    [applyWorkoutUpdate, getRealId, isOfflineError, mustQueue, queueSyncOperation, workoutsRef],
   );
 
   return useMemo(
