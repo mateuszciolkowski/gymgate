@@ -275,3 +275,104 @@ describe("session", () => {
     expect(session.getState().status).toBe("signedOut");
   });
 });
+
+describe("account self-service", () => {
+  it("changePassword sends this login's refresh token and replaces the access token; the refresh token stays", async () => {
+    const { session, store, calls } = setup((url) => {
+      if (url.endsWith("/login")) return json(200, auth("u1"));
+      if (url.endsWith("/change-password")) return json(200, { success: true, data: { token: "acc-new" } });
+      return json(200, { success: true, data: "ok" });
+    });
+    await session.login("a", "b");
+    await session.changePassword("old-pw", "new-pw");
+    expect(calls.at(-1)).toEqual({ url: "/api/auth/change-password", auth: "Bearer acc1", body: { currentPassword: "old-pw", newPassword: "new-pw", refreshToken: "ref1" } });
+    expect(store.data.get("gymgate.accessToken")).toBe("acc-new");
+    expect(store.data.get("gymgate.refreshToken")).toBe("ref1");
+    await session.api.get("/api/x");
+    expect(calls.at(-1)!.auth).toBe("Bearer acc-new");
+    expect(calls.some((c) => c.url.endsWith("/refresh"))).toBe(false);
+    expect(session.getState().status).toBe("active");
+  });
+
+  it("changePassword with a wrong current password (403) keeps the session and its tokens", async () => {
+    const { session, store, calls } = setup((url) => (url.endsWith("/login") ? json(200, auth("u1")) : json(403, { success: false, error: "Nieprawidłowe hasło" })));
+    await session.login("a", "b");
+    await expect(session.changePassword("bad", "new-pw")).rejects.toMatchObject({ status: 403, message: "Nieprawidłowe hasło" });
+    expect(session.getState().status).toBe("active");
+    expect(store.data.get("gymgate.accessToken")).toBe("acc1");
+    expect(store.data.get("gymgate.refreshToken")).toBe("ref1");
+    expect(calls.some((c) => c.url.endsWith("/refresh"))).toBe(false);
+  });
+
+  it("changePassword answered after a logout does not store its token (session generation)", async () => {
+    let answer!: (r: Response) => void;
+    const { session, store } = setup((url) => {
+      if (url.endsWith("/login")) return json(200, auth("u1"));
+      if (url.endsWith("/change-password")) return new Promise<Response>((resolve) => (answer = resolve));
+      return json(200, { success: true, data: null });
+    });
+    await session.login("a", "b");
+    const pending = session.changePassword("old-pw", "new-pw").catch((e: unknown) => e);
+    await new Promise((r) => setTimeout(r, 0));
+    await session.logout();
+    answer(json(200, { success: true, data: { token: "acc-new" } }));
+    expect(await pending).toBeInstanceOf(ReauthRequiredError);
+    expect(store.data.has("gymgate.accessToken")).toBe(false);
+    expect(session.getState().status).toBe("signedOut");
+  });
+
+  it("a password changed on another device: 401 on the token and on the refresh -> reauthRequired, data stays", async () => {
+    let changedElsewhere = false;
+    const { session, dbs } = setup((url) => {
+      if (url.endsWith("/login")) return json(200, auth("u1"));
+      return changedElsewhere ? json(401, { success: false, error: "Sesja wygasła. Zaloguj się ponownie." }) : json(200, { success: true, data: "ok" });
+    });
+    await session.login("a", "b");
+    changedElsewhere = true;
+    await expect(session.api.get("/api/sync/pull")).rejects.toBeInstanceOf(ReauthRequiredError);
+    await expect(session.changePassword("x", "yyyyyy")).rejects.toBeInstanceOf(ReauthRequiredError);
+    expect(session.getState()).toMatchObject({ status: "reauthRequired", user: { id: "u1" } });
+    expect(dbs.has("u1")).toBe(true);
+  });
+
+  it("updateProfile PATCHes /me and updates the local profile row and the session user at once", async () => {
+    const { session, calls } = setup((url, init) => {
+      if (url.endsWith("/login")) return json(200, auth("u1"));
+      return json(200, { success: true, data: { ...user("u1"), ...JSON.parse(init.body as string), updatedAt: "2026-12-04T10:00:00.000Z" } });
+    });
+    const db = await session.login("a", "b");
+    db.update(profile).set({ activeWorkoutId: "w-local" }).run();
+    let notified = 0;
+    session.subscribe(() => notified++);
+    await session.updateProfile({ firstName: "Jan", lastName: "Nowak", phone: null });
+    expect(calls.at(-1)).toMatchObject({ url: "/api/auth/me", auth: "Bearer acc1", body: { firstName: "Jan", lastName: "Nowak", phone: null } });
+    expect(getProfile(db)).toMatchObject({ id: "u1", firstName: "Jan", lastName: "Nowak", phone: null, activeWorkoutId: "w-local" });
+    expect(session.getState().user).toMatchObject({ firstName: "Jan", lastName: "Nowak", email: "u1@t.pl" });
+    expect(notified).toBe(1);
+  });
+
+  it("reloadUser follows a profile row changed by a pull (confirmed new e-mail) and is silent otherwise", async () => {
+    const { session } = setup(() => json(200, auth("u1")));
+    const db = await session.login("a", "b");
+    let notified = 0;
+    session.subscribe(() => notified++);
+    session.reloadUser();
+    expect(notified).toBe(0);
+    db.update(profile).set({ email: "nowy@t.pl" }).run();
+    session.reloadUser();
+    expect(session.getState().user?.email).toBe("nowy@t.pl");
+    expect(notified).toBe(1);
+  });
+
+  it("forgotPassword is a public call (no token, also signed out)", async () => {
+    const { session, calls } = setup(() => json(200, { success: true, data: null }));
+    await session.forgotPassword("ktos@t.pl");
+    expect(calls).toEqual([{ url: "/api/auth/forgot-password", auth: undefined, body: { email: "ktos@t.pl" } }]);
+  });
+
+  it("register sends the accepted terms version", async () => {
+    const { session, calls } = setup(() => json(201, auth("u1")));
+    await session.register({ email: "a@t.pl", password: "secret1", firstName: "Jan", lastName: "Nowak", termsVersion: "1.0" });
+    expect(calls[0]!.body).toMatchObject({ termsVersion: "1.0", deviceId: "dev-1" });
+  });
+});
