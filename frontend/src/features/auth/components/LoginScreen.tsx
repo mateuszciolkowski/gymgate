@@ -3,6 +3,7 @@ import { useState } from "react";
 interface LoginScreenProps {
   onLogin: (email: string, password: string) => Promise<void>;
   onSwitchToRegister: () => void;
+  onForgotPassword: () => void;
 }
 
 const fieldStyle: React.CSSProperties = {
@@ -17,7 +18,7 @@ const fieldStyle: React.CSSProperties = {
   fontFamily: "'DM Sans', sans-serif",
 };
 
-export function LoginScreen({ onLogin, onSwitchToRegister }: LoginScreenProps) {
+export function LoginScreen({ onLogin, onSwitchToRegister, onForgotPassword }: LoginScreenProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -121,6 +122,17 @@ export function LoginScreen({ onLogin, onSwitchToRegister }: LoginScreenProps) {
             {loading ? "Logowanie..." : "Zaloguj się"}
           </button>
         </form>
+
+        <p className="text-center text-[13px] mt-4">
+          <button
+            type="button"
+            onClick={onForgotPassword}
+            className="font-bold border-none bg-transparent cursor-pointer"
+            style={{ color: "var(--gg-a2)" }}
+          >
+            Nie pamiętasz hasła?
+          </button>
+        </p>
 
         <p className="text-center text-[13px] mt-6" style={{ color: "var(--gg-text-muted)" }}>
           Nie masz konta?{" "}

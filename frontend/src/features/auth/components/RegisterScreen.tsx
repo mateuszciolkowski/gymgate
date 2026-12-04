@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PRIVACY_URL, TERMS_URL, TERMS_VERSION } from "@/constants";
 
 interface RegisterScreenProps {
   onRegister: (data: {
@@ -7,6 +8,7 @@ interface RegisterScreenProps {
     firstName: string;
     lastName: string;
     phone?: string;
+    termsVersion?: string;
   }) => Promise<void>;
   onSwitchToLogin: () => void;
 }
@@ -30,6 +32,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -45,10 +48,21 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
       setError("Hasło musi mieć minimum 6 znaków");
       return;
     }
+    if (!termsAccepted) {
+      setError("Aby założyć konto, zaakceptuj Regulamin i Politykę prywatności");
+      return;
+    }
 
     setLoading(true);
     try {
-      await onRegister({ email, password, firstName, lastName, phone: phone || undefined });
+      await onRegister({
+        email,
+        password,
+        firstName,
+        lastName,
+        phone: phone || undefined,
+        termsVersion: TERMS_VERSION,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Błąd rejestracji");
       setLoading(false);
@@ -183,6 +197,28 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
               style={fieldStyle}
             />
           </div>
+
+          <label className="flex items-start gap-2.5 text-[13px] mt-1" style={{ color: "var(--gg-text-muted)" }}>
+            <input
+              type="checkbox"
+              checked={termsAccepted}
+              onChange={(e) => setTermsAccepted(e.target.checked)}
+              required
+              disabled={loading}
+              className="mt-0.5 flex-shrink-0"
+              style={{ width: 18, height: 18, accentColor: "var(--gg-a1)" }}
+            />
+            <span>
+              Akceptuję{" "}
+              <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="font-bold" style={{ color: "var(--gg-a2)" }}>
+                Regulamin
+              </a>{" "}
+              i{" "}
+              <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="font-bold" style={{ color: "var(--gg-a2)" }}>
+                Politykę prywatności
+              </a>
+            </span>
+          </label>
 
           <button
             type="submit"
