@@ -4,13 +4,18 @@ import { API_BASE } from "@/config/api";
 import { localStore } from "@/utils/localStore";
 import { syncManager } from "@/utils/syncManager";
 import { FETCH_TIMEOUT_MS, isSessionRejected } from "@/utils/auth";
+import {
+  accountRequest,
+  changePassword as requestPasswordChange,
+  renewSession,
+} from "@/utils/account";
 
 interface User {
   id: string;
   email: string;
   firstName: string;
   lastName: string;
-  phone?: string;
+  phone?: string | null;
   isAdmin: boolean;
 }
 
@@ -24,8 +29,16 @@ interface AuthContextType {
     firstName: string;
     lastName: string;
     phone?: string;
+    termsVersion?: string;
   }) => Promise<void>;
-  logout: () => Promise<void>;
+  /** `skipUnsyncedPrompt`: log out without asking about unsynced changes (account deleted). */
+  logout: (options?: { skipUnsyncedPrompt?: boolean }) => Promise<void>;
+  /** Re-reads the user from the server (after a profile or e-mail change). */
+  refreshUser: () => Promise<void>;
+  /** Changes the password; this session continues on the token the server returns. */
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  /** Deletes the account on the server, then wipes local data and logs out. */
+  deleteAccount: (password: string) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -119,6 +132,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setToken(savedToken);
             setUser(result.data);
             localStorage.setItem(USER_KEY, JSON.stringify(result.data));
+            // Keep an active user's session from expiring (throttled, never throws).
+            void renewSession().then((renewed) => {
+              if (renewed) setToken(renewed);
+            });
           } else if (await isSessionRejected(response)) {
             // Only an explicit rejection of the token by our API logs the user
             // out. A 403, an HTML page from a captive portal or a 5xx from a
@@ -167,6 +184,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     firstName: string;
     lastName: string;
     phone?: string;
+    termsVersion?: string;
   }) => {
     const { token, user } = await postAuth(
       "/auth/register",
@@ -181,10 +199,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(user);
   };
 
-  const logout = async () => {
-    const pending = (
-      await localStore.getPendingSyncOperations().catch(() => [])
-    ).length;
+  const logout = async (options?: { skipUnsyncedPrompt?: boolean }) => {
+    const pending = options?.skipUnsyncedPrompt
+      ? 0
+      : (await localStore.getPendingSyncOperations().catch(() => [])).length;
     if (
       pending > 0 &&
       !window.confirm(
@@ -206,9 +224,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
+  const refreshUser = async () => {
+    try {
+      const fresh = await accountRequest<User>("/me", "GET");
+      localStorage.setItem(USER_KEY, JSON.stringify(fresh));
+      setUser(fresh);
+    } catch {
+      // The change itself succeeded; the next session check picks it up.
+    }
+  };
+
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    setToken(await requestPasswordChange(currentPassword, newPassword));
+  };
+
+  const deleteAccount = async (password: string) => {
+    await accountRequest("/account", "DELETE", { password });
+    // Nothing is left on the server to sync to, so the unsynced-changes prompt is skipped.
+    await logout({ skipUnsyncedPrompt: true });
+  };
+
   return (
     <AuthContext.Provider
-      value={{ user, token, login, register, logout, isLoading }}
+      value={{
+        user,
+        token,
+        login,
+        register,
+        logout,
+        refreshUser,
+        changePassword,
+        deleteAccount,
+        isLoading,
+      }}
     >
       {children}
     </AuthContext.Provider>
