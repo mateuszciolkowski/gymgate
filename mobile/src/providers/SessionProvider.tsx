@@ -1,5 +1,6 @@
 import { randomUUID } from "expo-crypto";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { AppState } from "react-native";
 import { closeAppDb, deleteAppDb, openAppDb } from "@/db/open";
 import { createSession, type AccountSwitchOptions, type Session, type SessionState } from "@/session";
 import { secureStore } from "@/session/secureStore";
@@ -9,6 +10,9 @@ interface SessionContextValue {
   state: SessionState;
   /** False until the stored session was read (no network involved). */
   ready: boolean;
+  /** Reading the stored session threw; `ready` stays false. Retried on app foreground and by `retryRestore`. */
+  restoreFailed: boolean;
+  retryRestore: () => void;
   login: Session["login"];
   register: Session["register"];
   logout: Session["logout"];
@@ -23,17 +27,34 @@ export function SessionProvider({ children, session: injected }: { children: Rea
   );
   const state = useSyncExternalStore(session.subscribe, session.getState);
   const [ready, setReady] = useState(false);
+  const [restoreFailed, setRestoreFailed] = useState(false);
 
-  useEffect(() => {
-    void session.restore().finally(() => setReady(true));
+  // A failed read (Keychain locked, database open/migration error) is not "signed out": stay not ready and retry.
+  const restore = useCallback(() => {
+    session.restore().then(
+      () => {
+        setRestoreFailed(false);
+        setReady(true);
+      },
+      (error: unknown) => {
+        console.warn("session restore failed:", error);
+        setRestoreFailed(true);
+      },
+    );
   }, [session]);
+  useEffect(restore, [restore]);
+  useEffect(() => {
+    if (!restoreFailed) return;
+    const sub = AppState.addEventListener("change", (s) => s === "active" && restore());
+    return () => sub.remove();
+  }, [restoreFailed, restore]);
 
   // Leaving an account (switch or "keep my data" logout) closes its file handle; the data stays on disk.
   const login = useCallback<Session["login"]>(
     async (email: string, password: string, o?: AccountSwitchOptions) => {
-      const previous = session.getState().user?.id;
+      const previous = session.getUserId();
       const db = await session.login(email, password, o);
-      const now = session.getState().user?.id;
+      const now = session.getUserId();
       if (previous && previous !== now) closeAppDb(previous);
       return db;
     },
@@ -41,7 +62,7 @@ export function SessionProvider({ children, session: injected }: { children: Rea
   );
   const logout = useCallback<Session["logout"]>(
     async (o) => {
-      const userId = session.getState().user?.id;
+      const userId = session.getUserId();
       await session.logout(o);
       if (userId) closeAppDb(userId);
     },
@@ -49,8 +70,8 @@ export function SessionProvider({ children, session: injected }: { children: Rea
   );
 
   const value = useMemo(
-    () => ({ session, state, ready, login, register: session.register, logout }),
-    [session, state, ready, login, logout],
+    () => ({ session, state, ready, restoreFailed, retryRestore: restore, login, register: session.register, logout }),
+    [session, state, ready, restoreFailed, restore, login, logout],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

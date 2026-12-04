@@ -1,5 +1,6 @@
 import { HttpError, NetworkError, ReauthRequiredError } from "../api/errors";
-import { createWorkout, saveProfile } from "../db/repositories";
+import { createWorkout, getProfile } from "../db/repositories";
+import { profile } from "../db/schema";
 import { openNodeDb, testCtx } from "../db/testing";
 import type { Db } from "../db/types";
 import { createSession, PendingChangesError, type KeyValueStore } from "./session";
@@ -100,8 +101,8 @@ describe("session", () => {
   it("restore() opens the local data without the network and reports reauthRequired after a refused refresh", async () => {
     const { session, store, dbs, calls } = setup((url) => (url.endsWith("/login") ? json(200, auth("u1")) : json(401, { success: false, error: "x" })));
     await session.login("a", "b");
-    saveProfile(dbs.get("u1")!, user("u1"));
-    const again = createSession({ baseUrl: "http://x.test", store, openDb: (id) => dbs.get(id)!, deleteDb: () => undefined, newId: () => "n", fetchImpl: (() => { throw new Error("offline"); }) as never });
+    expect(getProfile(dbs.get("u1")!)).toMatchObject({ id: "u1", email: "u1@t.pl" }); // saved by login, not only by pull
+    const again =createSession({ baseUrl: "http://x.test", store, openDb: (id) => dbs.get(id)!, deleteDb: () => undefined, newId: () => "n", fetchImpl: (() => { throw new Error("offline"); }) as never });
     expect(await again.restore()).toMatchObject({ status: "active", user: { id: "u1" } });
     expect(calls).toHaveLength(1);
     await expect(again.api.get("/x")).rejects.toThrow(); // lazy refresh fails offline: still active
@@ -111,6 +112,95 @@ describe("session", () => {
     await expect(refused.api.get("/x")).rejects.toBeInstanceOf(ReauthRequiredError);
     const afterRestart = createSession({ baseUrl: "http://x.test", store, openDb: (id) => dbs.get(id)!, deleteDb: () => undefined, newId: () => "n" });
     expect((await afterRestart.restore()).status).toBe("reauthRequired");
+  });
+
+  it("restore() without a profile row (build that was killed before the first pull) still opens the account", async () => {
+    const { session, store, dbs } = setup(() => json(200, auth("u1")));
+    await session.login("a", "b");
+    dbs.get("u1")!.delete(profile).run();
+    const again = createSession({ baseUrl: "http://x.test", store, openDb: (id) => dbs.get(id)!, deleteDb: () => undefined, newId: () => "n" });
+    expect(await again.restore()).toEqual({ status: "active", user: null });
+    expect(again.getUserId()).toBe("u1");
+    expect(again.getDb()).toBe(dbs.get("u1"));
+  });
+
+  it("login keeps a local, still unsent active-workout pointer", async () => {
+    const { session, dbs } = setup(() => json(200, { ...auth("u1"), data: { ...auth("u1").data, user: { ...user("u1"), activeWorkoutId: "server-w" } } }));
+    const db = await session.login("a", "b");
+    const w = createWorkout(testCtx(db, "u1"));
+    await session.logout({ pendingChanges: "keep" });
+    await session.login("a", "b");
+    expect(getProfile(dbs.get("u1")!)?.activeWorkoutId).toBe(w.id);
+  });
+
+  it("logout with discard and account deletion sign out before the database is deleted", async () => {
+    const seen: string[] = [];
+    const store = memoryStore();
+    const db = openNodeDb();
+    const session = createSession({
+      baseUrl: "http://x.test",
+      store,
+      fetchImpl: (async (url: string) => (url.endsWith("/login") ? json(200, auth("u1")) : json(200, { success: true, data: null }))) as never,
+      openDb: () => db,
+      deleteDb: () => void seen.push(`${session.getState().status}:${String(session.getDb())}`),
+      newId: () => "n",
+    });
+    await session.login("a", "b");
+    createWorkout(testCtx(db, "u1"));
+    await session.logout({ pendingChanges: "discard" });
+    await session.login("a", "b");
+    await session.deleteAccount("pw");
+    expect(seen).toEqual(["signedOut:null", "signedOut:null"]);
+    expect(store.data.has("gymgate.userId")).toBe(false);
+  });
+
+  /** Account u1 whose access token is refused and whose refresh hangs until `release()`. */
+  function hangingRefresh() {
+    let who = "u1";
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((r) => (release = r));
+    const ctx = setup(async (url) => {
+      if (url.endsWith("/login")) return json(200, who === "u1" ? auth("u1") : auth(who, 3));
+      if (url.endsWith("/refresh")) {
+        await gate;
+        return json(200, auth("u1", 2));
+      }
+      if (url.endsWith("/logout")) return json(200, { success: true, data: null });
+      return json(401, { success: false, error: "expired" });
+    });
+    const refreshStarted = async () => {
+      while (!ctx.calls.some((c) => c.url.endsWith("/refresh"))) await new Promise((r) => setTimeout(r, 0));
+    };
+    return { ...ctx, release: () => release(), refreshStarted, switchTo: (id: string) => (who = id) };
+  }
+
+  it("a token refresh that finishes after logout does not store tokens again", async () => {
+    const { session, store, release, refreshStarted } = hangingRefresh();
+    await session.login("a", "b");
+    const request = session.api.get("/api/x");
+    await refreshStarted();
+    await session.logout();
+    release();
+    await expect(request).rejects.toBeInstanceOf(ReauthRequiredError);
+    expect(store.data.has("gymgate.accessToken")).toBe(false);
+    expect(store.data.has("gymgate.refreshToken")).toBe(false);
+    expect(session.getState().status).toBe("signedOut");
+  });
+
+  it("a request of account A is not retried after a switch to account B and leaves B's tokens alone", async () => {
+    const { session, store, calls, release, refreshStarted, switchTo } = hangingRefresh();
+    await session.login("a", "b");
+    const request = session.api.post("/api/sync/push", { ops: ["A"] });
+    await refreshStarted();
+    await session.logout();
+    switchTo("u2");
+    await session.login("c", "d");
+    release();
+    await expect(request).rejects.toBeInstanceOf(ReauthRequiredError);
+    expect(calls.filter((c) => c.url === "/api/sync/push").map((c) => c.auth)).toEqual(["Bearer acc1"]);
+    expect(store.data.get("gymgate.refreshToken")).toBe("ref3");
+    expect(store.data.get("gymgate.accessToken")).toBe("acc3");
+    expect(session.getState()).toMatchObject({ status: "active", user: { id: "u2" } });
   });
 
   it("re-login to the same account resumes; another account with unsent changes needs an explicit decision", async () => {

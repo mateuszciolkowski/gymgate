@@ -21,9 +21,11 @@ export function DbProvider({ children, value }: { children: ReactNode; value?: D
   const { session, state } = useSession();
   const own = useMemo<DbValue | null>(() => {
     const db = session.getDb();
-    const userId = state.user?.id;
+    // The stored account id, not `state.user`: the profile row can be missing (app killed before the first pull).
+    const userId = session.getUserId();
     // `state` is the dependency on purpose: the session replaces it whenever the database handle changes.
     return db && userId ? { db, userId, newId: randomUUID, subscribe: onDbChange } : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, state]);
   return <DbContext.Provider value={value ?? own}>{children}</DbContext.Provider>;
 }

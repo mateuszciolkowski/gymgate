@@ -11,6 +11,9 @@ import { useTheme } from "@/theme";
 import { chooseLogout, showAlert } from "@/ui";
 import { NavShell } from "@/ui/navigation/NavShell";
 
+// expo-router: a crashing screen of the signed-in app shows a retry state; session and providers above stay mounted.
+export { ErrorScreen as ErrorBoundary } from "@/ui";
+
 // Bar, drawer and banners sit above the stack so they stay on every screen (D-09).
 export default function AppLayout() {
   const { state } = useSession();
