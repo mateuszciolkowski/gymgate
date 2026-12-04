@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { AuthField, AuthLayout, ErrorBanner, SubmitButton, SwitchFooter } from "./AuthParts";
+import { AuthField, AuthLayout, ErrorBanner, ForgotLink, SubmitButton, SwitchFooter } from "./AuthParts";
 import { validateLogin, type LoginField } from "./validation";
 
 export interface LoginScreenProps {
   /** Resolves on success; rejects with an Error whose message is shown above the form. Wired by the session layer. */
   onSubmit: (email: string, password: string) => Promise<void>;
   onSwitchToRegister: () => void;
+  onForgotPassword: () => void;
 }
 
-export function LoginScreen({ onSubmit, onSwitchToRegister }: LoginScreenProps) {
+export function LoginScreen({ onSubmit, onSwitchToRegister, onForgotPassword }: LoginScreenProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Partial<Record<LoginField, string>>>({});
@@ -61,6 +62,7 @@ export function LoginScreen({ onSubmit, onSwitchToRegister }: LoginScreenProps) 
           textContentType="password"
           onSubmitEditing={() => void submit()}
         />
+        <ForgotLink onPress={onForgotPassword} />
         <SubmitButton testID="login-submit" label={loading ? "Logowanie..." : "Zaloguj się"} loading={loading} onPress={() => void submit()} />
       </View>
       <SwitchFooter testID="login-to-register" text="Nie masz konta?" link="Zarejestruj się" onPress={onSwitchToRegister} />

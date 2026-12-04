@@ -87,10 +87,14 @@ export function createSession(opts: SessionOptions) {
 
   /** `gen`: the session these tokens belong to. A logout or another login in the meantime drops them. */
   async function saveTokens(data: AuthData, gen: number): Promise<void> {
-    sameSession(gen);
-    accessToken = data.accessToken;
-    await store.set(KEYS.access, data.accessToken);
+    await saveAccessToken(data.accessToken, gen);
     if (gen === generation) await store.set(KEYS.refresh, data.refreshToken);
+  }
+
+  async function saveAccessToken(token: string, gen: number): Promise<void> {
+    sameSession(gen);
+    accessToken = token;
+    await store.set(KEYS.access, token);
   }
 
   async function reauthRequired(): Promise<never> {
@@ -187,6 +191,14 @@ export function createSession(opts: SessionOptions) {
     }
   }
 
+  /** Copies the profile row into the session state when name, phone or e-mail differ (profile edit, pull). */
+  function reloadUser(): void {
+    const p = db && state.status !== "signedOut" ? getProfile(db) : null;
+    const u = state.user;
+    if (!p || (u && u.email === p.email && u.firstName === p.firstName && u.lastName === p.lastName && u.phone === p.phone)) return;
+    set({ ...state, user: { ...u, ...p } });
+  }
+
   const authBody = (extra: object) => deviceId().then((id) => ({ ...extra, deviceId: id }));
 
   return {
@@ -226,7 +238,7 @@ export function createSession(opts: SessionOptions) {
       return enter(res.data, o);
     },
 
-    async register(input: { email: string; password: string; firstName: string; lastName: string; phone?: string }, o: AccountSwitchOptions = {}): Promise<Db> {
+    async register(input: { email: string; password: string; firstName: string; lastName: string; phone?: string; termsVersion?: string }, o: AccountSwitchOptions = {}): Promise<Db> {
       const res = await client.post<{ data: AuthData }>("/api/auth/mobile/register", await authBody(input), { auth: false });
       return enter(res.data, o);
     },
@@ -252,6 +264,39 @@ export function createSession(opts: SessionOptions) {
       leaveSession();
       await signOut(leaving, true);
     },
+    /** Public and always 200, whether or not the address has an account. The link opens a web page (no deep link). */
+    async forgotPassword(email: string): Promise<void> {
+      await client.post("/api/auth/forgot-password", { email }, { auth: false });
+    },
+    /**
+     * Sends this login's refresh token, so the server keeps it and logs out every other session; the returned
+     * 1-hour access token replaces the stored one. A wrong current password is 403 and leaves the session as it is.
+     */
+    async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+      const gen = generation;
+      await refreshing?.catch(() => undefined); // a rotation in flight must finish before the token is read
+      sameSession(gen);
+      if (state.status !== "active") throw new ReauthRequiredError();
+      const refreshToken = await store.get(KEYS.refresh);
+      if (!refreshToken) return reauthRequired(); // without it the server would log this device out too
+      const res = await request<{ data: { token: string } }>("/api/auth/change-password", { method: "POST", body: { currentPassword, newPassword, refreshToken } });
+      await saveAccessToken(res.data.token, gen);
+    },
+    /** Nothing changes until the link mailed to the new address is opened; the new e-mail then arrives through pull. */
+    async changeEmail(password: string, newEmail: string): Promise<void> {
+      await request("/api/auth/change-email", { method: "POST", body: { password, newEmail } });
+    },
+    /** Online only (no outbox). The local profile row follows the response at once; other devices get it through pull. */
+    async updateProfile(input: { firstName: string; lastName: string; phone: string | null }): Promise<void> {
+      const gen = generation;
+      const res = await request<{ data: SessionUser }>("/api/auth/me", { method: "PATCH", body: input });
+      sameSession(gen);
+      const u = res.data;
+      // `activeWorkoutId` stays local, as at login.
+      if (db) saveProfile(db, { id: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, phone: u.phone ?? null, isAdmin: !!u.isAdmin });
+      reloadUser();
+    },
+    reloadUser,
   };
 }
 

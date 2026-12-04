@@ -1,19 +1,20 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { Alert, Text } from "react-native";
+import { Alert, Linking, Text } from "react-native";
 import { HttpError, NetworkError, ReauthRequiredError } from "@/api/errors";
 import { PendingChangesError } from "@/session";
 import { useTheme } from "@/theme";
 import { renderThemed } from "@/ui/testUtils";
 import { DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
-import { SettingsScreen } from "./SettingsScreen";
+import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "./AccountModals";
+import { ACCOUNT_OFFLINE, SettingsScreen } from "./SettingsScreen";
 import { THEME_OPTIONS } from "./themeOptions";
 
 const mockSession = {
   state: { status: "active", user: { id: "u1", firstName: "Jan", lastName: "Kowalski", email: "jan@x.pl" } },
   logout: jest.fn(),
-  session: { deleteAccount: jest.fn() },
+  session: { deleteAccount: jest.fn(), updateProfile: jest.fn(), changePassword: jest.fn(), changeEmail: jest.fn() },
 };
-const mockSync = { engine: null as unknown, state: { pending: 0 } };
+const mockSync = { engine: null as unknown, state: { pending: 0 }, offline: false };
 jest.mock("@/providers", () => ({ useSession: () => mockSession, useSync: () => mockSync }));
 
 const engine = (status: string, lastError: string | null = null) => ({ resync: jest.fn().mockResolvedValue(undefined), getState: () => ({ status, lastError }) });
@@ -150,5 +151,92 @@ describe("SettingsScreen", () => {
     await fireEvent.changeText(screen.getByTestId("delete-password"), "abc");
     await fireEvent.press(screen.getByTestId("delete-confirm"));
     expect(await screen.findByText(DELETE_OFFLINE)).toBeOnTheScreen();
+  });
+});
+
+describe("SettingsScreen account self-service", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSync.offline = false;
+  });
+
+  it("edits the profile: local rules first, then trimmed values and an empty phone as null", async () => {
+    mockSession.session.updateProfile.mockResolvedValue(undefined);
+    await renderThemed(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId("settings-profile"));
+    expect(screen.getByTestId("profile-firstName").props.value).toBe("Jan");
+    await fireEvent.changeText(screen.getByTestId("profile-firstName"), "A");
+    await fireEvent.press(screen.getByTestId("profile-submit"));
+    expect(screen.getByText("Imię musi mieć minimum 2 znaki")).toBeOnTheScreen();
+    expect(mockSession.session.updateProfile).not.toHaveBeenCalled();
+    await fireEvent.changeText(screen.getByTestId("profile-firstName"), " Adam ");
+    await fireEvent.press(screen.getByTestId("profile-submit"));
+    expect(await screen.findByText(PROFILE_SAVED_TEXT)).toBeOnTheScreen();
+    expect(screen.queryByTestId("profile-firstName")).toBeNull();
+    expect(mockSession.session.updateProfile).toHaveBeenCalledWith({ firstName: "Adam", lastName: "Kowalski", phone: null });
+  });
+
+  it("changes the password; a wrong current password (403) shows the server text and keeps the dialog", async () => {
+    mockSession.session.changePassword.mockRejectedValueOnce(new HttpError(403, "Nieprawidłowe hasło", {})).mockResolvedValueOnce(undefined);
+    await renderThemed(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId("settings-password"));
+    await fireEvent.changeText(screen.getByTestId("password-current"), "zle");
+    await fireEvent.changeText(screen.getByTestId("password-new"), "12345");
+    await fireEvent.press(screen.getByTestId("password-submit"));
+    expect(screen.getByText("Hasło musi mieć minimum 6 znaków")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("password-new"), "nowe-haslo");
+    await fireEvent.changeText(screen.getByTestId("password-confirm"), "inne-haslo");
+    await fireEvent.press(screen.getByTestId("password-submit"));
+    expect(screen.getByText("Hasła nie są identyczne")).toBeOnTheScreen();
+    expect(mockSession.session.changePassword).not.toHaveBeenCalled();
+    await fireEvent.changeText(screen.getByTestId("password-confirm"), "nowe-haslo");
+    await fireEvent.press(screen.getByTestId("password-submit"));
+    expect(await screen.findByText("Nieprawidłowe hasło")).toBeOnTheScreen();
+    expect(mockSession.logout).not.toHaveBeenCalled();
+    await fireEvent.changeText(screen.getByTestId("password-current"), "dobre");
+    await fireEvent.press(screen.getByTestId("password-submit"));
+    expect(await screen.findByText(PASSWORD_CHANGED_TEXT)).toBeOnTheScreen();
+    expect(mockSession.session.changePassword).toHaveBeenLastCalledWith("dobre", "nowe-haslo");
+    await fireEvent.press(screen.getByTestId("password-close"));
+    expect(screen.queryByText(PASSWORD_CHANGED_TEXT)).toBeNull();
+  });
+
+  it("changes the e-mail: password plus new address, then the note to check the new inbox; 409 is shown as is", async () => {
+    mockSession.session.changeEmail.mockRejectedValueOnce(new HttpError(409, "Użytkownik z tym emailem już istnieje", {})).mockResolvedValueOnce(undefined);
+    await renderThemed(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId("settings-email"));
+    await fireEvent.changeText(screen.getByTestId("email-new"), " nowy@x.pl ");
+    await fireEvent.press(screen.getByTestId("email-submit"));
+    expect(screen.getByText("Wpisz hasło, aby potwierdzić.")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("email-password"), "haslo1");
+    await fireEvent.press(screen.getByTestId("email-submit"));
+    expect(await screen.findByText("Użytkownik z tym emailem już istnieje")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("email-submit"));
+    expect(await screen.findByText(emailChangeSentText("nowy@x.pl"))).toBeOnTheScreen();
+    expect(mockSession.session.changeEmail).toHaveBeenLastCalledWith("haslo1", "nowy@x.pl");
+  });
+
+  it("offline: the three account rows are disabled and say why", async () => {
+    mockSync.offline = true;
+    await renderThemed(<SettingsScreen />);
+    expect(screen.getByText(ACCOUNT_OFFLINE)).toBeOnTheScreen();
+    for (const id of ["settings-profile", "settings-password", "settings-email"]) {
+      expect(screen.getByTestId(id).props.accessibilityState.disabled).toBe(true);
+      await fireEvent.press(screen.getByTestId(id));
+    }
+    expect(screen.queryByTestId("profile-firstName")).toBeNull();
+    expect(screen.queryByTestId("password-current")).toBeNull();
+    expect(screen.queryByTestId("email-new")).toBeNull();
+  });
+
+  it("opens the legal pages and the PWA (data export) in the system browser", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    await renderThemed(<SettingsScreen />);
+    for (const id of ["settings-terms", "settings-privacy", "settings-export"]) await fireEvent.press(screen.getByTestId(id));
+    expect(openURL.mock.calls.map((c) => c[0])).toEqual([
+      "https://gymgate.vercel.app/regulamin.html",
+      "https://gymgate.vercel.app/polityka-prywatnosci.html",
+      "https://gymgate.vercel.app",
+    ]);
   });
 });

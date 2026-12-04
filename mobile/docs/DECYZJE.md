@@ -174,6 +174,16 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-80 (2026-12-04) Nieudany odczyt sesji przy starcie to ekran „Spróbuj ponownie”, nie wylogowanie.** Ponowienie także po powrocie apki na pierwszy plan. Klucze w Keychain mają dostępność „po pierwszym odblokowaniu” (przycisk Live Activity budzi apkę przy zablokowanym telefonie). Profil zapisuje się już przy logowaniu, a baza otwiera się po zapisanym identyfikatorze konta. Błąd renderowania ekranu pokazuje ten sam ekran (`ErrorBoundary` routera) zamiast zamykać apkę.
 
+## Samoobsługa konta
+
+**D-81 (2026-12-04) Eksport danych tylko w PWA.** PWA pobiera plik JSON (`GET /api/auth/export`); apka nie ma własnego eksportu (zapis i udostępnianie pliku wymagałyby nowych zależności). Wiersz „Pobierz moje dane” w ustawieniach otwiera PWA (`WEB_URL`) w przeglądarce systemowej; użytkownik loguje się tam i pobiera plik w ustawieniach.
+
+**D-82 (2026-12-04) Profil, hasło i adres e-mail zmienia się tylko online, poza kolejką.** Żądania idą prosto do serwera przez moduł sesji (`PATCH /api/auth/me`, `change-password`, `change-email`), bez wpisu w outboxie; offline wiersze są wyłączone z komunikatem. Powód: zmiana hasła i adresu wymaga hasła i natychmiastowej odpowiedzi serwera (403, 409), a hasła nie wolno trzymać w kolejce. Po zapisie profilu lokalny wiersz `profile` jest aktualizowany od razu z odpowiedzi; zmiany z innego urządzenia (także potwierdzony nowy adres) przychodzą przez `pull`, a stan sesji odświeża się po każdej udanej synchronizacji.
+
+**D-83 (2026-12-04) Zmiana hasła w apce zachowuje tę sesję.** Apka wysyła swój token odświeżania; serwer wylogowuje pozostałe sesje, a zwrócony token dostępu (1 h) zastępuje zapisany, z tą samą kontrolą generacji sesji co odświeżanie. Bez zapisanego tokenu odświeżania żądanie nie jest wysyłane (wylogowałoby też to urządzenie). Błędne obecne hasło (403) nie zmienia sesji.
+
+**D-84 (2026-12-04) Reset hasła i potwierdzenie adresu bez ekranów w apce.** Linki z wiadomości otwierają strony PWA w przeglądarce; apka nie ma głębokich linków ani formularza nowego hasła. Po resecie apka dostaje 401 na token i na odświeżenie i przechodzi w istniejący stan „zaloguj się ponownie” (dane i kolejka zostają). Adresy stron prawnych i PWA pochodzą z jednej stałej `WEB_URL` (`EXPO_PUBLIC_WEB_URL`, domyślnie `https://gymgate.vercel.app`); wersja regulaminu wysyłana przy rejestracji to `TERMS_VERSION`.
+
 ## Otwarte, do rozstrzygnięcia w trakcie
 
 - Biblioteka przeciągania w formularzu planu (Etap 8).
