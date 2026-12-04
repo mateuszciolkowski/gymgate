@@ -162,7 +162,7 @@ describe("sync engine", () => {
     const api = fakeApi((c) => {
       if (!c.path.includes("push")) return emptyPull();
       const ops = (c.body as { ops: Array<{ opId: string; id: string }> }).ops;
-      if (ops.some((o) => o.id === bad.id)) throw new HttpError(500, "boom", null);
+      if (ops.some((o) => o.id === bad.id)) throw new HttpError(400, "boom", null);
       return pushData(ops.map((o) => ok(o.opId)));
     });
     const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -173,6 +173,26 @@ describe("sync engine", () => {
     for (let i = 0; i < 5 && engine.getState().openIssues === 0; i++) await jest.advanceTimersByTimeAsync(300_000);
     expect(engine.getState()).toMatchObject({ status: "idle", pending: 0, openIssues: 1, lastError: null });
     expect(db.select().from(syncIssues).get()).toMatchObject({ entityId: bad.id, code: "push_failed", status: "open" });
+    warn.mockRestore();
+  });
+
+  it("a push answered with 500 while pulls work is never parked: it stays first, pulls go on, retries back off", async () => {
+    const { db, ctx } = setupWorld();
+    createWorkout(ctx);
+    createWorkout(ctx);
+    const api = fakeApi((c) => {
+      if (c.path.includes("push")) throw new HttpError(500, "boom", null);
+      return emptyPull();
+    });
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    const engine = createSyncEngine({ db, api, deviceId: "d", now });
+    await engine.syncNow();
+    for (let i = 0; i < 20; i++) await jest.advanceTimersByTimeAsync(300_000);
+    expect(engine.getState()).toMatchObject({ status: "error", lastError: "boom", pending: 2, openIssues: 0 });
+    expect(api.calls.filter((c) => c.path.includes("pull")).length).toBeGreaterThan(15);
+    const before = api.calls.length;
+    await jest.advanceTimersByTimeAsync(300_000); // normal backoff: one retry (push + pull) per 5 minutes
+    expect(api.calls.length).toBe(before + 2);
     warn.mockRestore();
   });
 

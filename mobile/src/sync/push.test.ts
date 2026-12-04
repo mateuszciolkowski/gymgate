@@ -105,14 +105,34 @@ describe("pushAll", () => {
     await expect(pushAll({ db, api, deviceId: "d", now })).rejects.toBeInstanceOf(PushFailedError);
     expect(sizes.slice(0, 6)).toEqual([8, 8, 8, 8, 6, 3]); // 100, 50, 25, 12 still cover all 8; then 6, 3
     expect(nextBatch(db)[0]!.opId).toBe("op3"); // op1 and op2 went through once the batch was small enough
-    expect(parkStuckOp(db, "Payload too large", now())).toBe(false); // not yet: it has failed alone only once
+    const refused = new PushFailedError(new HttpError(413, "Payload too large", null));
+    expect(parkStuckOp(db, refused, now())).toBe(false); // not yet: it has failed alone only once
     for (let i = 1; i < PARK_AFTER_ATTEMPTS; i++) await expect(pushAll({ db, api, deviceId: "d", now })).rejects.toBeInstanceOf(PushFailedError);
-    expect(parkStuckOp(db, "Payload too large", now())).toBe(true);
+    expect(parkStuckOp(db, refused, now())).toBe(true);
     const issue = db.select().from(syncIssues).get()!;
     expect(issue).toMatchObject({ opId: "op3", code: PARKED_CODE, status: "open" });
     expect(issue.error).toContain("Serwer nie przyjął tej zmiany");
     await pushAll({ db, api, deviceId: "d", now }); // the rest is no longer blocked
     expect(pendingCount(db)).toBe(0);
+  });
+
+  it("a 500 (or a response without results) on a single operation is never parked, however many attempts", async () => {
+    const { db } = setupWorld();
+    queue(db, 3);
+    let mode: "500" | "empty" = "500";
+    const api = fakeApi(() => {
+      if (mode === "500") throw new HttpError(500, "boom", null);
+      return pushData([]);
+    });
+    for (let i = 0; i < 40; i++) {
+      mode = i % 2 ? "empty" : "500";
+      const error = await pushAll({ db, api, deviceId: "d", now }).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(PushFailedError);
+      expect(parkStuckOp(db, error as PushFailedError, now())).toBe(false);
+    }
+    expect((api.calls.at(-1)!.body as { ops: unknown[] }).ops).toHaveLength(1); // still halved, to isolate a bad operation
+    expect(nextBatch(db).map((r) => r.opId)).toEqual(["op1", "op2", "op3"]); // all still queued, the same one first
+    expect(db.select().from(syncIssues).all()).toHaveLength(0);
   });
 
   it("caps a batch by serialized size, well under the server's 100 kB body limit", async () => {

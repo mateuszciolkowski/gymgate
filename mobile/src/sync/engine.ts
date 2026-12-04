@@ -92,9 +92,9 @@ export function createSyncEngine(opts: SyncEngineOptions) {
       await pullAll({ db, api }, { forceSnapshot: snapshot });
       if (stopped) return;
       if (pushError) {
-        // The pull worked, so the server is up and the failure belongs to the operation: park it once it has had
-        // its attempts, then go on with the rest of the queue.
-        if (!parkStuckOp(db, pushError.message, now())) throw pushError;
+        // The pull worked, so the server is up: an operation refused with a 4xx is parked once it has had its
+        // attempts and the rest of the queue goes on. Anything else (5xx) stays first and is retried with backoff.
+        if (!parkStuckOp(db, pushError, now())) throw pushError;
         again = true;
       }
       const at = now();

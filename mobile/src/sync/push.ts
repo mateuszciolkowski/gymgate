@@ -39,6 +39,14 @@ export class PushFailedError extends Error {
     super(cause instanceof Error ? cause.message : String(cause));
     this.name = "PushFailedError";
   }
+
+  /**
+   * Only a 4xx says "this operation is wrong". A 5xx or a response without results can be a server bug that hits
+   * every push: parking on it would turn the whole outbox into rejected issues, one operation after another.
+   */
+  get parkable(): boolean {
+    return this.cause instanceof HttpError && this.cause.status >= 400 && this.cause.status < 500;
+  }
 }
 
 /** Not the batch's fault: no connection, timeout, re-login, rate limit, gateway errors of a server that is down. */
@@ -119,13 +127,15 @@ export async function pushAll({ db, api, deviceId, now, isStopped }: PushDeps): 
 }
 
 /**
- * After a PushFailedError, once a pull in the same cycle proved the server healthy: the first operation, if it has
- * failed alone PARK_AFTER_ATTEMPTS times, leaves the queue as a rejected issue (the user sees it and can retry or
- * discard it), so the operations behind it are sent again. Returns true when one was parked.
+ * After a PushFailedError, once a pull in the same cycle proved the server healthy: the first operation, if it was
+ * refused with a 4xx and has failed alone PARK_AFTER_ATTEMPTS times, leaves the queue as a rejected issue (the user
+ * sees it and can retry or discard it), so the operations behind it are sent again. Returns true when one was parked.
+ * Any other failure never parks: the operation stays first and is retried with the engine's backoff.
  */
-export function parkStuckOp(db: Db, error: string, at: string): boolean {
+export function parkStuckOp(db: Db, error: PushFailedError, at: string): boolean {
+  if (!error.parkable) return false;
   const head = db.select().from(outbox).where(eq(outbox.state, "pending")).orderBy(asc(outbox.seq)).limit(1).get();
   if (!head || head.attempts < HALVINGS + PARK_AFTER_ATTEMPTS) return false;
-  markRejected(db, head.opId, { code: PARKED_CODE, error: `Serwer nie przyjął tej zmiany mimo kilku prób (${error})` }, at);
+  markRejected(db, head.opId, { code: PARKED_CODE, error: `Serwer nie przyjął tej zmiany mimo kilku prób (${error.message})` }, at);
   return true;
 }
