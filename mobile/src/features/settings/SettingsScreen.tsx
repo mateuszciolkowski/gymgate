@@ -4,22 +4,28 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { logoutWithPrompt } from "@/features/auth/logout";
 import { useSession, useSync } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
-import { chooseLogout, confirmAlert, Icon, ScreenContainer, ScreenHeader, showAlert } from "@/ui";
+import { PRIVACY_URL, TERMS_URL, WEB_URL } from "@/api/config";
+import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showAlert } from "@/ui";
+import { ChangeEmailModal, ChangePasswordModal, EditProfileModal } from "./AccountModals";
 import { DeleteAccountModal } from "./DeleteAccountModal";
 import { refreshCache, refreshConfirmText } from "./settingsActions";
 import { THEME_OPTIONS } from "./themeOptions";
 import { ThemeSheet } from "./ThemeSheet";
 
-function Row({ icon, label, desc, onPress, testID, danger, chevron = true }: { icon: ReactNode; label: string; desc?: string; onPress: () => void; testID: string; danger?: boolean; chevron?: boolean }) {
+export const ACCOUNT_OFFLINE = "Jesteś offline. Zmiany na koncie wymagają połączenia z internetem.";
+
+function Row({ icon, label, desc, onPress, testID, danger, disabled, chevron = true }: { icon: ReactNode; label: string; desc?: string; onPress: () => void; testID: string; danger?: boolean; disabled?: boolean; chevron?: boolean }) {
   const { theme } = useTheme();
   const c = theme.colors;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={desc ? `${label}. ${desc}` : label}
+      accessibilityState={{ disabled: !!disabled }}
       testID={testID}
+      disabled={disabled}
       onPress={onPress}
-      style={[styles.row, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) }]}
+      style={[styles.row, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow), opacity: disabled ? 0.5 : 1 }]}
     >
       <View style={[styles.rowIcon, { backgroundColor: danger ? "rgba(239,68,68,0.12)" : c.surface2 }]}>{icon}</View>
       <View style={styles.flex}>
@@ -42,7 +48,10 @@ export function SettingsScreen() {
   const { theme, themeName } = useTheme();
   const c = theme.colors;
   const { state, logout, session } = useSession();
-  const { engine, state: sync } = useSync();
+  const { engine, state: sync, offline } = useSync();
+  /** Online-only account dialogs (straight to the server, never through the outbox). */
+  const [account, setAccount] = useState<"profile" | "password" | "email" | null>(null);
+  const closeAccount = () => setAccount(null);
   const [themeOpen, setThemeOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const user = state.user;
@@ -78,6 +87,24 @@ export function SettingsScreen() {
       <View style={styles.list}>
         <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Motyw kolorystyczny" desc={`Aktualny: ${themeLabel}`} onPress={() => setThemeOpen(true)} />
         <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież pamięć podręczną (Cache)" desc="Wyczyść dane offline i pobierz najnowsze z serwera" onPress={() => void refresh()} />
+        <View style={[styles.list, styles.gap]}>
+          {offline ? (
+            <Text testID="account-offline" style={[styles.note, { color: c.textMuted }]}>
+              {ACCOUNT_OFFLINE}
+            </Text>
+          ) : null}
+          <Row testID="settings-profile" disabled={offline} icon={<Icon name="user" color={c.textSub} />} label="Profil" desc="Imię, nazwisko, telefon" onPress={() => setAccount("profile")} />
+          <Row testID="settings-password" disabled={offline} icon={<Icon name="edit" color={c.textSub} />} label="Zmiana hasła" desc="Wyloguje pozostałe urządzenia" onPress={() => setAccount("password")} />
+          <Row testID="settings-email" disabled={offline} icon={<Icon name="pencil" color={c.textSub} />} label="Zmiana adresu e-mail" desc="Potwierdzisz go linkiem z wiadomości" onPress={() => setAccount("email")} />
+        </View>
+        <View style={[styles.list, styles.gap]}>
+          <Text accessibilityRole="header" style={[styles.section, { color: c.textMuted }]}>
+            Dokumenty
+          </Text>
+          <Row testID="settings-terms" icon={<Icon name="notes" color={c.textSub} />} label="Regulamin" onPress={() => openUrl(TERMS_URL)} />
+          <Row testID="settings-privacy" icon={<Icon name="notes" color={c.textSub} />} label="Polityka prywatności" onPress={() => openUrl(PRIVACY_URL)} />
+          <Row testID="settings-export" icon={<Icon name="archive" color={c.textSub} />} label="Pobierz moje dane" desc="W wersji przeglądarkowej: Ustawienia" onPress={() => openUrl(WEB_URL)} />
+        </View>
         <View style={styles.gap}>
           <Row testID="settings-logout" danger chevron={false} icon={<Icon name="logout" size={18} strokeWidth={2} color={c.error} />} label="Wyloguj się" onPress={() => void onLogout()} />
         </View>
@@ -87,6 +114,9 @@ export function SettingsScreen() {
       <Text style={[styles.footer, { color: c.textMuted }]}>GymGate v{Constants.expoConfig?.version ?? "1.0.0"} · Offline-First Training App</Text>
 
       <ThemeSheet isOpen={themeOpen} onClose={() => setThemeOpen(false)} />
+      {account === "profile" && user ? <EditProfileModal user={user} session={session} onClose={closeAccount} /> : null}
+      {account === "password" ? <ChangePasswordModal session={session} onClose={closeAccount} /> : null}
+      {account === "email" ? <ChangeEmailModal session={session} onClose={closeAccount} /> : null}
       <DeleteAccountModal
         isOpen={deleteOpen}
         pending={sync.pending}
@@ -109,6 +139,8 @@ const styles = StyleSheet.create({
   email: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   list: { gap: 10 },
   gap: { marginTop: 8 },
+  note: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
+  section: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase" },
   row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 44, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
   rowIcon: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   rowLabel: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
