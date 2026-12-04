@@ -8,9 +8,19 @@ export const findUserById = (id: string) => {
 }
 
 
-export const findUserByEmail = (email: string) => {
+// Exact match first, then case-insensitive: "Jan@x.pl" typed by an auto-capitalising keyboard
+// must find "jan@x.pl". (Exact first, so legacy accounts that differ only by case still resolve.)
+export const findUserByEmail = async (email: string) => {
+  return (
+    (await prisma.user.findUnique({ where: { email } })) ??
+    prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } }, orderBy: { id: 'asc' } })
+  )
+}
+
+export const findSessionInfo = (id: string) => {
   return prisma.user.findUnique({
-    where: { email },
+    where: { id },
+    select: { tokenVersion: true, isAdmin: true },
   })
 }
 

@@ -89,9 +89,9 @@ describe("auth.service", () => {
       phone: null,
     });
     expect(mocks.sign).toHaveBeenCalledWith(
-      { userId: "u1", email: "new@example.com" },
+      { userId: "u1", email: "new@example.com", tv: 0 },
       "test-secret",
-      { expiresIn: "7d" },
+      { expiresIn: "90d" },
     );
     expect(result).toEqual({
       user: {

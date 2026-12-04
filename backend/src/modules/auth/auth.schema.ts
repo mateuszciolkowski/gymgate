@@ -1,24 +1,57 @@
 import { z } from "zod";
 
+const email = z.string().trim().email("Nieprawidłowy email").max(254);
+// bcrypt reads only the first 72 bytes, so longer passwords are refused instead of silently cut.
+const newPassword = z
+  .string()
+  .min(6, "Hasło musi mieć minimum 6 znaków")
+  .refine((v) => Buffer.byteLength(v, "utf8") <= 72, "Hasło jest za długie (maksymalnie 72 bajty)");
+const emailToken = z.string().min(20).max(200);
+const name = (label: string) => z.string().trim().min(2, `${label} musi mieć minimum 2 znaki`).max(100);
+
 export const registerSchema = z.object({
   body: z.object({
-    email: z.string().email("Nieprawidłowy email"),
-    password: z.string().min(6, "Hasło musi mieć minimum 6 znaków"),
+    email,
+    password: newPassword,
     firstName: z.string().min(2, "Imię musi mieć minimum 2 znaki"),
     lastName: z.string().min(2, "Nazwisko musi mieć minimum 2 znaki"),
-    phone: z.string().optional(),
+    phone: z.string().max(30).optional(),
+    // Version of the terms of service the user accepted in the form (absent in old app builds).
+    termsVersion: z.string().max(20).optional(),
   }),
 });
 
 export const loginSchema = z.object({
   body: z.object({
-    email: z.string().email("Nieprawidłowy email"),
+    email,
     password: z.string().min(1, "Hasło jest wymagane"),
   }),
 });
 
 export const deleteAccountSchema = z.object({
   body: z.object({ password: z.string().min(1, "Hasło jest wymagane") }),
+});
+
+export const forgotPasswordSchema = z.object({ body: z.object({ email }) });
+export const resetPasswordSchema = z.object({ body: z.object({ token: emailToken, password: newPassword }) });
+export const changePasswordSchema = z.object({
+  body: z.object({
+    currentPassword: z.string().min(1, "Hasło jest wymagane"),
+    newPassword,
+    // The app sends its refresh token so that its own session survives the revocation.
+    refreshToken: z.string().min(1).max(200).optional(),
+  }),
+});
+export const changeEmailSchema = z.object({
+  body: z.object({ password: z.string().min(1, "Hasło jest wymagane"), newEmail: email }),
+});
+export const confirmEmailSchema = z.object({ body: z.object({ token: emailToken }) });
+export const updateProfileSchema = z.object({
+  body: z.object({
+    firstName: name("Imię").optional(),
+    lastName: name("Nazwisko").optional(),
+    phone: z.string().trim().max(30).nullable().optional(),
+  }),
 });
 
 // Mobile sessions: same credentials validation as the PWA endpoints plus optional device info.
@@ -37,3 +70,5 @@ export type RegisterDto = z.infer<typeof registerSchema>["body"];
 export type LoginDto = z.infer<typeof loginSchema>["body"];
 export type MobileRegisterDto = z.infer<typeof mobileRegisterSchema>["body"];
 export type MobileLoginDto = z.infer<typeof mobileLoginSchema>["body"];
+export type ChangePasswordDto = z.infer<typeof changePasswordSchema>["body"];
+export type UpdateProfileDto = z.infer<typeof updateProfileSchema>["body"];

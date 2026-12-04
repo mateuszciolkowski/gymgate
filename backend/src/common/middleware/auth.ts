@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { findSessionInfo } from "../../modules/user/user.repository.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -9,7 +10,7 @@ export interface AuthRequest extends Request {
   userIsAdmin?: boolean;
 }
 
-export const authMiddleware = (
+export const authMiddleware = async (
   req: AuthRequest,
   res: Response,
   next: NextFunction,
@@ -30,14 +31,31 @@ export const authMiddleware = (
         .json({ success: false, error: "Brak tokenu autoryzacji" });
     }
 
-    const decoded = jwt.verify(token, JWT_SECRET) as {
+    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] }) as {
       userId: string;
       email: string;
-      isAdmin?: boolean;
+      tv?: number;
     };
+
+    // The token must still match the account: a deleted user or a password change/reset
+    // (tokenVersion bump) ends the session. Tokens issued before `tv` existed count as version 0.
+    let session;
+    try {
+      session = await findSessionInfo(decoded.userId);
+    } catch (dbError) {
+      // A database problem is not an invalid session: answering 401 would log users out.
+      console.error("Auth lookup failed:", dbError);
+      return res.status(503).json({ success: false, error: "Serwer chwilowo niedostępny" });
+    }
+    if (!session || (decoded.tv ?? 0) !== session.tokenVersion) {
+      return res
+        .status(401)
+        .json({ success: false, error: "Sesja wygasła. Zaloguj się ponownie." });
+    }
+
     req.userId = decoded.userId;
     req.userEmail = decoded.email;
-    req.userIsAdmin = decoded.isAdmin ?? false;
+    req.userIsAdmin = session.isAdmin;
 
     next();
   } catch (error) {

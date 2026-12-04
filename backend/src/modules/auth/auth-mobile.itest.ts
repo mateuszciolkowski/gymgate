@@ -30,15 +30,15 @@ const DAY = 24 * 60 * 60 * 1000;
 describe("auth: legacy endpoints (PWA)", () => {
   beforeEach(resetDb);
 
-  it("register / login zwracają dokładnie { user, token } z JWT na 7 dni", async () => {
+  it("register / login zwracają dokładnie { user, token } z JWT na 90 dni", async () => {
     const body = registration();
     const reg = await post("/api/auth/register", body);
     expect(reg.status).toBe(201);
     expect(Object.keys(reg.body.data).sort()).toEqual(["token", "user"]);
     expect(reg.body.data.user).not.toHaveProperty("password");
     const decoded = jwt.decode(reg.body.data.token) as { exp: number; iat: number; userId: string; email: string; isAdmin: boolean };
-    expect(decoded.exp - decoded.iat).toBe(7 * 24 * 3600);
-    expect(Object.keys(decoded).sort()).toEqual(["email", "exp", "iat", "isAdmin", "userId"]);
+    expect(decoded.exp - decoded.iat).toBe(90 * 24 * 3600);
+    expect(Object.keys(decoded).sort()).toEqual(["email", "exp", "iat", "isAdmin", "tv", "userId"]);
 
     const log = await post("/api/auth/login", { email: body.email, password: body.password });
     expect(log.status).toBe(200);

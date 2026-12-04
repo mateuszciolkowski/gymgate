@@ -64,6 +64,7 @@ model Exercise {
   pendingNotes ExercisePendingNote[]
   planItems    WorkoutPlanItem[]
 
+  @@index([creatorUserId])
   @@map("exercises")
 }
 
@@ -89,6 +90,11 @@ model User {
   isAdmin         Boolean  @default(false)
   activeWorkoutId String?  @unique
   updatedAt       DateTime @updatedAt
+  // Bumped on password change/reset: access JWTs carry it as `tv` and older ones are rejected.
+  tokenVersion    Int      @default(0)
+  // Accepted terms of service (null = account created before the terms existed).
+  termsVersion    String?
+  termsAcceptedAt DateTime?
 
   exercises      Exercise[]
   workouts       Workout[]
@@ -98,6 +104,7 @@ model User {
   favoritePlans  UserFavoritePlan[]
   syncOperations SyncOperation[]
   refreshTokens  RefreshToken[]
+  authTokens     AuthToken[]
   activeWorkout  Workout?               @relation("ActiveWorkout", fields: [activeWorkoutId], references: [id], onDelete: SetNull)
 
   @@map("users")
@@ -128,6 +135,7 @@ model Workout {
 
   @@unique([userId, clientId])
   @@index([workoutPlanId])
+  @@index([userId, status, workoutDate])
   @@map("workouts")
 }
 
@@ -200,6 +208,7 @@ model WorkoutItem {
   sets     WorkoutSet[]
 
   @@unique([workoutId, clientId])
+  @@index([exerciseId])
   @@map("workout_items")
 }
 
@@ -326,4 +335,22 @@ model RefreshToken {
   @@index([userId])
   @@index([familyId])
   @@map("refresh_tokens")
+}
+
+// One-time tokens sent by e-mail: password reset and e-mail change confirmation.
+// Only the SHA-256 hash is stored. Not synced to clients (no trigger, not in /api/sync/pull).
+model AuthToken {
+  id        String    @id @default(uuid())
+  userId    String
+  type      String // PASSWORD_RESET | EMAIL_CHANGE
+  tokenHash String    @unique
+  newEmail  String?
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("auth_tokens")
 }
