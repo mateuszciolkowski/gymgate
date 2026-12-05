@@ -1,3 +1,4 @@
+import { appUrl, renderMailHtml, sendMailInBackground } from "../../common/mailer.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import * as userRepo from "../user/user.repository.js";
@@ -43,7 +44,7 @@ export const createAccount = async (data: RegisterDto) => {
 
   const hashedPassword = await bcrypt.hash(data.password, 10);
 
-  return userRepo.createUser({
+  const user = await userRepo.createUser({
     email: data.email.toLowerCase(),
     ...(data.termsVersion && { termsVersion: data.termsVersion, termsAcceptedAt: new Date() }),
     password: hashedPassword,
@@ -51,6 +52,25 @@ export const createAccount = async (data: RegisterDto) => {
     lastName: data.lastName,
     phone: data.phone ?? null,
   });
+  // Both the PWA (register) and the app (mobile register) create accounts here.
+  sendMailInBackground({
+    to: user.email,
+    subject: "Witaj w GymGate",
+    text:
+      `Cześć ${user.firstName},\n\n` +
+      `Twoje konto GymGate jest gotowe. Zapisuj treningi w przeglądarce i w aplikacji, dane synchronizują się same.\n` +
+      `${appUrl()}`,
+    html: renderMailHtml({
+      heading: "Witaj w GymGate",
+      paragraphs: [
+        `Cześć ${user.firstName},`,
+        "Twoje konto jest gotowe. Zapisuj treningi w przeglądarce i w aplikacji: dane synchronizują się między urządzeniami, także po pracy offline.",
+      ],
+      button: { label: "Otwórz GymGate", url: appUrl() },
+      note: "Jeśli to nie Ty zakładałeś konto, napisz na adres kontaktowy podany w Regulaminie.",
+    }),
+  });
+  return user;
 };
 
 export const verifyCredentials = async (data: LoginDto) => {
@@ -95,6 +115,16 @@ export const deleteAccount = async (userId: string, password: string) => {
     throw new ForbiddenError("Nieprawidłowe hasło");
   }
   await userRepo.deleteUser(userId);
+  sendMailInBackground({
+    to: user.email,
+    subject: "GymGate: konto zostało usunięte",
+    text: `Cześć ${user.firstName},\n\nTwoje konto GymGate i wszystkie jego dane zostały usunięte. Dziękujemy za korzystanie z GymGate.`,
+    html: renderMailHtml({
+      heading: "Konto zostało usunięte",
+      paragraphs: [`Cześć ${user.firstName},`, "Twoje konto GymGate i wszystkie jego dane (treningi, ćwiczenia, plany, statystyki) zostały usunięte."],
+      note: "Kopie zapasowe bazy znikają automatycznie w ciągu 30 dni. Dziękujemy za korzystanie z GymGate.",
+    }),
+  });
 };
 
 export const verifyToken = (token: string) => {

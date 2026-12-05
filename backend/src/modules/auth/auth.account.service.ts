@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import { BadRequestError, ConflictError, ForbiddenError, UnauthorizedError } from "../../common/errors.js";
-import { sendMail } from "../../common/mailer.js";
+import { appUrl, passwordChangedMail, renderMailHtml, sendMailInBackground } from "../../common/mailer.js";
 import * as userRepo from "../user/user.repository.js";
 import * as tokenRepo from "./authToken.repository.js";
 import { signAccessToken } from "./auth.service.js";
@@ -23,7 +23,6 @@ const INVALID_LINK = "Link jest nieprawidłowy lub wygasł";
 const WRONG_PASSWORD = "Nieprawidłowe hasło";
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
-const appUrl = () => (process.env.APP_URL ?? "https://gymgate.vercel.app").replace(/\/+$/, "");
 const withoutPassword = <T extends { password: string }>({ password: _, ...rest }: T) => rest;
 
 const issueToken = async (userId: string, type: tokenRepo.AuthTokenType, ttlMs: number, newEmail?: string) => {
@@ -36,9 +35,7 @@ const issueToken = async (userId: string, type: tokenRepo.AuthTokenType, ttlMs: 
   return token;
 };
 
-// Mail failures must not change the HTTP answer (it would reveal whether the address exists).
-const sendInBackground = (mail: Parameters<typeof sendMail>[0]) =>
-  void sendMail(mail).catch((err: unknown) => console.error("Mail send failed:", err instanceof Error ? err.message : err));
+const sendInBackground = sendMailInBackground;
 
 /** Always resolves: the caller answers 200 whether or not the address has an account. */
 export const requestPasswordReset = async (email: string) => {
@@ -52,6 +49,12 @@ export const requestPasswordReset = async (email: string) => {
       `Cześć ${user.firstName},\n\n` +
       `aby ustawić nowe hasło do GymGate, otwórz link (ważny 60 minut):\n${appUrl()}/reset-password?token=${token}\n\n` +
       `Jeśli to nie Ty prosiłeś o reset, zignoruj tę wiadomość. Hasło pozostanie bez zmian.`,
+    html: renderMailHtml({
+      heading: "Reset hasła",
+      paragraphs: [`Cześć ${user.firstName},`, "kliknij przycisk poniżej, aby ustawić nowe hasło do GymGate. Link jest ważny 60 minut."],
+      button: { label: "Ustaw nowe hasło", url: `${appUrl()}/reset-password?token=${token}` },
+      note: "Jeśli to nie Ty prosiłeś o reset, zignoruj tę wiadomość. Hasło pozostanie bez zmian.",
+    }),
   });
 };
 
@@ -59,7 +62,8 @@ export const requestPasswordReset = async (email: string) => {
 export const resetPassword = async (token: string, password: string) => {
   const row = await tokenRepo.consumeToken(hash(token), "PASSWORD_RESET", new Date());
   if (!row) throw new BadRequestError(INVALID_LINK);
-  await tokenRepo.setPasswordAndRevokeSessions(row.userId, await bcrypt.hash(password, 10), null, new Date());
+  const user = await tokenRepo.setPasswordAndRevokeSessions(row.userId, await bcrypt.hash(password, 10), null, new Date());
+  sendInBackground(passwordChangedMail(user));
 };
 
 const requirePassword = async (userId: string, password: string) => {
@@ -83,6 +87,7 @@ export const changePassword = async (userId: string, data: ChangePasswordDto) =>
     keepFamilyId,
     new Date(),
   );
+  sendInBackground(passwordChangedMail(user));
   return { token: data.refreshToken ? signAccessToken(user, ACCESS_TTL_SECONDS) : signAccessToken(user) };
 };
 
@@ -102,6 +107,12 @@ export const requestEmailChange = async (userId: string, password: string, newEm
       `aby potwierdzić zmianę adresu e-mail konta GymGate na ${newEmail}, otwórz link (ważny 24 godziny):\n` +
       `${appUrl()}/confirm-email?token=${token}\n\n` +
       `Jeśli to nie Ty, zignoruj tę wiadomość. Adres pozostanie bez zmian.`,
+    html: renderMailHtml({
+      heading: "Potwierdź nowy adres e-mail",
+      paragraphs: [`Cześć ${user.firstName},`, `kliknij przycisk poniżej, aby zmienić adres e-mail konta GymGate na ${newEmail}. Link jest ważny 24 godziny.`],
+      button: { label: "Potwierdź adres", url: `${appUrl()}/confirm-email?token=${token}` },
+      note: "Jeśli to nie Ty, zignoruj tę wiadomość. Adres pozostanie bez zmian.",
+    }),
   });
 };
 
@@ -126,6 +137,12 @@ export const confirmEmailChange = async (token: string) => {
       `Cześć ${before.firstName},\n\n` +
       `adres e-mail Twojego konta GymGate został zmieniony na ${row.newEmail}.\n` +
       `Jeśli to nie Ty, zresetuj hasło: ${appUrl()}/forgot-password`,
+    html: renderMailHtml({
+      heading: "Adres e-mail został zmieniony",
+      paragraphs: [`Cześć ${before.firstName},`, `adres e-mail Twojego konta GymGate został zmieniony na ${row.newEmail}.`],
+      button: { label: "To nie ja: zresetuj hasło", url: `${appUrl()}/forgot-password` },
+      note: "Jeśli zmiana była Twoja, nic nie musisz robić.",
+    }),
   });
   return { email: row.newEmail };
 };
