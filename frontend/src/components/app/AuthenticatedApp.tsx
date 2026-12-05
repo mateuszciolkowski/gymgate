@@ -176,13 +176,18 @@ export function AuthenticatedApp({
 
   const renderScreen = () => {
     if (screen === "workout-detail") {
-      if (!selectedWorkoutId || !getWorkout(selectedWorkoutId)) {
+      // getWorkout resolves a temp id through the id mapping: once an
+      // offline-created workout syncs, its id changes under the open screen.
+      const selectedWorkout = selectedWorkoutId
+        ? getWorkout(selectedWorkoutId)
+        : undefined;
+      if (!selectedWorkout) {
         return renderTrainingsScreen();
       }
 
       return (
         <WorkoutDetailScreen
-          workoutId={selectedWorkoutId}
+          workoutId={selectedWorkout.id}
           onBack={() => {
             setSelectedWorkoutId(null);
             setScreen("trainings");

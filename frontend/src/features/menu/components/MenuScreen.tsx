@@ -1,6 +1,6 @@
 import { memo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useData } from "@/contexts/data";
+import { useData, CacheResetRefusedError } from "@/contexts/data";
 import type { Theme } from "@/hooks/useTheme";
 
 interface MenuScreenProps {
@@ -311,8 +311,14 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme }: MenuScre
         try {
           await resetLocalCache();
           alert("Pomyślnie zsynchronizowano dane z serwerem.");
-        } catch {
-          alert("Nie udało się zresetować lokalnego cache.");
+        } catch (error) {
+          // resetLocalCache refuses (offline / unsynced changes) with a
+          // user-facing message.
+          alert(
+            error instanceof CacheResetRefusedError
+              ? error.message
+              : "Nie udało się zresetować lokalnego cache.",
+          );
         }
       },
     },
