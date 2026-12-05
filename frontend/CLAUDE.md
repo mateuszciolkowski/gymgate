@@ -62,7 +62,7 @@ npm run lint         # eslint
 npm test             # vitest run
 ```
 
-> Known pre-existing lint debt: `react-hooks/set-state-in-effect` errors in `features/workouts/.../WorkoutItemCard.tsx` (setState inside useEffect). Not yet refactored.
+> Known pre-existing lint debt: the React Compiler rules (`react-hooks/set-state-in-effect`, `refs`, `purity`, `immutability`, `preserve-manual-memoization`) are set to `warn` in `eslint.config.js` because existing code (setState in effects, refs mirrored during render) trips them. CI fails on lint errors only.
 
 ## More
 
