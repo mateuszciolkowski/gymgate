@@ -10,6 +10,7 @@ import cors from "cors";
 import { ZodError } from "zod";
 
 import { AppError, sendError } from "./common/errors.js";
+import prisma from "./config/database.js";
 import { exerciseRouter } from "./modules/exercise/exercise.routes.js";
 import userRouter from "./modules/user/user.routes.js";
 import workoutRouter from "./modules/workout/workout.routes.js";
@@ -82,6 +83,17 @@ export const createApp = (): Express => {
 
   app.get("/health", (_req: Request, res: Response) => {
     res.json({ status: "ok", timestamp: new Date().toISOString() });
+  });
+
+  // Readiness: also checks the database. Used by the platform healthcheck, so a build that
+  // boots but cannot reach the database never receives traffic.
+  app.get("/health/db", async (_req: Request, res: Response) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      res.json({ status: "ok", database: "ok" });
+    } catch {
+      res.status(503).json({ status: "error", database: "unreachable" });
+    }
   });
 
   app.use("/api/auth", authRouter);
