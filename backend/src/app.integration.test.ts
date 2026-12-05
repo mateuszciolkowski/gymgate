@@ -1,7 +1,13 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import type { Express } from "express";
+
+// No database in this suite: the auth middleware's session lookup returns a live session.
+vi.mock("./modules/user/user.repository.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  findSessionInfo: vi.fn().mockResolvedValue({ tokenVersion: 0, isAdmin: false }),
+}));
 
 const SECRET = "integration-secret";
 const ALLOWED_ORIGIN = "http://localhost:5173";
