@@ -2,24 +2,25 @@
 
 ## Overview
 
-This repository uses two GitHub Actions quality-gate workflows:
+This repository uses three GitHub Actions quality-gate workflows:
 
-- `backend-ci.yml` (`backend-checks`)
-- `frontend-ci.yml` (`frontend-checks`)
+- `backend-ci.yml` (`backend-checks`): typecheck, unit tests, integration tests on a PostgreSQL service (applies all migrations to an empty database), build
+- `frontend-ci.yml` (`frontend-checks`): typecheck, lint, tests, build
+- `mobile-ci.yml` (`mobile-checks`): typecheck, lint, tests
 
 Deployments remain managed by Git integrations:
 
 - **Vercel** for frontend
 - **Railway** for backend
 
-GitHub Actions is used as CI gate before merge to `main` (not as a duplicate deploy pipeline).
+GitHub Actions is the CI gate for pull requests to `dev` and `main` (not a duplicate deploy pipeline). The checks only block a merge once they are marked as required in the branch protection settings of `dev` and `main`; that is a repository setting, not part of these files.
 
 ## Trigger Strategy
 
-Both workflows run on:
+All workflows run on:
 
-- `pull_request` to `main`
-- `push` to `main`
+- `pull_request` to `main` or `dev`
+- `push` to `main` or `dev`
 
 To avoid required-checks staying pending when unrelated files change:
 

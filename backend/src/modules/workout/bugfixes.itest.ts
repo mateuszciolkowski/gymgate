@@ -55,7 +55,7 @@ describe("bug fixes", () => {
   });
 
   describe("B2: exercises do not expose the creator's password hash", () => {
-    it("GET /api/exercises i /:id zwracają tylko id, imię, nazwisko i e-mail twórcy", async () => {
+    it("GET /api/exercises i /:id zwracają tylko id, imię i nazwisko twórcy (bez e-maila)", async () => {
       const own = await createTestExercise(user.id, "Własne");
       const global = await createTestExercise(null, "Globalne");
 
@@ -63,13 +63,13 @@ describe("bug fixes", () => {
       expect(list.status).toBe(200);
       expect(JSON.stringify(list.body)).not.toMatch(/password|\$2[aby]\$/);
       const ownRow = list.body.data.find((e: { id: string }) => e.id === own.id);
-      expect(ownRow.creator).toEqual({ id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email });
+      expect(ownRow.creator).toEqual({ id: user.id, firstName: user.firstName, lastName: user.lastName });
       expect(list.body.data.find((e: { id: string }) => e.id === global.id).creator).toBeNull();
 
       const one = await request(app).get(`/api/exercises/${own.id}`).set(auth(user));
       expect(one.status).toBe(200);
       expect(JSON.stringify(one.body)).not.toMatch(/password|\$2[aby]\$/);
-      expect(one.body.data.creator).toEqual({ id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email });
+      expect(one.body.data.creator).toEqual({ id: user.id, firstName: user.firstName, lastName: user.lastName });
     });
   });
 

@@ -20,8 +20,9 @@ function workoutIdleFor(idleMs: number) {
   const w = createWorkout(ctx, { workoutName: "Porzucony" });
   const item = addItem(ctx, w.id, "ex");
   const set = addSet(ctx, item.id, { weight: 50, repetitions: 5 });
-  const last = new Date(Date.now() - idleMs).toISOString();
-  db.update(workouts).set({ createdAt: new Date(Date.now() - idleMs - 40 * 60_000).toISOString(), updatedAt: last }).run();
+  const now = Date.now();
+  const last = new Date(now - idleMs).toISOString();
+  db.update(workouts).set({ createdAt: new Date(now - idleMs - 40 * 60_000).toISOString(), updatedAt: last }).run();
   db.update(workoutItems).set({ updatedAt: last }).run();
   db.update(workoutSets).set({ updatedAt: last }).run();
   void set;

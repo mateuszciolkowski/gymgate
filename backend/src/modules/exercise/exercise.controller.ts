@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+import type { Response } from "express";
 import { sendError, ForbiddenError } from "../../common/errors.js";
 import { ExerciseService } from "./exercise.service.js";
 import type { AuthRequest } from "../../common/middleware/auth.js";
@@ -36,10 +36,10 @@ export class ExerciseController {
     }
   }
 
-  async getById(req: Request, res: Response) {
+  async getById(req: AuthRequest, res: Response) {
     try {
       const { id } = req.params as { id: string };
-      const exercise = await this.service.getExerciseById(id);
+      const exercise = await this.service.getExerciseById(id, req.userIsAdmin ? undefined : req.userId);
 
       res.json({
         success: true,
