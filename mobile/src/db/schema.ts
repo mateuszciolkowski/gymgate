@@ -144,6 +144,8 @@ export const syncState = sqliteTable("sync_state", {
   /** serverTime - deviceTime in ms, from the last server response. */
   clockOffsetMs: integer("clock_offset_ms").notNull().default(0),
   lastSyncAt: text("last_sync_at"),
+  /** Epoch ms of the last timestamp the clock handed out; the next one is always later (sync/clock.ts). */
+  lastIssuedAtMs: integer("last_issued_at_ms"),
 });
 
 export const syncIssues = sqliteTable("sync_issues", {

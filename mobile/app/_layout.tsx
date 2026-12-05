@@ -11,18 +11,27 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { DbProvider, SessionProvider, SyncProvider, useSession } from "@/providers";
 import { ThemeProvider, useTheme } from "@/theme";
 import { fontAssets } from "@/theme/fontAssets";
-import { LoadingBlock } from "@/ui";
+import { ErrorScreen, LoadingBlock } from "@/ui";
+
+// expo-router: catches render errors of every route below instead of closing the app.
+export { ErrorScreen as ErrorBoundary } from "@/ui";
 
 void SplashScreen.preventAutoHideAsync();
 
 function ThemedStack() {
   const { theme, isDark } = useTheme();
-  const { ready } = useSession();
+  const { ready, restoreFailed, retryRestore } = useSession();
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
       {ready ? (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }} />
+      ) : restoreFailed ? (
+        <ErrorScreen
+          retry={retryRestore}
+          title="Nie udało się otworzyć danych"
+          message="Odblokuj telefon i spróbuj ponownie. Twoje dane i sesja są nienaruszone."
+        />
       ) : (
         <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
           <LoadingBlock text="Ładowanie..." />

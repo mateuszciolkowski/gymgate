@@ -23,7 +23,15 @@ function pendingKeys(tx: Db): Set<string> {
   return new Set(tx.select({ e: outbox.entity, id: outbox.entityId }).from(outbox).where(eq(outbox.state, "pending")).all().map((r) => `${r.e}:${r.id}`));
 }
 
-type IdTable = SQLiteTable & { id: SQLiteColumn };
+/**
+ * Records a snapshot prune must keep although the server does not have them: unsent ops, and rejected ops whose
+ * issue is still open (a rejected create exists only here until the user retries or discards it).
+ */
+function unsyncedKeys(tx: Db): Set<string> {
+  return new Set(tx.select({ e: outbox.entity, id: outbox.entityId }).from(outbox).all().map((r) => `${r.e}:${r.id}`));
+}
+
+type IdTable =SQLiteTable & { id: SQLiteColumn };
 
 function upsert<T extends IdTable>(tx: Db, table: T, row: T["$inferInsert"]): void {
   tx.insert(table).values(row).onConflictDoUpdate({ target: table.id, set: row }).run();
@@ -83,7 +91,8 @@ export function applyPull(tx: Db, data: PullData, opts: ApplyOptions = {}): void
   }
 
   if (opts.prune === "first") {
-    const keep = (entity: OutboxEntity, id: string, seen: Set<string>) => seen.has(id) || !free(entity, id);
+    const unsynced = unsyncedKeys(tx);
+    const keep = (entity: OutboxEntity, id: string, seen: Set<string>) => seen.has(id) || unsynced.has(`${entity}:${id}`);
     const seenEx = new Set(u.exercises.map((e) => e.id));
     for (const r of tx.select({ id: exercises.id }).from(exercises).all()) if (!keep("exercise", r.id, seenEx)) deleteExerciseRows(tx, r.id);
     const seenPlans = new Set(u.plans.map((p) => p.id));
@@ -95,9 +104,9 @@ export function applyPull(tx: Db, data: PullData, opts: ApplyOptions = {}): void
   }
 }
 
-/** Last snapshot page: remove local workouts, items and sets the server no longer has (except rows with unsent ops). */
+/** Last snapshot page: remove local workouts, items and sets the server no longer has (except rows with unsent or rejected ops). */
 export function pruneWorkouts(tx: Db, seen: SeenIds): void {
-  const pending = pendingKeys(tx);
+  const pending = unsyncedKeys(tx);
   for (const r of tx.select({ id: workouts.id }).from(workouts).all()) {
     if (!seen.workout.has(r.id) && !pending.has(`workout:${r.id}`)) deleteWorkoutRows(tx, r.id);
   }

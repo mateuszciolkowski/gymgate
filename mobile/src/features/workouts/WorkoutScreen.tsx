@@ -25,6 +25,7 @@ import type { Workout } from "@/domain/types";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import {
   confirmAlert,
+  guardWrite,
   Icon,
   LoadingBlock,
   showAlert,
@@ -331,7 +332,7 @@ export function WorkoutScreen({ id }: { id: string }) {
           {plan ? (
             <PlanBanner
               nextName={nextName}
-              onAdd={() => next && act((ctx) => addItem(ctx, id, next.exerciseId))}
+              onAdd={() => next && guardWrite(() => act((ctx) => addItem(ctx, id, next.exerciseId)))}
               onSkip={() => {
                 try {
                   if (next) act((ctx) => skipPlanExercise(ctx, id, next.exerciseId));
@@ -412,17 +413,21 @@ export function WorkoutScreen({ id }: { id: string }) {
                 setFresh(null);
                 setExpanded((cur) => (cur === itemId ? null : itemId));
               }}
-              onAddSet={(itemId, data) => {
-                act((ctx) => addSet(ctx, itemId, data));
-                tapHaptic();
-              }}
-              onUpdateSet={(setId, data) => {
-                act((ctx) => updateSet(ctx, setId, data));
-                tapHaptic();
-              }}
-              onDeleteSet={(setId) => act((ctx) => deleteSet(ctx, setId))}
-              onDeleteItem={(itemId) => act((ctx) => deleteItem(ctx, itemId))}
-              onUpdateNotes={(itemId, notes) => act((ctx) => updateItemNotes(ctx, itemId, notes))}
+              onAddSet={(itemId, data) =>
+                guardWrite(() => {
+                  act((ctx) => addSet(ctx, itemId, data));
+                  tapHaptic();
+                })
+              }
+              onUpdateSet={(setId, data) =>
+                guardWrite(() => {
+                  act((ctx) => updateSet(ctx, setId, data));
+                  tapHaptic();
+                })
+              }
+              onDeleteSet={(setId) => guardWrite(() => act((ctx) => deleteSet(ctx, setId)))}
+              onDeleteItem={(itemId) => guardWrite(() => act((ctx) => deleteItem(ctx, itemId)))}
+              onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
             />
           ))
         )}
@@ -433,7 +438,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         addedExerciseIds={added}
         skippedExerciseIds={skipped}
         onClose={() => setPlanOpen(false)}
-        onAdd={(exerciseId) => act((ctx) => addItem(ctx, id, exerciseId))}
+        onAdd={(exerciseId) => guardWrite(() => act((ctx) => addItem(ctx, id, exerciseId)))}
       />
       <WorkoutNotesModal
         isOpen={notesOpen}

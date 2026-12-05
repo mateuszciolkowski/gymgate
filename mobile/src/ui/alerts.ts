@@ -1,8 +1,27 @@
 import { Alert } from "react-native";
+import { NotFoundLocalError } from "@/db/repositories/common";
 
 /** Native replacement for the PWA `alert(message)`. */
 export function showAlert(message: string, title?: string): void {
   Alert.alert(title ?? "", message);
+}
+
+export const DELETED_ELSEWHERE = "Ten element został usunięty na innym urządzeniu.";
+export const WRITE_FAILED = "Nie udało się zapisać zmiany.";
+
+/**
+ * For writes in press handlers that have no error handling of their own: a throw there is an uncaught error (a crash
+ * in Release). The usual cause is a record deleted in the PWA whose pull landed while a dialog was open.
+ */
+export function guardWrite<T>(run: () => T): T | undefined {
+  try {
+    return run();
+  } catch (error) {
+    const gone = error instanceof NotFoundLocalError;
+    if (!gone) console.warn("write failed:", error);
+    showAlert(gone ? DELETED_ELSEWHERE : WRITE_FAILED);
+    return undefined;
+  }
 }
 
 /** Native replacement for the PWA `confirm(message)`; resolves true on the confirm button. */
