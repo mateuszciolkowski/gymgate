@@ -48,7 +48,7 @@ export const renderMailHtml = ({ heading, paragraphs, button, note }: MailLayout
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EBEFEC;padding:32px 16px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
 <tr><td style="background:#090D0C;border-radius:16px 16px 0 0;padding:24px 32px;">
-<img src="${LOGO_URL}" width="36" height="36" alt="" style="display:inline-block;width:36px;height:36px;border:0;vertical-align:middle;">
+<span style="display:inline-block;padding:6px;border-radius:10px;background:#10B981;vertical-align:middle;line-height:0;"><img src="${LOGO_URL}" width="28" height="28" alt="GymGate" style="display:block;width:28px;height:28px;border:0;"></span>
 <span style="font-size:22px;font-weight:800;letter-spacing:-0.5px;color:#F3F8F5;vertical-align:middle;margin-left:10px;">Gym<span style="color:#34D399;">Gate</span></span>
 </td></tr>
 <tr><td style="background:#ffffff;border-radius:0 0 16px 16px;padding:32px;">
