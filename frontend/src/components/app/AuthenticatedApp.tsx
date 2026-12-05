@@ -25,7 +25,7 @@ import {
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen } from "@/features/stats";
 import { PlansScreen, PlanFormScreen, appendExercise, type PlanDraft } from "@/features/plans";
-import { MenuScreen } from "@/features/menu";
+import { MenuScreen, AccountScreen } from "@/features/menu";
 import { SyncFailureBanner } from "./SyncFailureBanner";
 import { ConnectionStatusBanner } from "./ConnectionStatusBanner";
 import { UpdateBanner } from "./UpdateBanner";
@@ -253,6 +253,10 @@ export function AuthenticatedApp({
       );
     }
 
+    if (screen === "account") {
+      return <AccountScreen onBack={() => setScreen("menu")} />;
+    }
+
     if (screen === "plan-form") {
       return (
         <PlanFormScreen
@@ -320,7 +324,13 @@ export function AuthenticatedApp({
           />
         );
       case "menu":
-        return <MenuScreen theme={theme} setTheme={setTheme} />;
+        return (
+          <MenuScreen
+            theme={theme}
+            setTheme={setTheme}
+            onOpenAccount={() => setScreen("account")}
+          />
+        );
       default:
         return renderTrainingsScreen();
     }

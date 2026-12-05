@@ -1,9 +1,14 @@
-import { Alert } from "react-native";
+import { Alert, Linking } from "react-native";
 import { NotFoundLocalError } from "@/db/repositories/common";
 
 /** Native replacement for the PWA `alert(message)`. */
 export function showAlert(message: string, title?: string): void {
   Alert.alert(title ?? "", message);
+}
+
+/** Opens a web page in the system browser. */
+export function openUrl(url: string): void {
+  Linking.openURL(url).catch(() => showAlert("Nie udało się otworzyć przeglądarki."));
 }
 
 export const DELETED_ELSEWHERE = "Ten element został usunięty na innym urządzeniu.";

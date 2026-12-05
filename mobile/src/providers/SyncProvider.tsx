@@ -62,6 +62,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [sessionState.status, engine]);
 
   const state = useSyncExternalStore(engine?.subscribe ?? noSubscribe, engine?.getState ?? (() => IDLE));
+  // A pull may have changed the profile row (name edited in the PWA, confirmed new e-mail): show it without a restart.
+  useEffect(() => session.reloadUser(), [session, state.lastSuccessAt]);
   const offline = net.isConnected === false || state.status === "offline";
   const value = useMemo(() => ({ engine, state, offline }), [engine, state, offline]);
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;

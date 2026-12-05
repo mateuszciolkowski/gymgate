@@ -203,3 +203,97 @@ describe("AuthContext.logout", () => {
     expect(result.current.user).toBeNull();
   });
 });
+
+describe("AuthContext account self-service", () => {
+  const ok = (data: unknown) => response(200, JSON.stringify({ success: true, data }));
+  const calls = () => vi.mocked(fetch).mock.calls as unknown as [string, RequestInit?][];
+
+  /** Logged-in provider whose API answers by "METHOD /path under /api/auth". */
+  const renderWithApi = async (routes: Record<string, () => Response>) => {
+    seedSession();
+    stubFetch(async (url, init) => {
+      const key = `${init?.method ?? "GET"} ${url.split("/api/auth")[1]}`;
+      const route = routes[key] ?? { "GET /me": () => ok(user) }[key];
+      return route ? route() : response(500, JSON.stringify({ success: false, error: "no route" }));
+    });
+    const hook = await renderAuth();
+    await waitFor(() => expect(calls().some(([url]) => url.endsWith("/auth/me"))).toBe(true));
+    return hook;
+  };
+
+  it("deleteAccount wipes local data and logs out without the unsynced-changes prompt", async () => {
+    const { result } = await renderWithApi({ "DELETE /account": () => ok(null) });
+    await localStore.put("workouts", { id: "w1" });
+    await localStore.addPendingSync(pendingOp);
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+
+    await act(async () => {
+      await result.current.deleteAccount("secret1");
+    });
+
+    const request = calls().find(([, init]) => init?.method === "DELETE")!;
+    expect(JSON.parse(request[1]?.body as string)).toEqual({ password: "secret1" });
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(syncManager.shutdown).toHaveBeenCalledTimes(1);
+    expect(result.current.user).toBeNull();
+    expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(localStorage.getItem(USER_KEY)).toBeNull();
+    for (const store of ["workouts", "pendingSync", "metadata"] as const) {
+      expect(await localStore.getAll(store)).toEqual([]);
+    }
+  });
+
+  it("deleteAccount with a wrong password (403) shows the error and keeps the session and local data", async () => {
+    const { result } = await renderWithApi({
+      "DELETE /account": () => response(403, JSON.stringify({ success: false, error: "Nieprawidłowe hasło" })),
+    });
+    await localStore.addPendingSync(pendingOp);
+
+    await expect(result.current.deleteAccount("wrong")).rejects.toThrow("Nieprawidłowe hasło");
+
+    expect(result.current.user?.id).toBe("u1");
+    expect(localStorage.getItem(TOKEN_KEY)).toBe("tok");
+    expect((await localStore.getPendingSyncOperations()).length).toBe(1);
+    expect(syncManager.shutdown).not.toHaveBeenCalled();
+  });
+
+  it("changePassword continues the session on the returned token", async () => {
+    const { result } = await renderWithApi({ "POST /change-password": () => ok({ token: "tok2" }) });
+
+    await act(async () => {
+      await result.current.changePassword("secret1", "secret2");
+    });
+
+    expect(result.current.token).toBe("tok2");
+    expect(localStorage.getItem(TOKEN_KEY)).toBe("tok2");
+    expect(result.current.user?.id).toBe("u1");
+  });
+
+  it("refreshUser updates the user in state and in localStorage", async () => {
+    let current = user;
+    const { result } = await renderWithApi({ "GET /me": () => ok(current) });
+
+    current = { ...user, firstName: "Nowe" };
+    await act(async () => {
+      await result.current.refreshUser();
+    });
+
+    expect(result.current.user?.firstName).toBe("Nowe");
+    expect(JSON.parse(localStorage.getItem(USER_KEY)!).firstName).toBe("Nowe");
+  });
+
+  it("renews the token after a successful session check on load", async () => {
+    const { result } = await renderWithApi({ "POST /renew": () => ok({ token: "renewed" }) });
+
+    await waitFor(() => expect(result.current.token).toBe("renewed"));
+    expect(localStorage.getItem(TOKEN_KEY)).toBe("renewed");
+  });
+
+  it("stays logged in when the renewal fails", async () => {
+    const { result } = await renderWithApi({});
+
+    await waitFor(() => expect(calls().some(([url]) => url.endsWith("/auth/renew"))).toBe(true));
+    expect(result.current.user?.id).toBe("u1");
+    expect(localStorage.getItem(TOKEN_KEY)).toBe("tok");
+  });
+});

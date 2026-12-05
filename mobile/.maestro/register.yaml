@@ -51,12 +51,19 @@ appId: com.gymgate.app
 - inputText: "Inne1234!"
 - pressKey: Enter
 - assertVisible: "Hasła nie są identyczne"
-# Existing e-mail: server error
+# Matching passwords, terms not accepted
 - tapOn:
     id: "register-confirmPassword"
 - eraseText: 15
 - inputText: "Test1234!"
 - pressKey: Enter
+- assertVisible: "Aby założyć konto, zaakceptuj Regulamin i Politykę prywatności"
+# Existing e-mail: server error
+- hideKeyboard
+- tapOn:
+    id: "register-terms"
+- tapOn:
+    id: "register-submit"
 - assertVisible: "Użytkownik z tym emailem już istnieje"
 # Fresh e-mail: account created, auto-login, empty account
 - tapOn:

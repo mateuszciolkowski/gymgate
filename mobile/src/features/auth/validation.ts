@@ -27,8 +27,10 @@ export interface RegisterValues {
   confirmPassword: string;
 }
 
-const emailError = (v: string) => (!v.trim() ? REQUIRED : EMAIL.test(v.trim()) ? undefined : INVALID_EMAIL);
-const passwordError = (v: string) => (!v ? REQUIRED : v.length < 6 ? SHORT_PASSWORD : undefined);
+export const TERMS_REQUIRED = "Aby założyć konto, zaakceptuj Regulamin i Politykę prywatności";
+
+export const emailError = (v: string) => (!v.trim() ? REQUIRED : EMAIL.test(v.trim()) ? undefined : INVALID_EMAIL);
+export const passwordError =(v: string) => (!v ? REQUIRED : v.length < 6 ? SHORT_PASSWORD : undefined);
 
 export function validateLogin(v: LoginValues): Partial<Record<LoginField, string>> {
   const errors: Partial<Record<LoginField, string>> = {};

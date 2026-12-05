@@ -20,6 +20,20 @@ export const authRateLimiter = rateLimit({
 });
 
 /**
+ * Per-address limiter for "forgot password": 3 mails per hour to one address, whatever the IP.
+ * Mount after validate() (reads the normalised `req.body.email`).
+ */
+export const emailRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 3,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: () => isTestEnv,
+  keyGenerator: (req) => String((req.body as { email?: unknown } | undefined)?.email ?? "").toLowerCase(),
+  message: { success: false, error: "Zbyt wiele prób. Spróbuj ponownie później." },
+});
+
+/**
  * Per-user limiter for POST /api/sync/push: 60 requests per minute (PLAN 6.6).
  * Must be mounted after authMiddleware (keyed by user id). `skipInTest` lets
  * unit tests exercise the real limiter; the app instance is skipped under NODE_ENV=test.
