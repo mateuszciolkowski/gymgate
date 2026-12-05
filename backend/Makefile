@@ -38,7 +38,8 @@ migrate: ## Run pending migrations locally
 migrate-dev: ## Create a new migration (dev only)
 	npx prisma migrate dev
 
-migrate-reset: ## Reset DB and re-apply all migrations (dev only – destroys data)
+migrate-reset: ## Reset DB and re-apply all migrations (dev only – destroys data; local database only)
+	@node -e 'require("dotenv/config"); const h = new URL(process.env.DATABASE_URL || "http://brak").hostname; if (!["localhost", "127.0.0.1"].includes(h)) { console.error("Odmowa: migrate-reset działa tylko na lokalnej bazie, a DATABASE_URL wskazuje na " + h); process.exit(1); }'
 	npx prisma migrate reset
 
 seed: ## Seed the database locally
