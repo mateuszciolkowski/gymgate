@@ -74,7 +74,7 @@ const buildDays = (cycleOffset: number): WorkoutDay[] => {
           ],
         },
         {
-          name: "Wiosłowanie sztangą w opadzie",
+          name: "Wiosłowanie T-bar",
           sets: [
             { weight: 55 + c * 2.5, reps: 8 },
             { weight: 60 + c * 2.5, reps: 7 },
