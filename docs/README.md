@@ -57,7 +57,7 @@ docs/
 | Rule                  | Details                                                                                                       |
 | --------------------- | ------------------------------------------------------------------------------------------------------------- |
 | **Backend layering**  | `routes → controller → service → repository` – layers are never skipped                                       |
-| **Validation**        | Zod schema in `*.schema.ts`; middleware `validate(schema)` returns 422                                        |
+| **Validation**        | Zod schema in `*.schema.ts`; middleware `validate(schema)` returns 400                                        |
 | **Auth**              | `authMiddleware` attaches `req.userId` and `req.userEmail` to every protected request                         |
 | **Optimistic update** | UI + IndexedDB updated before server response; rollback on server error                                       |
 | **Stats**             | `ExerciseUserStats` is always **fully rebuilt** – incremental updates are not used                            |

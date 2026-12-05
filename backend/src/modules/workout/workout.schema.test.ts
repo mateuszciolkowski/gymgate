@@ -12,6 +12,14 @@ import {
 const UUID = "11111111-1111-4111-8111-111111111111";
 
 describe("workout.schema", () => {
+  it("odrzuca wartości spoza zakresu kolumn (zamiast 500 z bazy)", () => {
+    const set = (body: object) => createWorkoutSetSchema.safeParse({ params: { itemId: UUID }, body }).success;
+    expect(set({ weight: 9999.99, repetitions: 10_000 })).toBe(true);
+    expect(set({ weight: 10_000, repetitions: 5 })).toBe(false);
+    expect(set({ weight: 50, repetitions: 10_001 })).toBe(false);
+    expect(updateWorkoutSchema.safeParse({ body: { durationSeconds: 2_147_483_648 } }).success).toBe(false);
+  });
+
   describe("createWorkoutSchema", () => {
     it("akceptuje pusty body (wszystko opcjonalne)", () => {
       expect(createWorkoutSchema.safeParse({ body: {} }).success).toBe(true);

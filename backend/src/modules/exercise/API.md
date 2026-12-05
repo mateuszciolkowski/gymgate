@@ -41,6 +41,8 @@
 
 ---
 
+**404** also when the exercise belongs to another user (private exercises are visible only to their creator; global ones to everyone; an admin sees all).
+
 ## POST /api/exercises
 
 **Body:**
@@ -144,8 +146,7 @@
     id: string
     firstName: string
     lastName: string
-    email: string
-  } | null
+  } | null              // no email: it was removed from the response (no client read it)
 }
 ```
 
