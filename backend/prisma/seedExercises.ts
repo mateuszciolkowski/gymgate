@@ -123,18 +123,6 @@ export const exercises = [
     creatorUserId: null,
   },
   {
-    name: "Wiosłowanie sztangą w opadzie",
-    muscleGroups: ["BACK", "MIDDLE_BACK", "LATS", "TRAPS"],
-    description: "Buduje grubość pleców",
-    creatorUserId: "1",
-  },
-  {
-    name: "Wiosłowanie sztangą podchwytem",
-    muscleGroups: ["BACK", "LATS", "BICEPS"],
-    description: "Większy zakres ruchu",
-    creatorUserId: "1",
-  },
-  {
     name: "Wiosłowanie hantlem",
     muscleGroups: ["BACK", "LATS", "MIDDLE_BACK"],
     description: "Jednostronne wiosłowanie z podporą",
@@ -168,6 +156,12 @@ export const exercises = [
     name: "Ściąganie drążka wyciągu wąskim chwytem",
     muscleGroups: ["BACK", "LATS", "BICEPS"],
     description: "Grubość dolnej części pleców",
+    creatorUserId: "1",
+  },
+  {
+    name: "Ściąganie na maszynie (lat pulldown)",
+    muscleGroups: ["BACK", "LATS", "BICEPS"],
+    description: "Maszyna dźwigniowa z osobnymi uchwytami, szeroki chwyt nachwytem",
     creatorUserId: "1",
   },
   {
@@ -221,12 +215,6 @@ export const exercises = [
     creatorUserId: "1",
   },
   {
-    name: "Wyciskanie Arnolda",
-    muscleGroups: ["SHOULDERS", "TRICEPS"],
-    description: "Wariant z rotacją hantli",
-    creatorUserId: "1",
-  },
-  {
     name: "Unoszenie hantli bokiem",
     muscleGroups: ["SHOULDERS"],
     description: "Izolacja środkowej części barków",
@@ -242,12 +230,6 @@ export const exercises = [
     name: "Unoszenie hantli w opadzie",
     muscleGroups: ["SHOULDERS"],
     description: "Tylna część barków",
-    creatorUserId: "1",
-  },
-  {
-    name: "Wiosłowanie sztangi stojąc",
-    muscleGroups: ["SHOULDERS", "TRAPS"],
-    description: "Buduje masę barków i trapezów",
     creatorUserId: "1",
   },
   {
@@ -321,12 +303,6 @@ export const exercises = [
 
   // ── Triceps ───────────────────────────────────────────────────────────────
   {
-    name: "Wyciskanie wąskim chwytem",
-    muscleGroups: ["TRICEPS", "CHEST"],
-    description: "Podstawowe ćwiczenie na triceps",
-    creatorUserId: "1",
-  },
-  {
     name: "Prostowanie ramion na wyciągu",
     muscleGroups: ["TRICEPS"],
     description: "Izolacja tricepsów",
@@ -372,12 +348,6 @@ export const exercises = [
     name: "Dipy na poręczach",
     muscleGroups: ["TRICEPS", "CHEST", "SHOULDERS"],
     description: "Zaawansowane ćwiczenie z ciężarem ciała",
-    creatorUserId: "1",
-  },
-  {
-    name: "Prostowanie ramienia z hantlem w opadzie",
-    muscleGroups: ["TRICEPS"],
-    description: "Jednostronne wzmocnienie",
     creatorUserId: "1",
   },
   {
@@ -564,12 +534,6 @@ export const exercises = [
     name: "Zwijanie nadgarstków ze sztangą",
     muscleGroups: ["FOREARMS"],
     description: "Wzmacnianie przedramion",
-    creatorUserId: "1",
-  },
-  {
-    name: "Odwrotne zwijanie nadgarstków",
-    muscleGroups: ["FOREARMS"],
-    description: "Górna część przedramion",
     creatorUserId: "1",
   },
 ] as const;
