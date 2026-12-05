@@ -50,6 +50,19 @@ Responses: `200 { success: true, data: null }`; `403 "Nieprawidłowe hasło"` (4
 
 Links in e-mails open pages hosted by the PWA: `{APP_URL}/reset-password?token=...` and `{APP_URL}/confirm-email?token=...`. Tokens are random, single use, stored only as a SHA-256 hash (`auth_tokens`); a new request invalidates the previous token of the same kind. Mail goes through Resend (`RESEND_API_KEY`, `MAIL_FROM`).
 
+E-mails sent (each as plain text plus a branded HTML part, `renderMailHtml` in `common/mailer.ts`; the logo is loaded from `https://gymgate.vercel.app/mail-logo.png`):
+
+| When | To | Subject |
+|---|---|---|
+| Registration (PWA and app) | the new account | Witaj w GymGate |
+| `forgot-password` | the account | GymGate: reset hasła |
+| `reset-password` and `change-password` | the account | GymGate: hasło zostało zmienione |
+| `change-email` | the NEW address | GymGate: potwierdź nowy adres e-mail |
+| `confirm-email` | the OLD address | GymGate: adres e-mail konta został zmieniony |
+| `DELETE /api/auth/account` | the deleted address | GymGate: konto zostało usunięte |
+
+Sending happens in the background: a mail failure never changes the HTTP answer.
+
 - `POST /api/auth/forgot-password` `{ email }` -> always `200 { data: null }`, whether or not the address has an account. Mails a reset link valid 60 minutes. Limits: login limit per IP plus 3 per hour per address.
 - `POST /api/auth/reset-password` `{ token, password }` -> `200`; `400 "Link jest nieprawidłowy lub wygasł"`. Sets the password and logs out every session.
 - `POST /api/auth/change-password` (Bearer) `{ currentPassword, newPassword, refreshToken? }` -> `200 { token }`; `403 "Nieprawidłowe hasło"`. Logs out every OTHER session. The returned token replaces the caller's: 90 days for the PWA; when the app sends its `refreshToken`, that login's refresh tokens stay valid and the returned token is a 1-hour access token.

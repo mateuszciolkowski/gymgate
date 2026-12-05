@@ -198,16 +198,30 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
             />
           </div>
 
-          <label className="flex items-start gap-2.5 text-[13px] mt-1" style={{ color: "var(--gg-text-muted)" }}>
-            <input
-              type="checkbox"
-              checked={termsAccepted}
-              onChange={(e) => setTermsAccepted(e.target.checked)}
-              required
-              disabled={loading}
-              className="mt-0.5 flex-shrink-0"
-              style={{ width: 18, height: 18, accentColor: "var(--gg-a1)" }}
-            />
+          <label className="flex items-center gap-2.5 text-[13px] leading-[19.5px] mt-1 cursor-pointer" style={{ color: "var(--gg-text-sub)" }}>
+            {/* Same look as the app's terms checkbox (mobile AuthParts): 22px rounded box, green when checked. */}
+            <span className="relative flex-shrink-0 w-[22px] h-[22px]">
+              <input
+                type="checkbox"
+                checked={termsAccepted}
+                onChange={(e) => setTermsAccepted(e.target.checked)}
+                required
+                disabled={loading}
+                className="peer absolute inset-0 m-0 appearance-none rounded-md border cursor-pointer transition-colors border-[var(--gg-border-med)] bg-[var(--gg-surface)] checked:border-[var(--gg-btn-bg)] checked:bg-[var(--gg-btn-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gg-a2)] disabled:opacity-50"
+              />
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 m-auto w-[14px] h-[14px] opacity-0 peer-checked:opacity-100 transition-opacity"
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
             <span>
               Akceptuję{" "}
               <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="font-bold" style={{ color: "var(--gg-a2)" }}>

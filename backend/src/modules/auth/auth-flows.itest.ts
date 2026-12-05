@@ -140,6 +140,28 @@ describe("account flows", () => {
     });
   });
 
+  it("maile: powitanie po rejestracji, powiadomienie o zmianie hasła i o usunięciu konta (tekst + HTML)", async () => {
+    const wait = () => new Promise((r) => setTimeout(r, 20));
+    const reg = await post("/api/auth/register", { email: "nowy@test.local", password: "Haslo123", firstName: "Ola", lastName: "Nowak", termsVersion: "1.0" });
+    expect(reg.status).toBe(201);
+    await wait();
+    const welcome = sentMails.find((m) => m.to === "nowy@test.local");
+    expect(welcome?.subject).toBe("Witaj w GymGate");
+    expect(welcome?.html).toContain("Cześć Ola,");
+
+    await post("/api/auth/change-password", { currentPassword: TEST_PASSWORD, newPassword: NEW_PASSWORD }, token);
+    await wait();
+    expect(sentMails.filter((m) => m.to === user.email).map((m) => m.subject)).toContain("GymGate: hasło zostało zmienione");
+
+    const fresh = (await login(user.email, NEW_PASSWORD)).body.data.token;
+    const del = await request(app).delete("/api/auth/account").set("Authorization", `Bearer ${fresh}`).send({ password: NEW_PASSWORD });
+    expect(del.status, JSON.stringify(del.body)).toBeLessThan(300);
+    await wait();
+    const bye = sentMails.filter((m) => m.to === user.email).at(-1);
+    expect(bye?.subject).toBe("GymGate: konto zostało usunięte");
+    expect(bye?.html).toContain("Konto zostało usunięte");
+  });
+
   it("e-mail: rejestracja zapisuje małymi literami, duplikat różniący się wielkością liter to 409", async () => {
     const body = { email: "Jan.Kowalski@Test.Local", password: "Haslo123", firstName: "Jan", lastName: "Kowalski", termsVersion: "1.0" };
     const res = await post("/api/auth/register", body);
