@@ -20,9 +20,9 @@ export const REFRESH_TTL_MS = 180 * 24 * 60 * 60 * 1000;
 
 const INVALID = "Nieprawidłowy lub wygasły token odświeżania";
 
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
-type SessionUser = { id: string; email: string; isAdmin: boolean; password: string };
+type SessionUser = { id: string; email: string; isAdmin: boolean; password: string; tokenVersion?: number };
 type Device = { deviceId?: string | undefined; deviceName?: string | undefined };
 
 const issueRefreshToken = async (
@@ -81,6 +81,9 @@ export const refresh = async (refreshToken: string) => {
         await repo.revokeFamily(tx, current.familyId, now);
         return null;
       }
+      // Lost response: the unused successor is replaced by the one issued below. Revoking it
+      // keeps a single live branch per login, so a stolen token cannot keep a parallel one alive.
+      if (successor) await repo.update(tx, successor.id, { revokedAt: now });
     }
 
     const user = await userRepo.findUserById(current.userId);

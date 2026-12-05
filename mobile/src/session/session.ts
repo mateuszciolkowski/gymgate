@@ -1,7 +1,7 @@
 import type { AuthData, SessionUser, Transport } from "../api/contract";
 import { createApiClient, type RequestOptions } from "../api/client";
 import { HttpError, ReauthRequiredError } from "../api/errors";
-import { getProfile } from "../db/repositories/profile";
+import { getProfile, saveProfile } from "../db/repositories/profile";
 import type { Db } from "../db/types";
 import { pendingCount } from "../sync/outbox";
 
@@ -56,7 +56,18 @@ export function createSession(opts: SessionOptions) {
   let accessToken: string | null = null;
   let state: SessionState = { status: "signedOut", user: null };
   let db: Db | null = null;
+  /** Account of the open database (the stored id, not the profile row: that one only exists after login or a pull). */
+  let userId: string | null = null;
   let refreshing: Promise<void> | null = null;
+  /** Bumped on every login, logout and account deletion: work started for an earlier session must not touch this one. */
+  let generation = 0;
+  const leaveSession = () => {
+    generation++;
+    refreshing = null;
+  };
+  const sameSession = (gen: number) => {
+    if (gen !== generation) throw new ReauthRequiredError();
+  };
   const listeners = new Set<() => void>();
 
   const set = (next: SessionState) => {
@@ -64,7 +75,7 @@ export function createSession(opts: SessionOptions) {
     listeners.forEach((l) => l());
   };
   const client = createApiClient({ baseUrl: opts.baseUrl, fetchImpl: opts.fetchImpl, tokenProvider: { getToken: () => accessToken } });
-  const pendingOf = (userId: string) => pendingCount(db && state.user?.id === userId ? db : opts.openDb(userId));
+  const pendingOf = (id: string) => pendingCount(db && userId === id ? db : opts.openDb(id));
 
   async function deviceId(): Promise<string> {
     const existing = await store.get(KEYS.deviceId);
@@ -74,10 +85,16 @@ export function createSession(opts: SessionOptions) {
     return id;
   }
 
-  async function saveTokens(data: AuthData): Promise<void> {
-    accessToken = data.accessToken;
-    await store.set(KEYS.access, data.accessToken);
-    await store.set(KEYS.refresh, data.refreshToken);
+  /** `gen`: the session these tokens belong to. A logout or another login in the meantime drops them. */
+  async function saveTokens(data: AuthData, gen: number): Promise<void> {
+    await saveAccessToken(data.accessToken, gen);
+    if (gen === generation) await store.set(KEYS.refresh, data.refreshToken);
+  }
+
+  async function saveAccessToken(token: string, gen: number): Promise<void> {
+    sameSession(gen);
+    accessToken = token;
+    await store.set(KEYS.access, token);
   }
 
   async function reauthRequired(): Promise<never> {
@@ -91,31 +108,41 @@ export function createSession(opts: SessionOptions) {
 
   /** Single-flight: parallel callers share one refresh. Only a 401 from the refresh endpoint changes the session. */
   function refresh(): Promise<void> {
-    refreshing ??= (async () => {
+    const gen = generation;
+    const mine: Promise<void> = (refreshing ??= (async () => {
       const token = await store.get(KEYS.refresh);
+      sameSession(gen);
       if (!token) return reauthRequired();
       try {
         const res = await client.post<{ data: AuthData }>("/api/auth/mobile/refresh", { refreshToken: token }, { auth: false });
-        await saveTokens(res.data);
+        await saveTokens(res.data, gen);
       } catch (error) {
+        sameSession(gen); // an answer for a session that is gone must not sign the current one out
         if (error instanceof HttpError && error.status === 401) return reauthRequired();
         throw error; // network, timeout, 5xx: session untouched
       }
     })().finally(() => {
-      refreshing = null;
-    });
-    return refreshing;
+      if (refreshing === mine) refreshing = null;
+    }));
+    return mine;
   }
 
-  /** Authorised request: one refresh + one retry on 401; refresh refused -> ReauthRequiredError. */
+  /**
+   * Authorised request: one refresh + one retry on 401; refresh refused -> ReauthRequiredError. Bound to the session
+   * it started in: after a logout or an account switch it fails instead of retrying with the next account's token.
+   */
   async function request<T>(path: string, o: RequestOptions = {}): Promise<T> {
     if (state.status !== "active") throw new ReauthRequiredError();
+    const gen = generation;
     if (!accessToken) await refresh();
+    sameSession(gen);
     try {
       return await client.request<T>(path, o);
     } catch (error) {
       if (!(error instanceof HttpError && error.status === 401)) throw error;
+      sameSession(gen);
       await refresh();
+      sameSession(gen);
       return client.request<T>(path, o);
     }
   }
@@ -134,12 +161,42 @@ export function createSession(opts: SessionOptions) {
         throw new PendingChangesError(pending);
       }
     }
-    await saveTokens(data);
+    leaveSession();
+    await saveTokens(data, generation);
     await store.set(KEYS.userId, data.user.id);
     await store.remove(KEYS.reauth);
     db = opts.openDb(data.user.id);
+    userId = data.user.id;
+    // The profile row must not wait for the first pull: an app kill before it would restore a session without a user.
+    // `activeWorkoutId` is left alone on purpose (a local, still unsent pointer wins; pull sets it otherwise).
+    const u = data.user;
+    saveProfile(db, { id: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, phone: u.phone ?? null, isAdmin: !!u.isAdmin });
     set({ status: "active", user: data.user });
     return db;
+  }
+
+  /**
+   * The signed-out state goes out first, so the screens (per-second timers, live queries) and the sync engine are
+   * gone before the database is closed and deleted; the keychain round trips in between give React time to unmount.
+   */
+  async function signOut(leaving: string | null, dropData: boolean): Promise<void> {
+    accessToken = null;
+    db = null;
+    userId = null;
+    set({ status: "signedOut", user: null });
+    for (const k of [KEYS.access, KEYS.refresh, KEYS.reauth]) await store.remove(k);
+    if (leaving && dropData) {
+      await store.remove(KEYS.userId);
+      opts.deleteDb(leaving);
+    }
+  }
+
+  /** Copies the profile row into the session state when name, phone or e-mail differ (profile edit, pull). */
+  function reloadUser(): void {
+    const p = db && state.status !== "signedOut" ? getProfile(db) : null;
+    const u = state.user;
+    if (!p || (u && u.email === p.email && u.firstName === p.firstName && u.lastName === p.lastName && u.phone === p.phone)) return;
+    set({ ...state, user: { ...u, ...p } });
   }
 
   const authBody = (extra: object) => deviceId().then((id) => ({ ...extra, deviceId: id }));
@@ -148,6 +205,8 @@ export function createSession(opts: SessionOptions) {
     api,
     getState: (): SessionState => state,
     getDb: (): Db | null => db,
+    /** Account of the open database; set even when the profile row is missing (`state.user` is null then). */
+    getUserId: (): string | null => userId,
     deviceId,
     subscribe(listener: () => void): () => void {
       listeners.add(listener);
@@ -156,15 +215,21 @@ export function createSession(opts: SessionOptions) {
 
     /** App start: no network. A stored account and refresh token (or a pending re-login) open the local database. */
     async restore(): Promise<SessionState> {
-      const userId = await store.get(KEYS.userId);
-      if (!userId) return state;
+      const gen = generation;
+      const storedId = await store.get(KEYS.userId);
+      if (!storedId) return state;
       const expired = (await store.get(KEYS.reauth)) !== null;
       // No tokens and no "expired" mark = the user logged out choosing "keep my data": stay signed out, show nothing.
       if (!expired && !(await store.get(KEYS.refresh))) return state;
-      db = opts.openDb(userId);
-      accessToken = await store.get(KEYS.access);
-      const needsLogin = expired || !(await store.get(KEYS.refresh));
-      set({ status: needsLogin ? "reauthRequired" : "active", user: getProfile(db) as SessionUser | null });
+      const access = await store.get(KEYS.access);
+      // Rewrites the two keys that never rotate, so entries of older builds get the current Keychain accessibility.
+      await store.set(KEYS.userId, storedId);
+      await deviceId().then((id) => store.set(KEYS.deviceId, id));
+      if (gen !== generation) return state; // a login finished meanwhile (retry after a failed restore)
+      db = opts.openDb(storedId);
+      userId = storedId;
+      accessToken = access;
+      set({ status: expired ? "reauthRequired" : "active", user: getProfile(db) as SessionUser | null });
       return state;
     },
 
@@ -173,7 +238,7 @@ export function createSession(opts: SessionOptions) {
       return enter(res.data, o);
     },
 
-    async register(input: { email: string; password: string; firstName: string; lastName: string; phone?: string }, o: AccountSwitchOptions = {}): Promise<Db> {
+    async register(input: { email: string; password: string; firstName: string; lastName: string; phone?: string; termsVersion?: string }, o: AccountSwitchOptions = {}): Promise<Db> {
       const res = await client.post<{ data: AuthData }>("/api/auth/mobile/register", await authBody(input), { auth: false });
       return enter(res.data, o);
     },
@@ -183,31 +248,55 @@ export function createSession(opts: SessionOptions) {
      * or "discard" (deviation from the PWA, which drops them silently); otherwise PendingChangesError is thrown.
      */
     async logout(o: { pendingChanges?: "keep" | "discard" } = {}): Promise<void> {
-      const userId = state.user?.id ?? (await store.get(KEYS.userId));
+      const leaving = userId ?? (await store.get(KEYS.userId));
       const pending = db ? pendingCount(db) : 0;
       if (pending > 0 && !o.pendingChanges) throw new PendingChangesError(pending);
+      leaveSession(); // from here on a token refresh still in flight is dropped instead of stored again
       const refreshToken = await store.get(KEYS.refresh);
       if (refreshToken) await client.post("/api/auth/mobile/logout", { refreshToken }, { auth: false }).catch(() => undefined);
-      accessToken = null;
-      for (const k of [KEYS.access, KEYS.refresh, KEYS.reauth]) await store.remove(k);
-      db = null;
-      if (userId && o.pendingChanges !== "keep") {
-        opts.deleteDb(userId);
-        await store.remove(KEYS.userId);
-      }
-      set({ status: "signedOut", user: null });
+      await signOut(leaving, o.pendingChanges !== "keep");
     },
 
     /** Needs the network and the password; a wrong password is 403 and leaves the session as it is. */
     async deleteAccount(password: string): Promise<void> {
-      const userId = state.user?.id;
+      const leaving = userId;
       await request("/api/auth/account", { method: "DELETE", body: { password } });
-      accessToken = null;
-      for (const k of [KEYS.access, KEYS.refresh, KEYS.reauth, KEYS.userId]) await store.remove(k);
-      db = null;
-      if (userId) opts.deleteDb(userId);
-      set({ status: "signedOut", user: null });
+      leaveSession();
+      await signOut(leaving, true);
     },
+    /** Public and always 200, whether or not the address has an account. The link opens a web page (no deep link). */
+    async forgotPassword(email: string): Promise<void> {
+      await client.post("/api/auth/forgot-password", { email }, { auth: false });
+    },
+    /**
+     * Sends this login's refresh token, so the server keeps it and logs out every other session; the returned
+     * 1-hour access token replaces the stored one. A wrong current password is 403 and leaves the session as it is.
+     */
+    async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+      const gen = generation;
+      await refreshing?.catch(() => undefined); // a rotation in flight must finish before the token is read
+      sameSession(gen);
+      if (state.status !== "active") throw new ReauthRequiredError();
+      const refreshToken = await store.get(KEYS.refresh);
+      if (!refreshToken) return reauthRequired(); // without it the server would log this device out too
+      const res = await request<{ data: { token: string } }>("/api/auth/change-password", { method: "POST", body: { currentPassword, newPassword, refreshToken } });
+      await saveAccessToken(res.data.token, gen);
+    },
+    /** Nothing changes until the link mailed to the new address is opened; the new e-mail then arrives through pull. */
+    async changeEmail(password: string, newEmail: string): Promise<void> {
+      await request("/api/auth/change-email", { method: "POST", body: { password, newEmail } });
+    },
+    /** Online only (no outbox). The local profile row follows the response at once; other devices get it through pull. */
+    async updateProfile(input: { firstName: string; lastName: string; phone: string | null }): Promise<void> {
+      const gen = generation;
+      const res = await request<{ data: SessionUser }>("/api/auth/me", { method: "PATCH", body: input });
+      sameSession(gen);
+      const u = res.data;
+      // `activeWorkoutId` stays local, as at login.
+      if (db) saveProfile(db, { id: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, phone: u.phone ?? null, isAdmin: !!u.isAdmin });
+      reloadUser();
+    },
+    reloadUser,
   };
 }
 

@@ -7,7 +7,7 @@ import { appendToDraft, getDraft } from "@/features/plans/draftStore";
 import { useExercises, useWorkout } from "@/features/workouts/queries";
 import { useAction } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Icon } from "@/ui";
+import { guardWrite, Icon } from "@/ui";
 import { ExerciseList } from "./ExerciseList";
 
 /**
@@ -45,7 +45,7 @@ export function ExercisePickerSheet({
       const exercise = all.find((e) => e.id === exerciseId);
       if (exercise) appendToDraft(planKey, exercise);
     } else if (workoutId) {
-      act((ctx) => addItem(ctx, workoutId, exerciseId));
+      guardWrite(() => act((ctx) => addItem(ctx, workoutId, exerciseId)));
     }
     close();
   };

@@ -4,7 +4,7 @@ Każda pozycja to funkcja lub stan PWA, który apka musi odtworzyć. Opis zachow
 
 Oznaczenia: `[ ]` do zrobienia, `[x]` zweryfikowane, `[~]` zrobione, niezweryfikowane na urządzeniu, `[o]` świadome odstępstwo (wpis w `DECYZJE.md`).
 
-Stan: 166 z 243 pozycji zweryfikowanych.
+Stan: 166 z 253 pozycji zweryfikowanych.
 
 ## A. Start, logowanie, rejestracja, sesja (7)
 
@@ -30,6 +30,10 @@ Stan: 166 z 243 pozycji zweryfikowanych.
 - [~] A20 Istniejące konto z PWA loguje się i widzi wszystkie swoje dane — konto z seeda; bez porównania z danymi utworzonymi w PWA
 - [x] A21 Wylogowanie z szuflady i z ustawień — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] A22 Dane lokalne rozdzielone per konto (naprawa B7) — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
+- [~] A23 Logowanie: link „Nie pamiętasz hasła?” do ekranu przypomnienia hasła — test komponentu; niesprawdzone na urządzeniu
+- [~] A24 Przypomnienie hasła: pole e-mail, zawsze ten sam neutralny komunikat (konto istnieje lub nie), link otwiera się w przeglądarce (D-84) — test komponentu i sesji
+- [~] A25 Rejestracja: wymagane pole „Akceptuję Regulamin i Politykę prywatności” z dwoma linkami, wysyłane `termsVersion: "1.0"` — test komponentu i sesji; przepływ Maestro `register.yaml` zaktualizowany, nieuruchomiony
+- [~] A26 Hasło zmienione lub zresetowane na innym urządzeniu: 401 na token i odświeżenie, stan „zaloguj się ponownie”, dane zostają — test sesji
 
 ## B. Nawigacja i szkielet (8.1, 8.2, 3.1)
 
@@ -244,6 +248,12 @@ Stan: 166 z 243 pozycji zweryfikowanych.
 - [x] L6 „Wyloguj się” z ostrzeżeniem przy niewysłanych zmianach (odstępstwo) — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] L7 Stopka z wersją — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] L8 Usuwanie konta (D4): potwierdzenie hasłem, usunięcie danych, wylogowanie — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
+- [~] L9 Profil: edycja imienia, nazwiska i telefonu; lokalny profil aktualizowany od razu z odpowiedzi (D-82) — test sesji i komponentu
+- [~] L10 Zmiana hasła: obecne i nowe hasło, sesja apki zostaje, pozostałe urządzenia wylogowane; błędne hasło (403) pokazuje błąd i nie wylogowuje (D-83) — test sesji i komponentu
+- [~] L11 Zmiana adresu e-mail: hasło i nowy adres, potem informacja o linku na nowym adresie; nowy adres w apce po synchronizacji — test sesji i komponentu
+- [~] L12 Profil, hasło i e-mail tylko online: offline wiersze wyłączone z komunikatem (D-82) — test komponentu
+- [~] L13 „Regulamin” i „Polityka prywatności” otwierane w przeglądarce systemowej (`WEB_URL`) — test komponentu
+- [o] L14 Eksport danych: tylko w PWA; „Pobierz moje dane” otwiera PWA w przeglądarce (D-81) — test komponentu
 
 ## M. Banery i stan synchronizacji (8.4)
 

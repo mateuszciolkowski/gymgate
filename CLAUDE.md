@@ -64,7 +64,7 @@ Subproject guides: `backend/CLAUDE.md`, `frontend/CLAUDE.md`, `mobile/CLAUDE.md`
 ```
 backend/src/
   modules/
-    auth/       – registration, login, session (JWT in httpOnly cookie)
+    auth/       – registration, login, session (JWT as Bearer token; PWA keeps it in localStorage, see docs/adr/002-jwt-bearer.md)
     user/       – user profile
     exercise/   – exercise CRUD (global + user-created)
     workout/    – workouts, workout items, sets, statistics

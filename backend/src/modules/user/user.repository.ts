@@ -8,9 +8,19 @@ export const findUserById = (id: string) => {
 }
 
 
-export const findUserByEmail = (email: string) => {
+// Exact match first, then case-insensitive: "Jan@x.pl" typed by an auto-capitalising keyboard
+// must find "jan@x.pl". (Exact first, so legacy accounts that differ only by case still resolve.)
+export const findUserByEmail = async (email: string) => {
+  return (
+    (await prisma.user.findUnique({ where: { email } })) ??
+    prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } }, orderBy: { id: 'asc' } })
+  )
+}
+
+export const findSessionInfo = (id: string) => {
   return prisma.user.findUnique({
-    where: { email },
+    where: { id },
+    select: { tokenVersion: true, isAdmin: true },
   })
 }
 
@@ -30,5 +40,27 @@ export const updateUser = (id: string, data: Prisma.UserUpdateInput) => {
 export const deleteUser = (id: string) => {
   return prisma.user.delete({
     where: { id },
+  })
+}
+
+// Everything the account owns, for the data export (RODO art. 15 and 20). No password hash.
+export const findUserExport = (id: string) => {
+  return prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      email: true,
+      firstName: true,
+      lastName: true,
+      phone: true,
+      termsVersion: true,
+      termsAcceptedAt: true,
+      exercises: true,
+      workouts: { include: { items: { include: { sets: true } } }, orderBy: { workoutDate: 'asc' } },
+      workoutPlans: { include: { items: true } },
+      favoritePlans: true,
+      stats: true,
+      pendingNotes: true,
+    },
   })
 }

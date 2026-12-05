@@ -3,6 +3,7 @@ import { sendError } from "../../common/errors.js";
 import type { AuthRequest } from "../../common/middleware/auth.js";
 import * as authService from "./auth.service.js";
 import * as mobileService from "./auth.mobile.service.js";
+import * as accountService from "./auth.account.service.js";
 import { getUserById } from "../user/user.service.js";
 
 export const register = async (req: Request, res: Response) => {
@@ -73,3 +74,29 @@ export const deleteAccount = async (req: AuthRequest, res: Response) => {
     sendError(res, error);
   }
 };
+
+// Account self-service. Handlers are thin: `ok` answers `{ success: true, data }` or maps the error.
+const ok = async (res: Response, work: () => Promise<unknown>) => {
+  try {
+    res.json({ success: true, data: (await work()) ?? null });
+  } catch (error) {
+    sendError(res, error);
+  }
+};
+
+export const forgotPassword = (req: Request, res: Response) =>
+  ok(res, () => accountService.requestPasswordReset(req.body.email));
+export const resetPassword = (req: Request, res: Response) =>
+  ok(res, () => accountService.resetPassword(req.body.token, req.body.password));
+export const changePassword = (req: AuthRequest, res: Response) =>
+  ok(res, () => accountService.changePassword(req.userId!, req.body));
+export const changeEmail = (req: AuthRequest, res: Response) =>
+  ok(res, () => accountService.requestEmailChange(req.userId!, req.body.password, req.body.newEmail));
+export const confirmEmail = (req: Request, res: Response) =>
+  ok(res, () => accountService.confirmEmailChange(req.body.token));
+export const updateProfile = (req: AuthRequest, res: Response) =>
+  ok(res, () => accountService.updateProfile(req.userId!, req.body));
+export const renewSession = (req: AuthRequest, res: Response) =>
+  ok(res, () => accountService.renewSession(req.userId!));
+export const exportData = (req: AuthRequest, res: Response) =>
+  ok(res, () => accountService.exportData(req.userId!));

@@ -84,7 +84,6 @@ components:
             id: { type: string }
             firstName: { type: string }
             lastName: { type: string }
-            email: { type: string, format: email }
 
     WorkoutSet:
       type: object
@@ -306,7 +305,7 @@ paths:
                       user: { $ref: "#/components/schemas/User" }
                       token: { type: string }
         "409": { description: Email już zajęty }
-        "422": { description: Błąd walidacji }
+        "400": { description: Błąd walidacji }
 
   /api/auth/login:
     post:
@@ -361,6 +360,21 @@ paths:
                   data: { $ref: "#/components/schemas/User" }
         "401": { description: Brak lub wygasły token }
 
+    patch:
+      tags: [Auth]
+      summary: Edycja profilu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName: { type: string, minLength: 2 }
+                lastName: { type: string, minLength: 2 }
+                phone: { type: string, nullable: true }
+      responses:
+        "200": { description: Zaktualizowany użytkownik }
   /api/auth/account:
     delete:
       tags: [Auth]
@@ -460,6 +474,118 @@ paths:
         "200": { $ref: "#/components/responses/MobileSession" }
         "400": { description: Brak tokenu }
         "401": { description: Token nieznany, wygasły, unieważniony albo użytkownik usunięty }
+
+  /api/auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Prośba o reset hasła (mail z linkiem)
+      description: "Link ważny 60 minut; prowadzi do {APP_URL}/reset-password?token=..."
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        "200": { description: Zawsze 200, niezależnie od tego, czy konto istnieje }
+        "429": { description: Limit prób }
+
+  /api/auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Ustawienie nowego hasła tokenem z maila
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token: { type: string }
+                password: { type: string, minLength: 6 }
+      responses:
+        "200": { description: Hasło zmienione, wszystkie sesje wylogowane }
+        "400": { description: Link nieprawidłowy lub wygasły }
+
+  /api/auth/change-password:
+    post:
+      tags: [Auth]
+      summary: Zmiana hasła
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string }
+                newPassword: { type: string, minLength: 6 }
+                refreshToken: { type: string, description: "Aplikacja: zachowuje jej własną sesję" }
+      responses:
+        "200": { description: "{ token }: nowy token dla wywołującego; pozostałe sesje wylogowane" }
+        "403": { description: Nieprawidłowe obecne hasło }
+
+  /api/auth/change-email:
+    post:
+      tags: [Auth]
+      summary: Prośba o zmianę adresu e-mail (link na nowy adres)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password, newEmail]
+              properties:
+                password: { type: string }
+                newEmail: { type: string, format: email }
+      responses:
+        "200": { description: Wysłano link potwierdzający (24 h) }
+        "400": { description: To obecny adres }
+        "403": { description: Nieprawidłowe hasło }
+        "409": { description: Adres zajęty }
+
+  /api/auth/confirm-email:
+    post:
+      tags: [Auth]
+      summary: Potwierdzenie nowego adresu tokenem z maila
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        "200": { description: "{ email }: adres zmieniony" }
+        "400": { description: Link nieprawidłowy lub wygasły }
+        "409": { description: Adres zajęty }
+
+  /api/auth/renew:
+    post:
+      tags: [Auth]
+      summary: Odnowienie tokenu PWA (90 dni)
+      responses:
+        "200": { description: "{ token }" }
+        "401": { description: Sesja nieważna }
+
+  /api/auth/export:
+    get:
+      tags: [Auth]
+      summary: Eksport wszystkich danych konta (JSON)
+      responses:
+        "200": { description: Profil, ćwiczenia, treningi z seriami, plany, statystyki, notatki }
+        "401": { description: Sesja nieważna }
 
   /api/auth/mobile/logout:
     post:

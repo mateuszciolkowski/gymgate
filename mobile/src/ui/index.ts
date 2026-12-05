@@ -1,6 +1,7 @@
 export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
 export { EmptyState } from "./EmptyState";
+export { ErrorScreen } from "./ErrorScreen";
 export { FilterChip } from "./FilterChip";
 export { FormField, TextField } from "./FormField";
 export type { TextFieldProps } from "./FormField";
@@ -12,6 +13,6 @@ export { ScreenContainer } from "./ScreenContainer";
 export { ScreenHeader } from "./ScreenHeader";
 export { Spinner } from "./Spinner";
 export { Switch } from "./Switch";
-export { chooseLogout, confirmAlert, showAlert } from "./alerts";
+export { chooseLogout, confirmAlert, guardWrite, openUrl, showAlert } from "./alerts";
 export { useBarClearance } from "./navigation/BottomBar";
 export { successHaptic, tapHaptic } from "./haptics";

@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+// Same bounds as the sync push schema (sync.schema.ts): Decimal(6,2) weight and INT4 columns.
+// Without them an out-of-range value reached Postgres and came back as a 500.
+const INT4_MAX = 2_147_483_647;
+const weight = z.number().nonnegative().max(9999.99);
+const reps = z.number().int().positive().max(10_000);
+const order = z.number().int().positive().max(INT4_MAX);
+
 const createWorkoutBody = z.object({
   workoutDate: z.string().datetime().optional(),
   workoutName: z.string().optional(),
@@ -26,7 +33,7 @@ const updateWorkoutBody = z.object({
   gymName: z.string().optional(),
   location: z.string().optional(),
   workoutNotes: z.string().optional(),
-  durationSeconds: z.number().int().nonnegative().optional(),
+  durationSeconds: z.number().int().nonnegative().max(INT4_MAX).optional(),
 });
 
 export const updateWorkoutSchema = z.object({
@@ -35,7 +42,7 @@ export const updateWorkoutSchema = z.object({
 
 const addExerciseToWorkoutBody = z.object({
   exerciseId: z.string().uuid(),
-  orderInWorkout: z.number().int().positive().optional(),
+  orderInWorkout: order.optional(),
   notes: z.string().optional(),
   // ID wygenerowany po stronie klienta (offline-sync) — używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi.
@@ -50,7 +57,7 @@ export const addExerciseToWorkoutSchema = z.object({
 });
 
 const updateWorkoutItemBody = z.object({
-  orderInWorkout: z.number().int().positive().optional(),
+  orderInWorkout: order.optional(),
   notes: z.string().optional(),
 });
 
@@ -62,9 +69,9 @@ export const updateWorkoutItemSchema = z.object({
 });
 
 const createWorkoutSetBody = z.object({
-  weight: z.number().nonnegative(),
-  repetitions: z.number().int().positive(),
-  setNumber: z.number().int().positive().optional(),
+  weight,
+  repetitions: reps,
+  setNumber: order.optional(),
   // ID wygenerowany po stronie klienta (offline-sync) — używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi.
   clientId: z.string().max(64).optional(),
@@ -78,8 +85,8 @@ export const createWorkoutSetSchema = z.object({
 });
 
 const updateWorkoutSetBody = z.object({
-  weight: z.number().nonnegative().optional(),
-  repetitions: z.number().int().positive().optional(),
+  weight: weight.optional(),
+  repetitions: reps.optional(),
 });
 
 export const updateWorkoutSetSchema = z.object({

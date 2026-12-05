@@ -2,13 +2,20 @@ import { createContext, useContext, useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import { API_BASE } from "@/config/api";
 import { localStore } from "@/utils/localStore";
+import { syncManager } from "@/utils/syncManager";
+import { FETCH_TIMEOUT_MS, isSessionRejected } from "@/utils/auth";
+import {
+  accountRequest,
+  changePassword as requestPasswordChange,
+  renewSession,
+} from "@/utils/account";
 
 interface User {
   id: string;
   email: string;
   firstName: string;
   lastName: string;
-  phone?: string;
+  phone?: string | null;
   isAdmin: boolean;
 }
 
@@ -22,8 +29,16 @@ interface AuthContextType {
     firstName: string;
     lastName: string;
     phone?: string;
+    termsVersion?: string;
   }) => Promise<void>;
-  logout: () => void;
+  /** `skipUnsyncedPrompt`: log out without asking about unsynced changes (account deleted). */
+  logout: (options?: { skipUnsyncedPrompt?: boolean }) => Promise<void>;
+  /** Re-reads the user from the server (after a profile or e-mail change). */
+  refreshUser: () => Promise<void>;
+  /** Changes the password; this session continues on the token the server returns. */
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  /** Deletes the account on the server, then wipes local data and logs out. */
+  deleteAccount: (password: string) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -33,6 +48,44 @@ const API_URL = `${API_BASE}/api`;
 const TOKEN_KEY = "gymgate_token";
 const USER_KEY = "gymgate_user";
 const AUTH_CHECK_TIMEOUT_MS = 6_000;
+
+// Shared by login and register: a timeout (fetch can hang for minutes on a
+// weak link) and a readable error when the answer is not our API's JSON
+// (an HTML 502 from a gateway, a captive Wi-Fi portal).
+async function postAuth(
+  path: string,
+  body: unknown,
+  fallbackError: string,
+): Promise<{ token: string; user: User }> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+  } catch {
+    throw new Error(
+      "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
+    );
+  } finally {
+    window.clearTimeout(timer);
+  }
+
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.data?.token) {
+    throw new Error(
+      result?.error ||
+        (result
+          ? fallbackError
+          : "Serwer jest chwilowo niedostępny. Spróbuj ponownie za chwilę."),
+    );
+  }
+  return result.data;
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -79,9 +132,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setToken(savedToken);
             setUser(result.data);
             localStorage.setItem(USER_KEY, JSON.stringify(result.data));
-          } else if (response.status === 401 || response.status === 403) {
-            // Only an explicit rejection of the token logs the user out.
-            // 5xx / 502 / 503 from a flaky gateway must NOT drop the session.
+            // Keep an active user's session from expiring (throttled, never throws).
+            void renewSession().then((renewed) => {
+              if (renewed) setToken(renewed);
+            });
+          } else if (await isSessionRejected(response)) {
+            // Only an explicit rejection of the token by our API logs the user
+            // out. A 403, an HTML page from a captive portal or a 5xx from a
+            // flaky gateway must NOT drop the session.
             localStorage.removeItem(TOKEN_KEY);
             localStorage.removeItem(USER_KEY);
             setToken(null);
@@ -108,21 +166,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = async (email: string, password: string) => {
-    const response = await fetch(`${API_URL}/auth/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || "Nieprawidłowy email lub hasło");
-    }
-
-    const result = await response.json();
-    const { token, user } = result.data;
+    const { token, user } = await postAuth(
+      "/auth/login",
+      { email, password },
+      "Nieprawidłowy email lub hasło",
+    );
 
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -136,49 +184,79 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     firstName: string;
     lastName: string;
     phone?: string;
+    termsVersion?: string;
   }) => {
-    const response = await fetch(`${API_URL}/auth/register`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || "Błąd rejestracji");
-    }
-
-    const result = await response.json();
-    const { token, user } = result.data;
+    const { token, user } = await postAuth(
+      "/auth/register",
+      data,
+      "Błąd rejestracji",
+    );
 
     // Auto-login after successful registration
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
     setToken(token);
     setUser(user);
-
-    return user;
   };
 
-  const logout = () => {
+  const logout = async (options?: { skipUnsyncedPrompt?: boolean }) => {
+    const pending = options?.skipUnsyncedPrompt
+      ? 0
+      : (await localStore.getPendingSyncOperations().catch(() => [])).length;
+    if (
+      pending > 0 &&
+      !window.confirm(
+        `Masz niezsynchronizowane zmiany (${pending}). Wylogowanie usunie je bezpowrotnie z tego urządzenia. Wylogować mimo to?`,
+      )
+    ) {
+      return;
+    }
+
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    // Stop the sync and await the wipe before the session ends, so an
+    // in-flight sync cannot write this account's data back afterwards.
+    await syncManager.shutdown();
+    await localStore
+      .clearAll()
+      .catch((error) => console.error("[Auth] Failed to clear local data:", error));
     setToken(null);
     setUser(null);
-    void Promise.all([
-      localStore.clear("workouts"),
-      localStore.clear("stats"),
-      localStore.clear("activeWorkout"),
-      localStore.clear("pendingSync"),
-      localStore.clear("metadata"),
-    ]);
+  };
+
+  const refreshUser = async () => {
+    try {
+      const fresh = await accountRequest<User>("/me", "GET");
+      localStorage.setItem(USER_KEY, JSON.stringify(fresh));
+      setUser(fresh);
+    } catch {
+      // The change itself succeeded; the next session check picks it up.
+    }
+  };
+
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    setToken(await requestPasswordChange(currentPassword, newPassword));
+  };
+
+  const deleteAccount = async (password: string) => {
+    await accountRequest("/account", "DELETE", { password });
+    // Nothing is left on the server to sync to, so the unsynced-changes prompt is skipped.
+    await logout({ skipUnsyncedPrompt: true });
   };
 
   return (
     <AuthContext.Provider
-      value={{ user, token, login, register, logout, isLoading }}
+      value={{
+        user,
+        token,
+        login,
+        register,
+        logout,
+        refreshUser,
+        changePassword,
+        deleteAccount,
+        isLoading,
+      }}
     >
       {children}
     </AuthContext.Provider>

@@ -25,7 +25,7 @@ import {
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen } from "@/features/stats";
 import { PlansScreen, PlanFormScreen, appendExercise, type PlanDraft } from "@/features/plans";
-import { MenuScreen } from "@/features/menu";
+import { MenuScreen, AccountScreen } from "@/features/menu";
 import { SyncFailureBanner } from "./SyncFailureBanner";
 import { ConnectionStatusBanner } from "./ConnectionStatusBanner";
 import { UpdateBanner } from "./UpdateBanner";
@@ -176,13 +176,18 @@ export function AuthenticatedApp({
 
   const renderScreen = () => {
     if (screen === "workout-detail") {
-      if (!selectedWorkoutId || !getWorkout(selectedWorkoutId)) {
+      // getWorkout resolves a temp id through the id mapping: once an
+      // offline-created workout syncs, its id changes under the open screen.
+      const selectedWorkout = selectedWorkoutId
+        ? getWorkout(selectedWorkoutId)
+        : undefined;
+      if (!selectedWorkout) {
         return renderTrainingsScreen();
       }
 
       return (
         <WorkoutDetailScreen
-          workoutId={selectedWorkoutId}
+          workoutId={selectedWorkout.id}
           onBack={() => {
             setSelectedWorkoutId(null);
             setScreen("trainings");
@@ -246,6 +251,10 @@ export function AuthenticatedApp({
           }}
         />
       );
+    }
+
+    if (screen === "account") {
+      return <AccountScreen onBack={() => setScreen("menu")} />;
     }
 
     if (screen === "plan-form") {
@@ -315,7 +324,13 @@ export function AuthenticatedApp({
           />
         );
       case "menu":
-        return <MenuScreen theme={theme} setTheme={setTheme} />;
+        return (
+          <MenuScreen
+            theme={theme}
+            setTheme={setTheme}
+            onOpenAccount={() => setScreen("account")}
+          />
+        );
       default:
         return renderTrainingsScreen();
     }

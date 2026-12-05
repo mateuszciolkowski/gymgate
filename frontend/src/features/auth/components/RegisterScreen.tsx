@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PRIVACY_URL, TERMS_URL, TERMS_VERSION } from "@/constants";
 
 interface RegisterScreenProps {
   onRegister: (data: {
@@ -7,6 +8,7 @@ interface RegisterScreenProps {
     firstName: string;
     lastName: string;
     phone?: string;
+    termsVersion?: string;
   }) => Promise<void>;
   onSwitchToLogin: () => void;
 }
@@ -30,6 +32,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -45,10 +48,21 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
       setError("Hasło musi mieć minimum 6 znaków");
       return;
     }
+    if (!termsAccepted) {
+      setError("Aby założyć konto, zaakceptuj Regulamin i Politykę prywatności");
+      return;
+    }
 
     setLoading(true);
     try {
-      await onRegister({ email, password, firstName, lastName, phone: phone || undefined });
+      await onRegister({
+        email,
+        password,
+        firstName,
+        lastName,
+        phone: phone || undefined,
+        termsVersion: TERMS_VERSION,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Błąd rejestracji");
       setLoading(false);
@@ -183,6 +197,42 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
               style={fieldStyle}
             />
           </div>
+
+          <label className="flex items-center gap-2.5 text-[13px] leading-[19.5px] mt-1 cursor-pointer" style={{ color: "var(--gg-text-sub)" }}>
+            {/* Same look as the app's terms checkbox (mobile AuthParts): 22px rounded box, green when checked. */}
+            <span className="relative flex-shrink-0 w-[22px] h-[22px]">
+              <input
+                type="checkbox"
+                checked={termsAccepted}
+                onChange={(e) => setTermsAccepted(e.target.checked)}
+                required
+                disabled={loading}
+                className="peer absolute inset-0 m-0 appearance-none rounded-md border cursor-pointer transition-colors border-[var(--gg-border-med)] bg-[var(--gg-surface)] checked:border-[var(--gg-btn-bg)] checked:bg-[var(--gg-btn-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gg-a2)] disabled:opacity-50"
+              />
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 m-auto w-[14px] h-[14px] opacity-0 peer-checked:opacity-100 transition-opacity"
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+            <span>
+              Akceptuję{" "}
+              <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="font-bold" style={{ color: "var(--gg-a2)" }}>
+                Regulamin
+              </a>{" "}
+              i{" "}
+              <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="font-bold" style={{ color: "var(--gg-a2)" }}>
+                Politykę prywatności
+              </a>
+            </span>
+          </label>
 
           <button
             type="submit"

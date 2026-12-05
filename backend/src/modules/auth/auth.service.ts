@@ -1,3 +1,4 @@
+import { appUrl, renderMailHtml, sendMailInBackground } from "../../common/mailer.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import * as userRepo from "../user/user.repository.js";
@@ -6,9 +7,14 @@ import { BUILT_IN_USER_ID } from "../../config/constants.js";
 import type { RegisterDto, LoginDto } from "./auth.schema.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
-const JWT_EXPIRES_IN = "7d";
+// Long-lived on purpose: the PWA must not log the user out at the gym with no network. It is
+// renewed on use (POST /api/auth/renew) and revoked through `tokenVersion` (password change/reset).
+const JWT_EXPIRES_IN = "90d";
 
-type TokenUser = { id: string; email: string; isAdmin: boolean };
+type TokenUser = { id: string; email: string; isAdmin: boolean; tokenVersion?: number };
+
+// Compared against when the e-mail is unknown, so both login failures cost one bcrypt round.
+const DUMMY_HASH = "$2b$10$4ZOYxLuqsiun3xzhymqjouHDXU58F4xgZxhL78viTAwaTsjZVjooK";
 
 /** Signs the access JWT (same payload for the PWA's 7-day token and the mobile 1-hour token). */
 export const signAccessToken = (user: TokenUser, expiresIn: jwt.SignOptions["expiresIn"] = JWT_EXPIRES_IN) => {
@@ -19,7 +25,11 @@ export const signAccessToken = (user: TokenUser, expiresIn: jwt.SignOptions["exp
     throw new Error("Błąd konfiguracji serwera");
   }
   try {
-    return jwt.sign({ userId: user.id, email: user.email, isAdmin: user.isAdmin }, JWT_SECRET, { expiresIn });
+    return jwt.sign(
+      { userId: user.id, email: user.email, isAdmin: user.isAdmin, tv: user.tokenVersion ?? 0 },
+      JWT_SECRET,
+      { expiresIn },
+    );
   } catch (err) {
     console.error("JWT Signing Error:", err);
     throw new Error("Błąd podczas generowania sesji");
@@ -34,23 +44,39 @@ export const createAccount = async (data: RegisterDto) => {
 
   const hashedPassword = await bcrypt.hash(data.password, 10);
 
-  return userRepo.createUser({
-    email: data.email,
+  const user = await userRepo.createUser({
+    email: data.email.toLowerCase(),
+    ...(data.termsVersion && { termsVersion: data.termsVersion, termsAcceptedAt: new Date() }),
     password: hashedPassword,
     firstName: data.firstName,
     lastName: data.lastName,
     phone: data.phone ?? null,
   });
+  // Both the PWA (register) and the app (mobile register) create accounts here.
+  sendMailInBackground({
+    to: user.email,
+    subject: "Witaj w GymGate",
+    text:
+      `Cześć ${user.firstName},\n\n` +
+      `Twoje konto GymGate jest gotowe. Zapisuj treningi w przeglądarce i w aplikacji, dane synchronizują się same.\n` +
+      `${appUrl()}`,
+    html: renderMailHtml({
+      heading: "Witaj w GymGate",
+      paragraphs: [
+        `Cześć ${user.firstName},`,
+        "Twoje konto jest gotowe. Zapisuj treningi w przeglądarce i w aplikacji: dane synchronizują się między urządzeniami, także po pracy offline.",
+      ],
+      button: { label: "Otwórz GymGate", url: appUrl() },
+      note: "Jeśli to nie Ty zakładałeś konto, napisz na adres kontaktowy podany w Regulaminie.",
+    }),
+  });
+  return user;
 };
 
 export const verifyCredentials = async (data: LoginDto) => {
   const user = await userRepo.findUserByEmail(data.email);
-  if (!user) {
-    throw new UnauthorizedError("Nieprawidłowy email lub hasło");
-  }
-
-  const isPasswordValid = await bcrypt.compare(data.password, user.password);
-  if (!isPasswordValid) {
+  const isPasswordValid = await bcrypt.compare(data.password, user?.password ?? DUMMY_HASH);
+  if (!user || !isPasswordValid) {
     throw new UnauthorizedError("Nieprawidłowy email lub hasło");
   }
   return user;
@@ -89,6 +115,16 @@ export const deleteAccount = async (userId: string, password: string) => {
     throw new ForbiddenError("Nieprawidłowe hasło");
   }
   await userRepo.deleteUser(userId);
+  sendMailInBackground({
+    to: user.email,
+    subject: "GymGate: konto zostało usunięte",
+    text: `Cześć ${user.firstName},\n\nTwoje konto GymGate i wszystkie jego dane zostały usunięte. Dziękujemy za korzystanie z GymGate.`,
+    html: renderMailHtml({
+      heading: "Konto zostało usunięte",
+      paragraphs: [`Cześć ${user.firstName},`, "Twoje konto GymGate i wszystkie jego dane (treningi, ćwiczenia, plany, statystyki) zostały usunięte."],
+      note: "Kopie zapasowe bazy znikają automatycznie w ciągu 30 dni. Dziękujemy za korzystanie z GymGate.",
+    }),
+  });
 };
 
 export const verifyToken = (token: string) => {

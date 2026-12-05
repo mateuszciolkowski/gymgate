@@ -24,7 +24,13 @@ vi.mock("./workout.service.js", () => ({
   skipPlanExercise: vi.fn(),
 }));
 
+// The transaction wrapper is exercised by the integration tests; here it just runs the callback.
+vi.mock("../../config/txContext.js", () => ({
+  runInUserTx: vi.fn((_userId: string, fn: () => unknown) => fn()),
+}));
+
 import * as workoutController from "./workout.controller.js";
+import { runInUserTx } from "../../config/txContext.js";
 import * as workoutService from "./workout.service.js";
 
 const makeReq = (overrides: Record<string, unknown> = {}) =>
@@ -32,6 +38,17 @@ const makeReq = (overrides: Record<string, unknown> = {}) =>
 
 describe("workout.controller", () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it("zapis biegnie w transakcji użytkownika, odczyt nie", async () => {
+    vi.mocked(workoutService.updateWorkout).mockResolvedValue({ id: "w1" } as any);
+    vi.mocked(workoutService.getWorkoutById).mockResolvedValue({ id: "w1" } as any);
+
+    await workoutController.getWorkoutById(makeReq({ params: { id: "w1" } }), createMockRes());
+    expect(runInUserTx).not.toHaveBeenCalled();
+
+    await workoutController.updateWorkout(makeReq({ params: { id: "w1" } }), createMockRes());
+    expect(runInUserTx).toHaveBeenCalledWith("u1", expect.any(Function));
+  });
 
   it("createWorkout: 201, przekazuje req.userId", async () => {
     vi.mocked(workoutService.createWorkout).mockResolvedValue({ id: "w1" } as any);

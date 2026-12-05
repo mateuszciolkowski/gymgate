@@ -101,9 +101,9 @@ describe("DELETE /api/auth/account", () => {
     expect(await prisma.workoutPlanItem.count({ where: { plan: { creatorUserId: user.id } } })).toBe(0);
   });
 
-  it("po usunięciu użytkownik nie istnieje: /me daje 404 (jak dotąd), a logowanie (PWA i mobilne) i odświeżanie są niemożliwe", async () => {
+  it("po usunięciu użytkownik nie istnieje: /me daje 401 (klient się wylogowuje), a logowanie (PWA i mobilne) i odświeżanie są niemożliwe", async () => {
     await del(user);
-    expect((await request(app).get("/api/auth/me").set(auth(user))).status).toBe(404);
+    expect((await request(app).get("/api/auth/me").set(auth(user))).status).toBe(401);
     for (const url of ["/api/auth/login", "/api/auth/mobile/login"]) {
       const res = await request(app).post(url).send({ email: user.email, password: TEST_PASSWORD });
       expect(res.status).toBe(401);

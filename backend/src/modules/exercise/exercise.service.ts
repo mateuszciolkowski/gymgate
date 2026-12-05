@@ -1,4 +1,5 @@
 import { NotFoundError, ForbiddenError } from "../../common/errors.js";
+import { isGlobalCreatorId } from "../../config/constants.js";
 import { ExerciseRepository } from "./exercise.repository.js";
 import type {
   CreateExerciseDto,
@@ -18,10 +19,14 @@ export class ExerciseService {
     return this.repository.findAll(filters);
   }
 
-  async getExerciseById(id: string) {
+  /** With `viewerId`: another user's private exercise is reported as missing. */
+  async getExerciseById(id: string, viewerId?: string) {
     const exercise = await this.repository.findById(id);
 
-    if (!exercise) {
+    if (
+      !exercise ||
+      (viewerId !== undefined && !isGlobalCreatorId(exercise.creatorUserId) && exercise.creatorUserId !== viewerId)
+    ) {
       throw new NotFoundError("Exercise not found");
     }
 
@@ -59,9 +64,5 @@ export class ExerciseService {
     }
 
     return this.repository.delete(id);
-  }
-
-  async getExercisesByMuscleGroups(muscleGroups: string[]) {
-    return this.repository.findByMuscleGroups(muscleGroups as any);
   }
 }

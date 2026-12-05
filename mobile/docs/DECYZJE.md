@@ -164,6 +164,26 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-76 (2026-11-22) Lista ćwiczeń planu w treningu (tylko apka, na życzenie właściciela).** Stuknięcie w „Plan x/y” na ekranie aktywnego treningu otwiera listę ćwiczeń planu ze stanem (dodane / następne / pominięte); każde niedodane, także pominięte, można dodać poza kolejnością. „Kolejne z planu” dalej proponuje pierwsze pozostałe. PWA tego nie ma; do dodania, jeśli właściciel zechce.
 
+## Niezawodność apki (audyt kodu, bez zmian w protokole)
+
+**D-77 (2026-12-04) Operacja, której serwer uparcie nie przyjmuje, trafia do odrzuconych zmian.** Błąd obciążający paczkę (4xx poza 401/408/429, 500, odpowiedź bez wyników) dzieli paczkę na pół aż do pojedynczej operacji; gdy ta zawiedzie sama 3 razy z błędem 4xx, a pobranie w tym samym cyklu się udało (serwer działa), dostaje kod `push_failed` i pojawia się w banerze z „Ponów” i „Odrzuć zmiany”. Błąd 5xx i odpowiedź bez wyników nigdy nie odkładają operacji: zostaje pierwsza w kolejce i jest ponawiana ze zwykłym odstępem (błąd serwera odpowiadający 500 na każde wysłanie zamieniłby inaczej całą kolejkę w odrzucone zmiany). Brak sieci, timeout, 429 i 502–504 niczego nie liczą. Paczka ma najwyżej 60 kB. Pobieranie działa także po nieudanym wysłaniu; tylko „Odśwież pamięć podręczną” nadal czeka na czyste wysłanie (D-69). Powód: jedna zła operacja blokowała kolejkę i pobieranie na zawsze. PWA ma własną kolejkę i tego mechanizmu nie ma.
+
+**D-78 (2026-12-04) Zegar apki nie cofa się.** Poprawka czasu liczona jest od środka żądania, a ostatni wydany znacznik `at` jest zapisywany (`sync_state.last_issued_at_ms`, migracja lokalna 0001); kolejny jest zawsze późniejszy. Zapisany znacznik wyprzedzający czas o ponad minutę jest pomijany (zły zegar telefonu sprzed synchronizacji). Powód: po wolnej odpowiedzi nowsza poprawka serii dostawała wcześniejszy czas i przegrywała na serwerze jako `superseded`.
+
+**D-79 (2026-12-04) Rekord z odrzuconym utworzeniem zostaje na urządzeniu przy pełnym odświeżeniu,** dopóki użytkownik nie wybierze „Ponów” albo „Odrzuć zmiany”. Odrzucenie usuwa też niewysłane operacje ćwiczeń i serii tego rekordu.
+
+**D-80 (2026-12-04) Nieudany odczyt sesji przy starcie to ekran „Spróbuj ponownie”, nie wylogowanie.** Ponowienie także po powrocie apki na pierwszy plan. Klucze w Keychain mają dostępność „po pierwszym odblokowaniu” (przycisk Live Activity budzi apkę przy zablokowanym telefonie). Profil zapisuje się już przy logowaniu, a baza otwiera się po zapisanym identyfikatorze konta. Błąd renderowania ekranu pokazuje ten sam ekran (`ErrorBoundary` routera) zamiast zamykać apkę.
+
+## Samoobsługa konta
+
+**D-81 (2026-12-04) Eksport danych tylko w PWA.** PWA pobiera plik JSON (`GET /api/auth/export`); apka nie ma własnego eksportu (zapis i udostępnianie pliku wymagałyby nowych zależności). Wiersz „Pobierz moje dane” w ustawieniach otwiera PWA (`WEB_URL`) w przeglądarce systemowej; użytkownik loguje się tam i pobiera plik w ustawieniach.
+
+**D-82 (2026-12-04) Profil, hasło i adres e-mail zmienia się tylko online, poza kolejką.** Żądania idą prosto do serwera przez moduł sesji (`PATCH /api/auth/me`, `change-password`, `change-email`), bez wpisu w outboxie; offline wiersze są wyłączone z komunikatem. Powód: zmiana hasła i adresu wymaga hasła i natychmiastowej odpowiedzi serwera (403, 409), a hasła nie wolno trzymać w kolejce. Po zapisie profilu lokalny wiersz `profile` jest aktualizowany od razu z odpowiedzi; zmiany z innego urządzenia (także potwierdzony nowy adres) przychodzą przez `pull`, a stan sesji odświeża się po każdej udanej synchronizacji.
+
+**D-83 (2026-12-04) Zmiana hasła w apce zachowuje tę sesję.** Apka wysyła swój token odświeżania; serwer wylogowuje pozostałe sesje, a zwrócony token dostępu (1 h) zastępuje zapisany, z tą samą kontrolą generacji sesji co odświeżanie. Bez zapisanego tokenu odświeżania żądanie nie jest wysyłane (wylogowałoby też to urządzenie). Błędne obecne hasło (403) nie zmienia sesji.
+
+**D-84 (2026-12-04) Reset hasła i potwierdzenie adresu bez ekranów w apce.** Linki z wiadomości otwierają strony PWA w przeglądarce; apka nie ma głębokich linków ani formularza nowego hasła. Po resecie apka dostaje 401 na token i na odświeżenie i przechodzi w istniejący stan „zaloguj się ponownie” (dane i kolejka zostają). Adresy stron prawnych i PWA pochodzą z jednej stałej `WEB_URL` (`EXPO_PUBLIC_WEB_URL`, domyślnie `https://gymgate.vercel.app`); wersja regulaminu wysyłana przy rejestracji to `TERMS_VERSION`.
+
 ## Otwarte, do rozstrzygnięcia w trakcie
 
 - Biblioteka przeciągania w formularzu planu (Etap 8).

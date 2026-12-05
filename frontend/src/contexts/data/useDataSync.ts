@@ -4,6 +4,9 @@ import { syncManager } from "@/utils/syncManager";
 import type { Workout, ExerciseStats, StatsOverview, WorkoutPlan } from "@/types";
 import type { Exercise } from "@/types";
 import type { DataStore } from "./useDataStore";
+import { CacheResetRefusedError } from "./types";
+
+const OWNER_USER_ID_KEY = "ownerUserId";
 
 /**
  * Synchronization lifecycle: online/offline listeners, initial load from
@@ -31,6 +34,8 @@ export function useDataSync(store: DataStore) {
   } = store;
 
   const currentUserIdRef = useRef<string | null>(null);
+  // User id for which the local cache was verified to belong to that user.
+  const cacheVerifiedForUserRef = useRef<string | null>(null);
 
   // Listen for online/offline changes
   useEffect(() => {
@@ -50,6 +55,7 @@ export function useDataSync(store: DataStore) {
   useEffect(() => {
     if (!user) {
       currentUserIdRef.current = null;
+      cacheVerifiedForUserRef.current = null;
       initialLoadDone.current = false;
       return;
     }
@@ -63,23 +69,42 @@ export function useDataSync(store: DataStore) {
       setIsLoading(true);
 
       try {
-        if (isDifferentUser && initialLoadDone.current) {
-          // Clear previous user's data
-          await Promise.all([
-            localStore.clear("workouts"),
-            localStore.clear("stats"),
-            localStore.clear("activeWorkout"),
-            localStore.clear("pendingSync"),
-            localStore.clear("metadata"),
-          ]);
+        // The cache records which account it belongs to. After a 401 the page
+        // reloads with the previous user's data and offline queue still in
+        // IndexedDB; if someone else logs in, wipe everything before anything
+        // is rendered or replayed with the new token. A cache without an owner
+        // (written before this check existed) is adopted unless its workouts
+        // belong to another user.
+        const ownerUserId = await localStore.getMetadata<string>(OWNER_USER_ID_KEY);
+        const isForeignCache = ownerUserId
+          ? ownerUserId !== user.id
+          : (await localStore.getAll<Workout>("workouts")).some(
+              (workout) => workout.userId && workout.userId !== user.id,
+            );
+        if (isForeignCache) {
+          await localStore.clearAll();
           idMappingRef.current.clear();
           progressionCacheRef.current.clear();
-          setWorkouts([]);
-          setStats([]);
-          setStatsOverview(null);
-          setActiveWorkoutId(null);
         }
+        if (ownerUserId !== user.id) {
+          await localStore.setMetadata(OWNER_USER_ID_KEY, user.id);
+        }
+      } catch (error) {
+        // Ownership unknown: do not render or replay possibly foreign local
+        // data. Server data for the current token is always safe to show.
+        console.error("[DataProvider] Failed to verify cache owner:", error);
+        setIsLoading(false);
+        void fetchAllFromServer();
+        return;
+      }
 
+      // Only now may the queue be replayed (see the sync manager effect below).
+      if (currentUserIdRef.current === user.id) {
+        cacheVerifiedForUserRef.current = user.id;
+        syncManager.start();
+      }
+
+      try {
         // Load from IndexedDB
         const [
           localWorkouts,
@@ -211,7 +236,12 @@ export function useDataSync(store: DataStore) {
       },
     );
 
-    syncManager.start();
+    // Before the cache owner check passes, starting would replay a previous
+    // user's queue with this user's token; the initial load starts the sync
+    // then. This covers re-runs of the effect after that (its cleanup stops).
+    if (cacheVerifiedForUserRef.current === user.id) {
+      syncManager.start();
+    }
 
     return () => {
       unsubscribe();
@@ -240,15 +270,34 @@ export function useDataSync(store: DataStore) {
     await syncManager.syncNow({ retryFailed: true });
   }, []);
 
+  // Throws CacheResetRefusedError when the reset would lose data; nothing is
+  // cleared in that case.
   const resetLocalCache = useCallback(async () => {
-    await Promise.all([
-      localStore.clear("workouts"),
-      localStore.clear("exercises"),
-      localStore.clear("stats"),
-      localStore.clear("activeWorkout"),
-      localStore.clear("pendingSync"),
-      localStore.clear("metadata"),
-    ]);
+    // Offline the refetch cannot run, so clearing would only destroy data.
+    if (!navigator.onLine) {
+      throw new CacheResetRefusedError(
+        "Brak połączenia z internetem. Pamięć podręczną można odświeżyć tylko online — dane na urządzeniu pozostały bez zmian.",
+      );
+    }
+
+    // Unsynced changes exist only on this device: send them first and reset
+    // only when the queue is really empty.
+    const countPending = async () =>
+      (await localStore.getPendingSyncOperations()).length;
+    if ((await countPending()) > 0) {
+      await syncManager.syncNow({ retryFailed: true });
+    }
+    const pending = await countPending();
+    if (pending > 0) {
+      throw new CacheResetRefusedError(
+        `Nie udało się wysłać wszystkich zmian na serwer (oczekujące: ${pending}). Pamięć podręczna nie została wyczyszczona, żeby ich nie utracić. Spróbuj ponownie za chwilę.`,
+      );
+    }
+
+    await localStore.clearAll();
+    if (user) {
+      await localStore.setMetadata(OWNER_USER_ID_KEY, user.id);
+    }
 
     idMappingRef.current.clear();
     progressionCacheRef.current.clear();
@@ -258,10 +307,13 @@ export function useDataSync(store: DataStore) {
     setStats([]);
     setStatsOverview(null);
     setActiveWorkoutId(null);
+    setPlans([]);
     setLastSync(0);
 
     await fetchAllFromServer();
   }, [
+    user,
+    setPlans,
     fetchAllFromServer,
     idMappingRef,
     progressionCacheRef,

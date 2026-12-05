@@ -82,9 +82,11 @@ describe("clock", () => {
     const db = openNodeDb();
     const clock = makeClock(db, () => Date.parse("2026-01-01T10:00:00.000Z"));
     expect(clock()).toBe("2026-01-01T10:00:00.000Z");
-    recordServerTime(db, "2026-01-01T10:00:05.000Z", Date.parse("2026-01-01T10:00:00.000Z"));
+    const at = Date.parse("2026-01-01T10:00:00.000Z");
+    recordServerTime(db, "2026-01-01T10:00:05.000Z", at, at);
     expect(clock()).toBe("2026-01-01T10:00:05.000Z");
-    recordServerTime(db, "2026-01-01T09:59:00.000Z", Date.parse("2026-01-01T10:00:00.000Z"));
-    expect(clock()).toBe("2026-01-01T09:59:00.000Z");
+    // A device clock that was ahead: the offset follows the server, issued timestamps still only move forward.
+    recordServerTime(db, "2026-01-01T09:59:59.000Z", at, at);
+    expect(clock()).toBe("2026-01-01T10:00:05.001Z");
   });
 });

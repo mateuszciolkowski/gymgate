@@ -2,11 +2,14 @@
 
 All responses use `{ success, data }` / `{ success: false, error }`. Error messages are Polish.
 
-## PWA endpoints (unchanged)
+## PWA endpoints
 
-- `POST /api/auth/register` `{ email, password (min 6), firstName (min 2), lastName (min 2), phone? }` -> `201 { user, token }` (JWT, 7 days). `409` when the e-mail exists.
+- `POST /api/auth/register` `{ email, password (min 6), firstName (min 2), lastName (min 2), phone?, termsVersion? }` -> `201 { user, token }` (JWT, 90 days, renewable). `409` when the e-mail exists (compared case-insensitively; stored lower-case). `termsVersion` records the accepted terms (`user.termsVersion`, `user.termsAcceptedAt`). Password: min 6 characters, max 72 bytes.
 - `POST /api/auth/login` `{ email, password }` -> `{ user, token }`. `401 "Nieprawidłowy email lub hasło"`.
 - `GET /api/auth/me` (Bearer) -> user without password.
+- `POST /api/auth/renew` (Bearer) -> `{ token }`: a fresh 90-day token for a still-valid session. The PWA calls it when online so an active user is never logged out by expiry.
+
+Login matches the e-mail case-insensitively (exact match first).
 
 Rate limit on register/login (and the mobile variants below): 10 attempts / 15 min / IP (`429`).
 
@@ -29,10 +32,41 @@ Same credentials validation and messages as the PWA endpoints; optional `deviceI
 - `POST /api/auth/mobile/refresh` `{ refreshToken }` -> `200` same shape as above with a NEW `accessToken` and a NEW `refreshToken` (expiry slides to now + 180 days). `401 "Nieprawidłowy lub wygasły token odświeżania"` for unknown / expired / revoked tokens or a deleted user. `400` without a token. Not rate limited.
 - `POST /api/auth/mobile/logout` `{ refreshToken }` -> `200 { success: true, data: null }`; revokes the whole token family of that login. Idempotent (unknown token is `200`).
 
-Refresh token storage: only the SHA-256 hash is kept (`refresh_tokens`). Tokens of one login form a family (`familyId`). Rotation tolerates a lost response: the previous token stays valid until its successor has been presented for the first time (retrying the old token issues another successor). Presenting a token whose successor was already used (i.e. anything older than the previous token) revokes the whole family (all `refreshToken`s of that login; other devices are unaffected). The existing `authMiddleware` is unchanged: the access token is a normal JWT.
+Refresh token storage: only the SHA-256 hash is kept (`refresh_tokens`). Tokens of one login form a family (`familyId`). Rotation tolerates a lost response: the previous token stays valid until its successor has been presented for the first time (retrying the old token issues another successor). Presenting a token whose successor was already used (i.e. anything older than the previous token) revokes the whole family (all `refreshToken`s of that login; other devices are unaffected). The access token is a normal JWT.
 
 ## DELETE /api/auth/account
 
 Auth: Bearer. Body `{ password }` (`400` without it). Deletes the user and all their data in one statement (FK cascades): private exercises, workouts with items and sets, stats, pending notes, plans (including public ones; other users' favorites of them disappear with the plan and their workouts lose `workoutPlanId`), favorites, sync operations, refresh tokens. Global exercises and built-in plans stay.
 
-Responses: `200 { success: true, data: null }`; `403 "Nieprawidłowe hasło"` (403, not 401, so clients do not treat it as an expired session); `403 "Tego konta nie można usunąć"` for the legacy global-catalogue owner (id `"1"`); `401` for a missing/invalid token or an already deleted user; `429` shares the login rate limit. An access token issued before deletion still verifies as a JWT, but every user-bound call fails afterwards (`/me` returns `404`).
+Responses: `200 { success: true, data: null }`; `403 "Nieprawidłowe hasło"` (403, not 401, so clients do not treat it as an expired session); `403 "Tego konta nie można usunąć"` for the legacy global-catalogue owner (id `"1"`); `401` for a missing/invalid token or an already deleted user; `429` shares the login rate limit. An access token issued before deletion is rejected with `401` on every authenticated call (see "Session validity").
+
+## Session validity (all authenticated endpoints)
+
+`authMiddleware` verifies the JWT and then checks it against the account: the user must exist and the token's `tv` claim must equal `users.tokenVersion` (tokens issued before the claim existed count as `0`). Otherwise `401 "Sesja wygasła. Zaloguj się ponownie."`. `isAdmin` is read from the account, not from the token. A database failure during the check answers `503`, never `401`, so a server problem does not log users out.
+
+`tokenVersion` is bumped by a password change or reset. That ends every PWA session and, together with the revoked refresh tokens, every app session (the app's next refresh gets `401`).
+
+## Account self-service (both clients)
+
+Links in e-mails open pages hosted by the PWA: `{APP_URL}/reset-password?token=...` and `{APP_URL}/confirm-email?token=...`. Tokens are random, single use, stored only as a SHA-256 hash (`auth_tokens`); a new request invalidates the previous token of the same kind. Mail goes through Resend (`RESEND_API_KEY`, `MAIL_FROM`).
+
+E-mails sent (each as plain text plus a branded HTML part, `renderMailHtml` in `common/mailer.ts`; the logo is loaded from `https://gymgate.vercel.app/mail-logo.png`):
+
+| When | To | Subject |
+|---|---|---|
+| Registration (PWA and app) | the new account | Witaj w GymGate |
+| `forgot-password` | the account | GymGate: reset hasła |
+| `reset-password` and `change-password` | the account | GymGate: hasło zostało zmienione |
+| `change-email` | the NEW address | GymGate: potwierdź nowy adres e-mail |
+| `confirm-email` | the OLD address | GymGate: adres e-mail konta został zmieniony |
+| `DELETE /api/auth/account` | the deleted address | GymGate: konto zostało usunięte |
+
+Sending happens in the background: a mail failure never changes the HTTP answer.
+
+- `POST /api/auth/forgot-password` `{ email }` -> always `200 { data: null }`, whether or not the address has an account. Mails a reset link valid 60 minutes. Limits: login limit per IP plus 3 per hour per address.
+- `POST /api/auth/reset-password` `{ token, password }` -> `200`; `400 "Link jest nieprawidłowy lub wygasł"`. Sets the password and logs out every session.
+- `POST /api/auth/change-password` (Bearer) `{ currentPassword, newPassword, refreshToken? }` -> `200 { token }`; `403 "Nieprawidłowe hasło"`. Logs out every OTHER session. The returned token replaces the caller's: 90 days for the PWA; when the app sends its `refreshToken`, that login's refresh tokens stay valid and the returned token is a 1-hour access token.
+- `POST /api/auth/change-email` (Bearer) `{ password, newEmail }` -> `200`; `403` wrong password, `409` address taken, `400` same as the current one. Mails a confirmation link (24 h) to the NEW address; nothing changes until it is opened.
+- `POST /api/auth/confirm-email` `{ token }` -> `200 { email }`; `400` bad or expired link, `409` address taken meanwhile. The old address gets a notice. Sessions stay valid.
+- `PATCH /api/auth/me` (Bearer) `{ firstName?, lastName?, phone? }` (`phone: null` or `""` clears it) -> the updated user. The change reaches the app through sync pull (`profile`).
+- `GET /api/auth/export` (Bearer) -> one JSON document with everything the account owns: profile, own exercises, workouts with items and sets, own plans, favourites, stats, pending notes. No password hash.

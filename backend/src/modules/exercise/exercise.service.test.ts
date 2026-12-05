@@ -11,7 +11,6 @@ vi.mock('./exercise.repository.js', () => {
         create: vi.fn(),
         update: vi.fn(),
         delete: vi.fn(),
-        findByMuscleGroups: vi.fn(),
       };
     }),
   };
@@ -36,6 +35,17 @@ describe('ExerciseService', () => {
 
       expect(result).toEqual(mockExercise);
       expect(mockRepo.findById).toHaveBeenCalledWith('1');
+    });
+
+    it('z viewerId: cudze prywatne ćwiczenie jest zgłaszane jako brak, własne i globalne są widoczne', async () => {
+      mockRepo.findById.mockResolvedValue({ id: '1', creatorUserId: 'inny' });
+      await expect(service.getExerciseById('1', 'ja')).rejects.toThrow('Exercise not found');
+
+      mockRepo.findById.mockResolvedValue({ id: '1', creatorUserId: 'ja' });
+      await expect(service.getExerciseById('1', 'ja')).resolves.toMatchObject({ id: '1' });
+
+      mockRepo.findById.mockResolvedValue({ id: '1', creatorUserId: null });
+      await expect(service.getExerciseById('1', 'ja')).resolves.toMatchObject({ id: '1' });
     });
 
     it('powinien rzucić błąd "Exercise not found", gdy nie ma ćwiczenia', async () => {

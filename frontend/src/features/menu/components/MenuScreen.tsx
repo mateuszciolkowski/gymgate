@@ -1,11 +1,12 @@
 import { memo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useData } from "@/contexts/data";
+import { useData, CacheResetRefusedError } from "@/contexts/data";
 import type { Theme } from "@/hooks/useTheme";
 
 interface MenuScreenProps {
   theme: Theme;
   setTheme: (t: Theme) => void;
+  onOpenAccount: () => void;
 }
 
 const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: string; dot1: string; dot2: string; isDark: boolean }[] = [
@@ -272,7 +273,7 @@ function ThemePicker({ theme, setTheme, onClose }: { theme: Theme; setTheme: (t:
   );
 }
 
-export const MenuScreen = memo(function MenuScreen({ theme, setTheme }: MenuScreenProps) {
+export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAccount }: MenuScreenProps) {
   const { user, logout } = useAuth();
   const { resetLocalCache } = useData();
   const [showThemePicker, setShowThemePicker] = useState(false);
@@ -280,6 +281,17 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme }: MenuScre
   const currentThemeLabel = THEMES.find((t) => t.id === theme)?.label ?? "Ciemny";
 
   const items = [
+    {
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      ),
+      label: "Konto",
+      desc: "Profil, hasło, e-mail, Twoje dane",
+      onClick: onOpenAccount,
+    },
     {
       icon: (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -311,8 +323,14 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme }: MenuScre
         try {
           await resetLocalCache();
           alert("Pomyślnie zsynchronizowano dane z serwerem.");
-        } catch {
-          alert("Nie udało się zresetować lokalnego cache.");
+        } catch (error) {
+          // resetLocalCache refuses (offline / unsynced changes) with a
+          // user-facing message.
+          alert(
+            error instanceof CacheResetRefusedError
+              ? error.message
+              : "Nie udało się zresetować lokalnego cache.",
+          );
         }
       },
     },
@@ -407,7 +425,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme }: MenuScre
 
         {/* Logout */}
         <button
-          onClick={logout}
+          onClick={() => logout()}
           className="flex items-center gap-3.5 w-full text-left cursor-pointer rounded-2xl mt-2 transition-all duration-150 active:scale-[0.99] border-none"
           style={{
             padding: "14px 16px",
