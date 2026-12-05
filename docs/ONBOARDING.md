@@ -196,7 +196,7 @@ modules/
     API.md
 common/middleware/
   auth.ts              ← JWT guard → req.userId, req.userEmail
-  validate.ts          ← Zod guard → 422 on validation error
+  validate.ts          ← Zod guard → 400 on validation error
 config/
   database.ts          ← singleton Prisma client
 index.ts               ← Express app, CORS, routing, graceful shutdown

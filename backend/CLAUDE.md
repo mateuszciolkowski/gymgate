@@ -21,7 +21,7 @@ src/
   common/
     middleware/
       auth.ts         – JWT guard → req.userId, req.userEmail
-      validate.ts     – Zod guard → 422 on invalid body/query
+      validate.ts     – Zod guard → 400 on invalid input; handlers receive the PARSED data (unknown keys stripped)
       rateLimit.ts    – brute-force guard on auth endpoints (skipped in NODE_ENV=test)
     errors.ts         – typed app errors (NotFoundError, etc.)
   config/

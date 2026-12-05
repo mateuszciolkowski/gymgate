@@ -156,7 +156,6 @@ const workoutHandlers = {
     if (head.userId !== c.userId) throw new ForbiddenError("Brak uprawnień do tego treningu");
     if (isSuperseded(c.at, head.updatedAt)) return "superseded";
 
-    const activeBefore = (await workoutRepo.getActiveWorkout(c.userId))?.activeWorkoutId ?? null;
     // Rebuilds stats and syncs pending notes through the existing service.
     await workoutService.updateWorkout(
       op.id,
@@ -164,12 +163,6 @@ const workoutHandlers = {
       { status: "COMPLETED", durationSeconds: op.durationSeconds },
       wo(c.at),
     );
-    // The service clears the active pointer unconditionally; completing an OLDER draft must not
-    // drop the newer active workout.
-    if (activeBefore && activeBefore !== op.id) {
-      const active = await repo.findWorkoutHead(activeBefore);
-      if (active?.status === "DRAFT") await workoutRepo.setActiveWorkout(c.userId, activeBefore);
-    }
     return "applied";
   },
 

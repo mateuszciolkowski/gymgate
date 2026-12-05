@@ -4,12 +4,11 @@ import type {
   UpdateExerciseDto,
   FilterExercisesDto,
 } from "./exercise.schema.js";
-import type { MuscleGroup } from "@prisma/client";
 import type { WriteStamp } from "../workout/workout.repository.js";
 import { photosByStage } from "../../common/photoOrder.js";
 
-// Never expose the full user row (password hash) to clients (B2).
-const creatorSelect = { id: true, firstName: true, lastName: true, email: true } as const;
+// Never expose the full user row (password hash) or the email to clients (B2): no client reads it.
+const creatorSelect = { id: true, firstName: true, lastName: true } as const;
 
 export class ExerciseRepository {
   async findAll(filters?: FilterExercisesDto & { userId?: string }) {
@@ -57,10 +56,12 @@ export class ExerciseRepository {
   }
 
   async create(data: CreateExerciseDto & { userId?: string; isGlobal?: boolean }, stamp?: WriteStamp) {
-    const { photos, description, userId, isGlobal, ...exerciseData } = data;
+    const { photos, description, userId, isGlobal, name, muscleGroups } = data;
 
+    // Explicit fields only: nothing else from the request may reach Prisma (nested writes).
     const createInput: any = {
-      ...exerciseData,
+      name,
+      muscleGroups,
       description: description ?? null,
       creatorUserId: isGlobal ? null : (userId || "1"),
       ...(stamp?.id !== undefined && { id: stamp.id }),
@@ -78,14 +79,7 @@ export class ExerciseRepository {
       data: createInput,
       include: {
         photos: photosByStage,
-        creator: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            email: true,
-          },
-        },
+        creator: { select: creatorSelect },
       },
     });
   }
@@ -114,14 +108,7 @@ export class ExerciseRepository {
       data: updateData,
       include: {
         photos: photosByStage,
-        creator: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            email: true,
-          },
-        },
+        creator: { select: creatorSelect },
       },
     });
   }
@@ -129,26 +116,6 @@ export class ExerciseRepository {
   async delete(id: string) {
     return await db().exercise.delete({
       where: { id },
-    });
-  }
-
-  async findByMuscleGroups(muscleGroups: MuscleGroup[]) {
-    return await db().exercise.findMany({
-      where: {
-        muscleGroups: { hasSome: muscleGroups },
-      },
-      include: {
-        photos: photosByStage,
-        creator: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            email: true,
-          },
-        },
-      },
-      orderBy: { createdAt: "desc" },
     });
   }
 }

@@ -6,6 +6,8 @@
   },
   "deploy": {
     "startCommand": "npm run start:railway",
+    "healthcheckPath": "/health/db",
+    "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE"
   }
 }

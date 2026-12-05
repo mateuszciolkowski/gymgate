@@ -469,6 +469,14 @@ Three "create" endpoints accept an optional `clientId` (string, max 64 chars) so
 
 The frontend offline-sync queue (`syncManager.ts`) generates the id used here from the same temporary id (`temp_workout_*` / `temp_item_*` / `temp_set_*`) it already uses locally for optimistic UI updates, so no extra id needs to be tracked client-side.
 
+## Write guarantees
+
+- Every write endpoint runs in **one transaction holding the user-row lock** (the same unit of work as a sync push operation). A failure rolls the whole change back, including the stats rebuild, pending notes and the active-workout pointer; concurrent writes of one account are serialized.
+- The request body is the **parsed** Zod result: unknown keys are dropped.
+- Numeric limits (same as sync push): `weight` 0–9999.99, `repetitions` 1–10000, `durationSeconds`, `orderInWorkout` and `setNumber` within INT4. Out of range → `400`.
+- Database errors caused by the request map to 4xx: missing record `404`, missing related record (e.g. unknown `exerciseId`) `400`, unique conflict `409`.
+- Completing a workout clears the active-workout pointer only if it points at that workout; editing an already completed workout never touches it.
+
 ## Error Responses
 
 ```json
