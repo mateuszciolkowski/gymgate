@@ -1,10 +1,12 @@
 name: Backend CI
 
+# Work is merged into `dev` first, so the checks run there too (a PR to dev is where a broken
+# change must be caught, before it can reach main and deploy).
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev]
   push:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
@@ -16,6 +18,19 @@ concurrency:
 jobs:
   backend-checks:
     runs-on: ubuntu-latest
+    # Real PostgreSQL for the integration tests (triggers, sync push/pull, transactions).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -55,6 +70,13 @@ jobs:
       - name: Run tests
         if: steps.changes.outputs.backend == 'true'
         run: npm test
+
+      # Applies every migration to an empty database first, so a broken migration fails here.
+      - name: Integration tests
+        if: steps.changes.outputs.backend == 'true'
+        run: npm run test:integration
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gymgate_test
 
       - name: Build
         if: steps.changes.outputs.backend == 'true'

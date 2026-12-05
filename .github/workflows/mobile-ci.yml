@@ -1,10 +1,12 @@
 name: Mobile CI
 
+# Work is merged into `dev` first, so the checks run there too (a PR to dev is where a broken
+# change must be caught, before it can reach main and deploy).
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev]
   push:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
