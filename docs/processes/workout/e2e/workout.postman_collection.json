@@ -215,7 +215,7 @@
           ]
         },
         {
-          "name": "[workout.add_exercise] Użytkownik dodaje pierwsze ćwiczenie z katalogu",
+          "name": "[gw.plan flow.plan.no workout.add_exercise] Trening bez planu: użytkownik dodaje pierwsze ćwiczenie z katalogu",
           "request": {
             "method": "POST",
             "header": [
@@ -1839,7 +1839,7 @@
           ]
         },
         {
-          "name": "Użytkownik zaczyna trening z wbudowanego planu",
+          "name": "[workout.start gw.plan flow.plan.yes] Użytkownik zaczyna trening z wbudowanego planu",
           "request": {
             "method": "POST",
             "header": [
@@ -1894,7 +1894,7 @@
           ]
         },
         {
-          "name": "Następne ćwiczenie z planu to pierwsze z planu",
+          "name": "Następne ćwiczenie z planu to pierwsze z planu (tylko API, PWA liczy podpowiedź sama)",
           "request": {
             "method": "GET",
             "header": [
@@ -1937,7 +1937,7 @@
           ]
         },
         {
-          "name": "Użytkownik pomija podpowiedziane ćwiczenie",
+          "name": "[gw.take_suggestion flow.take_suggestion.no workout.skip_plan_exercise] Użytkownik pomija podpowiedziane ćwiczenie",
           "request": {
             "method": "POST",
             "header": [
@@ -2047,7 +2047,7 @@
           ]
         },
         {
-          "name": "Użytkownik dodaje kolejne podpowiedziane ćwiczenie",
+          "name": "[flow.take_suggestion.yes workout.add_exercise] Użytkownik robi kolejne podpowiedziane ćwiczenie",
           "request": {
             "method": "POST",
             "header": [
@@ -3081,7 +3081,7 @@
           ]
         },
         {
-          "name": "[gw.take_suggestion flow.take_suggestion.no app.workout.skip_plan_exercise] Użytkownik pomija podpowiedziane pierwsze ćwiczenie planu",
+          "name": "[gw.app_take_suggestion flow.app_take_suggestion.no app.workout.skip_plan_exercise] Użytkownik pomija podpowiedziane pierwsze ćwiczenie planu",
           "request": {
             "method": "POST",
             "header": [
@@ -3193,7 +3193,7 @@
           ]
         },
         {
-          "name": "[flow.take_suggestion.yes app.workout.add_exercise system.previous_note] Użytkownik robi podpowiedziane ćwiczenie",
+          "name": "[flow.app_take_suggestion.yes app.workout.add_exercise system.previous_note] Użytkownik robi podpowiedziane ćwiczenie",
           "request": {
             "method": "POST",
             "header": [

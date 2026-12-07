@@ -210,9 +210,9 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   empty workout; the collection asserts that.
 - The abandoned-workout dialog: it needs two hours on the real clock; on the server it is a
   plain finish.
-- The PWA's skip of a plan exercise is tested (folder "PWA: trening z planu"), but not drawn:
-  `POST /api/workouts/{id}/skip-plan-exercise` and `GET /api/workouts/{id}/next-from-plan` are
-  missing from `docs/api/openapi.yaml`, and the guard accepts only routes listed there.
+- `GET /api/workouts/{id}/next-from-plan` and `DELETE /api/workouts/active` are not drawn: no
+  client calls them. The collection tests them without a diagram id (folders "PWA: trening z
+  planu" and "PWA: powrót do trwającego treningu").
 - Offline behaviour and the push mechanics (replays, superseded changes): the
   [sync process](../sync/process.md).
 
@@ -406,10 +406,9 @@ brakujący 404.
   trening; kolekcja to sprawdza.
 - Okna porzuconego treningu: potrzebuje dwóch godzin na prawdziwym zegarze; na serwerze to
   zwykłe zakończenie.
-- Pomijanie ćwiczenia planu w PWA jest testowane (folder „PWA: trening z planu”), ale nie
-  narysowane: `POST /api/workouts/{id}/skip-plan-exercise` i
-  `GET /api/workouts/{id}/next-from-plan` brakuje w `docs/api/openapi.yaml`, a guard przyjmuje
-  tylko trasy stamtąd.
+- `GET /api/workouts/{id}/next-from-plan` i `DELETE /api/workouts/active` nie są narysowane:
+  żaden klient ich nie woła. Kolekcja testuje je bez id z diagramu (foldery „PWA: trening z
+  planu” i „PWA: powrót do trwającego treningu”).
 - Działania bez sieci i mechaniki pusha (powtórki, nadpisane zmiany): [proces
   synchronizacji](../sync/process.md).
 

@@ -866,6 +866,77 @@ paths:
         "200": { description: Usunięto }
         "404": { description: Nie znaleziono }
 
+  /api/workouts/{id}/next-from-plan:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Workouts]
+      summary: Następne ćwiczenie z planu (pomija dodane i pominięte)
+      responses:
+        "200":
+          description: Podpowiedź z planu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      planAttached: { type: boolean }
+                      finished: { type: boolean }
+                      remaining: { type: integer }
+                      next:
+                        type: [object, "null"]
+                        properties:
+                          exerciseId: { type: string, format: uuid }
+                          exerciseName: { type: string }
+                          orderInPlan: { type: integer }
+        "403": { description: Cudzy trening }
+        "404": { description: Nie znaleziono }
+
+  /api/workouts/{id}/skip-plan-exercise:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [Workouts]
+      summary: Pomiń ćwiczenie z planu (idempotentne)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [exerciseId]
+              properties:
+                exerciseId: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Lista pominiętych ćwiczeń planu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      workoutId: { type: string, format: uuid }
+                      skippedPlanExerciseIds:
+                        type: array
+                        items: { type: string, format: uuid }
+        "400": { description: Ćwiczenie nie należy do planu treningu albo trening nie ma planu }
+        "403": { description: Cudzy trening }
+        "404": { description: Nie znaleziono }
+
   /api/workouts/{workoutId}/exercises:
     post:
       tags: [WorkoutItems]

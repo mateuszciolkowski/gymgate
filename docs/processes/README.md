@@ -354,11 +354,11 @@ docs/processes/
 
 | Proces | Opis | Diagramy (en / pl) | Kolekcja |
 |---|---|---|---|
-| Konto i sesja | [`process.md`](account/process.md) | przegląd: [en](account/diagrams/en/overview.svg) / [pl](account/diagrams/pl/overview.svg) | [`account.postman_collection.json`](account/e2e/account.postman_collection.json) |
+| Konto i sesja | [`process.md`](account/process.md) | przegląd: [en](account/diagrams/en/overview.svg) / [pl](account/diagrams/pl/overview.svg); hasło: [en](account/diagrams/en/stage-password.svg) / [pl](account/diagrams/pl/stage-password.svg); profil i e-mail: [en](account/diagrams/en/stage-profile.svg) / [pl](account/diagrams/pl/stage-profile.svg) | [`account.postman_collection.json`](account/e2e/account.postman_collection.json) |
 | Katalog ćwiczeń | [`process.md`](exercise/process.md) | przegląd: [en](exercise/diagrams/en/overview.svg) / [pl](exercise/diagrams/pl/overview.svg) | [`exercise.postman_collection.json`](exercise/e2e/exercise.postman_collection.json) |
 | Plany treningowe | [`process.md`](plan/process.md) | przegląd: [en](plan/diagrams/en/overview.svg) / [pl](plan/diagrams/pl/overview.svg) | [`plan.postman_collection.json`](plan/e2e/plan.postman_collection.json) |
-| Trening | [`process.md`](workout/process.md) | przegląd: [en](workout/diagrams/en/overview.svg) / [pl](workout/diagrams/pl/overview.svg) | [`workout.postman_collection.json`](workout/e2e/workout.postman_collection.json) |
-| Synchronizacja aplikacji | [`process.md`](sync/process.md) | przegląd: [en](sync/diagrams/en/overview.svg) / [pl](sync/diagrams/pl/overview.svg) | [`sync.postman_collection.json`](sync/e2e/sync.postman_collection.json) |
+| Trening | [`process.md`](workout/process.md) | przegląd: [en](workout/diagrams/en/overview.svg) / [pl](workout/diagrams/pl/overview.svg); start i plan: [en](workout/diagrams/en/stage-start.svg) / [pl](workout/diagrams/pl/stage-start.svg); w trakcie: [en](workout/diagrams/en/stage-during.svg) / [pl](workout/diagrams/pl/stage-during.svg); zakończenie i statystyki: [en](workout/diagrams/en/stage-finish.svg) / [pl](workout/diagrams/pl/stage-finish.svg); po treningu: [en](workout/diagrams/en/stage-after.svg) / [pl](workout/diagrams/pl/stage-after.svg) | [`workout.postman_collection.json`](workout/e2e/workout.postman_collection.json) |
+| Synchronizacja aplikacji | [`process.md`](sync/process.md) | przegląd: [en](sync/diagrams/en/overview.svg) / [pl](sync/diagrams/pl/overview.svg); pobieranie: [en](sync/diagrams/en/stage-pull.svg) / [pl](sync/diagrams/pl/stage-pull.svg) | [`sync.postman_collection.json`](sync/e2e/sync.postman_collection.json) |
 
 ## Jak czytać diagram
 
