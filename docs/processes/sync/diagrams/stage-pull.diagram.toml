@@ -1,0 +1,34 @@
+# Source of diagrams/pl/stage-pull.* and diagrams/en/stage-pull.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "Synchronizacja aplikacji — pobieranie", en = "App sync — pull" }
+
+lanes = [
+  { id = "lane.app", name = { pl = "Użytkownik (aplikacja)", en = "User (app)" }, rows = 3 },
+  { id = "lane.system", name = { pl = "System (automatycznie)", en = "System (automatic)" }, rows = 3 },
+]
+
+nodes = [
+  { id = "start.pull", kind = "start", label = { pl = "Kolejka wysłana", en = "Queue sent" }, lane = "lane.app", col = 0 },
+  { id = "sync.pull", kind = "task", label = { pl = "Pobierz dane z serwera", en = "Pull data from the server" }, lane = "lane.app", col = 1, endpoint = "GET /api/sync/pull" },
+  { id = "gw.has_cursor", kind = "gateway", label = { pl = "Telefon ma kursor?", en = "Has the phone a cursor?" }, lane = "lane.system", col = 1 },
+  { id = "system.read_changes", kind = "task", label = { pl = "Odczytaj zmiany od kursora", en = "Read the changes since the cursor" }, lane = "lane.system", col = 2, job = "backend/src/modules/sync/sync.pull.service.ts:incremental" },
+  { id = "gw.resync", kind = "gateway", label = { pl = "Kursor starszy niż 90 dni?", en = "Cursor older than 90 days?" }, lane = "lane.system", col = 4 },
+  { id = "end.resync", kind = "end", label = { pl = "Telefon pobiera pełną kopię od nowa", en = "The phone pulls a full copy again" }, lane = "lane.app", col = 4, row = 1 },
+  { id = "end.changes", kind = "end", label = { pl = "Zmiany i nowy kursor w telefonie", en = "Changes and a new cursor on the phone" }, lane = "lane.system", col = 5 },
+  { id = "system.snapshot_page", kind = "task", label = { pl = "Oddaj stronę pełnej kopii", en = "Return a page of the full copy" }, lane = "lane.system", col = 2, row = 1, job = "backend/src/modules/sync/sync.pull.service.ts:snapshot" },
+  { id = "gw.more_pages", kind = "gateway", label = { pl = "Są kolejne strony?", en = "More pages?" }, lane = "lane.system", col = 3, row = 1 },
+  { id = "end.snapshot", kind = "end", label = { pl = "Pełna kopia i kursor w telefonie", en = "Full copy and cursor on the phone" }, lane = "lane.system", col = 4, row = 1 },
+]
+
+flows = [
+  { from = "start.pull", to = "sync.pull" },
+  { from = "sync.pull", to = "gw.has_cursor" },
+  { id = "flow.has_cursor.yes", from = "gw.has_cursor", to = "system.read_changes", label = { pl = "tak", en = "yes" } },
+  { id = "flow.has_cursor.no", from = "gw.has_cursor", to = "system.snapshot_page", label = { pl = "nie", en = "no" } },
+  { from = "system.read_changes", to = "gw.resync" },
+  { id = "flow.resync.yes", from = "gw.resync", to = "end.resync", label = { pl = "tak", en = "yes" } },
+  { id = "flow.resync.no", from = "gw.resync", to = "end.changes", label = { pl = "nie", en = "no" } },
+  { from = "system.snapshot_page", to = "gw.more_pages" },
+  { id = "flow.more_pages.yes", from = "gw.more_pages", to = "system.snapshot_page", label = { pl = "tak", en = "yes" }, bend = "down" },
+  { id = "flow.more_pages.no", from = "gw.more_pages", to = "end.snapshot", label = { pl = "nie", en = "no" } },
+]
