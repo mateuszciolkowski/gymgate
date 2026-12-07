@@ -20,7 +20,7 @@ function documentedColumns(markdown: string): { en: string[]; pl: string[] } {
   return { en: under(en, "Columns"), pl: under(pl, "Kolumny") };
 }
 
-const tables = Object.values(schema)
+const tables = (Object.values(schema) as unknown[])
   .filter((value): value is SQLiteTable => is(value, SQLiteTable))
   .map((table) => {
     const config = getTableConfig(table);
