@@ -114,7 +114,15 @@
       },
       {
         "glob": "backend/prisma/schema.prisma",
-        "doc": "docs/modules/database.md"
+        "doc": "docs/database"
+      },
+      {
+        "glob": "backend/prisma/migrations/*/migration.sql",
+        "doc": "docs/database"
+      },
+      {
+        "glob": "mobile/src/db/schema.ts",
+        "doc": "docs/database/mobile"
       }
     ]
   },
@@ -137,7 +145,8 @@
       "Logic that exists in both clients gets a fixture in `shared/parity/*.json`: change the fixture first, then make both suites pass.",
       "After an API change, update the module's `API.md` and `docs/api/openapi.yaml`, and `other/GymGate_API.postman_collection.json` when the contract or the test flow changed.",
       "Comments and identifiers are English; user-facing strings are Polish and are not translated.",
-      "Product principles are in `PRODUCT.md`; read it before a user-facing change."
+      "Product principles are in `PRODUCT.md`; read it before a user-facing change.",
+      "Docs written with the agent layer (`docs/areas/`, `docs/adr/` from 006, `docs/lessons/`, `docs/database/`, `docs/open-questions.md`) are bilingual: English first, then the same content in Polish below `<!-- PL -->`; change both halves in the same commit (`make docs-check`)."
     ],
     "hooks": [
       {
@@ -150,11 +159,25 @@
     ],
     "keep": [
       "docs/README.md"
+    ],
+    "makeTargets": [
+      {
+        "name": "docs-check",
+        "command": "node scripts/check-bilingual-docs.mjs",
+        "description": "bilingual docs: the Polish half mirrors the English one"
+      }
+    ],
+    "ciSteps": [
+      {
+        "name": "docs-check",
+        "command": "node scripts/check-bilingual-docs.mjs"
+      }
     ]
   },
   "pieces": [
     "instructions",
     "doc-guard",
+    "entity-docs",
     "knowledge",
     "commit-checks",
     "push-guard",

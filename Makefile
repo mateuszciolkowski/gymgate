@@ -27,10 +27,11 @@ build: ## Production build of backend (tsc) + frontend (vite)
 	cd backend && npm run build
 	$(MAKE) -C frontend build
 
-check: ## Full verification for backend + frontend, plus the agent-layer guard
+check: ## Full verification for backend + frontend, plus the agent-layer guard and the bilingual docs check
 	$(MAKE) -C backend check
 	$(MAKE) -C frontend check
 	$(MAKE) guard
+	$(MAKE) docs-check
 
 test: ## Run all tests, backend + frontend
 	$(MAKE) -C backend test
