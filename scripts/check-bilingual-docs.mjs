@@ -17,7 +17,7 @@ function walk(dir) {
     return e.isDirectory() ? walk(rel) : e.name.endsWith(".md") ? [rel] : [];
   });
 }
-const files = [...["docs/areas", "docs/adr", "docs/lessons", "docs/database"].flatMap(walk), "docs/open-questions.md"].filter(
+const files = [...["docs/areas", "docs/adr", "docs/lessons", "docs/database", "docs/processes"].flatMap(walk), "docs/open-questions.md"].filter(
   (f) => !SKIP.test(f),
 );
 
