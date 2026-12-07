@@ -14,3 +14,24 @@ owner: <handle or team>
 ## Fragile spots
 ## Where to look
 ```
+
+---
+
+<!-- PL -->
+
+# Obszary
+
+Jeden plik na obszar kodu: `docs/areas/<area>.md`. Front matter `paths` (globy) i `owner`; sekcje `## How it works`, `## Fragile spots`, `## Where to look`.
+
+```
+---
+paths: [src/billing/**]
+owner: <handle or team>
+---
+
+# <Area>
+
+## How it works
+## Fragile spots
+## Where to look
+```

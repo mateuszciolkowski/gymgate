@@ -16,6 +16,36 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 004 | [Context API Instead of External State Manager](004-context-api-state.md) |
 | 005 | [Full Stats Rebuild Instead of Incremental Updates](005-stats-rebuild.md) |
 | 006 | [Two Production Clients on One Backend](006-two-clients-one-backend.md) |
-| 007 | [Agent Layer Generated from a Blueprint (mc-groundkeeper)](007-agent-layer.md) |
+| 007 | [Agent Layer Generated from a Blueprint (mc-groundkeeper)](007-agent-layer.md) (entity docs point superseded by 008) |
+| 008 | [One Doc per Table, Checked Against the Schema](008-database-docs-per-table.md) |
+| 009 | [Bilingual Docs: English First, Polish Below](009-bilingual-docs.md) |
 
-Next free number: 008
+Next free number: 010
+
+---
+
+<!-- PL -->
+
+# Architecture Decision Records — GymGate
+
+Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci zapisują ADR-y jako `accepted` w chwili podjęcia decyzji i przedstawiają je w PR/MR; człowiek zgłasza sprzeciw w review.
+
+- Nazwa pliku: `NNN-kebab-title.md` (trzy cyfry, jak w istniejących rekordach). Nigdy nie zmieniaj numeracji; zamiast tego zastąp decyzję nową (`status: superseded`).
+- Decyzję zapisuj skillem `capture-decision`. Zacznij od `TEMPLATE.md`.
+- Front matter: `paths` (globy, których dotyczy decyzja), `owner`, `status`, `date`.
+
+## Indeks
+
+| NNN | tytuł |
+|-----|-------|
+| 001 | [PostgreSQL as the Database](001-postgresql.md) |
+| 002 | [JWT Bearer Instead of Session Cookies](002-jwt-bearer.md) |
+| 003 | [Offline-first with IndexedDB](003-offline-indexeddb.md) |
+| 004 | [Context API Instead of External State Manager](004-context-api-state.md) |
+| 005 | [Full Stats Rebuild Instead of Incremental Updates](005-stats-rebuild.md) |
+| 006 | [Two Production Clients on One Backend](006-two-clients-one-backend.md) |
+| 007 | [Agent Layer Generated from a Blueprint (mc-groundkeeper)](007-agent-layer.md) (entity docs point superseded by 008) |
+| 008 | [One Doc per Table, Checked Against the Schema](008-database-docs-per-table.md) |
+| 009 | [Bilingual Docs: English First, Polish Below](009-bilingual-docs.md) |
+
+Następny wolny numer: 010
