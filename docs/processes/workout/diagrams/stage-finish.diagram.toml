@@ -1,0 +1,41 @@
+# Source of diagrams/pl/stage-finish.* and diagrams/en/stage-finish.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "Zakończenie treningu i statystyki", en = "Finishing the workout and the stats" }
+
+lanes = [
+  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 2 },
+  { id = "lane.app", name = { pl = "Użytkownik (aplikacja)", en = "User (app)" }, rows = 2 },
+  { id = "lane.system", name = { pl = "System (automatycznie)", en = "System (automatic)" }, rows = 2 },
+]
+
+nodes = [
+  # the PWA
+  { id = "status.draft", kind = "status", label = { pl = "W trakcie", en = "In progress" }, lane = "lane.pwa", col = 0 },
+  { id = "gw.all_sets", kind = "gateway", label = { pl = "Każde ćwiczenie ma serię?", en = "Every exercise has a set?" }, lane = "lane.pwa", col = 1, external = "device" },
+  { id = "end.not_ready", kind = "end", label = { pl = "Najpierw dodaj serię albo usuń ćwiczenie", en = "Add a set or remove the exercise first" }, lane = "lane.pwa", col = 1, row = 1 },
+  { id = "workout.complete", kind = "task", label = { pl = "Zakończ trening", en = "Finish the workout" }, lane = "lane.pwa", col = 2, endpoint = "PATCH /api/workouts/{id}", transition = "DRAFT->COMPLETED" },
+  { id = "status.completed", kind = "status", label = { pl = "Zakończony", en = "Finished" }, lane = "lane.pwa", col = 4 },
+  # the app
+  { id = "gw.app_all_sets", kind = "gateway", label = { pl = "Każde ćwiczenie ma serię?", en = "Every exercise has a set?" }, lane = "lane.app", col = 1, external = "device" },
+  { id = "end.app_not_ready", kind = "end", label = { pl = "Najpierw dodaj serię albo usuń ćwiczenie", en = "Add a set or remove the exercise first" }, lane = "lane.app", col = 1, row = 1 },
+  { id = "app.workout.complete", kind = "task", label = { pl = "Zakończ trening", en = "Finish the workout" }, lane = "lane.app", col = 3, endpoint = "POST /api/sync/push", op = "workout.complete", transition = "DRAFT->COMPLETED" },
+  # the system
+  { id = "system.rebuild_stats", kind = "task", label = { pl = "Przelicz rekordy i statystyki ćwiczeń", en = "Recount records and exercise stats" }, lane = "lane.system", col = 5, job = "backend/src/modules/workout/workout.service.ts:rebuildExerciseStatsFromCompletedWorkouts" },
+  { id = "system.carry_notes", kind = "task", label = { pl = "Odłóż notatki na następny raz", en = "Keep the notes for next time" }, lane = "lane.system", col = 6, job = "backend/src/modules/workout/workout.service.ts:syncPendingNoteForExercise" },
+  { id = "system.clear_active", kind = "task", label = { pl = "Zwolnij miejsce na nowy trening", en = "Make room for a new workout" }, lane = "lane.system", col = 7, job = "backend/src/modules/workout/workout.repository.ts:clearActiveWorkoutIfMatches" },
+  { id = "note.records", kind = "annotation", for = "system.rebuild_stats", label = { pl = "Rekord to największy ciężar ćwiczenia, „ostatnio” to najcięższa seria ostatniego zakończonego treningu.", en = "A record is the heaviest weight of an exercise; “last time” is the heaviest set of the last finished workout." }, lane = "lane.system", col = 5, row = 1, span = 3 },
+]
+
+flows = [
+  { from = "status.draft", to = "gw.all_sets" },
+  { id = "flow.all_sets.yes", from = "gw.all_sets", to = "workout.complete", label = { pl = "tak", en = "yes" } },
+  { id = "flow.all_sets.no", from = "gw.all_sets", to = "end.not_ready", label = { pl = "nie", en = "no" } },
+  { from = "workout.complete", to = "status.completed" },
+  { from = "status.draft", to = "gw.app_all_sets", bend = "vh" },
+  { id = "flow.app_all_sets.yes", from = "gw.app_all_sets", to = "app.workout.complete", label = { pl = "tak", en = "yes" } },
+  { id = "flow.app_all_sets.no", from = "gw.app_all_sets", to = "end.app_not_ready", label = { pl = "nie", en = "no" } },
+  { from = "app.workout.complete", to = "status.completed" },
+  { from = "status.completed", to = "system.rebuild_stats" },
+  { from = "system.rebuild_stats", to = "system.carry_notes" },
+  { from = "system.carry_notes", to = "system.clear_active" },
+]

@@ -11,3 +11,4 @@ backend/backups/
 
 # superpowers plan workspaces (ledgers, briefs)
 .superpowers/
+__pycache__/

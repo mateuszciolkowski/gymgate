@@ -1,0 +1,51 @@
+# Source of diagrams/pl/overview.* and diagrams/en/overview.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "Synchronizacja aplikacji", en = "App sync" }
+
+lanes = [
+  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 1 },
+  { id = "lane.app", name = { pl = "Użytkownik (aplikacja)", en = "User (app)" }, rows = 1 },
+  { id = "lane.system", name = { pl = "System (automatycznie)", en = "System (automatic)" }, rows = 3 },
+]
+
+nodes = [
+  # push: the outbox goes to the server, one result per operation
+  { id = "start.outbox", kind = "start", label = { pl = "Zmiany czekają w kolejce telefonu", en = "Changes wait in the phone's queue" }, lane = "lane.app", col = 0 },
+  { id = "sync.push", kind = "task", label = { pl = "Wyślij paczkę zmian z kolejki", en = "Send a batch of queued changes" }, lane = "lane.app", col = 1, endpoint = "POST /api/sync/push", op = "workout.create" },
+  { id = "gw.op_seen", kind = "gateway", label = { pl = "Znany identyfikator?", en = "Known operation id?" }, lane = "lane.system", col = 2 },
+  { id = "system.replay", kind = "task", label = { pl = "Oddaj zapamiętany wynik", en = "Return the stored result" }, lane = "lane.system", col = 3, row = 2, job = "backend/src/modules/sync/sync.service.ts:replayOf" },
+  { id = "end.duplicate", kind = "end", label = { pl = "Duplikat: nic się nie zmienia", en = "Duplicate: nothing changes" }, lane = "lane.system", col = 4, row = 2 },
+  { id = "system.apply_op", kind = "task", label = { pl = "Wykonaj operację w transakcji", en = "Run the operation in a transaction" }, lane = "lane.system", col = 3, job = "backend/src/modules/sync/sync.service.ts:processOne" },
+  { id = "gw.op_valid", kind = "gateway", label = { pl = "Operacja przyjęta?", en = "Operation accepted?" }, lane = "lane.system", col = 4 },
+  { id = "end.rejected", kind = "end", label = { pl = "Odrzucona: powód wraca do telefonu", en = "Rejected: the reason goes back to the phone" }, lane = "lane.system", col = 4, row = 1 },
+  { id = "pwa.workout.create", kind = "task", label = { pl = "Dodaj trening", en = "Add a workout" }, lane = "lane.pwa", col = 5, endpoint = "POST /api/workouts" },
+  { id = "system.log_change", kind = "task", label = { pl = "Wyzwalacz zapisuje zmianę w dzienniku", en = "A trigger writes the change to the log" }, lane = "lane.system", col = 5, job = "backend/prisma/migrations/20261115120000_add_sync_changes/migration.sql:gg_sync_log_change" },
+  { id = "end.logged", kind = "end", label = { pl = "Zmiana czeka na pobranie", en = "The change waits to be pulled" }, lane = "lane.system", col = 6, row = 1 },
+  # pull: a full copy the first time, then only the changes since the cursor (details: stage-pull)
+  { id = "start.pull", kind = "start", label = { pl = "Kolejka wysłana", en = "Queue sent" }, lane = "lane.app", col = 6 },
+  { id = "sync.pull", kind = "task", label = { pl = "Pobierz dane z serwera", en = "Pull data from the server" }, lane = "lane.app", col = 7, endpoint = "GET /api/sync/pull" },
+  { id = "gw.has_cursor", kind = "gateway", label = { pl = "Telefon ma kursor?", en = "Has the phone a cursor?" }, lane = "lane.system", col = 7 },
+  { id = "system.read_changes", kind = "task", label = { pl = "Odczytaj zmiany od kursora", en = "Read the changes since the cursor" }, lane = "lane.system", col = 8, job = "backend/src/modules/sync/sync.pull.service.ts:incremental" },
+  { id = "end.changes", kind = "end", label = { pl = "Zmiany i nowy kursor w telefonie", en = "Changes and a new cursor on the phone" }, lane = "lane.system", col = 9 },
+  { id = "system.snapshot_page", kind = "task", label = { pl = "Oddaj stronę pełnej kopii", en = "Return a page of the full copy" }, lane = "lane.system", col = 8, row = 1, job = "backend/src/modules/sync/sync.pull.service.ts:snapshot" },
+  { id = "end.snapshot", kind = "end", label = { pl = "Pełna kopia i kursor w telefonie", en = "Full copy and cursor on the phone" }, lane = "lane.system", col = 9, row = 1 },
+]
+
+flows = [
+  { from = "start.outbox", to = "sync.push" },
+  { from = "sync.push", to = "gw.op_seen" },
+  { id = "flow.op_seen.yes", from = "gw.op_seen", to = "system.replay", label = { pl = "tak", en = "yes" } },
+  { id = "flow.op_seen.no", from = "gw.op_seen", to = "system.apply_op", label = { pl = "nie", en = "no" } },
+  { from = "system.replay", to = "end.duplicate" },
+  { from = "system.apply_op", to = "gw.op_valid" },
+  { id = "flow.op_valid.yes", from = "gw.op_valid", to = "system.log_change", label = { pl = "tak", en = "yes" } },
+  { id = "flow.op_valid.no", from = "gw.op_valid", to = "end.rejected", label = { pl = "nie", en = "no" } },
+  { from = "pwa.workout.create", to = "system.log_change" },
+  { from = "system.log_change", to = "end.logged" },
+  { from = "start.pull", to = "sync.pull" },
+  { from = "sync.pull", to = "gw.has_cursor" },
+  { id = "flow.has_cursor.yes", from = "gw.has_cursor", to = "system.read_changes", label = { pl = "tak", en = "yes" } },
+  { id = "flow.has_cursor.no", from = "gw.has_cursor", to = "system.snapshot_page", label = { pl = "nie", en = "no" } },
+  { from = "system.read_changes", to = "end.changes" },
+  { from = "system.snapshot_page", to = "end.snapshot" },
+]

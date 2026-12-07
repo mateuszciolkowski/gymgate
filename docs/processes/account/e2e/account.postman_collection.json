@@ -1,0 +1,3686 @@
+{
+  "info": {
+    "name": "Account and session",
+    "description": "End-to-end tests of docs/processes/account/: every path of the overview, stage-password and stage-profile diagrams and the refusals of process.md. Each folder registers its own users and is a client of its own (client_ip). Conventions in docs/processes/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "PWA: rejestracja, logowanie, sesja i usunięcie konta",
+      "description": "The PWA lane of the overview: sign up, sign in, the session check at start, renewal, deletion.",
+      "item": [
+        {
+          "name": "[auth.register gw.pwa_has_account flow.pwa_has_account.no] Rejestracja w PWA z akceptacją regulaminu",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_upper\", pm.collectionVariables.get(\"email\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token sesji PWA i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.email).to.eql(pm.collectionVariables.get(\"email\")); });",
+                  "pm.test(\"Bez hasła w odpowiedzi\", () => pm.expect(d.user ?? d).to.not.have.property(\"password\"));",
+                  "pm.collectionVariables.set(\"token\", d.token);",
+                  "pm.collectionVariables.set(\"user_id\", d.user.id);",
+                  "pm.test(\"Zapisana wersja regulaminu i data akceptacji\", () => { pm.expect(d.user.termsVersion).to.eql(\"2026-01\"); pm.expect(d.user.termsAcceptedAt).to.be.a(\"string\"); });",
+                  "const ttl = (t) => { const p = JSON.parse(require(\"atob\")(t.split(\".\")[1].replace(/-/g, \"+\").replace(/_/g, \"/\"))); return p.exp - p.iat; };",
+                  "pm.test(\"Token PWA ważny 90 dni\", () => pm.expect(ttl(d.token)).to.eql(90 * 24 * 3600));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\",\n  \"termsVersion\": \"2026-01\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.register] Ten sam e-mail wielkimi literami → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Komunikat: Użytkownik z tym emailem już istnieje\", () => pm.expect(pm.response.json().error).to.eql(\"Użytkownik z tym emailem już istnieje\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_upper}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.login gw.pwa_has_account flow.pwa_has_account.yes] Logowanie w PWA (e-mail wielkimi literami)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"To samo konto\", () => pm.expect(d.user.id).to.eql(pm.collectionVariables.get(\"user_id\")));",
+                  "pm.test(\"Bez hasła w odpowiedzi\", () => pm.expect(d.user ?? d).to.not.have.property(\"password\"));",
+                  "pm.collectionVariables.set(\"token\", d.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_upper}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.login] Złe hasło → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy email lub hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy email lub hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"zle-haslo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.login] Nieznany e-mail → 401 z tym samym komunikatem",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy email lub hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy email lub hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-nikt-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.me] Start PWA: sprawdzenie sesji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Profil zalogowanego\", () => { pm.expect(d.id).to.eql(pm.collectionVariables.get(\"user_id\")); pm.expect(d.firstName).to.eql(\"Jan\"); });",
+                  "pm.test(\"Bez hasła w odpowiedzi\", () => pm.expect(d.user ?? d).to.not.have.property(\"password\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[auth.me] Bez tokenu → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Brak tokenu autoryzacji\", () => pm.expect(pm.response.json().error).to.eql(\"Brak tokenu autoryzacji\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[auth.me] Zepsuty token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy lub wygasły token\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy lub wygasły token\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_ip}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[auth.renew] Odnowienie sesji: nowy token na 90 dni",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const ttl = (t) => { const p = JSON.parse(require(\"atob\")(t.split(\".\")[1].replace(/-/g, \"+\").replace(/_/g, \"/\"))); return p.exp - p.iat; };",
+                  "pm.test(\"Nowy token na 90 dni\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(ttl(d.token)).to.eql(90 * 24 * 3600); });",
+                  "pm.collectionVariables.set(\"token\", d.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/renew"
+          }
+        },
+        {
+          "name": "[gw.pwa_delete_account flow.pwa_delete_account.no auth.me] Kolejny start z odnowionym tokenem → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"To samo konto\", () => pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get(\"user_id\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[account.delete flow.pwa_delete_account.yes] Usunięcie bez hasła → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Komunikat: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/account",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "[account.delete] Złe hasło → 403, konto zostaje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Komunikat: Nieprawidłowe hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"zle-haslo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[account.delete flow.pwa_delete_account.yes] Usunięcie konta z hasłem",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data: null\", () => pm.expect(pm.response.json().data).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.me] Token usuniętego konta → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Sesja wygasła. Zaloguj się ponownie.\", () => pm.expect(pm.response.json().error).to.eql(\"Sesja wygasła. Zaloguj się ponownie.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[auth.login] Logowanie na usunięte konto → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy email lub hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy email lub hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "PWA: walidacja rejestracji",
+      "description": "The field rules of registration (the same schema serves the app's registration).",
+      "item": [
+        {
+          "name": "[auth.register] Hasło krótsze niż 6 znaków → 400",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_upper\", pm.collectionVariables.get(\"email\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Komunikat: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));",
+                  "pm.test(\"Błąd pola: Hasło musi mieć minimum 6 znaków\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Hasło musi mieć minimum 6 znaków\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"abc\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.register] Hasło dłuższe niż 72 bajty → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Błąd pola: Hasło jest za długie (maksymalnie 72 bajty)\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Hasło jest za długie (maksymalnie 72 bajty)\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"ąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąą\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.register] Zły e-mail → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Błąd pola: Nieprawidłowy email\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Nieprawidłowy email\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nie-email\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.register] Za krótkie imię i nazwisko → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Błąd pola: Imię musi mieć minimum 2 znaki\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Imię musi mieć minimum 2 znaki\"));",
+                  "pm.test(\"Błąd pola: Nazwisko musi mieć minimum 2 znaki\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Nazwisko musi mieć minimum 2 znaki\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"J\",\n  \"lastName\": \"K\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.register] Hasło dokładnie 72 bajty → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Konto założone\", () => pm.expect(pm.response.json().data.user.email).to.eql(pm.collectionVariables.get(\"email\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.login] Logowanie hasłem 72-bajtowym → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Token sesji\", () => pm.expect(pm.response.json().data.token).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aplikacja: rejestracja, odświeżanie z rotacją, wylogowanie",
+      "description": "The app lane of the overview. Rotation: the previous refresh token stays valid until its successor is used; an older one revokes the whole login (family); other logins are untouched.",
+      "item": [
+        {
+          "name": "[app.auth.register gw.app_has_account flow.app_has_account.no] Rejestracja w aplikacji",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_upper\", pm.collectionVariables.get(\"email\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token dostępu na 1 h i token odświeżania\", () => { pm.expect(d.accessToken).to.be.a(\"string\"); pm.expect(d.accessTokenExpiresIn).to.eql(3600); pm.expect(d.refreshToken).to.match(/^[A-Za-z0-9_-]{43}$/); });",
+                  "pm.test(\"Token odświeżania ważny 180 dni\", () => pm.expect(new Date(d.refreshTokenExpiresAt).getTime() - Date.now()).to.be.above(179 * 24 * 3600 * 1000));",
+                  "pm.test(\"Użytkownik bez hasła\", () => { pm.expect(d.user.email).to.eql(pm.collectionVariables.get(\"email\")); pm.expect(d.user).to.not.have.property(\"password\"); });",
+                  "const ttl = (t) => { const p = JSON.parse(require(\"atob\")(t.split(\".\")[1].replace(/-/g, \"+\").replace(/_/g, \"/\"))); return p.exp - p.iat; };",
+                  "pm.test(\"Token dostępu ważny 1 h\", () => pm.expect(ttl(d.accessToken)).to.eql(3600));",
+                  "pm.collectionVariables.set(\"app_access\", d.accessToken);",
+                  "pm.collectionVariables.set(\"r1\", d.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\",\n  \"deviceId\": \"e2e-device-1\",\n  \"deviceName\": \"E2E telefon\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.register] Ten sam e-mail → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Komunikat: Użytkownik z tym emailem już istnieje\", () => pm.expect(pm.response.json().error).to.eql(\"Użytkownik z tym emailem już istnieje\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\",\n  \"deviceId\": \"e2e-device-1\",\n  \"deviceName\": \"E2E telefon\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.login gw.app_has_account flow.app_has_account.yes] Logowanie w aplikacji na drugim telefonie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token dostępu na 1 h i token odświeżania\", () => { pm.expect(d.accessToken).to.be.a(\"string\"); pm.expect(d.accessTokenExpiresIn).to.eql(3600); pm.expect(d.refreshToken).to.match(/^[A-Za-z0-9_-]{43}$/); });",
+                  "pm.test(\"Token odświeżania ważny 180 dni\", () => pm.expect(new Date(d.refreshTokenExpiresAt).getTime() - Date.now()).to.be.above(179 * 24 * 3600 * 1000));",
+                  "pm.collectionVariables.set(\"l1\", d.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"deviceId\": \"e2e-device-2\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.login] Złe hasło → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy email lub hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy email lub hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"zle-haslo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Token dostępu aplikacji działa w API",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"To samo konto\", () => pm.expect(pm.response.json().data.email).to.eql(pm.collectionVariables.get(\"email\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_access}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[app.auth.refresh] Odświeżenie: nowy token dostępu i nowy token odświeżania",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token dostępu na 1 h i token odświeżania\", () => { pm.expect(d.accessToken).to.be.a(\"string\"); pm.expect(d.accessTokenExpiresIn).to.eql(3600); pm.expect(d.refreshToken).to.match(/^[A-Za-z0-9_-]{43}$/); });",
+                  "pm.test(\"Token odświeżania ważny 180 dni\", () => pm.expect(new Date(d.refreshTokenExpiresAt).getTime() - Date.now()).to.be.above(179 * 24 * 3600 * 1000));",
+                  "pm.test(\"Token odświeżania się zmienił\", () => pm.expect(d.refreshToken).to.not.eql(pm.collectionVariables.get(\"r1\")));",
+                  "pm.collectionVariables.set(\"r2\", d.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{r1}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.refresh] Utracona odpowiedź: ponownie poprzedni token → 200, nowy następca",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Inny następca niż za pierwszym razem\", () => pm.expect(d.refreshToken).to.not.eql(pm.collectionVariables.get(\"r2\")));",
+                  "pm.collectionVariables.set(\"r3\", d.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{r1}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.refresh] Pominięty następca jest już nieważny → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy lub wygasły token odświeżania\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy lub wygasły token odświeżania\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{r2}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[gw.app_leave flow.app_leave.no app.auth.refresh] Sesja trwa: kolejne odświeżenie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"r4\", d.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{r3}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.refresh] Token starszy niż poprzedni (kradzież) → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy lub wygasły token odświeżania\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy lub wygasły token odświeżania\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{r1}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.refresh] Najnowszy token tego logowania też unieważniony → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy lub wygasły token odświeżania\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy lub wygasły token odświeżania\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{r4}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.refresh] Logowanie na drugim telefonie nietknięte → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"l2\", d.refreshToken);",
+                  "pm.collectionVariables.set(\"l2_access\", d.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{l1}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.logout gw.app_leave flow.app_leave.sign_out] Wylogowanie z aplikacji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data: null\", () => pm.expect(pm.response.json().data).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/logout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{l2}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.refresh] Po wylogowaniu token odświeżania nieważny → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy lub wygasły token odświeżania\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy lub wygasły token odświeżania\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{l2}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Token dostępu po wylogowaniu działa do swojego wygaśnięcia (do 1 h)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{l2_access}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[app.auth.logout] Wylogowanie nieznanym tokenem → 200 (bez skutku)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data: null\", () => pm.expect(pm.response.json().data).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/logout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"nieznany-token\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.refresh] Bez tokenu → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Komunikat: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aplikacja: usunięcie konta",
+      "description": "The app's way out of the overview: deletion with the password.",
+      "item": [
+        {
+          "name": "[app.auth.register] Rejestracja w aplikacji",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_upper\", pm.collectionVariables.get(\"email\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"app_access\", d.accessToken);",
+                  "pm.collectionVariables.set(\"r1\", d.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\",\n  \"deviceId\": \"e2e-device-1\",\n  \"deviceName\": \"E2E telefon\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.account.delete gw.app_leave flow.app_leave.delete] Złe hasło → 403, sesja zostaje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Komunikat: Nieprawidłowe hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_access}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"zle-haslo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.refresh] Sesja nadal działa → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"app_access\", d.accessToken);",
+                  "pm.collectionVariables.set(\"r1\", d.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{r1}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.account.delete flow.app_leave.delete] Usunięcie konta z aplikacji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data: null\", () => pm.expect(pm.response.json().data).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_access}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.refresh] Po usunięciu konta → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy lub wygasły token odświeżania\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy lub wygasły token odświeżania\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{r1}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.login] Logowanie na usunięte konto → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy email lub hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy email lub hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hasło: zmiana w PWA",
+      "description": "stage-password, PWA: a wrong current password changes nothing; a change logs out every other session (PWA and app) and returns a new 90-day token.",
+      "item": [
+        {
+          "name": "[auth.register] Rejestracja (sesja A, ta karta)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_upper\", pm.collectionVariables.get(\"email\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token sesji PWA i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.email).to.eql(pm.collectionVariables.get(\"email\")); });",
+                  "pm.test(\"Bez hasła w odpowiedzi\", () => pm.expect(d.user ?? d).to.not.have.property(\"password\"));",
+                  "pm.collectionVariables.set(\"token\", d.token);",
+                  "pm.collectionVariables.set(\"user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.login] Druga sesja PWA (B)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token_b\", pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.login] Sesja aplikacji tego konta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"app_refresh\", pm.response.json().data.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[password.change gw.pwa_current_password flow.pwa_current_password.no] Złe obecne hasło → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Komunikat: Nieprawidłowe hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"zle-haslo\",\n  \"newPassword\": \"{{password}}-nowe\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[password.change] Nowe hasło za krótkie → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Błąd pola: Hasło musi mieć minimum 6 znaków\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Hasło musi mieć minimum 6 znaków\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"abc\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.me] Po odmowie sesja A nadal ważna → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[password.change flow.pwa_current_password.yes] Zmiana hasła w PWA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const ttl = (t) => { const p = JSON.parse(require(\"atob\")(t.split(\".\")[1].replace(/-/g, \"+\").replace(/_/g, \"/\"))); return p.exp - p.iat; };",
+                  "pm.test(\"Nowy token PWA na 90 dni\", () => { pm.expect(d.token).to.not.eql(pm.collectionVariables.get(\"token\")); pm.expect(ttl(d.token)).to.eql(90 * 24 * 3600); });",
+                  "pm.collectionVariables.set(\"token_old\", pm.collectionVariables.get(\"token\"));",
+                  "pm.collectionVariables.set(\"token\", d.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"{{password}}-nowe\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.me] Nowy token działa → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[auth.me] Stary token tej karty nieważny → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Sesja wygasła. Zaloguj się ponownie.\", () => pm.expect(pm.response.json().error).to.eql(\"Sesja wygasła. Zaloguj się ponownie.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_old}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[auth.me] Druga sesja PWA wylogowana → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Sesja wygasła. Zaloguj się ponownie.\", () => pm.expect(pm.response.json().error).to.eql(\"Sesja wygasła. Zaloguj się ponownie.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_b}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[app.auth.refresh] Sesja aplikacji wylogowana → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy lub wygasły token odświeżania\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy lub wygasły token odświeżania\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{app_refresh}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.login] Stare hasło nie działa → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy email lub hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy email lub hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.login] Nowe hasło działa → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Token sesji\", () => pm.expect(pm.response.json().data.token).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}-nowe\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hasło: zmiana w aplikacji",
+      "description": "stage-password, app: with its refresh token the app keeps its own login; every other session and every older access token ends; the new access token lasts 1 h.",
+      "item": [
+        {
+          "name": "[app.auth.register] Rejestracja w aplikacji",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_upper\", pm.collectionVariables.get(\"email\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"app_access\", d.accessToken);",
+                  "pm.collectionVariables.set(\"app_refresh\", d.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\",\n  \"deviceId\": \"e2e-device-1\",\n  \"deviceName\": \"E2E telefon\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.login] Sesja PWA tego konta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token\", pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.password.change gw.app_current_password flow.app_current_password.no] Złe obecne hasło → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Komunikat: Nieprawidłowe hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_access}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"zle-haslo\",\n  \"newPassword\": \"{{password}}-nowe\",\n  \"refreshToken\": \"{{app_refresh}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.password.change flow.app_current_password.yes] Zmiana hasła z tokenem odświeżania aplikacji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const ttl = (t) => { const p = JSON.parse(require(\"atob\")(t.split(\".\")[1].replace(/-/g, \"+\").replace(/_/g, \"/\"))); return p.exp - p.iat; };",
+                  "pm.test(\"Nowy token dostępu na 1 h\", () => pm.expect(ttl(d.token)).to.eql(3600));",
+                  "pm.collectionVariables.set(\"app_access_new\", d.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_access}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"{{password}}-nowe\",\n  \"refreshToken\": \"{{app_refresh}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.auth.refresh] Logowanie tej aplikacji trwa → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Nowy token odświeżania\", () => pm.expect(pm.response.json().data.refreshToken).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{app_refresh}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.me] Sesja PWA wylogowana → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Sesja wygasła. Zaloguj się ponownie.\", () => pm.expect(pm.response.json().error).to.eql(\"Sesja wygasła. Zaloguj się ponownie.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Stary token dostępu aplikacji nieważny → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Sesja wygasła. Zaloguj się ponownie.\", () => pm.expect(pm.response.json().error).to.eql(\"Sesja wygasła. Zaloguj się ponownie.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_access}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Token dostępu ze zmiany hasła działa → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_access_new}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hasło: zapomniane, link z maila",
+      "description": "stage-password, the reset: the request always answers 200; the link itself comes by mail (smtp, outside e2e), so only a wrong link is tested.",
+      "item": [
+        {
+          "name": "[auth.register] Rejestracja",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_upper\", pm.collectionVariables.get(\"email\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token sesji PWA i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.email).to.eql(pm.collectionVariables.get(\"email\")); });",
+                  "pm.test(\"Bez hasła w odpowiedzi\", () => pm.expect(d.user ?? d).to.not.have.property(\"password\"));",
+                  "pm.collectionVariables.set(\"token\", d.token);",
+                  "pm.collectionVariables.set(\"user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[password.forgot] Prośba o link dla istniejącego konta → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data: null\", () => pm.expect(pm.response.json().data).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/forgot-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[password.forgot] Nieznany adres: ta sama odpowiedź 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data: null\", () => pm.expect(pm.response.json().data).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/forgot-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-nikt-{{$guid}}@gymgate.test\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.password.forgot] Prośba z aplikacji o ten sam adres → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data: null\", () => pm.expect(pm.response.json().data).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/forgot-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[password.forgot] Trzecia prośba w godzinie (wielkimi literami) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data: null\", () => pm.expect(pm.response.json().data).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/forgot-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_upper}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[password.forgot] Czwarta prośba o ten sam adres w godzinie → 429",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 429\", () => pm.response.to.have.status(429));",
+                  "pm.test(\"Komunikat: Zbyt wiele prób. Spróbuj ponownie później.\", () => pm.expect(pm.response.json().error).to.eql(\"Zbyt wiele prób. Spróbuj ponownie później.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/forgot-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[password.reset gw.reset_link flow.reset_link.no] Reset nieważnym linkiem → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Komunikat: Link jest nieprawidłowy lub wygasł\", () => pm.expect(pm.response.json().error).to.eql(\"Link jest nieprawidłowy lub wygasł\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/reset-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"e2eNieistniejacyTokenZLinkuAbcdefghijklmnopqr\",\n  \"password\": \"{{password}}-nowe\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[password.reset] Za krótki token → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Komunikat: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/reset-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"krotki\",\n  \"password\": \"{{password}}-nowe\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.login] Hasło bez zmian: stare hasło działa → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "E-mail: zmiana w PWA, link z maila",
+      "description": "stage-profile, PWA: every refusal of the request; the confirmation link goes to the new address (smtp, outside e2e), so only a wrong link is tested.",
+      "item": [
+        {
+          "name": "[auth.register] Rejestracja",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_other\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_new\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_upper\", pm.collectionVariables.get(\"email\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token sesji PWA i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.email).to.eql(pm.collectionVariables.get(\"email\")); });",
+                  "pm.test(\"Bez hasła w odpowiedzi\", () => pm.expect(d.user ?? d).to.not.have.property(\"password\"));",
+                  "pm.collectionVariables.set(\"token\", d.token);",
+                  "pm.collectionVariables.set(\"user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Drugi użytkownik zajmuje inny adres",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_other}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[email.change gw.pwa_email_request flow.pwa_email_request.no] Złe hasło → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Komunikat: Nieprawidłowe hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/change-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"zle-haslo\",\n  \"newEmail\": \"{{email_new}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[email.change flow.pwa_email_request.no] Obecny adres (wielkimi literami) → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Komunikat: To jest Twój obecny adres e-mail\", () => pm.expect(pm.response.json().error).to.eql(\"To jest Twój obecny adres e-mail\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/change-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{password}}\",\n  \"newEmail\": \"{{email_upper}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[email.change flow.pwa_email_request.no] Adres zajęty → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Komunikat: Użytkownik z tym emailem już istnieje\", () => pm.expect(pm.response.json().error).to.eql(\"Użytkownik z tym emailem już istnieje\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/change-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{password}}\",\n  \"newEmail\": \"{{email_other}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[email.change flow.pwa_email_request.yes] Prośba o zmianę na wolny adres → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data: null\", () => pm.expect(pm.response.json().data).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/change-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{password}}\",\n  \"newEmail\": \"{{email_new}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.me] Adres bez zmian do potwierdzenia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Nadal stary adres\", () => pm.expect(pm.response.json().data.email).to.eql(pm.collectionVariables.get(\"email\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[email.confirm gw.email_link flow.email_link.no] Potwierdzenie nieważnym linkiem → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Komunikat: Link jest nieprawidłowy lub wygasł\", () => pm.expect(pm.response.json().error).to.eql(\"Link jest nieprawidłowy lub wygasł\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/confirm-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"e2eNieistniejacyTokenZLinkuAbcdefghijklmnopqr\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.login] Logowanie starym adresem nadal działa → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "E-mail: zmiana w aplikacji",
+      "description": "stage-profile, app: the same request with the app's access token.",
+      "item": [
+        {
+          "name": "[app.auth.register] Rejestracja w aplikacji",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_new\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_upper\", pm.collectionVariables.get(\"email\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"app_access\", d.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\",\n  \"deviceId\": \"e2e-device-1\",\n  \"deviceName\": \"E2E telefon\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.email.change gw.app_email_request flow.app_email_request.no] Złe hasło → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Komunikat: Nieprawidłowe hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_access}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/change-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"zle-haslo\",\n  \"newEmail\": \"{{email_new}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.email.change flow.app_email_request.yes] Prośba o zmianę na wolny adres → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data: null\", () => pm.expect(pm.response.json().data).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_access}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/change-email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{password}}\",\n  \"newEmail\": \"{{email_new}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profil i eksport danych",
+      "description": "stage-profile: the profile edit in both clients and the PWA's data export.",
+      "item": [
+        {
+          "name": "[auth.register] Rejestracja z telefonem",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_upper\", pm.collectionVariables.get(\"email\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token sesji PWA i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.email).to.eql(pm.collectionVariables.get(\"email\")); });",
+                  "pm.test(\"Bez hasła w odpowiedzi\", () => pm.expect(d.user ?? d).to.not.have.property(\"password\"));",
+                  "pm.collectionVariables.set(\"token\", d.token);",
+                  "pm.collectionVariables.set(\"user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\",\n  \"phone\": \"+48 600 000 000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[profile.update] Zmiana imienia, nazwiska i telefonu w PWA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Zapisane, imię bez spacji\", () => { pm.expect(d.firstName).to.eql(\"Anna\"); pm.expect(d.lastName).to.eql(\"Nowak\"); pm.expect(d.phone).to.eql(\"+48 500 100 200\"); });",
+                  "pm.test(\"Bez hasła w odpowiedzi\", () => pm.expect(d.user ?? d).to.not.have.property(\"password\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"  Anna  \",\n  \"lastName\": \"Nowak\",\n  \"phone\": \"+48 500 100 200\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[profile.update] Za krótkie imię → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Błąd pola: Imię musi mieć minimum 2 znaki\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Imię musi mieć minimum 2 znaki\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"A\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[profile.update] Pusty telefon czyści numer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Telefon: null, reszta bez zmian\", () => { const d = pm.response.json().data; pm.expect(d.phone).to.eql(null); pm.expect(d.firstName).to.eql(\"Anna\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.me] Profil po zmianie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Anna Nowak bez telefonu\", () => { const d = pm.response.json().data; pm.expect(d.firstName).to.eql(\"Anna\"); pm.expect(d.phone).to.eql(null); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "[app.auth.login] Logowanie w aplikacji na to konto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"app_access\", pm.response.json().data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.profile.update] Zmiana profilu w aplikacji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Zapisane\", () => pm.expect(pm.response.json().data.firstName).to.eql(\"Ania\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_access}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ania\",\n  \"lastName\": \"Nowak\",\n  \"phone\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "[account.export] Eksport wszystkich danych konta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Profil i czas eksportu\", () => { pm.expect(d.exportedAt).to.be.a(\"string\"); pm.expect(d.id).to.eql(pm.collectionVariables.get(\"user_id\")); pm.expect(d.firstName).to.eql(\"Ania\"); });",
+                  "pm.test(\"Wszystkie zbiory danych\", () => [\"exercises\", \"workouts\", \"workoutPlans\", \"favoritePlans\", \"stats\", \"pendingNotes\"].forEach((k) => pm.expect(d[k]).to.be.an(\"array\")));",
+                  "pm.test(\"Bez hasła\", () => pm.expect(d).to.not.have.property(\"password\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/export"
+          }
+        },
+        {
+          "name": "[account.export] Bez tokenu → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Brak tokenu autoryzacji\", () => pm.expect(pm.response.json().error).to.eql(\"Brak tokenu autoryzacji\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/export"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dane użytkownika po id (poza diagramem)",
+      "description": "GET /api/users/{id} is not called by either client: only the owner (or an admin) may read it.",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika A",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_other\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"email_upper\", pm.collectionVariables.get(\"email\").toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Token sesji PWA i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.email).to.eql(pm.collectionVariables.get(\"email\")); });",
+                  "pm.test(\"Bez hasła w odpowiedzi\", () => pm.expect(d.user ?? d).to.not.have.property(\"password\"));",
+                  "pm.collectionVariables.set(\"token\", d.token);",
+                  "pm.collectionVariables.set(\"user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Rejestracja użytkownika B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"other_id\", pm.response.json().data.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_other}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Właściciel czyta swoje dane → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Swoje dane bez hasła\", () => { const d = pm.response.json().data; pm.expect(d.email).to.eql(pm.collectionVariables.get(\"email\")); pm.expect(d).to.not.have.property(\"password\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/users/{{user_id}}"
+          }
+        },
+        {
+          "name": "Dane innego użytkownika → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Komunikat: Brak uprawnień do danych tego użytkownika\", () => pm.expect(pm.response.json().error).to.eql(\"Brak uprawnień do danych tego użytkownika\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/users/{{other_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Limit prób na adres klienta",
+      "description": "10 requests per 15 minutes per client address, one budget shared by every account route with the limit.",
+      "item": [
+        {
+          "name": "[auth.login] Nieudane logowanie, 10 prób z jednego adresu",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const n = Number(pm.collectionVariables.get(\"attempts\") || 0);",
+                  "if (!n || n >= 10) {",
+                  "  pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));",
+                  "  pm.collectionVariables.set(\"attempts\", 0);",
+                  "  pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const n = Number(pm.collectionVariables.get(\"attempts\") || 0) + 1;",
+                  "pm.collectionVariables.set(\"attempts\", n);",
+                  "if (n < 10) pm.execution.setNextRequest(\"[auth.login] Nieudane logowanie, 10 prób z jednego adresu\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"zle-haslo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.login] Jedenasta próba z tego adresu → 429",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 429\", () => pm.response.to.have.status(429));",
+                  "pm.test(\"Komunikat: Zbyt wiele prób. Spróbuj ponownie później.\", () => pm.expect(pm.response.json().error).to.eql(\"Zbyt wiele prób. Spróbuj ponownie później.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.register] Limit jest wspólny: rejestracja z tego adresu → 429",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 429\", () => pm.response.to.have.status(429));",
+                  "pm.test(\"Komunikat: Zbyt wiele prób. Spróbuj ponownie później.\", () => pm.expect(pm.response.json().error).to.eql(\"Zbyt wiele prób. Spróbuj ponownie później.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Testowy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[auth.login] Inny adres klienta ma własny limit → 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"client_ip\", [10, 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254), 1 + Math.floor(Math.random() * 254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Komunikat: Nieprawidłowy email lub hasło\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowy email lub hasło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"zle-haslo\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

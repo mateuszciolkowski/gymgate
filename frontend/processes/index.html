@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GymGate — business processes</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        border-bottom: 1px solid #ccc;
+      }
+      #canvas {
+        flex: 1;
+        min-height: 0;
+      }
+      #print {
+        display: none;
+      }
+      /* PDF = the browser's print dialog ("Save as PDF"). The page prints the exported SVG, not
+         the canvas, so the whole diagram is on one page whatever the zoom on screen. */
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      @media print {
+        header,
+        #canvas {
+          display: none;
+        }
+        #print {
+          display: block;
+        }
+        #print h1 {
+          margin: 0 0 4mm;
+          font-size: 12pt;
+        }
+        #print img {
+          display: block;
+          max-width: 100%;
+          max-height: 170mm;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <label for="file">Diagram</label>
+      <select id="file"></select>
+      <label for="lang">Język / Language</label>
+      <select id="lang">
+        <option value="pl">PL</option>
+        <option value="en">EN</option>
+      </select>
+      <a id="svg" role="button">SVG</a>
+      <button id="pdf" type="button">PDF</button>
+      <span id="message" role="status"></span>
+    </header>
+    <div id="canvas"></div>
+    <div id="print">
+      <h1 id="print-title"></h1>
+      <img id="print-image" alt="" />
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

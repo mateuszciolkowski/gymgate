@@ -19,8 +19,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 007 | [Agent Layer Generated from a Blueprint (mc-groundkeeper)](007-agent-layer.md) (entity docs point superseded by 008) |
 | 008 | [One Doc per Table, Checked Against the Schema](008-database-docs-per-table.md) |
 | 009 | [Bilingual Docs: English First, Polish Below](009-bilingual-docs.md) |
+| 010 | [Business Processes Are BPMN Plus a Postman Collection, Guarded by a Sync Test](010-business-processes-bpmn-and-postman.md) |
 
-Next free number: 010
+Next free number: 011
 
 ---
 
@@ -47,5 +48,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 007 | [Agent Layer Generated from a Blueprint (mc-groundkeeper)](007-agent-layer.md) (entity docs point superseded by 008) |
 | 008 | [One Doc per Table, Checked Against the Schema](008-database-docs-per-table.md) |
 | 009 | [Bilingual Docs: English First, Polish Below](009-bilingual-docs.md) |
+| 010 | [Procesy biznesowe to BPMN plus kolekcja Postmana, pilnowane testem synchronizacji](010-business-processes-bpmn-and-postman.md) |
 
-Następny wolny numer: 010
+Następny wolny numer: 011

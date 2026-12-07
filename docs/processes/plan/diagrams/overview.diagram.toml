@@ -1,0 +1,74 @@
+# Source of diagrams/pl/overview.* and diagrams/en/overview.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "Plany treningowe — przegląd", en = "Training plans — overview" }
+
+lanes = [
+  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 3 },
+  { id = "lane.app", name = { pl = "Użytkownik (aplikacja)", en = "User (app)" }, rows = 3 },
+]
+
+nodes = [
+  # PWA: every step is a REST call
+  { id = "plan.list", kind = "task", label = { pl = "Przeglądaj plany: własne, wbudowane, społeczności", en = "Browse plans: own, built-in, community" }, lane = "lane.pwa", col = 0, endpoint = "GET /api/plans" },
+  { id = "gw.source", kind = "gateway", label = { pl = "Bierzesz gotowy plan?", en = "Start from a ready plan?" }, lane = "lane.pwa", col = 1 },
+  { id = "plan.duplicate", kind = "task", label = { pl = "Skopiuj gotowy plan do własnych", en = "Copy a ready plan to your own" }, lane = "lane.pwa", col = 2, endpoint = "POST /api/plans/{id}/duplicate" },
+  { id = "plan.create", kind = "task", label = { pl = "Utwórz plan: podaj nazwę i ćwiczenia", en = "Create a plan: give a name and exercises" }, lane = "lane.pwa", col = 2, row = 1, endpoint = "POST /api/plans" },
+  { id = "status.own", kind = "status", label = { pl = "Własny plan", en = "Own plan" }, lane = "lane.pwa", col = 3 },
+  { id = "gw.edit", kind = "gateway", label = { pl = "Zmieniasz plan?", en = "Change the plan?" }, lane = "lane.pwa", col = 4 },
+  { id = "plan.update", kind = "task", label = { pl = "Zmień nazwę, ćwiczenia lub kolejność", en = "Change the name, exercises or order" }, lane = "lane.pwa", col = 5, endpoint = "PUT /api/plans/{id}" },
+  { id = "plan.history", kind = "task", label = { pl = "Sprawdź historię wersji", en = "Check the version history" }, lane = "lane.pwa", col = 6, endpoint = "GET /api/plans/{id}/history" },
+  { id = "gw.delete", kind = "gateway", label = { pl = "Usuwasz plan?", en = "Delete the plan?" }, lane = "lane.pwa", col = 5, row = 1 },
+  { id = "plan.delete", kind = "task", label = { pl = "Usuń plan", en = "Delete the plan" }, lane = "lane.pwa", col = 6, row = 1, endpoint = "DELETE /api/plans/{id}" },
+  { id = "status.deleted", kind = "status", label = { pl = "Usunięty", en = "Deleted" }, lane = "lane.pwa", col = 7, row = 1 },
+  { id = "plan.favorite", kind = "task", label = { pl = "Dodaj plan do ulubionych", en = "Add the plan to favourites" }, lane = "lane.pwa", col = 5, row = 2, endpoint = "POST /api/plans/{id}/favorite" },
+  { id = "end.kept", kind = "end", label = { pl = "Plan zostaje", en = "The plan stays" }, lane = "lane.pwa", col = 6, row = 2 },
+  { id = "note.favorite", kind = "annotation", for = "plan.favorite", lane = "lane.pwa", col = 3, row = 2, span = 2, label = { pl = "Ulubiony może być każdy widoczny plan, także wbudowany; gwiazdkę można zdjąć.", en = "Any visible plan can be a favourite, a built-in one too; the star can be removed." } },
+
+  # App: plans come with the sync pull; every write is an operation of a sync push
+  { id = "app.plan.list", kind = "task", label = { pl = "Przeglądaj plany pobrane na telefon", en = "Browse the plans downloaded to the phone" }, lane = "lane.app", col = 0, endpoint = "GET /api/sync/pull" },
+  { id = "app.gw.source", kind = "gateway", label = { pl = "Bierzesz gotowy plan?", en = "Start from a ready plan?" }, lane = "lane.app", col = 1 },
+  { id = "app.plan.duplicate", kind = "task", label = { pl = "Skopiuj gotowy plan do własnych", en = "Copy a ready plan to your own" }, lane = "lane.app", col = 2, endpoint = "POST /api/sync/push", op = "plan.duplicate" },
+  { id = "app.plan.create", kind = "task", label = { pl = "Utwórz plan: podaj nazwę i ćwiczenia", en = "Create a plan: give a name and exercises" }, lane = "lane.app", col = 2, row = 1, endpoint = "POST /api/sync/push", op = "plan.create" },
+  { id = "app.status.own", kind = "status", label = { pl = "Własny plan", en = "Own plan" }, lane = "lane.app", col = 3 },
+  { id = "app.gw.edit", kind = "gateway", label = { pl = "Zmieniasz plan?", en = "Change the plan?" }, lane = "lane.app", col = 4 },
+  { id = "app.plan.update", kind = "task", label = { pl = "Zmień nazwę, ćwiczenia lub kolejność", en = "Change the name, exercises or order" }, lane = "lane.app", col = 5, endpoint = "POST /api/sync/push", op = "plan.update" },
+  { id = "app.plan.history", kind = "task", label = { pl = "Sprawdź historię wersji", en = "Check the version history" }, lane = "lane.app", col = 6, endpoint = "GET /api/plans/{id}/history" },
+  { id = "app.gw.delete", kind = "gateway", label = { pl = "Usuwasz plan?", en = "Delete the plan?" }, lane = "lane.app", col = 5, row = 1 },
+  { id = "app.plan.delete", kind = "task", label = { pl = "Usuń plan", en = "Delete the plan" }, lane = "lane.app", col = 6, row = 1, endpoint = "POST /api/sync/push", op = "plan.delete" },
+  { id = "app.status.deleted", kind = "status", label = { pl = "Usunięty", en = "Deleted" }, lane = "lane.app", col = 7, row = 1 },
+  { id = "app.plan.favorite", kind = "task", label = { pl = "Dodaj plan do ulubionych", en = "Add the plan to favourites" }, lane = "lane.app", col = 5, row = 2, endpoint = "POST /api/sync/push", op = "plan.favorite" },
+  { id = "app.end.kept", kind = "end", label = { pl = "Plan zostaje", en = "The plan stays" }, lane = "lane.app", col = 6, row = 2 },
+  { id = "note.app_offline", kind = "annotation", for = "app.plan.favorite", lane = "lane.app", col = 3, row = 2, span = 2, label = { pl = "Każda zmiana zapisuje się na telefonie i trafia na serwer przy synchronizacji.", en = "Every change is saved on the phone and reaches the server with the next sync." } },
+]
+
+flows = [
+  { from = "plan.list", to = "gw.source" },
+  { id = "flow.source.yes", from = "gw.source", to = "plan.duplicate", label = { pl = "tak", en = "yes" } },
+  { id = "flow.source.no", from = "gw.source", to = "plan.create", label = { pl = "nie", en = "no" } },
+  { from = "plan.duplicate", to = "status.own" },
+  { from = "plan.create", to = "status.own" },
+  { from = "status.own", to = "gw.edit" },
+  { id = "flow.edit.yes", from = "gw.edit", to = "plan.update", label = { pl = "tak", en = "yes" } },
+  { id = "flow.edit.no", from = "gw.edit", to = "gw.delete", label = { pl = "nie", en = "no" } },
+  { from = "plan.update", to = "plan.history" },
+  { from = "plan.history", to = "status.own", bend = "up" },
+  { id = "flow.delete.yes", from = "gw.delete", to = "plan.delete", label = { pl = "tak", en = "yes" } },
+  { id = "flow.delete.no", from = "gw.delete", to = "plan.favorite", label = { pl = "nie", en = "no" } },
+  { from = "plan.delete", to = "status.deleted" },
+  { from = "plan.favorite", to = "end.kept" },
+
+  { from = "app.plan.list", to = "app.gw.source" },
+  { id = "app.flow.source.yes", from = "app.gw.source", to = "app.plan.duplicate", label = { pl = "tak", en = "yes" } },
+  { id = "app.flow.source.no", from = "app.gw.source", to = "app.plan.create", label = { pl = "nie", en = "no" } },
+  { from = "app.plan.duplicate", to = "app.status.own" },
+  { from = "app.plan.create", to = "app.status.own" },
+  { from = "app.status.own", to = "app.gw.edit" },
+  { id = "app.flow.edit.yes", from = "app.gw.edit", to = "app.plan.update", label = { pl = "tak", en = "yes" } },
+  { id = "app.flow.edit.no", from = "app.gw.edit", to = "app.gw.delete", label = { pl = "nie", en = "no" } },
+  { from = "app.plan.update", to = "app.plan.history" },
+  { from = "app.plan.history", to = "app.status.own", bend = "up" },
+  { id = "app.flow.delete.yes", from = "app.gw.delete", to = "app.plan.delete", label = { pl = "tak", en = "yes" } },
+  { id = "app.flow.delete.no", from = "app.gw.delete", to = "app.plan.favorite", label = { pl = "nie", en = "no" } },
+  { from = "app.plan.delete", to = "app.status.deleted" },
+  { from = "app.plan.favorite", to = "app.end.kept" },
+]

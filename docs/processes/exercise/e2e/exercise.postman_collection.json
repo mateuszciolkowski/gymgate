@@ -1,0 +1,1686 @@
+{
+  "info": {
+    "name": "Katalog ćwiczeń (exercise)",
+    "description": "End-to-end tests of docs/processes/exercise/: the paths of its overview diagram, in the PWA (REST) and in the app (sync push and pull), and every refusal of process.md. Each folder registers its own users. Conventions in docs/processes/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "PWA: przeglądanie, dodanie, poprawka i usunięcie własnego ćwiczenia",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika PWA",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address for this path: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"token i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.id).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"pwa_token\", d.token);",
+                  "pm.collectionVariables.set(\"pwa_token_user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Katalog\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[start.pwa exercise.list gw.missing flow.missing.no end.pick] Katalog: globalne ćwiczenia są, użytkownik wybiera z nich",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"count = długość listy\", () => pm.expect(body.count).to.eql(body.data.length));",
+                  "const g = body.data.filter((e) => e.creatorUserId === null || e.creatorUserId === \"1\");",
+                  "pm.test(\"nowy użytkownik widzi tylko globalne ćwiczenia\", () => { pm.expect(g.length).to.be.above(0); pm.expect(g.length).to.eql(body.data.length); });",
+                  "pm.test(\"bez hasła i e-maila twórcy\", () => body.data.forEach((e) => { if (e.creator) { pm.expect(e.creator).to.not.have.property(\"password\"); pm.expect(e.creator).to.not.have.property(\"email\"); } }));",
+                  "pm.collectionVariables.set(\"global_exercise_id\", g[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises"
+          }
+        },
+        {
+          "name": "[gw.missing flow.missing.yes exercise.create] Dodanie własnego ćwiczenia: nazwa, partie, opis",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"pwa_name\", \"E2E Wyciskanie \" + pm.variables.replaceIn(\"{{$guid}}\").slice(0, 8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"ćwiczenie należy do użytkownika\", () => pm.expect(d.creatorUserId).to.eql(pm.collectionVariables.get(\"pwa_token_user_id\")));",
+                  "pm.test(\"zapisane pola\", () => { pm.expect(d.name).to.eql(pm.collectionVariables.get(\"pwa_name\")); pm.expect(d.muscleGroups).to.eql([\"CHEST\", \"TRICEPS\"]); pm.expect(d.description).to.eql(\"Ławka płaska\"); pm.expect(d.photos).to.eql([]); });",
+                  "pm.collectionVariables.set(\"pwa_exercise_id\", d.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{pwa_name}}\",\n  \"muscleGroups\": [\n    \"CHEST\",\n    \"TRICEPS\"\n  ],\n  \"description\": \"Ławka płaska\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[status.own] Własne ćwiczenie w katalogu: filtr po partii i nazwie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"filtr zwraca tylko to ćwiczenie\", () => { pm.expect(body.count).to.eql(1); pm.expect(body.data[0].id).to.eql(pm.collectionVariables.get(\"pwa_exercise_id\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises?muscleGroup=TRICEPS&name={{pwa_name}}"
+          }
+        },
+        {
+          "name": "Filtr po innej partii nie zwraca własnego ćwiczenia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"pusto\", () => pm.expect(pm.response.json().count).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises?muscleGroup=BACK&name={{pwa_name}}"
+          }
+        },
+        {
+          "name": "Szczegóły własnego ćwiczenia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"to samo ćwiczenie\", () => pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get(\"pwa_exercise_id\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{pwa_exercise_id}}"
+          }
+        },
+        {
+          "name": "[status.own gw.change flow.change.edit exercise.update] Poprawka nazwy i partii",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"nowe pola, opis bez zmian\", () => { pm.expect(d.name).to.eql(pm.collectionVariables.get(\"pwa_name\") + \" skos\"); pm.expect(d.muscleGroups).to.eql([\"CHEST\"]); pm.expect(d.description).to.eql(\"Ławka płaska\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{pwa_exercise_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{pwa_name}} skos\",\n  \"muscleGroups\": [\n    \"CHEST\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Trening z tym ćwiczeniem (przygotowanie do usunięcia)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"pwa_workout_id\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/workouts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workoutName\": \"E2E katalog\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Dodanie ćwiczenia do treningu (przygotowanie)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"pozycja z ćwiczeniem\", () => pm.expect(pm.response.json().data.exerciseId).to.eql(pm.collectionVariables.get(\"pwa_exercise_id\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/workouts/{{pwa_workout_id}}/exercises",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exerciseId\": \"{{pwa_exercise_id}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[gw.change flow.change.delete exercise.delete status.deleted] Usunięcie własnego ćwiczenia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{pwa_exercise_id}}"
+          }
+        },
+        {
+          "name": "Usunięte ćwiczenie nie istnieje → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Exercise not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{pwa_exercise_id}}"
+          }
+        },
+        {
+          "name": "Usunięte ćwiczenie zniknęło też z treningu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"trening bez pozycji\", () => pm.expect(pm.response.json().data.items).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/workouts/{{pwa_workout_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PWA: odmowy (globalne i cudze ćwiczenia, walidacja)",
+      "item": [
+        {
+          "name": "Rejestracja właściciela ćwiczenia",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address for this path: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"token i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.id).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"owner_token\", d.token);",
+                  "pm.collectionVariables.set(\"owner_token_user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Katalog\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Rejestracja drugiego użytkownika",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"token i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.id).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"other_token\", d.token);",
+                  "pm.collectionVariables.set(\"other_token_user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Katalog\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Wybór globalnego ćwiczenia z katalogu (przygotowanie)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const g = pm.response.json().data.find((e) => e.creatorUserId === null || e.creatorUserId === \"1\");",
+                  "pm.test(\"jest globalne ćwiczenie z seeda\", () => pm.expect(g).to.be.an(\"object\"));",
+                  "pm.collectionVariables.set(\"global_exercise_id\", g.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{owner_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises"
+          }
+        },
+        {
+          "name": "Bez tokenu → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Brak tokenu autoryzacji\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises"
+          }
+        },
+        {
+          "name": "Filtr nieznanej partii → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"walidacja\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{owner_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises?muscleGroup=WINGS"
+          }
+        },
+        {
+          "name": "Ćwiczenie bez partii mięśni → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"walidacja\", () => { pm.expect(b.error).to.eql(\"Validation failed\"); pm.expect(b.details.map((x) => x.message)).to.include(\"At least one muscle group is required\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{owner_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"E2E bez partii\",\n  \"muscleGroups\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Ćwiczenie bez nazwy → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"walidacja\", () => pm.expect(pm.response.json().details.map((x) => x.message)).to.include(\"Name is required\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{owner_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"muscleGroups\": [\n    \"CHEST\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Globalne ćwiczenie przez zwykłego użytkownika → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Brak uprawnień do tworzenia globalnych ćwiczeń\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{owner_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"E2E globalne\",\n  \"muscleGroups\": [\n    \"CHEST\"\n  ],\n  \"isGlobal\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Zdjęcia podane przy tworzeniu wracają w kolejności ruchu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"START przed END\", () => pm.expect(d.photos.map((p) => p.photoStage)).to.eql([\"START\", \"END\"]));",
+                  "pm.collectionVariables.set(\"owner_exercise_id\", d.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{owner_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"E2E prywatne\",\n  \"muscleGroups\": [\n    \"BACK\"\n  ],\n  \"photos\": [\n    {\n      \"photoStage\": \"END\",\n      \"photoUrl\": \"exercise-photos/e2e-end.jpeg\"\n    },\n    {\n      \"photoStage\": \"START\",\n      \"photoUrl\": \"exercise-photos/e2e-start.jpeg\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Poprawka globalnego ćwiczenia → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Unauthorized: You can only edit your own exercises\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{owner_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{global_exercise_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"E2E przejęte\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Usunięcie globalnego ćwiczenia → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Unauthorized: You can only delete your own exercises\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{owner_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{global_exercise_id}}"
+          }
+        },
+        {
+          "name": "Globalne ćwiczenie: szczegóły widzi każdy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"to ćwiczenie\", () => pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get(\"global_exercise_id\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{global_exercise_id}}"
+          }
+        },
+        {
+          "name": "Cudze prywatne ćwiczenie nie jest w katalogu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"brak cudzego ćwiczenia\", () => pm.expect(pm.response.json().data.map((e) => e.id)).to.not.include(pm.collectionVariables.get(\"owner_exercise_id\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises"
+          }
+        },
+        {
+          "name": "Szczegóły cudzego prywatnego ćwiczenia → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Exercise not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{owner_exercise_id}}"
+          }
+        },
+        {
+          "name": "Poprawka cudzego ćwiczenia → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Unauthorized: You can only edit your own exercises\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{owner_exercise_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"E2E cudze\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Usunięcie cudzego ćwiczenia → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Unauthorized: You can only delete your own exercises\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{owner_exercise_id}}"
+          }
+        },
+        {
+          "name": "Poprawka z pustą listą partii → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"walidacja\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{owner_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{owner_exercise_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"muscleGroups\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Nieistniejące ćwiczenie → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Exercise not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{owner_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/00000000-0000-4000-8000-000000000000"
+          }
+        },
+        {
+          "name": "Właściciel nadal ma ćwiczenie bez zmian",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"nazwa bez zmian\", () => pm.expect(pm.response.json().data.name).to.eql(\"E2E prywatne\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{owner_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{owner_exercise_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aplikacja: pobranie katalogu, dodanie, poprawka i usunięcie przez synchronizację",
+      "item": [
+        {
+          "name": "Rejestracja w aplikacji (sesja mobilna)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address for this path: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"token dostępu i odświeżania\", () => { pm.expect(d.accessToken).to.be.a(\"string\"); pm.expect(d.refreshToken).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"app_token\", d.accessToken);",
+                  "pm.collectionVariables.set(\"app_token_user_id\", d.user.id);",
+                  "pm.collectionVariables.set(\"device_id\", \"e2e-device-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Aplikacja\",\n  \"deviceName\": \"E2E\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.start app.exercise.list app.gw.missing app.flow.missing.no app.end.pick] Pierwsze pobranie: globalne ćwiczenia na telefonie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"snapshot z kursorem\", () => { pm.expect(d.cursor).to.be.a(\"string\"); pm.expect(d.resyncRequired).to.eql(false); });",
+                  "const ex = d.upserts.exercises;",
+                  "pm.test(\"tylko globalne ćwiczenia\", () => { pm.expect(ex.length).to.be.above(0); ex.forEach((e) => pm.expect([null, \"1\"]).to.include(e.creatorUserId)); });",
+                  "pm.collectionVariables.set(\"app_cursor\", d.cursor);",
+                  "pm.collectionVariables.set(\"global_exercise_id\", ex[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/pull"
+          }
+        },
+        {
+          "name": "[app.gw.missing app.flow.missing.yes app.exercise.create] Dodanie własnego ćwiczenia w aplikacji",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const now = Date.now();",
+                  "pm.collectionVariables.set(\"app_exercise_id\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.collectionVariables.set(\"at_create\", new Date(now - 10 * 60000).toISOString());",
+                  "pm.collectionVariables.set(\"at_update\", new Date(now - 5 * 60000).toISOString());",
+                  "pm.collectionVariables.set(\"at_stale\", new Date(now - 20 * 60000).toISOString());",
+                  "pm.collectionVariables.set(\"at_delete\", new Date(now - 60000).toISOString());",
+                  "pm.collectionVariables.set(\"op_create\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const results = pm.response.json().data.results;",
+                  "pm.test(\"wynik każdej operacji\", () => pm.expect(results).to.have.length(1));",
+                  "pm.test(\"operacja 1: applied\", () => pm.expect(results[0].status).to.eql(\"applied\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": [\n    {\n      \"opId\": \"{{op_create}}\",\n      \"type\": \"exercise.create\",\n      \"at\": \"{{at_create}}\",\n      \"id\": \"{{app_exercise_id}}\",\n      \"name\": \"E2E Martwy ciąg\",\n      \"muscleGroups\": [\n        \"BACK\",\n        \"HAMSTRINGS\"\n      ],\n      \"description\": \"Sztanga\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.status.own] Kolejne pobranie: nowe ćwiczenie przychodzi z serwera",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const e = d.upserts.exercises.find((x) => x.id === pm.collectionVariables.get(\"app_exercise_id\"));",
+                  "pm.test(\"ćwiczenie użytkownika\", () => { pm.expect(e).to.be.an(\"object\"); pm.expect(e.creatorUserId).to.eql(pm.collectionVariables.get(\"app_token_user_id\")); pm.expect(e.muscleGroups).to.eql([\"BACK\", \"HAMSTRINGS\"]); });",
+                  "pm.collectionVariables.set(\"app_cursor\", d.cursor);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/pull?cursor={{app_cursor}}"
+          }
+        },
+        {
+          "name": "[app.status.own app.gw.change app.flow.change.edit app.exercise.update] Poprawka ćwiczenia w aplikacji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const results = pm.response.json().data.results;",
+                  "pm.test(\"wynik każdej operacji\", () => pm.expect(results).to.have.length(1));",
+                  "pm.test(\"operacja 1: applied\", () => pm.expect(results[0].status).to.eql(\"applied\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": [\n    {\n      \"opId\": \"{{$guid}}\",\n      \"type\": \"exercise.update\",\n      \"at\": \"{{at_update}}\",\n      \"id\": \"{{app_exercise_id}}\",\n      \"name\": \"E2E Martwy ciąg rumuński\",\n      \"description\": null\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Ponowna wysyłka tej samej operacji tworzenia → duplicate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const results = pm.response.json().data.results;",
+                  "pm.test(\"wynik każdej operacji\", () => pm.expect(results).to.have.length(1));",
+                  "pm.test(\"operacja 1: duplicate\", () => pm.expect(results[0].status).to.eql(\"duplicate\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": [\n    {\n      \"opId\": \"{{op_create}}\",\n      \"type\": \"exercise.create\",\n      \"at\": \"{{at_create}}\",\n      \"id\": \"{{app_exercise_id}}\",\n      \"name\": \"E2E Martwy ciąg\",\n      \"muscleGroups\": [\n        \"BACK\",\n        \"HAMSTRINGS\"\n      ]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Starsza poprawka z innego urządzenia → superseded z aktualnym stanem",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const results = pm.response.json().data.results;",
+                  "pm.test(\"wynik każdej operacji\", () => pm.expect(results).to.have.length(1));",
+                  "pm.test(\"operacja 1: superseded\", () => pm.expect(results[0].status).to.eql(\"superseded\"));",
+                  "pm.test(\"aktualny stan wygrywa\", () => { pm.expect(results[0].current.name).to.eql(\"E2E Martwy ciąg rumuński\"); pm.expect(results[0].current.description).to.eql(null); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": [\n    {\n      \"opId\": \"{{$guid}}\",\n      \"type\": \"exercise.update\",\n      \"at\": \"{{at_stale}}\",\n      \"id\": \"{{app_exercise_id}}\",\n      \"name\": \"E2E stara nazwa\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.gw.change app.flow.change.delete app.exercise.delete app.status.deleted] Usunięcie ćwiczenia w aplikacji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const results = pm.response.json().data.results;",
+                  "pm.test(\"wynik każdej operacji\", () => pm.expect(results).to.have.length(1));",
+                  "pm.test(\"operacja 1: applied\", () => pm.expect(results[0].status).to.eql(\"applied\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": [\n    {\n      \"opId\": \"{{$guid}}\",\n      \"type\": \"exercise.delete\",\n      \"at\": \"{{at_delete}}\",\n      \"id\": \"{{app_exercise_id}}\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Kolejne pobranie: serwer każe usunąć ćwiczenie z telefonu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"usunięcie w deletes\", () => pm.expect(d.deletes).to.deep.include({ entity: \"exercise\", id: pm.collectionVariables.get(\"app_exercise_id\") }));",
+                  "pm.test(\"nie ma go w upserts\", () => pm.expect(d.upserts.exercises.map((x) => x.id)).to.not.include(pm.collectionVariables.get(\"app_exercise_id\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/pull?cursor={{app_cursor}}"
+          }
+        },
+        {
+          "name": "Ponowne usunięcie nieistniejącego ćwiczenia → applied (idempotentne)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const results = pm.response.json().data.results;",
+                  "pm.test(\"wynik każdej operacji\", () => pm.expect(results).to.have.length(1));",
+                  "pm.test(\"operacja 1: applied\", () => pm.expect(results[0].status).to.eql(\"applied\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": [\n    {\n      \"opId\": \"{{$guid}}\",\n      \"type\": \"exercise.delete\",\n      \"at\": \"{{at_delete}}\",\n      \"id\": \"{{app_exercise_id}}\"\n    }\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aplikacja: odrzucone operacje",
+      "item": [
+        {
+          "name": "Rejestracja w aplikacji (sesja mobilna)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address for this path: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"token dostępu i odświeżania\", () => { pm.expect(d.accessToken).to.be.a(\"string\"); pm.expect(d.refreshToken).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"app2_token\", d.accessToken);",
+                  "pm.collectionVariables.set(\"app2_token_user_id\", d.user.id);",
+                  "pm.collectionVariables.set(\"device_id\", \"e2e-device-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Aplikacja\",\n  \"deviceName\": \"E2E\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Wybór globalnego ćwiczenia z katalogu (przygotowanie)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const g = pm.response.json().data.find((e) => e.creatorUserId === null || e.creatorUserId === \"1\");",
+                  "pm.test(\"jest globalne ćwiczenie z seeda\", () => pm.expect(g).to.be.an(\"object\"));",
+                  "pm.collectionVariables.set(\"global_exercise_id\", g.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app2_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises"
+          }
+        },
+        {
+          "name": "Pchnięcie bez operacji → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"walidacja\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app2_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Odmowy w jednej paczce: globalne, bez partii, cudze globalne, nieistniejące",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const results = pm.response.json().data.results;",
+                  "pm.test(\"wynik każdej operacji\", () => pm.expect(results).to.have.length(5));",
+                  "pm.test(\"operacja 1: rejected\", () => pm.expect(results[0].status).to.eql(\"rejected\"));",
+                  "pm.test(\"kod odmowy forbidden\", () => pm.expect(results[0].code).to.eql(\"forbidden\"));",
+                  "pm.test(\"komunikat globalnego\", () => pm.expect(results[0].error).to.eql(\"Brak uprawnień do tworzenia globalnych ćwiczeń\"));",
+                  "pm.test(\"operacja 2: rejected\", () => pm.expect(results[1].status).to.eql(\"rejected\"));",
+                  "pm.test(\"kod odmowy validation\", () => pm.expect(results[1].code).to.eql(\"validation\"));",
+                  "pm.test(\"komunikat walidacji\", () => pm.expect(results[1].error).to.include(\"At least one muscle group is required\"));",
+                  "pm.test(\"operacja 3: rejected\", () => pm.expect(results[2].status).to.eql(\"rejected\"));",
+                  "pm.test(\"kod odmowy forbidden\", () => pm.expect(results[2].code).to.eql(\"forbidden\"));",
+                  "pm.test(\"komunikat poprawki\", () => pm.expect(results[2].error).to.eql(\"Unauthorized: You can only edit your own exercises\"));",
+                  "pm.test(\"aktualny stan globalnego ćwiczenia w odpowiedzi\", () => pm.expect(results[2].current.id).to.eql(pm.collectionVariables.get(\"global_exercise_id\")));",
+                  "pm.test(\"operacja 4: rejected\", () => pm.expect(results[3].status).to.eql(\"rejected\"));",
+                  "pm.test(\"kod odmowy forbidden\", () => pm.expect(results[3].code).to.eql(\"forbidden\"));",
+                  "pm.test(\"komunikat usunięcia\", () => pm.expect(results[3].error).to.eql(\"Unauthorized: You can only delete your own exercises\"));",
+                  "pm.test(\"operacja 5: rejected\", () => pm.expect(results[4].status).to.eql(\"rejected\"));",
+                  "pm.test(\"kod odmowy not_found\", () => pm.expect(results[4].code).to.eql(\"not_found\"));",
+                  "pm.test(\"komunikat braku\", () => pm.expect(results[4].error).to.eql(\"Exercise not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app2_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": [\n    {\n      \"opId\": \"{{$guid}}\",\n      \"type\": \"exercise.create\",\n      \"at\": \"{{$isoTimestamp}}\",\n      \"id\": \"{{$guid}}\",\n      \"name\": \"E2E globalne\",\n      \"muscleGroups\": [\n        \"CHEST\"\n      ],\n      \"isGlobal\": true\n    },\n    {\n      \"opId\": \"{{$guid}}\",\n      \"type\": \"exercise.create\",\n      \"at\": \"{{$isoTimestamp}}\",\n      \"id\": \"{{$guid}}\",\n      \"name\": \"E2E bez partii\",\n      \"muscleGroups\": []\n    },\n    {\n      \"opId\": \"{{$guid}}\",\n      \"type\": \"exercise.update\",\n      \"at\": \"{{$isoTimestamp}}\",\n      \"id\": \"{{global_exercise_id}}\",\n      \"name\": \"E2E przejęte\"\n    },\n    {\n      \"opId\": \"{{$guid}}\",\n      \"type\": \"exercise.delete\",\n      \"at\": \"{{$isoTimestamp}}\",\n      \"id\": \"{{global_exercise_id}}\"\n    },\n    {\n      \"opId\": \"{{$guid}}\",\n      \"type\": \"exercise.update\",\n      \"at\": \"{{$isoTimestamp}}\",\n      \"id\": \"00000000-0000-4000-8000-000000000000\",\n      \"name\": \"E2E brak\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Globalne ćwiczenie nadal istnieje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"nazwa nie zmieniona przez użytkownika\", () => pm.expect(pm.response.json().data.name).to.not.eql(\"E2E przejęte\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app2_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises/{{global_exercise_id}}"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "client_ip",
+      "value": ""
+    },
+    {
+      "key": "global_exercise_id",
+      "value": ""
+    },
+    {
+      "key": "device_id",
+      "value": ""
+    }
+  ]
+}

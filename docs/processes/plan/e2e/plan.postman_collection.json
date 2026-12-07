@@ -1,0 +1,3064 @@
+{
+  "info": {
+    "name": "Plany treningowe (plan)",
+    "description": "End-to-end tests of docs/processes/plan/: the paths of its overview diagram, in the PWA (REST) and in the app (sync push and pull), and every refusal of process.md. Each folder registers its own users; only the seeded built-in plans and global exercises are shared. Conventions in docs/processes/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "PWA: nowy plan od zera, zmiana, historia, ulubiony, usunięcie",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika PWA",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address for this path: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"token i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.id).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"token\", d.token);",
+                  "pm.collectionVariables.set(\"user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Plany\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Globalne ćwiczenia z katalogu (dane do planu)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const globalEx = pm.response.json().data.filter((e) => e.creatorUserId === null || e.creatorUserId === \"1\");",
+                  "pm.test(\"są co najmniej trzy globalne ćwiczenia\", () => pm.expect(globalEx.length).to.be.at.least(3));",
+                  "pm.collectionVariables.set(\"ex1\", globalEx[0].id);",
+                  "pm.collectionVariables.set(\"ex2\", globalEx[1].id);",
+                  "pm.collectionVariables.set(\"ex3\", globalEx[2].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises"
+          }
+        },
+        {
+          "name": "[plan.list] Nowy użytkownik nie ma jeszcze własnych planów",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"lista własnych jest pusta\", () => { pm.expect(pm.response.json().data).to.eql([]); pm.expect(pm.response.json().count).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans?tab=mine"
+          }
+        },
+        {
+          "name": "[gw.source flow.source.no plan.create] Użytkownik tworzy plan od zera",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json().data;",
+                  "pm.test(\"plan należy do użytkownika i jest prywatny\", () => { pm.expect(p.creatorUserId).to.eql(pm.collectionVariables.get(\"user_id\")); pm.expect(p.isPublic).to.eql(false); pm.expect(p.isFavorite).to.eql(false); });",
+                  "pm.test(\"nazwa i skrót zapisane\", () => { pm.expect(p.name).to.eql(\"Plan E2E od zera\"); pm.expect(p.shortName).to.eql(\"E2E\"); });",
+                  "pm.test(\"ćwiczenia w podanej kolejności\", () => pm.expect(p.items.map((i) => i.exerciseId)).to.eql([pm.collectionVariables.get(\"ex1\"), pm.collectionVariables.get(\"ex2\")]));",
+                  "pm.collectionVariables.set(\"plan_id\", p.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan E2E od zera\",\n  \"shortName\": \"E2E\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{ex2}}\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.list] Nowy plan jest na liście własnych",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"jeden własny plan, ten utworzony\", () => { const d = pm.response.json().data; pm.expect(d.length).to.eql(1); pm.expect(d[0].id).to.eql(pm.collectionVariables.get(\"plan_id\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans?tab=mine"
+          }
+        },
+        {
+          "name": "[status.own gw.edit flow.edit.yes plan.update] Użytkownik zmienia nazwę i kolejność ćwiczeń",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json().data;",
+                  "pm.test(\"nowa nazwa\", () => pm.expect(p.name).to.eql(\"Plan E2E po zmianie\"));",
+                  "pm.test(\"nowa kolejność i dodane ćwiczenie\", () => pm.expect(p.items.map((i) => i.exerciseId)).to.eql([pm.collectionVariables.get(\"ex3\"), pm.collectionVariables.get(\"ex1\"), pm.collectionVariables.get(\"ex2\")]));",
+                  "pm.test(\"skrót bez zmian\", () => pm.expect(p.shortName).to.eql(\"E2E\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan E2E po zmianie\",\n  \"exerciseIds\": [\"{{ex3}}\", \"{{ex1}}\", \"{{ex2}}\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.history] Historia ma dwie wersje, najnowsza pierwsza",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const v = pm.response.json().data;",
+                  "pm.test(\"dwie wersje: 2, potem 1\", () => pm.expect(v.map((x) => x.version)).to.eql([2, 1]));",
+                  "pm.test(\"wersja 2 to stan po zmianie\", () => { pm.expect(v[0].name).to.eql(\"Plan E2E po zmianie\"); pm.expect(v[0].exercises.map((e) => e.exerciseId)).to.eql([pm.collectionVariables.get(\"ex3\"), pm.collectionVariables.get(\"ex1\"), pm.collectionVariables.get(\"ex2\")]); pm.expect(v[0].exercises[0].name).to.be.a(\"string\"); });",
+                  "pm.test(\"wersja 1 to stan z utworzenia\", () => { pm.expect(v[1].name).to.eql(\"Plan E2E od zera\"); pm.expect(v[1].exercises.length).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}/history"
+          }
+        },
+        {
+          "name": "[plan.update] Zapis bez żadnej zmiany → 200, bez nowej wersji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"plan bez zmian\", () => pm.expect(pm.response.json().data.name).to.eql(\"Plan E2E po zmianie\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan E2E po zmianie\",\n  \"exerciseIds\": [\"{{ex3}}\", \"{{ex1}}\", \"{{ex2}}\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.history] Po zapisie bez zmian nadal dwie wersje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"nadal wersje 2 i 1\", () => pm.expect(pm.response.json().data.map((x) => x.version)).to.eql([2, 1]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}/history"
+          }
+        },
+        {
+          "name": "[gw.edit flow.edit.no gw.delete flow.delete.no plan.favorite] Użytkownik dodaje plan do ulubionych",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success\", () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}/favorite"
+          }
+        },
+        {
+          "name": "[plan.favorite] Ponowne dodanie do ulubionych → 200 (bez zmian)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}/favorite"
+          }
+        },
+        {
+          "name": "Plan jest ulubiony",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"isFavorite = true\", () => pm.expect(pm.response.json().data.isFavorite).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}"
+          }
+        },
+        {
+          "name": "Użytkownik zdejmuje plan z ulubionych → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}/favorite"
+          }
+        },
+        {
+          "name": "Plan nie jest już ulubiony",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"isFavorite = false\", () => pm.expect(pm.response.json().data.isFavorite).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}"
+          }
+        },
+        {
+          "name": "[flow.delete.yes plan.delete] Użytkownik usuwa plan → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}"
+          }
+        },
+        {
+          "name": "Usuniętego planu nie ma → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}"
+          }
+        },
+        {
+          "name": "[plan.history] Historia usuniętego planu → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}/history"
+          }
+        },
+        {
+          "name": "[plan.delete] Ponowne usunięcie → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PWA: kopia planu wbudowanego i ulubiony plan wbudowany",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika PWA",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address for this path: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"token i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.id).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"token\", d.token);",
+                  "pm.collectionVariables.set(\"user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Plany\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.list] Użytkownik przegląda plany wbudowane",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const plans = pm.response.json().data;",
+                  "pm.test(\"są plany wbudowane (zasiane)\", () => pm.expect(plans.length).to.be.at.least(1));",
+                  "pm.test(\"każdy plan wbudowany nie ma autora\", () => plans.forEach((p) => pm.expect(p.creatorUserId).to.eql(null)));",
+                  "pm.test(\"każdy ma pole isFavorite\", () => plans.forEach((p) => pm.expect(p.isFavorite).to.be.a(\"boolean\")));",
+                  "pm.collectionVariables.set(\"builtin_id\", plans[0].id);",
+                  "pm.collectionVariables.set(\"builtin_name\", plans[0].name);",
+                  "pm.collectionVariables.set(\"builtin_exercises\", JSON.stringify(plans[0].items.map((i) => i.exerciseId)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans?tab=builtin"
+          }
+        },
+        {
+          "name": "[gw.source flow.source.yes plan.duplicate] Użytkownik kopiuje plan wbudowany do własnych",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json().data;",
+                  "pm.test(\"kopia nazywa się „<nazwa> (kopia)”\", () => pm.expect(p.name).to.eql(pm.collectionVariables.get(\"builtin_name\") + \" (kopia)\"));",
+                  "pm.test(\"kopia należy do użytkownika i jest prywatna\", () => { pm.expect(p.creatorUserId).to.eql(pm.collectionVariables.get(\"user_id\")); pm.expect(p.isPublic).to.eql(false); pm.expect(p.shortName).to.eql(null); });",
+                  "pm.test(\"te same ćwiczenia w tej samej kolejności\", () => pm.expect(p.items.map((i) => i.exerciseId)).to.eql(JSON.parse(pm.collectionVariables.get(\"builtin_exercises\"))));",
+                  "pm.collectionVariables.set(\"copy_id\", p.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{builtin_id}}/duplicate"
+          }
+        },
+        {
+          "name": "[plan.duplicate] Druga kopia dostaje numer: „(kopia 2)”",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"nazwa z numerem\", () => pm.expect(pm.response.json().data.name).to.eql(pm.collectionVariables.get(\"builtin_name\") + \" (kopia 2)\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{builtin_id}}/duplicate"
+          }
+        },
+        {
+          "name": "[plan.history] Kopia zaczyna historię od wersji 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"jedna wersja\", () => pm.expect(pm.response.json().data.map((x) => x.version)).to.eql([1]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{copy_id}}/history"
+          }
+        },
+        {
+          "name": "[plan.list] Obie kopie są na liście własnych",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"dwa własne plany\", () => pm.expect(pm.response.json().count).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans?tab=mine"
+          }
+        },
+        {
+          "name": "[plan.list] Plan wbudowany bez zmian: kopiowanie go nie rusza",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"nadal wbudowany, ta sama nazwa\", () => { const p = pm.response.json().data; pm.expect(p.creatorUserId).to.eql(null); pm.expect(p.name).to.eql(pm.collectionVariables.get(\"builtin_name\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{builtin_id}}"
+          }
+        },
+        {
+          "name": "[plan.favorite] Użytkownik dodaje plan wbudowany do ulubionych",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{builtin_id}}/favorite"
+          }
+        },
+        {
+          "name": "[plan.list] Plan wbudowany jest ulubiony tylko dla tego użytkownika",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"isFavorite = true na tym planie\", () => pm.expect(pm.response.json().data.find((p) => p.id === pm.collectionVariables.get(\"builtin_id\")).isFavorite).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans?tab=builtin"
+          }
+        },
+        {
+          "name": "Użytkownik zdejmuje plan wbudowany z ulubionych → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{builtin_id}}/favorite"
+          }
+        },
+        {
+          "name": "Ponowne zdjęcie z ulubionych → 204 (bez zmian)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{builtin_id}}/favorite"
+          }
+        },
+        {
+          "name": "[plan.delete] Użytkownik usuwa jedną kopię → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{copy_id}}"
+          }
+        },
+        {
+          "name": "Został jeden własny plan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"jeden własny plan\", () => pm.expect(pm.response.json().count).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans?tab=mine"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PWA: odmowy (walidacja, cudze i wbudowane plany)",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika PWA",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address for this path: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"token i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.id).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"token\", d.token);",
+                  "pm.collectionVariables.set(\"user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Plany\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Globalne ćwiczenia z katalogu (dane do planu)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const globalEx = pm.response.json().data.filter((e) => e.creatorUserId === null || e.creatorUserId === \"1\");",
+                  "pm.test(\"są co najmniej trzy globalne ćwiczenia\", () => pm.expect(globalEx.length).to.be.at.least(3));",
+                  "pm.collectionVariables.set(\"ex1\", globalEx[0].id);",
+                  "pm.collectionVariables.set(\"ex2\", globalEx[1].id);",
+                  "pm.collectionVariables.set(\"ex3\", globalEx[2].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises"
+          }
+        },
+        {
+          "name": "Plany wbudowane (dane do odmów)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const plans = pm.response.json().data;",
+                  "pm.test(\"są plany wbudowane (zasiane)\", () => pm.expect(plans.length).to.be.at.least(1));",
+                  "pm.test(\"każdy plan wbudowany nie ma autora\", () => plans.forEach((p) => pm.expect(p.creatorUserId).to.eql(null)));",
+                  "pm.test(\"każdy ma pole isFavorite\", () => plans.forEach((p) => pm.expect(p.isFavorite).to.be.a(\"boolean\")));",
+                  "pm.collectionVariables.set(\"builtin_id\", plans[0].id);",
+                  "pm.collectionVariables.set(\"builtin_name\", plans[0].name);",
+                  "pm.collectionVariables.set(\"builtin_exercises\", JSON.stringify(plans[0].items.map((i) => i.exerciseId)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans?tab=builtin"
+          }
+        },
+        {
+          "name": "Prywatne ćwiczenie użytkownika (dane do odmów)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"private_ex\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ćwiczenie prywatne E2E\",\n  \"muscleGroups\": [\"CHEST\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.create] Nazwa krótsza niż 3 znaki → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"błąd: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));",
+                  "pm.test(\"szczegół walidacji: Name must be at least 3 characters\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Name must be at least 3 characters\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ab\",\n  \"exerciseIds\": [\"{{ex1}}\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.create] Plan bez ćwiczeń → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"błąd: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));",
+                  "pm.test(\"szczegół walidacji: At least one exercise is required\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"At least one exercise is required\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan bez ćwiczeń\",\n  \"exerciseIds\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.create] To samo ćwiczenie dwa razy → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"błąd: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));",
+                  "pm.test(\"szczegół walidacji: Exercise IDs must be unique\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Exercise IDs must be unique\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan z powtórką\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{ex1}}\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.create] Nieistniejące ćwiczenie → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"błąd: Exercises not found: 00000000-0000-4000-8000-000000000000\", () => pm.expect(pm.response.json().error).to.eql(\"Exercises not found: 00000000-0000-4000-8000-000000000000\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan z duchem\",\n  \"exerciseIds\": [\"{{ex1}}\", \"00000000-0000-4000-8000-000000000000\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.create] Plan publiczny z prywatnym ćwiczeniem → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"błąd: Cannot make plan public: contains private exercises (Ćwiczenie prywatne E2E)\", () => pm.expect(pm.response.json().error).to.eql(\"Cannot make plan public: contains private exercises (Ćwiczenie prywatne E2E)\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan publiczny z prywatnym\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{private_ex}}\"],\n  \"isPublic\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.create] Plan wbudowany (globalny) bez uprawnień admina → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"błąd: Brak uprawnień do tworzenia globalnych planów treningowych\", () => pm.expect(pm.response.json().error).to.eql(\"Brak uprawnień do tworzenia globalnych planów treningowych\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan globalny E2E\",\n  \"exerciseIds\": [\"{{ex1}}\"],\n  \"isGlobal\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.create] Prywatny plan z prywatnym ćwiczeniem → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"prywatny\", () => pm.expect(pm.response.json().data.isPublic).to.eql(false));",
+                  "pm.collectionVariables.set(\"private_plan_id\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan prywatny E2E\",\n  \"exerciseIds\": [\"{{private_ex}}\", \"{{ex1}}\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.create] Druga taka sama nazwa u tego samego użytkownika → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"błąd: Plan with this name already exists\", () => pm.expect(pm.response.json().error).to.eql(\"Plan with this name already exists\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan prywatny E2E\",\n  \"exerciseIds\": [\"{{ex2}}\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.update] Upublicznienie planu z prywatnym ćwiczeniem → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"błąd: Cannot make plan public: contains private exercises (Ćwiczenie prywatne E2E)\", () => pm.expect(pm.response.json().error).to.eql(\"Cannot make plan public: contains private exercises (Ćwiczenie prywatne E2E)\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{private_plan_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isPublic\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.create] Plan publiczny z globalnymi ćwiczeniami → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"publiczny\", () => pm.expect(pm.response.json().data.isPublic).to.eql(true));",
+                  "pm.collectionVariables.set(\"public_plan_id\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan publiczny E2E\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{ex2}}\"],\n  \"isPublic\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.update] Zmiana nazwy na nazwę innego własnego planu → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"błąd: Plan with this name already exists\", () => pm.expect(pm.response.json().error).to.eql(\"Plan with this name already exists\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{private_plan_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan publiczny E2E\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.update] Edycja planu wbudowanego przez zwykłego użytkownika → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"błąd: You can only edit your own plans\", () => pm.expect(pm.response.json().error).to.eql(\"You can only edit your own plans\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{builtin_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Przejęty plan\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.delete] Usunięcie planu wbudowanego → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"błąd: You can only delete your own plans\", () => pm.expect(pm.response.json().error).to.eql(\"You can only delete your own plans\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{builtin_id}}"
+          }
+        },
+        {
+          "name": "[plan.history] Historia planu wbudowanego → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"błąd: You can only view history of your own plans\", () => pm.expect(pm.response.json().error).to.eql(\"You can only view history of your own plans\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{builtin_id}}/history"
+          }
+        },
+        {
+          "name": "[plan.list] Id planu, które nie jest UUID → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"błąd: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/nie-uuid"
+          }
+        },
+        {
+          "name": "[plan.list] Lista bez zalogowania → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans?tab=mine"
+          }
+        },
+        {
+          "name": "Rejestracja użytkownika PWA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"token i użytkownik\", () => { pm.expect(d.token).to.be.a(\"string\"); pm.expect(d.user.id).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"token2\", d.token);",
+                  "pm.collectionVariables.set(\"user2_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Obcy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.list] Drugi użytkownik widzi plan publiczny w zakładce społeczności, prywatnego nie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().data.map((p) => p.id);",
+                  "pm.test(\"jest plan publiczny\", () => pm.expect(ids).to.include(pm.collectionVariables.get(\"public_plan_id\")));",
+                  "pm.test(\"nie ma planu prywatnego\", () => pm.expect(ids).to.not.include(pm.collectionVariables.get(\"private_plan_id\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token2}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans?tab=community"
+          }
+        },
+        {
+          "name": "[plan.list] Cudzy prywatny plan → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token2}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{private_plan_id}}"
+          }
+        },
+        {
+          "name": "[plan.update] Edycja cudzego planu → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"błąd: You can only edit your own plans\", () => pm.expect(pm.response.json().error).to.eql(\"You can only edit your own plans\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token2}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{private_plan_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Przejęty plan\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.delete] Usunięcie cudzego planu → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"błąd: You can only delete your own plans\", () => pm.expect(pm.response.json().error).to.eql(\"You can only delete your own plans\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token2}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{private_plan_id}}"
+          }
+        },
+        {
+          "name": "[plan.duplicate] Kopia cudzego prywatnego planu → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token2}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{private_plan_id}}/duplicate"
+          }
+        },
+        {
+          "name": "[plan.favorite] Ulubiony cudzy prywatny plan → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token2}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{private_plan_id}}/favorite"
+          }
+        },
+        {
+          "name": "[plan.duplicate] Kopia cudzego planu publicznego → 201, prywatna kopia drugiego użytkownika",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json().data;",
+                  "pm.test(\"kopia drugiego użytkownika\", () => { pm.expect(p.creatorUserId).to.eql(pm.collectionVariables.get(\"user2_id\")); pm.expect(p.isPublic).to.eql(false); pm.expect(p.name).to.eql(\"Plan publiczny E2E (kopia)\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token2}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{public_plan_id}}/duplicate"
+          }
+        },
+        {
+          "name": "[plan.favorite] Ulubiony cudzy plan publiczny → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token2}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{public_plan_id}}/favorite"
+          }
+        },
+        {
+          "name": "[plan.history] Historia cudzego planu publicznego → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"błąd: You can only view history of your own plans\", () => pm.expect(pm.response.json().error).to.eql(\"You can only view history of your own plans\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token2}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{public_plan_id}}/history"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aplikacja: plan przez synchronizację (push i pull)",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika aplikacji",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address for this path: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"token dostępu i użytkownik\", () => { pm.expect(d.accessToken).to.be.a(\"string\"); pm.expect(d.user.id).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"app_token\", d.accessToken);",
+                  "pm.collectionVariables.set(\"app_user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Aplikacja\",\n  \"deviceId\": \"e2e-plan-device\",\n  \"deviceName\": \"E2E\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.plan.list] Aplikacja pobiera plany na telefon (pierwszy pull)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const builtin = d.upserts.plans.filter((p) => p.creatorUserId === null);",
+                  "pm.test(\"są plany wbudowane z pozycjami i flagą ulubionego\", () => { pm.expect(builtin.length).to.be.at.least(1); pm.expect(builtin[0].items.length).to.be.at.least(1); pm.expect(builtin[0].isFavorite).to.eql(false); });",
+                  "pm.test(\"brak własnych planów nowego użytkownika\", () => pm.expect(d.upserts.plans.filter((p) => p.creatorUserId === pm.collectionVariables.get(\"app_user_id\"))).to.eql([]));",
+                  "const globalEx = d.upserts.exercises.filter((e) => e.creatorUserId === null || e.creatorUserId === \"1\");",
+                  "pm.test(\"są globalne ćwiczenia\", () => pm.expect(globalEx.length).to.be.at.least(3));",
+                  "pm.collectionVariables.set(\"ex1\", globalEx[0].id);",
+                  "pm.collectionVariables.set(\"ex2\", globalEx[1].id);",
+                  "pm.collectionVariables.set(\"ex3\", globalEx[2].id);",
+                  "pm.collectionVariables.set(\"builtin_id\", builtin[0].id);",
+                  "pm.collectionVariables.set(\"builtin_name\", builtin[0].name);",
+                  "pm.collectionVariables.set(\"cursor\", d.cursor);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/pull"
+          }
+        },
+        {
+          "name": "[app.gw.source app.flow.source.no app.plan.create] Aplikacja tworzy plan od zera (plan.create)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"create_op\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.collectionVariables.set(\"app_plan_id\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.collectionVariables.set(\"create_at\", new Date(Date.now() - 60000).toISOString());",
+                  "const ops = [{ opId: pm.collectionVariables.get(\"create_op\"), type: \"plan.create\", at: pm.collectionVariables.get(\"create_at\"), id: pm.collectionVariables.get(\"app_plan_id\"), name: \"Plan aplikacji E2E\", shortName: \"APP\", exerciseIds: [pm.collectionVariables.get(\"ex1\"), pm.collectionVariables.get(\"ex2\")] }];",
+                  "pm.variables.set(\"push_body\", JSON.stringify({ deviceId: \"e2e-plan-device\", ops }));",
+                  "pm.variables.set(\"push_op_ids\", JSON.stringify(ops.map((o) => o.opId)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json().data.results;",
+                  "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
+                  "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
+                  "pm.test(\"operacja 1: applied\", () => { pm.expect(res[0].status).to.eql(\"applied\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{{push_body}}"
+            }
+          }
+        },
+        {
+          "name": "[app.plan.create] Ponowne wysłanie tej samej operacji → duplicate",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ops = [{ opId: pm.collectionVariables.get(\"create_op\"), type: \"plan.create\", at: pm.collectionVariables.get(\"create_at\"), id: pm.collectionVariables.get(\"app_plan_id\"), name: \"Plan aplikacji E2E\", exerciseIds: [pm.collectionVariables.get(\"ex1\"), pm.collectionVariables.get(\"ex2\")] }];",
+                  "pm.variables.set(\"push_body\", JSON.stringify({ deviceId: \"e2e-plan-device\", ops }));",
+                  "pm.variables.set(\"push_op_ids\", JSON.stringify(ops.map((o) => o.opId)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json().data.results;",
+                  "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
+                  "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
+                  "pm.test(\"operacja 1: duplicate\", () => { pm.expect(res[0].status).to.eql(\"duplicate\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{{push_body}}"
+            }
+          }
+        },
+        {
+          "name": "Plan z aplikacji jest na serwerze z identyfikatorem z telefonu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json().data;",
+                  "pm.test(\"ten sam plan, własny, prywatny\", () => { pm.expect(p.id).to.eql(pm.collectionVariables.get(\"app_plan_id\")); pm.expect(p.creatorUserId).to.eql(pm.collectionVariables.get(\"app_user_id\")); pm.expect(p.isPublic).to.eql(false); pm.expect(p.shortName).to.eql(\"APP\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{app_plan_id}}"
+          }
+        },
+        {
+          "name": "[app.status.own app.gw.edit app.flow.edit.yes app.plan.update] Aplikacja zmienia nazwę i kolejność (plan.update)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ops = [{ opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.update\", at: new Date().toISOString(), id: pm.collectionVariables.get(\"app_plan_id\"), name: \"Plan aplikacji E2E po zmianie\", exerciseIds: [pm.collectionVariables.get(\"ex3\"), pm.collectionVariables.get(\"ex2\"), pm.collectionVariables.get(\"ex1\")] }];",
+                  "pm.variables.set(\"push_body\", JSON.stringify({ deviceId: \"e2e-plan-device\", ops }));",
+                  "pm.variables.set(\"push_op_ids\", JSON.stringify(ops.map((o) => o.opId)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json().data.results;",
+                  "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
+                  "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
+                  "pm.test(\"operacja 1: applied\", () => { pm.expect(res[0].status).to.eql(\"applied\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{{push_body}}"
+            }
+          }
+        },
+        {
+          "name": "[app.plan.history] Aplikacja pobiera historię wersji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const v = pm.response.json().data;",
+                  "pm.test(\"dwie wersje: 2, potem 1\", () => pm.expect(v.map((x) => x.version)).to.eql([2, 1]));",
+                  "pm.test(\"wersja 2 ma nową nazwę i kolejność\", () => { pm.expect(v[0].name).to.eql(\"Plan aplikacji E2E po zmianie\"); pm.expect(v[0].exercises.map((e) => e.exerciseId)).to.eql([pm.collectionVariables.get(\"ex3\"), pm.collectionVariables.get(\"ex2\"), pm.collectionVariables.get(\"ex1\")]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{app_plan_id}}/history"
+          }
+        },
+        {
+          "name": "[app.plan.update] Starsza zmiana z innego telefonu → superseded, serwer zostawia nowszą",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ops = [{ opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.update\", at: new Date(Date.now() - 120000).toISOString(), id: pm.collectionVariables.get(\"app_plan_id\"), name: \"Stara nazwa z drugiego telefonu\" }];",
+                  "pm.variables.set(\"push_body\", JSON.stringify({ deviceId: \"e2e-plan-device\", ops }));",
+                  "pm.variables.set(\"push_op_ids\", JSON.stringify(ops.map((o) => o.opId)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json().data.results;",
+                  "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
+                  "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
+                  "pm.test(\"operacja 1: superseded\", () => { pm.expect(res[0].status).to.eql(\"superseded\"); });",
+                  "pm.test(\"current = stan serwera\", () => pm.expect(res[0].current.name).to.eql(\"Plan aplikacji E2E po zmianie\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{{push_body}}"
+            }
+          }
+        },
+        {
+          "name": "[app.gw.source app.flow.source.yes app.plan.duplicate] Aplikacja kopiuje plan wbudowany (plan.duplicate, nazwa z telefonu)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"copy_id\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "const ops = [{ opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.duplicate\", at: new Date().toISOString(), id: pm.collectionVariables.get(\"copy_id\"), sourceId: pm.collectionVariables.get(\"builtin_id\"), name: pm.collectionVariables.get(\"builtin_name\") + \" (kopia)\" }];",
+                  "pm.variables.set(\"push_body\", JSON.stringify({ deviceId: \"e2e-plan-device\", ops }));",
+                  "pm.variables.set(\"push_op_ids\", JSON.stringify(ops.map((o) => o.opId)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json().data.results;",
+                  "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
+                  "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
+                  "pm.test(\"operacja 1: applied\", () => { pm.expect(res[0].status).to.eql(\"applied\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{{push_body}}"
+            }
+          }
+        },
+        {
+          "name": "Kopia jest własnym, prywatnym planem z nazwą z telefonu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json().data;",
+                  "pm.test(\"kopia\", () => { pm.expect(p.creatorUserId).to.eql(pm.collectionVariables.get(\"app_user_id\")); pm.expect(p.isPublic).to.eql(false); pm.expect(p.name).to.eql(pm.collectionVariables.get(\"builtin_name\") + \" (kopia)\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{copy_id}}"
+          }
+        },
+        {
+          "name": "[app.gw.edit app.flow.edit.no app.gw.delete app.flow.delete.no app.plan.favorite] Aplikacja dodaje plan do ulubionych (plan.favorite)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ops = [{ opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.favorite\", at: new Date().toISOString(), id: pm.collectionVariables.get(\"app_plan_id\") }, { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.favorite\", at: new Date().toISOString(), id: pm.collectionVariables.get(\"builtin_id\") }];",
+                  "pm.variables.set(\"push_body\", JSON.stringify({ deviceId: \"e2e-plan-device\", ops }));",
+                  "pm.variables.set(\"push_op_ids\", JSON.stringify(ops.map((o) => o.opId)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json().data.results;",
+                  "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
+                  "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
+                  "pm.test(\"operacja 1: applied\", () => { pm.expect(res[0].status).to.eql(\"applied\"); });",
+                  "pm.test(\"operacja 2: applied\", () => { pm.expect(res[1].status).to.eql(\"applied\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{{push_body}}"
+            }
+          }
+        },
+        {
+          "name": "Aplikacja zdejmuje plan wbudowany z ulubionych (plan.unfavorite)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ops = [{ opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.unfavorite\", at: new Date().toISOString(), id: pm.collectionVariables.get(\"builtin_id\") }];",
+                  "pm.variables.set(\"push_body\", JSON.stringify({ deviceId: \"e2e-plan-device\", ops }));",
+                  "pm.variables.set(\"push_op_ids\", JSON.stringify(ops.map((o) => o.opId)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json().data.results;",
+                  "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
+                  "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
+                  "pm.test(\"operacja 1: applied\", () => { pm.expect(res[0].status).to.eql(\"applied\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{{push_body}}"
+            }
+          }
+        },
+        {
+          "name": "[app.plan.list] Kolejny pull przynosi zmienione plany z flagą ulubionego",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const byId = (id) => d.upserts.plans.find((p) => p.id === id);",
+                  "pm.test(\"własny plan: nowa nazwa, ulubiony\", () => { const p = byId(pm.collectionVariables.get(\"app_plan_id\")); pm.expect(p.name).to.eql(\"Plan aplikacji E2E po zmianie\"); pm.expect(p.isFavorite).to.eql(true); });",
+                  "pm.test(\"kopia jest w zmianach\", () => pm.expect(byId(pm.collectionVariables.get(\"copy_id\"))).to.be.an(\"object\"));",
+                  "pm.test(\"plan wbudowany: już nie ulubiony\", () => pm.expect(byId(pm.collectionVariables.get(\"builtin_id\")).isFavorite).to.eql(false));",
+                  "pm.collectionVariables.set(\"cursor\", d.cursor);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/pull?cursor={{cursor}}"
+          }
+        },
+        {
+          "name": "[app.gw.delete app.flow.delete.yes app.plan.delete] Aplikacja usuwa plan (plan.delete)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ops = [{ opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.delete\", at: new Date().toISOString(), id: pm.collectionVariables.get(\"app_plan_id\") }];",
+                  "pm.variables.set(\"push_body\", JSON.stringify({ deviceId: \"e2e-plan-device\", ops }));",
+                  "pm.variables.set(\"push_op_ids\", JSON.stringify(ops.map((o) => o.opId)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json().data.results;",
+                  "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
+                  "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
+                  "pm.test(\"operacja 1: applied\", () => { pm.expect(res[0].status).to.eql(\"applied\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{{push_body}}"
+            }
+          }
+        },
+        {
+          "name": "Usuniętego planu nie ma na serwerze → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{app_plan_id}}"
+          }
+        },
+        {
+          "name": "[app.plan.delete] Ponowne usunięcie (nowa operacja) → applied, nie ma czego usuwać",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ops = [{ opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.delete\", at: new Date().toISOString(), id: pm.collectionVariables.get(\"app_plan_id\") }];",
+                  "pm.variables.set(\"push_body\", JSON.stringify({ deviceId: \"e2e-plan-device\", ops }));",
+                  "pm.variables.set(\"push_op_ids\", JSON.stringify(ops.map((o) => o.opId)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json().data.results;",
+                  "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
+                  "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
+                  "pm.test(\"operacja 1: applied\", () => { pm.expect(res[0].status).to.eql(\"applied\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{{push_body}}"
+            }
+          }
+        },
+        {
+          "name": "[app.plan.list] Pull przynosi usunięcie planu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"usunięcie planu w deletes\", () => pm.expect(d.deletes).to.deep.include({ entity: \"plan\", id: pm.collectionVariables.get(\"app_plan_id\") }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/pull?cursor={{cursor}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aplikacja: odmowy operacji planu",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika aplikacji",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address for this path: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"token dostępu i użytkownik\", () => { pm.expect(d.accessToken).to.be.a(\"string\"); pm.expect(d.user.id).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"app_token\", d.accessToken);",
+                  "pm.collectionVariables.set(\"app_user_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/mobile/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Aplikacja\",\n  \"deviceId\": \"e2e-plan-device\",\n  \"deviceName\": \"E2E\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[app.plan.list] Pull: plany wbudowane i ćwiczenia (dane do odmów)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const builtin = d.upserts.plans.filter((p) => p.creatorUserId === null);",
+                  "pm.test(\"są plany wbudowane z pozycjami i flagą ulubionego\", () => { pm.expect(builtin.length).to.be.at.least(1); pm.expect(builtin[0].items.length).to.be.at.least(1); pm.expect(builtin[0].isFavorite).to.eql(false); });",
+                  "pm.test(\"brak własnych planów nowego użytkownika\", () => pm.expect(d.upserts.plans.filter((p) => p.creatorUserId === pm.collectionVariables.get(\"app_user_id\"))).to.eql([]));",
+                  "const globalEx = d.upserts.exercises.filter((e) => e.creatorUserId === null || e.creatorUserId === \"1\");",
+                  "pm.test(\"są globalne ćwiczenia\", () => pm.expect(globalEx.length).to.be.at.least(3));",
+                  "pm.collectionVariables.set(\"ex1\", globalEx[0].id);",
+                  "pm.collectionVariables.set(\"ex2\", globalEx[1].id);",
+                  "pm.collectionVariables.set(\"ex3\", globalEx[2].id);",
+                  "pm.collectionVariables.set(\"builtin_id\", builtin[0].id);",
+                  "pm.collectionVariables.set(\"builtin_name\", builtin[0].name);",
+                  "pm.collectionVariables.set(\"cursor\", d.cursor);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/pull"
+          }
+        },
+        {
+          "name": "[app.plan.create] Odmowy tworzenia: walidacja, plan globalny, nieistniejące ćwiczenie, zajęta nazwa",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ops = [{ opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.create\", at: new Date().toISOString(), id: pm.variables.replaceIn(\"{{$guid}}\"), name: \"ab\", exerciseIds: [pm.collectionVariables.get(\"ex1\")] }, { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.create\", at: new Date().toISOString(), id: pm.variables.replaceIn(\"{{$guid}}\"), name: \"Plan globalny z telefonu\", exerciseIds: [pm.collectionVariables.get(\"ex1\")], isGlobal: true }, { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.create\", at: new Date().toISOString(), id: pm.variables.replaceIn(\"{{$guid}}\"), name: \"Plan z duchem\", exerciseIds: [\"00000000-0000-4000-8000-000000000000\"] }, { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.create\", at: new Date().toISOString(), id: pm.variables.replaceIn(\"{{$guid}}\"), name: \"Plan aplikacji odmowy\", exerciseIds: [pm.collectionVariables.get(\"ex1\")] }, { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.create\", at: new Date().toISOString(), id: pm.variables.replaceIn(\"{{$guid}}\"), name: \"Plan aplikacji odmowy\", exerciseIds: [pm.collectionVariables.get(\"ex2\")] }];",
+                  "pm.variables.set(\"push_body\", JSON.stringify({ deviceId: \"e2e-plan-device\", ops }));",
+                  "pm.variables.set(\"push_op_ids\", JSON.stringify(ops.map((o) => o.opId)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json().data.results;",
+                  "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
+                  "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
+                  "pm.test(\"operacja 1: rejected (validation)\", () => { pm.expect(res[0].status).to.eql(\"rejected\"); pm.expect(res[0].code).to.eql(\"validation\"); });",
+                  "pm.test(\"operacja 1: błąd Validation failed: name: Name must be at least 3 characters\", () => pm.expect(res[0].error).to.eql(\"Validation failed: name: Name must be at least 3 characters\"));",
+                  "pm.test(\"operacja 2: rejected (forbidden)\", () => { pm.expect(res[1].status).to.eql(\"rejected\"); pm.expect(res[1].code).to.eql(\"forbidden\"); });",
+                  "pm.test(\"operacja 2: błąd Only admins can create global plans\", () => pm.expect(res[1].error).to.eql(\"Only admins can create global plans\"));",
+                  "pm.test(\"operacja 3: rejected (bad_request)\", () => { pm.expect(res[2].status).to.eql(\"rejected\"); pm.expect(res[2].code).to.eql(\"bad_request\"); });",
+                  "pm.test(\"operacja 3: błąd Exercises not found: 00000000-0000-4000-8000-000000000000\", () => pm.expect(res[2].error).to.eql(\"Exercises not found: 00000000-0000-4000-8000-000000000000\"));",
+                  "pm.test(\"operacja 4: applied\", () => { pm.expect(res[3].status).to.eql(\"applied\"); });",
+                  "pm.test(\"operacja 5: rejected (conflict)\", () => { pm.expect(res[4].status).to.eql(\"rejected\"); pm.expect(res[4].code).to.eql(\"conflict\"); });",
+                  "pm.test(\"operacja 5: błąd Plan with this name already exists\", () => pm.expect(res[4].error).to.eql(\"Plan with this name already exists\"));",
+                  "pm.test(\"odmowa nie przerywa reszty: current = null dla nowego planu\", () => pm.expect(res[0].current).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{{push_body}}"
+            }
+          }
+        },
+        {
+          "name": "[app.plan.update app.plan.delete app.plan.duplicate app.plan.favorite] Odmowy: plan wbudowany, nieistniejący plan, zajęta nazwa kopii",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ops = [{ opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.update\", at: new Date().toISOString(), id: pm.collectionVariables.get(\"builtin_id\"), name: \"Przejęty plan\" }, { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.delete\", at: new Date().toISOString(), id: pm.collectionVariables.get(\"builtin_id\") }, { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.update\", at: new Date().toISOString(), id: \"00000000-0000-4000-8000-000000000000\", name: \"Nie ma takiego\" }, { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.favorite\", at: new Date().toISOString(), id: \"00000000-0000-4000-8000-000000000000\" }, { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.unfavorite\", at: new Date().toISOString(), id: \"00000000-0000-4000-8000-000000000000\" }, { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.duplicate\", at: new Date().toISOString(), id: pm.variables.replaceIn(\"{{$guid}}\"), sourceId: pm.collectionVariables.get(\"builtin_id\"), name: \"Plan aplikacji odmowy\" }];",
+                  "pm.variables.set(\"push_body\", JSON.stringify({ deviceId: \"e2e-plan-device\", ops }));",
+                  "pm.variables.set(\"push_op_ids\", JSON.stringify(ops.map((o) => o.opId)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json().data.results;",
+                  "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
+                  "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
+                  "pm.test(\"operacja 1: rejected (forbidden)\", () => { pm.expect(res[0].status).to.eql(\"rejected\"); pm.expect(res[0].code).to.eql(\"forbidden\"); });",
+                  "pm.test(\"operacja 1: błąd You can only edit your own plans\", () => pm.expect(res[0].error).to.eql(\"You can only edit your own plans\"));",
+                  "pm.test(\"operacja 1: current = plan wbudowany bez zmian\", () => pm.expect(res[0].current.name).to.eql(pm.collectionVariables.get(\"builtin_name\")));",
+                  "pm.test(\"operacja 2: rejected (forbidden)\", () => { pm.expect(res[1].status).to.eql(\"rejected\"); pm.expect(res[1].code).to.eql(\"forbidden\"); });",
+                  "pm.test(\"operacja 2: błąd You can only delete your own plans\", () => pm.expect(res[1].error).to.eql(\"You can only delete your own plans\"));",
+                  "pm.test(\"operacja 3: rejected (not_found)\", () => { pm.expect(res[2].status).to.eql(\"rejected\"); pm.expect(res[2].code).to.eql(\"not_found\"); });",
+                  "pm.test(\"operacja 3: błąd Plan not found\", () => pm.expect(res[2].error).to.eql(\"Plan not found\"));",
+                  "pm.test(\"operacja 4: rejected (not_found)\", () => { pm.expect(res[3].status).to.eql(\"rejected\"); pm.expect(res[3].code).to.eql(\"not_found\"); });",
+                  "pm.test(\"operacja 4: błąd Plan not found\", () => pm.expect(res[3].error).to.eql(\"Plan not found\"));",
+                  "pm.test(\"operacja 5: applied\", () => { pm.expect(res[4].status).to.eql(\"applied\"); });",
+                  "pm.test(\"operacja 6: rejected (conflict)\", () => { pm.expect(res[5].status).to.eql(\"rejected\"); pm.expect(res[5].code).to.eql(\"conflict\"); });",
+                  "pm.test(\"operacja 6: błąd Plan with this name already exists\", () => pm.expect(res[5].error).to.eql(\"Plan with this name already exists\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{{push_body}}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "client_ip",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "token2",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "user2_id",
+      "value": ""
+    },
+    {
+      "key": "app_token",
+      "value": ""
+    },
+    {
+      "key": "app_user_id",
+      "value": ""
+    },
+    {
+      "key": "ex1",
+      "value": ""
+    },
+    {
+      "key": "ex2",
+      "value": ""
+    },
+    {
+      "key": "ex3",
+      "value": ""
+    },
+    {
+      "key": "plan_id",
+      "value": ""
+    },
+    {
+      "key": "copy_id",
+      "value": ""
+    },
+    {
+      "key": "builtin_id",
+      "value": ""
+    },
+    {
+      "key": "builtin_name",
+      "value": ""
+    },
+    {
+      "key": "builtin_exercises",
+      "value": ""
+    },
+    {
+      "key": "private_ex",
+      "value": ""
+    },
+    {
+      "key": "private_plan_id",
+      "value": ""
+    },
+    {
+      "key": "public_plan_id",
+      "value": ""
+    },
+    {
+      "key": "app_plan_id",
+      "value": ""
+    },
+    {
+      "key": "create_op",
+      "value": ""
+    },
+    {
+      "key": "create_at",
+      "value": ""
+    },
+    {
+      "key": "cursor",
+      "value": ""
+    }
+  ]
+}

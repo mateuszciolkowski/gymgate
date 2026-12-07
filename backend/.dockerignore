@@ -1,0 +1,8 @@
+# Never bake local secrets, database dumps or host-built packages into an image: every setting
+# comes from the container's environment (docker-compose.yml, infra/e2e/compose.e2e.yml).
+.env
+.env.*
+!.env.example
+backups/
+node_modules/
+dist/

@@ -1,0 +1,426 @@
+---
+id: workout
+diagrams:
+  - overview
+  - stage-start
+  - stage-during
+  - stage-finish
+  - stage-after
+collection: workout.postman_collection.json
+statuses: backend/prisma/schema.prisma:WorkoutStatus
+code:
+  - backend/src/modules/workout/workout.routes.ts
+  - backend/src/modules/workout/workout.controller.ts
+  - backend/src/modules/workout/workout.service.ts
+  - backend/src/modules/workout/workout.repository.ts
+  - backend/src/modules/workout/workout.schema.ts
+  - backend/src/modules/sync/sync.service.ts
+  - backend/src/modules/sync/sync.schema.ts
+  - frontend/src/contexts/data/useWorkoutActions.ts
+  - frontend/src/contexts/data/useWorkoutItemActions.ts
+  - frontend/src/contexts/data/useDataStore.ts
+  - frontend/src/features/workouts/components/workout-detail/WorkoutDetailScreen.tsx
+  - frontend/src/components/app/AuthenticatedApp.tsx
+  - frontend/src/utils/workoutTimer.ts
+  - mobile/src/db/repositories/workouts.ts
+  - mobile/src/db/repositories/items.ts
+  - mobile/src/db/repositories/sets.ts
+  - mobile/src/db/repositories/notes.ts
+  - mobile/src/domain/validation.ts
+  - mobile/src/domain/planNext.ts
+  - mobile/src/domain/previousSets.ts
+  - mobile/src/domain/workoutEdit.ts
+  - mobile/src/domain/workoutTimer.ts
+  - mobile/src/domain/stats.ts
+  - mobile/src/features/workouts/WorkoutScreen.tsx
+  - mobile/src/features/workouts/AbandonedWorkoutDialog.tsx
+---
+
+# Workout
+
+## How it works, step by step
+
+Pictures: [`overview`](diagrams/en/overview.svg) for the whole process, then one per big stage:
+[`stage-start`](diagrams/en/stage-start.svg), [`stage-during`](diagrams/en/stage-during.svg),
+[`stage-finish`](diagrams/en/stage-finish.svg), [`stage-after`](diagrams/en/stage-after.svg)
+(Polish: the same names under [pl](diagrams/pl/overview.svg)). A workout has one of two
+statuses: **in progress** or **finished**. It only ever moves from in progress to finished.
+Both clients do the same steps; the PWA talks to the server at once, the app saves on the phone
+first and sends its changes when it is online.
+
+1. **Start.** You start a workout, empty or from a training plan you can see (your own, a
+   built-in one or a public one). In the PWA, a workout that is still in progress comes back
+   instead: the PWA opens it, and the server also answers a second start with that same
+   workout. The app always starts a new one on the phone, even offline; when it reaches the
+   server, the later start is the one in progress and an earlier one stays in progress too.
+2. **The plan.** A workout from a plan starts empty. The client suggests the next exercise of
+   the plan (in plan order, without the ones already added or skipped). You do it or skip it;
+   a skipped exercise is remembered on the workout. When nothing is left, the plan is done. You
+   can always add any other exercise from the catalogue as well.
+3. **Exercises and sets.** You add an exercise from the catalogue; it starts without sets. You
+   add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000). The client fills the
+   new set in from last time. A wrong set can be corrected or deleted, and a whole exercise can
+   be removed with its sets.
+4. **Notes.** You can write a note on an exercise. The system keeps it for the next time: when
+   you add the same exercise to a later workout, the note from last time shows there once.
+5. **Finishing.** Both clients refuse to finish a workout without exercises, or with an
+   exercise that has no set. When the workout in progress has had no activity for over two
+   hours, the client asks whether it is over; finishing it there skips that check and records
+   the time from the start to the last activity. Finishing makes the workout finished.
+6. **What the system does by itself.** On finishing, it recounts the records and stats of
+   every exercise of the workout, keeps every exercise's note for next time and frees the
+   place for a new workout. Only finished workouts count in the stats: while a workout is in
+   progress nothing changes there.
+7. **After the workout.** A finished workout can still be corrected: its name, date and
+   duration, its sets, notes and exercises. Every change of a set, an exercise or a note
+   recounts that exercise's stats at once. You can also delete the whole workout; its
+   exercises' stats are recounted as if it never happened.
+
+The rest of this section is the technical description.
+
+## Purpose
+
+A workout (`Workout`, `status`: `DRAFT` or `COMPLETED`) holds exercises (`WorkoutItem`) and
+their sets (`WorkoutSet`). The process is every way a workout is started, filled, finished,
+corrected and deleted, in both clients, and what the backend derives from it: the per-exercise
+stats (`ExerciseUserStats`), the note carry-over (`ExercisePendingNote`) and the pointer to the
+workout in progress (`User.activeWorkoutId`). The only status move is `DRAFT` → `COMPLETED`.
+
+Diagrams: `overview`, `stage-start`, `stage-during`, `stage-finish`, `stage-after` — the
+sources are `diagrams/<name>.diagram.toml`, the built `.bpmn` and `.svg` are in `diagrams/pl/`
+and `diagrams/en/` (see `../README.md`). Tests:
+[`e2e/workout.postman_collection.json`](e2e/workout.postman_collection.json).
+
+## Actors
+
+| Lane | Who | How |
+|---|---|---|
+| User (PWA) | the account owner in the browser | REST under `/api/workouts`, `Authorization: Bearer` from `POST /api/auth/login` |
+| User (app) | the account owner in the native app | every write is an operation of `POST /api/sync/push`; reads use the local database filled by `GET /api/sync/pull` |
+| System | the backend, inside the same transaction as the write | none |
+
+Every workout, exercise and set belongs to one user; another user's record answers 403, a
+missing one 404.
+
+## Triggers
+
+| Step | PWA | App (`POST /api/sync/push` operation) |
+|---|---|---|
+| Start a workout | `POST /api/workouts` (`workoutPlanId` optional) | `workout.create` |
+| Go back to the workout in progress | `GET /api/workouts/active` | the local pointer, no request |
+| Skip a plan exercise | `POST /api/workouts/{id}/skip-plan-exercise` | `workout.skipPlanExercise` |
+| Add an exercise | `POST /api/workouts/{workoutId}/exercises` | `item.add` |
+| Write a note | `PATCH /api/workouts/items/{itemId}` (`notes`) | `item.update` |
+| Remove an exercise | `DELETE /api/workouts/items/{itemId}` | `item.delete` |
+| Add a set | `POST /api/workouts/items/{itemId}/sets` | `set.add` |
+| Correct a set | `PATCH /api/workouts/sets/{setId}` | `set.update` |
+| Delete a set | `DELETE /api/workouts/sets/{setId}` | `set.delete` |
+| Finish | `PATCH /api/workouts/{id}` with `status: COMPLETED` | `workout.complete` |
+| Correct name, date, duration, notes | `PATCH /api/workouts/{id}` | `workout.update` |
+| Delete the workout | `DELETE /api/workouts/{id}` | `workout.delete` |
+
+Not called by either client, kept for other callers: `GET /api/workouts/{id}/next-from-plan`
+(both clients compute the suggestion themselves: `WorkoutDetailScreen.tsx` and
+`mobile/src/domain/planNext.ts`) and `DELETE /api/workouts/active`. The stats are read with
+`GET /api/workouts/stats/exercise/{exerciseId}`, `/stats/all`, `/stats/overview` and
+`/stats/progression/{exerciseId}`; the app computes the same numbers locally
+(`mobile/src/domain/stats.ts`).
+
+## Rules
+
+### Start and the workout in progress
+
+- `POST /api/workouts` locks the user row. With a `clientId` already used, it returns that
+  workout. Otherwise, when `activeWorkoutId` points to a `DRAFT`, it returns that workout
+  (201, the request body is ignored, a `workoutPlanId` too). Only then it creates a new
+  `DRAFT` and makes it the one in progress.
+- `workoutPlanId` must name a plan the user can see: own, built-in or public; else
+  `404 Plan not found`.
+- `GET /api/workouts/active` clears a pointer to a missing or `COMPLETED` workout and answers
+  `activeWorkoutId: null`.
+- `workout.create` always creates the workout (its `id` comes from the phone). It becomes the
+  one in progress unless the current one is a `DRAFT` started later. A start older than 30
+  days is rejected (`stale_start`); the mechanics of pushing belong to the
+  [sync process](../sync/process.md).
+
+### Plan guidance
+
+- The suggestion is the first plan exercise, in `orderInPlan`, that is neither in the workout
+  nor in `skippedPlanExerciseIds`. The plan is read live, not copied.
+- Skipping adds the exercise to `skippedPlanExerciseIds`; skipping it again changes nothing.
+- Refusals: `400 Trening nie jest powiązany z planem` (no plan), `400 Ćwiczenie nie należy do planu tego treningu`.
+
+### Exercises, sets and notes
+
+- An added exercise gets no set. Without `orderInWorkout` it goes last. Its `previousNote` is
+  the pending note of that exercise, which is deleted in the same transaction.
+- A set: `weight` 0–9999.99, `repetitions` 1–10,000, else `400 Validation failed` with
+  `details`. Without `setNumber` (PWA) it gets the next number; the app sends its own.
+- Every change of `notes` sets the pending note of the exercise (trimmed; an empty note clears
+  it). Finishing does the same for every exercise of the workout.
+- Refusals: `404 Trening nie znaleziony`, `404 Pozycja treningowa nie znaleziona`,
+  `404 Nie znaleziono serii`; another user's workout `403 Brak uprawnień do tego treningu`,
+  another user's exercise or set `403 Brak uprawnień`. The app gets the same as a rejected
+  operation (`not_found`, `forbidden`, `bad_request`, `validation`).
+
+### Finishing
+
+- The server accepts finishing any `DRAFT`, even one without exercises. The check "every
+  exercise has a set" lives in the clients only (`WorkoutDetailScreen.tsx`,
+  `mobile/src/domain/validation.ts`, `completionError`), with the messages „Dodaj przynajmniej
+  jedno ćwiczenie przed zakończeniem treningu.” and „Ćwiczenie "…" nie ma żadnych serii. Dodaj
+  serię lub usuń to ćwiczenie.”.
+- The abandoned-workout dialog (`STALE_WORKOUT_MS`, two hours without activity) finishes
+  without that check and sends the duration from the start to the last activity.
+- `PATCH /api/workouts/{id}` with `status: COMPLETED` on a `DRAFT`: recounts the stats of every
+  exercise of the workout, sets every exercise's note as pending and clears `activeWorkoutId`
+  only when it points to this workout. Finishing an older draft leaves the newer workout in
+  progress.
+
+### After the workout
+
+- A `COMPLETED` workout takes every change: details, exercises, sets, notes. Adding or
+  removing an exercise, adding, correcting or deleting a set and changing a note in it
+  recounts that exercise's stats.
+- Deleting a workout deletes its exercises and sets and recounts the stats of each of its
+  exercises; a deleted workout answers `404 Trening nie znaleziony`. `workout.delete` and the
+  other deletes of the app succeed when the record is already gone.
+- `PATCH /api/workouts/{id}` with `status: DRAFT` would reopen a finished workout and recount
+  its stats; neither client does it, and it is not drawn.
+
+## Side effects
+
+- **Stats** (`rebuildExerciseStatsFromCompletedWorkouts`, ADR
+  [005](../../adr/005-stats-rebuild.md)): always rebuilt from all `COMPLETED` workouts of the
+  user, never incremented. `maxWeight` is the heaviest set (the first one wins a tie) with its
+  `maxWeightReps` and `maxWeightDate`; `lastWeight` / `lastReps` are the heaviest set of the
+  last finished workout by date; `totalWorkouts`; `lastNote`. With no finished workout left
+  the row is deleted and the endpoint answers `data: null` with
+  „To twoje pierwsze wykonanie tego ćwiczenia”.
+- **Sync log:** the triggers on `workouts`, `workout_items`, `workout_sets` and
+  `exercise_pending_notes` write `sync_changes`, so the other client gets every change with
+  `GET /api/sync/pull`. `exercise_user_stats` is not synced: the app counts its own.
+- **Transactions:** every REST write runs in one transaction holding the user-row lock, like a
+  push operation; a failure rolls the whole change back.
+
+## What the e2e tests do not cover
+
+- The client-side check before finishing (`gw.all_sets`, `gw.app_all_sets`,
+  `gg:external = "device"`): it runs in the browser or on the phone, and the API accepts an
+  empty workout; the collection asserts that.
+- The abandoned-workout dialog: it needs two hours on the real clock; on the server it is a
+  plain finish.
+- `GET /api/workouts/{id}/next-from-plan` and `DELETE /api/workouts/active` are not drawn: no
+  client calls them. The collection tests them without a diagram id (folders "PWA: trening z
+  planu" and "PWA: powrót do trwającego treningu").
+- Offline behaviour and the push mechanics (replays, superseded changes): the
+  [sync process](../sync/process.md).
+
+## Open questions
+
+- Changing the date of a finished workout does not recount its stats: `lastWeight`,
+  `lastWorkoutDate` and `maxWeightDate` stay stale until the next recount (seen on the e2e
+  stack). Should a date change recount?
+- Should the server refuse to finish an empty workout, as both clients do?
+
+## ADRs
+
+[005](../../adr/005-stats-rebuild.md) (full stats rebuild),
+[006](../../adr/006-two-clients-one-backend.md) (two clients, one backend),
+[010](../../adr/010-business-processes-bpmn-and-postman.md) (this folder).
+
+---
+
+<!-- PL -->
+
+# Trening
+
+## Jak to działa, krok po kroku
+
+Rysunki: [`overview`](diagrams/pl/overview.svg) dla całego procesu, potem po jednym na duży etap:
+[`stage-start`](diagrams/pl/stage-start.svg), [`stage-during`](diagrams/pl/stage-during.svg),
+[`stage-finish`](diagrams/pl/stage-finish.svg), [`stage-after`](diagrams/pl/stage-after.svg)
+(po angielsku: te same nazwy w [en](diagrams/en/overview.svg)). Trening ma jeden z dwóch
+statusów: **w trakcie** albo **zakończony**. Przechodzi tylko z „w trakcie” do „zakończony”.
+Oba klienty robią te same kroki; PWA rozmawia z serwerem od razu, aplikacja zapisuje najpierw
+na telefonie i wysyła zmiany, gdy ma sieć.
+
+1. **Start.** Zaczynasz trening, pusty albo z planu treningowego, który widzisz (własnego,
+   wbudowanego albo publicznego). W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
+   otwiera, a serwer też odpowiada na drugi start tym samym treningiem. Aplikacja zawsze
+   zaczyna nowy na telefonie, także bez sieci; gdy dotrze do serwera, trwającym jest późniejszy
+   start, a wcześniejszy też zostaje w trakcie.
+2. **Plan.** Trening z planu zaczyna się pusty. Klient podpowiada kolejne ćwiczenie planu
+   (w kolejności planu, bez już dodanych i pominiętych). Robisz je albo pomijasz; pominięte
+   ćwiczenie trening zapamiętuje. Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
+   dodać dowolne inne ćwiczenie z katalogu.
+3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
+   z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000). Klient wypełnia nową serię
+   wartościami z poprzedniego razu. Błędną serię można poprawić albo usunąć, a całe ćwiczenie
+   usunąć razem z seriami.
+4. **Notatki.** Do ćwiczenia możesz zapisać notatkę. System odkłada ją na następny raz: gdy
+   dodasz to samo ćwiczenie do późniejszego treningu, notatka z poprzedniego razu pokaże się
+   tam jeden raz.
+5. **Zakończenie.** Oba klienty nie pozwalają zakończyć treningu bez ćwiczeń ani z ćwiczeniem
+   bez serii. Gdy trwający trening nie ma żadnej aktywności od ponad dwóch godzin, klient pyta,
+   czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
+   ostatniej aktywności. Zakończenie zmienia trening w zakończony.
+6. **Co system robi sam.** Przy zakończeniu przelicza rekordy i statystyki każdego ćwiczenia
+   treningu, odkłada notatkę każdego ćwiczenia na następny raz i zwalnia miejsce na nowy
+   trening. W statystykach liczą się tylko zakończone treningi: póki trening trwa, nic się tam
+   nie zmienia.
+7. **Po treningu.** Zakończony trening wciąż można poprawić: nazwę, datę i czas trwania, serie,
+   notatki i ćwiczenia. Każda zmiana serii, ćwiczenia albo notatki od razu przelicza
+   statystyki tego ćwiczenia. Możesz też usunąć cały trening; statystyki jego ćwiczeń
+   przeliczają się tak, jakby go nie było.
+
+Dalsza część to opis techniczny.
+
+## Cel
+
+Trening (`Workout`, `status`: `DRAFT` albo `COMPLETED`) zawiera ćwiczenia (`WorkoutItem`) i ich
+serie (`WorkoutSet`). Proces to każdy sposób, w jaki trening się zaczyna, wypełnia, kończy,
+poprawia i usuwa, w obu klientach, oraz to, co backend z niego wylicza: statystyki ćwiczeń
+(`ExerciseUserStats`), przenoszenie notatek (`ExercisePendingNote`) i wskaźnik trwającego
+treningu (`User.activeWorkoutId`). Jedyna zmiana statusu to `DRAFT` → `COMPLETED`.
+
+Diagramy: `overview`, `stage-start`, `stage-during`, `stage-finish`, `stage-after` — źródła to
+`diagrams/<name>.diagram.toml`, zbudowane `.bpmn` i `.svg` są w `diagrams/pl/` i
+`diagrams/en/` (zobacz `../README.md`). Testy:
+[`e2e/workout.postman_collection.json`](e2e/workout.postman_collection.json).
+
+## Aktorzy
+
+| Tor | Kto | Jak |
+|---|---|---|
+| Użytkownik (PWA) | właściciel konta w przeglądarce | REST pod `/api/workouts`, `Authorization: Bearer` z `POST /api/auth/login` |
+| Użytkownik (aplikacja) | właściciel konta w aplikacji natywnej | każdy zapis to operacja `POST /api/sync/push`; odczyt z lokalnej bazy wypełnianej przez `GET /api/sync/pull` |
+| System | backend, w tej samej transakcji co zapis | brak |
+
+Każdy trening, ćwiczenie i seria należą do jednego użytkownika; cudzy rekord odpowiada 403,
+brakujący 404.
+
+## Wyzwalacze
+
+| Krok | PWA | Aplikacja (operacja `POST /api/sync/push`) |
+|---|---|---|
+| Zacznij trening | `POST /api/workouts` (`workoutPlanId` opcjonalnie) | `workout.create` |
+| Wróć do trwającego treningu | `GET /api/workouts/active` | lokalny wskaźnik, bez requestu |
+| Pomiń ćwiczenie planu | `POST /api/workouts/{id}/skip-plan-exercise` | `workout.skipPlanExercise` |
+| Dodaj ćwiczenie | `POST /api/workouts/{workoutId}/exercises` | `item.add` |
+| Zapisz notatkę | `PATCH /api/workouts/items/{itemId}` (`notes`) | `item.update` |
+| Usuń ćwiczenie | `DELETE /api/workouts/items/{itemId}` | `item.delete` |
+| Dodaj serię | `POST /api/workouts/items/{itemId}/sets` | `set.add` |
+| Popraw serię | `PATCH /api/workouts/sets/{setId}` | `set.update` |
+| Usuń serię | `DELETE /api/workouts/sets/{setId}` | `set.delete` |
+| Zakończ | `PATCH /api/workouts/{id}` ze `status: COMPLETED` | `workout.complete` |
+| Popraw nazwę, datę, czas, notatki | `PATCH /api/workouts/{id}` | `workout.update` |
+| Usuń trening | `DELETE /api/workouts/{id}` | `workout.delete` |
+
+Żaden klient tego nie woła, zostaje dla innych wywołujących: `GET /api/workouts/{id}/next-from-plan`
+(oba klienty liczą podpowiedź same: `WorkoutDetailScreen.tsx` i
+`mobile/src/domain/planNext.ts`) oraz `DELETE /api/workouts/active`. Statystyki czyta się przez
+`GET /api/workouts/stats/exercise/{exerciseId}`, `/stats/all`, `/stats/overview` i
+`/stats/progression/{exerciseId}`; aplikacja liczy te same liczby lokalnie
+(`mobile/src/domain/stats.ts`).
+
+## Reguły
+
+### Start i trwający trening
+
+- `POST /api/workouts` blokuje wiersz użytkownika. Z już użytym `clientId` zwraca tamten
+  trening. W przeciwnym razie, gdy `activeWorkoutId` wskazuje `DRAFT`, zwraca ten trening
+  (201, treść żądania jest pomijana, także `workoutPlanId`). Dopiero wtedy tworzy nowy `DRAFT`
+  i czyni go trwającym.
+- `workoutPlanId` musi wskazywać plan, który użytkownik widzi: własny, wbudowany albo
+  publiczny; inaczej `404 Plan not found`.
+- `GET /api/workouts/active` czyści wskaźnik na brakujący albo `COMPLETED` trening i odpowiada
+  `activeWorkoutId: null`.
+- `workout.create` zawsze tworzy trening (jego `id` pochodzi z telefonu). Staje się trwającym,
+  chyba że obecny to `DRAFT` zaczęty później. Start starszy niż 30 dni jest odrzucany
+  (`stale_start`); mechanika pusha należy do [procesu synchronizacji](../sync/process.md).
+
+### Prowadzenie planem
+
+- Podpowiedź to pierwsze ćwiczenie planu, w `orderInPlan`, którego nie ma ani w treningu, ani
+  w `skippedPlanExerciseIds`. Plan jest czytany na żywo, nie kopiowany.
+- Pominięcie dodaje ćwiczenie do `skippedPlanExerciseIds`; ponowne pominięcie niczego nie zmienia.
+- Odmowy: `400 Trening nie jest powiązany z planem` (brak planu), `400 Ćwiczenie nie należy do planu tego treningu`.
+
+### Ćwiczenia, serie i notatki
+
+- Dodane ćwiczenie nie dostaje serii. Bez `orderInWorkout` trafia na koniec. Jego
+  `previousNote` to odłożona notatka tego ćwiczenia, usuwana w tej samej transakcji.
+- Seria: `weight` 0–9999,99, `repetitions` 1–10 000, inaczej `400 Validation failed` z
+  `details`. Bez `setNumber` (PWA) dostaje kolejny numer; aplikacja wysyła własny.
+- Każda zmiana `notes` ustawia odłożoną notatkę ćwiczenia (przyciętą; pusta notatka ją czyści).
+  Zakończenie robi to samo dla każdego ćwiczenia treningu.
+- Odmowy: `404 Trening nie znaleziony`, `404 Pozycja treningowa nie znaleziona`,
+  `404 Nie znaleziono serii`; cudzy trening `403 Brak uprawnień do tego treningu`,
+  cudze ćwiczenie albo seria `403 Brak uprawnień`. Aplikacja dostaje to samo jako odrzuconą
+  operację (`not_found`, `forbidden`, `bad_request`, `validation`).
+
+### Zakończenie
+
+- Serwer przyjmuje zakończenie każdego `DRAFT`, także bez ćwiczeń. Sprawdzenie „każde ćwiczenie
+  ma serię” jest tylko w klientach (`WorkoutDetailScreen.tsx`,
+  `mobile/src/domain/validation.ts`, `completionError`), z komunikatami „Dodaj przynajmniej
+  jedno ćwiczenie przed zakończeniem treningu.” i „Ćwiczenie "…" nie ma żadnych serii. Dodaj
+  serię lub usuń to ćwiczenie.”.
+- Okno porzuconego treningu (`STALE_WORKOUT_MS`, dwie godziny bez aktywności) kończy bez tego
+  sprawdzenia i wysyła czas od startu do ostatniej aktywności.
+- `PATCH /api/workouts/{id}` ze `status: COMPLETED` na `DRAFT`: przelicza statystyki każdego
+  ćwiczenia treningu, odkłada notatkę każdego ćwiczenia i czyści `activeWorkoutId` tylko wtedy,
+  gdy wskazuje ten trening. Zakończenie starszego szkicu zostawia nowszy trening w trakcie.
+
+### Po treningu
+
+- Trening `COMPLETED` przyjmuje każdą zmianę: dane, ćwiczenia, serie, notatki. Dodanie albo
+  usunięcie ćwiczenia, dodanie, poprawa albo usunięcie serii i zmiana notatki w nim przeliczają
+  statystyki tego ćwiczenia.
+- Usunięcie treningu usuwa jego ćwiczenia i serie i przelicza statystyki każdego jego
+  ćwiczenia; usunięty trening odpowiada `404 Trening nie znaleziony`. `workout.delete` i inne
+  usunięcia aplikacji kończą się sukcesem, gdy rekordu już nie ma.
+- `PATCH /api/workouts/{id}` ze `status: DRAFT` otworzyłby zakończony trening na nowo i
+  przeliczył jego statystyki; żaden klient tego nie robi i nie jest to narysowane.
+
+## Skutki uboczne
+
+- **Statystyki** (`rebuildExerciseStatsFromCompletedWorkouts`, ADR
+  [005](../../adr/005-stats-rebuild.md)): zawsze budowane od nowa ze wszystkich treningów
+  `COMPLETED` użytkownika, nigdy nie dopisywane. `maxWeight` to najcięższa seria (przy remisie
+  wygrywa pierwsza) z jej `maxWeightReps` i `maxWeightDate`; `lastWeight` / `lastReps` to
+  najcięższa seria ostatniego zakończonego treningu według daty; `totalWorkouts`; `lastNote`.
+  Gdy nie zostaje żaden zakończony trening, wiersz jest usuwany, a endpoint odpowiada
+  `data: null` z „To twoje pierwsze wykonanie tego ćwiczenia”.
+- **Sync log:** triggery na `workouts`, `workout_items`, `workout_sets` i
+  `exercise_pending_notes` zapisują `sync_changes`, więc drugi klient dostaje każdą zmianę przez
+  `GET /api/sync/pull`. `exercise_user_stats` nie jest synchronizowane: aplikacja liczy własne.
+- **Transakcje:** każdy zapis REST działa w jednej transakcji z blokadą wiersza użytkownika, jak
+  operacja pusha; błąd wycofuje całą zmianę.
+
+## Czego testy e2e nie pokrywają
+
+- Sprawdzenia po stronie klienta przed zakończeniem (`gw.all_sets`, `gw.app_all_sets`,
+  `gg:external = "device"`): działa w przeglądarce albo na telefonie, a API przyjmuje pusty
+  trening; kolekcja to sprawdza.
+- Okna porzuconego treningu: potrzebuje dwóch godzin na prawdziwym zegarze; na serwerze to
+  zwykłe zakończenie.
+- `GET /api/workouts/{id}/next-from-plan` i `DELETE /api/workouts/active` nie są narysowane:
+  żaden klient ich nie woła. Kolekcja testuje je bez id z diagramu (foldery „PWA: trening z
+  planu” i „PWA: powrót do trwającego treningu”).
+- Działania bez sieci i mechaniki pusha (powtórki, nadpisane zmiany): [proces
+  synchronizacji](../sync/process.md).
+
+## Otwarte pytania
+
+- Zmiana daty zakończonego treningu nie przelicza jego statystyk: `lastWeight`,
+  `lastWorkoutDate` i `maxWeightDate` są nieaktualne do następnego przeliczenia (widziane na
+  stacku e2e). Czy zmiana daty powinna przeliczać?
+- Czy serwer powinien odmawiać zakończenia pustego treningu, tak jak oba klienty?
+
+## ADR-y
+
+[005](../../adr/005-stats-rebuild.md) (pełne przeliczanie statystyk),
+[006](../../adr/006-two-clients-one-backend.md) (dwa klienty, jeden backend),
+[010](../../adr/010-business-processes-bpmn-and-postman.md) (ten folder).

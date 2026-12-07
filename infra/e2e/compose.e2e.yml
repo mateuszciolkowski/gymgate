@@ -1,0 +1,52 @@
+# The stack `make e2e` runs the Postman collections of docs/processes/ against (ADR 010). Its own
+# compose project, `gymgate-e2e`:
+#
+#   docker compose -p gymgate-e2e -f infra/e2e/compose.e2e.yml ...
+#
+# The project name gives it its own network and its own volume, so nothing here can reach the
+# local dev database (port 5433) or production. Only postgres and the api run; no .env is read:
+# every setting is listed here.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: 'no'
+    environment:
+      POSTGRES_DB: gymgate_e2e
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d gymgate_e2e']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    # Not published: only the api talks to it, over the project network.
+
+  api:
+    build: ../../backend
+    restart: 'no'
+    # The image's start:prod migrates and starts; `make e2e-up` seeds afterwards.
+    command: ['npm', 'run', 'start:prod']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/gymgate_e2e
+      DIRECT_URL: postgresql://postgres:postgres@postgres:5432/gymgate_e2e
+      PORT: '3000'
+      # A fixed value of this throwaway stack, never a real secret.
+      JWT_SECRET: e2e-stack-only-not-a-real-secret-0000
+      # No RESEND_API_KEY outside production: a mail goes to the api's log, never out
+      # (backend/src/common/mailer.ts). Not `test`: that would also switch the rate limits off.
+      NODE_ENV: development
+      RESEND_API_KEY: ''
+      APP_URL: http://localhost:5173
+    # `up --wait` returns when GET /health/db answers, or fails after 60 s.
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:3000/health/db').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    # For Postman on the host; Newman uses http://api:3000 on the project network.
+    ports:
+      - '127.0.0.1:${E2E_API_PORT:-13000}:3000'

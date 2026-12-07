@@ -1,0 +1,52 @@
+# Source of diagrams/pl/stage-start.* and diagrams/en/stage-start.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "Start treningu i plan", en = "Starting a workout and the plan" }
+
+lanes = [
+  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 3 },
+  { id = "lane.app", name = { pl = "Użytkownik (aplikacja)", en = "User (app)" }, rows = 2 },
+  { id = "lane.system", name = { pl = "System (automatycznie)", en = "System (automatic)" }, rows = 1 },
+]
+
+nodes = [
+  # the PWA
+  { id = "start.workout", kind = "start", label = { pl = "Chcesz trenować", en = "You want to train" }, lane = "lane.pwa", col = 0 },
+  { id = "gw.active_draft", kind = "gateway", label = { pl = "Trening już trwa?", en = "A workout in progress?" }, lane = "lane.pwa", col = 1 },
+  { id = "workout.start", kind = "task", label = { pl = "Zacznij trening: pusty albo z planu", en = "Start a workout: empty or from a plan" }, lane = "lane.pwa", col = 2, endpoint = "POST /api/workouts" },
+  { id = "workout.resume", kind = "task", label = { pl = "Wróć do trwającego treningu", en = "Go back to the workout in progress" }, lane = "lane.pwa", col = 2, row = 1, endpoint = "GET /api/workouts/active" },
+  { id = "status.draft", kind = "status", label = { pl = "W trakcie", en = "In progress" }, lane = "lane.pwa", col = 3, row = 1 },
+  { id = "gw.plan", kind = "gateway", label = { pl = "Trening z planu?", en = "From a plan?" }, lane = "lane.pwa", col = 4, row = 1 },
+  { id = "workout.add_exercise", kind = "task", label = { pl = "Dodaj ćwiczenie z katalogu", en = "Add an exercise from the catalogue" }, lane = "lane.pwa", col = 5, row = 1, endpoint = "POST /api/workouts/{workoutId}/exercises" },
+  { id = "gw.take_suggestion", kind = "gateway", label = { pl = "Robisz podpowiedziane?", en = "Do the suggested one?" }, lane = "lane.pwa", col = 5, row = 2 },
+  { id = "workout.skip_plan_exercise", kind = "task", label = { pl = "Pomiń ćwiczenie planu", en = "Skip the plan exercise" }, lane = "lane.pwa", col = 6, row = 2, endpoint = "POST /api/workouts/{id}/skip-plan-exercise" },
+  # the app
+  { id = "app.workout.start", kind = "task", label = { pl = "Zacznij trening: pusty albo z planu", en = "Start a workout: empty or from a plan" }, lane = "lane.app", col = 3, endpoint = "POST /api/sync/push", op = "workout.create" },
+  { id = "gw.app_plan", kind = "gateway", label = { pl = "Trening z planu?", en = "From a plan?" }, lane = "lane.app", col = 4 },
+  { id = "app.workout.add_exercise", kind = "task", label = { pl = "Dodaj ćwiczenie z katalogu", en = "Add an exercise from the catalogue" }, lane = "lane.app", col = 5, endpoint = "POST /api/sync/push", op = "item.add" },
+  { id = "gw.app_take_suggestion", kind = "gateway", label = { pl = "Robisz podpowiedziane?", en = "Do the suggested one?" }, lane = "lane.app", col = 5, row = 1 },
+  { id = "app.workout.skip_plan_exercise", kind = "task", label = { pl = "Pomiń ćwiczenie planu", en = "Skip the plan exercise" }, lane = "lane.app", col = 6, row = 1, endpoint = "POST /api/sync/push", op = "workout.skipPlanExercise" },
+  # the system
+  { id = "system.previous_note", kind = "task", label = { pl = "Pokaż notatkę z poprzedniego razu", en = "Show the note from last time" }, lane = "lane.system", col = 7, job = "backend/src/modules/workout/workout.repository.ts:addExerciseToWorkoutWithPendingNote" },
+]
+
+flows = [
+  { from = "start.workout", to = "gw.active_draft" },
+  { id = "flow.active_draft.no", from = "gw.active_draft", to = "workout.start", label = { pl = "nie", en = "no" } },
+  { id = "flow.active_draft.yes", from = "gw.active_draft", to = "workout.resume", label = { pl = "tak", en = "yes" } },
+  { from = "workout.start", to = "status.draft" },
+  { from = "workout.resume", to = "status.draft" },
+  { from = "status.draft", to = "gw.plan" },
+  { id = "flow.plan.no", from = "gw.plan", to = "workout.add_exercise", label = { pl = "nie", en = "no" } },
+  { id = "flow.plan.yes", from = "gw.plan", to = "gw.take_suggestion", label = { pl = "tak", en = "yes" } },
+  { id = "flow.take_suggestion.yes", from = "gw.take_suggestion", to = "workout.add_exercise", label = { pl = "tak", en = "yes" } },
+  { id = "flow.take_suggestion.no", from = "gw.take_suggestion", to = "workout.skip_plan_exercise", label = { pl = "nie", en = "no" } },
+  { from = "workout.skip_plan_exercise", to = "gw.take_suggestion", bend = "down" },
+  { from = "app.workout.start", to = "status.draft" },
+  { from = "app.workout.start", to = "gw.app_plan" },
+  { id = "flow.app_plan.no", from = "gw.app_plan", to = "app.workout.add_exercise", label = { pl = "nie", en = "no" } },
+  { id = "flow.app_plan.yes", from = "gw.app_plan", to = "gw.app_take_suggestion", label = { pl = "tak", en = "yes" } },
+  { id = "flow.app_take_suggestion.yes", from = "gw.app_take_suggestion", to = "app.workout.add_exercise", label = { pl = "tak", en = "yes" } },
+  { id = "flow.app_take_suggestion.no", from = "gw.app_take_suggestion", to = "app.workout.skip_plan_exercise", label = { pl = "nie", en = "no" } },
+  { from = "app.workout.skip_plan_exercise", to = "gw.app_take_suggestion", bend = "down" },
+  { from = "app.workout.add_exercise", to = "system.previous_note" },
+]

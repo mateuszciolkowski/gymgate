@@ -14,6 +14,7 @@ Status: existing code — run `/mc-groundkeeper:audit`; reports land in docs/aud
 - `make hooks-install` — install the git hooks
 - `make docs-check` — bilingual docs: the Polish half mirrors the English one
 - `make agent-help` — list the agent-layer targets
+- `make processes-build`, `make processes-check`, `make e2e-up` / `make e2e PROCESS=<id>` / `make e2e-down` — business processes (`docs/processes/`, ADR 010)
 
 ## Conventions
 
@@ -32,6 +33,7 @@ Status: existing code — run `/mc-groundkeeper:audit`; reports land in docs/aud
 - Backend contract changes are additive and backward compatible, and migrations never drop or rename what either client reads: installed app builds cannot be force-updated.
 - Every write path reaches the sync log. A new synced table or column needs the trigger, `GET /api/sync/pull` support, a `POST /api/sync/push` operation when the app writes it, and the local schema in `mobile/src/db/`.
 - Before any migration, database reset, destructive seed or bulk data change, run `npm run --prefix backend backup:sql` and check that the new file is in `backend/backups/`.
+- A change to a file under `code:` of `docs/processes/*/process.md` updates that process (description, diagrams, collection) in the same change; skill `processes`.
 - Logic that exists in both clients gets a fixture in `shared/parity/*.json`: change the fixture first, then make both suites pass.
 - After an API change, update the module's `API.md` and `docs/api/openapi.yaml`, and `other/GymGate_API.postman_collection.json` when the contract or the test flow changed.
 - Comments and identifiers are English; user-facing strings are Polish and are not translated.

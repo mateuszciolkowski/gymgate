@@ -1,0 +1,43 @@
+# Source of diagrams/pl/stage-after.* and diagrams/en/stage-after.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "Po treningu: poprawki i usunięcie", en = "After the workout: corrections and deletion" }
+
+lanes = [
+  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 2 },
+  { id = "lane.app", name = { pl = "Użytkownik (aplikacja)", en = "User (app)" }, rows = 2 },
+  { id = "lane.system", name = { pl = "System (automatycznie)", en = "System (automatic)" }, rows = 1 },
+]
+
+nodes = [
+  # the PWA
+  { id = "status.completed", kind = "status", label = { pl = "Zakończony", en = "Finished" }, lane = "lane.pwa", col = 0 },
+  { id = "gw.delete_done", kind = "gateway", label = { pl = "Usuwasz cały trening?", en = "Delete the whole workout?" }, lane = "lane.pwa", col = 4 },
+  { id = "workout.edit", kind = "task", label = { pl = "Popraw nazwę, datę albo czas trwania", en = "Correct the name, date or duration" }, lane = "lane.pwa", col = 5, endpoint = "PATCH /api/workouts/{id}" },
+  { id = "workout.edit_set", kind = "task", label = { pl = "Popraw serię: ciężar albo powtórzenia", en = "Correct the set: weight or reps" }, lane = "lane.pwa", col = 6, endpoint = "PATCH /api/workouts/sets/{setId}" },
+  { id = "workout.delete", kind = "task", label = { pl = "Usuń trening", en = "Delete the workout" }, lane = "lane.pwa", col = 4, row = 1, endpoint = "DELETE /api/workouts/{id}" },
+  { id = "end.deleted", kind = "end", label = { pl = "Trening usunięty", en = "Workout deleted" }, lane = "lane.pwa", col = 5, row = 1 },
+  { id = "note.delete_recounts", kind = "annotation", for = "workout.delete", label = { pl = "Usunięcie też przelicza rekordy i statystyki jego ćwiczeń, w obu klientach.", en = "Deleting also recounts the records and stats of its exercises, in both clients." }, lane = "lane.pwa", col = 2, row = 1, span = 2 },
+  # the app
+  { id = "gw.app_delete_done", kind = "gateway", label = { pl = "Usuwasz cały trening?", en = "Delete the whole workout?" }, lane = "lane.app", col = 1 },
+  { id = "app.workout.edit", kind = "task", label = { pl = "Popraw nazwę, datę albo czas trwania", en = "Correct the name, date or duration" }, lane = "lane.app", col = 2, endpoint = "POST /api/sync/push", op = "workout.update" },
+  { id = "app.workout.edit_set", kind = "task", label = { pl = "Popraw serię: ciężar albo powtórzenia", en = "Correct the set: weight or reps" }, lane = "lane.app", col = 3, endpoint = "POST /api/sync/push", op = "set.update" },
+  { id = "app.workout.delete", kind = "task", label = { pl = "Usuń trening", en = "Delete the workout" }, lane = "lane.app", col = 1, row = 1, endpoint = "POST /api/sync/push", op = "workout.delete" },
+  { id = "end.app_deleted", kind = "end", label = { pl = "Trening usunięty", en = "Workout deleted" }, lane = "lane.app", col = 2, row = 1 },
+  # the system
+  { id = "system.rebuild_after_change", kind = "task", label = { pl = "Przelicz rekordy i statystyki ćwiczenia", en = "Recount the exercise's records and stats" }, lane = "lane.system", col = 3, job = "backend/src/modules/workout/workout.service.ts:rebuildExerciseStatsFromCompletedWorkouts" },
+]
+
+flows = [
+  { from = "status.completed", to = "gw.delete_done" },
+  { id = "flow.delete_done.no", from = "gw.delete_done", to = "workout.edit", label = { pl = "nie", en = "no" } },
+  { id = "flow.delete_done.yes", from = "gw.delete_done", to = "workout.delete", label = { pl = "tak", en = "yes" } },
+  { from = "workout.edit", to = "workout.edit_set" },
+  { from = "workout.edit_set", to = "system.rebuild_after_change", bend = "vh" },
+  { from = "workout.delete", to = "end.deleted" },
+  { from = "status.completed", to = "gw.app_delete_done", bend = "vh" },
+  { id = "flow.app_delete_done.no", from = "gw.app_delete_done", to = "app.workout.edit", label = { pl = "nie", en = "no" } },
+  { id = "flow.app_delete_done.yes", from = "gw.app_delete_done", to = "app.workout.delete", label = { pl = "tak", en = "yes" } },
+  { from = "app.workout.edit", to = "app.workout.edit_set" },
+  { from = "app.workout.edit_set", to = "system.rebuild_after_change" },
+  { from = "app.workout.delete", to = "end.app_deleted" },
+]
