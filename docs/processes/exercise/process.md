@@ -1,0 +1,318 @@
+---
+id: exercise
+diagrams:
+  - overview
+collection: exercise.postman_collection.json
+code:
+  - backend/src/modules/exercise/exercise.routes.ts
+  - backend/src/modules/exercise/exercise.controller.ts
+  - backend/src/modules/exercise/exercise.service.ts
+  - backend/src/modules/exercise/exercise.repository.ts
+  - backend/src/modules/exercise/exercise.schema.ts
+  - backend/src/common/photoOrder.ts
+  - backend/src/modules/sync/sync.schema.ts
+  - backend/src/modules/sync/sync.service.ts
+  - backend/src/modules/sync/sync.pull.repository.ts
+  - frontend/src/contexts/data/useExerciseActions.ts
+  - frontend/src/features/exercises/components/ExercisesScreen.tsx
+  - frontend/src/features/exercises/components/ExerciseList.tsx
+  - frontend/src/features/exercises/components/AddExerciseScreen.tsx
+  - frontend/src/features/exercises/components/EditExerciseScreen.tsx
+  - frontend/src/features/exercises/components/ExercisePhotoButton.tsx
+  - mobile/src/db/repositories/exercises.ts
+  - mobile/src/domain/validation.ts
+  - mobile/src/features/exercises/ExercisesScreen.tsx
+  - mobile/src/features/exercises/ExerciseList.tsx
+  - mobile/src/features/exercises/ExerciseFormScreen.tsx
+  - mobile/src/features/workouts/ExercisePhotoButton.tsx
+---
+
+# Exercise catalogue
+
+## How it works, step by step
+
+Picture: [`overview.svg`](diagrams/en/overview.svg) (Polish: [`pl`](diagrams/pl/overview.svg)).
+The catalogue is the list of exercises a user can put into a workout or a plan. It holds two
+kinds: **global** exercises, which come with GymGate and everyone sees, and the user's **own**
+exercises, which only their author sees.
+
+1. **Browsing.** The user opens the catalogue and sees the global exercises and their own,
+   newest first. They search by name and filter by muscle group, by "only mine", "only with a
+   photo" and "only performed". In the PWA the list comes from the server; the app keeps the
+   catalogue on the phone (downloaded with the sync) and browses it without a network.
+2. **Picking.** If the exercise is there, the user picks it into a workout or a plan (those are
+   the workout and plan processes).
+3. **Adding.** If it is missing, the user adds their own: a name and at least one muscle group,
+   a description if they want. Only an administrator can add a global exercise.
+4. **Editing.** The author can change the name, the muscle groups and the description of their
+   own exercise. A global exercise is only browsed; an administrator changes it.
+5. **Deleting.** The author can delete their own exercise after a confirmation. It disappears
+   with everything that uses it: its entries in workouts (with their sets), in plans, its
+   statistics and its pending note. The app's confirmation says how many workouts and plans
+   it takes with it.
+6. **Photos.** Some exercises have photos of the movement (start, middle, end). A photo button
+   on the exercise shows them in that order. Users do not add photos in either client.
+
+The app does steps 3–5 on the phone at once, offline too; the change reaches the server at the
+next sync, and the other client sees it on its next load.
+
+The rest of this section is the technical description.
+
+## Purpose
+
+An `Exercise` row with `creatorUserId` `null` or `"1"` (the built-in user of the seed) is
+global; any other value is the id of the author, and the exercise is private to them. This
+process is how a user reads the catalogue and how an own exercise is created, changed and
+deleted, through the PWA's REST calls and the app's sync operations, and every refusal on the
+way.
+
+Diagram: `overview` — its source is `diagrams/overview.diagram.toml`, the built `.bpmn` and
+`.svg` are in `diagrams/pl/` and `diagrams/en/` (see `../README.md`). Tests:
+[`e2e/exercise.postman_collection.json`](e2e/exercise.postman_collection.json).
+
+## Actors
+
+| Lane | Who | How |
+|---|---|---|
+| User (PWA) | any logged-in user; an administrator has more rights, see the rules | REST: `GET /api/exercises`, `POST /api/exercises`, `PATCH /api/exercises/{id}`, `DELETE /api/exercises/{id}` |
+| User (app) | the same accounts | reads with `GET /api/sync/pull`, writes with `POST /api/sync/push` and the operations `exercise.create`, `exercise.update`, `exercise.delete` |
+
+There is no automatic step of the system in this process: the sync log and the cascades of a
+deletion are done by the database itself (see side effects).
+
+## Triggers
+
+- The PWA loads the whole catalogue with `GET /api/exercises` at start and filters it in the
+  browser; the filters of the endpoint (`muscleGroup`, `name`) are not used by either client.
+- The app gets the catalogue in the first page of a snapshot pull and its changes in every
+  incremental pull, and filters it locally.
+- `GET /api/exercises/{id}` exists, but neither client calls it; it is not in the diagram.
+- The PWA writes at once when online; offline it keeps the change in its queue and sends the
+  same REST call later. The app writes to its local database and outbox and pushes later.
+
+## Rules
+
+### Who sees and who changes what
+
+| Exercise | Sees it | Changes and deletes it |
+|---|---|---|
+| global (`creatorUserId` `null` or `"1"`) | everyone | an administrator only |
+| own | its author (and an administrator) | its author or an administrator |
+
+`GET /api/exercises` lists the global exercises and the caller's own, newest first, with
+`count`; an administrator also gets only these, not other users' private ones.
+`GET /api/exercises/{id}` answers another user's private exercise with 404 `Exercise not found`, as if
+it did not exist; for an administrator it answers any exercise. The `creator` of an exercise
+carries the id and the name only, never the e-mail or the password hash.
+
+### Refusals of the REST endpoints (PWA)
+
+| HTTP | Error | When |
+|---|---|---|
+| 401 | `Brak tokenu autoryzacji` | no token |
+| 400 | `Validation failed` (with `details`) | `name` empty or longer than 200 characters, `muscleGroups` empty or with an unknown group, an id that is not a UUID, an unknown `muscleGroup` filter |
+| 403 | `Brak uprawnień do tworzenia globalnych ćwiczeń` | `isGlobal: true` from a user who is not an administrator |
+| 404 | `Exercise not found` | the id does not exist (also for `PATCH` and `DELETE`), or `GET` of another user's private exercise |
+| 403 | `Unauthorized: You can only edit your own exercises` | `PATCH` of a global or another user's exercise |
+| 403 | `Unauthorized: You can only delete your own exercises` | `DELETE` of a global or another user's exercise |
+
+Unknown body fields are dropped. `PATCH` changes only the fields it is given.
+
+### The app's operations
+
+Every operation gets its own result in the push response; a refusal does not stop the others,
+and the same `opId` sent again gets the stored answer (`applied` comes back as `duplicate`).
+
+| Operation | Result |
+|---|---|
+| `exercise.create` | `applied`; the same `id` already existing and owned by the user is `applied` again (idempotent); someone else's `id` → `rejected` `forbidden`; `isGlobal` from a non-administrator → `rejected` `forbidden` with `Brak uprawnień do tworzenia globalnych ćwiczeń`; bad fields → `rejected` `validation` |
+| `exercise.update` | missing → `rejected` `not_found` (`Exercise not found`); global or someone else's → `rejected` `forbidden` (`Unauthorized: You can only edit your own exercises`) with the current state; `at` older than the record's last change → `superseded` with the current state; otherwise `applied` |
+| `exercise.delete` | missing → `applied` (already gone); global or someone else's → `rejected` `forbidden` (`Unauthorized: You can only delete your own exercises`); otherwise `applied`, with the same cascade as `DELETE` |
+
+The app checks the same rules on the phone before it writes (`mobile/src/domain/validation.ts`,
+`mobile/src/db/repositories/exercises.ts`), with Polish messages of its own; the server's check
+is the one that counts.
+
+### Photos
+
+Photos are `ExercisePhoto` rows with a `photoStage` (`START`, `MIDDLE`, `END`); every read
+returns them in that order (`backend/src/common/photoOrder.ts`). The files are served from
+`/uploads/`. The owner adds photos to the global exercises directly in the database with a
+script, outside both clients. `POST /api/exercises` also accepts `photos`, from any user, but
+neither client sends them (see open questions).
+
+## Side effects
+
+- **Sync log:** a trigger on the exercise table and on the photo table writes a change to
+  `sync_changes` for every insert, update and delete — for everyone when the exercise is
+  global, only for its author otherwise. The PWA's REST writes and the app's push reach the
+  log the same way, so the app learns about a change made in the PWA on its next pull, and a
+  deleted exercise comes to it in `deletes`.
+- **Deletion cascades** in the database: workout items with their sets, plan items, the user
+  statistics of the exercise and pending notes go with it.
+
+## What the e2e tests do not cover
+
+- **The administrator's rights** (global exercises, other users' exercises): the e2e stack has
+  no administrator, and no API makes one. The rules are in the tables above.
+- **Offline work**: the PWA's queue and the app's outbox are client code; the tests send the
+  same requests the clients send when they are online again.
+- **Photo files**: the tests check the order of photo rows, not the files under `/uploads/`.
+
+## Open questions
+
+- `POST /api/exercises` takes `photos` with any URL from any user, though no client sends
+  them and only the owner adds photos. Is that intended? Not changed here.
+- A `PATCH` or `DELETE` of another user's private exercise answers 403, while a `GET` of it
+  answers 404: the first two reveal that the id exists.
+
+## ADRs
+
+[006](../../adr/006-two-clients-one-backend.md) (two clients on one backend),
+[010](../../adr/010-business-processes-bpmn-and-postman.md) (this folder).
+
+<!-- PL -->
+
+# Katalog ćwiczeń
+
+## Jak to działa, krok po kroku
+
+Obraz: [`overview.svg`](diagrams/en/overview.svg) (po polsku: [`pl`](diagrams/pl/overview.svg)).
+Katalog to lista ćwiczeń, które użytkownik może wstawić do treningu albo planu. Ma dwa
+rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy, oraz **własne**
+ćwiczenia użytkownika, które widzi tylko ich autor.
+
+1. **Przeglądanie.** Użytkownik otwiera katalog i widzi ćwiczenia globalne i swoje, od
+   najnowszych. Szuka po nazwie i filtruje po partii mięśni, po „tylko moje”, „tylko ze
+   zdjęciem” i „tylko wykonane”. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
+   na telefonie (pobrany synchronizacją) i przegląda go bez sieci.
+2. **Wybór.** Jeśli ćwiczenie jest, użytkownik wybiera je do treningu albo planu (to procesy
+   treningu i planów).
+3. **Dodanie.** Jeśli go brakuje, użytkownik dodaje własne: nazwę i co najmniej jedną partię
+   mięśni, opis jeśli chce. Ćwiczenie globalne może dodać tylko administrator.
+4. **Poprawka.** Autor może zmienić nazwę, partie mięśni i opis swojego ćwiczenia. Ćwiczenie
+   globalne tylko się przegląda; zmienia je administrator.
+5. **Usunięcie.** Autor może usunąć swoje ćwiczenie po potwierdzeniu. Znika razem ze
+   wszystkim, co go używa: z pozycjami w treningach (z ich seriami), w planach, ze
+   statystykami i z notatką oczekującą. Potwierdzenie w aplikacji mówi, ile treningów i
+   planów zabiera ze sobą.
+6. **Zdjęcia.** Część ćwiczeń ma zdjęcia ruchu (start, środek, koniec). Przycisk zdjęcia przy
+   ćwiczeniu pokazuje je w tej kolejności. Użytkownicy nie dodają zdjęć w żadnym kliencie.
+
+Aplikacja robi kroki 3–5 od razu na telefonie, także offline; zmiana trafia na serwer przy
+najbliższej synchronizacji, a drugi klient widzi ją przy następnym wczytaniu.
+
+Reszta tej sekcji to opis techniczny.
+
+## Cel
+
+Wiersz `Exercise` z `creatorUserId` równym `null` albo `"1"` (wbudowany użytkownik seeda) jest
+globalny; każda inna wartość to id autora, a ćwiczenie jest jego prywatne. Ten proces to
+sposób, w jaki użytkownik czyta katalog i w jaki własne ćwiczenie powstaje, zmienia się i jest
+usuwane, przez wywołania REST w PWA i operacje synchronizacji w aplikacji, oraz każda odmowa po
+drodze.
+
+Diagram: `overview` — jego źródło to `diagrams/overview.diagram.toml`, zbudowane `.bpmn` i
+`.svg` są w `diagrams/pl/` i `diagrams/en/` (zobacz `../README.md`). Testy:
+[`e2e/exercise.postman_collection.json`](e2e/exercise.postman_collection.json).
+
+## Aktorzy
+
+| Tor | Kto | Jak |
+|---|---|---|
+| Użytkownik (PWA) | każdy zalogowany użytkownik; administrator ma więcej praw, zobacz reguły | REST: `GET /api/exercises`, `POST /api/exercises`, `PATCH /api/exercises/{id}`, `DELETE /api/exercises/{id}` |
+| Użytkownik (aplikacja) | te same konta | czyta przez `GET /api/sync/pull`, zapisuje przez `POST /api/sync/push` i operacje `exercise.create`, `exercise.update`, `exercise.delete` |
+
+W tym procesie nie ma automatycznego kroku systemu: log synchronizacji i kaskady usunięcia
+robi sama baza danych (zobacz skutki uboczne).
+
+## Wyzwalacze
+
+- PWA wczytuje cały katalog przez `GET /api/exercises` na starcie i filtruje go w
+  przeglądarce; filtrów endpointu (`muscleGroup`, `name`) nie używa żaden klient.
+- Aplikacja dostaje katalog w pierwszej stronie pobrania snapshotu, a jego zmiany w każdym
+  pobraniu przyrostowym, i filtruje go lokalnie.
+- `GET /api/exercises/{id}` istnieje, ale żaden klient go nie woła; nie ma go na diagramie.
+- PWA zapisuje od razu, gdy jest online; offline trzyma zmianę w kolejce i wysyła to samo
+  wywołanie REST później. Aplikacja zapisuje do lokalnej bazy i outboxa i wysyła później.
+
+## Reguły
+
+### Kto co widzi i kto co zmienia
+
+| Ćwiczenie | Widzi je | Zmienia i usuwa je |
+|---|---|---|
+| globalne (`creatorUserId` `null` albo `"1"`) | każdy | tylko administrator |
+| własne | jego autor (i administrator) | jego autor albo administrator |
+
+`GET /api/exercises` zwraca ćwiczenia globalne i własne wołającego, od najnowszych, z
+`count`; administrator też dostaje tylko te, nie prywatne innych użytkowników.
+`GET /api/exercises/{id}` na prywatne ćwiczenie innego użytkownika odpowiada 404 `Exercise not found`,
+jakby nie istniało; administratorowi zwraca każde ćwiczenie. `creator` ćwiczenia niesie tylko
+id i imię z nazwiskiem, nigdy e-maila ani skrótu hasła.
+
+### Odmowy endpointów REST (PWA)
+
+| HTTP | Błąd | Kiedy |
+|---|---|---|
+| 401 | `Brak tokenu autoryzacji` | brak tokenu |
+| 400 | `Validation failed` (z `details`) | `name` puste albo dłuższe niż 200 znaków, `muscleGroups` puste albo z nieznaną partią, id, które nie jest UUID, nieznany filtr `muscleGroup` |
+| 403 | `Brak uprawnień do tworzenia globalnych ćwiczeń` | `isGlobal: true` od użytkownika, który nie jest administratorem |
+| 404 | `Exercise not found` | id nie istnieje (także dla `PATCH` i `DELETE`) albo `GET` prywatnego ćwiczenia innego użytkownika |
+| 403 | `Unauthorized: You can only edit your own exercises` | `PATCH` globalnego albo cudzego ćwiczenia |
+| 403 | `Unauthorized: You can only delete your own exercises` | `DELETE` globalnego albo cudzego ćwiczenia |
+
+Nieznane pola ciała są odrzucane. `PATCH` zmienia tylko podane pola.
+
+### Operacje aplikacji
+
+Każda operacja dostaje własny wynik w odpowiedzi pusha; odmowa nie zatrzymuje pozostałych, a
+ten sam `opId` wysłany ponownie dostaje zapisaną odpowiedź (`applied` wraca jako `duplicate`).
+
+| Operacja | Wynik |
+|---|---|
+| `exercise.create` | `applied`; to samo `id`, które już istnieje i należy do użytkownika, to znowu `applied` (idempotentne); cudze `id` → `rejected` `forbidden`; `isGlobal` od nie-administratora → `rejected` `forbidden` z `Brak uprawnień do tworzenia globalnych ćwiczeń`; złe pola → `rejected` `validation` |
+| `exercise.update` | brak → `rejected` `not_found` (`Exercise not found`); globalne albo cudze → `rejected` `forbidden` (`Unauthorized: You can only edit your own exercises`) z aktualnym stanem; `at` starsze niż ostatnia zmiana rekordu → `superseded` z aktualnym stanem; inaczej `applied` |
+| `exercise.delete` | brak → `applied` (już nie ma); globalne albo cudze → `rejected` `forbidden` (`Unauthorized: You can only delete your own exercises`); inaczej `applied`, z tą samą kaskadą co `DELETE` |
+
+Aplikacja sprawdza te same reguły na telefonie przed zapisem (`mobile/src/domain/validation.ts`,
+`mobile/src/db/repositories/exercises.ts`), z własnymi polskimi komunikatami; liczy się
+sprawdzenie na serwerze.
+
+### Zdjęcia
+
+Zdjęcia to wiersze `ExercisePhoto` z `photoStage` (`START`, `MIDDLE`, `END`); każdy odczyt
+zwraca je w tej kolejności (`backend/src/common/photoOrder.ts`). Pliki są serwowane z
+`/uploads/`. Właściciel dodaje zdjęcia do ćwiczeń globalnych bezpośrednio w bazie skryptem, poza
+oboma klientami. `POST /api/exercises` przyjmuje też `photos`, od każdego użytkownika, ale
+żaden klient ich nie wysyła (zobacz otwarte pytania).
+
+## Skutki uboczne
+
+- **Log synchronizacji:** trigger na tabeli ćwiczeń i na tabeli zdjęć zapisuje zmianę do
+  `sync_changes` przy każdym wstawieniu, zmianie i usunięciu — dla wszystkich, gdy ćwiczenie
+  jest globalne, w przeciwnym razie tylko dla autora. Zapisy REST z PWA i push aplikacji
+  trafiają do logu tak samo, więc aplikacja dowiaduje się o zmianie zrobionej w PWA przy
+  następnym pobraniu, a usunięte ćwiczenie przychodzi do niej w `deletes`.
+- **Kaskady usunięcia** w bazie: pozycje treningów z seriami, pozycje planów, statystyki
+  użytkownika dla ćwiczenia i notatki oczekujące znikają razem z nim.
+
+## Czego testy e2e nie pokrywają
+
+- **Prawa administratora** (ćwiczenia globalne, cudze ćwiczenia): stack e2e nie ma
+  administratora i żadne API go nie tworzy. Reguły są w tabelach powyżej.
+- **Praca offline**: kolejka PWA i outbox aplikacji to kod klientów; testy wysyłają te same
+  requesty, które klienty wysyłają po powrocie do sieci.
+- **Pliki zdjęć**: testy sprawdzają kolejność wierszy zdjęć, nie pliki pod `/uploads/`.
+
+## Otwarte pytania
+
+- `POST /api/exercises` przyjmuje `photos` z dowolnym URL od każdego użytkownika, choć żaden
+  klient ich nie wysyła, a zdjęcia dodaje tylko właściciel. Czy tak ma być? Bez zmian tutaj.
+- `PATCH` albo `DELETE` prywatnego ćwiczenia innego użytkownika odpowiada 403, a `GET` tego
+  samego 404: dwa pierwsze zdradzają, że id istnieje.
+
+## ADR-y
+
+[006](../../adr/006-two-clients-one-backend.md) (dwa klienty na jednym backendzie),
+[010](../../adr/010-business-processes-bpmn-and-postman.md) (ten folder).
