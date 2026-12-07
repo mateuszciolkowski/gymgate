@@ -1,3 +1,10 @@
+---
+paths: [frontend/src/utils/localStore.ts, frontend/src/utils/syncManager.ts, frontend/src/contexts/data/**]
+owner: @mateuszciolkowski
+status: accepted
+date: 2024
+---
+
 # ADR-003 – Offline-first with IndexedDB
 
 **Status:** Accepted  

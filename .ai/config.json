@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "paths": {
+    "agents": "AGENTS.md",
+    "architecture": "docs/ARCHITECTURE.md",
+    "decisions": "docs/adr",
+    "lessons": "docs/lessons",
+    "areas": "docs/areas",
+    "skills": ".ai/skills",
+    "knowledgeIndex": ".ai/knowledge-index.txt"
+  },
+  "oversight": {
+    "remote": "ask",
+    "manualTest": true
+  },
+  "review": {
+    "lenses": []
+  },
+  "readingOrder": [
+    "AGENTS.md",
+    "docs/ARCHITECTURE.md",
+    "docs/adr/README.md",
+    "docs/open-questions.md"
+  ]
+}
