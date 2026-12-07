@@ -1,0 +1,13 @@
+# The agent layer (entry points, agent tooling, knowledge, CI) needs an owner's review.
+/AGENTS.md @mateuszciolkowski
+**/AGENTS.md @mateuszciolkowski
+/CLAUDE.md @mateuszciolkowski
+**/CLAUDE.md @mateuszciolkowski
+/.claude/ @mateuszciolkowski
+/.ai/ @mateuszciolkowski
+/.agents/ @mateuszciolkowski
+/docs/adr/ @mateuszciolkowski
+/docs/lessons/ @mateuszciolkowski
+/docs/areas/ @mateuszciolkowski
+/docs/open-questions.md @mateuszciolkowski
+/.github/ @mateuszciolkowski

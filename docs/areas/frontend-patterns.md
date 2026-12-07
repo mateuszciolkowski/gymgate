@@ -1,0 +1,83 @@
+---
+paths: [frontend/src/**]
+owner: @mateuszciolkowski
+---
+
+# Frontend (PWA): store, optimistic updates, offline
+
+## How it works
+
+Stack: React 19 · Vite 7 · TypeScript · Tailwind CSS 4 · Context API (no Redux/Zustand) · IndexedDB for offline · `@dnd-kit` for drag-and-drop · Vitest (unit) + Playwright (e2e). Path alias `@/` → `src/`.
+
+- **Single global store.** `DataContext` holds `workouts[]`, `exercises[]`, `stats[]`, `plans[]`, `activeWorkoutId`. Nothing else is global. `stats[]` contains `ExerciseUserStats` per exercise; `lastWeight` and `lastReps` come from the last completed workout for that exercise.
+- **Optimistic update.** Every mutation: (1) update UI + IndexedDB immediately, (2) fire the API call, (3) on network error queue it in `pendingSync`, (4) on server error roll back. `SyncManager` replays the queue on reconnect.
+- **Temp IDs.** Offline-created entities get a `temp_*` id; `idMappingRef` / `SyncManager` remap them to real server IDs after a successful response.
+- **Refs mirror state.** Action callbacks read from `*Ref.current` (not state) to stay dependency-free and read values synchronously.
+- **SPA router without a library.** `useNavigation` + `useState<Screen>` (screens: trainings, workout-detail, exercises, add/edit-exercise, stats, stats-exercise-detail, menu).
+
+Add-exercise-to-workout flow:
+
+1. The UI calls `addExerciseToWorkout(workoutId, exerciseId)` from DataContext.
+2. Optimistic update: a `WorkoutItem` with a temp ID and empty `sets: []`.
+3. `WorkoutItemCard` auto-opens a `draftSet` pre-filled with `ExerciseUserStats.lastWeight/lastReps`; no set is persisted until the user confirms.
+4. `POST /api/workouts/:workoutId/exercises`; the backend returns the item with empty `sets: []` (no default set).
+5. The temp item ID is remapped to the real ID from the response.
+
+Workout plans:
+
+- Three visibility tabs: `mine` (own), `builtin` (`creatorUserId=null`), `community` (public plans of other users).
+- Creating a workout from a plan: the user selects a plan in `WorkoutFormModal`; the dropdown shows favorites + built-in, favorites first with a "Ulubione" badge. `workoutPlanId` goes in the `POST /api/workouts` body. The workout starts empty: `workoutPlanId` is a live reference, not a snapshot.
+- Plan suggestion in `WorkoutDetailScreen` (DRAFT only): `nextFromPlan` is computed on the frontend from `DataContext.plans`, with no extra API call: `plan.items.sort(orderInPlan).filter(!added && !skipped).first()`. UI: amber button `[+ <exercise name>] [⏭]`; `⏭` calls `skipPlanExercise(workoutId, exerciseId)`. When all exercises are added or skipped, a "Plan completed" indicator shows. The manual `ExerciseSelectionModal` works in parallel.
+- `skipPlanExercise` is optimistic: it updates `workout.skippedPlanExerciseIds` locally + IndexedDB, then `POST /api/workouts/:id/skip-plan-exercise`, and rolls back on API failure.
+
+## Fragile spots
+
+- **Plan CRUD is online-only:** `createPlan`, `updatePlan`, `deletePlan`, `duplicatePlan` throw immediately offline. `skipPlanExercise` and the plan suggestion work fully offline.
+- **Known lint debt:** the React Compiler rules (`react-hooks/set-state-in-effect`, `refs`, `purity`, `immutability`, `preserve-manual-memoization`) are set to `warn` in `eslint.config.js` because existing code (setState in effects, refs mirrored during render) trips them. CI fails on lint errors only.
+- Add new global state only inside `contexts/data`; keep feature UI in `features/`, shared UI in `components/`.
+- User-facing strings are Polish (UI text, `alert()`, user-facing errors); comments and identifiers are English. Do not translate.
+- The native app has the same logic in `mobile/src/domain/`: see `docs/areas/two-clients.md`.
+
+## Where to look
+
+```
+frontend/src/
+  main.tsx / App.tsx        – bootstrap + top-level providers
+  contexts/
+    AuthContext.tsx         – login/register/logout, JWT token in localStorage, offline fallback
+    data/                   – the only global data store, split into domain hooks:
+      DataContext.tsx           – provider composing the hooks below
+      useDataStore.ts           – state, refs, shared helpers (temp IDs, sync queue, stats cache)
+      useDataSync.ts            – bootstrap from IndexedDB + SyncManager lifecycle
+      useWorkoutActions.ts      – workout mutations
+      useWorkoutItemActions.ts  – workout item / set mutations
+      useExerciseActions.ts     – exercise mutations
+      usePlanActions.ts         – plan mutations (online-only)
+      hooks.ts                  – useData + selector hooks (useWorkoutData, ...)
+      types.ts                  – DataContextType, WorkoutNotFoundError
+  features/                 – feature-driven UI, each with components/ + barrel index.ts
+    auth/ workouts/ exercises/ plans/ stats/ menu/
+  components/               – shared UI only: ui/ icons/ layouts/ navigation/ app/
+  hooks/                    – useNavigation (custom SPA router), useTheme
+  utils/
+    localStore.ts           – IndexedDB wrapper (stores: workouts, exercises, stats, plans, activeWorkout, pendingSync, metadata)
+    syncManager.ts          – background sync (every 2 min) + offline operation queue + retry (max 3)
+    auth.ts                 – authFetch (auto 401 handling) + getAuthHeaders
+    workoutTimer.ts         – workout duration helper (has unit tests)
+  config/api.ts             – API_BASE (single source; VITE_API_URL, default http://localhost:3000)
+  types/                    – domain types (workout.ts, exercise.ts, ...)
+  constants/                – muscleGroups, etc.
+```
+
+Commands (in `frontend/`):
+
+```bash
+npm run dev          # Vite dev server, port 5173
+npm run typecheck    # tsc -b
+npm run build        # tsc -b && vite build
+npm run lint         # eslint
+npm test             # vitest run
+```
+
+- Offline architecture: `frontend/docs/OFFLINE.md` and `docs/modules/offline-sync.md`.
+- System architecture: `docs/ARCHITECTURE.md`. Deployment: Vercel (`frontend/vercel.json`).

@@ -1,3 +1,10 @@
+---
+paths: [backend/src/modules/auth/**, backend/src/common/middleware/auth.ts, frontend/src/utils/auth.ts, frontend/src/contexts/AuthContext.tsx]
+owner: @mateuszciolkowski
+status: accepted
+date: 2024
+---
+
 # ADR-002 – JWT Bearer Instead of Session Cookies
 
 **Status:** Accepted  

@@ -1,3 +1,10 @@
+---
+paths: [frontend/src/contexts/**]
+owner: @mateuszciolkowski
+status: accepted
+date: 2024
+---
+
 # ADR-004 – Context API Instead of External State Manager
 
 **Status:** Accepted  
