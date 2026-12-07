@@ -140,6 +140,25 @@ localStore    – IndexedDB wrapper (stores: workouts, exercises, stats, plans, 
 
 Navigation is based on a custom `useNavigation` hook and `useState<Screen>` – no React Router. Screens: `trainings`, `workout-detail`, `exercises`, `add-exercise`, `edit-exercise`, `stats`, `stats-exercise-detail`, `menu`.
 
+## Native App Architecture
+
+The native app (`mobile/`, Expo + React Native) is the second production client on the same backend, database and accounts as the PWA. Rules for working on two clients: [`areas/two-clients.md`](./areas/two-clients.md).
+
+```
+Screen ── useAction ──▶ repository ──▶ SQLite (expo-sqlite + Drizzle) + outbox row   (one transaction)
+   ▲                                             │
+   └── useDbQuery (live query) ◀─────────────────┘
+                                   sync engine ── POST /api/sync/push ──▶ backend
+                                               ◀─ GET  /api/sync/pull ───
+```
+
+- Offline-first: screens never call the network; the sync engine pushes the outbox and pulls changes later.
+- Conflict rule: the newer change (`at`) wins per record; older ones come back as `superseded`, permanent failures as `rejected`.
+- On the server, Postgres triggers write `sync_changes` for the synced tables, so writes from the PWA's REST endpoints reach the app too.
+- Domain logic ported from the PWA lives in `mobile/src/domain/`; stats are computed locally (`mobile/src/domain/stats.ts`), while the server rebuilds `ExerciseUserStats`.
+- Sessions: 1 h access token + rotating refresh token (`mobile/src/session/`).
+- Protocol: [`backend/src/modules/sync/API.md`](../backend/src/modules/sync/API.md). Patterns and gotchas: [`areas/mobile-gotchas.md`](./areas/mobile-gotchas.md).
+
 ## Database Schema
 
 ```
@@ -181,13 +200,17 @@ WorkoutPlan (workout_plans)
 WorkoutPlanItem (workout_plan_items)
   id, planId, exerciseId, orderInPlan
   → UNIQUE(planId, exerciseId)
+
+WorkoutPlanVersion
+  read-only snapshot of a plan after each change (history);
+  exercises JSON [{exerciseId, name}]; visible to whoever can edit the plan
 ```
 
 ## Deployment
 
 | Environment | Backend                | Frontend      | Database             |
 | ----------- | ---------------------- | ------------- | -------------------- |
-| Production  | Railway (Nixpacks)     | Vercel        | Supabase PG 16       |
+| Production  | Railway (Nixpacks, `prisma migrate deploy` on merge to `main`) | Vercel (`frontend/vercel.json`) | Supabase PG 16 |
 | Local       | `npm run dev` / Docker | `npm run dev` | Docker PG / Supabase |
 
 ### CORS

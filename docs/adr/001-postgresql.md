@@ -1,3 +1,10 @@
+---
+paths: [backend/prisma/**, backend/src/config/database.ts]
+owner: @mateuszciolkowski
+status: accepted
+date: 2024
+---
+
 # ADR-001 – PostgreSQL as the Database
 
 **Status:** Accepted  

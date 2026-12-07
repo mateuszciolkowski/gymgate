@@ -1,15 +1,61 @@
 {
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr create *)",
+      "Bash(glab mr create *)",
+      "Bash(gh pr merge *)",
+      "Bash(glab mr merge *)",
+      "Bash(gh pr edit * --add-label *)",
+      "Bash(glab mr update * --label *)",
+      "Bash(gh api * -X *)",
+      "Bash(gh api * --method *)",
+      "Bash(gh api * -f *)",
+      "Bash(gh api * -F *)",
+      "Bash(glab api * -X *)",
+      "Bash(glab api * --method *)",
+      "Edit(.ai/config.json)",
+      "Write(.ai/config.json)",
+      "Edit(.ai/blueprint.json)",
+      "Write(.ai/blueprint.json)",
+      "Edit(.github/workflows/**)",
+      "Edit(.gitlab-ci.yml)",
+      "Edit(.gitlab/ci/**)"
+    ],
+    "deny": [
+      "Read(./.env*)",
+      "Read(./secrets/**)",
+      "Read(./**/*.pem)"
+    ]
+  },
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/session-start.sh\"" }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-two-clients.sh",
-            "timeout": 15,
-            "statusMessage": "Checking the two-clients rule"
-          }
+          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/push-guard.sh\"" },
+          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/commit-guard.sh\"" },
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-two-clients.sh", "timeout": 15 }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/knowledge-inject.sh\"" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/stop-check.sh\"" }
         ]
       }
     ]

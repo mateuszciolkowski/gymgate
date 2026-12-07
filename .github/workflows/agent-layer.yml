@@ -1,0 +1,38 @@
+# Agent-layer checks: thin wrappers around make targets and .ai/hooks/*.sh.
+# Generated from .ai/blueprint.json; change the blueprint and regenerate instead of editing.
+# Hardening: plain pull_request trigger (no privileged PR trigger), read-only token, actions pinned by SHA,
+# event data reaches scripts only through env vars.
+name: agent-layer
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+env:
+  BASE: ${{ github.event.pull_request.base.sha }}
+  APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'ratchet-approved') && '--approved' || '' }}
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: make -f .ai/make/agent.mk guard BASE="$BASE"
+      - run: bash .ai/hooks/unicode-guard.sh --range "$BASE" HEAD
+      - run: bash .ai/hooks/oq-check.sh
+
+  commit-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash .ai/hooks/commit-format.sh --range "$BASE" HEAD
+

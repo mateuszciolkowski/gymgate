@@ -1,3 +1,10 @@
+---
+paths: [backend/src/modules/workout/**, mobile/src/domain/stats.ts]
+owner: @mateuszciolkowski
+status: accepted
+date: 2024
+---
+
 # ADR-005 – Full Stats Rebuild Instead of Incremental Updates
 
 **Status:** Accepted  

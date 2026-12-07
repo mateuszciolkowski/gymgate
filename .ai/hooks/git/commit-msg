@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# git commit-msg hook: format, invisible unicode, doc co-change (each when its script is installed).
+d="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -f "$d/commit-format.sh" ]; then
+  bash "$d/commit-format.sh" "$1" || exit $?
+  bash "$d/unicode-guard.sh" --staged || exit $?
+fi
+[ -f "$d/doc-guard.sh" ] || exit 0
+# merges stage everything from the other branch; skip the co-change check there
+git rev-parse -q --verify MERGE_HEAD >/dev/null && exit 0
+bash "$d/doc-guard.sh" --staged --msg-file "$1"
