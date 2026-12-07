@@ -1,0 +1,57 @@
+# users
+
+Purpose: One row is one account. Created by registration in the `auth` module; changed by the account and profile endpoints.
+
+## Columns
+
+- `id` — primary key (UUID).
+- `email` — login e-mail, unique.
+- `password` — bcrypt hash, never the plain password.
+- `firstName` — first name.
+- `lastName` — last name.
+- `phone` — optional phone number.
+- `isAdmin` — administrator flag, default false.
+- `activeWorkoutId` — the user's one workout in progress (`workouts.id`); NULL when there is none.
+- `updatedAt` — when the row was last changed; set by Prisma.
+- `tokenVersion` — bumped on password change or reset; access JWTs carry it as `tv` and older ones are rejected. Default 0.
+- `termsVersion` — version of the terms of service the user accepted; NULL means the account was created before the terms existed.
+- `termsAcceptedAt` — when the terms were accepted; NULL together with `termsVersion`.
+
+## Invariants
+
+- `email` is unique (unique index).
+- One active workout per user: `activeWorkoutId` is unique and becomes NULL when that workout is deleted (`onDelete: SetNull`); completing a workout clears it in application code.
+- Deleting a user deletes everything they own: workouts, exercises, plans, stats, notes, tokens and sync operations (foreign keys with `onDelete: Cascade`).
+- An update is written to `sync_changes` by a trigger; inserts and deletes of users are not.
+- The table has no creation timestamp.
+
+---
+
+<!-- PL -->
+
+# users
+
+Cel: Jeden wiersz to jedno konto. Tworzy je rejestracja w module `auth`; zmieniają je endpointy konta i profilu.
+
+## Kolumny
+
+- `id` — klucz główny (UUID).
+- `email` — e-mail do logowania, unikalny.
+- `password` — skrót bcrypt, nigdy hasło jawne.
+- `firstName` — imię.
+- `lastName` — nazwisko.
+- `phone` — opcjonalny numer telefonu.
+- `isAdmin` — flaga administratora, domyślnie false.
+- `activeWorkoutId` — jedyny trwający trening użytkownika (`workouts.id`); NULL, gdy żadnego nie ma.
+- `updatedAt` — kiedy wiersz został ostatnio zmieniony; ustawia Prisma.
+- `tokenVersion` — zwiększany przy zmianie lub resecie hasła; tokeny dostępowe JWT niosą go jako `tv`, a starsze są odrzucane. Domyślnie 0.
+- `termsVersion` — wersja regulaminu zaakceptowana przez użytkownika; NULL oznacza konto założone, zanim regulamin powstał.
+- `termsAcceptedAt` — kiedy zaakceptowano regulamin; NULL razem z `termsVersion`.
+
+## Niezmienniki
+
+- `email` jest unikalny (indeks unikalny).
+- Jeden aktywny trening na użytkownika: `activeWorkoutId` jest unikalny i staje się NULL, gdy ten trening zostanie usunięty (`onDelete: SetNull`); zakończenie treningu czyści go w kodzie aplikacji.
+- Usunięcie użytkownika usuwa wszystko, co do niego należy: treningi, ćwiczenia, plany, statystyki, notatki, tokeny i operacje synchronizacji (klucze obce z `onDelete: Cascade`).
+- Zmianę wiersza wyzwalacz zapisuje do `sync_changes`; dodania i usunięcia użytkowników nie są zapisywane.
+- Tabela nie ma znacznika czasu utworzenia.

@@ -83,3 +83,88 @@ npm run seed         # seed database (also seed:plans, seed:local)
 - Module API contracts: `backend/src/modules/<module>/API.md`. Full REST spec: `docs/api/openapi.yaml`.
 - DB schema: `backend/prisma/schema.prisma` and `docs/modules/database.md`.
 - Flows: `docs/modules/workout.md`, `docs/modules/plan.md`, `docs/modules/auth.md`, `docs/modules/exercise.md`.
+
+---
+
+<!-- PL -->
+
+# Backend: warstwy i reguły domenowe
+
+## Jak to działa
+
+Stack: Node.js 20 · Express 5 · TypeScript · Prisma 5.22 · PostgreSQL (Supabase) · Zod 4 · JWT (`jsonwebtoken`, Bearer token; zob. `docs/adr/002-jwt-bearer.md`) · bcryptjs · Vitest + Supertest. ESM (`"type": "module"`).
+
+Każdy moduł trzyma się ścisłego podziału na warstwy i żadnej warstwy się nie pomija: `routes → controller → service → repository`.
+
+| Plik | Rola |
+|---|---|
+| `*.routes.ts` | Router Expressa; stosuje `authMiddleware` + `validate(schema)` |
+| `*.controller.ts` | Mapuje HTTP req/res, deleguje do serwisu, kształtuje odpowiedź |
+| `*.service.ts` | Logika biznesowa (przebudowa statystyk, synchronizacja oczekującej notatki, sprawdzanie widoczności) |
+| `*.repository.ts` | Wyłącznie zapytania Prisma, bez logiki biznesowej |
+| `*.schema.ts` | Schematy żądań Zod |
+| `API.md` | Kontrakt endpointów modułu; aktualizuj przy każdej zmianie kontraktu |
+
+Reguły domenowe, które muszą być spełnione:
+
+- **Jeden aktywny trening na użytkownika** (`User.activeWorkoutId`).
+- **Dodanie ćwiczenia nie tworzy domyślnej serii.** Pierwsza seria to szkic istniejący tylko na frontendzie. Transakcja `addExerciseToWorkoutWithPendingNote` pobiera oczekującą notatkę, tworzy pozycję z ustawionym `previousNote` i usuwa oczekującą notatkę; odpowiedź zawiera `sets: []`.
+- **Zakończenie treningu** przebudowuje statystyki i czyści `activeWorkoutId`.
+- **`ExerciseUserStats` jest przebudowywane w całości** (`rebuildExerciseStatsFromCompletedWorkouts`) po zakończeniu, usunięciu lub edycji serii w zakończonym treningu; nigdy przyrostowo. Agreguje dane ze wszystkich treningów COMPLETED (`docs/adr/005-stats-rebuild.md`).
+- **Przenoszenie notatek** przez `ExercisePendingNote` (upsert przy zapisie, usuwana, gdy ćwiczenie zostaje dodane do treningu). `WorkoutItem.notes` to notatka do bieżącego treningu; `WorkoutItem.previousNote` to jednorazowe przeniesienie z poprzedniego.
+- **Widoczność planu.** Trening można podpiąć tylko do planu widocznego dla użytkownika (własny / wbudowany / publiczny); w przeciwnym razie serwis rzuca `NotFoundError`.
+- **Plany publiczne** mogą zawierać tylko ćwiczenia, których `creatorUserId IN (null, "1")`; w przeciwnym razie API zwraca `400` z nazwami ćwiczeń naruszających tę regułę.
+- **Usunięcie planu** kaskadowo usuwa `WorkoutPlanItem`; `Workout.workoutPlanId` jest ustawiane na `null` (`onDelete: SetNull`).
+- **`WorkoutPlanVersion`** to migawka planu tylko do odczytu, tworzona po każdej zmianie (historia); `exercises` to JSON `[{exerciseId, name}]`, widoczny dla każdego, kto może edytować plan.
+
+Konwencje:
+
+- **Kształt odpowiedzi:** sukces `{ success: true, data }` · błąd `{ success: false, error }`.
+- **Komentarze i identyfikatory: po angielsku. Teksty widoczne dla użytkownika: po polsku** (nie tłumacz).
+- Testy leżą obok kodu (`*.test.ts`); warstwa repozytorium jest mockowana w testach serwisów przez `vi.mock('./workout.repository.js')`.
+
+## Wrażliwe miejsca
+
+- `validate.ts` zwraca 400 przy niepoprawnych danych wejściowych, a handlery dostają **sparsowane** dane: nieznane klucze są usuwane.
+- **BigInt** z agregatów Prismy jest serializowany jako string (załatane w `app.ts`).
+- `config/database.ts` trzyma jedną instancję klienta Prisma w każdym środowisku; nie twórz kolejnej.
+- `config/constants.ts`: „globalny” twórca ćwiczeń to legacy id `"1"` lub `null`.
+- `rateLimit.ts` (ochrona przed brute force na endpointach auth) jest pomijany, gdy `NODE_ENV=test`.
+- `app.ts` buduje aplikację Express bez nasłuchiwania (`createApp()`), dzięki czemu testy mogą jej używać; `index.ts` uruchamia tylko listener, graceful shutdown i timeout żądań.
+- Bezpieczeństwo bazy danych (backup przed każdą migracją, resetem lub masową zmianą): `docs/areas/two-clients.md`.
+
+## Gdzie szukać
+
+```
+backend/src/
+  index.ts            – entry point: HTTP listener, graceful shutdown, request timeout
+  app.ts              – createApp(): CORS, routers, BigInt serialization, no listening
+  modules/
+    auth/             – register, login, session, GET /me (JWT)
+    user/             – user profile
+    exercise/         – exercise CRUD (global + user-created)
+    workout/          – workouts, items, sets, stats, plan integration (largest module)
+    plan/             – workout plan CRUD, duplicate, suggest/skip
+    sync/             – pull and push for the native app (protocol: sync/API.md)
+  common/middleware/  – auth.ts (JWT guard → req.userId, req.userEmail), validate.ts (Zod), rateLimit.ts
+  common/errors.ts    – typed app errors (NotFoundError, ...)
+  config/             – database.ts (Prisma singleton), constants.ts
+  test/mockResponse.ts – chainable Express Response mock for controller tests
+```
+
+Polecenia (w `backend/`):
+
+```bash
+npm run dev          # prisma generate + nodemon (tsx), port 3000 (API_PORT)
+npm run build        # prisma generate + tsc
+npm run typecheck    # tsc --noEmit
+npm test             # vitest run
+npm run check        # typecheck + test
+npm run seed         # seed database (also seed:plans, seed:local)
+```
+
+- Lokalna baza (Docker, port 5433): `npm run db:local:up` / `db:local:down`. Wszystkie opcje i targety Makefile: `docs/running-locally.md`.
+- Docker: `backend/Dockerfile` (`node:20-alpine`, `npm run build`, potem `node dist/index.js`) oraz `backend/docker-compose.yml` (env z `.env`: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `API_PORT`). Produkcja działa na Railway (Nixpacks, nie Docker): `prisma migrate deploy && node dist/index.js` (`start:railway`).
+- Kontrakty API modułów: `backend/src/modules/<module>/API.md`. Pełna specyfikacja REST: `docs/api/openapi.yaml`.
+- Schemat bazy: `backend/prisma/schema.prisma` i `docs/modules/database.md`.
+- Przepływy: `docs/modules/workout.md`, `docs/modules/plan.md`, `docs/modules/auth.md`, `docs/modules/exercise.md`.

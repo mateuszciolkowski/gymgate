@@ -23,7 +23,8 @@ The typescript / express component of GymGate, rooted at `backend/`.
 
 - `backend/src/modules/*/*.routes.ts` → `docs/api/openapi.yaml`: doc-guard blocks the commit until both change
 - `backend/src/modules/*/*.schema.ts` → `docs/api/openapi.yaml`: doc-guard blocks the commit until both change
-- `backend/prisma/schema.prisma` → `docs/modules/database.md`: doc-guard blocks the commit until both change
+- `backend/prisma/schema.prisma` → `docs/database`: doc-guard blocks the commit until both change
+- `backend/prisma/migrations/*/migration.sql` → `docs/database`: doc-guard blocks the commit until both change
 
 ## Knowledge
 

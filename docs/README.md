@@ -36,8 +36,12 @@ docs/
 │   ├── workout.md         ← workouts, sets, stats, PendingNote flow, plan integration
 │   ├── plan.md            ← plan CRUD, duplication, suggest/skip flow
 │   ├── exercise.md        ← exercise CRUD, MuscleGroup enum
-│   ├── database.md        ← DB schema, tables, Prisma, migrations
+│   ├── database.md        ← Prisma, connection, migrations, local mode
 │   └── offline-sync.md    ← IndexedDB, SyncManager, optimistic updates, temp IDs
+│
+├── database/              ← one doc per table (EN + PL), checked against the schema by a test
+│   ├── README.md          ← index of server tables (PostgreSQL), enums
+│   └── mobile/            ← local SQLite tables of the native app
 │
 ├── adr/
 │   ├── 001-postgresql.md          ← why PostgreSQL
