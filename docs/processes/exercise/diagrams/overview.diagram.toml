@@ -1,0 +1,60 @@
+# Source of diagrams/pl/overview.* and diagrams/en/overview.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "Katalog ćwiczeń — przegląd", en = "Exercise catalogue — overview" }
+
+lanes = [
+  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 2 },
+  { id = "lane.app", name = { pl = "Użytkownik (aplikacja)", en = "User (app)" }, rows = 2 },
+]
+
+nodes = [
+  # PWA: every step is a REST call
+  { id = "start.pwa", kind = "start", label = { pl = "Otwierasz katalog", en = "You open the catalogue" }, lane = "lane.pwa", col = 0 },
+  { id = "exercise.list", kind = "task", label = { pl = "Przeglądaj: szukaj, filtruj po partii", en = "Browse: search, filter by muscle group" }, lane = "lane.pwa", col = 1, endpoint = "GET /api/exercises" },
+  { id = "gw.missing", kind = "gateway", label = { pl = "Brakuje ćwiczenia?", en = "Exercise missing?" }, lane = "lane.pwa", col = 2 },
+  { id = "end.pick", kind = "end", label = { pl = "Wybierasz ćwiczenie z katalogu", en = "You pick an exercise" }, lane = "lane.pwa", col = 2, row = 1 },
+  { id = "exercise.create", kind = "task", label = { pl = "Dodaj własne: podaj nazwę i partie", en = "Add your own: name and muscle groups" }, lane = "lane.pwa", col = 3, endpoint = "POST /api/exercises" },
+  { id = "status.own", kind = "status", label = { pl = "Twoje ćwiczenie", en = "Your exercise" }, lane = "lane.pwa", col = 4 },
+  { id = "gw.change", kind = "gateway", label = { pl = "Poprawiasz czy usuwasz?", en = "Edit or delete?" }, lane = "lane.pwa", col = 5 },
+  { id = "exercise.update", kind = "task", label = { pl = "Popraw nazwę, partie lub opis", en = "Edit the name, groups or description" }, lane = "lane.pwa", col = 5, row = 1, endpoint = "PATCH /api/exercises/{id}" },
+  { id = "exercise.delete", kind = "task", label = { pl = "Usuń: znika z treningów i planów", en = "Delete: gone from workouts and plans" }, lane = "lane.pwa", col = 6, endpoint = "DELETE /api/exercises/{id}" },
+  { id = "status.deleted", kind = "status", label = { pl = "Usunięte", en = "Deleted" }, lane = "lane.pwa", col = 7 },
+  { id = "note.global", kind = "annotation", for = "exercise.list", label = { pl = "Ćwiczenia globalne każdy tylko przegląda; zmienia je administrator.", en = "Everyone only browses the global exercises; an administrator changes them." }, lane = "lane.pwa", col = 1, row = 1 },
+
+  # App: reads the catalogue from the pull, writes as operations of a sync push
+  { id = "app.start", kind = "start", label = { pl = "Otwierasz katalog", en = "You open the catalogue" }, lane = "lane.app", col = 0 },
+  { id = "app.exercise.list", kind = "task", label = { pl = "Pobierz katalog, przeglądaj bez sieci", en = "Download the catalogue, browse offline" }, lane = "lane.app", col = 1, endpoint = "GET /api/sync/pull" },
+  { id = "app.gw.missing", kind = "gateway", label = { pl = "Brakuje ćwiczenia?", en = "Exercise missing?" }, lane = "lane.app", col = 2 },
+  { id = "app.end.pick", kind = "end", label = { pl = "Wybierasz ćwiczenie z katalogu", en = "You pick an exercise" }, lane = "lane.app", col = 2, row = 1 },
+  { id = "app.exercise.create", kind = "task", label = { pl = "Dodaj własne: podaj nazwę i partie", en = "Add your own: name and muscle groups" }, lane = "lane.app", col = 3, endpoint = "POST /api/sync/push", op = "exercise.create" },
+  { id = "app.status.own", kind = "status", label = { pl = "Twoje ćwiczenie", en = "Your exercise" }, lane = "lane.app", col = 4 },
+  { id = "app.gw.change", kind = "gateway", label = { pl = "Poprawiasz czy usuwasz?", en = "Edit or delete?" }, lane = "lane.app", col = 5 },
+  { id = "app.exercise.update", kind = "task", label = { pl = "Popraw nazwę, partie lub opis", en = "Edit the name, groups or description" }, lane = "lane.app", col = 5, row = 1, endpoint = "POST /api/sync/push", op = "exercise.update" },
+  { id = "app.exercise.delete", kind = "task", label = { pl = "Usuń: znika z treningów i planów", en = "Delete: gone from workouts and plans" }, lane = "lane.app", col = 6, endpoint = "POST /api/sync/push", op = "exercise.delete" },
+  { id = "app.status.deleted", kind = "status", label = { pl = "Usunięte", en = "Deleted" }, lane = "lane.app", col = 7 },
+  { id = "note.app_sync", kind = "annotation", for = "app.exercise.list", label = { pl = "Zmiany z telefonu trafiają na serwer przy najbliższej synchronizacji.", en = "Changes made on the phone reach the server at the next sync." }, lane = "lane.app", col = 1, row = 1 },
+]
+
+flows = [
+  { from = "start.pwa", to = "exercise.list" },
+  { from = "exercise.list", to = "gw.missing" },
+  { id = "flow.missing.no", from = "gw.missing", to = "end.pick", label = { pl = "nie", en = "no" } },
+  { id = "flow.missing.yes", from = "gw.missing", to = "exercise.create", label = { pl = "tak", en = "yes" } },
+  { from = "exercise.create", to = "status.own" },
+  { from = "status.own", to = "gw.change" },
+  { id = "flow.change.edit", from = "gw.change", to = "exercise.update", label = { pl = "popraw", en = "edit" } },
+  { from = "exercise.update", to = "status.own" },
+  { id = "flow.change.delete", from = "gw.change", to = "exercise.delete", label = { pl = "usuń", en = "delete" } },
+  { from = "exercise.delete", to = "status.deleted" },
+
+  { from = "app.start", to = "app.exercise.list" },
+  { from = "app.exercise.list", to = "app.gw.missing" },
+  { id = "app.flow.missing.no", from = "app.gw.missing", to = "app.end.pick", label = { pl = "nie", en = "no" } },
+  { id = "app.flow.missing.yes", from = "app.gw.missing", to = "app.exercise.create", label = { pl = "tak", en = "yes" } },
+  { from = "app.exercise.create", to = "app.status.own" },
+  { from = "app.status.own", to = "app.gw.change" },
+  { id = "app.flow.change.edit", from = "app.gw.change", to = "app.exercise.update", label = { pl = "popraw", en = "edit" } },
+  { from = "app.exercise.update", to = "app.status.own" },
+  { id = "app.flow.change.delete", from = "app.gw.change", to = "app.exercise.delete", label = { pl = "usuń", en = "delete" } },
+  { from = "app.exercise.delete", to = "app.status.deleted" },
+]

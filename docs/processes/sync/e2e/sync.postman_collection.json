@@ -1,0 +1,2266 @@
+{
+  "info": {
+    "name": "GymGate — Synchronizacja aplikacji (sync)",
+    "description": "E2E ścieżek diagramów docs/processes/sync/diagrams (overview, stage-pull). Opis: docs/processes/sync/process.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Push: operacja przyjęta, potem powtórzona",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika w aplikacji",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/mobile/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "mobile",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Synchronizacja\",\n  \"deviceId\": \"{{device_id}}\",\n  \"deviceName\": \"e2e\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "// A new client of its own: the login and registration routes are rate-limited per address.",
+                  "const octet = () => Math.floor(Math.random() * 250) + 1;",
+                  "pm.collectionVariables.set(\"client_ip\", `10.${octet()}.${octet()}.${octet()}`);",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"device_id\", `e2e-device-${pm.variables.replaceIn(\"{{$guid}}\")}`);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"201: konto założone w aplikacji\", () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"jest token aplikacji i refresh token\", () => {",
+                  "  pm.expect(data.accessToken).to.be.a(\"string\");",
+                  "  pm.expect(data.refreshToken).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"app_token\", data.accessToken);",
+                  "pm.collectionVariables.set(\"user_id\", data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[sync.push gw.op_seen flow.op_seen.no system.apply_op gw.op_valid flow.op_valid.yes system.log_change] Aplikacja wysyła nowy trening → applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": {{ops}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.collectionVariables.set(\"workout_id\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.collectionVariables.set(\"op_id\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "const now = new Date().toISOString();",
+                  "pm.collectionVariables.set(\"ops\", JSON.stringify([{",
+                  "  opId: pm.collectionVariables.get(\"op_id\"), type: \"workout.create\", at: now,",
+                  "  id: pm.collectionVariables.get(\"workout_id\"), workoutDate: now, workoutName: \"Trening z telefonu\", startedAt: now,",
+                  "}]));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200: paczka przyjęta\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"jeden wynik na operację: applied\", () => {",
+                  "  pm.expect(data.results).to.have.length(1);",
+                  "  pm.expect(data.results[0].opId).to.equal(pm.collectionVariables.get(\"op_id\"));",
+                  "  pm.expect(data.results[0].status).to.equal(\"applied\");",
+                  "});",
+                  "pm.test(\"serwer podaje swój czas\", () => pm.expect(Date.parse(data.serverTime)).to.be.a(\"number\").and.not.NaN);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[gw.op_seen flow.op_seen.yes system.replay] Ponowne wysłanie tej samej operacji → duplicate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": {{ops}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200: paczka przyjęta\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().data.results[0];",
+                  "pm.test(\"ta sama operacja wraca jako duplicate\", () => {",
+                  "  pm.expect(r.opId).to.equal(pm.collectionVariables.get(\"op_id\"));",
+                  "  pm.expect(r.status).to.equal(\"duplicate\");",
+                  "});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pełna kopia: trening jest jeden, aktywny",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"powtórka nie utworzyła drugiego treningu\", () => {",
+                  "  pm.expect(data.upserts.workouts).to.have.length(1);",
+                  "  pm.expect(data.upserts.workouts[0].id).to.equal(pm.collectionVariables.get(\"workout_id\"));",
+                  "  pm.expect(data.upserts.workouts[0].status).to.equal(\"DRAFT\");",
+                  "});",
+                  "pm.test(\"trening z telefonu jest aktywny w profilu\", () => pm.expect(data.upserts.profile.activeWorkoutId).to.equal(pm.collectionVariables.get(\"workout_id\")));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Push: operacje odrzucone",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika w aplikacji",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/mobile/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "mobile",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Synchronizacja\",\n  \"deviceId\": \"{{device_id}}\",\n  \"deviceName\": \"e2e\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "// A new client of its own: the login and registration routes are rate-limited per address.",
+                  "const octet = () => Math.floor(Math.random() * 250) + 1;",
+                  "pm.collectionVariables.set(\"client_ip\", `10.${octet()}.${octet()}.${octet()}`);",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"device_id\", `e2e-device-${pm.variables.replaceIn(\"{{$guid}}\")}`);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"201: konto założone w aplikacji\", () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"jest token aplikacji i refresh token\", () => {",
+                  "  pm.expect(data.accessToken).to.be.a(\"string\");",
+                  "  pm.expect(data.refreshToken).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"app_token\", data.accessToken);",
+                  "pm.collectionVariables.set(\"user_id\", data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[gw.op_valid flow.op_valid.no] Paczka z błędnymi operacjami → rejected z powodem, reszta applied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": {{ops}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "const guid = () => pm.variables.replaceIn(\"{{$guid}}\");",
+                  "const now = new Date().toISOString();",
+                  "const old = new Date(Date.now() - 40 * 24 * 3600 * 1000).toISOString();",
+                  "const ids = { stale: guid(), unknown: guid(), missing: guid(), invalid: guid(), ok: guid() };",
+                  "Object.entries(ids).forEach(([k, v]) => pm.collectionVariables.set(`op_${k}`, v));",
+                  "pm.collectionVariables.set(\"workout_id\", guid());",
+                  "pm.collectionVariables.set(\"ops\", JSON.stringify([",
+                  "  { opId: ids.stale, type: \"workout.create\", at: now, id: guid(), workoutDate: old, startedAt: old },",
+                  "  { opId: ids.unknown, type: \"workout.teleport\", at: now, id: guid() },",
+                  "  { opId: ids.missing, type: \"workout.update\", at: now, id: guid(), workoutName: \"Nie ma mnie\" },",
+                  "  { opId: ids.invalid, type: \"workout.create\", at: now, workoutDate: now, startedAt: now },",
+                  "  { opId: ids.ok, type: \"workout.create\", at: now, id: pm.collectionVariables.get(\"workout_id\"), workoutDate: now, startedAt: now },",
+                  "]));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200: odrzucenie dotyczy pojedynczej operacji, nie całej paczki\", () => pm.response.to.have.status(200));",
+                  "const results = pm.response.json().data.results;",
+                  "const by = Object.fromEntries(results.map((r) => [r.opId, r]));",
+                  "const v = (k) => by[pm.collectionVariables.get(`op_${k}`)];",
+                  "pm.test(\"wynik dla każdej z 5 operacji, w kolejności wysłania\", () => pm.expect(results).to.have.length(5));",
+                  "pm.test(\"start starszy niż 30 dni → rejected stale_start\", () => {",
+                  "  pm.expect(v(\"stale\").status).to.equal(\"rejected\");",
+                  "  pm.expect(v(\"stale\").code).to.equal(\"stale_start\");",
+                  "  pm.expect(v(\"stale\").error).to.equal(\"Czas startu treningu jest starszy niż 30 dni\");",
+                  "});",
+                  "pm.test(\"nieznany typ → rejected unknown_type\", () => {",
+                  "  pm.expect(v(\"unknown\").status).to.equal(\"rejected\");",
+                  "  pm.expect(v(\"unknown\").code).to.equal(\"unknown_type\");",
+                  "});",
+                  "pm.test(\"edycja nieistniejącego treningu → rejected not_found, current null\", () => {",
+                  "  pm.expect(v(\"missing\").code).to.equal(\"not_found\");",
+                  "  pm.expect(v(\"missing\").current).to.equal(null);",
+                  "});",
+                  "pm.test(\"brak wymaganego pola → rejected validation\", () => {",
+                  "  pm.expect(v(\"invalid\").code).to.equal(\"validation\");",
+                  "  pm.expect(v(\"invalid\").error).to.include(\"id\");",
+                  "});",
+                  "pm.test(\"poprawna operacja za odrzuconymi i tak przechodzi → applied\", () => pm.expect(v(\"ok\").status).to.equal(\"applied\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[flow.op_seen.yes system.replay] Powtórka odrzuconej paczki → ten sam wynik, poprawna jako duplicate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": {{ops}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const results = pm.response.json().data.results;",
+                  "const by = Object.fromEntries(results.map((r) => [r.opId, r]));",
+                  "const v = (k) => by[pm.collectionVariables.get(`op_${k}`)];",
+                  "pm.test(\"odrzucone wracają bez zmian\", () => {",
+                  "  pm.expect(v(\"stale\").code).to.equal(\"stale_start\");",
+                  "  pm.expect(v(\"unknown\").code).to.equal(\"unknown_type\");",
+                  "  pm.expect(v(\"missing\").code).to.equal(\"not_found\");",
+                  "  pm.expect(v(\"invalid\").code).to.equal(\"validation\");",
+                  "});",
+                  "pm.test(\"przyjęta wraca jako duplicate\", () => pm.expect(v(\"ok\").status).to.equal(\"duplicate\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pusta lista operacji → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Validation failed: co najmniej jedna operacja\", () => {",
+                  "  pm.expect(body.error).to.equal(\"Validation failed\");",
+                  "  pm.expect(body.details[0].message).to.equal(\"At least one operation is required\");",
+                  "});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "101 operacji w jednej paczce → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": {{ops_too_many}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "const now = new Date().toISOString();",
+                  "const ops = Array.from({ length: 101 }, () => ({ opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"workout.delete\", at: now, id: pm.variables.replaceIn(\"{{$guid}}\") }));",
+                  "pm.collectionVariables.set(\"ops_too_many\", JSON.stringify(ops));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"najwyżej 100 operacji\", () => pm.expect(pm.response.json().details[0].message).to.equal(\"At most 100 operations per request\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Push bez tokenu → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": {{ops}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"success false\", () => pm.expect(pm.response.json().success).to.equal(false));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pobranie: pełna kopia stronami",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika w aplikacji",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/mobile/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "mobile",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Synchronizacja\",\n  \"deviceId\": \"{{device_id}}\",\n  \"deviceName\": \"e2e\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "// A new client of its own: the login and registration routes are rate-limited per address.",
+                  "const octet = () => Math.floor(Math.random() * 250) + 1;",
+                  "pm.collectionVariables.set(\"client_ip\", `10.${octet()}.${octet()}.${octet()}`);",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"device_id\", `e2e-device-${pm.variables.replaceIn(\"{{$guid}}\")}`);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"201: konto założone w aplikacji\", () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"jest token aplikacji i refresh token\", () => {",
+                  "  pm.expect(data.accessToken).to.be.a(\"string\");",
+                  "  pm.expect(data.refreshToken).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"app_token\", data.accessToken);",
+                  "pm.collectionVariables.set(\"user_id\", data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Przygotowanie: aplikacja wysyła 100 treningów (paczka 1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": {{ops_bulk}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "const now = Date.now();",
+                  "const ops = Array.from({ length: 100 }, (_, i) => {",
+                  "  const t = new Date(now - (1 * 1000 + i) * 1000).toISOString();",
+                  "  return { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"workout.create\", at: t, id: pm.variables.replaceIn(\"{{$guid}}\"), workoutDate: t, startedAt: t };",
+                  "});",
+                  "pm.collectionVariables.set(\"ops_bulk\", JSON.stringify(ops));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"wszystkie 100 applied\", () => pm.expect(pm.response.json().data.results.filter((r) => r.status === \"applied\")).to.have.length(100));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Przygotowanie: aplikacja wysyła 100 treningów (paczka 2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": {{ops_bulk}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "const now = Date.now();",
+                  "const ops = Array.from({ length: 100 }, (_, i) => {",
+                  "  const t = new Date(now - (2 * 1000 + i) * 1000).toISOString();",
+                  "  return { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"workout.create\", at: t, id: pm.variables.replaceIn(\"{{$guid}}\"), workoutDate: t, startedAt: t };",
+                  "});",
+                  "pm.collectionVariables.set(\"ops_bulk\", JSON.stringify(ops));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"wszystkie 100 applied\", () => pm.expect(pm.response.json().data.results.filter((r) => r.status === \"applied\")).to.have.length(100));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Przygotowanie: aplikacja wysyła 1 treningów (paczka 3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": {{ops_bulk}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "const now = Date.now();",
+                  "const ops = Array.from({ length: 1 }, (_, i) => {",
+                  "  const t = new Date(now - (3 * 1000 + i) * 1000).toISOString();",
+                  "  return { opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"workout.create\", at: t, id: pm.variables.replaceIn(\"{{$guid}}\"), workoutDate: t, startedAt: t };",
+                  "});",
+                  "pm.collectionVariables.set(\"ops_bulk\", JSON.stringify(ops));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"wszystkie 1 applied\", () => pm.expect(pm.response.json().data.results.filter((r) => r.status === \"applied\")).to.have.length(1));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[sync.pull gw.has_cursor flow.has_cursor.no system.snapshot_page gw.more_pages flow.more_pages.yes] Aplikacja bez kursora pobiera pierwszą stronę pełnej kopii",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"200 treningów i token następnej strony\", () => {",
+                  "  pm.expect(data.upserts.workouts).to.have.length(200);",
+                  "  pm.expect(data.hasMore).to.equal(true);",
+                  "  pm.expect(data.snapshotToken).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"pierwsza strona niesie katalog i profil\", () => {",
+                  "  pm.expect(data.upserts.exercises.length).to.be.above(0);",
+                  "  pm.expect(data.upserts.profile.id).to.equal(pm.collectionVariables.get(\"user_id\"));",
+                  "  pm.expect(data.upserts.profile).to.not.have.property(\"password\");",
+                  "});",
+                  "pm.test(\"kursor jest już w odpowiedzi, a resync nie jest wymagany\", () => {",
+                  "  pm.expect(data.cursor).to.match(/^v1\\./);",
+                  "  pm.expect(data.resyncRequired).to.equal(false);",
+                  "});",
+                  "pm.collectionVariables.set(\"snapshot_token\", data.snapshotToken);",
+                  "pm.collectionVariables.set(\"cursor\", data.cursor);",
+                  "pm.collectionVariables.set(\"page1_ids\", JSON.stringify(data.upserts.workouts.map((w) => w.id)));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[flow.more_pages.no] Aplikacja pobiera ostatnią stronę pełnej kopii",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull?snapshotToken={{snapshot_token}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ],
+              "query": [
+                {
+                  "key": "snapshotToken",
+                  "value": "{{snapshot_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"ostatnia strona: 1 trening, bez kolejnego tokenu\", () => {",
+                  "  pm.expect(data.upserts.workouts).to.have.length(1);",
+                  "  pm.expect(data.hasMore).to.equal(false);",
+                  "  pm.expect(data.snapshotToken).to.equal(null);",
+                  "});",
+                  "pm.test(\"trening z drugiej strony nie powtarza się z pierwszej\", () => pm.expect(JSON.parse(pm.collectionVariables.get(\"page1_ids\"))).to.not.include(data.upserts.workouts[0].id));",
+                  "pm.test(\"kursor ten sam na każdej stronie\", () => pm.expect(data.cursor).to.equal(pm.collectionVariables.get(\"cursor\")));",
+                  "pm.test(\"katalog i profil tylko na pierwszej stronie\", () => {",
+                  "  pm.expect(data.upserts.exercises).to.have.length(0);",
+                  "  pm.expect(data.upserts.profile).to.equal(null);",
+                  "});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nieprawidłowy token strony → 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull?snapshotToken=nie-token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ],
+              "query": [
+                {
+                  "key": "snapshotToken",
+                  "value": "nie-token"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Nieprawidłowy token pobierania\", () => pm.expect(pm.response.json().error).to.equal(\"Nieprawidłowy token pobierania\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pobranie przyrostowe po pushu",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika w aplikacji",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/mobile/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "mobile",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Synchronizacja\",\n  \"deviceId\": \"{{device_id}}\",\n  \"deviceName\": \"e2e\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "// A new client of its own: the login and registration routes are rate-limited per address.",
+                  "const octet = () => Math.floor(Math.random() * 250) + 1;",
+                  "pm.collectionVariables.set(\"client_ip\", `10.${octet()}.${octet()}.${octet()}`);",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"device_id\", `e2e-device-${pm.variables.replaceIn(\"{{$guid}}\")}`);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"201: konto założone w aplikacji\", () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"jest token aplikacji i refresh token\", () => {",
+                  "  pm.expect(data.accessToken).to.be.a(\"string\");",
+                  "  pm.expect(data.refreshToken).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"app_token\", data.accessToken);",
+                  "pm.collectionVariables.set(\"user_id\", data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Przygotowanie: pełna kopia pustego konta → kursor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200: pełna kopia pobrana\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"jedna strona, kursor zapisany\", () => {",
+                  "  pm.expect(data.hasMore).to.equal(false);",
+                  "  pm.expect(data.cursor).to.match(/^v1\\.\\d+\\.\\d+\\.\\d+$/);",
+                  "});",
+                  "pm.collectionVariables.set(\"cursor\", data.cursor);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[sync.push] Aplikacja wysyła nowy trening",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": {{ops}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.collectionVariables.set(\"workout_id\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.collectionVariables.set(\"op_id\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "const now = new Date().toISOString();",
+                  "pm.collectionVariables.set(\"ops\", JSON.stringify([{",
+                  "  opId: pm.collectionVariables.get(\"op_id\"), type: \"workout.create\", at: now,",
+                  "  id: pm.collectionVariables.get(\"workout_id\"), workoutDate: now, workoutName: \"Trening z telefonu\", startedAt: now,",
+                  "}]));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"applied\", () => pm.expect(pm.response.json().data.results[0].status).to.equal(\"applied\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[gw.has_cursor flow.has_cursor.yes system.read_changes gw.resync flow.resync.no] Aplikacja pobiera zmiany od kursora",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull?cursor={{cursor}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "{{cursor}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"trening z pushu wraca jako upsert\", () => pm.expect(data.upserts.workouts.map((w) => w.id)).to.include(pm.collectionVariables.get(\"workout_id\")));",
+                  "pm.test(\"profil z nowym aktywnym treningiem\", () => pm.expect(data.upserts.profile.activeWorkoutId).to.equal(pm.collectionVariables.get(\"workout_id\")));",
+                  "pm.test(\"nowy kursor, bez kolejnych stron i bez resync\", () => {",
+                  "  pm.expect(data.cursor).to.match(/^v1\\./).and.not.equal(pm.collectionVariables.get(\"cursor\"));",
+                  "  pm.expect(data.hasMore).to.equal(false);",
+                  "  pm.expect(data.resyncRequired).to.equal(false);",
+                  "  pm.expect(data).to.not.have.property(\"snapshotToken\");",
+                  "});",
+                  "pm.collectionVariables.set(\"cursor\", data.cursor);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ponowne pobranie od nowego kursora → nic nowego",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull?cursor={{cursor}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "{{cursor}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"brak zmian\", () => {",
+                  "  pm.expect(data.upserts.workouts).to.have.length(0);",
+                  "  pm.expect(data.deletes).to.have.length(0);",
+                  "});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zapis w PWA widoczny w aplikacji",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika w aplikacji",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/mobile/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "mobile",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Synchronizacja\",\n  \"deviceId\": \"{{device_id}}\",\n  \"deviceName\": \"e2e\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "// A new client of its own: the login and registration routes are rate-limited per address.",
+                  "const octet = () => Math.floor(Math.random() * 250) + 1;",
+                  "pm.collectionVariables.set(\"client_ip\", `10.${octet()}.${octet()}.${octet()}`);",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"device_id\", `e2e-device-${pm.variables.replaceIn(\"{{$guid}}\")}`);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"201: konto założone w aplikacji\", () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"jest token aplikacji i refresh token\", () => {",
+                  "  pm.expect(data.accessToken).to.be.a(\"string\");",
+                  "  pm.expect(data.refreshToken).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"app_token\", data.accessToken);",
+                  "pm.collectionVariables.set(\"user_id\", data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logowanie tego samego konta w PWA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"token PWA dla tego samego użytkownika\", () => {",
+                  "  pm.expect(data.token).to.be.a(\"string\");",
+                  "  pm.expect(data.user.id).to.equal(pm.collectionVariables.get(\"user_id\"));",
+                  "});",
+                  "pm.collectionVariables.set(\"pwa_token\", data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Przygotowanie: aplikacja pobiera pełną kopię → kursor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200: pełna kopia pobrana\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"jedna strona, kursor zapisany\", () => {",
+                  "  pm.expect(data.hasMore).to.equal(false);",
+                  "  pm.expect(data.cursor).to.match(/^v1\\.\\d+\\.\\d+\\.\\d+$/);",
+                  "});",
+                  "pm.collectionVariables.set(\"cursor\", data.cursor);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[pwa.workout.create system.log_change] Użytkownik dodaje trening w PWA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/workouts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "workouts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workoutName\": \"Trening z PWA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "const w = pm.response.json().data;",
+                  "pm.test(\"trening w toku\", () => pm.expect(w.status).to.equal(\"DRAFT\"));",
+                  "pm.collectionVariables.set(\"pwa_workout_id\", w.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[sync.pull gw.has_cursor flow.has_cursor.yes system.read_changes] Aplikacja pobiera zmiany i widzi trening z PWA",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull?cursor={{cursor}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "{{cursor}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "const w = data.upserts.workouts.find((x) => x.id === pm.collectionVariables.get(\"pwa_workout_id\"));",
+                  "pm.test(\"trening z PWA jest w upserts\", () => {",
+                  "  pm.expect(w).to.be.an(\"object\");",
+                  "  pm.expect(w.workoutName).to.equal(\"Trening z PWA\");",
+                  "});",
+                  "pm.test(\"płaski wiersz bez clientId\", () => pm.expect(w).to.not.have.property(\"clientId\"));",
+                  "pm.collectionVariables.set(\"cursor\", data.cursor);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Użytkownik usuwa ten trening w PWA",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pwa_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/workouts/{{pwa_workout_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "workouts",
+                "{{pwa_workout_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"2xx\", () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[system.read_changes] Aplikacja pobiera zmiany i dostaje usunięcie",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull?cursor={{cursor}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "{{cursor}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"usunięty trening przychodzi w deletes\", () => pm.expect(data.deletes).to.deep.include({ entity: \"workout\", id: pm.collectionVariables.get(\"pwa_workout_id\") }));",
+                  "pm.test(\"i nie ma go w upserts\", () => pm.expect(data.upserts.workouts.map((x) => x.id)).to.not.include(pm.collectionVariables.get(\"pwa_workout_id\")));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kursor przeterminowany lub błędny",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika w aplikacji",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/mobile/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "mobile",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Synchronizacja\",\n  \"deviceId\": \"{{device_id}}\",\n  \"deviceName\": \"e2e\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "// A new client of its own: the login and registration routes are rate-limited per address.",
+                  "const octet = () => Math.floor(Math.random() * 250) + 1;",
+                  "pm.collectionVariables.set(\"client_ip\", `10.${octet()}.${octet()}.${octet()}`);",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"device_id\", `e2e-device-${pm.variables.replaceIn(\"{{$guid}}\")}`);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"201: konto założone w aplikacji\", () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"jest token aplikacji i refresh token\", () => {",
+                  "  pm.expect(data.accessToken).to.be.a(\"string\");",
+                  "  pm.expect(data.refreshToken).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"app_token\", data.accessToken);",
+                  "pm.collectionVariables.set(\"user_id\", data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[flow.resync.yes] Kursor wydany ponad 90 dni temu → resyncRequired",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull?cursor=v1.1.0.1000000000000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "v1.1.0.1000000000000"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"serwer każe pobrać pełną kopię od nowa\", () => {",
+                  "  pm.expect(data.resyncRequired).to.equal(true);",
+                  "  pm.expect(data.cursor).to.equal(null);",
+                  "  pm.expect(data.hasMore).to.equal(false);",
+                  "});",
+                  "pm.test(\"bez danych w odpowiedzi\", () => {",
+                  "  pm.expect(data.upserts.workouts).to.have.length(0);",
+                  "  pm.expect(data.upserts.profile).to.equal(null);",
+                  "  pm.expect(data.deletes).to.have.length(0);",
+                  "});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kursor w złym formacie → 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull?cursor=abc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Nieprawidłowy kursor\", () => pm.expect(pm.response.json().error).to.equal(\"Nieprawidłowy kursor\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kursor i token strony naraz → 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull?cursor=v1.1.0.1&snapshotToken=x",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "v1.1.0.1"
+                },
+                {
+                  "key": "snapshotToken",
+                  "value": "x"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Podaj cursor albo snapshotToken\", () => pm.expect(pm.response.json().details[0].message).to.equal(\"Podaj cursor albo snapshotToken, nie oba\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pobranie bez tokenu → 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Limit żądań synchronizacji",
+      "item": [
+        {
+          "name": "Rejestracja użytkownika w aplikacji",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/mobile/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "mobile",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"Synchronizacja\",\n  \"deviceId\": \"{{device_id}}\",\n  \"deviceName\": \"e2e\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "// A new client of its own: the login and registration routes are rate-limited per address.",
+                  "const octet = () => Math.floor(Math.random() * 250) + 1;",
+                  "pm.collectionVariables.set(\"client_ip\", `10.${octet()}.${octet()}.${octet()}`);",
+                  "pm.collectionVariables.set(\"email\", `e2e-${pm.variables.replaceIn(\"{{$guid}}\")}@gymgate.test`);",
+                  "pm.collectionVariables.set(\"device_id\", `e2e-device-${pm.variables.replaceIn(\"{{$guid}}\")}`);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"201: konto założone w aplikacji\", () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"jest token aplikacji i refresh token\", () => {",
+                  "  pm.expect(data.accessToken).to.be.a(\"string\");",
+                  "  pm.expect(data.refreshToken).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"app_token\", data.accessToken);",
+                  "pm.collectionVariables.set(\"user_id\", data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pobieranie raz za razem aż do limitu 60 na minutę → 429",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/pull?cursor=v1.1.0.1000000000000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "pull"
+              ],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "v1.1.0.1000000000000"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.collectionVariables.set(\"pull_count\", Number(pm.collectionVariables.get(\"pull_count\") || 0) + 1);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "const n = Number(pm.collectionVariables.get(\"pull_count\"));",
+                  "if (pm.response.code === 200 && n <= 60) {",
+                  "  pm.execution.setNextRequest(pm.info.requestName); // the same request again, until the limit answers",
+                  "} else {",
+                  "  pm.collectionVariables.unset(\"pull_count\");",
+                  "  pm.test(\"61. żądanie w minucie → 429\", () => {",
+                  "    pm.response.to.have.status(429);",
+                  "    pm.expect(n).to.equal(61);",
+                  "  });",
+                  "  pm.test(\"komunikat po polsku\", () => pm.expect(pm.response.json().error).to.equal(\"Zbyt wiele żądań synchronizacji. Spróbuj ponownie za chwilę.\"));",
+                  "}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "client_ip",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "device_id",
+      "value": ""
+    },
+    {
+      "key": "app_token",
+      "value": ""
+    },
+    {
+      "key": "pwa_token",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "workout_id",
+      "value": ""
+    },
+    {
+      "key": "op_id",
+      "value": ""
+    },
+    {
+      "key": "ops",
+      "value": ""
+    },
+    {
+      "key": "cursor",
+      "value": ""
+    },
+    {
+      "key": "snapshot_token",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+# Source of diagrams/pl/stage-profile.* and diagrams/en/stage-profile.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "Profil, e-mail i dane", en = "Profile, e-mail and data" }
+
+lanes = [
+  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 3 },
+  { id = "lane.app", name = { pl = "Użytkownik (aplikacja)", en = "User (app)" }, rows = 2 },
+]
+
+nodes = [
+  # PWA: profile and export, each on its own
+  { id = "start.pwa_profile", kind = "start", label = { pl = "Chcesz poprawić dane", en = "You want to fix your details" }, lane = "lane.pwa", col = 0 },
+  { id = "profile.update", kind = "task", label = { pl = "Popraw imię, nazwisko lub telefon", en = "Edit the name or the phone" }, lane = "lane.pwa", col = 1, endpoint = "PATCH /api/auth/me" },
+  { id = "end.pwa_profile_saved", kind = "end", label = { pl = "Profil zapisany", en = "Profile saved" }, lane = "lane.pwa", col = 2 },
+  { id = "start.pwa_export", kind = "start", label = { pl = "Chcesz kopię danych", en = "You want a copy of your data" }, lane = "lane.pwa", col = 5 },
+  { id = "account.export", kind = "task", label = { pl = "Pobierz wszystkie dane konta", en = "Download all the account's data" }, lane = "lane.pwa", col = 6, endpoint = "GET /api/auth/export" },
+  { id = "end.export_ready", kind = "end", label = { pl = "Plik z danymi pobrany", en = "Data file downloaded" }, lane = "lane.pwa", col = 7 },
+  # PWA: a new e-mail address, confirmed through the link sent to it (the page is the PWA's, for both clients)
+  { id = "start.pwa_change_email", kind = "start", label = { pl = "Chcesz nowy adres e-mail", en = "You want a new e-mail" }, lane = "lane.pwa", col = 0, row = 1 },
+  { id = "email.change", kind = "task", label = { pl = "Zmień e-mail: hasło i nowy adres", en = "Change the e-mail: password and new address" }, lane = "lane.pwa", col = 1, row = 1, endpoint = "POST /api/auth/change-email" },
+  { id = "gw.pwa_email_request", kind = "gateway", label = { pl = "Hasło dobre, adres nowy i wolny?", en = "Password right, address new and free?" }, lane = "lane.pwa", col = 2, row = 1 },
+  { id = "end.pwa_email_refused", kind = "end", label = { pl = "Odmowa, adres bez zmian", en = "Refused, the address stays" }, lane = "lane.pwa", col = 2, row = 2 },
+  { id = "note.open_mail", kind = "annotation", for = "email.confirm", label = { pl = "Poza systemem: otwierasz link wysłany na nowy adres (ważny 24 godziny).", en = "Outside the system: you open the link sent to the new address (valid 24 hours)." }, lane = "lane.pwa", col = 4 },
+  { id = "email.confirm", kind = "task", label = { pl = "Potwierdź nowy adres z linku", en = "Confirm the new address from the link" }, lane = "lane.pwa", col = 4, row = 1, endpoint = "POST /api/auth/confirm-email", external = "smtp" },
+  { id = "gw.email_link", kind = "gateway", label = { pl = "Link ważny, adres nadal wolny?", en = "Link valid, address still free?" }, lane = "lane.pwa", col = 5, row = 1, external = "smtp" },
+  { id = "end.email_changed", kind = "end", label = { pl = "Nowy adres, stary dostaje powiadomienie", en = "New address, the old one is told" }, lane = "lane.pwa", col = 6, row = 1 },
+  { id = "end.email_link_refused", kind = "end", label = { pl = "Odmowa, adres bez zmian", en = "Refused, the address stays" }, lane = "lane.pwa", col = 5, row = 2 },
+  # App: the same profile edit and e-mail request; the link opens in the browser
+  { id = "start.app_change_email", kind = "start", label = { pl = "Chcesz nowy adres e-mail", en = "You want a new e-mail" }, lane = "lane.app", col = 0 },
+  { id = "app.email.change", kind = "task", label = { pl = "Zmień e-mail: hasło i nowy adres", en = "Change the e-mail: password and new address" }, lane = "lane.app", col = 1, endpoint = "POST /api/auth/change-email" },
+  { id = "gw.app_email_request", kind = "gateway", label = { pl = "Hasło dobre, adres nowy i wolny?", en = "Password right, address new and free?" }, lane = "lane.app", col = 3 },
+  { id = "end.app_email_refused", kind = "end", label = { pl = "Odmowa, adres bez zmian", en = "Refused, the address stays" }, lane = "lane.app", col = 3, row = 1 },
+  { id = "start.app_profile", kind = "start", label = { pl = "Chcesz poprawić dane", en = "You want to fix your details" }, lane = "lane.app", col = 0, row = 1 },
+  { id = "app.profile.update", kind = "task", label = { pl = "Popraw imię, nazwisko lub telefon", en = "Edit the name or the phone" }, lane = "lane.app", col = 1, row = 1, endpoint = "PATCH /api/auth/me" },
+  { id = "end.app_profile_saved", kind = "end", label = { pl = "Profil zapisany", en = "Profile saved" }, lane = "lane.app", col = 2, row = 1 },
+]
+
+flows = [
+  { from = "start.pwa_profile", to = "profile.update" },
+  { from = "profile.update", to = "end.pwa_profile_saved" },
+  { from = "start.pwa_export", to = "account.export" },
+  { from = "account.export", to = "end.export_ready" },
+  { from = "start.pwa_change_email", to = "email.change" },
+  { from = "email.change", to = "gw.pwa_email_request" },
+  { id = "flow.pwa_email_request.yes", from = "gw.pwa_email_request", to = "email.confirm", label = { pl = "tak", en = "yes" } },
+  { id = "flow.pwa_email_request.no", from = "gw.pwa_email_request", to = "end.pwa_email_refused", label = { pl = "nie", en = "no" } },
+  { from = "email.confirm", to = "gw.email_link" },
+  { id = "flow.email_link.yes", from = "gw.email_link", to = "end.email_changed", label = { pl = "tak", en = "yes" } },
+  { id = "flow.email_link.no", from = "gw.email_link", to = "end.email_link_refused", label = { pl = "nie", en = "no" } },
+  { from = "start.app_change_email", to = "app.email.change" },
+  { from = "app.email.change", to = "gw.app_email_request" },
+  { id = "flow.app_email_request.yes", from = "gw.app_email_request", to = "email.confirm", label = { pl = "tak", en = "yes" }, bend = "hv" },
+  { id = "flow.app_email_request.no", from = "gw.app_email_request", to = "end.app_email_refused", label = { pl = "nie", en = "no" } },
+  { from = "start.app_profile", to = "app.profile.update" },
+  { from = "app.profile.update", to = "end.app_profile_saved" },
+]

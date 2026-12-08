@@ -1,0 +1,48 @@
+# Source of diagrams/pl/overview.* and diagrams/en/overview.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "Trening", en = "Workout" }
+
+lanes = [
+  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 1 },
+  { id = "lane.app", name = { pl = "Użytkownik (aplikacja)", en = "User (app)" }, rows = 2 },
+  { id = "lane.system", name = { pl = "System (automatycznie)", en = "System (automatic)" }, rows = 1 },
+]
+
+nodes = [
+  # the PWA: REST calls
+  { id = "workout.start", kind = "task", label = { pl = "Zacznij trening: pusty albo z planu", en = "Start a workout: empty or from a plan" }, lane = "lane.pwa", col = 0, endpoint = "POST /api/workouts" },
+  { id = "status.draft", kind = "status", label = { pl = "W trakcie", en = "In progress" }, lane = "lane.pwa", col = 1 },
+  { id = "workout.add_exercise", kind = "task", label = { pl = "Dodaj ćwiczenie z katalogu", en = "Add an exercise from the catalogue" }, lane = "lane.pwa", col = 2, endpoint = "POST /api/workouts/{workoutId}/exercises" },
+  { id = "workout.add_set", kind = "task", label = { pl = "Dodaj serię: ciężar i powtórzenia", en = "Add a set: weight and reps" }, lane = "lane.pwa", col = 3, endpoint = "POST /api/workouts/items/{itemId}/sets" },
+  { id = "workout.note", kind = "task", label = { pl = "Zapisz notatkę do ćwiczenia", en = "Write a note on the exercise" }, lane = "lane.pwa", col = 4, endpoint = "PATCH /api/workouts/items/{itemId}" },
+  { id = "workout.complete", kind = "task", label = { pl = "Zakończ trening", en = "Finish the workout" }, lane = "lane.pwa", col = 5, endpoint = "PATCH /api/workouts/{id}", transition = "DRAFT->COMPLETED" },
+  { id = "status.completed", kind = "status", label = { pl = "Zakończony", en = "Finished" }, lane = "lane.pwa", col = 6 },
+  # the app: every write is an operation of a sync push, sent when there is a connection
+  { id = "app.workout.start", kind = "task", label = { pl = "Zacznij trening: pusty albo z planu", en = "Start a workout: empty or from a plan" }, lane = "lane.app", col = 1, endpoint = "POST /api/sync/push", op = "workout.create" },
+  { id = "app.workout.add_exercise", kind = "task", label = { pl = "Dodaj ćwiczenie z katalogu", en = "Add an exercise from the catalogue" }, lane = "lane.app", col = 2, endpoint = "POST /api/sync/push", op = "item.add" },
+  { id = "app.workout.add_set", kind = "task", label = { pl = "Dodaj serię: ciężar i powtórzenia", en = "Add a set: weight and reps" }, lane = "lane.app", col = 3, endpoint = "POST /api/sync/push", op = "set.add" },
+  { id = "app.workout.note", kind = "task", label = { pl = "Zapisz notatkę do ćwiczenia", en = "Write a note on the exercise" }, lane = "lane.app", col = 4, endpoint = "POST /api/sync/push", op = "item.update" },
+  { id = "app.workout.complete", kind = "task", label = { pl = "Zakończ trening", en = "Finish the workout" }, lane = "lane.app", col = 6, endpoint = "POST /api/sync/push", op = "workout.complete", transition = "DRAFT->COMPLETED" },
+  { id = "note.offline", kind = "annotation", for = "app.workout.start", label = { pl = "Aplikacja działa bez sieci: zapisuje na telefonie i wysyła zmiany, gdy wróci połączenie.", en = "The app works offline: it saves on the phone and sends the changes once it is online again." }, lane = "lane.app", col = 1, row = 1, span = 3 },
+  # the system
+  { id = "system.rebuild_stats", kind = "task", label = { pl = "Przelicz rekordy i statystyki ćwiczeń", en = "Recount records and exercise stats" }, lane = "lane.system", col = 7, job = "backend/src/modules/workout/workout.service.ts:rebuildExerciseStatsFromCompletedWorkouts" },
+  { id = "system.carry_notes", kind = "task", label = { pl = "Odłóż notatki na następny raz", en = "Keep the notes for next time" }, lane = "lane.system", col = 8, job = "backend/src/modules/workout/workout.service.ts:syncPendingNoteForExercise" },
+  { id = "note.stats", kind = "annotation", for = "system.rebuild_stats", label = { pl = "Liczą się tylko zakończone treningi. Rekord to największy ciężar ćwiczenia.", en = "Only finished workouts count. A record is the heaviest weight of an exercise." }, lane = "lane.system", col = 3, span = 4 },
+]
+
+flows = [
+  { from = "workout.start", to = "status.draft" },
+  { from = "status.draft", to = "workout.add_exercise" },
+  { from = "workout.add_exercise", to = "workout.add_set" },
+  { from = "workout.add_set", to = "workout.note" },
+  { from = "workout.note", to = "workout.complete" },
+  { from = "workout.complete", to = "status.completed" },
+  { from = "app.workout.start", to = "status.draft" },
+  { from = "app.workout.start", to = "app.workout.add_exercise" },
+  { from = "app.workout.add_exercise", to = "app.workout.add_set" },
+  { from = "app.workout.add_set", to = "app.workout.note" },
+  { from = "app.workout.note", to = "app.workout.complete" },
+  { from = "app.workout.complete", to = "status.completed" },
+  { from = "status.completed", to = "system.rebuild_stats" },
+  { from = "system.rebuild_stats", to = "system.carry_notes" },
+]

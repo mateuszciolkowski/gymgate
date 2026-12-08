@@ -1,5 +1,7 @@
 # Code/doc co-change rules: <glob> -> <doc file or directory>. Enforced by .ai/hooks/doc-guard.sh.
 backend/src/modules/*/*.routes.ts -> docs/api/openapi.yaml
 backend/src/modules/*/*.schema.ts -> docs/api/openapi.yaml
-backend/prisma/schema.prisma -> docs/modules/database.md
+backend/prisma/schema.prisma -> docs/database
+backend/prisma/migrations/*/migration.sql -> docs/database
+mobile/src/db/schema.ts -> docs/database/mobile
 

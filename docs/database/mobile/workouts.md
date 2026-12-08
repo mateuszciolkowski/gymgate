@@ -1,0 +1,53 @@
+# workouts
+
+Purpose: One row is one workout of the signed-in user; the local copy of the server table `workouts`. Written by the repositories (with an `outbox` row in the same transaction) and by pull.
+
+## Columns
+
+- `id` — primary key; the same id as on the server.
+- `user_id` — owner of the workout.
+- `workout_date` — when the workout took place; ISO-8601 UTC text.
+- `status` — `DRAFT` or `COMPLETED`.
+- `workout_name` — optional name.
+- `gym_name` — optional name of the gym.
+- `location` — optional place.
+- `workout_notes` — optional note for the whole workout.
+- `duration_seconds` — duration in seconds; NULL when not measured.
+- `workout_plan_id` — the plan the workout was started from (`plans.id`); NULL without a plan.
+- `skipped_plan_exercise_ids` — JSON array of the plan's exercise ids skipped in this workout; default `[]`.
+- `created_at` — when the row was created; ISO-8601 UTC text.
+- `updated_at` — when the row was last changed; ISO-8601 UTC text.
+
+## Invariants
+
+- No foreign keys: related rows are removed by the repositories, and pull may apply rows in any order.
+- Indexes: `status`; `workout_plan_id`.
+
+---
+
+<!-- PL -->
+
+# workouts
+
+Cel: Jeden wiersz to jeden trening zalogowanego użytkownika; lokalna kopia serwerowej tabeli `workouts`. Zapisują go repozytoria (z wierszem `outbox` w tej samej transakcji) oraz pull.
+
+## Kolumny
+
+- `id` — klucz główny; to samo id co na serwerze.
+- `user_id` — właściciel treningu.
+- `workout_date` — kiedy trening się odbył; tekst ISO-8601 UTC.
+- `status` — `DRAFT` albo `COMPLETED`.
+- `workout_name` — opcjonalna nazwa.
+- `gym_name` — opcjonalna nazwa siłowni.
+- `location` — opcjonalne miejsce.
+- `workout_notes` — opcjonalna notatka do całego treningu.
+- `duration_seconds` — czas trwania w sekundach; NULL, gdy nie zmierzono.
+- `workout_plan_id` — plan, z którego trening wystartował (`plans.id`); NULL bez planu.
+- `skipped_plan_exercise_ids` — tablica JSON z id ćwiczeń planu pominiętych w tym treningu; domyślnie `[]`.
+- `created_at` — kiedy wiersz został utworzony; tekst ISO-8601 UTC.
+- `updated_at` — kiedy wiersz został ostatnio zmieniony; tekst ISO-8601 UTC.
+
+## Niezmienniki
+
+- Brak kluczy obcych: powiązane wiersze usuwają repozytoria, a pull może nakładać wiersze w dowolnej kolejności.
+- Indeksy: `status`; `workout_plan_id`.

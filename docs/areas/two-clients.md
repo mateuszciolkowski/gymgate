@@ -66,3 +66,71 @@ Documents:
 - PWA offline queue: `docs/modules/offline-sync.md`, `frontend/docs/OFFLINE.md`.
 - Runtimes: `mobile/` needs Node 24 (Expo SDK 58); `backend/` and `frontend/` use Node 20.
 - After any API logic change, update the module's `backend/src/modules/<module>/API.md`, `docs/api/openapi.yaml`, and `other/GymGate_API.postman_collection.json` if the request/response contract or the test flow changed. Mention the updates in the PR description.
+
+---
+
+<!-- PL -->
+
+# Dwa klienty, jeden backend
+
+## Jak to działa
+
+PWA (`frontend/`, React 19 + Vite) i aplikacja natywna (`mobile/`, Expo + React Native, offline-first) są obie wspierane długoterminowo i równocześnie. Współdzielą jeden backend, jedną bazę danych i te same konta użytkowników, a jedna osoba może używać obu równolegle na tym samym koncie. Każda zmiana musi zachować działanie obu. Nigdy nie traktuj żadnej z nich jako legacy.
+
+**Logika domenowa istnieje dwa razy**
+
+- PWA: `frontend/src/`. Aplikacja: `mobile/src/domain/` (przeniesiona logika oraz statystyki liczone lokalnie w `mobile/src/domain/stats.ts`; serwer przebudowuje `ExerciseUserStats`).
+- Zmiana zachowania trafia do obu klientów i, tam gdzie ma to zastosowanie, do backendu. Celową różnicę zapisuje się w `mobile/docs/DECYZJE.md`. Lista kontrolna parytetu funkcjonalności: `mobile/docs/PARYTET.md`.
+
+**Funkcjonalności: zawsze buduj oba klienty**
+
+Każda nowa funkcjonalność lub zmiana zachowania trafia do PWA i do aplikacji w tym samym branchu, z testami w każdym z klientów, chyba że właściciel wyraźnie powie inaczej albo funkcjonalność ma sens tylko na jednej platformie (np. Live Activity). Wtedy powiedz o tym i zapisz to w `mobile/docs/DECYZJE.md`.
+
+**Zgłoszenia błędów: zawsze sprawdzaj oba klienty**
+
+Za każdym razem, gdy właściciel zgłasza błąd, w którymkolwiek kliencie lub w backendzie, przed naprawą:
+
+1. Znajdź przyczynę źródłową w kliencie, w którym błąd zgłoszono.
+2. Sprawdź, czy ten sam błąd występuje w drugim kliencie: znajdź odpowiadający kod (PWA `frontend/src/` ↔ aplikacja `mobile/src/`, ta sama funkcjonalność lub przeniesiona funkcja domenowa w `mobile/src/domain/`) oraz wspólną ścieżkę w backendzie. Przeczytaj go, nie zakładaj.
+3. Jeśli przyczyna leży w backendzie, z definicji dotyczy to obu klientów: napraw ją tam raz.
+4. Napraw każdego klienta, który ma ten błąd, w tej samej zmianie, z testem w każdym. Jeśli drugi klient go nie ma, napisz o tym w odpowiedzi wraz z powodem (np. „PWA nie ma gestu przeciągnięcia szuflady”, „logika żyje tylko w lokalnych statystykach aplikacji”).
+5. W odpowiedzi zawsze podaj: gdzie był błąd, czy dotyczył też drugiego klienta i co zostało naprawione gdzie.
+
+Błędy specyficzne dla jednej platformy (np. crash workletu React Native, problem z klawiaturą na iOS, problem z CSS występujący tylko w przeglądarce) również przechodzą krok 2, z krótką odpowiedzią.
+
+**Synchronizacja i offline**
+
+- Aplikacja zapisuje każdą zmianę do lokalnego SQLite oraz do outboxa w jednej transakcji i synchronizuje później; PWA utrzymuje własną kolejkę w IndexedDB. Reguła konfliktów: dla danego rekordu wygrywa nowsza zmiana (`at`); starsze wracają jako `superseded`, trwałe niepowodzenia jako `rejected`.
+- Protokół: `backend/src/modules/sync/API.md` oraz `mobile/docs/PLAN.md`, sekcja 5. Zmiana operacji push lub kształtu pull aktualizuje obie strony i testy protokołu.
+
+**Egzekwowanie**
+
+- Hook Claude Code (`.claude/hooks/check-two-clients.sh`, podpięty przez `custom.hooks` w `.ai/blueprint.json`) blokuje `git commit`, który zmienia logikę klienta tylko w jednym z `frontend/src` i `mobile/src|mobile/app`. Popraw drugiego klienta albo umieść `Only-PWA: <reason>` / `Only-app: <reason>` w treści commita i powiedz właścicielowi dlaczego.
+- Wspólne fixture'y parytetu w `shared/parity/*.json` uruchamiają się w obu zestawach testów (`frontend/src/utils/parity.test.ts`, `mobile/src/domain/parity.test.ts`). Logika, która istnieje w obu klientach, dostaje fixture; najpierw zmień fixture, potem spraw, by oba zestawy przechodziły.
+
+## Wrażliwe miejsca
+
+- **Kontrakt backendu.** Endpointy używane przez PWA pozostają wstecznie kompatybilne. Zmiany kontraktu są addytywne (nowe opcjonalne pola, nowe endpointy). Usunięcie pola lub zmiana jego znaczenia wymaga planu dla obu klientów.
+- **Migracje są addytywne.** Żadnego usuwania ani zmieniania nazw kolumn lub tabel, które czyta którykolwiek klient. Nie da się wymusić aktualizacji zainstalowanych wersji aplikacji, więc stare buildy aplikacji też muszą dalej działać.
+- **Sync log.** Każda ścieżka zapisu, stara czy nowa, musi trafić do sync logu. Triggery Postgresa zapisują `sync_changes` dla synchronizowanych tabel. Nowa synchronizowana tabela lub kolumna wymaga: triggera, obsługi w `GET /api/sync/pull`, operacji `POST /api/sync/push`, jeśli zapisuje ją aplikacja, oraz odpowiadającego schematu lokalnego w `mobile/src/db/`.
+- **Ten sam wynik z obu ścieżek zapisu.** Zapisy z endpointów REST PWA i z sync push aplikacji muszą dać ten sam wynik w bazie danych (ta sama walidacja, te same kaskady, ta sama przebudowa statystyk).
+- **Bezpieczeństwo bazy danych.** Przed każdą migracją (`prisma migrate dev/deploy`, `prisma db push`), resetem bazy danych, niebezpiecznym SQL-em, destrukcyjnym seedem lub masową modyfikacją danych uruchom `npm run --prefix backend backup:sql` i sprawdź, czy nowy plik `.sql` ze znacznikiem czasu jest w `backend/backups/`. Zobacz `.agent/skills/pre-destructive-backup/SKILL.md`.
+- **Wdrożenie.** Wdrożenia backendu (Railway, `prisma migrate deploy` przy merge'u do `main`) wpływają na oba klienty naraz. Najpierw zrób kopię zapasową produkcyjnej bazy danych. Lista kontrolna i rollback: `mobile/docs/WDROZENIE_BACKENDU.md`.
+- **Najsłabiej przetestowane przypadki:** edycja tego samego rekordu w obu klientach oraz praca offline w aplikacji w czasie, gdy używana jest PWA.
+- **Branche.** Każde zadanie zaczynaj na nowym branchu z najnowszego `dev` (`feat/…`, `fix/…`, `chore/…`). `mobile-migration` jest zakończony i zmergowany; nie commituj do niego.
+
+## Gdzie szukać
+
+Testowanie zmiany, która dotyka wspólnego zachowania:
+
+- Backend: `npm test` i `npm run test:integration` w `backend/` (tylko lokalna baza).
+- PWA względem zmienionego backendu: `npm test` w `frontend/` oraz smoke test `mobile/tools/pwa-smoke/smoke.mjs`.
+- Aplikacja: `npm run typecheck`, `npm run lint`, `npm test` w `mobile/`; względem lokalnego backendu: `npm run test:protocol` (protokół synchronizacji) i `npm run test:parity` (lokalne statystyki kontra serwer).
+
+Dokumenty:
+
+- Kontekst prac nad aplikacją mobilną, status i decyzje: `MIGRACJA_MOBILE.md`, `mobile/docs/STATUS.md`, `mobile/docs/DECYZJE.md`.
+- Protokół synchronizacji: `backend/src/modules/sync/API.md`, `mobile/docs/PLAN.md`, sekcja 5.
+- Kolejka offline PWA: `docs/modules/offline-sync.md`, `frontend/docs/OFFLINE.md`.
+- Środowiska uruchomieniowe: `mobile/` wymaga Node 24 (Expo SDK 58); `backend/` i `frontend/` używają Node 20.
+- Po każdej zmianie logiki API zaktualizuj `backend/src/modules/<module>/API.md` danego modułu, `docs/api/openapi.yaml` oraz `other/GymGate_API.postman_collection.json`, jeśli zmienił się kontrakt żądania/odpowiedzi lub przebieg testów. Wspomnij o tych aktualizacjach w opisie PR.

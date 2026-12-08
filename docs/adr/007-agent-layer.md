@@ -30,3 +30,33 @@ Keeping the hand-written `CLAUDE.md` files: nothing to learn, but they only grow
 - Generated files are changed through the blueprint and the `evolve-repo` skill, never by hand.
 - An agent that skips the area notes misses detail that used to be always loaded; the entry points therefore keep every cross-cutting rule in full.
 - **Guardrail:** `make guard` (entry-point budgets and doc co-change rules against `origin/dev`), locally and in the `agent-layer` workflow.
+
+---
+
+<!-- PL -->
+
+# ADR-007 – Warstwa agentowa generowana z blueprintu (mc-groundkeeper)
+
+## Kontekst
+
+Instrukcje dla agentów żyły w ręcznie pisanych plikach `CLAUDE.md`: 237 linii w katalogu głównym i od 67 do 83 na komponent, wszystkie ładowane do każdej sesji. `AGENTS.md` był jednolinijkowym odnośnikiem, więc inni agenci nie dostawali nic. Jedynym egzekwowaniem był jeden hook Claude Code; dokumentacja mogła rozjechać się z kodem bez żadnej kontroli.
+
+## Decyzja
+
+Warstwę agentową generuje mc-groundkeeper z `.ai/blueprint.json`:
+
+- Krótkie punkty wejścia (`AGENTS.md` w katalogu głównym i na komponent, `CLAUDE.md`, który go importuje). Reguły obowiązujące przy każdym zadaniu to `custom.rules` w blueprincie.
+- Szczegóły przeniesione do notatek obszarów w `docs/areas/` z `paths:`, pokazywanych agentowi, gdy pierwszy raz edytuje pasujący plik.
+- Guardy współzmiany dokumentacji (`.ai/guards.txt`), Conventional Commits i push guard działają jako hooki Claude Code, jako hook gita `commit-msg` oraz w CI (`agent-layer.yml`: `guard`, `commit-format`).
+- PR-y celują w `dev` (`project.baseBranch`); push, utworzenie PR-a, publikowanie komentarzy i merge czekają na potwierdzenie właściciela (`oversight.remote: ask`).
+- Niezainstalowane: ratchet lintu (lint i typecheck są zielone w CI), dokumentacja encji (zamiast niej `docs/modules/database.md` jest objęty regułą współzmiany), `pr-check` w CI (nie przechodziłby na release'owych PR-ach `dev → main`; zostaje lokalnym krokiem `finish-task`) oraz skille `review` / `address-review` z zestawu (właściciel używa własnych skilli do review, a dwa zestawy z tymi samymi wyzwalaczami by ze sobą konkurowały).
+
+## Rozważona alternatywa
+
+Pozostawienie ręcznie pisanych plików `CLAUDE.md`: niczego nie trzeba się uczyć, ale tylko rosną, zabierają kontekst w każdej sesji, służą wyłącznie Claude Code i nic nie sprawdza ich względem kodu.
+
+## Konsekwencje
+
+- Pliki generowane zmienia się przez blueprint i skill `evolve-repo`, nigdy ręcznie.
+- Agent, który pominie notatki obszarów, traci szczegóły, które kiedyś były zawsze załadowane; dlatego punkty wejścia zachowują w całości każdą regułę przekrojową.
+- **Zabezpieczenie:** `make guard` (budżety punktów wejścia i reguły współzmiany dokumentacji względem `origin/dev`), lokalnie i w workflow `agent-layer`.

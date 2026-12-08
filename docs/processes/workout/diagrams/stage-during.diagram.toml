@@ -1,0 +1,61 @@
+# Source of diagrams/pl/stage-during.* and diagrams/en/stage-during.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "W trakcie treningu: ćwiczenia, serie, notatki", en = "During the workout: exercises, sets, notes" }
+
+lanes = [
+  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 3 },
+  { id = "lane.app", name = { pl = "Użytkownik (aplikacja)", en = "User (app)" }, rows = 3 },
+]
+
+nodes = [
+  # the PWA
+  { id = "status.draft", kind = "status", label = { pl = "W trakcie", en = "In progress" }, lane = "lane.pwa", col = 0 },
+  { id = "workout.add_exercise", kind = "task", label = { pl = "Dodaj ćwiczenie z katalogu", en = "Add an exercise from the catalogue" }, lane = "lane.pwa", col = 1, endpoint = "POST /api/workouts/{workoutId}/exercises" },
+  { id = "workout.add_set", kind = "task", label = { pl = "Dodaj serię: ciężar i powtórzenia", en = "Add a set: weight and reps" }, lane = "lane.pwa", col = 2, endpoint = "POST /api/workouts/items/{itemId}/sets" },
+  { id = "gw.set_ok", kind = "gateway", label = { pl = "Seria się zgadza?", en = "Is the set right?" }, lane = "lane.pwa", col = 3 },
+  { id = "gw.set_fix", kind = "gateway", label = { pl = "Poprawić czy usunąć?", en = "Correct or delete?" }, lane = "lane.pwa", col = 3, row = 1 },
+  { id = "workout.edit_set", kind = "task", label = { pl = "Popraw serię: ciężar albo powtórzenia", en = "Correct the set: weight or reps" }, lane = "lane.pwa", col = 4, row = 1, endpoint = "PATCH /api/workouts/sets/{setId}" },
+  { id = "workout.delete_set", kind = "task", label = { pl = "Usuń serię", en = "Delete the set" }, lane = "lane.pwa", col = 3, row = 2, endpoint = "DELETE /api/workouts/sets/{setId}" },
+  { id = "workout.note", kind = "task", label = { pl = "Zapisz notatkę do ćwiczenia", en = "Write a note on the exercise" }, lane = "lane.pwa", col = 5, endpoint = "PATCH /api/workouts/items/{itemId}" },
+  { id = "gw.next_exercise", kind = "gateway", label = { pl = "Kolejne ćwiczenie?", en = "Another exercise?" }, lane = "lane.pwa", col = 7 },
+  { id = "end.ready", kind = "end", label = { pl = "Gotowe do zakończenia", en = "Ready to finish" }, lane = "lane.pwa", col = 8 },
+  { id = "note.remove_exercise", kind = "annotation", for = "workout.add_exercise", label = { pl = "Całe ćwiczenie usuwasz razem z jego seriami, w obu klientach tak samo.", en = "A whole exercise is removed with its sets, the same in both clients." }, lane = "lane.pwa", col = 1, row = 1 },
+  # the app
+  { id = "app.workout.add_exercise", kind = "task", label = { pl = "Dodaj ćwiczenie z katalogu", en = "Add an exercise from the catalogue" }, lane = "lane.app", col = 1, endpoint = "POST /api/sync/push", op = "item.add" },
+  { id = "app.workout.add_set", kind = "task", label = { pl = "Dodaj serię: ciężar i powtórzenia", en = "Add a set: weight and reps" }, lane = "lane.app", col = 2, endpoint = "POST /api/sync/push", op = "set.add" },
+  { id = "gw.app_set_ok", kind = "gateway", label = { pl = "Seria się zgadza?", en = "Is the set right?" }, lane = "lane.app", col = 3 },
+  { id = "gw.app_set_fix", kind = "gateway", label = { pl = "Poprawić czy usunąć?", en = "Correct or delete?" }, lane = "lane.app", col = 3, row = 1 },
+  { id = "app.workout.edit_set", kind = "task", label = { pl = "Popraw serię: ciężar albo powtórzenia", en = "Correct the set: weight or reps" }, lane = "lane.app", col = 4, row = 1, endpoint = "POST /api/sync/push", op = "set.update" },
+  { id = "app.workout.delete_set", kind = "task", label = { pl = "Usuń serię", en = "Delete the set" }, lane = "lane.app", col = 3, row = 2, endpoint = "POST /api/sync/push", op = "set.delete" },
+  { id = "app.workout.note", kind = "task", label = { pl = "Zapisz notatkę do ćwiczenia", en = "Write a note on the exercise" }, lane = "lane.app", col = 5, endpoint = "POST /api/sync/push", op = "item.update" },
+  { id = "gw.app_next_exercise", kind = "gateway", label = { pl = "Kolejne ćwiczenie?", en = "Another exercise?" }, lane = "lane.app", col = 7 },
+  { id = "end.app_ready", kind = "end", label = { pl = "Gotowe do zakończenia", en = "Ready to finish" }, lane = "lane.app", col = 8 },
+  { id = "note.draft_stats", kind = "annotation", for = "app.workout.add_exercise", label = { pl = "Póki trening trwa, rekordy i statystyki się nie zmieniają.", en = "While the workout is in progress, records and stats do not change." }, lane = "lane.app", col = 1, row = 1 },
+]
+
+flows = [
+  { from = "status.draft", to = "workout.add_exercise" },
+  { from = "workout.add_exercise", to = "workout.add_set" },
+  { from = "workout.add_set", to = "gw.set_ok" },
+  { id = "flow.set_ok.yes", from = "gw.set_ok", to = "workout.note", label = { pl = "tak", en = "yes" } },
+  { id = "flow.set_ok.no", from = "gw.set_ok", to = "gw.set_fix", label = { pl = "nie", en = "no" } },
+  { id = "flow.set_fix.edit", from = "gw.set_fix", to = "workout.edit_set", label = { pl = "popraw", en = "correct" } },
+  { id = "flow.set_fix.delete", from = "gw.set_fix", to = "workout.delete_set", label = { pl = "usuń", en = "delete" } },
+  { from = "workout.edit_set", to = "workout.note" },
+  { from = "workout.delete_set", to = "gw.next_exercise" },
+  { from = "workout.note", to = "gw.next_exercise" },
+  { id = "flow.next_exercise.yes", from = "gw.next_exercise", to = "workout.add_exercise", label = { pl = "tak", en = "yes" }, bend = "up" },
+  { id = "flow.next_exercise.no", from = "gw.next_exercise", to = "end.ready", label = { pl = "nie", en = "no" } },
+  { from = "status.draft", to = "app.workout.add_exercise", bend = "vh" },
+  { from = "app.workout.add_exercise", to = "app.workout.add_set" },
+  { from = "app.workout.add_set", to = "gw.app_set_ok" },
+  { id = "flow.app_set_ok.yes", from = "gw.app_set_ok", to = "app.workout.note", label = { pl = "tak", en = "yes" } },
+  { id = "flow.app_set_ok.no", from = "gw.app_set_ok", to = "gw.app_set_fix", label = { pl = "nie", en = "no" } },
+  { id = "flow.app_set_fix.edit", from = "gw.app_set_fix", to = "app.workout.edit_set", label = { pl = "popraw", en = "correct" } },
+  { id = "flow.app_set_fix.delete", from = "gw.app_set_fix", to = "app.workout.delete_set", label = { pl = "usuń", en = "delete" } },
+  { from = "app.workout.edit_set", to = "app.workout.note" },
+  { from = "app.workout.delete_set", to = "gw.app_next_exercise" },
+  { from = "app.workout.note", to = "gw.app_next_exercise" },
+  { id = "flow.app_next_exercise.yes", from = "gw.app_next_exercise", to = "app.workout.add_exercise", label = { pl = "tak", en = "yes" }, bend = "up" },
+  { id = "flow.app_next_exercise.no", from = "gw.app_next_exercise", to = "end.app_ready", label = { pl = "nie", en = "no" } },
+]

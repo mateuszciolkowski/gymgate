@@ -12,14 +12,18 @@ Status: existing code — run `/mc-groundkeeper:audit`; reports land in docs/aud
 - `make knowledge` — rebuild .ai/knowledge-index.txt
 - `make pr-check` — check a PR/MR body: make pr-check PR_BODY=<file>
 - `make hooks-install` — install the git hooks
+- `make docs-check` — bilingual docs: the Polish half mirrors the English one
 - `make agent-help` — list the agent-layer targets
+- `make processes-build`, `make processes-check`, `make e2e-up` / `make e2e PROCESS=<id>` / `make e2e-down` — business processes (`docs/processes/`, ADR 010)
 
 ## Conventions
 
 - Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, …), small and continuous; checked by the commit-msg hook.
 - a change to `backend/src/modules/*/*.routes.ts` updates `docs/api/openapi.yaml` in the same change
 - a change to `backend/src/modules/*/*.schema.ts` updates `docs/api/openapi.yaml` in the same change
-- a change to `backend/prisma/schema.prisma` updates `docs/modules/database.md` in the same change
+- a change to `backend/prisma/schema.prisma` updates `docs/database` in the same change
+- a change to `backend/prisma/migrations/*/migration.sql` updates `docs/database` in the same change
+- a change to `mobile/src/db/schema.ts` updates `docs/database/mobile` in the same change
 
 ## Rules that are easy to break
 
@@ -29,10 +33,12 @@ Status: existing code — run `/mc-groundkeeper:audit`; reports land in docs/aud
 - Backend contract changes are additive and backward compatible, and migrations never drop or rename what either client reads: installed app builds cannot be force-updated.
 - Every write path reaches the sync log. A new synced table or column needs the trigger, `GET /api/sync/pull` support, a `POST /api/sync/push` operation when the app writes it, and the local schema in `mobile/src/db/`.
 - Before any migration, database reset, destructive seed or bulk data change, run `npm run --prefix backend backup:sql` and check that the new file is in `backend/backups/`.
+- A change to a file under `code:` of `docs/processes/*/process.md` updates that process (description, diagrams, collection) in the same change; skill `processes`.
 - Logic that exists in both clients gets a fixture in `shared/parity/*.json`: change the fixture first, then make both suites pass.
 - After an API change, update the module's `API.md` and `docs/api/openapi.yaml`, and `other/GymGate_API.postman_collection.json` when the contract or the test flow changed.
 - Comments and identifiers are English; user-facing strings are Polish and are not translated.
 - Product principles are in `PRODUCT.md`; read it before a user-facing change.
+- Docs written with the agent layer (`docs/areas/`, `docs/adr/` from 006, `docs/lessons/`, `docs/database/`, `docs/open-questions.md`) are bilingual: English first, then the same content in Polish below `<!-- PL -->`; change both halves in the same commit (`make docs-check`).
 - Branches start from the latest `dev`, and PRs/MRs target `dev`.
 - Push, opening a PR/MR, posting comments or reviews and merging need the user's explicit confirmation in that moment (e.g. the user writes "push").
 - Before handing off, walk the manual test steps yourself wherever you can (run the command, the request, the page) and report what you saw; mark the steps only a person can do.

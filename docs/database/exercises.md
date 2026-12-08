@@ -1,0 +1,45 @@
+# exercises
+
+Purpose: One row is one exercise: a global one from the built-in catalogue, or one a user created for themselves. Global rows come from the seed; user rows from the exercise API or from sync push.
+
+## Columns
+
+- `id` — primary key (UUID).
+- `name` — display name, in Polish.
+- `muscleGroups` — array of `MuscleGroup` values: the muscles the exercise trains.
+- `description` — optional free text.
+- `creatorUserId` — owner (`users.id`); NULL or the legacy id `"1"` means a global exercise, visible to everyone.
+- `createdAt` — when the row was created.
+- `updatedAt` — when the row was last changed; set by Prisma.
+
+## Invariants
+
+- Deleting the owner deletes their exercises (`onDelete: Cascade`).
+- Deleting an exercise deletes its rows in `exercise_photos`, `workout_items`, `exercise_user_stats`, `exercise_pending_notes` and `workout_plan_items` (foreign keys).
+- Index on `creatorUserId`.
+- Every insert, update and delete is written to `sync_changes` by a trigger.
+
+---
+
+<!-- PL -->
+
+# exercises
+
+Cel: Jeden wiersz to jedno ćwiczenie: globalne z wbudowanego katalogu albo utworzone przez użytkownika dla siebie. Wiersze globalne pochodzą z seeda, a wiersze użytkownika z API ćwiczeń albo z sync push.
+
+## Kolumny
+
+- `id` — klucz główny (UUID).
+- `name` — nazwa wyświetlana, po polsku.
+- `muscleGroups` — tablica wartości `MuscleGroup`: mięśnie, które ćwiczenie angażuje.
+- `description` — opcjonalny dowolny opis.
+- `creatorUserId` — właściciel (`users.id`); NULL albo historyczne id `"1"` oznacza ćwiczenie globalne, widoczne dla wszystkich.
+- `createdAt` — kiedy wiersz został utworzony.
+- `updatedAt` — kiedy wiersz został ostatnio zmieniony; ustawia Prisma.
+
+## Niezmienniki
+
+- Usunięcie właściciela usuwa jego ćwiczenia (`onDelete: Cascade`).
+- Usunięcie ćwiczenia usuwa jego wiersze w `exercise_photos`, `workout_items`, `exercise_user_stats`, `exercise_pending_notes` i `workout_plan_items` (klucze obce).
+- Indeks na `creatorUserId`.
+- Każde dodanie, zmianę i usunięcie wyzwalacz zapisuje do `sync_changes`.

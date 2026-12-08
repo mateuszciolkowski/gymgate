@@ -1,0 +1,58 @@
+# Source of diagrams/pl/overview.* and diagrams/en/overview.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "Konto i sesja — przegląd", en = "Account and session — overview" }
+
+lanes = [
+  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 2 },
+  { id = "lane.app", name = { pl = "Użytkownik (aplikacja)", en = "User (app)" }, rows = 2 },
+]
+
+nodes = [
+  # PWA: sign in or sign up, then a long session that is checked at every start and renewed daily
+  { id = "start.pwa", kind = "start", label = { pl = "Otwierasz stronę GymGate", en = "You open the GymGate page" }, lane = "lane.pwa", col = 0 },
+  { id = "gw.pwa_has_account", kind = "gateway", label = { pl = "Masz konto?", en = "Have an account?" }, lane = "lane.pwa", col = 1 },
+  { id = "auth.login", kind = "task", label = { pl = "Zaloguj się: e-mail i hasło", en = "Sign in: e-mail and password" }, lane = "lane.pwa", col = 2, endpoint = "POST /api/auth/login" },
+  { id = "auth.register", kind = "task", label = { pl = "Załóż konto: imię, nazwisko, e-mail, hasło", en = "Sign up: name, e-mail, password" }, lane = "lane.pwa", col = 2, row = 1, endpoint = "POST /api/auth/register" },
+  { id = "auth.me", kind = "task", label = { pl = "Przy każdym starcie: sprawdź sesję", en = "At every start: check the session" }, lane = "lane.pwa", col = 3, endpoint = "GET /api/auth/me" },
+  { id = "auth.renew", kind = "task", label = { pl = "Raz na dobę: odnów sesję", en = "Once a day: renew the session" }, lane = "lane.pwa", col = 4, endpoint = "POST /api/auth/renew" },
+  { id = "gw.pwa_delete_account", kind = "gateway", label = { pl = "Usuwasz konto?", en = "Delete the account?" }, lane = "lane.pwa", col = 6 },
+  { id = "account.delete", kind = "task", label = { pl = "Usuń konto: podaj hasło", en = "Delete the account: give the password" }, lane = "lane.pwa", col = 7, endpoint = "DELETE /api/auth/account" },
+  { id = "end.pwa_deleted", kind = "end", label = { pl = "Konto i dane usunięte", en = "Account and data deleted" }, lane = "lane.pwa", col = 8 },
+  { id = "note.pwa_logout", kind = "annotation", for = "auth.renew", label = { pl = "Wylogowanie w przeglądarce nie pyta serwera: znika tylko token i dane z urządzenia.", en = "Signing out in the browser does not ask the server: only the token and the local data go." }, lane = "lane.pwa", col = 4, row = 1 },
+  { id = "note.settings", kind = "annotation", for = "account.delete", label = { pl = "Hasło, e-mail, profil i eksport danych: diagramy etapów.", en = "Password, e-mail, profile and data export: the stage diagrams." }, lane = "lane.pwa", col = 7, row = 1 },
+  # App: the same sign-in, then a short access token refreshed with a rotating refresh token
+  { id = "start.app", kind = "start", label = { pl = "Otwierasz aplikację", en = "You open the app" }, lane = "lane.app", col = 0 },
+  { id = "gw.app_has_account", kind = "gateway", label = { pl = "Masz konto?", en = "Have an account?" }, lane = "lane.app", col = 1 },
+  { id = "app.auth.login", kind = "task", label = { pl = "Zaloguj się: e-mail i hasło", en = "Sign in: e-mail and password" }, lane = "lane.app", col = 2, endpoint = "POST /api/auth/mobile/login" },
+  { id = "app.auth.register", kind = "task", label = { pl = "Załóż konto: imię, nazwisko, e-mail, hasło", en = "Sign up: name, e-mail, password" }, lane = "lane.app", col = 2, row = 1, endpoint = "POST /api/auth/mobile/register" },
+  { id = "app.auth.refresh", kind = "task", label = { pl = "Co godzinę: odśwież sesję", en = "Every hour: refresh the session" }, lane = "lane.app", col = 3, endpoint = "POST /api/auth/mobile/refresh" },
+  { id = "gw.app_leave", kind = "gateway", label = { pl = "Kończysz sesję?", en = "End the session?" }, lane = "lane.app", col = 6 },
+  { id = "app.auth.logout", kind = "task", label = { pl = "Wyloguj się", en = "Sign out" }, lane = "lane.app", col = 8, endpoint = "POST /api/auth/mobile/logout" },
+  { id = "end.app_signed_out", kind = "end", label = { pl = "Wylogowany", en = "Signed out" }, lane = "lane.app", col = 9 },
+  { id = "app.account.delete", kind = "task", label = { pl = "Usuń konto: podaj hasło", en = "Delete the account: give the password" }, lane = "lane.app", col = 8, row = 1, endpoint = "DELETE /api/auth/account" },
+  { id = "end.app_deleted", kind = "end", label = { pl = "Konto i dane usunięte", en = "Account and data deleted" }, lane = "lane.app", col = 9, row = 1 },
+]
+
+flows = [
+  { from = "start.pwa", to = "gw.pwa_has_account" },
+  { id = "flow.pwa_has_account.yes", from = "gw.pwa_has_account", to = "auth.login", label = { pl = "tak", en = "yes" } },
+  { id = "flow.pwa_has_account.no", from = "gw.pwa_has_account", to = "auth.register", label = { pl = "nie", en = "no" } },
+  { from = "auth.login", to = "auth.me" },
+  { from = "auth.register", to = "auth.me" },
+  { from = "auth.me", to = "auth.renew" },
+  { from = "auth.renew", to = "gw.pwa_delete_account" },
+  { id = "flow.pwa_delete_account.yes", from = "gw.pwa_delete_account", to = "account.delete", label = { pl = "tak", en = "yes" } },
+  { id = "flow.pwa_delete_account.no", from = "gw.pwa_delete_account", to = "auth.me", label = { pl = "nie", en = "no" }, bend = "up" },
+  { from = "account.delete", to = "end.pwa_deleted" },
+  { from = "start.app", to = "gw.app_has_account" },
+  { id = "flow.app_has_account.yes", from = "gw.app_has_account", to = "app.auth.login", label = { pl = "tak", en = "yes" } },
+  { id = "flow.app_has_account.no", from = "gw.app_has_account", to = "app.auth.register", label = { pl = "nie", en = "no" } },
+  { from = "app.auth.login", to = "app.auth.refresh" },
+  { from = "app.auth.register", to = "app.auth.refresh" },
+  { from = "app.auth.refresh", to = "gw.app_leave" },
+  { id = "flow.app_leave.sign_out", from = "gw.app_leave", to = "app.auth.logout", label = { pl = "wyloguj", en = "sign out" } },
+  { id = "flow.app_leave.delete", from = "gw.app_leave", to = "app.account.delete", label = { pl = "usuń konto", en = "delete" } },
+  { id = "flow.app_leave.no", from = "gw.app_leave", to = "app.auth.refresh", label = { pl = "nie", en = "no" }, bend = "up" },
+  { from = "app.auth.logout", to = "end.app_signed_out" },
+  { from = "app.account.delete", to = "end.app_deleted" },
+]

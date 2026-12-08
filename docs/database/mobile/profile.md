@@ -1,0 +1,41 @@
+# profile
+
+Purpose: One row: the signed-in user; the local copy of the server table `users` without secrets. Written at login and by pull.
+
+## Columns
+
+- `id` — primary key; the user id.
+- `email` — login e-mail.
+- `first_name` — first name.
+- `last_name` — last name.
+- `phone` — optional phone number.
+- `is_admin` — administrator flag; default false.
+- `active_workout_id` — the workout in progress (`workouts.id`); NULL when there is none.
+
+## Invariants
+
+- The table holds exactly one row: application code.
+- The password hash and token data never reach the device database.
+
+---
+
+<!-- PL -->
+
+# profile
+
+Cel: Jeden wiersz: zalogowany użytkownik; lokalna kopia serwerowej tabeli `users` bez sekretów. Zapisywany przy logowaniu oraz przez pull.
+
+## Kolumny
+
+- `id` — klucz główny; id użytkownika.
+- `email` — e-mail do logowania.
+- `first_name` — imię.
+- `last_name` — nazwisko.
+- `phone` — opcjonalny numer telefonu.
+- `is_admin` — flaga administratora; domyślnie false.
+- `active_workout_id` — trwający trening (`workouts.id`); NULL, gdy żadnego nie ma.
+
+## Niezmienniki
+
+- Tabela trzyma dokładnie jeden wiersz: kod aplikacji.
+- Skrót hasła i dane tokenów nigdy nie trafiają do bazy na urządzeniu.

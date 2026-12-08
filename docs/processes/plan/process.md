@@ -1,0 +1,374 @@
+---
+id: plan
+diagrams:
+  - overview
+collection: plan.postman_collection.json
+code:
+  - backend/src/modules/plan/plan.routes.ts
+  - backend/src/modules/plan/plan.schema.ts
+  - backend/src/modules/plan/plan.controller.ts
+  - backend/src/modules/plan/plan.service.ts
+  - backend/src/modules/plan/plan.repository.ts
+  - backend/src/modules/plan/plan.history.ts
+  - backend/src/modules/sync/sync.schema.ts
+  - backend/src/modules/sync/sync.service.ts
+  - backend/src/modules/sync/sync.pull.repository.ts
+  - frontend/src/contexts/data/usePlanActions.ts
+  - frontend/src/contexts/data/useDataStore.ts
+  - frontend/src/features/plans/components/PlansScreen.tsx
+  - frontend/src/features/plans/components/PlanFormScreen.tsx
+  - frontend/src/features/plans/components/PlanHistoryModal.tsx
+  - mobile/src/db/repositories/plans.ts
+  - mobile/src/features/plans/PlansScreen.tsx
+  - mobile/src/features/plans/PlanFormScreen.tsx
+  - mobile/src/features/plans/planHistoryData.ts
+  - mobile/src/domain/planList.ts
+  - mobile/src/domain/planDraft.ts
+  - mobile/src/domain/planHistory.ts
+---
+
+# Training plans
+
+## How it works, step by step
+
+Picture: [`overview.svg`](diagrams/en/overview.svg) (Polish:
+[`pl`](diagrams/pl/overview.svg)). A training plan is an ordered list of exercises with a name.
+There are three kinds: **built-in** plans (prepared by the administrator, nobody owns them),
+**own** plans (the user's) and **community** plans (other users' plans made public). The user
+does the same things in the PWA and in the app.
+
+1. **Browsing.** The user sees the plans in tabs: favourites, own, built-in and community. The
+   PWA asks the server each time; the app shows the plans it downloaded to the phone with the
+   last sync, so it works offline.
+2. **Getting an own plan.** The user either copies a ready plan (built-in, community, or one of
+   their own) — the copy is private and is called "<name> (kopia)", then "(kopia 2)" and so on —
+   or creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
+   to 50 different exercises in the order they will be done.
+3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
+   administrator. A change can rename the plan, change its short name, the exercises and their
+   order, or make it public (only when every exercise is a global one).
+4. **History.** Every change that really changes something is kept as a new version. The author
+   can open the version list (newest first) and see what changed between versions.
+5. **Favourites.** Any plan the user can see, a built-in one too, can be starred; the star is
+   the user's own and can be removed at any time.
+6. **Deleting.** The author deletes the plan. Workouts done with it stay; they only lose the
+   link to the plan.
+
+In the app every change is first saved on the phone and reaches the server with the next sync,
+so it also works offline. In the PWA the plan actions need a connection. Starting a workout from
+a plan is the [workout process](../workout/process.md); how the sync itself works is the
+[sync process](../sync/process.md).
+
+The rest of this section is the technical description.
+
+## Purpose
+
+A plan (`WorkoutPlan`, items `WorkoutPlanItem` with `orderInPlan`) is a template of a workout.
+`creatorUserId` decides its kind: `null` = built-in, the user's id = own; `isPublic` makes an own
+plan visible to everyone (community). Favourites are rows of `UserFavoritePlan`, versions are rows
+of `WorkoutPlanVersion`. This process is every way a plan is listed, created, copied, changed,
+starred and deleted, in both clients, and every refusal.
+
+Diagram: `overview` — its source is `diagrams/overview.diagram.toml`. Tests:
+[`e2e/plan.postman_collection.json`](e2e/plan.postman_collection.json). Contract:
+`backend/src/modules/plan/API.md` and `docs/api/openapi.yaml`.
+
+## Actors
+
+| Lane | Who | How |
+|---|---|---|
+| User (PWA) | any logged-in user; an admin also manages built-in plans | REST `/api/plans…`, online only (`usePlanActions.ts`) |
+| User (app) | the same user in the native app | writes go to the local database and the outbox (`mobile/src/db/repositories/plans.ts`), then `POST /api/sync/push`; plans arrive with `GET /api/sync/pull`; the history is REST `GET /api/plans/{id}/history` |
+
+The backend has no step of its own here: the version and the sync log rows are written inside
+the same request (see "Side effects").
+
+## Triggers
+
+- PWA: the plans screen loads `GET /api/plans?tab=mine`, `tab=builtin` and `tab=community`;
+  the form sends `POST /api/plans` or `PUT /api/plans/{id}`; the list sends
+  `POST /api/plans/{id}/duplicate`, `POST`/`DELETE /api/plans/{id}/favorite` and
+  `DELETE /api/plans/{id}`; the form's history button sends `GET /api/plans/{id}/history`.
+- App: push operations `plan.create`, `plan.update`, `plan.delete`, `plan.duplicate`,
+  `plan.favorite`, `plan.unfavorite`; the plans come with the pull (all visible plans with
+  `isFavorite`, then the changed ones and `deletes` of `entity` `plan`).
+
+## Rules
+
+### Who sees and who changes what
+
+| Plan | Sees it (list, details, copy, star) | Changes, deletes, sees history |
+|---|---|---|
+| built-in (`creatorUserId` = `null`) | everyone | only an admin |
+| own, private | only the author | only the author |
+| own, public | everyone (community tab) | only the author |
+
+A plan the user cannot see answers 404 `Plan not found` to `GET`, duplicate and favourite. A plan
+the user sees but cannot change answers 403: `You can only edit your own plans` (`PUT`),
+`You can only delete your own plans` (`DELETE`), `You can only view history of your own plans`
+(history). `PUT` and `DELETE` of another user's private plan answer 403 as well (they do not hide
+the plan). A missing plan answers 404 `Plan not found`; an id that is not a UUID answers 400
+`Validation failed`.
+
+### Create and change (PWA)
+
+| HTTP | Error | When |
+|---|---|---|
+| 400 | `Validation failed` | name shorter than 3 (`Name must be at least 3 characters`) or longer than 100, no exercises (`At least one exercise is required`), more than 50, a repeated exercise (`Exercise IDs must be unique`), short name over 50 |
+| 400 | `Exercises not found: <id>, …` | an exercise does not exist |
+| 400 | `Cannot make plan public: contains private exercises (<name>, …)` | the plan is or becomes public and holds an exercise that is not global (global = `creatorUserId` `null` or `"1"`) |
+| 403 | `Brak uprawnień do tworzenia globalnych planów treningowych` | `isGlobal` = `true` on create by a user who is not an admin |
+| 409 | `Plan with this name already exists` | the author already has a plan with that name (exact match); for a built-in plan: `Global plan with this name already exists` |
+| 409 | `Plan was modified at the same time elsewhere, please retry` | two saves of one plan raced for the same version number |
+
+- `PUT` with `exerciseIds` replaces all items in the given order; without it the items stay.
+- `isGlobal` (admin): `true` makes the plan built-in and public. Whenever `isGlobal` is sent on
+  `PUT`, the plan is forced public — see the open questions below.
+
+### Copy
+
+- `POST /api/plans/{id}/duplicate` needs only a visible source. The copy is private, owned by the
+  user, without a short name, with the source's exercises in order, named `<name> (kopia)`,
+  `<name> (kopia 2)` … up to 999 (then 409
+  `Cannot generate unique name for plan copy — please rename manually`).
+- The app computes the copy name on the phone and sends it as `name`; the server does not rename
+  it, a taken name is rejected `conflict`.
+
+### Favourites
+
+- `POST /api/plans/{id}/favorite` → 200, idempotent; `DELETE` → 204, idempotent. Both need a
+  visible plan (else 404). The star is per user and shows as `isFavorite` on every plan returned.
+
+### Delete
+
+- `DELETE /api/plans/{id}` → 204. Items and favourites go with the plan; workouts keep existing
+  with `workoutPlanId` set to `null`.
+
+### The app's operations (`POST /api/sync/push`)
+
+Every operation answers a result of its own; one rejection does not stop the rest. The handlers
+call the same service as the PWA, so the messages above are the `error` of a `rejected` result,
+with `code` `validation`, `bad_request`, `forbidden`, `not_found` or `conflict`.
+
+| Operation | Behaviour beyond the PWA rules |
+|---|---|
+| `plan.create` | the plan gets the phone's `id`; an existing own id answers `applied` again |
+| `plan.update` | `superseded` (with `current`) when `at` is older than the plan's `updatedAt`; a missing plan is `not_found` |
+| `plan.delete` | a missing plan is `applied` (nothing to delete) |
+| `plan.duplicate` | `id` of the copy, `sourceId`, `name` from the phone |
+| `plan.favorite` | an invisible or missing plan is `not_found` |
+| `plan.unfavorite` | a missing plan is `applied` |
+
+The app checks the same rules before saving locally (name, exercises, author, public
+exercises, name taken among the plans it knows), so a rejection is rare; when one comes, the
+pull brings the server's state back.
+
+## Side effects
+
+- **Versions.** Create (and copy) writes version 1. A change writes version n+1 only when the
+  name, short name, visibility or the ordered list of exercise ids changed — a save without a
+  change, or a global exercise renamed, adds nothing. A plan from before the history existed
+  gets its old state as version 1 on its first change; until then the history shows its current
+  state as version 1. Each version keeps the exercise names of that moment.
+- **Sync log.** Database triggers write `sync_changes` for every change of `workout_plans`,
+  `workout_plan_items` and `user_favorite_plans`: to the author, and to everyone when the plan is
+  built-in or public (before and after the change, so a plan made private disappears from the
+  others' phones). A favourite is logged only to its user. The pull answers a plan that is no
+  longer visible as a delete.
+
+## What the e2e tests do not cover, and why
+
+- **Admin steps** (`isGlobal`, changing or deleting a built-in plan as admin, its history): no
+  route makes a user an admin and the e2e tests add no test-only route (ADR 010). Covered by
+  `plan.service.test.ts`.
+- **Offline work in the app** and the PWA's offline message: a property of the clients, not of
+  the API; the app's outbox is in the [sync process](../sync/process.md).
+- **The race** `Plan was modified at the same time elsewhere, please retry` and the 999-copies
+  limit: cannot be reached reliably through the API.
+
+## Open questions and findings
+
+- The PWA reads `err.message` from an error answer, but the API sends `error`: the user sees only
+  "Błąd tworzenia planu" / "Błąd aktualizacji planu" / "Błąd duplikacji planu", never the reason
+  (taken name, private exercise). The app shows its own local message.
+- The PWA form sends `isGlobal` on every save by an admin, and the server forces a plan public
+  whenever `isGlobal` is sent on `PUT`: an admin who edits a private own plan in the PWA makes it
+  public. The app sends `isGlobal` only when it changed. Not decided which behaviour is wanted.
+- `backend/src/modules/plan/API.md` and `docs/modules/plan.md` name the copy `(copy)`; the code
+  names it `(kopia)`.
+
+<!-- PL -->
+
+# Plany treningowe
+
+## Jak to działa, krok po kroku
+
+Obraz: [`overview.svg`](diagrams/en/overview.svg) (po polsku:
+[`pl`](diagrams/pl/overview.svg)). Plan treningowy to uporządkowana lista ćwiczeń z nazwą. Są
+trzy rodzaje: plany **wbudowane** (przygotowane przez administratora, nikt ich nie posiada),
+plany **własne** (użytkownika) i plany **społeczności** (cudze plany upublicznione). Użytkownik
+robi to samo w PWA i w aplikacji.
+
+1. **Przeglądanie.** Użytkownik widzi plany w zakładkach: ulubione, własne, wbudowane i
+   społeczności. PWA pyta serwer za każdym razem; aplikacja pokazuje plany pobrane na telefon
+   przy ostatniej synchronizacji, więc działa bez sieci.
+2. **Własny plan.** Użytkownik albo kopiuje gotowy plan (wbudowany, społeczności albo swój) —
+   kopia jest prywatna i nazywa się „<nazwa> (kopia)”, potem „(kopia 2)” i tak dalej — albo
+   tworzy plan od zera: nazwa od 3 do 100 znaków, opcjonalny skrót i od 1 do 50 różnych ćwiczeń
+   w kolejności wykonywania.
+3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
+   może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności albo upublicznienia (tylko gdy każde
+   ćwiczenie jest globalne).
+4. **Historia.** Każda zmiana, która naprawdę coś zmienia, zostaje zapisana jako nowa wersja.
+   Autor może otworzyć listę wersji (najnowsza pierwsza) i zobaczyć, co zmieniło się między
+   wersjami.
+5. **Ulubione.** Każdy plan, który użytkownik widzi, także wbudowany, można oznaczyć gwiazdką;
+   gwiazdka należy do użytkownika i w każdej chwili można ją zdjąć.
+6. **Usunięcie.** Autor usuwa plan. Treningi zrobione z nim zostają; tracą tylko powiązanie z
+   planem.
+
+W aplikacji każda zmiana zapisuje się najpierw na telefonie i trafia na serwer przy następnej
+synchronizacji, więc działa też bez sieci. W PWA akcje planów wymagają połączenia. Rozpoczęcie
+treningu z planu to [proces treningu](../workout/process.md); działanie samej synchronizacji to
+[proces synchronizacji](../sync/process.md).
+
+Reszta tej sekcji to opis techniczny.
+
+## Cel
+
+Plan (`WorkoutPlan`, pozycje `WorkoutPlanItem` z `orderInPlan`) to szablon treningu.
+`creatorUserId` decyduje o rodzaju: `null` = wbudowany, id użytkownika = własny; `isPublic`
+sprawia, że własny plan widzą wszyscy (społeczność). Ulubione to wiersze `UserFavoritePlan`,
+wersje to wiersze `WorkoutPlanVersion`. Ten proces to każdy sposób, w jaki plan jest listowany,
+tworzony, kopiowany, zmieniany, oznaczany gwiazdką i usuwany, w obu klientach, oraz każda odmowa.
+
+Diagram: `overview` — jego źródło to `diagrams/overview.diagram.toml`. Testy:
+[`e2e/plan.postman_collection.json`](e2e/plan.postman_collection.json). Kontrakt:
+`backend/src/modules/plan/API.md` i `docs/api/openapi.yaml`.
+
+## Aktorzy
+
+| Tor | Kto | Jak |
+|---|---|---|
+| Użytkownik (PWA) | każdy zalogowany użytkownik; admin zarządza też planami wbudowanymi | REST `/api/plans…`, tylko online (`usePlanActions.ts`) |
+| Użytkownik (aplikacja) | ten sam użytkownik w aplikacji natywnej | zapisy idą do lokalnej bazy i kolejki wysyłki (`mobile/src/db/repositories/plans.ts`), potem `POST /api/sync/push`; plany przychodzą z `GET /api/sync/pull`; historia to REST `GET /api/plans/{id}/history` |
+
+Backend nie ma tu własnego kroku: wersja i wiersze logu synchronizacji zapisują się w tym samym
+żądaniu (zobacz „Skutki uboczne”).
+
+## Wyzwalacze
+
+- PWA: ekran planów ładuje `GET /api/plans?tab=mine`, `tab=builtin` i `tab=community`;
+  formularz wysyła `POST /api/plans` albo `PUT /api/plans/{id}`; lista wysyła
+  `POST /api/plans/{id}/duplicate`, `POST`/`DELETE /api/plans/{id}/favorite` oraz
+  `DELETE /api/plans/{id}`; przycisk historii w formularzu wysyła `GET /api/plans/{id}/history`.
+- Aplikacja: operacje pusha `plan.create`, `plan.update`, `plan.delete`, `plan.duplicate`,
+  `plan.favorite`, `plan.unfavorite`; plany przychodzą z pullem (wszystkie widoczne plany z
+  `isFavorite`, potem zmienione i `deletes` z `entity` `plan`).
+
+## Reguły
+
+### Kto co widzi i kto co zmienia
+
+| Plan | Widzi go (lista, szczegóły, kopia, gwiazdka) | Zmienia, usuwa, widzi historię |
+|---|---|---|
+| wbudowany (`creatorUserId` = `null`) | wszyscy | tylko admin |
+| własny, prywatny | tylko autor | tylko autor |
+| własny, publiczny | wszyscy (zakładka społeczności) | tylko autor |
+
+Plan, którego użytkownik nie widzi, odpowiada 404 `Plan not found` na `GET`, kopię i gwiazdkę.
+Plan, który użytkownik widzi, ale nie może zmienić, odpowiada 403: `You can only edit your own plans`
+(`PUT`), `You can only delete your own plans` (`DELETE`),
+`You can only view history of your own plans` (historia). `PUT` i `DELETE` cudzego prywatnego
+planu też odpowiadają 403 (nie ukrywają planu). Brakujący plan odpowiada 404 `Plan not found`;
+id, które nie jest UUID, odpowiada 400 `Validation failed`.
+
+### Tworzenie i zmiana (PWA)
+
+| HTTP | Błąd | Kiedy |
+|---|---|---|
+| 400 | `Validation failed` | nazwa krótsza niż 3 (`Name must be at least 3 characters`) albo dłuższa niż 100, brak ćwiczeń (`At least one exercise is required`), więcej niż 50, powtórzone ćwiczenie (`Exercise IDs must be unique`), skrót ponad 50 |
+| 400 | `Exercises not found: <id>, …` | ćwiczenie nie istnieje |
+| 400 | `Cannot make plan public: contains private exercises (<name>, …)` | plan jest albo staje się publiczny i zawiera ćwiczenie, które nie jest globalne (globalne = `creatorUserId` `null` albo `"1"`) |
+| 403 | `Brak uprawnień do tworzenia globalnych planów treningowych` | `isGlobal` = `true` przy tworzeniu przez użytkownika, który nie jest adminem |
+| 409 | `Plan with this name already exists` | autor ma już plan o tej nazwie (dokładnie tej); dla planu wbudowanego: `Global plan with this name already exists` |
+| 409 | `Plan was modified at the same time elsewhere, please retry` | dwa zapisy jednego planu ścigały się o ten sam numer wersji |
+
+- `PUT` z `exerciseIds` zastępuje wszystkie pozycje w podanej kolejności; bez niego pozycje
+  zostają.
+- `isGlobal` (admin): `true` robi z planu plan wbudowany i publiczny. Za każdym razem, gdy
+  `isGlobal` jest wysłane w `PUT`, plan staje się publiczny — zobacz otwarte pytania niżej.
+
+### Kopia
+
+- `POST /api/plans/{id}/duplicate` wymaga tylko widocznego źródła. Kopia jest prywatna, należy do
+  użytkownika, bez skrótu, z ćwiczeniami źródła w kolejności, z nazwą `<name> (kopia)`,
+  `<name> (kopia 2)` … do 999 (potem 409
+  `Cannot generate unique name for plan copy — please rename manually`).
+- Aplikacja liczy nazwę kopii na telefonie i wysyła ją jako `name`; serwer jej nie zmienia, zajęta
+  nazwa jest odrzucana z `conflict`.
+
+### Ulubione
+
+- `POST /api/plans/{id}/favorite` → 200, idempotentne; `DELETE` → 204, idempotentne. Oba wymagają
+  widocznego planu (inaczej 404). Gwiazdka jest per użytkownik i widać ją jako `isFavorite` na
+  każdym zwróconym planie.
+
+### Usunięcie
+
+- `DELETE /api/plans/{id}` → 204. Pozycje i gwiazdki znikają z planem; treningi zostają z
+  `workoutPlanId` ustawionym na `null`.
+
+### Operacje aplikacji (`POST /api/sync/push`)
+
+Każda operacja ma własny wynik; jedna odmowa nie zatrzymuje reszty. Handlery wołają ten sam
+serwis co PWA, więc powyższe komunikaty to `error` wyniku `rejected`, z `code` `validation`,
+`bad_request`, `forbidden`, `not_found` albo `conflict`.
+
+| Operacja | Zachowanie poza regułami PWA |
+|---|---|
+| `plan.create` | plan dostaje `id` z telefonu; istniejące własne id odpowiada ponownie `applied` |
+| `plan.update` | `superseded` (z `current`), gdy `at` jest starsze niż `updatedAt` planu; brakujący plan to `not_found` |
+| `plan.delete` | brakujący plan to `applied` (nie ma czego usuwać) |
+| `plan.duplicate` | `id` kopii, `sourceId`, `name` z telefonu |
+| `plan.favorite` | niewidoczny albo brakujący plan to `not_found` |
+| `plan.unfavorite` | brakujący plan to `applied` |
+
+Aplikacja sprawdza te same reguły przed zapisem lokalnym (nazwa, ćwiczenia, autor, publiczne
+ćwiczenia, nazwa zajęta wśród znanych planów), więc odmowa jest rzadka; gdy przyjdzie, pull
+przywraca stan serwera.
+
+## Skutki uboczne
+
+- **Wersje.** Utworzenie (i kopia) zapisuje wersję 1. Zmiana zapisuje wersję n+1 tylko wtedy, gdy
+  zmieniła się nazwa, skrót, widoczność albo uporządkowana lista id ćwiczeń — zapis bez zmiany
+  albo zmiana nazwy globalnego ćwiczenia niczego nie dodaje. Plan sprzed historii dostaje swój
+  stary stan jako wersję 1 przy pierwszej zmianie; do tego czasu historia pokazuje jego obecny
+  stan jako wersję 1. Każda wersja zachowuje nazwy ćwiczeń z tamtej chwili.
+- **Log synchronizacji.** Triggery bazy zapisują `sync_changes` przy każdej zmianie
+  `workout_plans`, `workout_plan_items` i `user_favorite_plans`: dla autora i dla wszystkich, gdy
+  plan jest wbudowany albo publiczny (przed zmianą i po niej, więc plan, który przestał być
+  publiczny, znika z telefonów innych). Gwiazdka trafia do logu tylko jej użytkownika. Pull
+  podaje plan, który przestał być widoczny, jako usunięcie.
+
+## Czego testy e2e nie pokrywają i dlaczego
+
+- **Kroki admina** (`isGlobal`, zmiana albo usunięcie planu wbudowanego jako admin, jego historia):
+  żadna trasa nie robi z użytkownika admina, a testy e2e nie dodają trasy tylko dla testów
+  (ADR 010). Pokrywa je `plan.service.test.ts`.
+- **Praca bez sieci w aplikacji** i komunikat PWA o braku sieci: to cecha klientów, nie API;
+  kolejka wysyłki aplikacji jest w [procesie synchronizacji](../sync/process.md).
+- **Wyścig** `Plan was modified at the same time elsewhere, please retry` i limit 999 kopii: nie da
+  się ich niezawodnie osiągnąć przez API.
+
+## Otwarte pytania i ustalenia
+
+- PWA czyta `err.message` z odpowiedzi błędu, a API wysyła `error`: użytkownik widzi tylko
+  „Błąd tworzenia planu” / „Błąd aktualizacji planu” / „Błąd duplikacji planu”, nigdy powodu
+  (zajęta nazwa, prywatne ćwiczenie). Aplikacja pokazuje własny komunikat lokalny.
+- Formularz PWA wysyła `isGlobal` przy każdym zapisie admina, a serwer robi plan publicznym za
+  każdym razem, gdy `isGlobal` przyjdzie w `PUT`: admin, który edytuje w PWA własny prywatny
+  plan, upublicznia go. Aplikacja wysyła `isGlobal` tylko po zmianie. Nie ustalono, które
+  zachowanie jest właściwe.
+- `backend/src/modules/plan/API.md` i `docs/modules/plan.md` nazywają kopię `(copy)`; kod nazywa
+  ją `(kopia)`.

@@ -81,3 +81,86 @@ npm test             # vitest run
 
 - Offline architecture: `frontend/docs/OFFLINE.md` and `docs/modules/offline-sync.md`.
 - System architecture: `docs/ARCHITECTURE.md`. Deployment: Vercel (`frontend/vercel.json`).
+
+---
+
+<!-- PL -->
+
+# Frontend (PWA): store, optymistyczne aktualizacje, offline
+
+## Jak to działa
+
+Stack: React 19 · Vite 7 · TypeScript · Tailwind CSS 4 · Context API (bez Redux/Zustand) · IndexedDB do pracy offline · `@dnd-kit` do drag-and-drop · Vitest (testy jednostkowe) + Playwright (e2e). Alias ścieżek `@/` → `src/`.
+
+- **Jeden globalny store.** `DataContext` przechowuje `workouts[]`, `exercises[]`, `stats[]`, `plans[]`, `activeWorkoutId`. Nic poza tym nie jest globalne. `stats[]` zawiera `ExerciseUserStats` dla każdego ćwiczenia; `lastWeight` i `lastReps` pochodzą z ostatniego ukończonego treningu z tym ćwiczeniem.
+- **Optymistyczna aktualizacja.** Każda mutacja: (1) od razu aktualizuje UI + IndexedDB, (2) wysyła wywołanie API, (3) przy błędzie sieci dodaje je do kolejki `pendingSync`, (4) przy błędzie serwera wycofuje zmianę. `SyncManager` odtwarza kolejkę po odzyskaniu połączenia.
+- **Tymczasowe ID.** Encje utworzone offline dostają id `temp_*`; `idMappingRef` / `SyncManager` mapują je na prawdziwe ID z serwera po udanej odpowiedzi.
+- **Refy odzwierciedlają stan.** Callbacki akcji czytają z `*Ref.current` (nie ze stanu), żeby nie mieć zależności i odczytywać wartości synchronicznie.
+- **Router SPA bez biblioteki.** `useNavigation` + `useState<Screen>` (ekrany: trainings, workout-detail, exercises, add/edit-exercise, stats, stats-exercise-detail, menu).
+
+Przepływ dodawania ćwiczenia do treningu:
+
+1. UI wywołuje `addExerciseToWorkout(workoutId, exerciseId)` z DataContext.
+2. Optymistyczna aktualizacja: `WorkoutItem` z tymczasowym ID i pustym `sets: []`.
+3. `WorkoutItemCard` automatycznie otwiera `draftSet` wstępnie wypełniony wartościami `ExerciseUserStats.lastWeight/lastReps`; żadna seria nie jest zapisywana, dopóki użytkownik jej nie potwierdzi.
+4. `POST /api/workouts/:workoutId/exercises`; backend zwraca pozycję z pustym `sets: []` (bez domyślnej serii).
+5. Tymczasowe ID pozycji jest mapowane na prawdziwe ID z odpowiedzi.
+
+Plany treningowe:
+
+- Trzy zakładki widoczności: `mine` (własne), `builtin` (`creatorUserId=null`), `community` (publiczne plany innych użytkowników).
+- Tworzenie treningu z planu: użytkownik wybiera plan w `WorkoutFormModal`; lista rozwijana pokazuje ulubione + wbudowane, ulubione na początku, z etykietą "Ulubione". `workoutPlanId` trafia do body żądania `POST /api/workouts`. Trening zaczyna się pusty: `workoutPlanId` to żywa referencja, a nie snapshot.
+- Podpowiedź z planu w `WorkoutDetailScreen` (tylko DRAFT): `nextFromPlan` jest wyliczane na frontendzie z `DataContext.plans`, bez dodatkowego wywołania API: `plan.items.sort(orderInPlan).filter(!added && !skipped).first()`. UI: bursztynowy przycisk `[+ <exercise name>] [⏭]`; `⏭` wywołuje `skipPlanExercise(workoutId, exerciseId)`. Gdy wszystkie ćwiczenia są dodane albo pominięte, pojawia się wskaźnik "Plan completed". Ręczny `ExerciseSelectionModal` działa równolegle.
+- `skipPlanExercise` jest optymistyczne: aktualizuje `workout.skippedPlanExerciseIds` lokalnie + w IndexedDB, potem `POST /api/workouts/:id/skip-plan-exercise`, a przy błędzie API wycofuje zmianę.
+
+## Wrażliwe miejsca
+
+- **CRUD planów działa tylko online:** `createPlan`, `updatePlan`, `deletePlan`, `duplicatePlan` offline od razu rzucają błąd. `skipPlanExercise` i podpowiedź z planu działają w pełni offline.
+- **Znany dług lintowania:** reguły React Compiler (`react-hooks/set-state-in-effect`, `refs`, `purity`, `immutability`, `preserve-manual-memoization`) są ustawione na `warn` w `eslint.config.js`, bo istniejący kod (setState w efektach, refy odzwierciedlane podczas renderowania) je narusza. CI kończy się niepowodzeniem tylko przy błędach lintowania.
+- Nowy stan globalny dodawaj wyłącznie w `contexts/data`; UI poszczególnych funkcji trzymaj w `features/`, a współdzielone UI w `components/`.
+- Teksty widoczne dla użytkownika są po polsku (teksty UI, `alert()`, błędy pokazywane użytkownikowi); komentarze i identyfikatory są po angielsku. Nie tłumacz ich.
+- Aplikacja natywna ma tę samą logikę w `mobile/src/domain/`: zobacz `docs/areas/two-clients.md`.
+
+## Gdzie szukać
+
+```
+frontend/src/
+  main.tsx / App.tsx        – bootstrap + top-level providers
+  contexts/
+    AuthContext.tsx         – login/register/logout, JWT token in localStorage, offline fallback
+    data/                   – the only global data store, split into domain hooks:
+      DataContext.tsx           – provider composing the hooks below
+      useDataStore.ts           – state, refs, shared helpers (temp IDs, sync queue, stats cache)
+      useDataSync.ts            – bootstrap from IndexedDB + SyncManager lifecycle
+      useWorkoutActions.ts      – workout mutations
+      useWorkoutItemActions.ts  – workout item / set mutations
+      useExerciseActions.ts     – exercise mutations
+      usePlanActions.ts         – plan mutations (online-only)
+      hooks.ts                  – useData + selector hooks (useWorkoutData, ...)
+      types.ts                  – DataContextType, WorkoutNotFoundError
+  features/                 – feature-driven UI, each with components/ + barrel index.ts
+    auth/ workouts/ exercises/ plans/ stats/ menu/
+  components/               – shared UI only: ui/ icons/ layouts/ navigation/ app/
+  hooks/                    – useNavigation (custom SPA router), useTheme
+  utils/
+    localStore.ts           – IndexedDB wrapper (stores: workouts, exercises, stats, plans, activeWorkout, pendingSync, metadata)
+    syncManager.ts          – background sync (every 2 min) + offline operation queue + retry (max 3)
+    auth.ts                 – authFetch (auto 401 handling) + getAuthHeaders
+    workoutTimer.ts         – workout duration helper (has unit tests)
+  config/api.ts             – API_BASE (single source; VITE_API_URL, default http://localhost:3000)
+  types/                    – domain types (workout.ts, exercise.ts, ...)
+  constants/                – muscleGroups, etc.
+```
+
+Polecenia (w `frontend/`):
+
+```bash
+npm run dev          # Vite dev server, port 5173
+npm run typecheck    # tsc -b
+npm run build        # tsc -b && vite build
+npm run lint         # eslint
+npm test             # vitest run
+```
+
+- Architektura offline: `frontend/docs/OFFLINE.md` i `docs/modules/offline-sync.md`.
+- Architektura systemu: `docs/ARCHITECTURE.md`. Wdrożenie: Vercel (`frontend/vercel.json`).
