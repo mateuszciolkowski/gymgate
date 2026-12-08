@@ -168,7 +168,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
               variant="admin"
               badge="ADMIN"
               label="Globalny plan treningowy"
-              description="Widoczny dla wszystkich użytkowników w zakładce „Built-in”"
+              description="Widoczny dla wszystkich użytkowników w zakładce „Gotowe”"
             />
           </View>
         ) : null}

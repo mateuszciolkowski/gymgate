@@ -30,7 +30,7 @@ import { clearDraft } from "./draftStore";
 const TABS: { id: PlanListTab; label: string }[] = [
   { id: "favorites", label: "Ulubione" },
   { id: "mine", label: "Moje" },
-  { id: "builtin", label: "Built-in" },
+  { id: "builtin", label: "Gotowe" },
   { id: "community", label: "Społeczność" },
 ];
 const SORTS: [PlanSort, string][] = [

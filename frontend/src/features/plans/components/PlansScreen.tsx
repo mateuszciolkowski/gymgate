@@ -245,7 +245,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan 
   const tabs: { id: PlanTab; label: string }[] = [
     { id: "favorites", label: "Ulubione" },
     { id: "mine", label: "Moje" },
-    { id: "builtin", label: "Built-in" },
+    { id: "builtin", label: "Gotowe" },
     { id: "community", label: "Społeczność" },
   ];
 
