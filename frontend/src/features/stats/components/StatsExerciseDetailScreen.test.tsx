@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { StatsExerciseDetailScreen } from "./StatsExerciseDetailScreen";
 
@@ -38,5 +38,30 @@ describe("StatsExerciseDetailScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Objętość" }));
     expect(screen.getByText("Objętość w czasie")).toBeTruthy();
     expect(screen.getByTestId("chart-latest").textContent).toBe("720.0 kg");
+  });
+
+  describe("chart range and zoom (#124)", () => {
+    afterEach(() => vi.useRealTimers());
+
+    it("filters the chart by range and says when the range is empty", () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-04-05T12:00:00.000Z"));
+      render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+      expect(screen.getAllByTestId("chart-date")).toHaveLength(4); // "Wszystko": two sessions, four date ticks
+      fireEvent.click(screen.getByRole("button", { name: "1M" }));
+      expect(screen.getAllByTestId("chart-date")).toHaveLength(1); // only 8 Mar is within 30 days
+      vi.setSystemTime(new Date("2026-06-01T12:00:00.000Z"));
+      fireEvent.click(screen.getByRole("button", { name: "3M" }));
+      fireEvent.click(screen.getByRole("button", { name: "1M" }));
+      expect(screen.getByText("Brak sesji w wybranym okresie")).toBeTruthy();
+    });
+
+    it("opens an enlarged chart with point values on tap", () => {
+      render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+      expect(screen.getAllByRole("img", { name: "Ciężar podnoszony w czasie" })).toHaveLength(1);
+      fireEvent.click(screen.getByRole("button", { name: "Powiększ wykres: Ciężar podnoszony w czasie" }));
+      expect(screen.getAllByRole("img", { name: "Ciężar podnoszony w czasie" })).toHaveLength(2);
+      expect(screen.getAllByText("100").length).toBeGreaterThan(0); // value label of the first session
+    });
   });
 });

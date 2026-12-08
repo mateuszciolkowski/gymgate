@@ -232,6 +232,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [x] K6 Szczegóły: nagłówek, cztery kafle — test komponentu + zrzut vs wzorzec (wg raportu agenta; zrzut 52 obejrzany przez orkiestratora)
 - [x] K7 Wykres: geometria, etykiety osi, daty skrajne, punkty i linia — zrzut vs wzorzec, dark i light (wg raportu agenta; zrzut 52 obejrzany przez orkiestratora)
 - [~] K8 Wykres: stan pusty i pojedynczy punkt — test komponentu tylko sprawdza, że wykres się renderuje
+- [x] K14 Wykres czytelny (#124): oś czasu, podziałki Y, daty pośrednie, powiększenie, zakres — fixture `chartScale.json` + testy komponentu w obu klientach
 - [x] K9 „Ostatnie sesje”: 8 najnowszych, przełącznik kolejności, serie treningu — test komponentu + Maestro na symulatorze iOS (Etap 10, wg raportu agenta)
 - [x] K10 Stan „Brak historii dla tego ćwiczenia.” — test jednostkowy/komponentu
 - [~] K11 Statystyki liczone lokalnie dają wynik identyczny z serwerem (test porównujący na danych z seeda) — test:parity nieuruchomiony w tym etapie; nowe funkcje to porty logiki PWA bez odpowiednika na serwerze

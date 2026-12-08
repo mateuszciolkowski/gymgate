@@ -402,15 +402,16 @@ Pliki: `features/stats/components/` (`StatsScreen.tsx`, `StatsExerciseDetailScre
 
 ### 6.3 Wykres progresji (`StatsProgressChart`)
 
-Własny rysunek SVG w układzie 100 × 56 jednostek, skalowany do szerokości karty.
+Własny rysunek SVG w układzie 100 × 60 jednostek (w powiększeniu 100 × 80), skalowany do szerokości karty. Logika osi jest w `utils/chartScale.ts` (aplikacja: `domain/chartScale.ts`) i sprawdza ją fixture `shared/parity/chartScale.json` (#124).
 
 - Nagłówek: etykieta i ostatnia wartość z jednym miejscem po przecinku i sufiksem (np. „77.5 kg”).
-- Bez punktów: tekst „Wykres pojawi się po zrealizowaniu sesji treningowych” (wysokość 120).
-- Obszar wykresu: x od 18 do 96, y od 8 (góra) do 46 (dół). Zakres wartości = `max − min`, nie mniej niż 1.
-- Punkty rozłożone równomiernie w poziomie wg kolejności (nie wg dat); pojedynczy punkt na środku.
-- Linie pomocnicze (przerywane 1,5/1,5) i etykiety osi Y dla **każdej unikalnej wartości** zaokrąglonej do jednego miejsca (czcionka o stałej szerokości, rozmiar 3,6); przy wielu różnych wartościach etykiety nachodzą na siebie (zastane).
-- Oś X: tylko data pierwszego i ostatniego punktu (`pl-PL`, dzień i skrócony miesiąc).
+- Bez punktów: tekst „Wykres pojawi się po zrealizowaniu sesji treningowych” (wysokość 120), a gdy dane są, ale nie w wybranym okresie: „Brak sesji w wybranym okresie”.
+- Oś X proporcjonalna do czasu: pozycja punktu wynika z daty sesji; pojedynczy punkt na środku.
+- Oś Y: najwyżej 5 równych, „okrągłych” podziałek (krok 1/2/2,5/5 × 10ⁿ), dla danych nieujemnych nie schodzi poniżej 0.
+- Oś X: 4 daty rozłożone równo (w powiększeniu 5); przy okresie dłuższym niż ok. pół roku format „mie rr”, inaczej „d mie”.
 - Linia łamana przez punkty i kółko (promień 1,4) w każdym punkcie.
+- Dotknięcie wykresu otwiera go w oknie modalnym (większy, z wartościami przy punktach, gdy jest ich najwyżej 15).
+- Nad wykresem przełącznik zakresu: 1M / 3M / 6M / 1R / Wszystko (30 / 91 / 182 / 365 dni wstecz, domyślnie „Wszystko”), wspólny dla trzech metryk.
 
 ---
 

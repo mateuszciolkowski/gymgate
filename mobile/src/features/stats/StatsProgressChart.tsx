@@ -1,80 +1,156 @@
-import { memo } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
-import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
-import { fmtDayMonth } from "@/domain/formatters";
+import { memo, useState } from "react";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import Svg, { Circle, G, Line, Polyline, Text as SvgText } from "react-native-svg";
+import { dateLabelFormat, formatAxisDate, niceTicks, timeTicks } from "@/domain/chartScale";
 import type { SessionPoint } from "@/domain/strengthMetrics";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
+import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme, type ThemeColors } from "@/theme";
+import { Modal } from "@/ui";
 
 const MONO = Platform.select({ ios: "Menlo", default: "monospace" });
 const LEFT = 18;
 const RIGHT = 96;
 const TOP = 8;
-const BOTTOM = 46;
+// Expanded view shows point values when there are few enough points to keep them legible.
+const MAX_VALUE_LABELS = 15;
 
-/** Port of StatsProgressChart.tsx: a 100x60 viewBox drawn with react-native-svg, same geometry as the PWA. */
+const tickLabel = (value: number, suffix: string) => `${Number(value.toFixed(2))}${suffix}`;
+const anchor = (i: number, n: number) => (n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle");
+
+/** Same geometry as the PWA StatsProgressChart: time-proportional X axis, round Y ticks. */
+function ChartSvg({
+  points,
+  label,
+  height,
+  ySuffix,
+  expanded,
+  c,
+}: {
+  points: SessionPoint[];
+  label: string;
+  height: number;
+  ySuffix: string;
+  expanded: boolean;
+  c: ThemeColors;
+}) {
+  const viewHeight = expanded ? 80 : 60;
+  const bottom = viewHeight - 14;
+  const values = points.map((p) => p.value);
+  const yTicks = niceTicks(Math.min(...values), Math.max(...values));
+  const yMin = yTicks[0]!;
+  const yMax = yTicks[yTicks.length - 1]!;
+  const times = points.map((p) => Date.parse(p.workoutDate));
+  const t0 = times[0]!;
+  const t1 = times[times.length - 1]!;
+  const xTicks = timeTicks(t0, t1, expanded ? 5 : 4);
+  const dateFormat = dateLabelFormat(t1 - t0);
+  const plotY = (v: number) => bottom - ((v - yMin) / (yMax - yMin || 1)) * (bottom - TOP);
+  const plotX = (t: number) => (t0 === t1 ? (LEFT + RIGHT) / 2 : LEFT + ((t - t0) / (t1 - t0)) * (RIGHT - LEFT));
+
+  return (
+    <Svg
+      testID={expanded ? "chart-svg-expanded" : "chart-svg"}
+      viewBox={`0 0 100 ${viewHeight}`}
+      width="100%"
+      height={height}
+      accessibilityLabel={label}
+    >
+      {yTicks.map((v) => (
+        <G key={v}>
+          <Line x1={LEFT} y1={plotY(v)} x2={RIGHT} y2={plotY(v)} stroke={c.border} strokeWidth={0.45} strokeDasharray="1.5 1.5" />
+          <SvgText x={1} y={plotY(v) + 1.2} fontSize={3.4} fill={c.textMuted} fontFamily={MONO}>
+            {tickLabel(v, ySuffix)}
+          </SvgText>
+        </G>
+      ))}
+      <Line x1={LEFT} y1={TOP} x2={LEFT} y2={bottom} stroke={c.borderMed} strokeWidth={0.8} />
+      <Line x1={LEFT} y1={bottom} x2={RIGHT} y2={bottom} stroke={c.borderMed} strokeWidth={0.8} />
+      {xTicks.map((t, i) => (
+        <SvgText
+          key={t}
+          testID="chart-date"
+          x={plotX(t)}
+          y={bottom + 7}
+          fontSize={3.4}
+          fill={c.textMuted}
+          fontFamily={fonts.dmSans[400]}
+          textAnchor={anchor(i, xTicks.length)}
+        >
+          {formatAxisDate(t, dateFormat)}
+        </SvgText>
+      ))}
+      <Polyline
+        points={points.map((p, i) => `${plotX(times[i]!)},${plotY(p.value)}`).join(" ")}
+        fill="none"
+        stroke={c.a1}
+        strokeWidth={1.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {points.map((p, i) => (
+        <Circle key={p.workoutId} cx={plotX(times[i]!)} cy={plotY(p.value)} r={1.4} fill={c.a2} />
+      ))}
+      {expanded && points.length <= MAX_VALUE_LABELS
+        ? points.map((p, i) => (
+            <SvgText
+              key={`${p.workoutId}-value`}
+              testID="chart-value"
+              x={plotX(times[i]!)}
+              y={plotY(p.value) - 2.5}
+              fontSize={3}
+              fill={c.text}
+              fontFamily={fonts.dmSans[700]}
+              textAnchor={anchor(i, points.length)}
+            >
+              {String(Number(p.value.toFixed(1)))}
+            </SvgText>
+          ))
+        : null}
+    </Svg>
+  );
+}
+
+/** Port of StatsProgressChart.tsx; tapping the chart opens it enlarged in a Modal. */
 export const StatsProgressChart = memo(function StatsProgressChart({
   points,
   label,
   height = 180,
   ySuffix = " kg",
+  emptyText = "Wykres pojawi się po zrealizowaniu sesji treningowych",
 }: {
   points: SessionPoint[];
   label: string;
   height?: number;
   ySuffix?: string;
+  emptyText?: string;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
+  const [expanded, setExpanded] = useState(false);
   if (points.length === 0) {
     return (
       <View testID="chart-empty" style={[styles.empty, { backgroundColor: c.surface, borderColor: c.border }]}>
-        <Text style={[styles.emptyText, { color: c.textMuted }]}>Wykres pojawi się po zrealizowaniu sesji treningowych</Text>
+        <Text style={[styles.emptyText, { color: c.textMuted }]}>{emptyText}</Text>
       </View>
     );
   }
-  const values = points.map((p) => p.value);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const range = Math.max(max - min, 1);
-  const axis = [...new Set(values.map((v) => Number(v.toFixed(1))))].sort((a, b) => a - b);
-  const plotY = (v: number) => BOTTOM - ((v - min) / range) * (BOTTOM - TOP);
-  const plotX = (i: number) => (points.length === 1 ? (LEFT + RIGHT) / 2 : LEFT + (i / (points.length - 1)) * (RIGHT - LEFT));
-  const latest = values[values.length - 1]!;
+  const latest = points[points.length - 1]!.value;
   return (
     <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) }]}>
       <View style={styles.top}>
         <Text style={[styles.label, { color: c.textMuted }]}>{label}</Text>
         <Text testID="chart-latest" style={[styles.latest, { color: c.a2 }, tabularNums]}>{`${latest.toFixed(1)}${ySuffix}`}</Text>
       </View>
-      <Svg testID="chart-svg" viewBox="0 0 100 60" width="100%" height={height} accessibilityLabel={label}>
-        {axis.map((v) => (
-          <Line key={v} x1={LEFT} y1={plotY(v)} x2={RIGHT} y2={plotY(v)} stroke={c.border} strokeWidth={0.45} strokeDasharray="1.5 1.5" />
-        ))}
-        <Line x1={LEFT} y1={TOP} x2={LEFT} y2={BOTTOM} stroke={c.borderMed} strokeWidth={0.8} />
-        <Line x1={LEFT} y1={BOTTOM} x2={RIGHT} y2={BOTTOM} stroke={c.borderMed} strokeWidth={0.8} />
-        {axis.map((v) => (
-          <SvgText key={`l${v}`} x={1} y={plotY(v) + 1.5} fontSize={3.6} fill={c.textMuted} fontFamily={MONO}>
-            {`${v.toFixed(1)}${ySuffix}`}
-          </SvgText>
-        ))}
-        <SvgText x={LEFT} y={54} fontSize={3.8} fill={c.textMuted} fontFamily={fonts.dmSans[400]}>
-          {fmtDayMonth(points[0]!.workoutDate)}
-        </SvgText>
-        <SvgText x={RIGHT - 16} y={54} fontSize={3.8} fill={c.textMuted} fontFamily={fonts.dmSans[400]}>
-          {fmtDayMonth(points[points.length - 1]!.workoutDate)}
-        </SvgText>
-        <Polyline
-          points={points.map((p, i) => `${plotX(i)},${plotY(p.value)}`).join(" ")}
-          fill="none"
-          stroke={c.a1}
-          strokeWidth={1.4}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {points.map((p, i) => (
-          <Circle key={p.workoutId} cx={plotX(i)} cy={plotY(p.value)} r={1.4} fill={c.a2} />
-        ))}
-      </Svg>
+      <Pressable
+        testID="chart-open"
+        accessibilityRole="button"
+        accessibilityLabel={`Powiększ wykres: ${label}`}
+        onPress={() => setExpanded(true)}
+      >
+        <ChartSvg points={points} label={label} height={height} ySuffix={ySuffix} expanded={false} c={c} />
+      </Pressable>
+      <Modal isOpen={expanded} onClose={() => setExpanded(false)} title={label} maxWidth="xl">
+        <ChartSvg points={points} label={label} height={320} ySuffix={ySuffix} expanded c={c} />
+      </Modal>
     </View>
   );
 });
