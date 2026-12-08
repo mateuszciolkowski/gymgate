@@ -143,6 +143,12 @@ const defs = {
       line(9, 16, 13, 16),
     ],
   },
+  feedback: {
+    size: 22,
+    stroke: 1.8,
+    round: true,
+    nodes: [["path", { d: "M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" }]],
+  },
   settings: {
     size: 22,
     stroke: 1.8,

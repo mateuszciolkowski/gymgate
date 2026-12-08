@@ -36,6 +36,16 @@ function setup(route: (url: string, init: RequestInit) => Response | Promise<Res
 }
 
 describe("session", () => {
+  it("sendFeedback posts the report with the access token (#104)", async () => {
+    const { session, calls } = setup((url) => (url.endsWith("/login") ? json(200, auth("u1")) : json(201, { success: true, data: null })));
+    await session.login("a", "b");
+    const input = { type: "BUG", message: "Coś nie działa", context: { client: "app", screen: "stats" } };
+    await session.sendFeedback(input);
+    const call = calls.find((c) => c.url === "/api/feedback")!;
+    expect(call.body).toEqual(input);
+    expect(call.auth).toBe("Bearer acc1");
+  });
+
   it("login stores tokens, opens the account database and keeps one stable deviceId", async () => {
     const { session, store, dbs, calls } = setup(() => json(200, auth("u1")));
     await session.login("a@t.pl", "pw");
