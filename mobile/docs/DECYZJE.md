@@ -58,7 +58,7 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-25 (2026-11-15) Przy wielu wersjach tego samego czasu trwania zachowujemy formaty PWA** („1h 5min” na ekranie treningu, „1h 5m” na liście). Powód: parytet; ujednolicenie byłoby zmianą wyglądu bez zysku funkcjonalnego.
 
-**D-26 (2026-11-15) Zakładka planów zachowuje nazwę „Built-in”.** Jak w PWA.
+**D-26 (2026-11-15) Zakładka planów zachowuje nazwę „Built-in”.** Jak w PWA. Nieaktualne od 2026-12-08: w obu klientach zakładka nazywa się „Gotowe” (teksty dla użytkownika są po polsku).
 
 ## Fundament apki (Etap 3)
 

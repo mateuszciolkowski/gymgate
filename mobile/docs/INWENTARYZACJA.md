@@ -304,8 +304,8 @@ Pliki: `features/plans/` (`components/PlansScreen.tsx`, `PlanFormScreen.tsx`, `P
 - Nagłówek: nadtytuł „Twoje plany”, tytuł „Plany”.
 - Podpowiedź: „★ Zaznacz gwiazdkę przy planie, aby móc wybrać go podczas tworzenia treningu”.
 - Przycisk „Stwórz nowy plan”.
-- Zakładki (domyślnie pierwsza): „Ulubione”, „Moje”, „Built-in”, „Społeczność”.
-  - Ulubione: `isFavorite`; Moje: `creatorUserId` = użytkownik; Built-in: `creatorUserId === null`; Społeczność: cudze i publiczne.
+- Zakładki (domyślnie pierwsza): „Ulubione”, „Moje”, „Gotowe”, „Społeczność”.
+  - Ulubione: `isFavorite`; Moje: `creatorUserId` = użytkownik; Gotowe: `creatorUserId === null`; Społeczność: cudze i publiczne.
 - Wyszukiwarka „Szukaj planów…” (rozmyta, po nazwie, przycisk „×” czyści) i przycisk „Sortuj”, który pokazuje rząd opcji: „A–Z” (domyślna), „Z–A”, „Najnowsze”, „Najstarsze” (po `createdAt`).
 - Puste stany wg zakładki: „Brak ulubionych” / „Kliknij ★ przy planie, aby dodać do ulubionych”; „Brak planów” / „Stwórz swój pierwszy plan treningowy”; „Brak wbudowanych planów”; „Brak publicznych planów społeczności”. Te same teksty pojawiają się, gdy pusty wynik wynika z wyszukiwania.
 
@@ -329,7 +329,7 @@ Akcje i komunikaty:
 - Nagłówek: „Wróć”; nadtytuł „Nowy plan” / „Edycja”; tytuł „Tworzenie planu” / „Edytuj plan”; w edycji przycisk „Historia”; przycisk „Anuluj” (działa jak „Wróć”). Wyjście bez potwierdzenia porzuca zmiany.
 - „Nazwa planu”, placeholder „np. FBW Klatka Piersiowa”, limit 100 znaków.
 - „Nazwa skrócona” (opcjonalne), placeholder „np. FBW Trening A”, limit 50, podpowiedź „Wpisywana automatycznie jako nazwa treningu przy wyborze planu”.
-- Tylko admin: przełącznik „Globalny plan treningowy” (znaczek „ADMIN”, opis „Widoczny dla wszystkich użytkowników w zakładce „Built-in””).
+- Tylko admin: przełącznik „Globalny plan treningowy” (znaczek „ADMIN”, opis „Widoczny dla wszystkich użytkowników w zakładce „Gotowe””).
 - Gdy plan nie jest globalny: przełącznik „Publiczny plan”, opis „Widoczny dla innych użytkowników”.
 - „Ćwiczenia ({n}/50)”: lista z uchwytem do przeciągania („Przeciągnij aby zmienić kolejność”, przeciąganie startuje po 5 px ruchu), nazwa, grupy mięśniowe po przecinku, przycisk „Usuń ćwiczenie z planu”. Pod listą „Dodaj ćwiczenie” (dopóki jest mniej niż 50), otwiera modal wyboru z wykluczeniem ćwiczeń już w planie.
 - Przycisk „Zapisz plan” / „Zapisz zmiany” („Zapisywanie...”).
@@ -659,7 +659,7 @@ Błędów nie przenosimy. Każde odstępstwo apki od zachowania PWA jest odnotow
 ### 11.2 Teksty i drobne niespójności (zachowujemy dla parytetu, chyba że zaznaczono)
 
 - „{n} serie” dla każdej liczby poza 1 (karta ćwiczenia); „{n} ćwiczeń · {m} zalogowanych serii” bez odmiany; „ćwiczenia” dla 22–24 w planach. W apce poprawna odmiana (odstępstwo do `DECYZJE.md`).
-- Zakładka planów „Built-in” po angielsku wśród polskich.
+- Zakładka planów „Built-in” po angielsku wśród polskich (poprawione 2026-12-08: „Gotowe”).
 - „Ten rok” i „Miesiąc” oznaczają ostatnie 12 miesięcy i ostatni miesiąc, nie okresy kalendarzowe.
 - Ciężary raz z przecinkiem (lista statystyk), raz z kropką (wszędzie indziej).
 - Pusty stan listy treningów odsyła do przycisku „powyżej”, który jest w dolnym pasku.
