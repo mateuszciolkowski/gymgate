@@ -168,7 +168,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [x] I3 Wyszukiwanie rozmyte: polskie znaki, tolerancja literówek, dowolna kolejność słów — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [x] I4 Sortowanie A → Z / Z → A wg polskiego alfabetu — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [~] I5 Filtr „Wykonywane” z wyróżnieniem kart — test jednostkowy filtra; wyróżnienie kart niewidziane na ekranie
-- [~] I6 Filtr „Ze zdjęciem” — test jednostkowy; brak zdjęć w danych
+- [x] I6 Filtr „Ze zdjęciem” — usunięty w obu klientach (#122)
 - [x] I7 Filtr „Moje własne” — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [x] I8 Rząd grup mięśniowych: 20 grup w kolejności, jedna wybrana, odznaczanie — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [x] I9 Łączenie filtrów — test jednostkowy/komponentu
