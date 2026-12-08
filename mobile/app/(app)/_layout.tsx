@@ -1,10 +1,12 @@
 import { Redirect, Stack } from "expo-router";
+import { useState } from "react";
 import { useActiveWorkout, useInitialPullDone } from "@/features/workouts/queries";
 import { AbandonedWorkoutDialog } from "@/features/workouts/AbandonedWorkoutDialog";
 import { ContinuePill } from "@/features/workouts/ContinuePill";
 import { useLiveActivity } from "@/features/liveActivity";
 import { logoutWithPrompt } from "@/features/auth";
 import { DownloadScreen } from "@/features/sync/DownloadScreen";
+import { FeedbackModal } from "@/features/feedback";
 import { StatusFrame } from "@/features/sync/StatusFrame";
 import { useDbOptional, useSession } from "@/providers";
 import { useTheme } from "@/theme";
@@ -31,13 +33,19 @@ function Gate() {
 
 function Shell() {
   const { theme } = useTheme();
-  const { state, logout } = useSession();
+  const { state, logout, session } = useSession();
   const active = useActiveWorkout();
+  const [feedbackScreen, setFeedbackScreen] = useState<string | null>(null);
   useLiveActivity();
   const user = state.user ? { firstName: state.user.firstName, lastName: state.user.lastName, email: state.user.email } : null;
   const onLogout = () => logoutWithPrompt(logout, chooseLogout).catch(() => showAlert("Nie udało się wylogować"));
   return (
-    <NavShell user={user} onLogout={() => void onLogout()} workoutPill={active ? <ContinuePill workout={active} /> : undefined}>
+    <NavShell
+      user={user}
+      onLogout={() => void onLogout()}
+      workoutPill={active ? <ContinuePill workout={active} /> : undefined}
+      onFeedback={setFeedbackScreen}
+    >
       <StatusFrame>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }}>
           <Stack.Screen name="workout-new" options={{ presentation: "transparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } }} />
@@ -45,6 +53,9 @@ function Shell() {
         </Stack>
       </StatusFrame>
       {active ? <AbandonedWorkoutDialog workout={active} /> : null}
+      {feedbackScreen !== null ? (
+        <FeedbackModal screen={feedbackScreen} send={(input) => session.sendFeedback(input)} onClose={() => setFeedbackScreen(null)} />
+      ) : null}
     </NavShell>
   );
 }

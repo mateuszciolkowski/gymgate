@@ -3,11 +3,12 @@
  * `mobile/src/domain/parity.test.ts`, so both clients must keep identical behaviour.
  */
 import { describe, expect, it } from "vitest";
-import { parseProgressionSettings, suggestNextSet } from "./progression";
+import { CHART_RANGES, dateLabelFormat, filterByRange, niceTicks, timeTicks } from "./chartScale";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { planChecklist } from "./planChecklist";
 import { sortPhotosByStage } from "./photoOrder";
 import { computePreviousSets } from "./previousSets";
+import { parseProgressionSettings, suggestNextSet } from "./progression";
 import { bestE1RM, estimate1RM, sessionSeries } from "./strengthMetrics";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
@@ -70,5 +71,18 @@ describe("shared parity fixtures", () => {
       expect([c.name, suggestNextSet(c.previous, c.setNumber, { ...f.settings, countedSets: "all" })]).toEqual([c.name, c.expected]);
     }
     for (const c of f.parse) expect([c.raw, parseProgressionSettings(c.raw)]).toEqual([c.raw, c.expected]);
+  });
+
+  it("chartScale", () => {
+    const f = fixture("chartScale");
+    for (const c of f.niceTicks) expect([c.min, c.max, niceTicks(c.min, c.max)]).toEqual([c.min, c.max, c.expected]);
+    for (const c of f.timeTicks) {
+      expect(timeTicks(Date.parse(c.start), Date.parse(c.end)).map((t) => new Date(t).toISOString())).toEqual(c.expected);
+    }
+    for (const c of f.dateLabelFormat) expect([c.days, dateLabelFormat(c.days * 86_400_000)]).toEqual([c.days, c.expected]);
+    const r = f.filterByRange;
+    for (const range of CHART_RANGES.map((x) => x.key)) {
+      expect([range, filterByRange<{ workoutId: string; workoutDate: string }>(r.points, range, Date.parse(r.now)).map((p) => p.workoutId)]).toEqual([range, r.expected[range]]);
+    }
   });
 });

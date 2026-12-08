@@ -37,8 +37,8 @@ kinds: **global** exercises, which come with GymGate and everyone sees, and the 
 exercises, which only their author sees.
 
 1. **Browsing.** The user opens the catalogue and sees the global exercises and their own,
-   newest first. They search by name and filter by muscle group, by "only mine", "only with a
-   photo" and "only performed". In the PWA the list comes from the server; the app keeps the
+   newest first. They search by name and filter by muscle group, by "only mine" and "only
+   performed". In the PWA the list comes from the server; the app keeps the
    catalogue on the phone (downloaded with the sync) and browses it without a network.
 2. **Picking.** If the exercise is there, the user picks it into a workout or a plan (those are
    the workout and plan processes).
@@ -183,8 +183,8 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
 ćwiczenia użytkownika, które widzi tylko ich autor.
 
 1. **Przeglądanie.** Użytkownik otwiera katalog i widzi ćwiczenia globalne i swoje, od
-   najnowszych. Szuka po nazwie i filtruje po partii mięśni, po „tylko moje”, „tylko ze
-   zdjęciem” i „tylko wykonane”. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
+   najnowszych. Szuka po nazwie i filtruje po partii mięśni, po „tylko moje” i „tylko
+   wykonane”. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
    na telefonie (pobrany synchronizacją) i przegląda go bez sieci.
 2. **Wybór.** Jeśli ćwiczenie jest, użytkownik wybiera je do treningu albo planu (to procesy
    treningu i planów).

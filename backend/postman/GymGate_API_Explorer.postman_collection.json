@@ -681,6 +681,31 @@
           }
         }
       ]
+    },
+    {
+      "name": "Feedback",
+      "item": [
+        {
+          "name": "POST /api/feedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/feedback",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "feedback"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"IDEA\",\n  \"message\": \"Dodajcie ciemny motyw wykresu\",\n  \"context\": { \"client\": \"pwa\", \"screen\": \"stats\" }\n}"
+            },
+            "description": "Tworzy issue na GitHubie (lokalnie bez GITHUB_FEEDBACK_TOKEN tylko log). 5 zgłoszeń na godzinę na użytkownika."
+          }
+        }
+      ]
     }
   ]
 }
