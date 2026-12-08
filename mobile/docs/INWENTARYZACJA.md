@@ -223,7 +223,7 @@ Nagłówek: nadtytuł „Twoja baza”, tytuł „Ćwiczenia”, przycisk „Now
 Od góry:
 
 1. Wyszukiwarka, placeholder „Szukaj ćwiczenia...”, przycisk „✕” czyści.
-2. Pastylki: sortowanie „A → Z” / „Z → A” (przełącznik), filtry „Wykonywane”, „Ze zdjęciem”, „Moje własne” (każdy włącz/wyłącz, łączą się koniunkcją).
+2. Pastylki: sortowanie „A → Z” / „Z → A” (przełącznik), filtry „Wykonywane”, „Moje własne” (każdy włącz/wyłącz, łączą się koniunkcją).
 3. Przewijany poziomo rząd grup mięśniowych; wybrana jest najwyżej jedna, ponowne kliknięcie odznacza.
 4. Lista kart.
 
@@ -235,8 +235,7 @@ Kolejność filtrowania:
 4. wyszukiwanie rozmyte po nazwie **oraz po surowych wartościach enum grup** (np. `CHEST`), nie po polskich etykietach (zastane; wpisanie „klatka” nie znajdzie grupy);
 5. „Moje własne”: twórca = zalogowany użytkownik;
 6. „Wykonywane”: ćwiczenie ma wpis w statystykach;
-7. „Ze zdjęciem”: ma co najmniej jedno zdjęcie;
-8. sortowanie po nazwie z porównaniem dla języka polskiego (`localeCompare(…, "pl")`).
+7. sortowanie po nazwie z porównaniem dla języka polskiego (`localeCompare(…, "pl")`).
 
 Stany: ładowanie („Ładowanie ćwiczeń...”), pusto („Nie znaleziono ćwiczeń”, a w trybie wyboru z wykluczeniami „Wszystkie ćwiczenia zostały już dodane”, także wtedy, gdy pusty wynik wynika z filtrów; zastane).
 

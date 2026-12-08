@@ -128,6 +128,7 @@ describe("ExerciseList", () => {
     const onEdit = jest.fn();
     await renderThemed(<ExerciseList mode="manage" onEdit={onEdit} onDelete={jest.fn()} />);
     expect(screen.queryByTestId("exercise-edit-g")).toBeNull();
+    expect(screen.queryByText("Ze zdjęciem")).toBeNull(); // removed in #122
     await fireEvent.press(screen.getByTestId("exercise-edit-m"));
     expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: "m" }));
     await fireEvent.press(screen.getByTestId("exercise-filter-mine"));

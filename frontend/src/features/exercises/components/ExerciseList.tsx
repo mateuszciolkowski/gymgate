@@ -26,7 +26,6 @@ export function ExerciseList({
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [showOnlyPerformed, setShowOnlyPerformed] = useState(false);
   const [showOnlyMyExercises, setShowOnlyMyExercises] = useState(false);
-  const [showOnlyWithPhoto, setShowOnlyWithPhoto] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const { exercises: allExercises, stats: allStats, isLoading: loading } = useData();
@@ -66,13 +65,9 @@ export function ExerciseList({
       list = list.filter((ex) => performedIds.has(ex.id));
     }
 
-    if (showOnlyWithPhoto) {
-      list = list.filter((ex) => !!ex.photos && ex.photos.length > 0);
-    }
-
     list.sort((a, b) => sortOrder === "asc" ? a.name.localeCompare(b.name, "pl") : b.name.localeCompare(a.name, "pl"));
     return list;
-  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, showOnlyPerformed, showOnlyWithPhoto, allStats, sortOrder, mode]);
+  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, showOnlyPerformed, allStats, sortOrder, mode]);
 
   return (
     <div className="flex flex-col">
@@ -131,17 +126,6 @@ export function ExerciseList({
           }}
         >
           Wykonywane
-        </button>
-        <button
-          onClick={() => setShowOnlyWithPhoto(!showOnlyWithPhoto)}
-          className="px-3 py-1 rounded-lg text-[11px] font-bold border-none cursor-pointer transition-all"
-          style={{
-            background: showOnlyWithPhoto ? "var(--gg-surface)" : "var(--gg-surface2)",
-            color: showOnlyWithPhoto ? "var(--gg-a2)" : "var(--gg-text-muted)",
-            border: showOnlyWithPhoto ? "1px solid var(--gg-a1)" : "1px solid var(--gg-border)",
-          }}
-        >
-          Ze zdjęciem
         </button>
         <button
           onClick={() => setShowOnlyMyExercises(!showOnlyMyExercises)}
