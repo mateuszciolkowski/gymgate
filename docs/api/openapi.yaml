@@ -1518,3 +1518,37 @@ paths:
                   data: { $ref: "#/components/schemas/SyncPullResponse" }
         "400": { description: Nieprawidłowy kursor lub token, albo podane oba }
         "429": { description: Zbyt wiele żądań }
+
+  /api/feedback:
+    post:
+      tags: [Feedback]
+      summary: Zgłoszenie uwagi z aplikacji (tworzy issue na GitHubie)
+      description: |
+        Tworzy issue w publicznym repozytorium projektu z etykietami `feedback` oraz `bug` / `enhancement` /
+        `question` (wg typu). Issue zawiera treść, kontekst i anonimowy skrót ID użytkownika, bez e-maila
+        i imienia. 5 zgłoszeń na godzinę na użytkownika.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, message, context]
+              properties:
+                type: { type: string, enum: [BUG, IDEA, OTHER] }
+                message: { type: string, minLength: 3, maxLength: 2000, description: "Przycinana z obu stron" }
+                context:
+                  type: object
+                  required: [client]
+                  properties:
+                    client: { type: string, enum: [pwa, app] }
+                    appVersion: { type: string, maxLength: 50 }
+                    platform: { type: string, maxLength: 200 }
+                    screen: { type: string, maxLength: 100, description: "Ekran, z którego otwarto formularz" }
+      responses:
+        "201": { description: "Zgłoszenie przyjęte, data: null" }
+        "400": { description: Błąd walidacji }
+        "401": { description: Brak lub nieprawidłowy token }
+        "429": { description: Zbyt wiele zgłoszeń }
+        "502": { description: GitHub odrzucił zgłoszenie }
+        "503": { description: "Wysyłanie uwag nieskonfigurowane (brak GITHUB_FEEDBACK_TOKEN na produkcji)" }

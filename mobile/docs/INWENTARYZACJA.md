@@ -223,7 +223,7 @@ Nagłówek: nadtytuł „Twoja baza”, tytuł „Ćwiczenia”, przycisk „Now
 Od góry:
 
 1. Wyszukiwarka, placeholder „Szukaj ćwiczenia...”, przycisk „✕” czyści.
-2. Pastylki: sortowanie „A → Z” / „Z → A” (przełącznik), filtry „Wykonywane”, „Ze zdjęciem”, „Moje własne” (każdy włącz/wyłącz, łączą się koniunkcją).
+2. Pastylki: sortowanie „A → Z” / „Z → A” (przełącznik), filtry „Wykonywane”, „Moje własne” (każdy włącz/wyłącz, łączą się koniunkcją).
 3. Przewijany poziomo rząd grup mięśniowych; wybrana jest najwyżej jedna, ponowne kliknięcie odznacza.
 4. Lista kart.
 
@@ -235,8 +235,7 @@ Kolejność filtrowania:
 4. wyszukiwanie rozmyte po nazwie **oraz po surowych wartościach enum grup** (np. `CHEST`), nie po polskich etykietach (zastane; wpisanie „klatka” nie znajdzie grupy);
 5. „Moje własne”: twórca = zalogowany użytkownik;
 6. „Wykonywane”: ćwiczenie ma wpis w statystykach;
-7. „Ze zdjęciem”: ma co najmniej jedno zdjęcie;
-8. sortowanie po nazwie z porównaniem dla języka polskiego (`localeCompare(…, "pl")`).
+7. sortowanie po nazwie z porównaniem dla języka polskiego (`localeCompare(…, "pl")`).
 
 Stany: ładowanie („Ładowanie ćwiczeń...”), pusto („Nie znaleziono ćwiczeń”, a w trybie wyboru z wykluczeniami „Wszystkie ćwiczenia zostały już dodane”, także wtedy, gdy pusty wynik wynika z filtrów; zastane).
 
@@ -304,8 +303,8 @@ Pliki: `features/plans/` (`components/PlansScreen.tsx`, `PlanFormScreen.tsx`, `P
 - Nagłówek: nadtytuł „Twoje plany”, tytuł „Plany”.
 - Podpowiedź: „★ Zaznacz gwiazdkę przy planie, aby móc wybrać go podczas tworzenia treningu”.
 - Przycisk „Stwórz nowy plan”.
-- Zakładki (domyślnie pierwsza): „Ulubione”, „Moje”, „Built-in”, „Społeczność”.
-  - Ulubione: `isFavorite`; Moje: `creatorUserId` = użytkownik; Built-in: `creatorUserId === null`; Społeczność: cudze i publiczne.
+- Zakładki (domyślnie pierwsza): „Ulubione”, „Moje”, „Gotowe”, „Społeczność”.
+  - Ulubione: `isFavorite`; Moje: `creatorUserId` = użytkownik; Gotowe: `creatorUserId === null`; Społeczność: cudze i publiczne.
 - Wyszukiwarka „Szukaj planów…” (rozmyta, po nazwie, przycisk „×” czyści) i przycisk „Sortuj”, który pokazuje rząd opcji: „A–Z” (domyślna), „Z–A”, „Najnowsze”, „Najstarsze” (po `createdAt`).
 - Puste stany wg zakładki: „Brak ulubionych” / „Kliknij ★ przy planie, aby dodać do ulubionych”; „Brak planów” / „Stwórz swój pierwszy plan treningowy”; „Brak wbudowanych planów”; „Brak publicznych planów społeczności”. Te same teksty pojawiają się, gdy pusty wynik wynika z wyszukiwania.
 
@@ -329,7 +328,7 @@ Akcje i komunikaty:
 - Nagłówek: „Wróć”; nadtytuł „Nowy plan” / „Edycja”; tytuł „Tworzenie planu” / „Edytuj plan”; w edycji przycisk „Historia”; przycisk „Anuluj” (działa jak „Wróć”). Wyjście bez potwierdzenia porzuca zmiany.
 - „Nazwa planu”, placeholder „np. FBW Klatka Piersiowa”, limit 100 znaków.
 - „Nazwa skrócona” (opcjonalne), placeholder „np. FBW Trening A”, limit 50, podpowiedź „Wpisywana automatycznie jako nazwa treningu przy wyborze planu”.
-- Tylko admin: przełącznik „Globalny plan treningowy” (znaczek „ADMIN”, opis „Widoczny dla wszystkich użytkowników w zakładce „Built-in””).
+- Tylko admin: przełącznik „Globalny plan treningowy” (znaczek „ADMIN”, opis „Widoczny dla wszystkich użytkowników w zakładce „Gotowe””).
 - Gdy plan nie jest globalny: przełącznik „Publiczny plan”, opis „Widoczny dla innych użytkowników”.
 - „Ćwiczenia ({n}/50)”: lista z uchwytem do przeciągania („Przeciągnij aby zmienić kolejność”, przeciąganie startuje po 5 px ruchu), nazwa, grupy mięśniowe po przecinku, przycisk „Usuń ćwiczenie z planu”. Pod listą „Dodaj ćwiczenie” (dopóki jest mniej niż 50), otwiera modal wyboru z wykluczeniem ćwiczeń już w planie.
 - Przycisk „Zapisz plan” / „Zapisz zmiany” („Zapisywanie...”).
@@ -402,15 +401,16 @@ Pliki: `features/stats/components/` (`StatsScreen.tsx`, `StatsExerciseDetailScre
 
 ### 6.3 Wykres progresji (`StatsProgressChart`)
 
-Własny rysunek SVG w układzie 100 × 56 jednostek, skalowany do szerokości karty.
+Własny rysunek SVG w układzie 100 × 60 jednostek (w powiększeniu 100 × 80), skalowany do szerokości karty. Logika osi jest w `utils/chartScale.ts` (aplikacja: `domain/chartScale.ts`) i sprawdza ją fixture `shared/parity/chartScale.json` (#124).
 
 - Nagłówek: etykieta i ostatnia wartość z jednym miejscem po przecinku i sufiksem (np. „77.5 kg”).
-- Bez punktów: tekst „Wykres pojawi się po zrealizowaniu sesji treningowych” (wysokość 120).
-- Obszar wykresu: x od 18 do 96, y od 8 (góra) do 46 (dół). Zakres wartości = `max − min`, nie mniej niż 1.
-- Punkty rozłożone równomiernie w poziomie wg kolejności (nie wg dat); pojedynczy punkt na środku.
-- Linie pomocnicze (przerywane 1,5/1,5) i etykiety osi Y dla **każdej unikalnej wartości** zaokrąglonej do jednego miejsca (czcionka o stałej szerokości, rozmiar 3,6); przy wielu różnych wartościach etykiety nachodzą na siebie (zastane).
-- Oś X: tylko data pierwszego i ostatniego punktu (`pl-PL`, dzień i skrócony miesiąc).
+- Bez punktów: tekst „Wykres pojawi się po zrealizowaniu sesji treningowych” (wysokość 120), a gdy dane są, ale nie w wybranym okresie: „Brak sesji w wybranym okresie”.
+- Oś X proporcjonalna do czasu: pozycja punktu wynika z daty sesji; pojedynczy punkt na środku.
+- Oś Y: najwyżej 5 równych, „okrągłych” podziałek (krok 1/2/2,5/5 × 10ⁿ), dla danych nieujemnych nie schodzi poniżej 0.
+- Oś X: 4 daty rozłożone równo (w powiększeniu 5); przy okresie dłuższym niż ok. pół roku format „mie rr”, inaczej „d mie”.
 - Linia łamana przez punkty i kółko (promień 1,4) w każdym punkcie.
+- Dotknięcie wykresu otwiera go w oknie modalnym (większy, z wartościami przy punktach, gdy jest ich najwyżej 15).
+- Nad wykresem przełącznik zakresu: 1M / 3M / 6M / 1R / Wszystko (30 / 91 / 182 / 365 dni wstecz, domyślnie „Wszystko”), wspólny dla trzech metryk.
 
 ---
 
@@ -659,7 +659,7 @@ Błędów nie przenosimy. Każde odstępstwo apki od zachowania PWA jest odnotow
 ### 11.2 Teksty i drobne niespójności (zachowujemy dla parytetu, chyba że zaznaczono)
 
 - „{n} serie” dla każdej liczby poza 1 (karta ćwiczenia); „{n} ćwiczeń · {m} zalogowanych serii” bez odmiany; „ćwiczenia” dla 22–24 w planach. W apce poprawna odmiana (odstępstwo do `DECYZJE.md`).
-- Zakładka planów „Built-in” po angielsku wśród polskich.
+- Zakładka planów „Built-in” po angielsku wśród polskich (poprawione 2026-12-08: „Gotowe”).
 - „Ten rok” i „Miesiąc” oznaczają ostatnie 12 miesięcy i ostatni miesiąc, nie okresy kalendarzowe.
 - Ciężary raz z przecinkiem (lista statystyk), raz z kropką (wszędzie indziej).
 - Pusty stan listy treningów odsyła do przycisku „powyżej”, który jest w dolnym pasku.

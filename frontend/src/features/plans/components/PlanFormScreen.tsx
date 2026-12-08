@@ -325,7 +325,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           variant="admin"
           badge="ADMIN"
           label="Globalny plan treningowy"
-          description="Widoczny dla wszystkich użytkowników w zakładce „Built-in”"
+          description="Widoczny dla wszystkich użytkowników w zakładce „Gotowe”"
           className="mb-4"
         />
       )}

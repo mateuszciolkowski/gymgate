@@ -53,6 +53,7 @@ describe("PlansScreen", () => {
     world();
     await renderThemed(<PlansScreen />);
     expect(screen.getByText("Brak ulubionych")).toBeOnTheScreen();
+    expect(screen.getByTestId("plans-tab-builtin")).toHaveTextContent("Gotowe"); // Polish label, not "Built-in"
     await fireEvent.press(screen.getByTestId("plans-tab-mine"));
     expect(screen.getByText("Stwórz swój pierwszy plan treningowy")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));

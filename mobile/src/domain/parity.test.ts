@@ -4,10 +4,12 @@
  */
 import { readFileSync } from "fs";
 import { join } from "path";
+import { CHART_RANGES, dateLabelFormat, filterByRange, niceTicks, timeTicks } from "./chartScale";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { planChecklist } from "./planNext";
 import { sortPhotosByStage } from "./photoOrder";
 import { computePreviousSets } from "./previousSets";
+import { parseProgressionSettings, suggestNextSet } from "./progression";
 import { bestE1RM, estimate1RM, sessionSeries } from "./strengthMetrics";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
@@ -58,6 +60,28 @@ describe("shared parity fixtures", () => {
       const photos = c.stages.map((s: string, i: number) => ({ id: String(i), photoStage: s }));
       expect([c.name, sortPhotosByStage(photos).map((p) => p.photoStage)]).toEqual([c.name, c.expected]);
       expect(photos.map((p: { photoStage: string }) => p.photoStage)).toEqual(c.stages); // input not mutated
+    }
+  });
+
+  it("progression", () => {
+    const f = fixture("progression");
+    for (const c of f.suggest) expect([c.name, suggestNextSet(c.previous, c.setNumber, f.settings)]).toEqual([c.name, c.expected]);
+    for (const c of f.suggestAll) {
+      expect([c.name, suggestNextSet(c.previous, c.setNumber, { ...f.settings, countedSets: "all" })]).toEqual([c.name, c.expected]);
+    }
+    for (const c of f.parse) expect([c.raw, parseProgressionSettings(c.raw)]).toEqual([c.raw, c.expected]);
+  });
+
+  it("chartScale", () => {
+    const f = fixture("chartScale");
+    for (const c of f.niceTicks) expect([c.min, c.max, niceTicks(c.min, c.max)]).toEqual([c.min, c.max, c.expected]);
+    for (const c of f.timeTicks) {
+      expect(timeTicks(Date.parse(c.start), Date.parse(c.end)).map((t) => new Date(t).toISOString())).toEqual(c.expected);
+    }
+    for (const c of f.dateLabelFormat) expect([c.days, dateLabelFormat(c.days * 86_400_000)]).toEqual([c.days, c.expected]);
+    const r = f.filterByRange;
+    for (const range of CHART_RANGES.map((x) => x.key)) {
+      expect([range, filterByRange<{ workoutId: string; workoutDate: string }>(r.points, range, Date.parse(r.now)).map((p) => p.workoutId)]).toEqual([range, r.expected[range]]);
     }
   });
 });

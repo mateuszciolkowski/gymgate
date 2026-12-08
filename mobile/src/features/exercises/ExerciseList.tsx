@@ -203,7 +203,6 @@ export function ExerciseList({
   const [group, setGroup] = useState<string | undefined>();
   const [desc, setDesc] = useState(false);
   const [onlyPerformed, setOnlyPerformed] = useState(false);
-  const [onlyWithPhoto, setOnlyWithPhoto] = useState(false);
   const [onlyMine, setOnlyMine] = useState(false);
 
   const list = useMemo(
@@ -215,11 +214,10 @@ export function ExerciseList({
         desc,
         onlyMine,
         onlyPerformed,
-        onlyWithPhoto,
         excludeIds,
         performedIds: new Set(stats.keys()),
       }),
-    [all, userId, query, group, desc, onlyMine, onlyPerformed, onlyWithPhoto, excludeIds, stats],
+    [all, userId, query, group, desc, onlyMine, onlyPerformed, excludeIds, stats],
   );
   const select = useCallback(
     (id: string) => {
@@ -273,12 +271,6 @@ export function ExerciseList({
           label="Wykonywane"
           active={onlyPerformed}
           onPress={() => setOnlyPerformed((v) => !v)}
-        />
-        <Pill
-          testID="exercise-filter-photo"
-          label="Ze zdjęciem"
-          active={onlyWithPhoto}
-          onPress={() => setOnlyWithPhoto((v) => !v)}
         />
         <Pill
           testID="exercise-filter-mine"

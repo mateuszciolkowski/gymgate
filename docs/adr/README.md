@@ -20,8 +20,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 008 | [One Doc per Table, Checked Against the Schema](008-database-docs-per-table.md) |
 | 009 | [Bilingual Docs: English First, Polish Below](009-bilingual-docs.md) |
 | 010 | [Business Processes Are BPMN Plus a Postman Collection, Guarded by a Sync Test](010-business-processes-bpmn-and-postman.md) |
+| 011 | [Progression Suggestions Use Double Progression with Device-Level Settings](011-progression-suggestions.md) |
 
-Next free number: 011
+Next free number: 012
 
 ---
 
@@ -49,5 +50,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 008 | [One Doc per Table, Checked Against the Schema](008-database-docs-per-table.md) |
 | 009 | [Bilingual Docs: English First, Polish Below](009-bilingual-docs.md) |
 | 010 | [Procesy biznesowe to BPMN plus kolekcja Postmana, pilnowane testem synchronizacji](010-business-processes-bpmn-and-postman.md) |
+| 011 | [Sugestie progresu: podwójna progresja z ustawieniami na urządzeniu](011-progression-suggestions.md) |
 
-Następny wolny numer: 011
+Następny wolny numer: 012

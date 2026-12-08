@@ -99,7 +99,7 @@ Nie ma routera ani adresów URL. Nawigacją steruje stan w `useNavigation` i `Au
 - **Szkic serii**: po dodaniu ćwiczenia otwiera się niezapisany wiersz z ciężarem i powtórzeniami z poprzedniej sesji; seria powstaje dopiero po potwierdzeniu. Walidacja: ciężar ≥ 0 (krok 0,5), powtórzenia ≥ 1.
 - **Zakończenie treningu**: wymaga co najmniej jednego ćwiczenia i co najmniej jednej serii w każdym ćwiczeniu.
 - **Następne ćwiczenie z planu**: liczone lokalnie z planu, dodanych i pominiętych ćwiczeń.
-- **Wyszukiwanie** (`utils/fuzzyMatch.ts`): rozmyte, z normalizacją polskich znaków. Filtry ćwiczeń: grupa mięśniowa, wykonywane, ze zdjęciem, własne; sortowanie po nazwie.
+- **Wyszukiwanie** (`utils/fuzzyMatch.ts`): rozmyte, z normalizacją polskich znaków. Filtry ćwiczeń: grupa mięśniowa, wykonywane, własne (filtr „ze zdjęciem” usunięty w #122); sortowanie po nazwie.
 - **Statystyki**: lista rekordów i aktualnych obciążeń ze `stats[]`, podsumowanie z `/stats/overview`, wykres progresji (własny komponent SVG) z `/stats/progression`, buforowany offline.
 - **Historia planu**: różnice między wersjami liczone w `features/plans/planHistory.ts`.
 - **Kolejność w planie**: przeciąganie (`@dnd-kit`).

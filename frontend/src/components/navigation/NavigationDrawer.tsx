@@ -1,5 +1,6 @@
 import { memo, useCallback, useRef, useState, type ReactElement } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { FeedbackModal } from "@/features/feedback";
 import type { TabType } from "@/types";
 import type { Theme } from "@/hooks/useTheme";
 
@@ -85,6 +86,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
   onNavigate,
 }: NavigationDrawerProps) {
   const { user, logout } = useAuth();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   const [dragState, setDragState] = useState<{
     mode: "opening" | "closing" | null;
@@ -303,6 +305,23 @@ export const NavigationDrawer = memo(function NavigationDrawer({
               </button>
             );
           })}
+          <button
+            onClick={() => {
+              onClose();
+              setFeedbackOpen(true);
+            }}
+            className="flex items-center gap-3.5 w-full text-left rounded-xl border-none cursor-pointer transition-all duration-150"
+            style={{ padding: "12px 14px", background: "transparent" }}
+          >
+            <span style={{ color: "var(--gg-text-muted)" }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+              </svg>
+            </span>
+            <span className="font-barlow font-bold" style={{ fontSize: 15, color: "var(--gg-text-sub)" }}>
+              Zgłoś uwagę
+            </span>
+          </button>
         </nav>
 
         <div className="flex-1" />
@@ -332,6 +351,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
           GymGate v1.0.0
         </div>
       </div>
+      <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} screen={activeTab} />
     </>
   );
 });

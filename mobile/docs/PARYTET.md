@@ -168,7 +168,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [x] I3 Wyszukiwanie rozmyte: polskie znaki, tolerancja literówek, dowolna kolejność słów — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [x] I4 Sortowanie A → Z / Z → A wg polskiego alfabetu — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [~] I5 Filtr „Wykonywane” z wyróżnieniem kart — test jednostkowy filtra; wyróżnienie kart niewidziane na ekranie
-- [~] I6 Filtr „Ze zdjęciem” — test jednostkowy; brak zdjęć w danych
+- [x] I6 Filtr „Ze zdjęciem” — usunięty w obu klientach (#122)
 - [x] I7 Filtr „Moje własne” — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [x] I8 Rząd grup mięśniowych: 20 grup w kolejności, jedna wybrana, odznaczanie — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [x] I9 Łączenie filtrów — test jednostkowy/komponentu
@@ -232,6 +232,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [x] K6 Szczegóły: nagłówek, cztery kafle — test komponentu + zrzut vs wzorzec (wg raportu agenta; zrzut 52 obejrzany przez orkiestratora)
 - [x] K7 Wykres: geometria, etykiety osi, daty skrajne, punkty i linia — zrzut vs wzorzec, dark i light (wg raportu agenta; zrzut 52 obejrzany przez orkiestratora)
 - [~] K8 Wykres: stan pusty i pojedynczy punkt — test komponentu tylko sprawdza, że wykres się renderuje
+- [x] K14 Wykres czytelny (#124): oś czasu, podziałki Y, daty pośrednie, powiększenie, zakres — fixture `chartScale.json` + testy komponentu w obu klientach
 - [x] K9 „Ostatnie sesje”: 8 najnowszych, przełącznik kolejności, serie treningu — test komponentu + Maestro na symulatorze iOS (Etap 10, wg raportu agenta)
 - [x] K10 Stan „Brak historii dla tego ćwiczenia.” — test jednostkowy/komponentu
 - [~] K11 Statystyki liczone lokalnie dają wynik identyczny z serwerem (test porównujący na danych z seeda) — test:parity nieuruchomiony w tym etapie; nowe funkcje to porty logiki PWA bez odpowiednika na serwerze
@@ -306,3 +307,15 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [ ] P6 Android: działa przy zablokowanym ekranie i w tle (także Xiaomi) — niezbudowane, jak P5
 - [~] P7 Zachowanie przy porzuconym treningu — stan „Trening wstrzymany” widziany dla treningu już porzuconego; przejście w trakcie uśpienia apki niewidziane
 - [~] P8 Trening zakończony w PWA zamyka aktywność przy synchronizacji — z konstrukcji (żywe zapytanie do bazy), działa tylko gdy apka żyje; niesprawdzone
+
+## Q. Zgłoś uwagę (#104)
+
+- [~] Q1 Pozycja „Zgłoś uwagę” w menu bocznym otwiera formularz (typ, treść, informacja o publicznym zgłoszeniu) — testy komponentu formularza w obu klientach; pozycja w szufladzie niewidziana na urządzeniu
+- [x] Q2 Wysłanie tworzy issue z etykietami `feedback` + typ, z klientem, wersją, systemem, ekranem i anonimowym ID — testy jednostkowe backendu
+- [x] Q3 Błąd serwera lub brak sieci pokazuje komunikat i zostawia wpisany tekst — testy komponentu w obu klientach
+
+## R. Sugestie progresu (#125, ADR 011)
+
+- [x] R1 Przy szkicu serii przyciski „Jak ostatnio” / „Sugerowane” wypełniają szkic; ukryte bez poprzedniej sesji — testy karty ćwiczenia w obu klientach
+- [x] R2 Reguła podwójnej progresji (krok 2,5 kg, masa ciała +1 powt., bez obniżania) — fixture `progression.json` w obu runnerach
+- [x] R3 Ustawienia „Sugestie progresu” (zakres powtórzeń, liczone serie) zapisane na urządzeniu — testy modala i zapisu w obu klientach

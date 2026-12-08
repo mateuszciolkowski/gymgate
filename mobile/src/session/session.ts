@@ -296,6 +296,10 @@ export function createSession(opts: SessionOptions) {
       if (db) saveProfile(db, { id: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, phone: u.phone ?? null, isAdmin: !!u.isAdmin });
       reloadUser();
     },
+    /** Online only (no outbox): POST /api/feedback, the server files it as a GitHub issue. */
+    async sendFeedback(input: { type: string; message: string; context: Record<string, string | undefined> }): Promise<void> {
+      await request("/api/feedback", { method: "POST", body: input });
+    },
     reloadUser,
   };
 }
