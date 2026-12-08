@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useState } from "react";
 import { useData, useStatsData } from "@/contexts/data";
 import type { ExerciseStats } from "@/types";
 import { bestE1RM, sessionSeries, type StrengthMetric } from "@/utils/strengthMetrics";
+import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
 import { StatsProgressChart } from "./StatsProgressChart";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
@@ -26,6 +27,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const { workouts } = useData();
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
   const [metric, setMetric] = useState<StrengthMetric>("weight");
+  const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
   const [progression, setProgression] = useState<
     Awaited<ReturnType<typeof getExerciseProgression>> | null
   >(null);
@@ -46,7 +48,8 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     return map;
   }, [workouts, exerciseId]);
 
-  const chartPoints = useMemo(() => sessionSeries(workouts, exerciseId, metric), [workouts, exerciseId, metric]);
+  const allChartPoints = useMemo(() => sessionSeries(workouts, exerciseId, metric), [workouts, exerciseId, metric]);
+  const chartPoints = useMemo(() => filterByRange(allChartPoints, range.key, range.now), [allChartPoints, range]);
   const e1rm = useMemo(() => bestE1RM(workouts, exerciseId), [workouts, exerciseId]);
 
   const sortedRecentPoints = useMemo(() => {
@@ -145,11 +148,29 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             </button>
           ))}
         </div>
+        <div className="flex rounded-lg overflow-hidden p-0.5 mb-2" style={{ background: "var(--gg-surface2)" }}>
+          {CHART_RANGES.map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              aria-pressed={range.key === r.key}
+              onClick={() => setRange({ key: r.key, now: Date.now() })}
+              className="flex-1 px-2 py-1 text-[11px] font-bold border-none cursor-pointer rounded-md transition-all"
+              style={{
+                background: range.key === r.key ? "var(--gg-surface)" : "transparent",
+                color: range.key === r.key ? "var(--gg-a2)" : "var(--gg-text-muted)",
+              }}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
         <StatsProgressChart
           points={chartPoints}
           label={METRICS.find((m) => m.key === metric)!.label}
           height={180}
           ySuffix=" kg"
+          emptyText={allChartPoints.length > 0 ? "Brak sesji w wybranym okresie" : undefined}
         />
       </div>
 

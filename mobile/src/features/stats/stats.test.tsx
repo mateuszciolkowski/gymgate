@@ -122,4 +122,35 @@ describe("StatsExerciseScreen", () => {
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("60.0 kg");
     expect(screen.getByTestId("chart-svg")).toBeOnTheScreen();
   });
+  it("filters the chart by range and says when the range is empty (#124)", async () => {
+    jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "setTimeout", "setInterval", "queueMicrotask"] });
+    jest.setSystemTime(new Date("2026-04-05T12:00:00.000Z"));
+    try {
+      const { db, ctx } = world();
+      seedExercise(db, BENCH, "Wyciskanie");
+      day(ctx, "2026-03-01", BENCH, [[100, 5]]);
+      day(ctx, "2026-03-08", BENCH, [[60, 12]]);
+      await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+      expect(screen.getAllByTestId("chart-date")).toHaveLength(4);
+      await fireEvent.press(screen.getByTestId("stats-range-1M"));
+      expect(screen.getAllByTestId("chart-date")).toHaveLength(1);
+      jest.setSystemTime(new Date("2026-06-01T12:00:00.000Z"));
+      await fireEvent.press(screen.getByTestId("stats-range-3M"));
+      await fireEvent.press(screen.getByTestId("stats-range-1M"));
+      expect(screen.getByText("Brak sesji w wybranym okresie")).toBeOnTheScreen();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+  it("tapping the chart opens it enlarged with point values (#124)", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    day(ctx, "2026-03-01", BENCH, [[100, 5]]);
+    day(ctx, "2026-03-08", BENCH, [[60, 12]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+    expect(screen.queryByTestId("chart-svg-expanded")).toBeNull();
+    await fireEvent.press(screen.getByTestId("chart-open"));
+    expect(screen.getByTestId("chart-svg-expanded")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("chart-value")).toHaveLength(2);
+  });
 });

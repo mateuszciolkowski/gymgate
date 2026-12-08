@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CHART_RANGES, filterByRange, type ChartRange } from "@/domain/chartScale";
 import { fmtListDate } from "@/domain/formatters";
 import { recentPoints } from "@/domain/stats";
 import type { StrengthMetric } from "@/domain/strengthMetrics";
@@ -25,6 +26,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const router = useRouter();
   const { stat, name, points, summaries, series, e1rm } = useExerciseHistory(exerciseId);
   const [metric, setMetric] = useState<StrengthMetric>("weight");
+  const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
+  const chartPoints = useMemo(() => filterByRange(series[metric], range.key, range.now), [series, metric, range]);
   const [order, setOrder] = useState<"desc" | "asc">("desc");
   const recent = recentPoints(points, order);
   const shadow = toBoxShadow(theme.shadow);
@@ -102,10 +105,25 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             </Pressable>
           ))}
         </View>
+        <View style={[styles.sort, styles.metricSwitch, { backgroundColor: c.surface2 }]}>
+          {CHART_RANGES.map((r) => (
+            <Pressable
+              key={r.key}
+              accessibilityRole="button"
+              accessibilityState={{ selected: range.key === r.key }}
+              testID={`stats-range-${r.key}`}
+              onPress={() => setRange({ key: r.key, now: Date.now() })}
+              style={[styles.sortBtn, styles.metricBtn, range.key === r.key && { backgroundColor: c.surface }]}
+            >
+              <Text style={[styles.sortText, { color: range.key === r.key ? c.a2 : c.textMuted }]}>{r.label}</Text>
+            </Pressable>
+          ))}
+        </View>
         <StatsProgressChart
-          points={series[metric]}
+          points={chartPoints}
           label={METRICS.find((m) => m.key === metric)!.label}
           height={180}
+          emptyText={series[metric].length > 0 ? "Brak sesji w wybranym okresie" : undefined}
         />
       </View>
 
