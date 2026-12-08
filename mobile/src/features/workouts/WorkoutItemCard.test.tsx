@@ -1,6 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import type { WorkoutItem } from "@/domain/types";
 import { renderThemed } from "@/ui/testUtils";
+import { setProgressionStore } from "@/features/settings/progressionStore";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
 const item: WorkoutItem = {
@@ -91,5 +92,33 @@ describe("WorkoutItemCard", () => {
     await renderThemed(<WorkoutItemCard {...props({ canEdit: false, item: { ...item, notes: "tylko odczyt" } })} />);
     expect(screen.getByText("tylko odczyt")).toBeOnTheScreen();
     expect(screen.queryByText("Notatki")).toBeNull();
+  });
+});
+
+describe("WorkoutItemCard progression suggestion (#125)", () => {
+  afterEach(() => setProgressionStore(null));
+  const twelves = [{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }];
+
+  it("offers 'Jak ostatnio' and 'Sugerowane'; picking the suggestion fills the draft", async () => {
+    await renderThemed(<WorkoutItemCard {...props({ previousSets: twelves })} />);
+    expect(screen.getByTestId("suggestion-last")).toHaveTextContent(/60 kg × 12/);
+    expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/62,5 kg × 8/);
+    await fireEvent.press(screen.getByTestId("suggestion-suggested"));
+    expect(screen.getByTestId("draft-weight").props.value).toBe("62.5");
+    expect(screen.getByTestId("draft-reps").props.value).toBe("8");
+    await fireEvent.press(screen.getByTestId("suggestion-last"));
+    expect(screen.getByTestId("draft-weight").props.value).toBe("60");
+  });
+
+  it("follows the rep range stored on the device", async () => {
+    const data = new Map([["progression", JSON.stringify({ repMin: 10, repMax: 15, countedSets: "heaviest" })]]);
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    await renderThemed(<WorkoutItemCard {...props({ previousSets: [{ setNumber: 1, weight: "60", repetitions: 12 }] })} />);
+    expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/60 kg × 13/);
+  });
+
+  it("shows no chips without a previous session", async () => {
+    await renderThemed(<WorkoutItemCard {...props({ previousSets: [] })} />);
+    expect(screen.queryByTestId("suggestion-suggested")).toBeNull();
   });
 });

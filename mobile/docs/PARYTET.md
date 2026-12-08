@@ -313,3 +313,9 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [~] Q1 Pozycja „Zgłoś uwagę” w menu bocznym otwiera formularz (typ, treść, informacja o publicznym zgłoszeniu) — testy komponentu formularza w obu klientach; pozycja w szufladzie niewidziana na urządzeniu
 - [x] Q2 Wysłanie tworzy issue z etykietami `feedback` + typ, z klientem, wersją, systemem, ekranem i anonimowym ID — testy jednostkowe backendu
 - [x] Q3 Błąd serwera lub brak sieci pokazuje komunikat i zostawia wpisany tekst — testy komponentu w obu klientach
+
+## R. Sugestie progresu (#125, ADR 011)
+
+- [x] R1 Przy szkicu serii przyciski „Jak ostatnio” / „Sugerowane” wypełniają szkic; ukryte bez poprzedniej sesji — testy karty ćwiczenia w obu klientach
+- [x] R2 Reguła podwójnej progresji (krok 2,5 kg, masa ciała +1 powt., bez obniżania) — fixture `progression.json` w obu runnerach
+- [x] R3 Ustawienia „Sugestie progresu” (zakres powtórzeń, liczone serie) zapisane na urządzeniu — testy modala i zapisu w obu klientach

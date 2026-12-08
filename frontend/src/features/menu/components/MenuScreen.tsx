@@ -2,6 +2,8 @@ import { memo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, CacheResetRefusedError } from "@/contexts/data";
 import type { Theme } from "@/hooks/useTheme";
+import { loadProgressionSettings, progressionSummary, saveProgressionSettings } from "@/utils/progressionStore";
+import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 
 interface MenuScreenProps {
   theme: Theme;
@@ -277,6 +279,8 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
   const { user, logout } = useAuth();
   const { resetLocalCache } = useData();
   const [showThemePicker, setShowThemePicker] = useState(false);
+  const [progression, setProgression] = useState(loadProgressionSettings);
+  const [showProgression, setShowProgression] = useState(false);
 
   const currentThemeLabel = THEMES.find((t) => t.id === theme)?.label ?? "Ciemny";
 
@@ -303,6 +307,17 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       label: "Motyw kolorystyczny",
       desc: `Aktualny: ${currentThemeLabel}`,
       onClick: () => setShowThemePicker(true),
+    },
+    {
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+          <polyline points="17 6 23 6 23 12"/>
+        </svg>
+      ),
+      label: "Sugestie progresu",
+      desc: progressionSummary(progression),
+      onClick: () => setShowProgression(true),
     },
     {
       icon: (
@@ -455,6 +470,18 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       <div className="mt-8 text-center text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
         GymGate v1.0.0 · Offline-First Training App
       </div>
+
+      {showProgression && (
+        <ProgressionSettingsModal
+          initial={progression}
+          onClose={() => setShowProgression(false)}
+          onSave={(next) => {
+            saveProgressionSettings(next);
+            setProgression(next);
+            setShowProgression(false);
+          }}
+        />
+      )}
 
       {showThemePicker && (
         <ThemePicker theme={theme} setTheme={setTheme} onClose={() => setShowThemePicker(false)} />

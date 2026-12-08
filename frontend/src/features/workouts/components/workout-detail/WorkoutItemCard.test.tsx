@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 import { computePreviousSets } from "@/utils/previousSets";
 import type { Workout, WorkoutItem } from "@/types/workout";
@@ -92,5 +92,47 @@ describe("WorkoutItemCard draft prefill", () => {
     // older COMPLETED one (60x8) and not the unrelated stats fallback (999x1).
     expect(screen.getByDisplayValue("80")).toBeTruthy();
     expect(screen.getByDisplayValue("5")).toBeTruthy();
+  });
+});
+
+describe("WorkoutItemCard progression suggestion (#125)", () => {
+  afterEach(() => localStorage.clear());
+
+  const renderCard = (previousSets: Array<{ setNumber: number; weight: string; repetitions: number }>) =>
+    render(
+      <WorkoutItemCard
+        item={makeItem({ sets: [] })}
+        exerciseNumber={1}
+        isCompleted={false}
+        isExpanded={true}
+        previousSets={previousSets}
+        onToggleExpand={noop}
+        onUpdateSet={noop}
+        onDeleteSet={noop}
+        onAddSet={noop}
+        onDeleteExercise={noop}
+        onUpdateExerciseNotes={vi.fn()}
+      />,
+    );
+
+  it("offers 'Jak ostatnio' and 'Sugerowane'; picking the suggestion fills the draft", () => {
+    renderCard([{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }]);
+    expect(screen.getByRole("button", { name: /Jak ostatnio.*60 kg × 12/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Sugerowane.*62,5 kg × 8/ }));
+    expect(screen.getByDisplayValue("62.5")).toBeTruthy();
+    expect(screen.getByDisplayValue("8")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Jak ostatnio/ }));
+    expect(screen.getByDisplayValue("60")).toBeTruthy();
+  });
+
+  it("follows the rep range from the settings and hides when there is nothing new", () => {
+    localStorage.setItem("progression", JSON.stringify({ repMin: 10, repMax: 15, countedSets: "heaviest" }));
+    renderCard([{ setNumber: 1, weight: "60", repetitions: 12 }]);
+    expect(screen.getByRole("button", { name: /Sugerowane.*60 kg × 13/ })).toBeTruthy();
+  });
+
+  it("shows no chips without a previous session", () => {
+    renderCard([]);
+    expect(screen.queryByText("Sugerowane")).toBeNull();
   });
 });

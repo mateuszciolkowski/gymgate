@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { DbProvider, SessionProvider, SyncProvider, useSession } from "@/providers";
+import { setProgressionStore } from "@/features/settings/progressionStore";
 import { ThemeProvider, useTheme } from "@/theme";
 import { fontAssets } from "@/theme/fontAssets";
 import { ErrorScreen, LoadingBlock } from "@/ui";
@@ -17,6 +18,7 @@ import { ErrorScreen, LoadingBlock } from "@/ui";
 export { ErrorScreen as ErrorBoundary } from "@/ui";
 
 void SplashScreen.preventAutoHideAsync();
+setProgressionStore(Storage);
 
 function ThemedStack() {
   const { theme, isDark } = useTheme();
