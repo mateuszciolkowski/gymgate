@@ -33,6 +33,8 @@ interface DrawerProps {
   onClose: () => void;
   onNavigate: (tab: TabId) => void;
   onLogout: () => void;
+  /** "Zgłoś uwagę"; the item is hidden without it. */
+  onFeedback?: () => void;
 }
 
 /** Side drawer (PWA NavigationDrawer): follows the finger; opens at 35% / closes at 30% of its width. */
@@ -46,6 +48,7 @@ export function Drawer({
   onClose,
   onNavigate,
   onLogout,
+  onFeedback,
 }: DrawerProps) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -183,6 +186,17 @@ export function Drawer({
                   </Pressable>
                 );
               })}
+              {onFeedback ? (
+                <Pressable
+                  accessibilityRole="button"
+                  testID="drawer-item-feedback"
+                  onPress={onFeedback}
+                  style={[styles.item, { backgroundColor: "transparent" }]}
+                >
+                  <Icon name="feedback" size={22} strokeWidth={1.8} color={c.textMuted} />
+                  <Text style={[styles.itemLabel, { color: c.textSub }]}>Zgłoś uwagę</Text>
+                </Pressable>
+              ) : null}
             </View>
 
             <View style={styles.flex} />

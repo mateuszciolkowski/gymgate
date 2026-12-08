@@ -36,9 +36,18 @@ export async function accountRequest<T = null>(
   method: "GET" | "POST" | "PATCH" | "DELETE",
   body?: unknown,
 ): Promise<T> {
+  return apiRequest<T>(`${AUTH_URL}${path}`, method, body);
+}
+
+/** Same as accountRequest, for any authenticated API URL (e.g. `/api/feedback`). */
+export async function apiRequest<T = null>(
+  url: string,
+  method: "GET" | "POST" | "PATCH" | "DELETE",
+  body?: unknown,
+): Promise<T> {
   let response: Response;
   try {
-    response = await authFetch(`${AUTH_URL}${path}`, {
+    response = await authFetch(url, {
       method,
       headers: { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
