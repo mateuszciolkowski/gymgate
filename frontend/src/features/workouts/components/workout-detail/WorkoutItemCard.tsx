@@ -3,6 +3,9 @@ import type { ExerciseStats, WorkoutItem } from "@/types";
 import { MUSCLE_GROUPS } from "@/constants";
 import { SetRowEditable } from "./SetRowEditable";
 import { DraftSetRow } from "./DraftSetRow";
+import { SuggestionChips, type DraftValues } from "./SuggestionChips";
+import { suggestNextSet } from "@/utils/progression";
+import { loadProgressionSettings } from "@/utils/progressionStore";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 
 interface PreviousSetData {
@@ -55,18 +58,16 @@ export const WorkoutItemCard = memo(
     const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
     const matchingPreviousForDraft = previousSets?.find((ps) => ps.setNumber === nextSetNumber);
 
-    const [draftSet, setDraftSet] = useState<{ weight: string; reps: string } | null>(
-      item.sets.length === 0 && canEdit
-        ? {
-            weight: matchingPreviousForDraft
-              ? matchingPreviousForDraft.weight
-              : String(stats?.lastWeight ?? 0),
-            reps: matchingPreviousForDraft
-              ? String(matchingPreviousForDraft.repetitions)
-              : String(stats?.lastReps ?? 1),
-          }
-        : null,
-    );
+    // "Jak ostatnio": the last set of this exercise here; else the same-numbered set of the previous session; else the stats.
+    const lastValues = (): DraftValues => {
+      const lastSet = item.sets[item.sets.length - 1];
+      if (lastSet) return { weight: String(Math.max(Number(lastSet.weight), 0)), reps: String(lastSet.repetitions) };
+      if (matchingPreviousForDraft) return { weight: matchingPreviousForDraft.weight, reps: String(matchingPreviousForDraft.repetitions) };
+      return { weight: String(stats?.lastWeight ?? 0), reps: String(stats?.lastReps ?? 1) };
+    };
+
+    const [draftSet, setDraftSet] = useState<DraftValues | null>(item.sets.length === 0 && canEdit ? lastValues : null);
+    const suggestion = draftSet ? suggestNextSet(previousSets ?? [], nextSetNumber, loadProgressionSettings()) : null;
 
     const noteToDisplay = item.previousNote ?? lastExerciseNote;
 
@@ -247,7 +248,11 @@ export const WorkoutItemCard = memo(
                 })}
 
                 {draftSet && canEdit && (
+                  <SuggestionChips last={lastValues()} suggested={suggestion} current={draftSet} onPick={setDraftSet} />
+                )}
+                {draftSet && canEdit && (
                   <DraftSetRow
+                    key={`${draftSet.weight}|${draftSet.reps}`}
                     setNumber={nextSetNumber}
                     defaultWeight={draftSet.weight}
                     defaultReps={draftSet.reps}
@@ -268,21 +273,7 @@ export const WorkoutItemCard = memo(
                 <button
                   onClick={() => {
                     if (draftSet) return;
-                    const lastSet = item.sets[item.sets.length - 1];
-                    const nextNum = (lastSet ? lastSet.setNumber : 0) + 1;
-                    const prevMatch = previousSets?.find((ps) => ps.setNumber === nextNum);
-                    setDraftSet({
-                      weight: lastSet
-                        ? String(Math.max(Number(lastSet.weight), 0))
-                        : prevMatch
-                        ? prevMatch.weight
-                        : String(stats?.lastWeight ?? 0),
-                      reps: lastSet
-                        ? String(lastSet.repetitions)
-                        : prevMatch
-                        ? String(prevMatch.repetitions)
-                        : String(stats?.lastReps ?? 1),
-                    });
+                    setDraftSet(lastValues());
                   }}
                   disabled={!!draftSet}
                   className="py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"

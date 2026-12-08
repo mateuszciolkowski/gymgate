@@ -1,0 +1,60 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { DraftValues } from "@/domain/draftSet";
+import type { SuggestedSet } from "@/domain/progression";
+import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
+
+const same = (a: DraftValues, b: DraftValues) => Number(a.weight) === Number(b.weight) && Number(a.reps) === Number(b.reps);
+const label = (v: DraftValues) => `${v.weight.replace(".", ",")} kg × ${v.reps}`;
+
+/** "Jak ostatnio" / "Sugerowane" above the new set (PWA SuggestionChips, ADR 011); hidden when both are equal. */
+export function SuggestionChips({
+  last,
+  suggested,
+  current,
+  onPick,
+}: {
+  last: DraftValues;
+  suggested: SuggestedSet | null;
+  current: DraftValues;
+  onPick: (values: DraftValues) => void;
+}) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  if (!suggested) return null;
+  const next = { weight: suggested.weight, reps: String(suggested.reps) };
+  if (same(next, last)) return null;
+  const options = [
+    { key: "last", title: "Jak ostatnio", values: last },
+    { key: "suggested", title: "Sugerowane", values: next },
+  ];
+  return (
+    <View style={styles.row}>
+      {options.map((o) => {
+        const active = same(o.values, current);
+        return (
+          <Pressable
+            key={o.key}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            testID={`suggestion-${o.key}`}
+            onPress={() => onPick(o.values)}
+            style={[
+              styles.chip,
+              { backgroundColor: active ? c.surface : c.surface2, borderColor: active ? c.a1 : c.border, borderWidth: active ? 1.5 : 1 },
+            ]}
+          >
+            <Text style={[styles.title, { color: o.key === "suggested" ? c.a2 : c.textMuted }]}>{o.title}</Text>
+            <Text style={[styles.value, tabularNums, { color: c.text }]}>{label(o.values)}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", gap: 8 },
+  chip: { flex: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
+  title: { fontFamily: fonts.dmSans[700], fontSize: 10, lineHeight: 15, letterSpacing: 0.5, textTransform: "uppercase" },
+  value: { fontFamily: pwaBarlow[800], fontSize: 15, lineHeight: 21 },
+});

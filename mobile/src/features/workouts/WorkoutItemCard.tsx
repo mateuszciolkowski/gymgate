@@ -1,6 +1,9 @@
 import { memo, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { draftDefaults, type DraftValues } from "@/domain/draftSet";
+import { suggestNextSet } from "@/domain/progression";
+import { loadProgressionSettings } from "@/features/settings/progressionStore";
+import { SuggestionChips } from "./SuggestionChips";
 import { setsWord } from "@/domain/formatters";
 import { MUSCLE_GROUPS } from "@/domain/muscleGroups";
 import type { PreviousSetData } from "@/domain/previousSets";
@@ -139,6 +142,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const [notesValue, setNotesValue] = useState(item.notes ?? "");
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
   const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats });
+  const suggestion = draft ? suggestNextSet(previousSets ?? [], nextSetNumber, loadProgressionSettings()) : null;
 
   // A freshly added exercise opens its pre-filled draft; collapsing discards it, re-expanding does not bring it back (PWA 1.7).
   if (isExpanded !== wasExpanded) {
@@ -263,7 +267,11 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                 />
               ))}
               {draft && canEdit ? (
+                <SuggestionChips last={defaults()} suggested={suggestion} current={draft} onPick={setDraft} />
+              ) : null}
+              {draft && canEdit ? (
                 <SetEditor
+                  key={`${draft.weight}|${draft.reps}`}
                   setNumber={nextSetNumber}
                   initialWeight={draft.weight}
                   initialReps={draft.reps}

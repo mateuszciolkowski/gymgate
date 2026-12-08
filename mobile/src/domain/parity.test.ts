@@ -4,6 +4,7 @@
  */
 import { readFileSync } from "fs";
 import { join } from "path";
+import { parseProgressionSettings, suggestNextSet } from "./progression";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { planChecklist } from "./planNext";
 import { sortPhotosByStage } from "./photoOrder";
@@ -59,5 +60,14 @@ describe("shared parity fixtures", () => {
       expect([c.name, sortPhotosByStage(photos).map((p) => p.photoStage)]).toEqual([c.name, c.expected]);
       expect(photos.map((p: { photoStage: string }) => p.photoStage)).toEqual(c.stages); // input not mutated
     }
+  });
+
+  it("progression", () => {
+    const f = fixture("progression");
+    for (const c of f.suggest) expect([c.name, suggestNextSet(c.previous, c.setNumber, f.settings)]).toEqual([c.name, c.expected]);
+    for (const c of f.suggestAll) {
+      expect([c.name, suggestNextSet(c.previous, c.setNumber, { ...f.settings, countedSets: "all" })]).toEqual([c.name, c.expected]);
+    }
+    for (const c of f.parse) expect([c.raw, parseProgressionSettings(c.raw)]).toEqual([c.raw, c.expected]);
   });
 });

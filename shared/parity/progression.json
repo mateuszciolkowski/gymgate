@@ -1,0 +1,42 @@
+{
+  "settings": { "repMin": 8, "repMax": 12, "countedSets": "heaviest" },
+  "suggest": [
+    { "name": "no previous session", "previous": [], "setNumber": 1, "expected": null },
+    { "name": "not all sets at the top: same weight, one rep more",
+      "previous": [{ "setNumber": 1, "weight": "60", "repetitions": 12 }, { "setNumber": 2, "weight": "60", "repetitions": 12 }, { "setNumber": 3, "weight": "60", "repetitions": 11 }],
+      "setNumber": 3, "expected": { "weight": "60", "reps": 12 } },
+    { "name": "reps capped at the top of the range",
+      "previous": [{ "setNumber": 1, "weight": "60", "repetitions": 12 }, { "setNumber": 2, "weight": "60", "repetitions": 10 }],
+      "setNumber": 1, "expected": { "weight": "60", "reps": 12 } },
+    { "name": "all sets at the top: one step more, bottom of the range",
+      "previous": [{ "setNumber": 1, "weight": "60", "repetitions": 12 }, { "setNumber": 2, "weight": "60", "repetitions": 13 }],
+      "setNumber": 1, "expected": { "weight": "62.5", "reps": 8 } },
+    { "name": "heaviest: warm-up sets do not block the increase",
+      "previous": [{ "setNumber": 1, "weight": "40", "repetitions": 8 }, { "setNumber": 2, "weight": "70", "repetitions": 12 }, { "setNumber": 3, "weight": "70", "repetitions": 12 }],
+      "setNumber": 1, "expected": { "weight": "72.5", "reps": 8 } },
+    { "name": "set number missing among counted sets uses the last counted set",
+      "previous": [{ "setNumber": 1, "weight": "40", "repetitions": 8 }, { "setNumber": 2, "weight": "70", "repetitions": 9 }],
+      "setNumber": 4, "expected": { "weight": "70", "reps": 10 } },
+    { "name": "worse session: same weight, never lower",
+      "previous": [{ "setNumber": 1, "weight": "80", "repetitions": 5 }],
+      "setNumber": 1, "expected": { "weight": "80", "reps": 6 } },
+    { "name": "bodyweight: one rep more",
+      "previous": [{ "setNumber": 1, "weight": "0", "repetitions": 12 }, { "setNumber": 2, "weight": "0", "repetitions": 10 }],
+      "setNumber": 2, "expected": { "weight": "0", "reps": 11 } },
+    { "name": "decimal weights stay exact",
+      "previous": [{ "setNumber": 1, "weight": "22.25", "repetitions": 12 }],
+      "setNumber": 1, "expected": { "weight": "24.75", "reps": 8 } }
+  ],
+  "suggestAll": [
+    { "name": "all: a warm-up below the top blocks the increase",
+      "previous": [{ "setNumber": 1, "weight": "40", "repetitions": 8 }, { "setNumber": 2, "weight": "70", "repetitions": 12 }],
+      "setNumber": 1, "expected": { "weight": "40", "reps": 9 } }
+  ],
+  "parse": [
+    { "raw": null, "expected": { "repMin": 8, "repMax": 12, "countedSets": "heaviest" } },
+    { "raw": "{\"repMin\":5,\"repMax\":8}", "expected": { "repMin": 5, "repMax": 8, "countedSets": "heaviest" } },
+    { "raw": "{\"repMin\":10,\"repMax\":6}", "expected": { "repMin": 8, "repMax": 12, "countedSets": "heaviest" } },
+    { "raw": "{\"countedSets\":\"all\"}", "expected": { "repMin": 8, "repMax": 12, "countedSets": "all" } },
+    { "raw": "not json", "expected": { "repMin": 8, "repMax": 12, "countedSets": "heaviest" } }
+  ]
+}

@@ -1,0 +1,28 @@
+import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings } from "@/domain/progression";
+
+/** Device key/value store (expo-sqlite/kv-store in the app, a fake in tests). */
+interface KvStore {
+  getItemSync(key: string): string | null;
+  setItemSync(key: string, value: string): void;
+}
+
+// Set once at startup (app/_layout.tsx), like the theme storage; without it the defaults apply.
+let store: KvStore | null = null;
+
+export function setProgressionStore(next: KvStore | null): void {
+  store = next;
+}
+
+/** Progression settings live on the device, like the theme (ADR 011). */
+export function loadProgressionSettings(): ProgressionSettings {
+  return parseProgressionSettings(store?.getItemSync(PROGRESSION_STORAGE_KEY) ?? null);
+}
+
+export function saveProgressionSettings(settings: ProgressionSettings): void {
+  store?.setItemSync(PROGRESSION_STORAGE_KEY, JSON.stringify(settings));
+}
+
+export const countedSetsLabel = (counted: ProgressionSettings["countedSets"]) =>
+  counted === "heaviest" ? "serie z największym ciężarem" : "wszystkie serie";
+
+export const progressionSummary = (s: ProgressionSettings) => `Zakres ${s.repMin}–${s.repMax} powt. · ${countedSetsLabel(s.countedSets)}`;

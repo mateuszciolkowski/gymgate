@@ -8,6 +8,8 @@ import { PRIVACY_URL, TERMS_URL, WEB_URL } from "@/api/config";
 import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showAlert } from "@/ui";
 import { ChangeEmailModal, ChangePasswordModal, EditProfileModal } from "./AccountModals";
 import { DeleteAccountModal } from "./DeleteAccountModal";
+import { loadProgressionSettings, progressionSummary, saveProgressionSettings } from "./progressionStore";
+import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { refreshCache, refreshConfirmText } from "./settingsActions";
 import { THEME_OPTIONS } from "./themeOptions";
 import { ThemeSheet } from "./ThemeSheet";
@@ -48,6 +50,8 @@ export function SettingsScreen() {
   const { theme, themeName } = useTheme();
   const c = theme.colors;
   const { state, logout, session } = useSession();
+  const [progression, setProgression] = useState(loadProgressionSettings);
+  const [progressionOpen, setProgressionOpen] = useState(false);
   const { engine, state: sync, offline } = useSync();
   /** Online-only account dialogs (straight to the server, never through the outbox). */
   const [account, setAccount] = useState<"profile" | "password" | "email" | null>(null);
@@ -86,6 +90,7 @@ export function SettingsScreen() {
 
       <View style={styles.list}>
         <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Motyw kolorystyczny" desc={`Aktualny: ${themeLabel}`} onPress={() => setThemeOpen(true)} />
+        <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Sugestie progresu" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
         <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież pamięć podręczną (Cache)" desc="Wyczyść dane offline i pobierz najnowsze z serwera" onPress={() => void refresh()} />
         <View style={[styles.list, styles.gap]}>
           {offline ? (
@@ -114,6 +119,17 @@ export function SettingsScreen() {
       <Text style={[styles.footer, { color: c.textMuted }]}>GymGate v{Constants.expoConfig?.version ?? "1.0.0"} · Offline-First Training App</Text>
 
       <ThemeSheet isOpen={themeOpen} onClose={() => setThemeOpen(false)} />
+      {progressionOpen ? (
+        <ProgressionSettingsModal
+          initial={progression}
+          onClose={() => setProgressionOpen(false)}
+          onSave={(next) => {
+            saveProgressionSettings(next);
+            setProgression(next);
+            setProgressionOpen(false);
+          }}
+        />
+      ) : null}
       {account === "profile" && user ? <EditProfileModal user={user} session={session} onClose={closeAccount} /> : null}
       {account === "password" ? <ChangePasswordModal session={session} onClose={closeAccount} /> : null}
       {account === "email" ? <ChangeEmailModal session={session} onClose={closeAccount} /> : null}

@@ -306,3 +306,9 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [ ] P6 Android: działa przy zablokowanym ekranie i w tle (także Xiaomi) — niezbudowane, jak P5
 - [~] P7 Zachowanie przy porzuconym treningu — stan „Trening wstrzymany” widziany dla treningu już porzuconego; przejście w trakcie uśpienia apki niewidziane
 - [~] P8 Trening zakończony w PWA zamyka aktywność przy synchronizacji — z konstrukcji (żywe zapytanie do bazy), działa tylko gdy apka żyje; niesprawdzone
+
+## R. Sugestie progresu (#125, ADR 011)
+
+- [x] R1 Przy szkicu serii przyciski „Jak ostatnio” / „Sugerowane” wypełniają szkic; ukryte bez poprzedniej sesji — testy karty ćwiczenia w obu klientach
+- [x] R2 Reguła podwójnej progresji (krok 2,5 kg, masa ciała +1 powt., bez obniżania) — fixture `progression.json` w obu runnerach
+- [x] R3 Ustawienia „Sugestie progresu” (zakres powtórzeń, liczone serie) zapisane na urządzeniu — testy modala i zapisu w obu klientach
