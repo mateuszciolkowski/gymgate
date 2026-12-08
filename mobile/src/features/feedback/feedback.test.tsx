@@ -33,7 +33,7 @@ describe("FeedbackModal (#104)", () => {
     const send = jest
       .fn()
       .mockRejectedValueOnce(new HttpError(429, "Zbyt wiele zgłoszeń. Spróbuj ponownie później.", {}))
-      .mockRejectedValueOnce(new NetworkError());
+      .mockRejectedValueOnce(new NetworkError("offline"));
     await renderThemed(<FeedbackModal screen="plans" send={send} onClose={jest.fn()} />);
     await fireEvent.changeText(screen.getByTestId("feedback-message"), "Coś nie działa");
     await fireEvent.press(screen.getByTestId("feedback-submit"));
