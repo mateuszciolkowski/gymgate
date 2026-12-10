@@ -54,7 +54,7 @@ export function SyncFailureBanner({ operations, onRetry, onDismiss, isOnline }: 
             onClick={onRetry}
             disabled={!isOnline}
             title={isOnline ? undefined : "Dostępne po powrocie online"}
-            className="text-[11px] font-bold border-none bg-transparent"
+            className="hit-44 text-[11px] font-bold border-none bg-transparent"
             style={{
               color: "var(--gg-active-border)",
               opacity: isOnline ? 1 : 0.4,
@@ -65,7 +65,7 @@ export function SyncFailureBanner({ operations, onRetry, onDismiss, isOnline }: 
           </button>
           <button
             onClick={onDismiss}
-            className="text-[11px] font-medium border-none bg-transparent cursor-pointer"
+            className="hit-44 text-[11px] font-medium border-none bg-transparent cursor-pointer"
             style={{ color: "var(--gg-text-muted)" }}
           >
             Zamknij

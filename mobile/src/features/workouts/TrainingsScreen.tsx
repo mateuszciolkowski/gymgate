@@ -14,6 +14,7 @@ import type { Workout } from "@/domain/types";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { EmptyState, Icon, PulseDot, useBarClearance } from "@/ui";
 import { useTrainings } from "./queries";
+import { HIT_SLOP } from "@/ui/touch";
 
 const setsOf = (w: Workout) => w.items.reduce((sum, i) => sum + i.sets.length, 0);
 
@@ -213,7 +214,7 @@ export function TrainingsScreen() {
           </Text>
         </View>
         {completed.length > 1 ? (
-          <Pressable
+          <Pressable hitSlop={HIT_SLOP}
             accessibilityRole="button"
             testID="sort-toggle"
             onPress={() => setDesc((v) => !v)}

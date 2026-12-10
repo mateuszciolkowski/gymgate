@@ -165,7 +165,7 @@ export const WorkoutItemCard = memo(
             {canEdit && (
               <button
                 onClick={(e) => { e.stopPropagation(); onDeleteExercise(item.id); }}
-                className="w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
+                className="hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
                 style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)", minHeight: 32 }}
                 title="Usuń ćwiczenie"
               >

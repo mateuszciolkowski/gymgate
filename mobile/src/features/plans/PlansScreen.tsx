@@ -28,6 +28,7 @@ import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { Button, Icon, confirmAlert, showAlert, useBarClearance } from "@/ui";
 import { useActiveWorkout } from "@/features/workouts/queries";
 import { clearDraft } from "./draftStore";
+import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
 
 const TABS: { id: PlanListTab; label: string }[] = [
   { id: "favorites", label: "Ulubione" },
@@ -132,7 +133,7 @@ const PlanCard = memo(function PlanCard({
 
       <View style={styles.actions}>
         {canEdit ? (
-          <Pressable
+          <Pressable hitSlop={HIT_SLOP_Y}
             accessibilityRole="button"
             testID={`plan-edit-${plan.id}`}
             onPress={() => onEdit(plan)}
@@ -144,7 +145,7 @@ const PlanCard = memo(function PlanCard({
           </Pressable>
         ) : null}
         {!isOwner ? (
-          <Pressable
+          <Pressable hitSlop={HIT_SLOP_Y}
             accessibilityRole="button"
             accessibilityLabel="Duplikuj do moich"
             testID={`plan-duplicate-${plan.id}`}
@@ -298,7 +299,7 @@ export function PlansScreen() {
       </Button>
       <View style={[styles.tabs, { backgroundColor: c.surface2, borderColor: c.border }]}>
         {TABS.map((t) => (
-          <Pressable
+          <Pressable hitSlop={HIT_SLOP_Y}
             key={t.id}
             accessibilityRole="button"
             accessibilityState={{ selected: tab === t.id }}
@@ -326,7 +327,7 @@ export function PlansScreen() {
             style={[styles.searchInput, { color: c.text }]}
           />
           {search ? (
-            <Pressable
+            <Pressable hitSlop={HIT_SLOP}
               accessibilityRole="button"
               accessibilityLabel="Wyczyść"
               testID="plans-search-clear"
@@ -336,7 +337,7 @@ export function PlansScreen() {
             </Pressable>
           ) : null}
         </View>
-        <Pressable
+        <Pressable hitSlop={HIT_SLOP}
           accessibilityRole="button"
           accessibilityState={{ expanded: showSort }}
           testID="plans-sort"
@@ -353,7 +354,7 @@ export function PlansScreen() {
       {showSort ? (
         <View style={styles.sorts}>
           {SORTS.map(([id, label]) => (
-            <Pressable
+            <Pressable hitSlop={HIT_SLOP_Y}
               key={id}
               accessibilityRole="button"
               accessibilityState={{ selected: sort === id }}

@@ -13,6 +13,7 @@ import { useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import { formatNumber } from "@/domain/numberFormat";
+import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
 
 type Stats = ReturnType<typeof getAllStats>[number];
 
@@ -42,7 +43,7 @@ function Pill({
   const { theme } = useTheme();
   const c = theme.colors;
   return (
-    <Pressable
+    <Pressable hitSlop={HIT_SLOP_Y}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       testID={testID}
@@ -245,7 +246,7 @@ export function ExerciseList({
             style={[styles.searchInput, { color: c.text }]}
           />
           {query ? (
-            <Pressable
+            <Pressable hitSlop={HIT_SLOP}
               accessibilityRole="button"
               accessibilityLabel="Wyczyść"
               testID="exercise-search-clear"
@@ -259,7 +260,7 @@ export function ExerciseList({
       <View
         style={[styles.section, styles.pills, { borderBottomColor: c.border, paddingVertical: 10 }]}
       >
-        <Pressable
+        <Pressable hitSlop={HIT_SLOP_Y}
           accessibilityRole="button"
           testID="exercise-sort"
           onPress={() => setDesc((v) => !v)}
@@ -290,7 +291,7 @@ export function ExerciseList({
         {MUSCLE_GROUPS.map((g) => {
           const active = group === g.value;
           return (
-            <Pressable
+            <Pressable hitSlop={HIT_SLOP_Y}
               key={g.value}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}

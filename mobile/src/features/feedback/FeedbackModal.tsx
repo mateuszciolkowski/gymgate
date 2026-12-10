@@ -4,6 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-na
 import { authErrorMessage, SERVER_TEXT } from "@/features/auth/messages";
 import { fonts, useTheme } from "@/theme";
 import { Button, Modal } from "@/ui";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
 export type FeedbackType = "BUG" | "IDEA" | "OTHER";
 
@@ -83,7 +84,7 @@ export function FeedbackModal({
         <View>
           <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
             {TYPES.map((t) => (
-              <Pressable
+              <Pressable hitSlop={HIT_SLOP_Y}
                 key={t.value}
                 accessibilityRole="button"
                 accessibilityState={{ selected: type === t.value }}

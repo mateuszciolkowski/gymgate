@@ -84,7 +84,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
       <div className="flex items-center gap-3 mb-5">
         <button
           onClick={onBack}
-          className="flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0 cursor-pointer border-none transition-colors"
+          className="hit-44 flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0 cursor-pointer border-none transition-colors"
           style={{ background: "var(--gg-surface2)", color: "var(--gg-text)" }}
           title="Wróć"
         >

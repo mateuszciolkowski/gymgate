@@ -9,6 +9,7 @@ import { useAction } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { guardWrite, Icon } from "@/ui";
 import { ExerciseList } from "./ExerciseList";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
 /**
  * Bottom sheet "Wybierz ćwiczenie" (PWA ExerciseSelectionModal + ExerciseList in select mode). Adds the pick to a workout
@@ -82,7 +83,7 @@ export function ExercisePickerSheet({
               <Icon name="close" size={15} strokeWidth={2} color={c.text} />
             </Pressable>
           </View>
-          <Pressable
+          <Pressable hitSlop={HIT_SLOP_Y}
             accessibilityRole="button"
             testID="picker-new-exercise"
             onPress={() =>

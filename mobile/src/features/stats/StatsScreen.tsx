@@ -7,6 +7,7 @@ import { Icon, useBarClearance } from "@/ui";
 import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
 import { formatNumber } from "@/domain/numberFormat";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
 const fmtKg = (w: string) => formatNumber(w);
 
@@ -98,7 +99,7 @@ export function StatsScreen() {
         </Text>
         <View style={[styles.toggle, { backgroundColor: c.surface2, borderColor: c.border }]}>
           {([false, true] as const).map((cur) => (
-            <Pressable
+            <Pressable hitSlop={HIT_SLOP_Y}
               key={String(cur)}
               accessibilityRole="button"
               accessibilityState={{ selected: showCurrent === cur }}

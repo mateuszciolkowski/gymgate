@@ -22,7 +22,7 @@ export function UpdateBanner() {
       <button
         type="button"
         onClick={() => void applyPwaUpdate()}
-        className="text-[11px] font-bold underline"
+        className="hit-44 text-[11px] font-bold underline"
         style={{ color: "var(--gg-active-border)" }}
       >
         Odśwież

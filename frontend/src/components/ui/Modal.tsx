@@ -121,8 +121,8 @@ export function Modal({
                   e.stopPropagation();
                   onClose();
                 }}
-                className="w-8 h-8 rounded-full border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
-                style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)", minHeight: 0 }}
+                className="hit-44 w-8 h-8 rounded-full border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
+                style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
                 aria-label="Zamknij"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

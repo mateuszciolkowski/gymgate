@@ -352,3 +352,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [x] X3 „Nowy trening” używa wspólnego `Modal` (Esc działa) — tylko PWA; w apce to natywny arkusz
 - [x] X4 Kolor `textMuted` ma kontrast co najmniej 4,5:1 na `bg`, `surface` i `surface2` we wszystkich 12 motywach — `index.css` i `themes.generated.ts` z jednego źródła
 - [x] X5 Komunikaty błędów serwera są po polsku (#182): backend odpowiada po polsku (te same teksty co lokalne repozytoria apki), a oba klienty tłumaczą starsze angielskie teksty wspólną tabelą — fixture `shared/parity/serverMessages.json`, PWA `utils/serverMessages.ts`, apka `domain/serverMessages.ts` (problemy synchronizacji, błędy logowania)
+
+## Y. Cele dotykowe co najmniej 44x44 (#168)
+
+- [~] Y1 Każdy element interaktywny ma pole dotyku co najmniej 44x44 (iOS HIG): małe ikony zostają wizualnie bez zmian, powiększa się tylko pole trafienia — PWA: klasa `.hit-44` (niewidoczny `::before`) i dolny pasek 44x44, apka: `hitSlop` (`ui/touch.ts`: `HIT_SLOP`, `HIT_SLOP_Y`) i dolny pasek 44x44; testy w obu klientach, w PWA pomiar Playwright przy 390 px; na urządzeniu niesprawdzone

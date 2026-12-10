@@ -2,6 +2,7 @@ import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { useAction, useDb } from "@/providers";
 import { describeIssue, discardIssue, groupIssues, retryIssue, type SyncIssue } from "@/sync";
 import { fonts, useTheme } from "@/theme";
+import { HIT_SLOP } from "@/ui/touch";
 
 /**
  * Rejected changes (PLAN 5.6), in the style of the PWA SyncFailureBanner: "{akcja} {obiekt}" lines, "Ponów" and "Zamknij".
@@ -45,10 +46,10 @@ export function SyncIssuesBanner({ issues, online, onHide }: { issues: SyncIssue
         ))}
       </Pressable>
       <View style={styles.actions}>
-        <Pressable accessibilityRole="button" testID="issues-retry" disabled={!online} onPress={retry}>
+        <Pressable hitSlop={HIT_SLOP} accessibilityRole="button" testID="issues-retry" disabled={!online} onPress={retry}>
           <Text style={[styles.action, { color: c.activeBorder, opacity: online ? 1 : 0.4 }]}>Ponów</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" testID="issues-close" onPress={onHide}>
+        <Pressable hitSlop={HIT_SLOP} accessibilityRole="button" testID="issues-close" onPress={onHide}>
           <Text style={[styles.close, { color: c.textMuted }]}>Zamknij</Text>
         </Pressable>
       </View>

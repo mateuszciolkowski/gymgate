@@ -110,7 +110,7 @@ export function DraftSetRow({
           <button
             type="button"
             onClick={handleConfirm}
-            className="w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center text-white transition-transform active:scale-95 shadow-sm"
+            className="hit-44 w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center text-white transition-transform active:scale-95 shadow-sm"
             style={{ background: "var(--gg-btn-bg)" }}
             aria-label="Zapisz serię"
             title="Zapisz serię"
@@ -123,7 +123,7 @@ export function DraftSetRow({
           <button
             type="button"
             onClick={onCancel}
-            className="w-8 h-8 rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
+            className="hit-44 w-8 h-8 rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
             style={{ background: "var(--gg-surface3)", color: "var(--gg-text-muted)" }}
             aria-label="Anuluj"
             title="Anuluj"

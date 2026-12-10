@@ -3,6 +3,7 @@ import type { DraftValues } from "@/domain/draftSet";
 import type { SuggestedSet } from "@/domain/progression";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { formatNumber } from "@/domain/numberFormat";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
 const same = (a: DraftValues, b: DraftValues) => Number(a.weight) === Number(b.weight) && Number(a.reps) === Number(b.reps);
 const label = (v: DraftValues) => `${formatNumber(v.weight)} kg × ${v.reps}`;
@@ -36,7 +37,7 @@ export function SuggestionChips({
       {options.map((o) => {
         const active = same(o.values, current);
         return (
-          <Pressable
+          <Pressable hitSlop={HIT_SLOP_Y}
             key={o.key}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}

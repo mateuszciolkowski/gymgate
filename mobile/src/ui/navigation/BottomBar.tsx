@@ -1,4 +1,5 @@
 import { BlurView } from "expo-blur";
+import { HIT_SLOP_Y } from "../touch";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -48,7 +49,7 @@ export function BottomBar({
             const active = activeTab === tab.id;
             return (
               <Pressable
-                hitSlop={{ left: 2, right: 2 }}
+                hitSlop={HIT_SLOP_Y}
                 key={tab.id}
                 accessibilityRole="tab"
                 accessibilityLabel={tab.label}
@@ -73,7 +74,7 @@ export function BottomBar({
             );
           })}
           <Pressable
-            hitSlop={{ left: 2, right: 2 }}
+            hitSlop={HIT_SLOP_Y}
             accessibilityRole="button"
             accessibilityLabel="Otwórz menu"
             testID="bar-menu"
@@ -134,7 +135,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   iconButton: {
-    width: 40,
+    width: 44,
     height: 44,
     borderRadius: 22,
     alignItems: "center",

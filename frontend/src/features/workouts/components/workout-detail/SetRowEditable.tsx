@@ -129,7 +129,7 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
             <button
               type="button"
               onClick={handleAccept}
-              className="w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center text-white transition-transform active:scale-95 shadow-sm"
+              className="hit-44 w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center text-white transition-transform active:scale-95 shadow-sm"
               style={{ background: "var(--gg-btn-bg)" }}
               aria-label="Zapisz serię"
               title="Zapisz serię"
@@ -142,7 +142,7 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
             <button
               type="button"
               onClick={handleCancel}
-              className="w-8 h-8 rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
+              className="hit-44 w-8 h-8 rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
               style={{ background: "var(--gg-surface3)", color: "var(--gg-text-muted)" }}
               aria-label="Anuluj edycję serii"
               title="Anuluj"
@@ -194,7 +194,7 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
       <div className="flex items-center gap-1 shrink-0">
         <button
           onClick={() => setIsEditing(true)}
-          className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
+          className="hit-44 w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
           style={{ background: "var(--gg-surface3)", color: "var(--gg-text-sub)" }}
           title="Edytuj serię"
         >
@@ -205,7 +205,7 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
         </button>
         <button
           onClick={handleDelete}
-          className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
+          className="hit-44 w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
           style={{ background: "var(--gg-surface3)", color: "var(--gg-text-muted)" }}
           title="Usuń serię"
         >

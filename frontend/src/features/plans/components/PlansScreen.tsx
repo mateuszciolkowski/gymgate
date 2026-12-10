@@ -378,7 +378,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
             style={{ color: "var(--gg-text)" }}
           />
           {search && (
-            <button onClick={() => setSearch("")} className="border-none bg-transparent cursor-pointer p-0" style={{ color: "var(--gg-text-muted)", fontSize: 16, lineHeight: 1 }}>×</button>
+            <button onClick={() => setSearch("")} className="hit-44 border-none bg-transparent cursor-pointer p-0" style={{ color: "var(--gg-text-muted)", fontSize: 16, lineHeight: 1 }}>×</button>
           )}
         </div>
         <button
