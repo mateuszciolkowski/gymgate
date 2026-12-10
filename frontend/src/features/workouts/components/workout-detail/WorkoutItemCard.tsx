@@ -67,7 +67,8 @@ export const WorkoutItemCard = memo(
     };
 
     const [draftSet, setDraftSet] = useState<DraftValues | null>(item.sets.length === 0 && canEdit ? lastValues : null);
-    const suggestion = draftSet ? suggestNextSet(previousSets ?? [], nextSetNumber, loadProgressionSettings()) : null;
+    const progression = draftSet ? loadProgressionSettings() : null;
+    const suggestion = draftSet && progression ? suggestNextSet(previousSets ?? [], nextSetNumber, progression) : null;
 
     const noteToDisplay = item.previousNote ?? lastExerciseNote;
 
@@ -248,7 +249,7 @@ export const WorkoutItemCard = memo(
                 })}
 
                 {draftSet && canEdit && (
-                  <SuggestionChips last={lastValues()} suggested={suggestion} current={draftSet} onPick={setDraftSet} />
+                  <SuggestionChips last={lastValues()} suggested={suggestion} current={draftSet} showSuggested={progression?.enabled === true} onPick={setDraftSet} />
                 )}
                 {draftSet && canEdit && (
                   <DraftSetRow

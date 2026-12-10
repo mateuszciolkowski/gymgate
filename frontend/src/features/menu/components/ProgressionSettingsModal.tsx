@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal } from "@/components/ui";
-import { isValidProgressionSettings, MAX_REPS_SETTING, type CountedSets, type ProgressionSettings } from "@/utils/progression";
+import { isValidProgressionSettings, MAX_REPS_SETTING, type CountedSets, type ProgressionRange } from "@/utils/progression";
 
 interface ProgressionSettingsModalProps {
-  initial: ProgressionSettings;
-  onSave: (settings: ProgressionSettings) => void;
+  initial: ProgressionRange;
+  onSave: (settings: ProgressionRange) => void;
   onClose: () => void;
 }
 
@@ -19,7 +19,7 @@ const inputStyle = {
   color: "var(--gg-text)",
 };
 
-/** "Sugestie progresu": rep range and which sets count (ADR 011). */
+/** "Ustawienia sugestii": rep range and which sets count (ADR 011). */
 export function ProgressionSettingsModal({ initial, onSave, onClose }: ProgressionSettingsModalProps) {
   const [repMin, setRepMin] = useState(String(initial.repMin));
   const [repMax, setRepMax] = useState(String(initial.repMax));
@@ -37,7 +37,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
   };
 
   return (
-    <Modal isOpen onClose={onClose} title="Sugestie progresu" subtitle="Podpowiedź przy dodawaniu serii" maxWidth="md">
+    <Modal isOpen onClose={onClose} title="Ustawienia sugestii" subtitle="Podpowiedź przy dodawaniu serii" maxWidth="md">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
           Gdy wszystkie liczone serie dojdą do górnej granicy, sugerujemy +2,5 kg i dolną granicę powtórzeń. W przeciwnym razie ten sam ciężar i jedno powtórzenie więcej.

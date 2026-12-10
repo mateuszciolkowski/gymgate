@@ -6,6 +6,7 @@ import { useTheme } from "@/theme";
 import { renderThemed } from "@/ui/testUtils";
 import { DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
 import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "./AccountModals";
+import { setProgressionStore } from "./progressionStore";
 import { ACCOUNT_OFFLINE, SettingsScreen } from "./SettingsScreen";
 import { THEME_OPTIONS } from "./themeOptions";
 
@@ -68,6 +69,21 @@ describe("SettingsScreen", () => {
     expect(screen.getByText("Aktualny: Ciemny")).toBeOnTheScreen();
     expect(screen.getByText("Wyloguj się")).toBeOnTheScreen();
     expect(screen.getByText(/^GymGate v\d+\.\d+\.\d+ · Offline-First Training App$/)).toBeOnTheScreen();
+  });
+
+  it("suggestions switch is off by default and hides the settings row; switching on shows it and persists (#138)", async () => {
+    const data = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      await renderThemed(<SettingsScreen />);
+      expect(screen.getByTestId("settings-suggestions").props.accessibilityState.checked).toBe(false);
+      expect(screen.queryByTestId("settings-progression")).toBeNull();
+      await fireEvent.press(screen.getByTestId("settings-suggestions"));
+      expect(screen.getByTestId("settings-progression")).toBeOnTheScreen();
+      expect(JSON.parse(data.get("progression") as string).enabled).toBe(true);
+    } finally {
+      setProgressionStore(null);
+    }
   });
 
   it("lists 6 dark and 6 light themes in the tabs and marks the active one", async () => {

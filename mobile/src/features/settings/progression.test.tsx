@@ -11,8 +11,8 @@ describe("progression settings (#125)", () => {
     expect(loadProgressionSettings()).toEqual(DEFAULT_PROGRESSION);
     const data = new Map<string, string>();
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
-    saveProgressionSettings({ repMin: 5, repMax: 8, countedSets: "all" });
-    expect(loadProgressionSettings()).toEqual({ repMin: 5, repMax: 8, countedSets: "all" });
+    saveProgressionSettings({ enabled: true, repMin: 5, repMax: 8, countedSets: "all" });
+    expect(loadProgressionSettings()).toEqual({ enabled: true, repMin: 5, repMax: 8, countedSets: "all" });
   });
 
   it("modal saves the range and the counted sets", async () => {

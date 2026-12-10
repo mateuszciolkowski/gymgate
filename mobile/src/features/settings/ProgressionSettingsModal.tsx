@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { isValidProgressionSettings, MAX_REPS_SETTING, type CountedSets, type ProgressionSettings } from "@/domain/progression";
+import { isValidProgressionSettings, MAX_REPS_SETTING, type CountedSets, type ProgressionRange } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
 import { Button, FormField, Modal, TextField } from "@/ui";
 
@@ -9,14 +9,14 @@ const COUNTED: Array<{ value: CountedSets; label: string }> = [
   { value: "all", label: "Wszystkie serie" },
 ];
 
-/** "Sugestie progresu" (PWA ProgressionSettingsModal): rep range and which sets count (ADR 011). */
+/** "Ustawienia sugestii" (PWA ProgressionSettingsModal): rep range and which sets count (ADR 011). */
 export function ProgressionSettingsModal({
   initial,
   onSave,
   onClose,
 }: {
-  initial: ProgressionSettings;
-  onSave: (settings: ProgressionSettings) => void;
+  initial: ProgressionRange;
+  onSave: (settings: ProgressionRange) => void;
   onClose: () => void;
 }) {
   const { theme } = useTheme();
@@ -36,7 +36,7 @@ export function ProgressionSettingsModal({
   };
 
   return (
-    <Modal isOpen onClose={onClose} title="Sugestie progresu" subtitle="Podpowiedź przy dodawaniu serii">
+    <Modal isOpen onClose={onClose} title="Ustawienia sugestii" subtitle="Podpowiedź przy dodawaniu serii">
       <Text style={[styles.text, { color: c.textSub }]}>
         Gdy wszystkie liczone serie dojdą do górnej granicy, sugerujemy +2,5 kg i dolną granicę powtórzeń. W przeciwnym razie ten sam ciężar i jedno powtórzenie więcej.
       </Text>
