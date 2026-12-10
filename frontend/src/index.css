@@ -19,7 +19,7 @@
   --gg-border-strong:rgba(255, 255, 255, 0.22);
   --gg-text:         #F3F8F5;
   --gg-text-sub:     #9BB8AD;
-  --gg-text-muted:   #597A6E;
+  --gg-text-muted:   #708D82;
   --gg-a1:           #10B981;
   --gg-a2:           #34D399;
   --gg-btn-bg:       #10B981;
@@ -52,7 +52,7 @@ html.light {
   --gg-border-strong:rgba(0, 0, 0, 0.20);
   --gg-text:         #0E1714;
   --gg-text-sub:     #3F584E;
-  --gg-text-muted:   #789287;
+  --gg-text-muted:   #5A6E65;
   --gg-a1:           #059669;
   --gg-a2:           #10B981;
   --gg-btn-bg:       #059669;
@@ -80,7 +80,7 @@ html.graphite {
   --gg-border-strong:rgba(255, 255, 255, 0.22);
   --gg-text:         #F3F4F6;
   --gg-text-sub:     #9CA3AF;
-  --gg-text-muted:   #6B7280;
+  --gg-text-muted:   #808692;
   --gg-a1:           #E2E8F0;
   --gg-a2:           #F8FAFC;
   --gg-btn-bg:       #334155;
@@ -108,7 +108,7 @@ html.steel {
   --gg-border-strong:rgba(255, 255, 255, 0.22);
   --gg-text:         #F1F5F9;
   --gg-text-sub:     #94A3B8;
-  --gg-text-muted:   #475569;
+  --gg-text-muted:   #7E8896;
   --gg-a1:           #3B82F6;
   --gg-a2:           #60A5FA;
   --gg-btn-bg:       #2563EB;
@@ -136,7 +136,7 @@ html.violet {
   --gg-border-strong:rgba(255, 255, 255, 0.22);
   --gg-text:         #FAF5FF;
   --gg-text-sub:     #C084FC;
-  --gg-text-muted:   #6B5B95;
+  --gg-text-muted:   #8C7FAC;
   --gg-a1:           #A855F7;
   --gg-a2:           #C084FC;
   --gg-btn-bg:       #9333EA;
@@ -164,7 +164,7 @@ html.blossom {
   --gg-border-strong:rgba(0, 0, 0, 0.20);
   --gg-text:         #1F1329;
   --gg-text-sub:     #6D4785;
-  --gg-text-muted:   #9C7CAE;
+  --gg-text-muted:   #785F86;
   --gg-a1:           #9333EA;
   --gg-a2:           #A855F7;
   --gg-btn-bg:       #9333EA;
@@ -192,7 +192,7 @@ html.ember {
   --gg-border-strong:rgba(255, 255, 255, 0.22);
   --gg-text:         #FDF6EC;
   --gg-text-sub:     #D9B98C;
-  --gg-text-muted:   #8A7154;
+  --gg-text-muted:   #978167;
   --gg-a1:           #F59E0B;
   --gg-a2:           #FBBF24;
   --gg-btn-bg:       #D97706;
@@ -221,7 +221,7 @@ html.crimson {
   --gg-border-strong:rgba(255, 255, 255, 0.22);
   --gg-text:         #FDF1F1;
   --gg-text-sub:     #E19999;
-  --gg-text-muted:   #8A5B5B;
+  --gg-text-muted:   #9F7979;
   --gg-a1:           #EF4444;
   --gg-a2:           #F87171;
   --gg-btn-bg:       #DC2626;
@@ -250,7 +250,7 @@ html.sky {
   --gg-border-strong:rgba(0, 0, 0, 0.20);
   --gg-text:         #0E1B2A;
   --gg-text-sub:     #3D5A78;
-  --gg-text-muted:   #7C96AD;
+  --gg-text-muted:   #596C7D;
   --gg-a1:           #2563EB;
   --gg-a2:           #3B82F6;
   --gg-btn-bg:       #2563EB;
@@ -278,7 +278,7 @@ html.sand {
   --gg-border-strong:rgba(0, 0, 0, 0.20);
   --gg-text:         #211A0F;
   --gg-text-sub:     #8A6D3F;
-  --gg-text-muted:   #B0987A;
+  --gg-text-muted:   #746451;
   --gg-a1:           #D97706;
   --gg-a2:           #F59E0B;
   --gg-btn-bg:       #D97706;
@@ -306,7 +306,7 @@ html.sage {
   --gg-border-strong:rgba(0, 0, 0, 0.20);
   --gg-text:         #16241A;
   --gg-text-sub:     #4B6B4E;
-  --gg-text-muted:   #85A088;
+  --gg-text-muted:   #5A6D5C;
   --gg-a1:           #16A34A;
   --gg-a2:           #4ADE80;
   --gg-btn-bg:       #16A34A;
@@ -334,7 +334,7 @@ html.slate {
   --gg-border-strong:rgba(0, 0, 0, 0.20);
   --gg-text:         #14171C;
   --gg-text-sub:     #4B5566;
-  --gg-text-muted:   #8896A6;
+  --gg-text-muted:   #5C6671;
   --gg-a1:           #475569;
   --gg-a2:           #64748B;
   --gg-btn-bg:       #334155;
