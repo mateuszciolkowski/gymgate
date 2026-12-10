@@ -12,6 +12,7 @@ import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
+import { formatNumber } from "@/domain/numberFormat";
 
 type Stats = ReturnType<typeof getAllStats>[number];
 
@@ -138,14 +139,14 @@ const Card = memo(function Card({
           <Text style={[styles.statText, tabularNums, { color: c.textMuted }]}>
             Ostatnio:{" "}
             <Text style={[styles.statValue, { color: c.text }]}>
-              {stats.lastWeight} kg × {stats.lastReps}
+              {formatNumber(stats.lastWeight)} kg × {stats.lastReps}
             </Text>
           </Text>
           <View style={[styles.statDivider, { backgroundColor: c.border }]} />
           <Text style={[styles.statText, tabularNums, { color: c.textMuted }]}>
             Rekord:{" "}
             <Text style={[styles.statValue, { color: c.a2 }]}>
-              {stats.maxWeight} kg × {stats.maxWeightReps}
+              {formatNumber(stats.maxWeight)} kg × {stats.maxWeightReps}
             </Text>
           </Text>
         </View>

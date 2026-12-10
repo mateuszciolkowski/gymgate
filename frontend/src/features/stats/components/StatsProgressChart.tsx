@@ -2,6 +2,7 @@ import { memo, useRef, useState, type PointerEvent } from "react";
 import { Modal } from "@/components/ui";
 import type { SessionPoint } from "@/utils/strengthMetrics";
 import { dateLabelFormat, formatAxisDate, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "@/utils/chartScale";
+import { formatNumber } from "@/utils/numberFormat";
 
 interface StatsProgressChartProps {
   points: SessionPoint[];
@@ -18,7 +19,7 @@ const TOP = 8;
 // Expanded view shows point values when there are few enough points to keep them legible.
 const MAX_VALUE_LABELS = 15;
 
-const tickLabel = (value: number, suffix: string) => `${Number(value.toFixed(2))}${suffix}`;
+const tickLabel = (value: number, suffix: string) => `${formatNumber(value, 2)}${suffix}`;
 
 function ChartSvg({
   points,
@@ -135,7 +136,7 @@ function ChartSvg({
             x={plotX(times[i]!)} y={plotY(point.value) - 2.5}
             fontSize="3" fill="var(--gg-text)" textAnchor={anchor(i, points.length)}
           >
-            {Number(point.value.toFixed(1))}
+            {formatNumber(point.value, 1)}
           </text>
         ))}
       {scrubPoint && (
@@ -183,7 +184,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
   }
 
   const latestValue = points[points.length - 1]!.value;
-  const formatValue = (value: number) => (latestFormatter ? latestFormatter(value) : `${Number(value.toFixed(1))}${ySuffix}`);
+  const formatValue = (value: number) => (latestFormatter ? latestFormatter(value) : `${formatNumber(value, 1)}${ySuffix}`);
 
   return (
     <div
@@ -199,7 +200,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
           {label}
         </span>
         <span data-testid="chart-latest" className="font-barlow font-extrabold text-[17px] num-tabular" style={{ color: "var(--gg-a2)" }}>
-          {latestFormatter ? latestFormatter(latestValue) : `${latestValue.toFixed(1)}${ySuffix}`}
+          {latestFormatter ? latestFormatter(latestValue) : `${formatNumber(latestValue, 1)}${ySuffix}`}
         </span>
       </div>
 

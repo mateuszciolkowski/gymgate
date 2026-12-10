@@ -3,7 +3,7 @@ import type { SyncEngine } from "@/sync";
 
 export const REFRESH_CONFIRM = "Pobrać świeże dane z serwera i zaktualizować lokalną bazę?";
 export const REFRESH_OK = "Pomyślnie zsynchronizowano dane z serwerem.";
-export const REFRESH_FAILED = "Nie udało się zresetować lokalnego cache.";
+export const REFRESH_FAILED = "Nie udało się zresetować lokalnych danych.";
 export const DELETE_OFFLINE = "Usunięcie konta wymaga połączenia z internetem. Połącz się z siecią i spróbuj ponownie.";
 export const DELETE_WRONG_PASSWORD = "Nieprawidłowe hasło";
 export const DELETE_REAUTH = "Sesja wygasła. Zaloguj się ponownie, aby usunąć konto.";

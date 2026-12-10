@@ -39,19 +39,19 @@ describe("StatsExerciseDetailScreen", () => {
   it("shows the best estimated 1RM tile (draft ignored)", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     expect(screen.getByText("Szac. 1RM")).toBeTruthy();
-    expect(screen.getByText("116.7 kg")).toBeTruthy();
+    expect(screen.getByText("116,7 kg")).toBeTruthy();
   });
 
   it("switches the chart metric and its headline value", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     expect(screen.getByText("Ciężar podnoszony w czasie")).toBeTruthy();
-    expect(screen.getByTestId("chart-latest").textContent).toBe("60.0 kg");
+    expect(screen.getByTestId("chart-latest").textContent).toBe("60 kg");
     fireEvent.click(screen.getByRole("button", { name: "1RM" }));
     expect(screen.getByText("Szac. 1RM w czasie")).toBeTruthy();
-    expect(screen.getByTestId("chart-latest").textContent).toBe("84.0 kg");
+    expect(screen.getByTestId("chart-latest").textContent).toBe("84 kg");
     fireEvent.click(screen.getByRole("button", { name: "Objętość" }));
     expect(screen.getByText("Objętość w czasie")).toBeTruthy();
-    expect(screen.getByTestId("chart-latest").textContent).toBe("720.0 kg");
+    expect(screen.getByTestId("chart-latest").textContent).toBe("720 kg");
   });
 
   describe("chart range and zoom (#124)", () => {

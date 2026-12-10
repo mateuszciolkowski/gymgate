@@ -88,7 +88,7 @@ function loadExercises(db: Db, ids: string[]) {
   const found = inChunks(ids, (c) => db.select().from(exercises).where(inArray(exercises.id, c)).all());
   if (found.length !== ids.length) {
     const have = new Set(found.map((e) => e.id));
-    throw new ValidationError(`Exercises not found: ${ids.filter((i) => !have.has(i)).join(", ")}`);
+    throw new ValidationError(`Nie znaleziono ćwiczeń: ${ids.filter((i) => !have.has(i)).join(", ")}`);
   }
   return found;
 }
@@ -114,7 +114,7 @@ export function createPlan(ctx: Ctx, input: CreatePlanInput): WorkoutPlan {
   validatePlanExerciseIds(input.exerciseIds);
   return act(ctx, (tx, at) => {
     const isAdmin = getProfile(tx)?.isAdmin ?? false;
-    if (input.isGlobal && !isAdmin) throw new ValidationError("Only admins can create global plans");
+    if (input.isGlobal && !isAdmin) throw new ValidationError("Tylko administrator może tworzyć plany globalne");
     const creatorUserId = input.isGlobal ? null : ctx.userId;
     const isPublic = input.isGlobal ? true : input.isPublic;
     const exs = loadExercises(tx, input.exerciseIds);
@@ -151,10 +151,10 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
   if (patch.exerciseIds) validatePlanExerciseIds(patch.exerciseIds);
   return act(ctx, (tx, at) => {
     const plan = tx.select().from(plans).where(eq(plans.id, id)).get();
-    if (!plan) throw new NotFoundLocalError("Plan not found");
+    if (!plan) throw new NotFoundLocalError("Nie znaleziono planu");
     const isAdmin = getProfile(tx)?.isAdmin ?? false;
-    if (!canModify(plan, ctx.userId, isAdmin)) throw new ValidationError("You can only edit your own plans");
-    if (patch.isGlobal && !isAdmin) throw new ValidationError("Only admins can create global plans");
+    if (!canModify(plan, ctx.userId, isAdmin)) throw new ValidationError("Możesz edytować tylko własne plany");
+    if (patch.isGlobal && !isAdmin) throw new ValidationError("Tylko administrator może tworzyć plany globalne");
 
     const nextCreator = patch.isGlobal !== undefined ? (patch.isGlobal ? null : ctx.userId) : plan.creatorUserId;
     const nextPublic = patch.isGlobal ? true : (patch.isPublic ?? plan.isPublic);
@@ -194,9 +194,9 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
 export function deletePlan(ctx: Ctx, id: string): void {
   act(ctx, (tx, at) => {
     const plan = tx.select().from(plans).where(eq(plans.id, id)).get();
-    if (!plan) throw new NotFoundLocalError("Plan not found");
+    if (!plan) throw new NotFoundLocalError("Nie znaleziono planu");
     const isAdmin = getProfile(tx)?.isAdmin ?? false;
-    if (!canModify(plan, ctx.userId, isAdmin)) throw new ValidationError("You can only delete your own plans");
+    if (!canModify(plan, ctx.userId, isAdmin)) throw new ValidationError("Możesz usuwać tylko własne plany");
     deletePlanRows(tx, id);
     emit(ctx, tx, at, "plan.delete", "plan", id, { id });
   });
@@ -213,7 +213,7 @@ export function deletePlanRows(tx: Db, id: string): void {
 export function duplicatePlan(ctx: Ctx, sourceId: string): WorkoutPlan {
   return act(ctx, (tx, at) => {
     const source = getPlan(tx, sourceId);
-    if (!source) throw new NotFoundLocalError("Plan not found");
+    if (!source) throw new NotFoundLocalError("Nie znaleziono planu");
     const taken = new Set(tx.select({ n: plans.name }).from(plans).where(eq(plans.creatorUserId, ctx.userId)).all().map((r) => r.n));
     const name = freeCopyName(source.name, taken);
     const id = ctx.newId();
@@ -232,7 +232,7 @@ export function duplicatePlan(ctx: Ctx, sourceId: string): WorkoutPlan {
 export function setPlanFavorite(ctx: Ctx, id: string, favorite: boolean): void {
   act(ctx, (tx, at) => {
     const plan = tx.select().from(plans).where(eq(plans.id, id)).get();
-    if (!plan) throw new NotFoundLocalError("Plan not found");
+    if (!plan) throw new NotFoundLocalError("Nie znaleziono planu");
     if (plan.isFavorite === favorite) return;
     tx.update(plans).set({ isFavorite: favorite }).where(eq(plans.id, id)).run();
     emit(ctx, tx, at, favorite ? "plan.favorite" : "plan.unfavorite", "plan", id, { id });

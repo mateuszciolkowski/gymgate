@@ -1,5 +1,6 @@
 import type { ExerciseProgression, ExerciseProgressPoint, StatsOverview, StatsProgressMetric } from "./types";
 import { fromHundredths, normalizeWeight, toHundredths } from "./weight";
+import { formatNumber } from "./numberFormat";
 
 /**
  * Local statistics, same rules as backend workout.repository.ts (getExerciseProgression,
@@ -215,7 +216,7 @@ export function setSummaries(workouts: StatsWorkoutRow[], exerciseId: string): M
   for (const w of workouts) {
     const item = w.items.find((i) => i.exerciseId === exerciseId);
     if (!item || item.sets.length === 0) continue;
-    map.set(w.id, orderedSets(item).map((s) => `${normalizeWeight(s.weight)} kg × ${s.repetitions}`).join(", "));
+    map.set(w.id, orderedSets(item).map((s) => `${formatNumber(s.weight)} kg × ${s.repetitions}`).join(", "));
   }
   return map;
 }

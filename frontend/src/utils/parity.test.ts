@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { fuzzyMatch } from "./fuzzyMatch";
+import { formatNumber } from "./numberFormat";
 import { planChecklist } from "./planChecklist";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
 import { sortPhotosByStage } from "./photoOrder";
@@ -119,5 +120,8 @@ describe("shared parity fixtures", () => {
       const urls = photoUrlsToCache({ plans: c.plans, activeExerciseIds: c.activeExerciseIds, exercises: f.exercises }, f.apiBase);
       expect([c.name, urls]).toEqual([c.name, c.expected]);
     }
+  });
+  it("numberFormat", () => {
+    for (const c of fixture("numberFormat").cases) expect([c.value, formatNumber(c.value, c.maxDecimals)]).toEqual([c.value, c.expected]);
   });
 });

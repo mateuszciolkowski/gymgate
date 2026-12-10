@@ -1,6 +1,7 @@
 import { memo, useMemo, useState } from "react";
 import { useStatsData } from "@/contexts/data";
 import type { Workout } from "@/types/workout";
+import { formatNumber } from "@/utils/numberFormat";
 
 interface StatsScreenProps {
   onOpenExerciseDetails: (exerciseId: string) => void;
@@ -195,8 +196,8 @@ export const StatsScreen = memo(function StatsScreen({
           sortedStats.map((entry) => {
             const current = firstSetMap.get(entry.exerciseId);
             const displayWeight = showCurrent
-              ? (current ? Number(current.weight).toLocaleString("pl-PL") : "—")
-              : Number(entry.maxWeight).toLocaleString("pl-PL");
+              ? (current ? formatNumber(current.weight) : "—")
+              : formatNumber(entry.maxWeight);
             const hasData = !showCurrent || !!current;
 
             return (

@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
@@ -212,7 +213,7 @@ export function Drawer({
                 <Text style={[styles.logoutLabel, { color: c.error }]}>Wyloguj się</Text>
               </Pressable>
             </View>
-            <Text style={[styles.version, { color: c.textMuted }]}>GymGate v1.0.0</Text>
+            <Text style={[styles.version, { color: c.textMuted }]}>GymGate v{Constants.expoConfig?.version ?? "1.0.0"}</Text>
           </Animated.View>
         </View>
       </GestureDetector>

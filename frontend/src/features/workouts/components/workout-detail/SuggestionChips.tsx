@@ -1,4 +1,5 @@
 import type { SuggestedSet } from "@/utils/progression";
+import { formatNumber } from "@/utils/numberFormat";
 
 export interface DraftValues {
   weight: string;
@@ -15,7 +16,7 @@ interface SuggestionChipsProps {
 }
 
 const same = (a: DraftValues, b: DraftValues) => Number(a.weight) === Number(b.weight) && Number(a.reps) === Number(b.reps);
-const label = (v: DraftValues) => `${v.weight.replace(".", ",")} kg × ${v.reps}`;
+const label = (v: DraftValues) => `${formatNumber(v.weight)} kg × ${v.reps}`;
 
 /** "Jak ostatnio" / "Sugerowane" above the new set (ADR 011, #138); "Sugerowane" only when switched on, and then hidden when it equals the last values. */
 export function SuggestionChips({ last, suggested, current, showSuggested, onPick }: SuggestionChipsProps) {

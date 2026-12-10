@@ -109,7 +109,7 @@ export function createWorkout(ctx: Ctx, input: CreateWorkoutInput = {}): Workout
   return act(ctx, (tx, at) => {
     if (input.workoutPlanId) {
       const plan = tx.select({ id: plans.id }).from(plans).where(eq(plans.id, input.workoutPlanId)).get();
-      if (!plan) throw new NotFoundLocalError("Plan not found");
+      if (!plan) throw new NotFoundLocalError("Nie znaleziono planu");
     }
     const id = ctx.newId();
     const row: WorkoutRow = {

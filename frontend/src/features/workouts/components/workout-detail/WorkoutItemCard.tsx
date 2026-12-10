@@ -7,6 +7,7 @@ import { SuggestionChips, type DraftValues } from "./SuggestionChips";
 import { suggestNextSet } from "@/utils/progression";
 import { loadProgressionSettings } from "@/utils/progressionStore";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
+import { formatNumber } from "@/utils/numberFormat";
 
 interface PreviousSetData {
   setNumber: number;
@@ -200,13 +201,13 @@ export const WorkoutItemCard = memo(
                 <div className="flex flex-wrap items-baseline gap-x-1.5">
                   <span>Ostatnio:</span>
                   <strong className="font-semibold" style={{ color: "var(--gg-text-sub)" }}>
-                    {lastSetsSummary ?? `${stats.lastWeight} kg × ${stats.lastReps}`}
+                    {lastSetsSummary ?? `${formatNumber(stats.lastWeight)} kg × ${stats.lastReps}`}
                   </strong>
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-1.5 mt-0.5">
                   <span>Rekord:</span>
                   <strong className="font-semibold" style={{ color: "var(--gg-a2)" }}>
-                    {stats.maxWeight} kg × {stats.maxWeightReps}
+                    {formatNumber(stats.maxWeight)} kg × {stats.maxWeightReps}
                   </strong>
                 </div>
               </div>

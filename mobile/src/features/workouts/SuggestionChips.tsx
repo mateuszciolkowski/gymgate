@@ -2,9 +2,10 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { DraftValues } from "@/domain/draftSet";
 import type { SuggestedSet } from "@/domain/progression";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
+import { formatNumber } from "@/domain/numberFormat";
 
 const same = (a: DraftValues, b: DraftValues) => Number(a.weight) === Number(b.weight) && Number(a.reps) === Number(b.reps);
-const label = (v: DraftValues) => `${v.weight.replace(".", ",")} kg × ${v.reps}`;
+const label = (v: DraftValues) => `${formatNumber(v.weight)} kg × ${v.reps}`;
 
 /** "Jak ostatnio" / "Sugerowane" above the new set (PWA SuggestionChips, ADR 011); "Sugerowane" only when switched on (#138). */
 export function SuggestionChips({
