@@ -155,9 +155,10 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onDupl
         {canEdit && onEdit && (
           <button
             onClick={onEdit}
-            className="flex-1 text-[13px] font-bold rounded-[11px] border-none cursor-pointer"
+            className="flex-1 min-w-0 text-[13px] font-bold rounded-[11px] border-none cursor-pointer whitespace-nowrap text-center"
             style={{
-              padding: "9px 0",
+              height: 38,
+              padding: "0 8px",
               background: "var(--gg-surface2)",
               color: "var(--gg-text-sub)",
               border: "1px solid var(--gg-border)",
@@ -171,24 +172,27 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onDupl
           <button
             onClick={handleDuplicate}
             disabled={duplicating}
-            className="flex-1 text-[13px] font-bold rounded-[11px] border-none cursor-pointer"
+            aria-label="Duplikuj do moich"
+            className="flex-1 min-w-0 text-[13px] font-bold rounded-[11px] border-none cursor-pointer whitespace-nowrap text-center"
             style={{
-              padding: "9px 0",
+              height: 38,
+              padding: "0 8px",
               background: "var(--gg-surface2)",
               color: "var(--gg-text-sub)",
               border: "1px solid var(--gg-border)",
               opacity: duplicating ? 0.6 : 1,
             }}
           >
-            {duplicating ? "Kopiowanie…" : "Duplikuj do moich"}
+            {duplicating ? "Kopiowanie…" : "Duplikuj"}
           </button>
         )}
 
         <button
           onClick={onFavoriteToggle}
-          className="flex items-center justify-center rounded-[11px] border-none cursor-pointer"
+          className="flex items-center justify-center rounded-[11px] border-none cursor-pointer shrink-0"
           style={{
             width: 38,
+            height: 38,
             background: "var(--gg-surface2)",
             border: "1px solid var(--gg-border)",
             color: plan.isFavorite ? "var(--gg-a1)" : "var(--gg-text-muted)",
@@ -203,9 +207,10 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onDupl
         {canEdit && (
           <button
             onClick={handleDelete}
-            className="flex items-center justify-center rounded-[11px] border-none cursor-pointer"
+            className="flex items-center justify-center rounded-[11px] border-none cursor-pointer shrink-0"
             style={{
               width: 38,
+              height: 38,
               background: "var(--gg-surface2)",
               border: "1px solid var(--gg-border)",
               color: "var(--gg-error)",

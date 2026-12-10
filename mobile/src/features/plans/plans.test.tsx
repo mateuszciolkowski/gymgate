@@ -97,6 +97,8 @@ describe("PlansScreen", () => {
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
     expect(screen.queryByTestId(`plan-edit-${w.id}`)).toBeNull();
     expect(screen.queryByTestId(`plan-delete-${w.id}`)).toBeNull();
+    expect(screen.getByLabelText("Duplikuj do moich")).toBeOnTheScreen();
+    expect(screen.getByText("Duplikuj").props.numberOfLines).toBe(1);
     await fireEvent.press(screen.getByTestId(`plan-duplicate-${w.id}`));
     expect(listAllPlans(ctx.db).map((p) => p.name).sort()).toEqual(["Wbudowany", "Wbudowany (kopia)"]);
   });

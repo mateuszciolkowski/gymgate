@@ -202,6 +202,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [x] J7 Karta: rozwijana lista ćwiczeń — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J8 „Edytuj” i „Usuń” tylko dla uprawnionych — test jednostkowy/komponentu
 - [x] J9 „Duplikuj do moich” dla cudzych i wbudowanych; „Kopiowanie…”; nazwa „(kopia)”, „(kopia 2)” — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
+- [x] J9a Wiersz akcji karty planu: etykieta „Duplikuj” (a11y „Duplikuj do moich”), jedna linia, wyśrodkowana, przyciski 38 pt (#149) — test komponentu w obu klientach
 - [x] J10 Gwiazdka ulubionych; ulubione pojawiają się w wyborze planu treningu — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J11 Usunięcie z potwierdzeniem; treningi tracą powiązanie z planem — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J12 Formularz: nagłówek nowy / edycja, „Anuluj” — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
