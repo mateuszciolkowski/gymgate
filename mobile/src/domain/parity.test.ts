@@ -9,6 +9,7 @@ import { fuzzyMatch } from "./fuzzyMatch";
 import { planChecklist } from "./planNext";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
 import { sortPhotosByStage } from "./photoOrder";
+import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
 import { parseProgressionSettings, suggestNextSet } from "./progression";
 import { bestE1RM, estimate1RM, sessionSeries } from "./strengthMetrics";
@@ -19,6 +20,20 @@ import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTime
 const fixture = (name: string): any => JSON.parse(readFileSync(join(__dirname, "../../../shared/parity", `${name}.json`), "utf8"));
 
 describe("shared parity fixtures", () => {
+  it("shake", () => {
+    const f = fixture("shake");
+    for (const c of f.cases) {
+      let state = INITIAL_SHAKE_STATE;
+      const shakes: number[] = [];
+      for (const [t, x, y, z] of c.samples) {
+        const r = stepShake(state, t, x, y, z, f.options);
+        state = r.state;
+        if (r.shake) shakes.push(t);
+      }
+      expect([c.name, shakes]).toEqual([c.name, c.expected]);
+    }
+  });
+
   it("fuzzyMatch", () => {
     for (const c of fixture("fuzzyMatch").cases) expect([c.text, c.query, fuzzyMatch(c.text, c.query)]).toEqual([c.text, c.query, c.expected]);
   });
