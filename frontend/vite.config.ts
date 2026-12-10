@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
+import { LEGAL_PATH_PATTERN } from './src/constants/legal'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -38,8 +39,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         navigateFallback: '/index.html',
-        // Static legal pages are real files, not SPA routes.
-        navigateFallbackDenylist: [/^\/api\//, /^\/(regulamin|polityka-prywatnosci)\.html$/],
+        // Static legal pages are real files, not SPA routes (any URL form, query string included).
+        navigateFallbackDenylist: [/^\/api\//, LEGAL_PATH_PATTERN],
         // Exercise photos (API host or CDN, so often opaque): served from the cache first so they show offline.
         // The app also fills this cache ahead of time (src/utils/photoPrefetch.ts, #143).
         runtimeCaching: [
