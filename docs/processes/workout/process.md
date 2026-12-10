@@ -66,7 +66,10 @@ first and sends its changes when it is online.
 5. **Finishing.** Both clients refuse to finish a workout without exercises, or with an
    exercise that has no set. When the workout in progress has had no activity for over two
    hours, the client asks whether it is over; finishing it there skips that check and records
-   the time from the start to the last activity. Finishing makes the workout finished.
+   the time from the start to the last activity. Finishing makes the workout finished. After
+   a normal finish both clients show a summary (time, exercises with sets, volume and best
+   set, muscle groups, totals) computed on the device from the workout's own data; "Gotowe"
+   goes back to where finishing used to go. The abandoned-workout dialog shows no summary.
 6. **What the system does by itself.** On finishing, it recounts the records and stats of
    every exercise of the workout, keeps every exercise's note for next time and frees the
    place for a new workout. Only finished workouts count in the stats: while a workout is in
@@ -264,7 +267,10 @@ na telefonie i wysyła zmiany, gdy ma sieć.
 5. **Zakończenie.** Oba klienty nie pozwalają zakończyć treningu bez ćwiczeń ani z ćwiczeniem
    bez serii. Gdy trwający trening nie ma żadnej aktywności od ponad dwóch godzin, klient pyta,
    czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
-   ostatniej aktywności. Zakończenie zmienia trening w zakończony.
+   ostatniej aktywności. Zakończenie zmienia trening w zakończony. Po zwykłym zakończeniu oba
+   klienty pokazują podsumowanie (czas, ćwiczenia z seriami, objętością i najlepszą serią,
+   grupy mięśniowe, sumy) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
+   wcześniej prowadziło zakończenie. Okno porzuconego treningu nie pokazuje podsumowania.
 6. **Co system robi sam.** Przy zakończeniu przelicza rekordy i statystyki każdego ćwiczenia
    treningu, odkłada notatkę każdego ćwiczenia na następny raz i zwalnia miejsce na nowy
    trening. W statystykach liczą się tylko zakończone treningi: póki trening trwa, nic się tam

@@ -321,3 +321,8 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [x] R2 Reguła podwójnej progresji (krok 2,5 kg, masa ciała +1 powt., bez obniżania) — fixture `progression.json` w obu runnerach
 - [x] R3 Ustawienia „Sugestie progresu” (zakres powtórzeń, liczone serie) zapisane na urządzeniu — testy modala i zapisu w obu klientach
 - [x] R4 Sugestie progresu domyślnie wyłączone (#138, ADR 012): przełącznik „Sugestie progresu” w menu/ustawieniach, wpis „Ustawienia sugestii” tylko po włączeniu; po wyłączeniu zostaje „Jak ostatnio”, znika „Sugerowane” — testy karty ćwiczenia, ekranu menu/ustawień i fixture `progression.json` w obu klientach
+
+## S. Podsumowanie po treningu (#154)
+
+- [~] S1 Po zakończeniu treningu okno „Trening zakończony”: czas, objętość, serie, powtórzenia, ćwiczenia (serie, objętość, najlepsza seria) i grupy mięśniowe wg liczby serii; „Gotowe” wraca jak dotąd — fixture `workoutSummary.json` w obu runnerach i testy komponentu w obu klientach; na urządzeniu niesprawdzone
+- [~] S2 Podsumowanie działa offline (dane z lokalnej bazy, bez sieci) — z konstrukcji; na urządzeniu niesprawdzone

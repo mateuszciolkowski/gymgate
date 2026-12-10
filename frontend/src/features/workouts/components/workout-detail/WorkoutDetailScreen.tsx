@@ -7,6 +7,8 @@ import { WorkoutItemCard } from "./WorkoutItemCard";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
+import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
+import { computeWorkoutSummary, type WorkoutSummary } from "@/utils/workoutSummary";
 import { fmtTimer, fmtDuration, fmtDate } from "./formatters";
 
 interface WorkoutDetailScreenProps {
@@ -29,6 +31,7 @@ export function WorkoutDetailScreen({
   const [isEditMode, setIsEditMode] = useState(false);
   const [isWorkoutNotesModalOpen, setIsWorkoutNotesModalOpen] = useState(false);
   const [isPlanChecklistOpen, setIsPlanChecklistOpen] = useState(false);
+  const [summary, setSummary] = useState<WorkoutSummary | null>(null);
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
 
   // Timer state — seconds elapsed since workout was created
@@ -295,8 +298,9 @@ export function WorkoutDetailScreen({
       return;
     }
     try {
+      const finished = computeWorkoutSummary(workout.items, elapsed);
       await completeWorkout(elapsed);
-      onBack();
+      setSummary(finished); // "Gotowe" then goes back, where completion used to go
     } catch (error) {
       if (error instanceof WorkoutNotFoundError) {
         onBack();
@@ -667,6 +671,7 @@ export function WorkoutDetailScreen({
         initialNotes={workout.workoutNotes}
         onSave={handleSaveWorkoutNotesModal}
       />
+      <WorkoutSummaryModal summary={summary} onClose={onBack} />
     </>
   );
 }
