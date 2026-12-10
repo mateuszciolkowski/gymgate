@@ -1,5 +1,6 @@
 import { memo, useState, useEffect } from "react";
 import { Modal, Button, FormField } from "@/components/ui";
+import { localDayString, movedWorkoutDate, parseDay } from "@/utils/workoutDates";
 
 interface WorkoutEditModalProps {
   isOpen: boolean;
@@ -68,7 +69,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
   const [workoutName, setWorkoutName] = useState(initialData.workoutName ?? "");
   const [gymName, setGymName] = useState(initialData.gymName ?? "");
   const [workoutDate, setWorkoutDate] = useState(
-    initialData.workoutDate ? new Date(initialData.workoutDate).toISOString().split("T")[0] : "",
+    initialData.workoutDate ? localDayString(new Date(initialData.workoutDate)) : "",
   );
 
   // Time handling for completed workouts
@@ -94,7 +95,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
       setWorkoutName(initialData.workoutName ?? "");
       setGymName(initialData.gymName ?? "");
       setWorkoutDate(
-        initialData.workoutDate ? new Date(initialData.workoutDate).toISOString().split("T")[0] : "",
+        initialData.workoutDate ? localDayString(new Date(initialData.workoutDate)) : "",
       );
 
       if (initialData.createdAt) {
@@ -119,9 +120,10 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
         workoutDate: string;
         durationSeconds?: number;
       } = {
-        workoutName: workoutName.trim() || undefined,
-        gymName: gymName.trim() || undefined,
-        workoutDate: workoutDate || new Date().toISOString().split("T")[0],
+        // Emptied fields are sent as "" so the server clears them (as the app does, D-23).
+        workoutName: workoutName.trim(),
+        gymName: gymName.trim(),
+        workoutDate: workoutDate ? movedWorkoutDate(initialData.workoutDate, parseDay(workoutDate)) : initialData.workoutDate,
       };
 
       if (isCompleted && editedDurationSeconds !== null) {
@@ -172,7 +174,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
               type="date"
               value={workoutDate}
               onChange={(e) => setWorkoutDate(e.target.value)}
-              max={new Date().toISOString().split("T")[0]}
+              max={localDayString(new Date())}
               style={inputStyle}
             />
           </FormField>

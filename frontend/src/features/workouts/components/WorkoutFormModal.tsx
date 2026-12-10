@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useData } from "@/contexts/data";
 import { Button, FormField, Modal, TextField } from "@/components/ui";
+import { localDayString, nextWorkoutName, parseDay, workoutDateIso } from "@/utils/workoutDates";
 
 interface WorkoutFormModalProps {
   onClose: () => void;
@@ -13,7 +14,7 @@ interface WorkoutFormModalProps {
 }
 
 export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
-  const today = new Date().toISOString().split("T")[0];
+  const today = localDayString(new Date());
   const [workoutName, setWorkoutName] = useState("");
   const [gymName, setGymName] = useState("");
   const [workoutDate, setWorkoutDate] = useState(today);
@@ -38,11 +39,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
     setWorkoutPlanId(planId);
     if (planId) {
       const plan = visiblePlans.find((p) => p.id === planId);
-      if (plan?.shortName) {
-        if (!workoutName.trim() || (prevPlan?.shortName && workoutName === prevPlan.shortName)) {
-          setWorkoutName(plan.shortName);
-        }
-      }
+      setWorkoutName(nextWorkoutName(workoutName, plan, prevPlan));
     }
     setPlanPickerOpen(false);
   };
@@ -62,15 +59,11 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
     e.preventDefault();
     if (isSubmitting) return;
     setIsSubmitting(true);
-    const [year, month, day] = workoutDate.split("-").map(Number);
-    const dateObj = new Date(year, month - 1, day);
-    dateObj.setHours(new Date().getHours());
-    dateObj.setMinutes(new Date().getMinutes());
     try {
       await onSubmit({
         workoutName: workoutName.trim() || undefined,
         gymName: gymName.trim() || undefined,
-        workoutDate: dateObj.toISOString(),
+        workoutDate: workoutDateIso(parseDay(workoutDate)),
         workoutPlanId: workoutPlanId || undefined,
       });
     } catch {
@@ -78,7 +71,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
     }
   };
 
-  const formattedDate = new Date(workoutDate).toLocaleDateString("pl-PL", {
+  const formattedDate = parseDay(workoutDate).toLocaleDateString("pl-PL", {
     day: "numeric",
     month: "long",
     year: "numeric",

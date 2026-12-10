@@ -1,0 +1,30 @@
+{
+  "_doc": "Workout day rules shared by both clients. A 'day' is a calendar date YYYY-MM-DD in the given IANA timeZone (the clients pass nothing = device zone). workoutDateIso(day, now): the chosen day at now's local hour and minute, as an ISO instant. movedWorkoutDate(original, day): the original ISO string untouched when the day did not change, else the new day at the original local time of day. localDay(instant): the calendar date of an instant in the zone (default of the date field; NOT the UTC date). nextWorkoutName(current, plan, previous): picking a plan fills an empty name or replaces the previous plan's short name.",
+  "localDay": [
+    { "name": "00:30 Polish summer time is the next calendar day locally, but still yesterday in UTC", "timeZone": "Europe/Warsaw", "instant": "2026-07-14T22:30:00Z", "expected": "2026-07-15" },
+    { "name": "00:30 Polish winter time", "timeZone": "Europe/Warsaw", "instant": "2026-12-09T23:30:00Z", "expected": "2026-12-10" },
+    { "name": "23:30 Polish time is the same day as in UTC", "timeZone": "Europe/Warsaw", "instant": "2026-07-15T21:30:00Z", "expected": "2026-07-15" },
+    { "name": "west of UTC the local day is the earlier one", "timeZone": "America/Los_Angeles", "instant": "2026-07-15T03:00:00Z", "expected": "2026-07-14" }
+  ],
+  "workoutDateIso": [
+    { "name": "just after midnight in Warsaw (summer): today stays today", "timeZone": "Europe/Warsaw", "now": "2026-07-14T22:30:00Z", "day": "2026-07-15", "expected": "2026-07-14T22:30:00.000Z" },
+    { "name": "just after midnight in Warsaw (winter)", "timeZone": "Europe/Warsaw", "now": "2026-12-09T23:15:00Z", "day": "2026-12-10", "expected": "2026-12-09T23:15:00.000Z" },
+    { "name": "an earlier day keeps the current time of day", "timeZone": "Europe/Warsaw", "now": "2026-07-15T10:45:00Z", "day": "2026-07-10", "expected": "2026-07-10T10:45:00.000Z" },
+    { "name": "across the DST change the offset of the chosen day applies", "timeZone": "Europe/Warsaw", "now": "2026-04-02T10:45:00Z", "day": "2026-03-20", "expected": "2026-03-20T11:45:00.000Z" },
+    { "name": "Los Angeles evening", "timeZone": "America/Los_Angeles", "now": "2026-07-15T03:20:00Z", "day": "2026-07-14", "expected": "2026-07-15T03:20:00.000Z" }
+  ],
+  "movedWorkoutDate": [
+    { "name": "same local day keeps the stored instant (including seconds)", "timeZone": "Europe/Warsaw", "original": "2026-07-14T22:30:45.123Z", "day": "2026-07-15", "expected": "2026-07-14T22:30:45.123Z" },
+    { "name": "stored on the previous UTC day but the same local day: unchanged", "timeZone": "Europe/Warsaw", "original": "2026-12-09T23:10:00.000Z", "day": "2026-12-10", "expected": "2026-12-09T23:10:00.000Z" },
+    { "name": "a new day keeps the local time of day", "timeZone": "Europe/Warsaw", "original": "2026-11-01T08:30:00.000Z", "day": "2026-10-20", "expected": "2026-10-20T07:30:00.000Z" },
+    { "name": "a new day after midnight local time keeps 00:40", "timeZone": "Europe/Warsaw", "original": "2026-07-14T22:40:00.000Z", "day": "2026-07-01", "expected": "2026-06-30T22:40:00.000Z" }
+  ],
+  "nextWorkoutName": [
+    { "name": "empty name takes the short name", "current": "", "plan": { "shortName": "Push" }, "previous": null, "expected": "Push" },
+    { "name": "blank name takes the short name", "current": "   ", "plan": { "shortName": "Push" }, "previous": null, "expected": "Push" },
+    { "name": "typed name is kept", "current": "Moje", "plan": { "shortName": "Push" }, "previous": null, "expected": "Moje" },
+    { "name": "previous plan's short name is replaced", "current": "Pull", "plan": { "shortName": "Push" }, "previous": { "shortName": "Pull" }, "expected": "Push" },
+    { "name": "plan without a short name changes nothing", "current": "Moje", "plan": { "shortName": null }, "previous": null, "expected": "Moje" },
+    { "name": "no plan changes nothing", "current": "Moje", "plan": null, "previous": { "shortName": "Pull" }, "expected": "Moje" }
+  ]
+}
