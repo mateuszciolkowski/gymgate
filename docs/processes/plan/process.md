@@ -54,6 +54,9 @@ does the same things in the PWA and in the app.
    the user's own and can be removed at any time.
 6. **Deleting.** The author deletes the plan. Workouts done with it stay; they only lose the
    link to the plan.
+7. **Starting a workout.** Every plan card has a primary „Rozpocznij trening” button above the
+   other actions: one tap creates a draft workout with the plan and its short name (date = now,
+   no gym) and opens it. If a workout is already in progress, that one is opened instead.
 
 In the app every change is first saved on the phone and reaches the server with the next sync,
 so it also works offline. In the PWA the plan actions need a connection. Starting a workout from
@@ -228,6 +231,10 @@ robi to samo w PWA i w aplikacji.
    gwiazdka należy do użytkownika i w każdej chwili można ją zdjąć.
 6. **Usunięcie.** Autor usuwa plan. Treningi zrobione z nim zostają; tracą tylko powiązanie z
    planem.
+7. **Rozpoczęcie treningu.** Każda karta planu ma główny przycisk „Rozpocznij trening” nad
+   pozostałymi akcjami: jedno dotknięcie tworzy szkic treningu z planem i jego nazwą skróconą
+   (data = teraz, bez siłowni) i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
+   właśnie on.
 
 W aplikacji każda zmiana zapisuje się najpierw na telefonie i trafia na serwer przy następnej
 synchronizacji, więc działa też bez sieci. W PWA akcje planów wymagają połączenia. Rozpoczęcie

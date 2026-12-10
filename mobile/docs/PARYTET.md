@@ -342,3 +342,6 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 
 - [x] V1 Liczby widoczne dla użytkownika (ciężary, 1RM, etykiety wykresów, podsumowania serii, Live Activity) mają polski przecinek („116,7 kg”) i bez zbędnych zer („60 kg”) — jedna funkcja `formatNumber` w obu klientach (`frontend/src/utils/numberFormat.ts`, `mobile/src/domain/numberFormat.ts`), fixture `numberFormat.json`
 - [x] V2 Bez angielskich tekstów: stopka z wersją bez „Offline-First Training App” (PWA: wersja z `package.json`, apka: z `expo-constants`; ta sama stopka w szufladzie i Ustawieniach), „Odśwież dane lokalne” zamiast „… (Cache)”, opisy motywów po polsku, komunikaty błędów lokalnych repozytoriów apki po polsku
+## W. Rozpocznij trening z planu (#165)
+
+- [~] W1 Na karcie planu (własnym, wbudowanym i publicznym) główny przycisk „Rozpocznij trening” nad rzędem akcji: tworzy szkic z `workoutPlanId` i nazwą skróconą planu (data = teraz, bez siłowni) i od razu otwiera ekran treningu; gdy trwa inny trening, otwiera ten trwający (jak „Kontynuuj trening” zamiast „Nowy trening”) — testy komponentu w obu klientach (PWA: `startFromPlan.test.ts`, `PlansScreen.test.tsx`; apka: `plans.test.tsx`); na urządzeniu niesprawdzone

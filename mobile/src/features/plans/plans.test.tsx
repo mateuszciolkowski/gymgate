@@ -1,8 +1,8 @@
 import { Alert } from "react-native";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { HttpError, NetworkError } from "@/api";
-import { planItems, plans } from "@/db/schema";
-import { createPlan, getPlan, listAllPlans } from "@/db/repositories";
+import { planItems, plans, workouts } from "@/db/schema";
+import { createPlan, createWorkout, getActiveWorkout, getPlan, listAllPlans } from "@/db/repositories";
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
@@ -110,6 +110,35 @@ describe("PlansScreen", () => {
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
     expect(screen.getByTestId(`plan-edit-${p.id}`)).toBeOnTheScreen();
     expect(screen.getByTestId(`plan-delete-${p.id}`)).toBeOnTheScreen();
+  });
+
+  it("'Rozpocznij trening' creates a draft with the plan id and short name and opens it", async () => {
+    const { ctx } = world();
+    mockRouter.push.mockClear();
+    const plan = createPlan(ctx, { name: "Push dzień", shortName: "Push", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlansScreen />);
+    await fireEvent.press(screen.getByTestId("plans-tab-mine"));
+    await fireEvent.press(screen.getByTestId(`plan-start-${plan.id}`));
+    const active = getActiveWorkout(ctx.db)!;
+    expect(active).toMatchObject({ status: "DRAFT", workoutPlanId: plan.id, workoutName: "Push", gymName: null });
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: active.id } });
+    expect(outboxOps(ctx.db).map((o) => o.type)).toContain("workout.create");
+  });
+
+  it("'Rozpocznij trening' is offered on a built-in plan and opens the workout in progress instead of a second one", async () => {
+    const { ctx } = world();
+    const at = "2026-01-01T00:00:00.000Z";
+    ctx.db.insert(plans).values({ id: "builtin-1", name: "Wbudowany", shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    const running = createWorkout(ctx, {});
+    mockRouter.push.mockClear();
+    const navigate = jest.fn();
+    (mockRouter as Record<string, unknown>).navigate = navigate;
+    await renderThemed(<PlansScreen />);
+    await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
+    await fireEvent.press(screen.getByTestId("plan-start-builtin-1"));
+    expect(navigate).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: running.id } });
+    expect(mockRouter.push).not.toHaveBeenCalled();
+    expect(ctx.db.select().from(workouts).all()).toHaveLength(1);
   });
 
   it("expands the exercise list and sorts", async () => {

@@ -25,7 +25,7 @@ import {
   useOfflinePhotos,
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen } from "@/features/stats";
-import { PlansScreen, PlanFormScreen, appendExercise, type PlanDraft } from "@/features/plans";
+import { PlansScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
 import { SyncFailureBanner } from "./SyncFailureBanner";
@@ -177,6 +177,18 @@ export function AuthenticatedApp({
     }
   };
 
+  // One tap from a plan card. Same rule as the "new workout" button: a workout in progress
+  // is opened instead of starting a second one. Default date = now, no gym.
+  const handleStartFromPlan = async (plan: WorkoutPlan) => {
+    try {
+      const id = await startWorkoutFromPlan(plan, { activeWorkout: activeWorkout ?? null, createWorkout });
+      setSelectedWorkoutId(id);
+      setScreen("workout-detail");
+    } catch {
+      alert("Nie udało się utworzyć treningu");
+    }
+  };
+
   const renderTrainingsScreen = () => (
     <TrainingsScreen
       onSelectWorkout={(workoutId) => {
@@ -323,6 +335,7 @@ export function AuthenticatedApp({
       case "plans":
         return (
           <PlansScreen
+            onStartWorkout={handleStartFromPlan}
             onCreatePlan={() => {
               setPlanDraft(null);
               setEditingPlan(null);
