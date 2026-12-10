@@ -58,7 +58,7 @@ function SortableExerciseRow({ item, onRemove }: SortableExerciseRowProps) {
       <button
         {...attributes}
         {...listeners}
-        className="flex items-center justify-center border-none bg-transparent cursor-grab p-0 flex-shrink-0"
+        className="hit-44 flex items-center justify-center border-none bg-transparent cursor-grab p-0 flex-shrink-0"
         style={{ color: "var(--gg-text-muted)", touchAction: "none" }}
         aria-label="Przeciągnij aby zmienić kolejność"
       >
@@ -90,7 +90,7 @@ function SortableExerciseRow({ item, onRemove }: SortableExerciseRowProps) {
       {/* Remove button */}
       <button
         onClick={onRemove}
-        className="flex items-center justify-center border-none bg-transparent cursor-pointer p-1 flex-shrink-0 rounded-lg"
+        className="hit-44 flex items-center justify-center border-none bg-transparent cursor-pointer p-1 flex-shrink-0 rounded-lg"
         style={{ color: "var(--gg-text-muted)" }}
         aria-label="Usuń ćwiczenie z planu"
       >

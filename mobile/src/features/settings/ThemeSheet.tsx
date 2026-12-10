@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { Icon } from "@/ui";
 import { THEME_OPTIONS } from "./themeOptions";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
 /** Bottom sheet "Wybierz motyw kolorystyczny" (PWA ThemePicker): Ciemne / Jasne tabs, picking applies and closes. */
 export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
@@ -30,7 +31,7 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
           </Text>
           <View style={[styles.tabs, { backgroundColor: c.surface2 }]}>
             {(["dark", "light"] as const).map((t) => (
-              <Pressable
+              <Pressable hitSlop={HIT_SLOP_Y}
                 key={t}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: tab === t }}

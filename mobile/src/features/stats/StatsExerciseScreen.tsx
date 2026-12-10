@@ -11,6 +11,7 @@ import { Icon, useBarClearance } from "@/ui";
 import { useExerciseHistory } from "./queries";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/domain/numberFormat";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
@@ -94,7 +95,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
       <View style={styles.chart}>
         <View style={[styles.sort, styles.metricSwitch, { backgroundColor: c.surface2 }]}>
           {METRICS.map((m) => (
-            <Pressable
+            <Pressable hitSlop={HIT_SLOP_Y}
               key={m.key}
               accessibilityRole="button"
               accessibilityState={{ selected: metric === m.key }}
@@ -108,7 +109,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
         </View>
         <View style={[styles.sort, styles.metricSwitch, { backgroundColor: c.surface2 }]}>
           {CHART_RANGES.map((r) => (
-            <Pressable
+            <Pressable hitSlop={HIT_SLOP_Y}
               key={r.key}
               accessibilityRole="button"
               accessibilityState={{ selected: range.key === r.key }}
@@ -138,7 +139,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           <Text style={[styles.tableTitle, { color: c.textMuted }]}>Ostatnie sesje</Text>
           <View style={[styles.sort, { backgroundColor: c.surface2 }]}>
             {(["desc", "asc"] as const).map((dir) => (
-              <Pressable
+              <Pressable hitSlop={HIT_SLOP_Y}
                 key={dir}
                 accessibilityRole="button"
                 accessibilityState={{ selected: order === dir }}

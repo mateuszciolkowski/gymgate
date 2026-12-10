@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { isValidProgressionSettings, MAX_REPS_SETTING, type CountedSets, type ProgressionRange } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
 import { Button, FormField, Modal, TextField } from "@/ui";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
 const COUNTED: Array<{ value: CountedSets; label: string }> = [
   { value: "heaviest", label: "Największy ciężar" },
@@ -55,7 +56,7 @@ export function ProgressionSettingsModal({
       <Text style={[styles.label, { color: c.textMuted }]}>Liczone serie</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
         {COUNTED.map((o) => (
-          <Pressable
+          <Pressable hitSlop={HIT_SLOP_Y}
             key={o.value}
             accessibilityRole="button"
             accessibilityState={{ selected: countedSets === o.value }}

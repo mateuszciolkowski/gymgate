@@ -31,7 +31,7 @@ export function ExercisePhotoButton({ photos, exerciseName }: { photos?: Exercis
           e.stopPropagation();
           setIsOpen(true);
         }}
-        className="w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
+        className="hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
         style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)", minHeight: 32 }}
         title="Pokaż zdjęcie"
       >

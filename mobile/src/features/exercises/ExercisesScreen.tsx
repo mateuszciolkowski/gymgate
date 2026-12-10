@@ -6,6 +6,7 @@ import { useAction, useDb } from "@/providers";
 import { Icon, confirmAlert, showAlert } from "@/ui";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { ExerciseList } from "./ExerciseList";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
 /** PWA confirm text plus what the cascade takes with it (D-10). */
 export function deleteMessage(name: string, impact: { workouts: number; plans: number }): string {
@@ -43,7 +44,7 @@ export function ExercisesScreen() {
               Ćwiczenia
             </Text>
           </View>
-          <Pressable accessibilityRole="button" testID="exercise-add" onPress={() => router.push("/exercise-new")} style={[styles.add, { backgroundColor: c.btnBg }]}>
+          <Pressable hitSlop={HIT_SLOP_Y} accessibilityRole="button" testID="exercise-add" onPress={() => router.push("/exercise-new")} style={[styles.add, { backgroundColor: c.btnBg }]}>
             <Icon name="plusLines" size={15} strokeWidth={2.5} color="#ffffff" />
             <Text style={styles.addText}>Nowe ćwiczenie</Text>
           </Pressable>

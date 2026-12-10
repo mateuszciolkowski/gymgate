@@ -259,7 +259,7 @@ function ExerciseItem({ exercise, mode, stats, onSelect, onEdit, onDelete, perfo
             <>
               <button
                 onClick={() => onEdit?.(exercise)}
-                className="w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
+                className="hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
                 style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)", minHeight: 32 }}
                 title="Edytuj"
               >
@@ -270,7 +270,7 @@ function ExerciseItem({ exercise, mode, stats, onSelect, onEdit, onDelete, perfo
               </button>
               <button
                 onClick={() => onDelete?.(exercise.id, exercise.name)}
-                className="w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
+                className="hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
                 style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)", minHeight: 32 }}
                 title="Usuń"
               >

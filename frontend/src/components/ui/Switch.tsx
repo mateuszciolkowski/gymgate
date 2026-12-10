@@ -48,7 +48,7 @@ export const Switch = memo(function Switch({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="relative flex-shrink-0 rounded-full border-none cursor-pointer transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+      className="hit-44 relative flex-shrink-0 rounded-full border-none cursor-pointer transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
       style={{
         width: 48,
         height: 28,

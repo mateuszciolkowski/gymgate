@@ -318,7 +318,7 @@ export function WorkoutDetailScreen({
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={onBack}
-              className="w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
+              className="hit-44 w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
               style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
               aria-label="Wróć"
             >
@@ -340,7 +340,7 @@ export function WorkoutDetailScreen({
             {isCompleted && (
               <button
                 onClick={() => setIsWorkoutEditModalOpen(true)}
-                className="w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
+                className="hit-44 w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
                 style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
                 title="Edytuj szczegóły treningu"
               >
@@ -357,7 +357,7 @@ export function WorkoutDetailScreen({
                 the metadata modal; completed workouts toggle an edit mode for exercises/sets. */}
             <button
               onClick={() => (isCompleted ? setIsEditMode((v) => !v) : setIsWorkoutEditModalOpen(true))}
-              className="w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
+              className="hit-44 w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
               style={{
                 background: isEditMode ? "var(--gg-a1)" : "var(--gg-surface2)",
                 color: isEditMode ? "white" : "var(--gg-text-sub)",
@@ -378,7 +378,7 @@ export function WorkoutDetailScreen({
 
             <button
               onClick={handleDeleteWorkout}
-              className="w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
+              className="hit-44 w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
               style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
               title="Usuń trening"
             >

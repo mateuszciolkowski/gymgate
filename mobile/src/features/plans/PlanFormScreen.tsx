@@ -15,6 +15,7 @@ import { Button, FormField, Icon, Switch, TextField, useBarClearance } from "@/u
 import { clearDraft, ensureDraft, updateDraft, usePlanDraft } from "./draftStore";
 import { PlanHistoryModal } from "./PlanHistoryModal";
 import { ReorderList, ROW_HEIGHT, moveItem } from "./ReorderList";
+import { HIT_SLOP } from "@/ui/touch";
 
 /** PWA PlanFormScreen: create (no `editId`) or edit a plan. The unsaved form lives in `draftStore`. */
 export function PlanFormScreen({ editId }: { editId?: string }) {
@@ -110,7 +111,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
             </Text>
           </View>
           {editing ? (
-            <Pressable
+            <Pressable hitSlop={HIT_SLOP}
               accessibilityRole="button"
               testID="plan-history-open"
               onPress={() => setHistory(true)}
@@ -118,7 +119,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
               <Text style={[styles.link, { color: c.a1 }]}>Historia</Text>
             </Pressable>
           ) : null}
-          <Pressable accessibilityRole="button" testID="plan-form-cancel" onPress={back}>
+          <Pressable hitSlop={HIT_SLOP} accessibilityRole="button" testID="plan-form-cancel" onPress={back}>
             <Text style={[styles.link, { color: c.textMuted }]}>Anuluj</Text>
           </Pressable>
         </View>
@@ -230,7 +231,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   </Text>
                 ) : null}
               </View>
-              <Pressable
+              <Pressable hitSlop={HIT_SLOP}
                 accessibilityRole="button"
                 accessibilityLabel="Usuń ćwiczenie z planu"
                 testID={`plan-row-remove-${item.exerciseId}`}

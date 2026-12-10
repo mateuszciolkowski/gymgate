@@ -150,7 +150,7 @@ export const BottomNavigation = memo(function BottomNavigation({
             <button
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
-              className="flex items-center justify-center w-10 h-10 rounded-full border-none cursor-pointer transition-all active:scale-95"
+              className="flex items-center justify-center shrink-0 w-11 h-11 rounded-full border-none cursor-pointer transition-all active:scale-95"
               style={{
                 background: isActive ? "var(--gg-surface2)" : "transparent",
                 color: isActive ? "var(--gg-a2)" : "var(--gg-text-muted)",
@@ -165,7 +165,7 @@ export const BottomNavigation = memo(function BottomNavigation({
 
         <button
           onClick={onOpenMenu}
-          className="flex items-center justify-center w-10 h-10 rounded-full border-none bg-transparent cursor-pointer transition-all active:scale-95"
+          className="flex items-center justify-center shrink-0 w-11 h-11 rounded-full border-none bg-transparent cursor-pointer transition-all active:scale-95"
           style={{ color: "var(--gg-text-muted)" }}
           aria-label="Otwórz menu"
         >

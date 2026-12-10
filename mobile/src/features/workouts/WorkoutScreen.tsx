@@ -41,6 +41,7 @@ import { WorkoutItemCard } from "./WorkoutItemCard";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
 import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
 /** Workout screen (PWA WorkoutDetailScreen). DRAFT: timer, add exercise, sets, finish. COMPLETED: read-only. */
 export function WorkoutScreen({ id }: { id: string }) {
@@ -281,7 +282,7 @@ export function WorkoutScreen({ id }: { id: string }) {
               ) : null}
             </View>
             <View style={styles.timerRight}>
-              <Pressable
+              <Pressable hitSlop={HIT_SLOP_Y}
                 accessibilityRole="button"
                 testID="workout-notes"
                 onPress={() => setNotesOpen(true)}

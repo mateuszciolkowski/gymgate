@@ -1,0 +1,57 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { Modal } from "./Modal";
+import { Switch } from "./Switch";
+import { BottomNavigation } from "@/components/navigation/BottomNavigation";
+
+// Touch targets >= 44x44 (#168). jsdom has no layout, so these assert the
+// technique: either a 44px box (w-11 h-11) or the `.hit-44` class, which
+// extends the hit area with an invisible ::before (see index.css; checked
+// in a real browser by the Playwright script, vitest blanks CSS imports).
+
+const sources = import.meta.glob<string>("/src/**/*.tsx", { query: "?raw", import: "default", eager: true });
+const srcOf = (suffix: string) => Object.entries(sources).find(([k]) => k.endsWith(suffix))?.[1] ?? "";
+
+describe("touch targets (#168)", () => {
+  it("no component overrides the global 44px rule with minHeight: 0", () => {
+    const offenders = Object.entries(sources)
+      .filter(([f, src]) => !/\.test\.tsx$/.test(f) && /minHeight:\s*0\b/.test(src))
+      .map(([f]) => f);
+    expect(offenders).toEqual([]);
+  });
+
+  it("Modal close button and Switch keep a 44px hit area", () => {
+    render(
+      <Modal isOpen onClose={() => {}} title="T">
+        <Switch checked={false} onChange={() => {}} />
+      </Modal>,
+    );
+    const close = screen.getByLabelText("Zamknij");
+    expect(close.className).toContain("hit-44");
+    expect(close.style.minHeight).toBe("");
+    expect(screen.getByRole("switch").className).toContain("hit-44");
+    cleanup();
+  });
+
+  it("bottom bar tabs are 44x44 boxes", () => {
+    render(
+      <BottomNavigation activeTab="trainings" onTabChange={vi.fn()} onAddWorkout={vi.fn()} onOpenMenu={vi.fn()} />,
+    );
+    for (const name of ["Treningi", "Ćwiczenia", "Statystyki", "Otwórz menu"]) {
+      const cls = screen.getByLabelText(name).className;
+      expect(cls).toContain("w-11");
+      expect(cls).toContain("h-11");
+    }
+    cleanup();
+  });
+
+  it("set-row and exercise-card icon buttons use .hit-44", () => {
+    for (const f of ["SetRowEditable.tsx", "DraftSetRow.tsx", "WorkoutItemCard.tsx", "WorkoutDetailScreen.tsx"]) {
+      const src = srcOf(`/workout-detail/${f}`);
+      const smallButtons = src.match(/className="[^"]*\bw-(7|8|9) h-(7|8|9)\b[^"]*cursor-pointer[^"]*"/g) ?? [];
+      expect(smallButtons.length, f).toBeGreaterThan(0);
+      for (const b of smallButtons) expect(b, `${f}: ${b}`).toContain("hit-44");
+    }
+  });
+});

@@ -7,6 +7,7 @@ import { useDbQuery, useSession, useSync } from "@/providers";
 import { listOpenIssues } from "@/sync";
 import { fonts, useTheme } from "@/theme";
 import { SyncIssuesBanner } from "./SyncIssuesBanner";
+import { HIT_SLOP } from "@/ui/touch";
 
 export const OFFLINE_TEXT = "Brak połączenia z internetem — pracujesz offline";
 export const REAUTH_TEXT = "Sesja wygasła. Zaloguj się ponownie, aby wysłać zmiany; aplikacja działa dalej na danych z telefonu.";
@@ -46,7 +47,7 @@ export function StatusFrame({ children }: { children: ReactNode }) {
           {reauth ? (
             <View style={row} testID="reauth-banner">
               <Text style={[styles.text, { color: c.activeBorder }]}>{REAUTH_TEXT}</Text>
-              <Pressable accessibilityRole="button" testID="reauth-login" onPress={() => router.push("/login")}>
+              <Pressable hitSlop={HIT_SLOP} accessibilityRole="button" testID="reauth-login" onPress={() => router.push("/login")}>
                 <Text style={[styles.action, { color: c.activeBorder }]}>Zaloguj się</Text>
               </Pressable>
             </View>

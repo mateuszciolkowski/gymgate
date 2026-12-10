@@ -14,6 +14,7 @@ import { confirmAlert, Icon } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { SetEditor } from "./SetEditor";
 import { formatNumber } from "@/domain/numberFormat";
+import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
 
 export interface ItemCardProps {
   item: WorkoutItem;
@@ -290,7 +291,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 
           {canEdit ? (
             <View style={styles.actions}>
-              <Pressable
+              <Pressable hitSlop={HIT_SLOP_Y}
                 accessibilityRole="button"
                 testID={`add-set-${number}`}
                 disabled={draft !== null}
@@ -306,7 +307,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
               >
                 <Text style={[styles.addSetText, { color: c.a2 }]}>+ Dodaj serię</Text>
               </Pressable>
-              <Pressable
+              <Pressable hitSlop={HIT_SLOP_Y}
                 accessibilityRole="button"
                 testID={`item-notes-toggle-${number}`}
                 onPress={toggleNotes}
@@ -338,7 +339,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                 ]}
               />
               <View style={styles.notesButtons}>
-                <Pressable
+                <Pressable hitSlop={HIT_SLOP}
                   accessibilityRole="button"
                   testID={`item-notes-cancel-${number}`}
                   onPress={() => {
@@ -350,7 +351,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                 >
                   <Text style={[styles.notesButtonText, { color: c.textMuted }]}>Anuluj</Text>
                 </Pressable>
-                <Pressable
+                <Pressable hitSlop={HIT_SLOP_Y}
                   accessibilityRole="button"
                   testID={`item-notes-save-${number}`}
                   onPress={saveNotes}
