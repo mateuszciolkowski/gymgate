@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { completionError } from "@/domain/validation";
 
 /** How long "Cofnij" stays available after a swipe-delete. */
 export const UNDO_DELAY_MS = 5000;
@@ -52,5 +53,28 @@ export function useUndoableSetDelete(commit: (setId: string) => void, delayMs = 
     [],
   );
 
-  return { pending, request, undo };
+  return { pending, request, undo, flush };
+}
+
+/** The items as the user sees them: the set whose delete is still in the undo window is already gone. */
+export function withoutPendingSet<T extends { sets: { id: string }[] }>(items: T[], pendingSetId: string | null): T[] {
+  if (!pendingSetId) return items;
+  return items.map((it) => (it.sets.some((s) => s.id === pendingSetId) ? { ...it, sets: it.sets.filter((s) => s.id !== pendingSetId) } : it));
+}
+
+/**
+ * Completion gate (#188): checks the post-delete state, not the stored one, and only when it passes commits the pending
+ * set delete (`flush`) so the delete is written before the completion. Returns the problem to show, or the items the
+ * summary must be computed from.
+ */
+export function prepareCompletion<T extends { sets: { id: string }[]; exercise: { name: string } }>(
+  items: T[],
+  pendingSetId: string | null,
+  flush: () => void,
+): { ok: false; problem: string } | { ok: true; items: T[] } {
+  const visible = withoutPendingSet(items, pendingSetId);
+  const problem = completionError({ items: visible });
+  if (problem) return { ok: false, problem };
+  flush();
+  return { ok: true, items: visible };
 }

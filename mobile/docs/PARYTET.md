@@ -362,6 +362,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] Z1 Przeciągnięcie wiersza serii w prawo o ≥40% szerokości usuwa go z widoku, toast „Usunięto serię” z „Cofnij” przez 5 s; zapis dopiero po upływie czasu (lub zastąpieniu / opuszczeniu ekranu), „Cofnij” nie zapisuje nic — testy komponentu w obu klientach; gest na urządzeniu niesprawdzony (zakres: tylko serie, OQ-3)
 - [x] Z2 Decyzja o gestach (strefa krawędzi szuflady 40 px, wyraźny poziomy zamiar, próg 40%) — fixture `swipeDelete.json` w obu runnerach
+- [x] Z3 Zakończenie treningu w oknie „Cofnij” widzi stan po usunięciu serii (#188): sprawdzenie „ćwiczenie bez serii” i podsumowanie liczą bez oczekującej serii, a oczekujące usunięcie zapisuje się przed zakończeniem (`prepareCompletion` w obu `useUndoableSetDelete`) — testy `FinishDuringUndo.test.tsx` (PWA) i `finishDuringUndo.test.tsx` (apka)
 
 ## AA. Wspólne przyciski, pola i promienie (#174)
 
