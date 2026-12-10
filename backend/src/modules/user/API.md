@@ -25,6 +25,6 @@
     ```json
     {
       "success": false,
-      "error": "User not found"
+      "error": "Użytkownik nie znaleziony"
     }
     ```

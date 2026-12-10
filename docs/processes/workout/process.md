@@ -138,7 +138,7 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   (201, the request body is ignored, a `workoutPlanId` too). Only then it creates a new
   `DRAFT` and makes it the one in progress.
 - `workoutPlanId` must name a plan the user can see: own, built-in or public; else
-  `404 Plan not found`.
+  `404 Nie znaleziono planu`.
 - `GET /api/workouts/active` clears a pointer to a missing or `COMPLETED` workout and answers
   `activeWorkoutId: null`.
 - `workout.create` always creates the workout (its `id` comes from the phone). It becomes the
@@ -157,7 +157,7 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 
 - An added exercise gets no set. Without `orderInWorkout` it goes last. Its `previousNote` is
   the pending note of that exercise, which is deleted in the same transaction.
-- A set: `weight` 0–9999.99, `repetitions` 1–10,000, else `400 Validation failed` with
+- A set: `weight` 0–9999.99, `repetitions` 1–10,000, else `400 Nieprawidłowe dane` with
   `details`. Without `setNumber` (PWA) it gets the next number; the app sends its own.
 - Every change of `notes` sets the pending note of the exercise (trimmed; an empty note clears
   it). Finishing does the same for every exercise of the workout.
@@ -339,7 +339,7 @@ brakujący 404.
   (201, treść żądania jest pomijana, także `workoutPlanId`). Dopiero wtedy tworzy nowy `DRAFT`
   i czyni go trwającym.
 - `workoutPlanId` musi wskazywać plan, który użytkownik widzi: własny, wbudowany albo
-  publiczny; inaczej `404 Plan not found`.
+  publiczny; inaczej `404 Nie znaleziono planu`.
 - `GET /api/workouts/active` czyści wskaźnik na brakujący albo `COMPLETED` trening i odpowiada
   `activeWorkoutId: null`.
 - `workout.create` zawsze tworzy trening (jego `id` pochodzi z telefonu). Staje się trwającym,
@@ -357,7 +357,7 @@ brakujący 404.
 
 - Dodane ćwiczenie nie dostaje serii. Bez `orderInWorkout` trafia na koniec. Jego
   `previousNote` to odłożona notatka tego ćwiczenia, usuwana w tej samej transakcji.
-- Seria: `weight` 0–9999,99, `repetitions` 1–10 000, inaczej `400 Validation failed` z
+- Seria: `weight` 0–9999,99, `repetitions` 1–10 000, inaczej `400 Nieprawidłowe dane` z
   `details`. Bez `setNumber` (PWA) dostaje kolejny numer; aplikacja wysyła własny.
 - Każda zmiana `notes` ustawia odłożoną notatkę ćwiczenia (przyciętą; pusta notatka ją czyści).
   Zakończenie robi to samo dla każdego ćwiczenia treningu.

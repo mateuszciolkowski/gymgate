@@ -24,7 +24,7 @@ export const createWorkoutSchema = z.object({
 });
 
 // PATCH also accepts a date-only value (YYYY-MM-DD): the PWA edit modal sends it (B1).
-const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date");
+const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Nieprawidłowa data");
 
 const updateWorkoutBody = z.object({
   workoutDate: z.union([z.string().datetime(), dateOnly]).optional(),

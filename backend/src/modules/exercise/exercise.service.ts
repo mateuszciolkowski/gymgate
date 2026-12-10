@@ -27,7 +27,7 @@ export class ExerciseService {
       !exercise ||
       (viewerId !== undefined && !isGlobalCreatorId(exercise.creatorUserId) && exercise.creatorUserId !== viewerId)
     ) {
-      throw new NotFoundError("Exercise not found");
+      throw new NotFoundError("Nie znaleziono ćwiczenia");
     }
 
     return exercise;
@@ -50,7 +50,7 @@ export class ExerciseService {
     const exercise = await this.getExerciseById(id);
 
     if (!isAdmin && exercise.creatorUserId !== userId) {
-      throw new ForbiddenError("Unauthorized: You can only edit your own exercises");
+      throw new ForbiddenError("Możesz edytować tylko własne ćwiczenia");
     }
 
     return stamp ? this.repository.update(id, data, stamp) : this.repository.update(id, data);
@@ -60,7 +60,7 @@ export class ExerciseService {
     const exercise = await this.getExerciseById(id);
 
     if (!isAdmin && exercise.creatorUserId !== userId) {
-      throw new ForbiddenError("Unauthorized: You can only delete your own exercises");
+      throw new ForbiddenError("Możesz usuwać tylko własne ćwiczenia");
     }
 
     return this.repository.delete(id);

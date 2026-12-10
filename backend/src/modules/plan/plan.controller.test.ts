@@ -52,7 +52,7 @@ describe("PlanController", () => {
   });
 
   it("getById: NotFoundError -> 404", async () => {
-    serviceMethods.getPlanById.mockRejectedValue(new NotFoundError("Plan not found"));
+    serviceMethods.getPlanById.mockRejectedValue(new NotFoundError("Nie znaleziono planu"));
     const res = createMockRes();
 
     await controller.getById(makeReq({ params: { id: "p1" }, userId: "u1" }), res);
@@ -81,7 +81,7 @@ describe("PlanController", () => {
 
   it("create: ConflictError -> 409", async () => {
     serviceMethods.createPlan.mockRejectedValue(
-      new ConflictError("Plan with this name already exists"),
+      new ConflictError("Plan o tej nazwie już istnieje"),
     );
     const res = createMockRes();
 
@@ -92,7 +92,7 @@ describe("PlanController", () => {
 
   it("update: ForbiddenError -> 403", async () => {
     serviceMethods.updatePlan.mockRejectedValue(
-      new ForbiddenError("You can only edit your own plans"),
+      new ForbiddenError("Możesz edytować tylko własne plany"),
     );
     const res = createMockRes();
 

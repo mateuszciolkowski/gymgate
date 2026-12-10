@@ -83,7 +83,7 @@ describe("app integration", () => {
     it("POST /api/auth/register z pustym body -> 400", async () => {
       const res = await request(app).post("/api/auth/register").send({});
       expect(res.status).toBe(400);
-      expect(res.body.error).toBe("Validation failed");
+      expect(res.body.error).toBe("Nieprawidłowe dane");
     });
 
     it("POST /api/auth/login z błędnym emailem -> 400", async () => {

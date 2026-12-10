@@ -22,7 +22,7 @@ The server creates an issue in the GitHub repository (`GITHUB_FEEDBACK_REPO`, de
 
 | Code | When |
 |---|---|
-| 400 | `Validation failed` (with `details`) |
+| 400 | `Nieprawidłowe dane` (with `details`) |
 | 401 | no or invalid token |
 | 429 | `Zbyt wiele zgłoszeń. Spróbuj ponownie później.` |
 | 502 | GitHub refused the issue (logged) |

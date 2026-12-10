@@ -505,7 +505,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                  "pm.test(\"błąd: Nie znaleziono planu\", () => pm.expect(pm.response.json().error).to.eql(\"Nie znaleziono planu\"));"
                 ]
               }
             }
@@ -534,7 +534,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                  "pm.test(\"błąd: Nie znaleziono planu\", () => pm.expect(pm.response.json().error).to.eql(\"Nie znaleziono planu\"));"
                 ]
               }
             }
@@ -563,7 +563,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                  "pm.test(\"błąd: Nie znaleziono planu\", () => pm.expect(pm.response.json().error).to.eql(\"Nie znaleziono planu\"));"
                 ]
               }
             }
@@ -1155,8 +1155,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"błąd: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));",
-                  "pm.test(\"szczegół walidacji: Name must be at least 3 characters\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Name must be at least 3 characters\"));"
+                  "pm.test(\"błąd: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));",
+                  "pm.test(\"szczegół walidacji: Nazwa musi mieć co najmniej 3 znaki\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Nazwa musi mieć co najmniej 3 znaki\"));"
                 ]
               }
             }
@@ -1193,8 +1193,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"błąd: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));",
-                  "pm.test(\"szczegół walidacji: At least one exercise is required\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"At least one exercise is required\"));"
+                  "pm.test(\"błąd: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));",
+                  "pm.test(\"szczegół walidacji: Dodaj co najmniej jedno ćwiczenie\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Dodaj co najmniej jedno ćwiczenie\"));"
                 ]
               }
             }
@@ -1231,8 +1231,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"błąd: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));",
-                  "pm.test(\"szczegół walidacji: Exercise IDs must be unique\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Exercise IDs must be unique\"));"
+                  "pm.test(\"błąd: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));",
+                  "pm.test(\"szczegół walidacji: Ćwiczenia w planie nie mogą się powtarzać\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Ćwiczenia w planie nie mogą się powtarzać\"));"
                 ]
               }
             }
@@ -1269,7 +1269,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"błąd: Exercises not found: 00000000-0000-4000-8000-000000000000\", () => pm.expect(pm.response.json().error).to.eql(\"Exercises not found: 00000000-0000-4000-8000-000000000000\"));"
+                  "pm.test(\"błąd: Nie znaleziono ćwiczeń: 00000000-0000-4000-8000-000000000000\", () => pm.expect(pm.response.json().error).to.eql(\"Nie znaleziono ćwiczeń: 00000000-0000-4000-8000-000000000000\"));"
                 ]
               }
             }
@@ -1306,7 +1306,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"błąd: Cannot make plan public: contains private exercises (Ćwiczenie prywatne E2E)\", () => pm.expect(pm.response.json().error).to.eql(\"Cannot make plan public: contains private exercises (Ćwiczenie prywatne E2E)\"));"
+                  "pm.test(\"błąd: Nie można udostępnić planu: zawiera prywatne ćwiczenia (Ćwiczenie prywatne E2E)\", () => pm.expect(pm.response.json().error).to.eql(\"Nie można udostępnić planu: zawiera prywatne ćwiczenia (Ćwiczenie prywatne E2E)\"));"
                 ]
               }
             }
@@ -1418,7 +1418,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"błąd: Plan with this name already exists\", () => pm.expect(pm.response.json().error).to.eql(\"Plan with this name already exists\"));"
+                  "pm.test(\"błąd: Plan o tej nazwie już istnieje\", () => pm.expect(pm.response.json().error).to.eql(\"Plan o tej nazwie już istnieje\"));"
                 ]
               }
             }
@@ -1455,7 +1455,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"błąd: Cannot make plan public: contains private exercises (Ćwiczenie prywatne E2E)\", () => pm.expect(pm.response.json().error).to.eql(\"Cannot make plan public: contains private exercises (Ćwiczenie prywatne E2E)\"));"
+                  "pm.test(\"błąd: Nie można udostępnić planu: zawiera prywatne ćwiczenia (Ćwiczenie prywatne E2E)\", () => pm.expect(pm.response.json().error).to.eql(\"Nie można udostępnić planu: zawiera prywatne ćwiczenia (Ćwiczenie prywatne E2E)\"));"
                 ]
               }
             }
@@ -1530,7 +1530,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"błąd: Plan with this name already exists\", () => pm.expect(pm.response.json().error).to.eql(\"Plan with this name already exists\"));"
+                  "pm.test(\"błąd: Plan o tej nazwie już istnieje\", () => pm.expect(pm.response.json().error).to.eql(\"Plan o tej nazwie już istnieje\"));"
                 ]
               }
             }
@@ -1567,7 +1567,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"błąd: You can only edit your own plans\", () => pm.expect(pm.response.json().error).to.eql(\"You can only edit your own plans\"));"
+                  "pm.test(\"błąd: Możesz edytować tylko własne plany\", () => pm.expect(pm.response.json().error).to.eql(\"Możesz edytować tylko własne plany\"));"
                 ]
               }
             }
@@ -1604,7 +1604,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"błąd: You can only delete your own plans\", () => pm.expect(pm.response.json().error).to.eql(\"You can only delete your own plans\"));"
+                  "pm.test(\"błąd: Możesz usuwać tylko własne plany\", () => pm.expect(pm.response.json().error).to.eql(\"Możesz usuwać tylko własne plany\"));"
                 ]
               }
             }
@@ -1633,7 +1633,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"błąd: You can only view history of your own plans\", () => pm.expect(pm.response.json().error).to.eql(\"You can only view history of your own plans\"));"
+                  "pm.test(\"błąd: Możesz przeglądać historię tylko własnych planów\", () => pm.expect(pm.response.json().error).to.eql(\"Możesz przeglądać historię tylko własnych planów\"));"
                 ]
               }
             }
@@ -1662,7 +1662,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"błąd: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));"
+                  "pm.test(\"błąd: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));"
                 ]
               }
             }
@@ -1782,7 +1782,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                  "pm.test(\"błąd: Nie znaleziono planu\", () => pm.expect(pm.response.json().error).to.eql(\"Nie znaleziono planu\"));"
                 ]
               }
             }
@@ -1811,7 +1811,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"błąd: You can only edit your own plans\", () => pm.expect(pm.response.json().error).to.eql(\"You can only edit your own plans\"));"
+                  "pm.test(\"błąd: Możesz edytować tylko własne plany\", () => pm.expect(pm.response.json().error).to.eql(\"Możesz edytować tylko własne plany\"));"
                 ]
               }
             }
@@ -1848,7 +1848,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"błąd: You can only delete your own plans\", () => pm.expect(pm.response.json().error).to.eql(\"You can only delete your own plans\"));"
+                  "pm.test(\"błąd: Możesz usuwać tylko własne plany\", () => pm.expect(pm.response.json().error).to.eql(\"Możesz usuwać tylko własne plany\"));"
                 ]
               }
             }
@@ -1877,7 +1877,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                  "pm.test(\"błąd: Nie znaleziono planu\", () => pm.expect(pm.response.json().error).to.eql(\"Nie znaleziono planu\"));"
                 ]
               }
             }
@@ -1906,7 +1906,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                  "pm.test(\"błąd: Nie znaleziono planu\", () => pm.expect(pm.response.json().error).to.eql(\"Nie znaleziono planu\"));"
                 ]
               }
             }
@@ -1993,7 +1993,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"błąd: You can only view history of your own plans\", () => pm.expect(pm.response.json().error).to.eql(\"You can only view history of your own plans\"));"
+                  "pm.test(\"błąd: Możesz przeglądać historię tylko własnych planów\", () => pm.expect(pm.response.json().error).to.eql(\"Możesz przeglądać historię tylko własnych planów\"));"
                 ]
               }
             }
@@ -2653,7 +2653,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"błąd: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));"
+                  "pm.test(\"błąd: Nie znaleziono planu\", () => pm.expect(pm.response.json().error).to.eql(\"Nie znaleziono planu\"));"
                 ]
               }
             }
@@ -2870,14 +2870,14 @@
                   "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
                   "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
                   "pm.test(\"operacja 1: rejected (validation)\", () => { pm.expect(res[0].status).to.eql(\"rejected\"); pm.expect(res[0].code).to.eql(\"validation\"); });",
-                  "pm.test(\"operacja 1: błąd Validation failed: name: Name must be at least 3 characters\", () => pm.expect(res[0].error).to.eql(\"Validation failed: name: Name must be at least 3 characters\"));",
+                  "pm.test(\"operacja 1: błąd Nieprawidłowe dane: name: Nazwa musi mieć co najmniej 3 znaki\", () => pm.expect(res[0].error).to.eql(\"Nieprawidłowe dane: name: Nazwa musi mieć co najmniej 3 znaki\"));",
                   "pm.test(\"operacja 2: rejected (forbidden)\", () => { pm.expect(res[1].status).to.eql(\"rejected\"); pm.expect(res[1].code).to.eql(\"forbidden\"); });",
-                  "pm.test(\"operacja 2: błąd Only admins can create global plans\", () => pm.expect(res[1].error).to.eql(\"Only admins can create global plans\"));",
+                  "pm.test(\"operacja 2: błąd Tylko administrator może tworzyć plany globalne\", () => pm.expect(res[1].error).to.eql(\"Tylko administrator może tworzyć plany globalne\"));",
                   "pm.test(\"operacja 3: rejected (bad_request)\", () => { pm.expect(res[2].status).to.eql(\"rejected\"); pm.expect(res[2].code).to.eql(\"bad_request\"); });",
-                  "pm.test(\"operacja 3: błąd Exercises not found: 00000000-0000-4000-8000-000000000000\", () => pm.expect(res[2].error).to.eql(\"Exercises not found: 00000000-0000-4000-8000-000000000000\"));",
+                  "pm.test(\"operacja 3: błąd Nie znaleziono ćwiczeń: 00000000-0000-4000-8000-000000000000\", () => pm.expect(res[2].error).to.eql(\"Nie znaleziono ćwiczeń: 00000000-0000-4000-8000-000000000000\"));",
                   "pm.test(\"operacja 4: applied\", () => { pm.expect(res[3].status).to.eql(\"applied\"); });",
                   "pm.test(\"operacja 5: rejected (conflict)\", () => { pm.expect(res[4].status).to.eql(\"rejected\"); pm.expect(res[4].code).to.eql(\"conflict\"); });",
-                  "pm.test(\"operacja 5: błąd Plan with this name already exists\", () => pm.expect(res[4].error).to.eql(\"Plan with this name already exists\"));",
+                  "pm.test(\"operacja 5: błąd Plan o tej nazwie już istnieje\", () => pm.expect(res[4].error).to.eql(\"Plan o tej nazwie już istnieje\"));",
                   "pm.test(\"odmowa nie przerywa reszty: current = null dla nowego planu\", () => pm.expect(res[0].current).to.eql(null));"
                 ]
               }
@@ -2930,17 +2930,17 @@
                   "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
                   "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
                   "pm.test(\"operacja 1: rejected (forbidden)\", () => { pm.expect(res[0].status).to.eql(\"rejected\"); pm.expect(res[0].code).to.eql(\"forbidden\"); });",
-                  "pm.test(\"operacja 1: błąd You can only edit your own plans\", () => pm.expect(res[0].error).to.eql(\"You can only edit your own plans\"));",
+                  "pm.test(\"operacja 1: błąd Możesz edytować tylko własne plany\", () => pm.expect(res[0].error).to.eql(\"Możesz edytować tylko własne plany\"));",
                   "pm.test(\"operacja 1: current = plan wbudowany bez zmian\", () => pm.expect(res[0].current.name).to.eql(pm.collectionVariables.get(\"builtin_name\")));",
                   "pm.test(\"operacja 2: rejected (forbidden)\", () => { pm.expect(res[1].status).to.eql(\"rejected\"); pm.expect(res[1].code).to.eql(\"forbidden\"); });",
-                  "pm.test(\"operacja 2: błąd You can only delete your own plans\", () => pm.expect(res[1].error).to.eql(\"You can only delete your own plans\"));",
+                  "pm.test(\"operacja 2: błąd Możesz usuwać tylko własne plany\", () => pm.expect(res[1].error).to.eql(\"Możesz usuwać tylko własne plany\"));",
                   "pm.test(\"operacja 3: rejected (not_found)\", () => { pm.expect(res[2].status).to.eql(\"rejected\"); pm.expect(res[2].code).to.eql(\"not_found\"); });",
-                  "pm.test(\"operacja 3: błąd Plan not found\", () => pm.expect(res[2].error).to.eql(\"Plan not found\"));",
+                  "pm.test(\"operacja 3: błąd Nie znaleziono planu\", () => pm.expect(res[2].error).to.eql(\"Nie znaleziono planu\"));",
                   "pm.test(\"operacja 4: rejected (not_found)\", () => { pm.expect(res[3].status).to.eql(\"rejected\"); pm.expect(res[3].code).to.eql(\"not_found\"); });",
-                  "pm.test(\"operacja 4: błąd Plan not found\", () => pm.expect(res[3].error).to.eql(\"Plan not found\"));",
+                  "pm.test(\"operacja 4: błąd Nie znaleziono planu\", () => pm.expect(res[3].error).to.eql(\"Nie znaleziono planu\"));",
                   "pm.test(\"operacja 5: applied\", () => { pm.expect(res[4].status).to.eql(\"applied\"); });",
                   "pm.test(\"operacja 6: rejected (conflict)\", () => { pm.expect(res[5].status).to.eql(\"rejected\"); pm.expect(res[5].code).to.eql(\"conflict\"); });",
-                  "pm.test(\"operacja 6: błąd Plan with this name already exists\", () => pm.expect(res[5].error).to.eql(\"Plan with this name already exists\"));"
+                  "pm.test(\"operacja 6: błąd Plan o tej nazwie już istnieje\", () => pm.expect(res[5].error).to.eql(\"Plan o tej nazwie już istnieje\"));"
                 ]
               }
             }

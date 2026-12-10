@@ -78,9 +78,9 @@ Creates a plan belonging to the current user.
 **Response (201):** `{ success: true, data: WorkoutPlan }`
 
 **Errors:**
-- `409` — `Plan with this name already exists` (duplicate name; resilient to race conditions: server catches unique violation from DB)
-- `400` — `Exercises not found: <id>, ...` (at least one exercise does not exist)
-- `400` — `Cannot make plan public: contains private exercises (<name>, ...)` (when `isPublic=true` with private exercises)
+- `409` — `Plan o tej nazwie już istnieje` (duplicate name; resilient to race conditions: server catches unique violation from DB)
+- `400` — `Nie znaleziono ćwiczeń: <id>, ...` (at least one exercise does not exist)
+- `400` — `Nie można udostępnić planu: zawiera prywatne ćwiczenia (<name>, ...)` (when `isPublic=true` with private exercises)
 
 ---
 

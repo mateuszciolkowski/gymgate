@@ -68,7 +68,7 @@ describe("PlanService", () => {
           { name: "X", exerciseIds: ["e1", "e2"], isPublic: false },
           "user-1",
         ),
-      ).rejects.toThrow(/Exercises not found.*e2/);
+      ).rejects.toThrow(/Nie znaleziono ćwiczeń.*e2/);
     });
 
     it("rejects when isPublic=true and any exercise is private", async () => {
@@ -84,7 +84,7 @@ describe("PlanService", () => {
           { name: "Public", exerciseIds, isPublic: true },
           "user-1",
         ),
-      ).rejects.toThrow(/private exercises.*private one/);
+      ).rejects.toThrow(/prywatne ćwiczenia.*private one/);
     });
 
     it("allows isPublic=true with built-in user (id=1) and null creator exercises", async () => {
@@ -113,7 +113,7 @@ describe("PlanService", () => {
           { name: "Dup", exerciseIds: ["e1"], isPublic: false },
           "user-1",
         ),
-      ).rejects.toThrow("Plan with this name already exists");
+      ).rejects.toThrow("Plan o tej nazwie już istnieje");
     });
   });
 
@@ -128,7 +128,7 @@ describe("PlanService", () => {
 
       await expect(
         service.updatePlan("p1", { name: "x" }, "intruder"),
-      ).rejects.toThrow(/own/);
+      ).rejects.toThrow(/własne/);
     });
 
     it("empty body does not fetch exercises or change items", async () => {
@@ -157,7 +157,7 @@ describe("PlanService", () => {
       });
       mockRepo.update.mockRejectedValue({ code: "P2002", meta: { target: ["planId", "version"] } });
 
-      await expect(service.updatePlan("p1", {}, "owner")).rejects.toThrow(/retry/);
+      await expect(service.updatePlan("p1", {}, "owner")).rejects.toThrow(/spróbuj ponownie/);
     });
 
     it("rejects switching to public when current items are private", async () => {
@@ -174,7 +174,7 @@ describe("PlanService", () => {
 
       await expect(
         service.updatePlan("p1", { isPublic: true }, "owner"),
-      ).rejects.toThrow(/private exercises/);
+      ).rejects.toThrow(/prywatne ćwiczenia/);
     });
   });
 
@@ -187,7 +187,7 @@ describe("PlanService", () => {
       });
 
       await expect(service.deletePlan("p1", "intruder")).rejects.toThrow(
-        /own/,
+        /własne/,
       );
     });
 
@@ -239,7 +239,7 @@ describe("PlanService", () => {
       });
 
       await expect(service.duplicatePlan("p1", "user-1")).rejects.toThrow(
-        "Plan not found",
+        "Nie znaleziono planu",
       );
     });
   });
@@ -290,7 +290,7 @@ describe("PlanService", () => {
       });
 
       await expect(service.getPlanById("p1", "user-1")).rejects.toThrow(
-        "Plan not found",
+        "Nie znaleziono planu",
       );
     });
   });
@@ -316,12 +316,12 @@ describe("PlanService", () => {
 
     it("throws NotFoundError when plan does not exist", async () => {
       mockRepo.findById.mockResolvedValue(null);
-      await expect(service.favoritePlan("no-plan", "user-1")).rejects.toThrow("Plan not found");
+      await expect(service.favoritePlan("no-plan", "user-1")).rejects.toThrow("Nie znaleziono planu");
     });
 
     it("throws NotFoundError for private plan of another user", async () => {
       mockRepo.findById.mockResolvedValue({ id: "p4", creatorUserId: "user-2", isPublic: false, items: [] });
-      await expect(service.favoritePlan("p4", "user-1")).rejects.toThrow("Plan not found");
+      await expect(service.favoritePlan("p4", "user-1")).rejects.toThrow("Nie znaleziono planu");
     });
   });
 
@@ -368,10 +368,10 @@ describe("PlanService", () => {
 
     it("forbids non-admin on a built-in plan and non-owner on someone else's plan", async () => {
       mockRepo.findById.mockResolvedValue(planRow(null));
-      await expect(service.getPlanHistory("p1", "user-1")).rejects.toThrow(/history/);
+      await expect(service.getPlanHistory("p1", "user-1")).rejects.toThrow(/historię/);
 
       mockRepo.findById.mockResolvedValue(planRow("other"));
-      await expect(service.getPlanHistory("p1", "user-1", true)).rejects.toThrow(/history/);
+      await expect(service.getPlanHistory("p1", "user-1", true)).rejects.toThrow(/historię/);
     });
   });
 
@@ -384,7 +384,7 @@ describe("PlanService", () => {
 
     it("throws NotFoundError when plan does not exist", async () => {
       mockRepo.findById.mockResolvedValue(null);
-      await expect(service.unfavoritePlan("no-plan", "user-1")).rejects.toThrow("Plan not found");
+      await expect(service.unfavoritePlan("no-plan", "user-1")).rejects.toThrow("Nie znaleziono planu");
     });
   });
 });

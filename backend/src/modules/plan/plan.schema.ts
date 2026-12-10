@@ -6,16 +6,16 @@ export const createPlanSchema = z.object({
   body: z.object({
     name: z
       .string()
-      .min(3, "Name must be at least 3 characters")
-      .max(100, "Name must be at most 100 characters"),
+      .min(3, "Nazwa musi mieć co najmniej 3 znaki")
+      .max(100, "Nazwa może mieć co najwyżej 100 znaków"),
     shortName: z.string().max(50).nullable().optional(),
     exerciseIds: z
       .array(z.string().uuid())
-      .min(1, "At least one exercise is required")
-      .max(50, "At most 50 exercises are allowed")
+      .min(1, "Dodaj co najmniej jedno ćwiczenie")
+      .max(50, "Plan może zawierać co najwyżej 50 ćwiczeń")
       .refine(
         (ids) => new Set(ids).size === ids.length,
-        "Exercise IDs must be unique",
+        "Ćwiczenia w planie nie mogą się powtarzać",
       ),
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
@@ -33,7 +33,7 @@ export const updatePlanSchema = z.object({
       .array(z.string().uuid())
       .min(1)
       .max(50)
-      .refine((ids) => new Set(ids).size === ids.length, "Exercise IDs must be unique")
+      .refine((ids) => new Set(ids).size === ids.length, "Ćwiczenia w planie nie mogą się powtarzać")
       .optional(),
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),

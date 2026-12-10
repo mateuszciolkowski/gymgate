@@ -11,8 +11,8 @@ export const exercisePhotoSchema = z.object({
 
 export const createExerciseSchema = z.object({
   body: z.object({
-    name: z.string().min(1, 'Name is required').max(200),
-    muscleGroups: z.array(muscleGroupSchema).min(1, 'At least one muscle group is required'),
+    name: z.string().min(1, 'Nazwa jest wymagana').max(200),
+    muscleGroups: z.array(muscleGroupSchema).min(1, 'Wybierz co najmniej jedną partię mięśni'),
     description: z.string().optional(),
     photos: z.array(exercisePhotoSchema).optional(),
     isGlobal: z.boolean().optional(),

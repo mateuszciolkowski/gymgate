@@ -45,7 +45,7 @@ Base URL: `/api/workouts`
 
 `lastNote` can be `null` when the latest completed workout item for this exercise had no note.
 
-**`workoutPlanId` validation:** the server checks whether the plan is visible to the caller (owner, built-in, or another user's `isPublic=true`). If not visible → `404` (`Plan not found`). This prevents attaching a workout to another user's private plan.
+**`workoutPlanId` validation:** the server checks whether the plan is visible to the caller (owner, built-in, or another user's `isPublic=true`). If not visible → `404` (`Nie znaleziono planu`). This prevents attaching a workout to another user's private plan.
 
 ### 2. Get User Workouts
 

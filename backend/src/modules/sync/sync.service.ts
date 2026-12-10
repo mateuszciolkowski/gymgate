@@ -1,3 +1,4 @@
+import "../../common/zodLocale";
 import { Prisma } from "@prisma/client";
 import { ZodError } from "zod";
 import { AppError, BadRequestError, ForbiddenError, NotFoundError } from "../../common/errors.js";
@@ -62,7 +63,7 @@ export const toRejection = (error: unknown): { code: string; message: string } |
   if (error instanceof AppError) return { code: error.status === 409 ? "conflict" : "bad_request", message: error.message };
   if (error instanceof ZodError) {
     const details = error.issues.map((i) => `${i.path.join(".") || "op"}: ${i.message}`).join("; ");
-    return { code: "validation", message: `Validation failed: ${details}` };
+    return { code: "validation", message: `Nieprawidłowe dane: ${details}` };
   }
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === "P2025") return { code: "not_found", message: "Rekord nie istnieje" };
@@ -193,7 +194,7 @@ const itemHandlers = {
     // Same as the PWA path the workout must be the user's own (service: NotFound / Forbidden).
     await workoutService.getWorkoutById(op.workoutId, c.userId);
     if (!(await repo.findCurrent("exercise", op.exerciseId, c.userId))) {
-      throw new NotFoundError("Exercise not found");
+      throw new NotFoundError("Nie znaleziono ćwiczenia");
     }
     await workoutService.addExerciseToWorkout(
       op.workoutId,
@@ -271,7 +272,7 @@ const exerciseHandlers = {
     const existing = await repo.findExerciseHead(op.id);
     if (existing) {
       const own = existing.creatorUserId === c.userId || (c.isAdmin && existing.creatorUserId === null);
-      if (!own) throw new ForbiddenError("Unauthorized: You can only edit your own exercises");
+      if (!own) throw new ForbiddenError("Możesz edytować tylko własne ćwiczenia");
       return "applied";
     }
     await exerciseService.createExercise(
@@ -289,9 +290,9 @@ const exerciseHandlers = {
 
   "exercise.update": async (op: OpOf<"exercise.update">, c: Ctx): Promise<Outcome> => {
     const head = await repo.findExerciseHead(op.id);
-    if (!head) throw new NotFoundError("Exercise not found");
+    if (!head) throw new NotFoundError("Nie znaleziono ćwiczenia");
     if (!c.isAdmin && head.creatorUserId !== c.userId) {
-      throw new ForbiddenError("Unauthorized: You can only edit your own exercises");
+      throw new ForbiddenError("Możesz edytować tylko własne ćwiczenia");
     }
     if (isSuperseded(c.at, head.updatedAt)) return "superseded";
     await exerciseService.updateExercise(
@@ -321,7 +322,7 @@ const planHandlers = {
   "plan.create": async (op: OpOf<"plan.create">, c: Ctx): Promise<Outcome> => {
     const existing = await repo.findPlanHead(op.id);
     if (existing) {
-      if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("You can only edit your own plans");
+      if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
       return "applied";
     }
     await planService.createPlan(
@@ -341,8 +342,8 @@ const planHandlers = {
 
   "plan.update": async (op: OpOf<"plan.update">, c: Ctx): Promise<Outcome> => {
     const head = await repo.findPlanHead(op.id);
-    if (!head) throw new NotFoundError("Plan not found");
-    if (!canModify(head, c.userId, c.isAdmin)) throw new ForbiddenError("You can only edit your own plans");
+    if (!head) throw new NotFoundError("Nie znaleziono planu");
+    if (!canModify(head, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
     if (isSuperseded(c.at, head.updatedAt)) return "superseded";
     await planService.updatePlan(
       op.id,
@@ -370,7 +371,7 @@ const planHandlers = {
   "plan.duplicate": async (op: OpOf<"plan.duplicate">, c: Ctx): Promise<Outcome> => {
     const existing = await repo.findPlanHead(op.id);
     if (existing) {
-      if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("You can only edit your own plans");
+      if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
       return "applied";
     }
     await planService.duplicatePlan(op.sourceId, c.userId, op.name, {

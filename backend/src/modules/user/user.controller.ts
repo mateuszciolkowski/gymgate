@@ -8,7 +8,7 @@ export const getUserById = async (req: AuthRequest, res: Response) => {
     const { id } = req.params;
 
     if (!id) {
-      throw new BadRequestError("User ID is required");
+      throw new BadRequestError("Brak identyfikatora użytkownika");
     }
 
     // Only the account owner or an administrator may fetch the user's data.

@@ -548,9 +548,9 @@
                   "{",
                   "pm.test(\"400\", () => pm.response.to.have.status(400));",
                   "const body = pm.response.json();",
-                  "pm.test(\"Validation failed: co najmniej jedna operacja\", () => {",
-                  "  pm.expect(body.error).to.equal(\"Validation failed\");",
-                  "  pm.expect(body.details[0].message).to.equal(\"At least one operation is required\");",
+                  "pm.test(\"Nieprawidłowe dane: co najmniej jedna operacja\", () => {",
+                  "  pm.expect(body.error).to.equal(\"Nieprawidłowe dane\");",
+                  "  pm.expect(body.details[0].message).to.equal(\"Wymagana jest co najmniej jedna operacja\");",
                   "});",
                   "}"
                 ]
@@ -618,7 +618,7 @@
                 "exec": [
                   "{",
                   "pm.test(\"400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"najwyżej 100 operacji\", () => pm.expect(pm.response.json().details[0].message).to.equal(\"At most 100 operations per request\"));",
+                  "pm.test(\"najwyżej 100 operacji\", () => pm.expect(pm.response.json().details[0].message).to.equal(\"Co najwyżej 100 operacji w jednym żądaniu\"));",
                   "}"
                 ]
               }

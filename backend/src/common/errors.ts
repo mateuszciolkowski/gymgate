@@ -69,5 +69,5 @@ export const sendError = (res: Response, error: unknown) => {
   console.error("Unhandled error:", error);
   return res
     .status(500)
-    .json({ success: false, error: "Internal server error" });
+    .json({ success: false, error: "Wewnętrzny błąd serwera" });
 };

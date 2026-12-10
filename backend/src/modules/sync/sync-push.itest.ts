@@ -318,8 +318,8 @@ describe("POST /api/sync/push", () => {
         ["rejected", "not_found"],
         ["rejected", "bad_request"],
       ]);
-      expect(r[0]!.error).toBe("Plan with this name already exists");
-      expect(r[1]!.error).toContain("Cannot make plan public: contains private exercises (Moje)");
+      expect(r[0]!.error).toBe("Plan o tej nazwie już istnieje");
+      expect(r[1]!.error).toContain("Nie można udostępnić planu: zawiera prywatne ćwiczenia (Moje)");
       expect(await prisma.workoutPlan.count()).toBe(1);
     });
 
@@ -532,7 +532,7 @@ describe("POST /api/sync/push", () => {
         ["rejected", "unknown_type"],
         ["rejected", "validation"],
       ]);
-      expect(r[3]!.error).toContain("Name must be at least 3 characters");
+      expect(r[3]!.error).toContain("Nazwa musi mieć co najmniej 3 znaki");
     });
 
     it("nie znaleziono: seria, pozycja, trening, ćwiczenie", async () => {
@@ -548,7 +548,7 @@ describe("POST /api/sync/push", () => {
         "Nie znaleziono serii",
         "Pozycja treningowa nie znaleziona",
         "Trening nie znaleziony",
-        "Exercise not found",
+        "Nie znaleziono ćwiczenia",
         "Pozycja treningowa nie znaleziona",
       ]);
     });
@@ -593,7 +593,7 @@ describe("POST /api/sync/push", () => {
       const w = workoutOps();
       w.create.workoutPlanId = privatePlan;
       const r = await pushOk(user, [w.create]);
-      expect(r[0]).toMatchObject({ status: "rejected", code: "not_found", error: "Plan not found" });
+      expect(r[0]).toMatchObject({ status: "rejected", code: "not_found", error: "Nie znaleziono planu" });
       expect(await prisma.workout.count()).toBe(0);
     });
 
