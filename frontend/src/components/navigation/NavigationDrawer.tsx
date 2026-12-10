@@ -346,7 +346,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         <div className="px-3 pb-3">
           <button
             onClick={handleLogout}
-            className="flex items-center gap-4 w-full text-left rounded-[14px] border-none cursor-pointer transition-all duration-150"
+            className="flex items-center gap-4 w-full text-left rounded-[12px] border-none cursor-pointer transition-all duration-150"
             style={{ padding: "15px 18px" }}
           >
             <span style={{ color: "var(--gg-error)" }}>

@@ -38,7 +38,7 @@ export function WorkoutTimerCard({
             </div>
             <div className="flex items-center gap-2 mt-2 text-[12px]" style={{ color: "var(--gg-text-sub)" }}>
               {workout.gymName && (
-                <span className="font-semibold px-2 py-0.5 rounded-md" style={{ background: "var(--gg-surface2)" }}>
+                <span className="font-semibold px-2 py-0.5 rounded-lg" style={{ background: "var(--gg-surface2)" }}>
                   {workout.gymName}
                 </span>
               )}

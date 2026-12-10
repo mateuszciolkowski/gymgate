@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
   },
   sort: { flexDirection: "row", padding: 2, borderRadius: 8 },
-  sortBtn: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 },
+  sortBtn: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
   sortText: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
   none: {
     fontFamily: fonts.dmSans[400],

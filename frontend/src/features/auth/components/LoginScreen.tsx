@@ -9,7 +9,7 @@ interface LoginScreenProps {
 const fieldStyle: React.CSSProperties = {
   width: "100%",
   padding: "13px 15px",
-  borderRadius: 14,
+  borderRadius: 12,
   fontSize: 15,
   color: "var(--gg-text)",
   background: "var(--gg-surface)",

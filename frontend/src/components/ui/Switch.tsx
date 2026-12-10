@@ -75,7 +75,7 @@ export const Switch = memo(function Switch({
 
   return (
     <div
-      className={`flex items-center justify-between rounded-[14px] px-4 py-3.5 transition-all duration-200 ${className}`}
+      className={`flex items-center justify-between rounded-[12px] px-4 py-3.5 transition-all duration-200 ${className}`}
       style={{
         background: getContainerBg(),
         border: getContainerBorder(),
@@ -84,7 +84,7 @@ export const Switch = memo(function Switch({
       <div className="flex items-center gap-3 min-w-0 pr-3">
         {icon && (
           <div
-            className="flex items-center justify-center flex-shrink-0 rounded-[10px]"
+            className="flex items-center justify-center flex-shrink-0 rounded-[12px]"
             style={{
               width: 36,
               height: 36,

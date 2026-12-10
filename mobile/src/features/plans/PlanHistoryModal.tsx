@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   scroll: { maxHeight: 460 },
   flex: { flex: 1 },
   note: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
-  card: { borderRadius: 14, borderWidth: 1, padding: 14, marginBottom: 10 },
+  card: { borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 10 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   version: { fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 22 },
   current: { fontFamily: fonts.dmSans[700], fontSize: 10, letterSpacing: 1 },

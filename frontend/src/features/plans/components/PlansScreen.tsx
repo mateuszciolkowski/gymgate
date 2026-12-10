@@ -76,7 +76,7 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
       style={{
         background: "var(--gg-surface)",
         border: "1.5px solid var(--gg-border-med)",
-        borderRadius: 18,
+        borderRadius: 16,
         padding: "18px 18px 14px",
         marginBottom: 12,
       }}
@@ -185,7 +185,7 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
         {canEdit && onEdit && (
           <button
             onClick={onEdit}
-            className="flex-1 min-w-0 text-[13px] font-bold rounded-[11px] border-none cursor-pointer whitespace-nowrap text-center"
+            className="flex-1 min-w-0 text-[13px] font-bold rounded-[12px] border-none cursor-pointer whitespace-nowrap text-center"
             style={{
               height: 38,
               padding: "0 8px",
@@ -203,7 +203,7 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
             onClick={handleDuplicate}
             disabled={duplicating}
             aria-label="Duplikuj do moich"
-            className="flex-1 min-w-0 text-[13px] font-bold rounded-[11px] border-none cursor-pointer whitespace-nowrap text-center"
+            className="flex-1 min-w-0 text-[13px] font-bold rounded-[12px] border-none cursor-pointer whitespace-nowrap text-center"
             style={{
               height: 38,
               padding: "0 8px",
@@ -219,7 +219,7 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
 
         <button
           onClick={onFavoriteToggle}
-          className="flex items-center justify-center rounded-[11px] border-none cursor-pointer shrink-0"
+          className="flex items-center justify-center rounded-[12px] border-none cursor-pointer shrink-0"
           style={{
             width: 38,
             height: 38,
@@ -237,7 +237,7 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
         {canEdit && (
           <button
             onClick={handleDelete}
-            className="flex items-center justify-center rounded-[11px] border-none cursor-pointer shrink-0"
+            className="flex items-center justify-center rounded-[12px] border-none cursor-pointer shrink-0"
             style={{
               width: 38,
               height: 38,
@@ -315,7 +315,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
       {/* Star hint */}
       <div
-        className="flex items-center gap-2 rounded-[13px] px-4 py-3 mb-4"
+        className="flex items-center gap-2 rounded-[12px] px-4 py-3 mb-4"
         style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
       >
         <span style={{ color: "var(--gg-a1)", fontSize: 16, flexShrink: 0 }}>★</span>
@@ -343,14 +343,14 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
       {/* Tabs */}
       <div
-        className="flex mb-4 p-1 rounded-[14px]"
+        className="flex mb-4 p-1 rounded-[12px]"
         style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
       >
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className="flex-1 text-[13px] font-bold rounded-[10px] border-none cursor-pointer transition-all"
+            className="flex-1 text-[13px] font-bold rounded-[12px] border-none cursor-pointer transition-all"
             style={{
               padding: "8px 0",
               background: activeTab === tab.id ? "var(--gg-surface)" : "transparent",
@@ -399,7 +399,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
             <button
               key={val}
               onClick={() => setSort(val)}
-              className="text-[12px] font-bold rounded-[9px] border-none cursor-pointer px-3 py-1.5"
+              className="text-[12px] font-bold rounded-[12px] border-none cursor-pointer px-3 py-1.5"
               style={{ background: sort === val ? "var(--gg-a1)" : "var(--gg-surface2)", color: sort === val ? "white" : "var(--gg-text-sub)", border: "1px solid var(--gg-border)" }}
             >
               {label}

@@ -67,7 +67,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
                 type="button"
                 aria-pressed={type === t.value}
                 onClick={() => setType(t.value)}
-                className="hit-44 flex-1 px-2.5 py-1.5 text-[12px] font-bold border-none cursor-pointer rounded-md transition-all"
+                className="hit-44 flex-1 px-2.5 py-1.5 text-[12px] font-bold border-none cursor-pointer rounded-lg transition-all"
                 style={{
                   background: type === t.value ? "var(--gg-a1)" : "transparent",
                   color: type === t.value ? "#fff" : "var(--gg-text-muted)",

@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   option: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 10 },
   optionName: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, paddingRight: 8 },
   optionText: { fontFamily: fonts.dmSans[400], fontSize: 13 },
-  badge: { fontFamily: fonts.dmSans[700], fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: "hidden" },
+  badge: { fontFamily: fonts.dmSans[700], fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
   planCount: { fontFamily: "Menlo", fontSize: 11 },
   buttons: { flexDirection: "row", gap: 12, paddingTop: 12 },
   flex: { flex: 1 },

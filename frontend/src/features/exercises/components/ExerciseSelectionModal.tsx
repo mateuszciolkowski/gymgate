@@ -82,7 +82,7 @@ export function ExerciseSelectionModal({
             </h2>
             <button
               onClick={handleClose}
-              className="flex items-center justify-center w-[32px] h-[32px] rounded-[10px] border-none cursor-pointer"
+              className="flex items-center justify-center w-[32px] h-[32px] rounded-[12px] border-none cursor-pointer"
               style={{ background: "var(--gg-surface2)" }}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -93,7 +93,7 @@ export function ExerciseSelectionModal({
           {onCreateNewExercise && (
             <button
               onClick={handleCreate}
-              className="w-full flex items-center justify-center gap-2 font-bold text-[14px] text-white rounded-[15px] border-none cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 font-bold text-[14px] text-white rounded-[12px] border-none cursor-pointer"
               style={{
                 padding: "13px",
                 background: "var(--gg-btn-bg)",

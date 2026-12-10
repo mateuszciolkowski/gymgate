@@ -211,7 +211,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
                         <span className="truncate">{plan.name}</span>
                         {plan.isFavorite && (
                           <span
-                            className="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider"
+                            className="shrink-0 px-1.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider"
                             style={{ background: "var(--gg-surface3)", color: "var(--gg-a1)" }}
                           >
                             ★ Ulubione

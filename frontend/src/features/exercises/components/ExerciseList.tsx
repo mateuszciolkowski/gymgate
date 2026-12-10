@@ -291,7 +291,7 @@ function ExerciseItem({ exercise, mode, stats, onSelect, onEdit, onDelete, perfo
           return (
             <span
               key={mg}
-              className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md"
+              className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-lg"
               style={{ color: "var(--gg-tag-text)", background: "var(--gg-tag-bg)" }}
             >
               {group?.label || mg}

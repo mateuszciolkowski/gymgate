@@ -153,7 +153,7 @@ export function TermsCheckbox({ checked, onChange, error, disabled }: { checked:
 
 const styles = StyleSheet.create({
   terms: { flexDirection: "row", alignItems: "center", gap: 10 },
-  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  box: { width: 22, height: 22, borderRadius: 8, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   termsText: { flex: 1, fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
   forgot: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5, textAlign: "right" },
   scroll: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 20 },

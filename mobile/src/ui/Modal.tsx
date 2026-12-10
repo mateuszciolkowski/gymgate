@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: 16,
   },
-  window: { width: "100%", borderRadius: 24, borderWidth: 1, padding: 20, overflow: "hidden" },
+  window: { width: "100%", borderRadius: 16, borderWidth: 1, padding: 20, overflow: "hidden" },
   header: {
     flexDirection: "row",
     alignItems: "center",

@@ -103,5 +103,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
   desc: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5, marginTop: 2 },
-  check: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" },
+  check: { width: 22, height: 22, borderRadius: 999, alignItems: "center", justifyContent: "center" },
 });

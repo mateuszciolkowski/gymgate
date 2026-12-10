@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    borderRadius: 13,
+    borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -447,8 +447,8 @@ const styles = StyleSheet.create({
   },
   hintText: { flex: 1, fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
   cta: { marginBottom: 16 },
-  tabs: { flexDirection: "row", padding: 4, borderRadius: 14, borderWidth: 1, marginBottom: 16 },
-  tab: { flex: 1, alignItems: "center", paddingVertical: 8, borderRadius: 10 },
+  tabs: { flexDirection: "row", padding: 4, borderRadius: 12, borderWidth: 1, marginBottom: 16 },
+  tab: { flex: 1, alignItems: "center", paddingVertical: 8, borderRadius: 12 },
   tabText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
   searchRow: { flexDirection: "row", gap: 8, marginBottom: 16 },
   search: {
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
   },
   sortText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   sorts: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 },
-  sortChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 9, borderWidth: 1 },
+  sortChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, borderWidth: 1 },
   empty: { alignItems: "center", paddingVertical: 48 },
   emptyTitle: {
     fontFamily: fonts.dmSans[500],
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
   },
   emptyHint: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
   card: {
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1.5,
     paddingTop: 18,
     paddingHorizontal: 18,
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
   start: { marginTop: 8 },
   actions: { flexDirection: "row", gap: 8, marginTop: 8 },
   small: {
-    borderRadius: 11,
+    borderRadius: 12,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",

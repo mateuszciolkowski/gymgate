@@ -123,7 +123,7 @@ export function Switch({
 }
 
 const styles = StyleSheet.create({
-  track: { width: 48, height: 28, borderRadius: 14, padding: 2 },
+  track: { width: 48, height: 28, borderRadius: 999, padding: 2 },
   knob: {
     width: 24,
     height: 24,
@@ -135,13 +135,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    borderRadius: 14,
+    borderRadius: 12,
     borderWidth: 1.5,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
   left: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingRight: 12 },
-  icon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  icon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   texts: { flex: 1 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21, flexShrink: 1 },

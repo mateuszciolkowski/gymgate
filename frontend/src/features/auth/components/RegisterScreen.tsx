@@ -16,7 +16,7 @@ interface RegisterScreenProps {
 const fieldStyle: React.CSSProperties = {
   width: "100%",
   padding: "13px 15px",
-  borderRadius: 14,
+  borderRadius: 12,
   fontSize: 15,
   color: "var(--gg-text)",
   background: "var(--gg-surface)",
@@ -207,7 +207,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
                 onChange={(e) => setTermsAccepted(e.target.checked)}
                 required
                 disabled={loading}
-                className="peer absolute inset-0 m-0 appearance-none rounded-md border cursor-pointer transition-colors border-[var(--gg-border-med)] bg-[var(--gg-surface)] checked:border-[var(--gg-btn-bg)] checked:bg-[var(--gg-btn-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gg-a2)] disabled:opacity-50"
+                className="peer absolute inset-0 m-0 appearance-none rounded-lg border cursor-pointer transition-colors border-[var(--gg-border-med)] bg-[var(--gg-surface)] checked:border-[var(--gg-btn-bg)] checked:bg-[var(--gg-btn-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gg-a2)] disabled:opacity-50"
               />
               <svg
                 viewBox="0 0 24 24"

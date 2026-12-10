@@ -44,7 +44,7 @@ function SortableExerciseRow({ item, onRemove }: SortableExerciseRowProps) {
     opacity: isDragging ? 0.4 : 1,
     background: "var(--gg-surface2)",
     border: "1px solid var(--gg-border)",
-    borderRadius: 14,
+    borderRadius: 12,
     padding: "12px 14px",
     marginBottom: 8,
     display: "flex",
@@ -339,7 +339,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         {items.length < MAX_PLAN_EXERCISES && (
           <button
             onClick={() => setShowExerciseModal(true)}
-            className="w-full flex items-center justify-center gap-2 text-[14px] font-medium rounded-[14px] border-none cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 text-[14px] font-medium rounded-[12px] border-none cursor-pointer"
             style={{
               padding: "13px 0",
               background: "transparent",

@@ -85,5 +85,5 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.dmSans[600], fontSize: 14 },
   meta: { fontFamily: fonts.dmSans[400], fontSize: 12, marginTop: 2 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { fontFamily: fonts.dmSans[600], fontSize: 12, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, overflow: "hidden" },
+  chip: { fontFamily: fonts.dmSans[600], fontSize: 12, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, overflow: "hidden" },
 });
