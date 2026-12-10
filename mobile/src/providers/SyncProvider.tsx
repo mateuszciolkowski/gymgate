@@ -1,6 +1,8 @@
 import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Image } from "expo-image";
 import { AppState } from "react-native";
+import { createPhotoPrefetcher } from "@/features/workouts/photoPrefetch";
 import { makeClock } from "@/sync/clock";
 import { createSyncEngine, type SyncEngine, type SyncEngineState, type SyncEventSource, type SyncReason } from "@/sync";
 import { useDbOptional } from "./DbProvider";
@@ -14,6 +16,8 @@ const networkBack: SyncEventSource = (trigger) => NetInfo.addEventListener((s) =
 
 const IDLE: SyncEngineState = { status: "idle", pending: 0, lastSuccessAt: null, openIssues: 0, lastError: null };
 const noSubscribe = () => () => undefined;
+/** Photos of favourite plans and the active workout go to the disk cache after each sync, for offline use (#143). */
+const prefetchPhotos = createPhotoPrefetcher((urls) => Image.prefetch(urls, "disk"));
 
 interface SyncContextValue {
   engine: SyncEngine | null;
@@ -64,6 +68,13 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const state = useSyncExternalStore(engine?.subscribe ?? noSubscribe, engine?.getState ?? (() => IDLE));
   // A pull may have changed the profile row (name edited in the PWA, confirmed new e-mail): show it without a restart.
   useEffect(() => session.reloadUser(), [session, state.lastSuccessAt]);
+  useEffect(() => {
+    if (db && state.lastSuccessAt) void prefetchPhotos(db).catch((e) => console.warn("photo prefetch failed:", e));
+  }, [db, state.lastSuccessAt]);
+  // The server answered: send the feedback reports written offline (#144).
+  useEffect(() => {
+    if (state.status === "idle" && state.lastSuccessAt) void session.flushFeedback().catch((e) => console.warn("feedback flush failed:", e));
+  }, [session, state.status, state.lastSuccessAt]);
   const offline = net.isConnected === false || state.status === "offline";
   const value = useMemo(() => ({ engine, state, offline }), [engine, state, offline]);
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;

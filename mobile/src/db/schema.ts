@@ -135,6 +135,19 @@ export const outbox = sqliteTable(
   (t) => [index("outbox_entity_idx").on(t.entity, t.entityId)],
 );
 
+/**
+ * Feedback reports ("Zgłoś uwagę") written while the server could not be reached (#144); sent after the next
+ * successful sync. Not a synced table: the server only receives them through POST /api/feedback.
+ */
+export const feedbackQueue = sqliteTable("feedback_queue", {
+  id: text("id").primaryKey(),
+  /** The POST /api/feedback body as JSON. */
+  payload: text("payload").notNull(),
+  createdAt: text("created_at").notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+});
+
 /** Single row (id = 1). */
 export const syncState = sqliteTable("sync_state", {
   id: integer("id").primaryKey(),

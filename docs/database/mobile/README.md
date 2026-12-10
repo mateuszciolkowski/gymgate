@@ -21,6 +21,7 @@ The native app is offline-first: screens read and write a local SQLite database 
 | [`outbox`](outbox.md) | local changes waiting to be pushed |
 | [`sync_state`](sync_state.md) | cursor and clock of the sync engine |
 | [`sync_issues`](sync_issues.md) | operations the server rejected |
+| [`feedback_queue`](feedback_queue.md) | feedback reports waiting for a connection |
 
 ---
 
@@ -49,3 +50,4 @@ Aplikacja natywna działa offline-first: ekrany czytają i zapisują lokalną ba
 | [`outbox`](outbox.md) | lokalne zmiany czekające na wysłanie |
 | [`sync_state`](sync_state.md) | kursor i zegar silnika synchronizacji |
 | [`sync_issues`](sync_issues.md) | operacje odrzucone przez serwer |
+| [`feedback_queue`](feedback_queue.md) | zgłoszenia czekające na połączenie |

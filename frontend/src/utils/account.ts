@@ -25,6 +25,24 @@ export function clearEmailLinkToken(): void {
   window.history.replaceState(null, "", window.location.pathname);
 }
 
+/** No answer from the server (offline, timeout): the request may be retried later. */
+export class OfflineError extends Error {
+  constructor() {
+    super("Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.");
+    this.name = "OfflineError";
+  }
+}
+
+/** The server answered with an error; `status` is its HTTP status. */
+export class ApiResponseError extends Error {
+  readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiResponseError";
+    this.status = status;
+  }
+}
+
 /**
  * Calls an `/api/auth` endpoint and returns `data`, or throws an Error whose
  * message is ready to show (the API's Polish text when there is one).
@@ -55,19 +73,18 @@ export async function apiRequest<T = null>(
   } catch (error) {
     // Network failures and timeouts are TypeErrors; anything else (the
     // "session expired" error of authFetch) already carries its message.
-    if (error instanceof TypeError) {
-      throw new Error("Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.");
-    }
+    if (error instanceof TypeError) throw new OfflineError();
     throw error;
   }
 
   const result = await response.json().catch(() => null);
   if (!response.ok || !result?.success) {
-    throw new Error(
+    throw new ApiResponseError(
       // Field validation errors carry the readable text in `details`.
       result?.details?.[0]?.message ||
         result?.error ||
         "Serwer jest chwilowo niedostępny. Spróbuj ponownie za chwilę.",
+      response.status,
     );
   }
   return result.data as T;

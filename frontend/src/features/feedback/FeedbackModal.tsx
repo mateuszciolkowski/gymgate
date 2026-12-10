@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal } from "@/components/ui";
-import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, sendFeedback, type FeedbackType } from "./feedbackApi";
+import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, QUEUED_FEEDBACK, sendFeedback, type FeedbackType } from "./feedbackApi";
 
 interface FeedbackModalProps {
   isOpen: boolean;
@@ -9,19 +9,22 @@ interface FeedbackModalProps {
   screen: string;
 }
 
-/** "Zgłoś uwagę": type + message, sent as a public GitHub issue. A failed send keeps the text. */
+/**
+ * "Zgłoś uwagę": type + message, sent as a public GitHub issue. Offline the report is queued and sent later (#144);
+ * any other failure keeps the text.
+ */
 export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
   const [type, setType] = useState<FeedbackType>("BUG");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<"sent" | "queued" | null>(null);
 
   const close = () => {
     if (sent) {
       setMessage("");
       setType("BUG");
-      setSent(false);
+      setSent(null);
     }
     setError(null);
     onClose();
@@ -36,8 +39,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
     setSending(true);
     setError(null);
     try {
-      await sendFeedback(type, message.trim(), screen);
-      setSent(true);
+      setSent(await sendFeedback(type, message.trim(), screen));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Nie udało się wysłać uwagi.");
     } finally {
@@ -50,7 +52,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
       {sent ? (
         <div className="flex flex-col gap-4">
           <p className="text-[14px]" style={{ color: "var(--gg-text)" }}>
-            Dziękujemy! Zgłoszenie zostało wysłane.
+            {sent === "queued" ? QUEUED_FEEDBACK : "Dziękujemy! Zgłoszenie zostało wysłane."}
           </p>
           <Button type="button" onClick={close} fullWidth>
             Zamknij
