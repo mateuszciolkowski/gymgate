@@ -1,4 +1,7 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -19,6 +22,9 @@ export function Modal({
   maxWidth = "md",
   showCloseButton = true,
 }: ModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -29,6 +35,38 @@ export function Modal({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
+
+  // Focus moves into the dialog on open and returns to the trigger on close;
+  // Tab is kept inside the dialog while it is open.
+  useEffect(() => {
+    if (!isOpen) return;
+    const trigger = document.activeElement as HTMLElement | null;
+    const panel = panelRef.current;
+    panel?.focus({ preventScroll: true });
+    const handleTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !panel) return;
+      const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (items.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === panel)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", handleTab);
+    return () => {
+      document.removeEventListener("keydown", handleTab);
+      if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -48,7 +86,12 @@ export function Modal({
       }}
     >
       <div
-        className={`w-full ${maxWidthClass} rounded-3xl p-5 sm:p-6 shadow-2xl transition-all animate-scaleUp overflow-hidden`}
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        tabIndex={-1}
+        className={`outline-none w-full ${maxWidthClass} rounded-3xl p-5 sm:p-6 shadow-2xl transition-all animate-scaleUp overflow-hidden`}
         style={{
           background: "var(--gg-surface)",
           border: "1px solid var(--gg-border)",
@@ -58,11 +101,11 @@ export function Modal({
           <div className="flex items-center justify-between gap-3 mb-5">
             <div className="min-w-0">
               {typeof title === "string" ? (
-                <h3 className="font-barlow font-bold text-[20px] m-0 truncate" style={{ color: "var(--gg-text)" }}>
+                <h3 id={titleId} className="font-barlow font-bold text-[20px] m-0 truncate" style={{ color: "var(--gg-text)" }}>
                   {title}
                 </h3>
               ) : (
-                title
+                <div id={titleId}>{title}</div>
               )}
               {subtitle && (
                 <p className="text-[12px] m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>

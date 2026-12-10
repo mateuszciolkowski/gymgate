@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useData } from "@/contexts/data";
+import { Modal } from "@/components/ui";
 
 interface WorkoutFormModalProps {
   onClose: () => void;
@@ -84,37 +85,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
   });
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
-      style={{ background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)" }}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div
-        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-6 pb-8 sm:p-6"
-        style={{
-          background: "var(--gg-surface)",
-          border: "1px solid var(--gg-border-med)",
-          boxShadow: "var(--gg-shadow-elevated)",
-        }}
-      >
-        {/* Handle for mobile */}
-        <div
-          className="mx-auto mb-5 sm:hidden"
-          style={{ width: 36, height: 4, borderRadius: 2, background: "var(--gg-surface3)" }}
-        />
-
-        <div className="mb-5">
-          <h2
-            className="font-barlow font-extrabold text-[22px] tracking-tight mb-1"
-            style={{ color: "var(--gg-text)" }}
-          >
-            Nowy trening
-          </h2>
-          <p className="text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>
-            Wypełnij szczegóły i przejdź do sesji
-          </p>
-        </div>
-
+    <Modal isOpen onClose={onClose} title="Nowy trening" subtitle="Wypełnij szczegóły i przejdź do sesji">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "var(--gg-text-sub)" }}>
@@ -304,7 +275,6 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }

@@ -122,7 +122,11 @@ export function Drawer({
           </Animated.View>
 
           <Animated.View
-            accessibilityViewIsModal
+            testID="drawer-panel"
+            accessibilityViewIsModal={isOpen}
+            // A closed drawer sits off screen: hide it from VoiceOver / TalkBack.
+            accessibilityElementsHidden={!isOpen}
+            importantForAccessibility={isOpen ? "yes" : "no-hide-descendants"}
             style={[
               styles.panel,
               {

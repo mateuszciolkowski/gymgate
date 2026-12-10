@@ -211,3 +211,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Potrząśnięcie otwiera „Zgłoś uwagę” (#145)
 
 **D-35 (2026-12-10) Potrząśnięcie w PWA tylko tam, gdzie czujnik nie wymaga zgody.** Apka reaguje zawsze (iOS i Android). PWA nasłuchuje `devicemotion` tylko, gdy przeglądarka nie wymaga `DeviceMotionEvent.requestPermission` (Android Chrome); na iOS Safari i desktopie nic się nie dzieje i nie pojawia się żadne pytanie o zgodę. Powód: dodatkowy monit o zgodę psułby spokojne uruchamianie PWA, a komputer nie ma czujnika. Skutek: na iPhonie funkcja działa tylko w apce. Wykrywanie (`shake.ts`) jest wspólne, z fixture `shared/parity/shake.json`. Apka dodaje natywny moduł `expo-sensors` (wymaga nowego buildu deweloperskiego).
+
+## Dostępność (#175)
+
+**D-36 (2026-12-10) Esc i zarządzanie fokusem tylko w PWA.** Esc zamykający okna, przeniesienie fokusu do okna i powrót na wyzwalacz dotyczą klawiatury i przeglądarki; w apce odpowiednikiem jest przycisk „wstecz”/gest systemu i czytnik ekranu (`accessibilityViewIsModal` zostaje). Wspólne są: ukrycie zamkniętej szuflady przed technologią asystującą i poprawione kolory `textMuted` (≥ 4,5:1).
