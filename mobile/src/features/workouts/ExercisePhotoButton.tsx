@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Image } from "expo-image";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { API_BASE } from "@/api/config";
+import { resolvePhotoUrl } from "@/domain/photoCache";
 import { sortPhotosByStage } from "@/domain/photoOrder";
 import type { WorkoutItem } from "@/domain/types";
 import { fonts, useTheme } from "@/theme";
@@ -14,9 +15,6 @@ const STAGE_LABELS: Record<string, string> = {
   MIDDLE: "Pozycja pośrednia",
   END: "Pozycja końcowa",
 };
-
-const resolveUrl = (url: string): string =>
-  /^https?:\/\//.test(url) ? url : `${API_BASE}/uploads/${url.replace(/^\/?uploads\//, "")}`;
 
 /** "Pokaż zdjęcie" button of the exercise card plus its photo modal (PWA ExercisePhotoButton). Renders nothing without photos. */
 export function ExercisePhotoButton({
@@ -52,7 +50,7 @@ export function ExercisePhotoButton({
                 </Text>
               ) : null}
               <Image
-                source={{ uri: resolveUrl(p.photoUrl) }}
+                source={{ uri: resolvePhotoUrl(p.photoUrl, API_BASE) }}
                 cachePolicy="disk"
                 accessibilityLabel={STAGE_LABELS[p.photoStage] ?? p.photoStage}
                 contentFit="contain"

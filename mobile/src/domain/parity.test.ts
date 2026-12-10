@@ -7,6 +7,7 @@ import { join } from "path";
 import { CHART_RANGES, dateLabelFormat, filterByRange, niceTicks, timeTicks } from "./chartScale";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { planChecklist } from "./planNext";
+import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
 import { sortPhotosByStage } from "./photoOrder";
 import { computePreviousSets } from "./previousSets";
 import { parseProgressionSettings, suggestNextSet } from "./progression";
@@ -82,6 +83,14 @@ describe("shared parity fixtures", () => {
     const r = f.filterByRange;
     for (const range of CHART_RANGES.map((x) => x.key)) {
       expect([range, filterByRange<{ workoutId: string; workoutDate: string }>(r.points, range, Date.parse(r.now)).map((p) => p.workoutId)]).toEqual([range, r.expected[range]]);
+    }
+  });
+  it("photoCache", () => {
+    const f = fixture("photoCache");
+    for (const r of f.resolve) expect([r.photoUrl, resolvePhotoUrl(r.photoUrl, f.apiBase)]).toEqual([r.photoUrl, r.expected]);
+    for (const c of f.cases) {
+      const urls = photoUrlsToCache({ plans: c.plans, activeExerciseIds: c.activeExerciseIds, exercises: f.exercises }, f.apiBase);
+      expect([c.name, urls]).toEqual([c.name, c.expected]);
     }
   });
 });

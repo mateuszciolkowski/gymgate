@@ -1,6 +1,6 @@
 import { HttpError, NetworkError, ReauthRequiredError } from "../api/errors";
 import { createWorkout, getProfile } from "../db/repositories";
-import { profile } from "../db/schema";
+import { feedbackQueue, profile } from "../db/schema";
 import { openNodeDb, testCtx } from "../db/testing";
 import type { Db } from "../db/types";
 import { createSession, PendingChangesError, type KeyValueStore } from "./session";
@@ -44,6 +44,36 @@ describe("session", () => {
     const call = calls.find((c) => c.url === "/api/feedback")!;
     expect(call.body).toEqual(input);
     expect(call.auth).toBe("Bearer acc1");
+  });
+
+  it("queues a report sent with no connection and sends it on flush (#144)", async () => {
+    let online = false;
+    const { session, calls, dbs } = setup((url) => {
+      if (url.endsWith("/login")) return json(200, auth("u1"));
+      if (!online) throw new TypeError("Network request failed");
+      return json(201, { success: true, data: null });
+    });
+    await session.login("a", "b");
+    const input = { type: "BUG", message: "Offline", context: { client: "app", screen: "trainings" } };
+    expect(await session.sendFeedback(input)).toBe("queued");
+    expect(dbs.get("u1")!.select().from(feedbackQueue).all()).toHaveLength(1);
+
+    expect(await session.flushFeedback()).toBe(0); // still offline: kept
+    expect(dbs.get("u1")!.select().from(feedbackQueue).get()?.attempts).toBe(1);
+
+    online = true;
+    expect(await session.flushFeedback()).toBe(1);
+    expect(dbs.get("u1")!.select().from(feedbackQueue).all()).toHaveLength(0);
+    expect(calls.filter((c) => c.url === "/api/feedback").at(-1)!.body).toEqual(input);
+  });
+
+  it("does not queue a report the server answered: the error goes to the form (#144)", async () => {
+    const { session, dbs } = setup((url) =>
+      url.endsWith("/login") ? json(200, auth("u1")) : json(429, { success: false, error: "Zbyt wiele zgłoszeń. Spróbuj ponownie później." }),
+    );
+    await session.login("a", "b");
+    await expect(session.sendFeedback({ type: "BUG", message: "Za dużo", context: { client: "app" } })).rejects.toBeInstanceOf(HttpError);
+    expect(dbs.get("u1")!.select().from(feedbackQueue).all()).toHaveLength(0);
   });
 
   it("login stores tokens, opens the account database and keeps one stable deviceId", async () => {

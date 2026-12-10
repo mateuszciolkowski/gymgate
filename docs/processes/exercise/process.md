@@ -52,6 +52,8 @@ exercises, which only their author sees.
    it takes with it.
 6. **Photos.** Some exercises have photos of the movement (start, middle, end). A photo button
    on the exercise shows them in that order. Users do not add photos in either client.
+   Photos of the exercises in favourite plans and in the active workout are downloaded ahead
+   of time, so they also show offline (#143).
 
 The app does steps 3–5 on the phone at once, offline too; the change reaches the server at the
 next sync, and the other client sees it on its next load.
@@ -141,6 +143,13 @@ returns them in that order (`backend/src/common/photoOrder.ts`). The files are s
 script, outside both clients. `POST /api/exercises` also accepts `photos`, from any user, but
 neither client sends them (see open questions).
 
+Offline copies (#143): the app downloads the photos of the favourite plans' and the active
+workout's exercises into expo-image's disk cache after each sync
+(`mobile/src/features/workouts/photoPrefetch.ts`); the PWA puts them into the `exercise-photos`
+Cache Storage that its service worker serves images from first
+(`frontend/src/utils/photoPrefetch.ts`, `vite.config.ts`). Which URLs: the shared fixture
+`shared/parity/photoCache.json`.
+
 ## Side effects
 
 - **Sync log:** a trigger on the exercise table and on the photo table writes a change to
@@ -198,6 +207,8 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    planów zabiera ze sobą.
 6. **Zdjęcia.** Część ćwiczeń ma zdjęcia ruchu (start, środek, koniec). Przycisk zdjęcia przy
    ćwiczeniu pokazuje je w tej kolejności. Użytkownicy nie dodają zdjęć w żadnym kliencie.
+   Zdjęcia ćwiczeń z ulubionych planów i z aktywnego treningu są pobierane z wyprzedzeniem,
+   więc widać je także offline (#143).
 
 Aplikacja robi kroki 3–5 od razu na telefonie, także offline; zmiana trafia na serwer przy
 najbliższej synchronizacji, a drugi klient widzi ją przy następnym wczytaniu.
@@ -286,6 +297,13 @@ zwraca je w tej kolejności (`backend/src/common/photoOrder.ts`). Pliki są serw
 `/uploads/`. Właściciel dodaje zdjęcia do ćwiczeń globalnych bezpośrednio w bazie skryptem, poza
 oboma klientami. `POST /api/exercises` przyjmuje też `photos`, od każdego użytkownika, ale
 żaden klient ich nie wysyła (zobacz otwarte pytania).
+
+Kopie offline (#143): aplikacja po każdej synchronizacji pobiera zdjęcia ćwiczeń z ulubionych
+planów i z aktywnego treningu do pamięci dyskowej expo-image
+(`mobile/src/features/workouts/photoPrefetch.ts`); PWA wkłada je do Cache Storage
+`exercise-photos`, z którego jej service worker najpierw serwuje obrazy
+(`frontend/src/utils/photoPrefetch.ts`, `vite.config.ts`). Które adresy: wspólny fixture
+`shared/parity/photoCache.json`.
 
 ## Skutki uboczne
 

@@ -21,7 +21,11 @@ const TYPES: Array<{ value: FeedbackType; label: string }> = [
 const MAX_LENGTH = 2000;
 export const SHORT_FEEDBACK = "Opisz uwagę (co najmniej 3 znaki)";
 
-/** "Zgłoś uwagę" (PWA FeedbackModal): online only, sent as a public GitHub issue. A failed send keeps the text. */
+/**
+ * "Zgłoś uwagę" (PWA FeedbackModal): sent as a public GitHub issue. Offline, `send` keeps the report and resolves
+ * "queued": it goes out after the next sync (#144). Any other failure keeps the text in the form.
+ */
+export const QUEUED_FEEDBACK = "Brak połączenia. Zgłoszenie zostało zapisane i wyślemy je automatycznie, gdy wrócisz online.";
 export function FeedbackModal({
   screen,
   send,
@@ -29,7 +33,7 @@ export function FeedbackModal({
 }: {
   /** Tab the drawer was opened from. */
   screen: string;
-  send: (input: FeedbackInput) => Promise<unknown>;
+  send: (input: FeedbackInput) => Promise<"sent" | "queued">;
   onClose: () => void;
 }) {
   const { theme } = useTheme();
@@ -38,7 +42,7 @@ export function FeedbackModal({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<"sent" | "queued" | null>(null);
 
   const submit = async () => {
     const text = message.trim();
@@ -46,7 +50,7 @@ export function FeedbackModal({
     setBusy(true);
     setError("");
     try {
-      await send({
+      const result = await send({
         type,
         message: text,
         context: {
@@ -56,7 +60,7 @@ export function FeedbackModal({
           screen,
         },
       });
-      setDone(true);
+      setDone(result);
     } catch (e) {
       setError(authErrorMessage(e, SERVER_TEXT));
     } finally {
@@ -69,7 +73,7 @@ export function FeedbackModal({
       {done ? (
         <View style={styles.form}>
           <Text testID="feedback-done" style={[styles.text, { color: c.textSub }]}>
-            Dziękujemy! Zgłoszenie zostało wysłane.
+            {done === "queued" ? QUEUED_FEEDBACK : "Dziękujemy! Zgłoszenie zostało wysłane."}
           </Text>
           <Button variant="secondary" onPress={onClose} testID="feedback-close">
             Zamknij

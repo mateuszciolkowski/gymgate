@@ -22,10 +22,12 @@ import {
   ExercisesScreen,
   AddExerciseScreen,
   EditExerciseScreen,
+  useOfflinePhotos,
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen } from "@/features/stats";
 import { PlansScreen, PlanFormScreen, appendExercise, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen } from "@/features/menu";
+import { useFeedbackQueue } from "@/features/feedback";
 import { SyncFailureBanner } from "./SyncFailureBanner";
 import { ConnectionStatusBanner } from "./ConnectionStatusBanner";
 import { UpdateBanner } from "./UpdateBanner";
@@ -61,7 +63,17 @@ export function AuthenticatedApp({
     dismissSyncFailures,
     syncNow,
     isOnline,
+    plans,
+    exercises,
+    lastSync,
   } = useData();
+  useFeedbackQueue(isOnline, lastSync);
+  useOfflinePhotos({
+    plans,
+    exercises,
+    activeWorkout: (activeWorkoutId && getWorkout(activeWorkoutId)) || null,
+    isOnline,
+  });
 
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
   const [editingPlan, setEditingPlan] = useState<WorkoutPlan | null>(null);

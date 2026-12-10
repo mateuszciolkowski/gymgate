@@ -187,7 +187,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [x] I22 Nowe ćwiczenie: działa offline i jest od razu używalne w treningu i planie — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [x] I23 Edycja ćwiczenia: pola wypełnione, walidacja, „Zapisz zmiany” — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [~] I24 Zdjęcie ćwiczenia: modal z tytułem, etykiety etapów przy wielu zdjęciach — brak zdjęć w danych testowych
-- [~] I25 Zdjęcia dostępne offline po pierwszym pobraniu — pamięć dyskowa expo-image, niesprawdzone
+- [~] I25 Zdjęcia dostępne offline po pierwszym pobraniu — pamięć dyskowa expo-image, niesprawdzone; od #143 zdjęcia ulubionych planów i aktywnego treningu są pobierane z wyprzedzeniem w obu klientach (apka: po synchronizacji, PWA: Cache Storage + service worker) — testy jednostkowe i fixture `photoCache.json`, offline na urządzeniu niesprawdzone
 - [~] I26 Admin: przełącznik „Globalne ćwiczenie” ze znaczkiem — test komponentu; brak konta admina na symulatorze
 - [x] I27 Admin: edycja i usuwanie cudzych i globalnych ćwiczeń — test jednostkowy/komponentu
 
@@ -312,7 +312,8 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 
 - [~] Q1 Pozycja „Zgłoś uwagę” w menu bocznym otwiera formularz (typ, treść, informacja o publicznym zgłoszeniu) — testy komponentu formularza w obu klientach; pozycja w szufladzie niewidziana na urządzeniu
 - [x] Q2 Wysłanie tworzy issue z etykietami `feedback` + typ, z klientem, wersją, systemem, ekranem i anonimowym ID — testy jednostkowe backendu
-- [x] Q3 Błąd serwera lub brak sieci pokazuje komunikat i zostawia wpisany tekst — testy komponentu w obu klientach
+- [x] Q3 Błąd serwera pokazuje komunikat i zostawia wpisany tekst — testy komponentu w obu klientach
+- [~] Q4 Zgłoszenie bez sieci trafia do kolejki (apka: tabela `feedback_queue`, PWA: IndexedDB) i wysyła się samo po powrocie sieci; 400 usuwa je, 429/5xx zostawiają (#144) — testy jednostkowe w obu klientach; na urządzeniu niesprawdzone
 
 ## R. Sugestie progresu (#125, ADR 011)
 

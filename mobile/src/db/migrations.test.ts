@@ -15,6 +15,7 @@ describe("migrations", () => {
       [
         "__drizzle_migrations",
         "exercises",
+        "feedback_queue",
         "outbox",
         "pending_notes",
         "plan_items",

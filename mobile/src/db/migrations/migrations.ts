@@ -38,5 +38,12 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1796404683774,
     "hash": "0001_bored_captain_britain"
+  },
+  {
+    "sql": [
+      "CREATE TABLE `feedback_queue` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`payload` text NOT NULL,\n\t`created_at` text NOT NULL,\n\t`attempts` integer DEFAULT 0 NOT NULL,\n\t`last_error` text\n);"
+    ],
+    "folderMillis": 1796907804678,
+    "hash": "0002_round_the_order"
   }
 ];
