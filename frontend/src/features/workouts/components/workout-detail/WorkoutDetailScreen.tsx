@@ -15,7 +15,7 @@ import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
 import { computeWorkoutSummary, type WorkoutSummary } from "@/utils/workoutSummary";
 import { useWorkoutTimer } from "./useWorkoutTimer";
 import { useWorkoutPlan } from "./useWorkoutPlan";
-import { useWorkoutSetActions } from "./useWorkoutSetActions";
+import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
 import { UndoToast } from "./UndoToast";
 
 interface WorkoutDetailScreenProps {
@@ -70,7 +70,7 @@ export function WorkoutDetailScreen({
     handleDeleteSet,
     handleUpdateSet,
     handleDeleteExercise,
-  } = useWorkoutSetActions({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise });
+  } = useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise });
 
   const handleAddExercise = useCallback(
     (exerciseId: string) => {

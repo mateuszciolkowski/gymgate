@@ -13,7 +13,7 @@ interface Params {
 }
 
 /** Set and exercise handlers of the workout screen; a vanished workout sends the user back. */
-export function useWorkoutSetActions({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise }: Params) {
+export function useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise }: Params) {
   const handleAddSet = useCallback(
     async (itemId: string, data: { weight: number; repetitions: number }) => {
       const targetItem = workoutRef.current?.items.find((i) => i.id === itemId);
