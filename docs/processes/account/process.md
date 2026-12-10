@@ -112,7 +112,7 @@ użytkownika".
 ## Rules
 
 Every answer is `{ success, data }` or `{ success: false, error }`. A body that fails its schema
-is `400` with `error` "Validation failed" and the field messages in `details`.
+is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
 
 ### Sign up and sign in
 
@@ -320,7 +320,7 @@ tego użytkownika”.
 ## Reguły
 
 Każda odpowiedź to `{ success, data }` albo `{ success: false, error }`. Treść niezgodna ze
-schematem daje `400` z `error` „Validation failed” i komunikatami pól w `details`.
+schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `details`.
 
 ### Rejestracja i logowanie
 

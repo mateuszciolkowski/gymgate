@@ -100,8 +100,8 @@ The envelope is checked first; one bad operation never fails the whole request.
 | HTTP | Error | When |
 |---|---|---|
 | 401 | `Nieprawidłowy lub wygasły token` | no or bad token |
-| 400 | `Validation failed`, `At least one operation is required` | `ops` is empty |
-| 400 | `Validation failed`, `At most 100 operations per request` | more than 100 operations |
+| 400 | `Nieprawidłowe dane`, `Wymagana jest co najmniej jedna operacja` | `ops` is empty |
+| 400 | `Nieprawidłowe dane`, `Co najwyżej 100 operacji w jednym żądaniu` | more than 100 operations |
 | 429 | `Zbyt wiele żądań synchronizacji. Spróbuj ponownie za chwilę.` | more than 60 pushes per minute per user |
 
 Then every operation, in order, in its own transaction that starts by locking the user row:
@@ -162,7 +162,7 @@ and `serverTime`; snapshot pages also have `snapshotToken`.
 |---|---|---|
 | 400 | `Nieprawidłowy kursor` | `cursor` is not `v1.<txid>.<seq>.<issuedAtMs>` |
 | 400 | `Nieprawidłowy token pobierania` | `snapshotToken` cannot be decoded |
-| 400 | `Validation failed`, `Podaj cursor albo snapshotToken, nie oba` | both are sent |
+| 400 | `Nieprawidłowe dane`, `Podaj cursor albo snapshotToken, nie oba` | both are sent |
 | 429 | `Zbyt wiele żądań synchronizacji. Spróbuj ponownie za chwilę.` | more than 60 pulls per minute per user |
 
 ### What the app does with the results (`mobile/src/sync/`)
@@ -296,8 +296,8 @@ Najpierw sprawdzana jest koperta; jedna zła operacja nigdy nie psuje całego ż
 | HTTP | Błąd | Kiedy |
 |---|---|---|
 | 401 | `Nieprawidłowy lub wygasły token` | brak albo zły token |
-| 400 | `Validation failed`, `At least one operation is required` | `ops` jest puste |
-| 400 | `Validation failed`, `At most 100 operations per request` | więcej niż 100 operacji |
+| 400 | `Nieprawidłowe dane`, `Wymagana jest co najmniej jedna operacja` | `ops` jest puste |
+| 400 | `Nieprawidłowe dane`, `Co najwyżej 100 operacji w jednym żądaniu` | więcej niż 100 operacji |
 | 429 | `Zbyt wiele żądań synchronizacji. Spróbuj ponownie za chwilę.` | więcej niż 60 pushy na minutę na użytkownika |
 
 Potem każda operacja, po kolei, we własnej transakcji, która zaczyna się od blokady wiersza
@@ -359,7 +359,7 @@ Zapytanie: nic (pełna kopia, strona 1), `snapshotToken` (następna strona kopii
 |---|---|---|
 | 400 | `Nieprawidłowy kursor` | `cursor` nie ma postaci `v1.<txid>.<seq>.<issuedAtMs>` |
 | 400 | `Nieprawidłowy token pobierania` | `snapshotToken` nie daje się odczytać |
-| 400 | `Validation failed`, `Podaj cursor albo snapshotToken, nie oba` | wysłano oba |
+| 400 | `Nieprawidłowe dane`, `Podaj cursor albo snapshotToken, nie oba` | wysłano oba |
 | 429 | `Zbyt wiele żądań synchronizacji. Spróbuj ponownie za chwilę.` | więcej niż 60 pobrań na minutę na użytkownika |
 
 ### Co aplikacja robi z wynikami (`mobile/src/sync/`)

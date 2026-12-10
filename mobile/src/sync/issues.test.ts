@@ -73,6 +73,11 @@ describe("groupIssues", () => {
     expect(del.message).toBe("Trening został usunięty na innym urządzeniu; 3 niewysłane zmiany pominięto");
     expect(groups.find((g) => g.kind === "single")!.message).toBe("err4");
   });
+
+  it("shows English server texts stored before the backend spoke Polish in Polish", () => {
+    const old = { ...(issue("plan", "forbidden", "{}", 5) as object), error: "You can only edit your own plans" } as never;
+    expect(groupIssues([old])[0]!.message).toBe("Możesz edytować tylko własne plany");
+  });
 });
 
 describe("describeIssue", () => {

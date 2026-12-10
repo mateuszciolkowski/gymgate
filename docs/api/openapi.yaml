@@ -6,7 +6,7 @@ info:
     REST API dla aplikacji GymGate – strength training tracker.
     Wszystkie chronione endpointy wymagają nagłówka `Authorization: Bearer <token>`.
     Odpowiedzi sukcesu: `{ success: true, data: ... }`.
-    Odpowiedzi błędu: `{ success: false, error: "..." }`.
+    Odpowiedzi błędu: `{ success: false, error: "..." }`; tekst `error` (oraz `details[].message` przy walidacji) jest po polsku i gotowy do pokazania użytkownikowi (np. `Nie znaleziono planu`, `Nieprawidłowe dane`). Klienty nie powinny porównywać tych tekstów, tylko status HTTP i kod odrzucenia (`code`).
 
 servers:
   - url: http://localhost:3000

@@ -5433,7 +5433,7 @@
                 "exec": [
                   "{",
                   "pm.test(\"400: odmowa\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"komunikat: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));",
+                  "pm.test(\"komunikat: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));",
                   "pm.test(\"błąd dotyczy powtórzeń\", () => pm.expect(pm.response.json().details[0].path).to.eql(\"body.repetitions\"));",
                   "}"
                 ]
@@ -5490,7 +5490,7 @@
                 "exec": [
                   "{",
                   "pm.test(\"400: odmowa\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"komunikat: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));",
+                  "pm.test(\"komunikat: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));",
                   "pm.test(\"błąd dotyczy ciężaru\", () => pm.expect(pm.response.json().details[0].path).to.eql(\"body.weight\"));",
                   "}"
                 ]
@@ -5641,7 +5641,7 @@
                 "exec": [
                   "{",
                   "pm.test(\"404: odmowa\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"komunikat: Plan not found\", () => pm.expect(pm.response.json().error).to.eql(\"Plan not found\"));",
+                  "pm.test(\"komunikat: Nie znaleziono planu\", () => pm.expect(pm.response.json().error).to.eql(\"Nie znaleziono planu\"));",
                   "}"
                 ]
               }

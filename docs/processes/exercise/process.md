@@ -103,7 +103,7 @@ deletion are done by the database itself (see side effects).
 
 `GET /api/exercises` lists the global exercises and the caller's own, newest first, with
 `count`; an administrator also gets only these, not other users' private ones.
-`GET /api/exercises/{id}` answers another user's private exercise with 404 `Exercise not found`, as if
+`GET /api/exercises/{id}` answers another user's private exercise with 404 `Nie znaleziono ćwiczenia`, as if
 it did not exist; for an administrator it answers any exercise. The `creator` of an exercise
 carries the id and the name only, never the e-mail or the password hash.
 
@@ -112,11 +112,11 @@ carries the id and the name only, never the e-mail or the password hash.
 | HTTP | Error | When |
 |---|---|---|
 | 401 | `Brak tokenu autoryzacji` | no token |
-| 400 | `Validation failed` (with `details`) | `name` empty or longer than 200 characters, `muscleGroups` empty or with an unknown group, an id that is not a UUID, an unknown `muscleGroup` filter |
+| 400 | `Nieprawidłowe dane` (with `details`) | `name` empty or longer than 200 characters, `muscleGroups` empty or with an unknown group, an id that is not a UUID, an unknown `muscleGroup` filter |
 | 403 | `Brak uprawnień do tworzenia globalnych ćwiczeń` | `isGlobal: true` from a user who is not an administrator |
-| 404 | `Exercise not found` | the id does not exist (also for `PATCH` and `DELETE`), or `GET` of another user's private exercise |
-| 403 | `Unauthorized: You can only edit your own exercises` | `PATCH` of a global or another user's exercise |
-| 403 | `Unauthorized: You can only delete your own exercises` | `DELETE` of a global or another user's exercise |
+| 404 | `Nie znaleziono ćwiczenia` | the id does not exist (also for `PATCH` and `DELETE`), or `GET` of another user's private exercise |
+| 403 | `Możesz edytować tylko własne ćwiczenia` | `PATCH` of a global or another user's exercise |
+| 403 | `Możesz usuwać tylko własne ćwiczenia` | `DELETE` of a global or another user's exercise |
 
 Unknown body fields are dropped. `PATCH` changes only the fields it is given.
 
@@ -128,8 +128,8 @@ and the same `opId` sent again gets the stored answer (`applied` comes back as `
 | Operation | Result |
 |---|---|
 | `exercise.create` | `applied`; the same `id` already existing and owned by the user is `applied` again (idempotent); someone else's `id` → `rejected` `forbidden`; `isGlobal` from a non-administrator → `rejected` `forbidden` with `Brak uprawnień do tworzenia globalnych ćwiczeń`; bad fields → `rejected` `validation` |
-| `exercise.update` | missing → `rejected` `not_found` (`Exercise not found`); global or someone else's → `rejected` `forbidden` (`Unauthorized: You can only edit your own exercises`) with the current state; `at` older than the record's last change → `superseded` with the current state; otherwise `applied` |
-| `exercise.delete` | missing → `applied` (already gone); global or someone else's → `rejected` `forbidden` (`Unauthorized: You can only delete your own exercises`); otherwise `applied`, with the same cascade as `DELETE` |
+| `exercise.update` | missing → `rejected` `not_found` (`Nie znaleziono ćwiczenia`); global or someone else's → `rejected` `forbidden` (`Możesz edytować tylko własne ćwiczenia`) with the current state; `at` older than the record's last change → `superseded` with the current state; otherwise `applied` |
+| `exercise.delete` | missing → `applied` (already gone); global or someone else's → `rejected` `forbidden` (`Możesz usuwać tylko własne ćwiczenia`); otherwise `applied`, with the same cascade as `DELETE` |
 
 The app checks the same rules on the phone before it writes (`mobile/src/domain/validation.ts`,
 `mobile/src/db/repositories/exercises.ts`), with Polish messages of its own; the server's check
@@ -258,7 +258,7 @@ robi sama baza danych (zobacz skutki uboczne).
 
 `GET /api/exercises` zwraca ćwiczenia globalne i własne wołającego, od najnowszych, z
 `count`; administrator też dostaje tylko te, nie prywatne innych użytkowników.
-`GET /api/exercises/{id}` na prywatne ćwiczenie innego użytkownika odpowiada 404 `Exercise not found`,
+`GET /api/exercises/{id}` na prywatne ćwiczenie innego użytkownika odpowiada 404 `Nie znaleziono ćwiczenia`,
 jakby nie istniało; administratorowi zwraca każde ćwiczenie. `creator` ćwiczenia niesie tylko
 id i imię z nazwiskiem, nigdy e-maila ani skrótu hasła.
 
@@ -267,11 +267,11 @@ id i imię z nazwiskiem, nigdy e-maila ani skrótu hasła.
 | HTTP | Błąd | Kiedy |
 |---|---|---|
 | 401 | `Brak tokenu autoryzacji` | brak tokenu |
-| 400 | `Validation failed` (z `details`) | `name` puste albo dłuższe niż 200 znaków, `muscleGroups` puste albo z nieznaną partią, id, które nie jest UUID, nieznany filtr `muscleGroup` |
+| 400 | `Nieprawidłowe dane` (z `details`) | `name` puste albo dłuższe niż 200 znaków, `muscleGroups` puste albo z nieznaną partią, id, które nie jest UUID, nieznany filtr `muscleGroup` |
 | 403 | `Brak uprawnień do tworzenia globalnych ćwiczeń` | `isGlobal: true` od użytkownika, który nie jest administratorem |
-| 404 | `Exercise not found` | id nie istnieje (także dla `PATCH` i `DELETE`) albo `GET` prywatnego ćwiczenia innego użytkownika |
-| 403 | `Unauthorized: You can only edit your own exercises` | `PATCH` globalnego albo cudzego ćwiczenia |
-| 403 | `Unauthorized: You can only delete your own exercises` | `DELETE` globalnego albo cudzego ćwiczenia |
+| 404 | `Nie znaleziono ćwiczenia` | id nie istnieje (także dla `PATCH` i `DELETE`) albo `GET` prywatnego ćwiczenia innego użytkownika |
+| 403 | `Możesz edytować tylko własne ćwiczenia` | `PATCH` globalnego albo cudzego ćwiczenia |
+| 403 | `Możesz usuwać tylko własne ćwiczenia` | `DELETE` globalnego albo cudzego ćwiczenia |
 
 Nieznane pola ciała są odrzucane. `PATCH` zmienia tylko podane pola.
 
@@ -283,8 +283,8 @@ ten sam `opId` wysłany ponownie dostaje zapisaną odpowiedź (`applied` wraca j
 | Operacja | Wynik |
 |---|---|
 | `exercise.create` | `applied`; to samo `id`, które już istnieje i należy do użytkownika, to znowu `applied` (idempotentne); cudze `id` → `rejected` `forbidden`; `isGlobal` od nie-administratora → `rejected` `forbidden` z `Brak uprawnień do tworzenia globalnych ćwiczeń`; złe pola → `rejected` `validation` |
-| `exercise.update` | brak → `rejected` `not_found` (`Exercise not found`); globalne albo cudze → `rejected` `forbidden` (`Unauthorized: You can only edit your own exercises`) z aktualnym stanem; `at` starsze niż ostatnia zmiana rekordu → `superseded` z aktualnym stanem; inaczej `applied` |
-| `exercise.delete` | brak → `applied` (już nie ma); globalne albo cudze → `rejected` `forbidden` (`Unauthorized: You can only delete your own exercises`); inaczej `applied`, z tą samą kaskadą co `DELETE` |
+| `exercise.update` | brak → `rejected` `not_found` (`Nie znaleziono ćwiczenia`); globalne albo cudze → `rejected` `forbidden` (`Możesz edytować tylko własne ćwiczenia`) z aktualnym stanem; `at` starsze niż ostatnia zmiana rekordu → `superseded` z aktualnym stanem; inaczej `applied` |
+| `exercise.delete` | brak → `applied` (już nie ma); globalne albo cudze → `rejected` `forbidden` (`Możesz usuwać tylko własne ćwiczenia`); inaczej `applied`, z tą samą kaskadą co `DELETE` |
 
 Aplikacja sprawdza te same reguły na telefonie przed zapisem (`mobile/src/domain/validation.ts`,
 `mobile/src/db/repositories/exercises.ts`), z własnymi polskimi komunikatami; liczy się

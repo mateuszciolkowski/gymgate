@@ -1,3 +1,4 @@
+import "./common/zodLocale";
 import path from "path";
 import { fileURLToPath } from "url";
 import express, {
@@ -55,7 +56,7 @@ export const createApp = (): Express => {
           callback(null, true);
         } else {
           console.error(`CORS policy: Origin ${origin} not allowed`);
-          callback(new Error("Not allowed by CORS"));
+          callback(new Error("Niedozwolone źródło żądania (CORS)"));
         }
       },
       credentials: true,
@@ -118,7 +119,7 @@ export const createApp = (): Express => {
       if (err instanceof ZodError) {
         res.status(400).json({
           success: false,
-          error: "Validation failed",
+          error: "Nieprawidłowe dane",
           details: err.issues.map((issue) => ({
             path: issue.path.join("."),
             message: issue.message,

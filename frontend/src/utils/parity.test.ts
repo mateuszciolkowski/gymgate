@@ -9,6 +9,7 @@ import { formatNumber } from "./numberFormat";
 import { planChecklist } from "./planChecklist";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
 import { sortPhotosByStage } from "./photoOrder";
+import { polishServerMessage } from "./serverMessages";
 import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
 import { parseProgressionSettings, suggestNextSet } from "./progression";
@@ -123,5 +124,9 @@ describe("shared parity fixtures", () => {
   });
   it("numberFormat", () => {
     for (const c of fixture("numberFormat").cases) expect([c.value, formatNumber(c.value, c.maxDecimals)]).toEqual([c.value, c.expected]);
+  });
+
+  it("serverMessages", () => {
+    for (const c of fixture("serverMessages").cases) expect([c.input, polishServerMessage(c.input)]).toEqual([c.input, c.expected]);
   });
 });

@@ -1,5 +1,6 @@
 import { API_BASE } from "./config";
 import { HttpError, NetworkError, TimeoutError } from "./errors";
+import { polishServerMessage } from "../domain/serverMessages";
 
 export const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -29,8 +30,8 @@ export interface RequestOptions {
 function errorMessage(status: number, body: unknown): string {
   if (body && typeof body === "object") {
     const { error, message } = body as { error?: unknown; message?: unknown };
-    if (typeof error === "string" && error) return error;
-    if (typeof message === "string" && message) return message;
+    if (typeof error === "string" && error) return polishServerMessage(error);
+    if (typeof message === "string" && message) return polishServerMessage(message);
   }
   return `HTTP ${status}`;
 }

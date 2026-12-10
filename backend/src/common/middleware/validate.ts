@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
+import '../zodLocale';
 import { z, type ZodSchema } from 'zod';
 
 export const validate = (schema: ZodSchema) =>
@@ -22,7 +23,7 @@ export const validate = (schema: ZodSchema) =>
       if (error instanceof z.ZodError) {
         return res.status(400).json({
           success: false,
-          error: 'Validation failed',
+          error: 'Nieprawidłowe dane',
           details: error.issues?.map(e => ({
             path: e.path?.join('.') || 'unknown',
             message: e.message
@@ -30,6 +31,6 @@ export const validate = (schema: ZodSchema) =>
         });
       }
       console.error("Validation middleware error:", error);
-      return res.status(500).json({ success: false, error: 'Internal server error' });
+      return res.status(500).json({ success: false, error: 'Wewnętrzny błąd serwera' });
     }
   };
