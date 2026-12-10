@@ -96,6 +96,7 @@ try {
 
   // 6. Zakończenie treningu
   await page.getByRole("button", { name: "Zakończ trening" }).click();
+  await page.getByRole("button", { name: "Gotowe" }).click(); // summary modal (#154); "Gotowe" goes back to the list
   await page.getByText("Historia sesji").waitFor();
   await page.waitForTimeout(1200);
   const done = (await api(`/api/workouts/${mid.id}`)).data;
@@ -277,6 +278,7 @@ try {
 
   // 18. Zakończenie treningu z planu, statystyki i usunięcie planu
   await page.getByRole("button", { name: "Zakończ trening" }).click();
+  await page.getByRole("button", { name: "Gotowe" }).click(); // summary modal (#154); "Gotowe" goes back to the list
   await page.getByText("Historia sesji").waitFor();
   await page.waitForTimeout(1200);
   const w2f = (await api(`/api/workouts/${w2Id}`)).data;
