@@ -11,6 +11,8 @@ type SortOption = "az" | "za" | "newest" | "oldest";
 interface PlansScreenProps {
   onCreatePlan: () => void;
   onEditPlan: (plan: WorkoutPlan) => void;
+  /** Starts a workout from the plan (or opens the one already in progress). */
+  onStartWorkout: (plan: WorkoutPlan) => void | Promise<void>;
 }
 
 function muscleLabel(value: string): string {
@@ -27,14 +29,16 @@ interface PlanCardProps {
   isOwner: boolean;
   canEdit: boolean;
   onEdit?: () => void;
+  onStart: () => void | Promise<void>;
   onDuplicate: () => void;
   onFavoriteToggle: () => void;
 }
 
-const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onDuplicate, onFavoriteToggle }: PlanCardProps) {
+const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStart, onDuplicate, onFavoriteToggle }: PlanCardProps) {
   const muscles = getPlanMuscles(plan);
   const [duplicating, setDuplicating] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [starting, setStarting] = useState(false);
   const { deletePlan } = useData();
 
   const handleDelete = async () => {
@@ -52,6 +56,18 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onDupl
       await onDuplicate();
     } finally {
       setDuplicating(false);
+    }
+  };
+
+  const handleStart = async () => {
+    if (starting) return;
+    setStarting(true);
+    try {
+      await onStart();
+    } catch {
+      // the caller reports the error; unlock the button for a retry
+    } finally {
+      setStarting(false);
     }
   };
 
@@ -151,6 +167,20 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onDupl
         </div>
       )}
 
+      <button
+        onClick={handleStart}
+        disabled={starting}
+        className="w-full flex items-center justify-center font-bold text-[14px] text-white rounded-[12px] border-none cursor-pointer mt-2"
+        style={{
+          height: 44,
+          background: "var(--gg-grad-btn)",
+          boxShadow: "0 4px 22px var(--gg-glow)",
+          opacity: starting ? 0.6 : 1,
+        }}
+      >
+        Rozpocznij trening
+      </button>
+
       <div className="flex gap-2 mt-2">
         {canEdit && onEdit && (
           <button
@@ -230,7 +260,7 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onDupl
   );
 });
 
-export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan }: PlansScreenProps) {
+export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onStartWorkout }: PlansScreenProps) {
   const { plans, duplicatePlan, favoritePlan, unfavoritePlan } = useData();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<PlanTab>("favorites");
@@ -412,6 +442,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan 
                 isOwner={isOwner}
                 canEdit={canEdit}
                 onEdit={canEdit ? () => onEditPlan(plan) : undefined}
+                onStart={() => onStartWorkout(plan)}
                 onDuplicate={async () => {
                   try {
                     await duplicatePlan(plan.id);

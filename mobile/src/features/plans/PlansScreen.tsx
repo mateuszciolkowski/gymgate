@@ -4,6 +4,7 @@ import { memo, useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
+  createWorkout,
   deletePlan,
   duplicatePlan,
   getProfile,
@@ -25,6 +26,7 @@ import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { Button, Icon, confirmAlert, showAlert, useBarClearance } from "@/ui";
+import { useActiveWorkout } from "@/features/workouts/queries";
 import { clearDraft } from "./draftStore";
 
 const TABS: { id: PlanListTab; label: string }[] = [
@@ -45,6 +47,7 @@ interface CardProps {
   isOwner: boolean;
   canEdit: boolean;
   onEdit: (p: WorkoutPlan) => void;
+  onStart: (p: WorkoutPlan) => void;
   onDelete: (p: WorkoutPlan) => void;
   onDuplicate: (p: WorkoutPlan) => void;
   onFavorite: (p: WorkoutPlan) => void;
@@ -55,6 +58,7 @@ const PlanCard = memo(function PlanCard({
   isOwner,
   canEdit,
   onEdit,
+  onStart,
   onDelete,
   onDuplicate,
   onFavorite,
@@ -116,6 +120,15 @@ const PlanCard = memo(function PlanCard({
           ))}
         </View>
       ) : null}
+
+      <Button
+        testID={`plan-start-${plan.id}`}
+        fullWidth
+        onPress={() => onStart(plan)}
+        style={styles.start}
+      >
+        Rozpocznij trening
+      </Button>
 
       <View style={styles.actions}>
         {canEdit ? (
@@ -183,6 +196,7 @@ export function PlansScreen() {
   const { userId } = useDb();
   const plans = useDbQuery(useCallback((db: Db) => listAllPlans(db), []), useIsFocused());
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
+  const active = useActiveWorkout();
   const [tab, setTab] = useState<PlanListTab>("favorites");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<PlanSort>("az");
@@ -201,6 +215,30 @@ export function PlansScreen() {
       router.push({ pathname: "/plan-form", params: { id: p.id } });
     },
     [router],
+  );
+  // One tap from a plan card. Same rule as the "Nowy trening" button: while a workout is in progress
+  // the bar offers "Kontynuuj trening" instead, so this opens that workout rather than starting a second.
+  const activeId = active?.id ?? null;
+  const start = useCallback(
+    (p: WorkoutPlan) => {
+      if (activeId) {
+        router.navigate({ pathname: "/workout/[id]", params: { id: activeId } });
+        return;
+      }
+      try {
+        const w = act((ctx) =>
+          createWorkout(ctx, {
+            workoutDate: new Date().toISOString(),
+            workoutName: p.shortName || undefined,
+            workoutPlanId: p.id,
+          }),
+        );
+        router.push({ pathname: "/workout/[id]", params: { id: w.id } });
+      } catch {
+        showAlert("Błąd tworzenia treningu");
+      }
+    },
+    [act, activeId, router],
   );
   const remove = useCallback(
     async (p: WorkoutPlan) => {
@@ -356,6 +394,7 @@ export function PlansScreen() {
           isOwner={p.creatorUserId === userId}
           canEdit={canEditPlan(p, userId, isAdmin)}
           onEdit={edit}
+          onStart={start}
           onDelete={remove}
           onDuplicate={duplicate}
           onFavorite={favorite}
@@ -470,6 +509,7 @@ const styles = StyleSheet.create({
   itemRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
   itemNo: { width: 20, textAlign: "right", fontFamily: fonts.dmSans[700], fontSize: 11 },
   itemName: { flex: 1, fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
+  start: { marginTop: 8 },
   actions: { flexDirection: "row", gap: 8, marginTop: 8 },
   small: {
     borderRadius: 11,
