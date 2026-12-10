@@ -345,3 +345,9 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 ## W. Rozpocznij trening z planu (#165)
 
 - [~] W1 Na karcie planu (własnym, wbudowanym i publicznym) główny przycisk „Rozpocznij trening” nad rzędem akcji: tworzy szkic z `workoutPlanId` i nazwą skróconą planu (data = teraz, bez siłowni) i od razu otwiera ekran treningu; gdy trwa inny trening, otwiera ten trwający (jak „Kontynuuj trening” zamiast „Nowy trening”) — testy komponentu w obu klientach (PWA: `startFromPlan.test.ts`, `PlansScreen.test.tsx`; apka: `plans.test.tsx`); na urządzeniu niesprawdzone
+## X. Dostępność: Esc, fokus, szuflada, kontrast (#175)
+
+- [~] X1 Zamknięta szuflada jest ukryta przed czytnikiem ekranu — PWA: `inert` + `aria-hidden`, apka: `accessibilityElementsHidden` + `importantForAccessibility="no-hide-descendants"`; testy w obu klientach; na urządzeniu (VoiceOver/TalkBack) niesprawdzone
+- [x] X2 Esc zamyka okna i szufladę, fokus wchodzi do okna i wraca na przycisk, który je otworzył — tylko PWA (D-36), apka nie ma klawiatury sprzętowej ani fokusu
+- [x] X3 „Nowy trening” używa wspólnego `Modal` (Esc działa) — tylko PWA; w apce to natywny arkusz
+- [x] X4 Kolor `textMuted` ma kontrast co najmniej 4,5:1 na `bg`, `surface` i `surface2` we wszystkich 12 motywach — `index.css` i `themes.generated.ts` z jednego źródła

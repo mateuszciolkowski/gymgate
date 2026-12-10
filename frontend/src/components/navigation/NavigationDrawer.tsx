@@ -1,4 +1,4 @@
-import { memo, useCallback, useRef, useState, type ReactElement } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { FeedbackModal, useShake } from "@/features/feedback";
 import type { TabType } from "@/types";
@@ -171,6 +171,18 @@ export const NavigationDrawer = memo(function NavigationDrawer({
     }
   }, [onClose]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
+
+  // A closed drawer is off screen: keep it out of the accessibility tree and the tab order.
+  const hidden = !isOpen && !isDragging;
+
   const initials = user
     ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
     : "?";
@@ -239,6 +251,8 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Menu nawigacyjne"
+        aria-hidden={hidden || undefined}
+        inert={hidden}
       >
         {/* Close button */}
         <button
