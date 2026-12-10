@@ -1,0 +1,126 @@
+{
+  "_doc": "weeklyStreak(workouts, now, timeZone): a week is ISO Monday-Sunday in the given IANA time zone (the clients pass nothing = device local zone). A week counts with >=1 COMPLETED workout (by workoutDate). streak = consecutive counted weeks ending with the current week if it counts, else with last week. currentWeekDone tells whether the current week already counts.",
+  "cases": [
+    { "name": "no workouts", "timeZone": "Europe/Warsaw", "now": "2026-05-13T10:00:00Z", "workouts": [], "expected": { "streak": 0, "currentWeekDone": false } },
+    {
+      "name": "three consecutive weeks including this one, two workouts in one week count once",
+      "timeZone": "Europe/Warsaw", "now": "2026-05-13T10:00:00Z",
+      "workouts": [
+        { "status": "COMPLETED", "workoutDate": "2026-05-11T08:00:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2026-05-12T08:00:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2026-05-06T08:00:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2026-04-28T08:00:00Z" }
+      ],
+      "expected": { "streak": 3, "currentWeekDone": true }
+    },
+    {
+      "name": "current week still in progress keeps last week's streak",
+      "timeZone": "Europe/Warsaw", "now": "2026-05-13T10:00:00Z",
+      "workouts": [
+        { "status": "COMPLETED", "workoutDate": "2026-05-07T08:00:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2026-04-30T08:00:00Z" }
+      ],
+      "expected": { "streak": 2, "currentWeekDone": false }
+    },
+    {
+      "name": "a missed week breaks the streak",
+      "timeZone": "Europe/Warsaw", "now": "2026-05-13T10:00:00Z",
+      "workouts": [
+        { "status": "COMPLETED", "workoutDate": "2026-05-12T08:00:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2026-04-28T08:00:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2026-04-21T08:00:00Z" }
+      ],
+      "expected": { "streak": 1, "currentWeekDone": true }
+    },
+    {
+      "name": "neither this week nor last week",
+      "timeZone": "Europe/Warsaw", "now": "2026-05-13T10:00:00Z",
+      "workouts": [
+        { "status": "COMPLETED", "workoutDate": "2026-04-28T08:00:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2026-04-21T08:00:00Z" }
+      ],
+      "expected": { "streak": 0, "currentWeekDone": false }
+    },
+    {
+      "name": "drafts are ignored",
+      "timeZone": "Europe/Warsaw", "now": "2026-05-13T10:00:00Z",
+      "workouts": [
+        { "status": "DRAFT", "workoutDate": "2026-05-12T08:00:00Z" },
+        { "status": "DRAFT", "workoutDate": "2026-05-05T08:00:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2026-05-06T08:00:00Z" }
+      ],
+      "expected": { "streak": 1, "currentWeekDone": false }
+    },
+    {
+      "name": "year boundary: ISO week 2026-W01 starts on Monday 2025-12-29",
+      "timeZone": "Europe/Warsaw", "now": "2026-01-02T10:00:00Z",
+      "workouts": [
+        { "status": "COMPLETED", "workoutDate": "2025-12-30T10:00:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2025-12-24T10:00:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2025-12-17T10:00:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2025-12-03T10:00:00Z" }
+      ],
+      "expected": { "streak": 3, "currentWeekDone": true }
+    },
+    {
+      "name": "year boundary: Sunday 2025-12-28 belongs to the previous week, not to the week of now",
+      "timeZone": "Europe/Warsaw", "now": "2025-12-30T10:00:00Z",
+      "workouts": [
+        { "status": "COMPLETED", "workoutDate": "2025-12-28T10:00:00Z" }
+      ],
+      "expected": { "streak": 1, "currentWeekDone": false }
+    },
+    {
+      "name": "DST spring-forward week (2026-03-29) keeps three consecutive weeks",
+      "timeZone": "Europe/Warsaw", "now": "2026-03-30T10:00:00Z",
+      "workouts": [
+        { "status": "COMPLETED", "workoutDate": "2026-03-29T21:30:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2026-03-22T22:30:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2026-03-15T11:00:00Z" }
+      ],
+      "expected": { "streak": 3, "currentWeekDone": false }
+    },
+    {
+      "name": "DST: Sunday 23:30 local of the changeover week and Monday 00:30 local after it are different weeks",
+      "timeZone": "Europe/Warsaw", "now": "2026-03-31T10:00:00Z",
+      "workouts": [
+        { "status": "COMPLETED", "workoutDate": "2026-03-29T21:30:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2026-03-29T22:30:00Z" }
+      ],
+      "expected": { "streak": 2, "currentWeekDone": true }
+    },
+    {
+      "name": "local time zone decides the week: Sunday night UTC is already Monday in Warsaw",
+      "timeZone": "Europe/Warsaw", "now": "2026-05-13T10:00:00Z",
+      "workouts": [
+        { "status": "COMPLETED", "workoutDate": "2026-05-10T22:30:00Z" }
+      ],
+      "expected": { "streak": 1, "currentWeekDone": true }
+    },
+    {
+      "name": "same instant in Los Angeles is still Sunday: last week",
+      "timeZone": "America/Los_Angeles", "now": "2026-05-13T10:00:00Z",
+      "workouts": [
+        { "status": "COMPLETED", "workoutDate": "2026-05-10T22:30:00Z" }
+      ],
+      "expected": { "streak": 1, "currentWeekDone": false }
+    },
+    {
+      "name": "now on Sunday evening local still counts the whole week",
+      "timeZone": "Europe/Warsaw", "now": "2026-05-17T20:00:00Z",
+      "workouts": [
+        { "status": "COMPLETED", "workoutDate": "2026-05-11T05:00:00Z" },
+        { "status": "COMPLETED", "workoutDate": "2026-05-04T05:00:00Z" }
+      ],
+      "expected": { "streak": 2, "currentWeekDone": true }
+    },
+    {
+      "name": "workouts dated after now do not count",
+      "timeZone": "Europe/Warsaw", "now": "2026-05-13T10:00:00Z",
+      "workouts": [
+        { "status": "COMPLETED", "workoutDate": "2026-05-20T08:00:00Z" }
+      ],
+      "expected": { "streak": 0, "currentWeekDone": false }
+    }
+  ]
+}
