@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useData } from "@/contexts/data";
-import { Modal } from "@/components/ui";
+import { Button, FormField, Modal, TextField } from "@/components/ui";
 
 interface WorkoutFormModalProps {
   onClose: () => void;
@@ -87,41 +87,21 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
   return (
     <Modal isOpen onClose={onClose} title="Nowy trening" subtitle="Wypełnij szczegóły i przejdź do sesji">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "var(--gg-text-sub)" }}>
-              Nazwa treningu <span className="text-[10px] font-normal normal-case opacity-60">(opcjonalnie)</span>
-            </label>
-            <input
-              type="text"
+          <FormField label="Nazwa treningu" optional className="">
+            <TextField
               value={workoutName}
               onChange={(e) => setWorkoutName(e.target.value)}
               placeholder="np. Klatka + Triceps"
-              className="w-full px-3.5 py-3 rounded-xl text-[14px] outline-none transition-all"
-              style={{
-                background: "var(--gg-surface2)",
-                border: "1px solid var(--gg-border)",
-                color: "var(--gg-text)",
-              }}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "var(--gg-text-sub)" }}>
-              Siłownia / Lokalizacja <span className="text-[10px] font-normal normal-case opacity-60">(opcjonalnie)</span>
-            </label>
-            <input
-              type="text"
+          <FormField label="Siłownia / Lokalizacja" optional className="">
+            <TextField
               value={gymName}
               onChange={(e) => setGymName(e.target.value)}
               placeholder="np. CityFit, Zdrofit"
-              className="w-full px-3.5 py-3 rounded-xl text-[14px] outline-none transition-all"
-              style={{
-                background: "var(--gg-surface2)",
-                border: "1px solid var(--gg-border)",
-                color: "var(--gg-text)",
-              }}
             />
-          </div>
+          </FormField>
 
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "var(--gg-text-sub)" }}>
@@ -249,30 +229,12 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
           )}
 
           <div className="grid grid-cols-2 gap-3 pt-3">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="py-3 px-4 rounded-xl text-[14px] font-bold cursor-pointer transition-all active:scale-[0.98]"
-              style={{
-                background: "var(--gg-surface2)",
-                border: "1px solid var(--gg-border)",
-                color: "var(--gg-text-sub)",
-              }}
-            >
+            <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>
               Anuluj
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="py-3 px-4 rounded-xl text-[14px] font-bold cursor-pointer transition-all active:scale-[0.98] text-white"
-              style={{
-                background: "var(--gg-btn-bg)",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
-              }}
-            >
-              {isSubmitting ? "Tworzenie…" : "Rozpocznij"}
-            </button>
+            </Button>
+            <Button type="submit" loading={isSubmitting} loadingText="Tworzenie…">
+              Rozpocznij
+            </Button>
           </div>
         </form>
     </Modal>

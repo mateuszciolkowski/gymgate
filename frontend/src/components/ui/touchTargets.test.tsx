@@ -47,7 +47,12 @@ describe("touch targets (#168)", () => {
   });
 
   it("set-row and exercise-card icon buttons use .hit-44", () => {
-    for (const f of ["SetRowEditable.tsx", "DraftSetRow.tsx", "WorkoutItemCard.tsx", "WorkoutTopBar.tsx"]) {
+    // The set editors moved to IconButton (#174), which carries .hit-44 itself.
+    for (const f of ["SetRowEditable.tsx", "DraftSetRow.tsx"]) {
+      expect(srcOf(`/workout-detail/${f}`), f).toContain("<IconButton");
+    }
+    expect(srcOf("/components/ui/IconButton.tsx")).toContain("hit-44");
+    for (const f of ["WorkoutItemCard.tsx", "WorkoutTopBar.tsx"]) {
       const src = srcOf(`/workout-detail/${f}`);
       const smallButtons = src.match(/className="[^"]*\bw-(7|8|9) h-(7|8|9)\b[^"]*cursor-pointer[^"]*"/g) ?? [];
       expect(smallButtons.length, f).toBeGreaterThan(0);

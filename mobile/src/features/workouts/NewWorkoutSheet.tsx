@@ -1,13 +1,13 @@
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createWorkout } from "@/db/repositories";
 import { useAction, useDb } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
-import { Icon, showAlert } from "@/ui";
+import { Button, Icon, TextField, showAlert } from "@/ui";
 import { nextWorkoutName, workoutDateIso } from "./newWorkout";
 import { usePlansForNewWorkout } from "./queries";
 
@@ -85,10 +85,10 @@ export function NewWorkoutSheet() {
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={styles.form} contentContainerStyle={styles.formContent}>
             <Field label="Nazwa treningu" optional>
-              <TextInput testID="workout-name" value={name} onChangeText={setName} placeholder="np. Klatka + Triceps" placeholderTextColor={c.textMuted} selectionColor={c.a1} style={input} />
+              <TextField testID="workout-name" value={name} onChangeText={setName} placeholder="np. Klatka + Triceps" />
             </Field>
             <Field label="Siłownia / Lokalizacja" optional>
-              <TextInput testID="workout-gym" value={gym} onChangeText={setGym} placeholder="np. CityFit, Zdrofit" placeholderTextColor={c.textMuted} selectionColor={c.a1} style={input} />
+              <TextField testID="workout-gym" value={gym} onChangeText={setGym} placeholder="np. CityFit, Zdrofit" />
             </Field>
             <Field label="Data treningu">
               <Pressable accessibilityRole="button" testID="workout-date" onPress={openDate} style={[input, styles.picker]}>
@@ -139,18 +139,12 @@ export function NewWorkoutSheet() {
             ) : null}
 
             <View style={styles.buttons}>
-              <Pressable accessibilityRole="button" testID="workout-cancel" disabled={busy} onPress={close} style={[styles.button, { backgroundColor: c.surface2, borderColor: c.border, borderWidth: 1 }]}>
-                <Text style={[styles.buttonText, { color: c.textSub }]}>Anuluj</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                testID="workout-submit"
-                disabled={busy}
-                onPress={submit}
-                style={[styles.button, { backgroundColor: c.btnBg, boxShadow: [{ offsetX: 0, offsetY: 2, blurRadius: 8, color: "rgba(0,0,0,0.3)" }] }]}
-              >
-                <Text style={[styles.buttonText, { color: "#ffffff" }]}>{busy ? "Tworzenie…" : "Rozpocznij"}</Text>
-              </Pressable>
+              <Button variant="secondary" testID="workout-cancel" disabled={busy} onPress={close} style={styles.flex}>
+                Anuluj
+              </Button>
+              <Button testID="workout-submit" loading={busy} loadingText="Tworzenie…" onPress={submit} style={styles.flex}>
+                Rozpocznij
+              </Button>
             </View>
           </ScrollView>
         </View>
@@ -196,6 +190,5 @@ const styles = StyleSheet.create({
   badge: { fontFamily: fonts.dmSans[700], fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: "hidden" },
   planCount: { fontFamily: "Menlo", fontSize: 11 },
   buttons: { flexDirection: "row", gap: 12, paddingTop: 12 },
-  button: { flex: 1, minHeight: 46, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, paddingVertical: 12 },
-  buttonText: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
+  flex: { flex: 1 },
 });
