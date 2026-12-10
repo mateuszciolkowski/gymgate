@@ -1,7 +1,20 @@
 import { memo, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  usePanGesture,
+} from "react-native-gesture-handler";
 import Svg, { Circle, G, Line, Polyline, Text as SvgText } from "react-native-svg";
-import { dateLabelFormat, formatAxisDate, niceTicks, timeTicks } from "@/domain/chartScale";
+import {
+  dateLabelFormat,
+  formatAxisDate,
+  formatScrubDate,
+  nearestPointIndex,
+  niceTicks,
+  timeTicks,
+  toViewX,
+} from "@/domain/chartScale";
 import type { SessionPoint } from "@/domain/strengthMetrics";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme, type ThemeColors } from "@/theme";
 import { Modal } from "@/ui";
@@ -12,9 +25,12 @@ const RIGHT = 96;
 const TOP = 8;
 // Expanded view shows point values when there are few enough points to keep them legible.
 const MAX_VALUE_LABELS = 15;
+// Press and hold this long before a drag scrubs, so a vertical swipe still scrolls the screen and a tap still opens the chart.
+const SCRUB_HOLD_MS = 200;
 
 const tickLabel = (value: number, suffix: string) => `${Number(value.toFixed(2))}${suffix}`;
-const anchor = (i: number, n: number) => (n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle");
+const anchor = (i: number, n: number) =>
+  n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle";
 
 /** Same geometry as the PWA StatsProgressChart: time-proportional X axis, round Y ticks. */
 function ChartSvg({
@@ -23,6 +39,7 @@ function ChartSvg({
   height,
   ySuffix,
   expanded,
+  formatValue,
   c,
 }: {
   points: SessionPoint[];
@@ -30,8 +47,11 @@ function ChartSvg({
   height: number;
   ySuffix: string;
   expanded: boolean;
+  formatValue: (value: number) => string;
   c: ThemeColors;
 }) {
+  const [scrub, setScrub] = useState<number | null>(null);
+  const [box, setBox] = useState({ width: 0, height });
   const viewHeight = expanded ? 80 : 60;
   const bottom = viewHeight - 14;
   const values = points.map((p) => p.value);
@@ -44,68 +64,142 @@ function ChartSvg({
   const xTicks = timeTicks(t0, t1, expanded ? 5 : 4);
   const dateFormat = dateLabelFormat(t1 - t0);
   const plotY = (v: number) => bottom - ((v - yMin) / (yMax - yMin || 1)) * (bottom - TOP);
-  const plotX = (t: number) => (t0 === t1 ? (LEFT + RIGHT) / 2 : LEFT + ((t - t0) / (t1 - t0)) * (RIGHT - LEFT));
+  const plotX = (t: number) =>
+    t0 === t1 ? (LEFT + RIGHT) / 2 : LEFT + ((t - t0) / (t1 - t0)) * (RIGHT - LEFT);
+
+  const xs = times.map(plotX);
+  const scrubTo = (localX: number) =>
+    setScrub(nearestPointIndex(xs, toViewX(localX, box.width, box.height, viewHeight)));
+  const pan = usePanGesture({
+    runOnJS: true,
+    activateAfterLongPress: SCRUB_HOLD_MS,
+    onActivate: (e) => scrubTo(e.x),
+    onUpdate: (e) => scrubTo(e.x),
+    onFinalize: () => setScrub(null),
+  });
+  const scrubPoint = scrub === null ? null : points[scrub]!;
+  const scrubX = scrub === null ? 0 : xs[scrub]!;
 
   return (
-    <Svg
-      testID={expanded ? "chart-svg-expanded" : "chart-svg"}
-      viewBox={`0 0 100 ${viewHeight}`}
-      width="100%"
-      height={height}
-      accessibilityLabel={label}
-    >
-      {yTicks.map((v) => (
-        <G key={v}>
-          <Line x1={LEFT} y1={plotY(v)} x2={RIGHT} y2={plotY(v)} stroke={c.border} strokeWidth={0.45} strokeDasharray="1.5 1.5" />
-          <SvgText x={1} y={plotY(v) + 1.2} fontSize={3.4} fill={c.textMuted} fontFamily={MONO}>
-            {tickLabel(v, ySuffix)}
-          </SvgText>
-        </G>
-      ))}
-      <Line x1={LEFT} y1={TOP} x2={LEFT} y2={bottom} stroke={c.borderMed} strokeWidth={0.8} />
-      <Line x1={LEFT} y1={bottom} x2={RIGHT} y2={bottom} stroke={c.borderMed} strokeWidth={0.8} />
-      {xTicks.map((t, i) => (
-        <SvgText
-          key={t}
-          testID="chart-date"
-          x={plotX(t)}
-          y={bottom + 7}
-          fontSize={3.4}
-          fill={c.textMuted}
-          fontFamily={fonts.dmSans[400]}
-          textAnchor={anchor(i, xTicks.length)}
+    <GestureHandlerRootView>
+      <GestureDetector gesture={pan}>
+        <View
+          testID={expanded ? "chart-scrub-area-expanded" : "chart-scrub-area"}
+          onLayout={(e) => setBox(e.nativeEvent.layout)}
         >
-          {formatAxisDate(t, dateFormat)}
-        </SvgText>
-      ))}
-      <Polyline
-        points={points.map((p, i) => `${plotX(times[i]!)},${plotY(p.value)}`).join(" ")}
-        fill="none"
-        stroke={c.a1}
-        strokeWidth={1.4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {points.map((p, i) => (
-        <Circle key={p.workoutId} cx={plotX(times[i]!)} cy={plotY(p.value)} r={1.4} fill={c.a2} />
-      ))}
-      {expanded && points.length <= MAX_VALUE_LABELS
-        ? points.map((p, i) => (
-            <SvgText
-              key={`${p.workoutId}-value`}
-              testID="chart-value"
-              x={plotX(times[i]!)}
-              y={plotY(p.value) - 2.5}
-              fontSize={3}
-              fill={c.text}
-              fontFamily={fonts.dmSans[700]}
-              textAnchor={anchor(i, points.length)}
-            >
-              {String(Number(p.value.toFixed(1)))}
-            </SvgText>
-          ))
-        : null}
-    </Svg>
+          <Svg
+            testID={expanded ? "chart-svg-expanded" : "chart-svg"}
+            viewBox={`0 0 100 ${viewHeight}`}
+            width="100%"
+            height={height}
+            accessibilityLabel={label}
+          >
+            {yTicks.map((v) => (
+              <G key={v}>
+                <Line
+                  x1={LEFT}
+                  y1={plotY(v)}
+                  x2={RIGHT}
+                  y2={plotY(v)}
+                  stroke={c.border}
+                  strokeWidth={0.45}
+                  strokeDasharray="1.5 1.5"
+                />
+                <SvgText
+                  x={1}
+                  y={plotY(v) + 1.2}
+                  fontSize={3.4}
+                  fill={c.textMuted}
+                  fontFamily={MONO}
+                >
+                  {tickLabel(v, ySuffix)}
+                </SvgText>
+              </G>
+            ))}
+            <Line x1={LEFT} y1={TOP} x2={LEFT} y2={bottom} stroke={c.borderMed} strokeWidth={0.8} />
+            <Line
+              x1={LEFT}
+              y1={bottom}
+              x2={RIGHT}
+              y2={bottom}
+              stroke={c.borderMed}
+              strokeWidth={0.8}
+            />
+            {xTicks.map((t, i) => (
+              <SvgText
+                key={t}
+                testID="chart-date"
+                x={plotX(t)}
+                y={bottom + 7}
+                fontSize={3.4}
+                fill={c.textMuted}
+                fontFamily={fonts.dmSans[400]}
+                textAnchor={anchor(i, xTicks.length)}
+              >
+                {formatAxisDate(t, dateFormat)}
+              </SvgText>
+            ))}
+            <Polyline
+              points={points.map((p, i) => `${plotX(times[i]!)},${plotY(p.value)}`).join(" ")}
+              fill="none"
+              stroke={c.a1}
+              strokeWidth={1.4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {points.map((p, i) => (
+              <Circle
+                key={p.workoutId}
+                cx={plotX(times[i]!)}
+                cy={plotY(p.value)}
+                r={1.4}
+                fill={c.a2}
+              />
+            ))}
+            {expanded && points.length <= MAX_VALUE_LABELS
+              ? points.map((p, i) => (
+                  <SvgText
+                    key={`${p.workoutId}-value`}
+                    testID="chart-value"
+                    x={plotX(times[i]!)}
+                    y={plotY(p.value) - 2.5}
+                    fontSize={3}
+                    fill={c.text}
+                    fontFamily={fonts.dmSans[700]}
+                    textAnchor={anchor(i, points.length)}
+                  >
+                    {String(Number(p.value.toFixed(1)))}
+                  </SvgText>
+                ))
+              : null}
+            {scrubPoint ? (
+              <G testID="chart-scrub">
+                <Line
+                  x1={scrubX}
+                  y1={TOP}
+                  x2={scrubX}
+                  y2={bottom}
+                  stroke={c.a1}
+                  strokeWidth={0.5}
+                />
+                <Circle cx={scrubX} cy={plotY(scrubPoint.value)} r={2} fill={c.a1} />
+                <SvgText
+                  testID="chart-scrub-readout"
+                  x={scrubX}
+                  y={4.5}
+                  fontSize={3.4}
+                  fill={c.text}
+                  fontFamily={fonts.dmSans[700]}
+                  textAnchor={scrubX > 57 ? "end" : "start"}
+                >
+                  {`${formatScrubDate(times[scrub!]!)} · ${formatValue(scrubPoint.value)}`}
+                </SvgText>
+              </G>
+            ) : null}
+          </Svg>
+        </View>
+      </GestureDetector>
+    </GestureHandlerRootView>
   );
 }
 
@@ -128,17 +222,29 @@ export const StatsProgressChart = memo(function StatsProgressChart({
   const [expanded, setExpanded] = useState(false);
   if (points.length === 0) {
     return (
-      <View testID="chart-empty" style={[styles.empty, { backgroundColor: c.surface, borderColor: c.border }]}>
+      <View
+        testID="chart-empty"
+        style={[styles.empty, { backgroundColor: c.surface, borderColor: c.border }]}
+      >
         <Text style={[styles.emptyText, { color: c.textMuted }]}>{emptyText}</Text>
       </View>
     );
   }
   const latest = points[points.length - 1]!.value;
+  const formatValue = (value: number) => `${Number(value.toFixed(1))}${ySuffix}`;
   return (
-    <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) }]}>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) },
+      ]}
+    >
       <View style={styles.top}>
         <Text style={[styles.label, { color: c.textMuted }]}>{label}</Text>
-        <Text testID="chart-latest" style={[styles.latest, { color: c.a2 }, tabularNums]}>{`${latest.toFixed(1)}${ySuffix}`}</Text>
+        <Text
+          testID="chart-latest"
+          style={[styles.latest, { color: c.a2 }, tabularNums]}
+        >{`${latest.toFixed(1)}${ySuffix}`}</Text>
       </View>
       <Pressable
         testID="chart-open"
@@ -146,20 +252,55 @@ export const StatsProgressChart = memo(function StatsProgressChart({
         accessibilityLabel={`Powiększ wykres: ${label}`}
         onPress={() => setExpanded(true)}
       >
-        <ChartSvg points={points} label={label} height={height} ySuffix={ySuffix} expanded={false} c={c} />
+        <ChartSvg
+          points={points}
+          label={label}
+          height={height}
+          ySuffix={ySuffix}
+          expanded={false}
+          formatValue={formatValue}
+          c={c}
+        />
       </Pressable>
       <Modal isOpen={expanded} onClose={() => setExpanded(false)} title={label} maxWidth="xl">
-        <ChartSvg points={points} label={label} height={320} ySuffix={ySuffix} expanded c={c} />
+        <ChartSvg
+          points={points}
+          label={label}
+          height={320}
+          ySuffix={ySuffix}
+          expanded
+          formatValue={formatValue}
+          c={c}
+        />
       </Modal>
     </View>
   );
 });
 
 const styles = StyleSheet.create({
-  empty: { height: 120, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center", padding: 32 },
+  empty: {
+    height: 120,
+    borderRadius: 16,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 32,
+  },
   emptyText: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
   card: { borderRadius: 16, borderWidth: 1, padding: 16 },
-  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, letterSpacing: 0.6, textTransform: "uppercase", flexShrink: 1 },
+  top: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 12,
+  },
+  label: {
+    fontFamily: fonts.dmSans[700],
+    fontSize: 12,
+    lineHeight: 18,
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+    flexShrink: 1,
+  },
   latest: { fontFamily: pwaBarlow[800], fontSize: 17, lineHeight: 25.5 },
 });

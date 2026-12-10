@@ -333,3 +333,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [~] T1 Potrząśnięcie telefonem otwiera formularz „Zgłoś uwagę” (typ „Błąd”, ekran = bieżąca zakładka); nie otwiera się, gdy formularz jest już otwarty ani przy otwartej klawiaturze — apka: `expo-sensors`, test hooka; na urządzeniu niesprawdzone, wymaga nowego buildu deweloperskiego
 - [~] T2 PWA: to samo tylko tam, gdzie `devicemotion` nie wymaga zgody (Android Chrome); iOS i desktop bez reakcji (D-35) — test hooka w PWA
 - [x] T3 Wykrywanie potrząśnięcia (dwa piki > 2,2 g w 700 ms, przerwa 1,5 s) — fixture `shake.json` w obu runnerach
+
+## U. Wykres: podgląd wartości palcem (#152)
+
+- [~] U1 Przytrzymanie i przeciągnięcie po wykresie postępu pokazuje pionową linię przy najbliższym punkcie z datą i wartością (np. „1 mar 2026 · 100 kg”); puszczenie ukrywa — PWA: zdarzenia wskaźnika (na komputerze także najechanie myszą), apka: przytrzymanie 200 ms + przeciąganie (gesture-handler), żeby nie kolidowało z przewijaniem; fixture `chartScrub.json` i testy komponentu w obu klientach; na urządzeniu niesprawdzone
