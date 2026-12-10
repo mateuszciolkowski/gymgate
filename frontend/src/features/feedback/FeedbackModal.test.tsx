@@ -41,6 +41,16 @@ describe("FeedbackModal (#104)", () => {
     expect(body).toMatchObject({ type: "IDEA", message: "Dodajcie ciemny motyw", context: { client: "pwa", screen: "stats" } });
   });
 
+  it("has Anuluj next to Wyślij; Anuluj closes without sending (#142)", () => {
+    const fetchMock = stubFetch(() => json(201, { success: true, data: null }));
+    const onClose = vi.fn();
+    render(<FeedbackModal isOpen onClose={onClose} screen="stats" />);
+    expect(screen.getByRole("button", { name: "Wyślij" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("does not send a too short message", () => {
     const fetchMock = stubFetch(() => json(201, { success: true, data: null }));
     render(<FeedbackModal isOpen onClose={() => {}} screen="stats" />);

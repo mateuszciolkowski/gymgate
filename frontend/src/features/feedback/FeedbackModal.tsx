@@ -54,7 +54,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
           <p className="text-[14px]" style={{ color: "var(--gg-text)" }}>
             {sent === "queued" ? QUEUED_FEEDBACK : "Dziękujemy! Zgłoszenie zostało wysłane."}
           </p>
-          <Button type="button" onClick={close} fullWidth>
+          <Button type="button" variant="secondary" onClick={close} fullWidth>
             Zamknij
           </Button>
         </div>
@@ -71,6 +71,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
                 style={{
                   background: type === t.value ? "var(--gg-a1)" : "transparent",
                   color: type === t.value ? "#fff" : "var(--gg-text-muted)",
+                  minHeight: 0, // the global 44px touch-target rule would make the switch taller than the app's
                 }}
               >
                 {t.label}
@@ -106,9 +107,14 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
               {error}
             </p>
           )}
-          <Button type="submit" loading={sending} loadingText="Wysyłanie…" fullWidth>
-            Wyślij
-          </Button>
+          <div className="flex gap-2.5">
+            <Button type="button" variant="secondary" onClick={close} disabled={sending} className="flex-1">
+              Anuluj
+            </Button>
+            <Button type="submit" loading={sending} loadingText="Wysyłanie…" className="flex-1">
+              Wyślij
+            </Button>
+          </div>
         </form>
       )}
     </Modal>
