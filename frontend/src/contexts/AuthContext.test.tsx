@@ -109,6 +109,15 @@ describe("AuthContext.login", () => {
     );
   });
 
+  it("shows the first validation detail instead of the generic 'Nieprawidłowe dane' (#191)", async () => {
+    stubFetch(async () =>
+      response(400, JSON.stringify({ success: false, error: "Validation failed", details: [{ message: "Hasło musi mieć co najmniej 8 znaków" }] })),
+    );
+    const { result } = await renderAuth();
+
+    await expect(result.current.login("a@b.pl", "x")).rejects.toThrow("Hasło musi mieć co najmniej 8 znaków");
+  });
+
   it("times out a hanging request with a readable Polish error", async () => {
     const { result } = await renderAuth();
     vi.useFakeTimers();

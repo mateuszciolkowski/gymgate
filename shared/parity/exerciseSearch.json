@@ -1,0 +1,11 @@
+{
+  "_comment": "Exercise search box: the query matches the name, a muscle group enum value or its Polish label (D-18).",
+  "cases": [
+    { "name": "Podciąganie", "muscleGroups": ["BACK", "BICEPS"], "query": "plecy", "expected": true },
+    { "name": "Wyciskanie", "muscleGroups": ["CHEST"], "query": "klatka", "expected": true },
+    { "name": "Wyciskanie", "muscleGroups": ["CHEST"], "query": "chest", "expected": true },
+    { "name": "Przysiad", "muscleGroups": ["QUADS", "GLUTES"], "query": "posladki", "expected": true },
+    { "name": "Wyciskanie", "muscleGroups": ["CHEST"], "query": "plecy", "expected": false },
+    { "name": "Wyciskanie", "muscleGroups": ["CHEST"], "query": "", "expected": true }
+  ]
+}

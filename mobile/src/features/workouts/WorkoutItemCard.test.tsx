@@ -135,4 +135,10 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     await renderThemed(<WorkoutItemCard {...props({ previousSets: [] })} />);
     expect(screen.queryByTestId("suggestion-suggested")).toBeNull();
   });
+
+  it("shows a saved set's weight with the decimal comma (#193)", async () => {
+    const withSet = { ...item, sets: [{ id: "s1", itemId: "i1", setNumber: 1, weight: "62.5", repetitions: 8, createdAt: "", updatedAt: "" }] };
+    await renderThemed(<WorkoutItemCard {...props({ item: withSet, autoDraft: false })} />);
+    expect(screen.getByText("62,5")).toBeOnTheScreen();
+  });
 });

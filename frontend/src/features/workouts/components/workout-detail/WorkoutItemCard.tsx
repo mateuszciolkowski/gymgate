@@ -239,7 +239,7 @@ export const WorkoutItemCard = memo(
                         #{set.setNumber}
                       </span>
                       <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
-                        <span className="font-barlow font-extrabold text-[18px]">{set.weight}</span>
+                        <span className="font-barlow font-extrabold text-[18px]">{formatNumber(set.weight)}</span>
                         <span className="text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
                         <span className="text-[14px] px-0.5 font-bold opacity-40">×</span>
                         <span className="font-barlow font-extrabold text-[18px]">{set.repetitions}</span>

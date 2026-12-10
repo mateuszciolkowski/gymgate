@@ -4,6 +4,7 @@ import { API_BASE } from "@/config/api";
 import { localStore } from "@/utils/localStore";
 import { syncManager } from "@/utils/syncManager";
 import { FETCH_TIMEOUT_MS, isSessionRejected } from "@/utils/auth";
+import { serverErrorText } from "@/utils/serverMessages";
 import {
   accountRequest,
   changePassword as requestPasswordChange,
@@ -78,10 +79,9 @@ async function postAuth(
   const result = await response.json().catch(() => null);
   if (!response.ok || !result?.data?.token) {
     throw new Error(
-      result?.error ||
-        (result
-          ? fallbackError
-          : "Serwer jest chwilowo niedostępny. Spróbuj ponownie za chwilę."),
+      result
+        ? serverErrorText(result, fallbackError)
+        : "Serwer jest chwilowo niedostępny. Spróbuj ponownie za chwilę.",
     );
   }
   return result.data;

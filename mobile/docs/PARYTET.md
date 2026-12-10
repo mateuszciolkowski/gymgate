@@ -367,3 +367,12 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AA. Wspólne przyciski, pola i promienie (#174)
 
 - [~] AA1 Te same 4 warianty `Button` (primary, secondary, ghost, danger), `IconButton` z polem dotyku 44x44, jedno `TextField` i 4 tokeny promienia (8/12/16/999) w obu klientach — PWA: `components/ui/{Button,IconButton,TextField}.tsx`, `--gg-radius-*` w `index.css`; apka: `ui/{Button,IconButton,FormField}.tsx`, `theme/radius.ts`; testy `sharedControls.test.tsx` w obu; migracja surowych `<button>`/`Pressable` trwa stopniowo, na urządzeniu niesprawdzone
+
+## AB. Szukanie, komunikaty błędów i walidacja serii (#191, #193)
+
+- [x] AB1 Szukanie ćwiczeń dopasowuje też polską etykietę grupy mięśniowej (D-18) w obu klientach — PWA: `utils/exerciseSearch.ts`; apka: `domain/exerciseFilter.ts`; fixture `exerciseSearch.json` w obu runnerach
+- [x] AB2 PWA pokazuje powód odrzucenia z serwera (`serverErrorText`: `details[0].message`) przy tworzeniu/edycji ćwiczenia, edycji treningu i logowaniu/rejestracji; apka od początku (`features/auth/messages.ts`)
+- [x] AB3 Wspólna walidacja serii: ciężar 0..9999,99, powtórzenia całkowite 1..10000 — PWA `utils/setValidation.ts` (DraftSetRow, SetRowEditable); apka `domain/validation.ts`; fixture `setValidation.json` w obu runnerach
+- [ ] AB4 Krok 0,5 kg ciężaru obowiązuje tylko w apce — decyzja produktowa otwarta, OQ-4 (`TODO(OQ-4)`)
+- [x] AB5 Ciężar zapisanej serii z przecinkiem dziesiętnym (`formatNumber`) w `WorkoutItemCard` i `SetRowEditable` (PWA) oraz `WorkoutItemCard` (apka)
+

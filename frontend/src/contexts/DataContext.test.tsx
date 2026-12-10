@@ -951,3 +951,36 @@ describe("DataContext server refresh vs a rejected workout create", () => {
   });
 });
 
+
+describe("DataContext shows the server's own rejection reason (#191)", () => {
+  const reject = (method: string, pathEnd: string, error: string) =>
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      if (String(url).endsWith(pathEnd) && (opts as RequestInit | undefined)?.method === method) {
+        return Promise.resolve(makeRes(400, { success: false, error: "Validation failed", details: [{ message: error }] }));
+      }
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+
+  it("createExercise throws the first validation detail", async () => {
+    reject("POST", "/api/exercises", "Nazwa ćwiczenia jest za długa");
+    const { result } = await renderData();
+    await expect(result.current.createExercise({ name: "x", muscleGroups: ["CHEST"] })).rejects.toThrow("Nazwa ćwiczenia jest za długa");
+  });
+
+  it("updateExercise throws the server error text, falling back to the generic one", async () => {
+    reject("PATCH", "/api/exercises/e1", "Możesz edytować tylko własne ćwiczenia");
+    const { result } = await renderData();
+    await expect(result.current.updateExercise("e1", { name: "y" })).rejects.toThrow("Możesz edytować tylko własne ćwiczenia");
+
+    mockedFetch.mockImplementation((_url: unknown, opts: unknown) =>
+      Promise.resolve((opts as RequestInit | undefined)?.method === "PATCH" ? makeRes(500, null) : makeRes(200, { data: [] })),
+    );
+    await expect(result.current.updateExercise("e1", { name: "y" })).rejects.toThrow("Błąd aktualizacji ćwiczenia");
+  });
+
+  it("updateWorkout throws the first validation detail", async () => {
+    reject("PATCH", "/api/workouts/w1", "Nieprawidłowa nazwa treningu");
+    const { result } = await renderData();
+    await expect(result.current.updateWorkout("w1", { workoutName: "" })).rejects.toThrow("Nieprawidłowa nazwa treningu");
+  });
+});

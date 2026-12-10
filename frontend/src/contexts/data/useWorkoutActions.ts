@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
+import { serverErrorText } from "@/utils/serverMessages";
 import { API_BASE } from "@/config/api";
 import type { Workout } from "@/types";
 import { WorkoutNotFoundError } from "./types";
@@ -154,7 +155,10 @@ export function useWorkoutActions(store: DataStore) {
           throw new WorkoutNotFoundError(`Workout ${realWorkoutId} no longer exists`);
         }
 
-        if (!response.ok) throw new Error("Błąd aktualizacji treningu");
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(serverErrorText(err, "Błąd aktualizacji treningu"));
+        }
 
         const result = await response.json();
         setWorkouts((prev) => prev.map((w) => (w.id === id ? result.data : w)));

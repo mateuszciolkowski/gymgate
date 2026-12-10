@@ -146,3 +146,24 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.queryByText("Sugerowane")).toBeNull();
   });
 });
+
+describe("WorkoutItemCard set weight display (#193)", () => {
+  it("shows a saved set's weight with the decimal comma", () => {
+    render(
+      <WorkoutItemCard
+        item={makeItem({ sets: [{ id: "s1", itemId: "item-new", setNumber: 1, weight: "62.5", repetitions: 8, createdAt: "", updatedAt: "" }] })}
+        exerciseNumber={1}
+        isCompleted={true}
+        isExpanded={true}
+        previousSets={[]}
+        onToggleExpand={() => {}}
+        onUpdateSet={() => {}}
+        onDeleteSet={() => {}}
+        onAddSet={() => {}}
+        onDeleteExercise={() => {}}
+        onUpdateExerciseNotes={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("62,5")).toBeTruthy();
+  });
+});

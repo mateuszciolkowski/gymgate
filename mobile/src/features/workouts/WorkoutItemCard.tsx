@@ -85,7 +85,7 @@ function SetRow({
         style={styles.setValues}
         accessibilityLabel={canEdit ? `Edytuj serię ${set.setNumber}` : undefined}
       >
-        <Text style={[styles.setBig, tabularNums, { color: c.text }]}>{set.weight}</Text>
+        <Text style={[styles.setBig, tabularNums, { color: c.text }]}>{formatNumber(set.weight)}</Text>
         <Text style={[styles.setUnit, { color: c.textMuted }]}>kg</Text>
         <Text style={[styles.setTimes, { color: c.text }]}>×</Text>
         <Text style={[styles.setBig, tabularNums, { color: c.text }]}>{set.repetitions}</Text>

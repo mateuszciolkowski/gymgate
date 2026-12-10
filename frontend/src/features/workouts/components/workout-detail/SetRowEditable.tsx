@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { IconButton } from "@/components/ui";
 import type { WorkoutSet } from "@/types";
+import { parseSetInput } from "@/utils/setValidation";
+import { formatNumber } from "@/utils/numberFormat";
 import { SwipeToDelete } from "./SwipeToDelete";
 
 interface SetRowEditableProps {
@@ -24,12 +26,12 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
   }, [set.weight, set.repetitions, isEditing]);
 
   const handleAccept = () => {
-    const nextWeight = weight === "" ? 0 : Number(weight);
-    const nextReps = Number(reps);
-    if (isNaN(nextWeight) || isNaN(nextReps) || nextWeight < 0 || nextReps < 1) {
-      setEditError("Wpisz poprawny ciężar (≥0) i powtórzenia (≥1)");
+    const parsed = parseSetInput(weight, reps);
+    if (!parsed.ok) {
+      setEditError(parsed.message);
       return;
     }
+    const { weight: nextWeight, reps: nextReps } = parsed;
     setEditError(null);
     const payload: { weight?: number; repetitions?: number } = {};
     if (nextWeight !== Number(set.weight)) payload.weight = nextWeight;
@@ -173,7 +175,7 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
         style={{ color: "var(--gg-text)" }}
         title="Kliknij, aby edytować"
       >
-        <span className="font-barlow font-extrabold text-[18px]">{set.weight}</span>
+        <span className="font-barlow font-extrabold text-[18px]">{formatNumber(set.weight)}</span>
         <span className="text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
         <span className="text-[14px] px-0.5 font-bold opacity-40">×</span>
         <span className="font-barlow font-extrabold text-[18px]">{set.repetitions}</span>

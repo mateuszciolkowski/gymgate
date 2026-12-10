@@ -24,7 +24,8 @@ const MUSCLE_VALUES: ReadonlySet<string> = new Set(MUSCLE_GROUPS.map((g) => g.va
 
 const SET_MESSAGE = "Wpisz poprawny ciężar (≥0) i powtórzenia (≥1)";
 
-/** weight >= 0 in 0.5 kg steps (PWA `step="0.5"`), <= 9999.99 (Decimal(6,2)). */
+/** TODO(OQ-4): the 0.5 kg step is app-only (the PWA allows any weight up to 9999.99); product decision pending.
+ * weight >= 0 in 0.5 kg steps (PWA `step="0.5"`), <= 9999.99 (Decimal(6,2)). */
 export function validateWeight(weight: string | number): void {
   const w = typeof weight === "string" ? (weight.trim() === "" ? NaN : Number(weight)) : weight;
   const h = toHundredths(w);

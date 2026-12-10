@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { ExerciseList } from "./ExerciseList";
 
 vi.mock("@/contexts/data", () => ({
@@ -20,5 +20,14 @@ describe("ExerciseList filters", () => {
     expect(screen.getByText("Moje własne")).toBeTruthy();
     expect(screen.queryByText("Ze zdjęciem")).toBeNull();
     expect(screen.getByText("Wyciskanie")).toBeTruthy();
+  });
+
+  it("search matches the Polish muscle group label, not only the enum value (#191)", () => {
+    render(<ExerciseList mode="manage" />);
+    const input = screen.getByPlaceholderText("Szukaj ćwiczenia...");
+    fireEvent.change(input, { target: { value: "klatka" } });
+    expect(screen.getByText("Wyciskanie")).toBeTruthy();
+    fireEvent.change(input, { target: { value: "plecy" } });
+    expect(screen.queryByText("Wyciskanie")).toBeNull();
   });
 });

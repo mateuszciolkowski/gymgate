@@ -3,6 +3,7 @@ import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { API_BASE } from "@/config/api";
 import type { Exercise } from "@/types";
+import { serverErrorText } from "@/utils/serverMessages";
 import type { DataStore } from "./useDataStore";
 
 /** Exercise actions: CRUD with offline support (temp IDs + sync queue). */
@@ -31,7 +32,10 @@ export function useExerciseActions(store: DataStore) {
           body: JSON.stringify(data),
         });
 
-        if (!response.ok) throw new Error("Błąd tworzenia ćwiczenia");
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(serverErrorText(err, "Błąd tworzenia ćwiczenia"));
+        }
 
         const result = await response.json();
         const newExercise = result.data;
@@ -104,7 +108,10 @@ export function useExerciseActions(store: DataStore) {
           },
         );
 
-        if (!response.ok) throw new Error("Błąd aktualizacji ćwiczenia");
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(serverErrorText(err, "Błąd aktualizacji ćwiczenia"));
+        }
 
         const result = await response.json();
         setExercises((prev) => prev.map((e) => (e.id === id ? result.data : e)));
