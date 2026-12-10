@@ -6,10 +6,9 @@ import { addItem } from "@/db/repositories";
 import { appendToDraft, getDraft } from "@/features/plans/draftStore";
 import { useExercises, useWorkout } from "@/features/workouts/queries";
 import { useAction } from "@/providers";
-import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { guardWrite, Icon } from "@/ui";
+import { pwaBarlow, useTheme } from "@/theme";
+import { Button, guardWrite, Icon, IconButton } from "@/ui";
 import { ExerciseList } from "./ExerciseList";
-import { HIT_SLOP_Y } from "@/ui/touch";
 
 /**
  * Bottom sheet "Wybierz ćwiczenie" (PWA ExerciseSelectionModal + ExerciseList in select mode). Adds the pick to a workout
@@ -72,31 +71,23 @@ export function ExercisePickerSheet({
             <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
               Wybierz ćwiczenie
             </Text>
-            <Pressable
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Zamknij"
-              testID="picker-close"
-              onPress={close}
-              style={[styles.close, { backgroundColor: c.surface2 }]}
-            >
+            <IconButton label="Zamknij" variant="secondary" size={32} testID="picker-close" onPress={close}>
               <Icon name="close" size={15} strokeWidth={2} color={c.text} />
-            </Pressable>
+            </IconButton>
           </View>
-          <Pressable hitSlop={HIT_SLOP_Y}
-            accessibilityRole="button"
+          <Button
             testID="picker-new-exercise"
+            fullWidth
+            icon={<Icon name="plusLines" size={17} strokeWidth={2.5} color="#ffffff" />}
             onPress={() =>
               router.replace({
                 pathname: "/exercise-new",
                 params: planKey ? { planKey } : { workoutId },
               })
             }
-            style={[styles.newButton, { backgroundColor: c.btnBg }]}
           >
-            <Icon name="plusLines" size={17} strokeWidth={2.5} color="#ffffff" />
-            <Text style={styles.newButtonText}>Dodaj nowe ćwiczenie</Text>
-          </Pressable>
+            Dodaj nowe ćwiczenie
+          </Button>
         </View>
 
         <ExerciseList mode="select" excludeIds={added} onSelect={select} bottomPadding={16} />
@@ -123,21 +114,5 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 12,
   },
-  newButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 13,
-    borderRadius: 12,
-  },
-  newButtonText: { fontFamily: fonts.dmSans[700], fontSize: 14, color: "#ffffff" },
   title: { fontFamily: pwaBarlow[900], fontSize: 24, lineHeight: 32 },
-  close: {
-    width: 32,
-    height: 32,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
 });
