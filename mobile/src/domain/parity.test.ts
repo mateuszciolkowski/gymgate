@@ -16,6 +16,7 @@ import { computePreviousSets } from "./previousSets";
 import { parseProgressionSettings, suggestNextSet } from "./progression";
 import { bestE1RM, estimate1RM, sessionSeries } from "./strengthMetrics";
 import { computeWorkoutSummary } from "./workoutSummary";
+import { weeklyStreak } from "./weeklyStreak";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
  
@@ -127,5 +128,11 @@ describe("shared parity fixtures", () => {
 
   it("serverMessages", () => {
     for (const c of fixture("serverMessages").cases) expect([c.input, polishServerMessage(c.input)]).toEqual([c.input, c.expected]);
+  });
+
+  it("weeklyStreak", () => {
+    for (const c of fixture("weeklyStreak").cases) {
+      expect([c.name, weeklyStreak(c.workouts, new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
+    }
   });
 });

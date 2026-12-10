@@ -1,5 +1,7 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useState, type ReactNode } from "react";
 import { useStatsData } from "@/contexts/data";
+import { weeksWord } from "@/utils/plural";
+import { weeklyStreak } from "@/utils/weeklyStreak";
 import type { Workout } from "@/types/workout";
 import { formatNumber } from "@/utils/numberFormat";
 
@@ -45,7 +47,14 @@ export const StatsScreen = memo(function StatsScreen({
     return list.sort((a, b) => Number(b.maxWeight) - Number(a.maxWeight));
   }, [stats, showCurrent, firstSetMap]);
 
-  const statCards = [
+  const streak = useMemo(() => weeklyStreak(workouts, new Date()), [workouts]);
+  const streakHint = streak.currentWeekDone
+    ? "Ten tydzień zaliczony"
+    : streak.streak > 0
+      ? "Utrzymaj serię — zrób trening w tym tygodniu"
+      : "Zrób trening, by zacząć serię";
+
+  const statCards: Array<{ label: string; value: number; sublabel: string; icon: ReactNode; highlight?: boolean; hint?: string }> = [
     {
       label: "Miesiąc",
       value: overview?.workoutsLastMonth ?? 0,
@@ -81,6 +90,18 @@ export const StatsScreen = memo(function StatsScreen({
         </svg>
       ),
     },
+    {
+      label: "Seria",
+      value: streak.streak,
+      sublabel: `${weeksWord(streak.streak)} z rzędu`,
+      icon: (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>
+        </svg>
+      ),
+      highlight: streak.currentWeekDone,
+      hint: streakHint,
+    },
   ];
 
   return (
@@ -102,10 +123,11 @@ export const StatsScreen = memo(function StatsScreen({
       </div>
 
       {/* Stats grid */}
-      <div className="grid grid-cols-3 gap-2.5 mb-6">
+      <div className="grid grid-cols-2 gap-2.5 mb-6">
         {statCards.map((card, i) => (
           <div
             key={i}
+            data-testid={`stat-card-${card.label}`}
             className="rounded-2xl p-3.5 transition-all"
             style={{
               background: "var(--gg-surface)",
@@ -141,6 +163,15 @@ export const StatsScreen = memo(function StatsScreen({
             <div className="text-[10px] font-medium mt-0.5 truncate" style={{ color: "var(--gg-text-muted)" }}>
               {card.sublabel}
             </div>
+            {card.hint && (
+              <div
+                data-testid="stat-card-hint"
+                className="text-[10px] font-medium mt-1.5"
+                style={{ color: card.highlight ? "var(--gg-a2)" : "var(--gg-text-muted)" }}
+              >
+                {card.hint}
+              </div>
+            )}
           </div>
         ))}
       </div>

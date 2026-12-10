@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
@@ -56,6 +56,49 @@ function day(ctx: Ctx, date: string, ex: string, sets: Array<[number, number]>) 
   sets.forEach(([weight, repetitions]) => addSet(ctx, item.id, { weight, repetitions }));
   completeWorkout(ctx, w.id, 100);
 }
+
+describe("StatsScreen streak tile", () => {
+  afterEach(() => jest.useRealTimers());
+  // Wednesday 2026-05-13 12:00 UTC.
+  const freeze = () => jest.useFakeTimers({ now: new Date("2026-05-13T12:00:00.000Z"), doNotFake: ["nextTick", "setImmediate", "setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+
+  it("shows the streak from the local database, plural and done hint", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    day(ctx, "2026-05-12", BENCH, [[50, 5]]);
+    day(ctx, "2026-05-06", BENCH, [[50, 5]]);
+    day(ctx, "2026-04-29", BENCH, [[50, 5]]);
+    freeze();
+    await renderThemed(<StatsScreen />);
+    const tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("Seria")).toBeOnTheScreen();
+    expect(within(tile).getByText("3")).toBeOnTheScreen();
+    expect(within(tile).getByText("tygodnie z rzędu")).toBeOnTheScreen();
+    expect(within(tile).getByText("Ten tydzień zaliczony")).toBeOnTheScreen();
+  });
+
+  it("asks to keep the streak when only last week counts, and ignores drafts", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    day(ctx, "2026-05-06", BENCH, [[50, 5]]);
+    createWorkout(ctx, { workoutDate: "2026-05-12T12:00:00.000Z" }); // draft
+    freeze();
+    await renderThemed(<StatsScreen />);
+    const tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("1")).toBeOnTheScreen();
+    expect(within(tile).getByText("tydzień z rzędu")).toBeOnTheScreen();
+    expect(within(tile).getByText("Utrzymaj serię — zrób trening w tym tygodniu")).toBeOnTheScreen();
+  });
+
+  it("shows 0 and the starting hint with no workouts", async () => {
+    world();
+    await renderThemed(<StatsScreen />);
+    const tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("0")).toBeOnTheScreen();
+    expect(within(tile).getByText("tygodni z rzędu")).toBeOnTheScreen();
+    expect(within(tile).getByText("Zrób trening, by zacząć serię")).toBeOnTheScreen();
+  });
+});
 
 describe("StatsScreen", () => {
   it("shows the empty state and zero tiles without completed workouts", async () => {

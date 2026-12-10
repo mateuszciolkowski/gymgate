@@ -20,6 +20,14 @@ Why it matters: The root `make check` runs in one shell, but `mobile/` needs Nod
 How to find out: Run the backend and frontend gates under Node 24 once and compare with CI.
 Current interim decision: The root `make check` covers backend, frontend and the agent-layer guard; the app is checked with `make -C mobile check` under Node 24.
 
+## OQ-2 — What exactly counts as a streak week in the weekly streak (issue #153)?
+Status: open
+Scope: code
+What we don't know: Which definition of a "week" and of a counted week the owner wants for the statistics streak tile: calendar week or rolling 7 days, any completed workout or a minimum number per week, and what happens to the current week that is still in progress.
+Why it matters: The number shown on the tile ("SERIA") motivates users; a rule that feels unfair (e.g. breaking the streak on Monday morning) would work against it. Both clients must use the same rule.
+How to find out: Ask the owner; try the interim rule on real accounts and see whether the numbers feel right.
+Current interim decision: A week is ISO Monday-Sunday in the device's local time zone; it counts with at least 1 COMPLETED workout (by `workoutDate`; drafts ignored). The streak is the number of consecutive counted weeks ending with the current week if it counts, otherwise ending with last week (the current week is still in progress, the tile says "Utrzymaj serię — zrób trening w tym tygodniu"); 0 when neither counts. Marked `TODO(OQ-2)` in `frontend/src/utils/weeklyStreak.ts` and `mobile/src/domain/weeklyStreak.ts`; shared fixture `shared/parity/weeklyStreak.json`.
+
 ---
 
 <!-- PL -->
@@ -45,3 +53,11 @@ Czego nie wiemy: Czy jedna wersja Node może uruchomić bramki wszystkich trzech
 Dlaczego to ważne: Główne `make check` działa w jednej powłoce, ale `mobile/` wymaga Node 24, a `backend/` i `frontend/` są przypięte do Node 20.
 Jak to ustalić: Uruchomić raz bramki backendu i frontendu pod Node 24 i porównać z CI.
 Obecna decyzja tymczasowa: Główne `make check` obejmuje backend, frontend i guard warstwy agentowej; aplikację sprawdza `make -C mobile check` pod Node 24.
+
+## OQ-2 — Co dokładnie liczy się jako tydzień serii w tygodniowej serii (issue #153)?
+Stan: otwarte
+Zakres: kod
+Czego nie wiemy: Jakiej definicji „tygodnia” i zaliczonego tygodnia chce właściciel dla kafelka serii w statystykach: tydzień kalendarzowy czy ruchome 7 dni, dowolny ukończony trening czy minimalna liczba w tygodniu, i co z bieżącym tygodniem, który jeszcze trwa.
+Dlaczego to ważne: Liczba na kafelku („SERIA”) motywuje; reguła, która wydaje się niesprawiedliwa (np. zerwanie serii w poniedziałek rano), działałaby przeciwnie. Oba klienty muszą stosować tę samą regułę.
+Jak to ustalić: Zapytać właściciela; sprawdzić regułę tymczasową na prawdziwych kontach i ocenić, czy liczby wydają się trafne.
+Obecna decyzja tymczasowa: Tydzień to ISO poniedziałek–niedziela w lokalnej strefie czasowej urządzenia; liczy się, gdy ma co najmniej 1 trening ZAKOŃCZONY (wg `workoutDate`; szkice są pomijane). Seria to liczba kolejnych zaliczonych tygodni kończących się na bieżącym tygodniu, jeśli jest zaliczony, w przeciwnym razie na zeszłym (bieżący tydzień jeszcze trwa, kafelek pisze „Utrzymaj serię — zrób trening w tym tygodniu”); 0, gdy żaden nie jest zaliczony. Oznaczone `TODO(OQ-2)` w `frontend/src/utils/weeklyStreak.ts` i `mobile/src/domain/weeklyStreak.ts`; wspólne fixture `shared/parity/weeklyStreak.json`.

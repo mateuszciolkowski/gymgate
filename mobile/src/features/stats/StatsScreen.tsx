@@ -2,12 +2,20 @@ import { useIsFocused, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { weeksWord } from "@/domain/formatters";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
 import { formatNumber } from "@/domain/numberFormat";
 import { HIT_SLOP_Y } from "@/ui/touch";
+
+const streakHint = ({ streak, currentWeekDone }: { streak: number; currentWeekDone: boolean }) =>
+  currentWeekDone
+    ? "Ten tydzień zaliczony"
+    : streak > 0
+      ? "Utrzymaj serię — zrób trening w tym tygodniu"
+      : "Zrób trening, by zacząć serię";
 
 const fmtKg = (w: string) => formatNumber(w);
 
@@ -18,7 +26,7 @@ export function StatsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { overview, stats, current, names } = useStats(useIsFocused());
+  const { overview, streak, stats, current, names } = useStats(useIsFocused());
   const [showCurrent, setShowCurrent] = useState(false);
 
   const list = useMemo(
@@ -32,7 +40,7 @@ export function StatsScreen() {
         : stats,
     [stats, current, showCurrent],
   );
-  const cards: Array<{ label: string; value: number; sub: string; icon: IconName; hi?: boolean }> =
+  const cards: Array<{ label: string; value: number; sub: string; icon: IconName; hi?: boolean; hint?: string }> =
     [
       {
         label: "Miesiąc",
@@ -43,6 +51,14 @@ export function StatsScreen() {
       },
       { label: "Ten rok", value: overview.workoutsLastYear, sub: "treningów", icon: "statBars" },
       { label: "Łącznie", value: overview.totalSets, sub: "wykonanych serii", icon: "statLines" },
+      {
+        label: "Seria",
+        value: streak.streak,
+        sub: `${weeksWord(streak.streak)} z rzędu`,
+        icon: "statFlame",
+        hi: streak.currentWeekDone,
+        hint: streakHint(streak),
+      },
     ];
   const shadow = toBoxShadow(theme.shadow);
 
@@ -89,6 +105,14 @@ export function StatsScreen() {
             <Text numberOfLines={1} style={[styles.cardSub, { color: c.textMuted }]}>
               {card.sub}
             </Text>
+            {card.hint ? (
+              <Text
+                testID="stat-card-hint"
+                style={[styles.cardHint, { color: card.hi ? c.a2 : c.textMuted }]}
+              >
+                {card.hint}
+              </Text>
+            ) : null}
           </View>
         ))}
       </View>
@@ -187,8 +211,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   title: { fontFamily: pwaBarlow[800], fontSize: 32, lineHeight: 32, letterSpacing: -0.8 },
-  grid: { flexDirection: "row", gap: 10, marginBottom: 24 },
-  card: { flex: 1, minWidth: 0, borderRadius: 16, borderWidth: 1, padding: 14 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 24 },
+  card: { flexGrow: 1, flexBasis: "45%", minWidth: 0, borderRadius: 16, borderWidth: 1, padding: 14 },
   cardTop: {
     flexDirection: "row",
     alignItems: "center",
@@ -213,6 +237,7 @@ const styles = StyleSheet.create({
   },
   cardValue: { fontFamily: pwaBarlow[900], fontSize: 24, lineHeight: 30, letterSpacing: -0.6 },
   cardSub: { fontFamily: fonts.dmSans[500], fontSize: 10, lineHeight: 15, marginTop: 2 },
+  cardHint: { fontFamily: fonts.dmSans[500], fontSize: 10, lineHeight: 15, marginTop: 6 },
   toggleRow: {
     flexDirection: "row",
     alignItems: "center",

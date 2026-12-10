@@ -1,4 +1,4 @@
-import { exercisesWord, loggedSetsWord, fmtDate, fmtDayMonth, fmtDuration, fmtListDuration, fmtTimer, setsWord } from "./formatters";
+import { exercisesWord, loggedSetsWord, fmtDate, fmtDayMonth, fmtDuration, fmtListDuration, fmtTimer, setsWord, weeksWord } from "./formatters";
 
 describe("fmtTimer", () => {
   it("pads minutes and seconds", () => {
@@ -31,6 +31,7 @@ describe("list formatters and plurals (D-17, D-25)", () => {
     expect(fmtListDuration(2520)).toBe("42 min");
   });
   it("inflects sets and exercises", () => {
+    expect([0, 1, 2, 5, 12, 22].map(weeksWord)).toEqual(["tygodni", "tydzień", "tygodnie", "tygodni", "tygodni", "tygodnie"]);
     expect([0, 1, 2, 5, 12, 22].map(setsWord)).toEqual(["serii", "seria", "serie", "serii", "serii", "serie"]);
     expect([1, 2, 5, 22].map(exercisesWord)).toEqual(["ćwiczenie", "ćwiczenia", "ćwiczeń", "ćwiczenia"]);
     expect([0, 1, 3, 9].map(loggedSetsWord)).toEqual(["zalogowanych serii", "zalogowana seria", "zalogowane serie", "zalogowanych serii"]);

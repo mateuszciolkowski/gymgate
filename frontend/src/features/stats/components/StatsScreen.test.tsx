@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { StatsScreen } from "./StatsScreen";
+
+let workouts: Array<{ id: string; status: string; workoutDate: string; createdAt: string; items: never[] }> = [];
+const w = (id: string, workoutDate: string, status = "COMPLETED") => ({ id, status, workoutDate, createdAt: workoutDate, items: [] });
+
+vi.mock("@/contexts/data", () => ({
+  useStatsData: () => ({
+    stats: [],
+    overview: { workoutsLastMonth: 4, workoutsLastYear: 20, totalSets: 100 },
+    workouts,
+  }),
+}));
+
+// Wednesday 2026-05-13 (local noon, so the device time zone does not matter).
+const NOW = new Date(2026, 4, 13, 12, 0, 0);
+const at = (day: number, month = 4) => new Date(2026, month, day, 12, 0, 0).toISOString();
+
+describe("StatsScreen streak tile", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    cleanup();
+  });
+
+  it("shows the streak with the Polish plural and a done hint when this week counts", () => {
+    workouts = [w("a", at(12)), w("b", at(6)), w("c", at(1)), w("d", at(11), "DRAFT")];
+    render(<StatsScreen onOpenExerciseDetails={() => {}} />);
+    const tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("Seria")).toBeTruthy();
+    expect(within(tile).getByText("3")).toBeTruthy();
+    expect(within(tile).getByText("tygodnie z rzędu")).toBeTruthy();
+    expect(within(tile).getByText("Ten tydzień zaliczony")).toBeTruthy();
+  });
+
+  it("asks to keep the streak when only last week counts", () => {
+    workouts = [w("a", at(6)), w("b", at(28, 3))];
+    render(<StatsScreen onOpenExerciseDetails={() => {}} />);
+    const tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("2")).toBeTruthy();
+    expect(within(tile).getByText("Utrzymaj serię — zrób trening w tym tygodniu")).toBeTruthy();
+  });
+
+  it("shows 0 and the starting hint without recent workouts; singular for one week", () => {
+    workouts = [w("a", at(1, 2))];
+    const { unmount } = render(<StatsScreen onOpenExerciseDetails={() => {}} />);
+    let tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("0")).toBeTruthy();
+    expect(within(tile).getByText("tygodni z rzędu")).toBeTruthy();
+    expect(within(tile).getByText("Zrób trening, by zacząć serię")).toBeTruthy();
+    unmount();
+    workouts = [w("a", at(12))];
+    render(<StatsScreen onOpenExerciseDetails={() => {}} />);
+    tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("tydzień z rzędu")).toBeTruthy();
+  });
+});
