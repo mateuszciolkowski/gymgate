@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen } from "@testing-library/react-native";
 import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
@@ -13,6 +13,33 @@ jest.mock("@/providers", () => ({
   useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
 }));
+
+// The pan hook is replaced by one that hands its config to the test, which then plays the gesture.
+const mockPan: {
+  config: {
+    onActivate: (e: { x: number }) => void;
+    onUpdate: (e: { x: number }) => void;
+    onFinalize: () => void;
+  };
+} = {
+  config: null as never,
+};
+jest.mock("react-native-gesture-handler", () => ({
+  GestureDetector: ({ children }: { children: unknown }) => children,
+  GestureHandlerRootView: ({ children }: { children: unknown }) => children,
+  usePanGesture: (config: never) => {
+    mockPan.config = config;
+    return {};
+  },
+}));
+
+// react-native-svg renders <Text> children as a TSpan host element whose `content` prop holds the string.
+const readout = () =>
+  (
+    screen.getByTestId("chart-scrub-readout").children[0] as unknown as {
+      props: { content: string };
+    }
+  ).props.content;
 
 const BENCH = "aaaaaaaa-0000-4000-8000-000000000001";
 const SQUAT = "aaaaaaaa-0000-4000-8000-000000000002";
@@ -35,7 +62,9 @@ describe("StatsScreen", () => {
     world();
     await renderThemed(<StatsScreen />);
     expect(screen.getByText("Twoje postępy")).toBeOnTheScreen();
-    expect(screen.getByText("Brak statystyk. Zakończ pierwszy trening, aby zobaczyć rekordy.")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Brak statystyk. Zakończ pierwszy trening, aby zobaczyć rekordy."),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Rekordy osobiste (PR)")).toBeOnTheScreen();
     expect(screen.getByText("wykonanych serii")).toBeOnTheScreen();
   });
@@ -43,7 +72,10 @@ describe("StatsScreen", () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");
     seedExercise(db, SQUAT, "Przysiad");
-    day(ctx, "2026-03-01", BENCH, [[92.5, 5], [60, 8]]);
+    day(ctx, "2026-03-01", BENCH, [
+      [92.5, 5],
+      [60, 8],
+    ]);
     day(ctx, "2026-03-08", BENCH, [[50, 8]]);
     day(ctx, "2026-03-09", SQUAT, [[100, 5]]);
     await renderThemed(<StatsScreen />);
@@ -56,7 +88,10 @@ describe("StatsScreen", () => {
     expect(screen.getByText("50 kg")).toBeOnTheScreen(); // first set of the newest bench workout
     expect(screen.queryByText("92,5 kg")).toBeNull();
     await fireEvent.press(screen.getByTestId(`stat-row-${BENCH}`));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/stats-exercise", params: { id: BENCH } });
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/stats-exercise",
+      params: { id: BENCH },
+    });
   });
 });
 
@@ -64,8 +99,16 @@ describe("StatsExerciseScreen", () => {
   it("shows the tiles, chart and sessions, and re-orders the last 8", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");
-    day(ctx, "2026-08-14", BENCH, [[60, 8], [65, 6], [70, 5]]);
-    day(ctx, "2026-09-07", BENCH, [[62.5, 8], [67.5, 6], [72.5, 5]]);
+    day(ctx, "2026-08-14", BENCH, [
+      [60, 8],
+      [65, 6],
+      [70, 5],
+    ]);
+    day(ctx, "2026-09-07", BENCH, [
+      [62.5, 8],
+      [67.5, 6],
+      [72.5, 5],
+    ]);
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
     expect(screen.getByText("Wyciskanie")).toBeOnTheScreen();
     expect(screen.getAllByText("72.5 kg").length).toBeGreaterThan(0); // tile (+ chart value)
@@ -84,7 +127,10 @@ describe("StatsExerciseScreen", () => {
   it("shows the best estimated 1RM tile and switches the chart metric (draft ignored)", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");
-    day(ctx, "2026-03-01", BENCH, [[100, 5], [80, 10]]);
+    day(ctx, "2026-03-01", BENCH, [
+      [100, 5],
+      [80, 10],
+    ]);
     day(ctx, "2026-03-08", BENCH, [[60, 12]]);
     const draft = createWorkout(ctx, { workoutDate: "2026-03-09T12:00:00.000Z" });
     addSet(ctx, addItem(ctx, draft.id, BENCH).id, { weight: 200, repetitions: 10 });
@@ -102,7 +148,8 @@ describe("StatsExerciseScreen", () => {
   it("shows only 8 sessions", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");
-    for (let d = 1; d <= 10; d++) day(ctx, `2026-03-${String(d).padStart(2, "0")}`, BENCH, [[50 + d, 5]]);
+    for (let d = 1; d <= 10; d++)
+      day(ctx, `2026-03-${String(d).padStart(2, "0")}`, BENCH, [[50 + d, 5]]);
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
     expect(screen.getAllByTestId("stats-session")).toHaveLength(8);
   });
@@ -110,7 +157,9 @@ describe("StatsExerciseScreen", () => {
     world();
     await renderThemed(<StatsExerciseScreen exerciseId="missing" />);
     expect(screen.getByText("Szczegóły ćwiczenia")).toBeOnTheScreen();
-    expect(screen.getByText("Wykres pojawi się po zrealizowaniu sesji treningowych")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Wykres pojawi się po zrealizowaniu sesji treningowych"),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Brak historii dla tego ćwiczenia.")).toBeOnTheScreen();
     expect(screen.getByText("0 kg × 0")).toBeOnTheScreen();
   });
@@ -123,7 +172,9 @@ describe("StatsExerciseScreen", () => {
     expect(screen.getByTestId("chart-svg")).toBeOnTheScreen();
   });
   it("filters the chart by range and says when the range is empty (#124)", async () => {
-    jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "setTimeout", "setInterval", "queueMicrotask"] });
+    jest.useFakeTimers({
+      doNotFake: ["nextTick", "setImmediate", "setTimeout", "setInterval", "queueMicrotask"],
+    });
     jest.setSystemTime(new Date("2026-04-05T12:00:00.000Z"));
     try {
       const { db, ctx } = world();
@@ -152,5 +203,23 @@ describe("StatsExerciseScreen", () => {
     await fireEvent.press(screen.getByTestId("chart-open"));
     expect(screen.getByTestId("chart-svg-expanded")).toBeOnTheScreen();
     expect(screen.getAllByTestId("chart-value")).toHaveLength(2);
+  });
+  it("scrubbing shows the nearest point's date and value and hides on release (#152)", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    day(ctx, "2026-03-01", BENCH, [[100, 5]]);
+    day(ctx, "2026-03-08", BENCH, [[60, 12]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+    // 300 x 180 box for the 100 x 60 viewBox: 3 dp per unit, no letterboxing.
+    await fireEvent(screen.getByTestId("chart-scrub-area"), "layout", {
+      nativeEvent: { layout: { width: 300, height: 180 } },
+    });
+    expect(screen.queryByTestId("chart-scrub")).toBeNull();
+    await act(async () => mockPan.config.onActivate({ x: 60 }));
+    expect(readout()).toBe("1 mar 2026 · 100 kg");
+    await act(async () => mockPan.config.onUpdate({ x: 270 }));
+    expect(readout()).toBe("8 mar 2026 · 60 kg");
+    await act(async () => mockPan.config.onFinalize());
+    expect(screen.queryByTestId("chart-scrub")).toBeNull();
   });
 });

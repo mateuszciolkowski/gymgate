@@ -1,0 +1,19 @@
+{
+  "nearestPointIndex": [
+    { "xs": [], "x": 50, "expected": -1 },
+    { "xs": [57], "x": 10, "expected": 0 },
+    { "xs": [18, 57, 96], "x": 0, "expected": 0 },
+    { "xs": [18, 57, 96], "x": 40, "expected": 1 },
+    { "xs": [18, 57, 96], "x": 80, "expected": 2 },
+    { "xs": [18, 57, 96], "x": 200, "expected": 2 },
+    { "xs": [18, 57, 96], "x": 37.5, "expected": 0 },
+    { "xs": [18, 20, 96], "x": 21, "expected": 1 }
+  ],
+  "toViewX": [
+    { "localX": 0, "width": 300, "height": 200, "viewHeight": 60, "expected": 0 },
+    { "localX": 150, "width": 300, "height": 200, "viewHeight": 60, "expected": 50 },
+    { "localX": 300, "width": 300, "height": 200, "viewHeight": 60, "expected": 100 },
+    { "localX": 100, "width": 400, "height": 120, "viewHeight": 60, "expected": 0 },
+    { "localX": 200, "width": 400, "height": 120, "viewHeight": 60, "expected": 50 }
+  ]
+}

@@ -21,6 +21,20 @@ vi.mock("@/contexts/data", () => ({
   }),
 }));
 
+// jsdom has no PointerEvent; testing-library would then dispatch a plain Event without coordinates.
+if (!("PointerEvent" in window)) {
+  class PointerEventPolyfill extends MouseEvent {
+    pointerId: number;
+    pointerType: string;
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 0;
+      this.pointerType = init.pointerType ?? "";
+    }
+  }
+  Object.defineProperty(window, "PointerEvent", { value: PointerEventPolyfill, configurable: true });
+}
+
 describe("StatsExerciseDetailScreen", () => {
   it("shows the best estimated 1RM tile (draft ignored)", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
@@ -62,6 +76,40 @@ describe("StatsExerciseDetailScreen", () => {
       fireEvent.click(screen.getByRole("button", { name: "Powiększ wykres: Ciężar podnoszony w czasie" }));
       expect(screen.getAllByRole("img", { name: "Ciężar podnoszony w czasie" })).toHaveLength(2);
       expect(screen.getAllByText("100").length).toBeGreaterThan(0); // value label of the first session
+    });
+
+    describe("scrubbing (#152)", () => {
+      const chart = () => {
+        render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+        const svg = screen.getByRole("img", { name: "Ciężar podnoszony w czasie" });
+        // 300 x 180 box for a 100 x 60 viewBox: 3 px per unit, no letterboxing.
+        svg.getBoundingClientRect = () => ({ left: 10, top: 0, width: 300, height: 180, right: 310, bottom: 180, x: 10, y: 0, toJSON: () => ({}) });
+        return svg;
+      };
+
+      it("shows the nearest point's date and value while pressed and hides on release", () => {
+        const svg = chart();
+        expect(screen.queryByTestId("chart-scrub")).toBeNull();
+        fireEvent.pointerDown(svg, { pointerId: 1, pointerType: "touch", clientX: 10 + 60 });
+        expect(screen.getByTestId("chart-scrub-readout").textContent).toBe("1 mar 2026 · 100 kg");
+        fireEvent.pointerMove(svg, { pointerId: 1, pointerType: "touch", clientX: 10 + 270 });
+        expect(screen.getByTestId("chart-scrub-readout").textContent).toBe("8 mar 2026 · 60 kg");
+        fireEvent.pointerUp(svg, { pointerId: 1, pointerType: "touch" });
+        expect(screen.queryByTestId("chart-scrub")).toBeNull();
+      });
+
+      it("does not open the enlarged chart after a scrub, and follows a hovering mouse", () => {
+        const svg = chart();
+        fireEvent.pointerDown(svg, { pointerId: 1, pointerType: "touch", clientX: 70 });
+        fireEvent.pointerMove(svg, { pointerId: 1, pointerType: "touch", clientX: 200 });
+        fireEvent.pointerUp(svg, { pointerId: 1, pointerType: "touch" });
+        fireEvent.click(svg);
+        expect(screen.getAllByRole("img", { name: "Ciężar podnoszony w czasie" })).toHaveLength(1);
+        fireEvent.pointerMove(svg, { pointerId: 2, pointerType: "mouse", clientX: 70 });
+        expect(screen.getByTestId("chart-scrub-readout").textContent).toContain("100 kg");
+        fireEvent.pointerLeave(svg, { pointerId: 2, pointerType: "mouse" });
+        expect(screen.queryByTestId("chart-scrub")).toBeNull();
+      });
     });
   });
 });

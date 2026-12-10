@@ -3,7 +3,7 @@
  * `mobile/src/domain/parity.test.ts`, so both clients must keep identical behaviour.
  */
 import { describe, expect, it } from "vitest";
-import { CHART_RANGES, dateLabelFormat, filterByRange, niceTicks, timeTicks } from "./chartScale";
+import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { planChecklist } from "./planChecklist";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
@@ -105,6 +105,12 @@ describe("shared parity fixtures", () => {
     for (const range of CHART_RANGES.map((x) => x.key)) {
       expect([range, filterByRange<{ workoutId: string; workoutDate: string }>(r.points, range, Date.parse(r.now)).map((p) => p.workoutId)]).toEqual([range, r.expected[range]]);
     }
+  });
+  it("chartScrub", () => {
+    const f = fixture("chartScrub");
+    for (const c of f.nearestPointIndex) expect([c.xs, c.x, nearestPointIndex(c.xs, c.x)]).toEqual([c.xs, c.x, c.expected]);
+    for (const c of f.toViewX) expect([c, toViewX(c.localX, c.width, c.height, c.viewHeight)]).toEqual([c, c.expected]);
+    expect(formatScrubDate(Date.parse("2026-03-08T12:00:00.000Z"))).toMatch(/8 mar.* 2026/);
   });
   it("photoCache", () => {
     const f = fixture("photoCache");
