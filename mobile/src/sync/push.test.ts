@@ -49,6 +49,14 @@ describe("pushAll", () => {
     expect(JSON.parse(issues[0]!.current!)).toEqual({ id: "w4" });
   });
 
+  it("stores an English rejection text of an older server as Polish", async () => {
+    const { db } = setupWorld();
+    queue(db, 1);
+    const api = fakeApi(() => pushData([{ opId: "op1", status: "rejected", code: "not_found", error: "Plan not found" }]));
+    await pushAll({ db, api, deviceId: "d", now });
+    expect(db.select().from(syncIssues).all()[0]).toMatchObject({ code: "not_found", error: "Nie znaleziono planu" });
+  });
+
   it("superseded: the server version comes back unless another unsent op owns the record", async () => {
     const { db, ctx } = setupWorld();
     const w = createWorkout(ctx, { workoutName: "local" });

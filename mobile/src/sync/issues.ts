@@ -2,6 +2,7 @@ import { and, asc, count, eq } from "drizzle-orm";
 import { outbox, syncIssues, workoutItems, workoutSets } from "../db/schema";
 import type { Ctx, Db } from "../db/types";
 import { applyPull, currentToPull, deleteLocal } from "./apply";
+import { polishServerMessage } from "../domain/serverMessages";
 import { enqueue, type OutboxEntity } from "./outbox";
 
 export type SyncIssue = typeof syncIssues.$inferSelect;
@@ -94,7 +95,7 @@ export function groupIssues(issues: SyncIssue[]): IssueGroup[] {
   for (const issue of issues) {
     const subject = SUBJECT[issue.entity] ?? "workout";
     if (issue.code === "not_found" && issue.current === null) deleted.set(subject, [...(deleted.get(subject) ?? []), issue]);
-    else groups.push({ kind: "single", subject, issues: [issue], message: issue.error });
+    else groups.push({ kind: "single", subject, issues: [issue], message: polishServerMessage(issue.error) });
   }
   for (const [subject, list] of deleted) {
     const n = list.length;

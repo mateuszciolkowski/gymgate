@@ -1,5 +1,6 @@
 import { API_BASE } from "@/config/api";
 import { authFetch } from "./auth";
+import { serverErrorText } from "./serverMessages";
 
 // Account self-service calls (backend/src/modules/auth/API.md). Plain functions,
 // no React: AuthContext and the screens build on them.
@@ -81,9 +82,7 @@ export async function apiRequest<T = null>(
   if (!response.ok || !result?.success) {
     throw new ApiResponseError(
       // Field validation errors carry the readable text in `details`.
-      result?.details?.[0]?.message ||
-        result?.error ||
-        "Serwer jest chwilowo niedostępny. Spróbuj ponownie za chwilę.",
+      serverErrorText(result, "Serwer jest chwilowo niedostępny. Spróbuj ponownie za chwilę."),
       response.status,
     );
   }

@@ -351,3 +351,4 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [x] X2 Esc zamyka okna i szufladę, fokus wchodzi do okna i wraca na przycisk, który je otworzył — tylko PWA (D-36), apka nie ma klawiatury sprzętowej ani fokusu
 - [x] X3 „Nowy trening” używa wspólnego `Modal` (Esc działa) — tylko PWA; w apce to natywny arkusz
 - [x] X4 Kolor `textMuted` ma kontrast co najmniej 4,5:1 na `bg`, `surface` i `surface2` we wszystkich 12 motywach — `index.css` i `themes.generated.ts` z jednego źródła
+- [x] X5 Komunikaty błędów serwera są po polsku (#182): backend odpowiada po polsku (te same teksty co lokalne repozytoria apki), a oba klienty tłumaczą starsze angielskie teksty wspólną tabelą — fixture `shared/parity/serverMessages.json`, PWA `utils/serverMessages.ts`, apka `domain/serverMessages.ts` (problemy synchronizacji, błędy logowania)
