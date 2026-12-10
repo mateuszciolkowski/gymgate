@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
     lineHeight: 16.5,
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 8,
     overflow: "hidden",
   },
   sort: {

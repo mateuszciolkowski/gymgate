@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 8,
     overflow: "hidden",
   },
   description: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 19.5, marginBottom: 8 },

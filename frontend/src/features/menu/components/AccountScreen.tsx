@@ -8,7 +8,7 @@ import { accountRequest, downloadAccountExport, MIN_PASSWORD_LENGTH } from "@/ut
 const fieldStyle: React.CSSProperties = {
   width: "100%",
   padding: "13px 14px",
-  borderRadius: 14,
+  borderRadius: 12,
   fontSize: 14,
   color: "var(--gg-text)",
   background: "var(--gg-surface2)",

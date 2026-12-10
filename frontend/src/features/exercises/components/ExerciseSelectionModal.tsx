@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from "react";
+import { Button, IconButton } from "@/components/ui";
 import { ExerciseList } from "./ExerciseList";
 
 interface ExerciseSelectionModalProps {
@@ -80,31 +81,25 @@ export function ExerciseSelectionModal({
             >
               Wybierz ćwiczenie
             </h2>
-            <button
-              onClick={handleClose}
-              className="flex items-center justify-center w-[32px] h-[32px] rounded-[10px] border-none cursor-pointer"
-              style={{ background: "var(--gg-surface2)" }}
-            >
+            <IconButton label="Zamknij" size={32} onClick={handleClose}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M18 6L6 18M6 6l12 12"/>
               </svg>
-            </button>
+            </IconButton>
           </div>
           {onCreateNewExercise && (
-            <button
+            <Button
+              fullWidth
               onClick={handleCreate}
-              className="w-full flex items-center justify-center gap-2 font-bold text-[14px] text-white rounded-[15px] border-none cursor-pointer"
-              style={{
-                padding: "13px",
-                background: "var(--gg-btn-bg)",
-              }}
+              icon={
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="12" y1="4" x2="12" y2="20"/>
+                  <line x1="4" y1="12" x2="20" y2="12"/>
+                </svg>
+              }
             >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="4" x2="12" y2="20"/>
-                <line x1="4" y1="12" x2="20" y2="12"/>
-              </svg>
               Dodaj nowe ćwiczenie
-            </button>
+            </Button>
           )}
         </div>
 

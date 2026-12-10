@@ -139,7 +139,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               type="button"
               aria-pressed={metric === m.key}
               onClick={() => setMetric(m.key)}
-              className="flex-1 px-2.5 py-1.5 text-[11px] font-bold border-none cursor-pointer rounded-md transition-all"
+              className="flex-1 px-2.5 py-1.5 text-[11px] font-bold border-none cursor-pointer rounded-lg transition-all"
               style={{
                 background: metric === m.key ? "var(--gg-a1)" : "transparent",
                 color: metric === m.key ? "#fff" : "var(--gg-text-muted)",
@@ -156,7 +156,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               type="button"
               aria-pressed={range.key === r.key}
               onClick={() => setRange({ key: r.key, now: Date.now() })}
-              className="flex-1 px-2 py-1 text-[11px] font-bold border-none cursor-pointer rounded-md transition-all"
+              className="flex-1 px-2 py-1 text-[11px] font-bold border-none cursor-pointer rounded-lg transition-all"
               style={{
                 background: range.key === r.key ? "var(--gg-surface)" : "transparent",
                 color: range.key === r.key ? "var(--gg-a2)" : "var(--gg-text-muted)",
@@ -197,7 +197,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 key={dir}
                 type="button"
                 onClick={() => setDateSort(dir)}
-                className="px-2.5 py-1 text-[11px] font-bold border-none cursor-pointer rounded-md transition-all"
+                className="px-2.5 py-1 text-[11px] font-bold border-none cursor-pointer rounded-lg transition-all"
                 style={{
                   background: dateSort === dir ? "var(--gg-a1)" : "transparent",
                   color: dateSort === dir ? "#fff" : "var(--gg-text-muted)",

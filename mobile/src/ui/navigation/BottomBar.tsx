@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
   },

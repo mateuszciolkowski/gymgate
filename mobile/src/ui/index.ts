@@ -5,6 +5,8 @@ export { ErrorScreen } from "./ErrorScreen";
 export { FilterChip } from "./FilterChip";
 export { FormField, TextField } from "./FormField";
 export type { TextFieldProps } from "./FormField";
+export { IconButton } from "./IconButton";
+export type { IconButtonProps } from "./IconButton";
 export { Icon } from "./icons";
 export { LoadingBlock } from "./LoadingBlock";
 export { Modal } from "./Modal";

@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     right: 16,
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
     zIndex: 1,
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingVertical: 15,
     paddingHorizontal: 18,
-    borderRadius: 14,
+    borderRadius: 12,
   },
   logoutLabel: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 25.5 },
   version: {

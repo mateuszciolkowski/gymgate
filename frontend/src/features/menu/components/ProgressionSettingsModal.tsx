@@ -63,7 +63,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
                 type="button"
                 aria-pressed={countedSets === o.value}
                 onClick={() => setCountedSets(o.value)}
-                className="flex-1 px-2.5 py-1.5 text-[12px] font-bold border-none cursor-pointer rounded-md transition-all"
+                className="flex-1 px-2.5 py-1.5 text-[12px] font-bold border-none cursor-pointer rounded-lg transition-all"
                 style={{
                   background: countedSets === o.value ? "var(--gg-a1)" : "transparent",
                   color: countedSets === o.value ? "#fff" : "var(--gg-text-muted)",

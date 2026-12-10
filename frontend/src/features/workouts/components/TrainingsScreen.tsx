@@ -275,7 +275,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
               Historia sesji
             </span>
             <span
-              className="text-[11px] font-bold px-2 py-0.5 rounded-md num-tabular"
+              className="text-[11px] font-bold px-2 py-0.5 rounded-lg num-tabular"
               style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
             >
               {completedWorkouts.length}

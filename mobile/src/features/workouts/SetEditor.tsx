@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { validateSet, ValidationError } from "@/domain/validation";
-import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Icon } from "@/ui";
+import { fonts, pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
+import { Icon, IconButton } from "@/ui";
 
 /** Weight as typed ("62,5" on a Polish keyboard) to a number; empty means 0 (PWA). */
 export const parseWeight = (text: string): number =>
@@ -92,26 +92,12 @@ export function SetEditor({
           />
         </View>
         <View style={styles.actions}>
-          <Pressable
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Zapisz serię"
-            testID={`${testIDPrefix}-confirm`}
-            onPress={confirm}
-            style={[styles.confirm, { backgroundColor: c.btnBg }]}
-          >
+          <IconButton label="Zapisz serię" variant="primary" size={36} testID={`${testIDPrefix}-confirm`} onPress={confirm}>
             <Icon name="check" size={17} strokeWidth={2.5} color="#ffffff" />
-          </Pressable>
-          <Pressable
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Anuluj"
-            testID={`${testIDPrefix}-cancel`}
-            onPress={onCancel}
-            style={[styles.cancel, { backgroundColor: c.surface3 }]}
-          >
+          </IconButton>
+          <IconButton label="Anuluj" size={32} testID={`${testIDPrefix}-cancel`} onPress={onCancel}>
             <Icon name="close" size={14} strokeWidth={2} color={c.textMuted} />
-          </Pressable>
+          </IconButton>
         </View>
       </View>
       {error ? <Text style={[styles.error, { color: c.error }]}>{error}</Text> : null}
@@ -120,7 +106,7 @@ export function SetEditor({
 }
 
 const styles = StyleSheet.create({
-  root: { borderRadius: 12, borderWidth: 1.5, padding: 10, gap: 6 },
+  root: { borderRadius: radius.md, borderWidth: 1.5, padding: 10, gap: 6 },
   row: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   number: {
     width: 24,
@@ -143,7 +129,7 @@ const styles = StyleSheet.create({
   input: {
     paddingHorizontal: 8,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: radius.md,
     borderWidth: 1,
     textAlign: "center",
     fontFamily: pwaBarlow[800],
@@ -152,19 +138,5 @@ const styles = StyleSheet.create({
   },
   times: { fontFamily: fonts.dmSans[700], fontSize: 14, opacity: 0.4, paddingTop: 30 },
   actions: { flexDirection: "row", alignItems: "center", gap: 4, paddingTop: 19 },
-  confirm: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cancel: {
-    width: 32,
-    height: 32,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   error: { fontFamily: fonts.dmSans[600], fontSize: 11, lineHeight: 16.5, textAlign: "center" },
 });

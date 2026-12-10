@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import { fonts, useTheme } from "@/theme";
+import { fonts, radius, useTheme } from "@/theme";
 import { Spinner } from "./Spinner";
 
 export interface ButtonProps {
@@ -21,9 +21,9 @@ export interface ButtonProps {
 
 // Sizes from frontend/src/components/ui/Button.tsx.
 const sizes = {
-  sm: { paddingVertical: 9, paddingHorizontal: 16, fontSize: 13, borderRadius: 12, minHeight: 38 },
-  md: { paddingVertical: 12, paddingHorizontal: 18, fontSize: 14, borderRadius: 14, minHeight: 44 },
-  lg: { paddingVertical: 15, paddingHorizontal: 22, fontSize: 15, borderRadius: 16, minHeight: 52 },
+  sm: { paddingVertical: 9, paddingHorizontal: 16, fontSize: 13, borderRadius: radius.md, minHeight: 38 },
+  md: { paddingVertical: 12, paddingHorizontal: 18, fontSize: 14, borderRadius: radius.md, minHeight: 44 },
+  lg: { paddingVertical: 15, paddingHorizontal: 22, fontSize: 15, borderRadius: radius.lg, minHeight: 52 },
 } as const;
 
 const DANGER_BG = "rgba(239,68,68,0.12)";
@@ -102,12 +102,12 @@ export function Button({
       {loading ? (
         <>
           <Spinner color={color} />
-          <Text style={[styles.label, { color, fontSize: s.fontSize, lineHeight: s.fontSize * 1.5 }]}>{loadingText ?? children}</Text>
+          <Text numberOfLines={1} style={[styles.label, { color, fontSize: s.fontSize, lineHeight: s.fontSize * 1.5 }]}>{loadingText ?? children}</Text>
         </>
       ) : (
         <>
           {icon ? <View style={styles.icon}>{icon}</View> : null}
-          <Text style={[styles.label, { color, fontSize: s.fontSize, lineHeight: s.fontSize * 1.5 }]}>{children}</Text>
+          <Text numberOfLines={1} style={[styles.label, { color, fontSize: s.fontSize, lineHeight: s.fontSize * 1.5 }]}>{children}</Text>
         </>
       )}
     </Pressable>

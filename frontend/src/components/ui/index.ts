@@ -6,3 +6,6 @@ export { Switch, type SwitchProps } from "./Switch";
 export { Modal, type ModalProps } from "./Modal";
 export { Button, type ButtonProps } from "./Button";
 export { FormField, type FormFieldProps } from "./FormField";
+export { IconButton, type IconButtonProps } from "./IconButton";
+export { TextField, type TextFieldProps } from "./TextField";
+export type { ButtonVariant } from "./buttonStyles";

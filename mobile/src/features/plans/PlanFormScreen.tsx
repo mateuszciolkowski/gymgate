@@ -11,7 +11,7 @@ import { ValidationError } from "@/domain/validation";
 import { useExercises } from "@/features/workouts/queries";
 import { useAction, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, FormField, Icon, Switch, TextField, useBarClearance } from "@/ui";
+import { Button, FormField, Icon, IconButton, Switch, TextField, useBarClearance } from "@/ui";
 import { clearDraft, ensureDraft, updateDraft, usePlanDraft } from "./draftStore";
 import { PlanHistoryModal } from "./PlanHistoryModal";
 import { ReorderList, ROW_HEIGHT, moveItem } from "./ReorderList";
@@ -92,16 +92,9 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Pressable
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Wróć"
-            testID="plan-form-back"
-            onPress={back}
-            style={[styles.back, { backgroundColor: c.surface2, borderColor: c.border }]}
-          >
+          <IconButton label="Wróć" size={38} testID="plan-form-back" onPress={back}>
             <Icon name="chevronLeft" size={18} strokeWidth={2} color={c.text} />
-          </Pressable>
+          </IconButton>
           <View style={styles.flex}>
             <Text style={[styles.overline, { color: c.textMuted }]}>
               {editing ? "Edycja" : "Nowy plan"}
@@ -111,17 +104,13 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
             </Text>
           </View>
           {editing ? (
-            <Pressable hitSlop={HIT_SLOP}
-              accessibilityRole="button"
-              testID="plan-history-open"
-              onPress={() => setHistory(true)}
-            >
-              <Text style={[styles.link, { color: c.a1 }]}>Historia</Text>
-            </Pressable>
+            <Button variant="ghost" testID="plan-history-open" onPress={() => setHistory(true)}>
+              Historia
+            </Button>
           ) : null}
-          <Pressable hitSlop={HIT_SLOP} accessibilityRole="button" testID="plan-form-cancel" onPress={back}>
-            <Text style={[styles.link, { color: c.textMuted }]}>Anuluj</Text>
-          </Pressable>
+          <Button variant="ghost" testID="plan-form-cancel" onPress={back}>
+            Anuluj
+          </Button>
         </View>
 
         {error ? (
@@ -284,14 +273,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 24 },
   flex: { flex: 1, minWidth: 0 },
-  back: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   overline: {
     fontFamily: fonts.dmSans[700],
     fontSize: 11,
@@ -332,7 +313,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderRadius: 14,
+    borderRadius: 999,
     borderWidth: 1,
     paddingHorizontal: 14,
   },
@@ -346,7 +327,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     paddingVertical: 13,
-    borderRadius: 14,
+    borderRadius: 12,
     borderWidth: 1.5,
     borderStyle: "dashed",
     marginTop: 0,

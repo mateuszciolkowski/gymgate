@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   form: { gap: 16 },
   text: { fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21 },
   switch: { flexDirection: "row", padding: 2, borderRadius: 8, marginBottom: 16 },
-  switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 6 },
+  switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8 },
   switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase", marginBottom: 6 },
   input: { minHeight: 114, padding: 14, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21 },

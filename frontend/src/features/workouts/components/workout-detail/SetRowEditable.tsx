@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { IconButton } from "@/components/ui";
 import type { WorkoutSet } from "@/types";
 import { SwipeToDelete } from "./SwipeToDelete";
 
@@ -127,32 +128,18 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
 
           {/* Actions */}
           <div className="flex items-center gap-1 shrink-0 pt-4">
-            <button
-              type="button"
-              onClick={handleAccept}
-              className="hit-44 w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center text-white transition-transform active:scale-95 shadow-sm"
-              style={{ background: "var(--gg-btn-bg)" }}
-              aria-label="Zapisz serię"
-              title="Zapisz serię"
-            >
+            <IconButton label="Zapisz serię" title="Zapisz serię" variant="primary" size={36} onClick={handleAccept}>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12l5 5 9-9"/>
               </svg>
-            </button>
+            </IconButton>
 
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="hit-44 w-8 h-8 rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
-              style={{ background: "var(--gg-surface3)", color: "var(--gg-text-muted)" }}
-              aria-label="Anuluj edycję serii"
-              title="Anuluj"
-            >
+            <IconButton label="Anuluj edycję serii" title="Anuluj" size={32} onClick={handleCancel}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="18" y1="6" x2="6" y2="18"/>
                 <line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
-            </button>
+            </IconButton>
           </div>
         </div>
 

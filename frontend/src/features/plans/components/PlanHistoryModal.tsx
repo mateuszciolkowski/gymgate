@@ -79,7 +79,7 @@ export function PlanHistoryModal({ planId, onClose }: PlanHistoryModalProps) {
           return (
             <div
               key={ver.version}
-              className="mb-2.5 rounded-[14px] p-3.5"
+              className="mb-2.5 rounded-[12px] p-3.5"
               style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
             >
               <button

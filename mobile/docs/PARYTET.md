@@ -362,3 +362,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] Z1 Przeciągnięcie wiersza serii w prawo o ≥40% szerokości usuwa go z widoku, toast „Usunięto serię” z „Cofnij” przez 5 s; zapis dopiero po upływie czasu (lub zastąpieniu / opuszczeniu ekranu), „Cofnij” nie zapisuje nic — testy komponentu w obu klientach; gest na urządzeniu niesprawdzony (zakres: tylko serie, OQ-3)
 - [x] Z2 Decyzja o gestach (strefa krawędzi szuflady 40 px, wyraźny poziomy zamiar, próg 40%) — fixture `swipeDelete.json` w obu runnerach
+
+## AA. Wspólne przyciski, pola i promienie (#174)
+
+- [~] AA1 Te same 4 warianty `Button` (primary, secondary, ghost, danger), `IconButton` z polem dotyku 44x44, jedno `TextField` i 4 tokeny promienia (8/12/16/999) w obu klientach — PWA: `components/ui/{Button,IconButton,TextField}.tsx`, `--gg-radius-*` w `index.css`; apka: `ui/{Button,IconButton,FormField}.tsx`, `theme/radius.ts`; testy `sharedControls.test.tsx` w obu; migracja surowych `<button>`/`Pressable` trwa stopniowo, na urządzeniu niesprawdzone

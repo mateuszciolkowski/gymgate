@@ -35,7 +35,7 @@ export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWork
       style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
     >
       <div
-        className="w-full max-w-sm rounded-[22px] p-5"
+        className="w-full max-w-sm rounded-[16px] p-5"
         style={{
           background: "var(--gg-surface)",
           border: "1.5px solid var(--gg-border)",

@@ -18,7 +18,7 @@ export function EmptyState({ title, description, icon }: { title: string; descri
 
 const styles = StyleSheet.create({
   root: { alignItems: "center", justifyContent: "center", paddingVertical: 40, paddingHorizontal: 16 },
-  icon: { width: 64, height: 64, borderRadius: 20, marginBottom: 16, alignItems: "center", justifyContent: "center" },
+  icon: { width: 64, height: 64, borderRadius: 16, marginBottom: 16, alignItems: "center", justifyContent: "center" },
   title: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 22.5, marginBottom: 8, textAlign: "center" },
   desc: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
 });

@@ -22,7 +22,7 @@ export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
             className="flex-1 flex items-center gap-2.5 p-3.5 text-left border-none cursor-pointer min-w-0"
             style={{ background: "transparent", color: "var(--gg-text)" }}
           >
-            <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md" style={{ background: "var(--gg-active-bg)", color: "var(--gg-active-border)" }}>
+            <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-lg" style={{ background: "var(--gg-active-bg)", color: "var(--gg-active-border)" }}>
               Kolejne z planu
             </span>
             <span className="font-bold text-[14px] truncate">{next.exercise.name}</span>

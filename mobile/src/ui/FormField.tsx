@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
-import { fonts, useTheme } from "@/theme";
+import { fonts, radius, useTheme } from "@/theme";
 
 export interface FormFieldProps {
   label?: string;
@@ -32,7 +32,7 @@ export function FormField({ label, optional = false, hint, error, children, styl
 
 export type TextFieldProps = TextInputProps & { invalid?: boolean };
 
-/** Text input of the auth screens (`fieldStyle` in LoginScreen.tsx): 15 px DM Sans, radius 14, 1 px medium border. */
+/** Text input of the auth screens (`fieldStyle` in LoginScreen.tsx): 15 px DM Sans, radius 12, 1 px medium border. */
 export function TextField({ invalid, style, editable = true, ...props }: TextFieldProps) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     minHeight: 50,
     paddingHorizontal: 15,
     paddingVertical: 13,
-    borderRadius: 14,
+    borderRadius: radius.md,
     borderWidth: 1,
     fontSize: 15,
     fontFamily: fonts.dmSans[400],

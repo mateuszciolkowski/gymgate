@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   range: { flexDirection: "row", gap: 12 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase", marginBottom: 6 },
   switch: { flexDirection: "row", padding: 2, borderRadius: 8 },
-  switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 6 },
+  switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8 },
   switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   hint: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5, marginTop: 6 },
   error: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19.5, marginTop: 12 },
