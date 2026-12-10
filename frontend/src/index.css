@@ -9,6 +9,12 @@
 
 /* ─── DESIGN TOKENS ─────────────────────────────────────── */
 :root {
+  /* Radius tokens (#174): the only corner radii of controls and cards. Same values as mobile/src/theme/radius.ts. */
+  --gg-radius-sm: 8px;
+  --gg-radius-md: 12px;
+  --gg-radius-lg: 16px;
+  --gg-radius-full: 999px;
+
   /* Dark Obsidian / Emerald (Primary) */
   --gg-bg:           #090D0C;
   --gg-surface:      #121816;

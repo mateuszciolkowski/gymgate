@@ -5,6 +5,7 @@ export {
   THEME_STORAGE_KEY,
   isThemeName,
 } from "./ThemeProvider";
+export { radius } from "./radius";
 export { toBoxShadow } from "./boxShadow";
 export type { ThemeStorage } from "./ThemeProvider";
 export { THEME_NAMES, themes } from "./themes.generated";
