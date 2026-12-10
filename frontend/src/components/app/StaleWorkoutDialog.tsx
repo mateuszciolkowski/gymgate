@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import type { Workout } from "@/types";
 import { computeWorkoutLastActivity } from "@/utils/workoutTimer";
 
@@ -8,6 +9,15 @@ interface StaleWorkoutDialogProps {
 }
 
 export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWorkoutDialogProps) {
+  // Escape is the safe answer: keep the workout running.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onDismiss();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onDismiss]);
+
   const lastActivity = computeWorkoutLastActivity(workout);
   const diffMs = Date.now() - lastActivity;
   const hoursAgo = Math.floor(diffMs / (60 * 60 * 1000));
@@ -18,6 +28,9 @@ export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWork
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Trening się skończył?"
       className="fixed inset-0 z-50 flex items-end justify-center pb-8 px-4"
       style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
     >
