@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 import vercel from "../../vercel.json";
-import { LEGAL_PATH_PATTERN, PRIVACY_URL, TERMS_URL } from "./legal";
+import { LEGAL_PATH_PATTERN, PRIVACY_URL, TERMS_URL, legalPageFile } from "./legal";
+
+describe("legalPageFile", () => {
+  it("maps every URL form to its static file", () => {
+    expect(legalPageFile("/regulamin")).toBe(TERMS_URL);
+    expect(legalPageFile("/regulamin.html?x=1")).toBe(TERMS_URL);
+    expect(legalPageFile("/polityka-prywatnosci/")).toBe(PRIVACY_URL);
+    expect(legalPageFile("/polityka-prywatnosci.html")).toBe(PRIVACY_URL);
+  });
+
+  it("returns null for app routes", () => {
+    expect(legalPageFile("/")).toBeNull();
+    expect(legalPageFile("/settings")).toBeNull();
+  });
+});
 
 const publicPages = Object.keys(import.meta.glob("../../public/*.html", { query: "?raw" }));
 
