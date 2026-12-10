@@ -8,6 +8,7 @@ import { fuzzyMatch } from "./fuzzyMatch";
 import { planChecklist } from "./planChecklist";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
 import { sortPhotosByStage } from "./photoOrder";
+import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
 import { parseProgressionSettings, suggestNextSet } from "./progression";
 import { bestE1RM, estimate1RM, sessionSeries } from "./strengthMetrics";
@@ -20,6 +21,20 @@ const fixtures = import.meta.glob("../../../shared/parity/*.json", { eager: true
 const fixture = (name: string): any => fixtures[`../../../shared/parity/${name}.json`];
 
 describe("shared parity fixtures", () => {
+  it("shake", () => {
+    const f = fixture("shake");
+    for (const c of f.cases) {
+      let state = INITIAL_SHAKE_STATE;
+      const shakes: number[] = [];
+      for (const [t, x, y, z] of c.samples) {
+        const r = stepShake(state, t, x, y, z, f.options);
+        state = r.state;
+        if (r.shake) shakes.push(t);
+      }
+      expect([c.name, shakes]).toEqual([c.name, c.expected]);
+    }
+  });
+
   it("fuzzyMatch", () => {
     for (const c of fixture("fuzzyMatch").cases) expect([c.text, c.query, fuzzyMatch(c.text, c.query)]).toEqual([c.text, c.query, c.expected]);
   });

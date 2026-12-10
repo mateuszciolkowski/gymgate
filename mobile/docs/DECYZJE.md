@@ -207,3 +207,7 @@ Format: numer, data, decyzja, powód, skutek.
 **D-33 (2026-11-15) Numer serii nadaje urządzenie** (istniejący serwis ignoruje `setNumber` z żądania; ścieżka PWA bez zmian).
 
 **D-34 (2026-11-15) Czas serwera dla danych pochodnych.** Wersje historii planu i `exercise_pending_notes.updatedAt` dostają czas serwera; czas z urządzenia dostają tylko rekordy główne.
+
+## Potrząśnięcie otwiera „Zgłoś uwagę” (#145)
+
+**D-35 (2026-12-10) Potrząśnięcie w PWA tylko tam, gdzie czujnik nie wymaga zgody.** Apka reaguje zawsze (iOS i Android). PWA nasłuchuje `devicemotion` tylko, gdy przeglądarka nie wymaga `DeviceMotionEvent.requestPermission` (Android Chrome); na iOS Safari i desktopie nic się nie dzieje i nie pojawia się żadne pytanie o zgodę. Powód: dodatkowy monit o zgodę psułby spokojne uruchamianie PWA, a komputer nie ma czujnika. Skutek: na iPhonie funkcja działa tylko w apce. Wykrywanie (`shake.ts`) jest wspólne, z fixture `shared/parity/shake.json`. Apka dodaje natywny moduł `expo-sensors` (wymaga nowego buildu deweloperskiego).

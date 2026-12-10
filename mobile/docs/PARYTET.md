@@ -327,3 +327,9 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 
 - [~] S1 Po zakończeniu treningu okno „Trening zakończony”: czas, objętość, serie, powtórzenia, ćwiczenia (serie, objętość, najlepsza seria) i grupy mięśniowe wg liczby serii; „Gotowe” wraca jak dotąd — fixture `workoutSummary.json` w obu runnerach i testy komponentu w obu klientach; na urządzeniu niesprawdzone
 - [~] S2 Podsumowanie działa offline (dane z lokalnej bazy, bez sieci) — z konstrukcji; na urządzeniu niesprawdzone
+
+## T. Potrząśnięcie otwiera „Zgłoś uwagę” (#145)
+
+- [~] T1 Potrząśnięcie telefonem otwiera formularz „Zgłoś uwagę” (typ „Błąd”, ekran = bieżąca zakładka); nie otwiera się, gdy formularz jest już otwarty ani przy otwartej klawiaturze — apka: `expo-sensors`, test hooka; na urządzeniu niesprawdzone, wymaga nowego buildu deweloperskiego
+- [~] T2 PWA: to samo tylko tam, gdzie `devicemotion` nie wymaga zgody (Android Chrome); iOS i desktop bez reakcji (D-35) — test hooka w PWA
+- [x] T3 Wykrywanie potrząśnięcia (dwa piki > 2,2 g w 700 ms, przerwa 1,5 s) — fixture `shake.json` w obu runnerach
