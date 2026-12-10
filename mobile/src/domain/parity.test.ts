@@ -12,6 +12,7 @@ import { sortPhotosByStage } from "./photoOrder";
 import { computePreviousSets } from "./previousSets";
 import { parseProgressionSettings, suggestNextSet } from "./progression";
 import { bestE1RM, estimate1RM, sessionSeries } from "./strengthMetrics";
+import { computeWorkoutSummary } from "./workoutSummary";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
  
@@ -35,6 +36,10 @@ describe("shared parity fixtures", () => {
         c.name, c.expected.elapsed, c.expected.isStale, Date.parse(c.expected.lastActivity),
       ]);
     }
+  });
+
+  it("workoutSummary", () => {
+    for (const c of fixture("workoutSummary").cases) expect([c.name, computeWorkoutSummary(c.items, c.durationSeconds)]).toEqual([c.name, c.expected]);
   });
 
   it("previousSets", () => {

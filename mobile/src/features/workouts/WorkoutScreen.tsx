@@ -20,6 +20,7 @@ import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
 import { completionError } from "@/domain/validation";
 import { useAction, useDb } from "@/providers";
 import { computeWorkoutElapsed } from "@/domain/workoutTimer";
+import { computeWorkoutSummary, type WorkoutSummary } from "@/domain/workoutSummary";
 import { getClockOffset } from "@/sync/clock";
 import type { Workout } from "@/domain/types";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
@@ -39,6 +40,7 @@ import { WorkoutEditModal } from "./WorkoutEditModal";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
+import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
 
 /** Workout screen (PWA WorkoutDetailScreen). DRAFT: timer, add exercise, sets, finish. COMPLETED: read-only. */
 export function WorkoutScreen({ id }: { id: string }) {
@@ -56,6 +58,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const [notesOpen, setNotesOpen] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [summary, setSummary] = useState<WorkoutSummary | null>(null);
   const known = useRef<Set<string> | null>(null);
   const leaving = useRef(false);
 
@@ -116,16 +119,13 @@ export function WorkoutScreen({ id }: { id: string }) {
     const problem = completionError(workout);
     if (problem) return showAlert(problem);
     try {
-      act((ctx) =>
-        completeWorkout(
-          ctx,
-          id,
-          computeWorkoutElapsed(workout, Date.now() + getClockOffset(db)).elapsed,
-        ),
-      );
+      const elapsed = computeWorkoutElapsed(workout, Date.now() + getClockOffset(db)).elapsed;
+      const finished = computeWorkoutSummary(workout.items, elapsed);
+      act((ctx) => completeWorkout(ctx, id, elapsed));
       successHaptic();
+      // The summary (from the local data) shows first; "Gotowe" goes back where finishing used to go.
       leaving.current = true;
-      goBack();
+      setSummary(finished);
     } catch {
       showAlert("Nie udało się zapisać treningu");
     }
@@ -440,6 +440,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onClose={() => setPlanOpen(false)}
         onAdd={(exerciseId) => guardWrite(() => act((ctx) => addItem(ctx, id, exerciseId)))}
       />
+      <WorkoutSummaryModal summary={summary} onClose={goBack} />
       <WorkoutNotesModal
         isOpen={notesOpen}
         initialNotes={workout.workoutNotes}
