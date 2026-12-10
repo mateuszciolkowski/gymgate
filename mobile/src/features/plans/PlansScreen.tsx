@@ -25,7 +25,7 @@ import {
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, Icon, confirmAlert, showAlert, useBarClearance } from "@/ui";
+import { Button, Icon, IconButton, confirmAlert, showAlert, useBarClearance } from "@/ui";
 import { useActiveWorkout } from "@/features/workouts/queries";
 import { clearDraft } from "./draftStore";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
@@ -68,7 +68,6 @@ const PlanCard = memo(function PlanCard({
   const c = theme.colors;
   const [expanded, setExpanded] = useState(false);
   const muscles = planMuscles(plan);
-  const small = [styles.small, { backgroundColor: c.surface2, borderColor: c.border }];
   return (
     <View
       testID={`plan-${plan.id}`}
@@ -133,53 +132,36 @@ const PlanCard = memo(function PlanCard({
 
       <View style={styles.actions}>
         {canEdit ? (
-          <Pressable hitSlop={HIT_SLOP_Y}
-            accessibilityRole="button"
-            testID={`plan-edit-${plan.id}`}
-            onPress={() => onEdit(plan)}
-            style={[small, styles.wide]}
-          >
-            <Text numberOfLines={1} style={[styles.smallText, { color: c.textSub }]}>
-              Edytuj
-            </Text>
-          </Pressable>
+          <Button variant="secondary" size="sm" testID={`plan-edit-${plan.id}`} onPress={() => onEdit(plan)} style={styles.wide}>
+            Edytuj
+          </Button>
         ) : null}
         {!isOwner ? (
-          <Pressable hitSlop={HIT_SLOP_Y}
-            accessibilityRole="button"
+          <Button
+            variant="secondary"
+            size="sm"
             accessibilityLabel="Duplikuj do moich"
             testID={`plan-duplicate-${plan.id}`}
             onPress={() => onDuplicate(plan)}
-            style={[small, styles.wide]}
+            style={styles.wide}
           >
-            <Text numberOfLines={1} style={[styles.smallText, { color: c.textSub }]}>
-              Duplikuj
-            </Text>
-          </Pressable>
+            Duplikuj
+          </Button>
         ) : null}
-        <Pressable
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
+        <IconButton
+          label={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
+          size={38}
           testID={`plan-favorite-${plan.id}`}
           onPress={() => onFavorite(plan)}
-          style={[small, styles.icon]}
         >
           <Text style={{ color: plan.isFavorite ? c.a1 : c.textMuted, fontSize: 18 }}>
             {plan.isFavorite ? "★" : "☆"}
           </Text>
-        </Pressable>
+        </IconButton>
         {canEdit ? (
-          <Pressable
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Usuń plan"
-            testID={`plan-delete-${plan.id}`}
-            onPress={() => onDelete(plan)}
-            style={[small, styles.icon]}
-          >
+          <IconButton label="Usuń plan" size={38} testID={`plan-delete-${plan.id}`} onPress={() => onDelete(plan)}>
             <Icon name="bin" size={15} color={c.error} />
-          </Pressable>
+          </IconButton>
         ) : null}
       </View>
     </View>
@@ -512,15 +494,5 @@ const styles = StyleSheet.create({
   itemName: { flex: 1, fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
   start: { marginTop: 8 },
   actions: { flexDirection: "row", gap: 8, marginTop: 8 },
-  small: {
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 8,
-    height: 38,
-  },
   wide: { flex: 1, minWidth: 0 },
-  icon: { width: 38, paddingHorizontal: 0, flexShrink: 0 },
-  smallText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
 });

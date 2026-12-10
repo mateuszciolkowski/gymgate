@@ -102,12 +102,12 @@ export function Button({
       {loading ? (
         <>
           <Spinner color={color} />
-          <Text style={[styles.label, { color, fontSize: s.fontSize, lineHeight: s.fontSize * 1.5 }]}>{loadingText ?? children}</Text>
+          <Text numberOfLines={1} style={[styles.label, { color, fontSize: s.fontSize, lineHeight: s.fontSize * 1.5 }]}>{loadingText ?? children}</Text>
         </>
       ) : (
         <>
           {icon ? <View style={styles.icon}>{icon}</View> : null}
-          <Text style={[styles.label, { color, fontSize: s.fontSize, lineHeight: s.fontSize * 1.5 }]}>{children}</Text>
+          <Text numberOfLines={1} style={[styles.label, { color, fontSize: s.fontSize, lineHeight: s.fontSize * 1.5 }]}>{children}</Text>
         </>
       )}
     </Pressable>

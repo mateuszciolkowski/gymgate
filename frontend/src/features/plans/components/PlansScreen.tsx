@@ -3,6 +3,7 @@ import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
 import { MUSCLE_GROUPS } from "@/constants/muscleGroups";
+import { Button, IconButton } from "@/components/ui";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
 
 type PlanTab = "favorites" | "mine" | "builtin" | "community";
@@ -167,93 +168,49 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
         </div>
       )}
 
-      <button
-        onClick={handleStart}
-        disabled={starting}
-        className="w-full flex items-center justify-center font-bold text-[14px] text-white rounded-[12px] border-none cursor-pointer mt-2"
-        style={{
-          height: 44,
-          background: "var(--gg-grad-btn)",
-          boxShadow: "0 4px 22px var(--gg-glow)",
-          opacity: starting ? 0.6 : 1,
-        }}
-      >
+      <Button fullWidth className="mt-2" onClick={handleStart} disabled={starting}>
         Rozpocznij trening
-      </button>
+      </Button>
 
       <div className="flex gap-2 mt-2">
         {canEdit && onEdit && (
-          <button
-            onClick={onEdit}
-            className="flex-1 min-w-0 text-[13px] font-bold rounded-[12px] border-none cursor-pointer whitespace-nowrap text-center"
-            style={{
-              height: 38,
-              padding: "0 8px",
-              background: "var(--gg-surface2)",
-              color: "var(--gg-text-sub)",
-              border: "1px solid var(--gg-border)",
-            }}
-          >
+          <Button variant="secondary" size="sm" className="flex-1 min-w-0" onClick={onEdit}>
             Edytuj
-          </button>
+          </Button>
         )}
 
         {!isOwner && (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
+            className="flex-1 min-w-0"
             onClick={handleDuplicate}
             disabled={duplicating}
             aria-label="Duplikuj do moich"
-            className="flex-1 min-w-0 text-[13px] font-bold rounded-[12px] border-none cursor-pointer whitespace-nowrap text-center"
-            style={{
-              height: 38,
-              padding: "0 8px",
-              background: "var(--gg-surface2)",
-              color: "var(--gg-text-sub)",
-              border: "1px solid var(--gg-border)",
-              opacity: duplicating ? 0.6 : 1,
-            }}
           >
             {duplicating ? "Kopiowanie…" : "Duplikuj"}
-          </button>
+          </Button>
         )}
 
-        <button
-          onClick={onFavoriteToggle}
-          className="flex items-center justify-center rounded-[12px] border-none cursor-pointer shrink-0"
-          style={{
-            width: 38,
-            height: 38,
-            background: "var(--gg-surface2)",
-            border: "1px solid var(--gg-border)",
-            color: plan.isFavorite ? "var(--gg-a1)" : "var(--gg-text-muted)",
-            fontSize: 18,
-          }}
-          aria-label={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
+        <IconButton
+          label={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
           title={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
+          size={38}
+          onClick={onFavoriteToggle}
+          style={{ color: plan.isFavorite ? "var(--gg-a1)" : "var(--gg-text-muted)", fontSize: 18 }}
         >
           {plan.isFavorite ? "★" : "☆"}
-        </button>
+        </IconButton>
 
         {canEdit && (
-          <button
-            onClick={handleDelete}
-            className="flex items-center justify-center rounded-[12px] border-none cursor-pointer shrink-0"
-            style={{
-              width: 38,
-              height: 38,
-              background: "var(--gg-surface2)",
-              border: "1px solid var(--gg-border)",
-              color: "var(--gg-error)",
-            }}
-            aria-label="Usuń plan"
-          >
+          <IconButton label="Usuń plan" size={38} onClick={handleDelete} style={{ color: "var(--gg-error)" }}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="3 6 5 6 21 6"/>
               <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
               <path d="M10 11v6M14 11v6"/>
               <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
             </svg>
-          </button>
+          </IconButton>
         )}
       </div>
     </div>
