@@ -380,3 +380,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] AC1 Po nieudanym pierwszym pobraniu ekran „Pobieranie danych...” pokazuje „Spróbuj ponownie” (synchronizacja od razu) i „Wyloguj się” (to samo wylogowanie z pytaniem o niewysłane zmiany co w menu) — tylko apka: PWA nie ma tego ekranu; test `DownloadScreen.test.tsx`; na urządzeniu niesprawdzone
 - [x] AC2 Statystyki ćwiczeń są liczone lokalnie tylko przy zmianie zakończonych treningów (odcisk: liczba i najnowszy `updatedAt` treningów, ćwiczeń i serii), nie przy każdym zapisie serii — tylko apka (PWA nie ma lokalnej bazy statystyk); wynik statystyk bez zmian; test `statsRead.bench.test.tsx` (300 treningów x 6 x 4 serie: 2 → 0 przebiegów na dotknięcie serii)
+
+## AD. Data treningu w czasie lokalnym i czyszczenie pól (#189, #190)
+
+- [x] AD1 Domyślna i wybierana data „Nowy trening” oraz edycji to dzień lokalny (nie UTC): po północy czasu polskiego dziś jest dostępne; nowy trening dostaje dzień z bieżącą godziną i minutą — fixture `workoutDates.json` (`localDay`, `workoutDateIso`) w obu runnerach; testy `WorkoutFormModal.test.tsx` (PWA, strefa Europe/Warsaw)
+- [x] AD2 Edycja treningu przy niezmienionym dniu wysyła oryginalny znacznik czasu, przy zmienionym dniu zachowuje godzinę — fixture `workoutDates.json` (`movedWorkoutDate`) w obu runnerach; test `WorkoutEditModal.test.tsx` (PWA)
+- [x] AD3 Wybór planu uzupełnia pustą nazwę (lub zamienia skrót poprzedniego planu) — fixture `workoutDates.json` (`nextWorkoutName`) w obu runnerach
+- [x] AD4 Opróżnione pole nazwy / siłowni treningu i opisu ćwiczenia czyści wartość (D-23): PWA wysyła `""` zamiast pomijać pole — testy `WorkoutEditModal.test.tsx` i `EditExerciseScreen.test.tsx` (PWA); apka bez zmian (test w `modals.test.tsx`)
