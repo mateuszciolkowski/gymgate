@@ -125,17 +125,22 @@ const PlanCard = memo(function PlanCard({
             onPress={() => onEdit(plan)}
             style={[small, styles.wide]}
           >
-            <Text style={[styles.smallText, { color: c.textSub }]}>Edytuj</Text>
+            <Text numberOfLines={1} style={[styles.smallText, { color: c.textSub }]}>
+              Edytuj
+            </Text>
           </Pressable>
         ) : null}
         {!isOwner ? (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Duplikuj do moich"
             testID={`plan-duplicate-${plan.id}`}
             onPress={() => onDuplicate(plan)}
             style={[small, styles.wide]}
           >
-            <Text style={[styles.smallText, { color: c.textSub }]}>Duplikuj do moich</Text>
+            <Text numberOfLines={1} style={[styles.smallText, { color: c.textSub }]}>
+              Duplikuj
+            </Text>
           </Pressable>
         ) : null}
         <Pressable
@@ -471,9 +476,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 9,
+    paddingHorizontal: 8,
+    height: 38,
   },
-  wide: { flex: 1 },
-  icon: { width: 38, paddingVertical: 0, height: 38 },
-  smallText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
+  wide: { flex: 1, minWidth: 0 },
+  icon: { width: 38, paddingHorizontal: 0, flexShrink: 0 },
+  smallText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
 });
