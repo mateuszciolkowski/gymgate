@@ -5,7 +5,7 @@ import { logoutWithPrompt } from "@/features/auth/logout";
 import { useSession, useSync } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { PRIVACY_URL, TERMS_URL, WEB_URL } from "@/api/config";
-import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showAlert } from "@/ui";
+import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showAlert, Switch } from "@/ui";
 import { ChangeEmailModal, ChangePasswordModal, EditProfileModal } from "./AccountModals";
 import { DeleteAccountModal } from "./DeleteAccountModal";
 import { loadProgressionSettings, progressionSummary, saveProgressionSettings } from "./progressionStore";
@@ -52,6 +52,11 @@ export function SettingsScreen() {
   const { state, logout, session } = useSession();
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [progressionOpen, setProgressionOpen] = useState(false);
+  const setSuggestionsEnabled = (enabled: boolean) => {
+    const next = { ...progression, enabled };
+    saveProgressionSettings(next);
+    setProgression(next);
+  };
   const { engine, state: sync, offline } = useSync();
   /** Online-only account dialogs (straight to the server, never through the outbox). */
   const [account, setAccount] = useState<"profile" | "password" | "email" | null>(null);
@@ -90,7 +95,17 @@ export function SettingsScreen() {
 
       <View style={styles.list}>
         <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Motyw kolorystyczny" desc={`Aktualny: ${themeLabel}`} onPress={() => setThemeOpen(true)} />
-        <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Sugestie progresu" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
+        <Switch
+          testID="settings-suggestions"
+          checked={progression.enabled}
+          onChange={setSuggestionsEnabled}
+          label="Sugestie progresu"
+          description="Podpowiedź „Sugerowane” przy dodawaniu serii"
+          icon={<Icon name="stats" color={progression.enabled ? c.a1 : c.textMuted} />}
+        />
+        {progression.enabled ? (
+          <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Ustawienia sugestii" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
+        ) : null}
         <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież pamięć podręczną (Cache)" desc="Wyczyść dane offline i pobierz najnowsze z serwera" onPress={() => void refresh()} />
         <View style={[styles.list, styles.gap]}>
           {offline ? (
@@ -124,8 +139,9 @@ export function SettingsScreen() {
           initial={progression}
           onClose={() => setProgressionOpen(false)}
           onSave={(next) => {
-            saveProgressionSettings(next);
-            setProgression(next);
+            const merged = { ...progression, ...next };
+            saveProgressionSettings(merged);
+            setProgression(merged);
             setProgressionOpen(false);
           }}
         />

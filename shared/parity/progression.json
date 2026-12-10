@@ -33,10 +33,12 @@
       "setNumber": 1, "expected": { "weight": "40", "reps": 9 } }
   ],
   "parse": [
-    { "raw": null, "expected": { "repMin": 8, "repMax": 12, "countedSets": "heaviest" } },
-    { "raw": "{\"repMin\":5,\"repMax\":8}", "expected": { "repMin": 5, "repMax": 8, "countedSets": "heaviest" } },
-    { "raw": "{\"repMin\":10,\"repMax\":6}", "expected": { "repMin": 8, "repMax": 12, "countedSets": "heaviest" } },
-    { "raw": "{\"countedSets\":\"all\"}", "expected": { "repMin": 8, "repMax": 12, "countedSets": "all" } },
-    { "raw": "not json", "expected": { "repMin": 8, "repMax": 12, "countedSets": "heaviest" } }
+    { "raw": null, "expected": { "enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest" } },
+    { "raw": "{\"repMin\":5,\"repMax\":8}", "expected": { "enabled": false, "repMin": 5, "repMax": 8, "countedSets": "heaviest" } },
+    { "raw": "{\"repMin\":10,\"repMax\":6}", "expected": { "enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest" } },
+    { "raw": "{\"countedSets\":\"all\"}", "expected": { "enabled": false, "repMin": 8, "repMax": 12, "countedSets": "all" } },
+    { "raw": "{\"enabled\":true,\"repMin\":6,\"repMax\":10}", "expected": { "enabled": true, "repMin": 6, "repMax": 10, "countedSets": "heaviest" } },
+    { "raw": "{\"enabled\":\"yes\"}", "expected": { "enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest" } },
+    { "raw": "not json", "expected": { "enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest" } }
   ]
 }

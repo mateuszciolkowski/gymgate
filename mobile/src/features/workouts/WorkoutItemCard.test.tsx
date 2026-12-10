@@ -99,7 +99,19 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   afterEach(() => setProgressionStore(null));
   const twelves = [{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }];
 
-  it("offers 'Jak ostatnio' and 'Sugerowane'; picking the suggestion fills the draft", async () => {
+  const enable = (extra = {}) => {
+    const data = new Map([["progression", JSON.stringify({ enabled: true, ...extra })]]);
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+  };
+
+  it("is off by default: only 'Jak ostatnio', no 'Sugerowane' (#138)", async () => {
+    await renderThemed(<WorkoutItemCard {...props({ previousSets: twelves })} />);
+    expect(screen.getByTestId("suggestion-last")).toHaveTextContent(/60 kg × 12/);
+    expect(screen.queryByTestId("suggestion-suggested")).toBeNull();
+  });
+
+  it("offers 'Jak ostatnio' and 'Sugerowane' once switched on; picking the suggestion fills the draft", async () => {
+    enable();
     await renderThemed(<WorkoutItemCard {...props({ previousSets: twelves })} />);
     expect(screen.getByTestId("suggestion-last")).toHaveTextContent(/60 kg × 12/);
     expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/62,5 kg × 8/);
@@ -111,8 +123,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   });
 
   it("follows the rep range stored on the device", async () => {
-    const data = new Map([["progression", JSON.stringify({ repMin: 10, repMax: 15, countedSets: "heaviest" })]]);
-    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    enable({ repMin: 10, repMax: 15, countedSets: "heaviest" });
     await renderThemed(<WorkoutItemCard {...props({ previousSets: [{ setNumber: 1, weight: "60", repetitions: 12 }] })} />);
     expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/60 kg × 13/);
   });

@@ -1,4 +1,5 @@
 import { memo, useState } from "react";
+import { Switch } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, CacheResetRefusedError } from "@/contexts/data";
 import type { Theme } from "@/hooks/useTheme";
@@ -284,6 +285,12 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
 
   const currentThemeLabel = THEMES.find((t) => t.id === theme)?.label ?? "Ciemny";
 
+  const setSuggestionsEnabled = (enabled: boolean) => {
+    const next = { ...progression, enabled };
+    saveProgressionSettings(next);
+    setProgression(next);
+  };
+
   const items = [
     {
       icon: (
@@ -315,9 +322,10 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
           <polyline points="17 6 23 6 23 12"/>
         </svg>
       ),
-      label: "Sugestie progresu",
+      label: "Ustawienia sugestii",
       desc: progressionSummary(progression),
       onClick: () => setShowProgression(true),
+      hidden: !progression.enabled,
     },
     {
       icon: (
@@ -406,7 +414,19 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
 
       {/* Menu items */}
       <div className="flex flex-col gap-2.5">
-        {items.map((item, i) => (
+        <Switch
+          checked={progression.enabled}
+          onChange={setSuggestionsEnabled}
+          label="Sugestie progresu"
+          description="Podpowiedź „Sugerowane” przy dodawaniu serii"
+          icon={
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={progression.enabled ? "var(--gg-a1)" : "var(--gg-text-muted)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+              <polyline points="17 6 23 6 23 12"/>
+            </svg>
+          }
+        />
+        {items.filter((item) => !item.hidden).map((item, i) => (
           <button
             key={i}
             onClick={item.onClick}
@@ -476,8 +496,9 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
           initial={progression}
           onClose={() => setShowProgression(false)}
           onSave={(next) => {
-            saveProgressionSettings(next);
-            setProgression(next);
+            const merged = { ...progression, ...next };
+            saveProgressionSettings(merged);
+            setProgression(merged);
             setShowProgression(false);
           }}
         />

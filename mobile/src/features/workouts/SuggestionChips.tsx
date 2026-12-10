@@ -6,26 +6,29 @@ import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 const same = (a: DraftValues, b: DraftValues) => Number(a.weight) === Number(b.weight) && Number(a.reps) === Number(b.reps);
 const label = (v: DraftValues) => `${v.weight.replace(".", ",")} kg × ${v.reps}`;
 
-/** "Jak ostatnio" / "Sugerowane" above the new set (PWA SuggestionChips, ADR 011); hidden when both are equal. */
+/** "Jak ostatnio" / "Sugerowane" above the new set (PWA SuggestionChips, ADR 011); "Sugerowane" only when switched on (#138). */
 export function SuggestionChips({
   last,
   suggested,
   current,
+  showSuggested,
   onPick,
 }: {
   last: DraftValues;
   suggested: SuggestedSet | null;
   current: DraftValues;
+  /** Off by default (#138): then only "Jak ostatnio" is offered. */
+  showSuggested: boolean;
   onPick: (values: DraftValues) => void;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
   if (!suggested) return null;
   const next = { weight: suggested.weight, reps: String(suggested.reps) };
-  if (same(next, last)) return null;
+  if (showSuggested && same(next, last)) return null;
   const options = [
     { key: "last", title: "Jak ostatnio", values: last },
-    { key: "suggested", title: "Sugerowane", values: next },
+    ...(showSuggested ? [{ key: "suggested", title: "Sugerowane", values: next }] : []),
   ];
   return (
     <View style={styles.row}>

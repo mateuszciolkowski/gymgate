@@ -142,7 +142,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const [notesValue, setNotesValue] = useState(item.notes ?? "");
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
   const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats });
-  const suggestion = draft ? suggestNextSet(previousSets ?? [], nextSetNumber, loadProgressionSettings()) : null;
+  const progression = draft ? loadProgressionSettings() : null;
+  const suggestion = draft && progression ? suggestNextSet(previousSets ?? [], nextSetNumber, progression) : null;
 
   // A freshly added exercise opens its pre-filled draft; collapsing discards it, re-expanding does not bring it back (PWA 1.7).
   if (isExpanded !== wasExpanded) {
@@ -267,7 +268,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                 />
               ))}
               {draft && canEdit ? (
-                <SuggestionChips last={defaults()} suggested={suggestion} current={draft} onPick={setDraft} />
+                <SuggestionChips last={defaults()} suggested={suggestion} current={draft} showSuggested={progression?.enabled === true} onPick={setDraft} />
               ) : null}
               {draft && canEdit ? (
                 <SetEditor

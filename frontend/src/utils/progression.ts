@@ -5,11 +5,17 @@
  */
 export type CountedSets = "heaviest" | "all";
 
-export interface ProgressionSettings {
+/** The rep range and the counted sets: what the settings modal edits. */
+export interface ProgressionRange {
   repMin: number;
   repMax: number;
   /** Which sets of the previous session decide a weight increase: only the heaviest ones (warm-ups ignored) or all. */
   countedSets: CountedSets;
+}
+
+export interface ProgressionSettings extends ProgressionRange {
+  /** The "Sugerowane" chip is shown only when the user switched suggestions on in the menu; off by default (#138). */
+  enabled: boolean;
 }
 
 export interface SuggestedSet {
@@ -23,7 +29,7 @@ interface PreviousSet {
   repetitions: number;
 }
 
-export const DEFAULT_PROGRESSION: ProgressionSettings = { repMin: 8, repMax: 12, countedSets: "heaviest" };
+export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest" };
 // TODO(#126): the step will depend on the equipment and the gym; one step for everything until then.
 export const WEIGHT_STEP_KG = 2.5;
 export const MAX_REPS_SETTING = 50;
@@ -32,7 +38,7 @@ export const PROGRESSION_STORAGE_KEY = "progression";
 
 const formatWeight = (kg: number) => String(Number(kg.toFixed(2)));
 
-export function isValidProgressionSettings(s: ProgressionSettings): boolean {
+export function isValidProgressionSettings(s: ProgressionRange): boolean {
   return (
     Number.isInteger(s.repMin) &&
     Number.isInteger(s.repMax) &&
@@ -48,7 +54,9 @@ export function parseProgressionSettings(raw: string | null): ProgressionSetting
   if (!raw) return DEFAULT_PROGRESSION;
   try {
     const parsed = { ...DEFAULT_PROGRESSION, ...(JSON.parse(raw) as Partial<ProgressionSettings>) };
-    return isValidProgressionSettings(parsed) ? parsed : DEFAULT_PROGRESSION;
+    const enabled = parsed.enabled === true;
+    if (!isValidProgressionSettings(parsed)) return { ...DEFAULT_PROGRESSION, enabled };
+    return { ...parsed, enabled };
   } catch {
     return DEFAULT_PROGRESSION;
   }
@@ -64,7 +72,7 @@ export function parseProgressionSettings(raw: string | null): ProgressionSetting
 export function suggestNextSet(
   previous: PreviousSet[],
   setNumber: number,
-  settings: ProgressionSettings,
+  settings: ProgressionRange,
   step = WEIGHT_STEP_KG,
 ): SuggestedSet | null {
   if (previous.length === 0) return null;
