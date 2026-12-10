@@ -147,6 +147,12 @@ export const exercises = [
     creatorUserId: "1",
   },
   {
+    name: "High row na maszynie",
+    muscleGroups: ["BACK", "LATS", "MIDDLE_BACK", "SHOULDERS"],
+    description: "Wiosłowanie na maszynie z wysoko ustawionymi uchwytami (typ Hammer Strength) — górna część pleców i tylna część barków",
+    creatorUserId: null,
+  },
+  {
     name: "Ściąganie drążka wyciągu górnego",
     muscleGroups: ["BACK", "LATS", "BICEPS"],
     description: "Alternatywa dla podciągania",
