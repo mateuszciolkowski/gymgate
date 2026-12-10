@@ -1,0 +1,24 @@
+{
+  "_doc": "Swipe-to-delete decisions (issue #146). intent: startX = pointer x at touch start (px from the screen's left edge), dx/dy = movement since then. outcome: dx = final rightward travel, width = row width.",
+  "constants": { "edgeGuard": 40, "intentSlop": 10, "horizontalRatio": 1.5, "deleteFraction": 0.4 },
+  "intent": [
+    { "name": "starts in the drawer edge zone", "startX": 10, "dx": 30, "dy": 0, "expected": "ignored" },
+    { "name": "starts just inside the guard", "startX": 39, "dx": 30, "dy": 0, "expected": "ignored" },
+    { "name": "starts at the guard", "startX": 40, "dx": 30, "dy": 0, "expected": "horizontal" },
+    { "name": "barely moved", "startX": 100, "dx": 4, "dy": 3, "expected": "undecided" },
+    { "name": "moved exactly the slop", "startX": 100, "dx": 10, "dy": 0, "expected": "horizontal" },
+    { "name": "clear rightward swipe", "startX": 120, "dx": 50, "dy": 8, "expected": "horizontal" },
+    { "name": "diagonal is not horizontal enough", "startX": 120, "dx": 30, "dy": 25, "expected": "vertical" },
+    { "name": "scroll down", "startX": 120, "dx": 3, "dy": 40, "expected": "vertical" },
+    { "name": "scroll up", "startX": 120, "dx": -2, "dy": -40, "expected": "vertical" },
+    { "name": "leftward swipe does nothing", "startX": 200, "dx": -60, "dy": 2, "expected": "vertical" }
+  ],
+  "outcome": [
+    { "name": "short drag", "dx": 50, "width": 300, "expected": false },
+    { "name": "just under 40%", "dx": 119, "width": 300, "expected": false },
+    { "name": "exactly 40%", "dx": 120, "width": 300, "expected": true },
+    { "name": "full swipe", "dx": 290, "width": 300, "expected": true },
+    { "name": "leftward", "dx": -200, "width": 300, "expected": false },
+    { "name": "zero width never deletes", "dx": 10, "width": 0, "expected": false }
+  ]
+}

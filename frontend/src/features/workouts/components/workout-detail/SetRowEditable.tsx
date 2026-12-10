@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import type { WorkoutSet } from "@/types";
+import { SwipeToDelete } from "./SwipeToDelete";
 
 interface SetRowEditableProps {
   set: WorkoutSet;
@@ -164,7 +165,9 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
     );
   }
 
+  // TODO(OQ-3): which other elements get swipe-delete is open; for now only sets.
   return (
+    <SwipeToDelete onDelete={() => onDelete(itemId, set.id)}>
     <div
       className="flex items-center gap-2 w-full rounded-xl px-3 py-2.5 transition-colors group"
       style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
@@ -216,5 +219,6 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
         </button>
       </div>
     </div>
+    </SwipeToDelete>
   );
 }

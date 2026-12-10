@@ -37,6 +37,8 @@ import {
 import { useWorkoutElapsed, useWorkoutScreen } from "./queries";
 import { PlanBanner } from "./PlanBanner";
 import { WorkoutEditModal } from "./WorkoutEditModal";
+import { UndoToast } from "./UndoToast";
+import { useUndoableSetDelete } from "./useUndoableSetDelete";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
@@ -53,6 +55,12 @@ export function WorkoutScreen({ id }: { id: string }) {
   const act = useAction();
   const { db } = useDb();
   const { workout, plan, previous, stats } = useWorkoutScreen(id);
+  // Set delete (button or swipe) is deferred for the undo window; the row is hidden meanwhile.
+  const {
+    pending: pendingSetId,
+    request: requestDeleteSet,
+    undo: undoDeleteSet,
+  } = useUndoableSetDelete((setId) => guardWrite(() => act((ctx) => deleteSet(ctx, setId))));
   const [expanded, setExpanded] = useState<string | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
@@ -86,7 +94,9 @@ export function WorkoutScreen({ id }: { id: string }) {
 
   if (!workout) return <LoadingBlock />;
   const isCompleted = workout.status === "COMPLETED";
-  const items = [...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout);
+  const items = [...workout.items]
+    .sort((a, b) => a.orderInWorkout - b.orderInWorkout)
+    .map((it) => (pendingSetId && it.sets.some((s) => s.id === pendingSetId) ? { ...it, sets: it.sets.filter((s) => s.id !== pendingSetId) } : it));
   const canEdit = !isCompleted || editMode;
 
   const added = items.map((i) => i.exerciseId);
@@ -133,6 +143,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   };
 
   return (
+    <View style={styles.root}>
     <KeyboardAwareScrollView
       bottomOffset={24}
       style={{ backgroundColor: c.bg }}
@@ -426,7 +437,7 @@ export function WorkoutScreen({ id }: { id: string }) {
                   tapHaptic();
                 })
               }
-              onDeleteSet={(setId) => guardWrite(() => act((ctx) => deleteSet(ctx, setId)))}
+              onDeleteSet={requestDeleteSet}
               onDeleteItem={(itemId) => guardWrite(() => act((ctx) => deleteItem(ctx, itemId)))}
               onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
             />
@@ -455,10 +466,13 @@ export function WorkoutScreen({ id }: { id: string }) {
         onSave={(patch) => act((ctx) => updateWorkout(ctx, id, patch))}
       />
     </KeyboardAwareScrollView>
+    {pendingSetId ? <UndoToast message="Usunięto serię" onUndo={undoDeleteSet} bottom={clearance + 8} /> : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   content: { paddingHorizontal: 16 },
   topBar: {
     flexDirection: "row",

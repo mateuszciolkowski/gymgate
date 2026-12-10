@@ -15,6 +15,7 @@ import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { SetEditor } from "./SetEditor";
 import { formatNumber } from "@/domain/numberFormat";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
+import { SwipeToDelete } from "./SwipeToDelete";
 
 export interface ItemCardProps {
   item: WorkoutItem;
@@ -71,7 +72,8 @@ function SetRow({
     );
   }
 
-  return (
+  // TODO(OQ-3): which other elements get swipe-delete is open; for now only sets (the row swipes only while editable).
+  const row = (
     <View
       style={[styles.setRow, { backgroundColor: c.surface2, borderColor: c.border }]}
       testID={`set-row-${set.setNumber}`}
@@ -118,6 +120,7 @@ function SetRow({
       ) : null}
     </View>
   );
+  return canEdit ? <SwipeToDelete onDelete={() => onDelete(set.id)}>{row}</SwipeToDelete> : row;
 }
 
 export const WorkoutItemCard = memo(function WorkoutItemCard({

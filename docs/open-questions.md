@@ -28,6 +28,14 @@ Why it matters: The number shown on the tile ("SERIA") motivates users; a rule t
 How to find out: Ask the owner; try the interim rule on real accounts and see whether the numbers feel right.
 Current interim decision: A week is ISO Monday-Sunday in the device's local time zone; it counts with at least 1 COMPLETED workout (by `workoutDate`; drafts ignored). The streak is the number of consecutive counted weeks ending with the current week if it counts, otherwise ending with last week (the current week is still in progress, the tile says "Utrzymaj serię — zrób trening w tym tygodniu"); 0 when neither counts. Marked `TODO(OQ-2)` in `frontend/src/utils/weeklyStreak.ts` and `mobile/src/domain/weeklyStreak.ts`; shared fixture `shared/parity/weeklyStreak.json`.
 
+## OQ-3 — Which elements should support swipe-right-to-delete with undo?
+Status: open
+Scope: code
+What we don't know: Which list elements besides workout sets (exercise items in a workout, plans, plan items, finished workouts, exercises) should be deleted by swiping right with the "Cofnij" toast.
+Why it matters: Swipe-delete needs an undo window and, for server-side cascades (plans, workouts), a deferred write; it also competes with other gestures.
+How to find out: Ask the owner (issue #146).
+Current interim decision: Only the sets inside an exercise card on the workout screen, in both clients (`TODO(OQ-3)` in `WorkoutItemCard`, both clients). The delete buttons with confirmation stay.
+
 ---
 
 <!-- PL -->
@@ -61,3 +69,11 @@ Czego nie wiemy: Jakiej definicji „tygodnia” i zaliczonego tygodnia chce wł
 Dlaczego to ważne: Liczba na kafelku („SERIA”) motywuje; reguła, która wydaje się niesprawiedliwa (np. zerwanie serii w poniedziałek rano), działałaby przeciwnie. Oba klienty muszą stosować tę samą regułę.
 Jak to ustalić: Zapytać właściciela; sprawdzić regułę tymczasową na prawdziwych kontach i ocenić, czy liczby wydają się trafne.
 Obecna decyzja tymczasowa: Tydzień to ISO poniedziałek–niedziela w lokalnej strefie czasowej urządzenia; liczy się, gdy ma co najmniej 1 trening ZAKOŃCZONY (wg `workoutDate`; szkice są pomijane). Seria to liczba kolejnych zaliczonych tygodni kończących się na bieżącym tygodniu, jeśli jest zaliczony, w przeciwnym razie na zeszłym (bieżący tydzień jeszcze trwa, kafelek pisze „Utrzymaj serię — zrób trening w tym tygodniu”); 0, gdy żaden nie jest zaliczony. Oznaczone `TODO(OQ-2)` w `frontend/src/utils/weeklyStreak.ts` i `mobile/src/domain/weeklyStreak.ts`; wspólne fixture `shared/parity/weeklyStreak.json`.
+
+## OQ-3 — Które elementy powinny wspierać usuwanie przeciągnięciem w prawo z cofnięciem?
+Stan: otwarte
+Zakres: kod
+Czego nie wiemy: Które elementy list poza seriami treningu (ćwiczenia w treningu, plany, pozycje planu, zakończone treningi, ćwiczenia) powinny być usuwane przeciągnięciem w prawo z toastem „Cofnij”.
+Dlaczego to ważne: Usuwanie gestem wymaga okna na cofnięcie, a przy kaskadach po stronie serwera (plany, treningi) odroczonego zapisu; konkuruje też z innymi gestami.
+Jak to ustalić: Zapytać właściciela (issue #146).
+Obecna decyzja tymczasowa: Tylko serie w karcie ćwiczenia na ekranie treningu, w obu klientach (`TODO(OQ-3)` w `WorkoutItemCard`, oba klienty). Przyciski usuwania z potwierdzeniem zostają.

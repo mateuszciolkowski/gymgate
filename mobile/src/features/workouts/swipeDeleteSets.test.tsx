@@ -1,0 +1,124 @@
+import { act, fireEvent, screen } from "@testing-library/react-native";
+import type { WorkoutItem } from "@/domain/types";
+import { renderThemed } from "@/ui/testUtils";
+import { UndoToast } from "./UndoToast";
+import { UNDO_DELAY_MS, useUndoableSetDelete } from "./useUndoableSetDelete";
+import { WorkoutItemCard } from "./WorkoutItemCard";
+
+// The pan handler configs are captured so the test can drive the gesture the way the native side would.
+const mockPans: { onUpdate: (e: unknown) => void; onDeactivate: (e: unknown) => void }[] = [];
+jest.mock("react-native-gesture-handler", () => ({
+  GestureDetector: ({ children }: { children: unknown }) => children,
+  usePanGesture: (config: { onUpdate: (e: unknown) => void; onDeactivate: (e: unknown) => void }) => {
+    mockPans.push(config);
+    return {};
+  },
+}));
+jest.mock("react-native-worklets", () => ({ ...jest.requireActual("react-native-worklets"), scheduleOnRN: (fn: (...a: unknown[]) => void, ...a: unknown[]) => fn(...a) }));
+
+const stamp = "2026-01-01T10:00:00.000Z";
+const set = (id: string, n: number) => ({ id, itemId: "i1", setNumber: n, weight: "60", repetitions: 8, createdAt: stamp, updatedAt: stamp });
+const item: WorkoutItem = {
+  id: "i1",
+  workoutId: "w1",
+  exerciseId: "e1",
+  orderInWorkout: 1,
+  createdAt: stamp,
+  updatedAt: stamp,
+  exercise: { id: "e1", name: "Wyciskanie", muscleGroups: ["CHEST"] },
+  sets: [set("s1", 1), set("s2", 2)],
+};
+
+/** The card wired like WorkoutScreen: row hidden while pending, toast, deferred delete. */
+function Harness({ commit }: { commit: (setId: string) => void }) {
+  const { pending, request, undo } = useUndoableSetDelete(commit);
+  const shown = pending ? { ...item, sets: item.sets.filter((s) => s.id !== pending) } : item;
+  return (
+    <>
+      <WorkoutItemCard
+        item={shown}
+        number={1}
+        canEdit
+        isExpanded
+        onToggle={jest.fn()}
+        onAddSet={jest.fn()}
+        onUpdateSet={jest.fn()}
+        onDeleteSet={request}
+        onDeleteItem={jest.fn()}
+        onUpdateNotes={jest.fn()}
+      />
+      {pending ? <UndoToast message="Usunięto serię" onUndo={undo} bottom={0} /> : null}
+    </>
+  );
+}
+
+const layout = (row: ReturnType<typeof screen.getAllByTestId>[number]) =>
+  fireEvent(row, "layout", { nativeEvent: { layout: { width: 300, height: 50, x: 0, y: 0 } } });
+
+/** Drags the row `index` right by `dx` from `startX` and lets go. */
+const advance = (ms: number) =>
+  act(async () => {
+    jest.advanceTimersByTime(ms);
+  });
+
+async function swipe(index: number, dx: number, startX = 80, dy = 0) {
+  const pan = mockPans[index];
+  const e = { absoluteX: startX + dx, translationX: dx, translationY: dy };
+  await act(async () => {
+    pan.onUpdate(e);
+    pan.onDeactivate(e);
+  });
+}
+
+describe("swipe right to delete a set (#146)", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    mockPans.length = 0;
+  });
+  afterEach(() => jest.useRealTimers());
+
+  async function setup() {
+    const commit = jest.fn();
+    await renderThemed(<Harness commit={commit} />);
+    for (const row of screen.getAllByTestId("swipe-row")) await layout(row);
+    // The latest registered pans belong to the two rows (older entries come from earlier renders).
+    mockPans.splice(0, mockPans.length - 2);
+    return commit;
+  }
+
+  it("hides the row with a toast, Cofnij restores it without deleting", async () => {
+    const commit = await setup();
+    await swipe(0, 200);
+    await advance(200);
+    expect(screen.getAllByTestId("swipe-row")).toHaveLength(1);
+    expect(screen.getByText("Usunięto serię")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByText("Cofnij"));
+    expect(screen.getAllByTestId("swipe-row")).toHaveLength(2);
+    expect(screen.queryByText("Usunięto serię")).toBeNull();
+    await advance(UNDO_DELAY_MS * 2);
+    expect(commit).not.toHaveBeenCalled();
+  });
+
+  it("deletes exactly once when the timer ends", async () => {
+    const commit = await setup();
+    await swipe(0, 200);
+    await advance(200);
+    expect(commit).not.toHaveBeenCalled();
+    await advance(UNDO_DELAY_MS);
+    expect(commit).toHaveBeenCalledTimes(1);
+    expect(commit).toHaveBeenCalledWith("s1");
+    expect(screen.queryByText("Usunięto serię")).toBeNull();
+  });
+
+  it("a short swipe, a vertical drag and a drawer-edge start do nothing", async () => {
+    const commit = await setup();
+    await swipe(0, 60); // 20% of the width
+    await swipe(0, 200, 80, 200); // mostly vertical
+    await swipe(0, 200, 10); // starts in the drawer edge zone
+    await advance(UNDO_DELAY_MS + 300);
+    expect(screen.getAllByTestId("swipe-row")).toHaveLength(2);
+    expect(screen.queryByText("Usunięto serię")).toBeNull();
+    expect(commit).not.toHaveBeenCalled();
+  });
+});

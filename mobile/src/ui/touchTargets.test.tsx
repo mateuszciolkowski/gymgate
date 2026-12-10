@@ -6,6 +6,9 @@ import { renderThemed } from "@/ui/testUtils";
 import { BottomBar } from "./navigation/BottomBar";
 import { MIN_TOUCH, slopFor, touchBox } from "./touch";
 
+// SwipeToDelete (#146) wraps set rows in a GestureDetector; render it as a pass-through here.
+jest.mock("react-native-gesture-handler", () => ({ GestureDetector: ({ children }: { children: unknown }) => children, usePanGesture: () => ({}) }));
+
 // Touch targets >= 44x44 (#168): visual size + hitSlop of the rendered host element.
 function box(testID: string) {
   const el = screen.getByTestId(testID);

@@ -4,6 +4,9 @@ import { renderThemed } from "@/ui/testUtils";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
+// Swiping a set is covered in swipeDeleteSets.test.tsx; here the rows are plain views.
+jest.mock("react-native-gesture-handler", () => ({ GestureDetector: ({ children }: { children: unknown }) => children, usePanGesture: () => ({}) }));
+
 const item: WorkoutItem = {
   id: "i1",
   workoutId: "w1",
