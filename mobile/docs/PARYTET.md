@@ -254,7 +254,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [~] L10 Zmiana hasła: obecne i nowe hasło, sesja apki zostaje, pozostałe urządzenia wylogowane; błędne hasło (403) pokazuje błąd i nie wylogowuje (D-83) — test sesji i komponentu
 - [~] L11 Zmiana adresu e-mail: hasło i nowy adres, potem informacja o linku na nowym adresie; nowy adres w apce po synchronizacji — test sesji i komponentu
 - [~] L12 Profil, hasło i e-mail tylko online: offline wiersze wyłączone z komunikatem (D-82) — test komponentu
-- [~] L13 „Regulamin” i „Polityka prywatności” otwierane w przeglądarce systemowej (`WEB_URL`) — test komponentu
+- [~] L13 „Regulamin” i „Polityka prywatności” otwierane w przeglądarce systemowej (`WEB_URL`) — test komponentu; adresy to statyczne pliki `.html` bez query (test `legalUrls`), PWA: service worker i Vercel zawsze serwują je jako pliki (#156)
 - [o] L14 Eksport danych: tylko w PWA; „Pobierz moje dane” otwiera PWA w przeglądarce (D-81) — test komponentu
 
 ## M. Banery i stan synchronizacji (8.4)
