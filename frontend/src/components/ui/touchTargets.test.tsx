@@ -47,7 +47,7 @@ describe("touch targets (#168)", () => {
   });
 
   it("set-row and exercise-card icon buttons use .hit-44", () => {
-    for (const f of ["SetRowEditable.tsx", "DraftSetRow.tsx", "WorkoutItemCard.tsx", "WorkoutDetailScreen.tsx"]) {
+    for (const f of ["SetRowEditable.tsx", "DraftSetRow.tsx", "WorkoutItemCard.tsx", "WorkoutTopBar.tsx"]) {
       const src = srcOf(`/workout-detail/${f}`);
       const smallButtons = src.match(/className="[^"]*\bw-(7|8|9) h-(7|8|9)\b[^"]*cursor-pointer[^"]*"/g) ?? [];
       expect(smallButtons.length, f).toBeGreaterThan(0);
