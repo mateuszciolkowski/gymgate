@@ -106,7 +106,7 @@ export function SettingsScreen() {
         {progression.enabled ? (
           <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Ustawienia sugestii" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
         ) : null}
-        <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież pamięć podręczną (Cache)" desc="Wyczyść dane offline i pobierz najnowsze z serwera" onPress={() => void refresh()} />
+        <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Wyczyść dane lokalne i pobierz od nowa" onPress={() => void refresh()} />
         <View style={[styles.list, styles.gap]}>
           {offline ? (
             <Text testID="account-offline" style={[styles.note, { color: c.textMuted }]}>
@@ -131,7 +131,7 @@ export function SettingsScreen() {
         <Row testID="settings-delete" danger chevron={false} icon={<Icon name="trash" size={18} strokeWidth={2} color={c.error} />} label="Usuń konto" onPress={() => setDeleteOpen(true)} />
       </View>
 
-      <Text style={[styles.footer, { color: c.textMuted }]}>GymGate v{Constants.expoConfig?.version ?? "1.0.0"} · Offline-First Training App</Text>
+      <Text style={[styles.footer, { color: c.textMuted }]}>GymGate v{Constants.expoConfig?.version ?? "1.0.0"}</Text>
 
       <ThemeSheet isOpen={themeOpen} onClose={() => setThemeOpen(false)} />
       {progressionOpen ? (

@@ -6,6 +6,7 @@ import { MUSCLE_GROUPS } from "@/constants";
 import { useAuth } from "@/contexts/AuthContext";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
+import { formatNumber } from "@/utils/numberFormat";
 
 interface ExerciseListProps {
   mode: "select" | "manage";
@@ -311,11 +312,11 @@ function ExerciseItem({ exercise, mode, stats, onSelect, onEdit, onDelete, perfo
           style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
         >
           <span style={{ color: "var(--gg-text-muted)" }}>
-            Ostatnio: <strong style={{ color: "var(--gg-text)" }}>{stats.lastWeight} kg × {stats.lastReps}</strong>
+            Ostatnio: <strong style={{ color: "var(--gg-text)" }}>{formatNumber(stats.lastWeight)} kg × {stats.lastReps}</strong>
           </span>
           <div className="w-[1px] h-3" style={{ background: "var(--gg-border)" }} />
           <span style={{ color: "var(--gg-text-muted)" }}>
-            Rekord: <strong style={{ color: "var(--gg-a2)" }}>{stats.maxWeight} kg × {stats.maxWeightReps}</strong>
+            Rekord: <strong style={{ color: "var(--gg-a2)" }}>{formatNumber(stats.maxWeight)} kg × {stats.maxWeightReps}</strong>
           </span>
         </div>
       )}

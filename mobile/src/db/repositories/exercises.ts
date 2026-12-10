@@ -62,10 +62,10 @@ export function updateExercise(ctx: Ctx, id: string, patch: UpdateExerciseInput)
   validateExercise(patch, "update");
   return act(ctx, (tx, at) => {
     const current = getExercise(tx, id);
-    if (!current) throw new NotFoundLocalError("Exercise not found");
+    if (!current) throw new NotFoundLocalError("Nie znaleziono ćwiczenia");
     const isAdmin = getProfile(tx)?.isAdmin ?? false;
     if (!isAdmin && current.creatorUserId !== ctx.userId) {
-      throw new ValidationError("Unauthorized: You can only edit your own exercises");
+      throw new ValidationError("Możesz edytować tylko własne ćwiczenia");
     }
     const set = {
       ...(patch.name !== undefined && { name: patch.name.trim() }),
@@ -91,10 +91,10 @@ export function exerciseDeleteImpact(db: Db, id: string): { workouts: number; pl
 export function deleteExercise(ctx: Ctx, id: string): void {
   act(ctx, (tx, at) => {
     const current = getExercise(tx, id);
-    if (!current) throw new NotFoundLocalError("Exercise not found");
+    if (!current) throw new NotFoundLocalError("Nie znaleziono ćwiczenia");
     const isAdmin = getProfile(tx)?.isAdmin ?? false;
     if (!isAdmin && current.creatorUserId !== ctx.userId) {
-      throw new ValidationError("Unauthorized: You can only delete your own exercises");
+      throw new ValidationError("Możesz usuwać tylko własne ćwiczenia");
     }
     deleteExerciseRows(tx, id);
     emit(ctx, tx, at, "exercise.delete", "exercise", id, { id });

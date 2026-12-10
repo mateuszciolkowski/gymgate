@@ -10,6 +10,7 @@ import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import { useExerciseHistory } from "./queries";
 import { StatsProgressChart } from "./StatsProgressChart";
+import { formatNumber } from "@/domain/numberFormat";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
@@ -33,11 +34,11 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const shadow = toBoxShadow(theme.shadow);
 
   const cards = [
-    { label: "Maks. ciężar", value: `${stat?.maxWeight ?? "0"} kg`, hi: true },
-    { label: "Szac. 1RM", value: `${e1rm} kg` },
+    { label: "Maks. ciężar", value: `${formatNumber(stat?.maxWeight ?? 0)} kg`, hi: true },
+    { label: "Szac. 1RM", value: `${formatNumber(e1rm)} kg` },
     { label: "Powt. przy PR", value: String(stat?.maxWeightReps ?? 0) },
     { label: "Sesje", value: String(stat?.totalWorkouts ?? 0) },
-    { label: "Ostatnio", value: `${stat?.lastWeight ?? "0"} kg × ${stat?.lastReps ?? 0}`, wide: true },
+    { label: "Ostatnio", value: `${formatNumber(stat?.lastWeight ?? 0)} kg × ${stat?.lastReps ?? 0}`, wide: true },
   ];
 
   return (
@@ -167,7 +168,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                 {fmtListDate(p.workoutDate)}
               </Text>
               <Text style={[styles.sessionSets, { color: c.text }, tabularNums]}>
-                {summaries.get(p.workoutId) ?? `${p.maxSetWeight} kg × ${p.repetitionsAtMaxSet}`}
+                {summaries.get(p.workoutId) ?? `${formatNumber(p.maxSetWeight)} kg × ${p.repetitionsAtMaxSet}`}
               </Text>
             </View>
           ))

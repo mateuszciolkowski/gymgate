@@ -3,6 +3,7 @@ import { fmtDuration, setsWord } from "@/domain/formatters";
 import type { WorkoutSummary } from "@/domain/workoutSummary";
 import { fonts, useTheme } from "@/theme";
 import { Button, Modal } from "@/ui";
+import { formatNumber } from "@/domain/numberFormat";
 
 interface Props {
   summary: WorkoutSummary | null;
@@ -10,7 +11,7 @@ interface Props {
   onClose: () => void;
 }
 
-const kg = (n: number) => `${String(n).replace(".", ",")} kg`;
+const kg = (n: number) => `${formatNumber(n)} kg`;
 
 /** Shown right after a workout is finished (#154, PWA WorkoutSummaryModal). Data comes from the local DB. */
 export function WorkoutSummaryModal({ summary, onClose }: Props) {

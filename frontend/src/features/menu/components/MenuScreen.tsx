@@ -16,7 +16,7 @@ const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: stri
   {
     id: "dark",
     label: "Ciemny",
-    desc: "Emerald Dark",
+    desc: "Szmaragd ciemny",
     bg: "#090E0D",
     accent: "#111918",
     dot1: "#059669",
@@ -26,7 +26,7 @@ const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: stri
   {
     id: "steel",
     label: "Stalowy",
-    desc: "Steel Blue",
+    desc: "Stalowy błękit",
     bg: "#06090F",
     accent: "#0C1220",
     dot1: "#3B82F6",
@@ -36,7 +36,7 @@ const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: stri
   {
     id: "graphite",
     label: "Grafitowy",
-    desc: "Graphite Dark",
+    desc: "Grafit ciemny",
     bg: "#0A0A0C",
     accent: "#1A1A1F",
     dot1: "#6B7280",
@@ -46,7 +46,7 @@ const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: stri
   {
     id: "violet",
     label: "Fioletowy",
-    desc: "Violet Dark",
+    desc: "Fiolet ciemny",
     bg: "#0C0812",
     accent: "#160F22",
     dot1: "#A855F7",
@@ -56,7 +56,7 @@ const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: stri
   {
     id: "ember",
     label: "Bursztynowy",
-    desc: "Ember Dark",
+    desc: "Żar ciemny",
     bg: "#100B07",
     accent: "#1C140C",
     dot1: "#F59E0B",
@@ -66,7 +66,7 @@ const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: stri
   {
     id: "crimson",
     label: "Karmazynowy",
-    desc: "Crimson Dark",
+    desc: "Karmazyn ciemny",
     bg: "#110808",
     accent: "#1E1010",
     dot1: "#EF4444",
@@ -76,7 +76,7 @@ const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: stri
   {
     id: "light",
     label: "Jasny",
-    desc: "Emerald Light",
+    desc: "Szmaragd jasny",
     bg: "#EBEFEC",
     accent: "#F5F8F6",
     dot1: "#059669",
@@ -86,7 +86,7 @@ const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: stri
   {
     id: "blossom",
     label: "Różany",
-    desc: "Blossom Light",
+    desc: "Kwiat jasny",
     bg: "#EFE8F2",
     accent: "#F8F4FA",
     dot1: "#9333EA",
@@ -96,7 +96,7 @@ const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: stri
   {
     id: "sky",
     label: "Niebieski",
-    desc: "Sky Light",
+    desc: "Niebo jasne",
     bg: "#E6EDF4",
     accent: "#F2F6FA",
     dot1: "#2563EB",
@@ -106,7 +106,7 @@ const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: stri
   {
     id: "sand",
     label: "Piaskowy",
-    desc: "Sand Light",
+    desc: "Piasek jasny",
     bg: "#F1E9D9",
     accent: "#F9F4EA",
     dot1: "#D97706",
@@ -116,7 +116,7 @@ const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: stri
   {
     id: "sage",
     label: "Szałwiowy",
-    desc: "Sage Light",
+    desc: "Szałwia jasna",
     bg: "#E6EDE4",
     accent: "#F1F6EF",
     dot1: "#16A34A",
@@ -126,7 +126,7 @@ const THEMES: { id: Theme; label: string; desc: string; bg: string; accent: stri
   {
     id: "slate",
     label: "Grafitowy jasny",
-    desc: "Slate Light",
+    desc: "Łupek jasny",
     bg: "#E4E7EB",
     accent: "#EFF1F4",
     dot1: "#475569",
@@ -335,8 +335,8 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
           <path d="M3.51 9a9 9 0 0114.13-3.36L23 10M1 14l5.36 4.36A9 9 0 0020.49 15"/>
         </svg>
       ),
-      label: "Odśwież pamięć podręczną (Cache)",
-      desc: "Wyczyść dane offline i pobierz najnowsze z serwera",
+      label: "Odśwież dane lokalne",
+      desc: "Wyczyść dane lokalne i pobierz od nowa",
       onClick: async () => {
         const confirmed = confirm(
           "Pobrać świeże dane z serwera i zaktualizować lokalną bazę?",
@@ -352,7 +352,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
           alert(
             error instanceof CacheResetRefusedError
               ? error.message
-              : "Nie udało się zresetować lokalnego cache.",
+              : "Nie udało się zresetować lokalnych danych.",
           );
         }
       },
@@ -488,7 +488,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       </div>
 
       <div className="mt-8 text-center text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
-        GymGate v1.0.0 · Offline-First Training App
+        GymGate v{__APP_VERSION__}
       </div>
 
       {showProgression && (

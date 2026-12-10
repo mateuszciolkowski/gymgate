@@ -6,8 +6,9 @@ import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
+import { formatNumber } from "@/domain/numberFormat";
 
-const fmtKg = (w: string) => Number(w).toLocaleString("pl-PL");
+const fmtKg = (w: string) => formatNumber(w);
 
 /** Statistics tab (PWA StatsScreen): overview tiles, records / current toggle, list of exercises. */
 export function StatsScreen() {

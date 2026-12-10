@@ -337,3 +337,8 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 ## U. Wykres: podgląd wartości palcem (#152)
 
 - [~] U1 Przytrzymanie i przeciągnięcie po wykresie postępu pokazuje pionową linię przy najbliższym punkcie z datą i wartością (np. „1 mar 2026 · 100 kg”); puszczenie ukrywa — PWA: zdarzenia wskaźnika (na komputerze także najechanie myszą), apka: przytrzymanie 200 ms + przeciąganie (gesture-handler), żeby nie kolidowało z przewijaniem; fixture `chartScrub.json` i testy komponentu w obu klientach; na urządzeniu niesprawdzone
+
+## V. Spójne teksty i liczby (#173)
+
+- [x] V1 Liczby widoczne dla użytkownika (ciężary, 1RM, etykiety wykresów, podsumowania serii, Live Activity) mają polski przecinek („116,7 kg”) i bez zbędnych zer („60 kg”) — jedna funkcja `formatNumber` w obu klientach (`frontend/src/utils/numberFormat.ts`, `mobile/src/domain/numberFormat.ts`), fixture `numberFormat.json`
+- [x] V2 Bez angielskich tekstów: stopka z wersją bez „Offline-First Training App” (PWA: wersja z `package.json`, apka: z `expo-constants`; ta sama stopka w szufladzie i Ustawieniach), „Odśwież dane lokalne” zamiast „… (Cache)”, opisy motywów po polsku, komunikaty błędów lokalnych repozytoriów apki po polsku

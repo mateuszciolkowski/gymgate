@@ -1,4 +1,5 @@
 import type { Workout } from "@/types/workout";
+import { formatNumber } from "./numberFormat";
 
 export interface PreviousSetData {
   setNumber: number;
@@ -38,7 +39,7 @@ export function computePreviousSets(
       previousSetsByExerciseId.set(item.exerciseId, sortedSets);
       latestSetsByExerciseId.set(
         item.exerciseId,
-        sortedSets.map((set) => `${set.weight} kg × ${set.repetitions}`).join(", "),
+        sortedSets.map((set) => `${formatNumber(set.weight)} kg × ${set.repetitions}`).join(", "),
       );
     });
   });

@@ -4,6 +4,7 @@ import type { ExerciseStats } from "@/types";
 import { bestE1RM, sessionSeries, type StrengthMetric } from "@/utils/strengthMetrics";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
 import { StatsProgressChart } from "./StatsProgressChart";
+import { formatNumber } from "@/utils/numberFormat";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
@@ -41,7 +42,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
       if (!item || item.sets.length === 0) return;
       const setSummary = [...item.sets]
         .sort((a, b) => a.setNumber - b.setNumber)
-        .map((set) => `${set.weight} kg × ${set.repetitions}`)
+        .map((set) => `${formatNumber(set.weight)} kg × ${set.repetitions}`)
         .join(", ");
       map.set(workout.id, setSummary);
     });
@@ -70,11 +71,11 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   }, [exerciseId, getExerciseProgression]);
 
   const statCards = [
-    { label: "Maks. ciężar", value: `${exerciseStat?.maxWeight ?? "0"} kg`, highlight: true },
-    { label: "Szac. 1RM", value: `${e1rm} kg` },
+    { label: "Maks. ciężar", value: `${formatNumber(exerciseStat?.maxWeight ?? 0)} kg`, highlight: true },
+    { label: "Szac. 1RM", value: `${formatNumber(e1rm)} kg` },
     { label: "Powt. przy PR", value: String(exerciseStat?.maxWeightReps ?? 0) },
     { label: "Sesje", value: String(exerciseStat?.totalWorkouts ?? 0) },
-    { label: "Ostatnio", value: `${exerciseStat?.lastWeight ?? "0"} kg × ${exerciseStat?.lastReps ?? 0}`, wide: true },
+    { label: "Ostatnio", value: `${formatNumber(exerciseStat?.lastWeight ?? 0)} kg × ${exerciseStat?.lastReps ?? 0}`, wide: true },
   ];
 
   return (
@@ -226,7 +227,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               </span>
               <span className="font-bold" style={{ color: "var(--gg-text)" }}>
                 {setHistoryByWorkoutId.get(point.workoutId) ??
-                  `${point.maxSetWeight} kg × ${point.repetitionsAtMaxSet}`}
+                  `${formatNumber(point.maxSetWeight)} kg × ${point.repetitionsAtMaxSet}`}
               </span>
             </div>
           ))

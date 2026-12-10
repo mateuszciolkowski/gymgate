@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Modal, Button } from "@/components/ui";
 import type { WorkoutSummary } from "@/utils/workoutSummary";
 import { fmtDuration } from "./formatters";
+import { formatNumber } from "@/utils/numberFormat";
 
 interface WorkoutSummaryModalProps {
   summary: WorkoutSummary | null;
@@ -9,7 +10,7 @@ interface WorkoutSummaryModalProps {
   onClose: () => void;
 }
 
-const kg = (n: number) => `${String(n).replace(".", ",")} kg`;
+const kg = (n: number) => `${formatNumber(n)} kg`;
 
 function Stat({ label, value, testId }: { label: string; value: string; testId: string }) {
   return (

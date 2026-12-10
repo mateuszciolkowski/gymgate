@@ -350,7 +350,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
 
         {/* Version */}
         <div className="px-7 pb-7 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
-          GymGate v1.0.0
+          GymGate v{__APP_VERSION__}
         </div>
       </div>
       <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} screen={activeTab} />

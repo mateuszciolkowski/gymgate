@@ -68,7 +68,7 @@ describe("SettingsScreen", () => {
     expect(screen.getByText("jan@x.pl")).toBeOnTheScreen();
     expect(screen.getByText("Aktualny: Ciemny")).toBeOnTheScreen();
     expect(screen.getByText("Wyloguj się")).toBeOnTheScreen();
-    expect(screen.getByText(/^GymGate v\d+\.\d+\.\d+ · Offline-First Training App$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^GymGate v\d+\.\d+\.\d+$/)).toBeOnTheScreen();
   });
 
   it("suggestions switch is off by default and hides the settings row; switching on shows it and persists (#138)", async () => {

@@ -111,10 +111,10 @@ describe("StatsExerciseScreen", () => {
     ]);
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
     expect(screen.getByText("Wyciskanie")).toBeOnTheScreen();
-    expect(screen.getAllByText("72.5 kg").length).toBeGreaterThan(0); // tile (+ chart value)
+    expect(screen.getAllByText("72,5 kg").length).toBeGreaterThan(0); // tile (+ chart value)
     expect(screen.getByText("Powt. przy PR")).toBeOnTheScreen();
-    expect(screen.getByText("72.5 kg × 5")).toBeOnTheScreen();
-    expect(screen.getByTestId("chart-latest")).toHaveTextContent("72.5 kg");
+    expect(screen.getByText("72,5 kg × 5")).toBeOnTheScreen();
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("72,5 kg");
     const sessions = () => screen.getAllByTestId("stats-session");
     expect(sessions()).toHaveLength(2);
     expect(sessions()[0]).toHaveTextContent(/7 wrz 2026/);
@@ -136,14 +136,14 @@ describe("StatsExerciseScreen", () => {
     addSet(ctx, addItem(ctx, draft.id, BENCH).id, { weight: 200, repetitions: 10 });
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
     expect(screen.getByText("Szac. 1RM")).toBeOnTheScreen();
-    expect(screen.getByText("116.7 kg")).toBeOnTheScreen();
-    expect(screen.getByTestId("chart-latest")).toHaveTextContent("60.0 kg");
+    expect(screen.getByText("116,7 kg")).toBeOnTheScreen();
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("60 kg");
     await fireEvent.press(screen.getByTestId("stats-metric-e1rm"));
     expect(screen.getByText("Szac. 1RM w czasie")).toBeOnTheScreen();
-    expect(screen.getByTestId("chart-latest")).toHaveTextContent("84.0 kg");
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("84 kg");
     await fireEvent.press(screen.getByTestId("stats-metric-volume"));
     expect(screen.getByText("Objętość w czasie")).toBeOnTheScreen();
-    expect(screen.getByTestId("chart-latest")).toHaveTextContent("720.0 kg");
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("720 kg");
   });
   it("shows only 8 sessions", async () => {
     const { db, ctx } = world();
@@ -168,7 +168,7 @@ describe("StatsExerciseScreen", () => {
     seedExercise(db, BENCH, "Wyciskanie");
     day(ctx, "2026-03-01", BENCH, [[60, 5]]);
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
-    expect(screen.getByTestId("chart-latest")).toHaveTextContent("60.0 kg");
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("60 kg");
     expect(screen.getByTestId("chart-svg")).toBeOnTheScreen();
   });
   it("filters the chart by range and says when the range is empty (#124)", async () => {

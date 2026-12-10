@@ -13,6 +13,7 @@ import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { confirmAlert, Icon } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { SetEditor } from "./SetEditor";
+import { formatNumber } from "@/domain/numberFormat";
 
 export interface ItemCardProps {
   item: WorkoutItem;
@@ -242,13 +243,13 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
               <Text style={[styles.summaryLine, tabularNums, { color: c.textMuted }]}>
                 Ostatnio:{" "}
                 <Text style={[styles.summaryValue, { color: c.textSub }]}>
-                  {lastSetsSummary ?? `${stats.lastWeight} kg × ${stats.lastReps}`}
+                  {lastSetsSummary ?? `${formatNumber(stats.lastWeight)} kg × ${stats.lastReps}`}
                 </Text>
               </Text>
               <Text style={[styles.summaryLine, tabularNums, { color: c.textMuted }]}>
                 Rekord:{" "}
                 <Text style={[styles.summaryValue, { color: c.a2 }]}>
-                  {stats.maxWeight} kg × {stats.maxWeightReps}
+                  {formatNumber(stats.maxWeight)} kg × {stats.maxWeightReps}
                 </Text>
               </Text>
             </View>

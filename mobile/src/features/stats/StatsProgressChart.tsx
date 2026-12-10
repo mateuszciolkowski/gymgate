@@ -18,6 +18,7 @@ import {
 import type { SessionPoint } from "@/domain/strengthMetrics";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme, type ThemeColors } from "@/theme";
 import { Modal } from "@/ui";
+import { formatNumber } from "@/domain/numberFormat";
 
 const MONO = Platform.select({ ios: "Menlo", default: "monospace" });
 const LEFT = 18;
@@ -28,7 +29,7 @@ const MAX_VALUE_LABELS = 15;
 // Press and hold this long before a drag scrubs, so a vertical swipe still scrolls the screen and a tap still opens the chart.
 const SCRUB_HOLD_MS = 200;
 
-const tickLabel = (value: number, suffix: string) => `${Number(value.toFixed(2))}${suffix}`;
+const tickLabel = (value: number, suffix: string) => `${formatNumber(value, 2)}${suffix}`;
 const anchor = (i: number, n: number) =>
   n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle";
 
@@ -168,7 +169,7 @@ function ChartSvg({
                     fontFamily={fonts.dmSans[700]}
                     textAnchor={anchor(i, points.length)}
                   >
-                    {String(Number(p.value.toFixed(1)))}
+                    {formatNumber(p.value, 1)}
                   </SvgText>
                 ))
               : null}
@@ -231,7 +232,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
     );
   }
   const latest = points[points.length - 1]!.value;
-  const formatValue = (value: number) => `${Number(value.toFixed(1))}${ySuffix}`;
+  const formatValue = (value: number) => `${formatNumber(value, 1)}${ySuffix}`;
   return (
     <View
       style={[
@@ -244,7 +245,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
         <Text
           testID="chart-latest"
           style={[styles.latest, { color: c.a2 }, tabularNums]}
-        >{`${latest.toFixed(1)}${ySuffix}`}</Text>
+        >{`${formatNumber(latest, 1)}${ySuffix}`}</Text>
       </View>
       <Pressable
         testID="chart-open"

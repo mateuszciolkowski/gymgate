@@ -1,0 +1,19 @@
+{
+  "description": "formatNumber(value, maxDecimals = 2): user-visible number with the Polish decimal comma, rounded to maxDecimals, trailing zeros dropped. Accepts numbers and decimal strings (\"62.5\").",
+  "cases": [
+    { "value": 116.7, "expected": "116,7" },
+    { "value": "116.70", "expected": "116,7" },
+    { "value": 60, "expected": "60" },
+    { "value": "60.00", "expected": "60" },
+    { "value": 62.5, "expected": "62,5" },
+    { "value": 0, "expected": "0" },
+    { "value": 1.005, "maxDecimals": 2, "expected": "1" },
+    { "value": 2.345, "maxDecimals": 1, "expected": "2,3" },
+    { "value": 12.34, "maxDecimals": 1, "expected": "12,3" },
+    { "value": 12.99, "maxDecimals": 1, "expected": "13" },
+    { "value": -2.5, "expected": "-2,5" },
+    { "value": 1234.5, "expected": "1234,5" },
+    { "value": "", "expected": "0" },
+    { "value": "abc", "expected": "0" }
+  ]
+}
