@@ -357,3 +357,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## Y. Cele dotykowe co najmniej 44x44 (#168)
 
 - [~] Y1 Każdy element interaktywny ma pole dotyku co najmniej 44x44 (iOS HIG): małe ikony zostają wizualnie bez zmian, powiększa się tylko pole trafienia — PWA: klasa `.hit-44` (niewidoczny `::before`) i dolny pasek 44x44, apka: `hitSlop` (`ui/touch.ts`: `HIT_SLOP`, `HIT_SLOP_Y`) i dolny pasek 44x44; testy w obu klientach, w PWA pomiar Playwright przy 390 px; na urządzeniu niesprawdzone
+
+## Z. Przeciągnięcie serii w prawo usuwa ją z możliwością cofnięcia (#146)
+
+- [~] Z1 Przeciągnięcie wiersza serii w prawo o ≥40% szerokości usuwa go z widoku, toast „Usunięto serię” z „Cofnij” przez 5 s; zapis dopiero po upływie czasu (lub zastąpieniu / opuszczeniu ekranu), „Cofnij” nie zapisuje nic — testy komponentu w obu klientach; gest na urządzeniu niesprawdzony (zakres: tylko serie, OQ-3)
+- [x] Z2 Decyzja o gestach (strefa krawędzi szuflady 40 px, wyraźny poziomy zamiar, próg 40%) — fixture `swipeDelete.json` w obu runnerach

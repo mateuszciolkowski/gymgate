@@ -13,6 +13,7 @@ import { polishServerMessage } from "./serverMessages";
 import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
 import { parseProgressionSettings, suggestNextSet } from "./progression";
+import { swipeIntent, swipeShouldDelete } from "./swipeDelete";
 import { bestE1RM, estimate1RM, sessionSeries } from "./strengthMetrics";
 import { computeWorkoutSummary } from "./workoutSummary";
 import { weeklyStreak } from "./weeklyStreak";
@@ -135,5 +136,11 @@ describe("shared parity fixtures", () => {
     for (const c of fixture("weeklyStreak").cases) {
       expect([c.name, weeklyStreak(c.workouts, new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
     }
+  });
+
+  it("swipeDelete", () => {
+    const f = fixture("swipeDelete");
+    for (const c of f.intent) expect([c.name, swipeIntent(c.startX, c.dx, c.dy)]).toEqual([c.name, c.expected]);
+    for (const c of f.outcome) expect([c.name, swipeShouldDelete(c.dx, c.width)]).toEqual([c.name, c.expected]);
   });
 });

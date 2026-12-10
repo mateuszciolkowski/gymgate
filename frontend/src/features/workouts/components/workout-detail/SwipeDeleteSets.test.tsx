@@ -1,0 +1,119 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { WorkoutItemCard } from "./WorkoutItemCard";
+import { UndoToast } from "./UndoToast";
+import { UNDO_DELAY_MS, useUndoableSetDelete } from "./useUndoableSetDelete";
+import type { WorkoutItem } from "@/types/workout";
+
+const item: WorkoutItem = {
+  id: "item-1",
+  workoutId: "w1",
+  exerciseId: "bench",
+  orderInWorkout: 0,
+  createdAt: "",
+  updatedAt: "",
+  exercise: { id: "bench", name: "Wyciskanie", muscleGroups: [] },
+  sets: [
+    { id: "s1", itemId: "item-1", setNumber: 1, weight: "60", repetitions: 8, createdAt: "", updatedAt: "" },
+    { id: "s2", itemId: "item-1", setNumber: 2, weight: "62.5", repetitions: 6, createdAt: "", updatedAt: "" },
+  ],
+};
+
+const noop = () => {};
+
+/** The card wired like WorkoutDetailScreen does it: set hidden while pending, toast, deferred delete. */
+function Harness({ commit }: { commit: (itemId: string, setId: string) => void }) {
+  const { pending, request, undo } = useUndoableSetDelete(commit);
+  const shown = pending ? { ...item, sets: item.sets.filter((s) => s.id !== pending.setId) } : item;
+  return (
+    <>
+      <WorkoutItemCard
+        item={shown}
+        exerciseNumber={1}
+        isCompleted={false}
+        isExpanded
+        onToggleExpand={noop}
+        onUpdateSet={noop}
+        onDeleteSet={request}
+        onAddSet={noop}
+        onDeleteExercise={noop}
+        onUpdateExerciseNotes={async () => {}}
+      />
+      {pending && <UndoToast message="Usunięto serię" onUndo={undo} />}
+    </>
+  );
+}
+
+const pointer = (el: Element, type: string, clientX: number, clientY: number) =>
+  fireEvent(el, new MouseEvent(type, { bubbles: true, clientX, clientY }));
+
+function swipe(row: Element, from: number, to: number, dy = 0) {
+  vi.spyOn(row, "getBoundingClientRect").mockReturnValue({ width: 300 } as DOMRect);
+  pointer(row, "pointerdown", from, 100);
+  pointer(row, "pointermove", from + 20, 100 + dy / 2);
+  pointer(row, "pointermove", to, 100 + dy);
+  pointer(row, "pointerup", to, 100 + dy);
+}
+
+describe("swipe right to delete a set (#146)", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it("hides the row with a toast, undo restores it without deleting", () => {
+    const commit = vi.fn();
+    render(<Harness commit={commit} />);
+    swipe(screen.getAllByTestId("swipe-row")[0], 60, 200);
+    act(() => void vi.advanceTimersByTime(200));
+    expect(screen.getAllByTestId("swipe-row")).toHaveLength(1);
+    expect(screen.getByText("Usunięto serię")).toBeTruthy();
+
+    fireEvent.click(screen.getByText("Cofnij"));
+    expect(screen.getAllByTestId("swipe-row")).toHaveLength(2);
+    expect(screen.queryByText("Usunięto serię")).toBeNull();
+    act(() => void vi.advanceTimersByTime(UNDO_DELAY_MS * 2));
+    expect(commit).not.toHaveBeenCalled();
+  });
+
+  it("deletes exactly once when the timer ends", () => {
+    const commit = vi.fn();
+    render(<Harness commit={commit} />);
+    swipe(screen.getAllByTestId("swipe-row")[0], 60, 200);
+    act(() => void vi.advanceTimersByTime(200));
+    expect(commit).not.toHaveBeenCalled();
+    act(() => void vi.advanceTimersByTime(UNDO_DELAY_MS));
+    expect(commit).toHaveBeenCalledTimes(1);
+    expect(commit).toHaveBeenCalledWith("item-1", "s1");
+    expect(screen.queryByText("Usunięto serię")).toBeNull();
+  });
+
+  it("a short swipe, a vertical drag and a drawer-edge start do nothing", () => {
+    const commit = vi.fn();
+    render(<Harness commit={commit} />);
+    const row = screen.getAllByTestId("swipe-row")[0];
+    swipe(row, 60, 120); // 20% of the width
+    swipe(row, 60, 200, 200); // mostly vertical
+    swipe(row, 10, 250); // starts in the drawer edge zone
+    act(() => void vi.advanceTimersByTime(UNDO_DELAY_MS + 300));
+    expect(screen.getAllByTestId("swipe-row")).toHaveLength(2);
+    expect(screen.queryByText("Usunięto serię")).toBeNull();
+    expect(commit).not.toHaveBeenCalled();
+  });
+
+  it("a second delete commits the first at once; leaving the screen commits the pending one", () => {
+    const commit = vi.fn();
+    const { unmount } = render(<Harness commit={commit} />);
+    swipe(screen.getAllByTestId("swipe-row")[0], 60, 200);
+    act(() => void vi.advanceTimersByTime(200));
+    swipe(screen.getAllByTestId("swipe-row")[0], 60, 200);
+    act(() => void vi.advanceTimersByTime(200));
+    expect(commit).toHaveBeenCalledTimes(1);
+    expect(commit).toHaveBeenLastCalledWith("item-1", "s1");
+    unmount();
+    expect(commit).toHaveBeenCalledTimes(2);
+    expect(commit).toHaveBeenLastCalledWith("item-1", "s2");
+  });
+});

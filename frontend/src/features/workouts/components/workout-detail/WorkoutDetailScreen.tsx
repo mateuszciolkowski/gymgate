@@ -9,6 +9,8 @@ import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
 import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
 import { computeWorkoutSummary, type WorkoutSummary } from "@/utils/workoutSummary";
+import { useUndoableSetDelete } from "./useUndoableSetDelete";
+import { UndoToast } from "./UndoToast";
 import { fmtTimer, fmtDuration, fmtDate } from "./formatters";
 
 interface WorkoutDetailScreenProps {
@@ -179,18 +181,19 @@ export function WorkoutDetailScreen({
     [addSet, onBack],
   );
 
-  const handleDeleteSet = useCallback(
+  const commitDeleteSet = useCallback(
     async (itemId: string, setId: string) => {
-      if (confirm("Czy na pewno chcesz usunąć tę serię?")) {
-        try { await deleteSet(itemId, setId); } catch (error) {
-          if (error instanceof WorkoutNotFoundError) {
-            onBack();
-          }
+      try { await deleteSet(itemId, setId); } catch (error) {
+        if (error instanceof WorkoutNotFoundError) {
+          onBack();
         }
       }
     },
     [deleteSet, onBack],
   );
+
+  // The set row asks for confirmation (button) or is swiped away; both end here and stay undoable for a few seconds.
+  const { pending: pendingSetDelete, request: handleDeleteSet, undo: undoDeleteSet } = useUndoableSetDelete(commitDeleteSet);
 
   const handleUpdateSet = useCallback(
     async (setId: string, data: { weight?: number; repetitions?: number }) => {
@@ -617,7 +620,11 @@ export function WorkoutDetailScreen({
             orderedWorkoutItems.map((item, index) => (
               <WorkoutItemCard
                 key={item.id}
-                item={item}
+                item={
+                  pendingSetDelete?.itemId === item.id
+                    ? { ...item, sets: item.sets.filter((s) => s.id !== pendingSetDelete.setId) }
+                    : item
+                }
                 exerciseNumber={index + 1}
                 isCompleted={isCompleted}
                 isEditMode={isCompleted && isEditMode}
@@ -637,6 +644,8 @@ export function WorkoutDetailScreen({
           )}
         </div>
       </div>
+
+      {pendingSetDelete && <UndoToast message="Usunięto serię" onUndo={undoDeleteSet} />}
 
       {isExerciseModalOpen && (
         <ExerciseSelectionModal
