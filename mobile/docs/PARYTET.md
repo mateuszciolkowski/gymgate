@@ -376,3 +376,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [ ] AB4 Krok 0,5 kg ciężaru obowiązuje tylko w apce — decyzja produktowa otwarta, OQ-4 (`TODO(OQ-4)`)
 - [x] AB5 Ciężar zapisanej serii z przecinkiem dziesiętnym (`formatNumber`) w `WorkoutItemCard` i `SetRowEditable` (PWA) oraz `WorkoutItemCard` (apka)
 
+## AC. Ekran pierwszego pobierania danych (#195, #192)
+
+- [~] AC1 Po nieudanym pierwszym pobraniu ekran „Pobieranie danych...” pokazuje „Spróbuj ponownie” (synchronizacja od razu) i „Wyloguj się” (to samo wylogowanie z pytaniem o niewysłane zmiany co w menu) — tylko apka: PWA nie ma tego ekranu; test `DownloadScreen.test.tsx`; na urządzeniu niesprawdzone
+- [x] AC2 Statystyki ćwiczeń są liczone lokalnie tylko przy zmianie zakończonych treningów (odcisk: liczba i najnowszy `updatedAt` treningów, ćwiczeń i serii), nie przy każdym zapisie serii — tylko apka (PWA nie ma lokalnej bazy statystyk); wynik statystyk bez zmian; test `statsRead.bench.test.tsx` (300 treningów x 6 x 4 serie: 2 → 0 przebiegów na dotknięcie serii)
