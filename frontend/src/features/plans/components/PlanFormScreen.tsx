@@ -22,7 +22,7 @@ import type { WorkoutPlan } from "@/types";
 import { ExerciseSelectionModal } from "@/features/exercises";
 import { MUSCLE_GROUPS } from "@/constants/muscleGroups";
 import { Switch, Button, FormField, IconButton, TextField } from "@/components/ui";
-import { MAX_PLAN_EXERCISES, draftFromPlan, type PlanDraft, type PlanExerciseItem } from "../planDraft";
+import { MAX_PLAN_EXERCISES, draftFromPlan, planDraftError, type PlanDraft, type PlanExerciseItem } from "../planDraft";
 import { PlanHistoryModal } from "./PlanHistoryModal";
 
 function muscleLabel(value: string): string {
@@ -165,21 +165,11 @@ export const PlanFormScreen = memo(function PlanFormScreen({
     setItems((prev) => prev.filter((i) => i.exerciseId !== exerciseId));
   }, []);
 
-  const hasPrivateExercise = (isPublic || isGlobal) && items.some((item) => {
-    const ex = exercises.find((e) => e.id === item.exerciseId);
-    if (!ex) return false;
-    const creatorId = ex.creator?.id ?? ex.creatorUserId;
-    return creatorId !== null && creatorId !== undefined && creatorId !== "1";
-  });
-
-  const validate = (): string | null => {
-    if (name.trim().length < 3) return "Nazwa planu musi mieć co najmniej 3 znaki";
-    if (name.trim().length > 100) return "Nazwa planu może mieć maksymalnie 100 znaków";
-    if (items.length === 0) return "Dodaj co najmniej 1 ćwiczenie";
-    if (items.length > MAX_PLAN_EXERCISES) return `Plan może zawierać maksymalnie ${MAX_PLAN_EXERCISES} ćwiczeń`;
-    if (hasPrivateExercise) return "Plan publiczny lub globalny nie może zawierać prywatnych ćwiczeń";
-    return null;
-  };
+  const validate = (): string | null =>
+    planDraftError({ name, isPublic, isGlobal, items }, (id) => {
+      const ex = exercises.find((e) => e.id === id);
+      return ex ? (ex.creator?.id ?? ex.creatorUserId) : undefined;
+    });
 
   const handleSave = async () => {
     const validationError = validate();

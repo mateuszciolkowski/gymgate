@@ -9,7 +9,9 @@ import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { parseSetInput } from "./setValidation";
 import { formatNumber } from "./numberFormat";
-import { planChecklist } from "./planChecklist";
+import { nextFromPlan, planChecklist, remainingFromPlan } from "./planChecklist";
+import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "@/features/plans/planDraft";
+import { diffVersions } from "@/features/plans/planHistory";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
 import { sortPhotosByStage } from "./photoOrder";
 import { polishServerMessage } from "./serverMessages";
@@ -62,6 +64,25 @@ describe("shared parity fixtures", () => {
   it("planChecklist", () => {
     const f = fixture("planChecklist");
     for (const c of f.cases) expect(planChecklist(f.plan, c.added, c.skipped).map((r) => `${r.exerciseId}:${r.state}`)).toEqual(c.expected);
+  });
+
+  it("planNext", () => {
+    const f = fixture("planNext");
+    for (const c of f.cases) {
+      expect([c.added, c.skipped, nextFromPlan(f.plan, c.added, c.skipped)?.exerciseId ?? null, remainingFromPlan(f.plan, c.added, c.skipped)]).toEqual([c.added, c.skipped, c.expectedNext, c.expectedRemaining]);
+    }
+    expect([nextFromPlan(null, [], []), remainingFromPlan(undefined, [], [])]).toEqual([f.noPlan.expectedNext, f.noPlan.expectedRemaining]);
+  });
+
+  it("planDraft", () => {
+    const f = fixture("planDraft");
+    for (const c of f.appendExercise) expect([c.name, appendExercise(c.draft, c.exercise).items.map((i) => i.exerciseId)]).toEqual([c.name, c.expectedIds]);
+    for (const c of f.planDraftError) expect([c.name, planDraftError(c.draft, (id) => f.creators[id])]).toEqual([c.name, c.expected]);
+    expect(MAX_PLAN_EXERCISES).toBe(50);
+  });
+
+  it("planHistory", () => {
+    for (const c of fixture("planHistory").cases) expect([c.name, diffVersions(c.prev, c.next)]).toEqual([c.name, c.expected]);
   });
 
   it("workoutTimer", () => {

@@ -59,7 +59,7 @@ export function appendExercise(
   };
 }
 
-/** PWA PlanFormScreen.validate: the five checks in order. Null = OK. `creatorOf` gives an exercise's creator (null = built-in). */
+/** The plan form's five checks in order (same rule and Polish texts as the PWA's `planDraftError`). Null = OK. `creatorOf` gives an exercise's creator (null = built-in). */
 export function planDraftError(
   draft: Pick<PlanDraft, "name" | "isPublic" | "isGlobal" | "items">,
   creatorOf: (exerciseId: string) => string | null | undefined,
