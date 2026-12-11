@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { completionError } from "@/domain/validation";
+import { planCompletion } from "@/domain/completionPlan";
 
 /** How long "Cofnij" stays available after a swipe-delete. */
 export const UNDO_DELAY_MS = 5000;
@@ -65,16 +66,21 @@ export function withoutPendingSet<T extends { sets: { id: string }[] }>(items: T
 /**
  * Completion gate (#188): checks the post-delete state, not the stored one, and only when it passes commits the pending
  * set delete (`flush`) so the delete is written before the completion. Returns the problem to show, or the items the
- * summary must be computed from.
+ * summary must be computed from. `empty` (#202) is non-empty when the only problem is exercises without sets while
+ * others have sets: the screen then offers to remove them (nothing is flushed until it does).
  */
-export function prepareCompletion<T extends { sets: { id: string }[]; exercise: { name: string } }>(
+export function prepareCompletion<T extends { id: string; sets: { id: string }[]; exercise: { name: string } }>(
   items: T[],
   pendingSetId: string | null,
   flush: () => void,
-): { ok: false; problem: string } | { ok: true; items: T[] } {
+): { ok: false; problem: string; empty: { id: string; name: string }[] } | { ok: true; items: T[] } {
   const visible = withoutPendingSet(items, pendingSetId);
   const problem = completionError({ items: visible });
-  if (problem) return { ok: false, problem };
+  if (problem) {
+    const plan = planCompletion(visible.map((i) => ({ id: i.id, name: i.exercise.name, sets: i.sets.length })));
+    const empty = plan.kind === "empty-exercises" ? plan.emptyItemIds.map((id, n) => ({ id, name: plan.names[n] })) : [];
+    return { ok: false, problem, empty };
+  }
   flush();
   return { ok: true, items: visible };
 }

@@ -17,7 +17,8 @@ import { useWorkoutTimer } from "./useWorkoutTimer";
 import { useWorkoutPlan } from "./useWorkoutPlan";
 import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
 import { UndoToast } from "./UndoToast";
-import { prepareCompletion } from "./useUndoableSetDelete";
+import { prepareCompletion, withoutPendingSet } from "./useUndoableSetDelete";
+import { EmptyExercisesModal } from "./EmptyExercisesModal";
 
 interface WorkoutDetailScreenProps {
   workoutId: string;
@@ -41,6 +42,8 @@ export function WorkoutDetailScreen({
   const [isPlanChecklistOpen, setIsPlanChecklistOpen] = useState(false);
   const [summary, setSummary] = useState<WorkoutSummary | null>(null);
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
+  const [emptyExercises, setEmptyExercises] = useState<{ id: string; name: string }[] | null>(null);
+  const [finishing, setFinishing] = useState(false);
 
   const { deleteWorkout, stats: allStats, workouts, plans, skipPlanExercise } = useData();
 
@@ -205,15 +208,9 @@ export function WorkoutDetailScreen({
     }
   };
 
-  const handleCompleteWorkout = async () => {
-    // The set in its undo window counts as deleted: check and summarise the post-delete state, commit the delete first.
-    const ready = prepareCompletion(workout.items, pendingSetDelete, flushPendingSetDelete);
-    if (!ready.ok) {
-      alert(ready.problem);
-      return;
-    }
+  const finishWorkout = async (items: typeof workout.items) => {
     try {
-      const finished = computeWorkoutSummary(ready.items, elapsed);
+      const finished = computeWorkoutSummary(items, elapsed);
       await completeWorkout(elapsed);
       setSummary(finished); // "Gotowe" then goes back, where completion used to go
     } catch (error) {
@@ -222,6 +219,40 @@ export function WorkoutDetailScreen({
         return;
       }
       alert("Nie udało się zapisać treningu");
+    }
+  };
+
+  const handleCompleteWorkout = async () => {
+    // The set in its undo window counts as deleted: check and summarise the post-delete state, commit the delete first.
+    const ready = prepareCompletion(workout.items, pendingSetDelete, flushPendingSetDelete);
+    if (!ready.ok) {
+      // Only some exercises lack sets (#202): offer to drop them instead of a dead end.
+      if (ready.empty.length > 0) setEmptyExercises(ready.empty);
+      else alert(ready.problem);
+      return;
+    }
+    await finishWorkout(ready.items);
+  };
+
+  // "Usuń puste i zakończ" (#202): the normal exercise delete for each empty item, then the usual completion.
+  const handleRemoveEmptyAndComplete = async () => {
+    if (!emptyExercises) return;
+    const ids = new Set(emptyExercises.map((e) => e.id));
+    setFinishing(true);
+    try {
+      flushPendingSetDelete();
+      for (const id of ids) await deleteExercise(id);
+      setEmptyExercises(null);
+      await finishWorkout(withoutPendingSet(workout.items, pendingSetDelete).filter((i) => !ids.has(i.id)));
+    } catch (error) {
+      setEmptyExercises(null);
+      if (error instanceof WorkoutNotFoundError) {
+        onBack();
+        return;
+      }
+      alert("Nie udało się usunąć ćwiczeń");
+    } finally {
+      setFinishing(false);
     }
   };
 
@@ -316,6 +347,12 @@ export function WorkoutDetailScreen({
         onClose={() => setIsWorkoutNotesModalOpen(false)}
         initialNotes={workout.workoutNotes}
         onSave={handleSaveWorkoutNotesModal}
+      />
+      <EmptyExercisesModal
+        names={emptyExercises ? emptyExercises.map((e) => e.name) : null}
+        busy={finishing}
+        onConfirm={handleRemoveEmptyAndComplete}
+        onClose={() => setEmptyExercises(null)}
       />
       <WorkoutSummaryModal summary={summary} onClose={onBack} />
     </>

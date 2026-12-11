@@ -20,6 +20,7 @@ code:
   - frontend/src/contexts/data/useWorkoutItemActions.ts
   - frontend/src/contexts/data/useDataStore.ts
   - frontend/src/features/workouts/components/workout-detail/WorkoutDetailScreen.tsx
+  - frontend/src/utils/completionPlan.ts
   - frontend/src/components/app/AuthenticatedApp.tsx
   - frontend/src/utils/workoutTimer.ts
   - mobile/src/db/repositories/workouts.ts
@@ -33,6 +34,7 @@ code:
   - mobile/src/domain/workoutTimer.ts
   - mobile/src/domain/stats.ts
   - mobile/src/features/workouts/WorkoutScreen.tsx
+  - mobile/src/domain/completionPlan.ts
   - mobile/src/features/workouts/AbandonedWorkoutDialog.tsx
 ---
 
@@ -64,7 +66,8 @@ first and sends its changes when it is online.
 4. **Notes.** You can write a note on an exercise. The system keeps it for the next time: when
    you add the same exercise to a later workout, the note from last time shows there once.
 5. **Finishing.** Both clients refuse to finish a workout without exercises, or with an
-   exercise that has no set. When the workout in progress has had no activity for over two
+   exercise that has no set. When only some exercises lack sets, a sheet „Ćwiczenia bez serii”
+   offers to delete them and finish at once. When the workout in progress has had no activity for over two
    hours, the client asks whether it is over; finishing it there skips that check and records
    the time from the start to the last activity. Finishing makes the workout finished. After
    a normal finish both clients show a summary (time, exercises with sets, volume and best
@@ -172,7 +175,11 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   exercise has a set" lives in the clients only (`WorkoutDetailScreen.tsx`,
   `mobile/src/domain/validation.ts`, `completionError`), with the messages „Dodaj przynajmniej
   jedno ćwiczenie przed zakończeniem treningu.” and „Ćwiczenie "…" nie ma żadnych serii. Dodaj
-  serię lub usuń to ćwiczenie.”.
+  serię lub usuń to ćwiczenie.”. When only some exercises lack sets, both clients show a sheet
+  „Ćwiczenia bez serii” with their names instead of that message: „Usuń puste i zakończ” deletes
+  those exercises through the normal delete and then finishes, „Wróć do treningu” changes
+  nothing. `planCompletion` decides (fixture `shared/parity/completionPlan.json`). A workout with
+  no sets at all still only shows the message.
 - The abandoned-workout dialog (`STALE_WORKOUT_MS`, two hours without activity) finishes
   without that check and sends the duration from the start to the last activity.
 - `PATCH /api/workouts/{id}` with `status: COMPLETED` on a `DRAFT`: recounts the stats of every
@@ -265,7 +272,8 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    dodasz to samo ćwiczenie do późniejszego treningu, notatka z poprzedniego razu pokaże się
    tam jeden raz.
 5. **Zakończenie.** Oba klienty nie pozwalają zakończyć treningu bez ćwiczeń ani z ćwiczeniem
-   bez serii. Gdy trwający trening nie ma żadnej aktywności od ponad dwóch godzin, klient pyta,
+   bez serii. Gdy tylko część ćwiczeń nie ma serii, okno „Ćwiczenia bez serii”
+   proponuje je usunąć i od razu zakończyć trening. Gdy trwający trening nie ma żadnej aktywności od ponad dwóch godzin, klient pyta,
    czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
    ostatniej aktywności. Zakończenie zmienia trening w zakończony. Po zwykłym zakończeniu oba
    klienty pokazują podsumowanie (czas, ćwiczenia z seriami, objętością i najlepszą serią,
@@ -372,7 +380,11 @@ brakujący 404.
   ma serię” jest tylko w klientach (`WorkoutDetailScreen.tsx`,
   `mobile/src/domain/validation.ts`, `completionError`), z komunikatami „Dodaj przynajmniej
   jedno ćwiczenie przed zakończeniem treningu.” i „Ćwiczenie "…" nie ma żadnych serii. Dodaj
-  serię lub usuń to ćwiczenie.”.
+  serię lub usuń to ćwiczenie.”. Gdy tylko część ćwiczeń nie ma serii, oba klienty zamiast
+  komunikatu pokazują okno „Ćwiczenia bez serii” z ich nazwami: „Usuń puste i zakończ” usuwa te
+  ćwiczenia zwykłym usunięciem i kończy trening, „Wróć do treningu” nic nie zmienia. Decyzję
+  podejmuje `planCompletion` (fixture `shared/parity/completionPlan.json`). Trening bez żadnej
+  serii dalej tylko pokazuje komunikat.
 - Okno porzuconego treningu (`STALE_WORKOUT_MS`, dwie godziny bez aktywności) kończy bez tego
   sprawdzenia i wysyła czas od startu do ostatniej aktywności.
 - `PATCH /api/workouts/{id}` ze `status: COMPLETED` na `DRAFT`: przelicza statystyki każdego
