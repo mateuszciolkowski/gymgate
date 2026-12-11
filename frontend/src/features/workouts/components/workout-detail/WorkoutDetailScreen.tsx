@@ -17,6 +17,7 @@ import { useWorkoutTimer } from "./useWorkoutTimer";
 import { useWorkoutPlan } from "./useWorkoutPlan";
 import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
 import { UndoToast } from "./UndoToast";
+import { prepareCompletion } from "./useUndoableSetDelete";
 
 interface WorkoutDetailScreenProps {
   workoutId: string;
@@ -66,6 +67,7 @@ export function WorkoutDetailScreen({
   const {
     pendingSetDelete,
     undoDeleteSet,
+    flushPendingSetDelete,
     handleAddSet,
     handleDeleteSet,
     handleUpdateSet,
@@ -204,17 +206,14 @@ export function WorkoutDetailScreen({
   };
 
   const handleCompleteWorkout = async () => {
-    if (workout.items.length === 0) {
-      alert("Dodaj przynajmniej jedno ćwiczenie przed zakończeniem treningu.");
-      return;
-    }
-    const emptyExercise = workout.items.find((item) => item.sets.length === 0);
-    if (emptyExercise) {
-      alert(`Ćwiczenie "${emptyExercise.exercise.name}" nie ma żadnych serii. Dodaj serię lub usuń to ćwiczenie.`);
+    // The set in its undo window counts as deleted: check and summarise the post-delete state, commit the delete first.
+    const ready = prepareCompletion(workout.items, pendingSetDelete, flushPendingSetDelete);
+    if (!ready.ok) {
+      alert(ready.problem);
       return;
     }
     try {
-      const finished = computeWorkoutSummary(workout.items, elapsed);
+      const finished = computeWorkoutSummary(ready.items, elapsed);
       await completeWorkout(elapsed);
       setSummary(finished); // "Gotowe" then goes back, where completion used to go
     } catch (error) {

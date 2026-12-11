@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { WorkoutItem } from "@/types/workout";
 
 /** How long "Cofnij" stays available after a swipe-delete. */
 export const UNDO_DELAY_MS = 5000;
@@ -58,4 +59,30 @@ export function useUndoableSetDelete(commit: (itemId: string, setId: string) => 
   );
 
   return { pending, request, undo, flush };
+}
+
+/** The items as the user sees them: the set whose delete is still in the undo window is already gone. */
+export function withoutPendingSet(items: WorkoutItem[], pending: PendingSetDelete | null): WorkoutItem[] {
+  if (!pending) return items;
+  return items.map((item) =>
+    item.id === pending.itemId ? { ...item, sets: item.sets.filter((s) => s.id !== pending.setId) } : item,
+  );
+}
+
+/**
+ * Completion gate (#188): checks the post-delete state, not the stored one, and only when it passes commits the pending
+ * set delete (`flush`) so the delete is written before the completion. Returns the problem to show, or the items the
+ * summary must be computed from.
+ */
+export function prepareCompletion(
+  items: WorkoutItem[],
+  pending: PendingSetDelete | null,
+  flush: () => void,
+): { ok: false; problem: string } | { ok: true; items: WorkoutItem[] } {
+  const visible = withoutPendingSet(items, pending);
+  if (visible.length === 0) return { ok: false, problem: "Dodaj przynajmniej jedno ćwiczenie przed zakończeniem treningu." };
+  const empty = visible.find((item) => item.sets.length === 0);
+  if (empty) return { ok: false, problem: `Ćwiczenie "${empty.exercise.name}" nie ma żadnych serii. Dodaj serię lub usuń to ćwiczenie.` };
+  flush();
+  return { ok: true, items: visible };
 }

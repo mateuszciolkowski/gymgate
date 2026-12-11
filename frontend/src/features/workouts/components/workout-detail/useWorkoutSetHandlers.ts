@@ -41,7 +41,7 @@ export function useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, d
   );
 
   // The set row asks for confirmation (button) or is swiped away; both end here and stay undoable for a few seconds.
-  const { pending: pendingSetDelete, request: handleDeleteSet, undo: undoDeleteSet } = useUndoableSetDelete(commitDeleteSet);
+  const { pending: pendingSetDelete, request: handleDeleteSet, undo: undoDeleteSet, flush: flushPendingSetDelete } = useUndoableSetDelete(commitDeleteSet);
 
   const handleUpdateSet = useCallback(
     async (setId: string, data: { weight?: number; repetitions?: number }) => {
@@ -70,6 +70,7 @@ export function useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, d
   return {
     pendingSetDelete,
     undoDeleteSet,
+    flushPendingSetDelete,
     handleAddSet,
     handleDeleteSet,
     handleUpdateSet,

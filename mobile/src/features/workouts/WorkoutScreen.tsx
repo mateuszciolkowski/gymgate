@@ -16,7 +16,6 @@ import {
   updateWorkout,
 } from "@/db/repositories";
 import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
-import { completionError } from "@/domain/validation";
 import { useAction, useDb } from "@/providers";
 import { computeWorkoutElapsed } from "@/domain/workoutTimer";
 import { computeWorkoutSummary, type WorkoutSummary } from "@/domain/workoutSummary";
@@ -35,7 +34,7 @@ import { useWorkoutScreen } from "./queries";
 import { PlanBanner } from "./PlanBanner";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { UndoToast } from "./UndoToast";
-import { useUndoableSetDelete } from "./useUndoableSetDelete";
+import { prepareCompletion, useUndoableSetDelete, withoutPendingSet } from "./useUndoableSetDelete";
 import { WorkoutActionBar } from "./WorkoutActionBar";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
 import { WorkoutSummaryCard } from "./WorkoutSummaryCard";
@@ -60,6 +59,7 @@ export function WorkoutScreen({ id }: { id: string }) {
     pending: pendingSetId,
     request: requestDeleteSet,
     undo: undoDeleteSet,
+    flush: flushPendingSetDelete,
   } = useUndoableSetDelete((setId) => guardWrite(() => act((ctx) => deleteSet(ctx, setId))));
   const [expanded, setExpanded] = useState<string | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
@@ -94,9 +94,7 @@ export function WorkoutScreen({ id }: { id: string }) {
 
   if (!workout) return <LoadingBlock />;
   const isCompleted = workout.status === "COMPLETED";
-  const items = [...workout.items]
-    .sort((a, b) => a.orderInWorkout - b.orderInWorkout)
-    .map((it) => (pendingSetId && it.sets.some((s) => s.id === pendingSetId) ? { ...it, sets: it.sets.filter((s) => s.id !== pendingSetId) } : it));
+  const items = withoutPendingSet([...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout), pendingSetId);
   const canEdit = !isCompleted || editMode;
 
   const added = items.map((i) => i.exerciseId);
@@ -127,11 +125,12 @@ export function WorkoutScreen({ id }: { id: string }) {
   };
 
   const finish = () => {
-    const problem = completionError(workout);
-    if (problem) return showAlert(problem);
+    // The set in its undo window counts as deleted: check and summarise the post-delete state, commit the delete first.
+    const ready = prepareCompletion(workout.items, pendingSetId, flushPendingSetDelete);
+    if (!ready.ok) return showAlert(ready.problem);
     try {
       const elapsed = computeWorkoutElapsed(workout, Date.now() + getClockOffset(db)).elapsed;
-      const finished = computeWorkoutSummary(workout.items, elapsed);
+      const finished = computeWorkoutSummary(ready.items, elapsed);
       act((ctx) => completeWorkout(ctx, id, elapsed));
       successHaptic();
       // The summary (from the local data) shows first; "Gotowe" goes back where finishing used to go.
