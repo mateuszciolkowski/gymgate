@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { fmtTimer } from "@/domain/formatters";
 import type { Workout } from "@/domain/types";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
+import { fonts, typeScale, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { notesStyles } from "./notesStyles";
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   planProgress: {
     textAlign: "center",
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
+    fontSize: typeScale.label,
     lineHeight: 16.5,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   notesCard: { borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 12 },
   timerLabel: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
+    fontSize: typeScale.label,
     lineHeight: 16.5,
     letterSpacing: 0.55,
     textTransform: "uppercase",

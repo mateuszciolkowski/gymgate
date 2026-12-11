@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { validateSet, ValidationError } from "@/domain/validation";
-import { fonts, pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
+import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
 import { Icon, IconButton } from "@/ui";
 
 /** Weight as typed ("62,5" on a Polish keyboard) to a number; empty means 0 (PWA). */
@@ -54,10 +54,11 @@ export function SetEditor({
   return (
     <View style={[styles.root, { backgroundColor: c.surface2, borderColor: c.a1 }]}>
       <View style={styles.row}>
-        <Text style={[styles.number, { color: c.a2 }]}>#{setNumber}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.number, { color: c.a2 }]}>#{setNumber}</Text>
         <View style={styles.column}>
-          <Text style={[styles.label, { color: c.textMuted }]}>Ciężar (kg)</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.textMuted }]}>Ciężar (kg)</Text>
           <TextInput
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
             accessibilityLabel="Ciężar (kg)"
             testID={`${testIDPrefix}-weight`}
             value={weight}
@@ -74,10 +75,11 @@ export function SetEditor({
             style={input}
           />
         </View>
-        <Text style={[styles.times, { color: c.text }]}>×</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.times, { color: c.text }]}>×</Text>
         <View style={styles.column}>
-          <Text style={[styles.label, { color: c.textMuted }]}>Powtórzenia</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.textMuted }]}>Powtórzenia</Text>
           <TextInput
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
             accessibilityLabel="Powtórzenia"
             testID={`${testIDPrefix}-reps`}
             value={reps}
@@ -102,7 +104,7 @@ export function SetEditor({
           </IconButton>
         </View>
       </View>
-      {error ? <Text style={[styles.error, { color: c.error }]}>{error}</Text> : null}
+      {error ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.error, { color: c.error }]}>{error}</Text> : null}
     </View>
   );
 }
@@ -121,7 +123,7 @@ const styles = StyleSheet.create({
   column: { flex: 1, minWidth: 0 },
   label: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 10,
+    fontSize: typeScale.label,
     lineHeight: 15,
     letterSpacing: 0.5,
     textTransform: "uppercase",
@@ -140,5 +142,5 @@ const styles = StyleSheet.create({
   },
   times: { fontFamily: fonts.dmSans[700], fontSize: 14, opacity: 0.4, paddingTop: 30 },
   actions: { flexDirection: "row", alignItems: "center", gap: 4, paddingTop: 19 },
-  error: { fontFamily: fonts.dmSans[600], fontSize: 11, lineHeight: 16.5, textAlign: "center" },
+  error: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5, textAlign: "center" },
 });

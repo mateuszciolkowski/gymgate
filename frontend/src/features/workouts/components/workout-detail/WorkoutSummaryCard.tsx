@@ -38,7 +38,7 @@ export function WorkoutSummaryCard({ workout, onOpenNotes }: WorkoutSummaryCardP
           style={{ borderColor: "var(--gg-border)" }}
           title="Kliknij, aby edytować notatki"
         >
-          <span className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: "var(--gg-text-muted)" }}>Notatki</span>
+          <span className="text-label font-bold uppercase tracking-wider block mb-1" style={{ color: "var(--gg-text-muted)" }}>Notatki</span>
           <p className="text-[13px] m-0 whitespace-pre-wrap leading-relaxed" style={{ color: "var(--gg-text)" }}>{workout.workoutNotes}</p>
         </div>
       )}

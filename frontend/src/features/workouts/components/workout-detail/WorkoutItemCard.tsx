@@ -112,7 +112,7 @@ export const WorkoutItemCard = memo(
           <div className="flex-1 min-w-0 pr-2">
             <div className="flex items-center gap-2">
               <span
-                className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-lg"
+                className="text-label font-mono font-bold px-1.5 py-0.5 rounded-lg"
                 style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
               >
                 #{exerciseNumber}
@@ -131,7 +131,7 @@ export const WorkoutItemCard = memo(
                 return (
                   <span
                     key={group}
-                    className="text-[10px] font-semibold px-2 py-0.5 rounded-lg uppercase tracking-wider"
+                    className="text-label font-semibold px-2 py-0.5 rounded-lg uppercase tracking-wider"
                     style={{
                       color: "var(--gg-tag-text)",
                       background: "var(--gg-tag-bg)",
@@ -141,7 +141,7 @@ export const WorkoutItemCard = memo(
                   </span>
                 );
               })}
-              <span className="text-[11px] font-medium ml-1" style={{ color: "var(--gg-text-muted)" }}>
+              <span className="text-label font-medium ml-1" style={{ color: "var(--gg-text-muted)" }}>
                 · {item.sets.length} {item.sets.length === 1 ? "seria" : "serie"}
               </span>
             </div>
@@ -149,7 +149,7 @@ export const WorkoutItemCard = memo(
             {/* Carry-over note directly in header */}
             {noteToDisplay && (
               <div
-                className="mt-2.5 flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px]"
+                className="mt-2.5 flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg text-label"
                 style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
               >
                 <span className="shrink-0 font-bold" style={{ color: "var(--gg-a2)" }}>Uwaga:</span>
@@ -197,7 +197,7 @@ export const WorkoutItemCard = memo(
           <div className="px-4 pb-4 pt-1 border-t" style={{ borderColor: "var(--gg-border)" }}>
             {/* Summary lines */}
             {stats && (
-              <div className="mb-3 mt-2 px-1 text-[11px] num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+              <div className="mb-3 mt-2 px-1 text-label num-tabular" style={{ color: "var(--gg-text-muted)" }}>
                 <div className="flex flex-wrap items-baseline gap-x-1.5">
                   <span>Ostatnio:</span>
                   <strong className="font-semibold" style={{ color: "var(--gg-text-sub)" }}>
@@ -364,7 +364,7 @@ export const WorkoutItemCard = memo(
                 title={canEdit ? "Kliknij, aby edytować notatkę" : undefined}
               >
                 <div className="flex-1 min-w-0">
-                  <span className="font-bold block mb-0.5 text-[11px]" style={{ color: "var(--gg-text-muted)" }}>
+                  <span className="font-bold block mb-0.5 text-label" style={{ color: "var(--gg-text-muted)" }}>
                     Notatka:
                   </span>
                   <p className="m-0 font-medium leading-relaxed" style={{ color: "var(--gg-text)" }}>

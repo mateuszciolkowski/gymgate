@@ -399,3 +399,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AF. Fixture'y parytetu planów (#194)
 
 - [x] AF1 Walidacja formularza planu (`planDraftError`), dodawanie ćwiczenia do szkicu (`appendExercise`), historia wersji planu (`diffVersions`) i reguła „następne ćwiczenie z planu” (`nextFromPlan`, `remainingFromPlan`) mają wspólne fixture'y `planDraft.json`, `planHistory.json`, `planNext.json` w obu runnerach; PWA używa `planDraftError` w `PlanFormScreen` i `nextFromPlan` w `useWorkoutPlan` (bez zmiany zachowania)
+
+## AG. Skala typograficzna i kontrast (#200)
+
+- [x] AG1 Ścieżka treningu (ekran treningu, wiersze i edytor serii, karta ćwiczenia, karty minutnika i podsumowania, modal podsumowania) nie ma tekstu mniejszego niż 12 px: tokeny `typeScale` (label 12, body 14, value 16) w apce i `--text-label/body/value` w PWA; testy `typeScale.test.ts` (apka) i `typeScale.test.ts` (PWA) skanują źródła
+- [x] AG2 Motyw „sand”: `--gg-text-sub` / `textSub` `#6F5629` daje co najmniej 4,5:1 na tle, powierzchni i powierzchni 2 (było 4,41:1); zmiana w `tokeny-motywow.json` i `index.css`, `themes.generated.ts` zregenerowany; testy kontrastu w obu klientach
+- [o] AG3 `maxFontSizeMultiplier` 1,3 na `Text`/`TextInput` w edytorze i wierszach serii — tylko apka: PWA skaluje się przez przybliżanie strony (AE1); test `typeScale.test.ts` (apka)
+

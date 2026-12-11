@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { DraftValues } from "@/domain/draftSet";
 import type { SuggestedSet } from "@/domain/progression";
-import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
+import { fonts, typeScale, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { formatNumber } from "@/domain/numberFormat";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
@@ -60,6 +60,6 @@ export function SuggestionChips({
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 8 },
   chip: { flex: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
-  title: { fontFamily: fonts.dmSans[700], fontSize: 10, lineHeight: 15, letterSpacing: 0.5, textTransform: "uppercase" },
+  title: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, lineHeight: 15, letterSpacing: 0.5, textTransform: "uppercase" },
   value: { fontFamily: pwaBarlow[800], fontSize: 15, lineHeight: 21 },
 });
