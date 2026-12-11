@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { IconButton } from "@/components/ui";
+import { parseSetInput } from "@/utils/setValidation";
 
 interface DraftSetRowProps {
   setNumber: number;
@@ -22,13 +23,12 @@ export function DraftSetRow({
   const [error, setError] = useState<string | null>(null);
 
   const handleConfirm = () => {
-    const w = weight === "" ? 0 : Number(weight);
-    const r = Number(reps);
-    if (isNaN(w) || isNaN(r) || w < 0 || r < 1) {
-      setError("Wpisz poprawny ciężar (≥0) i powtórzenia (≥1)");
+    const parsed = parseSetInput(weight, reps);
+    if (!parsed.ok) {
+      setError(parsed.message);
       return;
     }
-    onConfirm(w, r);
+    onConfirm(parsed.weight, parsed.reps);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {

@@ -4,7 +4,9 @@
  */
 import { describe, expect, it } from "vitest";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
+import { exerciseMatchesQuery } from "./exerciseSearch";
 import { fuzzyMatch } from "./fuzzyMatch";
+import { parseSetInput } from "./setValidation";
 import { formatNumber } from "./numberFormat";
 import { planChecklist } from "./planChecklist";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
@@ -41,6 +43,18 @@ describe("shared parity fixtures", () => {
 
   it("fuzzyMatch", () => {
     for (const c of fixture("fuzzyMatch").cases) expect([c.text, c.query, fuzzyMatch(c.text, c.query)]).toEqual([c.text, c.query, c.expected]);
+  });
+
+  it("exerciseSearch", () => {
+    for (const c of fixture("exerciseSearch").cases) {
+      expect([c.name, c.query, exerciseMatchesQuery(c, c.query)]).toEqual([c.name, c.query, c.expected]);
+    }
+  });
+
+  it("setValidation", () => {
+    for (const c of fixture("setValidation").cases) {
+      expect([c.weight, c.reps, parseSetInput(c.weight, c.reps === null ? "" : String(c.reps)).ok]).toEqual([c.weight, c.reps, c.valid]);
+    }
   });
 
   it("planChecklist", () => {

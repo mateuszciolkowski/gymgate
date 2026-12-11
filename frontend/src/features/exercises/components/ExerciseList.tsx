@@ -4,7 +4,7 @@ import type { Exercise } from "@/types";
 import type { ExerciseStats } from "@/types";
 import { MUSCLE_GROUPS } from "@/constants";
 import { useAuth } from "@/contexts/AuthContext";
-import { fuzzyMatch } from "@/utils/fuzzyMatch";
+import { exerciseMatchesQuery } from "@/utils/exerciseSearch";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { formatNumber } from "@/utils/numberFormat";
 
@@ -52,9 +52,7 @@ export function ExerciseList({
     }
 
     if (searchQuery.trim()) {
-      list = list.filter(
-        (ex) => fuzzyMatch(ex.name, searchQuery) || ex.muscleGroups.some((mg) => fuzzyMatch(mg, searchQuery)),
-      );
+      list = list.filter((ex) => exerciseMatchesQuery(ex, searchQuery));
     }
 
     if (showOnlyMyExercises && user) {

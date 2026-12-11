@@ -5,7 +5,9 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
+import { filterExercises } from "./exerciseFilter";
 import { fuzzyMatch } from "./fuzzyMatch";
+import { validateSet } from "./validation";
 import { formatNumber } from "./numberFormat";
 import { planChecklist } from "./planNext";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
@@ -40,6 +42,25 @@ describe("shared parity fixtures", () => {
 
   it("fuzzyMatch", () => {
     for (const c of fixture("fuzzyMatch").cases) expect([c.text, c.query, fuzzyMatch(c.text, c.query)]).toEqual([c.text, c.query, c.expected]);
+  });
+
+  it("exerciseSearch", () => {
+    for (const c of fixture("exerciseSearch").cases) {
+      const ex = { id: "1", name: c.name, muscleGroups: c.muscleGroups };
+      expect([c.name, c.query, filterExercises([ex], { userId: "u", query: c.query }).length === 1]).toEqual([c.name, c.query, c.expected]);
+    }
+  });
+
+  it("setValidation", () => {
+    for (const c of fixture("setValidation").cases) {
+      let ok = true;
+      try {
+        validateSet(c.weight, c.reps === null ? NaN : c.reps);
+      } catch {
+        ok = false;
+      }
+      expect([c.weight, c.reps, ok]).toEqual([c.weight, c.reps, c.valid]);
+    }
   });
 
   it("planChecklist", () => {
