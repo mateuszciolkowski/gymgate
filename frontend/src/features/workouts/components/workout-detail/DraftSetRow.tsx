@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { IconButton } from "@/components/ui";
 import { parseSetInput } from "@/utils/setValidation";
 
@@ -18,6 +18,8 @@ export function DraftSetRow({
   onConfirm,
   onCancel,
 }: DraftSetRowProps) {
+  const weightId = useId();
+  const repsId = useId();
   const [weight, setWeight] = useState(defaultWeight);
   const [reps, setReps] = useState(defaultReps);
   const [error, setError] = useState<string | null>(null);
@@ -60,10 +62,11 @@ export function DraftSetRow({
 
         {/* Weight column */}
         <div className="flex-1 min-w-0 flex flex-col">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
+          <label htmlFor={weightId} className="text-[10px] font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
             Ciężar (kg)
           </label>
           <input
+            id={weightId}
             type="number"
             value={weight}
             onChange={(e) => { setWeight(e.target.value); setError(null); }}
@@ -87,10 +90,11 @@ export function DraftSetRow({
 
         {/* Reps column */}
         <div className="flex-1 min-w-0 flex flex-col">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
+          <label htmlFor={repsId} className="text-[10px] font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
             Powtórzenia
           </label>
           <input
+            id={repsId}
             type="number"
             value={reps}
             onChange={(e) => { setReps(e.target.value); setError(null); }}
