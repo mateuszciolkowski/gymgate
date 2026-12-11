@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { exerciseMatchesQuery } from "./exerciseSearch";
+import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { parseSetInput } from "./setValidation";
 import { formatNumber } from "./numberFormat";
@@ -165,5 +166,11 @@ describe("shared parity fixtures", () => {
     const f = fixture("swipeDelete");
     for (const c of f.intent) expect([c.name, swipeIntent(c.startX, c.dx, c.dy)]).toEqual([c.name, c.expected]);
     for (const c of f.outcome) expect([c.name, swipeShouldDelete(c.dx, c.width)]).toEqual([c.name, c.expected]);
+  });
+
+  it("completionPlan", () => {
+    for (const c of fixture("completionPlan").cases) {
+      expect([c.name, planCompletion(c.items)]).toEqual([c.name, c.expected]);
+    }
   });
 });

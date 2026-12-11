@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { WorkoutItem } from "@/types/workout";
+import { planCompletion } from "@/utils/completionPlan";
 
 /** How long "Cofnij" stays available after a swipe-delete. */
 export const UNDO_DELAY_MS = 5000;
@@ -72,17 +73,27 @@ export function withoutPendingSet(items: WorkoutItem[], pending: PendingSetDelet
 /**
  * Completion gate (#188): checks the post-delete state, not the stored one, and only when it passes commits the pending
  * set delete (`flush`) so the delete is written before the completion. Returns the problem to show, or the items the
- * summary must be computed from.
+ * summary must be computed from. `empty` (#202) is non-empty when the only problem is exercises without sets while
+ * others have sets: the screen then offers to remove them (nothing is flushed until it does).
  */
 export function prepareCompletion(
   items: WorkoutItem[],
   pending: PendingSetDelete | null,
   flush: () => void,
-): { ok: false; problem: string } | { ok: true; items: WorkoutItem[] } {
+): { ok: false; problem: string; empty: { id: string; name: string }[] } | { ok: true; items: WorkoutItem[] } {
   const visible = withoutPendingSet(items, pending);
-  if (visible.length === 0) return { ok: false, problem: "Dodaj przynajmniej jedno ćwiczenie przed zakończeniem treningu." };
-  const empty = visible.find((item) => item.sets.length === 0);
-  if (empty) return { ok: false, problem: `Ćwiczenie "${empty.exercise.name}" nie ma żadnych serii. Dodaj serię lub usuń to ćwiczenie.` };
+  const plan = planCompletion(visible.map((i) => ({ id: i.id, name: i.exercise.name, sets: i.sets.length })));
+  if (plan.kind === "no-exercises") {
+    return { ok: false, problem: "Dodaj przynajmniej jedno ćwiczenie przed zakończeniem treningu.", empty: [] };
+  }
+  if (plan.kind !== "ready") {
+    const first = visible.find((item) => item.sets.length === 0)!;
+    return {
+      ok: false,
+      problem: `Ćwiczenie "${first.exercise.name}" nie ma żadnych serii. Dodaj serię lub usuń to ćwiczenie.`,
+      empty: plan.emptyItemIds.map((id, n) => ({ id, name: plan.names[n] })),
+    };
+  }
   flush();
   return { ok: true, items: visible };
 }
