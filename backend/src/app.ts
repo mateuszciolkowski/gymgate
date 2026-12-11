@@ -1,4 +1,4 @@
-import "./common/zodLocale";
+import "./common/zodLocale.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import express, {

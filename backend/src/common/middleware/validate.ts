@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import '../zodLocale';
+import '../zodLocale.js';
 import { z, type ZodSchema } from 'zod';
 
 export const validate = (schema: ZodSchema) =>
