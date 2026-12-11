@@ -30,6 +30,7 @@ import { MenuScreen, AccountScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
 import { SyncFailureBanner } from "./SyncFailureBanner";
 import { ConnectionStatusBanner } from "./ConnectionStatusBanner";
+import { SyncStatusChip } from "./SyncStatusChip";
 import { UpdateBanner } from "./UpdateBanner";
 import { StaleWorkoutDialog } from "./StaleWorkoutDialog";
 
@@ -63,6 +64,7 @@ export function AuthenticatedApp({
     dismissSyncFailures,
     syncNow,
     isOnline,
+    pendingSyncCount,
     plans,
     exercises,
     lastSync,
@@ -368,6 +370,7 @@ export function AuthenticatedApp({
           <>
             {!isOnline && <ConnectionStatusBanner />}
             <UpdateBanner />
+            <SyncStatusChip pending={pendingSyncCount} online={isOnline} />
             {failedSyncOperations.length > 0 && (
               <SyncFailureBanner
                 operations={failedSyncOperations}

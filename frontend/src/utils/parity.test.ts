@@ -19,6 +19,7 @@ import { parseProgressionSettings, suggestNextSet } from "./progression";
 import { swipeIntent, swipeShouldDelete } from "./swipeDelete";
 import { bestE1RM, estimate1RM, sessionSeries } from "./strengthMetrics";
 import { computeWorkoutSummary } from "./workoutSummary";
+import { syncStatus } from "./syncStatus";
 import { weeklyStreak } from "./weeklyStreak";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, workoutDateIso } from "./workoutDates";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
@@ -146,6 +147,12 @@ describe("shared parity fixtures", () => {
 
   it("serverMessages", () => {
     for (const c of fixture("serverMessages").cases) expect([c.input, polishServerMessage(c.input)]).toEqual([c.input, c.expected]);
+  });
+
+  it("syncStatus", () => {
+    for (const c of fixture("syncStatus").cases) {
+      expect([c.pending, c.online, syncStatus(c.pending, c.online)]).toEqual([c.pending, c.online, c.expected]);
+    }
   });
 
   it("weeklyStreak", () => {
