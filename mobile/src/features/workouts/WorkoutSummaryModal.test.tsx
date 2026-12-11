@@ -24,17 +24,17 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("workout-summary")).toBeNull();
   });
 
-  it("shows duration, totals, exercises and muscle groups; Gotowe closes", async () => {
+  it("shows duration, reps and exercises, without set/volume totals or muscle groups; Gotowe closes", async () => {
     const onClose = jest.fn();
     await renderThemed(<WorkoutSummaryModal summary={summary} onClose={onClose} />);
     expect(screen.getByText("1h 2min")).toBeOnTheScreen();
-    expect(screen.getByText("730 kg")).toBeOnTheScreen();
-    expect(screen.getByTestId("summary-sets")).toHaveTextContent("Serie2");
     expect(screen.getByTestId("summary-reps")).toHaveTextContent("Powtórzenia9");
+    expect(screen.queryByTestId("summary-sets")).toBeNull();
+    expect(screen.queryByTestId("summary-volume")).toBeNull();
     expect(screen.getByText("Wyciskanie leżąc")).toBeOnTheScreen();
     expect(screen.getByText(/najlepsza 82,5 kg × 4/)).toBeOnTheScreen();
-    expect(screen.getByText("Klatka piersiowa · 2")).toBeOnTheScreen();
-    expect(screen.getByText("Triceps · 2")).toBeOnTheScreen();
+    expect(screen.getByText(/2 serie · 730 kg/)).toBeOnTheScreen();
+    expect(screen.queryByText("Grupy mięśniowe")).toBeNull();
     await fireEvent.press(screen.getByTestId("workout-summary-done"));
     expect(onClose).toHaveBeenCalledTimes(1);
   });

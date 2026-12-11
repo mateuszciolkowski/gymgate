@@ -184,9 +184,7 @@ describe("StatsExerciseScreen", () => {
     await fireEvent.press(screen.getByTestId("stats-metric-e1rm"));
     expect(screen.getByText("Szac. 1RM w czasie")).toBeOnTheScreen();
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("84 kg");
-    await fireEvent.press(screen.getByTestId("stats-metric-volume"));
-    expect(screen.getByText("Objętość w czasie")).toBeOnTheScreen();
-    expect(screen.getByTestId("chart-latest")).toHaveTextContent("720 kg");
+    expect(screen.queryByTestId("stats-metric-volume")).toBeNull();
   });
   it("shows only 8 sessions", async () => {
     const { db, ctx } = world();

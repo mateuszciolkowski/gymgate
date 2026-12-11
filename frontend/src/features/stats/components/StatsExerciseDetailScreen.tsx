@@ -9,7 +9,6 @@ import { formatNumber } from "@/utils/numberFormat";
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
   { key: "e1rm", button: "1RM", label: "Szac. 1RM w czasie" },
-  { key: "volume", button: "Objętość", label: "Objętość w czasie" },
 ];
 
 interface StatsExerciseDetailScreenProps {

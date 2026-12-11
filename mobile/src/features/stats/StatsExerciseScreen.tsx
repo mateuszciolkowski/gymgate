@@ -16,7 +16,6 @@ import { HIT_SLOP_Y } from "@/ui/touch";
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
   { key: "e1rm", button: "1RM", label: "Szac. 1RM w czasie" },
-  { key: "volume", button: "Objętość", label: "Objętość w czasie" },
 ];
 
 /** Exercise history (PWA StatsExerciseDetailScreen): five tiles, progress chart, last sessions. */

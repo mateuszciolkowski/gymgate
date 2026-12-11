@@ -13,7 +13,7 @@ interface Props {
 
 const kg = (n: number) => `${formatNumber(n)} kg`;
 
-/** Shown right after a workout is finished (#154, PWA WorkoutSummaryModal). Data comes from the local DB. */
+/** Shown right after a workout is finished (#154, PWA WorkoutSummaryModal): praise (#225), time, reps and the exercises. Data comes from the local DB. */
 export function WorkoutSummaryModal({ summary, onClose }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -22,8 +22,6 @@ export function WorkoutSummaryModal({ summary, onClose }: Props) {
   const cheer = summaryCheer(totals);
   const stats: Array<[string, string, string]> = [
     ["summary-duration", "Czas", fmtDuration(summary.durationSeconds)],
-    ["summary-volume", "Objętość", kg(totals.volume)],
-    ["summary-sets", "Serie", String(totals.sets)],
     ["summary-reps", "Powtórzenia", String(totals.reps)],
   ];
   const heading = [styles.heading, { color: c.textMuted }];
@@ -58,19 +56,6 @@ export function WorkoutSummaryModal({ summary, onClose }: Props) {
           ))}
         </View>
 
-        {summary.muscleGroups.length > 0 ? (
-          <>
-            <Text style={heading}>Grupy mięśniowe</Text>
-            <View style={styles.chips}>
-              {summary.muscleGroups.map((g) => (
-                <Text
-                  key={g.value}
-                  style={[styles.chip, { backgroundColor: c.surface2, color: c.text }]}
-                >{`${g.label} · ${g.sets}`}</Text>
-              ))}
-            </View>
-          </>
-        ) : null}
       </ScrollView>
       <Button fullWidth testID="workout-summary-done" onPress={onClose}>
         Gotowe
@@ -91,6 +76,4 @@ const styles = StyleSheet.create({
   row: { borderRadius: 12, padding: 12 },
   name: { fontFamily: fonts.dmSans[600], fontSize: 14 },
   meta: { fontFamily: fonts.dmSans[400], fontSize: 12, marginTop: 2 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { fontFamily: fonts.dmSans[600], fontSize: 12, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, overflow: "hidden" },
 });

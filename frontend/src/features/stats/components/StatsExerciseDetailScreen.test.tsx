@@ -49,9 +49,7 @@ describe("StatsExerciseDetailScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "1RM" }));
     expect(screen.getByText("Szac. 1RM w czasie")).toBeTruthy();
     expect(screen.getByTestId("chart-latest").textContent).toBe("84 kg");
-    fireEvent.click(screen.getByRole("button", { name: "Objętość" }));
-    expect(screen.getByText("Objętość w czasie")).toBeTruthy();
-    expect(screen.getByTestId("chart-latest").textContent).toBe("720 kg");
+    expect(screen.queryByRole("button", { name: "Objętość" })).toBeNull();
   });
 
   describe("chart range and zoom (#124)", () => {
