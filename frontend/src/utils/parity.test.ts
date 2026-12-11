@@ -19,6 +19,7 @@ import { swipeIntent, swipeShouldDelete } from "./swipeDelete";
 import { bestE1RM, estimate1RM, sessionSeries } from "./strengthMetrics";
 import { computeWorkoutSummary } from "./workoutSummary";
 import { weeklyStreak } from "./weeklyStreak";
+import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, workoutDateIso } from "./workoutDates";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
 // Vite bundles the JSON at test time (the app tsconfig has no Node types).
@@ -150,6 +151,14 @@ describe("shared parity fixtures", () => {
     for (const c of fixture("weeklyStreak").cases) {
       expect([c.name, weeklyStreak(c.workouts, new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
     }
+  });
+
+  it("workoutDates", () => {
+    const f = fixture("workoutDates");
+    for (const c of f.localDay) expect([c.name, localDayString(new Date(c.instant), c.timeZone)]).toEqual([c.name, c.expected]);
+    for (const c of f.workoutDateIso) expect([c.name, workoutDateIso(parseDay(c.day), new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
+    for (const c of f.movedWorkoutDate) expect([c.name, movedWorkoutDate(c.original, parseDay(c.day), c.timeZone)]).toEqual([c.name, c.expected]);
+    for (const c of f.nextWorkoutName) expect([c.name, nextWorkoutName(c.current, c.plan, c.previous)]).toEqual([c.name, c.expected]);
   });
 
   it("swipeDelete", () => {

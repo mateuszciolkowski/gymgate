@@ -54,7 +54,8 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
       await onUpdate(exercise.id, {
         name: name.trim(),
         muscleGroups: validGroups,
-        description: description.trim() || undefined
+        // "" clears the description on the server (as the app does, D-23)
+        description: description.trim()
       })
       onBack()
     } catch (err) {

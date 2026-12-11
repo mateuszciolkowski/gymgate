@@ -1,0 +1,75 @@
+/**
+ * Workout day rules (issue #189). Mirrors `mobile/src/domain/workoutDates.ts`; both run the same cases from
+ * `shared/parity/workoutDates.json`. A "day" is a `Date` whose local calendar fields (year, month, date) are the
+ * chosen day; the time of day on it is ignored. `timeZone` is an IANA name for tests; production leaves it out and
+ * the device's local zone is used. Never derive a day from `toISOString()`: that is the UTC date, which is
+ * yesterday for the first hours after midnight in Poland.
+ */
+
+interface Parts {
+  y: number;
+  m: number; // 1-12
+  d: number;
+  h: number;
+  min: number;
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+function partsOf(date: Date, timeZone?: string): Parts {
+  if (!timeZone) return { y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate(), h: date.getHours(), min: date.getMinutes() };
+  const fmt = new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" });
+  const found = fmt.formatToParts(date);
+  const get = (type: string) => Number(found.find((p) => p.type === type)?.value);
+  return { y: get("year"), m: get("month"), d: get("day"), h: get("hour"), min: get("minute") };
+}
+
+/** The instant whose wall-clock time in `timeZone` is `p`. */
+function instantOf(p: Parts, timeZone?: string): Date {
+  if (!timeZone) return new Date(p.y, p.m - 1, p.d, p.h, p.min);
+  const wall = Date.UTC(p.y, p.m - 1, p.d, p.h, p.min);
+  const offsetAt = (t: number) => {
+    const q = partsOf(new Date(t), timeZone);
+    return Date.UTC(q.y, q.m - 1, q.d, q.h, q.min) - Math.floor(t / 60_000) * 60_000;
+  };
+  const guess = wall - offsetAt(wall);
+  return new Date(wall - offsetAt(guess));
+}
+
+const dayParts = (day: Date) => ({ y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate() });
+
+/** "YYYY-MM-DD" of an instant in the local zone (the value of `<input type="date">`). */
+export function localDayString(instant: Date, timeZone?: string): string {
+  const p = partsOf(instant, timeZone);
+  return `${p.y}-${pad(p.m)}-${pad(p.d)}`;
+}
+
+/** A day (local calendar fields) from "YYYY-MM-DD". */
+export function parseDay(value: string): Date {
+  const [y, m, d] = value.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** The chosen day at the current hour and minute of `now`, as an ISO instant (new workout). */
+export function workoutDateIso(day: Date, now: Date = new Date(), timeZone?: string): string {
+  const t = partsOf(now, timeZone);
+  return instantOf({ ...dayParts(day), h: t.h, min: t.min }, timeZone).toISOString();
+}
+
+/** Keeps the stored instant when the day did not change; a new day keeps the original local time of day. */
+export function movedWorkoutDate(originalIso: string, day: Date, timeZone?: string): string {
+  const original = partsOf(new Date(originalIso), timeZone);
+  const next = dayParts(day);
+  if (original.y === next.y && original.m === next.m && original.d === next.d) return originalIso;
+  return instantOf({ ...next, h: original.h, min: original.min }, timeZone).toISOString();
+}
+
+/** Plan picked -> short name fills an empty name, or replaces the previous plan's short name. */
+export function nextWorkoutName(
+  current: string,
+  plan: { shortName?: string | null } | null | undefined,
+  previous: { shortName?: string | null } | null | undefined,
+): string {
+  if (!plan?.shortName) return current;
+  return !current.trim() || (previous?.shortName && current === previous.shortName) ? plan.shortName : current;
+}

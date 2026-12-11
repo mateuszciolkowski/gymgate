@@ -52,7 +52,7 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-22 (2026-11-15) Brak pull-to-refresh.** PWA go nie ma (wyłącza gest przeglądarki); odświeżanie ręczne tylko z Ustawień, a synchronizacja w tle jest automatyczna.
 
-**D-23 (2026-11-15) Pola da się wyczyścić.** Nazwa treningu, siłownia i opis ćwiczenia mogą zostać opróżnione (w PWA puste pole jest pomijane w żądaniu; B11).
+**D-23 (2026-11-15) Pola da się wyczyścić.** Nazwa treningu, siłownia i opis ćwiczenia mogą zostać opróżnione. Od #190 robi tak też PWA: przy edycji wysyła pusty tekst (REST przyjmuje `""`), a nie pomija pola.
 
 **D-24 (2026-11-15) Dialog porzuconego treningu zachowuje się jak w PWA**, czyli pozwala zakończyć trening bez sprawdzania reguł zakończenia (B9). Powód: to ratunkowe zamknięcie zapomnianego treningu; blokada zmusiłaby użytkownika do sztucznego dodawania serii.
 
