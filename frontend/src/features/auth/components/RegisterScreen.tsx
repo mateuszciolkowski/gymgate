@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AuthField } from "./AuthLayout";
 import { PRIVACY_URL, TERMS_URL, TERMS_VERSION } from "@/constants";
 
 interface RegisterScreenProps {
@@ -12,18 +13,6 @@ interface RegisterScreenProps {
   }) => Promise<void>;
   onSwitchToLogin: () => void;
 }
-
-const fieldStyle: React.CSSProperties = {
-  width: "100%",
-  padding: "13px 15px",
-  borderRadius: 12,
-  fontSize: 15,
-  color: "var(--gg-text)",
-  background: "var(--gg-surface)",
-  border: "1px solid var(--gg-border-med)",
-  outline: "none",
-  fontFamily: "'DM Sans', sans-serif",
-};
 
 export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenProps) {
   const [email, setEmail] = useState("");
@@ -107,96 +96,13 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
-                Imię
-              </label>
-              <input
-                type="text"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                required
-                disabled={loading}
-                placeholder="Jan"
-                style={fieldStyle}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
-                Nazwisko
-              </label>
-              <input
-                type="text"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                required
-                disabled={loading}
-                placeholder="Kowalski"
-                style={fieldStyle}
-              />
-            </div>
+            <AuthField label="Imię" type="text" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required disabled={loading} placeholder="Jan" />
+            <AuthField label="Nazwisko" type="text" autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} required disabled={loading} placeholder="Kowalski" />
           </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={loading}
-              placeholder="twoj@email.com"
-              style={fieldStyle}
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
-              Telefon (opcjonalnie)
-            </label>
-            <input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              disabled={loading}
-              placeholder="+48 123 456 789"
-              style={fieldStyle}
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
-              Hasło
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-              disabled={loading}
-              placeholder="Min. 6 znaków"
-              style={fieldStyle}
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
-              Potwierdź hasło
-            </label>
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              minLength={6}
-              disabled={loading}
-              placeholder="Powtórz hasło"
-              style={fieldStyle}
-            />
-          </div>
+          <AuthField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={loading} placeholder="twoj@email.com" />
+          <AuthField label="Telefon (opcjonalnie)" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={loading} placeholder="+48 123 456 789" />
+          <AuthField label="Hasło" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} disabled={loading} placeholder="Min. 6 znaków" />
+          <AuthField label="Potwierdź hasło" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} disabled={loading} placeholder="Powtórz hasło" />
 
           <label className="flex items-center gap-2.5 text-[13px] leading-[19.5px] mt-1 cursor-pointer" style={{ color: "var(--gg-text-sub)" }}>
             {/* Same look as the app's terms checkbox (mobile AuthParts): 22px rounded box, green when checked. */}

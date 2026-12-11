@@ -3,7 +3,7 @@ export type { ButtonProps } from "./Button";
 export { EmptyState } from "./EmptyState";
 export { ErrorScreen } from "./ErrorScreen";
 export { FilterChip } from "./FilterChip";
-export { FormField, TextField } from "./FormField";
+export { FormField, PasswordField, TextField } from "./FormField";
 export type { TextFieldProps } from "./FormField";
 export { IconButton } from "./IconButton";
 export type { IconButtonProps } from "./IconButton";

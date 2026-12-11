@@ -1,26 +1,19 @@
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
-import { Button, FormField, ScreenHeader } from "@/components/ui";
+import { Button, FormField, PasswordField, ScreenHeader, TextField } from "@/components/ui";
 import { PRIVACY_URL, TERMS_URL } from "@/constants";
 import { accountRequest, downloadAccountExport, MIN_PASSWORD_LENGTH } from "@/utils/account";
 
-const fieldStyle: React.CSSProperties = {
-  width: "100%",
-  padding: "13px 14px",
-  borderRadius: 12,
-  fontSize: 14,
-  color: "var(--gg-text)",
-  background: "var(--gg-surface2)",
-  border: "1.5px solid var(--gg-border)",
-  outline: "none",
-  fontFamily: "'DM Sans', sans-serif",
-};
-
-function Field({ label, optional, ...input }: { label: string; optional?: boolean } & InputHTMLAttributes<HTMLInputElement>) {
+function Field({ label, optional, type, ...input }: { label: string; optional?: boolean } & InputHTMLAttributes<HTMLInputElement>) {
+  const isEmail = type === "email";
   return (
     <FormField label={label} optional={optional} className="mb-3">
-      <input aria-label={label} style={fieldStyle} {...input} />
+      {type === "password" ? (
+        <PasswordField aria-label={label} {...input} />
+      ) : (
+        <TextField aria-label={label} type={type} {...(isEmail ? { autoCapitalize: "none", spellCheck: false } : {})} {...input} />
+      )}
     </FormField>
   );
 }

@@ -215,3 +215,8 @@ Format: numer, data, decyzja, powód, skutek.
 ## Dostępność (#175)
 
 **D-36 (2026-12-10) Esc i zarządzanie fokusem tylko w PWA.** Esc zamykający okna, przeniesienie fokusu do okna i powrót na wyzwalacz dotyczą klawiatury i przeglądarki; w apce odpowiednikiem jest przycisk „wstecz”/gest systemu i czytnik ekranu (`accessibilityViewIsModal` zostaje). Wspólne są: ukrycie zamkniętej szuflady przed technologią asystującą i poprawione kolory `textMuted` (≥ 4,5:1).
+
+## Przybliżanie (#199)
+
+**D-37 (2026-12-11) Odblokowanie przybliżania tylko w PWA.** PWA traci blokadę `maximum-scale=1.0, user-scalable=no` (WCAG 1.4.4) i w zamian ma pola o rozmiarze czcionki co najmniej 16 px na telefonie (`index.css`), żeby iOS nie przybliżał ekranu przy fokusie pola. Apka nie ma takiej blokady: używa systemowego powiększenia i skalowania czcionki, więc nie wymaga zmiany.
+

@@ -1,4 +1,5 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { PasswordToggle } from "@/components/ui";
 
 // Shared pieces of the forgot-password, reset-password and confirm-email
 // screens; same look as LoginScreen and RegisterScreen.
@@ -52,30 +53,44 @@ export function AuthMessage({ error = false, children }: { error?: boolean; chil
   );
 }
 
+/** Labelled auth input (`htmlFor` + `useId`, #204). Password fields get the show/hide eye; e-mail and password turn off capitalisation and spellcheck (#205). */
 export function AuthField({ label, ...input }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const id = useId();
+  const [shown, setShown] = useState(false);
+  const isPassword = input.type === "password";
+  const noAutoFix = isPassword || input.type === "email";
   return (
-    <label className="flex flex-col gap-1.5">
-      <span
+    <div className="flex flex-col gap-1.5">
+      <label
+        htmlFor={id}
         className="text-[11px] font-bold uppercase tracking-wider"
         style={{ color: "var(--gg-text-muted)" }}
       >
         {label}
-      </span>
-      <input
-        {...input}
-        style={{
-          width: "100%",
-          padding: "13px 15px",
-          borderRadius: 12,
-          fontSize: 15,
-          color: "var(--gg-text)",
-          background: "var(--gg-surface)",
-          border: "1px solid var(--gg-border-med)",
-          outline: "none",
-          fontFamily: "'DM Sans', sans-serif",
-        }}
-      />
-    </label>
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          {...(noAutoFix ? { autoCapitalize: "none", autoCorrect: "off", spellCheck: false } : {})}
+          {...input}
+          type={isPassword && shown ? "text" : input.type}
+          style={{
+            width: "100%",
+            padding: "13px 15px",
+            paddingRight: isPassword ? 48 : 15,
+            borderRadius: 12,
+            fontSize: 16,
+            color: "var(--gg-text)",
+            background: "var(--gg-surface)",
+            border: "1px solid var(--gg-border-med)",
+            outline: "none",
+            fontFamily: "'DM Sans', sans-serif",
+            boxSizing: "border-box",
+          }}
+        />
+        {isPassword && <PasswordToggle shown={shown} onToggle={() => setShown((s) => !s)} disabled={input.disabled} />}
+      </div>
+    </div>
   );
 }
 
