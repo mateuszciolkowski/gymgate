@@ -186,6 +186,29 @@ describe("StatsExerciseScreen", () => {
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("84 kg");
     expect(screen.queryByTestId("stats-metric-volume")).toBeNull();
   });
+  it("shows the trend tiles: 1RM change, sessions since the record, frequency and last session", async () => {
+    jest.useFakeTimers({
+      doNotFake: ["nextTick", "setImmediate", "setTimeout", "setInterval", "queueMicrotask"],
+    });
+    jest.setSystemTime(new Date("2026-03-15T12:00:00.000Z"));
+    try {
+      const { db, ctx } = world();
+      seedExercise(db, BENCH, "Wyciskanie");
+      day(ctx, "2026-03-01", BENCH, [
+        [100, 5],
+        [80, 10],
+      ]);
+      day(ctx, "2026-03-08", BENCH, [[60, 12]]);
+      await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+      expect(screen.getByTestId("insight-change4w")).toHaveTextContent("1RM · 4 tyg.—");
+      expect(screen.getByTestId("insight-change12w")).toHaveTextContent("1RM · 12 tyg.—");
+      expect(screen.getByTestId("insight-since-record")).toHaveTextContent("Od rekordu1 sesja");
+      expect(screen.getByTestId("insight-per-week")).toHaveTextContent("Częstość0,5× / tydz.");
+      expect(screen.getByTestId("insight-last")).toHaveTextContent("Ostatni raz7 dni temu");
+    } finally {
+      jest.useRealTimers();
+    }
+  });
   it("shows only 8 sessions", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");

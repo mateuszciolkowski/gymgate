@@ -407,3 +407,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] AG2 Motyw „sand”: `--gg-text-sub` / `textSub` `#6F5629` daje co najmniej 4,5:1 na tle, powierzchni i powierzchni 2 (było 4,41:1); zmiana w `tokeny-motywow.json` i `index.css`, `themes.generated.ts` zregenerowany; testy kontrastu w obu klientach
 - [o] AG3 `maxFontSizeMultiplier` 1,3 na `Text`/`TextInput` w edytorze i wierszach serii — tylko apka: PWA skaluje się przez przybliżanie strony (AE1); test `typeScale.test.ts` (apka)
 
+
+## AH. Trend w statystykach ćwiczenia (decyzja właściciela 2026-12-11)
+
+- [x] AH1 Wykres „Objętość w czasie” usunięty z obu klientów; zostają „Ciężar” i „1RM” — testy ekranu statystyk ćwiczenia w obu klientach
+- [x] AH2 Sekcja „Trend” pod kafelkami: zmiana szac. 1RM w 4 i 12 tygodni, sesje od ostatniego rekordu, częstość (sesje / tydzień z 28 dni), ostatni raz — `exerciseInsights` w obu `strengthMetrics`, fixture `exerciseInsights.json`, testy ekranu w obu klientach; PWA sprawdzone w przeglądarce, apka na urządzeniu niesprawdzona

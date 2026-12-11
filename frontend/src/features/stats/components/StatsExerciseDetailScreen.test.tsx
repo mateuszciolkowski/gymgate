@@ -42,6 +42,18 @@ describe("StatsExerciseDetailScreen", () => {
     expect(screen.getByText("116,7 kg")).toBeTruthy();
   });
 
+  it("shows the trend tiles: 1RM change, sessions since the record, frequency and last session", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-03-15T12:00:00.000Z"));
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    expect(screen.getByTestId("insight-change4w").textContent).toContain("—");
+    expect(screen.getByTestId("insight-change12w").textContent).toContain("—");
+    expect(screen.getByTestId("insight-since-record").textContent).toContain("1 sesja");
+    expect(screen.getByTestId("insight-per-week").textContent).toContain("0,5× / tydz.");
+    expect(screen.getByTestId("insight-last").textContent).toContain("7 dni temu");
+    vi.useRealTimers();
+  });
+
   it("switches the chart metric and its headline value", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     expect(screen.getByText("Ciężar podnoszony w czasie")).toBeTruthy();
