@@ -38,4 +38,12 @@ describe("WorkoutSummaryModal", () => {
     await fireEvent.press(screen.getByTestId("workout-summary-done"));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("praises a workout with sets and stays quiet without them (#225)", async () => {
+    const view = await renderThemed(<WorkoutSummaryModal summary={summary} onClose={jest.fn()} />);
+    expect(screen.getByTestId("summary-cheer")).toHaveTextContent("Świetna sesja!");
+    await view.unmount();
+    await renderThemed(<WorkoutSummaryModal summary={computeWorkoutSummary([], 60)} onClose={jest.fn()} />);
+    expect(screen.queryByTestId("summary-cheer")).toBeNull();
+  });
 });

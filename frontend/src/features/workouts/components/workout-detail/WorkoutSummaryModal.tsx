@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { Modal, Button } from "@/components/ui";
-import type { WorkoutSummary } from "@/utils/workoutSummary";
+import { summaryCheer, type WorkoutSummary } from "@/utils/workoutSummary";
 import { fmtDuration } from "./formatters";
 import { formatNumber } from "@/utils/numberFormat";
 
@@ -29,9 +29,19 @@ function Stat({ label, value, testId }: { label: string; value: string; testId: 
 export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, onClose }: WorkoutSummaryModalProps) {
   if (!summary) return null;
   const { totals } = summary;
+  const cheer = summaryCheer(totals);
   return (
     <Modal isOpen onClose={onClose} title="Trening zakończony" subtitle="Podsumowanie" maxWidth="md">
       <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto" data-testid="workout-summary">
+        {cheer && (
+          <p
+            className="font-barlow font-black text-[26px] leading-tight m-0"
+            style={{ color: "var(--gg-a1)" }}
+            data-testid="summary-cheer"
+          >
+            {cheer}
+          </p>
+        )}
         <div className="grid grid-cols-2 gap-2">
           <Stat testId="summary-duration" label="Czas" value={fmtDuration(summary.durationSeconds)} />
           <Stat testId="summary-volume" label="Objętość" value={kg(totals.volume)} />

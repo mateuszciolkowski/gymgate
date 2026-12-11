@@ -76,3 +76,21 @@ export function computeWorkoutSummary(items: SummaryItem[], durationSeconds: num
     },
   };
 }
+
+/** Praise lines on top of the workout summary (#225); the order is part of the parity fixture `summaryCheer.json`. */
+export const SUMMARY_CHEERS = [
+  "Super robota!",
+  "Mocny trening!",
+  "Tak trzymaj!",
+  "Świetna sesja!",
+  "Robota zrobiona!",
+  "Forma rośnie!",
+  "Brawo, to był dobry trening!",
+  "Kolejny krok do celu!",
+] as const;
+
+/** Praise line for a finished workout, or null when it has no sets. Picked from the totals so it is stable across renders and clients. */
+export function summaryCheer(totals: { sets: number; reps: number }): string | null {
+  if (totals.sets === 0) return null;
+  return SUMMARY_CHEERS[(totals.sets + totals.reps) % SUMMARY_CHEERS.length] ?? null;
+}

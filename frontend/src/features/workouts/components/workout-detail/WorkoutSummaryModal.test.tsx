@@ -39,4 +39,12 @@ describe("WorkoutSummaryModal", () => {
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("praises a workout with sets and stays quiet without them (#225)", () => {
+    const { unmount } = render(<WorkoutSummaryModal summary={summary} onClose={vi.fn()} />);
+    expect(screen.getByTestId("summary-cheer").textContent).toBe("Świetna sesja!");
+    unmount();
+    render(<WorkoutSummaryModal summary={computeWorkoutSummary([], 60)} onClose={vi.fn()} />);
+    expect(screen.queryByTestId("summary-cheer")).toBeNull();
+  });
 });

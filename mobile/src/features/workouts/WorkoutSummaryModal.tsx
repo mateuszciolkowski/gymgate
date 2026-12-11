@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { fmtDuration, setsWord } from "@/domain/formatters";
-import type { WorkoutSummary } from "@/domain/workoutSummary";
-import { fonts, typeScale, useTheme } from "@/theme";
+import { summaryCheer, type WorkoutSummary } from "@/domain/workoutSummary";
+import { fonts, pwaBarlow, typeScale, useTheme } from "@/theme";
 import { Button, Modal } from "@/ui";
 import { formatNumber } from "@/domain/numberFormat";
 
@@ -19,6 +19,7 @@ export function WorkoutSummaryModal({ summary, onClose }: Props) {
   const c = theme.colors;
   if (!summary) return null;
   const { totals } = summary;
+  const cheer = summaryCheer(totals);
   const stats: Array<[string, string, string]> = [
     ["summary-duration", "Czas", fmtDuration(summary.durationSeconds)],
     ["summary-volume", "Objętość", kg(totals.volume)],
@@ -30,6 +31,11 @@ export function WorkoutSummaryModal({ summary, onClose }: Props) {
   return (
     <Modal isOpen onClose={onClose} title="Trening zakończony" subtitle="Podsumowanie">
       <ScrollView testID="workout-summary" style={styles.scroll} contentContainerStyle={styles.content}>
+        {cheer ? (
+          <Text testID="summary-cheer" style={[styles.cheer, { color: c.a1 }]}>
+            {cheer}
+          </Text>
+        ) : null}
         <View style={styles.grid}>
           {stats.map(([id, label, value]) => (
             <View key={id} testID={id} style={[styles.stat, { backgroundColor: c.surface2 }]}>
@@ -75,6 +81,7 @@ export function WorkoutSummaryModal({ summary, onClose }: Props) {
 
 const styles = StyleSheet.create({
   scroll: { maxHeight: 440, marginBottom: 14 },
+  cheer: { fontFamily: pwaBarlow[900], fontSize: 26, lineHeight: 30, marginBottom: 4 },
   content: { gap: 8 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   stat: { flexGrow: 1, flexBasis: "45%", borderRadius: 12, padding: 12 },

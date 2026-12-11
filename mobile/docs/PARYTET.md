@@ -328,6 +328,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] S1 Po zakończeniu treningu okno „Trening zakończony”: czas, objętość, serie, powtórzenia, ćwiczenia (serie, objętość, najlepsza seria) i grupy mięśniowe wg liczby serii; „Gotowe” wraca jak dotąd — fixture `workoutSummary.json` w obu runnerach i testy komponentu w obu klientach; na urządzeniu niesprawdzone
 - [~] S2 Podsumowanie działa offline (dane z lokalnej bazy, bez sieci) — z konstrukcji; na urządzeniu niesprawdzone
+- [~] S3 Nad statystykami podsumowania pochwała („Super robota!”, „Świetna sesja!”…), ta sama w obu klientach dla tego samego treningu; bez serii brak pochwały (#225) — fixture `summaryCheer.json` w obu runnerach i testy komponentu w obu klientach; PWA sprawdzone w przeglądarce, apka na urządzeniu niesprawdzona
 
 ## T. Potrząśnięcie otwiera „Zgłoś uwagę” (#145)
 
