@@ -6,4 +6,5 @@ export function plural(n: number, one: string, few: string, many: string): strin
   return mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? few : many;
 }
 
+export const setsWord = (n: number): string => plural(n, "seria", "serie", "serii");
 export const weeksWord = (n: number): string => plural(n, "tydzień", "tygodnie", "tygodni");

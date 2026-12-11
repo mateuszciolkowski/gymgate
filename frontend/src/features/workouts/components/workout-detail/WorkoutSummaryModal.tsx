@@ -3,6 +3,7 @@ import { Modal, Button } from "@/components/ui";
 import { summaryCheer, type WorkoutSummary } from "@/utils/workoutSummary";
 import { fmtDuration } from "./formatters";
 import { formatNumber } from "@/utils/numberFormat";
+import { setsWord } from "@/utils/plural";
 
 interface WorkoutSummaryModalProps {
   summary: WorkoutSummary | null;
@@ -56,7 +57,7 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
               <li key={e.exerciseId} className="rounded-xl p-3" style={{ background: "var(--gg-surface2)" }}>
                 <div className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>{e.name}</div>
                 <div className="text-[12px]" style={{ color: "var(--gg-text-sub)" }}>
-                  {e.sets} serii · {kg(e.volume)}
+                  {e.sets} {setsWord(e.sets)} · {kg(e.volume)}
                   {e.bestWeight !== null && ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}`}
                 </div>
               </li>
