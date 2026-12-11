@@ -1,4 +1,4 @@
-import "../../common/zodLocale";
+import "../../common/zodLocale.js";
 import { Prisma } from "@prisma/client";
 import { ZodError } from "zod";
 import { AppError, BadRequestError, ForbiddenError, NotFoundError } from "../../common/errors.js";
