@@ -388,3 +388,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] AD2 Edycja treningu przy niezmienionym dniu wysyła oryginalny znacznik czasu, przy zmienionym dniu zachowuje godzinę — fixture `workoutDates.json` (`movedWorkoutDate`) w obu runnerach; test `WorkoutEditModal.test.tsx` (PWA)
 - [x] AD3 Wybór planu uzupełnia pustą nazwę (lub zamienia skrót poprzedniego planu) — fixture `workoutDates.json` (`nextWorkoutName`) w obu runnerach
 - [x] AD4 Opróżnione pole nazwy / siłowni treningu i opisu ćwiczenia czyści wartość (D-23): PWA wysyła `""` zamiast pomijać pole — testy `WorkoutEditModal.test.tsx` i `EditExerciseScreen.test.tsx` (PWA); apka bez zmian (test w `modals.test.tsx`)
+
+## AE. Przybliżanie, etykiety pól i pole hasła (#199, #204, #205)
+
+- [o] AE1 Przybliżanie szczypaniem w PWA włączone (usunięte `maximum-scale=1.0, user-scalable=no`), pola formularzy mają co najmniej 16 px na telefonie, żeby iOS nie przybliżał ekranu przy fokusie — tylko PWA: apka ma systemowe przybliżenie i skalowanie czcionki (D-37); test `fieldA11y.test.tsx` (PWA)
+- [~] AE2 Etykiety pól powiązane z polami dla czytników ekranu: PWA `FormField`/`TextField` (`htmlFor`, `aria-invalid`, `aria-describedby` na tekst błędu lub podpowiedzi), `DraftSetRow`, `SetRowEditable`, logowanie, rejestracja; apka `accessibilityLabel` na polach `SetEditor` („Ciężar (kg)”, „Powtórzenia”), ekranach logowania i konta — testy `fieldA11y.test.tsx` (PWA), `SetEditor.test.tsx`, `auth.test.tsx` (apka); czytnik na urządzeniu niesprawdzony
+- [~] AE3 Pola logowania, rejestracji i zmiany hasła w PWA mają te same `autoComplete` co apka (`email`, `current-password`, `new-password`, `given-name`, `family-name`, `tel`), `autoCapitalize="none"` i wyłączone sprawdzanie pisowni na e-mailu i haśle — test `fieldA11y.test.tsx` (PWA); autouzupełnianie menedżera haseł na urządzeniu niesprawdzone
+- [~] AE4 Oko „Pokaż hasło” / „Ukryj hasło” (pole dotyku 44x44) przy hasłach logowania, rejestracji, resetu i zmiany hasła, usuwania konta i zmiany e-maila w obu klientach; pole „Potwierdź hasło” zostaje (#171) — PWA `PasswordField`/`AuthField`; apka `PasswordField` w `ui/FormField.tsx`; testy w obu klientach

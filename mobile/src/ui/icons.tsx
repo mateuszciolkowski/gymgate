@@ -204,6 +204,9 @@ const defs = {
     stroke: 1.5,
     nodes: [["path", { d: "M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12" }]],
   },
+  /** Show/hide eye of the password fields (same paths as the PWA PasswordToggle). */
+  eye: { size: 18, stroke: 2, round: true, nodes: [["path", { d: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" }], ["circle", { cx: 12, cy: 12, r: 3 }]] },
+  eyeOff: { size: 18, stroke: 2, round: true, nodes: [["path", { d: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" }], ["circle", { cx: 12, cy: 12, r: 3 }], line(3, 3, 21, 21)] },
   check: { size: 15, stroke: 2.5, round: true, nodes: [["path", { d: "M5 12l5 5 9-9" }]] },
   /** Person of the "own exercise" marker in the exercise list. */
   user: { size: 13, stroke: 2.2, round: true, nodes: [["path", { d: "M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" }], ["circle", { cx: 12, cy: 7, r: 4 }]] },

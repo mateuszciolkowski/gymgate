@@ -136,3 +136,28 @@ describe("RegisterScreen", () => {
     expect(await screen.findByText("Błąd rejestracji")).toBeOnTheScreen();
   });
 });
+
+describe("auth field accessibility (#204, #205)", () => {
+  it("labels every login and register input and offers the password eye", async () => {
+    await renderThemed(<LoginScreen onSubmit={jest.fn()} onSwitchToRegister={jest.fn()} onForgotPassword={jest.fn()} />);
+    expect(screen.getByLabelText("Email")).toBeOnTheScreen();
+    const password = screen.getByLabelText("Hasło");
+    expect(password.props.secureTextEntry).toBe(true);
+    await fireEvent.press(screen.getByRole("button", { name: "Pokaż hasło" }));
+    expect(screen.getByLabelText("Hasło").props.secureTextEntry).toBe(false);
+    await fireEvent.press(screen.getByRole("button", { name: "Ukryj hasło" }));
+    expect(screen.getByLabelText("Hasło").props.secureTextEntry).toBe(true);
+  });
+  it("the eye has a 44px touch box", async () => {
+    await renderThemed(<LoginScreen onSubmit={jest.fn()} onSwitchToRegister={jest.fn()} onForgotPassword={jest.fn()} />);
+    const eye = screen.getByRole("button", { name: "Pokaż hasło" });
+    expect(eye.props.hitSlop).toBeGreaterThanOrEqual(6);
+  });
+  it("register labels all six fields; both password fields have an eye", async () => {
+    await renderThemed(<RegisterScreen onSubmit={jest.fn()} onSwitchToLogin={jest.fn()} />);
+    for (const l of ["Imię", "Nazwisko", "Email", "Telefon (opcjonalnie)", "Hasło", "Potwierdź hasło"]) {
+      expect(screen.getByLabelText(l)).toBeOnTheScreen();
+    }
+    expect(screen.getAllByRole("button", { name: "Pokaż hasło" })).toHaveLength(2);
+  });
+});

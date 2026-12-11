@@ -58,6 +58,7 @@ export function SetEditor({
         <View style={styles.column}>
           <Text style={[styles.label, { color: c.textMuted }]}>Ciężar (kg)</Text>
           <TextInput
+            accessibilityLabel="Ciężar (kg)"
             testID={`${testIDPrefix}-weight`}
             value={weight}
             onChangeText={(t) => {
@@ -77,6 +78,7 @@ export function SetEditor({
         <View style={styles.column}>
           <Text style={[styles.label, { color: c.textMuted }]}>Powtórzenia</Text>
           <TextInput
+            accessibilityLabel="Powtórzenia"
             testID={`${testIDPrefix}-reps`}
             value={reps}
             onChangeText={(t) => {

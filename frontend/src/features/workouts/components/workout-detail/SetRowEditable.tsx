@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useId, useState } from "react";
 import { IconButton } from "@/components/ui";
 import type { WorkoutSet } from "@/types";
 import { parseSetInput } from "@/utils/setValidation";
@@ -14,6 +14,8 @@ interface SetRowEditableProps {
 
 export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditableProps) {
   const [isEditing, setIsEditing] = useState(false);
+  const weightId = useId();
+  const repsId = useId();
   const [weight, setWeight] = useState(set.weight);
   const [reps, setReps] = useState(set.repetitions.toString());
   const [editError, setEditError] = useState<string | null>(null);
@@ -82,10 +84,11 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
 
           {/* Weight column */}
           <div className="flex-1 min-w-0 flex flex-col">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
+            <label htmlFor={weightId} className="text-[10px] font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
               Ciężar (kg)
             </label>
             <input
+              id={weightId}
               type="number"
               value={weight}
               onChange={(e) => { setWeight(e.target.value); setEditError(null); }}
@@ -109,10 +112,11 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
 
           {/* Reps column */}
           <div className="flex-1 min-w-0 flex flex-col">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
+            <label htmlFor={repsId} className="text-[10px] font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
               Powtórzenia
             </label>
             <input
+              id={repsId}
               type="number"
               value={reps}
               onChange={(e) => { setReps(e.target.value); setEditError(null); }}

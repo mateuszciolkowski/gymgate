@@ -1,22 +1,11 @@
 import { useState } from "react";
+import { AuthField } from "./AuthLayout";
 
 interface LoginScreenProps {
   onLogin: (email: string, password: string) => Promise<void>;
   onSwitchToRegister: () => void;
   onForgotPassword: () => void;
 }
-
-const fieldStyle: React.CSSProperties = {
-  width: "100%",
-  padding: "13px 15px",
-  borderRadius: 12,
-  fontSize: 15,
-  color: "var(--gg-text)",
-  background: "var(--gg-surface)",
-  border: "1px solid var(--gg-border-med)",
-  outline: "none",
-  fontFamily: "'DM Sans', sans-serif",
-};
 
 export function LoginScreen({ onLogin, onSwitchToRegister, onForgotPassword }: LoginScreenProps) {
   const [email, setEmail] = useState("");
@@ -73,42 +62,27 @@ export function LoginScreen({ onLogin, onSwitchToRegister, onForgotPassword }: L
         )}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
-          <div className="flex flex-col gap-1.5">
-            <label
-              className="text-[11px] font-bold uppercase tracking-wider"
-              style={{ color: "var(--gg-text-muted)" }}
-            >
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={loading}
-              placeholder="twoj@email.com"
-              style={fieldStyle}
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label
-              className="text-[11px] font-bold uppercase tracking-wider"
-              style={{ color: "var(--gg-text-muted)" }}
-            >
-              Hasło
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-              disabled={loading}
-              placeholder="••••••••"
-              style={fieldStyle}
-            />
-          </div>
+          <AuthField
+            label="Email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            disabled={loading}
+            placeholder="twoj@email.com"
+          />
+          <AuthField
+            label="Hasło"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={6}
+            disabled={loading}
+            placeholder="••••••••"
+          />
 
           <button
             type="submit"

@@ -424,6 +424,12 @@ body {
   button, a, input, select, textarea {
     min-height: 44px;
   }
+  /* iOS Safari zooms into a focused field under 16px (#199); pinch zoom stays enabled. */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* ─── SAFE AREA INSETS ───────────────────────────────────── */

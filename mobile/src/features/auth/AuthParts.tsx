@@ -4,7 +4,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { PRIVACY_URL, TERMS_URL } from "@/api/config";
-import { Icon, openUrl, Spinner, TextField, type TextFieldProps } from "@/ui";
+import { Icon, openUrl, PasswordField, Spinner, TextField, type TextFieldProps } from "@/ui";
 
 /** Centered column of the PWA auth screens: p-5, max-w-sm (384). */
 export function AuthLayout({ subtitle, logoGap, children }: { subtitle: string; logoGap: number; children: ReactNode }) {
@@ -49,13 +49,17 @@ export function ErrorBanner({ message }: { message: string }) {
   );
 }
 
-export function AuthField({ label, error, ...input }: TextFieldProps & { label: string; error?: string }) {
+export function AuthField({ label, error, secureTextEntry, ...input }: TextFieldProps & { label: string; error?: string }) {
   const { theme } = useTheme();
   const c = theme.colors;
   return (
     <View style={styles.field}>
       <Text style={[styles.label, { color: c.textMuted }]}>{label}</Text>
-      <TextField invalid={Boolean(error)} accessibilityLabel={label} {...input} />
+      {secureTextEntry ? (
+        <PasswordField invalid={Boolean(error)} accessibilityLabel={label} {...input} />
+      ) : (
+        <TextField invalid={Boolean(error)} accessibilityLabel={label} {...input} />
+      )}
       {error ? <Text style={[styles.fieldError, { color: c.error }]}>{error}</Text> : null}
     </View>
   );

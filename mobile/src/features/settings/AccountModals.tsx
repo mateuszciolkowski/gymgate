@@ -5,7 +5,7 @@ import { authErrorMessage, SERVER_TEXT } from "@/features/auth/messages";
 import { emailError, passwordError, PASSWORD_MISMATCH, SHORT_FIRST_NAME, SHORT_LAST_NAME } from "@/features/auth/validation";
 import type { Session } from "@/session";
 import { fonts, useTheme } from "@/theme";
-import { Button, FormField, Modal, TextField } from "@/ui";
+import { Button, FormField, Modal, PasswordField, TextField } from "@/ui";
 
 export const PASSWORD_CHANGED_TEXT = "Hasło zostało zmienione. Pozostałe urządzenia zostały wylogowane.";
 export const PROFILE_SAVED_TEXT = "Zapisano zmiany.";
@@ -104,13 +104,13 @@ export function EditProfileModal({ user, session, onClose }: Close & { user: Ses
       {(busy) => (
         <>
           <FormField label="Imię">
-            <TextField testID="profile-firstName" value={firstName} onChangeText={setFirstName} editable={!busy} maxLength={100} autoComplete="given-name" />
+            <TextField testID="profile-firstName" accessibilityLabel="Imię" value={firstName} onChangeText={setFirstName} editable={!busy} maxLength={100} autoComplete="given-name" />
           </FormField>
           <FormField label="Nazwisko">
-            <TextField testID="profile-lastName" value={lastName} onChangeText={setLastName} editable={!busy} maxLength={100} autoComplete="family-name" />
+            <TextField testID="profile-lastName" accessibilityLabel="Nazwisko" value={lastName} onChangeText={setLastName} editable={!busy} maxLength={100} autoComplete="family-name" />
           </FormField>
           <FormField label="Telefon" optional>
-            <TextField testID="profile-phone" value={phone} onChangeText={setPhone} editable={!busy} maxLength={30} placeholder="+48 123 456 789" keyboardType="phone-pad" autoComplete="tel" />
+            <TextField testID="profile-phone" accessibilityLabel="Telefon" value={phone} onChangeText={setPhone} editable={!busy} maxLength={30} placeholder="+48 123 456 789" keyboardType="phone-pad" autoComplete="tel" />
           </FormField>
         </>
       )}
@@ -136,13 +136,13 @@ export function ChangePasswordModal({ session, onClose }: Close & { session: Pic
       {(busy) => (
         <>
           <FormField label="Obecne hasło">
-            <TextField testID="password-current" value={current} onChangeText={setCurrent} editable={!busy} placeholder="••••••••" secureTextEntry autoComplete="current-password" textContentType="password" />
+            <PasswordField testID="password-current" accessibilityLabel="Obecne hasło" value={current} onChangeText={setCurrent} editable={!busy} placeholder="••••••••" autoComplete="current-password" textContentType="password" />
           </FormField>
           <FormField label="Nowe hasło">
-            <TextField testID="password-new" value={next} onChangeText={setNext} editable={!busy} placeholder="Min. 6 znaków" secureTextEntry autoComplete="new-password" textContentType="newPassword" />
+            <PasswordField testID="password-new" accessibilityLabel="Nowe hasło" value={next} onChangeText={setNext} editable={!busy} placeholder="Min. 6 znaków" autoComplete="new-password" textContentType="newPassword" />
           </FormField>
           <FormField label="Powtórz nowe hasło">
-            <TextField testID="password-confirm" value={confirm} onChangeText={setConfirm} editable={!busy} placeholder="Powtórz hasło" secureTextEntry autoComplete="new-password" textContentType="newPassword" />
+            <PasswordField testID="password-confirm" accessibilityLabel="Powtórz nowe hasło" value={confirm} onChangeText={setConfirm} editable={!busy} placeholder="Powtórz hasło" autoComplete="new-password" textContentType="newPassword" />
           </FormField>
         </>
       )}
@@ -167,10 +167,10 @@ export function ChangeEmailModal({ session, onClose }: Close & { session: Pick<S
       {(busy) => (
         <>
           <FormField label="Nowy adres e-mail">
-            <TextField testID="email-new" value={email} onChangeText={setEmail} editable={!busy} placeholder="twoj@email.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" />
+            <TextField testID="email-new" accessibilityLabel="Nowy adres e-mail" value={email} onChangeText={setEmail} editable={!busy} placeholder="twoj@email.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" />
           </FormField>
           <FormField label="Hasło">
-            <TextField testID="email-password" value={password} onChangeText={setPassword} editable={!busy} placeholder="••••••••" secureTextEntry autoComplete="current-password" textContentType="password" />
+            <PasswordField testID="email-password" accessibilityLabel="Hasło" value={password} onChangeText={setPassword} editable={!busy} placeholder="••••••••" autoComplete="current-password" textContentType="password" />
           </FormField>
         </>
       )}

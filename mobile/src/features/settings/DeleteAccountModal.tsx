@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { fonts, useTheme } from "@/theme";
-import { Button, FormField, Modal, TextField } from "@/ui";
+import { Button, FormField, Modal, PasswordField } from "@/ui";
 import { deleteAccountError } from "./settingsActions";
 
 /** Account deletion (D4): needs the password; wrong password or no network keeps the dialog open with a message. */
@@ -38,14 +38,14 @@ export function DeleteAccountModal({ isOpen, pending, onClose, onConfirm }: { is
       </Text>
       <View style={styles.form}>
         <FormField label="Hasło" error={error || null}>
-          <TextField
+          <PasswordField
             testID="delete-password"
+            accessibilityLabel="Hasło"
             value={password}
             onChangeText={setPassword}
             invalid={!!error}
             editable={!busy}
             placeholder="••••••••"
-            secureTextEntry
             autoComplete="current-password"
             textContentType="password"
             onSubmitEditing={() => void submit()}
