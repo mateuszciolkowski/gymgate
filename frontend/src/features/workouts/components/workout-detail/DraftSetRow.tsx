@@ -62,7 +62,7 @@ export function DraftSetRow({
 
         {/* Weight column */}
         <div className="flex-1 min-w-0 flex flex-col">
-          <label htmlFor={weightId} className="text-[10px] font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
+          <label htmlFor={weightId} className="text-label font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
             Ciężar (kg)
           </label>
           <input
@@ -90,7 +90,7 @@ export function DraftSetRow({
 
         {/* Reps column */}
         <div className="flex-1 min-w-0 flex flex-col">
-          <label htmlFor={repsId} className="text-[10px] font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
+          <label htmlFor={repsId} className="text-label font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
             Powtórzenia
           </label>
           <input
@@ -128,7 +128,7 @@ export function DraftSetRow({
       </div>
 
       {error && (
-        <p className="text-[11px] text-center font-semibold" style={{ color: "var(--gg-error)" }}>
+        <p className="text-label text-center font-semibold" style={{ color: "var(--gg-error)" }}>
           {error}
         </p>
       )}

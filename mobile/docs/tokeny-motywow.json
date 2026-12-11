@@ -265,7 +265,7 @@
    "--gg-border-med": "rgba(0, 0, 0, 0.13)",
    "--gg-border-strong": "rgba(0, 0, 0, 0.20)",
    "--gg-text": "#211A0F",
-   "--gg-text-sub": "#8A6D3F",
+   "--gg-text-sub": "#6F5629",
    "--gg-text-muted": "#746451",
    "--gg-a1": "#D97706",
    "--gg-a2": "#F59E0B",

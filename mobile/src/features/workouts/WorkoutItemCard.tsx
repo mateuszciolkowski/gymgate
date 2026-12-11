@@ -9,7 +9,7 @@ import { MUSCLE_GROUPS } from "@/domain/muscleGroups";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem, WorkoutSet } from "@/domain/types";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
+import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { confirmAlert, Icon } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { SetEditor } from "./SetEditor";
@@ -78,18 +78,18 @@ function SetRow({
       style={[styles.setRow, { backgroundColor: c.surface2, borderColor: c.border }]}
       testID={`set-row-${set.setNumber}`}
     >
-      <Text style={[styles.setNumber, { color: c.textMuted }]}>#{set.setNumber}</Text>
+      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setNumber, { color: c.textMuted }]}>#{set.setNumber}</Text>
       <Pressable
         disabled={!canEdit}
         onPress={() => setEditing(true)}
         style={styles.setValues}
         accessibilityLabel={canEdit ? `Edytuj serię ${set.setNumber}` : undefined}
       >
-        <Text style={[styles.setBig, tabularNums, { color: c.text }]}>{formatNumber(set.weight)}</Text>
-        <Text style={[styles.setUnit, { color: c.textMuted }]}>kg</Text>
-        <Text style={[styles.setTimes, { color: c.text }]}>×</Text>
-        <Text style={[styles.setBig, tabularNums, { color: c.text }]}>{set.repetitions}</Text>
-        <Text style={[styles.setUnit, { color: c.textMuted }]}>powt.</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, tabularNums, { color: c.text }]}>{formatNumber(set.weight)}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>kg</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setTimes, { color: c.text }]}>×</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, tabularNums, { color: c.text }]}>{set.repetitions}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>powt.</Text>
       </Pressable>
       {canEdit ? (
         <View style={styles.setActions}>
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
   numberChip: {
     fontFamily: "Menlo",
     fontWeight: "700",
-    fontSize: 11,
+    fontSize: typeScale.label,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 8,
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   tags: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 8 },
   tag: {
     fontFamily: fonts.dmSans[600],
-    fontSize: 10,
+    fontSize: typeScale.label,
     lineHeight: 15,
     letterSpacing: 0.5,
     textTransform: "uppercase",
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     overflow: "hidden",
   },
-  count: { fontFamily: fonts.dmSans[500], fontSize: 11, lineHeight: 16.5, marginLeft: 4 },
+  count: { fontFamily: fonts.dmSans[500], fontSize: typeScale.label, lineHeight: 16.5, marginLeft: 4 },
   headerButtons: { flexDirection: "row", alignItems: "center", gap: 8 },
   headerButton: {
     width: 32,
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
   },
   body: { borderTopWidth: 1, paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4 },
   summary: { marginTop: 8, marginBottom: 12, paddingHorizontal: 4, gap: 2 },
-  summaryLine: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5 },
+  summaryLine: { fontFamily: fonts.dmSans[400], fontSize: typeScale.label, lineHeight: 16.5 },
   summaryValue: { fontFamily: fonts.dmSans[600] },
   empty: {
     fontFamily: fonts.dmSans[400],
@@ -479,12 +479,12 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
   },
-  carryLabel: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
+  carryLabel: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, lineHeight: 16.5 },
   carryText: {
     flex: 1,
     fontFamily: fonts.dmSans[400],
     fontStyle: "italic",
-    fontSize: 11,
+    fontSize: typeScale.label,
     lineHeight: 16.5,
   },
   actions: { flexDirection: "row", gap: 8, marginTop: 4 },
@@ -526,7 +526,7 @@ const styles = StyleSheet.create({
   notesShown: { marginTop: 10, borderRadius: 12, borderWidth: 1, padding: 12 },
   notesShownLabel: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
+    fontSize: typeScale.label,
     lineHeight: 16.5,
     marginBottom: 2,
   },

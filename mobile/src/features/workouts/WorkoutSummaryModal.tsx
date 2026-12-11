@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { fmtDuration, setsWord } from "@/domain/formatters";
 import type { WorkoutSummary } from "@/domain/workoutSummary";
-import { fonts, useTheme } from "@/theme";
+import { fonts, typeScale, useTheme } from "@/theme";
 import { Button, Modal } from "@/ui";
 import { formatNumber } from "@/domain/numberFormat";
 
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   stat: { flexGrow: 1, flexBasis: "45%", borderRadius: 12, padding: 12 },
   statValue: { fontFamily: fonts.dmSans[700], fontSize: 20, marginTop: 2 },
-  heading: { fontFamily: fonts.dmSans[700], fontSize: 11, letterSpacing: 0.55, textTransform: "uppercase", marginTop: 6 },
+  heading: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, letterSpacing: 0.55, textTransform: "uppercase", marginTop: 6 },
   list: { gap: 8 },
   row: { borderRadius: 12, padding: 12 },
   name: { fontFamily: fonts.dmSans[600], fontSize: 14 },

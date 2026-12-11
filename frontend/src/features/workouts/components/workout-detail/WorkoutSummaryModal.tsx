@@ -15,7 +15,7 @@ const kg = (n: number) => `${formatNumber(n)} kg`;
 function Stat({ label, value, testId }: { label: string; value: string; testId: string }) {
   return (
     <div className="rounded-xl p-3" style={{ background: "var(--gg-surface2)" }} data-testid={testId}>
-      <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
+      <div className="text-label font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
         {label}
       </div>
       <div className="font-barlow font-extrabold text-[22px] leading-tight num-tabular" style={{ color: "var(--gg-text)" }}>
@@ -40,7 +40,7 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
         </div>
 
         <section>
-          <h4 className="text-[11px] font-bold uppercase tracking-wider m-0 mb-2" style={{ color: "var(--gg-text-muted)" }}>
+          <h4 className="text-label font-bold uppercase tracking-wider m-0 mb-2" style={{ color: "var(--gg-text-muted)" }}>
             Ćwiczenia ({totals.exercises})
           </h4>
           <ul className="list-none m-0 p-0 flex flex-col gap-2">
@@ -58,7 +58,7 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
 
         {summary.muscleGroups.length > 0 && (
           <section>
-            <h4 className="text-[11px] font-bold uppercase tracking-wider m-0 mb-2" style={{ color: "var(--gg-text-muted)" }}>
+            <h4 className="text-label font-bold uppercase tracking-wider m-0 mb-2" style={{ color: "var(--gg-text-muted)" }}>
               Grupy mięśniowe
             </h4>
             <div className="flex flex-wrap gap-2">

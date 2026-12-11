@@ -3,6 +3,10 @@
 @theme {
   --color-light-50: #fdfcfb;
   --color-light-100: #f9f7f4;
+  /* Minimal type scale (#200). Same values as typeScale in mobile/src/theme/typography.ts. */
+  --text-label: 12px;
+  --text-body: 14px;
+  --text-value: 16px;
 }
 
 @variant dark (&:where(.dark, .dark *));
@@ -283,7 +287,7 @@ html.sand {
   --gg-border-med:   rgba(0, 0, 0, 0.13);
   --gg-border-strong:rgba(0, 0, 0, 0.20);
   --gg-text:         #211A0F;
-  --gg-text-sub:     #8A6D3F;
+  --gg-text-sub:     #6F5629;
   --gg-text-muted:   #746451;
   --gg-a1:           #D97706;
   --gg-a2:           #F59E0B;
