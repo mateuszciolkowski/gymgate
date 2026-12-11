@@ -3,9 +3,9 @@ import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/domain/chartScale";
-import { fmtListDate } from "@/domain/formatters";
+import { fmtListDate, plural } from "@/domain/formatters";
 import { recentPoints } from "@/domain/stats";
-import type { StrengthMetric } from "@/domain/strengthMetrics";
+import { exerciseInsights, type ExerciseInsights, type StrengthMetric } from "@/domain/strengthMetrics";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import { useExerciseHistory } from "./queries";
@@ -16,10 +16,27 @@ import { HIT_SLOP_Y } from "@/ui/touch";
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
   { key: "e1rm", button: "1RM", label: "Szac. 1RM w czasie" },
-  { key: "volume", button: "Objętość", label: "Objętość w czasie" },
 ];
 
-/** Exercise history (PWA StatsExerciseDetailScreen): five tiles, progress chart, last sessions. */
+const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
+const daysAgo = (d: number) => (d === 0 ? "dziś" : d === 1 ? "wczoraj" : `${d} dni temu`);
+
+/** Trend tiles (same labels and texts as the PWA's StatsExerciseDetailScreen). */
+function insightCards(i: ExerciseInsights) {
+  return [
+    { id: "change4w", label: "1RM · 4 tyg.", value: pct(i.e1rmChange4w) },
+    { id: "change12w", label: "1RM · 12 tyg.", value: pct(i.e1rmChange12w) },
+    {
+      id: "since-record",
+      label: "Od rekordu",
+      value: i.sessionsSinceRecord === null ? "—" : `${i.sessionsSinceRecord} ${plural(i.sessionsSinceRecord, "sesja", "sesje", "sesji")}`,
+    },
+    { id: "per-week", label: "Częstość", value: `${formatNumber(i.perWeek4w)}× / tydz.` },
+    { id: "last", label: "Ostatni raz", value: i.daysSinceLast === null ? "—" : daysAgo(i.daysSinceLast), wide: true },
+  ];
+}
+
+/** Exercise history (PWA StatsExerciseDetailScreen): five tiles, trend tiles, progress chart, last sessions. */
 export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -33,6 +50,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const [order, setOrder] = useState<"desc" | "asc">("desc");
   const recent = recentPoints(points, order);
   const shadow = toBoxShadow(theme.shadow);
+  const insights = useMemo(() => insightCards(exerciseInsights(series.e1rm, new Date())), [series]);
 
   const cards = [
     { label: "Maks. ciężar", value: `${formatNumber(stat?.maxWeight ?? 0)} kg`, hi: true },
@@ -88,6 +106,24 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             <Text style={[styles.cardValue, { color: card.hi ? c.a2 : c.text }, tabularNums]}>
               {card.value}
             </Text>
+          </View>
+        ))}
+      </View>
+
+      <Text style={[styles.overline, styles.sectionLabel, { color: c.textMuted }]}>Trend</Text>
+      <View style={styles.grid}>
+        {insights.map((card) => (
+          <View
+            key={card.id}
+            testID={`insight-${card.id}`}
+            style={[
+              styles.card,
+              card.wide && styles.cardWide,
+              { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
+            ]}
+          >
+            <Text style={[styles.cardLabel, { color: c.textMuted }]}>{card.label}</Text>
+            <Text style={[styles.cardValue, { color: c.text }, tabularNums]}>{card.value}</Text>
           </View>
         ))}
       </View>
@@ -193,6 +229,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   title: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 25 },
+  sectionLabel: { marginBottom: 8 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 16 },
   card: { width: "48.5%", flexGrow: 1, borderRadius: 16, borderWidth: 1, padding: 14 },
   cardLabel: {

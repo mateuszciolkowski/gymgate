@@ -1,0 +1,15 @@
+{
+  "description": "summaryCheer(totals): the praise line on top of the workout summary (#225). null when the workout has no sets; otherwise SUMMARY_CHEERS[(sets + reps) % 8], so a workout always shows the same line in both clients.",
+  "cases": [
+    { "name": "no sets, no praise", "totals": { "sets": 0, "reps": 0 }, "expected": null },
+    { "name": "index 0", "totals": { "sets": 1, "reps": 7 }, "expected": "Super robota!" },
+    { "name": "index 1", "totals": { "sets": 1, "reps": 0 }, "expected": "Mocny trening!" },
+    { "name": "index 2", "totals": { "sets": 2, "reps": 0 }, "expected": "Tak trzymaj!" },
+    { "name": "index 3", "totals": { "sets": 1, "reps": 2 }, "expected": "Świetna sesja!" },
+    { "name": "index 4", "totals": { "sets": 2, "reps": 2 }, "expected": "Robota zrobiona!" },
+    { "name": "index 5", "totals": { "sets": 3, "reps": 2 }, "expected": "Forma rośnie!" },
+    { "name": "index 6", "totals": { "sets": 3, "reps": 3 }, "expected": "Brawo, to był dobry trening!" },
+    { "name": "index 7", "totals": { "sets": 3, "reps": 4 }, "expected": "Kolejny krok do celu!" },
+    { "name": "wraps around", "totals": { "sets": 9, "reps": 90 }, "expected": "Świetna sesja!" }
+  ]
+}

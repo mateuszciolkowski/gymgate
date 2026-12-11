@@ -1,8 +1,9 @@
 import { memo } from "react";
 import { Modal, Button } from "@/components/ui";
-import type { WorkoutSummary } from "@/utils/workoutSummary";
+import { summaryCheer, type WorkoutSummary } from "@/utils/workoutSummary";
 import { fmtDuration } from "./formatters";
 import { formatNumber } from "@/utils/numberFormat";
+import { setsWord } from "@/utils/plural";
 
 interface WorkoutSummaryModalProps {
   summary: WorkoutSummary | null;
@@ -25,17 +26,25 @@ function Stat({ label, value, testId }: { label: string; value: string; testId: 
   );
 }
 
-/** Shown right after a workout is finished (#154): time, totals, exercises and trained muscle groups. */
+/** Shown right after a workout is finished (#154): praise (#225), time, reps and the exercises with their sets and volume. */
 export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, onClose }: WorkoutSummaryModalProps) {
   if (!summary) return null;
   const { totals } = summary;
+  const cheer = summaryCheer(totals);
   return (
     <Modal isOpen onClose={onClose} title="Trening zakończony" subtitle="Podsumowanie" maxWidth="md">
       <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto" data-testid="workout-summary">
+        {cheer && (
+          <p
+            className="font-barlow font-black text-[26px] leading-tight m-0"
+            style={{ color: "var(--gg-a1)" }}
+            data-testid="summary-cheer"
+          >
+            {cheer}
+          </p>
+        )}
         <div className="grid grid-cols-2 gap-2">
           <Stat testId="summary-duration" label="Czas" value={fmtDuration(summary.durationSeconds)} />
-          <Stat testId="summary-volume" label="Objętość" value={kg(totals.volume)} />
-          <Stat testId="summary-sets" label="Serie" value={String(totals.sets)} />
           <Stat testId="summary-reps" label="Powtórzenia" value={String(totals.reps)} />
         </div>
 
@@ -48,7 +57,7 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
               <li key={e.exerciseId} className="rounded-xl p-3" style={{ background: "var(--gg-surface2)" }}>
                 <div className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>{e.name}</div>
                 <div className="text-[12px]" style={{ color: "var(--gg-text-sub)" }}>
-                  {e.sets} serii · {kg(e.volume)}
+                  {e.sets} {setsWord(e.sets)} · {kg(e.volume)}
                   {e.bestWeight !== null && ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}`}
                 </div>
               </li>
@@ -56,24 +65,6 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
           </ul>
         </section>
 
-        {summary.muscleGroups.length > 0 && (
-          <section>
-            <h4 className="text-label font-bold uppercase tracking-wider m-0 mb-2" style={{ color: "var(--gg-text-muted)" }}>
-              Grupy mięśniowe
-            </h4>
-            <div className="flex flex-wrap gap-2">
-              {summary.muscleGroups.map((g) => (
-                <span
-                  key={g.value}
-                  className="px-2.5 py-1 rounded-lg text-[12px] font-semibold"
-                  style={{ background: "var(--gg-surface2)", color: "var(--gg-text)" }}
-                >
-                  {g.label} · {g.sets}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
 
         <Button variant="primary" size="md" fullWidth onClick={onClose}>
           Gotowe

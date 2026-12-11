@@ -19,8 +19,8 @@ import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
 import { parseProgressionSettings, suggestNextSet } from "./progression";
 import { swipeIntent, swipeShouldDelete } from "./swipeDelete";
-import { bestE1RM, estimate1RM, sessionSeries } from "./strengthMetrics";
-import { computeWorkoutSummary } from "./workoutSummary";
+import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
+import { computeWorkoutSummary, summaryCheer } from "./workoutSummary";
 import { weeklyStreak } from "./weeklyStreak";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, workoutDateIso } from "./workoutDates";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
@@ -99,11 +99,19 @@ describe("shared parity fixtures", () => {
     for (const c of fixture("workoutSummary").cases) expect([c.name, computeWorkoutSummary(c.items, c.durationSeconds)]).toEqual([c.name, c.expected]);
   });
 
+  it("summaryCheer", () => {
+    for (const c of fixture("summaryCheer").cases) expect([c.name, summaryCheer(c.totals)]).toEqual([c.name, c.expected]);
+  });
+
   it("previousSets", () => {
     const f = fixture("previousSets");
     const r = computePreviousSets(f.workouts, f.excludeWorkoutId);
     expect(Object.fromEntries(r.previousSetsByExerciseId)).toEqual(f.expected.previous);
     expect([...r.latestSetsByExerciseId.keys()].sort()).toEqual(f.expected.latestKeys);
+  });
+
+  it("exerciseInsights", () => {
+    for (const c of fixture("exerciseInsights").cases) expect([c.name, exerciseInsights(c.series, new Date(c.now))]).toEqual([c.name, c.expected]);
   });
 
   it("strengthMetrics", () => {

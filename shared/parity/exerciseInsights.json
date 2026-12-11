@@ -1,0 +1,41 @@
+{
+  "description": "exerciseInsights(e1rmSeries, now): the exercise stats trend tiles. Input is sessionSeries(..., 'e1rm'), oldest first. e1rmChange4w/12w: % change of the best e1RM so far against the best e1RM of sessions on or before now minus 4/12 weeks, 1 decimal; null without such a session. sessionsSinceRecord: sessions after the last one that beat every earlier session (null without sessions). perWeek4w: sessions in the last 28 days / 4, 1 decimal. daysSinceLast: whole days from the last session to now (null without sessions).",
+  "cases": [
+    {
+      "name": "no sessions",
+      "now": "2026-04-15T12:00:00.000Z",
+      "series": [],
+      "expected": { "e1rmChange4w": null, "e1rmChange12w": null, "sessionsSinceRecord": null, "perWeek4w": 0, "daysSinceLast": null }
+    },
+    {
+      "name": "one session three weeks ago",
+      "now": "2026-04-15T12:00:00.000Z",
+      "series": [{ "workoutId": "w1", "workoutDate": "2026-03-25T12:00:00.000Z", "value": 100 }],
+      "expected": { "e1rmChange4w": null, "e1rmChange12w": null, "sessionsSinceRecord": 0, "perWeek4w": 0.3, "daysSinceLast": 21 }
+    },
+    {
+      "name": "progress, a tie is not a record, one session since the record",
+      "now": "2026-04-15T12:00:00.000Z",
+      "series": [
+        { "workoutId": "w1", "workoutDate": "2026-01-01T12:00:00.000Z", "value": 116.7 },
+        { "workoutId": "w2", "workoutDate": "2026-02-01T12:00:00.000Z", "value": 122.5 },
+        { "workoutId": "w3", "workoutDate": "2026-03-20T12:00:00.000Z", "value": 122.5 },
+        { "workoutId": "w4", "workoutDate": "2026-04-01T12:00:00.000Z", "value": 126.7 },
+        { "workoutId": "w5", "workoutDate": "2026-04-10T12:00:00.000Z", "value": 116.7 }
+      ],
+      "expected": { "e1rmChange4w": 3.4, "e1rmChange12w": 8.6, "sessionsSinceRecord": 1, "perWeek4w": 0.8, "daysSinceLast": 5 }
+    },
+    {
+      "name": "stalled: no record for four sessions, no change in 4 weeks",
+      "now": "2026-04-15T12:00:00.000Z",
+      "series": [
+        { "workoutId": "w1", "workoutDate": "2026-03-01T12:00:00.000Z", "value": 120 },
+        { "workoutId": "w2", "workoutDate": "2026-03-20T12:00:00.000Z", "value": 110 },
+        { "workoutId": "w3", "workoutDate": "2026-03-27T12:00:00.000Z", "value": 115 },
+        { "workoutId": "w4", "workoutDate": "2026-04-03T12:00:00.000Z", "value": 118 },
+        { "workoutId": "w5", "workoutDate": "2026-04-15T08:00:00.000Z", "value": 120 }
+      ],
+      "expected": { "e1rmChange4w": 0, "e1rmChange12w": null, "sessionsSinceRecord": 4, "perWeek4w": 1, "daysSinceLast": 0 }
+    }
+  ]
+}
