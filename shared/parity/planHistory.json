@@ -1,0 +1,256 @@
+{
+ "cases": [
+  {
+   "name": "identical",
+   "prev": {
+    "version": 1,
+    "name": "Push",
+    "shortName": null,
+    "isPublic": false,
+    "exercises": [
+     {
+      "exerciseId": "a",
+      "name": "A"
+     },
+     {
+      "exerciseId": "b",
+      "name": "B"
+     }
+    ],
+    "createdAt": "2026-01-01T00:00:00.000Z"
+   },
+   "next": {
+    "version": 1,
+    "name": "Push",
+    "shortName": null,
+    "isPublic": false,
+    "exercises": [
+     {
+      "exerciseId": "a",
+      "name": "A"
+     },
+     {
+      "exerciseId": "b",
+      "name": "B"
+     }
+    ],
+    "createdAt": "2026-01-01T00:00:00.000Z"
+   },
+   "expected": []
+  },
+  {
+   "name": "added and removed",
+   "prev": {
+    "version": 1,
+    "name": "Push",
+    "shortName": null,
+    "isPublic": false,
+    "exercises": [
+     {
+      "exerciseId": "a",
+      "name": "A"
+     },
+     {
+      "exerciseId": "b",
+      "name": "B"
+     },
+     {
+      "exerciseId": "c",
+      "name": "C"
+     }
+    ],
+    "createdAt": "2026-01-01T00:00:00.000Z"
+   },
+   "next": {
+    "version": 1,
+    "name": "Push",
+    "shortName": null,
+    "isPublic": false,
+    "exercises": [
+     {
+      "exerciseId": "x",
+      "name": "X"
+     },
+     {
+      "exerciseId": "a",
+      "name": "A"
+     },
+     {
+      "exerciseId": "c",
+      "name": "C"
+     }
+    ],
+    "createdAt": "2026-01-01T00:00:00.000Z"
+   },
+   "expected": [
+    {
+     "type": "added",
+     "name": "X"
+    },
+    {
+     "type": "removed",
+     "name": "B"
+    }
+   ]
+  },
+  {
+   "name": "drag to top",
+   "prev": {
+    "version": 1,
+    "name": "Push",
+    "shortName": null,
+    "isPublic": false,
+    "exercises": [
+     {
+      "exerciseId": "a",
+      "name": "A"
+     },
+     {
+      "exerciseId": "b",
+      "name": "B"
+     },
+     {
+      "exerciseId": "c",
+      "name": "C"
+     },
+     {
+      "exerciseId": "d",
+      "name": "D"
+     }
+    ],
+    "createdAt": "2026-01-01T00:00:00.000Z"
+   },
+   "next": {
+    "version": 1,
+    "name": "Push",
+    "shortName": null,
+    "isPublic": false,
+    "exercises": [
+     {
+      "exerciseId": "d",
+      "name": "D"
+     },
+     {
+      "exerciseId": "a",
+      "name": "A"
+     },
+     {
+      "exerciseId": "b",
+      "name": "B"
+     },
+     {
+      "exerciseId": "c",
+      "name": "C"
+     }
+    ],
+    "createdAt": "2026-01-01T00:00:00.000Z"
+   },
+   "expected": [
+    {
+     "type": "moved",
+     "name": "D",
+     "from": 4,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "name": "name, short name, visibility",
+   "prev": {
+    "version": 1,
+    "name": "Push",
+    "shortName": null,
+    "isPublic": false,
+    "exercises": [
+     {
+      "exerciseId": "a",
+      "name": "A"
+     }
+    ],
+    "createdAt": "2026-01-01T00:00:00.000Z"
+   },
+   "next": {
+    "version": 1,
+    "name": "Push B",
+    "shortName": "PB",
+    "isPublic": true,
+    "exercises": [
+     {
+      "exerciseId": "a",
+      "name": "A"
+     }
+    ],
+    "createdAt": "2026-01-01T00:00:00.000Z"
+   },
+   "expected": [
+    {
+     "type": "name",
+     "from": "Push",
+     "to": "Push B"
+    },
+    {
+     "type": "shortName",
+     "from": null,
+     "to": "PB"
+    },
+    {
+     "type": "public",
+     "to": true
+    }
+   ]
+  },
+  {
+   "name": "swap two",
+   "prev": {
+    "version": 1,
+    "name": "Push",
+    "shortName": null,
+    "isPublic": false,
+    "exercises": [
+     {
+      "exerciseId": "a",
+      "name": "A"
+     },
+     {
+      "exerciseId": "b",
+      "name": "B"
+     },
+     {
+      "exerciseId": "c",
+      "name": "C"
+     }
+    ],
+    "createdAt": "2026-01-01T00:00:00.000Z"
+   },
+   "next": {
+    "version": 1,
+    "name": "Push",
+    "shortName": null,
+    "isPublic": false,
+    "exercises": [
+     {
+      "exerciseId": "a",
+      "name": "A"
+     },
+     {
+      "exerciseId": "c",
+      "name": "C"
+     },
+     {
+      "exerciseId": "b",
+      "name": "B"
+     }
+    ],
+    "createdAt": "2026-01-01T00:00:00.000Z"
+   },
+   "expected": [
+    {
+     "type": "moved",
+     "name": "B",
+     "from": 2,
+     "to": 3
+    }
+   ]
+  }
+ ]
+}

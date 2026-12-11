@@ -1,0 +1,85 @@
+{
+ "plan": {
+  "items": [
+   {
+    "exerciseId": "c",
+    "orderInPlan": 3
+   },
+   {
+    "exerciseId": "a",
+    "orderInPlan": 1
+   },
+   {
+    "exerciseId": "b",
+    "orderInPlan": 2
+   },
+   {
+    "exerciseId": "d",
+    "orderInPlan": 4
+   }
+  ]
+ },
+ "cases": [
+  {
+   "added": [],
+   "skipped": [],
+   "expectedNext": "a",
+   "expectedRemaining": 4
+  },
+  {
+   "added": [
+    "a"
+   ],
+   "skipped": [
+    "b"
+   ],
+   "expectedNext": "c",
+   "expectedRemaining": 2
+  },
+  {
+   "added": [
+    "a",
+    "d"
+   ],
+   "skipped": [],
+   "expectedNext": "b",
+   "expectedRemaining": 2
+  },
+  {
+   "added": [
+    "a",
+    "b",
+    "c"
+   ],
+   "skipped": [
+    "d"
+   ],
+   "expectedNext": null,
+   "expectedRemaining": 0
+  },
+  {
+   "added": [
+    "a",
+    "b"
+   ],
+   "skipped": [
+    "a",
+    "c"
+   ],
+   "expectedNext": "d",
+   "expectedRemaining": 1
+  },
+  {
+   "added": [
+    "x"
+   ],
+   "skipped": [],
+   "expectedNext": "a",
+   "expectedRemaining": 4
+  }
+ ],
+ "noPlan": {
+  "expectedNext": null,
+  "expectedRemaining": 0
+ }
+}
