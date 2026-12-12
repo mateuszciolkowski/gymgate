@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { completedStatsKey, getActiveWorkout, getPlan, getStatsOverview, statsMapForKey, getWorkout, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
+import { completedStatsKey, getActiveWorkout, getPlan, getStatsOverview, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { computePreviousSets } from "@/domain/previousSets";
 import { computeWorkoutElapsed } from "@/domain/workoutTimer";
@@ -8,9 +8,12 @@ import { useDb, useDbQuery } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { initialPullDone } from "@/sync";
 
-/** Trainings tab: every workout (newest first) plus the activity-bar numbers. */
+/** Trainings tab: every workout (newest first), the activity-bar numbers and the built-in plans for the empty list (#209). */
 export function useTrainings(active = true) {
-  const read = useCallback((db: Db) => ({ workouts: listWorkouts(db), overview: getStatsOverview(db) }), []);
+  const read = useCallback(
+    (db: Db) => ({ workouts: listWorkouts(db), overview: getStatsOverview(db), builtinPlans: listPlans(db, "builtin", "") }),
+    [],
+  );
   return useDbQuery(read, active);
 }
 

@@ -1,0 +1,15 @@
+{
+  "description": "starterPlan(plans, who): the built-in plan offered on an empty trainings list (#209). who = men | women picks the public plan without a creator whose name starts with 'FBW Mężczyzna - Trening A' / 'FBW Kobieta - Trening A'; with several (versions), the last by name; null when none.",
+  "plans": [
+    { "id": "own", "name": "FBW Mężczyzna - Trening A - moja", "isPublic": false, "creatorUserId": "u1" },
+    { "id": "m-a-v1", "name": "FBW Mężczyzna - Trening A - v1", "isPublic": true, "creatorUserId": null },
+    { "id": "m-a-v2", "name": "FBW Mężczyzna - Trening A - v2", "isPublic": true, "creatorUserId": null },
+    { "id": "m-b", "name": "FBW Mężczyzna - Trening B - v1", "isPublic": true, "creatorUserId": null },
+    { "id": "w-a", "name": "FBW Kobieta - Trening A - v1", "isPublic": true, "creatorUserId": null }
+  ],
+  "cases": [
+    { "name": "men: newest built-in version, not the user's copy", "who": "men", "expected": "m-a-v2" },
+    { "name": "women", "who": "women", "expected": "w-a" },
+    { "name": "no plans", "who": "men", "plans": [], "expected": null }
+  ]
+}

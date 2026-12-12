@@ -3,7 +3,9 @@ import { memo, useMemo, useState } from "react";
 import { EmptyState } from "@/components/ui";
 import { useData } from "@/contexts/data";
 import { WorkoutFormModal } from "./WorkoutFormModal";
-import type { Workout } from "@/types";
+import { StarterPlanCard } from "./StarterPlanCard";
+import { startWorkoutFromPlan } from "@/features/plans";
+import type { Workout, WorkoutPlan } from "@/types";
 
 interface TrainingsScreenProps {
   onSelectWorkout: (workoutId: string) => void;
@@ -104,7 +106,7 @@ const WorkoutCard = memo(function WorkoutCard({
 export const TrainingsScreen = memo(function TrainingsScreen({
   onSelectWorkout,
 }: TrainingsScreenProps) {
-  const { workouts, isLoading: loading, createWorkout, statsOverview } = useData();
+  const { workouts, plans, isLoading: loading, createWorkout, statsOverview } = useData();
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
 
@@ -118,6 +120,15 @@ export const TrainingsScreen = memo(function TrainingsScreen({
       const newWorkout = await createWorkout(data);
       setIsFormModalOpen(false);
       onSelectWorkout(newWorkout.id);
+    } catch {
+      showToast("Błąd tworzenia treningu");
+    }
+  };
+
+  // Built-in plan from the empty list (#209): same rule as a plan card, a workout in progress is opened instead.
+  const handleStartPlan = async (plan: WorkoutPlan) => {
+    try {
+      onSelectWorkout(await startWorkoutFromPlan(plan, { activeWorkout: workouts.find((w) => w.status === "DRAFT") ?? null, createWorkout }));
     } catch {
       showToast("Błąd tworzenia treningu");
     }
@@ -297,6 +308,12 @@ export const TrainingsScreen = memo(function TrainingsScreen({
           )}
         </div>
 
+        {workouts.length === 0 && (
+          <div className="mb-3">
+            <StarterPlanCard plans={plans} onStart={(p) => void handleStartPlan(p)} onEmptyWorkout={() => setIsFormModalOpen(true)} />
+          </div>
+        )}
+
         {completedWorkouts.length === 0 ? (
           <div
             className="rounded-2xl p-8 text-center"
@@ -304,7 +321,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
           >
             <EmptyState
               title="Brak ukończonych treningów"
-              description="Rozpocznij swój pierwszy trening, klikając przycisk powyżej."
+              description="Rozpocznij swój pierwszy trening przyciskiem „Nowy trening” na dole."
               icon={
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
                   <path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12"/>

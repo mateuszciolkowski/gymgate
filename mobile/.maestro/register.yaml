@@ -76,6 +76,8 @@ appId: com.gymgate.app
 - extendedWaitUntil:
     visible: "Brak ukończonych treningów"
     timeout: 30000
+- assertVisible:
+    id: "starter-plan"
 - tapOn:
     id: "top-menu"
 - tapOn:
