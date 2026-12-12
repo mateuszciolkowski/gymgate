@@ -67,13 +67,20 @@ describe("session", () => {
     expect(calls.filter((c) => c.url === "/api/feedback").at(-1)!.body).toEqual(input);
   });
 
-  it("does not queue a report the server answered: the error goes to the form (#144)", async () => {
+  it("does not queue a report the server refused (500): the error goes to the form (#144)", async () => {
+    const { session, dbs } = setup((url) => (url.endsWith("/login") ? json(200, auth("u1")) : json(500, { success: false, error: "Błąd serwera" })));
+    await session.login("a", "b");
+    await expect(session.sendFeedback({ type: "BUG", message: "Psuje się", context: { client: "app" } })).rejects.toBeInstanceOf(HttpError);
+    expect(dbs.get("u1")!.select().from(feedbackQueue).all()).toHaveLength(0);
+  });
+
+  it("queues a report refused by the rate limit: \"limited\" (#157)", async () => {
     const { session, dbs } = setup((url) =>
       url.endsWith("/login") ? json(200, auth("u1")) : json(429, { success: false, error: "Zbyt wiele zgłoszeń. Spróbuj ponownie później." }),
     );
     await session.login("a", "b");
-    await expect(session.sendFeedback({ type: "BUG", message: "Za dużo", context: { client: "app" } })).rejects.toBeInstanceOf(HttpError);
-    expect(dbs.get("u1")!.select().from(feedbackQueue).all()).toHaveLength(0);
+    expect(await session.sendFeedback({ type: "BUG", message: "Za dużo", context: { client: "app" } })).toBe("limited");
+    expect(dbs.get("u1")!.select().from(feedbackQueue).all()).toHaveLength(1);
   });
 
   it("login stores tokens, opens the account database and keeps one stable deviceId", async () => {

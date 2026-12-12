@@ -4,7 +4,7 @@ import { HttpError, ReauthRequiredError } from "../api/errors";
 import { getProfile, saveProfile } from "../db/repositories/profile";
 import type { Db } from "../db/types";
 import { pendingCount } from "../sync/outbox";
-import { flushFeedback as flushQueuedFeedback, queueFeedback, shouldQueueFeedback, type FeedbackPayload } from "./feedbackQueue";
+import { flushFeedback as flushQueuedFeedback, isFeedbackRateLimited, queueFeedback, shouldQueueFeedback, type FeedbackPayload } from "./feedbackQueue";
 
 /** Platform storage (Keychain/Keystore in the app, a Map in tests). `secureStore` matches. */
 export interface KeyValueStore {
@@ -300,16 +300,18 @@ export function createSession(opts: SessionOptions) {
     },
     /**
      * POST /api/feedback, the server files it as a GitHub issue. Without a connection (or while a new login is needed)
-     * the report is kept in `feedback_queue` and sent after the next successful sync (#144): "queued".
+     * the report is kept in `feedback_queue` and sent after the next successful sync (#144): "queued". Refused by the
+     * rate limit (429) it is kept the same way: "limited" (#157).
      */
-    async sendFeedback(input: FeedbackPayload): Promise<"sent" | "queued"> {
+    async sendFeedback(input: FeedbackPayload): Promise<"sent" | "queued" | "limited"> {
       try {
         await request("/api/feedback", { method: "POST", body: input });
         return "sent";
       } catch (error) {
-        if (!db || !shouldQueueFeedback(error)) throw error;
+        const limited = isFeedbackRateLimited(error);
+        if (!db || (!shouldQueueFeedback(error) && !limited)) throw error;
         queueFeedback(db, input, opts.newId(), new Date().toISOString());
-        return "queued";
+        return limited ? "limited" : "queued";
       }
     },
     /** Sends the reports queued offline; called after a successful sync. */

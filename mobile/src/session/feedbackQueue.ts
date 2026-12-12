@@ -22,6 +22,9 @@ export function shouldQueueFeedback(error: unknown): boolean {
   return error instanceof NetworkError || error instanceof TimeoutError || error instanceof ReauthRequiredError;
 }
 
+/** The server's rate limit refused the report (#157): it is queued too, and the form says so. */
+export const isFeedbackRateLimited = (error: unknown): boolean => error instanceof HttpError && error.status === 429;
+
 /** A queued report stays for the next run unless the server refused it for good. */
 const keepQueued = (error: unknown): boolean => isTransient(error) || error instanceof ReauthRequiredError;
 

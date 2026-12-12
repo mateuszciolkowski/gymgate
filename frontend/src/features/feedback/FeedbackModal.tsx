@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal } from "@/components/ui";
-import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, QUEUED_FEEDBACK, sendFeedback, type FeedbackType } from "./feedbackApi";
+import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, LIMITED_FEEDBACK, QUEUED_FEEDBACK, sendFeedback, type FeedbackType } from "./feedbackApi";
 
 interface FeedbackModalProps {
   isOpen: boolean;
@@ -18,7 +18,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState<"sent" | "queued" | null>(null);
+  const [sent, setSent] = useState<"sent" | "queued" | "limited" | null>(null);
 
   const close = () => {
     if (sent) {
@@ -52,7 +52,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
       {sent ? (
         <div className="flex flex-col gap-4">
           <p className="text-[14px]" style={{ color: "var(--gg-text)" }}>
-            {sent === "queued" ? QUEUED_FEEDBACK : "Dziękujemy! Zgłoszenie zostało wysłane."}
+            {sent === "queued" ? QUEUED_FEEDBACK : sent === "limited" ? LIMITED_FEEDBACK : "Dziękujemy! Zgłoszenie zostało wysłane."}
           </p>
           <Button type="button" variant="secondary" onClick={close} fullWidth>
             Zamknij

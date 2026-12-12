@@ -1526,7 +1526,7 @@ paths:
       description: |
         Tworzy issue w publicznym repozytorium projektu z etykietami `feedback` oraz `bug` / `enhancement` /
         `question` (wg typu). Issue zawiera treść, kontekst i anonimowy skrót ID użytkownika, bez e-maila
-        i imienia. 5 zgłoszeń na godzinę na użytkownika.
+        i imienia. 20 zgłoszeń na godzinę na użytkownika (#157); zgłoszenie odrzucone limitem klienty kolejkują i wysyłają później.
       requestBody:
         required: true
         content:

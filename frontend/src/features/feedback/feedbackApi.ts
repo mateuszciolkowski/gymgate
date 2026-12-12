@@ -16,6 +16,8 @@ const PWA_VERSION = "1.0.0";
 /** IndexedDB metadata key of the reports waiting for a connection (#144); wiped with the cache of another account. */
 export const FEEDBACK_QUEUE_KEY = "pendingFeedback";
 export const QUEUED_FEEDBACK = "Brak połączenia. Zgłoszenie zostało zapisane i wyślemy je automatycznie, gdy wrócisz online.";
+/** Shown when the server's rate limit refused the report (#157): it is queued like an offline one. */
+export const LIMITED_FEEDBACK = "Wysłano dużo zgłoszeń w krótkim czasie. To zgłoszenie zostało zapisane i wyślemy je automatycznie później.";
 const FEEDBACK_URL = `${API_BASE}/api/feedback`;
 
 interface FeedbackBody {
@@ -35,9 +37,10 @@ const readQueue = async (): Promise<QueuedFeedback[]> => (await localStore.getMe
 
 /**
  * POST /api/feedback (backend/src/modules/feedback/API.md). With no connection the report is kept in IndexedDB and
- * sent when the browser is back online (#144): resolves "queued". A server error throws an Error ready to show.
+ * sent when the browser is back online (#144): resolves "queued". Refused by the rate limit (429) it is kept the same
+ * way and resolves "limited" (#157). Any other server error throws an Error ready to show.
  */
-export async function sendFeedback(type: FeedbackType, message: string, screen: string): Promise<"sent" | "queued"> {
+export async function sendFeedback(type: FeedbackType, message: string, screen: string): Promise<"sent" | "queued" | "limited"> {
   const body: FeedbackBody = {
     type,
     message,
@@ -48,11 +51,12 @@ export async function sendFeedback(type: FeedbackType, message: string, screen: 
     await apiRequest(FEEDBACK_URL, "POST", body);
     return "sent";
   } catch (error) {
-    if (!(error instanceof OfflineError)) throw error;
+    const limited = error instanceof ApiResponseError && error.status === 429;
+    if (!(error instanceof OfflineError) && !limited) throw error;
     const queue = await readQueue();
     queue.push({ id: crypto.randomUUID(), body, createdAt: new Date().toISOString(), attempts: 0 });
     await localStore.setMetadata(FEEDBACK_QUEUE_KEY, queue);
-    return "queued";
+    return limited ? "limited" : "queued";
   }
 }
 
