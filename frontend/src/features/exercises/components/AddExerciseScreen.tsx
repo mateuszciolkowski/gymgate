@@ -2,8 +2,8 @@ import { memo, useState } from 'react'
 import { MUSCLE_GROUPS } from "@/constants"
 import { useAuth } from "@/contexts/AuthContext"
 import { Switch, Button, FormField } from "@/components/ui"
-import { resolvePrimary } from "@/utils/primaryMuscles"
-import { PrimaryToggle, PRIMARY_HINT } from "./PrimaryToggle"
+import { PRIMARY_HINT, resolvePrimary } from "@/utils/primaryMuscles"
+import { PrimaryToggle } from "./PrimaryToggle"
 
 interface AddExerciseScreenProps {
   isAdmin?: boolean;

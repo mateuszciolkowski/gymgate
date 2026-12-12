@@ -23,5 +23,3 @@ export function PrimaryToggle({ on, disabled, onToggle }: PrimaryToggleProps) {
     </button>
   );
 }
-
-export const PRIMARY_HINT = "Zaznacz partie wiodące; pozostałe liczą się jako poboczne (pół serii).";

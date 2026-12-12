@@ -8,3 +8,6 @@ export function resolvePrimary(groups: readonly string[], requested?: readonly s
 export function primaryMuscles(exercise: { muscleGroups: readonly string[]; primaryMuscleGroups?: readonly string[] | null }): string[] {
   return resolvePrimary(exercise.muscleGroups, exercise.primaryMuscleGroups ?? undefined);
 }
+
+/** Help line under the muscle groups in the exercise forms. */
+export const PRIMARY_HINT = "Zaznacz partie wiodące; pozostałe liczą się jako poboczne (pół serii).";

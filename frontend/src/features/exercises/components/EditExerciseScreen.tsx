@@ -2,8 +2,8 @@ import { memo, useState } from 'react'
 import type { Exercise } from "@/types"
 import { MUSCLE_GROUPS } from "@/constants"
 import { Button, FormField } from "@/components/ui"
-import { primaryMuscles, resolvePrimary } from "@/utils/primaryMuscles"
-import { PrimaryToggle, PRIMARY_HINT } from "./PrimaryToggle"
+import { PRIMARY_HINT, primaryMuscles, resolvePrimary } from "@/utils/primaryMuscles"
+import { PrimaryToggle } from "./PrimaryToggle"
 
 interface EditExerciseScreenProps {
   exercise: Exercise
