@@ -21,7 +21,7 @@ import { computePreviousSets } from "./previousSets";
 import { parseProgressionSettings, suggestNextSet } from "./progression";
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
-import { computeWorkoutSummary, summaryCheer } from "./workoutSummary";
+import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { parseWeeklyGoal, streakHint, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, stepSetValue } from "./setStep";
 import { syncStatus } from "./syncStatus";
@@ -110,6 +110,10 @@ describe("shared parity fixtures", () => {
 
   it("summaryCheer", () => {
     for (const c of fixture("summaryCheer").cases) expect([c.name, summaryCheer(c.totals)]).toEqual([c.name, c.expected]);
+  });
+
+  it("summaryRecords", () => {
+    for (const c of fixture("summaryRecords").cases) expect([c.name, summaryRecords(c.exercises, c.workouts, c.excludeWorkoutId)]).toEqual([c.name, c.expected]);
   });
 
   it("previousSets", () => {

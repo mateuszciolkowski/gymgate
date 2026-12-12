@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { computeWorkoutSummary } from "@/domain/workoutSummary";
+import { computeWorkoutSummary, summaryRecords } from "@/domain/workoutSummary";
 import { renderThemed } from "@/ui/testUtils";
 import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
 
@@ -45,5 +45,18 @@ describe("WorkoutSummaryModal", () => {
     await view.unmount();
     await renderThemed(<WorkoutSummaryModal summary={computeWorkoutSummary([], 60)} onClose={jest.fn()} />);
     expect(screen.queryByTestId("summary-cheer")).toBeNull();
+  });
+
+  it("marks a record and the volume change vs last time (#203)", async () => {
+    const last = [{ id: "w0", status: "COMPLETED", workoutDate: "2026-03-01T10:00:00.000Z", items: [{ exerciseId: "e1", sets: [{ weight: "80", repetitions: 8 }] }] }];
+    await renderThemed(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, last, "now") }} onClose={jest.fn()} />);
+    expect(screen.getByTestId("summary-record-e1")).toHaveTextContent("Rekord");
+    expect(screen.getByTestId("summary-change-e1")).toHaveTextContent("+14% objętości vs ostatnio");
+  });
+
+  it("shows neither without history", async () => {
+    await renderThemed(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, [], "now") }} onClose={jest.fn()} />);
+    expect(screen.queryByTestId("summary-record-e1")).toBeNull();
+    expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });
 });

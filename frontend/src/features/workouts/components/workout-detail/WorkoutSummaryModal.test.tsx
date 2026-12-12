@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
-import { computeWorkoutSummary } from "@/utils/workoutSummary";
+import { computeWorkoutSummary, summaryRecords } from "@/utils/workoutSummary";
 
 const summary = computeWorkoutSummary(
   [
@@ -46,5 +46,18 @@ describe("WorkoutSummaryModal", () => {
     unmount();
     render(<WorkoutSummaryModal summary={computeWorkoutSummary([], 60)} onClose={vi.fn()} />);
     expect(screen.queryByTestId("summary-cheer")).toBeNull();
+  });
+
+  it("marks a record and the volume change vs last time (#203)", () => {
+    const last = [{ id: "w0", status: "COMPLETED", workoutDate: "2026-03-01T10:00:00.000Z", items: [{ exerciseId: "e1", sets: [{ weight: "80", repetitions: 8 }] }] }];
+    render(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, last, "now") }} onClose={vi.fn()} />);
+    expect(screen.getByTestId("summary-record-e1").textContent).toBe("Rekord");
+    expect(screen.getByTestId("summary-change-e1").textContent).toBe("+14% objętości vs ostatnio");
+  });
+
+  it("shows neither without history", () => {
+    render(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, [], "now") }} onClose={vi.fn()} />);
+    expect(screen.queryByTestId("summary-record-e1")).toBeNull();
+    expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });
 });

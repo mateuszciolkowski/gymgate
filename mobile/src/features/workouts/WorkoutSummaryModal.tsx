@@ -45,15 +45,30 @@ export function WorkoutSummaryModal({ summary, onClose }: Props) {
 
         <Text style={heading}>Ćwiczenia ({totals.exercises})</Text>
         <View style={styles.list}>
-          {summary.exercises.map((e) => (
+          {summary.exercises.map((e) => {
+            const cmp = summary.comparisons?.[e.exerciseId];
+            return (
             <View key={e.exerciseId} style={[styles.row, { backgroundColor: c.surface2 }]}>
-              <Text style={[styles.name, { color: c.text }]}>{e.name}</Text>
+              <View style={styles.nameRow}>
+                <Text style={[styles.name, { color: c.text }]}>{e.name}</Text>
+                {cmp?.record ? (
+                  <Text testID={`summary-record-${e.exerciseId}`} style={[styles.badge, { color: c.a1, backgroundColor: c.surface3 }]}>
+                    Rekord
+                  </Text>
+                ) : null}
+              </View>
               <Text style={[styles.meta, { color: c.textSub }]}>
                 {`${e.sets} ${setsWord(e.sets)} · ${kg(e.volume)}`}
                 {e.bestWeight !== null ? ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}` : ""}
               </Text>
+              {cmp?.change != null ? (
+                <Text testID={`summary-change-${e.exerciseId}`} style={[styles.meta, { color: cmp.change > 0 ? c.a1 : c.textMuted }]}>
+                  {`${cmp.change > 0 ? "+" : ""}${cmp.change}% objętości vs ostatnio`}
+                </Text>
+              ) : null}
             </View>
-          ))}
+            );
+          })}
         </View>
 
       </ScrollView>
@@ -74,6 +89,8 @@ const styles = StyleSheet.create({
   heading: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, letterSpacing: 0.55, textTransform: "uppercase", marginTop: 6 },
   list: { gap: 8 },
   row: { borderRadius: 12, padding: 12 },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   name: { fontFamily: fonts.dmSans[600], fontSize: 14 },
+  badge: { fontFamily: fonts.dmSans[700], fontSize: 11, textTransform: "uppercase", letterSpacing: 0.5, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, overflow: "hidden" },
   meta: { fontFamily: fonts.dmSans[400], fontSize: 12, marginTop: 2 },
 });
