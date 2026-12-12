@@ -37,7 +37,7 @@ describe("touch targets (#168)", () => {
   it("bottom bar tabs are 44x44 boxes; the menu button left the bar for the top strip (#141)", () => {
     render(<BottomNavigation activeTab="trainings" onTabChange={vi.fn()} onAddWorkout={vi.fn()} />);
     expect(screen.queryByLabelText("Otwórz menu")).toBeNull();
-    for (const name of ["Treningi", "Ćwiczenia", "Statystyki"]) {
+    for (const name of ["Treningi", "Ćwiczenia", "Plany", "Statystyki"]) {
       const cls = screen.getByLabelText(name).className;
       expect(cls).toContain("w-11");
       expect(cls).toContain("h-11");

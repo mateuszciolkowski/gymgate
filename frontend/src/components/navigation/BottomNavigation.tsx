@@ -35,6 +35,18 @@ const navTabs: { id: TabType; label: string; icon: (active: boolean) => ReactEle
     ),
   },
   {
+    id: "plans",
+    label: "Plany",
+    icon: (active) => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.3 : 1.8} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+        <rect x="9" y="3" width="6" height="4" rx="1"/>
+        <line x1="9" y1="12" x2="15" y2="12"/>
+        <line x1="9" y1="16" x2="13" y2="16"/>
+      </svg>
+    ),
+  },
+  {
     id: "stats",
     label: "Statystyki",
     icon: (active) => (
@@ -97,7 +109,7 @@ function WorkoutTimerPill({
         {formatElapsed(elapsed)}
       </span>
       <div
-        className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-white"
+        className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-white max-[379px]:hidden"
         style={{ background: "var(--gg-btn-bg)" }}
       >
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -175,7 +187,8 @@ export const BottomNavigation = memo(function BottomNavigation({
             }}
             aria-label="Nowy trening"
           >
-            <span className="font-barlow font-bold text-[14px] whitespace-nowrap">
+            {/* Four tabs leave no room for the label on narrow phones (#238); the aria-label stays. */}
+            <span className="font-barlow font-bold text-[14px] whitespace-nowrap max-[399px]:hidden">
               Nowy trening
             </span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
