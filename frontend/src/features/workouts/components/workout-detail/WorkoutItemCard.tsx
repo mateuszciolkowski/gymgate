@@ -1,5 +1,5 @@
 import { useState, useEffect, memo } from "react";
-import type { ExerciseStats, WorkoutItem } from "@/types";
+import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { MUSCLE_GROUPS } from "@/constants";
 import { SetRowEditable } from "./SetRowEditable";
 import { DraftSetRow } from "./DraftSetRow";
@@ -25,7 +25,8 @@ interface WorkoutItemCardProps {
   lastSetsSummary?: string;
   lastExerciseNote?: string;
   previousSets?: PreviousSetData[];
-  onToggleExpand: (itemId: string) => void;
+  /** Receives `clientKey(item)`, which survives the temp-to-server id swap. */
+  onToggleExpand: (key: string) => void;
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
   onDeleteSet: (itemId: string, setId: string) => void;
   onAddSet: (itemId: string, data: { weight: number; repetitions: number; setNumber: number }) => void;
@@ -105,8 +106,8 @@ export const WorkoutItemCard = memo(
         <div
           role="button"
           tabIndex={0}
-          onClick={() => onToggleExpand(item.id)}
-          onKeyDown={(e) => e.key === "Enter" && onToggleExpand(item.id)}
+          onClick={() => onToggleExpand(clientKey(item))}
+          onKeyDown={(e) => e.key === "Enter" && onToggleExpand(clientKey(item))}
           className="w-full text-left cursor-pointer transition-colors p-4 flex justify-between items-start"
         >
           <div className="flex-1 min-w-0 pr-2">
@@ -223,7 +224,7 @@ export const WorkoutItemCard = memo(
                 {item.sets.map((set) => {
                   return canEdit ? (
                     <SetRowEditable
-                      key={set.id}
+                      key={clientKey(set)}
                       set={set}
                       itemId={item.id}
                       onSave={onUpdateSet}
@@ -231,7 +232,7 @@ export const WorkoutItemCard = memo(
                     />
                   ) : (
                     <div
-                      key={set.id}
+                      key={clientKey(set)}
                       className="flex items-center gap-2 rounded-xl px-3 py-2.5"
                       style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
                     >

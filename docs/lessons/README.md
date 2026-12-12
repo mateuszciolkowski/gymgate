@@ -6,6 +6,7 @@ One file per mistake worth not repeating: `YYYY-MM-DD-kebab-title.md`, started f
 
 | date | title |
 |------|-------|
+| 2026-12-12 | [PWA UI state keyed by a temp id is lost when sync swaps the id](2026-12-12-pwa-ui-state-keyed-by-temp-id.md) |
 
 ---
 
@@ -19,3 +20,4 @@ Jeden plik na błąd, którego nie warto powtarzać: `YYYY-MM-DD-kebab-title.md`
 
 | data | tytuł |
 |------|-------|
+| 2026-12-12 | [Stan UI w PWA trzymany po tymczasowym id ginie, gdy synchronizacja podmienia id](2026-12-12-pwa-ui-state-keyed-by-temp-id.md) |

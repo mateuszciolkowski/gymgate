@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import type { ExerciseStats, WorkoutItem } from "@/types";
+import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
 type CardProps = ComponentProps<typeof WorkoutItemCard>;
@@ -59,7 +59,7 @@ export function WorkoutExerciseList({
       ) : (
         items.map((item, index) => (
           <WorkoutItemCard
-            key={item.id}
+            key={clientKey(item)}
             item={
               pendingSetDelete?.itemId === item.id
                 ? { ...item, sets: item.sets.filter((s) => s.id !== pendingSetDelete.setId) }
@@ -68,7 +68,7 @@ export function WorkoutExerciseList({
             exerciseNumber={index + 1}
             isCompleted={isCompleted}
             isEditMode={isCompleted && isEditMode}
-            isExpanded={expandedItemId === item.id}
+            isExpanded={expandedItemId === clientKey(item)}
             stats={allStats.find((s) => s.exerciseId === item.exerciseId)}
             lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
             lastExerciseNote={item.previousNote ?? undefined}
