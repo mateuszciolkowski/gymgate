@@ -5,16 +5,17 @@ import { planCompletion } from "@/utils/completionPlan";
 /** How long "Cofnij" stays available after a swipe-delete. */
 export const UNDO_DELAY_MS = 5000;
 
+/** A set, or the whole exercise when `setId` is null (swipe on the card, ADR 014), waiting for its undo window. */
 export interface PendingSetDelete {
   itemId: string;
-  setId: string;
+  setId: string | null;
 }
 
 /**
  * Deferred set delete with undo (#146): `request` hides the set at once and starts the timer; `commit` (the real
  * delete) runs when the timer ends, when another delete replaces it or when the screen goes away. `undo` writes nothing.
  */
-export function useUndoableSetDelete(commit: (itemId: string, setId: string) => void, delayMs = UNDO_DELAY_MS) {
+export function useUndoableSetDelete(commit: (itemId: string, setId: string | null) => void, delayMs = UNDO_DELAY_MS) {
   const [pending, setPending] = useState<PendingSetDelete | null>(null);
   const pendingRef = useRef<PendingSetDelete | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -32,7 +33,7 @@ export function useUndoableSetDelete(commit: (itemId: string, setId: string) => 
   }, []);
 
   const request = useCallback(
-    (itemId: string, setId: string) => {
+    (itemId: string, setId: string | null) => {
       flush();
       const p = { itemId, setId };
       pendingRef.current = p;
@@ -62,11 +63,14 @@ export function useUndoableSetDelete(commit: (itemId: string, setId: string) => 
   return { pending, request, undo, flush };
 }
 
-/** The items as the user sees them: the set whose delete is still in the undo window is already gone. */
+/** The items as the user sees them: the set or exercise whose delete is still in the undo window is already gone. */
 export function withoutPendingSet(items: WorkoutItem[], pending: PendingSetDelete | null): WorkoutItem[] {
   if (!pending) return items;
+  // The pending ids may be temp ids that sync has swapped since; clientId keeps the temp id (#223).
+  const is = (row: { id: string; clientId?: string | null }, id: string | null) => row.id === id || row.clientId === id;
+  if (pending.setId === null) return items.filter((item) => !is(item, pending.itemId));
   return items.map((item) =>
-    item.id === pending.itemId ? { ...item, sets: item.sets.filter((s) => s.id !== pending.setId) } : item,
+    is(item, pending.itemId) ? { ...item, sets: item.sets.filter((s) => !is(s, pending.setId)) } : item,
   );
 }
 

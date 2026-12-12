@@ -18,6 +18,8 @@ The PWA creates workout items and sets optimistically with `temp_item_*` / `temp
 
 The optimistic item and set carry `clientId` = their temp id. The API stores it and returns it, so a refreshed row keeps it too. UI state and keys use `clientKey(row) = row.clientId ?? row.id` (`frontend/src/types/workout.ts`). Ceiling: rows created by the app have no temp id, so their `clientKey` is the server id; that id is stable, so this is fine.
 
+The same holds for a deferred delete (the 5 s undo window, ADR 014): it may run after the swap with the temp id. `removeExerciseFromWorkout` and `deleteSet` now match both the given id and `getRealId(id)` in local state, and `withoutPendingSet` matches `id` or `clientId`; before, the exercise was deleted on the server but stayed on screen as an invisible gap.
+
 ## How to detect next time
 
 `WorkoutExerciseList.test.tsx` rerenders a card and a set with a new `id` and the same `clientId`, and expects them to stay expanded or open. Any new UI state about a PWA row (selection, open editor, scroll anchor) should use `clientKey`, not `id`.
@@ -39,6 +41,8 @@ PWA tworzy ćwiczenia w treningu i serie optymistycznie, z id `temp_item_*` / `t
 ## Poprawka
 
 Optymistyczne ćwiczenie i seria mają `clientId` równe ich tymczasowemu id. API je zapisuje i zwraca, więc odświeżony wiersz też je ma. Stan UI i klucze używają `clientKey(row) = row.clientId ?? row.id` (`frontend/src/types/workout.ts`). Ograniczenie: wiersze utworzone w aplikacji nie mają tymczasowego id, więc ich `clientKey` to id z serwera; to id jest stałe, więc to nie przeszkadza.
+
+To samo dotyczy odroczonego usunięcia (5 s okna „Cofnij”, ADR 014): może się wykonać po podmianie, z tymczasowym id. `removeExerciseFromWorkout` i `deleteSet` dopasowują teraz w stanie lokalnym i podane id, i `getRealId(id)`, a `withoutPendingSet` dopasowuje `id` albo `clientId`; wcześniej ćwiczenie znikało na serwerze, ale zostawało na ekranie jako niewidoczna przerwa.
 
 ## Jak wykryć następnym razem
 

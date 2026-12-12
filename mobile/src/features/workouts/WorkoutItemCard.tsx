@@ -33,6 +33,8 @@ export interface ItemCardProps {
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
   onDeleteSet: (setId: string) => void;
   onDeleteItem: (itemId: string) => void;
+  /** Swipe right on the card (ADR 014): removes the exercise with "Cofnij"; the bin button still asks first. */
+  onSwipeDeleteItem?: (itemId: string) => void;
   onUpdateNotes: (itemId: string, notes: string) => void;
 }
 
@@ -72,7 +74,7 @@ function SetRow({
     );
   }
 
-  // TODO(OQ-3): which other elements get swipe-delete is open; for now only sets (the row swipes only while editable).
+  // Sets and whole exercises swipe-delete (ADR 014); the row swipes only while editable.
   const row = (
     <View
       style={[styles.setRow, { backgroundColor: c.surface2, borderColor: c.border }]}
@@ -137,6 +139,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   onUpdateSet,
   onDeleteSet,
   onDeleteItem,
+  onSwipeDeleteItem,
   onUpdateNotes,
 }: ItemCardProps) {
   const { theme } = useTheme();
@@ -168,7 +171,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     setEditingNotes((v) => !v);
   };
 
-  return (
+  const card = (
     <View
       style={[
         styles.card,
@@ -379,6 +382,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
       ) : null}
     </View>
   );
+  return canEdit && onSwipeDeleteItem ? <SwipeToDelete onDelete={() => onSwipeDeleteItem(item.id)}>{card}</SwipeToDelete> : card;
 });
 
 const styles = StyleSheet.create({

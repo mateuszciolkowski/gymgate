@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, Text } from "react-native";
 import { renderThemed } from "@/ui/testUtils";
 import { EmptyExercisesModal } from "./EmptyExercisesModal";
-import { prepareCompletion } from "./useUndoableSetDelete";
+import { prepareCompletion, withoutPendingSet } from "./useUndoableSetDelete";
 
 const mk = (id: string, name: string, sets: number) => ({
   id,
@@ -80,8 +80,17 @@ describe("finishing with exercises without sets (#202)", () => {
   it("an empty workout keeps its message; a pending delete that empties an exercise counts", () => {
     expect(prepareCompletion([], null, jest.fn())).toMatchObject({ ok: false, empty: [] });
     const flush = jest.fn();
-    const r = prepareCompletion([mk("a", "A", 2), mk("b", "B", 1)], "b-s0", flush);
+    const r = prepareCompletion([mk("a", "A", 2), mk("b", "B", 1)], { id: "b-s0" }, flush);
     expect(r).toMatchObject({ ok: false, empty: [{ id: "b", name: "B" }] });
     expect(flush).not.toHaveBeenCalled();
+  });
+
+  it("an exercise swiped away in the undo window is gone for the gate and is written on finish (ADR 014)", () => {
+    const flush = jest.fn();
+    expect(withoutPendingSet([mk("a", "A", 2), mk("b", "B", 0)], { id: "b", item: true }).map((i) => i.id)).toEqual(["a"]);
+    const r = prepareCompletion([mk("a", "A", 2), mk("b", "B", 0)], { id: "b", item: true }, flush);
+    expect(r).toMatchObject({ ok: true });
+    expect(flush).toHaveBeenCalledTimes(1);
+    expect(prepareCompletion([mk("a", "A", 2)], { id: "a", item: true }, jest.fn())).toMatchObject({ ok: false, empty: [] });
   });
 });

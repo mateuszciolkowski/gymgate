@@ -76,6 +76,7 @@ export function WorkoutDetailScreen({
     handleDeleteSet,
     handleUpdateSet,
     handleDeleteExercise,
+    handleSwipeDeleteExercise,
   } = useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise });
 
   const handleAddExercise = useCallback(
@@ -310,11 +311,12 @@ export function WorkoutDetailScreen({
           onDeleteSet={handleDeleteSet}
           onAddSet={handleAddSet}
           onDeleteExercise={handleDeleteExercise}
+          onSwipeDeleteExercise={handleSwipeDeleteExercise}
           onUpdateExerciseNotes={updateExerciseNotes}
         />
       </div>
 
-      {pendingSetDelete && <UndoToast message="Usunięto serię" onUndo={undoDeleteSet} />}
+      {pendingSetDelete && <UndoToast message={pendingSetDelete.setId === null ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undoDeleteSet} />}
 
       {isExerciseModalOpen && (
         <ExerciseSelectionModal

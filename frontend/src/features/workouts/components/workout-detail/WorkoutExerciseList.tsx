@@ -1,3 +1,4 @@
+import { withoutPendingSet, type PendingSetDelete } from "./useUndoableSetDelete";
 import type { ComponentProps } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { WorkoutItemCard } from "./WorkoutItemCard";
@@ -8,7 +9,7 @@ interface WorkoutExerciseListProps {
   /** Items already sorted by `orderInWorkout`. */
   items: WorkoutItem[];
   /** The set hidden while its delete can still be undone. */
-  pendingSetDelete: { itemId: string; setId: string } | null;
+  pendingSetDelete: PendingSetDelete | null;
   isCompleted: boolean;
   isEditMode: boolean;
   expandedItemId: string | null;
@@ -20,6 +21,7 @@ interface WorkoutExerciseListProps {
   onDeleteSet: CardProps["onDeleteSet"];
   onAddSet: CardProps["onAddSet"];
   onDeleteExercise: CardProps["onDeleteExercise"];
+  onSwipeDeleteExercise?: CardProps["onSwipeDeleteExercise"];
   onUpdateExerciseNotes: CardProps["onUpdateExerciseNotes"];
 }
 
@@ -38,6 +40,7 @@ export function WorkoutExerciseList({
   onDeleteSet,
   onAddSet,
   onDeleteExercise,
+  onSwipeDeleteExercise,
   onUpdateExerciseNotes,
 }: WorkoutExerciseListProps) {
   return (
@@ -57,14 +60,10 @@ export function WorkoutExerciseList({
           )}
         </div>
       ) : (
-        items.map((item, index) => (
+        withoutPendingSet(items, pendingSetDelete).map((item, index) => (
           <WorkoutItemCard
             key={clientKey(item)}
-            item={
-              pendingSetDelete?.itemId === item.id
-                ? { ...item, sets: item.sets.filter((s) => s.id !== pendingSetDelete.setId) }
-                : item
-            }
+            item={item}
             exerciseNumber={index + 1}
             isCompleted={isCompleted}
             isEditMode={isCompleted && isEditMode}
@@ -78,6 +77,7 @@ export function WorkoutExerciseList({
             onDeleteSet={onDeleteSet}
             onAddSet={onAddSet}
             onDeleteExercise={onDeleteExercise}
+            onSwipeDeleteExercise={onSwipeDeleteExercise}
             onUpdateExerciseNotes={onUpdateExerciseNotes}
           />
         ))

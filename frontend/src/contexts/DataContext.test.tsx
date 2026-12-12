@@ -515,6 +515,41 @@ describe("DataContext.addExerciseToWorkout", () => {
     const sentBody = JSON.parse((postCall?.[1] as RequestInit).body as string);
     expect(sentBody).toEqual({ exerciseId: "e1", clientId: expect.stringMatching(/^temp_item_/) });
   });
+
+  it("removing the item by its temp id after the server swapped it deletes it locally and on the server (ADR 014)", async () => {
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      const u = String(url);
+      const method = (opts as RequestInit | undefined)?.method ?? "GET";
+      if (method === "POST" && u.endsWith("/api/workouts/w1/exercises")) {
+        const body = JSON.parse((opts as RequestInit).body as string);
+        return Promise.resolve(makeRes(201, { data: { id: "item-real", clientId: body.clientId, workoutId: "w1", exerciseId: "e1", exercise, orderInWorkout: 0, sets: [] } }));
+      }
+      if (method === "DELETE") return Promise.resolve(makeRes(200, { data: null }));
+      if (u.endsWith("/api/workouts/active")) {
+        return Promise.resolve(makeRes(200, { data: { activeWorkoutId: "w1" } }));
+      }
+      if (u.endsWith("/api/workouts/w1")) return Promise.resolve(makeRes(200, { data: workout }));
+      if (u.endsWith("/api/workouts")) return Promise.resolve(makeRes(200, { data: [workout] }));
+      if (u.includes("/api/exercises")) return Promise.resolve(makeRes(200, { data: [exercise] }));
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    await act(async () => {
+      await result.current.addExerciseToWorkout("w1", "e1");
+    });
+    const postCall = mockedFetch.mock.calls.find(([url, opts]) => String(url).endsWith("/api/workouts/w1/exercises") && (opts as RequestInit | undefined)?.method === "POST");
+    const tempId = JSON.parse((postCall?.[1] as RequestInit).body as string).clientId as string;
+    await waitFor(() => expect(result.current.workouts[0].items.map((i) => i.id)).toEqual(["item-real"]));
+
+    await act(async () => {
+      await result.current.removeExerciseFromWorkout("w1", tempId);
+    });
+
+    expect(result.current.workouts[0].items).toEqual([]);
+    expect(mockedFetch.mock.calls.some(([url, opts]) => String(url).endsWith("/api/workouts/items/item-real") && (opts as RequestInit | undefined)?.method === "DELETE")).toBe(true);
+  });
 });
 
 // --- Reliability fixes ------------------------------------------------------

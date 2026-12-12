@@ -23,8 +23,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 011 | [Progression Suggestions Use Double Progression with Device-Level Settings](011-progression-suggestions.md) |
 | 012 | [Progression Suggestions Are Opt-In](012-progression-suggestions-opt-in.md) |
 | 013 | [The Weekly Streak Counts Weeks That Reach a Goal Set on the Device](013-weekly-streak-goal.md) |
+| 014 | [Swipe Right Deletes Sets and Exercises in a Workout, with Undo](014-swipe-delete-sets-and-exercises.md) |
 
-Next free number: 014
+Next free number: 015
 
 ---
 
@@ -55,5 +56,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 011 | [Sugestie progresu: podwójna progresja z ustawieniami na urządzeniu](011-progression-suggestions.md) |
 | 012 | [Sugestie progresu są opcją do włączenia](012-progression-suggestions-opt-in.md) |
 | 013 | [Tygodniowa seria liczy tygodnie, w których osiągnięto cel ustawiony na urządzeniu](013-weekly-streak-goal.md) |
+| 014 | [Przesunięcie w prawo usuwa serie i ćwiczenia w treningu, z cofnięciem](014-swipe-delete-sets-and-exercises.md) |
 
-Następny wolny numer: 014
+Następny wolny numer: 015
