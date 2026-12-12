@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "fake-indexeddb/auto";
 import { localStore } from "@/utils/localStore";
-import { FEEDBACK_QUEUE_KEY, flushQueuedFeedback, QUEUED_FEEDBACK } from "./feedbackApi";
+import { FEEDBACK_QUEUE_KEY, flushQueuedFeedback, LIMITED_FEEDBACK, QUEUED_FEEDBACK } from "./feedbackApi";
 import { FeedbackModal } from "./FeedbackModal";
 
 const json = (status: number, body: unknown) =>
@@ -61,12 +61,26 @@ describe("FeedbackModal (#104)", () => {
   });
 
   it("shows the server error and keeps the typed text", async () => {
-    stubFetch(() => json(429, { success: false, error: "Zbyt wiele zgłoszeń. Spróbuj ponownie później." }));
+    stubFetch(() => json(500, { success: false, error: "Błąd serwera" }));
     render(<FeedbackModal isOpen onClose={() => {}} screen="plans" />);
     fill("Coś nie działa");
     fireEvent.click(screen.getByRole("button", { name: "Wyślij" }));
-    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Zbyt wiele zgłoszeń. Spróbuj ponownie później."));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Błąd serwera"));
     expect((screen.getByLabelText("Treść") as HTMLTextAreaElement).value).toBe("Coś nie działa");
+  });
+
+  it("queues a report refused by the rate limit and says so; it goes out on a later flush (#157)", async () => {
+    let limited = true;
+    stubFetch(() => (limited ? json(429, { success: false, error: "Zbyt wiele zgłoszeń. Spróbuj ponownie później." }) : json(201, { success: true, data: null })));
+    render(<FeedbackModal isOpen onClose={() => {}} screen="plans" />);
+    fill("Kolejna uwaga");
+    fireEvent.click(screen.getByRole("button", { name: "Wyślij" }));
+    await waitFor(() => expect(screen.getByText(LIMITED_FEEDBACK)).toBeTruthy());
+    expect(await localStore.getMetadata<unknown[]>(FEEDBACK_QUEUE_KEY)).toHaveLength(1);
+    expect(await flushQueuedFeedback()).toBe(0); // still limited: kept
+    limited = false;
+    expect(await flushQueuedFeedback()).toBe(1);
+    expect(await localStore.getMetadata<unknown[]>(FEEDBACK_QUEUE_KEY)).toEqual([]);
   });
 
   it("queues a report sent with no connection and sends it once online (#144)", async () => {

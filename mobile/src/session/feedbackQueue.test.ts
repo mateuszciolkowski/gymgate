@@ -1,7 +1,7 @@
 import { HttpError, NetworkError, ReauthRequiredError } from "../api/errors";
 import { feedbackQueue } from "../db/schema";
 import { openNodeDb } from "../db/testing";
-import { flushFeedback, queueFeedback, shouldQueueFeedback } from "./feedbackQueue";
+import { flushFeedback, isFeedbackRateLimited, queueFeedback, shouldQueueFeedback } from "./feedbackQueue";
 
 const report = (message: string) => ({ type: "BUG", message, context: { client: "app" } });
 
@@ -11,6 +11,8 @@ describe("feedback queue (#144)", () => {
     expect(shouldQueueFeedback(new ReauthRequiredError())).toBe(true);
     expect(shouldQueueFeedback(new HttpError(429, "limit", {}))).toBe(false);
     expect(shouldQueueFeedback(new HttpError(500, "boom", {}))).toBe(false);
+    expect(isFeedbackRateLimited(new HttpError(429, "limit", {}))).toBe(true);
+    expect(isFeedbackRateLimited(new HttpError(500, "boom", {}))).toBe(false);
   });
 
   it("sends oldest first, drops a report refused with 400 and stops at a rate limit", async () => {

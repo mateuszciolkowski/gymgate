@@ -4,7 +4,7 @@ Both clients. Responses use `{ success, data }` / `{ success: false, error }`.
 
 ## POST /api/feedback
 
-Auth: Bearer JWT. Limit: 5 reports per hour per user (429).
+Auth: Bearer JWT. Limit: 20 reports per hour per user (429, #157). Both clients queue a report refused with 429 and send it later.
 
 Request:
 

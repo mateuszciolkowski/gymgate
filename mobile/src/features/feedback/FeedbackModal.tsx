@@ -27,6 +27,8 @@ export const SHORT_FEEDBACK = "Opisz uwagę (co najmniej 3 znaki)";
  * "queued": it goes out after the next sync (#144). Any other failure keeps the text in the form.
  */
 export const QUEUED_FEEDBACK = "Brak połączenia. Zgłoszenie zostało zapisane i wyślemy je automatycznie, gdy wrócisz online.";
+/** The rate limit refused the report (#157); it is queued like an offline one (PWA LIMITED_FEEDBACK). */
+export const LIMITED_FEEDBACK = "Wysłano dużo zgłoszeń w krótkim czasie. To zgłoszenie zostało zapisane i wyślemy je automatycznie później.";
 export function FeedbackModal({
   screen,
   send,
@@ -34,7 +36,7 @@ export function FeedbackModal({
 }: {
   /** Tab the drawer was opened from. */
   screen: string;
-  send: (input: FeedbackInput) => Promise<"sent" | "queued">;
+  send: (input: FeedbackInput) => Promise<"sent" | "queued" | "limited">;
   onClose: () => void;
 }) {
   const { theme } = useTheme();
@@ -43,7 +45,7 @@ export function FeedbackModal({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<"sent" | "queued" | null>(null);
+  const [done, setDone] = useState<"sent" | "queued" | "limited" | null>(null);
 
   const submit = async () => {
     const text = message.trim();
@@ -74,7 +76,7 @@ export function FeedbackModal({
       {done ? (
         <View style={styles.form}>
           <Text testID="feedback-done" style={[styles.text, { color: c.textSub }]}>
-            {done === "queued" ? QUEUED_FEEDBACK : "Dziękujemy! Zgłoszenie zostało wysłane."}
+            {done === "queued" ? QUEUED_FEEDBACK : done === "limited" ? LIMITED_FEEDBACK : "Dziękujemy! Zgłoszenie zostało wysłane."}
           </Text>
           <Button variant="secondary" onPress={onClose} testID="feedback-close">
             Zamknij
