@@ -1,0 +1,22 @@
+export type StarterWho = "men" | "women";
+
+/** Built-in plan names offered on an empty trainings list (#209), without the version suffix. */
+const STARTER_PREFIX: Record<StarterWho, string> = {
+  men: "FBW Mężczyzna - Trening A",
+  women: "FBW Kobieta - Trening A",
+};
+
+interface PlanLike {
+  id: string;
+  name: string;
+  isPublic: boolean;
+  creatorUserId: string | null;
+}
+
+/** The built-in "Trening A" for men or women; the newest version by name, null when not on the device (fixture `starterPlans.json`). */
+export function starterPlan<P extends PlanLike>(plans: P[], who: StarterWho): P | null {
+  const matching = plans
+    .filter((p) => p.isPublic && p.creatorUserId === null && p.name.startsWith(STARTER_PREFIX[who]))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return matching.at(-1) ?? null;
+}

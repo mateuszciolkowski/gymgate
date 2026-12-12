@@ -439,3 +439,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AN. Akcje treningu w zasięgu kciuka (#206)
 
 - [~] AN1 Trwający trening: dolny pasek „Dodaj ćwiczenie” / „Zakończ trening” zamiast zakładek, chowany przy klawiaturze; „Zapisz serię” i „Anuluj” jako duże przyciski (52 px) pod polami serii — testy `WorkoutActionBar` w obu klientach, touchTargets (PWA); na urządzeniu niesprawdzone
+
+## AO. Start z gotowego planu (#209)
+
+- [~] AO1 Pusta lista treningów: „Zacznij z gotowego planu” (Mężczyzna/Kobieta → „Rozpocznij” wbudowany FBW Trening A) i „Pusty trening” — fixture `starterPlans.json`, testy `StarterPlanCard` w obu klientach, Maestro `register.yaml`; na urządzeniu niesprawdzone

@@ -10,10 +10,13 @@ import {
   loggedSetsWord,
   setsWord,
 } from "@/domain/formatters";
-import type { Workout } from "@/domain/types";
+import type { Workout, WorkoutPlan } from "@/domain/types";
+import { createWorkout } from "@/db/repositories";
+import { useAction } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { EmptyState, Icon, PulseDot, useBarClearance } from "@/ui";
+import { EmptyState, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { useTrainings } from "./queries";
+import { StarterPlanCard } from "./StarterPlanCard";
 import { HIT_SLOP } from "@/ui/touch";
 
 const setsOf = (w: Workout) => w.items.reduce((sum, i) => sum + i.sets.length, 0);
@@ -134,7 +137,8 @@ export function TrainingsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { workouts, overview } = useTrainings(useIsFocused());
+  const { workouts, overview, builtinPlans } = useTrainings(useIsFocused());
+  const act = useAction();
   const [desc, setDesc] = useState(true);
 
   const { drafts, completed } = useMemo(() => {
@@ -146,6 +150,14 @@ export function TrainingsScreen() {
     };
   }, [workouts, desc]);
   const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
+  // Built-in plan from the empty list (#209), as from a plan card: the plan's short name, date now, no gym.
+  const startPlan = (p: WorkoutPlan) => {
+    try {
+      open(act((ctx) => createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: p.shortName || undefined, workoutPlanId: p.id })).id);
+    } catch {
+      showToast("Błąd tworzenia treningu");
+    }
+  };
 
   const header = (
     <View>
@@ -189,6 +201,10 @@ export function TrainingsScreen() {
         </View>
         <Text style={[styles.tag, { backgroundColor: c.tagBg, color: c.tagText }]}>Aktywność</Text>
       </View>
+
+      {workouts.length === 0 ? (
+        <StarterPlanCard plans={builtinPlans} onStart={startPlan} onEmptyWorkout={() => router.push("/workout-new")} />
+      ) : null}
 
       {drafts.length > 0 ? (
         <View style={styles.drafts}>
@@ -249,7 +265,7 @@ export function TrainingsScreen() {
         <View style={[styles.empty, { backgroundColor: c.surface, borderColor: c.borderMed }]}>
           <EmptyState
             title="Brak ukończonych treningów"
-            description="Rozpocznij swój pierwszy trening, klikając przycisk powyżej."
+            description="Rozpocznij swój pierwszy trening przyciskiem „Nowy trening” na dole."
             icon={<Icon name="emptyHistory" color={c.textMuted} />}
           />
         </View>
