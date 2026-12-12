@@ -1,11 +1,13 @@
 ---
 paths: [frontend/src/features/workouts/components/workout-detail/SwipeToDelete.tsx, frontend/src/features/workouts/components/workout-detail/useUndoableSetDelete.ts, frontend/src/features/workouts/components/workout-detail/WorkoutItemCard.tsx, frontend/src/features/workouts/components/workout-detail/SetRowEditable.tsx, mobile/src/features/workouts/SwipeToDelete.tsx, mobile/src/features/workouts/useUndoableSetDelete.ts, mobile/src/features/workouts/WorkoutItemCard.tsx, mobile/src/features/workouts/WorkoutScreen.tsx]
 owner: @mateuszciolkowski
-status: accepted
+status: superseded
 date: 2026-12-12
 ---
 
 # ADR-014 – Swipe Right Deletes Sets and Exercises in a Workout, with Undo
+
+Superseded by [ADR 015](015-swipe-reveals-delete-button.md).
 
 ## Context
 
@@ -34,6 +36,8 @@ OQ-3 asked which elements besides workout sets should be deleted by swiping righ
 <!-- PL -->
 
 # ADR-014 – Przesunięcie w prawo usuwa serie i ćwiczenia w treningu, z cofnięciem
+
+Zastąpione przez [ADR 015](015-swipe-reveals-delete-button.md).
 
 ## Kontekst
 

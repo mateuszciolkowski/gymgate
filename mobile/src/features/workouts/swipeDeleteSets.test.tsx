@@ -4,6 +4,10 @@ import { renderThemed } from "@/ui/testUtils";
 import { UndoToast } from "./UndoToast";
 import { UNDO_DELAY_MS, type PendingDelete, useUndoableSetDelete } from "./useUndoableSetDelete";
 import { WorkoutItemCard } from "./WorkoutItemCard";
+import { SWIPE_COLLAPSE_MS, SWIPE_OUT_MS } from "@/domain/swipeDelete";
+
+/** Slide out plus collapse, after which the row is handed to onDelete. */
+const ANIM = SWIPE_OUT_MS + SWIPE_COLLAPSE_MS;
 
 // The pan handler configs are captured so the test can drive the gesture the way the native side would.
 const mockPans: { onUpdate: (e: unknown) => void; onDeactivate: (e: unknown) => void }[] = [];
@@ -89,7 +93,7 @@ describe("swipe right to delete a set (#146)", () => {
   it("hides the row with a toast, Cofnij restores it without deleting", async () => {
     const commit = await setup();
     await swipe(0, 200);
-    await advance(200);
+    await advance(ANIM);
     expect(screen.getAllByTestId("swipe-row")).toHaveLength(1);
     expect(screen.getByText("Usunięto serię")).toBeOnTheScreen();
 
@@ -103,7 +107,7 @@ describe("swipe right to delete a set (#146)", () => {
   it("deletes exactly once when the timer ends", async () => {
     const commit = await setup();
     await swipe(0, 200);
-    await advance(200);
+    await advance(ANIM);
     expect(commit).not.toHaveBeenCalled();
     await advance(UNDO_DELAY_MS);
     expect(commit).toHaveBeenCalledTimes(1);
@@ -113,12 +117,36 @@ describe("swipe right to delete a set (#146)", () => {
 
   it("a short swipe, a vertical drag and a drawer-edge start do nothing", async () => {
     const commit = await setup();
-    await swipe(0, 60); // 20% of the width
+    await swipe(0, 30); // under half the button: snaps back
     await swipe(0, 200, 80, 200); // mostly vertical
     await swipe(0, 200, 10); // starts in the drawer edge zone
-    await advance(UNDO_DELAY_MS + 300);
+    await advance(UNDO_DELAY_MS + ANIM);
     expect(screen.getAllByTestId("swipe-row")).toHaveLength(2);
     expect(screen.queryByText("Usunięto serię")).toBeNull();
+    expect(commit).not.toHaveBeenCalled();
+  });
+
+  it("a partial swipe leaves the red button open; tapping it deletes (ADR 015)", async () => {
+    const commit = await setup();
+    await swipe(0, 100);
+    await advance(ANIM);
+    expect(screen.getAllByTestId("swipe-row")).toHaveLength(2);
+    expect(screen.queryByText("Usunięto serię")).toBeNull();
+
+    await fireEvent.press(screen.getAllByTestId("swipe-delete")[0]);
+    await advance(ANIM);
+    expect(screen.getAllByTestId("swipe-row")).toHaveLength(1);
+    expect(screen.getByText("Usunięto serię")).toBeOnTheScreen();
+    await advance(UNDO_DELAY_MS);
+    expect(commit).toHaveBeenCalledWith({ id: "s1" });
+  });
+
+  it("a tap on an open row closes it without deleting", async () => {
+    const commit = await setup();
+    await swipe(0, 100);
+    await fireEvent.press(screen.getByTestId("swipe-close"));
+    expect(screen.queryByTestId("swipe-close")).toBeNull();
+    await advance(ANIM + UNDO_DELAY_MS);
     expect(commit).not.toHaveBeenCalled();
   });
 });

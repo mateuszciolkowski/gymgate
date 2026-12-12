@@ -1,61 +1,121 @@
-import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { swipeIntent, swipeShouldDelete, type SwipeIntent } from "@/utils/swipeDelete";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import {
+  SWIPE_ACTION_WIDTH,
+  SWIPE_COLLAPSE_MS,
+  SWIPE_OUT_MS,
+  swipeIntent,
+  swipeRelease,
+  type SwipeIntent,
+} from "@/utils/swipeDelete";
 
-const SLIDE_OUT_MS = 150;
+/** Snap open/back duration, ms. */
+const SWIPE_SETTLE_MS = 280;
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+// One row open at a time, as in iOS lists: opening another closes this one.
+let closeOpenRow: (() => void) | null = null;
 
 interface SwipeToDeleteProps {
   children: ReactNode;
   onDelete: () => void;
 }
 
-/** Swipe right past 40% of the width to delete (pointer events; vertical scroll and the drawer edge are left alone). */
+/**
+ * Swipe right to uncover a red delete button that stays open; tapping it, or swiping past 60% of the width, deletes
+ * (ADR 015). Pointer events; vertical scroll and the drawer edge are left alone.
+ */
 export function SwipeToDelete({ children, onDelete }: SwipeToDeleteProps) {
   const ref = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const intent = useRef<SwipeIntent>("undecided");
   const [dx, setDx] = useState(0);
-  const [leaving, setLeaving] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "out" | "collapse">("idle");
+  const [height, setHeight] = useState<number | null>(null);
+  const open = phase === "idle" && !dragging && dx === SWIPE_ACTION_WIDTH;
 
-  const reset = () => {
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setDx(0);
+    closeOpenRow?.();
+    closeOpenRow = close;
+    const outside = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) close();
+    };
+    document.addEventListener("pointerdown", outside, true);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      if (closeOpenRow === close) closeOpenRow = null;
+    };
+  }, [open]);
+
+  const remove = () => {
+    const el = ref.current;
     start.current = null;
-    intent.current = "undecided";
-    setDx(0);
+    setDragging(false);
+    setHeight(el?.offsetHeight ?? 0);
+    setPhase("out");
+    setDx(el?.getBoundingClientRect().width ?? 0);
+    setTimeout(() => {
+      setPhase("collapse");
+      setTimeout(() => {
+        onDelete();
+        setPhase("idle");
+        setHeight(null);
+        setDx(0);
+      }, SWIPE_COLLAPSE_MS);
+    }, SWIPE_OUT_MS);
   };
 
   const onPointerDown = (e: ReactPointerEvent) => {
-    // The innermost swipe row wins (a set inside a swipeable exercise card); typing in a field never starts a swipe.
+    // The innermost swipe row wins (a set inside a swipeable exercise card); typing in a field or tapping the
+    // delete button never starts a swipe.
     e.stopPropagation();
-    if (leaving || (e.target as HTMLElement).closest("input, textarea, select")) return;
+    if (phase !== "idle" || (e.target as HTMLElement).closest("input, textarea, select, [data-swipe-action]")) return;
     start.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
     intent.current = "undecided";
   };
 
+  const base = dx === SWIPE_ACTION_WIDTH ? SWIPE_ACTION_WIDTH : 0;
+  const baseRef = useRef(0);
+
   const onPointerMove = (e: ReactPointerEvent) => {
     const s = start.current;
-    if (!s || leaving) return;
+    if (!s) return;
     const mx = e.clientX - s.x;
     const my = e.clientY - s.y;
     if (intent.current === "undecided") {
-      intent.current = swipeIntent(s.x, mx, my);
-      if (intent.current === "horizontal") ref.current?.setPointerCapture?.(s.id);
+      intent.current = swipeIntent(s.x, mx, my, base > 0);
+      if (intent.current === "horizontal") {
+        baseRef.current = base;
+        setDragging(true);
+        ref.current?.setPointerCapture?.(s.id);
+      }
     }
-    if (intent.current === "horizontal") setDx(Math.max(0, mx));
-    else if (intent.current !== "undecided") start.current = null; // vertical scroll or drawer edge: not ours
+    if (intent.current === "horizontal") {
+      const width = ref.current?.getBoundingClientRect().width ?? 0;
+      setDx(Math.min(width, Math.max(0, baseRef.current + mx)));
+    } else if (intent.current !== "undecided") start.current = null; // vertical scroll or drawer edge: not ours
   };
 
   const onPointerUp = () => {
-    if (!start.current) return reset();
-    const width = ref.current?.getBoundingClientRect().width ?? 0;
-    if (intent.current === "horizontal" && swipeShouldDelete(dx, width)) {
-      start.current = null;
-      setLeaving(true);
-      setDx(width);
-      setTimeout(onDelete, SLIDE_OUT_MS);
-    } else {
-      reset();
-    }
+    const wasSwipe = start.current && intent.current === "horizontal";
+    start.current = null;
+    if (!wasSwipe) return;
+    setDragging(false);
+    const release = swipeRelease(dx, ref.current?.getBoundingClientRect().width ?? 0);
+    if (release === "delete") remove();
+    else setDx(release === "open" ? SWIPE_ACTION_WIDTH : 0);
   };
 
+  const onPointerCancel = () => {
+    if (!start.current) return;
+    start.current = null;
+    setDragging(false);
+    setDx(baseRef.current);
+  };
+
+  const settle = dragging ? "none" : `${phase === "out" ? SWIPE_OUT_MS : SWIPE_SETTLE_MS}ms ${EASE}`;
   return (
     <div
       ref={ref}
@@ -63,15 +123,48 @@ export function SwipeToDelete({ children, onDelete }: SwipeToDeleteProps) {
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={reset}
+      onPointerCancel={onPointerCancel}
       style={{
+        position: "relative",
         touchAction: "pan-y",
-        transform: dx ? `translateX(${dx}px)` : undefined,
-        opacity: leaving ? 0 : 1,
-        transition: dx === 0 || leaving ? `transform ${SLIDE_OUT_MS}ms ease-out, opacity ${SLIDE_OUT_MS}ms` : "none",
+        // A drag must not select the row's text (fields inside keep their own selection).
+        userSelect: "none",
+        WebkitUserSelect: "none",
+        overflow: dx > 0 || phase !== "idle" ? "hidden" : undefined,
+        height: phase === "collapse" ? 0 : (height ?? undefined),
+        opacity: phase === "collapse" ? 0 : 1,
+        transition: phase === "collapse" ? `height ${SWIPE_COLLAPSE_MS}ms ${EASE}, opacity ${SWIPE_COLLAPSE_MS}ms` : undefined,
       }}
     >
-      {children}
+      {dx > 0 && (
+        <button
+          type="button"
+          data-swipe-action
+          aria-label="Usuń"
+          onClick={remove}
+          className="absolute left-0 top-0 bottom-0 flex items-center justify-end border-none cursor-pointer"
+          style={{
+            width: dx,
+            paddingRight: (SWIPE_ACTION_WIDTH - 22) / 2,
+            borderRadius: 12,
+            background: "var(--gg-error)",
+            color: "#fff",
+            transition: dragging ? "none" : `width ${settle}`,
+          }}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2" />
+          </svg>
+        </button>
+      )}
+      <div style={{ position: "relative", transform: dx ? `translateX(${dx}px)` : undefined, transition: dragging ? "none" : `transform ${settle}` }}>
+        {children}
+        {open && (
+          // While open, a tap on the row closes it instead of reaching the controls underneath.
+          <div className="absolute inset-0" onClick={() => setDx(0)} />
+        )}
+      </div>
     </div>
   );
 }
