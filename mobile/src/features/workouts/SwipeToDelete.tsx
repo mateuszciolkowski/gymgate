@@ -6,6 +6,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import {
   SWIPE_ACTION_WIDTH,
   SWIPE_COLLAPSE_MS,
+  SWIPE_GAP,
   SWIPE_DELETE_FRACTION,
   SWIPE_OUT_MS,
   SWIPE_INTENT_SLOP,
@@ -43,6 +44,7 @@ export function SwipeToDelete({
   const height = useSharedValue(0);
   const collapse = useSharedValue(1);
   const base = useSharedValue(-1); // offset when the drag started; -1 between drags
+  const shift = useSharedValue(0); // the activation offset, taken off the drag
   const armed = useSharedValue(false); // past the full-swipe point, for one haptic tick
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -75,10 +77,15 @@ export function SwipeToDelete({
     enabled: !leaving && !disabled,
     onUpdate: (e) => {
       "worklet";
-      if (base.get() < 0) base.set(x.get());
+      if (base.get() < 0) {
+        base.set(x.get());
+        // Start from where the finger is now, so the row does not jump by the activation offset.
+        shift.set(Math.sign(e.translationX) * SWIPE_INTENT_SLOP);
+      }
       const from = base.get();
+      const dx = e.translationX - shift.get();
       const horizontal = swipeIntent(e.absoluteX - e.translationX, e.translationX, e.translationY, from > 0) === "horizontal";
-      const next = horizontal ? Math.min(width.get(), Math.max(0, from + e.translationX)) : from;
+      const next = horizontal ? Math.min(width.get(), Math.max(0, from + dx)) : from;
       x.set(next);
       const pastFull = next >= width.get() * SWIPE_DELETE_FRACTION;
       if (pastFull !== armed.get()) {
@@ -101,7 +108,7 @@ export function SwipeToDelete({
   });
 
   const rowStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
-  const actionStyle = useAnimatedStyle(() => ({ width: x.get(), opacity: x.get() > 0 ? 1 : 0 }));
+  const actionStyle = useAnimatedStyle(() => ({ width: Math.max(0, x.get() - SWIPE_GAP), opacity: x.get() > 0 ? 1 : 0 }));
   const outerStyle = useAnimatedStyle(() =>
     collapse.get() < 1 ? { height: height.get() * collapse.get(), opacity: collapse.get(), overflow: "hidden" } : {},
   );

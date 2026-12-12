@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 import {
   SWIPE_ACTION_WIDTH,
   SWIPE_COLLAPSE_MS,
+  SWIPE_GAP,
+  SWIPE_INTENT_SLOP,
   SWIPE_OUT_MS,
   swipeIntent,
   swipeRelease,
@@ -89,7 +91,8 @@ export function SwipeToDelete({ children, onDelete, disabled = false }: SwipeToD
     if (intent.current === "undecided") {
       intent.current = swipeIntent(s.x, mx, my, base > 0);
       if (intent.current === "horizontal") {
-        baseRef.current = base;
+        // Start from where the finger is now, so the row does not jump by the intent slop.
+        baseRef.current = base - Math.sign(mx) * SWIPE_INTENT_SLOP;
         setDragging(true);
         ref.current?.setPointerCapture?.(s.id);
       }
@@ -146,7 +149,7 @@ export function SwipeToDelete({ children, onDelete, disabled = false }: SwipeToD
           onClick={remove}
           className="absolute left-0 top-0 bottom-0 flex items-center justify-end border-none cursor-pointer"
           style={{
-            width: dx,
+            width: Math.max(0, dx - SWIPE_GAP),
             paddingRight: (SWIPE_ACTION_WIDTH - 18) / 2,
             borderRadius: 12,
             // Soft tint with a red icon, not a full red block (owner feedback).
@@ -161,7 +164,7 @@ export function SwipeToDelete({ children, onDelete, disabled = false }: SwipeToD
           </svg>
         </button>
       )}
-      <div style={{ position: "relative", transform: dx ? `translateX(${dx}px)` : undefined, transition: dragging ? "none" : `transform ${settle}` }}>
+      <div style={{ position: "relative", transform: dx ? `translateX(${dx}px)` : undefined, willChange: "transform", transition: dragging ? "none" : `transform ${settle}` }}>
         {children}
         {open && (
           // While open, a tap on the row closes it instead of reaching the controls underneath.

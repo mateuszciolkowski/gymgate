@@ -10,6 +10,8 @@ export const SWIPE_INTENT_SLOP = 10;
 export const SWIPE_HORIZONTAL_RATIO = 1.5;
 /** Width (px) of the red delete button a partial swipe uncovers and leaves open (ADR 015). */
 export const SWIPE_ACTION_WIDTH = 80;
+/** Space between the delete button and the moved row, px. */
+export const SWIPE_GAP = 8;
 /** A swipe past this share of the row's width deletes without the button (full swipe, ADR 015). */
 export const SWIPE_DELETE_FRACTION = 0.6;
 
