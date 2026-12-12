@@ -136,6 +136,8 @@ export function WorkoutScreen({ id }: { id: string }) {
     }
   };
 
+  const addExercise = () => router.push({ pathname: "/exercise-picker", params: { workoutId: id } });
+
   const finish = () => {
     // The set in its undo window counts as deleted: check and summarise the post-delete state, commit the delete first.
     const ready = prepareCompletion(workout.items, pendingDelete, flushPendingSetDelete);
@@ -213,13 +215,6 @@ export function WorkoutScreen({ id }: { id: string }) {
         </>
       )}
 
-      <WorkoutActionBar
-        isCompleted={isCompleted}
-        editMode={editMode}
-        onAddExercise={() => router.push({ pathname: "/exercise-picker", params: { workoutId: id } })}
-        onFinish={finish}
-      />
-
       <WorkoutExerciseList
         items={items}
         isCompleted={isCompleted}
@@ -250,6 +245,9 @@ export function WorkoutScreen({ id }: { id: string }) {
         onDeleteItem={(itemId) => guardWrite(() => act((ctx) => deleteItem(ctx, itemId)))}
         onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
       />
+      {isCompleted ? (
+        <WorkoutActionBar isCompleted editMode={editMode} onAddExercise={addExercise} onFinish={finish} />
+      ) : null}
       <PlanChecklistModal
         isOpen={planOpen}
         plan={plan}
@@ -277,6 +275,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onSave={(patch) => act((ctx) => updateWorkout(ctx, id, patch))}
       />
     </KeyboardAwareScrollView>
+    {!isCompleted ? <WorkoutActionBar isCompleted={false} editMode={editMode} onAddExercise={addExercise} onFinish={finish} /> : null}
     {pendingDelete ? <UndoToast message={pendingDelete.item ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undoDeleteSet} bottom={clearance + 8} /> : null}
     </View>
   );

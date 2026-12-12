@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { IconButton } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { parseSetInput } from "@/utils/setValidation";
 import { stepSetValue } from "@/utils/setStep";
 import { loadWeightStep } from "@/utils/progressionStore";
@@ -115,21 +115,16 @@ export function DraftSetRow({
           <StepButtons what="powtórzenia" step={1} onStep={(d) => { setReps((v) => String(stepSetValue(v, d, 1))); setError(null); }} />
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-1 shrink-0 pt-[19px]">
-          <IconButton label="Zapisz serię" title="Zapisz serię" variant="primary" size={36} onClick={handleConfirm}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 12l5 5 9-9"/>
-            </svg>
-          </IconButton>
+      </div>
 
-          <IconButton label="Anuluj" title="Anuluj" size={32} onClick={onCancel}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </IconButton>
-        </div>
+      {/* Full-width save in thumb reach, at least 48 px (#206). */}
+      <div className="flex gap-2">
+        <Button variant="secondary" size="lg" aria-label="Anuluj" onClick={onCancel}>
+          Anuluj
+        </Button>
+        <Button variant="primary" size="lg" fullWidth onClick={handleConfirm}>
+          Zapisz serię
+        </Button>
       </div>
 
       {error && (

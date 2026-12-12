@@ -409,6 +409,8 @@ export function AuthenticatedApp({
         />
       }
       bottomBar={
+        // The open active workout has its own bottom bar with its actions instead of the tabs (#206).
+        screen === "workout-detail" && selectedWorkoutId === activeWorkoutId ? null : (
         <BottomNavigation
           activeTab={activeTab}
           onTabChange={setActiveTab}
@@ -417,6 +419,7 @@ export function AuthenticatedApp({
           hasActiveWorkout={!!workoutStartedAt}
           workoutStartedAt={workoutStartedAt}
         />
+        )
       }
     >
       {renderScreen()}

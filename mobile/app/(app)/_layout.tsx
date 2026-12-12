@@ -1,4 +1,4 @@
-import { Redirect, Stack, useSegments } from "expo-router";
+import { Redirect, Stack, usePathname, useSegments } from "expo-router";
 import { useState } from "react";
 import { useActiveWorkout, useInitialPullDone } from "@/features/workouts/queries";
 import { AbandonedWorkoutDialog } from "@/features/workouts/AbandonedWorkoutDialog";
@@ -37,6 +37,7 @@ function Shell() {
   const active = useActiveWorkout();
   const [feedbackScreen, setFeedbackScreen] = useState<string | null>(null);
   const segments = useSegments() as string[];
+  const pathname = usePathname();
   useLiveActivity();
   // Shake opens "Zgłoś uwagę" with the current screen as context (#145); not while the form is already open.
   useShake(() => setFeedbackScreen((segments[1] === "(tabs)" ? segments[2] : segments[1]) ?? ""), feedbackScreen === null);
@@ -48,6 +49,7 @@ function Shell() {
       onLogout={() => void onLogout()}
       workoutPill={active ? <ContinuePill workout={active} /> : undefined}
       onFeedback={setFeedbackScreen}
+      hideBar={!!active && pathname === `/workout/${active.id}`}
     >
       <StatusFrame>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }}>

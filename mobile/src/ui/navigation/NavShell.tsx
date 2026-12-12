@@ -18,13 +18,15 @@ interface NavShellProps {
   workoutPill?: ReactNode;
   /** Opens "Zgłoś uwagę" with the tab the drawer was opened from. */
   onFeedback?: (screen: string) => void;
+  /** The open active workout shows its own action bar instead of the tabs (#206). */
+  hideBar?: boolean;
 }
 
 /**
  * Renders the stack (children) with the floating bar and the drawer above it, so both stay visible on
  * sub-screens (D-09). The edge swipe only works on tab screens (D-08).
  */
-export function NavShell({ children, user = null, onLogout, workoutPill, onFeedback }: NavShellProps) {
+export function NavShell({ children, user = null, onLogout, workoutPill, onFeedback, hideBar = false }: NavShellProps) {
   const router = useRouter();
   const segments = useSegments() as string[];
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -82,7 +84,7 @@ export function NavShell({ children, user = null, onLogout, workoutPill, onFeedb
     <NavContext.Provider value={ctx}>
       <View style={styles.root}>
         {children}
-        {onSheet ? null : (
+        {onSheet || hideBar ? null : (
           <BottomBar
             activeTab={activeTab}
             onTabPress={goToTab}
