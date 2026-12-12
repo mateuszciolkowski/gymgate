@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { weeksWord } from "@/domain/formatters";
+import { streakHint } from "@/domain/weeklyStreak";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import type { IconName } from "@/ui/icons";
@@ -10,12 +11,6 @@ import { useStats } from "./queries";
 import { formatNumber } from "@/domain/numberFormat";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
-const streakHint = ({ streak, currentWeekDone }: { streak: number; currentWeekDone: boolean }) =>
-  currentWeekDone
-    ? "Ten tydzień zaliczony"
-    : streak > 0
-      ? "Utrzymaj serię — zrób trening w tym tygodniu"
-      : "Zrób trening, by zacząć serię";
 
 const fmtKg = (w: string) => formatNumber(w);
 
@@ -26,7 +21,7 @@ export function StatsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { overview, streak, stats, current, names } = useStats(useIsFocused());
+  const { overview, streak, weeklyGoal, stats, current, names } = useStats(useIsFocused());
   const [showCurrent, setShowCurrent] = useState(false);
 
   const list = useMemo(
@@ -57,7 +52,7 @@ export function StatsScreen() {
         sub: `${weeksWord(streak.streak)} z rzędu`,
         icon: "statFlame",
         hi: streak.currentWeekDone,
-        hint: streakHint(streak),
+        hint: streakHint(streak, weeklyGoal),
       },
     ];
   const shadow = toBoxShadow(theme.shadow);

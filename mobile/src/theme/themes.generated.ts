@@ -637,7 +637,7 @@ export const themes = {
       "borderMed": "rgba(0, 0, 0, 0.13)",
       "borderStrong": "rgba(0, 0, 0, 0.20)",
       "text": "#211A0F",
-      "textSub": "#8A6D3F",
+      "textSub": "#6F5629",
       "textMuted": "#746451",
       "a1": "#D97706",
       "a2": "#F59E0B",

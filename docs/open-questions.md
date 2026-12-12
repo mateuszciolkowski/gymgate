@@ -21,7 +21,7 @@ How to find out: Run the backend and frontend gates under Node 24 once and compa
 Current interim decision: The root `make check` covers backend, frontend and the agent-layer guard; the app is checked with `make -C mobile check` under Node 24.
 
 ## OQ-2 — What exactly counts as a streak week in the weekly streak (issue #153)?
-Status: open
+Status: resolved → ADR 013
 Scope: code
 What we don't know: Which definition of a "week" and of a counted week the owner wants for the statistics streak tile: calendar week or rolling 7 days, any completed workout or a minimum number per week, and what happens to the current week that is still in progress.
 Why it matters: The number shown on the tile ("SERIA") motivates users; a rule that feels unfair (e.g. breaking the streak on Monday morning) would work against it. Both clients must use the same rule.
@@ -71,7 +71,7 @@ Jak to ustalić: Uruchomić raz bramki backendu i frontendu pod Node 24 i porów
 Obecna decyzja tymczasowa: Główne `make check` obejmuje backend, frontend i guard warstwy agentowej; aplikację sprawdza `make -C mobile check` pod Node 24.
 
 ## OQ-2 — Co dokładnie liczy się jako tydzień serii w tygodniowej serii (issue #153)?
-Stan: otwarte
+Stan: rozstrzygnięte → ADR 013
 Zakres: kod
 Czego nie wiemy: Jakiej definicji „tygodnia” i zaliczonego tygodnia chce właściciel dla kafelka serii w statystykach: tydzień kalendarzowy czy ruchome 7 dni, dowolny ukończony trening czy minimalna liczba w tygodniu, i co z bieżącym tygodniem, który jeszcze trwa.
 Dlaczego to ważne: Liczba na kafelku („SERIA”) motywuje; reguła, która wydaje się niesprawiedliwa (np. zerwanie serii w poniedziałek rano), działałaby przeciwnie. Oba klienty muszą stosować tę samą regułę.

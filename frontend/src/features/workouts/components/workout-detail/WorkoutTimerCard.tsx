@@ -27,7 +27,7 @@ export function WorkoutTimerCard({
       >
         <div className="flex items-center justify-between gap-4">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: "var(--gg-text-muted)" }}>
+            <div className="text-label font-bold uppercase tracking-wider mb-1" style={{ color: "var(--gg-text-muted)" }}>
               Czas trwania
             </div>
             <div
@@ -64,7 +64,7 @@ export function WorkoutTimerCard({
                 type="button"
                 onClick={() => onOpenPlanChecklist()}
                 aria-label={`Plan ${planProgress.done} z ${planProgress.total}, pokaż ćwiczenia planu`}
-                className="flex items-center justify-center px-3 py-1.5 rounded-xl text-[11px] font-bold num-tabular cursor-pointer"
+                className="flex items-center justify-center px-3 py-1.5 rounded-xl text-label font-bold num-tabular cursor-pointer"
                 style={{ background: "var(--gg-active-bg)", border: "1px solid var(--gg-active-border)", color: "var(--gg-active-border)" }}
               >
                 Plan {planProgress.done}/{planProgress.total}
@@ -82,7 +82,7 @@ export function WorkoutTimerCard({
           style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}
           title="Kliknij, aby edytować notatki do sesji"
         >
-          <span className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: "var(--gg-text-muted)" }}>
+          <span className="text-label font-bold uppercase tracking-wider block mb-1" style={{ color: "var(--gg-text-muted)" }}>
             Notatki do treningu
           </span>
           <p className="text-[13px] m-0 font-medium whitespace-pre-wrap leading-relaxed" style={{ color: "var(--gg-text)" }}>

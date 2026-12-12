@@ -43,7 +43,7 @@ export function SuggestionChips({ last, suggested, current, showSuggested, onPic
               border: active ? "1.5px solid var(--gg-a1)" : "1px solid var(--gg-border)",
             }}
           >
-            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: o.key === "suggested" ? "var(--gg-a2)" : "var(--gg-text-muted)" }}>
+            <span className="text-label font-bold uppercase tracking-wider" style={{ color: o.key === "suggested" ? "var(--gg-a2)" : "var(--gg-text-muted)" }}>
               {o.title}
             </span>
             <span className="font-barlow font-extrabold text-[15px] num-tabular" style={{ color: "var(--gg-text)" }}>

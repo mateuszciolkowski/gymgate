@@ -1,7 +1,8 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import { useData, useStatsData } from "@/contexts/data";
 import type { ExerciseStats } from "@/types";
-import { bestE1RM, sessionSeries, type StrengthMetric } from "@/utils/strengthMetrics";
+import { bestE1RM, exerciseInsights, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
+import { plural } from "@/utils/plural";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/utils/numberFormat";
@@ -9,8 +10,25 @@ import { formatNumber } from "@/utils/numberFormat";
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
   { key: "e1rm", button: "1RM", label: "Szac. 1RM w czasie" },
-  { key: "volume", button: "Objętość", label: "Objętość w czasie" },
 ];
+
+const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
+const daysAgo = (d: number) => (d === 0 ? "dziś" : d === 1 ? "wczoraj" : `${d} dni temu`);
+
+/** Trend tiles (same labels and texts as the app's StatsExerciseScreen). */
+function insightCards(i: ExerciseInsights) {
+  return [
+    { id: "change4w", label: "1RM · 4 tyg.", value: pct(i.e1rmChange4w) },
+    { id: "change12w", label: "1RM · 12 tyg.", value: pct(i.e1rmChange12w) },
+    {
+      id: "since-record",
+      label: "Od rekordu",
+      value: i.sessionsSinceRecord === null ? "—" : `${i.sessionsSinceRecord} ${plural(i.sessionsSinceRecord, "sesja", "sesje", "sesji")}`,
+    },
+    { id: "per-week", label: "Częstość", value: `${formatNumber(i.perWeek4w)}× / tydz.` },
+    { id: "last", label: "Ostatni raz", value: i.daysSinceLast === null ? "—" : daysAgo(i.daysSinceLast), wide: true },
+  ];
+}
 
 interface StatsExerciseDetailScreenProps {
   exerciseId: string;
@@ -52,6 +70,10 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const allChartPoints = useMemo(() => sessionSeries(workouts, exerciseId, metric), [workouts, exerciseId, metric]);
   const chartPoints = useMemo(() => filterByRange(allChartPoints, range.key, range.now), [allChartPoints, range]);
   const e1rm = useMemo(() => bestE1RM(workouts, exerciseId), [workouts, exerciseId]);
+  const insights = useMemo(
+    () => insightCards(exerciseInsights(sessionSeries(workouts, exerciseId, "e1rm"), new Date())),
+    [workouts, exerciseId],
+  );
 
   const sortedRecentPoints = useMemo(() => {
     const points = progression?.points ?? [];
@@ -124,6 +146,28 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               className="font-barlow font-black text-[20px] leading-tight num-tabular"
               style={{ color: card.highlight ? "var(--gg-a2)" : "var(--gg-text)" }}
             >
+              {card.value}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Trend */}
+      <p className="text-[11px] font-bold uppercase tracking-wider mb-2" style={{ color: "var(--gg-text-muted)" }}>
+        Trend
+      </p>
+      <div className="grid grid-cols-2 gap-2.5 mb-4">
+        {insights.map((card) => (
+          <div
+            key={card.id}
+            data-testid={`insight-${card.id}`}
+            className={`rounded-2xl p-3.5${card.wide ? " col-span-2" : ""}`}
+            style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
+          >
+            <p className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: "var(--gg-text-muted)" }}>
+              {card.label}
+            </p>
+            <p className="font-barlow font-black text-[20px] leading-tight num-tabular" style={{ color: "var(--gg-text)" }}>
               {card.value}
             </p>
           </div>

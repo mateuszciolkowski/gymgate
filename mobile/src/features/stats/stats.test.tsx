@@ -1,3 +1,4 @@
+import { setProgressionStore } from "@/features/settings/progressionStore";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
 import { seedExercise, setupWorld } from "@/db/testing";
@@ -88,6 +89,26 @@ describe("StatsScreen streak tile", () => {
     expect(within(tile).getByText("1")).toBeOnTheScreen();
     expect(within(tile).getByText("tydzień z rzędu")).toBeOnTheScreen();
     expect(within(tile).getByText("Utrzymaj serię — zrób trening w tym tygodniu")).toBeOnTheScreen();
+  });
+
+  it("uses the weekly goal from the device: a week counts only with enough workouts (#222)", async () => {
+    const data = new Map([["gymgate-weekly-goal", "2"]]);
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      const { db, ctx } = world();
+      seedExercise(db, BENCH, "Wyciskanie");
+      day(ctx, "2026-05-12", BENCH, [[50, 5]]);
+      day(ctx, "2026-05-05", BENCH, [[50, 5]]);
+      day(ctx, "2026-05-07", BENCH, [[50, 5]]);
+      day(ctx, "2026-04-28", BENCH, [[50, 5]]);
+      freeze();
+      await renderThemed(<StatsScreen />);
+      const tile = screen.getByTestId("stat-card-Seria");
+      expect(within(tile).getByText("1")).toBeOnTheScreen();
+      expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeOnTheScreen();
+    } finally {
+      setProgressionStore(null);
+    }
   });
 
   it("shows 0 and the starting hint with no workouts", async () => {
@@ -184,9 +205,30 @@ describe("StatsExerciseScreen", () => {
     await fireEvent.press(screen.getByTestId("stats-metric-e1rm"));
     expect(screen.getByText("Szac. 1RM w czasie")).toBeOnTheScreen();
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("84 kg");
-    await fireEvent.press(screen.getByTestId("stats-metric-volume"));
-    expect(screen.getByText("Objętość w czasie")).toBeOnTheScreen();
-    expect(screen.getByTestId("chart-latest")).toHaveTextContent("720 kg");
+    expect(screen.queryByTestId("stats-metric-volume")).toBeNull();
+  });
+  it("shows the trend tiles: 1RM change, sessions since the record, frequency and last session", async () => {
+    jest.useFakeTimers({
+      doNotFake: ["nextTick", "setImmediate", "setTimeout", "setInterval", "queueMicrotask"],
+    });
+    jest.setSystemTime(new Date("2026-03-15T12:00:00.000Z"));
+    try {
+      const { db, ctx } = world();
+      seedExercise(db, BENCH, "Wyciskanie");
+      day(ctx, "2026-03-01", BENCH, [
+        [100, 5],
+        [80, 10],
+      ]);
+      day(ctx, "2026-03-08", BENCH, [[60, 12]]);
+      await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+      expect(screen.getByTestId("insight-change4w")).toHaveTextContent("1RM · 4 tyg.—");
+      expect(screen.getByTestId("insight-change12w")).toHaveTextContent("1RM · 12 tyg.—");
+      expect(screen.getByTestId("insight-since-record")).toHaveTextContent("Od rekordu1 sesja");
+      expect(screen.getByTestId("insight-per-week")).toHaveTextContent("Częstość0,5× / tydz.");
+      expect(screen.getByTestId("insight-last")).toHaveTextContent("Ostatni raz7 dni temu");
+    } finally {
+      jest.useRealTimers();
+    }
   });
   it("shows only 8 sessions", async () => {
     const { db, ctx } = world();

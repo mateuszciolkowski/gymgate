@@ -221,6 +221,10 @@ Format: numer, data, decyzja, powód, skutek.
 **D-37 (2026-12-11) Odblokowanie przybliżania tylko w PWA.** PWA traci blokadę `maximum-scale=1.0, user-scalable=no` (WCAG 1.4.4) i w zamian ma pola o rozmiarze czcionki co najmniej 16 px na telefonie (`index.css`), żeby iOS nie przybliżał ekranu przy fokusie pola. Apka nie ma takiej blokady: używa systemowego powiększenia i skalowania czcionki, więc nie wymaga zmiany.
 
 
+## Klucz UI po podmianie tymczasowego id (#223)
+
+**D-38 (2026-12-12) Poprawka tylko w PWA.** W PWA rozwinięte ćwiczenie w treningu zwijało się, a otwarty edytor serii zamykał, gdy synchronizacja podmieniała tymczasowe `temp_item_*` / `temp_set_*` na id z serwera. PWA używa teraz `clientKey(row) = clientId ?? id`. Apka nie ma tego błędu: tworzy UUID po stronie klienta, które się nie zmieniają, więc nie wymaga zmiany. Lekcja: `docs/lessons/2026-12-12-pwa-ui-state-keyed-by-temp-id.md`.
+
 ## Znacznik stanu synchronizacji (#211)
 
-**D-38 (2026-12-11) Co liczy znacznik.** Liczba „czeka” to wszystkie niewysłane zmiany: w apce wpisy outboxu w stanie `pending`, w PWA wszystkie operacje w kolejce IndexedDB, także te, które wyczerpały próby (pokazuje je też baner błędów). Aplikacje nie mają wspólnego nagłówka, więc znacznik stoi we wspólnym pasku nad ekranami (PWA `topBanner`, apka `StatusFrame`), nie w nagłówku każdego ekranu. PWA odświeża liczbę po dodaniu i usunięciu operacji oraz po każdym przebiegu synchronizacji, więc w trakcie długiego przebiegu może być chwilowo zawyżona.
+**D-39 (2026-12-11) Co liczy znacznik.** Liczba „czeka” to wszystkie niewysłane zmiany: w apce wpisy outboxu w stanie `pending`, w PWA wszystkie operacje w kolejce IndexedDB, także te, które wyczerpały próby (pokazuje je też baner błędów). Aplikacje nie mają wspólnego nagłówka, więc znacznik stoi we wspólnym pasku nad ekranami (PWA `topBanner`, apka `StatusFrame`), nie w nagłówku każdego ekranu. PWA odświeża liczbę po dodaniu i usunięciu operacji oraz po każdym przebiegu synchronizacji, więc w trakcie długiego przebiegu może być chwilowo zawyżona.

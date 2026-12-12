@@ -20,6 +20,8 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
+    // Side-effect imports (`import "./x"`) are not resolved by default, so a missing `.js` slips past tsc and crashes Node ESM at start
+    "noUncheckedSideEffectImports": true,
 
     /* Style Options */
     "verbatimModuleSyntax": true, // Wymaga 'import type'

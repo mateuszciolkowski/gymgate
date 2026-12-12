@@ -238,7 +238,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] K10 Stan „Brak historii dla tego ćwiczenia.” — test jednostkowy/komponentu
 - [~] K11 Statystyki liczone lokalnie dają wynik identyczny z serwerem (test porównujący na danych z seeda) — test:parity nieuruchomiony w tym etapie; nowe funkcje to porty logiki PWA bez odpowiednika na serwerze
 - [~] K12 Statystyki aktualizują się offline po zakończeniu treningu — odczyt przez żywe zapytanie; bez testu offline
-- [x] K15 Kafel „SERIA” (#153): kolejne tygodnie z treningiem (ISO pon.–niedz., czas lokalny, tylko zakończone), odmiana „tydzień/tygodnie/tygodni”, podpowiedź czy ten tydzień zaliczony; dane z lokalnej bazy — fixture `weeklyStreak.json` w obu runnerach + testy komponentu w obu klientach; reguła tymczasowa OQ-2
+- [x] K15 Kafel „SERIA” (#153): kolejne tygodnie z treningiem (ISO pon.–niedz., czas lokalny, tylko zakończone), odmiana „tydzień/tygodnie/tygodni”, podpowiedź czy ten tydzień zaliczony; dane z lokalnej bazy — fixture `weeklyStreak.json` w obu runnerach + testy komponentu w obu klientach; od #222 tydzień liczy się przy celu tygodniowym 1–7 (Ustawienia → „Cel tygodniowy”, na urządzeniu, ADR 013), podpowiedź „N z G w tym tygodniu”
 - [x] K13 Kolejność przy tym samym dniu rozstrzygana jak na serwerze (`createdAt`) — test jednostkowy/komponentu
 
 ## L. Ustawienia (8.3)
@@ -326,8 +326,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## S. Podsumowanie po treningu (#154)
 
-- [~] S1 Po zakończeniu treningu okno „Trening zakończony”: czas, objętość, serie, powtórzenia, ćwiczenia (serie, objętość, najlepsza seria) i grupy mięśniowe wg liczby serii; „Gotowe” wraca jak dotąd — fixture `workoutSummary.json` w obu runnerach i testy komponentu w obu klientach; na urządzeniu niesprawdzone
+- [~] S1 Po zakończeniu treningu okno „Trening zakończony”: czas, powtórzenia i ćwiczenia (serie, objętość, najlepsza seria); bez łącznych serii, łącznej objętości i grup mięśniowych (decyzja właściciela 2026-12-11); „Gotowe” wraca jak dotąd — fixture `workoutSummary.json` w obu runnerach i testy komponentu w obu klientach; na urządzeniu niesprawdzone
 - [~] S2 Podsumowanie działa offline (dane z lokalnej bazy, bez sieci) — z konstrukcji; na urządzeniu niesprawdzone
+- [~] S3 Nad statystykami podsumowania pochwała („Super robota!”, „Świetna sesja!”…), ta sama w obu klientach dla tego samego treningu; bez serii brak pochwały (#225) — fixture `summaryCheer.json` w obu runnerach i testy komponentu w obu klientach; PWA sprawdzone w przeglądarce, apka na urządzeniu niesprawdzona
 
 ## T. Potrząśnięcie otwiera „Zgłoś uwagę” (#145)
 
@@ -374,6 +375,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] AB1 Szukanie ćwiczeń dopasowuje też polską etykietę grupy mięśniowej (D-18) w obu klientach — PWA: `utils/exerciseSearch.ts`; apka: `domain/exerciseFilter.ts`; fixture `exerciseSearch.json` w obu runnerach
 - [x] AB2 PWA pokazuje powód odrzucenia z serwera (`serverErrorText`: `details[0].message`) przy tworzeniu/edycji ćwiczenia, edycji treningu i logowaniu/rejestracji; apka od początku (`features/auth/messages.ts`)
 - [x] AB3 Wspólna walidacja serii: ciężar 0..9999,99, powtórzenia całkowite 1..10000 — PWA `utils/setValidation.ts` (DraftSetRow, SetRowEditable); apka `domain/validation.ts`; fixture `setValidation.json` w obu runnerach
+- [x] AB4 Przyciski −/+ pod ciężarem i powtórzeniami w edytorze serii (#207): krok ciężaru z Ustawień („Krok ciężaru” 1 / 2,5 / 5 kg, domyślnie 2,5, na urządzeniu), powtórzenia o 1; przytrzymanie powtarza co 100 ms po 400 ms; pole dalej edytowalne — PWA `StepButtons` w `DraftSetRow`/`SetRowEditable`, apka `StepButtons` w `SetEditor`; fixture `setStep.json` w obu runnerach + `StepButtons.test.tsx` (PWA), `SetEditor.test.tsx` (apka); przytrzymanie na urządzeniu niesprawdzone
 - [ ] AB4 Krok 0,5 kg ciężaru obowiązuje tylko w apce — decyzja produktowa otwarta, OQ-4 (`TODO(OQ-4)`)
 - [x] AB5 Ciężar zapisanej serii z przecinkiem dziesiętnym (`formatNumber`) w `WorkoutItemCard` i `SetRowEditable` (PWA) oraz `WorkoutItemCard` (apka)
 
@@ -396,6 +398,22 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] AE3 Pola logowania, rejestracji i zmiany hasła w PWA mają te same `autoComplete` co apka (`email`, `current-password`, `new-password`, `given-name`, `family-name`, `tel`), `autoCapitalize="none"` i wyłączone sprawdzanie pisowni na e-mailu i haśle — test `fieldA11y.test.tsx` (PWA); autouzupełnianie menedżera haseł na urządzeniu niesprawdzone
 - [~] AE4 Oko „Pokaż hasło” / „Ukryj hasło” (pole dotyku 44x44) przy hasłach logowania, rejestracji, resetu i zmiany hasła, usuwania konta i zmiany e-maila w obu klientach; pole „Potwierdź hasło” zostaje (#171) — PWA `PasswordField`/`AuthField`; apka `PasswordField` w `ui/FormField.tsx`; testy w obu klientach
 
-## AF. Znacznik stanu synchronizacji (#211)
+## AF. Fixture'y parytetu planów (#194)
 
-- [~] AF1 Mały znacznik na górze każdego ekranu: „Zsynchronizowano”, „N zmian czeka” (1 zmiana czeka / 2–4 zmiany czekają / 5+ zmian czeka) albo „Offline” (z liczbą zmian, jeśli jakieś czekają); czytnik ekranu ogłasza zmianę (`role="status"` + `aria-live="polite"` w PWA, `accessibilityLiveRegion="polite"` w apce); banery błędów i offline zostają — wspólny tekst `syncStatus` z fixture `shared/parity/syncStatus.json`; PWA `components/app/SyncStatusChip.tsx` (liczba z kolejki IndexedDB w `DataContext.pendingSyncCount`), apka `features/sync/SyncStatusChip.tsx` w `StatusFrame` (liczba z outboxu, `state.pending`); testy `SyncStatusChip.test.tsx` w obu klientach; wygląd na urządzeniu niesprawdzony
+- [x] AF1 Walidacja formularza planu (`planDraftError`), dodawanie ćwiczenia do szkicu (`appendExercise`), historia wersji planu (`diffVersions`) i reguła „następne ćwiczenie z planu” (`nextFromPlan`, `remainingFromPlan`) mają wspólne fixture'y `planDraft.json`, `planHistory.json`, `planNext.json` w obu runnerach; PWA używa `planDraftError` w `PlanFormScreen` i `nextFromPlan` w `useWorkoutPlan` (bez zmiany zachowania)
+
+## AG. Skala typograficzna i kontrast (#200)
+
+- [x] AG1 Ścieżka treningu (ekran treningu, wiersze i edytor serii, karta ćwiczenia, karty minutnika i podsumowania, modal podsumowania) nie ma tekstu mniejszego niż 12 px: tokeny `typeScale` (label 12, body 14, value 16) w apce i `--text-label/body/value` w PWA; testy `typeScale.test.ts` (apka) i `typeScale.test.ts` (PWA) skanują źródła
+- [x] AG2 Motyw „sand”: `--gg-text-sub` / `textSub` `#6F5629` daje co najmniej 4,5:1 na tle, powierzchni i powierzchni 2 (było 4,41:1); zmiana w `tokeny-motywow.json` i `index.css`, `themes.generated.ts` zregenerowany; testy kontrastu w obu klientach
+- [o] AG3 `maxFontSizeMultiplier` 1,3 na `Text`/`TextInput` w edytorze i wierszach serii — tylko apka: PWA skaluje się przez przybliżanie strony (AE1); test `typeScale.test.ts` (apka)
+
+
+## AH. Trend w statystykach ćwiczenia (decyzja właściciela 2026-12-11)
+
+- [x] AH1 Wykres „Objętość w czasie” usunięty z obu klientów; zostają „Ciężar” i „1RM” — testy ekranu statystyk ćwiczenia w obu klientach
+- [x] AH2 Sekcja „Trend” pod kafelkami: zmiana szac. 1RM w 4 i 12 tygodni, sesje od ostatniego rekordu, częstość (sesje / tydzień z 28 dni), ostatni raz — `exerciseInsights` w obu `strengthMetrics`, fixture `exerciseInsights.json`, testy ekranu w obu klientach; PWA sprawdzone w przeglądarce, apka na urządzeniu niesprawdzona
+
+## AI. Znacznik stanu synchronizacji (#211)
+
+- [~] AI1 Mały znacznik na górze każdego ekranu: „Zsynchronizowano”, „N zmian czeka” (1 zmiana czeka / 2–4 zmiany czekają / 5+ zmian czeka) albo „Offline” (z liczbą zmian, jeśli jakieś czekają); czytnik ekranu ogłasza zmianę (`role="status"` + `aria-live="polite"` w PWA, `accessibilityLiveRegion="polite"` w apce); banery błędów i offline zostają — wspólny tekst `syncStatus` z fixture `shared/parity/syncStatus.json`; PWA `components/app/SyncStatusChip.tsx` (liczba z kolejki IndexedDB w `DataContext.pendingSyncCount`), apka `features/sync/SyncStatusChip.tsx` w `StatusFrame` (liczba z outboxu, `state.pending`); testy `SyncStatusChip.test.tsx` w obu klientach; wygląd na urządzeniu niesprawdzony

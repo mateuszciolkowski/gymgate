@@ -8,11 +8,16 @@ import { PRIVACY_URL, TERMS_URL, WEB_URL } from "@/api/config";
 import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showAlert, Switch } from "@/ui";
 import { ChangeEmailModal, ChangePasswordModal, EditProfileModal } from "./AccountModals";
 import { DeleteAccountModal } from "./DeleteAccountModal";
-import { loadProgressionSettings, progressionSummary, saveProgressionSettings } from "./progressionStore";
+import { workoutsWord } from "@/domain/formatters";
+import { loadProgressionSettings, loadWeeklyGoal, loadWeightStep, progressionSummary, saveProgressionSettings, saveWeeklyGoal, saveWeightStep } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { refreshCache, refreshConfirmText } from "./settingsActions";
 import { THEME_OPTIONS } from "./themeOptions";
 import { ThemeSheet } from "./ThemeSheet";
+import { ChoiceModal } from "./ChoiceModal";
+import { MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
+import { WEIGHT_STEPS } from "@/domain/setStep";
+import { formatNumber } from "@/domain/numberFormat";
 
 export const ACCOUNT_OFFLINE = "Jesteś offline. Zmiany na koncie wymagają połączenia z internetem.";
 
@@ -52,6 +57,9 @@ export function SettingsScreen() {
   const { state, logout, session } = useSession();
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [progressionOpen, setProgressionOpen] = useState(false);
+  const [weeklyGoal, setWeeklyGoal] = useState(loadWeeklyGoal);
+  const [weightStep, setWeightStep] = useState(loadWeightStep);
+  const [choice, setChoice] = useState<"goal" | "step" | null>(null);
   const setSuggestionsEnabled = (enabled: boolean) => {
     const next = { ...progression, enabled };
     saveProgressionSettings(next);
@@ -106,6 +114,8 @@ export function SettingsScreen() {
         {progression.enabled ? (
           <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Ustawienia sugestii" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
         ) : null}
+        <Row testID="settings-weekly-goal" icon={<Icon name="statFlame" color={c.textSub} />} label="Cel tygodniowy" desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`} onPress={() => setChoice("goal")} />
+        <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
         <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Wyczyść dane lokalne i pobierz od nowa" onPress={() => void refresh()} />
         <View style={[styles.list, styles.gap]}>
           {offline ? (
@@ -143,6 +153,36 @@ export function SettingsScreen() {
             saveProgressionSettings(merged);
             setProgression(merged);
             setProgressionOpen(false);
+          }}
+        />
+      ) : null}
+      {choice === "goal" ? (
+        <ChoiceModal
+          title="Cel tygodniowy"
+          subtitle="Ile treningów w tygodniu liczy się do serii"
+          options={Array.from({ length: MAX_WEEKLY_GOAL }, (_, i) => ({ value: i + 1, label: String(i + 1) }))}
+          value={weeklyGoal}
+          testIDPrefix="weekly-goal"
+          onClose={() => setChoice(null)}
+          onSave={(goal) => {
+            saveWeeklyGoal(goal);
+            setWeeklyGoal(goal);
+            setChoice(null);
+          }}
+        />
+      ) : null}
+      {choice === "step" ? (
+        <ChoiceModal
+          title="Krok ciężaru"
+          subtitle="O ile zmieniają ciężar przyciski −/+ przy serii"
+          options={WEIGHT_STEPS.map((s) => ({ value: s, label: `${formatNumber(s)} kg` }))}
+          value={weightStep}
+          testIDPrefix="weight-step"
+          onClose={() => setChoice(null)}
+          onSave={(step) => {
+            saveWeightStep(step);
+            setWeightStep(step);
+            setChoice(null);
           }}
         />
       ) : null}

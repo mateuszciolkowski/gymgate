@@ -3,6 +3,7 @@ import { listExercises, loadCompletedForStats } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { allExerciseStats, currentFirstSets, overview, progression, setSummaries } from "@/domain/stats";
 import { weeklyStreak } from "@/domain/weeklyStreak";
+import { loadWeeklyGoal } from "@/features/settings/progressionStore";
 import { bestE1RM, sessionSeries } from "@/domain/strengthMetrics";
 import { useDbQuery } from "@/providers";
 
@@ -12,7 +13,8 @@ export function useStats(active = true) {
     useCallback((db: Db) => {
       const rows = loadCompletedForStats(db);
       const names = new Map(listExercises(db).map((e) => [e.id, e.name]));
-      return { overview: overview(rows), streak: weeklyStreak(rows, new Date()), stats: allExerciseStats(rows), current: currentFirstSets(rows), names };
+      const weeklyGoal = loadWeeklyGoal();
+      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, weeklyGoal), weeklyGoal, stats: allExerciseStats(rows), current: currentFirstSets(rows), names };
     }, []),
     active,
   );

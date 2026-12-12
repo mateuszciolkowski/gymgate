@@ -50,6 +50,7 @@ export function useWorkoutSetActions(store: DataStore) {
               ...item.sets,
               {
                 id: tempSetId,
+                clientId: tempSetId,
                 itemId,
                 setNumber: data.setNumber,
                 weight: String(data.weight),
