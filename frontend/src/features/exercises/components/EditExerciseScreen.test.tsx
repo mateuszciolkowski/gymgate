@@ -13,7 +13,7 @@ describe("EditExerciseScreen", () => {
     fireEvent.change(screen.getByPlaceholderText("Dodaj opis ćwiczenia..."), { target: { value: "   " } });
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onUpdate).toHaveBeenCalled());
-    expect(onUpdate).toHaveBeenCalledWith("e1", { name: "Przysiad", muscleGroups: ["QUADS"], description: "" });
+    expect(onUpdate).toHaveBeenCalledWith("e1", { name: "Przysiad", muscleGroups: ["QUADS"], primaryMuscleGroups: ["QUADS"], description: "" });
   });
 
   it("sends a changed description trimmed", async () => {
@@ -23,5 +23,17 @@ describe("EditExerciseScreen", () => {
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onUpdate).toHaveBeenCalled());
     expect(onUpdate.mock.calls[0][1].description).toBe("Nowy");
+  });
+
+  it("marks several primary groups and sends them (ADR 017)", async () => {
+    const onUpdate = vi.fn().mockResolvedValue(undefined);
+    const deadlift = { ...exercise, muscleGroups: ["BACK", "GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["BACK"] } as unknown as Exercise;
+    render(<EditExerciseScreen exercise={deadlift} onBack={vi.fn()} onUpdate={onUpdate} />);
+    const toggles = screen.getAllByRole("button", { name: "Wiodąca" });
+    expect(toggles.map((t) => t.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
+    fireEvent.click(toggles[1]);
+    fireEvent.click(screen.getByText("Zapisz zmiany"));
+    await waitFor(() => expect(onUpdate).toHaveBeenCalled());
+    expect(onUpdate.mock.calls[0][1].primaryMuscleGroups).toEqual(["BACK", "GLUTES"]);
   });
 });

@@ -12,6 +12,7 @@ import {
 } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { MUSCLE_GROUPS } from "@/domain/muscleGroups";
+import { primaryMuscles, resolvePrimary } from "@/domain/primaryMuscles";
 import { ValidationError } from "@/domain/validation";
 import { appendToDraft } from "@/features/plans/draftStore";
 import { useAction, useDbQuery } from "@/providers";
@@ -46,6 +47,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
   const [groups, setGroups] = useState<string[]>(
     existing?.muscleGroups.length ? existing.muscleGroups : [""],
   );
+  const [primary, setPrimary] = useState<string[]>(() => (existing ? primaryMuscles(existing) : []));
   const [description, setDescription] = useState(existing?.description ?? "");
   const [isGlobal, setIsGlobal] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -55,6 +57,10 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
   if (editing && !existing) return null;
 
   const setGroup = (i: number, v: string) => setGroups((g) => g.map((x, j) => (j === i ? v : x)));
+  const chosen = groups.filter((g) => g.trim() !== "");
+  const primaryNow = resolvePrimary(chosen, primary);
+  const togglePrimary = (g: string) =>
+    setPrimary(primaryNow.includes(g) ? primaryNow.filter((x) => x !== g) : [...primaryNow, g]);
 
   const submit = () => {
     Keyboard.dismiss();
@@ -75,6 +81,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
           updateExercise(ctx, editId, {
             name,
             muscleGroups: valid,
+            primaryMuscleGroups: resolvePrimary(valid, primary),
             description: description.trim() || null,
           }),
         );
@@ -83,6 +90,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
           createExercise(ctx, {
             name,
             muscleGroups: valid,
+            primaryMuscleGroups: resolvePrimary(valid, primary),
             description: description.trim() || undefined,
             isGlobal: isAdmin ? isGlobal : undefined,
           }),
@@ -159,6 +167,23 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
                 disabled={busy}
                 onChange={(v) => setGroup(i, v)}
               />
+              {g && chosen.length > 1 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: primaryNow.includes(g) }}
+                  testID={`exercise-group-primary-${i}`}
+                  disabled={busy}
+                  onPress={() => togglePrimary(g)}
+                  style={[
+                    styles.primary,
+                    primaryNow.includes(g)
+                      ? { backgroundColor: c.a1, borderColor: c.a1 }
+                      : { backgroundColor: c.surface, borderColor: c.borderMed },
+                  ]}
+                >
+                  <Text style={[styles.primaryText, { color: primaryNow.includes(g) ? "#fff" : c.textMuted }]}>Wiodąca</Text>
+                </Pressable>
+              ) : null}
               {groups.length > 1 ? (
                 <Pressable
                   accessibilityRole="button"
@@ -174,6 +199,11 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
             </View>
           ))}
         </View>
+        {chosen.length > 1 ? (
+          <Text style={[styles.hint, { color: c.textMuted }]}>
+            Zaznacz partie wiodące; pozostałe liczą się jako poboczne (pół serii).
+          </Text>
+        ) : null}
         {groups.length < MUSCLE_GROUPS.length ? (
           <Pressable
             accessibilityRole="button"
@@ -263,6 +293,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  primary: { minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1.5, justifyContent: "center" },
+  primaryText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16 },
+  hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 17, marginTop: 8 },
   addGroup: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 19.5, marginTop: 8 },
   switch: { marginBottom: 16 },
   error: {

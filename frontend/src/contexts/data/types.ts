@@ -56,6 +56,7 @@ export interface DataContextType {
   createExercise: (data: {
     name: string;
     muscleGroups: string[];
+    primaryMuscleGroups?: string[];
     description?: string;
   }) => Promise<Exercise>;
   updateExercise: (id: string, data: Record<string, unknown>) => Promise<void>;

@@ -27,7 +27,8 @@ export interface PushResponse {
 export type WireWorkout = typeof workouts.$inferSelect;
 export type WireItem = typeof workoutItems.$inferSelect;
 export type WireSet = typeof workoutSets.$inferSelect;
-export type WireExercise = typeof exercises.$inferSelect;
+// primaryMuscleGroups: absent from servers older than ADR 017; the column default then stays.
+export type WireExercise = Omit<typeof exercises.$inferSelect, "primaryMuscleGroups"> & { primaryMuscleGroups?: string[] };
 export interface WirePlan {
   id: string;
   name: string;

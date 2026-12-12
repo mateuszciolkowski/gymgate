@@ -22,6 +22,7 @@ export function useExerciseActions(store: DataStore) {
     async (data: {
       name: string;
       muscleGroups: string[];
+      primaryMuscleGroups?: string[];
       description?: string;
       isGlobal?: boolean;
     }) => {
@@ -52,6 +53,7 @@ export function useExerciseActions(store: DataStore) {
           id: tempExerciseId,
           name: data.name,
           muscleGroups: data.muscleGroups,
+          primaryMuscleGroups: data.primaryMuscleGroups,
           description: data.description || undefined,
           photos: [],
           creator: {

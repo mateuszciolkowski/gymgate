@@ -1,0 +1,16 @@
+{
+  "description": "ADR 017. primaryMuscles(exercise): primaryMuscleGroups kept to the ones in muscleGroups, or the first group when that leaves none (old rows, old clients). resolvePrimary(groups, requested, current): the requested groups (else the current ones) still in groups, no duplicates, or the first group. Same rule as the server's resolvePrimaryMuscleGroups.",
+  "primaryMuscles": [
+    { "name": "field set", "exercise": { "muscleGroups": ["BACK", "GLUTES", "HAMSTRINGS"], "primaryMuscleGroups": ["BACK", "GLUTES"] }, "expected": ["BACK", "GLUTES"] },
+    { "name": "empty field: first group", "exercise": { "muscleGroups": ["CHEST", "TRICEPS"], "primaryMuscleGroups": [] }, "expected": ["CHEST"] },
+    { "name": "missing field: first group", "exercise": { "muscleGroups": ["QUADS"] }, "expected": ["QUADS"] },
+    { "name": "stale value outside the list", "exercise": { "muscleGroups": ["CHEST"], "primaryMuscleGroups": ["TRICEPS"] }, "expected": ["CHEST"] }
+  ],
+  "resolvePrimary": [
+    { "name": "nothing requested: first group", "groups": ["CHEST", "TRICEPS"], "expected": ["CHEST"] },
+    { "name": "requested, deduplicated, order kept", "groups": ["BACK", "GLUTES", "HAMSTRINGS"], "requested": ["GLUTES", "BACK", "GLUTES"], "expected": ["GLUTES", "BACK"] },
+    { "name": "requested outside the list: first group", "groups": ["CHEST"], "requested": ["QUADS"], "expected": ["CHEST"] },
+    { "name": "new list keeps current primary still listed", "groups": ["TRICEPS", "SHOULDERS"], "current": ["CHEST", "TRICEPS"], "expected": ["TRICEPS"] },
+    { "name": "new list without current primary: first group", "groups": ["CHEST", "SHOULDERS"], "current": ["TRICEPS"], "expected": ["CHEST"] }
+  ]
+}

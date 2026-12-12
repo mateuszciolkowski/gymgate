@@ -259,6 +259,21 @@ describe("items, sets and pending notes", () => {
 });
 
 describe("exercises", () => {
+  it("primary muscle groups (ADR 017): first by default, several kept, a new list keeps the ones still listed; sent in the ops", () => {
+    const { db, ctx } = world();
+    const a = createExercise(ctx, { name: "Bench", muscleGroups: ["CHEST", "TRICEPS"] });
+    expect(a.primaryMuscleGroups).toEqual(["CHEST"]);
+    const b = createExercise(ctx, { name: "Martwy", muscleGroups: ["BACK", "GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["BACK", "GLUTES"] });
+    expect(b.primaryMuscleGroups).toEqual(["BACK", "GLUTES"]);
+    expect(updateExercise(ctx, b.id, { muscleGroups: ["GLUTES", "HAMSTRINGS"] }).primaryMuscleGroups).toEqual(["GLUTES"]);
+    expect(updateExercise(ctx, b.id, { name: "Martwy 2" }).primaryMuscleGroups).toEqual(["GLUTES"]);
+    const ops = outboxOps(db);
+    expect(ops[1]).toMatchObject({ type: "exercise.create", primaryMuscleGroups: ["BACK", "GLUTES"] });
+    expect(ops[2]).toMatchObject({ type: "exercise.update", muscleGroups: ["GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["GLUTES"] });
+    expect(ops[3]).not.toHaveProperty("primaryMuscleGroups");
+    expectWireValid(db);
+  });
+
   it("create / update / delete with ops, permissions and validation", () => {
     const { db, ctx } = world();
     expect(() => createExercise(ctx, { name: " ", muscleGroups: ["CHEST"] })).toThrow("Nazwa ćwiczenia jest wymagana");

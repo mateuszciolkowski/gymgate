@@ -1,4 +1,5 @@
 import { desc, eq, inArray } from "drizzle-orm";
+import { resolvePrimary } from "../../domain/primaryMuscles";
 import { validateExercise, ValidationError } from "../../domain/validation";
 import { exercises, pendingNotes, planItems, workoutItems, workoutSets } from "../schema";
 import { act, type Ctx, type Db } from "../types";
@@ -19,6 +20,8 @@ export function getExercise(db: Db, id: string): ExerciseRow | null {
 export interface CreateExerciseInput {
   name: string;
   muscleGroups: string[];
+  /** Primary groups among muscleGroups (ADR 017); missing = the first group. */
+  primaryMuscleGroups?: string[];
   description?: string | null;
   /** Admin only: creates a built-in exercise (creator null). */
   isGlobal?: boolean;
@@ -34,6 +37,7 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
       id,
       name: input.name.trim(),
       muscleGroups: input.muscleGroups,
+      primaryMuscleGroups: resolvePrimary(input.muscleGroups, input.primaryMuscleGroups),
       description: input.description || null,
       creatorUserId: input.isGlobal ? null : ctx.userId,
       photos: [],
@@ -45,6 +49,7 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
       id,
       name: row.name,
       muscleGroups: row.muscleGroups,
+      primaryMuscleGroups: row.primaryMuscleGroups,
       ...(row.description && { description: row.description }),
       ...(input.isGlobal && { isGlobal: true }),
     });
@@ -55,6 +60,7 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
 export interface UpdateExerciseInput {
   name?: string;
   muscleGroups?: string[];
+  primaryMuscleGroups?: string[];
   description?: string | null;
 }
 
@@ -70,6 +76,9 @@ export function updateExercise(ctx: Ctx, id: string, patch: UpdateExerciseInput)
     const set = {
       ...(patch.name !== undefined && { name: patch.name.trim() }),
       ...(patch.muscleGroups !== undefined && { muscleGroups: patch.muscleGroups }),
+      ...((patch.muscleGroups !== undefined || patch.primaryMuscleGroups !== undefined) && {
+        primaryMuscleGroups: resolvePrimary(patch.muscleGroups ?? current.muscleGroups, patch.primaryMuscleGroups, current.primaryMuscleGroups),
+      }),
       ...(patch.description !== undefined && { description: patch.description || null }),
       updatedAt: at,
     };

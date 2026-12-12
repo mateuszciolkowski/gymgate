@@ -2,11 +2,13 @@ import { memo, useState } from 'react'
 import { MUSCLE_GROUPS } from "@/constants"
 import { useAuth } from "@/contexts/AuthContext"
 import { Switch, Button, FormField } from "@/components/ui"
+import { resolvePrimary } from "@/utils/primaryMuscles"
+import { PrimaryToggle, PRIMARY_HINT } from "./PrimaryToggle"
 
 interface AddExerciseScreenProps {
   isAdmin?: boolean;
   onBack: () => void;
-  onAddExercise: (exercise: { name: string; muscleGroups: string[]; description?: string; isGlobal?: boolean }) => Promise<void>;
+  onAddExercise: (exercise: { name: string; muscleGroups: string[]; primaryMuscleGroups?: string[]; description?: string; isGlobal?: boolean }) => Promise<void>;
 }
 
 const fieldStyle: React.CSSProperties = {
@@ -31,6 +33,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
   const isAdmin = propIsAdmin ?? !!user?.isAdmin
   const [name, setName] = useState('')
   const [selectedGroups, setSelectedGroups] = useState<string[]>([''])
+  const [primary, setPrimary] = useState<string[]>([])
   const [description, setDescription] = useState('')
   const [isGlobal, setIsGlobal] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -49,6 +52,11 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
     newGroups[index] = value
     setSelectedGroups(newGroups)
   }
+
+  const validCount = selectedGroups.filter(g => g.trim() !== '').length
+  const primaryNow = resolvePrimary(selectedGroups.filter(g => g.trim() !== ''), primary)
+  const togglePrimary = (g: string) =>
+    setPrimary(primaryNow.includes(g) ? primaryNow.filter(x => x !== g) : [...primaryNow, g])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -70,6 +78,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
       await onAddExercise({
         name: name.trim(),
         muscleGroups: validGroups,
+        primaryMuscleGroups: resolvePrimary(validGroups, primary),
         description: description.trim() || undefined,
         isGlobal: isAdmin ? isGlobal : undefined,
       })
@@ -141,6 +150,9 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
                     </option>
                   ))}
                 </select>
+                {group && validCount > 1 && (
+                  <PrimaryToggle on={primaryNow.includes(group)} disabled={isSubmitting} onToggle={() => togglePrimary(group)} />
+                )}
                 {selectedGroups.length > 1 && (
                   <button
                     type="button"
@@ -158,6 +170,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
               </div>
             ))}
           </div>
+          {validCount > 1 && <p className="mt-2 text-[12px]" style={{ color: "var(--gg-text-sub)" }}>{PRIMARY_HINT}</p>}
           {selectedGroups.length < MUSCLE_GROUPS.length && (
             <button
               type="button"
