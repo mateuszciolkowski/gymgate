@@ -44,6 +44,7 @@ export function plural(n: number, one: string, few: string, many: string): strin
 }
 
 export const setsWord = (n: number): string => plural(n, "seria", "serie", "serii");
+export const workoutsWord = (n: number): string => plural(n, "trening", "treningi", "treningów");
 export const weeksWord = (n: number): string => plural(n, "tydzień", "tygodnie", "tygodni");
 export const exercisesWord = (n: number): string => plural(n, "ćwiczenie", "ćwiczenia", "ćwiczeń");
 export const loggedSetsWord = (n: number): string => plural(n, "zalogowana seria", "zalogowane serie", "zalogowanych serii");

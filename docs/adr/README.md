@@ -22,8 +22,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 010 | [Business Processes Are BPMN Plus a Postman Collection, Guarded by a Sync Test](010-business-processes-bpmn-and-postman.md) |
 | 011 | [Progression Suggestions Use Double Progression with Device-Level Settings](011-progression-suggestions.md) |
 | 012 | [Progression Suggestions Are Opt-In](012-progression-suggestions-opt-in.md) |
+| 013 | [The Weekly Streak Counts Weeks That Reach a Goal Set on the Device](013-weekly-streak-goal.md) |
 
-Next free number: 012
+Next free number: 014
 
 ---
 
@@ -53,5 +54,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 010 | [Procesy biznesowe to BPMN plus kolekcja Postmana, pilnowane testem synchronizacji](010-business-processes-bpmn-and-postman.md) |
 | 011 | [Sugestie progresu: podwójna progresja z ustawieniami na urządzeniu](011-progression-suggestions.md) |
 | 012 | [Sugestie progresu są opcją do włączenia](012-progression-suggestions-opt-in.md) |
+| 013 | [Tygodniowa seria liczy tygodnie, w których osiągnięto cel ustawiony na urządzeniu](013-weekly-streak-goal.md) |
 
-Następny wolny numer: 012
+Następny wolny numer: 014

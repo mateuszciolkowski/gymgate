@@ -3,10 +3,12 @@ import { Switch } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, CacheResetRefusedError } from "@/contexts/data";
 import type { Theme } from "@/hooks/useTheme";
-import { loadProgressionSettings, progressionSummary, saveProgressionSettings } from "@/utils/progressionStore";
+import { loadProgressionSettings, loadWeeklyGoal, progressionSummary, saveProgressionSettings, saveWeeklyGoal } from "@/utils/progressionStore";
+import { workoutsWord } from "@/utils/plural";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { THEMES } from "./themeOptions";
 import { ThemePicker } from "./ThemePicker";
+import { WeeklyGoalModal } from "./WeeklyGoalModal";
 
 interface MenuScreenProps {
   theme: Theme;
@@ -20,6 +22,8 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
   const [showThemePicker, setShowThemePicker] = useState(false);
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [showProgression, setShowProgression] = useState(false);
+  const [weeklyGoal, setWeeklyGoal] = useState(loadWeeklyGoal);
+  const [showWeeklyGoal, setShowWeeklyGoal] = useState(false);
 
   const currentThemeLabel = THEMES.find((t) => t.id === theme)?.label ?? "Ciemny";
 
@@ -64,6 +68,16 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       desc: progressionSummary(progression),
       onClick: () => setShowProgression(true),
       hidden: !progression.enabled,
+    },
+    {
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>
+        </svg>
+      ),
+      label: "Cel tygodniowy",
+      desc: `${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`,
+      onClick: () => setShowWeeklyGoal(true),
     },
     {
       icon: (
@@ -238,6 +252,18 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
             saveProgressionSettings(merged);
             setProgression(merged);
             setShowProgression(false);
+          }}
+        />
+      )}
+
+      {showWeeklyGoal && (
+        <WeeklyGoalModal
+          goal={weeklyGoal}
+          onClose={() => setShowWeeklyGoal(false)}
+          onSave={(goal) => {
+            saveWeeklyGoal(goal);
+            setWeeklyGoal(goal);
+            setShowWeeklyGoal(false);
           }}
         />
       )}

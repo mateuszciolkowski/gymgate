@@ -26,6 +26,7 @@ describe("StatsScreen streak tile", () => {
   afterEach(() => {
     vi.useRealTimers();
     cleanup();
+    localStorage.clear();
   });
 
   it("shows the streak with the Polish plural and a done hint when this week counts", () => {
@@ -58,5 +59,14 @@ describe("StatsScreen streak tile", () => {
     render(<StatsScreen onOpenExerciseDetails={() => {}} />);
     tile = screen.getByTestId("stat-card-Seria");
     expect(within(tile).getByText("tydzień z rzędu")).toBeTruthy();
+  });
+
+  it("uses the weekly goal from the device: a week counts only with enough workouts (#222)", () => {
+    localStorage.setItem("gymgate-weekly-goal", "2");
+    workouts = [w("a", at(12)), w("b", at(5)), w("c", at(7)), w("d", at(28, 3))];
+    render(<StatsScreen onOpenExerciseDetails={() => {}} />);
+    const tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("1")).toBeTruthy();
+    expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeTruthy();
   });
 });

@@ -1,4 +1,5 @@
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings } from "@/domain/progression";
+import { parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY } from "@/domain/weeklyStreak";
 
 /** Device key/value store (expo-sqlite/kv-store in the app, a fake in tests). */
 interface KvStore {
@@ -26,3 +27,10 @@ export const countedSetsLabel = (counted: ProgressionSettings["countedSets"]) =>
   counted === "heaviest" ? "serie z największym ciężarem" : "wszystkie serie";
 
 export const progressionSummary = (s: ProgressionSettings) => `Zakres ${s.repMin}–${s.repMax} powt. · ${countedSetsLabel(s.countedSets)}`;
+
+/** Weekly workout goal for the streak tile (#222), on the device like the progression settings. */
+export const loadWeeklyGoal = (): number => parseWeeklyGoal(store?.getItemSync(WEEKLY_GOAL_STORAGE_KEY) ?? null);
+
+export function saveWeeklyGoal(goal: number): void {
+  store?.setItemSync(WEEKLY_GOAL_STORAGE_KEY, String(goal));
+}
