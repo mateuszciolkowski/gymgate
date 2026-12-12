@@ -25,6 +25,7 @@ import { computeWorkoutSummary, summaryCheer } from "./workoutSummary";
 import { parseWeeklyGoal, streakHint, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, stepSetValue } from "./setStep";
 import { syncStatus } from "./syncStatus";
+import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, workoutDateIso } from "./workoutDates";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
@@ -223,5 +224,11 @@ describe("shared parity fixtures", () => {
     for (const c of fixture("completionPlan").cases) {
       expect([c.name, planCompletion(c.items)]).toEqual([c.name, c.expected]);
     }
+  });
+
+  it("workoutsCsv", () => {
+    const f = fixture("workoutsCsv");
+    for (const c of f.cases) expect([c.name, workoutsCsv(c.workouts, c.timeZone)]).toEqual([c.name, c.expected]);
+    for (const c of f.fileName) expect(csvFileName(new Date(c.now), c.timeZone)).toBe(c.expected);
   });
 });

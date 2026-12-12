@@ -423,3 +423,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AJ. Ustawienia treningowe w osobnym ekranie
 
 - [x] AJ1 Ustawienia mają jeden wiersz „Trening” (Sugestie progresu, cel tygodniowy, krok ciężaru), który otwiera osobny ekran z przyciskiem „Wróć”; tam przełącznik „Sugestie progresu”, „Ustawienia sugestii” (gdy włączone), „Cel tygodniowy” i „Krok ciężaru”; zapis bez zmian (na urządzeniu) — `TrainingSettingsScreen.test.tsx` (PWA), `settings.test.tsx` (apka)
+
+## AK. Eksport treningów do CSV (#210)
+
+- [~] AK1 Ustawienia → „Eksportuj treningi (CSV)”: zakończone treningi, jeden wiersz na serię (data, trening, ćwiczenie, seria, ciężar, powtórzenia, notatki ćwiczenia i treningu), offline — fixture `workoutsCsv.json` w obu runnerach, test pobrania (PWA) i `shareWorkoutsCsv` (apka); apka udostępnia tekst, nie plik (D-40); na urządzeniu niesprawdzone

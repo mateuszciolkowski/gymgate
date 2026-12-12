@@ -5,7 +5,7 @@ import { MenuScreen } from "./MenuScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
 
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { firstName: "Jan", lastName: "Kowalski", email: "jan@x.pl" }, logout: vi.fn() }) }));
-vi.mock("@/contexts/data", () => ({ useData: () => ({ resetLocalCache: vi.fn() }), CacheResetRefusedError: class extends Error {} }));
+vi.mock("@/contexts/data", () => ({ useData: () => ({ resetLocalCache: vi.fn(), workouts: [] }), CacheResetRefusedError: class extends Error {} }));
 
 describe("Settings → Trening: suggestions switch (#138)", () => {
   afterEach(() => {
@@ -71,3 +71,30 @@ describe("Settings groups the training preferences under Trening", () => {
     expect(onBack).toHaveBeenCalled();
   });
 });
+
+describe("Settings: Eksportuj treningi (CSV) (#210)", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it("downloads a .csv named with today's date, with a BOM for Excel", async () => {
+    let blob: Blob | null = null;
+    Object.assign(URL, { createObjectURL: (b: Blob) => ((blob = b), "blob:x"), revokeObjectURL: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      expect(this.download).toMatch(/^gymgate-treningi-\d{4}-\d{2}-\d{2}\.csv$/);
+    });
+    render(<MenuScreen theme={"dark" as never} setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} />);
+    fireEvent.click(screen.getByText("Eksportuj treningi (CSV)"));
+    expect(click).toHaveBeenCalled();
+    const text = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.readAsText(blob as unknown as Blob);
+    });
+    // FileReader drops the BOM while decoding; the blob is one byte group longer than the text for it.
+    expect((blob as unknown as Blob).size).toBe(new TextEncoder().encode("\uFEFF" + text).length);
+    expect(text).toBe("Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu\r\n");
+  });
+});
+

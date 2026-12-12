@@ -5,6 +5,7 @@ import { useData, CacheResetRefusedError } from "@/contexts/data";
 import type { Theme } from "@/hooks/useTheme";
 import { THEMES } from "./themeOptions";
 import { ThemePicker } from "./ThemePicker";
+import { downloadWorkoutsCsv } from "@/utils/workoutsCsv";
 import { SettingsRow } from "./SettingsRow";
 
 interface MenuScreenProps {
@@ -16,7 +17,7 @@ interface MenuScreenProps {
 
 export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAccount, onOpenTraining }: MenuScreenProps) {
   const { user, logout } = useAuth();
-  const { resetLocalCache } = useData();
+  const { resetLocalCache, workouts } = useData();
   const [showThemePicker, setShowThemePicker] = useState(false);
 
   const currentThemeLabel = THEMES.find((t) => t.id === theme)?.label ?? "Ciemny";
@@ -54,6 +55,18 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       label: "Trening",
       desc: "Sugestie progresu, cel tygodniowy, krok ciężaru",
       onClick: onOpenTraining,
+    },
+    {
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+      ),
+      label: "Eksportuj treningi (CSV)",
+      desc: "Zakończone treningi, seria po serii, do Excela",
+      onClick: () => downloadWorkoutsCsv(workouts),
     },
     {
       icon: (
