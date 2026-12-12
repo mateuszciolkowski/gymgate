@@ -30,14 +30,14 @@ export function useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, d
   );
 
   const commitDeleteSet = useCallback(
-    async (itemId: string, setId: string) => {
-      try { await deleteSet(itemId, setId); } catch (error) {
+    async (itemId: string, setId: string | null) => {
+      try { await (setId === null ? deleteExercise(itemId) : deleteSet(itemId, setId)); } catch (error) {
         if (error instanceof WorkoutNotFoundError) {
           onBack();
         }
       }
     },
-    [deleteSet, onBack],
+    [deleteExercise, deleteSet, onBack],
   );
 
   // The set row asks for confirmation (button) or is swiped away; both end here and stay undoable for a few seconds.
@@ -67,7 +67,11 @@ export function useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, d
     [deleteExercise, onBack],
   );
 
+  // Swiping the exercise card (ADR 014): no question, the toast offers "Cofnij" instead.
+  const handleSwipeDeleteExercise = useCallback((itemId: string) => handleDeleteSet(itemId, null), [handleDeleteSet]);
+
   return {
+    handleSwipeDeleteExercise,
     pendingSetDelete,
     undoDeleteSet,
     flushPendingSetDelete,

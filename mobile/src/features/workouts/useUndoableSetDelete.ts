@@ -5,14 +5,20 @@ import { planCompletion } from "@/domain/completionPlan";
 /** How long "Cofnij" stays available after a swipe-delete. */
 export const UNDO_DELAY_MS = 5000;
 
+/** A set, or a whole exercise of the workout (`item`, ADR 014), waiting for its undo window to end. */
+export interface PendingDelete {
+  id: string;
+  item?: boolean;
+}
+
 /**
- * Deferred set delete with undo (PWA `useUndoableSetDelete`, #146): `request` hides the set at once and starts the
- * timer; `commit` (the real delete, a repository call through `useAction`) runs when the timer ends, when another delete
- * replaces it or when the screen goes away. `undo` writes nothing.
+ * Deferred delete with undo (PWA `useUndoableSetDelete`, #146): `request` hides the set or exercise at once and starts
+ * the timer; `commit` (the real delete, a repository call through `useAction`) runs when the timer ends, when another
+ * delete replaces it or when the screen goes away. `undo` writes nothing.
  */
-export function useUndoableSetDelete(commit: (setId: string) => void, delayMs = UNDO_DELAY_MS) {
-  const [pending, setPending] = useState<string | null>(null);
-  const pendingRef = useRef<string | null>(null);
+export function useUndoableSetDelete(commit: (pending: PendingDelete) => void, delayMs = UNDO_DELAY_MS) {
+  const [pending, setPending] = useState<PendingDelete | null>(null);
+  const pendingRef = useRef<PendingDelete | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const commitRef = useRef(commit);
   useEffect(() => {
@@ -21,17 +27,17 @@ export function useUndoableSetDelete(commit: (setId: string) => void, delayMs = 
 
   const flush = useCallback(() => {
     clearTimeout(timer.current);
-    const id = pendingRef.current;
+    const p = pendingRef.current;
     pendingRef.current = null;
     setPending(null);
-    if (id) commitRef.current(id);
+    if (p) commitRef.current(p);
   }, []);
 
   const request = useCallback(
-    (setId: string) => {
+    (p: PendingDelete) => {
       flush();
-      pendingRef.current = setId;
-      setPending(setId);
+      pendingRef.current = p;
+      setPending(p);
       timer.current = setTimeout(flush, delayMs);
     },
     [flush, delayMs],
@@ -47,9 +53,9 @@ export function useUndoableSetDelete(commit: (setId: string) => void, delayMs = 
   useEffect(
     () => () => {
       clearTimeout(timer.current);
-      const id = pendingRef.current;
+      const p = pendingRef.current;
       pendingRef.current = null;
-      if (id) commitRef.current(id);
+      if (p) commitRef.current(p);
     },
     [],
   );
@@ -57,10 +63,11 @@ export function useUndoableSetDelete(commit: (setId: string) => void, delayMs = 
   return { pending, request, undo, flush };
 }
 
-/** The items as the user sees them: the set whose delete is still in the undo window is already gone. */
-export function withoutPendingSet<T extends { sets: { id: string }[] }>(items: T[], pendingSetId: string | null): T[] {
-  if (!pendingSetId) return items;
-  return items.map((it) => (it.sets.some((s) => s.id === pendingSetId) ? { ...it, sets: it.sets.filter((s) => s.id !== pendingSetId) } : it));
+/** The items as the user sees them: the set or exercise whose delete is still in the undo window is already gone. */
+export function withoutPendingSet<T extends { id: string; sets: { id: string }[] }>(items: T[], pending: PendingDelete | null): T[] {
+  if (!pending) return items;
+  if (pending.item) return items.filter((it) => it.id !== pending.id);
+  return items.map((it) => (it.sets.some((s) => s.id === pending.id) ? { ...it, sets: it.sets.filter((s) => s.id !== pending.id) } : it));
 }
 
 /**
@@ -71,10 +78,10 @@ export function withoutPendingSet<T extends { sets: { id: string }[] }>(items: T
  */
 export function prepareCompletion<T extends { id: string; sets: { id: string }[]; exercise: { name: string } }>(
   items: T[],
-  pendingSetId: string | null,
+  pending: PendingDelete | null,
   flush: () => void,
 ): { ok: false; problem: string; empty: { id: string; name: string }[] } | { ok: true; items: T[] } {
-  const visible = withoutPendingSet(items, pendingSetId);
+  const visible = withoutPendingSet(items, pending);
   const problem = completionError({ items: visible });
   if (problem) {
     const plan = planCompletion(visible.map((i) => ({ id: i.id, name: i.exercise.name, sets: i.sets.length })));

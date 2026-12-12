@@ -8,10 +8,10 @@ const item = (sets: { id: string }[]) => ({ id: "i1", exercise: { name: "Wyciska
 
 /** Mirrors WorkoutScreen.finish: the completion gate, then the completion write (#188). */
 function Finish({ sets, log }: { sets: { id: string }[]; log: string[] }) {
-  const { pending, request, flush } = useUndoableSetDelete((setId) => void log.push(`delete:${setId}`));
+  const { pending, request, flush } = useUndoableSetDelete((p) => void log.push(`delete:${p.id}`));
   return (
     <>
-      <Pressable onPress={() => request("s1")}>
+      <Pressable onPress={() => request({ id: "s1" })}>
         <Text>delete</Text>
       </Pressable>
       <Pressable

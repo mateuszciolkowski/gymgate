@@ -23,7 +23,9 @@ export function SwipeToDelete({ children, onDelete }: SwipeToDeleteProps) {
   };
 
   const onPointerDown = (e: ReactPointerEvent) => {
-    if (leaving) return;
+    // The innermost swipe row wins (a set inside a swipeable exercise card); typing in a field never starts a swipe.
+    e.stopPropagation();
+    if (leaving || (e.target as HTMLElement).closest("input, textarea, select")) return;
     start.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
     intent.current = "undecided";
   };

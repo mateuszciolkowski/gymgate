@@ -163,7 +163,7 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
     );
   }
 
-  // TODO(OQ-3): which other elements get swipe-delete is open; for now only sets.
+  // Sets and whole exercises swipe-delete (ADR 014).
   return (
     <SwipeToDelete onDelete={() => onDelete(itemId, set.id)}>
     <div

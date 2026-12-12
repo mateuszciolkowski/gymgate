@@ -47,13 +47,15 @@ export function WorkoutScreen({ id }: { id: string }) {
   const act = useAction();
   const { db } = useDb();
   const { workout, plan, previous, stats } = useWorkoutScreen(id);
-  // Set delete (button or swipe) is deferred for the undo window; the row is hidden meanwhile.
+  // Set delete (button or swipe) and exercise swipe are deferred for the undo window; the row is hidden meanwhile.
   const {
-    pending: pendingSetId,
-    request: requestDeleteSet,
+    pending: pendingDelete,
+    request: requestDelete,
     undo: undoDeleteSet,
     flush: flushPendingSetDelete,
-  } = useUndoableSetDelete((setId) => guardWrite(() => act((ctx) => deleteSet(ctx, setId))));
+  } = useUndoableSetDelete((p) =>
+    guardWrite(() => act((ctx) => (p.item ? deleteItem(ctx, p.id) : deleteSet(ctx, p.id)))),
+  );
   const [expanded, setExpanded] = useState<string | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
@@ -88,7 +90,7 @@ export function WorkoutScreen({ id }: { id: string }) {
 
   if (!workout) return <LoadingBlock />;
   const isCompleted = workout.status === "COMPLETED";
-  const items = withoutPendingSet([...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout), pendingSetId);
+  const items = withoutPendingSet([...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout), pendingDelete);
   const canEdit = !isCompleted || editMode;
 
   const added = items.map((i) => i.exerciseId);
@@ -134,7 +136,7 @@ export function WorkoutScreen({ id }: { id: string }) {
 
   const finish = () => {
     // The set in its undo window counts as deleted: check and summarise the post-delete state, commit the delete first.
-    const ready = prepareCompletion(workout.items, pendingSetId, flushPendingSetDelete);
+    const ready = prepareCompletion(workout.items, pendingDelete, flushPendingSetDelete);
     if (!ready.ok) {
       // Only some exercises lack sets (#202): offer to drop them instead of a dead end.
       if (ready.empty.length > 0) setEmptyExercises(ready.empty);
@@ -241,7 +243,8 @@ export function WorkoutScreen({ id }: { id: string }) {
             tapHaptic();
           })
         }
-        onDeleteSet={requestDeleteSet}
+        onDeleteSet={(setId) => requestDelete({ id: setId })}
+        onSwipeDeleteItem={(itemId) => requestDelete({ id: itemId, item: true })}
         onDeleteItem={(itemId) => guardWrite(() => act((ctx) => deleteItem(ctx, itemId)))}
         onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
       />
@@ -272,7 +275,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onSave={(patch) => act((ctx) => updateWorkout(ctx, id, patch))}
       />
     </KeyboardAwareScrollView>
-    {pendingSetId ? <UndoToast message="Usunięto serię" onUndo={undoDeleteSet} bottom={clearance + 8} /> : null}
+    {pendingDelete ? <UndoToast message={pendingDelete.item ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undoDeleteSet} bottom={clearance + 8} /> : null}
     </View>
   );
 }

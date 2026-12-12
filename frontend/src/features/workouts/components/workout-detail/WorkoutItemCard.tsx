@@ -1,3 +1,4 @@
+import { SwipeToDelete } from "./SwipeToDelete";
 import { useState, useEffect, memo } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { MUSCLE_GROUPS } from "@/constants";
@@ -31,6 +32,8 @@ interface WorkoutItemCardProps {
   onDeleteSet: (itemId: string, setId: string) => void;
   onAddSet: (itemId: string, data: { weight: number; repetitions: number; setNumber: number }) => void;
   onDeleteExercise: (itemId: string) => void;
+  /** Swipe right on the card (ADR 014): removes the exercise with "Cofnij"; the bin button still asks first. */
+  onSwipeDeleteExercise?: (itemId: string) => void;
   onUpdateExerciseNotes: (itemId: string, notes: string) => Promise<void>;
 }
 
@@ -50,6 +53,7 @@ export const WorkoutItemCard = memo(
     onDeleteSet,
     onAddSet,
     onDeleteExercise,
+    onSwipeDeleteExercise,
     onUpdateExerciseNotes,
   }: WorkoutItemCardProps) {
     const [isEditingNotes, setIsEditingNotes] = useState(false);
@@ -93,7 +97,7 @@ export const WorkoutItemCard = memo(
       await onUpdateExerciseNotes(item.id, notes);
     };
 
-    return (
+    const card = (
       <div
         className="overflow-hidden rounded-2xl transition-all"
         style={{
@@ -378,6 +382,7 @@ export const WorkoutItemCard = memo(
         )}
       </div>
     );
+    return canEdit && onSwipeDeleteExercise ? <SwipeToDelete onDelete={() => onSwipeDeleteExercise(item.id)}>{card}</SwipeToDelete> : card;
   },
   (prevProps, nextProps) => {
     if (prevProps === nextProps) return true;

@@ -2,7 +2,7 @@ import { act, fireEvent, screen } from "@testing-library/react-native";
 import type { WorkoutItem } from "@/domain/types";
 import { renderThemed } from "@/ui/testUtils";
 import { UndoToast } from "./UndoToast";
-import { UNDO_DELAY_MS, useUndoableSetDelete } from "./useUndoableSetDelete";
+import { UNDO_DELAY_MS, type PendingDelete, useUndoableSetDelete } from "./useUndoableSetDelete";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
 // The pan handler configs are captured so the test can drive the gesture the way the native side would.
@@ -30,9 +30,9 @@ const item: WorkoutItem = {
 };
 
 /** The card wired like WorkoutScreen: row hidden while pending, toast, deferred delete. */
-function Harness({ commit }: { commit: (setId: string) => void }) {
+function Harness({ commit }: { commit: (pending: PendingDelete) => void }) {
   const { pending, request, undo } = useUndoableSetDelete(commit);
-  const shown = pending ? { ...item, sets: item.sets.filter((s) => s.id !== pending) } : item;
+  const shown = pending ? { ...item, sets: item.sets.filter((s) => s.id !== pending.id) } : item;
   return (
     <>
       <WorkoutItemCard
@@ -43,7 +43,7 @@ function Harness({ commit }: { commit: (setId: string) => void }) {
         onToggle={jest.fn()}
         onAddSet={jest.fn()}
         onUpdateSet={jest.fn()}
-        onDeleteSet={request}
+        onDeleteSet={(id) => request({ id })}
         onDeleteItem={jest.fn()}
         onUpdateNotes={jest.fn()}
       />
@@ -107,7 +107,7 @@ describe("swipe right to delete a set (#146)", () => {
     expect(commit).not.toHaveBeenCalled();
     await advance(UNDO_DELAY_MS);
     expect(commit).toHaveBeenCalledTimes(1);
-    expect(commit).toHaveBeenCalledWith("s1");
+    expect(commit).toHaveBeenCalledWith({ id: "s1" });
     expect(screen.queryByText("Usunięto serię")).toBeNull();
   });
 

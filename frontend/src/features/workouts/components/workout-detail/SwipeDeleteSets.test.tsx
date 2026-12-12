@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 import { UndoToast } from "./UndoToast";
-import { UNDO_DELAY_MS, useUndoableSetDelete } from "./useUndoableSetDelete";
+import { UNDO_DELAY_MS, useUndoableSetDelete, withoutPendingSet } from "./useUndoableSetDelete";
 import type { WorkoutItem } from "@/types/workout";
 
 const item: WorkoutItem = {
@@ -23,7 +23,7 @@ const item: WorkoutItem = {
 const noop = () => {};
 
 /** The card wired like WorkoutDetailScreen does it: set hidden while pending, toast, deferred delete. */
-function Harness({ commit }: { commit: (itemId: string, setId: string) => void }) {
+function Harness({ commit }: { commit: (itemId: string, setId: string | null) => void }) {
   const { pending, request, undo } = useUndoableSetDelete(commit);
   const shown = pending ? { ...item, sets: item.sets.filter((s) => s.id !== pending.setId) } : item;
   return (
@@ -115,5 +115,71 @@ describe("swipe right to delete a set (#146)", () => {
     unmount();
     expect(commit).toHaveBeenCalledTimes(2);
     expect(commit).toHaveBeenLastCalledWith("item-1", "s2");
+  });
+});
+
+/** The card with exercise swipe on, as WorkoutExerciseList wires it (ADR 014). */
+function ExerciseHarness({ commit }: { commit: (itemId: string, setId: string | null) => void }) {
+  const { pending, request, undo } = useUndoableSetDelete(commit);
+  return (
+    <>
+      {withoutPendingSet([item], pending).map((i) => (
+        <WorkoutItemCard
+          key={i.id}
+          item={i}
+          exerciseNumber={1}
+          isCompleted={false}
+          isExpanded
+          onToggleExpand={noop}
+          onUpdateSet={noop}
+          onDeleteSet={request}
+          onAddSet={noop}
+          onDeleteExercise={noop}
+          onSwipeDeleteExercise={(id) => request(id, null)}
+          onUpdateExerciseNotes={async () => {}}
+        />
+      ))}
+      {pending && <UndoToast message={pending.setId === null ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undo} />}
+    </>
+  );
+}
+
+describe("swipe right to remove an exercise from the workout (ADR 014)", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it("hides the card with a toast and deletes the exercise after the undo window", () => {
+    const commit = vi.fn();
+    render(<ExerciseHarness commit={commit} />);
+    swipe(screen.getAllByTestId("swipe-row")[0], 60, 200);
+    act(() => void vi.advanceTimersByTime(200));
+    expect(screen.queryByText("Wyciskanie")).toBeNull();
+    expect(screen.getByText("Usunięto ćwiczenie")).toBeTruthy();
+    act(() => void vi.advanceTimersByTime(UNDO_DELAY_MS));
+    expect(commit).toHaveBeenCalledWith("item-1", null);
+  });
+
+  it("Cofnij brings the exercise back without deleting", () => {
+    const commit = vi.fn();
+    render(<ExerciseHarness commit={commit} />);
+    swipe(screen.getAllByTestId("swipe-row")[0], 60, 200);
+    act(() => void vi.advanceTimersByTime(200));
+    fireEvent.click(screen.getByText("Cofnij"));
+    expect(screen.getByText("Wyciskanie")).toBeTruthy();
+    act(() => void vi.advanceTimersByTime(UNDO_DELAY_MS * 2));
+    expect(commit).not.toHaveBeenCalled();
+  });
+
+  it("a set swiped inside the card deletes only that set", () => {
+    const commit = vi.fn();
+    render(<ExerciseHarness commit={commit} />);
+    const [, firstSet] = screen.getAllByTestId("swipe-row");
+    swipe(firstSet, 60, 200);
+    act(() => void vi.advanceTimersByTime(200 + UNDO_DELAY_MS));
+    expect(commit).toHaveBeenCalledWith("item-1", "s1");
+    expect(screen.getByText("Wyciskanie")).toBeTruthy();
   });
 });
