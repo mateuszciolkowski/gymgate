@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useContext, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Db } from "@/db/types";
@@ -9,13 +9,15 @@ import { fonts, useTheme } from "@/theme";
 import { SyncIssuesBanner } from "./SyncIssuesBanner";
 import { SyncStatusChip } from "./SyncStatusChip";
 import { HIT_SLOP } from "@/ui/touch";
+import { Icon } from "@/ui/icons";
+import { NavContext } from "@/ui/navigation/NavContext";
 
 export const OFFLINE_TEXT = "Brak połączenia z internetem — pracujesz offline";
 export const REAUTH_TEXT = "Sesja wygasła. Zaloguj się ponownie, aby wysłać zmiany; aplikacja działa dalej na danych z telefonu.";
 
 /**
  * Banners above every screen (like the PWA topBanner): offline with the number of unsent changes, and the
- * "log in again" notice, then the sync status chip row (#211). The strip always covers the status-bar area,
+ * "log in again" notice, then the sync status chip row (#211) with the ☰ drawer button on tab screens (#141). The strip always covers the status-bar area,
  * so the screens below get top inset 0.
  */
 export function StatusFrame({ children }: { children: ReactNode }) {
@@ -25,6 +27,7 @@ export function StatusFrame({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { state: session } = useSession();
   const { state, offline } = useSync();
+  const nav = useContext(NavContext);
   const reauth = session.status === "reauthRequired";
   const openIssues = useDbQuery(useCallback((d: Db) => listOpenIssues(d), []));
   const [hidden, setHidden] = useState<ReadonlySet<number>>(new Set());
@@ -54,6 +57,19 @@ export function StatusFrame({ children }: { children: ReactNode }) {
             </View>
           ) : null}
         <View style={[styles.chipRow, { backgroundColor: c.bg }]}>
+          {nav?.onTabScreen ? (
+            <Pressable
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel="Otwórz menu"
+              testID="top-menu"
+              onPress={nav.openDrawer}
+              style={({ pressed }) => [styles.menu, { backgroundColor: c.surface2, transform: [{ scale: pressed ? 0.95 : 1 }] }]}
+            >
+              <Icon name="menuLines" size={20} color={c.text} />
+            </Pressable>
+          ) : null}
+          <View style={styles.flex} />
           <SyncStatusChip pending={state.pending} online={!offline} />
         </View>
       </View>
@@ -68,7 +84,9 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  chipRow: { flexDirection: "row", justifyContent: "flex-end", paddingHorizontal: 16, paddingVertical: 4 },
+  chipRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 4 },
+  flex: { flex: 1 },
+  menu: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   text: { flex: 1, fontFamily: fonts.dmSans[600], fontSize: 11, lineHeight: 16.5 },
   action: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
 });

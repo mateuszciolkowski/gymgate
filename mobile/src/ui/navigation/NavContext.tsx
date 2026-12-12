@@ -10,6 +10,8 @@ interface NavContextValue {
   drawerOpen: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
+  /** A tab (main) screen: the top strip shows the ☰ button there (#141). */
+  onTabScreen: boolean;
 }
 
 export const NavContext = createContext<NavContextValue | null>(null);

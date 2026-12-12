@@ -77,7 +77,7 @@ appId: com.gymgate.app
     visible: "Brak ukończonych treningów"
     timeout: 30000
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
 - assertVisible: "Maestro Tester"

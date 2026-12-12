@@ -11,7 +11,7 @@ appId: com.gymgate.app
     notVisible: ".*Oczekujące zmiany.*"
     timeout: 30000
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-plans"
 - tapOn:

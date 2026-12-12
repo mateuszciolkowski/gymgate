@@ -16,7 +16,7 @@ appId: com.gymgate.app
 - assertNotVisible: "Zaloguj się do swojego konta"
 - assertNotVisible: "Sesja wygasła.*"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
 - tapOn:

@@ -11,7 +11,6 @@ interface BottomBarProps {
   activeTab: TabId | null;
   onTabPress: (tab: TabId) => void;
   onAddWorkout: () => void;
-  onOpenMenu: () => void;
   workoutPill?: ReactNode;
 }
 
@@ -20,12 +19,11 @@ export function useBarClearance(): number {
   return 82 + Math.max(16, useSafeAreaInsets().bottom);
 }
 
-/** Floating pill bar (PWA BottomNavigation): 3 tab buttons, menu button, spacer, "Nowy trening". */
+/** Floating pill bar (PWA BottomNavigation): 3 tab buttons, spacer, "Nowy trening". The menu button is in the top strip (#141). */
 export function BottomBar({
   activeTab,
   onTabPress,
   onAddWorkout,
-  onOpenMenu,
   workoutPill,
 }: BottomBarProps) {
   const { theme, isDark } = useTheme();
@@ -73,19 +71,6 @@ export function BottomBar({
               </Pressable>
             );
           })}
-          <Pressable
-            hitSlop={HIT_SLOP_Y}
-            accessibilityRole="button"
-            accessibilityLabel="Otwórz menu"
-            testID="bar-menu"
-            onPress={onOpenMenu}
-            style={({ pressed }) => [
-              styles.iconButton,
-              { transform: [{ scale: pressed ? 0.95 : 1 }] },
-            ]}
-          >
-            <Icon name="menuLines" color={c.textMuted} />
-          </Pressable>
           <View style={styles.spacer} />
           {workoutPill ?? (
             <Pressable

@@ -28,7 +28,7 @@ appId: com.gymgate.app
     id: "workout-submit"
 - assertVisible: "Czas trwania"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
 - extendedWaitUntil:
@@ -42,7 +42,7 @@ appId: com.gymgate.app
 - assertVisible: "Nie udało się zresetować lokalnego cache."
 - tapOn: "OK"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-trainings"
 - assertVisible: "Cache pending.*"

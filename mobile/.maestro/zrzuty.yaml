@@ -10,7 +10,7 @@ appId: com.gymgate.app
 - assertVisible: "Brak ukończonych treningów"
 - takeScreenshot: ${OUT}/10-treningi-pusta
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - assertVisible: "Wyloguj się"
 - takeScreenshot: ${OUT}/60-szuflada
 - tapOn:

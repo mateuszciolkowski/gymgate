@@ -11,7 +11,7 @@ appId: com.gymgate.app
       notVisible: "Zaloguj się do swojego konta"
     commands:
       - tapOn:
-          id: "bar-menu"
+          id: "top-menu"
       - tapOn:
           id: "drawer-logout"
       - tapOn:

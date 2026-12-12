@@ -76,7 +76,7 @@ export function NavShell({ children, user = null, onLogout, workoutPill, onFeedb
     return () => sub.remove();
   }, [drawerOpen, onTabScreen, currentTab, closeDrawer, goToTab]);
 
-  const ctx = useMemo(() => ({ drawerOpen, openDrawer, closeDrawer }), [drawerOpen, openDrawer, closeDrawer]);
+  const ctx = useMemo(() => ({ drawerOpen, openDrawer, closeDrawer, onTabScreen }), [drawerOpen, openDrawer, closeDrawer, onTabScreen]);
 
   return (
     <NavContext.Provider value={ctx}>
@@ -87,7 +87,6 @@ export function NavShell({ children, user = null, onLogout, workoutPill, onFeedb
             activeTab={activeTab}
             onTabPress={goToTab}
             onAddWorkout={() => router.push("/workout-new")}
-            onOpenMenu={openDrawer}
             workoutPill={workoutPill}
           />
         )}

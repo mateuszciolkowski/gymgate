@@ -34,11 +34,10 @@ describe("touch targets (#168)", () => {
     cleanup();
   });
 
-  it("bottom bar tabs are 44x44 boxes", () => {
-    render(
-      <BottomNavigation activeTab="trainings" onTabChange={vi.fn()} onAddWorkout={vi.fn()} onOpenMenu={vi.fn()} />,
-    );
-    for (const name of ["Treningi", "Ćwiczenia", "Statystyki", "Otwórz menu"]) {
+  it("bottom bar tabs are 44x44 boxes; the menu button left the bar for the top strip (#141)", () => {
+    render(<BottomNavigation activeTab="trainings" onTabChange={vi.fn()} onAddWorkout={vi.fn()} />);
+    expect(screen.queryByLabelText("Otwórz menu")).toBeNull();
+    for (const name of ["Treningi", "Ćwiczenia", "Statystyki"]) {
       const cls = screen.getByLabelText(name).className;
       expect(cls).toContain("w-11");
       expect(cls).toContain("h-11");

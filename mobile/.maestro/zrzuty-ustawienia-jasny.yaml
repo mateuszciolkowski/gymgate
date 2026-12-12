@@ -9,7 +9,7 @@ appId: com.gymgate.app
     optional: true
 - assertVisible: "Historia sesji"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
 - tapOn:

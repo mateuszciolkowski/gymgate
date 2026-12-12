@@ -45,6 +45,9 @@ interface AuthenticatedAppProps {
   setTheme: (t: Theme) => void;
 }
 
+/** Main (tab) screens show the ☰ button in the top strip (#141); sub-screens have their back button. */
+const MAIN_SCREENS: readonly Screen[] = ["trainings", "exercises", "stats", "plans", "menu"];
+
 export function AuthenticatedApp({
   activeTab,
   setActiveTab,
@@ -378,7 +381,11 @@ export function AuthenticatedApp({
             <ToastHost />
             {!isOnline && <ConnectionStatusBanner />}
             <UpdateBanner />
-            <SyncStatusChip pending={pendingSyncCount} online={isOnline} />
+            <SyncStatusChip
+              pending={pendingSyncCount}
+              online={isOnline}
+              onOpenMenu={MAIN_SCREENS.includes(screen) ? () => setIsDrawerOpen(true) : undefined}
+            />
             {failedSyncOperations.length > 0 && (
               <SyncFailureBanner
                 operations={failedSyncOperations}
@@ -406,7 +413,6 @@ export function AuthenticatedApp({
           activeTab={activeTab}
           onTabChange={setActiveTab}
           onAddWorkout={handleAddWorkoutClick}
-          onOpenMenu={() => setIsDrawerOpen(true)}
           isWorkoutDetail={screen === "workout-detail"}
           hasActiveWorkout={!!workoutStartedAt}
           workoutStartedAt={workoutStartedAt}
