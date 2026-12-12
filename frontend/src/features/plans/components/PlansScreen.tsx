@@ -1,3 +1,4 @@
+import { showToast } from "@/utils/toast";
 import { memo, useState } from "react";
 import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
@@ -47,7 +48,7 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
     try {
       await deletePlan(plan.id);
     } catch {
-      alert("Nie udało się usunąć planu");
+      showToast("Nie udało się usunąć planu");
     }
   };
 
@@ -404,7 +405,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                   try {
                     await duplicatePlan(plan.id);
                   } catch {
-                    alert("Nie udało się zduplikować planu");
+                    showToast("Nie udało się zduplikować planu");
                   }
                 }}
                 onFavoriteToggle={async () => {
@@ -415,7 +416,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                       await favoritePlan(plan.id);
                     }
                   } catch {
-                    alert("Nie udało się zmienić ulubionego");
+                    showToast("Nie udało się zmienić ulubionego");
                   }
                 }}
               />

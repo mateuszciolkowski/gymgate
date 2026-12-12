@@ -1,3 +1,4 @@
+import { showToast } from "@/utils/toast";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useData, useWorkoutData, WorkoutNotFoundError } from "@/contexts/data";
 import { computePreviousSets } from "@/utils/previousSets";
@@ -203,7 +204,7 @@ export function WorkoutDetailScreen({
           onBack();
           return;
         }
-        alert("Nie udało się usunąć treningu");
+        showToast("Nie udało się usunąć treningu");
       }
     }
   };
@@ -218,7 +219,7 @@ export function WorkoutDetailScreen({
         onBack();
         return;
       }
-      alert("Nie udało się zapisać treningu");
+      showToast("Nie udało się zapisać treningu");
     }
   };
 
@@ -228,7 +229,7 @@ export function WorkoutDetailScreen({
     if (!ready.ok) {
       // Only some exercises lack sets (#202): offer to drop them instead of a dead end.
       if (ready.empty.length > 0) setEmptyExercises(ready.empty);
-      else alert(ready.problem);
+      else showToast(ready.problem);
       return;
     }
     await finishWorkout(ready.items);
@@ -250,7 +251,7 @@ export function WorkoutDetailScreen({
         onBack();
         return;
       }
-      alert("Nie udało się usunąć ćwiczeń");
+      showToast("Nie udało się usunąć ćwiczeń");
     } finally {
       setFinishing(false);
     }

@@ -10,6 +10,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { DbProvider, SessionProvider, SyncProvider, useSession } from "@/providers";
 import { setProgressionStore } from "@/features/settings/progressionStore";
+import { ToastHost } from "@/ui/ToastHost";
 import { ThemeProvider, useTheme } from "@/theme";
 import { fontAssets } from "@/theme/fontAssets";
 import { ErrorScreen, LoadingBlock } from "@/ui";
@@ -27,7 +28,10 @@ function ThemedStack() {
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
       {ready ? (
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }} />
+        <>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }} />
+          <ToastHost />
+        </>
       ) : restoreFailed ? (
         <ErrorScreen
           retry={retryRestore}

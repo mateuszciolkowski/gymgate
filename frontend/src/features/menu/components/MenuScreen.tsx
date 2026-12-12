@@ -1,3 +1,4 @@
+import { showToast } from "@/utils/toast";
 import { memo, useState } from "react";
 import { Switch } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
@@ -112,11 +113,11 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
 
         try {
           await resetLocalCache();
-          alert("Pomyślnie zsynchronizowano dane z serwerem.");
+          showToast("Pomyślnie zsynchronizowano dane z serwerem.");
         } catch (error) {
           // resetLocalCache refuses (offline / unsynced changes) with a
           // user-facing message.
-          alert(
+          showToast(
             error instanceof CacheResetRefusedError
               ? error.message
               : "Nie udało się zresetować lokalnych danych.",

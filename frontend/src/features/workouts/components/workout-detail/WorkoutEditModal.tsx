@@ -1,3 +1,4 @@
+import { showToast } from "@/utils/toast";
 import { memo, useState, useEffect } from "react";
 import { Modal, Button, FormField } from "@/components/ui";
 import { localDayString, movedWorkoutDate, parseDay } from "@/utils/workoutDates";
@@ -133,7 +134,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
       await onSave(payload);
       onClose();
     } catch {
-      alert("Nie udało się zapisać zmian");
+      showToast("Nie udało się zapisać zmian");
     } finally {
       setSaving(false);
     }

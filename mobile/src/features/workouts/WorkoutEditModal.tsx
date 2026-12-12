@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { durationBetween, fmtTotal, hhmm, initialTimes, movedWorkoutDate } from "@/domain/workoutEdit";
 import type { Workout } from "@/domain/types";
 import { fonts, tabularNums, useTheme } from "@/theme";
-import { Button, FormField, Modal, showAlert } from "@/ui";
+import { Button, FormField, Modal, showToast } from "@/ui";
 import { PickerField } from "./PickerField";
 
 export interface WorkoutDetailsPatch {
@@ -58,7 +58,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
       });
       onClose();
     } catch {
-      showAlert("Nie udało się zapisać zmian");
+      showToast("Nie udało się zapisać zmian");
     }
   };
 
