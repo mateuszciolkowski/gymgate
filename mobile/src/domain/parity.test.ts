@@ -19,7 +19,7 @@ import { polishServerMessage } from "./serverMessages";
 import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
 import { parseProgressionSettings, suggestNextSet } from "./progression";
-import { swipeIntent, swipeShouldDelete } from "./swipeDelete";
+import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { computeWorkoutSummary, summaryCheer } from "./workoutSummary";
 import { parseWeeklyGoal, streakHint, weeklyStreak } from "./weeklyStreak";
@@ -215,8 +215,8 @@ describe("shared parity fixtures", () => {
 
   it("swipeDelete", () => {
     const f = fixture("swipeDelete");
-    for (const c of f.intent) expect([c.name, swipeIntent(c.startX, c.dx, c.dy)]).toEqual([c.name, c.expected]);
-    for (const c of f.outcome) expect([c.name, swipeShouldDelete(c.dx, c.width)]).toEqual([c.name, c.expected]);
+    for (const c of f.intent) expect([c.name, swipeIntent(c.startX, c.dx, c.dy, c.open)]).toEqual([c.name, c.expected]);
+    for (const c of f.release) expect([c.name, swipeRelease(c.dx, c.width)]).toEqual([c.name, c.expected]);
   });
 
   it("completionPlan", () => {

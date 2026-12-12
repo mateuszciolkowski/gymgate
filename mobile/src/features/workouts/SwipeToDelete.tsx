@@ -1,56 +1,135 @@
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Pressable, StyleSheet } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import {
+  SWIPE_ACTION_WIDTH,
+  SWIPE_COLLAPSE_MS,
+  SWIPE_DELETE_FRACTION,
+  SWIPE_OUT_MS,
   SWIPE_INTENT_SLOP,
   swipeIntent,
-  swipeShouldDelete,
+  swipeRelease,
 } from "@/domain/swipeDelete";
+import { useTheme } from "@/theme";
+import { Icon } from "@/ui/icons";
+import { tapHaptic } from "@/ui/haptics";
 
-const SLIDE_OUT_MS = 150;
+const SPRING = { damping: 24, stiffness: 260, mass: 0.7 };
+
+// One row open at a time, as in iOS lists: opening another closes this one.
+let closeOpenRow: (() => void) | null = null;
 
 /**
- * Swipe right past 40% of the width to delete (PWA SwipeToDelete). A touch near the left edge belongs to the
- * drawer, and a mostly vertical move to the scroll view: the pan fails on vertical movement and ignores the edge.
+ * Swipe right to uncover a red delete button that stays open; tapping it, or swiping past 60% of the width, deletes
+ * (ADR 015). A touch near the left edge belongs to the drawer, and a mostly vertical move to the scroll view.
  */
 export function SwipeToDelete({ children, onDelete }: { children: ReactNode; onDelete: () => void }) {
+  const { theme } = useTheme();
   const x = useSharedValue(0);
   const width = useSharedValue(0);
+  const height = useSharedValue(0);
+  const collapse = useSharedValue(1);
+  const base = useSharedValue(-1); // offset when the drag started; -1 between drags
+  const armed = useSharedValue(false); // past the full-swipe point, for one haptic tick
+  const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const close = useCallback(() => {
+    x.set(withSpring(0, SPRING));
+    setOpen(false);
+  }, [x]);
 
-  const slideOut = () => {
+  useEffect(() => {
+    if (!open) return;
+    closeOpenRow?.();
+    closeOpenRow = close;
+    return () => {
+      if (closeOpenRow === close) closeOpenRow = null;
+    };
+  }, [open, close]);
+
+  const remove = () => {
+    setOpen(false);
     setLeaving(true);
-    setTimeout(onDelete, SLIDE_OUT_MS);
+    x.set(withTiming(width.get(), { duration: SWIPE_OUT_MS }));
+    setTimeout(() => collapse.set(withTiming(0, { duration: SWIPE_COLLAPSE_MS })), SWIPE_OUT_MS);
+    setTimeout(onDelete, SWIPE_OUT_MS + SWIPE_COLLAPSE_MS);
   };
 
   const pan = usePanGesture({
-    activeOffsetX: SWIPE_INTENT_SLOP,
+    // Closed rows take only a rightward drag; an open one also a leftward drag, to close it.
+    activeOffsetX: open ? [-SWIPE_INTENT_SLOP, SWIPE_INTENT_SLOP] : SWIPE_INTENT_SLOP,
     failOffsetY: [-SWIPE_INTENT_SLOP, SWIPE_INTENT_SLOP],
     enabled: !leaving,
     onUpdate: (e) => {
       "worklet";
-      const horizontal = swipeIntent(e.absoluteX - e.translationX, e.translationX, e.translationY) === "horizontal";
-      x.set(horizontal ? Math.max(0, e.translationX) : 0);
-    },
-    onDeactivate: (e) => {
-      "worklet";
-      if (swipeShouldDelete(x.get(), width.get())) {
-        x.set(withTiming(width.get(), { duration: SLIDE_OUT_MS }));
-        scheduleOnRN(slideOut);
-      } else {
-        x.set(withTiming(0, { duration: SLIDE_OUT_MS }));
+      if (base.get() < 0) base.set(x.get());
+      const from = base.get();
+      const horizontal = swipeIntent(e.absoluteX - e.translationX, e.translationX, e.translationY, from > 0) === "horizontal";
+      const next = horizontal ? Math.min(width.get(), Math.max(0, from + e.translationX)) : from;
+      x.set(next);
+      const pastFull = next >= width.get() * SWIPE_DELETE_FRACTION;
+      if (pastFull !== armed.get()) {
+        armed.set(pastFull);
+        if (pastFull) scheduleOnRN(tapHaptic);
       }
+    },
+    onDeactivate: () => {
+      "worklet";
+      base.set(-1);
+      armed.set(false);
+      const release = swipeRelease(x.get(), width.get());
+      if (release === "delete") {
+        scheduleOnRN(remove);
+        return;
+      }
+      x.set(withSpring(release === "open" ? SWIPE_ACTION_WIDTH : 0, SPRING));
+      scheduleOnRN(setOpen, release === "open");
     },
   });
 
-  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }], opacity: leaving ? 0.5 : 1 }));
+  const rowStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
+  const actionStyle = useAnimatedStyle(() => ({ width: x.get(), opacity: x.get() > 0 ? 1 : 0 }));
+  const outerStyle = useAnimatedStyle(() =>
+    collapse.get() < 1 ? { height: height.get() * collapse.get(), opacity: collapse.get(), overflow: "hidden" } : {},
+  );
 
   return (
-    <GestureDetector gesture={pan}>
-      <Animated.View testID="swipe-row" style={style} onLayout={(e) => width.set(e.nativeEvent.layout.width)}>
-        {children}
+    <Animated.View style={outerStyle}>
+      <Animated.View style={[styles.action, { backgroundColor: theme.colors.error }, actionStyle]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Usuń"
+          testID="swipe-delete"
+          disabled={!open}
+          onPress={remove}
+          style={styles.actionButton}
+        >
+          <Icon name="trash" size={22} color="#fff" />
+        </Pressable>
       </Animated.View>
-    </GestureDetector>
+      <GestureDetector gesture={pan}>
+        <Animated.View
+          testID="swipe-row"
+          style={rowStyle}
+          onLayout={(e) => {
+            width.set(e.nativeEvent.layout.width);
+            if (!leaving) height.set(e.nativeEvent.layout.height);
+          }}
+        >
+          {children}
+          {open ? (
+            // While open, a tap on the row closes it instead of reaching the controls underneath.
+            <Pressable testID="swipe-close" style={StyleSheet.absoluteFill} onPress={close} />
+          ) : null}
+        </Animated.View>
+      </GestureDetector>
+    </Animated.View>
   );
 }
+
+const styles = StyleSheet.create({
+  action: { position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 12, overflow: "hidden" },
+  actionButton: { flex: 1, alignItems: "flex-end", justifyContent: "center", paddingRight: (SWIPE_ACTION_WIDTH - 22) / 2 },
+});
