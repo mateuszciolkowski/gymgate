@@ -3,6 +3,9 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { validateSet, ValidationError } from "@/domain/validation";
 import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
 import { Icon, IconButton } from "@/ui";
+import { stepSetValue } from "@/domain/setStep";
+import { loadWeightStep } from "@/features/settings/progressionStore";
+import { StepButtons } from "./StepButtons";
 
 /** Weight as typed ("62,5" on a Polish keyboard) to a number; empty means 0 (PWA). */
 export const parseWeight = (text: string): number =>
@@ -74,6 +77,16 @@ export function SetEditor({
             autoFocus
             style={input}
           />
+          <StepButtons
+            what="ciężar"
+            unit=" kg"
+            step={loadWeightStep()}
+            testID={`${testIDPrefix}-weight-step`}
+            onStep={(d) => {
+              setWeight((v) => String(stepSetValue(v, d, 0)));
+              setError(null);
+            }}
+          />
         </View>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.times, { color: c.text }]}>×</Text>
         <View style={styles.column}>
@@ -93,6 +106,15 @@ export function SetEditor({
             selectionColor={c.a1}
             selectTextOnFocus
             style={input}
+          />
+          <StepButtons
+            what="powtórzenia"
+            step={1}
+            testID={`${testIDPrefix}-reps-step`}
+            onStep={(d) => {
+              setReps((v) => String(stepSetValue(v, d, 1)));
+              setError(null);
+            }}
           />
         </View>
         <View style={styles.actions}>

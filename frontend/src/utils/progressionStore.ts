@@ -1,5 +1,6 @@
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings } from "./progression";
 import { parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY } from "./weeklyStreak";
+import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
 
 /** Progression settings live on the device, like the theme (ADR 011). */
 export function loadProgressionSettings(): ProgressionSettings {
@@ -20,4 +21,11 @@ export const loadWeeklyGoal = (): number => parseWeeklyGoal(localStorage.getItem
 
 export function saveWeeklyGoal(goal: number): void {
   localStorage.setItem(WEEKLY_GOAL_STORAGE_KEY, String(goal));
+}
+
+/** Weight step of the −/+ buttons in the set editor (#207), on the device. */
+export const loadWeightStep = (): number => parseWeightStep(localStorage.getItem(WEIGHT_STEP_STORAGE_KEY));
+
+export function saveWeightStep(step: number): void {
+  localStorage.setItem(WEIGHT_STEP_STORAGE_KEY, String(step));
 }

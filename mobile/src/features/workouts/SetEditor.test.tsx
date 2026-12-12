@@ -1,4 +1,5 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen } from "@testing-library/react-native";
+import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
 import { SetEditor } from "./SetEditor";
 
@@ -10,5 +11,40 @@ describe("SetEditor accessibility (#204)", () => {
     await fireEvent.changeText(screen.getByLabelText("Powtórzenia"), "8");
     await fireEvent.press(screen.getByRole("button", { name: "Zapisz serię" }));
     expect(onConfirm).toHaveBeenCalledWith(50, 8);
+  });
+});
+
+describe("SetEditor −/+ buttons (#207)", () => {
+  afterEach(() => {
+    setProgressionStore(null);
+    jest.useRealTimers();
+  });
+
+  it("a tap steps the weight by 2,5 kg and reps by 1; the result is saved", async () => {
+    const onConfirm = jest.fn();
+    await renderThemed(<SetEditor setNumber={1} initialWeight="60" initialReps="8" testIDPrefix="set" onConfirm={onConfirm} onCancel={jest.fn()} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Zwiększ ciężar o 2,5 kg" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Zmniejsz powtórzenia o 1" }));
+    expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe("62.5");
+    await fireEvent.press(screen.getByRole("button", { name: "Zapisz serię" }));
+    expect(onConfirm).toHaveBeenCalledWith(62.5, 7);
+  });
+
+  it("uses the weight step from the settings", async () => {
+    setProgressionStore({ getItemSync: (k) => (k === "gymgate-weight-step" ? "5" : null), setItemSync: () => {} });
+    await renderThemed(<SetEditor setNumber={1} initialWeight="60" initialReps="8" testIDPrefix="set" onConfirm={jest.fn()} onCancel={jest.fn()} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Zmniejsz ciężar o 5 kg" }));
+    expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe("55");
+  });
+
+  it("holding repeats until released", async () => {
+    await renderThemed(<SetEditor setNumber={1} initialWeight="60" initialReps="8" testIDPrefix="set" onConfirm={jest.fn()} onCancel={jest.fn()} />);
+    jest.useFakeTimers();
+    const plus = screen.getByTestId("set-weight-step-plus");
+    await fireEvent(plus, "longPress");
+    await act(() => jest.advanceTimersByTime(200));
+    await fireEvent(plus, "pressOut");
+    await act(() => jest.advanceTimersByTime(500));
+    expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe("67.5");
   });
 });
