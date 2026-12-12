@@ -5,7 +5,6 @@ interface BottomNavigationProps {
   activeTab: TabType;
   onTabChange: (tab: TabType) => void;
   onAddWorkout: () => void;
-  onOpenMenu: () => void;
   isWorkoutDetail?: boolean;
   hasActiveWorkout?: boolean;
   workoutStartedAt?: string | null;
@@ -113,7 +112,6 @@ export const BottomNavigation = memo(function BottomNavigation({
   activeTab,
   onTabChange,
   onAddWorkout,
-  onOpenMenu,
   isWorkoutDetail = false,
   hasActiveWorkout = false,
   workoutStartedAt,
@@ -162,19 +160,6 @@ export const BottomNavigation = memo(function BottomNavigation({
             </button>
           );
         })}
-
-        <button
-          onClick={onOpenMenu}
-          className="flex items-center justify-center shrink-0 w-11 h-11 rounded-full border-none bg-transparent cursor-pointer transition-all active:scale-95"
-          style={{ color: "var(--gg-text-muted)" }}
-          aria-label="Otwórz menu"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="4" y1="7" x2="20" y2="7"/>
-            <line x1="4" y1="12" x2="20" y2="12"/>
-            <line x1="4" y1="17" x2="16" y2="17"/>
-          </svg>
-        </button>
 
         <div className="flex-1" />
 

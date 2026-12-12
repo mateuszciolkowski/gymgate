@@ -39,7 +39,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [x] B1 Ekran startowy: Treningi — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [~] B2 Dolny pasek: trzy zakładki z ikonami, stan aktywny (tło, kolor, grubość kreski) — widoczne w Maestro i na zrzutach, bez dokładnego porównania
-- [x] B3 Dolny pasek: przycisk szuflady — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
+- [x] B3 Przycisk szuflady ☰ w górnym pasku (obok znacznika synchronizacji) na ekranach głównych, nie na dolnym pasku (#141) — `StatusFrame.test.tsx` (apka), `SyncStatusChip.test.tsx` (PWA), Maestro `top-menu`
 - [x] B4 Dolny pasek: „Nowy trening” bez aktywnego treningu — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] B5 Dolny pasek: pastylka z licznikiem przy aktywnym treningu, prowadzi do treningu — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [ ] B6 Dolny pasek: żadna zakładka nie jest aktywna na ekranie treningu

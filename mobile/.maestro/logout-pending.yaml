@@ -29,7 +29,7 @@ appId: com.gymgate.app
     id: "workout-submit"
 - assertVisible: "Czas trwania"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
 - extendedWaitUntil:

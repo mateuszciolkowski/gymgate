@@ -187,7 +187,7 @@ Pliki: `components/navigation/BottomNavigation.tsx`, `components/app/StaleWorkou
 ### 3.1 Dolny pasek (`BottomNavigation`)
 
 - Trzy zakładki z ikonami bez podpisów: „Treningi”, „Ćwiczenia”, „Statystyki” (etykiety tylko dla czytników ekranu). Aktywna ma tło `--gg-surface2`, kolor `--gg-a2` i grubszą kreskę ikony (2,3 zamiast 1,8). Na ekranie treningu żadna zakładka nie jest aktywna.
-- Przycisk „Otwórz menu” (szuflada).
+- Przycisk „Otwórz menu” (szuflada) — od #141 nie na dolnym pasku, tylko jako ☰ w górnym pasku ekranów głównych (obok znacznika synchronizacji).
 - Po prawej:
   - bez aktywnego treningu: przycisk „Nowy trening” z plusem, otwiera modal nowego treningu;
   - z aktywnym treningiem: pastylka z pulsującą kropką i licznikiem `MM:SS` (`aria-label="Kontynuuj trening"`), otwiera ekran aktywnego treningu.

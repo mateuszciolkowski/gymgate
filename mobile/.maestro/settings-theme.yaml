@@ -9,7 +9,7 @@ appId: com.gymgate.app
     optional: true
 - assertVisible: "Historia sesji"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
 - assertVisible: "Profil i opcje"
@@ -40,7 +40,7 @@ appId: com.gymgate.app
     optional: true
 - assertVisible: "Historia sesji"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
 - assertVisible: ".*Aktualny: Piaskowy.*"
@@ -60,7 +60,7 @@ appId: com.gymgate.app
     visible: "Historia sesji"
     timeout: 30000
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
 - assertVisible: ".*Aktualny: Piaskowy.*"

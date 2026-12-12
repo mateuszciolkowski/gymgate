@@ -43,9 +43,10 @@ describe("touch targets (#168)", () => {
     expect(touchBox(32, 32, slopFor(32)).width).toBe(44);
   });
 
-  it("bottom bar tabs and menu are 44x44", async () => {
-    await renderThemed(<BottomBar activeTab="trainings" onTabPress={jest.fn()} onAddWorkout={jest.fn()} onOpenMenu={jest.fn()} />);
-    for (const id of ["bar-tab-trainings", "bar-tab-exercises", "bar-tab-stats", "bar-menu"]) {
+  it("bottom bar tabs are 44x44; the menu button left the bar for the top strip (#141)", async () => {
+    await renderThemed(<BottomBar activeTab="trainings" onTabPress={jest.fn()} onAddWorkout={jest.fn()} />);
+    expect(screen.queryByTestId("top-menu")).toBeNull();
+    for (const id of ["bar-tab-trainings", "bar-tab-exercises", "bar-tab-stats"]) {
       expect(StyleSheet.flatten(screen.getByTestId(id).props.style).width).toBe(44);
       expectTouchable(id);
     }
