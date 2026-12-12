@@ -55,7 +55,7 @@ export function WorkoutExerciseList({
           </p>
           {!isCompleted && (
             <p className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
-              Kliknij przycisk „Dodaj ćwiczenie” powyżej
+              Kliknij „Dodaj ćwiczenie” na dole ekranu
             </p>
           )}
         </div>

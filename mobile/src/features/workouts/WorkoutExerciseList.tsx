@@ -51,7 +51,7 @@ export function WorkoutExerciseList({
           <Text style={[styles.noneTitle, { color: c.text }]}>Brak ćwiczeń w tej sesji</Text>
           {!isCompleted ? (
             <Text style={[styles.noneHint, { color: c.textMuted }]}>
-              Kliknij przycisk „Dodaj ćwiczenie” powyżej
+              Kliknij „Dodaj ćwiczenie” na dole ekranu
             </Text>
           ) : null}
         </View>

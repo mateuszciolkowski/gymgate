@@ -291,13 +291,6 @@ export function WorkoutDetailScreen({
           <WorkoutSummaryCard workout={workout} onOpenNotes={() => setIsWorkoutNotesModalOpen(true)} />
         )}
 
-        <WorkoutActionBar
-          isCompleted={isCompleted}
-          isEditMode={isEditMode}
-          onAddExercise={() => setIsExerciseModalOpen(true)}
-          onComplete={handleCompleteWorkout}
-        />
-
         <WorkoutExerciseList
           items={orderedWorkoutItems}
           pendingSetDelete={pendingSetDelete}
@@ -315,7 +308,15 @@ export function WorkoutDetailScreen({
           onSwipeDeleteExercise={handleSwipeDeleteExercise}
           onUpdateExerciseNotes={updateExerciseNotes}
         />
+        {isCompleted && (
+          <WorkoutActionBar isCompleted isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
+        )}
       </div>
+
+      {/* Outside the animated screen div (its transform would become the bar's containing block). */}
+      {!isCompleted && (
+        <WorkoutActionBar isCompleted={false} isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
+      )}
 
       {pendingSetDelete && <UndoToast message={pendingSetDelete.setId === null ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undoDeleteSet} />}
 

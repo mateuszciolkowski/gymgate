@@ -45,11 +45,13 @@ describe("touch targets (#168)", () => {
     cleanup();
   });
 
-  it("set-row and exercise-card icon buttons use .hit-44", () => {
-    // The set editors moved to IconButton (#174), which carries .hit-44 itself.
+  it("set editors save with a large button; exercise-card icon buttons use .hit-44", () => {
+    // "Zapisz serię" / "Anuluj" are full Buttons of size lg, 52 px high (#206, at least 48).
     for (const f of ["SetRowEditable.tsx", "DraftSetRow.tsx"]) {
-      expect(srcOf(`/workout-detail/${f}`), f).toContain("<IconButton");
+      const src = srcOf(`/workout-detail/${f}`);
+      expect(src.match(/<Button [^>]*size="lg"/g)?.length, f).toBe(2);
     }
+    expect(srcOf("/components/ui/Button.tsx")).toContain("minHeight: 52");
     expect(srcOf("/components/ui/IconButton.tsx")).toContain("hit-44");
     for (const f of ["WorkoutItemCard.tsx", "WorkoutTopBar.tsx"]) {
       const src = srcOf(`/workout-detail/${f}`);

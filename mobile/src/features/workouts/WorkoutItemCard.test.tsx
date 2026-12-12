@@ -87,7 +87,7 @@ describe("WorkoutItemCard", () => {
     await renderThemed(<WorkoutItemCard {...p} />);
     await fireEvent.press(screen.getByText("Notatki"));
     await fireEvent.changeText(screen.getByTestId("item-notes-input-1"), "zmiana");
-    await fireEvent.press(screen.getByText("Anuluj", { exact: true }));
+    await fireEvent.press(screen.getByTestId("item-notes-cancel-1"));
     expect(p.onUpdateNotes).not.toHaveBeenCalled();
     expect(screen.getByText("stara")).toBeOnTheScreen();
   });

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { validateSet, ValidationError } from "@/domain/validation";
 import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
-import { Icon, IconButton } from "@/ui";
+import { Button } from "@/ui";
 import { stepSetValue } from "@/domain/setStep";
 import { loadWeightStep } from "@/features/settings/progressionStore";
 import { StepButtons } from "./StepButtons";
@@ -117,13 +117,16 @@ export function SetEditor({
             }}
           />
         </View>
-        <View style={styles.actions}>
-          <IconButton label="Zapisz serię" variant="primary" size={36} testID={`${testIDPrefix}-confirm`} onPress={confirm}>
-            <Icon name="check" size={17} strokeWidth={2.5} color="#ffffff" />
-          </IconButton>
-          <IconButton label="Anuluj" size={32} testID={`${testIDPrefix}-cancel`} onPress={onCancel}>
-            <Icon name="close" size={14} strokeWidth={2} color={c.textMuted} />
-          </IconButton>
+      </View>
+      {/* Full-width save in thumb reach, at least 48 px (#206). */}
+      <View style={styles.actions}>
+        <Button variant="secondary" size="lg" accessibilityLabel="Anuluj" testID={`${testIDPrefix}-cancel`} onPress={onCancel}>
+          Anuluj
+        </Button>
+        <View style={styles.save}>
+          <Button size="lg" fullWidth testID={`${testIDPrefix}-confirm`} onPress={confirm}>
+            Zapisz serię
+          </Button>
         </View>
       </View>
       {error ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.error, { color: c.error }]}>{error}</Text> : null}
@@ -163,6 +166,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   times: { fontFamily: fonts.dmSans[700], fontSize: 14, opacity: 0.4, paddingTop: 30 },
-  actions: { flexDirection: "row", alignItems: "center", gap: 4, paddingTop: 19 },
+  actions: { flexDirection: "row", gap: 8 },
+  save: { flex: 1 },
   error: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5, textAlign: "center" },
 });

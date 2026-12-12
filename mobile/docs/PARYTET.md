@@ -435,3 +435,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AM. Rekordy w podsumowaniu treningu (#203)
 
 - [~] AM1 Podsumowanie: znaczek „Rekord” (najlepsza seria lepsza od każdej wcześniejszej, ciężar, potem powtórzenia) i „+N% objętości vs ostatnio” (powtórzenia przy masie ciała), z zakończonych treningów na urządzeniu — fixture `summaryRecords.json` w obu runnerach, testy okna w obu klientach; na urządzeniu niesprawdzone
+
+## AN. Akcje treningu w zasięgu kciuka (#206)
+
+- [~] AN1 Trwający trening: dolny pasek „Dodaj ćwiczenie” / „Zakończ trening” zamiast zakładek, chowany przy klawiaturze; „Zapisz serię” i „Anuluj” jako duże przyciski (52 px) pod polami serii — testy `WorkoutActionBar` w obu klientach, touchTargets (PWA); na urządzeniu niesprawdzone
