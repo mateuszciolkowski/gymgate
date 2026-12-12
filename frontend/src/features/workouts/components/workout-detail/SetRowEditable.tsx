@@ -2,6 +2,9 @@ import { useEffect, useId, useState } from "react";
 import { IconButton } from "@/components/ui";
 import type { WorkoutSet } from "@/types";
 import { parseSetInput } from "@/utils/setValidation";
+import { stepSetValue } from "@/utils/setStep";
+import { loadWeightStep } from "@/utils/progressionStore";
+import { StepButtons } from "./StepButtons";
 import { formatNumber } from "@/utils/numberFormat";
 import { SwipeToDelete } from "./SwipeToDelete";
 
@@ -74,9 +77,9 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
           border: "1.5px solid var(--gg-a1)",
         }}
       >
-        <div className="flex items-center gap-2 w-full">
+        <div className="flex items-start gap-2 w-full">
           <span
-            className="w-6 text-center font-bold text-[13px] font-mono shrink-0 pt-4"
+            className="w-6 text-center font-bold text-[13px] font-mono shrink-0 pt-[30px]"
             style={{ color: "var(--gg-a2)" }}
           >
             #{set.setNumber}
@@ -104,9 +107,10 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
                 color: "var(--gg-text)",
               }}
             />
+            <StepButtons what="ciężar" unit=" kg" step={loadWeightStep()} onStep={(d) => { setWeight((v) => String(stepSetValue(v, d, 0))); setEditError(null); }} />
           </div>
 
-          <span className="font-bold text-[14px] shrink-0 opacity-40 pt-4" style={{ color: "var(--gg-text)" }}>
+          <span className="font-bold text-[14px] shrink-0 opacity-40 pt-[30px]" style={{ color: "var(--gg-text)" }}>
             ×
           </span>
 
@@ -130,10 +134,11 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
                 color: "var(--gg-text)",
               }}
             />
+            <StepButtons what="powtórzenia" step={1} onStep={(d) => { setReps((v) => String(stepSetValue(v, d, 1))); setEditError(null); }} />
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-1 shrink-0 pt-4">
+          <div className="flex items-center gap-1 shrink-0 pt-[19px]">
             <IconButton label="Zapisz serię" title="Zapisz serię" variant="primary" size={36} onClick={handleAccept}>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12l5 5 9-9"/>

@@ -1,0 +1,22 @@
+{
+  "_doc": "stepSetValue(raw, delta, min): the value typed in a set field (dot or comma; empty or invalid = 0) plus delta, rounded to 2 decimals, never below min (weight min 0, reps min 1). parseWeightStep(raw): the weight step stored on the device, 1 | 2.5 | 5, otherwise 2.5 (#207).",
+  "step": [
+    { "raw": "60", "delta": 2.5, "min": 0, "expected": 62.5 },
+    { "raw": "62,5", "delta": 2.5, "min": 0, "expected": 65 },
+    { "raw": "", "delta": 2.5, "min": 0, "expected": 2.5 },
+    { "raw": "1", "delta": -2.5, "min": 0, "expected": 0 },
+    { "raw": "abc", "delta": 1, "min": 0, "expected": 1 },
+    { "raw": "0.1", "delta": 0.2, "min": 0, "expected": 0.3 },
+    { "raw": "8", "delta": -1, "min": 1, "expected": 7 },
+    { "raw": "1", "delta": -1, "min": 1, "expected": 1 },
+    { "raw": "", "delta": 1, "min": 1, "expected": 1 }
+  ],
+  "parse": [
+    { "raw": null, "expected": 2.5 },
+    { "raw": "1", "expected": 1 },
+    { "raw": "2.5", "expected": 2.5 },
+    { "raw": "5", "expected": 5 },
+    { "raw": "3", "expected": 2.5 },
+    { "raw": "x", "expected": 2.5 }
+  ]
+}

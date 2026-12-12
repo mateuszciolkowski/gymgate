@@ -3,12 +3,15 @@ import { Switch } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, CacheResetRefusedError } from "@/contexts/data";
 import type { Theme } from "@/hooks/useTheme";
-import { loadProgressionSettings, loadWeeklyGoal, progressionSummary, saveProgressionSettings, saveWeeklyGoal } from "@/utils/progressionStore";
+import { loadProgressionSettings, loadWeeklyGoal, loadWeightStep, progressionSummary, saveProgressionSettings, saveWeeklyGoal, saveWeightStep } from "@/utils/progressionStore";
 import { workoutsWord } from "@/utils/plural";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { THEMES } from "./themeOptions";
 import { ThemePicker } from "./ThemePicker";
-import { WeeklyGoalModal } from "./WeeklyGoalModal";
+import { ChoiceModal } from "./ChoiceModal";
+import { MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
+import { WEIGHT_STEPS } from "@/utils/setStep";
+import { formatNumber } from "@/utils/numberFormat";
 
 interface MenuScreenProps {
   theme: Theme;
@@ -23,7 +26,8 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [showProgression, setShowProgression] = useState(false);
   const [weeklyGoal, setWeeklyGoal] = useState(loadWeeklyGoal);
-  const [showWeeklyGoal, setShowWeeklyGoal] = useState(false);
+  const [weightStep, setWeightStep] = useState(loadWeightStep);
+  const [choice, setChoice] = useState<"goal" | "step" | null>(null);
 
   const currentThemeLabel = THEMES.find((t) => t.id === theme)?.label ?? "Ciemny";
 
@@ -77,7 +81,18 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       ),
       label: "Cel tygodniowy",
       desc: `${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`,
-      onClick: () => setShowWeeklyGoal(true),
+      onClick: () => setChoice("goal"),
+    },
+    {
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      ),
+      label: "Krok ciężaru",
+      desc: `Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`,
+      onClick: () => setChoice("step"),
     },
     {
       icon: (
@@ -256,14 +271,32 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
         />
       )}
 
-      {showWeeklyGoal && (
-        <WeeklyGoalModal
-          goal={weeklyGoal}
-          onClose={() => setShowWeeklyGoal(false)}
+      {choice === "goal" && (
+        <ChoiceModal
+          title="Cel tygodniowy"
+          subtitle="Ile treningów w tygodniu liczy się do serii"
+          options={Array.from({ length: MAX_WEEKLY_GOAL }, (_, i) => ({ value: i + 1, label: String(i + 1) }))}
+          value={weeklyGoal}
+          onClose={() => setChoice(null)}
           onSave={(goal) => {
             saveWeeklyGoal(goal);
             setWeeklyGoal(goal);
-            setShowWeeklyGoal(false);
+            setChoice(null);
+          }}
+        />
+      )}
+
+      {choice === "step" && (
+        <ChoiceModal
+          title="Krok ciężaru"
+          subtitle="O ile zmieniają ciężar przyciski −/+ przy serii"
+          options={WEIGHT_STEPS.map((s) => ({ value: s, label: `${formatNumber(s)} kg` }))}
+          value={weightStep}
+          onClose={() => setChoice(null)}
+          onSave={(step) => {
+            saveWeightStep(step);
+            setWeightStep(step);
+            setChoice(null);
           }}
         />
       )}
