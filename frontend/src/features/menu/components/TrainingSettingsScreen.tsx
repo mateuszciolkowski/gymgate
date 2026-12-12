@@ -1,0 +1,105 @@
+import { useState } from "react";
+import { ScreenHeader, Switch } from "@/components/ui";
+import { loadProgressionSettings, loadWeeklyGoal, loadWeightStep, progressionSummary, saveProgressionSettings, saveWeeklyGoal, saveWeightStep } from "@/utils/progressionStore";
+import { workoutsWord } from "@/utils/plural";
+import { MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
+import { WEIGHT_STEPS } from "@/utils/setStep";
+import { formatNumber } from "@/utils/numberFormat";
+import { ChoiceModal } from "./ChoiceModal";
+import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
+import { SettingsRow } from "./SettingsRow";
+
+const icon = (children: React.ReactNode, color = "currentColor") => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    {children}
+  </svg>
+);
+const trendIcon = (color?: string) => icon(<><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></>, color);
+
+/** Settings → Trening: the training preferences kept on this device (suggestions, weekly goal, weight step). */
+export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
+  const [progression, setProgression] = useState(loadProgressionSettings);
+  const [showProgression, setShowProgression] = useState(false);
+  const [weeklyGoal, setWeeklyGoal] = useState(loadWeeklyGoal);
+  const [weightStep, setWeightStep] = useState(loadWeightStep);
+  const [choice, setChoice] = useState<"goal" | "step" | null>(null);
+
+  const setSuggestionsEnabled = (enabled: boolean) => {
+    const next = { ...progression, enabled };
+    saveProgressionSettings(next);
+    setProgression(next);
+  };
+
+  return (
+    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+      <ScreenHeader title="Trening" label="Ustawienia" onBack={onBack} />
+      <div className="flex flex-col gap-2.5">
+        <Switch
+          checked={progression.enabled}
+          onChange={setSuggestionsEnabled}
+          label="Sugestie progresu"
+          description="Podpowiedź „Sugerowane” przy dodawaniu serii"
+          icon={trendIcon(progression.enabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+        />
+        {progression.enabled && (
+          <SettingsRow icon={trendIcon()} label="Ustawienia sugestii" desc={progressionSummary(progression)} onClick={() => setShowProgression(true)} />
+        )}
+        <SettingsRow
+          icon={icon(<path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>)}
+          label="Cel tygodniowy"
+          desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`}
+          onClick={() => setChoice("goal")}
+        />
+        <SettingsRow
+          icon={icon(<><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>)}
+          label="Krok ciężaru"
+          desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`}
+          onClick={() => setChoice("step")}
+        />
+      </div>
+
+      {showProgression && (
+        <ProgressionSettingsModal
+          initial={progression}
+          onClose={() => setShowProgression(false)}
+          onSave={(next) => {
+            const merged = { ...progression, ...next };
+            saveProgressionSettings(merged);
+            setProgression(merged);
+            setShowProgression(false);
+          }}
+        />
+      )}
+
+      {choice === "goal" && (
+        <ChoiceModal
+          title="Cel tygodniowy"
+          subtitle="Ile treningów w tygodniu liczy się do serii"
+          options={Array.from({ length: MAX_WEEKLY_GOAL }, (_, i) => ({ value: i + 1, label: String(i + 1) }))}
+          value={weeklyGoal}
+          onClose={() => setChoice(null)}
+          onSave={(goal) => {
+            saveWeeklyGoal(goal);
+            setWeeklyGoal(goal);
+            setChoice(null);
+          }}
+        />
+      )}
+
+      {choice === "step" && (
+        <ChoiceModal
+          title="Krok ciężaru"
+          subtitle="O ile zmieniają ciężar przyciski −/+ przy serii"
+          options={WEIGHT_STEPS.map((s) => ({ value: s, label: `${formatNumber(s)} kg` }))}
+          value={weightStep}
+          onClose={() => setChoice(null)}
+          onSave={(step) => {
+            saveWeightStep(step);
+            setWeightStep(step);
+            setChoice(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}

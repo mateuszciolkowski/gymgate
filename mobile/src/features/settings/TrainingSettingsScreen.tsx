@@ -1,0 +1,96 @@
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
+import { useTheme } from "@/theme";
+import { Icon, ScreenContainer, ScreenHeader, Switch } from "@/ui";
+import { workoutsWord } from "@/domain/formatters";
+import { MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
+import { WEIGHT_STEPS } from "@/domain/setStep";
+import { formatNumber } from "@/domain/numberFormat";
+import { loadProgressionSettings, loadWeeklyGoal, loadWeightStep, progressionSummary, saveProgressionSettings, saveWeeklyGoal, saveWeightStep } from "./progressionStore";
+import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
+import { ChoiceModal } from "./ChoiceModal";
+import { Row } from "./SettingsRow";
+
+/** Settings → Trening (PWA TrainingSettingsScreen): training preferences kept on this device. */
+export function TrainingSettingsScreen() {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  const router = useRouter();
+  const [progression, setProgression] = useState(loadProgressionSettings);
+  const [progressionOpen, setProgressionOpen] = useState(false);
+  const [weeklyGoal, setWeeklyGoal] = useState(loadWeeklyGoal);
+  const [weightStep, setWeightStep] = useState(loadWeightStep);
+  const [choice, setChoice] = useState<"goal" | "step" | null>(null);
+  const setSuggestionsEnabled = (enabled: boolean) => {
+    const next = { ...progression, enabled };
+    saveProgressionSettings(next);
+    setProgression(next);
+  };
+
+  return (
+    <ScreenContainer>
+      <ScreenHeader label="Ustawienia" title="Trening" onBack={() => router.back()} />
+      <View style={styles.list}>
+        <Switch
+          testID="settings-suggestions"
+          checked={progression.enabled}
+          onChange={setSuggestionsEnabled}
+          label="Sugestie progresu"
+          description="Podpowiedź „Sugerowane” przy dodawaniu serii"
+          icon={<Icon name="stats" color={progression.enabled ? c.a1 : c.textMuted} />}
+        />
+        {progression.enabled ? (
+          <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Ustawienia sugestii" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
+        ) : null}
+        <Row testID="settings-weekly-goal" icon={<Icon name="statFlame" color={c.textSub} />} label="Cel tygodniowy" desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`} onPress={() => setChoice("goal")} />
+        <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
+      </View>
+
+      {progressionOpen ? (
+        <ProgressionSettingsModal
+          initial={progression}
+          onClose={() => setProgressionOpen(false)}
+          onSave={(next) => {
+            const merged = { ...progression, ...next };
+            saveProgressionSettings(merged);
+            setProgression(merged);
+            setProgressionOpen(false);
+          }}
+        />
+      ) : null}
+      {choice === "goal" ? (
+        <ChoiceModal
+          title="Cel tygodniowy"
+          subtitle="Ile treningów w tygodniu liczy się do serii"
+          options={Array.from({ length: MAX_WEEKLY_GOAL }, (_, i) => ({ value: i + 1, label: String(i + 1) }))}
+          value={weeklyGoal}
+          testIDPrefix="weekly-goal"
+          onClose={() => setChoice(null)}
+          onSave={(goal) => {
+            saveWeeklyGoal(goal);
+            setWeeklyGoal(goal);
+            setChoice(null);
+          }}
+        />
+      ) : null}
+      {choice === "step" ? (
+        <ChoiceModal
+          title="Krok ciężaru"
+          subtitle="O ile zmieniają ciężar przyciski −/+ przy serii"
+          options={WEIGHT_STEPS.map((s) => ({ value: s, label: `${formatNumber(s)} kg` }))}
+          value={weightStep}
+          testIDPrefix="weight-step"
+          onClose={() => setChoice(null)}
+          onSave={(step) => {
+            saveWeightStep(step);
+            setWeightStep(step);
+            setChoice(null);
+          }}
+        />
+      ) : null}
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({ list: { gap: 10 } });
