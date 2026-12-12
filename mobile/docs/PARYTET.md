@@ -414,3 +414,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [x] AH1 Wykres „Objętość w czasie” usunięty z obu klientów; zostają „Ciężar” i „1RM” — testy ekranu statystyk ćwiczenia w obu klientach
 - [x] AH2 Sekcja „Trend” pod kafelkami: zmiana szac. 1RM w 4 i 12 tygodni, sesje od ostatniego rekordu, częstość (sesje / tydzień z 28 dni), ostatni raz — `exerciseInsights` w obu `strengthMetrics`, fixture `exerciseInsights.json`, testy ekranu w obu klientach; PWA sprawdzone w przeglądarce, apka na urządzeniu niesprawdzona
+
+## AI. Znacznik stanu synchronizacji (#211)
+
+- [~] AI1 Mały znacznik na górze każdego ekranu: „Zsynchronizowano”, „N zmian czeka” (1 zmiana czeka / 2–4 zmiany czekają / 5+ zmian czeka) albo „Offline” (z liczbą zmian, jeśli jakieś czekają); czytnik ekranu ogłasza zmianę (`role="status"` + `aria-live="polite"` w PWA, `accessibilityLiveRegion="polite"` w apce); banery błędów i offline zostają — wspólny tekst `syncStatus` z fixture `shared/parity/syncStatus.json`; PWA `components/app/SyncStatusChip.tsx` (liczba z kolejki IndexedDB w `DataContext.pendingSyncCount`), apka `features/sync/SyncStatusChip.tsx` w `StatusFrame` (liczba z outboxu, `state.pending`); testy `SyncStatusChip.test.tsx` w obu klientach; wygląd na urządzeniu niesprawdzony
