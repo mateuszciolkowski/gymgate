@@ -26,7 +26,7 @@ import {
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen } from "@/features/stats";
 import { PlansScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
-import { MenuScreen, AccountScreen } from "@/features/menu";
+import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
 import { showToast } from "@/utils/toast";
 import { ToastHost } from "./ToastHost";
@@ -285,6 +285,10 @@ export function AuthenticatedApp({
       return <AccountScreen onBack={() => setScreen("menu")} />;
     }
 
+    if (screen === "training-settings") {
+      return <TrainingSettingsScreen onBack={() => setScreen("menu")} />;
+    }
+
     if (screen === "plan-form") {
       return (
         <PlanFormScreen
@@ -358,6 +362,7 @@ export function AuthenticatedApp({
             theme={theme}
             setTheme={setTheme}
             onOpenAccount={() => setScreen("account")}
+            onOpenTraining={() => setScreen("training-settings")}
           />
         );
       default:

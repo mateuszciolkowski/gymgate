@@ -419,3 +419,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AI. Znacznik stanu synchronizacji (#211)
 
 - [~] AI1 Mały znacznik na górze każdego ekranu: „Zsynchronizowano”, „N zmian czeka” (1 zmiana czeka / 2–4 zmiany czekają / 5+ zmian czeka) albo „Offline” (z liczbą zmian, jeśli jakieś czekają); czytnik ekranu ogłasza zmianę (`role="status"` + `aria-live="polite"` w PWA, `accessibilityLiveRegion="polite"` w apce); banery błędów i offline zostają — wspólny tekst `syncStatus` z fixture `shared/parity/syncStatus.json`; PWA `components/app/SyncStatusChip.tsx` (liczba z kolejki IndexedDB w `DataContext.pendingSyncCount`), apka `features/sync/SyncStatusChip.tsx` w `StatusFrame` (liczba z outboxu, `state.pending`); testy `SyncStatusChip.test.tsx` w obu klientach; wygląd na urządzeniu niesprawdzony
+
+## AJ. Ustawienia treningowe w osobnym ekranie
+
+- [x] AJ1 Ustawienia mają jeden wiersz „Trening” (Sugestie progresu, cel tygodniowy, krok ciężaru), który otwiera osobny ekran z przyciskiem „Wróć”; tam przełącznik „Sugestie progresu”, „Ustawienia sugestii” (gdy włączone), „Cel tygodniowy” i „Krok ciężaru”; zapis bez zmian (na urządzeniu) — `TrainingSettingsScreen.test.tsx` (PWA), `settings.test.tsx` (apka)

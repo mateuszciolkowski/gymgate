@@ -1,42 +1,25 @@
 import { showToast } from "@/utils/toast";
 import { memo, useState } from "react";
-import { Switch } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, CacheResetRefusedError } from "@/contexts/data";
 import type { Theme } from "@/hooks/useTheme";
-import { loadProgressionSettings, loadWeeklyGoal, loadWeightStep, progressionSummary, saveProgressionSettings, saveWeeklyGoal, saveWeightStep } from "@/utils/progressionStore";
-import { workoutsWord } from "@/utils/plural";
-import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { THEMES } from "./themeOptions";
 import { ThemePicker } from "./ThemePicker";
-import { ChoiceModal } from "./ChoiceModal";
-import { MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
-import { WEIGHT_STEPS } from "@/utils/setStep";
-import { formatNumber } from "@/utils/numberFormat";
+import { SettingsRow } from "./SettingsRow";
 
 interface MenuScreenProps {
   theme: Theme;
   setTheme: (t: Theme) => void;
   onOpenAccount: () => void;
+  onOpenTraining: () => void;
 }
 
-export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAccount }: MenuScreenProps) {
+export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAccount, onOpenTraining }: MenuScreenProps) {
   const { user, logout } = useAuth();
   const { resetLocalCache } = useData();
   const [showThemePicker, setShowThemePicker] = useState(false);
-  const [progression, setProgression] = useState(loadProgressionSettings);
-  const [showProgression, setShowProgression] = useState(false);
-  const [weeklyGoal, setWeeklyGoal] = useState(loadWeeklyGoal);
-  const [weightStep, setWeightStep] = useState(loadWeightStep);
-  const [choice, setChoice] = useState<"goal" | "step" | null>(null);
 
   const currentThemeLabel = THEMES.find((t) => t.id === theme)?.label ?? "Ciemny";
-
-  const setSuggestionsEnabled = (enabled: boolean) => {
-    const next = { ...progression, enabled };
-    saveProgressionSettings(next);
-    setProgression(next);
-  };
 
   const items = [
     {
@@ -65,35 +48,12 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
     {
       icon: (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-          <polyline points="17 6 23 6 23 12"/>
+          <path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>
         </svg>
       ),
-      label: "Ustawienia sugestii",
-      desc: progressionSummary(progression),
-      onClick: () => setShowProgression(true),
-      hidden: !progression.enabled,
-    },
-    {
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>
-        </svg>
-      ),
-      label: "Cel tygodniowy",
-      desc: `${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`,
-      onClick: () => setChoice("goal"),
-    },
-    {
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"/>
-          <line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
-      ),
-      label: "Krok ciężaru",
-      desc: `Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`,
-      onClick: () => setChoice("step"),
+      label: "Trening",
+      desc: "Sugestie progresu, cel tygodniowy, krok ciężaru",
+      onClick: onOpenTraining,
     },
     {
       icon: (
@@ -182,48 +142,8 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
 
       {/* Menu items */}
       <div className="flex flex-col gap-2.5">
-        <Switch
-          checked={progression.enabled}
-          onChange={setSuggestionsEnabled}
-          label="Sugestie progresu"
-          description="Podpowiedź „Sugerowane” przy dodawaniu serii"
-          icon={
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={progression.enabled ? "var(--gg-a1)" : "var(--gg-text-muted)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-              <polyline points="17 6 23 6 23 12"/>
-            </svg>
-          }
-        />
-        {items.filter((item) => !item.hidden).map((item, i) => (
-          <button
-            key={i}
-            onClick={item.onClick}
-            className="flex items-center gap-3.5 w-full text-left rounded-2xl transition-all duration-150 active:scale-[0.99] border-none cursor-pointer"
-            style={{
-              padding: "14px 16px",
-              background: "var(--gg-surface)",
-              border: "1px solid var(--gg-border)",
-              boxShadow: "var(--gg-shadow)",
-            }}
-          >
-            <div
-              className="flex items-center justify-center flex-shrink-0 rounded-xl"
-              style={{ width: 38, height: 38, background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
-            >
-              {item.icon}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-[14px] font-bold truncate" style={{ color: "var(--gg-text)" }}>
-                {item.label}
-              </div>
-              <div className="text-[11px] mt-0.5 truncate" style={{ color: "var(--gg-text-muted)" }}>
-                {item.desc}
-              </div>
-            </div>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 18l6-6-6-6"/>
-            </svg>
-          </button>
+        {items.map((item) => (
+          <SettingsRow key={item.label} {...item} />
         ))}
 
         {/* Logout */}
@@ -258,49 +178,6 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       <div className="mt-8 text-center text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
         GymGate v{__APP_VERSION__}
       </div>
-
-      {showProgression && (
-        <ProgressionSettingsModal
-          initial={progression}
-          onClose={() => setShowProgression(false)}
-          onSave={(next) => {
-            const merged = { ...progression, ...next };
-            saveProgressionSettings(merged);
-            setProgression(merged);
-            setShowProgression(false);
-          }}
-        />
-      )}
-
-      {choice === "goal" && (
-        <ChoiceModal
-          title="Cel tygodniowy"
-          subtitle="Ile treningów w tygodniu liczy się do serii"
-          options={Array.from({ length: MAX_WEEKLY_GOAL }, (_, i) => ({ value: i + 1, label: String(i + 1) }))}
-          value={weeklyGoal}
-          onClose={() => setChoice(null)}
-          onSave={(goal) => {
-            saveWeeklyGoal(goal);
-            setWeeklyGoal(goal);
-            setChoice(null);
-          }}
-        />
-      )}
-
-      {choice === "step" && (
-        <ChoiceModal
-          title="Krok ciężaru"
-          subtitle="O ile zmieniają ciężar przyciski −/+ przy serii"
-          options={WEIGHT_STEPS.map((s) => ({ value: s, label: `${formatNumber(s)} kg` }))}
-          value={weightStep}
-          onClose={() => setChoice(null)}
-          onSave={(step) => {
-            saveWeightStep(step);
-            setWeightStep(step);
-            setChoice(null);
-          }}
-        />
-      )}
 
       {showThemePicker && (
         <ThemePicker theme={theme} setTheme={setTheme} onClose={() => setShowThemePicker(false)} />

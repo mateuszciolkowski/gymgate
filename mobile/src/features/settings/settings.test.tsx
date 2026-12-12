@@ -9,6 +9,7 @@ import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "
 import { setProgressionStore } from "./progressionStore";
 import { subscribeToast } from "@/ui/toast";
 import { ACCOUNT_OFFLINE, SettingsScreen } from "./SettingsScreen";
+import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
 import { THEME_OPTIONS } from "./themeOptions";
 
 const mockSession = {
@@ -18,6 +19,8 @@ const mockSession = {
 };
 const mockSync = { engine: null as unknown, state: { pending: 0 }, offline: false };
 jest.mock("@/providers", () => ({ useSession: () => mockSession, useSync: () => mockSync }));
+const mockRouter = { push: jest.fn(), back: jest.fn() };
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
 const engine = (status: string, lastError: string | null = null) => ({ resync: jest.fn().mockResolvedValue(undefined), getState: () => ({ status, lastError }) });
 
@@ -72,11 +75,29 @@ describe("SettingsScreen", () => {
     expect(screen.getByText(/^GymGate v\d+\.\d+\.\d+$/)).toBeOnTheScreen();
   });
 
+  it("groups the training preferences under one Trening row that opens its screen", async () => {
+    await renderThemed(<SettingsScreen />);
+    expect(screen.queryByTestId("settings-suggestions")).toBeNull();
+    expect(screen.queryByTestId("settings-weekly-goal")).toBeNull();
+    expect(screen.queryByTestId("settings-weight-step")).toBeNull();
+    await fireEvent.press(screen.getByTestId("settings-training"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/training-settings");
+  });
+
+  it("the Trening screen lists the switch, weekly goal and weight step; Wróć goes back", async () => {
+    await renderThemed(<TrainingSettingsScreen />);
+    expect(screen.getByTestId("settings-suggestions")).toBeOnTheScreen();
+    expect(screen.getByTestId("settings-weekly-goal")).toBeOnTheScreen();
+    expect(screen.getByTestId("settings-weight-step")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText("Wróć"));
+    expect(mockRouter.back).toHaveBeenCalled();
+  });
+
   it("suggestions switch is off by default and hides the settings row; switching on shows it and persists (#138)", async () => {
     const data = new Map<string, string>();
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
-      await renderThemed(<SettingsScreen />);
+      await renderThemed(<TrainingSettingsScreen />);
       expect(screen.getByTestId("settings-suggestions").props.accessibilityState.checked).toBe(false);
       expect(screen.queryByTestId("settings-progression")).toBeNull();
       await fireEvent.press(screen.getByTestId("settings-suggestions"));
@@ -91,7 +112,7 @@ describe("SettingsScreen", () => {
     const data = new Map<string, string>();
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
-      await renderThemed(<SettingsScreen />);
+      await renderThemed(<TrainingSettingsScreen />);
       expect(screen.getByText("1 trening w tygodniu")).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("settings-weekly-goal"));
       await fireEvent.press(screen.getByTestId("weekly-goal-3"));
