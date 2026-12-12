@@ -4,7 +4,9 @@ import { HttpError, NetworkError, ReauthRequiredError } from "@/api/errors";
 import { PendingChangesError } from "@/session";
 import { useTheme } from "@/theme";
 import { renderThemed } from "@/ui/testUtils";
-import { DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
+import { seedExercise, setupWorld } from "@/db/testing";
+import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
+import { shareWorkoutsCsv, DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
 import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "./AccountModals";
 import { setProgressionStore } from "./progressionStore";
 import { subscribeToast } from "@/ui/toast";
@@ -18,7 +20,7 @@ const mockSession = {
   session: { deleteAccount: jest.fn(), updateProfile: jest.fn(), changePassword: jest.fn(), changeEmail: jest.fn() },
 };
 const mockSync = { engine: null as unknown, state: { pending: 0 }, offline: false };
-jest.mock("@/providers", () => ({ useSession: () => mockSession, useSync: () => mockSync }));
+jest.mock("@/providers", () => ({ useSession: () => mockSession, useSync: () => mockSync, useDb: () => ({ db: null }) }));
 const mockRouter = { push: jest.fn(), back: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
@@ -297,3 +299,20 @@ describe("SettingsScreen account self-service", () => {
     ]);
   });
 });
+
+describe("shareWorkoutsCsv (#210)", () => {
+  it("shares the finished workouts from the database as CSV text with the file name as title", async () => {
+    const { db, ctx } = setupWorld();
+    seedExercise(db, "e1", "Wyciskanie");
+    const w = createWorkout(ctx, { workoutName: "Push", workoutDate: "2026-12-10T17:00:00.000Z" });
+    const item = addItem(ctx, w.id, "e1");
+    addSet(ctx, item.id, { weight: "62.5", repetitions: 6 });
+    completeWorkout(ctx, w.id, 3600);
+    const share = jest.fn().mockResolvedValue(undefined);
+    await shareWorkoutsCsv(db, share, new Date("2026-12-12T10:00:00.000Z"));
+    const [{ title, message }] = share.mock.calls[0];
+    expect(title).toBe("gymgate-treningi-2026-12-12.csv");
+    expect(message.split("\r\n")[1]).toMatch(/^2026-12-10;Push;Wyciskanie;1;62,5;6;;$/);
+  });
+});
+

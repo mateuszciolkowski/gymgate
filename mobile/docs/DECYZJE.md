@@ -228,3 +228,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Znacznik stanu synchronizacji (#211)
 
 **D-39 (2026-12-11) Co liczy znacznik.** Liczba „czeka” to wszystkie niewysłane zmiany: w apce wpisy outboxu w stanie `pending`, w PWA wszystkie operacje w kolejce IndexedDB, także te, które wyczerpały próby (pokazuje je też baner błędów). Aplikacje nie mają wspólnego nagłówka, więc znacznik stoi we wspólnym pasku nad ekranami (PWA `topBanner`, apka `StatusFrame`), nie w nagłówku każdego ekranu. PWA odświeża liczbę po dodaniu i usunięciu operacji oraz po każdym przebiegu synchronizacji, więc w trakcie długiego przebiegu może być chwilowo zawyżona.
+
+## Eksport treningów do CSV (#210)
+
+**D-40 (2026-12-12) Apka udostępnia CSV jako tekst.** Oba klienty budują ten sam plik (`workoutsCsv`, fixture `shared/parity/workoutsCsv.json`): zakończone treningi od najstarszego, jeden wiersz na serię, średnik i przecinek dziesiętny, notatki ćwiczenia i treningu. PWA pobiera plik `gymgate-treningi-RRRR-MM-DD.csv` (z BOM, żeby Excel czytał polskie litery). Apka nie ma `expo-sharing` ani `expo-file-system` jako zależności, więc oddaje CSV jako tekst przez systemowe „Udostępnij” (`Share.share`, tytuł = nazwa pliku); udostępnienie pliku `.csv` wymaga dodania tych modułów i nowej wersji natywnej.

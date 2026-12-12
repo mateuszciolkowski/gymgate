@@ -1,16 +1,16 @@
 import Constants from "expo-constants";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Share, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { logoutWithPrompt } from "@/features/auth/logout";
-import { useSession, useSync } from "@/providers";
+import { useDb, useSession, useSync } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { PRIVACY_URL, TERMS_URL, WEB_URL } from "@/api/config";
 import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showToast } from "@/ui";
 import { ChangeEmailModal, ChangePasswordModal, EditProfileModal } from "./AccountModals";
 import { DeleteAccountModal } from "./DeleteAccountModal";
 import { Row } from "./SettingsRow";
-import { refreshCache, refreshConfirmText } from "./settingsActions";
+import { refreshCache, refreshConfirmText, shareWorkoutsCsv } from "./settingsActions";
 import { THEME_OPTIONS } from "./themeOptions";
 import { ThemeSheet } from "./ThemeSheet";
 
@@ -22,6 +22,8 @@ export function SettingsScreen() {
   const c = theme.colors;
   const { state, logout, session } = useSession();
   const router = useRouter();
+  const { db } = useDb();
+  const exportCsv = () => shareWorkoutsCsv(db, (c) => Share.share(c)).catch(() => showToast("Nie udało się wyeksportować treningów"));
   const { engine, state: sync, offline } = useSync();
   /** Online-only account dialogs (straight to the server, never through the outbox). */
   const [account, setAccount] = useState<"profile" | "password" | "email" | null>(null);
@@ -61,6 +63,7 @@ export function SettingsScreen() {
       <View style={styles.list}>
         <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Motyw kolorystyczny" desc={`Aktualny: ${themeLabel}`} onPress={() => setThemeOpen(true)} />
         <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Sugestie progresu, cel tygodniowy, krok ciężaru" onPress={() => router.push("/training-settings")} />
+        <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Eksportuj treningi (CSV)" desc="Zakończone treningi, seria po serii, do Excela" onPress={() => void exportCsv()} />
         <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Wyczyść dane lokalne i pobierz od nowa" onPress={() => void refresh()} />
         <View style={[styles.list, styles.gap]}>
           {offline ? (
