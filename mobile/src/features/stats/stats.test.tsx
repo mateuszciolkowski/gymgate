@@ -1,3 +1,4 @@
+import { setProgressionStore } from "@/features/settings/progressionStore";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
 import { seedExercise, setupWorld } from "@/db/testing";
@@ -88,6 +89,26 @@ describe("StatsScreen streak tile", () => {
     expect(within(tile).getByText("1")).toBeOnTheScreen();
     expect(within(tile).getByText("tydzień z rzędu")).toBeOnTheScreen();
     expect(within(tile).getByText("Utrzymaj serię — zrób trening w tym tygodniu")).toBeOnTheScreen();
+  });
+
+  it("uses the weekly goal from the device: a week counts only with enough workouts (#222)", async () => {
+    const data = new Map([["gymgate-weekly-goal", "2"]]);
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      const { db, ctx } = world();
+      seedExercise(db, BENCH, "Wyciskanie");
+      day(ctx, "2026-05-12", BENCH, [[50, 5]]);
+      day(ctx, "2026-05-05", BENCH, [[50, 5]]);
+      day(ctx, "2026-05-07", BENCH, [[50, 5]]);
+      day(ctx, "2026-04-28", BENCH, [[50, 5]]);
+      freeze();
+      await renderThemed(<StatsScreen />);
+      const tile = screen.getByTestId("stat-card-Seria");
+      expect(within(tile).getByText("1")).toBeOnTheScreen();
+      expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeOnTheScreen();
+    } finally {
+      setProgressionStore(null);
+    }
   });
 
   it("shows 0 and the starting hint with no workouts", async () => {

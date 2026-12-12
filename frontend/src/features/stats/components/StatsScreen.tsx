@@ -1,7 +1,8 @@
 import { memo, useMemo, useState, type ReactNode } from "react";
 import { useStatsData } from "@/contexts/data";
 import { weeksWord } from "@/utils/plural";
-import { weeklyStreak } from "@/utils/weeklyStreak";
+import { streakHint, weeklyStreak } from "@/utils/weeklyStreak";
+import { loadWeeklyGoal } from "@/utils/progressionStore";
 import type { Workout } from "@/types/workout";
 import { formatNumber } from "@/utils/numberFormat";
 
@@ -47,12 +48,8 @@ export const StatsScreen = memo(function StatsScreen({
     return list.sort((a, b) => Number(b.maxWeight) - Number(a.maxWeight));
   }, [stats, showCurrent, firstSetMap]);
 
-  const streak = useMemo(() => weeklyStreak(workouts, new Date()), [workouts]);
-  const streakHint = streak.currentWeekDone
-    ? "Ten tydzień zaliczony"
-    : streak.streak > 0
-      ? "Utrzymaj serię — zrób trening w tym tygodniu"
-      : "Zrób trening, by zacząć serię";
+  const weeklyGoal = loadWeeklyGoal();
+  const streak = useMemo(() => weeklyStreak(workouts, new Date(), undefined, weeklyGoal), [workouts, weeklyGoal]);
 
   const statCards: Array<{ label: string; value: number; sublabel: string; icon: ReactNode; highlight?: boolean; hint?: string }> = [
     {
@@ -100,7 +97,7 @@ export const StatsScreen = memo(function StatsScreen({
         </svg>
       ),
       highlight: streak.currentWeekDone,
-      hint: streakHint,
+      hint: streakHint(streak, weeklyGoal),
     },
   ];
 

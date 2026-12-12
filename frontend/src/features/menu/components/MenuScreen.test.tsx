@@ -27,3 +27,19 @@ describe("MenuScreen suggestions switch (#138)", () => {
     expect(JSON.parse(localStorage.getItem("progression") as string).enabled).toBe(true);
   });
 });
+
+describe("MenuScreen weekly goal (#222)", () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("defaults to 1, and picking 3 saves it and updates the row", () => {
+    render(<MenuScreen theme={"dark" as never} setTheme={vi.fn()} onOpenAccount={vi.fn()} />);
+    expect(screen.getByText("1 trening w tygodniu")).toBeTruthy();
+    fireEvent.click(screen.getByText("Cel tygodniowy"));
+    fireEvent.click(screen.getByRole("button", { name: "3" }));
+    expect(screen.getByText("3 treningi w tygodniu")).toBeTruthy();
+    expect(localStorage.getItem("gymgate-weekly-goal")).toBe("3");
+  });
+});

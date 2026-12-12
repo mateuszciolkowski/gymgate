@@ -8,11 +8,13 @@ import { PRIVACY_URL, TERMS_URL, WEB_URL } from "@/api/config";
 import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showAlert, Switch } from "@/ui";
 import { ChangeEmailModal, ChangePasswordModal, EditProfileModal } from "./AccountModals";
 import { DeleteAccountModal } from "./DeleteAccountModal";
-import { loadProgressionSettings, progressionSummary, saveProgressionSettings } from "./progressionStore";
+import { workoutsWord } from "@/domain/formatters";
+import { loadProgressionSettings, loadWeeklyGoal, progressionSummary, saveProgressionSettings, saveWeeklyGoal } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { refreshCache, refreshConfirmText } from "./settingsActions";
 import { THEME_OPTIONS } from "./themeOptions";
 import { ThemeSheet } from "./ThemeSheet";
+import { WeeklyGoalModal } from "./WeeklyGoalModal";
 
 export const ACCOUNT_OFFLINE = "Jesteś offline. Zmiany na koncie wymagają połączenia z internetem.";
 
@@ -52,6 +54,8 @@ export function SettingsScreen() {
   const { state, logout, session } = useSession();
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [progressionOpen, setProgressionOpen] = useState(false);
+  const [weeklyGoal, setWeeklyGoal] = useState(loadWeeklyGoal);
+  const [weeklyGoalOpen, setWeeklyGoalOpen] = useState(false);
   const setSuggestionsEnabled = (enabled: boolean) => {
     const next = { ...progression, enabled };
     saveProgressionSettings(next);
@@ -106,6 +110,7 @@ export function SettingsScreen() {
         {progression.enabled ? (
           <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Ustawienia sugestii" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
         ) : null}
+        <Row testID="settings-weekly-goal" icon={<Icon name="statFlame" color={c.textSub} />} label="Cel tygodniowy" desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`} onPress={() => setWeeklyGoalOpen(true)} />
         <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Wyczyść dane lokalne i pobierz od nowa" onPress={() => void refresh()} />
         <View style={[styles.list, styles.gap]}>
           {offline ? (
@@ -143,6 +148,17 @@ export function SettingsScreen() {
             saveProgressionSettings(merged);
             setProgression(merged);
             setProgressionOpen(false);
+          }}
+        />
+      ) : null}
+      {weeklyGoalOpen ? (
+        <WeeklyGoalModal
+          goal={weeklyGoal}
+          onClose={() => setWeeklyGoalOpen(false)}
+          onSave={(goal) => {
+            saveWeeklyGoal(goal);
+            setWeeklyGoal(goal);
+            setWeeklyGoalOpen(false);
           }}
         />
       ) : null}

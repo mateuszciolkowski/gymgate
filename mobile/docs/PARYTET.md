@@ -238,7 +238,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] K10 Stan „Brak historii dla tego ćwiczenia.” — test jednostkowy/komponentu
 - [~] K11 Statystyki liczone lokalnie dają wynik identyczny z serwerem (test porównujący na danych z seeda) — test:parity nieuruchomiony w tym etapie; nowe funkcje to porty logiki PWA bez odpowiednika na serwerze
 - [~] K12 Statystyki aktualizują się offline po zakończeniu treningu — odczyt przez żywe zapytanie; bez testu offline
-- [x] K15 Kafel „SERIA” (#153): kolejne tygodnie z treningiem (ISO pon.–niedz., czas lokalny, tylko zakończone), odmiana „tydzień/tygodnie/tygodni”, podpowiedź czy ten tydzień zaliczony; dane z lokalnej bazy — fixture `weeklyStreak.json` w obu runnerach + testy komponentu w obu klientach; reguła tymczasowa OQ-2
+- [x] K15 Kafel „SERIA” (#153): kolejne tygodnie z treningiem (ISO pon.–niedz., czas lokalny, tylko zakończone), odmiana „tydzień/tygodnie/tygodni”, podpowiedź czy ten tydzień zaliczony; dane z lokalnej bazy — fixture `weeklyStreak.json` w obu runnerach + testy komponentu w obu klientach; od #222 tydzień liczy się przy celu tygodniowym 1–7 (Ustawienia → „Cel tygodniowy”, na urządzeniu, ADR 013), podpowiedź „N z G w tym tygodniu”
 - [x] K13 Kolejność przy tym samym dniu rozstrzygana jak na serwerze (`createdAt`) — test jednostkowy/komponentu
 
 ## L. Ustawienia (8.3)

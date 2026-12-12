@@ -22,7 +22,7 @@ import { parseProgressionSettings, suggestNextSet } from "./progression";
 import { swipeIntent, swipeShouldDelete } from "./swipeDelete";
 import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { computeWorkoutSummary, summaryCheer } from "./workoutSummary";
-import { weeklyStreak } from "./weeklyStreak";
+import { parseWeeklyGoal, streakHint, weeklyStreak } from "./weeklyStreak";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, workoutDateIso } from "./workoutDates";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
@@ -185,8 +185,10 @@ describe("shared parity fixtures", () => {
 
   it("weeklyStreak", () => {
     for (const c of fixture("weeklyStreak").cases) {
-      expect([c.name, weeklyStreak(c.workouts, new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
+      expect([c.name, weeklyStreak(c.workouts, new Date(c.now), c.timeZone, c.goal)]).toEqual([c.name, c.expected]);
     }
+    for (const h of fixture("weeklyStreak").hints) expect(streakHint(h.streak, h.goal)).toBe(h.expected);
+    for (const p of fixture("weeklyStreak").parse) expect([p.raw, parseWeeklyGoal(p.raw)]).toEqual([p.raw, p.expected]);
   });
 
   it("workoutDates", () => {
