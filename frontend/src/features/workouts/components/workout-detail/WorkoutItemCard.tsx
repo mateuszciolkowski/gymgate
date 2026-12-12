@@ -382,7 +382,8 @@ export const WorkoutItemCard = memo(
         )}
       </div>
     );
-    return canEdit && onSwipeDeleteExercise ? <SwipeToDelete onDelete={() => onSwipeDeleteExercise(item.id)}>{card}</SwipeToDelete> : card;
+    // A collapsed card swipes as a whole; an expanded one only lets its sets swipe (the wrapper stays, so the card keeps its state).
+    return canEdit && onSwipeDeleteExercise ? <SwipeToDelete disabled={isExpanded} onDelete={() => onSwipeDeleteExercise(item.id)}>{card}</SwipeToDelete> : card;
   },
   (prevProps, nextProps) => {
     if (prevProps === nextProps) return true;
