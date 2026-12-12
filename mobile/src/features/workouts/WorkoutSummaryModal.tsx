@@ -91,6 +91,6 @@ const styles = StyleSheet.create({
   row: { borderRadius: 12, padding: 12 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   name: { fontFamily: fonts.dmSans[600], fontSize: 14 },
-  badge: { fontFamily: fonts.dmSans[700], fontSize: 11, textTransform: "uppercase", letterSpacing: 0.5, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, overflow: "hidden" },
+  badge: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, textTransform: "uppercase", letterSpacing: 0.5, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, overflow: "hidden" },
   meta: { fontFamily: fonts.dmSans[400], fontSize: 12, marginTop: 2 },
 });
