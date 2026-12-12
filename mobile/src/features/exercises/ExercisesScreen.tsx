@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { deleteExercise, exerciseDeleteImpact, type ExerciseRow } from "@/db/repositories";
 import { useAction, useDb } from "@/providers";
-import { Icon, confirmAlert, showAlert } from "@/ui";
+import { confirmAlert, Icon, showToast } from "@/ui";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { ExerciseList } from "./ExerciseList";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -29,7 +29,7 @@ export function ExercisesScreen() {
     try {
       act((ctx) => deleteExercise(ctx, e.id));
     } catch {
-      showAlert("Błąd podczas usuwania ćwiczenia");
+      showToast("Błąd podczas usuwania ćwiczenia");
     }
   };
 

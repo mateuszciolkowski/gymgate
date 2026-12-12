@@ -1,3 +1,4 @@
+import { showToast } from "@/utils/toast";
 import { memo, useState, useEffect } from "react";
 import { Modal, Button } from "@/components/ui";
 
@@ -30,7 +31,7 @@ export const WorkoutNotesModal = memo(function WorkoutNotesModal({
       await onSave(notes.trim());
       onClose();
     } catch {
-      alert("Nie udało się zapisać notatek");
+      showToast("Nie udało się zapisać notatek");
     } finally {
       setSaving(false);
     }

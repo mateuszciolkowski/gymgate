@@ -1,3 +1,4 @@
+import { showToast } from "@/utils/toast";
 import { memo, useMemo, useState } from "react";
 import { EmptyState } from "@/components/ui";
 import { useData } from "@/contexts/data";
@@ -118,7 +119,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
       setIsFormModalOpen(false);
       onSelectWorkout(newWorkout.id);
     } catch {
-      alert("Błąd tworzenia treningu");
+      showToast("Błąd tworzenia treningu");
     }
   };
 

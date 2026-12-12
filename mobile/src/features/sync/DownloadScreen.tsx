@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { logoutWithPrompt } from "@/features/auth/logout";
 import { useSession, useSync } from "@/providers";
 import { fonts, useTheme } from "@/theme";
-import { Button, chooseLogout, LoadingBlock, showAlert } from "@/ui";
+import { Button, chooseLogout, LoadingBlock, showToast } from "@/ui";
 
 /** Shown after the first login until the first snapshot is stored (PLAN 3). */
 export function DownloadScreen() {
@@ -11,7 +11,7 @@ export function DownloadScreen() {
   const { logout } = useSession();
   const c = theme.colors;
   const failed = offline || state.status === "error";
-  const onLogout = () => logoutWithPrompt(logout, chooseLogout).catch(() => showAlert("Nie udało się wylogować"));
+  const onLogout = () => logoutWithPrompt(logout, chooseLogout).catch(() => showToast("Nie udało się wylogować"));
   return (
     <View style={[styles.root, { backgroundColor: c.bg }]}>
       <LoadingBlock text="Pobieranie danych..." />

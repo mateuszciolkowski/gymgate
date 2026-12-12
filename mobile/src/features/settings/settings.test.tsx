@@ -7,6 +7,7 @@ import { renderThemed } from "@/ui/testUtils";
 import { DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
 import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "./AccountModals";
 import { setProgressionStore } from "./progressionStore";
+import { subscribeToast } from "@/ui/toast";
 import { ACCOUNT_OFFLINE, SettingsScreen } from "./SettingsScreen";
 import { THEME_OPTIONS } from "./themeOptions";
 
@@ -137,9 +138,13 @@ describe("SettingsScreen", () => {
     const alert = jest.spyOn(Alert, "alert").mockImplementation((_t, msg, buttons) => {
       if (buttons && buttons.length > 1) buttons[1]?.onPress?.();
     });
+    const toast = jest.fn();
+    const unsubscribe = subscribeToast(toast);
     await renderThemed(<SettingsScreen />);
     await fireEvent.press(screen.getByTestId("settings-refresh"));
-    await waitFor(() => expect(alert).toHaveBeenCalledWith("", REFRESH_OK));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(REFRESH_OK));
+    unsubscribe();
+    expect(alert).toHaveBeenCalledTimes(1);
     expect(alert.mock.calls[0]?.[1]).toMatch(/Niewysłane zmiany \(2\)/);
     expect(e.resync).toHaveBeenCalledTimes(1);
   });

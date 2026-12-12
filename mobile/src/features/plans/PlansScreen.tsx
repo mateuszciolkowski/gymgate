@@ -25,7 +25,7 @@ import {
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, Icon, IconButton, confirmAlert, showAlert, useBarClearance } from "@/ui";
+import { Button, confirmAlert, Icon, IconButton, showToast, useBarClearance } from "@/ui";
 import { useActiveWorkout } from "@/features/workouts/queries";
 import { clearDraft } from "./draftStore";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
@@ -218,7 +218,7 @@ export function PlansScreen() {
         );
         router.push({ pathname: "/workout/[id]", params: { id: w.id } });
       } catch {
-        showAlert("Błąd tworzenia treningu");
+        showToast("Błąd tworzenia treningu");
       }
     },
     [act, activeId, router],
@@ -229,7 +229,7 @@ export function PlansScreen() {
       try {
         act((ctx) => deletePlan(ctx, p.id));
       } catch {
-        showAlert("Nie udało się usunąć planu");
+        showToast("Nie udało się usunąć planu");
       }
     },
     [act],
@@ -239,7 +239,7 @@ export function PlansScreen() {
       try {
         act((ctx) => duplicatePlan(ctx, p.id));
       } catch {
-        showAlert("Nie udało się zduplikować planu");
+        showToast("Nie udało się zduplikować planu");
       }
     },
     [act],
@@ -249,7 +249,7 @@ export function PlansScreen() {
       try {
         act((ctx) => setPlanFavorite(ctx, p.id, !p.isFavorite));
       } catch {
-        showAlert("Nie udało się zmienić ulubionego");
+        showToast("Nie udało się zmienić ulubionego");
       }
     },
     [act],

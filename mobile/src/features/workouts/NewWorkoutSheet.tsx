@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createWorkout } from "@/db/repositories";
 import { useAction, useDb } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
-import { Button, Icon, TextField, showAlert } from "@/ui";
+import { Button, Icon, showToast, TextField } from "@/ui";
 import { nextWorkoutName, workoutDateIso } from "./newWorkout";
 import { usePlansForNewWorkout } from "./queries";
 
@@ -62,7 +62,7 @@ export function NewWorkoutSheet() {
       );
       router.replace({ pathname: "/workout/[id]", params: { id: w.id } });
     } catch {
-      showAlert("Błąd tworzenia treningu");
+      showToast("Błąd tworzenia treningu");
       setBusy(false);
     }
   };
