@@ -301,27 +301,30 @@ export function useWorkoutSetActions(store: DataStore) {
   const deleteSet = useCallback(
     async (workoutId: string, itemId: string, setId: string) => {
       const realWorkoutId = getRealId(workoutId);
+      // Ids may already be the server ones (sync swapped them during the undo window, #146).
+      const isItem = (id: string) => id === itemId || id === getRealId(itemId);
+      const isSet = (id: string) => id === setId || id === getRealId(setId);
       const shouldRefreshStats =
         workoutsRef.current.find((workout) => workout.id === workoutId)?.status ===
         "COMPLETED";
       const exerciseId = workoutsRef.current
         .find((workout) => workout.id === workoutId)
-        ?.items.find((item) => item.id === itemId)?.exerciseId;
+        ?.items.find((item) => isItem(item.id))?.exerciseId;
       // Find the original for rollback (from the ref, synchronously)
       const foundOriginalSet = workoutsRef.current
         .flatMap((w) => w.items)
         .flatMap((item) => item.sets)
-        .find((s) => s.id === setId);
+        .find((s) => isSet(s.id));
       const originalSet = foundOriginalSet ? { ...foundOriginalSet } : null;
 
       // Optimistic update
       const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
         ...w,
         items: w.items.map((item) => {
-          if (item.id !== itemId) return item;
+          if (!isItem(item.id)) return item;
           return {
             ...item,
-            sets: item.sets.filter((s) => s.id !== setId),
+            sets: item.sets.filter((s) => !isSet(s.id)),
           };
         }),
       }));

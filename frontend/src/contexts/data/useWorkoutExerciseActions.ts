@@ -177,17 +177,19 @@ export function useWorkoutExerciseActions(store: DataStore) {
   const removeExerciseFromWorkout = useCallback(
     async (workoutId: string, itemId: string) => {
       const realWorkoutId = getRealId(workoutId);
+      // The item may already carry its server id (sync swapped it during the undo window, ADR 014).
+      const isItem = (id: string) => id === itemId || id === getRealId(itemId);
       const originalWorkout = workoutsRef.current.find((workout) => workout.id === workoutId);
-      const removedItem = originalWorkout?.items.find((item) => item.id === itemId);
+      const removedItem = originalWorkout?.items.find((item) => isItem(item.id));
       const shouldRefreshStats = originalWorkout?.status === "COMPLETED";
       // Save the original item for rollback (from the ref, synchronously)
       const originalItem: WorkoutItem | null =
-        originalWorkout?.items.find((i) => i.id === itemId) ?? null;
+        originalWorkout?.items.find((i) => isItem(i.id)) ?? null;
 
       // Optimistic update
       const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
         ...w,
-        items: w.items.filter((i) => i.id !== itemId),
+        items: w.items.filter((i) => !isItem(i.id)),
       }));
       if (updatedWorkout) {
         await localStore.put("workouts", updatedWorkout);

@@ -183,3 +183,11 @@ describe("swipe right to remove an exercise from the workout (ADR 014)", () => {
     expect(screen.getByText("Wyciskanie")).toBeTruthy();
   });
 });
+
+describe("withoutPendingSet after sync swapped a temp id (ADR 014)", () => {
+  it("still hides the exercise and the set by their temp ids, kept in clientId", () => {
+    const swapped: WorkoutItem = { ...item, id: "item-real", clientId: "temp_item_1", sets: [{ ...item.sets[0], id: "s-real", clientId: "temp_set_1" }] };
+    expect(withoutPendingSet([swapped], { itemId: "temp_item_1", setId: null })).toEqual([]);
+    expect(withoutPendingSet([swapped], { itemId: "temp_item_1", setId: "temp_set_1" })[0].sets).toEqual([]);
+  });
+});

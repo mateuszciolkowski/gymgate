@@ -66,9 +66,11 @@ export function useUndoableSetDelete(commit: (itemId: string, setId: string | nu
 /** The items as the user sees them: the set or exercise whose delete is still in the undo window is already gone. */
 export function withoutPendingSet(items: WorkoutItem[], pending: PendingSetDelete | null): WorkoutItem[] {
   if (!pending) return items;
-  if (pending.setId === null) return items.filter((item) => item.id !== pending.itemId);
+  // The pending ids may be temp ids that sync has swapped since; clientId keeps the temp id (#223).
+  const is = (row: { id: string; clientId?: string | null }, id: string | null) => row.id === id || row.clientId === id;
+  if (pending.setId === null) return items.filter((item) => !is(item, pending.itemId));
   return items.map((item) =>
-    item.id === pending.itemId ? { ...item, sets: item.sets.filter((s) => s.id !== pending.setId) } : item,
+    is(item, pending.itemId) ? { ...item, sets: item.sets.filter((s) => !is(s, pending.setId)) } : item,
   );
 }
 
