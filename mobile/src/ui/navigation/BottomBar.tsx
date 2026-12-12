@@ -1,7 +1,7 @@
 import { BlurView } from "expo-blur";
 import { HIT_SLOP_Y } from "../touch";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { Icon } from "../icons";
@@ -19,7 +19,7 @@ export function useBarClearance(): number {
   return 82 + Math.max(16, useSafeAreaInsets().bottom);
 }
 
-/** Floating pill bar (PWA BottomNavigation): 3 tab buttons, spacer, "Nowy trening". The menu button is in the top strip (#141). */
+/** Floating pill bar (PWA BottomNavigation): 4 tab buttons, spacer, "Nowy trening". The menu button is in the top strip (#141). */
 export function BottomBar({
   activeTab,
   onTabPress,
@@ -29,6 +29,8 @@ export function BottomBar({
   const { theme, isDark } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
+  // Four tabs leave no room for the "Nowy trening" label on narrow phones (#238); the accessibility label stays.
+  const narrow = useWindowDimensions().width < 400;
   return (
     <View
       pointerEvents="box-none"
@@ -87,7 +89,7 @@ export function BottomBar({
                 },
               ]}
             >
-              <Text style={styles.newWorkoutLabel}>Nowy trening</Text>
+              {!narrow && <Text style={styles.newWorkoutLabel}>Nowy trening</Text>}
               <Icon name="plusLines" color="#ffffff" />
             </Pressable>
           )}

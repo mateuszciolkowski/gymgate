@@ -427,3 +427,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AK. Eksport treningów do CSV (#210)
 
 - [~] AK1 Ustawienia → „Eksportuj treningi (CSV)”: zakończone treningi, jeden wiersz na serię (data, trening, ćwiczenie, seria, ciężar, powtórzenia, notatki ćwiczenia i treningu), offline — fixture `workoutsCsv.json` w obu runnerach, test pobrania (PWA) i `shareWorkoutsCsv` (apka); apka udostępnia tekst, nie plik (D-40); na urządzeniu niesprawdzone
+
+## AL. Zakładka „Plany” w dolnym pasku (#238)
+
+- [~] AL1 Dolny pasek: Treningi, Ćwiczenia, Plany, Statystyki; poniżej 400 px przycisk „Nowy trening” bez napisu, poniżej 380 px licznik bez strzałki — testy touchTargets w obu klientach, Maestro `tabs.yaml`; na urządzeniu niesprawdzone

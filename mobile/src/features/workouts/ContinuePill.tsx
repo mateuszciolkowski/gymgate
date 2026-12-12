@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { fmtTimer } from "@/domain/formatters";
 import type { Workout } from "@/domain/types";
 import { tabularNums, useTheme } from "@/theme";
@@ -12,6 +12,8 @@ export function ContinuePill({ workout }: { workout: Workout }) {
   const c = theme.colors;
   const router = useRouter();
   const elapsed = useWorkoutElapsed(workout);
+  // Four bar tabs leave no room for the arrow on narrow phones (#238), as in the PWA.
+  const narrow = useWindowDimensions().width < 380;
   return (
     <Pressable
       accessibilityRole="button"
@@ -27,9 +29,11 @@ export function ContinuePill({ workout }: { workout: Workout }) {
       <Text testID="bar-timer" style={[styles.timer, tabularNums, { color: c.a2 }]}>
         {fmtTimer(elapsed)}
       </Text>
-      <View style={[styles.go, { backgroundColor: c.btnBg }]}>
-        <Icon name="chevronRight" size={11} strokeWidth={3} color="#ffffff" />
-      </View>
+      {!narrow && (
+        <View style={[styles.go, { backgroundColor: c.btnBg }]}>
+          <Icon name="chevronRight" size={11} strokeWidth={3} color="#ffffff" />
+        </View>
+      )}
     </Pressable>
   );
 }

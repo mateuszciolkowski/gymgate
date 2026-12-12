@@ -1,4 +1,4 @@
-# Navigation through all five tabs via the bottom bar (3 tabs) and the drawer (all 5).
+# Navigation through all five tabs via the bottom bar (4 tabs) and the drawer (all 5).
 # Needs the seeded account (the list shows "Historia sesji"); Ustawienia is the real screen now.
 appId: com.gymgate.app
 ---
@@ -11,6 +11,9 @@ appId: com.gymgate.app
 - tapOn:
     id: "bar-tab-exercises"
 - assertVisible: "Ćwiczenia"
+- tapOn:
+    id: "bar-tab-plans"
+- assertVisible: "Plany"
 - tapOn:
     id: "bar-tab-stats"
 - assertVisible: "Statystyki"
