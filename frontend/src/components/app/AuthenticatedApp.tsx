@@ -28,6 +28,8 @@ import { StatsScreen, StatsExerciseDetailScreen } from "@/features/stats";
 import { PlansScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
+import { showToast } from "@/utils/toast";
+import { ToastHost } from "./ToastHost";
 import { SyncFailureBanner } from "./SyncFailureBanner";
 import { ConnectionStatusBanner } from "./ConnectionStatusBanner";
 import { SyncStatusChip } from "./SyncStatusChip";
@@ -173,7 +175,7 @@ export function AuthenticatedApp({
       setSelectedWorkoutId(newWorkout.id);
       setScreen("workout-detail");
     } catch (error) {
-      alert("Nie udało się utworzyć treningu");
+      showToast("Nie udało się utworzyć treningu");
       // Re-throw so the modal unlocks its button and allows retrying.
       throw error;
     }
@@ -187,7 +189,7 @@ export function AuthenticatedApp({
       setSelectedWorkoutId(id);
       setScreen("workout-detail");
     } catch {
-      alert("Nie udało się utworzyć treningu");
+      showToast("Nie udało się utworzyć treningu");
     }
   };
 
@@ -368,6 +370,7 @@ export function AuthenticatedApp({
       topBanner={
         (
           <>
+            <ToastHost />
             {!isOnline && <ConnectionStatusBanner />}
             <UpdateBanner />
             <SyncStatusChip pending={pendingSyncCount} online={isOnline} />

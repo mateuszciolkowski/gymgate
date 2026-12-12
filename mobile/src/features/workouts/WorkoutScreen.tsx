@@ -21,15 +21,7 @@ import { computeWorkoutElapsed } from "@/domain/workoutTimer";
 import { computeWorkoutSummary, type WorkoutSummary } from "@/domain/workoutSummary";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
-import {
-  confirmAlert,
-  guardWrite,
-  LoadingBlock,
-  showAlert,
-  successHaptic,
-  tapHaptic,
-  useBarClearance,
-} from "@/ui";
+import { confirmAlert, guardWrite, LoadingBlock, showToast, successHaptic, tapHaptic, useBarClearance } from "@/ui";
 import { useWorkoutScreen } from "./queries";
 import { PlanBanner } from "./PlanBanner";
 import { WorkoutEditModal } from "./WorkoutEditModal";
@@ -122,7 +114,7 @@ export function WorkoutScreen({ id }: { id: string }) {
       goBack();
     } catch {
       leaving.current = false;
-      showAlert("Nie udało się usunąć treningu");
+      showToast("Nie udało się usunąć treningu");
     }
   };
 
@@ -136,7 +128,7 @@ export function WorkoutScreen({ id }: { id: string }) {
       leaving.current = true;
       setSummary(finished);
     } catch {
-      showAlert("Nie udało się zapisać treningu");
+      showToast("Nie udało się zapisać treningu");
     }
   };
 
@@ -146,7 +138,7 @@ export function WorkoutScreen({ id }: { id: string }) {
     if (!ready.ok) {
       // Only some exercises lack sets (#202): offer to drop them instead of a dead end.
       if (ready.empty.length > 0) setEmptyExercises(ready.empty);
-      else showAlert(ready.problem);
+      else showToast(ready.problem);
       return;
     }
     complete(ready.items);
@@ -161,7 +153,7 @@ export function WorkoutScreen({ id }: { id: string }) {
       flushPendingSetDelete();
       for (const itemId of ids) act((ctx) => deleteItem(ctx, itemId));
     } catch {
-      showAlert("Nie udało się usunąć ćwiczeń");
+      showToast("Nie udało się usunąć ćwiczeń");
       return;
     }
     complete(items.filter((i) => !ids.has(i.id)));

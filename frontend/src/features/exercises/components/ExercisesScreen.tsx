@@ -1,3 +1,4 @@
+import { showToast } from "@/utils/toast";
 import { memo } from "react";
 import { useData } from "@/contexts/data";
 import { ExerciseList } from "./ExerciseList";
@@ -19,7 +20,7 @@ export const ExercisesScreen = memo(function ExercisesScreen({
       try {
         await deleteExercise(id);
       } catch {
-        alert("Błąd podczas usuwania ćwiczenia");
+        showToast("Błąd podczas usuwania ćwiczenia");
       }
     }
   };

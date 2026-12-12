@@ -5,7 +5,7 @@ import { logoutWithPrompt } from "@/features/auth/logout";
 import { useSession, useSync } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { PRIVACY_URL, TERMS_URL, WEB_URL } from "@/api/config";
-import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showAlert, Switch } from "@/ui";
+import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showToast, Switch } from "@/ui";
 import { ChangeEmailModal, ChangePasswordModal, EditProfileModal } from "./AccountModals";
 import { DeleteAccountModal } from "./DeleteAccountModal";
 import { workoutsWord } from "@/domain/formatters";
@@ -77,9 +77,9 @@ export function SettingsScreen() {
 
   const refresh = async () => {
     if (!(await confirmAlert(refreshConfirmText(sync.pending)))) return;
-    showAlert(await refreshCache(engine).catch(() => refreshCache(null)));
+    showToast(await refreshCache(engine).catch(() => refreshCache(null)));
   };
-  const onLogout = () => logoutWithPrompt(logout, chooseLogout).catch(() => showAlert("Nie udało się wylogować"));
+  const onLogout = () => logoutWithPrompt(logout, chooseLogout).catch(() => showToast("Nie udało się wylogować"));
 
   return (
     <ScreenContainer>

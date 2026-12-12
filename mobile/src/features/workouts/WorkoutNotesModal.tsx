@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Keyboard, StyleSheet, Text, TextInput, View } from "react-native";
 import { fonts, useTheme } from "@/theme";
-import { Button, Modal, showAlert } from "@/ui";
+import { Button, Modal, showToast } from "@/ui";
 
 interface Props {
   isOpen: boolean;
@@ -27,7 +27,7 @@ export function WorkoutNotesModal({ isOpen, initialNotes, onClose, onSave }: Pro
       onSave(notes.trim());
       onClose();
     } catch {
-      showAlert("Nie udało się zapisać notatek");
+      showToast("Nie udało się zapisać notatek");
     }
   };
 
