@@ -10,6 +10,7 @@ import {
   deleteItem,
   deleteSet,
   deleteWorkout,
+  listWorkouts,
   skipPlanExercise,
   updateItemNotes,
   updateSet,
@@ -18,7 +19,7 @@ import {
 import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
 import { useAction, useDb } from "@/providers";
 import { computeWorkoutElapsed } from "@/domain/workoutTimer";
-import { computeWorkoutSummary, type WorkoutSummary } from "@/domain/workoutSummary";
+import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/domain/workoutSummary";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
 import { confirmAlert, guardWrite, LoadingBlock, showToast, successHaptic, tapHaptic, useBarClearance } from "@/ui";
@@ -124,6 +125,7 @@ export function WorkoutScreen({ id }: { id: string }) {
     try {
       const elapsed = computeWorkoutElapsed(workout, Date.now() + getClockOffset(db)).elapsed;
       const finished = computeWorkoutSummary(summaryItems, elapsed);
+      finished.comparisons = summaryRecords(finished.exercises, listWorkouts(db, { status: "COMPLETED" }), id);
       act((ctx) => completeWorkout(ctx, id, elapsed));
       successHaptic();
       // The summary (from the local data) shows first; "Gotowe" goes back where finishing used to go.

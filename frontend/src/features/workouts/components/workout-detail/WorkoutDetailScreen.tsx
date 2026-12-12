@@ -13,7 +13,7 @@ import { WorkoutEditModal } from "./WorkoutEditModal";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
 import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
-import { computeWorkoutSummary, type WorkoutSummary } from "@/utils/workoutSummary";
+import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/utils/workoutSummary";
 import { useWorkoutTimer } from "./useWorkoutTimer";
 import { useWorkoutPlan } from "./useWorkoutPlan";
 import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
@@ -213,6 +213,7 @@ export function WorkoutDetailScreen({
   const finishWorkout = async (items: typeof workout.items) => {
     try {
       const finished = computeWorkoutSummary(items, elapsed);
+      finished.comparisons = summaryRecords(finished.exercises, workouts, workoutId);
       await completeWorkout(elapsed);
       setSummary(finished); // "Gotowe" then goes back, where completion used to go
     } catch (error) {

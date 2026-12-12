@@ -431,3 +431,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AL. Zakładka „Plany” w dolnym pasku (#238)
 
 - [~] AL1 Dolny pasek: Treningi, Ćwiczenia, Plany, Statystyki; poniżej 400 px przycisk „Nowy trening” bez napisu, poniżej 380 px licznik bez strzałki — testy touchTargets w obu klientach, Maestro `tabs.yaml`; na urządzeniu niesprawdzone
+
+## AM. Rekordy w podsumowaniu treningu (#203)
+
+- [~] AM1 Podsumowanie: znaczek „Rekord” (najlepsza seria lepsza od każdej wcześniejszej, ciężar, potem powtórzenia) i „+N% objętości vs ostatnio” (powtórzenia przy masie ciała), z zakończonych treningów na urządzeniu — fixture `summaryRecords.json` w obu runnerach, testy okna w obu klientach; na urządzeniu niesprawdzone

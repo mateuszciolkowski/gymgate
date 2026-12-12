@@ -53,15 +53,38 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
             Ćwiczenia ({totals.exercises})
           </h4>
           <ul className="list-none m-0 p-0 flex flex-col gap-2">
-            {summary.exercises.map((e) => (
+            {summary.exercises.map((e) => {
+              const cmp = summary.comparisons?.[e.exerciseId];
+              return (
               <li key={e.exerciseId} className="rounded-xl p-3" style={{ background: "var(--gg-surface2)" }}>
-                <div className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>{e.name}</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>{e.name}</span>
+                  {cmp?.record && (
+                    <span
+                      data-testid={`summary-record-${e.exerciseId}`}
+                      className="text-label font-bold uppercase tracking-wider rounded-md px-1.5 py-0.5"
+                      style={{ color: "var(--gg-a1)", background: "var(--gg-surface3)" }}
+                    >
+                      Rekord
+                    </span>
+                  )}
+                </div>
                 <div className="text-[12px]" style={{ color: "var(--gg-text-sub)" }}>
                   {e.sets} {setsWord(e.sets)} · {kg(e.volume)}
                   {e.bestWeight !== null && ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}`}
                 </div>
+                {cmp?.change != null && (
+                  <div
+                    data-testid={`summary-change-${e.exerciseId}`}
+                    className="text-[12px]"
+                    style={{ color: cmp.change > 0 ? "var(--gg-a1)" : "var(--gg-text-muted)" }}
+                  >
+                    {`${cmp.change > 0 ? "+" : ""}${cmp.change}% objętości vs ostatnio`}
+                  </div>
+                )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
 

@@ -28,6 +28,8 @@ export interface WorkoutSummary {
   /** Sets per muscle group, most trained first (ties keep the MUSCLE_GROUPS order). */
   muscleGroups: Array<{ value: string; label: string; sets: number }>;
   totals: { exercises: number; sets: number; reps: number; volume: number };
+  /** Records and change vs last time per exercise id, set by the screen from history (summaryRecords). */
+  comparisons?: Record<string, ExerciseComparison>;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -93,4 +95,54 @@ export const SUMMARY_CHEERS = [
 export function summaryCheer(totals: { sets: number; reps: number }): string | null {
   if (totals.sets === 0) return null;
   return SUMMARY_CHEERS[(totals.sets + totals.reps) % SUMMARY_CHEERS.length] ?? null;
+}
+
+interface HistoryWorkout {
+  id: string;
+  status: string;
+  workoutDate: string;
+  items: Array<{ exerciseId: string; sets: SummarySet[] }>;
+}
+
+export interface ExerciseComparison {
+  /** Best set beats every earlier set of the exercise (weight, then reps). */
+  record: boolean;
+  /** Whole % change of volume (reps for bodyweight) against the last time; null without one. */
+  change: number | null;
+}
+
+/** Records and "vs last time" for the summary (#203), from finished workouts on the device (fixture `summaryRecords.json`). */
+export function summaryRecords(
+  exercises: ExerciseSummary[],
+  workouts: HistoryWorkout[],
+  excludeWorkoutId: string,
+): Record<string, ExerciseComparison> {
+  const history = workouts
+    .filter((w) => w.status === "COMPLETED" && w.id !== excludeWorkoutId)
+    .sort((a, b) => new Date(b.workoutDate).getTime() - new Date(a.workoutDate).getTime());
+  const result: Record<string, ExerciseComparison> = {};
+  for (const e of exercises) {
+    if (e.sets === 0 || e.bestWeight === null) continue;
+    let best: { weight: number; reps: number } | null = null;
+    let last: { volume: number; reps: number } | null = null;
+    for (const w of history) {
+      for (const item of w.items) {
+        if (item.exerciseId !== e.exerciseId || item.sets.length === 0) continue;
+        let volume = 0;
+        let reps = 0;
+        for (const s of item.sets) {
+          const weight = Number(s.weight) || 0;
+          volume += weight * s.repetitions;
+          reps += s.repetitions;
+          if (!best || weight > best.weight || (weight === best.weight && s.repetitions > best.reps)) best = { weight, reps: s.repetitions };
+        }
+        last ??= { volume, reps };
+      }
+    }
+    const record = !!best && (e.bestWeight > best.weight || (e.bestWeight === best.weight && (e.bestReps ?? 0) > best.reps));
+    const pct = (now: number, before: number) => Math.round(((now - before) / before) * 100);
+    const change = !last ? null : last.volume > 0 ? pct(e.volume, last.volume) : e.volume === 0 && last.reps > 0 ? pct(e.reps, last.reps) : null;
+    result[e.exerciseId] = { record, change };
+  }
+  return result;
 }
