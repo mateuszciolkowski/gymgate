@@ -28,6 +28,7 @@ export function useDataSync(store: DataStore) {
     setIsOnline,
     setLastSync,
     setFailedSyncOperations,
+    refreshPendingSyncCount,
     invalidateProgressionCache,
     purgeLocalWorkout,
     fetchAllFromServer,
@@ -174,7 +175,9 @@ export function useDataSync(store: DataStore) {
     if (!user) return;
 
     // Listen for sync completion
+    void refreshPendingSyncCount();
     const unsubscribe = syncManager.onSync(async () => {
+      void refreshPendingSyncCount();
       if (!initialLoadDone.current) return;
 
       try {
@@ -255,6 +258,7 @@ export function useDataSync(store: DataStore) {
     initialLoadDone,
     invalidateProgressionCache,
     purgeLocalWorkout,
+    refreshPendingSyncCount,
     setActiveWorkoutId,
     setExercises,
     setFailedSyncOperations,

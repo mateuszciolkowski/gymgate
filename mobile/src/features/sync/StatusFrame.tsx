@@ -7,6 +7,7 @@ import { useDbQuery, useSession, useSync } from "@/providers";
 import { listOpenIssues } from "@/sync";
 import { fonts, useTheme } from "@/theme";
 import { SyncIssuesBanner } from "./SyncIssuesBanner";
+import { SyncStatusChip } from "./SyncStatusChip";
 import { HIT_SLOP } from "@/ui/touch";
 
 export const OFFLINE_TEXT = "Brak połączenia z internetem — pracujesz offline";
@@ -14,7 +15,8 @@ export const REAUTH_TEXT = "Sesja wygasła. Zaloguj się ponownie, aby wysłać 
 
 /**
  * Banners above every screen (like the PWA topBanner): offline with the number of unsent changes, and the
- * "log in again" notice. While a banner is shown it covers the status-bar area, so the screens below get top inset 0.
+ * "log in again" notice, then the sync status chip row (#211). The strip always covers the status-bar area,
+ * so the screens below get top inset 0.
  */
 export function StatusFrame({ children }: { children: ReactNode }) {
   const { theme } = useTheme();
@@ -32,8 +34,7 @@ export function StatusFrame({ children }: { children: ReactNode }) {
   const row = [styles.row, { backgroundColor: c.activeBg, borderBottomColor: c.activeBorder }];
   return (
     <View style={styles.root}>
-      {banners ? (
-        <View style={{ backgroundColor: c.activeBg, paddingTop: insets.top }}>
+      <View style={{ backgroundColor: banners ? c.activeBg : c.bg, paddingTop: insets.top }}>
           {offline ? (
             <View style={row} testID="offline-banner">
               <View style={[styles.dot, { backgroundColor: c.activeBorder }]} />
@@ -52,9 +53,11 @@ export function StatusFrame({ children }: { children: ReactNode }) {
               </Pressable>
             </View>
           ) : null}
+        <View style={[styles.chipRow, { backgroundColor: c.bg }]}>
+          <SyncStatusChip pending={state.pending} online={!offline} />
         </View>
-      ) : null}
-      <SafeAreaInsetsContext.Provider value={{ ...insets, top: banners ? 0 : insets.top }}>
+      </View>
+      <SafeAreaInsetsContext.Provider value={{ ...insets, top: 0 }}>
         <View style={styles.root}>{children}</View>
       </SafeAreaInsetsContext.Provider>
     </View>
@@ -65,6 +68,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
+  chipRow: { flexDirection: "row", justifyContent: "flex-end", paddingHorizontal: 16, paddingVertical: 4 },
   text: { flex: 1, fontFamily: fonts.dmSans[600], fontSize: 11, lineHeight: 16.5 },
   action: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
 });

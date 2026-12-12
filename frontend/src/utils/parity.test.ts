@@ -23,6 +23,7 @@ import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./streng
 import { computeWorkoutSummary, summaryCheer } from "./workoutSummary";
 import { parseWeeklyGoal, streakHint, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, stepSetValue } from "./setStep";
+import { syncStatus } from "./syncStatus";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, workoutDateIso } from "./workoutDates";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
@@ -182,6 +183,12 @@ describe("shared parity fixtures", () => {
     const f = fixture("setStep");
     for (const c of f.step) expect([c, stepSetValue(c.raw, c.delta, c.min)]).toEqual([c, c.expected]);
     for (const c of f.parse) expect([c.raw, parseWeightStep(c.raw)]).toEqual([c.raw, c.expected]);
+  });
+
+  it("syncStatus", () => {
+    for (const c of fixture("syncStatus").cases) {
+      expect([c.pending, c.online, syncStatus(c.pending, c.online)]).toEqual([c.pending, c.online, c.expected]);
+    }
   });
 
   it("weeklyStreak", () => {

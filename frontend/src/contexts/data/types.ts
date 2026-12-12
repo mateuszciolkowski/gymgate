@@ -38,6 +38,8 @@ export interface DataContextType {
   isLoading: boolean;
   isOnline: boolean;
   lastSync: number;
+  /** Number of changes waiting in the offline queue (IndexedDB), for the sync status chip. */
+  pendingSyncCount: number;
 
   // Actions - Workouts
   createWorkout: (data: {

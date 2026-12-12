@@ -35,6 +35,7 @@ export function useDataStore() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [lastSync, setLastSync] = useState(0);
   const [failedSyncOperations, setFailedSyncOperations] = useState<SyncOperation[]>([]);
+  const [pendingSyncCount, setPendingSyncCount] = useState(0);
 
   const initialLoadDone = useRef(false);
   const progressionCacheRef = useRef<Map<string, ExerciseProgression>>(new Map());
@@ -115,6 +116,15 @@ export function useDataStore() {
     [],
   );
 
+  // Re-reads the size of the offline queue; call after every change to it.
+  const refreshPendingSyncCount = useCallback(async () => {
+    try {
+      setPendingSyncCount((await localStore.getPendingSyncOperations()).length);
+    } catch {
+      // IndexedDB unavailable: keep the last known count.
+    }
+  }, []);
+
   const queueSyncOperation = useCallback(
     async (operation: {
       type: "create" | "update" | "delete";
@@ -125,8 +135,9 @@ export function useDataStore() {
       data?: unknown;
     }) => {
       await syncManager.queueOperation(operation);
+      void refreshPendingSyncCount();
     },
-    [],
+    [refreshPendingSyncCount],
   );
 
   const removePendingOperationsReferencingIds = useCallback(
@@ -160,8 +171,9 @@ export function useDataStore() {
       await Promise.all(
         operationsToRemove.map((operation) => localStore.removePendingSync(operation.id)),
       );
+      void refreshPendingSyncCount();
     },
-    [],
+    [refreshPendingSyncCount],
   );
 
   const removePendingOperationsReferencingTempId = useCallback(
@@ -502,6 +514,7 @@ export function useDataStore() {
     isOnline,
     lastSync,
     failedSyncOperations,
+    pendingSyncCount,
     // setters
     setWorkouts,
     setExercises,
@@ -513,6 +526,7 @@ export function useDataStore() {
     setIsOnline,
     setLastSync,
     setFailedSyncOperations,
+    refreshPendingSyncCount,
     // refs
     initialLoadDone,
     progressionCacheRef,
