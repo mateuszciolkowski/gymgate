@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ExerciseService } from './exercise.service.js';
+import { ExerciseService, resolvePrimaryMuscleGroups } from './exercise.service.js';
 import { ExerciseRepository } from './exercise.repository.js';
 
 vi.mock('./exercise.repository.js', () => {
@@ -54,6 +54,29 @@ describe('ExerciseService', () => {
       await expect(service.getExerciseById('non-existent'))
         .rejects
         .toThrow('Nie znaleziono ćwiczenia');
+    });
+  });
+
+  describe('partie wiodące (ADR 017)', () => {
+    it('resolvePrimaryMuscleGroups: podzbiór listy, bez duplikatów, inaczej pierwsza partia', () => {
+      expect(resolvePrimaryMuscleGroups(['CHEST', 'TRICEPS'])).toEqual(['CHEST']);
+      expect(resolvePrimaryMuscleGroups(['BACK', 'GLUTES', 'HAMSTRINGS'], ['GLUTES', 'BACK', 'GLUTES'])).toEqual(['GLUTES', 'BACK']);
+      expect(resolvePrimaryMuscleGroups(['CHEST'], ['QUADS'])).toEqual(['CHEST']);
+      expect(resolvePrimaryMuscleGroups(['CHEST', 'TRICEPS'], undefined, ['TRICEPS'])).toEqual(['TRICEPS']);
+      expect(resolvePrimaryMuscleGroups(['CHEST', 'SHOULDERS'], undefined, ['TRICEPS'])).toEqual(['CHEST']);
+    });
+
+    it('createExercise bez partii wiodących zapisuje pierwszą partię', async () => {
+      await service.createExercise({ name: 'X', muscleGroups: ['CHEST', 'TRICEPS'] } as never);
+      expect(mockRepo.create).toHaveBeenCalledWith(expect.objectContaining({ primaryMuscleGroups: ['CHEST'] }));
+    });
+
+    it('updateExercise: nowa lista partii zostawia wiodące, które na niej zostały; sama nazwa nie rusza partii', async () => {
+      mockRepo.findById.mockResolvedValue({ id: '1', creatorUserId: 'ja', muscleGroups: ['CHEST', 'TRICEPS'], primaryMuscleGroups: ['CHEST', 'TRICEPS'] });
+      await service.updateExercise('1', { muscleGroups: ['TRICEPS', 'SHOULDERS'] } as never, 'ja');
+      expect(mockRepo.update).toHaveBeenLastCalledWith('1', expect.objectContaining({ primaryMuscleGroups: ['TRICEPS'] }));
+      await service.updateExercise('1', { name: 'Y' } as never, 'ja');
+      expect(mockRepo.update).toHaveBeenLastCalledWith('1', { name: 'Y' });
     });
   });
 });
