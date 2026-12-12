@@ -40,6 +40,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
       // Optimistic update - add to the UI immediately, with no sets (the first set is a draftSet in the UI)
       const newItem = {
         id: tempItemId,
+        clientId: tempItemId,
         workoutId,
         exerciseId,
         orderInWorkout: 0, // will be computed in the callback
