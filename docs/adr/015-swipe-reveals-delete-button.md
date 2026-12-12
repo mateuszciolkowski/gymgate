@@ -1,11 +1,13 @@
 ---
 paths: [frontend/src/features/workouts/components/workout-detail/SwipeToDelete.tsx, frontend/src/features/workouts/components/workout-detail/useUndoableSetDelete.ts, frontend/src/features/workouts/components/workout-detail/WorkoutItemCard.tsx, frontend/src/features/workouts/components/workout-detail/SetRowEditable.tsx, mobile/src/features/workouts/SwipeToDelete.tsx, mobile/src/features/workouts/useUndoableSetDelete.ts, mobile/src/features/workouts/WorkoutItemCard.tsx, mobile/src/features/workouts/WorkoutScreen.tsx, frontend/src/utils/swipeDelete.ts, mobile/src/domain/swipeDelete.ts, shared/parity/swipeDelete.json]
 owner: @mateuszciolkowski
-status: accepted
+status: superseded
 date: 2026-12-12
 ---
 
 # ADR-015 – A Swipe Reveals a Delete Button; a Tap or a Full Swipe Deletes
+
+Superseded by [ADR 016](016-swipe-collapsed-cards-soft-button.md).
 
 ## Context
 
@@ -36,6 +38,8 @@ Supersedes [ADR 014](014-swipe-delete-sets-and-exercises.md). ADR 014 deleted a 
 <!-- PL -->
 
 # ADR-015 – Przesunięcie odsłania przycisk usuwania; usuwa tapnięcie albo pełne przesunięcie
+
+Zastąpione przez [ADR 016](016-swipe-collapsed-cards-soft-button.md).
 
 ## Kontekst
 

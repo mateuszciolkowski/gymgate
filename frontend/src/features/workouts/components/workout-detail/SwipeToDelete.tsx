@@ -18,13 +18,15 @@ let closeOpenRow: (() => void) | null = null;
 interface SwipeToDeleteProps {
   children: ReactNode;
   onDelete: () => void;
+  /** No swipe (an expanded exercise card, whose sets swipe instead). */
+  disabled?: boolean;
 }
 
 /**
  * Swipe right to uncover a red delete button that stays open; tapping it, or swiping past 60% of the width, deletes
  * (ADR 015). Pointer events; vertical scroll and the drawer edge are left alone.
  */
-export function SwipeToDelete({ children, onDelete }: SwipeToDeleteProps) {
+export function SwipeToDelete({ children, onDelete, disabled = false }: SwipeToDeleteProps) {
   const ref = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const intent = useRef<SwipeIntent>("undecided");
@@ -71,7 +73,7 @@ export function SwipeToDelete({ children, onDelete }: SwipeToDeleteProps) {
     // The innermost swipe row wins (a set inside a swipeable exercise card); typing in a field or tapping the
     // delete button never starts a swipe.
     e.stopPropagation();
-    if (phase !== "idle" || (e.target as HTMLElement).closest("input, textarea, select, [data-swipe-action]")) return;
+    if (disabled || phase !== "idle" || (e.target as HTMLElement).closest("input, textarea, select, [data-swipe-action]")) return;
     start.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
     intent.current = "undecided";
   };
@@ -145,14 +147,15 @@ export function SwipeToDelete({ children, onDelete }: SwipeToDeleteProps) {
           className="absolute left-0 top-0 bottom-0 flex items-center justify-end border-none cursor-pointer"
           style={{
             width: dx,
-            paddingRight: (SWIPE_ACTION_WIDTH - 22) / 2,
+            paddingRight: (SWIPE_ACTION_WIDTH - 18) / 2,
             borderRadius: 12,
-            background: "var(--gg-error)",
-            color: "#fff",
+            // Soft tint with a red icon, not a full red block (owner feedback).
+            background: "color-mix(in srgb, var(--gg-error) 18%, transparent)",
+            color: "var(--gg-error)",
             transition: dragging ? "none" : `width ${settle}`,
           }}
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <polyline points="3 6 5 6 21 6" />
             <path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2" />
           </svg>

@@ -17,6 +17,8 @@ import { Icon } from "@/ui/icons";
 import { tapHaptic } from "@/ui/haptics";
 
 const SPRING = { damping: 24, stiffness: 260, mass: 0.7 };
+/** Soft tint behind the red trash icon, not a full red block (owner feedback); the same in every theme. */
+const SOFT_ERROR = "rgba(239,68,68,0.18)";
 
 // One row open at a time, as in iOS lists: opening another closes this one.
 let closeOpenRow: (() => void) | null = null;
@@ -25,7 +27,16 @@ let closeOpenRow: (() => void) | null = null;
  * Swipe right to uncover a red delete button that stays open; tapping it, or swiping past 60% of the width, deletes
  * (ADR 015). A touch near the left edge belongs to the drawer, and a mostly vertical move to the scroll view.
  */
-export function SwipeToDelete({ children, onDelete }: { children: ReactNode; onDelete: () => void }) {
+export function SwipeToDelete({
+  children,
+  onDelete,
+  disabled = false,
+}: {
+  children: ReactNode;
+  onDelete: () => void;
+  /** No swipe (an expanded exercise card, whose sets swipe instead). */
+  disabled?: boolean;
+}) {
   const { theme } = useTheme();
   const x = useSharedValue(0);
   const width = useSharedValue(0);
@@ -61,7 +72,7 @@ export function SwipeToDelete({ children, onDelete }: { children: ReactNode; onD
     // Closed rows take only a rightward drag; an open one also a leftward drag, to close it.
     activeOffsetX: open ? [-SWIPE_INTENT_SLOP, SWIPE_INTENT_SLOP] : SWIPE_INTENT_SLOP,
     failOffsetY: [-SWIPE_INTENT_SLOP, SWIPE_INTENT_SLOP],
-    enabled: !leaving,
+    enabled: !leaving && !disabled,
     onUpdate: (e) => {
       "worklet";
       if (base.get() < 0) base.set(x.get());
@@ -97,7 +108,7 @@ export function SwipeToDelete({ children, onDelete }: { children: ReactNode; onD
 
   return (
     <Animated.View style={outerStyle}>
-      <Animated.View style={[styles.action, { backgroundColor: theme.colors.error }, actionStyle]}>
+      <Animated.View style={[styles.action, { backgroundColor: SOFT_ERROR }, actionStyle]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Usuń"
@@ -106,7 +117,7 @@ export function SwipeToDelete({ children, onDelete }: { children: ReactNode; onD
           onPress={remove}
           style={styles.actionButton}
         >
-          <Icon name="trash" size={22} color="#fff" />
+          <Icon name="trash" size={18} color={theme.colors.error} />
         </Pressable>
       </Animated.View>
       <GestureDetector gesture={pan}>
@@ -131,5 +142,5 @@ export function SwipeToDelete({ children, onDelete }: { children: ReactNode; onD
 
 const styles = StyleSheet.create({
   action: { position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 12, overflow: "hidden" },
-  actionButton: { flex: 1, alignItems: "flex-end", justifyContent: "center", paddingRight: (SWIPE_ACTION_WIDTH - 22) / 2 },
+  actionButton: { flex: 1, alignItems: "flex-end", justifyContent: "center", paddingRight: (SWIPE_ACTION_WIDTH - 18) / 2 },
 });

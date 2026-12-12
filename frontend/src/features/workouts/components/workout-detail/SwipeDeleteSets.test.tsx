@@ -153,7 +153,7 @@ describe("swipe right to delete a set (#146)", () => {
 });
 
 /** The card with exercise swipe on, as WorkoutExerciseList wires it (ADR 014). */
-function ExerciseHarness({ commit }: { commit: (itemId: string, setId: string | null) => void }) {
+function ExerciseHarness({ commit, expanded = false }: { commit: (itemId: string, setId: string | null) => void; expanded?: boolean }) {
   const { pending, request, undo } = useUndoableSetDelete(commit);
   return (
     <>
@@ -163,7 +163,7 @@ function ExerciseHarness({ commit }: { commit: (itemId: string, setId: string | 
           item={i}
           exerciseNumber={1}
           isCompleted={false}
-          isExpanded
+          isExpanded={expanded}
           onToggleExpand={noop}
           onUpdateSet={noop}
           onDeleteSet={request}
@@ -207,9 +207,18 @@ describe("swipe right to remove an exercise from the workout (ADR 014)", () => {
     expect(commit).not.toHaveBeenCalled();
   });
 
+  it("an expanded card does not swipe as a whole; only its sets do", () => {
+    const commit = vi.fn();
+    render(<ExerciseHarness commit={commit} expanded />);
+    swipe(screen.getAllByTestId("swipe-row")[0], 60, 250);
+    act(() => void vi.advanceTimersByTime(ANIM + UNDO_DELAY_MS));
+    expect(screen.getByText("Wyciskanie")).toBeTruthy();
+    expect(commit).not.toHaveBeenCalled();
+  });
+
   it("a set swiped inside the card deletes only that set", () => {
     const commit = vi.fn();
-    render(<ExerciseHarness commit={commit} />);
+    render(<ExerciseHarness commit={commit} expanded />);
     const [, firstSet] = screen.getAllByTestId("swipe-row");
     swipe(firstSet, 60, 250);
     act(() => void vi.advanceTimersByTime(ANIM + UNDO_DELAY_MS));

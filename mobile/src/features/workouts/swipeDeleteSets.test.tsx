@@ -10,10 +10,10 @@ import { SWIPE_COLLAPSE_MS, SWIPE_OUT_MS } from "@/domain/swipeDelete";
 const ANIM = SWIPE_OUT_MS + SWIPE_COLLAPSE_MS;
 
 // The pan handler configs are captured so the test can drive the gesture the way the native side would.
-const mockPans: { onUpdate: (e: unknown) => void; onDeactivate: (e: unknown) => void }[] = [];
+const mockPans: { onUpdate: (e: unknown) => void; onDeactivate: (e: unknown) => void; enabled?: boolean }[] = [];
 jest.mock("react-native-gesture-handler", () => ({
   GestureDetector: ({ children }: { children: unknown }) => children,
-  usePanGesture: (config: { onUpdate: (e: unknown) => void; onDeactivate: (e: unknown) => void }) => {
+  usePanGesture: (config: { onUpdate: (e: unknown) => void; onDeactivate: (e: unknown) => void; enabled?: boolean }) => {
     mockPans.push(config);
     return {};
   },
@@ -150,3 +150,39 @@ describe("swipe right to delete a set (#146)", () => {
     expect(commit).not.toHaveBeenCalled();
   });
 });
+
+describe("swipe on a whole exercise card (ADR 015)", () => {
+  beforeEach(() => {
+    mockPans.length = 0;
+  });
+
+  const renderCard = (isExpanded: boolean) =>
+    renderThemed(
+      <WorkoutItemCard
+        item={item}
+        number={1}
+        canEdit
+        isExpanded={isExpanded}
+        onToggle={jest.fn()}
+        onAddSet={jest.fn()}
+        onUpdateSet={jest.fn()}
+        onDeleteSet={jest.fn()}
+        onDeleteItem={jest.fn()}
+        onSwipeDeleteItem={jest.fn()}
+        onUpdateNotes={jest.fn()}
+      />,
+    );
+
+  it("swipes while collapsed", async () => {
+    await renderCard(false);
+    expect(mockPans.at(-1)!.enabled).toBe(true);
+  });
+
+  it("does not swipe while expanded; only its sets do", async () => {
+    await renderCard(true);
+    // Last render: the card's pan, then one per set.
+    const last = mockPans.slice(-3);
+    expect(last.map((p) => p.enabled)).toEqual([false, true, true]);
+  });
+});
+
