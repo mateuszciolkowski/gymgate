@@ -18,6 +18,7 @@ import { appendToDraft } from "@/features/plans/draftStore";
 import { useAction, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { Button, FormField, Icon, Switch, TextField, useBarClearance } from "@/ui";
+import { MuscleRoleSwitch } from "./MuscleRoleSwitch";
 import { GroupSelect } from "./GroupSelect";
 
 interface Props {
@@ -59,8 +60,8 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
   const setGroup = (i: number, v: string) => setGroups((g) => g.map((x, j) => (j === i ? v : x)));
   const chosen = groups.filter((g) => g.trim() !== "");
   const primaryNow = resolvePrimary(chosen, primary);
-  const togglePrimary = (g: string) =>
-    setPrimary(primaryNow.includes(g) ? primaryNow.filter((x) => x !== g) : [...primaryNow, g]);
+  const setRole = (g: string, main: boolean) =>
+    setPrimary(main ? [...primaryNow, g] : primaryNow.filter((x) => x !== g));
 
   const submit = () => {
     Keyboard.dismiss();
@@ -159,7 +160,8 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
       <FormField label="Grupy mięśniowe">
         <View style={styles.groups}>
           {groups.map((g, i) => (
-            <View key={i} style={styles.groupRow}>
+            <View key={i} style={styles.groupItem}>
+            <View style={styles.groupRow}>
               <GroupSelect
                 testID={`exercise-group-select-${i}`}
                 value={g}
@@ -167,23 +169,6 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
                 disabled={busy}
                 onChange={(v) => setGroup(i, v)}
               />
-              {g && chosen.length > 1 ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: primaryNow.includes(g) }}
-                  testID={`exercise-group-primary-${i}`}
-                  disabled={busy}
-                  onPress={() => togglePrimary(g)}
-                  style={[
-                    styles.primary,
-                    primaryNow.includes(g)
-                      ? { backgroundColor: c.a1, borderColor: c.a1 }
-                      : { backgroundColor: c.surface, borderColor: c.borderMed },
-                  ]}
-                >
-                  <Text style={[styles.primaryText, { color: primaryNow.includes(g) ? c.onAccent : c.textMuted }]}>Wiodąca</Text>
-                </Pressable>
-              ) : null}
               {groups.length > 1 ? (
                 <Pressable
                   accessibilityRole="button"
@@ -197,11 +182,22 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
                 </Pressable>
               ) : null}
             </View>
+            {g ? (
+              <MuscleRoleSwitch
+                testID={`exercise-group-role-${i}`}
+                label={MUSCLE_GROUPS.find((mg) => mg.value === g)?.label ?? g}
+                primary={primaryNow.includes(g)}
+                lockMain={primaryNow.length === 1}
+                disabled={busy}
+                onChange={(main) => setRole(g, main)}
+              />
+            ) : null}
+            </View>
           ))}
         </View>
-        {chosen.length > 1 ? (
+        {chosen.length > 0 ? (
           <Text style={[styles.hint, { color: c.textMuted }]}>
-            Zaznacz partie wiodące; pozostałe liczą się jako poboczne (pół serii).
+            Główna liczy się jako cała seria, dodatkowa jako pół serii.
           </Text>
         ) : null}
         {groups.length < MUSCLE_GROUPS.length ? (
@@ -285,6 +281,7 @@ const styles = StyleSheet.create({
   field: { borderWidth: 1.5, fontSize: 14 },
   textarea: { minHeight: 94 },
   groups: { gap: 8 },
+  groupItem: { gap: 6 },
   groupRow: { flexDirection: "row", gap: 8 },
   remove: {
     width: 44,
@@ -293,8 +290,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  primary: { minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1.5, justifyContent: "center" },
-  primaryText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16 },
   hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 17, marginTop: 8 },
   addGroup: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 19.5, marginTop: 8 },
   switch: { marginBottom: 16 },

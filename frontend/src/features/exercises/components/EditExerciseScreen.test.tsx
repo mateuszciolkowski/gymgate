@@ -25,15 +25,20 @@ describe("EditExerciseScreen", () => {
     expect(onUpdate.mock.calls[0][1].description).toBe("Nowy");
   });
 
-  it("marks several primary groups and sends them (ADR 017)", async () => {
+  it("sets each group as main or secondary and sends the main ones (ADR 017)", async () => {
     const onUpdate = vi.fn().mockResolvedValue(undefined);
     const deadlift = { ...exercise, muscleGroups: ["BACK", "GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["BACK"] } as unknown as Exercise;
     render(<EditExerciseScreen exercise={deadlift} onBack={vi.fn()} onUpdate={onUpdate} />);
-    const toggles = screen.getAllByRole("button", { name: "Wiodąca" });
-    expect(toggles.map((t) => t.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
-    fireEvent.click(toggles[1]);
+    const main = screen.getAllByRole("button", { name: "Główna" });
+    const secondary = screen.getAllByRole("button", { name: "Dodatkowa" });
+    expect(main.map((t) => t.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
+    // The only main group cannot become secondary.
+    expect((secondary[0] as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(main[1]);
+    expect((secondary[0] as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(secondary[0]);
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onUpdate).toHaveBeenCalled());
-    expect(onUpdate.mock.calls[0][1].primaryMuscleGroups).toEqual(["BACK", "GLUTES"]);
+    expect(onUpdate.mock.calls[0][1].primaryMuscleGroups).toEqual(["GLUTES"]);
   });
 });

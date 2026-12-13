@@ -52,19 +52,20 @@ describe("ExerciseFormScreen (create)", () => {
     expect(outboxOps(db).map((o) => o.type)).toEqual(["exercise.create"]);
     expect(mockRouter.back).toHaveBeenCalled();
   });
-  it("marks several primary groups among the chosen ones (ADR 017)", async () => {
+  it("sets each chosen group as main or secondary (ADR 017)", async () => {
     const { db } = world();
     await renderThemed(<ExerciseFormScreen />);
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "Martwy ciąg");
     await fireEvent.press(screen.getByTestId("exercise-group-select-0"));
     await fireEvent.press(screen.getByTestId("exercise-group-select-0-BACK"));
-    expect(screen.queryByTestId("exercise-group-primary-0")).toBeNull();
+    expect(screen.getByTestId("exercise-group-role-0-main").props.accessibilityState.selected).toBe(true);
+    // The only main group cannot become secondary.
+    expect(screen.getByTestId("exercise-group-role-0-secondary").props.accessibilityState.disabled).toBe(true);
     await fireEvent.press(screen.getByTestId("exercise-group-add"));
     await fireEvent.press(screen.getByTestId("exercise-group-select-1"));
     await fireEvent.press(screen.getByTestId("exercise-group-select-1-GLUTES"));
-    expect(screen.getByTestId("exercise-group-primary-0").props.accessibilityState.selected).toBe(true);
-    expect(screen.getByTestId("exercise-group-primary-1").props.accessibilityState.selected).toBe(false);
-    await fireEvent.press(screen.getByTestId("exercise-group-primary-1"));
+    expect(screen.getByTestId("exercise-group-role-1-secondary").props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByTestId("exercise-group-role-1-main"));
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(listExercises(db)[0]).toMatchObject({ muscleGroups: ["BACK", "GLUTES"], primaryMuscleGroups: ["BACK", "GLUTES"] });
   });

@@ -10,4 +10,4 @@ export function primaryMuscles(exercise: { muscleGroups: readonly string[]; prim
 }
 
 /** Help line under the muscle groups in the exercise forms. */
-export const PRIMARY_HINT = "Zaznacz partie wiodące; pozostałe liczą się jako poboczne (pół serii).";
+export const PRIMARY_HINT = "Główna liczy się jako cała seria, dodatkowa jako pół serii.";
