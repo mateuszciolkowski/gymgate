@@ -5,7 +5,7 @@ import type { ExerciseStats } from "@/types";
 import { MUSCLE_GROUPS } from "@/constants";
 import { useAuth } from "@/contexts/AuthContext";
 import { FilterChip, Modal } from "@/components/ui";
-import { exerciseMatchesQuery, splitRecent } from "@/utils/exerciseSearch";
+import { exerciseMatchesQuery, exerciseRank, splitRecent } from "@/utils/exerciseSearch";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { formatNumber } from "@/utils/numberFormat";
 
@@ -55,12 +55,14 @@ export function ExerciseList({
       list = list.filter((ex) => String(ex.creator?.id) === String(user.id));
     }
 
-    list.sort((a, b) => a.name.localeCompare(b.name, "pl"));
+    // Primary-group matches first, then secondary-only ones; A-Z inside.
+    const rank = new Map(list.map((ex) => [ex, exerciseRank(ex, searchQuery, selectedMuscleGroup)]));
+    list.sort((a, b) => rank.get(a)! - rank.get(b)! || a.name.localeCompare(b.name, "pl"));
     return list;
-  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, mode]);
+  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, mode, selectedMuscleGroup]);
 
   const statsById = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s])), [allStats]);
-  // Search results stay one list, best read A-Z.
+  // Search results stay one list, primary matches first.
   const { recent, rest } = useMemo(
     () =>
       searchQuery.trim()

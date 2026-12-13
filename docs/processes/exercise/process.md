@@ -38,7 +38,9 @@ exercises, which only their author sees.
 
 1. **Browsing.** The user opens the catalogue and sees the global exercises and their own,
    the last used ones
-   (up to 8) on top and the rest A-Z. They search by name and filter by muscle group; the
+   (up to 8) on top and the rest A-Z. They search by name and filter by muscle group; search and
+   filter list the exercises with that group as a main one first, then those where it is
+   secondary, each part A-Z (fixture `shared/parity/exerciseSearch.json`); the
    catalogue screen can also show only their own. In the PWA the list comes from the server; the app keeps the
    catalogue on the phone (downloaded with the sync) and browses it without a network.
    A tap on an exercise in the catalogue opens the exercise screen (the same one as from
@@ -60,7 +62,8 @@ exercises, which only their author sees.
    statistics and its pending note. The app's confirmation says how many workouts and plans
    it takes with it.
 6. **Photos.** Some exercises have photos of the movement (start, middle, end). A photo button
-   on the exercise shows them in that order. Users do not add photos in either client.
+   on the exercise shows them in that order; on a workout's exercise card it is a labelled
+   "Pokaż zdjęcie" button under the muscle groups. Users do not add photos in either client.
    Photos of the exercises in favourite plans and in the active workout are downloaded ahead
    of time, so they also show offline (#143).
 
@@ -202,6 +205,8 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
 
 1. **Przeglądanie.** Użytkownik otwiera katalog i widzi ćwiczenia globalne i swoje, na górze
    ostatnio używane (do 8), reszta od A do Z. Szuka po nazwie i filtruje po partii mięśni;
+   wyszukiwanie i filtr pokazują najpierw ćwiczenia, w których ta partia jest główna, potem te,
+   w których jest dodatkowa, każdą część od A do Z (fixture `shared/parity/exerciseSearch.json`);
    ekran katalogu może też pokazać tylko jego własne. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
    na telefonie (pobrany synchronizacją) i przegląda go bez sieci.
    Dotknięcie ćwiczenia w katalogu otwiera ekran ćwiczenia (ten sam co ze Statystyk): partie
@@ -223,7 +228,8 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    statystykami i z notatką oczekującą. Potwierdzenie w aplikacji mówi, ile treningów i
    planów zabiera ze sobą.
 6. **Zdjęcia.** Część ćwiczeń ma zdjęcia ruchu (start, środek, koniec). Przycisk zdjęcia przy
-   ćwiczeniu pokazuje je w tej kolejności. Użytkownicy nie dodają zdjęć w żadnym kliencie.
+   ćwiczeniu pokazuje je w tej kolejności; na karcie ćwiczenia w treningu to przycisk
+   „Pokaż zdjęcie” z napisem, pod partiami mięśni. Użytkownicy nie dodają zdjęć w żadnym kliencie.
    Zdjęcia ćwiczeń z ulubionych planów i z aktywnego treningu są pobierane z wyprzedzeniem,
    więc widać je także offline (#143).
 

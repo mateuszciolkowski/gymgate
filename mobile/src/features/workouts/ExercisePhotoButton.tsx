@@ -16,13 +16,18 @@ const STAGE_LABELS: Record<string, string> = {
   END: "Pozycja końcowa",
 };
 
-/** "Pokaż zdjęcie" button of the exercise card plus its photo modal (PWA ExercisePhotoButton). Renders nothing without photos. */
+/**
+ * "Pokaż zdjęcie" button plus its photo modal (PWA ExercisePhotoButton). Renders nothing without photos.
+ * `labeled` is the big labeled button of a workout's exercise card.
+ */
 export function ExercisePhotoButton({
   photos,
   exerciseName,
+  labeled = false,
 }: {
   photos?: Photos;
   exerciseName: string;
+  labeled?: boolean;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -36,9 +41,13 @@ export function ExercisePhotoButton({
         accessibilityLabel="Pokaż zdjęcie"
         testID="item-photo"
         onPress={() => setOpen(true)}
-        style={[styles.button, { backgroundColor: c.surface2 }]}
+        style={[
+          labeled ? [styles.labeled, { borderColor: c.borderMed }] : styles.button,
+          { backgroundColor: c.surface2 },
+        ]}
       >
-        <Icon name="photo" size={13} color={c.textSub} />
+        <Icon name="photo" size={labeled ? 16 : 13} color={labeled ? c.text : c.textSub} />
+        {labeled ? <Text style={[styles.label, { color: c.text }]}>Pokaż zdjęcie</Text> : null}
       </Pressable>
       <Modal isOpen={open} onClose={() => setOpen(false)} title={exerciseName}>
         <View style={styles.list}>
@@ -72,6 +81,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  labeled: {
+    alignSelf: "flex-start",
+    minHeight: 40,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  label: { fontFamily: fonts.dmSans[600], fontSize: 13 },
   list: { gap: 12 },
   stage: {
     fontFamily: fonts.dmSans[600],

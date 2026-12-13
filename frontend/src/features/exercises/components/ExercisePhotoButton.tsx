@@ -18,7 +18,8 @@ const STAGE_LABELS: Record<string, string> = {
   END: "Pozycja końcowa",
 };
 
-export function ExercisePhotoButton({ photos, exerciseName }: { photos?: ExercisePhoto[]; exerciseName: string }) {
+/** Photo button and modal; `labeled` is the big "Pokaż zdjęcie" button of a workout's exercise card. */
+export function ExercisePhotoButton({ photos, exerciseName, labeled = false }: { photos?: ExercisePhoto[]; exerciseName: string; labeled?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
 
   if (!photos || photos.length === 0) return null;
@@ -31,11 +32,20 @@ export function ExercisePhotoButton({ photos, exerciseName }: { photos?: Exercis
           e.stopPropagation();
           setIsOpen(true);
         }}
-        className="hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
-        style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)", minHeight: 32 }}
+        className={
+          labeled
+            ? "min-h-10 px-3.5 rounded-xl cursor-pointer inline-flex items-center gap-2 text-[13px] font-semibold transition-colors"
+            : "hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
+        }
+        style={
+          labeled
+            ? { background: "var(--gg-surface2)", color: "var(--gg-text)", border: "1px solid var(--gg-border-med)" }
+            : { background: "var(--gg-surface2)", color: "var(--gg-text-sub)", minHeight: 32 }
+        }
         title="Pokaż zdjęcie"
       >
-        <PhotoIcon className="w-[13px] h-[13px] shrink-0" />
+        <PhotoIcon className={labeled ? "w-4 h-4 shrink-0" : "w-[13px] h-[13px] shrink-0"} />
+        {labeled && "Pokaż zdjęcie"}
       </button>
 
       {createPortal(
