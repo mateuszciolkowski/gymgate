@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { fonts, useTheme } from "@/theme";
 
-/** Bottom toast with a "Cofnij" button (PWA UndoToast). `bottom` is the clearance above the tab bar. */
+/** Bottom toast with a "Cofnij" button, full width (#261, PWA UndoToast). `bottom` is the clearance above the tab bar. */
 export function UndoToast({ message, onUndo, bottom }: { message: string; onUndo: () => void; bottom: number }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -22,16 +22,17 @@ export function UndoToast({ message, onUndo, bottom }: { message: string; onUndo
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: "absolute", left: 16, right: 16, alignItems: "center" },
+  wrap: { position: "absolute", left: 16, right: 16 },
   toast: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     gap: 16,
     borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  message: { fontFamily: fonts.dmSans[500], fontSize: 13 },
+  message: { flex: 1, fontFamily: fonts.dmSans[500], fontSize: 13 },
   undo: { fontFamily: fonts.dmSans[700], fontSize: 13 },
 });
