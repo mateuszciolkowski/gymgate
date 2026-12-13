@@ -62,6 +62,8 @@ export interface DataContextType {
   }) => Promise<Exercise>;
   updateExercise: (id: string, data: Record<string, unknown>) => Promise<void>;
   deleteExercise: (id: string) => Promise<void>;
+  /** The server id of an exercise created offline once it synced (else the id itself). */
+  resolveExerciseId: (id: string) => string;
 
   // Actions - Workout Items & Sets
   addExerciseToWorkout: (

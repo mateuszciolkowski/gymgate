@@ -116,7 +116,7 @@ export function useExerciseActions(store: DataStore) {
         }
 
         const result = await response.json();
-        setExercises((prev) => prev.map((e) => (e.id === id ? result.data : e)));
+        applyExerciseUpdate(id, () => result.data);
         await localStore.put("exercises", result.data);
       } catch (error) {
         if (!isOfflineError(error)) throw error;
@@ -171,8 +171,10 @@ export function useExerciseActions(store: DataStore) {
         await removePendingOperationsReferencingTempId(id);
       }
 
-      setExercises((prev) => prev.filter((e) => e.id !== id));
+      // After sync the row on the device has the server id while a screen may still hold the temp one: drop both.
+      setExercises((prev) => prev.filter((e) => e.id !== id && e.id !== realExerciseId));
       await localStore.delete("exercises", id);
+      if (realExerciseId !== id) await localStore.delete("exercises", realExerciseId);
     },
     [
       getRealId,
@@ -184,7 +186,7 @@ export function useExerciseActions(store: DataStore) {
   );
 
   return useMemo(
-    () => ({ createExercise, updateExercise, deleteExercise }),
-    [createExercise, updateExercise, deleteExercise],
+    () => ({ createExercise, updateExercise, deleteExercise, resolveExerciseId: getRealId }),
+    [createExercise, updateExercise, deleteExercise, getRealId],
   );
 }

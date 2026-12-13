@@ -1019,3 +1019,30 @@ describe("DataContext shows the server's own rejection reason (#191)", () => {
     await expect(result.current.updateWorkout("w1", { workoutName: "" })).rejects.toThrow("Nieprawidłowa nazwa treningu");
   });
 });
+
+describe("DataContext.updateExercise keeps the workout copies current (body maps)", () => {
+  it("offline: new main/secondary groups reach the exercise inside workouts, in memory and on the device", async () => {
+    installServer(draftWorkout(), (u, method) =>
+      method === "PATCH" && u.includes("/api/exercises/") ? Promise.reject(new TypeError("Failed to fetch")) : undefined,
+    );
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    await waitFor(() => expect(result.current.exercises.length).toBe(1));
+
+    setOnline(false);
+    try {
+      await act(async () => {
+        await result.current.updateExercise("e1", { muscleGroups: ["QUADS", "GLUTES"], primaryMuscleGroups: ["GLUTES"] });
+      });
+    } finally {
+      setOnline(true);
+    }
+
+    const copy = result.current.workouts[0].items[0].exercise;
+    expect(copy).toMatchObject({ muscleGroups: ["QUADS", "GLUTES"], primaryMuscleGroups: ["GLUTES"] });
+    await waitFor(async () => {
+      const stored = await localStore.get<{ items: { exercise: { primaryMuscleGroups?: string[] } }[] }>("workouts", "w1");
+      expect(stored?.items[0].exercise.primaryMuscleGroups).toEqual(["GLUTES"]);
+    });
+  });
+});

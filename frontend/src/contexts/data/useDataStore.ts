@@ -112,6 +112,18 @@ export function useDataStore() {
         e.id === exerciseId ? updated : e,
       );
       setExercises((prev) => prev.map((e) => (e.id === exerciseId ? updated : e)));
+      // Workouts keep a copy of each exercise; the body maps read it, so main/secondary groups changed here (offline
+      // too) must reach those copies, in memory and on the device.
+      const touched: Workout[] = [];
+      const patch = (w: Workout): Workout => {
+        if (!w.items.some((i) => i.exerciseId === updated.id && i.exercise)) return w;
+        const next = { ...w, items: w.items.map((i) => (i.exerciseId === updated.id && i.exercise ? { ...i, exercise: { ...i.exercise, ...updated } } : i)) };
+        touched.push(next);
+        return next;
+      };
+      workoutsRef.current = workoutsRef.current.map(patch);
+      setWorkouts((prev) => prev.map((w) => touched.find((t) => t.id === w.id) ?? w));
+      for (const w of touched) void localStore.put("workouts", w);
       return updated;
     },
     [],

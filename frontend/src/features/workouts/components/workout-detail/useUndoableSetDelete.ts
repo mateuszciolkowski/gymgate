@@ -49,6 +49,16 @@ export function useUndoableSetDelete(commit: (itemId: string, setId: string | nu
     setPending(null);
   }, []);
 
+  // Hiding the page (tab switch, closing the PWA, screen off) commits at once: a reload or kill never unmounts, so the
+  // delete would come back.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, [flush]);
+
   // Leaving the screen keeps the user's intent: the delete is not lost.
   useEffect(
     () => () => {

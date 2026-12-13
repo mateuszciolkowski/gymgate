@@ -395,7 +395,10 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                 canEdit={canEdit}
                 onEdit={canEdit ? () => onEditPlan(plan) : undefined}
                 onStart={() => onStartWorkout(plan)}
-                onDelete={() => request(plan.id, null)}
+                onDelete={() =>
+                  // The PWA deletes plans online only: say so now, not after the undo window (the plan would come back).
+                  navigator.onLine ? request(plan.id, null) : showToast("Usuwanie planu wymaga internetu.")
+                }
                 onDuplicate={async () => {
                   try {
                     await duplicatePlan(plan.id);

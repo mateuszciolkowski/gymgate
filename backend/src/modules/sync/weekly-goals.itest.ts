@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../app.js";
 import { createTestUser, resetDb, tokenFor } from "../../test/db.js";
 
-/** Weekly goals on the account (ADR 022): the PWA writes through the profile, the app through sync. */
+/** Weekly goals on the account (ADR 022, merge: ADR 025): the PWA writes through the profile, the app through sync. */
 
 const app = createApp();
 type User = Awaited<ReturnType<typeof createTestUser>>;
@@ -35,6 +35,17 @@ describe("weekly goals on the account", () => {
     expect(await push(user, { id: user.id, weeklyGoals: goals })).toMatchObject({ status: "applied" });
     expect((await request(app).get("/api/auth/me").set(auth(user))).body.data.weeklyGoals).toEqual(goals);
     expect(await push(user, { id: (await createTestUser()).id, weeklyGoals: goals })).toMatchObject({ status: "rejected", code: "forbidden" });
+  });
+
+  it("an app copy older than the PWA's keeps the PWA's past week (ADR 025)", async () => {
+    await patch(user, [{ week: 2900, goal: 3 }, { week: 2910, goal: 4 }]); // PWA, week 2910
+    // The app missed week 2910 while offline and changes week 2911 from its old list.
+    await push(user, { id: user.id, weeklyGoals: [{ week: 2900, goal: 3 }, { week: 2911, goal: 2 }] });
+    expect((await request(app).get("/api/auth/me").set(auth(user))).body.data.weeklyGoals).toEqual([
+      { week: 2900, goal: 3 },
+      { week: 2910, goal: 4 },
+      { week: 2911, goal: 2 },
+    ]);
   });
 
   it("refuses an empty, unordered or out-of-range list", async () => {

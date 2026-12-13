@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiRequest, OfflineError } from "./account";
-import { addGym, recentGymIds, refreshGyms } from "./gyms";
+import { addGym, recentGymIds, refreshGyms, sendQueuedGym } from "./gyms";
 import { localStore } from "./localStore";
 import { syncManager } from "./syncManager";
 
@@ -49,5 +49,15 @@ describe("gyms", () => {
         { gymId: "a", workoutDate: "2026-12-02" },
       ]),
     ).toEqual(["b", "a"]);
+  });
+
+  it("sends the queue before a direct call that links a gym still waiting in it, and only then", async () => {
+    const sync = vi.spyOn(syncManager, "syncNow").mockResolvedValue(undefined as never);
+    vi.spyOn(localStore, "getPendingSyncOperations").mockResolvedValue([{ entity: "gym", data: { id: "g-new" } } as never]);
+    await sendQueuedGym("g-other");
+    await sendQueuedGym(null);
+    expect(sync).not.toHaveBeenCalled();
+    await sendQueuedGym("g-new");
+    expect(sync).toHaveBeenCalledOnce();
   });
 });

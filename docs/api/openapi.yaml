@@ -55,7 +55,7 @@ components:
 
     WeeklyGoals:
       type: array
-      description: "Cele tygodniowe w czasie, tygodnie rosnąco (ADR 022)"
+      description: "Cele tygodniowe w czasie, tygodnie rosnąco. Serwer scala po tygodniach: ostatni wpis wygrywa dla swojego tygodnia, wcześniejsze tygodnie zostają z serwera (ADR 025)"
       minItems: 1
       maxItems: 500
       items:

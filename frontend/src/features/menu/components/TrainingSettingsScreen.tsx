@@ -3,7 +3,7 @@ import { Modal, ScreenHeader, Switch } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { GymPicker } from "@/features/gyms/GymPicker";
 import { accountRequest } from "@/utils/account";
-import { useGyms } from "@/utils/gyms";
+import { sendQueuedGym, useGyms } from "@/utils/gyms";
 import { showToast } from "@/utils/toast";
 import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
 import { workoutsWord } from "@/utils/plural";
@@ -118,7 +118,7 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
 
       {choice === "gym" && (
         <Modal isOpen onClose={() => setChoice(null)} title="Siłownia domyślna" subtitle="Nowy trening dostaje ją sam">
-          <GymPicker value={{ gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" }} onPick={(g) => void saveOnAccount({ defaultGymId: g.gymId }, "Nie udało się zapisać siłowni")} />
+          <GymPicker value={{ gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" }} onPick={(g) => void sendQueuedGym(g.gymId).catch(() => {}).then(() => saveOnAccount({ defaultGymId: g.gymId }, "Nie udało się zapisać siłowni"))} />
         </Modal>
       )}
 

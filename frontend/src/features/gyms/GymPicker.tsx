@@ -7,8 +7,12 @@ import { nearestGyms, type Position } from "@/utils/gymNear";
 import { gymAddress, searchGyms } from "@/utils/gymSearch";
 import { showToast } from "@/utils/toast";
 
-// The map library is large, so it loads only when the map is opened.
-const GymMap = lazy(() => import("./GymMap"));
+// The map library is large, so it loads only when the map is opened. It is not precached: on a link that looks
+// online but is not (or after a deploy removed the old chunk) the import fails, and that shows a message instead of
+// reaching the root error boundary, which would replace the whole app.
+const GymMap = lazy(() =>
+  import("./GymMap").catch(() => ({ default: () => mapMessage("Nie udało się wczytać mapy. Wyszukiwarka działa dalej.") })),
+);
 
 interface GymPickerProps {
   value: GymChoice;

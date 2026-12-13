@@ -31,11 +31,12 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 019 | [The Gym Map Uses MapLibre with OpenFreeMap Tiles, and the Position Stays on the Device](019-gym-map-maplibre-openfreemap.md) |
 | 020 | [The Progression Assistant Speaks Only When More Is Recommended](020-progression-assistant-only-when-more.md) |
 | 021 | [Each Week Is Judged by the Goal It Had](021-weekly-goal-per-week.md) |
-| 022 | [The Weekly Goal Lives on the Account](022-weekly-goal-on-account.md) |
+| 022 | [The Weekly Goal Lives on the Account](022-weekly-goal-on-account.md) (superseded by 025) |
 | 023 | [Deleting Is Undone, Not Confirmed, Except for a Whole Workout](023-undo-instead-of-confirmation.md) |
 | 024 | [A Plan Keeps Two Names: the Short One for Training, the Full One for Choosing](024-two-plan-names.md) |
+| 025 | [The Weekly Goal Lives on the Account and the Server Merges It by Week](025-weekly-goal-merged-by-week.md) |
 
-Next free number: 025
+Next free number: 026
 
 ---
 
@@ -74,8 +75,9 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 019 | [Mapa siłowni używa MapLibre z kafelkami OpenFreeMap, a położenie zostaje na urządzeniu](019-gym-map-maplibre-openfreemap.md) |
 | 020 | [Asystent progresu odzywa się tylko wtedy, gdy zaleca więcej](020-progression-assistant-only-when-more.md) |
 | 021 | [Każdy tydzień ocenia cel, który wtedy obowiązywał](021-weekly-goal-per-week.md) |
-| 022 | [Cel tygodniowy jest zapisany na koncie](022-weekly-goal-on-account.md) |
+| 022 | [Cel tygodniowy jest zapisany na koncie](022-weekly-goal-on-account.md) (zastąpiony przez 025) |
 | 023 | [Usunięcie można cofnąć zamiast potwierdzać, poza całym treningiem](023-undo-instead-of-confirmation.md) |
 | 024 | [Plan ma dwie nazwy: skrót na trening, pełną do wybierania](024-two-plan-names.md) |
+| 025 | [Cel tygodniowy jest na koncie, a serwer scala go po tygodniach](025-weekly-goal-merged-by-week.md) |
 
-Następny wolny numer: 025
+Następny wolny numer: 026

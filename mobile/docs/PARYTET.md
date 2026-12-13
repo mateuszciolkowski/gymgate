@@ -566,3 +566,13 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] BM3 „Edytuj” (ołówek w nagłówku) widzi autor i administrator; zapis wraca na ekran ćwiczenia — testy w obu klientach
 - [~] BM4 „Usuń ćwiczenie” na dole edycji, z potwierdzeniem; po usunięciu lista ćwiczeń — testy w obu klientach
 - [~] BM5 PWA: „Ostatnie sesje” liczone z treningów w przeglądarce (wcześniej z serwera, offline bez pamięci podręcznej puste); aplikacja liczyła je już lokalnie — test PWA
+
+## BN. Przegląd pracy offline przed wydaniem (13 grudnia)
+
+- [x] BN1 „Cofnij” po usunięciu: schowanie aplikacji (PWA: karta w tle, zamknięcie; aplikacja: tło) zapisuje usunięcie od razu — wcześniej zabita aplikacja przywracała serię — testy hooka w obu klientach
+- [~] BN2 PWA: usuwanie planu offline od razu mówi „Usuwanie planu wymaga internetu.” zamiast znikać i wracać po 5 s (aplikacja usuwa offline przez kolejkę) — test PWA
+- [~] BN3 PWA: brak mapy siłowni (zła sieć, stara wersja po wdrożeniu) pokazuje komunikat zamiast ekranu błędu całej aplikacji
+- [~] BN4 PWA: trening zaczęty offline po powrocie sieci nie pokazuje dwóch dolnych pasków naraz; ekran ćwiczenia dodanego offline działa po synchronizacji, a jego usunięcie znika też z urządzenia (aplikacja ma stałe id)
+- [~] BN5 PWA: zmiana partii ćwiczenia (także offline) od razu zmienia sylwetkę w statystykach i treningach (aplikacja czyta bieżące ćwiczenie) — test PWA
+- [~] BN6 PWA: siłownia dodana offline i wybrana zaraz po powrocie sieci nie znika z treningu ani z siłowni domyślnej (kolejka idzie pierwsza) — test PWA
+- [x] BN7 Serwer scala cele tygodniowe po tygodniach (ADR 025): starsza kopia w jednym kliencie nie kasuje celu z minionego tygodnia ustawionego w drugim — test jednostkowy i integracyjny
