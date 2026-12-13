@@ -1,6 +1,6 @@
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useRouter } from "expo-router";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,7 +12,7 @@ import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { Icon, showToast, TextField } from "@/ui";
 import type { WorkoutPlan } from "@/domain/types";
 import { HIT_SLOP } from "@/ui/touch";
-import { nextWorkoutName, planLabel, workoutDateIso } from "./newWorkout";
+import { nextWorkoutName, planLabel, startPlans, workoutDateIso } from "./newWorkout";
 import { usePlansForNewWorkout } from "./queries";
 
 const longDate = (d: Date) => d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
@@ -26,6 +26,9 @@ export function NewWorkoutSheet() {
   const act = useAction();
   const { userId } = useDb();
   const plans = usePlansForNewWorkout(userId);
+  const { favorites, others } = useMemo(() => startPlans(plans, userId), [plans, userId]);
+  const [showOthers, setShowOthers] = useState(false);
+  const shownPlans = showOthers ? [...favorites, ...others] : favorites;
   const today = new Date();
   const [name, setName] = useState("");
   const defaultGym = useDbQuery(getDefaultGym);
@@ -119,9 +122,14 @@ export function NewWorkoutSheet() {
 
             <View style={styles.rows}>
               <StartRow testID="workout-submit" label="Pusty trening" disabled={busy} onPress={() => start()} />
-              {plans.map((p) => (
+              {shownPlans.map((p) => (
                 <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
               ))}
+              {shownPlans.length < favorites.length + others.length ? (
+                <Pressable accessibilityRole="button" testID="plans-show-others" hitSlop={HIT_SLOP} onPress={() => setShowOthers(true)} style={styles.others}>
+                  <Text style={[styles.othersText, { color: c.a2 }]}>Pozostałe plany ({others.length})</Text>
+                </Pressable>
+              ) : null}
             </View>
           </ScrollView>
         </View>
@@ -178,6 +186,8 @@ function Field({ label, optional, children }: { label: string; optional?: boolea
 }
 
 const styles = StyleSheet.create({
+  others: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  othersText: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
   root: { flex: 1 },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.75)" },
   avoid: { flex: 1, justifyContent: "flex-end" },

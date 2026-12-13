@@ -63,10 +63,9 @@ export function listPlansForWorkoutPicker(db: Db, userId: string): WorkoutPlan[]
   const rows = db
     .select()
     .from(plans)
-    .where(or(eq(plans.isFavorite, true), isNull(plans.creatorUserId)))
+    .where(or(eq(plans.isFavorite, true), isNull(plans.creatorUserId), eq(plans.creatorUserId, userId)))
     .orderBy(desc(plans.isFavorite), desc(plans.createdAt))
     .all();
-  void userId;
   return hydrate(db, rows);
 }
 

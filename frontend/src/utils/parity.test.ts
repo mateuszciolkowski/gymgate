@@ -30,7 +30,7 @@ import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistor
 import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
-import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, workoutDateIso } from "./workoutDates";
+import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
 import { resolveTheme } from "@/hooks/useTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
@@ -289,5 +289,11 @@ describe("shared parity fixtures", () => {
 
   it("themeFallback", () => {
     for (const c of fixture("themeFallback").cases) expect([c.stored, resolveTheme(c.stored)]).toEqual([c.stored, c.expected]);
+  });
+
+  it("startPlans", () => {
+    const f = fixture("startPlans");
+    const { favorites, others } = startPlans(f.plans as { id: string; creatorUserId: string | null; isFavorite: boolean }[], f.userId);
+    expect({ favorites: favorites.map((p) => p.id), others: others.map((p) => p.id) }).toEqual(f.expected);
   });
 });

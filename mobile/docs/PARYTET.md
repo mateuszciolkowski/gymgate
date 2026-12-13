@@ -554,3 +554,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## BK. Główna albo dodatkowa przy każdej partii (13 grudnia)
 
 - [~] BK1 Formularz ćwiczenia: pod każdą wybraną partią przełącznik „Główna | Dodatkowa” (zastępuje „Wiodąca” z AP1); ostatniej głównej nie da się przełączyć na dodatkową; podpowiedź „Główna liczy się jako cała seria, dodatkowa jako pół serii.” — testy w obu klientach, Chrome
+
+## BL. Nowy trening: ulubione plany, reszta pod „Pozostałe plany” (13 grudnia)
+
+- [~] BL1 „Nowy trening” pokazuje „Pusty trening” i plany z gwiazdką; przycisk „Pozostałe plany (N)” odsłania pozostałe własne i wbudowane (aplikacja wcześniej nie pokazywała własnych bez gwiazdki); pozostałe zawsze domyślnie schowane, także bez ulubionych — wspólna reguła `startPlans` (fixture `startPlans.json`), testy w obu klientach, Chrome

@@ -5,7 +5,7 @@ import { GymField } from "@/features/gyms/GymField";
 import { useGyms, type GymChoice } from "@/utils/gyms";
 import { FormField, Modal, TextField } from "@/components/ui";
 import type { WorkoutPlan } from "@/types";
-import { localDayString, nextWorkoutName, parseDay, planLabel, workoutDateIso } from "@/utils/workoutDates";
+import { localDayString, nextWorkoutName, parseDay, planLabel, startPlans, workoutDateIso } from "@/utils/workoutDates";
 
 interface WorkoutFormModalProps {
   onClose: () => void;
@@ -30,13 +30,9 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { plans } = useData();
-  const visiblePlans = useMemo(
-    () =>
-      plans
-        .filter((p) => p.isFavorite || p.creatorUserId === null)
-        .sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite)),
-    [plans],
-  );
+  const { favorites, others } = useMemo(() => startPlans(plans, user?.id), [plans, user?.id]);
+  const [showOthers, setShowOthers] = useState(false);
+  const shownPlans = showOthers ? [...favorites, ...others] : favorites;
 
   /** One tap starts the workout (#166), with the plan or empty; the options are used when filled in. */
   const start = async (plan?: WorkoutPlan) => {
@@ -132,9 +128,19 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
 
         <div className="flex flex-col gap-2">
           <StartRow label="Pusty trening" disabled={isSubmitting} onClick={() => void start()} />
-          {visiblePlans.map((plan) => (
+          {shownPlans.map((plan) => (
             <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
           ))}
+          {shownPlans.length < favorites.length + others.length && (
+            <button
+              type="button"
+              onClick={() => setShowOthers(true)}
+              className="w-full min-h-11 rounded-xl text-[14px] font-semibold cursor-pointer border-none bg-transparent"
+              style={{ color: "var(--gg-a2)" }}
+            >
+              Pozostałe plany ({others.length})
+            </button>
+          )}
         </div>
       </div>
     </Modal>
