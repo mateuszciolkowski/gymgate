@@ -240,7 +240,7 @@ export function createSession(opts: SessionOptions) {
       return enter(res.data, o);
     },
 
-    async register(input: { email: string; password: string; firstName: string; lastName: string; phone?: string; termsVersion?: string }, o: AccountSwitchOptions = {}): Promise<Db> {
+    async register(input: { email: string; password: string; firstName: string; lastName?: string; termsVersion?: string }, o: AccountSwitchOptions = {}): Promise<Db> {
       const res = await client.post<{ data: AuthData }>("/api/auth/mobile/register", await authBody(input), { auth: false });
       return enter(res.data, o);
     },

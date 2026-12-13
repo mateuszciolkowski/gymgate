@@ -237,10 +237,14 @@ describe("SettingsScreen account self-service", () => {
     expect(screen.getByText("Imię musi mieć minimum 2 znaki")).toBeOnTheScreen();
     expect(mockSession.session.updateProfile).not.toHaveBeenCalled();
     await fireEvent.changeText(screen.getByTestId("profile-firstName"), " Adam ");
+    await fireEvent.changeText(screen.getByTestId("profile-lastName"), "K");
+    await fireEvent.press(screen.getByTestId("profile-submit"));
+    expect(screen.getByText("Nazwisko musi mieć minimum 2 znaki")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("profile-lastName"), " "); // optional since #171
     await fireEvent.press(screen.getByTestId("profile-submit"));
     expect(await screen.findByText(PROFILE_SAVED_TEXT)).toBeOnTheScreen();
     expect(screen.queryByTestId("profile-firstName")).toBeNull();
-    expect(mockSession.session.updateProfile).toHaveBeenCalledWith({ firstName: "Adam", lastName: "Kowalski", phone: null });
+    expect(mockSession.session.updateProfile).toHaveBeenCalledWith({ firstName: "Adam", lastName: "", phone: null });
   });
 
   it("changes the password; a wrong current password (403) shows the server text and keeps the dialog", async () => {

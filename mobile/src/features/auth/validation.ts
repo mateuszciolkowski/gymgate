@@ -12,7 +12,7 @@ export const PASSWORD_MISMATCH = "Hasła nie są identyczne";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export type LoginField = "email" | "password";
-export type RegisterField = "firstName" | "lastName" | "email" | "phone" | "password" | "confirmPassword";
+export type RegisterField = "firstName" | "email" | "password";
 
 export interface LoginValues {
   email: string;
@@ -20,11 +20,8 @@ export interface LoginValues {
 }
 export interface RegisterValues {
   firstName: string;
-  lastName: string;
   email: string;
-  phone: string;
   password: string;
-  confirmPassword: string;
 }
 
 export const TERMS_REQUIRED = "Aby założyć konto, zaakceptuj Regulamin i Politykę prywatności";
@@ -41,25 +38,9 @@ export function validateLogin(v: LoginValues): Partial<Record<LoginField, string
   return errors;
 }
 
-export interface RegisterErrors {
-  fields: Partial<Record<RegisterField, string>>;
-  /** Banner error of the PWA `handleSubmit`; only set when every field is valid. */
-  form?: string;
-}
-
-export function validateRegister(v: RegisterValues): RegisterErrors {
-  const fields: Partial<Record<RegisterField, string>> = {};
-  if (!v.firstName.trim()) fields.firstName = REQUIRED;
-  else if (v.firstName.trim().length < 2) fields.firstName = SHORT_FIRST_NAME;
-  if (!v.lastName.trim()) fields.lastName = REQUIRED;
-  else if (v.lastName.trim().length < 2) fields.lastName = SHORT_LAST_NAME;
-  const email = emailError(v.email);
-  if (email) fields.email = email;
-  const password = passwordError(v.password);
-  if (password) fields.password = password;
-  if (!v.confirmPassword) fields.confirmPassword = REQUIRED;
-  else if (v.confirmPassword.length < 6) fields.confirmPassword = SHORT_PASSWORD;
-  if (Object.keys(fields).length > 0) return { fields };
-  if (v.password !== v.confirmPassword) return { fields, form: PASSWORD_MISMATCH };
-  return { fields };
+export function validateRegister(v: RegisterValues): Partial<Record<RegisterField, string>> {
+  const errors: Partial<Record<RegisterField, string>> = validateLogin(v);
+  if (!v.firstName.trim()) errors.firstName = REQUIRED;
+  else if (v.firstName.trim().length < 2) errors.firstName = SHORT_FIRST_NAME;
+  return errors;
 }

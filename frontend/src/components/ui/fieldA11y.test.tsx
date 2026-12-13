@@ -47,7 +47,7 @@ describe("form field accessibility (#204)", () => {
     expect(screen.getByLabelText("Hasło")).toBeTruthy();
     cleanup();
     render(<RegisterScreen onRegister={vi.fn()} onSwitchToLogin={vi.fn()} />);
-    for (const label of ["Imię", "Nazwisko", "Email", "Telefon (opcjonalnie)", "Hasło", "Potwierdź hasło"]) {
+    for (const label of ["Imię", "Email", "Hasło"]) {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
   });
@@ -66,15 +66,12 @@ describe("auth fields (#205)", () => {
     expect(password.getAttribute("spellcheck")).toBe("false");
   });
 
-  it("register sets given-name, family-name, tel and new-password; keeps the confirm field", () => {
+  it("register sets given-name, email and new-password", () => {
     render(<RegisterScreen onRegister={vi.fn()} onSwitchToLogin={vi.fn()} />);
     const token = (label: string) => screen.getByLabelText(label).getAttribute("autocomplete");
     expect(token("Imię")).toBe("given-name");
-    expect(token("Nazwisko")).toBe("family-name");
     expect(token("Email")).toBe("email");
-    expect(token("Telefon (opcjonalnie)")).toBe("tel");
     expect(token("Hasło")).toBe("new-password");
-    expect(token("Potwierdź hasło")).toBe("new-password");
   });
 
   it("the eye toggles password visibility and its name follows the state", () => {

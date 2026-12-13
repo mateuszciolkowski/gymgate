@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registerSchema, loginSchema } from "./auth.schema.js";
+import { registerSchema, loginSchema, updateProfileSchema } from "./auth.schema.js";
 
 describe("auth.schema", () => {
   describe("registerSchema", () => {
@@ -42,6 +42,19 @@ describe("auth.schema", () => {
         body: { ...valid.body, firstName: "J" },
       });
       expect(res.success).toBe(false);
+    });
+
+    it("nazwisko jest opcjonalne i domyślnie puste, jedna litera to błąd (#171)", () => {
+      const parse = (lastName?: string) => registerSchema.safeParse({ body: { ...valid.body, lastName } });
+      expect(parse().data?.body.lastName).toBe("");
+      expect(parse("").data?.body.lastName).toBe("");
+      expect(parse("Kowalski").data?.body.lastName).toBe("Kowalski");
+      expect(parse("K").error?.issues[0]?.message).toBe("Nazwisko musi mieć minimum 2 znaki");
+    });
+
+    it("profil: nazwisko można wyczyścić", () => {
+      const parse = (lastName: string) => updateProfileSchema.safeParse({ body: { lastName } }).success;
+      expect([parse(""), parse("Nowak"), parse("N"), parse("x".repeat(101))]).toEqual([true, true, false, false]);
     });
 
     it("odrzuca brak wymaganych pól", () => {

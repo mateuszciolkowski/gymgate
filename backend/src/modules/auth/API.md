@@ -4,7 +4,7 @@ All responses use `{ success, data }` / `{ success: false, error }`. Error messa
 
 ## PWA endpoints
 
-- `POST /api/auth/register` `{ email, password (min 6), firstName (min 2), lastName (min 2), phone?, termsVersion? }` -> `201 { user, token }` (JWT, 90 days, renewable). `409` when the e-mail exists (compared case-insensitively; stored lower-case). `termsVersion` records the accepted terms (`user.termsVersion`, `user.termsAcceptedAt`). Password: min 6 characters, max 72 bytes.
+- `POST /api/auth/register` `{ email, password (min 6), firstName (min 2), lastName? (empty or min 2, stored as `""` when missing, #171), phone?, termsVersion? }` -> `201 { user, token }` (JWT, 90 days, renewable). `409` when the e-mail exists (compared case-insensitively; stored lower-case). `termsVersion` records the accepted terms (`user.termsVersion`, `user.termsAcceptedAt`). Password: min 6 characters, max 72 bytes.
 - `POST /api/auth/login` `{ email, password }` -> `{ user, token }`. `401 "Nieprawidłowy email lub hasło"`.
 - `GET /api/auth/me` (Bearer) -> user without password.
 - `POST /api/auth/renew` (Bearer) -> `{ token }`: a fresh 90-day token for a still-valid session. The PWA calls it when online so an active user is never logged out by expiry.
@@ -68,5 +68,5 @@ Sending happens in the background: a mail failure never changes the HTTP answer.
 - `POST /api/auth/change-password` (Bearer) `{ currentPassword, newPassword, refreshToken? }` -> `200 { token }`; `403 "Nieprawidłowe hasło"`. Logs out every OTHER session. The returned token replaces the caller's: 90 days for the PWA; when the app sends its `refreshToken`, that login's refresh tokens stay valid and the returned token is a 1-hour access token.
 - `POST /api/auth/change-email` (Bearer) `{ password, newEmail }` -> `200`; `403` wrong password, `409` address taken, `400` same as the current one. Mails a confirmation link (24 h) to the NEW address; nothing changes until it is opened.
 - `POST /api/auth/confirm-email` `{ token }` -> `200 { email }`; `400` bad or expired link, `409` address taken meanwhile. The old address gets a notice. Sessions stay valid.
-- `PATCH /api/auth/me` (Bearer) `{ firstName?, lastName?, phone?, defaultGymId?, weeklyGoals? }` (`weeklyGoals` = `[{ week, goal }]`, weeks ascending, goal 1-7, replaces the whole list, ADR 022; `phone: null` or `""` clears it; `defaultGymId: null` clears the default gym, one the user cannot see answers `404`) -> the updated user. The change reaches the app through sync pull (`profile`).
+- `PATCH /api/auth/me` (Bearer) `{ firstName?, lastName?, phone?, defaultGymId?, weeklyGoals? }` (`weeklyGoals` = `[{ week, goal }]`, weeks ascending, goal 1-7, replaces the whole list, ADR 022; `phone: null` or `""` clears it; `lastName: ""` clears it; `defaultGymId: null` clears the default gym, one the user cannot see answers `404`) -> the updated user. The change reaches the app through sync pull (`profile`).
 - `GET /api/auth/export` (Bearer) -> one JSON document with everything the account owns: profile, own exercises, workouts with items and sets, own plans, favourites, stats, pending notes. No password hash.

@@ -424,7 +424,7 @@ body {
 
 /* ─── MOBILE TOUCH OPTIMIZATIONS ────────────────────────── */
 @media (max-width: 768px) {
-  button, a, input, select, textarea {
+  button, a, input:where(:not([type="checkbox"])), select, textarea {
     min-height: 44px;
   }
   /* iOS Safari zooms into a focused field under 16px (#199); pinch zoom stays enabled. */

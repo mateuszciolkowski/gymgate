@@ -7,8 +7,6 @@ interface RegisterScreenProps {
     email: string;
     password: string;
     firstName: string;
-    lastName: string;
-    phone?: string;
     termsVersion?: string;
   }) => Promise<void>;
   onSwitchToLogin: () => void;
@@ -17,10 +15,7 @@ interface RegisterScreenProps {
 export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [phone, setPhone] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -29,10 +24,6 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
     e.preventDefault();
     setError("");
 
-    if (password !== confirmPassword) {
-      setError("Hasła nie są identyczne");
-      return;
-    }
     if (password.length < 6) {
       setError("Hasło musi mieć minimum 6 znaków");
       return;
@@ -48,8 +39,6 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
         email,
         password,
         firstName,
-        lastName,
-        phone: phone || undefined,
         termsVersion: TERMS_VERSION,
       });
     } catch (err) {
@@ -95,16 +84,11 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
         )}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <div className="grid grid-cols-2 gap-2.5">
-            <AuthField label="Imię" type="text" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required disabled={loading} placeholder="Jan" />
-            <AuthField label="Nazwisko" type="text" autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} required disabled={loading} placeholder="Kowalski" />
-          </div>
+          <AuthField label="Imię" type="text" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required disabled={loading} placeholder="Jan" />
           <AuthField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={loading} placeholder="twoj@email.com" />
-          <AuthField label="Telefon (opcjonalnie)" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={loading} placeholder="+48 123 456 789" />
           <AuthField label="Hasło" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} disabled={loading} placeholder="Min. 6 znaków" />
-          <AuthField label="Potwierdź hasło" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} disabled={loading} placeholder="Powtórz hasło" />
 
-          <label className="flex items-center gap-2.5 text-[13px] leading-[19.5px] mt-1 cursor-pointer" style={{ color: "var(--gg-text-sub)" }}>
+          <label className="flex items-center gap-2.5 min-h-11 text-[13px] leading-[19.5px] cursor-pointer" style={{ color: "var(--gg-text-sub)" }}>
             {/* Same look as the app's terms checkbox (mobile AuthParts): 22px rounded box, green when checked. */}
             <span className="relative flex-shrink-0 w-[22px] h-[22px]">
               <input
@@ -113,7 +97,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
                 onChange={(e) => setTermsAccepted(e.target.checked)}
                 required
                 disabled={loading}
-                className="peer absolute inset-0 m-0 appearance-none rounded-lg border cursor-pointer transition-colors border-[var(--gg-border-med)] bg-[var(--gg-surface)] checked:border-[var(--gg-btn-bg)] checked:bg-[var(--gg-btn-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gg-a2)] disabled:opacity-50"
+                className="peer absolute inset-0 m-0 w-[22px] h-[22px] appearance-none rounded-lg border cursor-pointer transition-colors border-[var(--gg-border-med)] bg-[var(--gg-surface)] checked:border-[var(--gg-btn-bg)] checked:bg-[var(--gg-btn-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gg-a2)] disabled:opacity-50"
               />
               <svg
                 viewBox="0 0 24 24"
