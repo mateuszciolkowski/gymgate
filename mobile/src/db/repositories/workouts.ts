@@ -45,6 +45,7 @@ function hydrate(db: Db, rows: WorkoutRow[]): Workout[] {
         // The exercise row can be missing only transiently (pull order); keep the item readable.
         name: ex?.name ?? "",
         muscleGroups: ex?.muscleGroups ?? [],
+        primaryMuscleGroups: ex?.primaryMuscleGroups ?? [],
         description: ex?.description ?? null,
         photos: ex?.photos ?? [],
       },

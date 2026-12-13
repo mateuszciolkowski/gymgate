@@ -1,3 +1,4 @@
+import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "@/domain/muscleLoad";
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings } from "@/domain/progression";
 import { parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY } from "@/domain/weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "@/domain/setStep";
@@ -41,4 +42,11 @@ export const loadWeightStep = (): number => parseWeightStep(store?.getItemSync(W
 
 export function saveWeightStep(step: number): void {
   store?.setItemSync(WEIGHT_STEP_STORAGE_KEY, String(step));
+}
+
+/** Body drawing of the muscle map (#147), on the device. */
+export const loadBodyGender = (): BodyGender => parseBodyGender(store?.getItemSync(BODY_GENDER_STORAGE_KEY) ?? null);
+
+export function saveBodyGender(gender: BodyGender): void {
+  store?.setItemSync(BODY_GENDER_STORAGE_KEY, gender);
 }

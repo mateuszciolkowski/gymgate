@@ -240,3 +240,9 @@ Format: numer, data, decyzja, powód, skutek.
 ## Dolny pasek „liquid glass” (#155)
 
 **D-50 (2026-12-13) Szkło systemowe tylko w apce na iOS 26+.** Dolny pasek używa `expo-glass-effect` (`UIGlassEffect`). Na starszym iOS i na Androidzie zostaje rozmycie `expo-blur`. PWA się nie zmienia: przeglądarka nie udostępnia tego efektu, a pasek ma tam już rozmycie tła. Na szkle nieaktywne zakładki mają pełny kolor tekstu, bo szkło jest jaśniejsze niż tło motywu. Pasek trwającego treningu („Dodaj ćwiczenie” / „Zakończ trening”) zostaje bez zmian.
+
+## Sylwetka partii mięśni (#147)
+
+**D-51 (2026-12-13) PWA rysuje sylwetkę sama, z rysunku biblioteki apki.** Apka używa `react-native-body-highlighter` (MIT). PWA nie dodaje `@mjcdev/react-body-highlighter`: to wersja 0.0.4, ciągnie `ramda` i ma ten sam rysunek, więc ścieżki z biblioteki apki są skopiowane do `frontend/src/components/muscles/bodyPaths.ts` z licencją (decyzja właściciela dopuszczała własne SVG). Biodra (zginacze) nie mają części na rysunku i są tylko na liście. Kolor części: odcień akcentu, mocniejszy przy 3 i 6 seriach.
+
+**D-52 (2026-12-13) Płeć sylwetki to ustawienie urządzenia, nie pole profilu.** Konto nie ma płci, a dodanie jej oznacza migrację wspólnej bazy, synchronizację i formularz profilu w obu klientach. „Sylwetka” w Ustawieniach → Trening zostaje na urządzeniu, jak krok ciężaru i cel tygodniowy; domyślnie mężczyzna. Mapa otwiera się małym przyciskiem „Partie mięśni” (prośba właściciela), w treningu i w podsumowaniu.

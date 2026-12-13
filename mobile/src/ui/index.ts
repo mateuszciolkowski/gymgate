@@ -19,3 +19,4 @@ export { chooseLogout, confirmAlert, guardWrite, openUrl, showAlert } from "./al
 export { showToast } from "./toast";
 export { BarLabel, barStyles, useBarClearance } from "./navigation/BottomBar";
 export { successHaptic, tapHaptic } from "./haptics";
+export { MuscleMap, MuscleMapToggle, WorkoutMuscleMap } from "./MuscleMap";

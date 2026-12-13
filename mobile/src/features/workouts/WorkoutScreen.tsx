@@ -22,7 +22,7 @@ import { computeWorkoutElapsed } from "@/domain/workoutTimer";
 import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/domain/workoutSummary";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
-import { confirmAlert, guardWrite, LoadingBlock, showToast, successHaptic, tapHaptic, useBarClearance } from "@/ui";
+import { confirmAlert, guardWrite, LoadingBlock, showToast, successHaptic, tapHaptic, useBarClearance, WorkoutMuscleMap } from "@/ui";
 import { useWorkoutScreen } from "./queries";
 import { PlanBanner } from "./PlanBanner";
 import { WorkoutEditModal } from "./WorkoutEditModal";
@@ -214,6 +214,8 @@ export function WorkoutScreen({ id }: { id: string }) {
           ) : null}
         </>
       )}
+
+      <WorkoutMuscleMap items={items} />
 
       <WorkoutExerciseList
         items={items}

@@ -21,6 +21,7 @@ import { computePreviousSets } from "./previousSets";
 import { exerciseHistory, parseProgressionSettings, progressionAdvice, suggestedSet } from "./progression";
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
+import { loadOpacity, muscleLoad, parseBodyGender } from "./muscleLoad";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
@@ -106,6 +107,13 @@ describe("shared parity fixtures", () => {
         c.name, c.expected.elapsed, c.expected.isStale, Date.parse(c.expected.lastActivity),
       ]);
     }
+  });
+
+  it("muscleLoad", () => {
+    const f = fixture("muscleLoad");
+    for (const c of f.cases) expect([c.name, muscleLoad(c.items)]).toEqual([c.name, c.expected]);
+    for (const [sets, expected] of f.opacity) expect([sets, loadOpacity(sets)]).toEqual([sets, expected]);
+    for (const [raw, expected] of f.bodyGender) expect([raw, parseBodyGender(raw)]).toEqual([raw, expected]);
   });
 
   it("workoutSummary", () => {

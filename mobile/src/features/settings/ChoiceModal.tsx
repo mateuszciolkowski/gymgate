@@ -2,8 +2,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Modal } from "@/ui";
 
-/** A settings value picked from a row of options (PWA ChoiceModal): "Cel tygodniowy" (#222), "Krok ciężaru" (#207). */
-export function ChoiceModal({
+/** A settings value picked from a row of options (PWA ChoiceModal): "Cel tygodniowy" (#222), "Krok ciężaru" (#207), "Sylwetka" (#147). */
+export function ChoiceModal<T extends string | number>({
   title,
   subtitle,
   options,
@@ -14,10 +14,10 @@ export function ChoiceModal({
 }: {
   title: string;
   subtitle: string;
-  options: Array<{ value: number; label: string }>;
-  value: number;
+  options: Array<{ value: T; label: string }>;
+  value: T;
   testIDPrefix: string;
-  onSave: (value: number) => void;
+  onSave: (value: T) => void;
   onClose: () => void;
 }) {
   const { theme } = useTheme();

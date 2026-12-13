@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MenuScreen } from "./MenuScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
+import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
+import { BODY } from "@/components/muscles/bodyPaths";
 
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { firstName: "Jan", lastName: "Kowalski", email: "jan@x.pl" }, logout: vi.fn() }) }));
 vi.mock("@/contexts/data", () => ({ useData: () => ({ resetLocalCache: vi.fn(), workouts: [] }), CacheResetRefusedError: class extends Error {} }));
@@ -98,3 +100,26 @@ describe("Settings: Eksportuj treningi (CSV) (#210)", () => {
   });
 });
 
+
+describe("Settings → Trening: body drawing of the muscle map (#147)", () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("defaults to male; picking Kobieta saves it and the map, opened by its small button, draws a woman", () => {
+    render(<TrainingSettingsScreen onBack={vi.fn()} />);
+    expect(screen.getByText("Mapa partii mięśni: mężczyzna")).toBeTruthy();
+    fireEvent.click(screen.getByText("Sylwetka"));
+    fireEvent.click(screen.getByRole("button", { name: "Kobieta" }));
+    expect(screen.getByText("Mapa partii mięśni: kobieta")).toBeTruthy();
+    expect(localStorage.getItem("gymgate-body-gender")).toBe("female");
+    cleanup();
+
+    const { container } = render(<MuscleMapToggle load={{ groups: [{ value: "CHEST", label: "Klatka piersiowa", sets: 3 }], parts: { chest: 3 } }} />);
+    expect(screen.queryByTestId("muscle-map")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Partie mięśni/ }));
+    expect(screen.getByTestId("muscle-map")).toBeTruthy();
+    expect(container.querySelector("svg[viewBox]:not([width='13']):not([width='12'])")?.getAttribute("viewBox")).toBe(BODY.female.front.viewBox);
+  });
+});

@@ -1,16 +1,16 @@
 import { Modal } from "@/components/ui";
 
-interface ChoiceModalProps {
+interface ChoiceModalProps<T extends string | number> {
   title: string;
   subtitle: string;
-  options: Array<{ value: number; label: string }>;
-  value: number;
-  onSave: (value: number) => void;
+  options: Array<{ value: T; label: string }>;
+  value: T;
+  onSave: (value: T) => void;
   onClose: () => void;
 }
 
-/** A settings value picked from a row of options: "Cel tygodniowy" (#222), "Krok ciężaru" (#207). */
-export function ChoiceModal({ title, subtitle, options, value, onSave, onClose }: ChoiceModalProps) {
+/** A settings value picked from a row of options: "Cel tygodniowy" (#222), "Krok ciężaru" (#207), "Sylwetka" (#147). */
+export function ChoiceModal<T extends string | number>({ title, subtitle, options, value, onSave, onClose }: ChoiceModalProps<T>) {
   return (
     <Modal isOpen onClose={onClose} title={title} subtitle={subtitle} maxWidth="md">
       <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }} role="group" aria-label={title}>

@@ -8,8 +8,8 @@
       "expected": {
         "durationSeconds": 0,
         "exercises": [],
-        "muscleGroups": [],
-        "totals": { "exercises": 0, "sets": 0, "reps": 0, "volume": 0 }
+        "muscles": {"groups": [], "parts": {}},
+        "totals": {"exercises": 0, "sets": 0, "reps": 0, "volume": 0}
       }
     },
     {
@@ -17,32 +17,33 @@
       "durationSeconds": 3725,
       "items": [
         {
-          "exerciseId": "e2", "orderInWorkout": 2,
-          "exercise": { "name": "Triceps na wyciągu", "muscleGroups": ["TRICEPS"] },
-          "sets": [{ "weight": "30", "repetitions": 12 }]
+          "exerciseId": "e2",
+          "orderInWorkout": 2,
+          "exercise": {"name": "Triceps na wyciągu", "muscleGroups": ["TRICEPS"]},
+          "sets": [{"weight": "30", "repetitions": 12}]
         },
         {
-          "exerciseId": "e1", "orderInWorkout": 1,
-          "exercise": { "name": "Wyciskanie leżąc", "muscleGroups": ["CHEST", "TRICEPS", "SHOULDERS"] },
-          "sets": [
-            { "weight": "80", "repetitions": 5 },
-            { "weight": "82.5", "repetitions": 3 },
-            { "weight": "82.5", "repetitions": 4 }
-          ]
+          "exerciseId": "e1",
+          "orderInWorkout": 1,
+          "exercise": {"name": "Wyciskanie leżąc", "muscleGroups": ["CHEST", "TRICEPS", "SHOULDERS"]},
+          "sets": [{"weight": "80", "repetitions": 5}, {"weight": "82.5", "repetitions": 3}, {"weight": "82.5", "repetitions": 4}]
         }
       ],
       "expected": {
         "durationSeconds": 3725,
         "exercises": [
-          { "exerciseId": "e1", "name": "Wyciskanie leżąc", "sets": 3, "reps": 12, "volume": 977.5, "bestWeight": 82.5, "bestReps": 4 },
-          { "exerciseId": "e2", "name": "Triceps na wyciągu", "sets": 1, "reps": 12, "volume": 360, "bestWeight": 30, "bestReps": 12 }
+          {"exerciseId": "e1", "name": "Wyciskanie leżąc", "sets": 3, "reps": 12, "volume": 977.5, "bestWeight": 82.5, "bestReps": 4},
+          {"exerciseId": "e2", "name": "Triceps na wyciągu", "sets": 1, "reps": 12, "volume": 360, "bestWeight": 30, "bestReps": 12}
         ],
-        "muscleGroups": [
-          { "value": "TRICEPS", "label": "Triceps", "sets": 4 },
-          { "value": "CHEST", "label": "Klatka piersiowa", "sets": 3 },
-          { "value": "SHOULDERS", "label": "Barki", "sets": 3 }
-        ],
-        "totals": { "exercises": 2, "sets": 4, "reps": 24, "volume": 1337.5 }
+        "muscles": {
+          "groups": [
+            {"value": "CHEST", "label": "Klatka piersiowa", "sets": 3},
+            {"value": "TRICEPS", "label": "Triceps", "sets": 2.5},
+            {"value": "SHOULDERS", "label": "Barki", "sets": 1.5}
+          ],
+          "parts": {"triceps": 2.5, "chest": 3, "deltoids": 1.5}
+        },
+        "totals": {"exercises": 2, "sets": 4, "reps": 24, "volume": 1337.5}
       }
     },
     {
@@ -50,30 +51,24 @@
       "durationSeconds": 900,
       "items": [
         {
-          "exerciseId": "e3", "orderInWorkout": 1,
-          "exercise": { "name": "Podciąganie", "muscleGroups": ["LATS", "MYSTERY"] },
-          "sets": [
-            { "weight": "0", "repetitions": 8 },
-            { "weight": "0.00", "repetitions": 10 }
-          ]
+          "exerciseId": "e3",
+          "orderInWorkout": 1,
+          "exercise": {"name": "Podciąganie", "muscleGroups": ["LATS", "MYSTERY"]},
+          "sets": [{"weight": "0", "repetitions": 8}, {"weight": "0.00", "repetitions": 10}]
         },
-        {
-          "exerciseId": "e4", "orderInWorkout": 2,
-          "exercise": { "name": "Bez serii", "muscleGroups": ["ABS"] },
-          "sets": []
-        }
+        {"exerciseId": "e4", "orderInWorkout": 2, "exercise": {"name": "Bez serii", "muscleGroups": ["ABS"]}, "sets": []}
       ],
       "expected": {
         "durationSeconds": 900,
         "exercises": [
-          { "exerciseId": "e3", "name": "Podciąganie", "sets": 2, "reps": 18, "volume": 0, "bestWeight": 0, "bestReps": 10 },
-          { "exerciseId": "e4", "name": "Bez serii", "sets": 0, "reps": 0, "volume": 0, "bestWeight": null, "bestReps": null }
+          {"exerciseId": "e3", "name": "Podciąganie", "sets": 2, "reps": 18, "volume": 0, "bestWeight": 0, "bestReps": 10},
+          {"exerciseId": "e4", "name": "Bez serii", "sets": 0, "reps": 0, "volume": 0, "bestWeight": null, "bestReps": null}
         ],
-        "muscleGroups": [
-          { "value": "LATS", "label": "Najszersze", "sets": 2 },
-          { "value": "MYSTERY", "label": "MYSTERY", "sets": 2 }
-        ],
-        "totals": { "exercises": 2, "sets": 2, "reps": 18, "volume": 0 }
+        "muscles": {
+          "groups": [{"value": "LATS", "label": "Najszersze", "sets": 2}, {"value": "MYSTERY", "label": "MYSTERY", "sets": 1}],
+          "parts": {"upper-back": 2}
+        },
+        "totals": {"exercises": 2, "sets": 2, "reps": 18, "volume": 0}
       }
     },
     {
@@ -81,22 +76,17 @@
       "durationSeconds": 60,
       "items": [
         {
-          "exerciseId": "e5", "orderInWorkout": 1,
-          "exercise": { "name": "Unoszenie", "muscleGroups": ["SHOULDERS"] },
-          "sets": [
-            { "weight": "7.1", "repetitions": 3 },
-            { "weight": "7.1", "repetitions": 3 },
-            { "weight": "0.1", "repetitions": 3 }
-          ]
+          "exerciseId": "e5",
+          "orderInWorkout": 1,
+          "exercise": {"name": "Unoszenie", "muscleGroups": ["SHOULDERS"]},
+          "sets": [{"weight": "7.1", "repetitions": 3}, {"weight": "7.1", "repetitions": 3}, {"weight": "0.1", "repetitions": 3}]
         }
       ],
       "expected": {
         "durationSeconds": 60,
-        "exercises": [
-          { "exerciseId": "e5", "name": "Unoszenie", "sets": 3, "reps": 9, "volume": 42.9, "bestWeight": 7.1, "bestReps": 3 }
-        ],
-        "muscleGroups": [{ "value": "SHOULDERS", "label": "Barki", "sets": 3 }],
-        "totals": { "exercises": 1, "sets": 3, "reps": 9, "volume": 42.9 }
+        "exercises": [{"exerciseId": "e5", "name": "Unoszenie", "sets": 3, "reps": 9, "volume": 42.9, "bestWeight": 7.1, "bestReps": 3}],
+        "muscles": {"groups": [{"value": "SHOULDERS", "label": "Barki", "sets": 3}], "parts": {"deltoids": 3}},
+        "totals": {"exercises": 1, "sets": 3, "reps": 9, "volume": 42.9}
       }
     }
   ]

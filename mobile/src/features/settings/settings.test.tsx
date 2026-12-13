@@ -4,6 +4,7 @@ import { HttpError, NetworkError, ReauthRequiredError } from "@/api/errors";
 import { PendingChangesError } from "@/session";
 import { useTheme } from "@/theme";
 import { renderThemed } from "@/ui/testUtils";
+import { MuscleMapToggle } from "@/ui";
 import { seedExercise, setupWorld } from "@/db/testing";
 import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
 import { shareWorkoutsCsv, DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
@@ -121,6 +122,27 @@ describe("SettingsScreen", () => {
       await fireEvent.press(screen.getByTestId("weekly-goal-3"));
       expect(screen.getByText("3 treningi w tygodniu")).toBeOnTheScreen();
       expect(data.get("gymgate-weekly-goal")).toBe("3");
+    } finally {
+      setProgressionStore(null);
+    }
+  });
+
+  it("body drawing defaults to male; picking Kobieta saves it and the muscle map draws a woman (#147)", async () => {
+    const data = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      await renderThemed(<TrainingSettingsScreen />);
+      expect(screen.getByText("Mapa partii mięśni: mężczyzna")).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId("settings-body-gender"));
+      await fireEvent.press(screen.getByTestId("body-gender-female"));
+      expect(screen.getByText("Mapa partii mięśni: kobieta")).toBeOnTheScreen();
+      expect(data.get("gymgate-body-gender")).toBe("female");
+
+      await renderThemed(<MuscleMapToggle load={{ groups: [{ value: "CHEST", label: "Klatka piersiowa", sets: 3 }], parts: { chest: 3 } }} />);
+      expect(screen.queryByTestId("muscle-map")).toBeNull();
+      await fireEvent.press(screen.getByTestId("muscle-map-toggle"));
+      expect(screen.getByTestId("muscle-map")).toBeOnTheScreen();
+      expect(screen.getByLabelText("female-body-front", { includeHiddenElements: true })).toBeTruthy();
     } finally {
       setProgressionStore(null);
     }

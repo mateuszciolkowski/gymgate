@@ -9,6 +9,7 @@ import { WorkoutTimerCard } from "./WorkoutTimerCard";
 import { WorkoutSummaryCard } from "./WorkoutSummaryCard";
 import { PlanBanner } from "./PlanBanner";
 import { WorkoutActionBar } from "./WorkoutActionBar";
+import { WorkoutMuscleMap } from "@/components/muscles/MuscleMap";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
@@ -297,6 +298,8 @@ export function WorkoutDetailScreen({
         ) : (
           <WorkoutSummaryCard workout={workout} onOpenNotes={() => setIsWorkoutNotesModalOpen(true)} />
         )}
+
+        <WorkoutMuscleMap items={withoutPendingSet(workout.items, pendingSetDelete)} />
 
         <WorkoutExerciseList
           items={orderedWorkoutItems}
