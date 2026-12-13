@@ -12,16 +12,12 @@ import { formatNumber } from "@/utils/numberFormat";
 interface ExerciseListProps {
   mode: "select" | "manage";
   onSelectExercise?: (exerciseId: string) => void;
-  onEditExercise?: (exercise: Exercise) => void;
-  onDeleteExercise?: (id: string, name: string) => void;
   excludeExerciseIds?: string[];
 }
 
 export function ExerciseList({
   mode,
   onSelectExercise,
-  onEditExercise,
-  onDeleteExercise,
   excludeExerciseIds = [],
 }: ExerciseListProps) {
   const [selectedMuscleGroup, setSelectedMuscleGroup] = useState<string | undefined>(undefined);
@@ -85,8 +81,6 @@ export function ExerciseList({
       mode={mode}
       stats={statsById.get(exercise.id)}
       onSelect={onSelectExercise}
-      onEdit={onEditExercise}
-      onDelete={onDeleteExercise}
     />
   );
 
@@ -216,24 +210,24 @@ interface ExerciseItemProps {
   mode: "select" | "manage";
   stats?: ExerciseStats;
   onSelect?: (exerciseId: string) => void;
-  onEdit?: (exercise: Exercise) => void;
-  onDelete?: (id: string, name: string) => void;
 }
 
-function ExerciseItem({ exercise, mode, stats, onSelect, onEdit, onDelete }: ExerciseItemProps) {
-  const { user } = useAuth();
+function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemProps) {
   const creatorId = exercise.creator?.id ?? exercise.creatorUserId;
-  const canEdit = !!user && (user.isAdmin || (creatorId != null && creatorId === user.id));
 
   return (
     <div
-      onClick={mode === "select" ? () => onSelect?.(exercise.id) : undefined}
+      role="button"
+      tabIndex={0}
+      aria-label={exercise.name}
+      onClick={() => onSelect?.(exercise.id)}
+      onKeyDown={(e) => { if (e.key === "Enter") onSelect?.(exercise.id); }}
       className="rounded-2xl transition-all duration-150 p-4"
       style={{
         background: "var(--gg-surface)",
         border: "1px solid var(--gg-border)",
         boxShadow: "var(--gg-shadow)",
-        cursor: mode === "select" ? "pointer" : "default",
+        cursor: "pointer",
       }}
     >
       <div className="flex justify-between items-start mb-2">
@@ -265,31 +259,10 @@ function ExerciseItem({ exercise, mode, stats, onSelect, onEdit, onDelete }: Exe
                 <line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
             </div>
-          ) : canEdit && (
-            <>
-              <button
-                onClick={() => onEdit?.(exercise)}
-                className="hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
-                style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)", minHeight: 32 }}
-                title="Edytuj"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-                  <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4z"/>
-                </svg>
-              </button>
-              <button
-                onClick={() => onDelete?.(exercise.id, exercise.name)}
-                className="hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
-                style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)", minHeight: 32 }}
-                title="Usuń"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="3 6 5 6 21 6"/>
-                  <path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>
-                </svg>
-              </button>
-            </>
+          ) : (
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="self-center">
+              <polyline points="9 6 15 12 9 18"/>
+            </svg>
           )}
         </div>
       </div>

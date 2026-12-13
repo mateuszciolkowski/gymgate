@@ -23,8 +23,6 @@ interface Props {
   header?: ReactNode;
   excludeIds?: ReadonlySet<string>;
   onSelect?: (id: string) => void;
-  onEdit?: (e: ExerciseRow) => void;
-  onDelete?: (e: ExerciseRow) => void;
   /** Bottom padding under the last card (floating bar, safe area). */
   bottomPadding?: number;
 }
@@ -66,18 +64,12 @@ const Card = memo(function Card({
   exercise: e,
   mode,
   stats,
-  canEdit,
   onSelect,
-  onEdit,
-  onDelete,
 }: {
   exercise: ExerciseRow;
   mode: "select" | "manage";
   stats?: Stats;
-  canEdit: boolean;
   onSelect?: (id: string) => void;
-  onEdit?: (e: ExerciseRow) => void;
-  onDelete?: (e: ExerciseRow) => void;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -99,30 +91,9 @@ const Card = memo(function Card({
             <View style={[styles.action, { backgroundColor: c.btnBg }]}>
               <Icon name="plusLines" size={14} color={c.onAccent} />
             </View>
-          ) : canEdit ? (
-            <>
-              <Pressable
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel="Edytuj ćwiczenie"
-                testID={`exercise-edit-${e.id}`}
-                onPress={() => onEdit?.(e)}
-                style={[styles.action, { backgroundColor: c.surface2 }]}
-              >
-                <Icon name="pencil" size={13} strokeWidth={1.8} color={c.textSub} />
-              </Pressable>
-              <Pressable
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel="Usuń ćwiczenie"
-                testID={`exercise-delete-${e.id}`}
-                onPress={() => onDelete?.(e)}
-                style={[styles.action, { backgroundColor: c.surface2 }]}
-              >
-                <Icon name="bin" size={13} strokeWidth={1.8} color={c.textMuted} />
-              </Pressable>
-            </>
-          ) : null}
+          ) : (
+            <Icon name="chevronRight" size={14} strokeWidth={2.5} color={c.textMuted} />
+          )}
         </View>
       </View>
       <View style={styles.tags}>
@@ -164,7 +135,7 @@ const Card = memo(function Card({
       boxShadow: toBoxShadow(theme.shadow),
     },
   ];
-  return mode === "select" ? (
+  return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={e.name}
@@ -174,10 +145,6 @@ const Card = memo(function Card({
     >
       {body}
     </Pressable>
-  ) : (
-    <View testID={`exercise-${e.id}`} style={cardStyle}>
-      {body}
-    </View>
   );
 });
 
@@ -187,8 +154,6 @@ export function ExerciseList({
   header,
   excludeIds,
   onSelect,
-  onEdit,
-  onDelete,
   bottomPadding,
 }: Props) {
   const { theme } = useTheme();
@@ -202,7 +167,6 @@ export function ExerciseList({
     useCallback((db: Db) => new Map(getAllStats(db).map((s) => [s.exerciseId, s])), []),
     focused,
   );
-  const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<string | undefined>();
   const [groupsOpen, setGroupsOpen] = useState(false);
@@ -314,10 +278,7 @@ export function ExerciseList({
             exercise={e}
             mode={mode}
             stats={stats.get(e.id)}
-            canEdit={isAdmin || e.creatorUserId === userId}
             onSelect={select}
-            onEdit={onEdit}
-            onDelete={onDelete}
           />
         </View>
       )}

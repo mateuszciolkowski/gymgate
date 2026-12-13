@@ -36,10 +36,12 @@ export function useExerciseHistory(exerciseId: string) {
       (db: Db) => {
         const rows = loadCompletedForStats(db);
         const stat = allExerciseStats(rows).find((s) => s.exerciseId === exerciseId) ?? null;
-        const name = listExercises(db).find((e) => e.id === exerciseId)?.name ?? null;
+        const exercise = listExercises(db).find((e) => e.id === exerciseId) ?? null;
         return {
           stat,
-          name,
+          exercise,
+          name: exercise?.name ?? null,
+          isAdmin: getProfile(db)?.isAdmin ?? false,
           points: progression(rows, exerciseId),
           summaries: setSummaries(rows, exerciseId),
           series: {

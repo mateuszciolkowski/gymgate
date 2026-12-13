@@ -67,7 +67,13 @@ appId: com.gymgate.app
     id: "exercise-search"
 - inputText: "picker nowe"
 - hideKeyboard
+- tapOn: "Picker Nowe"
 - tapOn:
-    id: "exercise-delete-.*"
+    id: "exercise-open-edit"
+- scrollUntilVisible:
+    element:
+      id: "exercise-delete"
+- tapOn:
+    id: "exercise-delete"
 - tapOn: "Usuń"
 - assertVisible: "Nie znaleziono ćwiczeń"

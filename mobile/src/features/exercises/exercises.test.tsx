@@ -7,12 +7,12 @@ import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
 import { ExerciseFormScreen } from "./ExerciseFormScreen";
 import { ExerciseList } from "./ExerciseList";
-import { deleteMessage } from "./ExercisesScreen";
+import { deleteMessage } from "./ExerciseFormScreen";
 
 jest.mock("react-native-keyboard-controller", () => jest.requireActual("react-native-keyboard-controller/jest"));
 // FlashList is ESM-only and needs a native layout pass; a FlatList renders the same items.
 jest.mock("@shopify/flash-list", () => ({ FlashList: jest.requireActual("react-native").FlatList }));
-const mockRouter = { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() };
+const mockRouter = { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn(), dismissTo: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true }));
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
 jest.mock("@/providers", () => ({
@@ -136,17 +136,36 @@ describe("ExerciseFormScreen (edit)", () => {
   });
 });
 
+describe("ExerciseFormScreen delete", () => {
+  it("editing has 'Usuń ćwiczenie': confirm deletes it and goes back to the list", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, "m", "Moje", ctx.userId);
+    await renderThemed(<ExerciseFormScreen editId="m" />);
+    await fireEvent.press(screen.getByTestId("exercise-delete"));
+    await fireEvent.press(screen.getByText("Usuń"));
+    expect(getExercise(db, "m")).toBeNull();
+    expect(outboxOps(db).map((o) => o.type)).toEqual(["exercise.delete"]);
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/exercises");
+  });
+  it("a new exercise has no delete button", async () => {
+    world();
+    await renderThemed(<ExerciseFormScreen />);
+    expect(screen.queryByTestId("exercise-delete")).toBeNull();
+  });
+});
+
 describe("ExerciseList", () => {
-  it("manage mode: edit/delete only for own exercises, admin sees them everywhere; filters and search work", async () => {
+  it("manage mode: a tap on a card opens it, no edit/delete on the card; filters and search work", async () => {
     const { db, ctx } = world();
     seedExercise(db, "g", "Globalne", null);
     seedExercise(db, "m", "Moje własne ćw", ctx.userId);
-    const onEdit = jest.fn();
-    await renderThemed(<ExerciseList mode="manage" onEdit={onEdit} onDelete={jest.fn()} />);
-    expect(screen.queryByTestId("exercise-edit-g")).toBeNull();
+    const onSelect = jest.fn();
+    await renderThemed(<ExerciseList mode="manage" onSelect={onSelect} />);
+    expect(screen.queryByTestId("exercise-edit-m")).toBeNull();
+    expect(screen.queryByTestId("exercise-delete-m")).toBeNull();
     expect(screen.queryByText("Ze zdjęciem")).toBeNull(); // removed in #122
-    await fireEvent.press(screen.getByTestId("exercise-edit-m"));
-    expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: "m" }));
+    await fireEvent.press(screen.getByTestId("exercise-m"));
+    expect(onSelect).toHaveBeenCalledWith("m");
     await fireEvent.press(screen.getByTestId("exercise-filter-mine"));
     expect(screen.queryByTestId("exercise-g")).toBeNull();
     expect(screen.getByTestId("exercise-m")).toBeOnTheScreen();

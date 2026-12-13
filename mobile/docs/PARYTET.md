@@ -558,3 +558,11 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## BL. Nowy trening: ulubione plany, reszta pod „Pozostałe plany” (13 grudnia)
 
 - [~] BL1 „Nowy trening” pokazuje „Pusty trening” i plany z gwiazdką; przycisk „Pozostałe plany (N)” odsłania pozostałe własne i wbudowane (aplikacja wcześniej nie pokazywała własnych bez gwiazdki); pozostałe zawsze domyślnie schowane, także bez ulubionych — wspólna reguła `startPlans` (fixture `startPlans.json`), testy w obu klientach, Chrome
+
+## BM. Ekran ćwiczenia (13 grudnia)
+
+- [~] BM1 Dotknięcie karty w „Ćwiczenia” otwiera ekran ćwiczenia (ten sam co ze Statystyk); karty nie mają już ołówka ani kosza — testy w obu klientach, Chrome
+- [~] BM2 Ekran ćwiczenia: partie „Główne” i „Dodatkowe”, opis, zdjęcia; bez treningów z ćwiczeniem tylko „Brak treningów z tym ćwiczeniem.” zamiast kafelków i wykresu — testy w obu klientach
+- [~] BM3 „Edytuj” (ołówek w nagłówku) widzi autor i administrator; zapis wraca na ekran ćwiczenia — testy w obu klientach
+- [~] BM4 „Usuń ćwiczenie” na dole edycji, z potwierdzeniem; po usunięciu lista ćwiczeń — testy w obu klientach
+- [~] BM5 PWA: „Ostatnie sesje” liczone z treningów w przeglądarce (wcześniej z serwera, offline bez pamięci podręcznej puste); aplikacja liczyła je już lokalnie — test PWA

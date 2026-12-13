@@ -13,8 +13,14 @@ const workouts = [
   workout("w3", "2026-03-09T12:00:00.000Z", "DRAFT", [set("200", 10, 1)]),
 ];
 
+const exercises = [
+  { id: "ex1", name: "Wyciskanie", muscleGroups: ["CHEST", "TRICEPS"], primaryMuscleGroups: ["CHEST"], description: "Łopatki ściągnięte", creatorUserId: "u1", photos: [] },
+  { id: "ex2", name: "Przysiad", muscleGroups: ["QUADS"], primaryMuscleGroups: ["QUADS"], description: null, creatorUserId: null, photos: [] },
+];
+const auth = { user: { id: "u1", isAdmin: false } };
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 vi.mock("@/contexts/data", () => ({
-  useData: () => ({ workouts }),
+  useData: () => ({ workouts, exercises }),
   useStatsData: () => ({
     stats: [{ exerciseId: "ex1", maxWeight: "100", maxWeightReps: 5, totalWorkouts: 2, lastWeight: "60", lastReps: 12, exercise: { name: "Wyciskanie" } }],
     getExerciseProgression: () => Promise.resolve({ exerciseId: "ex1", metric: "maxSetWeight", points: [] }),
@@ -36,6 +42,30 @@ if (!("PointerEvent" in window)) {
 }
 
 describe("StatsExerciseDetailScreen", () => {
+  it("shows main and secondary groups, the description, and 'Edytuj' for the author", () => {
+    const onEdit = vi.fn();
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} onEdit={onEdit} />);
+    expect(screen.getByTestId("exercise-main-groups").textContent).toBe("Główne: Klatka piersiowa");
+    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Dodatkowe: Triceps");
+    expect(screen.getByText("Łopatki ściągnięte")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Edytuj ćwiczenie"));
+    expect(onEdit).toHaveBeenCalledWith(exercises[0]);
+  });
+
+  it("built-in exercise never done: no 'Edytuj' for a regular user, one line instead of the stats", () => {
+    render(<StatsExerciseDetailScreen exerciseId="ex2" onBack={() => {}} onEdit={vi.fn()} />);
+    expect(screen.queryByLabelText("Edytuj ćwiczenie")).toBeNull();
+    expect(screen.getByTestId("exercise-no-history").textContent).toBe("Brak treningów z tym ćwiczeniem.");
+    expect(screen.queryByText("Maks. ciężar")).toBeNull();
+  });
+
+  it("lists the last sessions from the workouts on the device (offline), drafts left out", () => {
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    expect(screen.getAllByText("60 kg × 12")).toHaveLength(2); // "Ostatnio" tile + session row (the server progression mock is empty)
+    expect(screen.getByText("100 kg × 5, 80 kg × 10")).toBeTruthy();
+    expect(screen.queryByText("200 kg × 10")).toBeNull(); // draft
+  });
+
   it("shows the best estimated 1RM tile (draft ignored)", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     expect(screen.getByText("Szac. 1RM")).toBeTruthy();

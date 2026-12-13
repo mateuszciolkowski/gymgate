@@ -41,15 +41,21 @@ exercises, which only their author sees.
    (up to 8) on top and the rest A-Z. They search by name and filter by muscle group; the
    catalogue screen can also show only their own. In the PWA the list comes from the server; the app keeps the
    catalogue on the phone (downloaded with the sync) and browses it without a network.
+   A tap on an exercise in the catalogue opens the exercise screen (the same one as from
+   Statystyki): main and secondary muscle groups, the description, the photos and, once done,
+   the tiles, trend, chart and last sessions, counted from the workouts on the device, so they
+   show offline too; never done shows "Brak treningów z tym ćwiczeniem.".
 2. **Picking.** If the exercise is there, the user picks it into a workout or a plan (those are
    the workout and plan processes).
 3. **Adding.** If it is missing, the user adds their own: a name and at least one muscle group,
    setting each one as main ("Główna") or secondary ("Dodatkowa"; the first one is main unless
    they choose, at least one stays main, ADR 017), a description if they want. Only an administrator can add a global
    exercise.
-4. **Editing.** The author can change the name, the muscle groups (and which are primary) and
+4. **Editing.** "Edytuj" on the exercise screen (shown to the author, and to an administrator) opens
+   the form. The author can change the name, the muscle groups (and which are primary) and
    the description of their own exercise. A global exercise is only browsed; an administrator changes it.
-5. **Deleting.** The author can delete their own exercise after a confirmation. It disappears
+5. **Deleting.** At the bottom of the edit form, "Usuń ćwiczenie" deletes it after a confirmation
+   (the catalogue cards have no edit or delete buttons). It disappears
    with everything that uses it: its entries in workouts (with their sets), in plans, its
    statistics and its pending note. The app's confirmation says how many workouts and plans
    it takes with it.
@@ -198,15 +204,21 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    ostatnio używane (do 8), reszta od A do Z. Szuka po nazwie i filtruje po partii mięśni;
    ekran katalogu może też pokazać tylko jego własne. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
    na telefonie (pobrany synchronizacją) i przegląda go bez sieci.
+   Dotknięcie ćwiczenia w katalogu otwiera ekran ćwiczenia (ten sam co ze Statystyk): partie
+   główne i dodatkowe, opis, zdjęcia, a gdy było robione, kafelki, trend, wykres i ostatnie
+   sesje, liczone z treningów na urządzeniu, więc działają też bez sieci; nierobione pokazuje
+   „Brak treningów z tym ćwiczeniem.”.
 2. **Wybór.** Jeśli ćwiczenie jest, użytkownik wybiera je do treningu albo planu (to procesy
    treningu i planów).
 3. **Dodanie.** Jeśli go brakuje, użytkownik dodaje własne: nazwę i co najmniej jedną partię
    mięśni, przy każdej wybierając „Główna” albo „Dodatkowa” (pierwsza jest główna, jeśli nie
    wybierze; co najmniej jedna zostaje główna, ADR 017), opis jeśli chce. Ćwiczenie globalne może dodać tylko administrator.
-4. **Poprawka.** Autor może zmienić nazwę, partie mięśni (i które są wiodące) oraz opis swojego
+4. **Poprawka.** „Edytuj” na ekranie ćwiczenia (widzi je autor i administrator) otwiera
+   formularz. Autor może zmienić nazwę, partie mięśni (i które są wiodące) oraz opis swojego
    ćwiczenia. Ćwiczenie
    globalne tylko się przegląda; zmienia je administrator.
-5. **Usunięcie.** Autor może usunąć swoje ćwiczenie po potwierdzeniu. Znika razem ze
+5. **Usunięcie.** Na dole formularza edycji „Usuń ćwiczenie” usuwa je po potwierdzeniu
+   (karty w katalogu nie mają przycisków edycji ani usuwania). Znika razem ze
    wszystkim, co go używa: z pozycjami w treningach (z ich seriami), w planach, ze
    statystykami i z notatką oczekującą. Potwierdzenie w aplikacji mówi, ile treningów i
    planów zabiera ze sobą.
