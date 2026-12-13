@@ -61,6 +61,7 @@ export function AuthenticatedApp({
     createWorkout,
     createExercise,
     updateExercise,
+    deleteExercise,
     activeWorkoutId,
     getWorkout,
     completeWorkout,
@@ -99,6 +100,13 @@ export function AuthenticatedApp({
   const [selectedStatsExerciseId, setSelectedStatsExerciseId] = useState<
     string | null
   >(null);
+  // The exercise screen opens from Ćwiczenia and from Statystyki; back returns there.
+  const [exerciseDetailOrigin, setExerciseDetailOrigin] = useState<"exercises" | "stats">("stats");
+  const openExercise = (exerciseId: string, origin: "exercises" | "stats") => {
+    setSelectedStatsExerciseId(exerciseId);
+    setExerciseDetailOrigin(origin);
+    setScreen("stats-exercise-detail");
+  };
   const [isWorkoutFormOpen, setIsWorkoutFormOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [staleWorkout, setStaleWorkout] = useState<Workout | null>(null);
@@ -260,14 +268,24 @@ export function AuthenticatedApp({
           exercise={editingExercise}
           onBack={() => {
             setEditingExercise(null);
-            setScreen("exercises");
+            setScreen("stats-exercise-detail");
           }}
           onUpdate={async (id, data) => {
             try {
               await updateExercise(id, data);
               setEditingExercise(null);
-              setScreen("exercises");
+              setScreen("stats-exercise-detail");
             } catch { /* DataContext handles rollback */ }
+          }}
+          onDelete={async () => {
+            try {
+              await deleteExercise(editingExercise.id);
+              setEditingExercise(null);
+              setSelectedStatsExerciseId(null);
+              setScreen("exercises");
+            } catch {
+              showToast("Błąd podczas usuwania ćwiczenia");
+            }
           }}
         />
       );
@@ -279,7 +297,11 @@ export function AuthenticatedApp({
           exerciseId={selectedStatsExerciseId}
           onBack={() => {
             setSelectedStatsExerciseId(null);
-            setScreen("stats");
+            setScreen(exerciseDetailOrigin);
+          }}
+          onEdit={(exercise) => {
+            setEditingExercise(exercise);
+            setScreen("edit-exercise");
           }}
         />
       );
@@ -329,19 +351,13 @@ export function AuthenticatedApp({
               setAddExerciseOrigin("exercises");
               setScreen("add-exercise");
             }}
-            onEditExercise={(exercise) => {
-              setEditingExercise(exercise);
-              setScreen("edit-exercise");
-            }}
+            onOpenExercise={(id) => openExercise(id, "exercises")}
           />
         );
       case "stats":
         return (
           <StatsScreen
-            onOpenExerciseDetails={(exerciseId) => {
-              setSelectedStatsExerciseId(exerciseId);
-              setScreen("stats-exercise-detail");
-            }}
+            onOpenExerciseDetails={(exerciseId) => openExercise(exerciseId, "stats")}
           />
         );
       case "plans":

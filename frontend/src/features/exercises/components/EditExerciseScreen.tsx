@@ -1,13 +1,15 @@
 import { memo, useState } from 'react'
 import type { Exercise } from "@/types"
 import { MUSCLE_GROUPS } from "@/constants"
-import { Button, FormField } from "@/components/ui"
+import { Button, ConfirmModal, FormField } from "@/components/ui"
 import { PRIMARY_HINT, primaryMuscles, resolvePrimary } from "@/utils/primaryMuscles"
 import { MuscleRoleSwitch } from "./MuscleRoleSwitch"
 
 interface EditExerciseScreenProps {
   exercise: Exercise
   onBack: () => void
+  /** Deletes the exercise after the confirm (the list has no bin). */
+  onDelete?: () => Promise<void>
   onUpdate: (id: string, data: { name?: string; muscleGroups?: string[]; primaryMuscleGroups?: string[]; description?: string }) => Promise<void>
 }
 
@@ -27,9 +29,11 @@ const fieldStyle: React.CSSProperties = {
 export const EditExerciseScreen = memo(function EditExerciseScreen({
   exercise,
   onBack,
+  onDelete,
   onUpdate
 }: EditExerciseScreenProps) {
   const [name, setName] = useState(exercise.name)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [selectedGroups, setSelectedGroups] = useState<string[]>(exercise.muscleGroups)
   const [primary, setPrimary] = useState<string[]>(() => primaryMuscles(exercise))
   const [description, setDescription] = useState(exercise.description || '')
@@ -206,8 +210,20 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
           >
             Zapisz zmiany
           </Button>
+          {onDelete && (
+            <Button type="button" size="lg" variant="danger" fullWidth disabled={isSubmitting} onClick={() => setConfirmDelete(true)} className="mt-2">
+              Usuń ćwiczenie
+            </Button>
+          )}
         </div>
       </form>
+      <ConfirmModal
+        title="Usunąć ćwiczenie?"
+        message={confirmDelete ? `Czy na pewno chcesz usunąć ćwiczenie "${exercise.name}"?` : null}
+        confirmLabel="Usuń"
+        onConfirm={() => { setConfirmDelete(false); void onDelete?.() }}
+        onClose={() => setConfirmDelete(false)}
+      />
     </div>
   )
 })

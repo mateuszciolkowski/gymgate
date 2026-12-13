@@ -57,4 +57,13 @@ describe("ExerciseList filters", () => {
     fireEvent.change(input, { target: { value: "plecy" } });
     expect(screen.queryByText("Wyciskanie")).toBeNull();
   });
+
+  it("manage mode: a tap on a card opens it; no edit or delete on the card", () => {
+    const onSelect = vi.fn();
+    render(<ExerciseList mode="manage" onSelectExercise={onSelect} />);
+    expect(screen.queryByTitle("Edytuj")).toBeNull();
+    expect(screen.queryByTitle("Usuń")).toBeNull();
+    fireEvent.click(screen.getAllByRole("button", { name: "Wyciskanie" })[0]);
+    expect(onSelect).toHaveBeenCalledWith("bench");
+  });
 });

@@ -41,4 +41,13 @@ describe("EditExerciseScreen", () => {
     await waitFor(() => expect(onUpdate).toHaveBeenCalled());
     expect(onUpdate.mock.calls[0][1].primaryMuscleGroups).toEqual(["GLUTES"]);
   });
+
+  it("'Usuń ćwiczenie' asks first, then deletes", async () => {
+    const onDelete = vi.fn().mockResolvedValue(undefined);
+    render(<EditExerciseScreen exercise={exercise} onBack={vi.fn()} onUpdate={vi.fn()} onDelete={onDelete} />);
+    fireEvent.click(screen.getByText("Usuń ćwiczenie"));
+    expect(onDelete).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Usuń"));
+    await waitFor(() => expect(onDelete).toHaveBeenCalledOnce());
+  });
 });

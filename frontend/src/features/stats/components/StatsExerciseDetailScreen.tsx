@@ -1,6 +1,10 @@
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import { useData, useStatsData } from "@/contexts/data";
-import type { ExerciseStats } from "@/types";
+import { MUSCLE_GROUPS } from "@/constants";
+import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
+import type { Exercise, ExerciseStats } from "@/types";
+import { primaryMuscles } from "@/utils/primaryMuscles";
 import { bestE1RM, exerciseInsights, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
 import { plural } from "@/utils/plural";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
@@ -33,7 +37,11 @@ function insightCards(i: ExerciseInsights) {
 interface StatsExerciseDetailScreenProps {
   exerciseId: string;
   onBack: () => void;
+  /** Shown to the author, and to an admin (same rule as before on the list). */
+  onEdit?: (exercise: Exercise) => void;
 }
+
+const groupLabel = (g: string) => MUSCLE_GROUPS.find((m) => m.value === g)?.label ?? g;
 
 const getExerciseStat = (stats: ExerciseStats[], exerciseId: string) =>
   stats.find((entry) => entry.exerciseId === exerciseId) ?? null;
@@ -41,15 +49,19 @@ const getExerciseStat = (stats: ExerciseStats[], exerciseId: string) =>
 export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen({
   exerciseId,
   onBack,
+  onEdit,
 }: StatsExerciseDetailScreenProps) {
-  const { stats, getExerciseProgression } = useStatsData();
-  const { workouts } = useData();
+  const { stats } = useStatsData();
+  const { workouts, exercises } = useData();
+  const { user } = useAuth();
+  const exercise = exercises.find((e) => e.id === exerciseId) ?? null;
+  const creatorId = exercise?.creator?.id ?? exercise?.creatorUserId;
+  const canEdit = !!exercise && !!user && (user.isAdmin || (creatorId != null && creatorId === user.id));
+  const main = exercise ? primaryMuscles(exercise) : [];
+  const secondary = exercise ? exercise.muscleGroups.filter((g) => !main.includes(g)) : [];
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
   const [metric, setMetric] = useState<StrengthMetric>("weight");
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
-  const [progression, setProgression] = useState<
-    Awaited<ReturnType<typeof getExerciseProgression>> | null
-  >(null);
 
   const exerciseStat = useMemo(() => getExerciseStat(stats, exerciseId), [stats, exerciseId]);
 
@@ -75,22 +87,13 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     [workouts, exerciseId],
   );
 
+  // Last 8 sessions from the workouts kept on the device (works offline; sessionSeries is oldest first).
+  const sessions = useMemo(() => sessionSeries(workouts, exerciseId, "weight"), [workouts, exerciseId]);
   const sortedRecentPoints = useMemo(() => {
-    const points = progression?.points ?? [];
-    const newestFirst = [...points].sort(
-      (a, b) => new Date(b.workoutDate).getTime() - new Date(a.workoutDate).getTime(),
-    );
-    const recent = newestFirst.slice(0, 8);
-    return dateSort === "asc"
-      ? recent.sort((a, b) => new Date(a.workoutDate).getTime() - new Date(b.workoutDate).getTime())
-      : recent;
-  }, [progression, dateSort]);
-
-  useEffect(() => {
-    getExerciseProgression(exerciseId, "maxSetWeight")
-      .then(setProgression)
-      .catch(() => setProgression(null));
-  }, [exerciseId, getExerciseProgression]);
+    const recent = sessions.slice(-8).reverse();
+    return dateSort === "asc" ? recent.reverse() : recent;
+  }, [sessions, dateSort]);
+  const hasHistory = sessions.length > 0;
 
   const statCards = [
     { label: "Maks. ciężar", value: `${formatNumber(exerciseStat?.maxWeight ?? 0)} kg`, highlight: true },
@@ -115,17 +118,50 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
           </svg>
         </button>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-bold mb-0.5" style={{ color: "var(--gg-text-muted)" }}>
-            Historia ćwiczenia
-          </p>
           <h2
-            className="font-barlow font-bold text-[20px] truncate leading-tight"
+            className="font-barlow font-bold text-[20px] leading-tight"
             style={{ color: "var(--gg-text)" }}
           >
-            {exerciseStat?.exercise?.name ?? "Szczegóły ćwiczenia"}
+            {exercise?.name ?? exerciseStat?.exercise?.name ?? "Szczegóły ćwiczenia"}
           </h2>
         </div>
+        {exercise && <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} />}
+        {canEdit && onEdit && (
+          <button
+            type="button"
+            onClick={() => onEdit(exercise)}
+            className="hit-44 flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0 cursor-pointer border-none"
+            style={{ background: "var(--gg-surface2)", color: "var(--gg-text)" }}
+            aria-label="Edytuj ćwiczenie"
+            title="Edytuj"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4z"/>
+            </svg>
+          </button>
+        )}
       </div>
+
+      {exercise && (
+        <div
+          className="rounded-2xl p-3.5 mb-4 flex flex-col gap-1 text-[13px]"
+          style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)", color: "var(--gg-text)" }}
+        >
+          <p data-testid="exercise-main-groups"><span style={{ color: "var(--gg-text-muted)" }}>Główne: </span>{main.map(groupLabel).join(", ")}</p>
+          {secondary.length > 0 && (
+            <p data-testid="exercise-secondary-groups"><span style={{ color: "var(--gg-text-muted)" }}>Dodatkowe: </span>{secondary.map(groupLabel).join(", ")}</p>
+          )}
+          {exercise.description && <p className="mt-1" style={{ color: "var(--gg-text-sub)" }}>{exercise.description}</p>}
+        </div>
+      )}
+
+      {!hasHistory ? (
+        <p data-testid="exercise-no-history" className="text-[13px] text-center py-6" style={{ color: "var(--gg-text-muted)" }}>
+          Brak treningów z tym ćwiczeniem.
+        </p>
+      ) : (
+      <>
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 gap-2.5 mb-4">
@@ -270,13 +306,14 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 {new Date(point.workoutDate).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" })}
               </span>
               <span className="font-bold" style={{ color: "var(--gg-text)" }}>
-                {setHistoryByWorkoutId.get(point.workoutId) ??
-                  `${formatNumber(point.maxSetWeight)} kg × ${point.repetitionsAtMaxSet}`}
+                {setHistoryByWorkoutId.get(point.workoutId)}
               </span>
             </div>
           ))
         )}
       </div>
+      </>
+      )}
     </div>
   );
 });

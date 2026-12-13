@@ -1,6 +1,8 @@
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { addItem, addSet, completeWorkout, createWorkout, setWeeklyGoals } from "@/db/repositories";
+import { eq } from "drizzle-orm";
+import { exercises } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { changeGoal } from "@/domain/weeklyStreak";
@@ -293,15 +295,30 @@ describe("StatsExerciseScreen", () => {
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
     expect(screen.getAllByTestId("stats-session")).toHaveLength(8);
   });
-  it("empty history: chart placeholder, text and fallback title", async () => {
+  it("empty history: one line instead of tiles and chart, fallback title", async () => {
     world();
     await renderThemed(<StatsExerciseScreen exerciseId="missing" />);
     expect(screen.getByText("Szczegóły ćwiczenia")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Wykres pojawi się po zrealizowaniu sesji treningowych"),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("Brak historii dla tego ćwiczenia.")).toBeOnTheScreen();
-    expect(screen.getByText("0 kg × 0")).toBeOnTheScreen();
+    expect(screen.getByTestId("exercise-no-history")).toHaveTextContent("Brak treningów z tym ćwiczeniem.");
+    expect(screen.queryByText("Maks. ciężar")).toBeNull();
+    expect(screen.queryByTestId("exercise-open-edit")).toBeNull();
+  });
+  it("shows main and secondary groups; 'Edytuj' for the author", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, "own", "Martwy ciąg", ctx.userId);
+    db.update(exercises).set({ muscleGroups: ["BACK", "GLUTES"], primaryMuscleGroups: ["BACK"], description: "Plecy proste" }).where(eq(exercises.id, "own")).run();
+    await renderThemed(<StatsExerciseScreen exerciseId="own" />);
+    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne: Plecy");
+    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Dodatkowe: Pośladki");
+    expect(screen.getByText("Plecy proste")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("exercise-open-edit"));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/exercise-edit", params: { id: "own" } });
+  });
+  it("no 'Edytuj' on a built-in exercise for a regular user", async () => {
+    const { db } = world();
+    seedExercise(db, "global", "Wyciskanie");
+    await renderThemed(<StatsExerciseScreen exerciseId="global" />);
+    expect(screen.queryByTestId("exercise-open-edit")).toBeNull();
   });
   it("single point still draws the chart", async () => {
     const { db, ctx } = world();

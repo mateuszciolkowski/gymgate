@@ -8,6 +8,10 @@ import { recentPoints } from "@/domain/stats";
 import { exerciseInsights, type ExerciseInsights, type StrengthMetric } from "@/domain/strengthMetrics";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
+import { groupLabel } from "@/domain/exerciseFilter";
+import { primaryMuscles } from "@/domain/primaryMuscles";
+import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
+import { useDb } from "@/providers";
 import { useExerciseHistory } from "./queries";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/domain/numberFormat";
@@ -36,14 +40,22 @@ function insightCards(i: ExerciseInsights) {
   ];
 }
 
-/** Exercise history (PWA StatsExerciseDetailScreen): five tiles, trend tiles, progress chart, last sessions. */
+/**
+ * Exercise screen (PWA StatsExerciseDetailScreen), opened from Ćwiczenia and Statystyki: muscle groups by role,
+ * description, then five tiles, trend tiles, progress chart, last sessions; "Edytuj" for the author or an admin.
+ */
 export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const { theme } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { stat, name, points, summaries, series, e1rm } = useExerciseHistory(exerciseId);
+  const { stat, exercise, name, isAdmin, points, summaries, series, e1rm } = useExerciseHistory(exerciseId);
+  const { userId } = useDb();
+  const canEdit = !!exercise && (isAdmin || exercise.creatorUserId === userId);
+  const main = exercise ? primaryMuscles(exercise) : [];
+  const secondary = exercise ? exercise.muscleGroups.filter((g) => !main.includes(g)) : [];
+  const hasHistory = series.weight.length > 0;
   const [metric, setMetric] = useState<StrengthMetric>("weight");
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
   const chartPoints = useMemo(() => filterByRange(series[metric], range.key, range.now), [series, metric, range]);
@@ -81,17 +93,49 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           <Icon name="chevronLeft" size={18} strokeWidth={2} color={c.text} />
         </Pressable>
         <View style={styles.headerText}>
-          <Text style={[styles.overline, { color: c.textMuted }]}>Historia ćwiczenia</Text>
           <Text
             accessibilityRole="header"
-            numberOfLines={1}
+            numberOfLines={2}
             style={[styles.title, { color: c.text }]}
           >
             {name ?? "Szczegóły ćwiczenia"}
           </Text>
         </View>
+        {exercise ? <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} /> : null}
+        {canEdit ? (
+          <Pressable
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Edytuj ćwiczenie"
+            testID="exercise-open-edit"
+            onPress={() => router.push({ pathname: "/exercise-edit", params: { id: exerciseId } })}
+            style={[styles.back, { backgroundColor: c.surface2 }]}
+          >
+            <Icon name="pencil" size={15} strokeWidth={1.8} color={c.text} />
+          </Pressable>
+        ) : null}
       </View>
 
+      {exercise ? (
+        <View style={[styles.info, { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow }]}>
+          <Text testID="exercise-main-groups" style={[styles.infoText, { color: c.text }]}>
+            <Text style={{ color: c.textMuted }}>Główne: </Text>
+            {main.map(groupLabel).join(", ")}
+          </Text>
+          {secondary.length > 0 ? (
+            <Text testID="exercise-secondary-groups" style={[styles.infoText, { color: c.text }]}>
+              <Text style={{ color: c.textMuted }}>Dodatkowe: </Text>
+              {secondary.map(groupLabel).join(", ")}
+            </Text>
+          ) : null}
+          {exercise.description ? (
+            <Text style={[styles.infoText, styles.infoDescription, { color: c.textSub }]}>{exercise.description}</Text>
+          ) : null}
+        </View>
+      ) : null}
+
+      {hasHistory ? (
+      <>
       <View style={styles.grid}>
         {cards.map((card) => (
           <View
@@ -211,6 +255,12 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           ))
         )}
       </View>
+      </>
+      ) : (
+        <Text testID="exercise-no-history" style={[styles.none, { color: c.textMuted }]}>
+          Brak treningów z tym ćwiczeniem.
+        </Text>
+      )}
     </ScrollView>
   );
 }
@@ -228,6 +278,9 @@ const styles = StyleSheet.create({
   },
   title: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 25 },
   sectionLabel: { marginBottom: 8 },
+  info: { borderRadius: 16, borderWidth: 1, padding: 14, gap: 4, marginBottom: 16 },
+  infoText: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19 },
+  infoDescription: { marginTop: 4 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 16 },
   card: { width: "48.5%", flexGrow: 1, borderRadius: 16, borderWidth: 1, padding: 14 },
   cardLabel: {

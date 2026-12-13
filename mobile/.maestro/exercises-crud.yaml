@@ -80,8 +80,12 @@ appId: com.gymgate.app
     id: "exercise-search"
 - inputText: "maestro przysiad"
 - hideKeyboard
+# the card opens the exercise screen; editing is there (author or admin)
+- tapOn: "Maestro Przysiad"
+- assertVisible:
+    id: "exercise-no-history"
 - tapOn:
-    id: "exercise-edit-.*"
+    id: "exercise-open-edit"
 - assertVisible: "Edytuj ćwiczenie"
 - tapOn:
     id: "exercise-name"
@@ -91,14 +95,18 @@ appId: com.gymgate.app
 - tapOn:
     id: "exercise-submit"
 - assertVisible: "Maestro Przysiad v2"
-# delete: cancel first, then confirm
+# delete from the edit form: cancel first, then confirm
 - tapOn:
-    id: "exercise-delete-.*"
+    id: "exercise-open-edit"
+- scrollUntilVisible:
+    element:
+      id: "exercise-delete"
+- tapOn:
+    id: "exercise-delete"
 - assertVisible: "Czy na pewno chcesz usunąć ćwiczenie.*"
 - tapOn: "Anuluj"
-- assertVisible: "Maestro Przysiad v2"
 - tapOn:
-    id: "exercise-delete-.*"
+    id: "exercise-delete"
 - tapOn: "Usuń"
 - assertNotVisible: "Maestro Przysiad v2"
 - assertVisible: "Nie znaleziono ćwiczeń"

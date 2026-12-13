@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   addItem,
   createExercise,
+  deleteExercise,
+  exerciseDeleteImpact,
   getExercise,
   getProfile,
   updateExercise,
@@ -15,9 +17,9 @@ import { MUSCLE_GROUPS } from "@/domain/muscleGroups";
 import { primaryMuscles, resolvePrimary } from "@/domain/primaryMuscles";
 import { ValidationError } from "@/domain/validation";
 import { appendToDraft } from "@/features/plans/draftStore";
-import { useAction, useDbQuery } from "@/providers";
+import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, FormField, Icon, Switch, TextField, useBarClearance } from "@/ui";
+import { Button, ConfirmModal, FormField, Icon, showToast, Switch, TextField, useBarClearance } from "@/ui";
 import { MuscleRoleSwitch } from "./MuscleRoleSwitch";
 import { GroupSelect } from "./GroupSelect";
 
@@ -30,7 +32,14 @@ interface Props {
   planKey?: string;
 }
 
-/** PWA AddExerciseScreen / EditExerciseScreen in one form. */
+/** PWA confirm text plus what the cascade takes with it (D-10). */
+export function deleteMessage(name: string, impact: { workouts: number; plans: number }): string {
+  const base = `Czy na pewno chcesz usunąć ćwiczenie "${name}"?`;
+  if (impact.workouts + impact.plans === 0) return base;
+  return `${base}\n\nZniknie też z historii: treningi: ${impact.workouts}, plany: ${impact.plans}.`;
+}
+
+/** PWA AddExerciseScreen / EditExerciseScreen in one form; editing also deletes (the list has no bin). */
 export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -53,9 +62,21 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
   const [isGlobal, setIsGlobal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const { db } = useDb();
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/exercises"));
   if (editing && !existing) return null;
+
+  const remove = () => {
+    setConfirmDelete(false);
+    try {
+      act((ctx) => deleteExercise(ctx, editId!));
+      router.dismissTo("/exercises");
+    } catch {
+      showToast("Błąd podczas usuwania ćwiczenia");
+    }
+  };
 
   const setGroup = (i: number, v: string) => setGroups((g) => g.map((x, j) => (j === i ? v : x)));
   const chosen = groups.filter((g) => g.trim() !== "");
@@ -260,6 +281,18 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
       >
         {editing ? "Zapisz zmiany" : "Dodaj ćwiczenie"}
       </Button>
+      {editing ? (
+        <Button testID="exercise-delete" variant="danger" fullWidth disabled={busy} onPress={() => setConfirmDelete(true)} style={styles.delete}>
+          Usuń ćwiczenie
+        </Button>
+      ) : null}
+      <ConfirmModal
+        title="Usunąć ćwiczenie?"
+        message={confirmDelete && existing ? deleteMessage(existing.name, exerciseDeleteImpact(db, existing.id)) : null}
+        confirmLabel="Usuń"
+        onConfirm={remove}
+        onClose={() => setConfirmDelete(false)}
+      />
     </KeyboardAwareScrollView>
   );
 }
@@ -293,6 +326,7 @@ const styles = StyleSheet.create({
   hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 17, marginTop: 8 },
   addGroup: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 19.5, marginTop: 8 },
   switch: { marginBottom: 16 },
+  delete: { marginTop: 8 },
   error: {
     borderRadius: 12,
     borderWidth: 1.5,

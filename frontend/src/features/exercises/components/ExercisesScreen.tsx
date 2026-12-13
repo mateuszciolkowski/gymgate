@@ -1,33 +1,16 @@
-import { showToast } from "@/utils/toast";
-import { memo, useState } from "react";
-import { ConfirmModal } from "@/components/ui";
-import { useData } from "@/contexts/data";
+import { memo } from "react";
 import { ExerciseList } from "./ExerciseList";
-import type { Exercise } from "@/types";
 
 interface ExercisesScreenProps {
   onAddExercise: () => void;
-  onEditExercise: (exercise: Exercise) => void;
+  /** A tap on a card opens the exercise screen (history, chart, "Edytuj"). */
+  onOpenExercise: (exerciseId: string) => void;
 }
 
 export const ExercisesScreen = memo(function ExercisesScreen({
   onAddExercise,
-  onEditExercise,
+  onOpenExercise,
 }: ExercisesScreenProps) {
-  const { deleteExercise } = useData();
-
-  const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
-
-  const handleDelete = async () => {
-    if (!toDelete) return;
-    setToDelete(null);
-    try {
-      await deleteExercise(toDelete.id);
-    } catch {
-      showToast("Błąd podczas usuwania ćwiczenia");
-    }
-  };
-
   return (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       {/* Header */}
@@ -58,17 +41,9 @@ export const ExercisesScreen = memo(function ExercisesScreen({
       <div className="-mx-5">
         <ExerciseList
           mode="manage"
-          onEditExercise={onEditExercise}
-          onDeleteExercise={(id, name) => setToDelete({ id, name })}
+          onSelectExercise={onOpenExercise}
         />
       </div>
-      <ConfirmModal
-        title="Usunąć ćwiczenie?"
-        message={toDelete && `Czy na pewno chcesz usunąć ćwiczenie "${toDelete.name}"?`}
-        confirmLabel="Usuń"
-        onConfirm={() => void handleDelete()}
-        onClose={() => setToDelete(null)}
-      />
     </div>
   );
 });
