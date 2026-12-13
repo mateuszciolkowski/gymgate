@@ -14,7 +14,7 @@ interface NavShellProps {
   /** Logged-in user for the drawer profile; null until the session layer exists. */
   user?: NavUser | null;
   onLogout?: () => void;
-  /** Replaces the "Nowy trening" button while a workout is in progress ("Kontynuuj trening"). */
+  /** Replaces the centre "Trenuj" button while a workout is in progress (timer + "Wróć"). */
   workoutPill?: ReactNode;
   /** Opens "Zgłoś uwagę" with the tab the drawer was opened from. */
   onFeedback?: (screen: string) => void;

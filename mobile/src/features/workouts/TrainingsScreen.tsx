@@ -265,7 +265,7 @@ export function TrainingsScreen() {
         <View style={[styles.empty, { backgroundColor: c.surface, borderColor: c.borderMed }]}>
           <EmptyState
             title="Brak ukończonych treningów"
-            description="Rozpocznij swój pierwszy trening przyciskiem „Nowy trening” na dole."
+            description="Rozpocznij swój pierwszy trening przyciskiem „Trenuj” na dole."
             icon={<Icon name="emptyHistory" color={c.textMuted} />}
           />
         </View>

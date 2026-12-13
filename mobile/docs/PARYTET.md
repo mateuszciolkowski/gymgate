@@ -40,7 +40,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] B1 Ekran startowy: Treningi — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [~] B2 Dolny pasek: trzy zakładki z ikonami, stan aktywny (tło, kolor, grubość kreski) — widoczne w Maestro i na zrzutach, bez dokładnego porównania
 - [x] B3 Przycisk szuflady ☰ w górnym pasku (obok znacznika synchronizacji) na ekranach głównych, nie na dolnym pasku (#141) — `StatusFrame.test.tsx` (apka), `SyncStatusChip.test.tsx` (PWA), Maestro `top-menu`
-- [x] B4 Dolny pasek: „Nowy trening” bez aktywnego treningu — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
+- [x] B4 Dolny pasek: „Trenuj” (dawniej „Nowy trening”, układ: AQ1) bez aktywnego treningu — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] B5 Dolny pasek: pastylka z licznikiem przy aktywnym treningu, prowadzi do treningu — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [ ] B6 Dolny pasek: żadna zakładka nie jest aktywna na ekranie treningu
 - [~] B7 Dolny pasek: pływający, rozmyte tło, margines bezpieczny od dołu — widoczne w Maestro i na zrzutach, bez dokładnego porównania
@@ -430,7 +430,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## AL. Zakładka „Plany” w dolnym pasku (#238)
 
-- [~] AL1 Dolny pasek: Treningi, Ćwiczenia, Plany, Statystyki; poniżej 400 px przycisk „Nowy trening” bez napisu, poniżej 380 px licznik bez strzałki — testy touchTargets w obu klientach, Maestro `tabs.yaml`; na urządzeniu niesprawdzone
+- [~] AL1 Dolny pasek: Treningi, Ćwiczenia, Plany, Statystyki; układ przycisku i licznika zastąpiony przez AQ1 (#248) — testy touchTargets w obu klientach, Maestro `tabs.yaml`; na urządzeniu niesprawdzone
 
 ## AM. Rekordy w podsumowaniu treningu (#203)
 
@@ -447,3 +447,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AP. Partie wiodące ćwiczenia (#150, ADR 017)
 
 - [~] AP1 Formularz ćwiczenia: przy każdej z kilku wybranych partii przełącznik „Wiodąca” (domyślnie pierwsza; można zaznaczyć kilka); zapis lokalny + `exercise.create|update` z `primaryMuscleGroups`; stare ćwiczenia czytane przez `primaryMuscles()` — fixture `primaryMuscles.json`, test formularza w obu klientach, test repozytorium (app), itest push (backend); na urządzeniu niesprawdzone
+
+## AQ. Plus na środku dolnego paska i podpisy (#248)
+
+- [~] AQ1 Dolny pasek: Treningi, Ćwiczenia, plus „Trenuj” na środku, Plany, Statystyki, z podpisami 12 px; w trakcie treningu na środku czas i „Wróć” — testy `BottomNavigation` (PWA) i `BottomBar` (apka), touchTargets, pomiar PWA w Chrome przy 320/375/390/430 px; w apce na urządzeniu niesprawdzone
