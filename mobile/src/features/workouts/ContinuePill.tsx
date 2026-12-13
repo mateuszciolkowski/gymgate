@@ -21,7 +21,7 @@ export function ContinuePill({ workout }: { workout: Workout }) {
       style={({ pressed }) => [barStyles.item, barStyles.center, { transform: [{ scale: pressed ? 0.95 : 1 }] }]}
     >
       <View style={[styles.pill, { backgroundColor: c.surface2, borderColor: c.a1 }]}>
-        <Text testID="bar-timer" allowFontScaling={false} style={[styles.timer, tabularNums, { color: c.a2 }]}>
+        <Text testID="bar-timer" numberOfLines={1} allowFontScaling={false} style={[styles.timer, tabularNums, { color: c.a2 }]}>
           {fmtTimer(elapsed)}
         </Text>
       </View>
@@ -31,6 +31,15 @@ export function ContinuePill({ workout }: { workout: Workout }) {
 }
 
 const styles = StyleSheet.create({
-  pill: { height: 34, paddingHorizontal: 8, borderRadius: 999, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  timer: { fontFamily: "Menlo", fontWeight: "700", fontSize: 14 },
+  pill: {
+    height: 44,
+    paddingHorizontal: 12,
+    marginBottom: 4,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+    boxShadow: [{ offsetX: 0, offsetY: 2, blurRadius: 10, color: "rgba(0,0,0,0.3)" }],
+  },
+  timer: { fontFamily: "Menlo", fontWeight: "700", fontSize: 17 },
 });

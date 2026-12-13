@@ -14,7 +14,7 @@ interface BottomBarProps {
   workoutPill?: ReactNode;
 }
 
-/** Bottom padding that keeps scrollable content clear of the floating bar (8 top + 66 bar + safe area + 16 gap). */
+/** Bottom padding that keeps scrollable content clear of the floating bar (56 bar + 22 of the centre button above it + safe area + 12 gap). */
 export function useBarClearance(): number {
   return 90 + Math.max(16, useSafeAreaInsets().bottom);
 }
@@ -71,13 +71,14 @@ export function BottomBar({
     >
       <View style={[styles.shadow, { boxShadow: toBoxShadow(theme.shadowElevated) }]}>
         <View style={[styles.bar, { borderColor: hasGlass ? "transparent" : c.borderMed }]}>
+          {/* Only the background is clipped to the pill; the centre button sticks out above it (#265). */}
           {hasGlass ? (
-            <GlassView testID="bar-glass" colorScheme={isDark ? "dark" : "light"} style={[StyleSheet.absoluteFill, styles.glass]} />
+            <GlassView testID="bar-glass" colorScheme={isDark ? "dark" : "light"} style={[StyleSheet.absoluteFill, styles.background]} />
           ) : (
-            <>
+            <View style={[StyleSheet.absoluteFill, styles.background]}>
               <BlurView intensity={40} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
               <View style={[StyleSheet.absoluteFill, { backgroundColor: c.navBg }]} />
-            </>
+            </View>
           )}
           <View style={styles.side}>{BAR_TABS.slice(0, 2).map(renderTab)}</View>
           {workoutPill ?? (
@@ -89,7 +90,7 @@ export function BottomBar({
               style={({ pressed }) => [barStyles.item, barStyles.center, { transform: [{ scale: pressed ? 0.95 : 1 }] }]}
             >
               <View style={[styles.plus, { backgroundColor: c.btnBg }]}>
-                <Icon name="plusLines" size={20} color="#ffffff" />
+                <Icon name="plusLines" size={26} color="#ffffff" />
               </View>
               <BarLabel color={c.text}>Trenuj</BarLabel>
             </Pressable>
@@ -103,8 +104,8 @@ export function BottomBar({
 
 /** Shared with the running-workout pill, which takes the centre slot. */
 export const barStyles = StyleSheet.create({
-  item: { minWidth: 44, height: 52, alignItems: "center", justifyContent: "flex-end", gap: 4 },
-  center: { minWidth: 56, gap: 2 },
+  item: { minWidth: 44, height: 44, alignItems: "center", justifyContent: "center", gap: 2 },
+  center: { width: 56, height: 72, marginTop: -28, paddingBottom: 4, justifyContent: "flex-end" },
 });
 
 const styles = StyleSheet.create({
@@ -125,15 +126,14 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
     paddingHorizontal: 8,
-    paddingVertical: 6,
-    overflow: "hidden",
+    paddingVertical: 5,
   },
-  glass: { borderRadius: 999 },
+  background: { borderRadius: 999, overflow: "hidden" },
   side: { flex: 1, flexDirection: "row", justifyContent: "space-around" },
   plus: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     alignItems: "center",
     justifyContent: "center",
     boxShadow: [{ offsetX: 0, offsetY: 2, blurRadius: 10, color: "rgba(0,0,0,0.3)" }],

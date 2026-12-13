@@ -11,7 +11,7 @@ export function UndoToast({ message, onUndo }: UndoToastProps) {
       data-testid="undo-toast"
       className="fixed left-4 right-4 mx-auto max-w-xl z-50 flex items-center justify-between gap-4 rounded-xl px-4 py-3 shadow-lg"
       style={{
-        bottom: "calc(88px + env(safe-area-inset-bottom))",
+        bottom: "calc(98px + env(safe-area-inset-bottom))",
         background: "var(--gg-surface3)",
         border: "1px solid var(--gg-border-med)",
         color: "var(--gg-text)",
