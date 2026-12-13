@@ -19,14 +19,14 @@ function mix(top: string, under: string, opacity: number): string {
   return `rgb(${[0, 1, 2].map((i) => Math.round(at(top, i) * opacity + at(under, i) * (1 - opacity))).join(",")})`;
 }
 
-/** Front and back of the body with the trained parts tinted by their sets, and the sets per muscle group (#147, PWA MuscleMap). */
-export function MuscleMap({ load }: { load: MuscleLoad }) {
+/** Front and back of the body with the trained parts tinted by their sets (`full` sets: full tint), and the sets per muscle group (#147, PWA MuscleMap). */
+export function MuscleMap({ load, full }: { load: MuscleLoad; full?: number }) {
   const { theme } = useTheme();
   const c = theme.colors;
   if (load.groups.length === 0) return null;
   const gender = loadBodyGender();
   // Every part gets a colour: the drawing has its own dark grey for the parts left out (head, hands, feet).
-  const data = BODY_PARTS.map((slug) => ({ slug, color: mix(c.a1, c.surface3, loadOpacity(load.parts[slug] ?? 0)) }));
+  const data = BODY_PARTS.map((slug) => ({ slug, color: mix(c.a1, c.surface3, loadOpacity(load.parts[slug] ?? 0, full)) }));
   return (
     <View testID="muscle-map">
       <View style={styles.bodies} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

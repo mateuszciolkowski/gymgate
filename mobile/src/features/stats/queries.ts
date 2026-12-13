@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { listExercises, loadCompletedForStats } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { allExerciseStats, currentFirstSets, overview, progression, setSummaries } from "@/domain/stats";
+import { MUSCLE_PERIODS, recentMuscleLoad } from "@/domain/muscleLoad";
 import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
 import { loadWeeklyGoal } from "@/features/settings/progressionStore";
 import { bestE1RM, sessionSeries } from "@/domain/strengthMetrics";
@@ -12,9 +13,18 @@ export function useStats(active = true) {
   return useDbQuery(
     useCallback((db: Db) => {
       const rows = loadCompletedForStats(db);
-      const names = new Map(listExercises(db).map((e) => [e.id, e.name]));
+      const exercises = new Map(listExercises(db).map((e) => [e.id, e]));
+      const names = new Map([...exercises].map(([id, e]) => [id, e.name]));
+      const withExercises = rows.map((w) => ({
+        ...w,
+        items: w.items.flatMap((i) => {
+          const exercise = exercises.get(i.exerciseId);
+          return exercise ? [{ exercise, sets: i.sets }] : [];
+        }),
+      }));
+      const muscles = MUSCLE_PERIODS.map((p) => recentMuscleLoad(withExercises, new Date(), p.days));
       const weeklyGoal = loadWeeklyGoal();
-      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, weeklyGoal), weeks: weeklyHistory(rows, new Date()), weeklyGoal, stats: allExerciseStats(rows), current: currentFirstSets(rows), names };
+      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, weeklyGoal), weeks: weeklyHistory(rows, new Date()), weeklyGoal, stats: allExerciseStats(rows), current: currentFirstSets(rows), names, muscles };
     }, []),
     active,
   );

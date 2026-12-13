@@ -67,10 +67,26 @@ export function muscleLoad(items: readonly LoadItem[]): MuscleLoad {
   };
 }
 
-/** Opacity of the accent colour on a part: under 3 sets, under 6, and 6 or more in one workout. */
-export function loadOpacity(sets: number): number {
+/** Opacity of the accent colour on a part: under half of `full`, under `full`, and from `full` sets (6 in one workout). */
+export function loadOpacity(sets: number, full = 6): number {
   if (sets <= 0) return 0;
-  return sets < 3 ? 0.4 : sets < 6 ? 0.7 : 1;
+  return sets < full / 2 ? 0.4 : sets < full ? 0.7 : 1;
+}
+
+/** Periods of the map in the statistics (#239). `full`: sets that give the full tint, about 10 a week. */
+export const MUSCLE_PERIODS = [
+  { days: 7, label: "7 dni", full: 10 },
+  { days: 30, label: "30 dni", full: 40 },
+] as const;
+
+/** Load of the completed workouts from the last `days` days (#239). */
+export function recentMuscleLoad(
+  workouts: ReadonlyArray<{ status: string; workoutDate: string; items: readonly LoadItem[] }>,
+  now: Date,
+  days: number,
+): MuscleLoad {
+  const since = now.getTime() - days * 86_400_000;
+  return muscleLoad(workouts.filter((w) => w.status === "COMPLETED" && new Date(w.workoutDate).getTime() >= since).flatMap((w) => w.items));
 }
 
 /** Body drawing shown in the muscle map, picked in the training settings and kept on the device (#147). */

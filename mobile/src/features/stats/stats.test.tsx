@@ -58,6 +58,34 @@ function day(ctx: Ctx, date: string, ex: string, sets: Array<[number, number]>) 
   completeWorkout(ctx, w.id, 100);
 }
 
+describe("StatsScreen muscle map (#239)", () => {
+  const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+
+  it("shows the parts of the last 7 days, then of 30 days", async () => {
+    const { ctx } = world();
+    seedExercise(ctx.db, BENCH, "Wyciskanie");
+    day(ctx, ago(1), BENCH, [[60, 8], [60, 8]]);
+    day(ctx, ago(20), BENCH, [[60, 8]]);
+    await renderThemed(<StatsScreen />);
+    const card = screen.getByTestId("stats-muscles");
+    expect(within(card).getByText("Klatka piersiowa 2")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("stats-muscles-30"));
+    expect(within(card).getByText("Klatka piersiowa 3")).toBeOnTheScreen();
+  });
+
+  it("says when the last 7 days are empty, and is hidden after 30", async () => {
+    const { ctx } = world();
+    seedExercise(ctx.db, BENCH, "Wyciskanie");
+    day(ctx, ago(40), BENCH, [[60, 8]]);
+    const { unmount } = await renderThemed(<StatsScreen />);
+    expect(screen.queryByTestId("stats-muscles")).toBeNull();
+    await unmount();
+    day(ctx, ago(20), BENCH, [[60, 8]]);
+    await renderThemed(<StatsScreen />);
+    expect(screen.getByText("Brak treningów w ostatnich 7 dniach.")).toBeOnTheScreen();
+  });
+});
+
 describe("StatsScreen streak tile", () => {
   afterEach(() => jest.useRealTimers());
   // Wednesday 2026-05-13 12:00 UTC.

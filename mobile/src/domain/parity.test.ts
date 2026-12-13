@@ -21,7 +21,7 @@ import { computePreviousSets } from "./previousSets";
 import { exerciseHistory, parseProgressionSettings, progressionAdvice, suggestedSet } from "./progression";
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
-import { loadOpacity, muscleLoad, parseBodyGender } from "./muscleLoad";
+import { loadOpacity, muscleLoad, parseBodyGender, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
@@ -113,6 +113,8 @@ describe("shared parity fixtures", () => {
     const f = fixture("muscleLoad");
     for (const c of f.cases) expect([c.name, muscleLoad(c.items)]).toEqual([c.name, c.expected]);
     for (const [sets, expected] of f.opacity) expect([sets, loadOpacity(sets)]).toEqual([sets, expected]);
+    for (const [sets, full, expected] of f.opacityFull) expect([sets, full, loadOpacity(sets, full)]).toEqual([sets, full, expected]);
+    for (const [days, chest] of f.recent.chest) expect([days, recentMuscleLoad(f.recent.workouts, new Date(f.recent.now), days).parts]).toEqual([days, { chest }]);
     for (const [raw, expected] of f.bodyGender) expect([raw, parseBodyGender(raw)]).toEqual([raw, expected]);
   });
 
