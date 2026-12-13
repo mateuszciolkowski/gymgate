@@ -1,0 +1,63 @@
+import { desc, eq, isNotNull } from "drizzle-orm";
+import { ValidationError } from "../../domain/validation";
+import { gyms, profile, workouts } from "../schema";
+import { act, type Ctx, type Db } from "../types";
+import { emit } from "./common";
+import { getProfile } from "./profile";
+
+export type Gym = typeof gyms.$inferSelect;
+
+export function listGyms(db: Db): Gym[] {
+  return db.select().from(gyms).all();
+}
+
+export function getGym(db: Db, id: string): Gym | null {
+  return db.select().from(gyms).where(eq(gyms.id, id)).get() ?? null;
+}
+
+export function getDefaultGym(db: Db): Gym | null {
+  const id = getProfile(db)?.defaultGymId;
+  return id ? getGym(db, id) : null;
+}
+
+/** Gyms of the latest workouts, newest first, for the empty search. */
+export function recentGymIds(db: Db): string[] {
+  const rows = db.select({ id: workouts.gymId }).from(workouts).where(isNotNull(workouts.gymId)).orderBy(desc(workouts.workoutDate)).all();
+  return [...new Set(rows.map((r) => r.id as string))].slice(0, 5);
+}
+
+export interface CreateGymInput {
+  name: string;
+  street?: string;
+  city?: string;
+  /** Admin only: visible to everyone. */
+  isGlobal?: boolean;
+}
+
+export function createGym(ctx: Ctx, input: CreateGymInput): Gym {
+  const name = input.name.trim();
+  if (!name) throw new ValidationError("Podaj nazwę siłowni");
+  if (input.isGlobal && !getProfile(ctx.db)?.isAdmin) throw new ValidationError("Brak uprawnień do dodawania siłowni dla wszystkich");
+  return act(ctx, (tx, at) => {
+    const street = input.street?.trim() || null;
+    const city = input.city?.trim() || null;
+    const row: Gym = { id: ctx.newId(), name, street, city, latitude: null, longitude: null, creatorUserId: input.isGlobal ? null : ctx.userId, createdAt: at, updatedAt: at };
+    tx.insert(gyms).values(row).run();
+    emit(ctx, tx, at, "gym.create", "gym", row.id, { id: row.id, name, ...(street && { street }), ...(city && { city }), ...(input.isGlobal && { isGlobal: true }) });
+    return row;
+  });
+}
+
+export function setDefaultGym(ctx: Ctx, gymId: string | null): void {
+  act(ctx, (tx, at) => {
+    tx.update(profile).set({ defaultGymId: gymId }).where(eq(profile.id, ctx.userId)).run();
+    emit(ctx, tx, at, "profile.setDefaultGym", "profile", ctx.userId, { id: ctx.userId, gymId });
+  });
+}
+
+/** Removes a gym like the server does: workouts keep `gymName` and lose the link. */
+export function deleteGymRows(tx: Db, id: string): void {
+  tx.update(workouts).set({ gymId: null }).where(eq(workouts.gymId, id)).run();
+  tx.update(profile).set({ defaultGymId: null }).where(eq(profile.defaultGymId, id)).run();
+  tx.delete(gyms).where(eq(gyms.id, id)).run();
+}

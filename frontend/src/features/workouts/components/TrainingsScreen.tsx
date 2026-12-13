@@ -113,6 +113,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
   const handleFormSubmit = async (data: {
     workoutName?: string;
     gymName?: string;
+    gymId?: string | null;
     workoutDate: string;
     workoutPlanId?: string;
   }) => {

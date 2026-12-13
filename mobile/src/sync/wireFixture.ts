@@ -28,6 +28,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     workoutDate: iso,
     workoutName: z.string().nullish(),
     gymName: z.string().nullish(),
+    gymId: id.nullish(),
     workoutPlanId: id.nullish(),
     startedAt: iso,
   }),
@@ -36,6 +37,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     workoutDate: iso.optional(),
     workoutName: z.string().nullable().optional(),
     gymName: z.string().nullable().optional(),
+    gymId: id.nullish(),
     workoutNotes: z.string().nullable().optional(),
     durationSeconds: z.number().int().nonnegative().optional(),
   }),
@@ -84,4 +86,12 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("plan.duplicate", { id, sourceId: id, name: z.string().min(3).max(100) }),
   op("plan.favorite", { id }),
   op("plan.unfavorite", { id }),
+  op("gym.create", {
+    id,
+    name: z.string().trim().min(1).max(200),
+    street: z.string().trim().max(200).nullish(),
+    city: z.string().trim().max(100).nullish(),
+    isGlobal: z.boolean().optional(),
+  }),
+  op("profile.setDefaultGym", { id, gymId: id.nullable() }),
 ]);

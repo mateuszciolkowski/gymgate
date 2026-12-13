@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 // Timestamps are ISO-8601 UTC strings with milliseconds (what the server sends), so text order == time order.
 // No foreign keys on purpose: cascades are done by repositories (PLAN 4.3) and pull may apply rows in any order.
@@ -13,6 +13,8 @@ export const workouts = sqliteTable(
     status: text("status", { enum: ["DRAFT", "COMPLETED"] }).notNull(),
     workoutName: text("workout_name"),
     gymName: text("gym_name"),
+    /** Linked gym (ADR 018); null for none and for typed names. */
+    gymId: text("gym_id"),
     location: text("location"),
     workoutNotes: text("workout_notes"),
     durationSeconds: integer("duration_seconds"),
@@ -106,6 +108,19 @@ export const pendingNotes = sqliteTable(
   (t) => [uniqueIndex("pending_notes_exercise_uq").on(t.exerciseId)],
 );
 
+/** Gyms the user can see: everyone's (creator null) and own (ADR 018). */
+export const gyms = sqliteTable("gyms", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  street: text("street"),
+  city: text("city"),
+  latitude: real("latitude"),
+  longitude: real("longitude"),
+  creatorUserId: text("creator_user_id"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
 /** One row: the signed-in user (id = user id). */
 export const profile = sqliteTable("profile", {
   id: text("id").primaryKey(),
@@ -115,6 +130,8 @@ export const profile = sqliteTable("profile", {
   phone: text("phone"),
   isAdmin: integer("is_admin", { mode: "boolean" }).notNull().default(false),
   activeWorkoutId: text("active_workout_id"),
+  /** Gym a new workout gets by itself (#249). */
+  defaultGymId: text("default_gym_id"),
 });
 
 // ---- sync tables (PLAN 4.2) ----
@@ -127,7 +144,7 @@ export const outbox = sqliteTable(
     type: text("type").notNull(),
     /** Full flat wire operation `{ opId, type, at, ...fields }` as JSON. */
     payload: text("payload").notNull(),
-    entity: text("entity", { enum: ["workout", "item", "set", "exercise", "plan"] }).notNull(),
+    entity: text("entity", { enum: ["workout", "item", "set", "exercise", "plan", "gym", "profile"] }).notNull(),
     entityId: text("entity_id").notNull(),
     createdAt: text("created_at").notNull(),
     attempts: integer("attempts").notNull().default(0),

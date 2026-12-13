@@ -4,8 +4,10 @@ import { useState, type ReactNode } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createWorkout } from "@/db/repositories";
-import { useAction, useDb } from "@/providers";
+import { createWorkout, getDefaultGym } from "@/db/repositories";
+import { GymField } from "@/features/gyms/GymField";
+import type { GymChoice } from "@/features/gyms/GymPicker";
+import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { Button, Icon, showToast, TextField } from "@/ui";
 import { nextWorkoutName, workoutDateIso } from "./newWorkout";
@@ -24,7 +26,9 @@ export function NewWorkoutSheet() {
   const plans = usePlansForNewWorkout(userId);
   const today = new Date();
   const [name, setName] = useState("");
-  const [gym, setGym] = useState("");
+  const defaultGym = useDbQuery(getDefaultGym);
+  const [pickedGym, setPickedGym] = useState<GymChoice | null>(null);
+  const gym = pickedGym ?? { gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" };
   const [day, setDay] = useState(new Date(today.getFullYear(), today.getMonth(), today.getDate()));
   const [dateOpen, setDateOpen] = useState(false);
   const [planId, setPlanId] = useState("");
@@ -56,7 +60,8 @@ export function NewWorkoutSheet() {
         createWorkout(ctx, {
           workoutDate: workoutDateIso(day),
           workoutName: name.trim() || undefined,
-          gymName: gym.trim() || undefined,
+          gymName: gym.gymName || undefined,
+          gymId: gym.gymId,
           workoutPlanId: planId || undefined,
         }),
       );
@@ -87,8 +92,8 @@ export function NewWorkoutSheet() {
             <Field label="Nazwa treningu" optional>
               <TextField testID="workout-name" value={name} onChangeText={setName} placeholder="np. Klatka + Triceps" />
             </Field>
-            <Field label="Siłownia / Lokalizacja" optional>
-              <TextField testID="workout-gym" value={gym} onChangeText={setGym} placeholder="np. CityFit, Zdrofit" />
+            <Field label="Siłownia" optional>
+              <GymField testID="workout-gym" value={gym} onChange={setPickedGym} />
             </Field>
             <Field label="Data treningu">
               <Pressable accessibilityRole="button" testID="workout-date" onPress={openDate} style={[input, styles.picker]}>

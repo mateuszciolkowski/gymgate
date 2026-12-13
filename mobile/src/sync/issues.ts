@@ -75,17 +75,18 @@ export function retryIssue(ctx: Ctx, issueId: number, patch: Record<string, unkn
 export interface IssueGroup {
   /** `parentDeleted`: the record was deleted elsewhere (not_found, nothing on the server); several ops collapse into one notice. */
   kind: "parentDeleted" | "single";
-  /** workout (also items and sets), exercise or plan. */
-  subject: "workout" | "exercise" | "plan";
+  /** workout (also items and sets), exercise, plan or gym (also the default gym). */
+  subject: "workout" | "exercise" | "plan" | "gym";
   issues: SyncIssue[];
   message: string;
 }
 
-const SUBJECT: Record<string, IssueGroup["subject"]> = { workout: "workout", item: "workout", set: "workout", exercise: "exercise", plan: "plan" };
+const SUBJECT: Record<string, IssueGroup["subject"]> = { workout: "workout", item: "workout", set: "workout", exercise: "exercise", plan: "plan", gym: "gym", profile: "gym" };
 const DELETED_TEXT: Record<IssueGroup["subject"], string> = {
   workout: "Trening został usunięty na innym urządzeniu",
   exercise: "Ćwiczenie zostało usunięte na innym urządzeniu",
   plan: "Plan został usunięty na innym urządzeniu",
+  gym: "Siłownia została usunięta na innym urządzeniu",
 };
 
 /** PLAN 5.5: rejected ops of a record deleted elsewhere become one message, e.g. "...; 3 niewysłane zmiany pominięto". */
@@ -111,7 +112,7 @@ const ACTION = (type: string): string => {
   if (verb === "delete") return "Usunięcie";
   return "Zapisanie";
 };
-const OBJECT: Record<string, string> = { workout: "treningu", item: "ćwiczenia w treningu", set: "serii", exercise: "ćwiczenia", plan: "planu" };
+const OBJECT: Record<string, string> = { workout: "treningu", item: "ćwiczenia w treningu", set: "serii", exercise: "ćwiczenia", plan: "planu", gym: "siłowni", profile: "siłowni domyślnej" };
 
 /** "{akcja} {obiekt}" line of the rejected-changes banner (PWA SyncFailureBanner wording), e.g. "Aktualizacja planu". */
 export const describeIssue = (issue: Pick<SyncIssue, "type" | "entity">): string => `${ACTION(issue.type)} ${OBJECT[issue.entity] ?? "treningu"}`;

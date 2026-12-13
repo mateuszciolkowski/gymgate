@@ -2,7 +2,10 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTheme } from "@/theme";
-import { Icon, ScreenContainer, ScreenHeader, Switch } from "@/ui";
+import { getDefaultGym, setDefaultGym } from "@/db/repositories";
+import { GymPicker } from "@/features/gyms/GymPicker";
+import { useAction, useDbQuery } from "@/providers";
+import { Icon, Modal, ScreenContainer, ScreenHeader, Switch } from "@/ui";
 import { workoutsWord } from "@/domain/formatters";
 import { MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
 import { WEIGHT_STEPS } from "@/domain/setStep";
@@ -12,7 +15,7 @@ import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { ChoiceModal } from "./ChoiceModal";
 import { Row } from "./SettingsRow";
 
-/** Settings → Trening (PWA TrainingSettingsScreen): training preferences kept on this device. */
+/** Settings → Trening (PWA TrainingSettingsScreen): training preferences kept on this device and the default gym of the account. */
 export function TrainingSettingsScreen() {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -21,7 +24,9 @@ export function TrainingSettingsScreen() {
   const [progressionOpen, setProgressionOpen] = useState(false);
   const [weeklyGoal, setWeeklyGoal] = useState(loadWeeklyGoal);
   const [weightStep, setWeightStep] = useState(loadWeightStep);
-  const [choice, setChoice] = useState<"goal" | "step" | null>(null);
+  const [choice, setChoice] = useState<"goal" | "step" | "gym" | null>(null);
+  const act = useAction();
+  const defaultGym = useDbQuery(getDefaultGym);
   const setSuggestionsEnabled = (enabled: boolean) => {
     const next = { ...progression, enabled };
     saveProgressionSettings(next);
@@ -45,6 +50,7 @@ export function TrainingSettingsScreen() {
         ) : null}
         <Row testID="settings-weekly-goal" icon={<Icon name="statFlame" color={c.textSub} />} label="Cel tygodniowy" desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`} onPress={() => setChoice("goal")} />
         <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
+        <Row testID="settings-default-gym" icon={<Icon name="dumbbell" color={c.textSub} />} label="Siłownia domyślna" desc={defaultGym?.name ?? "Brak"} onPress={() => setChoice("gym")} />
       </View>
 
       {progressionOpen ? (
@@ -73,6 +79,17 @@ export function TrainingSettingsScreen() {
             setChoice(null);
           }}
         />
+      ) : null}
+      {choice === "gym" ? (
+        <Modal isOpen onClose={() => setChoice(null)} title="Siłownia domyślna" subtitle="Nowy trening dostaje ją sam">
+          <GymPicker
+            value={{ gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" }}
+            onPick={(gym) => {
+              act((ctx) => setDefaultGym(ctx, gym.gymId));
+              setChoice(null);
+            }}
+          />
+        </Modal>
       ) : null}
       {choice === "step" ? (
         <ChoiceModal

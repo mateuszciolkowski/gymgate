@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { apiRequest, OfflineError } from "./account";
+import { addGym, recentGymIds, refreshGyms } from "./gyms";
+import { localStore } from "./localStore";
+import { syncManager } from "./syncManager";
+
+vi.mock("./account", async (load) => ({ ...(await load<typeof import("./account")>()), apiRequest: vi.fn() }));
+
+const request = vi.mocked(apiRequest);
+
+describe("gyms", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    request.mockReset();
+    vi.spyOn(localStore, "put").mockResolvedValue();
+    vi.spyOn(localStore, "replaceAll").mockResolvedValue();
+    vi.spyOn(syncManager, "queueOperation").mockResolvedValue(undefined as never);
+  });
+
+  it("adds a gym offline: usable at once, queued under the same id", async () => {
+    request.mockRejectedValue(new OfflineError());
+    const gym = await addGym({ name: "Garaż" });
+    expect(localStore.put).toHaveBeenCalledWith("gyms", gym);
+    expect(syncManager.queueOperation).toHaveBeenCalledWith(expect.objectContaining({ entity: "gym", method: "POST", data: { id: gym.id, name: "Garaż" } }));
+  });
+
+  it("keeps nothing when the server refuses the gym", async () => {
+    request.mockRejectedValue(new Error("Brak uprawnień"));
+    await expect(addGym({ name: "X", isGlobal: true })).rejects.toThrow("Brak uprawnień");
+    expect(localStore.put).not.toHaveBeenCalled();
+    expect(syncManager.queueOperation).not.toHaveBeenCalled();
+  });
+
+  it("a refresh keeps gyms still waiting in the queue, once", async () => {
+    request.mockResolvedValue([{ id: "a", name: "A" }]);
+    const op = (data: object, entity: string) => ({ entity, data }) as never;
+    vi.spyOn(localStore, "getPendingSyncOperations").mockResolvedValue([op({ id: "a", name: "A" }, "gym"), op({ id: "b", name: "B" }, "gym"), op({ id: "c" }, "set")]);
+    await refreshGyms();
+    expect(localStore.replaceAll).toHaveBeenCalledWith("gyms", [{ id: "a", name: "A" }, { id: "b", name: "B" }]);
+  });
+
+  it("recent gyms: newest workout first, each once", () => {
+    expect(
+      recentGymIds([
+        { gymId: "a", workoutDate: "2026-12-01" },
+        { gymId: "b", workoutDate: "2026-12-03" },
+        { gymId: null, workoutDate: "2026-12-04" },
+        { gymId: "a", workoutDate: "2026-12-02" },
+      ]),
+    ).toEqual(["b", "a"]);
+  });
+});

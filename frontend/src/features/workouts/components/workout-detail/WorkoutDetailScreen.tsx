@@ -169,6 +169,7 @@ export function WorkoutDetailScreen({
   const handleSaveWorkoutEditModal = async (data: {
     workoutName?: string;
     gymName?: string;
+    gymId?: string | null;
     workoutDate: string;
     durationSeconds?: number;
   }) => {

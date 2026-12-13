@@ -1,0 +1,74 @@
+import { useEffect, useState } from "react";
+import { API_BASE } from "@/config/api";
+import { apiRequest, OfflineError } from "./account";
+import type { GymLike } from "./gymSearch";
+import { localStore } from "./localStore";
+import { syncManager } from "./syncManager";
+
+/** Gyms of the account (#249, ADR 018): visible to everyone, or private to the user. Kept in IndexedDB for offline use. */
+export interface Gym extends GymLike {
+  creatorUserId?: string | null;
+}
+
+/** The gym of a workout; `gymId` is null for none and for names typed before gyms existed. */
+export interface GymChoice {
+  gymId: string | null;
+  gymName: string;
+}
+
+const URL = `${API_BASE}/api/gyms`;
+const changed = new EventTarget();
+
+/** Replaces the local list with the server's, keeping gyms added offline that are still in the queue. */
+export async function refreshGyms(): Promise<void> {
+  if (!navigator.onLine) return;
+  try {
+    const server = await apiRequest<Gym[]>(URL, "GET");
+    const known = new Set(server.map((g) => g.id));
+    const waiting = (await localStore.getPendingSyncOperations()).filter((op) => op.entity === "gym").map((op) => op.data as Gym);
+    await localStore.replaceAll("gyms", [...server, ...waiting.filter((g) => !known.has(g.id))]);
+    changed.dispatchEvent(new Event("change"));
+  } catch (error) {
+    console.error("[Gyms] Failed to refresh:", error);
+  }
+}
+
+/** Adds a gym; the id is made here, so a retry never creates a second one and it can be used at once offline. */
+export async function addGym(input: { name: string; street?: string; city?: string; isGlobal?: boolean }): Promise<Gym> {
+  const data = { id: crypto.randomUUID(), ...input };
+  let gym: Gym = data;
+  try {
+    gym = await apiRequest<Gym>(URL, "POST", data);
+  } catch (error) {
+    if (!(error instanceof OfflineError)) throw error;
+    await syncManager.queueOperation({ type: "create", entity: "gym", endpoint: "/api/gyms", method: "POST", data });
+  }
+  await localStore.put("gyms", gym);
+  changed.dispatchEvent(new Event("change"));
+  return gym;
+}
+
+export function useGyms(): Gym[] {
+  const [gyms, setGyms] = useState<Gym[]>([]);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      void localStore
+        .getAll<Gym>("gyms")
+        .then((rows) => alive && setGyms(rows))
+        .catch((error) => console.error("[Gyms] Failed to load:", error));
+    load();
+    changed.addEventListener("change", load);
+    return () => {
+      alive = false;
+      changed.removeEventListener("change", load);
+    };
+  }, []);
+  return gyms;
+}
+
+/** Gyms of the latest workouts, newest first, for the empty search. */
+export function recentGymIds(workouts: ReadonlyArray<{ gymId?: string | null; workoutDate: string }>): string[] {
+  const sorted = [...workouts].sort((a, b) => b.workoutDate.localeCompare(a.workoutDate));
+  return [...new Set(sorted.flatMap((w) => w.gymId ?? []))].slice(0, 5);
+}

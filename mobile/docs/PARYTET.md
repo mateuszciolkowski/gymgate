@@ -451,3 +451,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AQ. Plus na środku dolnego paska i podpisy (#248)
 
 - [~] AQ1 Dolny pasek: Treningi, Ćwiczenia, plus „Trenuj” na środku, Plany, Statystyki, z podpisami 12 px; w trakcie treningu na środku czas i „Wróć” — testy `BottomNavigation` (PWA) i `BottomBar` (apka), touchTargets, pomiar PWA w Chrome przy 320/375/390/430 px; w apce na urządzeniu niesprawdzone
+
+## AR. Siłownie: wybór, dodawanie, siłownia domyślna (#249, ADR 018)
+
+- [~] AR1 Pole „Siłownia” w nowym treningu i w edycji: wyszukiwarka po nazwie, ulicy i mieście (bez polskich znaków też), pusta pokazuje „Bez siłowni”, domyślną i ostatnio używane; „Dodaj siłownię” (admin: „Widoczna dla wszystkich”); „© OpenStreetMap”; działa offline — fixture `gymSearch.json`, testy pola w obu klientach, scenariusz `sync.protocol.ts`, PWA przeklikane w Chrome (także offline); w apce na urządzeniu niesprawdzone
+- [~] AR2 Siłownia domyślna w Ustawienia → Trening, wspólna dla konta; dostaje ją każdy nowy trening — testy w obu klientach, scenariusz `sync.protocol.ts`; różnica: w PWA zmiana wymaga sieci (jak reszta konta), w apce działa offline (`profile.setDefaultGym`)
+- [~] AR3 Po aktualizacji apka pobiera raz pełną kopię (migracja lokalna czyści kursor), niewysłane zmiany zostają — test migracji, scenariusz `sync.protocol.ts`

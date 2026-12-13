@@ -18,6 +18,8 @@ interface User {
   lastName: string;
   phone?: string | null;
   isAdmin: boolean;
+  /** Gym a new workout gets by itself (#249). */
+  defaultGymId?: string | null;
 }
 
 interface AuthContextType {
