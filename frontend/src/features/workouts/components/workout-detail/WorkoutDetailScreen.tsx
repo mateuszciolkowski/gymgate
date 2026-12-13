@@ -19,6 +19,7 @@ import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/ut
 import { useWorkoutTimer } from "./useWorkoutTimer";
 import { useWorkoutPlan } from "./useWorkoutPlan";
 import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
+import { ConfirmModal } from "@/components/ui";
 import { UndoToast } from "./UndoToast";
 import { prepareCompletion, withoutPendingSet } from "./useUndoableSetDelete";
 import { EmptyExercisesModal } from "./EmptyExercisesModal";
@@ -43,6 +44,7 @@ export function WorkoutDetailScreen({
   const [isEditMode, setIsEditMode] = useState(false);
   const [isWorkoutNotesModalOpen, setIsWorkoutNotesModalOpen] = useState(false);
   const [isPlanChecklistOpen, setIsPlanChecklistOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [summary, setSummary] = useState<WorkoutSummary | null>(null);
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [emptyExercises, setEmptyExercises] = useState<{ id: string; name: string }[] | null>(null);
@@ -78,7 +80,6 @@ export function WorkoutDetailScreen({
     handleDeleteSet,
     handleUpdateSet,
     handleDeleteExercise,
-    handleSwipeDeleteExercise,
   } = useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise });
 
   const handleAddExercise = useCallback(
@@ -204,17 +205,17 @@ export function WorkoutDetailScreen({
   };
 
   const handleDeleteWorkout = async () => {
-    if (confirm("Czy na pewno chcesz usunąć ten trening? Tej operacji nie można cofnąć.")) {
-      try {
-        await deleteWorkout(workoutId);
+    setConfirmDelete(false);
+    undoDeleteSet(); // a delete still waiting for "Cofnij" goes with the workout
+    try {
+      await deleteWorkout(workoutId);
+      onBack();
+    } catch (error) {
+      if (error instanceof WorkoutNotFoundError) {
         onBack();
-      } catch (error) {
-        if (error instanceof WorkoutNotFoundError) {
-          onBack();
-          return;
-        }
-        showToast("Nie udało się usunąć treningu");
+        return;
       }
+      showToast("Nie udało się usunąć treningu");
     }
   };
 
@@ -278,7 +279,7 @@ export function WorkoutDetailScreen({
           onBack={onBack}
           onOpenDetails={() => setIsWorkoutEditModalOpen(true)}
           onToggleEditMode={() => setIsEditMode((v) => !v)}
-          onDelete={handleDeleteWorkout}
+          onDelete={() => setConfirmDelete(true)}
         />
 
         {/* Workout header card */}
@@ -316,7 +317,6 @@ export function WorkoutDetailScreen({
           onDeleteSet={handleDeleteSet}
           onAddSet={handleAddSet}
           onDeleteExercise={handleDeleteExercise}
-          onSwipeDeleteExercise={handleSwipeDeleteExercise}
           onUpdateExerciseNotes={updateExerciseNotes}
         />
         {isCompleted && (
@@ -329,6 +329,13 @@ export function WorkoutDetailScreen({
         <WorkoutActionBar isCompleted={false} isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
       )}
 
+      <ConfirmModal
+        title="Usunąć trening?"
+        message={confirmDelete ? "Zniknie razem z ćwiczeniami i seriami. Tej operacji nie można cofnąć." : null}
+        confirmLabel="Usuń"
+        onConfirm={() => void handleDeleteWorkout()}
+        onClose={() => setConfirmDelete(false)}
+      />
       {pendingSetDelete && <UndoToast message={pendingSetDelete.setId === null ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undoDeleteSet} />}
 
       {isExerciseModalOpen && (

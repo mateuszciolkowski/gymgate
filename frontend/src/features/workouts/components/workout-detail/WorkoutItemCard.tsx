@@ -33,9 +33,8 @@ interface WorkoutItemCardProps {
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
   onDeleteSet: (itemId: string, setId: string) => void;
   onAddSet: (itemId: string, data: { weight: number; repetitions: number; setNumber: number }) => void;
+  /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
   onDeleteExercise: (itemId: string) => void;
-  /** Swipe right on the card (ADR 014): removes the exercise with "Cofnij"; the bin button still asks first. */
-  onSwipeDeleteExercise?: (itemId: string) => void;
   onUpdateExerciseNotes: (itemId: string, notes: string) => Promise<void>;
 }
 
@@ -56,7 +55,6 @@ export const WorkoutItemCard = memo(
     onDeleteSet,
     onAddSet,
     onDeleteExercise,
-    onSwipeDeleteExercise,
     onUpdateExerciseNotes,
   }: WorkoutItemCardProps) {
     const [isEditingNotes, setIsEditingNotes] = useState(false);
@@ -403,7 +401,7 @@ export const WorkoutItemCard = memo(
       </div>
     );
     // A collapsed card swipes as a whole; an expanded one only lets its sets swipe (the wrapper stays, so the card keeps its state).
-    return canEdit && onSwipeDeleteExercise ? <SwipeToDelete disabled={isExpanded} onDelete={() => onSwipeDeleteExercise(item.id)}>{card}</SwipeToDelete> : card;
+    return canEdit ? <SwipeToDelete disabled={isExpanded} onDelete={() => onDeleteExercise(item.id)}>{card}</SwipeToDelete> : card;
   },
   (prevProps, nextProps) => {
     if (prevProps === nextProps) return true;

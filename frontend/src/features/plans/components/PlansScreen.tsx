@@ -5,6 +5,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
 import { MUSCLE_GROUPS } from "@/constants/muscleGroups";
 import { Button, IconButton } from "@/components/ui";
+import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
+import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
 
 type PlanTab = "favorites" | "mine" | "builtin" | "community";
@@ -32,25 +34,16 @@ interface PlanCardProps {
   canEdit: boolean;
   onEdit?: () => void;
   onStart: () => void | Promise<void>;
+  onDelete: () => void;
   onDuplicate: () => void;
   onFavoriteToggle: () => void;
 }
 
-const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStart, onDuplicate, onFavoriteToggle }: PlanCardProps) {
+const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStart, onDelete, onDuplicate, onFavoriteToggle }: PlanCardProps) {
   const muscles = getPlanMuscles(plan);
   const [duplicating, setDuplicating] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [starting, setStarting] = useState(false);
-  const { deletePlan } = useData();
-
-  const handleDelete = async () => {
-    if (!window.confirm(`Usunąć plan "${plan.name}"?`)) return;
-    try {
-      await deletePlan(plan.id);
-    } catch {
-      showToast("Nie udało się usunąć planu");
-    }
-  };
 
   const handleDuplicate = async () => {
     setDuplicating(true);
@@ -204,7 +197,7 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
         </IconButton>
 
         {canEdit && (
-          <IconButton label="Usuń plan" size={38} onClick={handleDelete} style={{ color: "var(--gg-error)" }}>
+          <IconButton label="Usuń plan" size={38} onClick={onDelete} style={{ color: "var(--gg-error)" }}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="3 6 5 6 21 6"/>
               <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
@@ -219,12 +212,18 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
 });
 
 export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onStartWorkout }: PlansScreenProps) {
-  const { plans, duplicatePlan, favoritePlan, unfavoritePlan } = useData();
+  const { plans: allPlans, deletePlan, duplicatePlan, favoritePlan, unfavoritePlan } = useData();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<PlanTab>("favorites");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("az");
   const [showFilters, setShowFilters] = useState(false);
+
+  // The plan disappears at once and is deleted when "Cofnij" goes away (ADR 023), like a set in a workout.
+  const { pending, request, undo } = useUndoableSetDelete((planId) => {
+    deletePlan(planId).catch(() => showToast("Nie udało się usunąć planu"));
+  });
+  const plans = allPlans.filter((p) => p.id !== pending?.itemId);
 
   const userId = user?.id ?? "";
 
@@ -254,6 +253,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
     .sort(sortFn);
 
   return (
+    <>
     <div className="px-5 pt-5 screen-enter">
       {/* Header */}
       <div className="mb-5">
@@ -400,6 +400,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                 canEdit={canEdit}
                 onEdit={canEdit ? () => onEditPlan(plan) : undefined}
                 onStart={() => onStartWorkout(plan)}
+                onDelete={() => request(plan.id, null)}
                 onDuplicate={async () => {
                   try {
                     await duplicatePlan(plan.id);
@@ -426,5 +427,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
       <div className="h-6" />
     </div>
+    {pending && <UndoToast message="Usunięto plan" onUndo={undo} />}
+    </>
   );
 });

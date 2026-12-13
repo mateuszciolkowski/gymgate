@@ -53,7 +53,7 @@ does the same things in the PWA and in the app.
    can open the version list (newest first) and see what changed between versions.
 5. **Favourites.** Any plan the user can see, a built-in one too, can be starred; the star is
    the user's own and can be removed at any time.
-6. **Deleting.** The author deletes the plan. Workouts done with it stay; they only lose the
+6. **Deleting.** The author deletes the plan; it goes at once and "Cofnij" brings it back for 5 s (ADR 023). Workouts done with it stay; they only lose the
    link to the plan.
 7. **Starting a workout.** Every plan card has a primary „Rozpocznij trening” button above the
    other actions: one tap creates a draft workout with the plan and its short name (date = now,
@@ -231,7 +231,7 @@ robi to samo w PWA i w aplikacji.
    wersjami.
 5. **Ulubione.** Każdy plan, który użytkownik widzi, także wbudowany, można oznaczyć gwiazdką;
    gwiazdka należy do użytkownika i w każdej chwili można ją zdjąć.
-6. **Usunięcie.** Autor usuwa plan. Treningi zrobione z nim zostają; tracą tylko powiązanie z
+6. **Usunięcie.** Autor usuwa plan; znika od razu, a „Cofnij” przywraca go przez 5 s (ADR 023). Treningi zrobione z nim zostają; tracą tylko powiązanie z
    planem.
 7. **Rozpoczęcie treningu.** Każda karta planu ma główny przycisk „Rozpocznij trening” nad
    pozostałymi akcjami: jedno dotknięcie tworzy szkic treningu z planem i jego nazwą skróconą

@@ -22,7 +22,7 @@ import { computeWorkoutElapsed } from "@/domain/workoutTimer";
 import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/domain/workoutSummary";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
-import { confirmAlert, guardWrite, LoadingBlock, showToast, successHaptic, tapHaptic, useBarClearance, WorkoutMuscleMap } from "@/ui";
+import { ConfirmModal, guardWrite, LoadingBlock, showToast, successHaptic, tapHaptic, useBarClearance, WorkoutMuscleMap } from "@/ui";
 import { useWorkoutScreen } from "./queries";
 import { NUM_PAD_HEIGHT, useNumPad } from "./NumPad";
 import { PlanBanner } from "./PlanBanner";
@@ -49,7 +49,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const act = useAction();
   const { db } = useDb();
   const { workout, plan, previous, history, stats } = useWorkoutScreen(id);
-  // Set delete (button or swipe) and exercise swipe are deferred for the undo window; the row is hidden meanwhile.
+  // Deleting a set or an exercise (button or swipe) is deferred for the undo window; the row is hidden meanwhile.
   const {
     pending: pendingDelete,
     request: requestDelete,
@@ -64,6 +64,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const [notesOpen, setNotesOpen] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [summary, setSummary] = useState<WorkoutSummary | null>(null);
   const [emptyExercises, setEmptyExercises] = useState<{ id: string; name: string }[] | null>(null);
   const known = useRef<Set<string> | null>(null);
@@ -120,14 +121,9 @@ export function WorkoutScreen({ id }: { id: string }) {
   const planTotal = plan?.items.length ?? 0;
   const planDone = planTotal - remainingFromPlan(plan, added, skipped);
 
-  const remove = async () => {
-    if (
-      !(await confirmAlert(
-        "Czy na pewno chcesz usunąć ten trening? Tej operacji nie można cofnąć.",
-        "Usuń",
-      ))
-    )
-      return;
+  const remove = () => {
+    setConfirmDelete(false);
+    undoDeleteSet(); // a delete still waiting for "Cofnij" goes with the workout
     try {
       leaving.current = true;
       act((ctx) => deleteWorkout(ctx, id));
@@ -210,7 +206,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onBack={goBack}
         onOpenDetails={() => setDetailsOpen(true)}
         onToggleEditMode={() => setEditMode((v) => !v)}
-        onDelete={() => void remove()}
+        onDelete={() => setConfirmDelete(true)}
       />
 
       {isCompleted ? (
@@ -269,8 +265,7 @@ export function WorkoutScreen({ id }: { id: string }) {
           })
         }
         onDeleteSet={(setId) => requestDelete({ id: setId })}
-        onSwipeDeleteItem={(itemId) => requestDelete({ id: itemId, item: true })}
-        onDeleteItem={(itemId) => guardWrite(() => act((ctx) => deleteItem(ctx, itemId)))}
+        onDeleteItem={(itemId) => requestDelete({ id: itemId, item: true })}
         onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
       />
       {isCompleted ? (
@@ -288,6 +283,13 @@ export function WorkoutScreen({ id }: { id: string }) {
         names={emptyExercises ? emptyExercises.map((e) => e.name) : null}
         onConfirm={removeEmptyAndFinish}
         onClose={() => setEmptyExercises(null)}
+      />
+      <ConfirmModal
+        title="Usunąć trening?"
+        message={confirmDelete ? "Zniknie razem z ćwiczeniami i seriami. Tej operacji nie można cofnąć." : null}
+        confirmLabel="Usuń"
+        onConfirm={remove}
+        onClose={() => setConfirmDelete(false)}
       />
       <WorkoutSummaryModal summary={summary} onClose={goBack} />
       <WorkoutNotesModal

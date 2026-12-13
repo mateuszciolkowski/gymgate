@@ -25,8 +25,10 @@ import {
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, confirmAlert, Icon, IconButton, showToast, useBarClearance } from "@/ui";
+import { Button, guardWrite, Icon, IconButton, showToast, useBarClearance } from "@/ui";
 import { useActiveWorkout } from "@/features/workouts/queries";
+import { UndoToast } from "@/features/workouts/UndoToast";
+import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { clearDraft } from "./draftStore";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
 
@@ -177,7 +179,11 @@ export function PlansScreen() {
   const router = useRouter();
   const act = useAction();
   const { userId } = useDb();
-  const plans = useDbQuery(useCallback((db: Db) => listAllPlans(db), []), useIsFocused());
+  const allPlans = useDbQuery(useCallback((db: Db) => listAllPlans(db), []), useIsFocused());
+  // The plan disappears at once and is deleted when "Cofnij" goes away (ADR 023), like a set in a workout.
+  const { pending, request, undo } = useUndoableSetDelete((p) => guardWrite(() => act((ctx) => deletePlan(ctx, p.id))));
+  const plans = useMemo(() => (pending ? allPlans.filter((p) => p.id !== pending.id) : allPlans), [allPlans, pending]);
+  const remove = useCallback((p: WorkoutPlan) => request({ id: p.id }), [request]);
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
   const active = useActiveWorkout();
   const [tab, setTab] = useState<PlanListTab>("favorites");
@@ -222,17 +228,6 @@ export function PlansScreen() {
       }
     },
     [act, activeId, router],
-  );
-  const remove = useCallback(
-    async (p: WorkoutPlan) => {
-      if (!(await confirmAlert(`Usunąć plan "${p.name}"?`, "Usuń"))) return;
-      try {
-        act((ctx) => deletePlan(ctx, p.id));
-      } catch {
-        showToast("Nie udało się usunąć planu");
-      }
-    },
-    [act],
   );
   const duplicate = useCallback(
     (p: WorkoutPlan) => {
@@ -358,6 +353,7 @@ export function PlansScreen() {
   );
 
   return (
+    <View style={styles.flex}>
     <FlashList
       style={{ backgroundColor: c.bg }}
       data={list}
@@ -384,6 +380,8 @@ export function PlansScreen() {
         />
       )}
     />
+    {pending ? <UndoToast message="Usunięto plan" onUndo={undo} bottom={clearance + 8} /> : null}
+    </View>
   );
 }
 

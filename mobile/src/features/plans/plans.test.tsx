@@ -62,7 +62,7 @@ describe("PlansScreen", () => {
     expect(screen.getByText("Brak publicznych planów społeczności")).toBeOnTheScreen();
   });
 
-  it("favorites an own plan, finds it in 'Ulubione', searches and deletes it after confirmation", async () => {
+  it("favorites an own plan, finds it in 'Ulubione', searches and deletes it with undo", async () => {
     const { ctx } = world();
     const plan = createPlan(ctx, { name: "Push dzień", exerciseIds: ["e1", "e2"], isPublic: false });
     await renderThemed(<PlansScreen />);
@@ -77,14 +77,15 @@ describe("PlansScreen", () => {
     await fireEvent.press(screen.getByTestId("plans-search-clear"));
     expect(screen.getByTestId(`plan-${plan.id}`)).toBeOnTheScreen();
 
-    const spy = alertSpy();
-    void fireEvent.press(screen.getByTestId(`plan-delete-${plan.id}`)); // resolves only after the confirm button
-    await waitFor(() => expect(spy).toHaveBeenCalled());
-    const [, message, buttons] = spy.mock.calls[0]!;
-    expect(message).toBe('Usunąć plan "Push dzień"?');
-    (buttons as { text: string; onPress?: () => void }[]).find((b) => b.text === "Usuń")!.onPress!();
-    await waitFor(() => expect(listAllPlans(ctx.db)).toHaveLength(0));
-    spy.mockRestore();
+    // No question: the card goes at once, "Cofnij" brings it back, leaving the screen writes the delete (ADR 023).
+    await fireEvent.press(screen.getByTestId(`plan-delete-${plan.id}`));
+    expect(screen.queryByTestId(`plan-${plan.id}`)).toBeNull();
+    expect(listAllPlans(ctx.db)).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId("undo-toast-undo"));
+    expect(screen.getByTestId(`plan-${plan.id}`)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`plan-delete-${plan.id}`));
+    await screen.unmount();
+    expect(listAllPlans(ctx.db)).toHaveLength(0);
   });
 
   it("offers 'Duplikuj do moich' (no edit/delete) on a built-in plan and copies it as '(kopia)'", async () => {

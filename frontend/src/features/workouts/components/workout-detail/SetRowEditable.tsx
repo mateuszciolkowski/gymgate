@@ -22,12 +22,6 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
     setIsEditing(false);
   };
 
-  const handleDelete = () => {
-    if (confirm("Czy na pewno chcesz usunąć tę serię?")) {
-      onDelete(itemId, set.id);
-    }
-  };
-
   if (isEditing) {
     return (
       <SetEditor
@@ -83,7 +77,7 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
           </svg>
         </button>
         <button
-          onClick={handleDelete}
+          onClick={() => onDelete(itemId, set.id)}
           className="hit-44 w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
           style={{ background: "var(--gg-surface3)", color: "var(--gg-text-muted)" }}
           title="Usuń serię"

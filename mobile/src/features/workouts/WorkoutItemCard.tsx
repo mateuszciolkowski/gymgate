@@ -10,7 +10,7 @@ import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem, WorkoutSet } from "@/domain/types";
 import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { confirmAlert, Icon } from "@/ui";
+import { Icon } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { SetEditor } from "./SetEditor";
 import { formatNumber } from "@/domain/numberFormat";
@@ -34,9 +34,8 @@ export interface ItemCardProps {
   onAddSet: (itemId: string, data: { weight: number; repetitions: number }) => void;
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
   onDeleteSet: (setId: string) => void;
+  /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
   onDeleteItem: (itemId: string) => void;
-  /** Swipe right on the card (ADR 014): removes the exercise with "Cofnij"; the bin button still asks first. */
-  onSwipeDeleteItem?: (itemId: string) => void;
   onUpdateNotes: (itemId: string, notes: string) => void;
 }
 
@@ -111,11 +110,7 @@ function SetRow({
             accessibilityRole="button"
             accessibilityLabel="Usuń serię"
             testID={`set-delete-${set.setNumber}`}
-            onPress={() =>
-              void confirmAlert("Czy na pewno chcesz usunąć tę serię?", "Usuń").then(
-                (ok) => ok && onDelete(set.id),
-              )
-            }
+            onPress={() => onDelete(set.id)}
             style={[styles.smallButton, { backgroundColor: c.surface3 }]}
           >
             <Icon name="bin" size={13} color={c.textMuted} />
@@ -142,7 +137,6 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   onUpdateSet,
   onDeleteSet,
   onDeleteItem,
-  onSwipeDeleteItem,
   onUpdateNotes,
 }: ItemCardProps) {
   const { theme } = useTheme();
@@ -238,12 +232,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
               accessibilityRole="button"
               accessibilityLabel="Usuń ćwiczenie"
               testID={`item-delete-${number}`}
-              onPress={() =>
-                void confirmAlert(
-                  "Czy na pewno chcesz usunąć to ćwiczenie z treningu?",
-                  "Usuń",
-                ).then((ok) => ok && onDeleteItem(item.id))
-              }
+              onPress={() => onDeleteItem(item.id)}
               style={[styles.headerButton, { backgroundColor: c.surface2 }]}
             >
               <Icon name="bin" size={13} color={c.textMuted} />
@@ -405,7 +394,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     </View>
   );
   // A collapsed card swipes as a whole; an expanded one only lets its sets swipe (the wrapper stays, so the card keeps its state).
-  return canEdit && onSwipeDeleteItem ? <SwipeToDelete disabled={isExpanded} onDelete={() => onSwipeDeleteItem(item.id)}>{card}</SwipeToDelete> : card;
+  return canEdit ? <SwipeToDelete disabled={isExpanded} onDelete={() => onDeleteItem(item.id)}>{card}</SwipeToDelete> : card;
 });
 
 const styles = StyleSheet.create({

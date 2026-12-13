@@ -22,7 +22,6 @@ interface Props {
   onUpdateSet: ItemCardProps["onUpdateSet"];
   onDeleteSet: ItemCardProps["onDeleteSet"];
   onDeleteItem: ItemCardProps["onDeleteItem"];
-  onSwipeDeleteItem: ItemCardProps["onSwipeDeleteItem"];
   onUpdateNotes: ItemCardProps["onUpdateNotes"];
 }
 
@@ -42,7 +41,6 @@ export function WorkoutExerciseList({
   onUpdateSet,
   onDeleteSet,
   onDeleteItem,
-  onSwipeDeleteItem,
   onUpdateNotes,
 }: Props) {
   const { theme } = useTheme();
@@ -76,7 +74,6 @@ export function WorkoutExerciseList({
             onUpdateSet={onUpdateSet}
             onDeleteSet={onDeleteSet}
             onDeleteItem={onDeleteItem}
-            onSwipeDeleteItem={onSwipeDeleteItem}
             onUpdateNotes={onUpdateNotes}
           />
         ))
