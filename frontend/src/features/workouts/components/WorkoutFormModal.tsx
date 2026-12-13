@@ -5,7 +5,7 @@ import { GymField } from "@/features/gyms/GymField";
 import { useGyms, type GymChoice } from "@/utils/gyms";
 import { FormField, Modal, TextField } from "@/components/ui";
 import type { WorkoutPlan } from "@/types";
-import { localDayString, nextWorkoutName, parseDay, workoutDateIso } from "@/utils/workoutDates";
+import { localDayString, nextWorkoutName, parseDay, planLabel, workoutDateIso } from "@/utils/workoutDates";
 
 interface WorkoutFormModalProps {
   onClose: () => void;
@@ -44,7 +44,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
     setIsSubmitting(true);
     try {
       await onSubmit({
-        workoutName: nextWorkoutName(workoutName, plan, undefined).trim() || undefined,
+        workoutName: nextWorkoutName(workoutName, plan) || undefined,
         gymName: gym.gymName || undefined,
         gymId: gym.gymId,
         workoutDate: workoutDateIso(parseDay(workoutDate)),
@@ -133,7 +133,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
         <div className="flex flex-col gap-2">
           <StartRow label="Pusty trening" disabled={isSubmitting} onClick={() => void start()} />
           {visiblePlans.map((plan) => (
-            <StartRow key={plan.id} label={plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
+            <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
           ))}
         </div>
       </div>
@@ -143,13 +143,14 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
 
 interface StartRowProps {
   label: string;
+  subLabel?: string;
   detail?: string;
   favorite?: boolean;
   disabled: boolean;
   onClick: () => void;
 }
 
-function StartRow({ label, detail, favorite, disabled, onClick }: StartRowProps) {
+function StartRow({ label, subLabel, detail, favorite, disabled, onClick }: StartRowProps) {
   return (
     <button
       type="button"
@@ -159,7 +160,10 @@ function StartRow({ label, detail, favorite, disabled, onClick }: StartRowProps)
       style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: "var(--gg-text)" }}
     >
       {favorite && <span role="img" aria-label="Ulubiony" style={{ color: "var(--gg-a1)" }}>★</span>}
-      <span className="flex-1 min-w-0 text-[15px] font-bold leading-snug">{label}</span>
+      <span className="flex-1 min-w-0 leading-snug">
+        <span className="block text-[15px] font-bold">{label}</span>
+        {subLabel && <span className="block text-[12px]" style={{ color: "var(--gg-text-muted)" }}>{subLabel}</span>}
+      </span>
       {detail && <span className="text-[12px] shrink-0 num-tabular" style={{ color: "var(--gg-text-muted)" }}>{detail}</span>}
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0" style={{ color: "var(--gg-a2)" }}>
         <polyline points="9 6 15 12 9 18"/>

@@ -29,6 +29,8 @@ describe("NewWorkoutSheet", () => {
   it("a tap on a plan starts it with the plan's short name", async () => {
     await renderThemed(<NewWorkoutSheet />);
     expect(screen.queryByTestId("workout-name")).toBeNull();
+    expect(screen.getByText("Push")).toBeOnTheScreen();
+    expect(screen.getByText("Push dzień")).toBeOnTheScreen(); // built-in plans share short names, so both show
     await fireEvent.press(screen.getByTestId(`plan-option-${planId}`));
     const w = getActiveWorkout(mockWorld.ctx.db)!;
     expect(w).toMatchObject({ workoutPlanId: planId, workoutName: "Push" });

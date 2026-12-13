@@ -4,6 +4,7 @@ import { starterPlan, type StarterWho } from "@/domain/starterPlans";
 import type { WorkoutPlan } from "@/domain/types";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { Button } from "@/ui";
+import { planLabel } from "@/domain/workoutDates";
 
 interface Props {
   plans: WorkoutPlan[];
@@ -30,7 +31,7 @@ export function StarterPlanCard({ plans, onStart, onEmptyWorkout }: Props) {
         <Text style={[styles.title, { color: c.text }]}>Zacznij z gotowego planu</Text>
         <Text style={[styles.sub, { color: c.textSub }]}>
           {chosen
-            ? `${chosen.shortName || chosen.name} · ${chosen.items.length} ćwiczeń, trening całego ciała`
+            ? `${planLabel(chosen)} · ${chosen.items.length} ćwiczeń, trening całego ciała`
             : "Trening całego ciała (FBW). Wybierz wersję planu."}
         </Text>
       </View>

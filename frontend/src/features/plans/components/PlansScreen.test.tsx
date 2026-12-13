@@ -31,3 +31,18 @@ describe("PlansScreen delete with undo (ADR 023)", () => {
     expect(data.deletePlan).toHaveBeenCalledExactlyOnceWith("p1");
   });
 });
+
+describe("PlansScreen names (ADR 024)", () => {
+  afterEach(cleanup);
+
+  it("titles the card with the full name, shows the short one beside and finds the plan by either", () => {
+    render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Push dzień" })).toBeTruthy();
+    expect(screen.getByText("• Skrót: Push")).toBeTruthy();
+    const search = screen.getByPlaceholderText(/Szukaj/);
+    for (const [query, found] of [["dzień", 1], ["push", 1], ["nogi", 0]] as const) {
+      fireEvent.change(search, { target: { value: query } });
+      expect(screen.queryAllByRole("heading", { name: "Push dzień" })).toHaveLength(found);
+    }
+  });
+});

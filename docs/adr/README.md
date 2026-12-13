@@ -33,8 +33,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 021 | [Each Week Is Judged by the Goal It Had](021-weekly-goal-per-week.md) |
 | 022 | [The Weekly Goal Lives on the Account](022-weekly-goal-on-account.md) |
 | 023 | [Deleting Is Undone, Not Confirmed, Except for a Whole Workout](023-undo-instead-of-confirmation.md) |
+| 024 | [A Plan Keeps Two Names: the Short One for Training, the Full One for Choosing](024-two-plan-names.md) |
 
-Next free number: 024
+Next free number: 025
 
 ---
 
@@ -75,5 +76,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 021 | [Każdy tydzień ocenia cel, który wtedy obowiązywał](021-weekly-goal-per-week.md) |
 | 022 | [Cel tygodniowy jest zapisany na koncie](022-weekly-goal-on-account.md) |
 | 023 | [Usunięcie można cofnąć zamiast potwierdzać, poza całym treningiem](023-undo-instead-of-confirmation.md) |
+| 024 | [Plan ma dwie nazwy: skrót na trening, pełną do wybierania](024-two-plan-names.md) |
 
-Następny wolny numer: 024
+Następny wolny numer: 025

@@ -247,25 +247,25 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       )}
 
       {/* Name field */}
-      <FormField label="Nazwa planu">
+      <FormField label="Nazwa planu" hint="Po niej rozpoznasz plan na liście planów">
         <TextField
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="np. FBW Klatka Piersiowa"
+          placeholder="np. Push – klatka, barki i triceps"
           maxLength={100}
         />
       </FormField>
 
       {/* Short name field */}
       <FormField
-        label="Nazwa skrócona"
+        label="Skrót"
         optional
-        hint="Wpisywana automatycznie jako nazwa treningu przy wyborze planu"
+        hint="Tak nazwie się trening z tego planu. Bez skrótu: pełna nazwa"
       >
         <TextField
           value={shortName}
           onChange={(e) => setShortName(e.target.value)}
-          placeholder="np. FBW Trening A"
+          placeholder="np. Push"
           maxLength={50}
         />
       </FormField>

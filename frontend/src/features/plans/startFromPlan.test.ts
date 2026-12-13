@@ -16,10 +16,10 @@ describe("startWorkoutFromPlan", () => {
     expect(new Date(arg.workoutDate).getTime()).toBeGreaterThanOrEqual(before);
   });
 
-  it("leaves the name empty when the plan has no short name", async () => {
+  it("uses the full name when the plan has no short name (ADR 024)", async () => {
     const createWorkout = vi.fn().mockResolvedValue({ id: "w1" });
     await startWorkoutFromPlan({ ...plan, shortName: null }, { activeWorkout: null, createWorkout });
-    expect(createWorkout.mock.calls[0][0].workoutName).toBeUndefined();
+    expect(createWorkout.mock.calls[0][0].workoutName).toBe("Push dzień");
   });
 
   it("opens the workout in progress instead of creating another", async () => {

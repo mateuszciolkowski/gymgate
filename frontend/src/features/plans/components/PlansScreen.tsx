@@ -83,7 +83,7 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
         <div className="flex items-start justify-between gap-2 mb-2">
           <div className="flex-1 min-w-0">
             <h3
-              className="font-barlow font-bold leading-tight truncate"
+              className="font-barlow font-bold leading-tight line-clamp-2"
               style={{ fontSize: 17, color: "var(--gg-text)" }}
             >
               {plan.name}
@@ -93,6 +93,7 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
               {plan.isPublic && (
                 <span className="ml-2" style={{ color: "var(--gg-a1)" }}>• Publiczny</span>
               )}
+              {plan.shortName && plan.shortName !== plan.name && <span className="ml-2">• Skrót: {plan.shortName}</span>}
             </p>
           </div>
           <svg
@@ -249,7 +250,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   };
 
   const visiblePlans = tabPlans[activeTab]
-    .filter((p) => fuzzyMatch(p.name, search))
+    .filter((p) => fuzzyMatch(p.name, search) || fuzzyMatch(p.shortName ?? "", search))
     .sort(sortFn);
 
   return (
@@ -322,7 +323,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
       {/* Search & Sort */}
       <div className="flex gap-2 mb-4">
-        <div className="flex-1 flex items-center gap-2 rounded-[12px] px-3" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", height: 38 }}>
+        <div className="flex-1 min-w-0 flex items-center gap-2 rounded-[12px] px-3" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", height: 38 }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)", flexShrink: 0 }}>
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
@@ -331,7 +332,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Szukaj planów…"
-            className="flex-1 bg-transparent border-none outline-none text-[13px]"
+            className="flex-1 min-w-0 bg-transparent border-none outline-none text-[13px]"
             style={{ color: "var(--gg-text)" }}
           />
           {search && (

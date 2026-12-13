@@ -2,6 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { planChecklist, type PlanItemState } from "@/domain/planNext";
 import { fonts, useTheme } from "@/theme";
 import { Icon, Modal } from "@/ui";
+import { planLabel } from "@/domain/workoutDates";
 
 interface PlanLike {
   name: string;
@@ -46,7 +47,7 @@ export function PlanChecklistModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={plan?.name ?? "Plan"}
+      title={plan ? planLabel(plan) : "Plan"}
       subtitle={`Plan ${done}/${rows.length} · stuknij, aby dodać`}
     >
       <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>

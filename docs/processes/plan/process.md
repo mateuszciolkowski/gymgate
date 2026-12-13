@@ -56,8 +56,8 @@ does the same things in the PWA and in the app.
 6. **Deleting.** The author deletes the plan; it goes at once and "Cofnij" brings it back for 5 s (ADR 023). Workouts done with it stay; they only lose the
    link to the plan.
 7. **Starting a workout.** Every plan card has a primary „Rozpocznij trening” button above the
-   other actions: one tap creates a draft workout with the plan and its short name (date = now,
-   no gym) and opens it. If a workout is already in progress, that one is opened instead.
+   other actions: one tap creates a draft workout with the plan and its short name, or the full one when there is no
+   short one (ADR 024; date = now, no gym) and opens it. If a workout is already in progress, that one is opened instead.
 
 In the app every change is first saved on the phone and reaches the server with the next sync,
 so it also works offline. In the PWA the plan actions need a connection. Starting a workout from
@@ -234,8 +234,8 @@ robi to samo w PWA i w aplikacji.
 6. **Usunięcie.** Autor usuwa plan; znika od razu, a „Cofnij” przywraca go przez 5 s (ADR 023). Treningi zrobione z nim zostają; tracą tylko powiązanie z
    planem.
 7. **Rozpoczęcie treningu.** Każda karta planu ma główny przycisk „Rozpocznij trening” nad
-   pozostałymi akcjami: jedno dotknięcie tworzy szkic treningu z planem i jego nazwą skróconą
-   (data = teraz, bez siłowni) i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
+   pozostałymi akcjami: jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
+   skrótu z pełną nazwą (ADR 024; data = teraz, bez siłowni) i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
    właśnie on.
 
 W aplikacji każda zmiana zapisuje się najpierw na telefonie i trafia na serwer przy następnej

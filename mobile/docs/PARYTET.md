@@ -533,3 +533,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] BG1 Rejestracja pyta o imię, e-mail, hasło (z okiem) i zgodę; bez nazwiska, telefonu i powtórzenia hasła (zmienia A9, A10, A12, A15) — testy w obu klientach i backendu, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
 - [~] BG2 Nazwisko w profilu jest opcjonalne i można je wyczyścić; inicjały bez nazwiska to jedna litera — testy w obu klientach
+
+## BH. Dwie nazwy planu (#172, ADR 024)
+
+- [~] BH1 Skrót nazywa trening i okno planu w treningu, bez skrótu pełna nazwa; w „Nowy trening” skrót i pod nim pełna nazwa (zmienia D6, W1) — fixture `workoutDates.json` (`nextWorkoutName`), testy w obu klientach, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
+- [~] BH2 Karta planu: pełna nazwa (do 2 linii), obok „Skrót: …”; wyszukiwarka planów szuka po obu; pole „Skrót” w formularzu (zmienia J13) — testy w obu klientach, Chrome

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui";
 import type { WorkoutPlan } from "@/types";
 import { starterPlan, type StarterWho } from "@/utils/starterPlans";
+import { planLabel } from "@/utils/workoutDates";
 
 interface StarterPlanCardProps {
   plans: WorkoutPlan[];
@@ -28,7 +29,7 @@ export function StarterPlanCard({ plans, onStart, onEmptyWorkout }: StarterPlanC
         </h3>
         <p className="text-[13px] m-0 mt-1" style={{ color: "var(--gg-text-sub)" }}>
           {chosen
-            ? `${chosen.shortName || chosen.name} · ${chosen.items.length} ćwiczeń, trening całego ciała`
+            ? `${planLabel(chosen)} · ${chosen.items.length} ćwiczeń, trening całego ciała`
             : "Trening całego ciała (FBW). Wybierz wersję planu."}
         </p>
       </div>
