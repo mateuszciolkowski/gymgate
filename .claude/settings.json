@@ -42,7 +42,8 @@
         "hooks": [
           { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/push-guard.sh\"" },
           { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/commit-guard.sh\"" },
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-two-clients.sh", "timeout": 15 }
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-two-clients.sh", "timeout": 15 },
+          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/backup-guard.sh\"", "timeout": 300 }
         ]
       },
       {
