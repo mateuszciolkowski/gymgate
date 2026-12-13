@@ -1,10 +1,9 @@
 {
  "zrodlo": "frontend/src/index.css",
- "uwaga": "--gg-grad-btn i --gg-glow sa pochodne od --gg-btn-bg/--gg-btn-hover; --gg-error jest wspolny, o ile motyw go nie nadpisuje",
+ "uwaga": "--gg-grad-btn jest pochodny od --gg-btn-bg/--gg-btn-hover; --gg-error jest wspolny, o ile motyw go nie nadpisuje",
  "motywy": {
   "dark": {
    "--gg-error": "#EF4444",
-   "--gg-glow": "color-mix(in srgb, var(--gg-btn-bg) 35%, transparent)",
    "--gg-bg": "#090D0C",
    "--gg-surface": "#121816",
    "--gg-surface2": "#18221F",
@@ -32,7 +31,6 @@
   },
   "light": {
    "--gg-error": "#EF4444",
-   "--gg-glow": "color-mix(in srgb, var(--gg-btn-bg) 35%, transparent)",
    "--gg-bg": "#EBEFEC",
    "--gg-surface": "#F5F8F6",
    "--gg-surface2": "#E7ECE9",
@@ -60,7 +58,6 @@
   },
   "graphite": {
    "--gg-error": "#EF4444",
-   "--gg-glow": "color-mix(in srgb, var(--gg-btn-bg) 35%, transparent)",
    "--gg-bg": "#0B0C0E",
    "--gg-surface": "#131518",
    "--gg-surface2": "#1C1E23",
@@ -88,7 +85,6 @@
   },
   "steel": {
    "--gg-error": "#EF4444",
-   "--gg-glow": "color-mix(in srgb, var(--gg-btn-bg) 35%, transparent)",
    "--gg-bg": "#080C14",
    "--gg-surface": "#101623",
    "--gg-surface2": "#172033",
@@ -116,7 +112,6 @@
   },
   "violet": {
    "--gg-error": "#EF4444",
-   "--gg-glow": "color-mix(in srgb, var(--gg-btn-bg) 35%, transparent)",
    "--gg-bg": "#0C0A14",
    "--gg-surface": "#151222",
    "--gg-surface2": "#1E1A30",
@@ -144,7 +139,6 @@
   },
   "blossom": {
    "--gg-error": "#EF4444",
-   "--gg-glow": "color-mix(in srgb, var(--gg-btn-bg) 35%, transparent)",
    "--gg-bg": "#EFE8F2",
    "--gg-surface": "#F8F4FA",
    "--gg-surface2": "#EDE5F0",
@@ -172,7 +166,6 @@
   },
   "ember": {
    "--gg-error": "#EF4444",
-   "--gg-glow": "color-mix(in srgb, var(--gg-btn-bg) 35%, transparent)",
    "--gg-bg": "#120D08",
    "--gg-surface": "#1C140C",
    "--gg-surface2": "#241B10",
@@ -200,7 +193,6 @@
   },
   "crimson": {
    "--gg-error": "#EF4444",
-   "--gg-glow": "color-mix(in srgb, var(--gg-btn-bg) 35%, transparent)",
    "--gg-bg": "#140909",
    "--gg-surface": "#1E1010",
    "--gg-surface2": "#281515",
@@ -228,7 +220,6 @@
   },
   "sky": {
    "--gg-error": "#EF4444",
-   "--gg-glow": "color-mix(in srgb, var(--gg-btn-bg) 35%, transparent)",
    "--gg-bg": "#E6EDF4",
    "--gg-surface": "#F2F6FA",
    "--gg-surface2": "#E3EBF3",
@@ -256,7 +247,6 @@
   },
   "sand": {
    "--gg-error": "#EF4444",
-   "--gg-glow": "color-mix(in srgb, var(--gg-btn-bg) 35%, transparent)",
    "--gg-bg": "#F1E9D9",
    "--gg-surface": "#F9F4EA",
    "--gg-surface2": "#EFE5CF",
@@ -284,7 +274,6 @@
   },
   "sage": {
    "--gg-error": "#EF4444",
-   "--gg-glow": "color-mix(in srgb, var(--gg-btn-bg) 35%, transparent)",
    "--gg-bg": "#E6EDE4",
    "--gg-surface": "#F1F6EF",
    "--gg-surface2": "#E1EADD",
@@ -312,7 +301,6 @@
   },
   "slate": {
    "--gg-error": "#EF4444",
-   "--gg-glow": "color-mix(in srgb, var(--gg-btn-bg) 35%, transparent)",
    "--gg-bg": "#E4E7EB",
    "--gg-surface": "#EFF1F4",
    "--gg-surface2": "#E1E4E9",

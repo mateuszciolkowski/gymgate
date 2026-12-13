@@ -50,7 +50,6 @@ describe("generated themes", () => {
   });
 
   it("resolves derived CSS values to explicit RN values", () => {
-    expect(themes.dark.colors.glow).toBe("rgba(16, 185, 129, 0.35)");
     expect(themes.dark.colors.btnHover).toBe("#059669");
     expect(themes.dark.gradBtn).toEqual({
       colors: ["#10B981", "#059669"],

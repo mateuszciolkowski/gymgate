@@ -5,14 +5,12 @@
 //
 // CSS -> React Native conversion rules
 //  1. Plain hex / rgba() colours are copied verbatim (React Native understands both).
-//  2. `color-mix(in srgb, <var> N%, transparent)` (--gg-glow) is resolved to `rgba(r, g, b, N/100)`,
-//     using the theme's own --gg-btn-bg. Result is the explicit string stored in `colors.glow`.
-//  3. `linear-gradient(135deg, btn-bg, btn-hover)` (--gg-grad-btn) becomes a stop array for
+//  2. `linear-gradient(135deg, btn-bg, btn-hover)` (--gg-grad-btn) becomes a stop array for
 //     expo-linear-gradient: { colors: [btnBg, btnHover], start: {x:0,y:0}, end: {x:1,y:1} }
 //     (135deg = top-left to bottom-right; exact for squares, a close approximation for wide buttons).
-//  4. `box-shadow: a, b` (--gg-shadow, --gg-shadow-elevated) becomes an array of RN `boxShadow`
+//  3. `box-shadow: a, b` (--gg-shadow, --gg-shadow-elevated) becomes an array of RN `boxShadow`
 //     objects { offsetX, offsetY, blurRadius, spreadRadius, color } (style prop `boxShadow`, new architecture).
-//  5. `backdrop-filter: blur()` has no token: the blur itself is rendered with expo-blur by the
+//  4. `backdrop-filter: blur()` has no token: the blur itself is rendered with expo-blur by the
 //     components; `colors.navBg` is the translucent tint placed on top of it.
 //  6. `--gg-error` falls back to #EF4444 when a theme does not override it (as in the CSS :root).
 //  7. Source quirk: the JSON extractor swallowed the real `--gg-btn-hover` of `dark` into a comment
@@ -68,13 +66,6 @@ const COLOR_TOKENS = {
   error: "--gg-error",
 };
 
-function hexToRgb(hex) {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex);
-  if (!m) throw new Error(`Expected #RRGGBB, got "${hex}"`);
-  const n = parseInt(m[1], 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
 function parseShadow(css) {
   // "0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25)"
   const parts = css.split(/,(?![^(]*\))/).map((s) => s.trim());
@@ -102,8 +93,6 @@ function buildTheme(name, raw) {
     if (v === undefined) throw new Error(`Theme ${name} is missing ${token}`);
     colors[key] = v;
   }
-  const [r, g, b] = hexToRgb(colors.btnBg);
-  colors.glow = `rgba(${r}, ${g}, ${b}, 0.35)`;
   return {
     name,
     isDark: DARK.has(name),

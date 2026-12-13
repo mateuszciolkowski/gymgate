@@ -48,7 +48,6 @@
 
   /* Derived from per-theme --gg-btn-bg/--gg-btn-hover: don't redefine in theme blocks */
   --gg-grad-btn: linear-gradient(135deg, var(--gg-btn-bg), var(--gg-btn-hover));
-  --gg-glow: color-mix(in srgb, var(--gg-btn-bg) 35%, transparent);
 }
 
 /* ─── LIGHT THEME ────────────────────────────────────────── */
