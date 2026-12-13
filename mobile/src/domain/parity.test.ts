@@ -62,6 +62,11 @@ describe("shared parity fixtures", () => {
       const ex = { id: "1", name: c.name, muscleGroups: c.muscleGroups };
       expect([c.name, c.query, filterExercises([ex], { userId: "u", query: c.query }).length === 1]).toEqual([c.name, c.query, c.expected]);
     }
+    for (const c of fixture("exerciseSearch").ranking) {
+      const all = c.exercises.map((ex: object, i: number) => ({ ...ex, id: String(i) }));
+      const listed = filterExercises(all, { userId: "u", query: c.query, group: c.group });
+      expect([c.name, listed.map((ex: { name: string }) => ex.name)]).toEqual([c.name, c.expected]);
+    }
   });
 
   it("recentExercises", () => {

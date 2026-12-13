@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
-import { exerciseMatchesQuery, RECENT_LIMIT, splitRecent } from "./exerciseSearch";
+import { exerciseMatchesQuery, exerciseRank, RECENT_LIMIT, splitRecent } from "./exerciseSearch";
 import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { parseSetInput } from "./setValidation";
@@ -61,6 +61,14 @@ describe("shared parity fixtures", () => {
   it("exerciseSearch", () => {
     for (const c of fixture("exerciseSearch").cases) {
       expect([c.name, c.query, exerciseMatchesQuery(c, c.query)]).toEqual([c.name, c.query, c.expected]);
+    }
+    // The list's filter and sort (ExerciseList.tsx).
+    for (const c of fixture("exerciseSearch").ranking) {
+      type Ex = { name: string; muscleGroups: string[]; primaryMuscleGroups?: string[] };
+      const listed = (c.exercises as Ex[])
+        .filter((ex) => (!c.group || ex.muscleGroups.includes(c.group)) && exerciseMatchesQuery(ex, c.query))
+        .sort((a, b) => exerciseRank(a, c.query, c.group) - exerciseRank(b, c.query, c.group) || a.name.localeCompare(b.name, "pl"));
+      expect([c.name, listed.map((ex) => ex.name)]).toEqual([c.name, c.expected]);
     }
   });
 

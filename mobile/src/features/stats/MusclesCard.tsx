@@ -13,7 +13,7 @@ export function MusclesCard({ loads }: { loads: MuscleLoad[] }) {
   const load = loads[index]!;
   if (loads.every((l) => l.groups.length === 0)) return null;
   return (
-    <MusclesToggle wide>
+    <MusclesToggle>
       <View style={styles.top}>
         <View style={[styles.toggle, { backgroundColor: c.surface2, borderColor: c.border }]}>
           {MUSCLE_PERIODS.map((p, i) => (

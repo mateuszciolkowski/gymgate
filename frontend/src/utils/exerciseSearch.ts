@@ -1,5 +1,11 @@
 import { MUSCLE_GROUPS } from "@/constants";
 import { fuzzyMatch } from "./fuzzyMatch";
+import { primaryMuscles } from "./primaryMuscles";
+
+type SearchableExercise = { name: string; muscleGroups: string[]; primaryMuscleGroups?: string[] | null };
+
+const groupMatches = (group: string, q: string) =>
+  fuzzyMatch(group, q) || fuzzyMatch(MUSCLE_GROUPS.find((g) => g.value === group)?.label ?? group, q);
 
 /**
  * Search-box match of an exercise: name, muscle group enum value or its Polish label (D-18).
@@ -8,13 +14,19 @@ import { fuzzyMatch } from "./fuzzyMatch";
 export function exerciseMatchesQuery(ex: { name: string; muscleGroups: string[] }, query: string): boolean {
   const q = query.trim();
   if (!q) return true;
-  return (
-    fuzzyMatch(ex.name, q) ||
-    ex.muscleGroups.some((mg) => {
-      const label = MUSCLE_GROUPS.find((g) => g.value === mg)?.label ?? mg;
-      return fuzzyMatch(mg, q) || fuzzyMatch(label, q);
-    })
-  );
+  return fuzzyMatch(ex.name, q) || ex.muscleGroups.some((mg) => groupMatches(mg, q));
+}
+
+/**
+ * 0 when the exercise is listed for a primary group (or its name), 1 when only for a secondary one, per the query and
+ * the group filter; the list sorts by it before A-Z. Same as `filterExercises` in the app; fixture `exerciseSearch.json` (ranking).
+ */
+export function exerciseRank(ex: SearchableExercise, query: string, group?: string): number {
+  const primary = primaryMuscles(ex);
+  const q = query.trim();
+  const byQuery = q && !fuzzyMatch(ex.name, q) && !primary.some((g) => groupMatches(g, q)) ? 1 : 0;
+  const byGroup = group && !primary.includes(group) ? 1 : 0;
+  return byQuery + byGroup;
 }
 
 export const RECENT_LIMIT = 8;

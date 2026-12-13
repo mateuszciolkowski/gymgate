@@ -223,9 +223,13 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
               </Text>
             </View>
           ) : null}
+          {item.exercise.photos && item.exercise.photos.length > 0 ? (
+            <View style={styles.photo}>
+              <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} labeled />
+            </View>
+          ) : null}
         </View>
         <View style={styles.headerButtons}>
-          <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} />
           {canEdit ? (
             <Pressable
               hitSlop={8}
@@ -428,6 +432,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   count: { fontFamily: fonts.dmSans[500], fontSize: typeScale.label, lineHeight: 16.5, marginLeft: 4 },
+  photo: { marginTop: 10 },
   headerButtons: { flexDirection: "row", alignItems: "center", gap: 8 },
   headerButton: {
     width: 32,

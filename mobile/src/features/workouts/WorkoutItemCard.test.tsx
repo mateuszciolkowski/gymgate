@@ -179,4 +179,12 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     await renderThemed(<WorkoutItemCard {...props({ item: withSet, autoDraft: false })} />);
     expect(screen.getByText("62,5")).toBeOnTheScreen();
   });
+  it("shows a labeled 'Pokaż zdjęcie' button that opens the photo without toggling the card", async () => {
+    const photos = [{ id: "p1", photoStage: "START", photoUrl: "/photos/p1.jpg" }];
+    const p = props({ isExpanded: false, item: { ...item, exercise: { ...item.exercise, photos } } as WorkoutItem });
+    await renderThemed(<WorkoutItemCard {...p} />);
+    await fireEvent.press(screen.getByText("Pokaż zdjęcie"));
+    expect(p.onToggle).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Pozycja startowa")).toBeOnTheScreen();
+  });
 });

@@ -226,3 +226,29 @@ describe("WorkoutItemCard set weight display (#193)", () => {
     expect(screen.getByText("62,5")).toBeTruthy();
   });
 });
+
+describe("WorkoutItemCard photo button", () => {
+  afterEach(cleanup);
+
+  it("shows a labeled 'Pokaż zdjęcie' button that opens the photo without toggling the card", () => {
+    const onToggleExpand = vi.fn();
+    const photos = [{ id: "p1", photoStage: "START", photoUrl: "/photos/p1.jpg" }];
+    render(
+      <WorkoutItemCard
+        item={makeItem({ exercise: { id: "bench", name: "Wyciskanie sztangi", muscleGroups: ["CHEST"], photos } as WorkoutItem["exercise"] })}
+        exerciseNumber={1}
+        isCompleted={false}
+        isExpanded={false}
+        onToggleExpand={onToggleExpand}
+        onUpdateSet={noop}
+        onDeleteSet={noop}
+        onAddSet={noop}
+        onDeleteExercise={noop}
+        onUpdateExerciseNotes={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Pokaż zdjęcie" }));
+    expect(onToggleExpand).not.toHaveBeenCalled();
+    expect(screen.getByAltText("Pozycja startowa")).toBeTruthy();
+  });
+});
