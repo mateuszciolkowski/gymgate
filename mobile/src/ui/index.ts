@@ -17,5 +17,5 @@ export { Spinner } from "./Spinner";
 export { Switch } from "./Switch";
 export { chooseLogout, confirmAlert, guardWrite, openUrl, showAlert } from "./alerts";
 export { showToast } from "./toast";
-export { useBarClearance } from "./navigation/BottomBar";
+export { BarLabel, barStyles, useBarClearance } from "./navigation/BottomBar";
 export { successHaptic, tapHaptic } from "./haptics";

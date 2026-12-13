@@ -59,6 +59,10 @@ const navTabs: { id: TabType; label: string; icon: (active: boolean) => ReactEle
   },
 ];
 
+const labelClass = "text-label leading-[14px] font-medium whitespace-nowrap";
+const centerButtonClass =
+  "flex flex-col items-center justify-end gap-0.5 shrink-0 min-w-14 h-[52px] px-0 bg-transparent border-none cursor-pointer transition-transform active:scale-95";
+
 function formatElapsed(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
@@ -86,36 +90,20 @@ function WorkoutTimerPill({
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-2 border-none cursor-pointer rounded-full transition-transform active:scale-95 px-3.5 py-1.5"
-      style={{
-        background: "var(--gg-surface2)",
-        border: "1px solid var(--gg-a1)",
-        boxShadow: "0 2px 10px rgba(0,0,0,0.3)",
-      }}
-      aria-label="Kontynuuj trening"
+      className={centerButtonClass}
+      aria-label="Wróć: kontynuuj trening"
     >
-      <div
-        className="w-2 h-2 rounded-full animate-pulse shrink-0"
-        style={{ background: "var(--gg-a1)" }}
-      />
       <span
-        className="font-mono font-bold text-[14px] num-tabular"
+        className="flex items-center justify-center h-[34px] px-2 rounded-full font-mono font-bold text-[14px] num-tabular"
         style={{
           color: "var(--gg-a2)",
-          minWidth: "5ch",
-          textAlign: "center",
+          background: "var(--gg-surface2)",
+          border: "1px solid var(--gg-a1)",
         }}
       >
         {formatElapsed(elapsed)}
       </span>
-      <div
-        className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-white max-[379px]:hidden"
-        style={{ background: "var(--gg-btn-bg)" }}
-      >
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="9 18 15 12 9 6"/>
-        </svg>
-      </div>
+      <span className={labelClass} style={{ color: "var(--gg-a2)" }}>Wróć</span>
     </button>
   );
 }
@@ -133,6 +121,22 @@ export const BottomNavigation = memo(function BottomNavigation({
     [onTabChange],
   );
 
+  const renderTab = (tab: (typeof navTabs)[number]) => {
+    const isActive = !isWorkoutDetail && activeTab === tab.id;
+    return (
+      <button
+        key={tab.id}
+        onClick={() => handleTabChange(tab.id)}
+        className="flex flex-col items-center justify-end gap-1 shrink-0 min-w-11 h-[52px] px-0 bg-transparent border-none cursor-pointer transition-transform active:scale-95"
+        style={{ color: isActive ? "var(--gg-a2)" : "var(--gg-text-muted)" }}
+        aria-current={isActive ? "page" : undefined}
+      >
+        {tab.icon(isActive)}
+        <span className={labelClass}>{tab.label}</span>
+      </button>
+    );
+  };
+
   return (
     <nav
       className="absolute bottom-0 left-0 right-0 z-30 flex items-center justify-center pointer-events-none"
@@ -146,7 +150,7 @@ export const BottomNavigation = memo(function BottomNavigation({
       aria-label="Nawigacja główna"
     >
       <div
-        className="flex items-center gap-1.5 w-full max-w-md pointer-events-auto rounded-full px-2 py-1.5"
+        className="flex items-center w-full max-w-md pointer-events-auto rounded-full px-2 py-1.5"
         style={{
           background: "var(--gg-nav-bg)",
           border: "1px solid var(--gg-border-med)",
@@ -154,49 +158,27 @@ export const BottomNavigation = memo(function BottomNavigation({
           backdropFilter: "blur(20px)",
         }}
       >
-        {navTabs.map((tab) => {
-          const isActive = !isWorkoutDetail && activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => handleTabChange(tab.id)}
-              className="flex items-center justify-center shrink-0 w-11 h-11 rounded-full border-none cursor-pointer transition-all active:scale-95"
-              style={{
-                background: isActive ? "var(--gg-surface2)" : "transparent",
-                color: isActive ? "var(--gg-a2)" : "var(--gg-text-muted)",
-              }}
-              aria-label={tab.label}
-              aria-current={isActive ? "page" : undefined}
-            >
-              {tab.icon(isActive)}
-            </button>
-          );
-        })}
-
-        <div className="flex-1" />
+        {/* Two tabs, the centre action, two tabs (#248). Equal sides keep the action in the middle. */}
+        <div className="flex flex-1 basis-0 justify-around">{navTabs.slice(0, 2).map(renderTab)}</div>
 
         {hasActiveWorkout && workoutStartedAt ? (
           <WorkoutTimerPill onClick={onAddWorkout} workoutStartedAt={workoutStartedAt} />
         ) : (
-          <button
-            onClick={onAddWorkout}
-            className="flex items-center gap-2 border-none cursor-pointer rounded-full px-4 py-2 text-white transition-all active:scale-95"
-            style={{
-              background: "var(--gg-btn-bg)",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.3)",
-            }}
-            aria-label="Nowy trening"
-          >
-            {/* Four tabs leave no room for the label on narrow phones (#238); the aria-label stays. */}
-            <span className="font-barlow font-bold text-[14px] whitespace-nowrap max-[399px]:hidden">
-              Nowy trening
+          <button onClick={onAddWorkout} className={centerButtonClass} aria-label="Trenuj: nowy trening">
+            <span
+              className="flex items-center justify-center w-9 h-9 rounded-full text-white"
+              style={{ background: "var(--gg-btn-bg)", boxShadow: "0 2px 10px rgba(0,0,0,0.3)" }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
             </span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"/>
-              <line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
+            <span className={labelClass} style={{ color: "var(--gg-text)" }}>Trenuj</span>
           </button>
         )}
+
+        <div className="flex flex-1 basis-0 justify-around">{navTabs.slice(2).map(renderTab)}</div>
       </div>
     </nav>
   );

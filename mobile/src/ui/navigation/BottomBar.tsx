@@ -1,9 +1,8 @@
 import { BlurView } from "expo-blur";
-import { HIT_SLOP_Y } from "../touch";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { pwaBarlow, toBoxShadow, useTheme } from "@/theme";
+import { fonts, toBoxShadow, useTheme } from "@/theme";
 import { Icon } from "../icons";
 import { BAR_TABS, type TabId } from "./tabs";
 
@@ -14,12 +13,21 @@ interface BottomBarProps {
   workoutPill?: ReactNode;
 }
 
-/** Bottom padding that keeps scrollable content clear of the floating bar (8 top + 58 bar + safe area + 16 gap). */
+/** Bottom padding that keeps scrollable content clear of the floating bar (8 top + 66 bar + safe area + 16 gap). */
 export function useBarClearance(): number {
-  return 82 + Math.max(16, useSafeAreaInsets().bottom);
+  return 90 + Math.max(16, useSafeAreaInsets().bottom);
 }
 
-/** Floating pill bar (PWA BottomNavigation): 4 tab buttons, spacer, "Nowy trening". The menu button is in the top strip (#141). */
+/** Caption under a bar icon. The bar has a fixed height and five columns, so the text does not scale with the system font. */
+export function BarLabel({ children, color }: { children: string; color: string }) {
+  return (
+    <Text numberOfLines={1} allowFontScaling={false} style={[styles.label, { color }]}>
+      {children}
+    </Text>
+  );
+}
+
+/** Floating pill bar (PWA BottomNavigation): two labelled tabs, the centre "Trenuj" or the running timer, two tabs (#248). */
 export function BottomBar({
   activeTab,
   onTabPress,
@@ -29,8 +37,24 @@ export function BottomBar({
   const { theme, isDark } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
-  // Four tabs leave no room for the "Nowy trening" label on narrow phones (#238); the accessibility label stays.
-  const narrow = useWindowDimensions().width < 400;
+  const renderTab = (tab: (typeof BAR_TABS)[number]) => {
+    const active = activeTab === tab.id;
+    const color = active ? c.a2 : c.textMuted;
+    return (
+      <Pressable
+        key={tab.id}
+        accessibilityRole="tab"
+        accessibilityLabel={tab.label}
+        accessibilityState={{ selected: active }}
+        testID={`bar-tab-${tab.id}`}
+        onPress={() => onTabPress(tab.id)}
+        style={({ pressed }) => [barStyles.item, { transform: [{ scale: pressed ? 0.95 : 1 }] }]}
+      >
+        <Icon name={tab.icon} size={20} strokeWidth={active ? 2.3 : 1.8} color={color} />
+        <BarLabel color={color}>{tab.label}</BarLabel>
+      </Pressable>
+    );
+  };
   return (
     <View
       pointerEvents="box-none"
@@ -45,59 +69,33 @@ export function BottomBar({
             style={StyleSheet.absoluteFill}
           />
           <View style={[StyleSheet.absoluteFill, { backgroundColor: c.navBg }]} />
-          {BAR_TABS.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <Pressable
-                hitSlop={HIT_SLOP_Y}
-                key={tab.id}
-                accessibilityRole="tab"
-                accessibilityLabel={tab.label}
-                accessibilityState={{ selected: active }}
-                testID={`bar-tab-${tab.id}`}
-                onPress={() => onTabPress(tab.id)}
-                style={({ pressed }) => [
-                  styles.iconButton,
-                  {
-                    backgroundColor: active ? c.surface2 : "transparent",
-                    transform: [{ scale: pressed ? 0.95 : 1 }],
-                  },
-                ]}
-              >
-                <Icon
-                  name={tab.icon}
-                  size={20}
-                  strokeWidth={active ? 2.3 : 1.8}
-                  color={active ? c.a2 : c.textMuted}
-                />
-              </Pressable>
-            );
-          })}
-          <View style={styles.spacer} />
+          <View style={styles.side}>{BAR_TABS.slice(0, 2).map(renderTab)}</View>
           {workoutPill ?? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Nowy trening"
+              accessibilityLabel="Trenuj: nowy trening"
               testID="bar-new-workout"
               onPress={onAddWorkout}
-              style={({ pressed }) => [
-                styles.newWorkout,
-                {
-                  backgroundColor: c.btnBg,
-                  transform: [{ scale: pressed ? 0.95 : 1 }],
-                  boxShadow: [{ offsetX: 0, offsetY: 2, blurRadius: 10, color: "rgba(0,0,0,0.3)" }],
-                },
-              ]}
+              style={({ pressed }) => [barStyles.item, barStyles.center, { transform: [{ scale: pressed ? 0.95 : 1 }] }]}
             >
-              {!narrow && <Text style={styles.newWorkoutLabel}>Nowy trening</Text>}
-              <Icon name="plusLines" color="#ffffff" />
+              <View style={[styles.plus, { backgroundColor: c.btnBg }]}>
+                <Icon name="plusLines" size={20} color="#ffffff" />
+              </View>
+              <BarLabel color={c.text}>Trenuj</BarLabel>
             </Pressable>
           )}
+          <View style={styles.side}>{BAR_TABS.slice(2).map(renderTab)}</View>
         </View>
       </View>
     </View>
   );
 }
+
+/** Shared with the running-workout pill, which takes the centre slot. */
+export const barStyles = StyleSheet.create({
+  item: { minWidth: 44, height: 52, alignItems: "center", justifyContent: "flex-end", gap: 4 },
+  center: { minWidth: 56, gap: 2 },
+});
 
 const styles = StyleSheet.create({
   outer: {
@@ -114,29 +112,20 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
     borderRadius: 999,
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 6,
     overflow: "hidden",
   },
-  iconButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 999,
+  side: { flex: 1, flexDirection: "row", justifyContent: "space-around" },
+  plus: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
+    boxShadow: [{ offsetX: 0, offsetY: 2, blurRadius: 10, color: "rgba(0,0,0,0.3)" }],
   },
-  spacer: { flex: 1 },
-  newWorkout: {
-    minHeight: 44,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderRadius: 999,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  newWorkoutLabel: { fontFamily: pwaBarlow[700], fontSize: 14, lineHeight: 21, color: "#ffffff" },
+  label: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 14 },
 });

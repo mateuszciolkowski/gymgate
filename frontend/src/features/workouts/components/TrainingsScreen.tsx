@@ -321,7 +321,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
           >
             <EmptyState
               title="Brak ukończonych treningów"
-              description="Rozpocznij swój pierwszy trening przyciskiem „Nowy trening” na dole."
+              description="Rozpocznij swój pierwszy trening przyciskiem „Trenuj” na dole."
               icon={
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
                   <path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12"/>
