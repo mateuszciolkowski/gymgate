@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui";
 import { parseSetInput } from "@/utils/setValidation";
-import { stepSetValue } from "@/utils/setStep";
+import { isTypedSetValue, pressPadKey, stepSetValue } from "@/utils/setStep";
 import { loadWeightStep } from "@/utils/progressionStore";
 import { NumPad } from "./NumPad";
 import { StepButtons } from "./StepButtons";
@@ -10,9 +10,6 @@ import { StepButtons } from "./StepButtons";
 const NUM_PAD_HEIGHT = 224;
 
 type Field = "weight" | "reps";
-
-/** What a field accepts while typing; the rest is checked on save (`parseSetInput`). */
-const TYPED: Record<Field, RegExp> = { weight: /^\d*,?\d*$/, reps: /^\d*$/ };
 
 interface SetEditorProps {
   setNumber: number;
@@ -59,24 +56,19 @@ export function SetEditor({
   // State keeps a dot (as the API does), the field shows a comma.
   const change = (field: Field, text: string) => {
     const shown = text.replace(".", ",");
-    if (!TYPED[field].test(shown)) return false;
+    if (!isTypedSetValue(shown, field === "weight")) return;
     (field === "weight" ? setWeight : setReps)(shown.replace(",", "."));
     setError(null);
-    return true;
   };
 
-  /** Replaces the selection with `key`; without a key deletes the selection or the digit before the caret. */
   const press = (key: string) => {
     const input = focused === "weight" ? weightInput.current : repsInput.current;
     if (!input || !focused) return;
     const end = input.selectionEnd ?? input.value.length;
-    let start = input.selectionStart ?? end;
-    if (key === "" && start === end) start = Math.max(0, start - 1);
-    let changed = false;
-    flushSync(() => {
-      changed = change(focused, input.value.slice(0, start) + key + input.value.slice(end));
-    });
-    if (changed) input.setSelectionRange(start + key.length, start + key.length);
+    const next = pressPadKey(input.value, key, input.selectionStart ?? end, end, focused === "weight");
+    if (!next) return;
+    flushSync(() => change(focused, next.text));
+    input.setSelectionRange(next.caret, next.caret);
   };
 
   // The whole value is selected on entry, so the first digit replaces the suggested one.

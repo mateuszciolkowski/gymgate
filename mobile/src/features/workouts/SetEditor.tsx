@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { validateSet, ValidationError } from "@/domain/validation";
 import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
 import { Button } from "@/ui";
-import { stepSetValue } from "@/domain/setStep";
+import { isTypedSetValue, pressPadKey, stepSetValue } from "@/domain/setStep";
 import { loadWeightStep } from "@/features/settings/progressionStore";
+import { useNumPad } from "./NumPad";
 import { StepButtons } from "./StepButtons";
+
+type Field = "weight" | "reps";
 
 /** Weight as typed ("62,5" on a Polish keyboard) to a number; empty means 0 (PWA). */
 export const parseWeight = (text: string): number =>
@@ -34,6 +37,50 @@ export function SetEditor({
   const [weight, setWeight] = useState(initialWeight);
   const [reps, setReps] = useState(initialReps);
   const [error, setError] = useState<string | null>(null);
+  const [focused, setFocused] = useState<Field | null>(null);
+  // The value is selected on entry, so the first key replaces it.
+  const [selected, setSelected] = useState(true);
+  const root = useRef<ComponentRef<typeof View>>(null);
+  const { show } = useNumPad();
+
+  // State keeps a dot (as the API does), the field shows a comma.
+  const change = (field: Field, text: string) => {
+    const shown = text.replace(".", ",");
+    if (!isTypedSetValue(shown, field === "weight")) return;
+    (field === "weight" ? setWeight : setReps)(shown.replace(",", "."));
+    setSelected(false);
+    setError(null);
+  };
+
+  const press = (key: string) => {
+    if (!focused) return;
+    const text = (focused === "weight" ? weight : reps).replace(".", ",");
+    const next = pressPadKey(text, key, selected ? 0 : text.length, text.length, focused === "weight");
+    if (next) change(focused, next.text);
+  };
+  const latestPress = useRef(press);
+  useEffect(() => {
+    latestPress.current = press;
+  });
+
+  // Our digits instead of the system keyboard (#262).
+  useEffect(() => {
+    if (!focused) return;
+    show({ decimal: focused === "weight", onKey: (key) => latestPress.current(key), editor: root });
+    return () => show(null);
+  }, [focused, show]);
+
+  const fieldProps = (field: Field, length: number) => ({
+    showSoftInputOnFocus: false,
+    // The pad types over the whole value or at its end, so the field shows exactly that.
+    ...(focused === field && { selection: { start: selected ? 0 : length, end: length } }),
+    onFocus: () => {
+      setFocused(field);
+      setSelected(true);
+    },
+    onBlur: () => setFocused((f) => (f === field ? null : f)),
+    onChangeText: (text: string) => change(field, text),
+  });
 
   const confirm = () => {
     const w = parseWeight(weight);
@@ -55,7 +102,7 @@ export function SetEditor({
     { backgroundColor: c.surface, borderColor: c.borderMed, color: c.text },
   ];
   return (
-    <View style={[styles.root, { backgroundColor: c.surface2, borderColor: c.a1 }]}>
+    <View ref={root} collapsable={false} style={[styles.root, { backgroundColor: c.surface2, borderColor: c.a1 }]}>
       <View style={styles.row}>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.number, { color: c.a2 }]}>#{setNumber}</Text>
         <View style={styles.column}>
@@ -64,16 +111,12 @@ export function SetEditor({
             maxFontSizeMultiplier={MAX_FONT_SCALE}
             accessibilityLabel="Ciężar (kg)"
             testID={`${testIDPrefix}-weight`}
-            value={weight}
-            onChangeText={(t) => {
-              setWeight(t);
-              setError(null);
-            }}
+            {...fieldProps("weight", weight.length)}
+            value={weight.replace(".", ",")}
             keyboardType="decimal-pad"
             placeholder="0"
             placeholderTextColor={c.textMuted}
             selectionColor={c.a1}
-            selectTextOnFocus
             autoFocus
             style={input}
           />
@@ -96,15 +139,11 @@ export function SetEditor({
             accessibilityLabel="Powtórzenia"
             testID={`${testIDPrefix}-reps`}
             value={reps}
-            onChangeText={(t) => {
-              setReps(t);
-              setError(null);
-            }}
+            {...fieldProps("reps", reps.length)}
             keyboardType="number-pad"
             placeholder="1"
             placeholderTextColor={c.textMuted}
             selectionColor={c.a1}
-            selectTextOnFocus
             style={input}
           />
           <StepButtons

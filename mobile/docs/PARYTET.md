@@ -489,4 +489,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AX. Wpisywanie serii (#261, #262)
 
 - [~] AX1 Pasek „Cofnij” po usunięciu serii ma całą szerokość ekranu, przycisk po prawej — Chrome; apka niesprawdzona na urządzeniu
-- [~] AX2 (tylko PWA, D-53) Na ekranie dotykowym pola serii otwierają cyfry 0–9, przecinek (tylko ciężar) i cofanie na dole ekranu zamiast klawiatury telefonu — testy `SetEditor`, Chrome z emulacją dotyku; prawdziwy iPhone niesprawdzony
+- [~] AX2 Pola serii otwierają cyfry 0–9, przecinek (tylko ciężar) i cofanie na dole ekranu zamiast klawiatury telefonu, w obu klientach z tym samym wyglądem (D-54; w PWA tylko na ekranie dotykowym) — fixture `setStep.json` (`pad`), testy `SetEditor`, Chrome z emulacją dotyku, symulator iOS; prawdziwe telefony niesprawdzone

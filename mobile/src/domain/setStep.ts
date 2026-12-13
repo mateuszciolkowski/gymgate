@@ -16,3 +16,16 @@ export function parseWeightStep(raw: string | null): number {
   const n = Number(raw);
   return raw !== null && (WEIGHT_STEPS as readonly number[]).includes(n) ? n : DEFAULT_WEIGHT_STEP;
 }
+
+/** Whether a set field may show `text` while typing: digits, and one comma when `decimal`. Saving checks the rest. */
+export const isTypedSetValue = (text: string, decimal: boolean): boolean => (decimal ? /^\d*,?\d*$/ : /^\d*$/).test(text);
+
+/**
+ * A key of the number pad (#262): `key` replaces the selection; an empty key deletes the selection or the character
+ * before the caret. Returns the new text and caret, or null when the field does not take it.
+ */
+export function pressPadKey(text: string, key: string, start: number, end: number, decimal: boolean): { text: string; caret: number } | null {
+  const from = key === "" && start === end ? Math.max(0, start - 1) : start;
+  const next = text.slice(0, from) + key + text.slice(end);
+  return isTypedSetValue(next, decimal) ? { text: next, caret: from + key.length } : null;
+}

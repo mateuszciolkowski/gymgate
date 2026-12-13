@@ -131,7 +131,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.getByTestId("suggestion-last")).toHaveTextContent(/60 kg × 12/);
     expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/62,5 kg × 8/);
     await fireEvent.press(screen.getByTestId("suggestion-suggested"));
-    expect(screen.getByTestId("draft-weight").props.value).toBe("62.5");
+    expect(screen.getByTestId("draft-weight").props.value).toBe("62,5");
     expect(screen.getByTestId("draft-reps").props.value).toBe("8");
     await fireEvent.press(screen.getByTestId("suggestion-last"));
     expect(screen.getByTestId("draft-weight").props.value).toBe("60");

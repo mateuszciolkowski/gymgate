@@ -208,6 +208,8 @@ const defs = {
   eye: { size: 18, stroke: 2, round: true, nodes: [["path", { d: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" }], ["circle", { cx: 12, cy: 12, r: 3 }]] },
   eyeOff: { size: 18, stroke: 2, round: true, nodes: [["path", { d: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" }], ["circle", { cx: 12, cy: 12, r: 3 }], line(3, 3, 21, 21)] },
   check: { size: 15, stroke: 2.5, round: true, nodes: [["path", { d: "M5 12l5 5 9-9" }]] },
+  /** Backspace of the number pad (same paths as the PWA NumPad). */
+  backspace: { size: 20, stroke: 2, round: true, nodes: [["path", { d: "M21 5H9l-7 7 7 7h12a1 1 0 001-1V6a1 1 0 00-1-1z" }], ["path", { d: "M17 9l-6 6M11 9l6 6" }]] },
   /** Person of the "own exercise" marker in the exercise list. */
   user: { size: 13, stroke: 2.2, round: true, nodes: [["path", { d: "M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" }], ["circle", { cx: 12, cy: 7, r: 4 }]] },
   globe: {
