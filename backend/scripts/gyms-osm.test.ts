@@ -7,7 +7,7 @@ describe("gyms-osm", () => {
   it.each(["Zdrofit", "GymMate", "Fitness & Spa", "Siłownia Fit & Dance", "Crossfit 72D", "Bodytech.pl", "Arkon Squash & Gym"])("keeps %s", (name) => {
     expect(isGym({ name })).toBe(true);
   });
-  it.each(["Joga Życia", "Studio Figura", "Szkoła podstawowa", "Siłownia pod chmurką", "Siłownia zewnętrzna", "stacja nr. 7", "Sala gimnastyczna", "Akademia Boksu", "EMS Studio", "spa", ""])("drops %s", (name) => {
+  it.each(["Joga Życia", "Studio Figura", "Szkoła podstawowa", "Siłownia pod chmurką", "Siłownia zewnętrzna", "stacja nr. 7", "Sala gimnastyczna", "Akademia Boksu", "EMS Studio", "spa", "FlyPark", "Hala sportowa im. Olimpijczyków", ""])("drops %s", (name) => {
     expect(isGym({ name })).toBe(false);
   });
   it("uses the sport tag when the name says nothing", () => {
@@ -25,6 +25,6 @@ describe("gyms-osm", () => {
   });
   it("fills only missing address parts", () => {
     expect(withAddress(seed({ city: "Łódź" }), { road: "Piotrkowska", house_number: "1", city: "Inne" })).toMatchObject({ street: "Piotrkowska 1", city: "Łódź" });
-    expect(withAddress(seed(), { village: "Dobra" })).toMatchObject({ street: null, city: "Dobra" });
+    expect(withAddress(seed(), { road: "16", municipality: "gmina Dobra" })).toMatchObject({ street: null, city: "Dobra" });
   });
 });

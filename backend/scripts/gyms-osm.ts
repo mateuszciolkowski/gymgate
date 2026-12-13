@@ -32,7 +32,7 @@ export interface GymSeed {
 const OUTDOOR = /zewnętrzn|plenerow|pod chmur|street ?workout|ścieżk|^stacja nr|park wodny/i;
 const GYM_NAME = /siłowni|fitness|gym(?!nast)|crossfit/i;
 const OTHER_NAME =
-  /jog[aięi]|yoga|pilates|tańc|taniec|tanec|dance|studio figura|balet|aikido|karate|judo|boks|boxing|fight|\bmma\b|jitsu|walki|sztuk walk|taekwondo|capoeira|basen|pływal|squash|tenis|wspinacz|szkoł|przedszkol|rehabilit|fizjo|fizyko|terapi|masaż|\bspa\b|gimnast|akrobat|\bems\b|strzeln|bowling|trampolin|\bjump/i;
+  /jog[aięi]|yoga|pilates|tańc|taniec|tanec|dance|studio figura|balet|aikido|karate|judo|boks|boxing|fight|\bmma\b|jitsu|walki|sztuk walk|taekwondo|capoeira|basen|pływal|squash|tenis|wspinacz|szkoł|przedszkol|rehabilit|fizjo|fizyko|terapi|masaż|\bspa\b|gimnast|akrobat|\bems\b|strzeln|bowling|trampolin|\bjump|hala sportowa|sala (gim|gmi|wielo)|park linowy|flypark|freestyle|^gok$/i;
 const OTHER_SPORT = new Set(["yoga", "pilates", "dance", "gymnastics", "martial_arts", "squash", "safety_training", "athletics"]);
 
 /** Gyms, fitness clubs and crossfit. A name that says "gym" wins over a studio word ("Fitness & Spa" stays). */
@@ -79,11 +79,12 @@ export function dedupe(rows: GymSeed[]): GymSeed[] {
 
 /** Fills only what is missing from a Nominatim `address` object. */
 export function withAddress(gym: GymSeed, a: Record<string, string>): GymSeed {
-  const road = a.road ?? a.pedestrian ?? a.footway ?? a.square;
+  // A numeric "road" is the number of a national road, not an address.
+  const road = [a.road, a.pedestrian, a.footway, a.square].find((r) => r && !/^\d+$/.test(r));
   return {
     ...gym,
     street: gym.street ?? (road ? [road, a.house_number].filter(Boolean).join(" ") : null),
-    city: gym.city ?? a.city ?? a.town ?? a.village ?? a.hamlet ?? a.municipality ?? null,
+    city: gym.city ?? a.city ?? a.town ?? a.village ?? a.hamlet ?? a.municipality?.replace(/^gmina /, "") ?? null,
   };
 }
 
