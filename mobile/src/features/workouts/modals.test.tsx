@@ -6,7 +6,8 @@ import { PlanChecklistModal } from "./PlanChecklistModal";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 
-jest.mock("@/providers", () => ({ useAction: () => jest.fn(), useDbQuery: () => ({ gyms: [], profile: null, recent: [] }) }));
+jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null })); // native map
+jest.mock("@/providers", () => ({ useSync: () => ({ offline: false }), useAction: () => jest.fn(), useDbQuery: () => ({ gyms: [], profile: null, recent: [] }) }));
 
 const workout = (over: Partial<Workout> = {}): Workout => ({
   id: "w1",

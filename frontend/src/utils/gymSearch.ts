@@ -5,6 +5,8 @@ export interface GymLike {
   name: string;
   street?: string | null;
   city?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 const MAX_RESULTS = 30;
