@@ -2,6 +2,7 @@ import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Image } from "expo-image";
 import { AppState } from "react-native";
+import { adoptDeviceGoals } from "@/features/settings/adoptDeviceGoals";
 import { createPhotoPrefetcher } from "@/features/workouts/photoPrefetch";
 import { makeClock } from "@/sync/clock";
 import { createSyncEngine, type SyncEngine, type SyncEngineState, type SyncEventSource, type SyncReason } from "@/sync";
@@ -75,6 +76,12 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (state.status === "idle" && state.lastSuccessAt) void session.flushFeedback().catch((e) => console.warn("feedback flush failed:", e));
   }, [session, state.status, state.lastSuccessAt]);
+  // A weekly goal set on this device before it moved to the account (ADR 022).
+  useEffect(() => {
+    if (!dbValue || !engine || state.status !== "idle" || !state.lastSuccessAt) return;
+    const { db, userId, newId } = dbValue;
+    if (adoptDeviceGoals({ db, userId, newId, now: makeClock(db) })) engine.requestSync("local-write");
+  }, [dbValue, engine, state.status, state.lastSuccessAt]);
   const offline = net.isConnected === false || state.status === "offline";
   const value = useMemo(() => ({ engine, state, offline }), [engine, state, offline]);
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;

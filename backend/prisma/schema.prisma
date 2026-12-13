@@ -99,6 +99,8 @@ model User {
   termsAcceptedAt DateTime?
   // Gym a new workout gets by itself (#249).
   defaultGymId    String?
+  // Weekly workout goals over time, `[{ week, goal }]` ordered by week (ADR 022). Null = never set.
+  weeklyGoals     Json?
 
   exercises      Exercise[]
   workouts       Workout[]

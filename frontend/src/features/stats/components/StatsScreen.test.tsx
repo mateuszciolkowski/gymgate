@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { saveWeeklyGoal } from "@/utils/progressionStore";
+import { changeGoal, type GoalPeriod } from "@/utils/weeklyStreak";
 import { StatsScreen } from "./StatsScreen";
 
 let workouts: Array<{ id: string; status: string; workoutDate: string; createdAt: string; items: never[] }> = [];
 const w = (id: string, workoutDate: string, status = "COMPLETED") => ({ id, status, workoutDate, createdAt: workoutDate, items: [] });
 
+let weeklyGoals: GoalPeriod[] | null = null;
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { weeklyGoals } }) }));
 vi.mock("@/contexts/data", () => ({
   useStatsData: () => ({
     stats: [],
@@ -27,6 +29,7 @@ describe("StatsScreen streak tile", () => {
   afterEach(() => {
     vi.useRealTimers();
     cleanup();
+    weeklyGoals = null;
     localStorage.clear();
   });
 
@@ -49,9 +52,8 @@ describe("StatsScreen streak tile", () => {
   });
 
   it("judges each week by the goal it had (ADR 021)", () => {
-    localStorage.setItem("gymgate-weekly-goal", "1");
     workouts = [w("a", at(12)), w("b", at(5)), w("c", at(28, 3))];
-    saveWeeklyGoal(2); // this week, on 13 May
+    weeklyGoals = changeGoal([{ week: 0, goal: 1 }], 2, new Date()); // this week, on 13 May
     render(<StatsScreen onOpenExerciseDetails={() => {}} />);
     const tile = screen.getByTestId("stat-card-Seria");
     expect(within(tile).getByText("2")).toBeTruthy();

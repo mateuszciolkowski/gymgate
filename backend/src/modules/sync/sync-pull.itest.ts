@@ -161,7 +161,7 @@ describe("GET /api/sync/pull", () => {
       expect(snap.upserts.plans.find((p) => p.id === builtin.id)!.isFavorite).toBe(false);
 
       expect(snap.upserts.profile).toEqual({
-        id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, phone: null, isAdmin: false, activeWorkoutId: workout.id, defaultGymId: null,
+        id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, phone: null, isAdmin: false, activeWorkoutId: workout.id, defaultGymId: null, weeklyGoals: null,
       });
       expect(snap.upserts.profile).not.toHaveProperty("password");
 

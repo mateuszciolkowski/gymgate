@@ -1,6 +1,6 @@
 import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "./muscleLoad";
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings } from "./progression";
-import { changeGoal, GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
+import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
 
 /** Progression settings live on the device, like the theme (ADR 011). */
@@ -17,17 +17,20 @@ export const countedSetsLabel = (counted: ProgressionSettings["countedSets"]) =>
 
 export const progressionSummary = (s: ProgressionSettings) => `Zakres ${s.repMin}–${s.repMax} powt. · ${countedSetsLabel(s.countedSets)}`;
 
-/** Weekly workout goal for the streak tile (#222), on the device like the progression settings. */
-export const loadWeeklyGoal = (): number => parseWeeklyGoal(localStorage.getItem(WEEKLY_GOAL_STORAGE_KEY));
-
-/** Which goal applied from which week (ADR 021). */
-export const loadGoalHistory = (): GoalPeriod[] => parseGoalHistory(localStorage.getItem(GOAL_HISTORY_STORAGE_KEY), loadWeeklyGoal());
-
-/** The new goal counts from the current week; earlier weeks keep the goal they had. */
-export function saveWeeklyGoal(goal: number): void {
-  localStorage.setItem(GOAL_HISTORY_STORAGE_KEY, JSON.stringify(changeGoal(loadGoalHistory(), goal, new Date())));
-  localStorage.setItem(WEEKLY_GOAL_STORAGE_KEY, String(goal));
+/** Goals over time kept on this device before they moved to the account (ADR 022); null when none was set here. */
+export function deviceGoals(): GoalPeriod[] | null {
+  const goal = localStorage.getItem(WEEKLY_GOAL_STORAGE_KEY);
+  return goal ? parseGoalHistory(localStorage.getItem(GOAL_HISTORY_STORAGE_KEY), parseWeeklyGoal(goal)) : null;
 }
+
+/** After the goals of this device were sent to the account. */
+export function clearDeviceGoals(): void {
+  localStorage.removeItem(WEEKLY_GOAL_STORAGE_KEY);
+  localStorage.removeItem(GOAL_HISTORY_STORAGE_KEY);
+}
+
+/** Which goal applied from which week (ADR 021): the account's list, or this device's until the account has one. */
+export const goalHistory = (account: GoalPeriod[] | null | undefined): GoalPeriod[] => account ?? deviceGoals() ?? [{ week: 0, goal: 1 }];
 
 /** Weight step of the −/+ buttons in the set editor (#207), on the device. */
 export const loadWeightStep = (): number => parseWeightStep(localStorage.getItem(WEIGHT_STEP_STORAGE_KEY));

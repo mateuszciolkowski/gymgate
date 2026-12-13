@@ -94,4 +94,5 @@ export const operationSchema = z.discriminatedUnion("type", [
     isGlobal: z.boolean().optional(),
   }),
   op("profile.setDefaultGym", { id, gymId: id.nullable() }),
+  op("profile.setWeeklyGoals", { id, weeklyGoals: z.array(z.object({ week: z.number().int().min(0), goal: z.number().int().min(1).max(7) })).min(1).max(500) }),
 ]);

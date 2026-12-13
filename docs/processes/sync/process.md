@@ -131,7 +131,8 @@ Examples of the representative operation: `workout.create` with `startedAt` olde
 is `rejected` with `stale_start` (`Czas startu treningu jest starszy niż 30 dni`); a
 `workout.create` for an id that already exists for the same user is `applied` (idempotent
 create) even under a new `opId`. `gym.create|update|delete` follow the exercise rules, and
-`profile.setDefaultGym` sets the default gym (last write wins).
+`profile.setDefaultGym` sets the default gym and `profile.setWeeklyGoals` the weekly goals
+(ADR 022); the last write wins.
 
 ### Change log (triggers)
 
@@ -330,7 +331,8 @@ Przykłady dla operacji reprezentatywnej: `workout.create` ze `startedAt` starsz
 `rejected` z `stale_start` (`Czas startu treningu jest starszy niż 30 dni`); `workout.create` dla
 id, które już istnieje u tego samego użytkownika, jest `applied` (idempotentne tworzenie) nawet
 pod nowym `opId`. `gym.create|update|delete` działają według zasad ćwiczeń, a
-`profile.setDefaultGym` ustawia siłownię domyślną (wygrywa ostatni zapis).
+`profile.setDefaultGym` ustawia siłownię domyślną, a `profile.setWeeklyGoals` cele tygodniowe
+(ADR 022); wygrywa ostatni zapis.
 
 ### Dziennik zmian (wyzwalacze)
 

@@ -4,6 +4,8 @@ import { API_BASE } from "@/config/api";
 import { localStore } from "@/utils/localStore";
 import { syncManager } from "@/utils/syncManager";
 import { FETCH_TIMEOUT_MS, isSessionRejected } from "@/utils/auth";
+import { clearDeviceGoals, deviceGoals } from "@/utils/progressionStore";
+import type { GoalPeriod } from "@/utils/weeklyStreak";
 import { serverErrorText } from "@/utils/serverMessages";
 import {
   accountRequest,
@@ -20,6 +22,8 @@ interface User {
   isAdmin: boolean;
   /** Gym a new workout gets by itself (#249). */
   defaultGymId?: string | null;
+  /** Weekly goals over time (ADR 022); null = never set, absent on an older server. */
+  weeklyGoals?: GoalPeriod[] | null;
 }
 
 interface AuthContextType {
@@ -134,6 +138,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setToken(savedToken);
             setUser(result.data);
             localStorage.setItem(USER_KEY, JSON.stringify(result.data));
+            // The goal kept in this browser before ADR 022 moves to an account that has none.
+            const goals = result.data.weeklyGoals === null ? deviceGoals() : null;
+            if (result.data.weeklyGoals) clearDeviceGoals();
+            if (goals) {
+              void accountRequest("/me", "PATCH", { weeklyGoals: goals })
+                .then(refreshUser)
+                .then(clearDeviceGoals)
+                .catch(() => undefined); // next start tries again
+            }
             // Keep an active user's session from expiring (throttled, never throws).
             void renewSession().then((renewed) => {
               if (renewed) setToken(renewed);

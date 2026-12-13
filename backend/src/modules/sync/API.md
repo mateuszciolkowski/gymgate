@@ -8,7 +8,7 @@ Auth: Bearer JWT. Limits: 100 operations per request, 60 requests/min per user (
 
 Request: `{ deviceId: string, ops: Op[] }`. Each op is flat: `{ opId, type, at, ...fields }` (`at` = ISO time of the change on the device; the server clamps future values to its own time).
 
-Types and fields (see `sync.schema.ts`): `workout.create` (`id, workoutDate, workoutName?, gymName?, gymId?, workoutPlanId?, startedAt`), `workout.update`, `workout.complete`, `workout.delete`, `workout.skipPlanExercise`, `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`, `plan.create|update|delete|duplicate|favorite|unfavorite`, `gym.create|update|delete`, `profile.setDefaultGym` (`id` = the account, `gymId` or null).
+Types and fields (see `sync.schema.ts`): `workout.create` (`id, workoutDate, workoutName?, gymName?, gymId?, workoutPlanId?, startedAt`), `workout.update`, `workout.complete`, `workout.delete`, `workout.skipPlanExercise`, `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`, `plan.create|update|delete|duplicate|favorite|unfavorite`, `gym.create|update|delete`, `profile.setDefaultGym` (`id` = the account, `gymId` or null), `profile.setWeeklyGoals` (`id` = the account, `weeklyGoals` = `[{ week, goal }]`, the whole list).
 
 `gymId` in `workout.create|update` links a gym the user can see; another one is dropped and the workout is still applied (ADR 018).
 
@@ -63,7 +63,7 @@ Row shapes (all dates ISO strings, `weight` a decimal string):
 | exercise | id, name, muscleGroups, primaryMuscleGroups, description, creatorUserId, createdAt, updatedAt, photos `[{ id, photoStage, photoUrl }]` |
 | plan | id, name, shortName, creatorUserId, isPublic, isFavorite, createdAt, updatedAt, items `[{ id, exerciseId, orderInPlan }]` |
 | pendingNote | exerciseId (the id of the note), note, updatedAt |
-| profile | id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId (never the password) |
+| profile | id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals (never the password) |
 | gym | id, name, street, city, latitude, longitude, creatorUserId, createdAt, updatedAt |
 
 `deletes[].entity` is one of workout, workoutItem, workoutSet, exercise, plan, pendingNote, gym (id = exercise id for pendingNote).

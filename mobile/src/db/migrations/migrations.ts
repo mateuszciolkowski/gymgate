@@ -62,5 +62,13 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797156130413,
     "hash": "0004_parallel_lily_hollister"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `profile` ADD `weekly_goals` text;",
+      "-- An older build may have moved its cursor past a goal set in the PWA: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797174938822,
+    "hash": "0005_red_mikhail_rasputin"
   }
 ];
