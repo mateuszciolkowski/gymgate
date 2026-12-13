@@ -16,3 +16,12 @@ export function exerciseMatchesQuery(ex: { name: string; muscleGroups: string[] 
     })
   );
 }
+
+export const RECENT_LIMIT = 8;
+
+/** Splits a listed (filtered, A-Z) set of exercises: the last used on top, newest first (#170); fixture `shared/parity/recentExercises.json`. */
+export function splitRecent<T extends { id: string }>(list: T[], lastUsed: ReadonlyMap<string, string>): { recent: T[]; rest: T[] } {
+  const time = (e: T) => new Date(lastUsed.get(e.id) ?? 0).getTime();
+  const recent = list.filter((e) => lastUsed.has(e.id)).sort((a, b) => time(b) - time(a)).slice(0, RECENT_LIMIT);
+  return { recent, rest: list.filter((e) => !recent.includes(e)) };
+}

@@ -5,13 +5,13 @@ import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getAllStats, getProfile, type ExerciseRow } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { filterExercises, groupLabel } from "@/domain/exerciseFilter";
+import { filterExercises, groupLabel, splitRecent } from "@/domain/exerciseFilter";
 import { MUSCLE_GROUPS } from "@/domain/muscleGroups";
 import { useExercises } from "@/features/workouts/queries";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { Icon, useBarClearance } from "@/ui";
+import { FilterChip, Icon, Modal, useBarClearance } from "@/ui";
 import { formatNumber } from "@/domain/numberFormat";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
 
@@ -32,10 +32,13 @@ interface Props {
 function Pill({
   label,
   active,
+  icon,
   onPress,
   testID,
 }: {
   label: string;
+  /** Shows that it opens a list. */
+  icon?: boolean;
   active: boolean;
   onPress: () => void;
   testID: string;
@@ -53,7 +56,8 @@ function Pill({
         { backgroundColor: active ? c.surface : c.surface2, borderColor: active ? c.a1 : c.border },
       ]}
     >
-      <Text style={[styles.pillText, { color: active ? c.a2 : c.textMuted }]}>{label}</Text>
+      <Text style={[styles.pillText, { color: active ? c.a2 : c.textSub }]}>{label}</Text>
+      {icon ? <Icon name="chevronDown" size={12} strokeWidth={2.5} color={active ? c.a2 : c.textSub} /> : null}
     </Pressable>
   );
 }
@@ -63,7 +67,6 @@ const Card = memo(function Card({
   mode,
   stats,
   canEdit,
-  highlight,
   onSelect,
   onEdit,
   onDelete,
@@ -72,7 +75,6 @@ const Card = memo(function Card({
   mode: "select" | "manage";
   stats?: Stats;
   canEdit: boolean;
-  highlight: boolean;
   onSelect?: (id: string) => void;
   onEdit?: (e: ExerciseRow) => void;
   onDelete?: (e: ExerciseRow) => void;
@@ -158,7 +160,7 @@ const Card = memo(function Card({
     styles.card,
     {
       backgroundColor: c.surface,
-      borderColor: highlight ? c.a1 : c.border,
+      borderColor: c.border,
       boxShadow: toBoxShadow(theme.shadow),
     },
   ];
@@ -179,7 +181,7 @@ const Card = memo(function Card({
   );
 });
 
-/** PWA ExerciseList: search, sort/filter pills, muscle group chips and the cards. One component for the tab and the picker. */
+/** PWA ExerciseList: search, filters, the last used exercises and the rest A-Z. One component for the tab and the picker. */
 export function ExerciseList({
   mode,
   header,
@@ -203,24 +205,24 @@ export function ExerciseList({
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<string | undefined>();
-  const [desc, setDesc] = useState(false);
-  const [onlyPerformed, setOnlyPerformed] = useState(false);
+  const [groupsOpen, setGroupsOpen] = useState(false);
   const [onlyMine, setOnlyMine] = useState(false);
 
-  const list = useMemo(
-    () =>
-      filterExercises(all, {
-        userId,
-        query,
-        group,
-        desc,
-        onlyMine,
-        onlyPerformed,
-        excludeIds,
-        performedIds: new Set(stats.keys()),
-      }),
-    [all, userId, query, group, desc, onlyMine, onlyPerformed, excludeIds, stats],
-  );
+  const list = useMemo(() => {
+    const filtered = filterExercises(all, { userId, query, group, onlyMine, excludeIds });
+    // Search results stay one list, best read A-Z.
+    const { recent, rest } = query.trim()
+      ? { recent: [], rest: filtered }
+      : splitRecent(filtered, new Map([...stats].map(([id, s]) => [id, s.lastWorkoutDate])));
+    return [
+      ...recent.map((e, i) => ({ e, section: i === 0 ? "Ostatnio używane" : undefined })),
+      ...rest.map((e, i) => ({ e, section: i === 0 && recent.length > 0 ? "Pozostałe" : undefined })),
+    ];
+  }, [all, userId, query, group, onlyMine, excludeIds, stats]);
+  const pickGroup = (value: string | undefined) => {
+    setGroup(value);
+    setGroupsOpen(false);
+  };
   const select = useCallback(
     (id: string) => {
       Keyboard.dismiss();
@@ -260,56 +262,28 @@ export function ExerciseList({
       <View
         style={[styles.section, styles.pills, { borderBottomColor: c.border, paddingVertical: 10 }]}
       >
-        <Pressable hitSlop={HIT_SLOP_Y}
-          accessibilityRole="button"
-          testID="exercise-sort"
-          onPress={() => setDesc((v) => !v)}
-          style={[styles.pill, { backgroundColor: c.surface2, borderColor: c.border }]}
-        >
-          <Text style={[styles.pillText, { color: c.text }]}>{desc ? "Z → A" : "A → Z"}</Text>
-        </Pressable>
         <Pill
-          testID="exercise-filter-performed"
-          label="Wykonywane"
-          active={onlyPerformed}
-          onPress={() => setOnlyPerformed((v) => !v)}
+          testID="exercise-group"
+          label={group ? `Partia: ${groupLabel(group)}` : "Partia"}
+          active={!!group}
+          icon
+          onPress={() => {
+            Keyboard.dismiss();
+            setGroupsOpen(true);
+          }}
         />
-        <Pill
-          testID="exercise-filter-mine"
-          label="Moje własne"
-          active={onlyMine}
-          onPress={() => setOnlyMine((v) => !v)}
-        />
+        {mode === "manage" ? (
+          <Pill testID="exercise-filter-mine" label="Moje własne" active={onlyMine} onPress={() => setOnlyMine((v) => !v)} />
+        ) : null}
       </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        style={[styles.chipsScroll, { borderBottomColor: c.border }]}
-        contentContainerStyle={styles.chips}
-      >
-        {MUSCLE_GROUPS.map((g) => {
-          const active = group === g.value;
-          return (
-            <Pressable hitSlop={HIT_SLOP_Y}
-              key={g.value}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              testID={`exercise-group-${g.value}`}
-              onPress={() => setGroup(active ? undefined : g.value)}
-              style={[
-                styles.chip,
-                {
-                  borderColor: active ? c.a1 : c.border,
-                  backgroundColor: active ? c.surface2 : "transparent",
-                },
-              ]}
-            >
-              <Text style={[styles.chipText, { color: active ? c.a2 : c.textSub }]}>{g.label}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <Modal isOpen={groupsOpen} onClose={() => setGroupsOpen(false)} title="Partia">
+        <ScrollView style={styles.groupsScroll} contentContainerStyle={styles.groups}>
+          <FilterChip testID="exercise-group-all" label="Wszystkie" isActive={!group} onPress={() => pickGroup(undefined)} />
+          {MUSCLE_GROUPS.map((g) => (
+            <FilterChip key={g.value} testID={`exercise-group-${g.value}`} label={g.label} isActive={group === g.value} onPress={() => pickGroup(g.value)} />
+          ))}
+        </ScrollView>
+      </Modal>
       <View style={{ height: 16 }} />
     </View>
   );
@@ -318,7 +292,7 @@ export function ExerciseList({
     <FlashList
       style={{ backgroundColor: mode === "manage" ? c.bg : c.surface }}
       data={list}
-      keyExtractor={(e) => e.id}
+      keyExtractor={(row) => row.e.id}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       contentContainerStyle={{
@@ -328,19 +302,19 @@ export function ExerciseList({
       ListHeaderComponent={top}
       ListEmptyComponent={
         <Text style={[styles.none, { color: c.textMuted }]}>
-          {mode === "select" && excludeIds && excludeIds.size > 0
+          {mode === "select" && excludeIds && excludeIds.size > 0 && !query.trim() && !group
             ? "Wszystkie ćwiczenia zostały już dodane"
             : "Nie znaleziono ćwiczeń"}
         </Text>
       }
-      renderItem={({ item: e }) => (
+      renderItem={({ item: { e, section } }) => (
         <View style={styles.cardWrap}>
+          {section ? <Text accessibilityRole="header" style={[styles.sectionLabel, { color: c.textSub }]}>{section}</Text> : null}
           <Card
             exercise={e}
             mode={mode}
             stats={stats.get(e.id)}
             canEdit={isAdmin || e.creatorUserId === userId}
-            highlight={onlyPerformed && stats.has(e.id)}
             onSelect={select}
             onEdit={onEdit}
             onDelete={onDelete}
@@ -365,12 +339,11 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, padding: 0, fontFamily: fonts.dmSans[400], fontSize: 14 },
   clear: { fontFamily: fonts.dmSans[400], fontSize: 12 },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  pill: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8, borderWidth: 1 },
-  pillText: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 22 },
-  chipsScroll: { flexGrow: 0, borderBottomWidth: 1 },
-  chips: { paddingHorizontal: 20, paddingVertical: 10, gap: 6 },
-  chip: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, borderWidth: 1 },
-  chipText: { fontFamily: fonts.dmSans[600], fontSize: 11, lineHeight: 22 },
+  pill: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1 },
+  pillText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
+  groupsScroll: { flexGrow: 0 },
+  groups: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase", marginTop: 4, marginBottom: 10 },
   none: {
     fontFamily: fonts.dmSans[400],
     fontSize: 13,

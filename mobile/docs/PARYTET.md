@@ -523,3 +523,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] BE1 „Nowy trening” to lista: „Pusty trening”, plany z gwiazdką, plany wbudowane; dotknięcie od razu zaczyna (nazwa = skrót planu, siłownia domyślna) — `WorkoutFormModal.test.tsx`, `newWorkoutSheet.test.tsx`, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
 - [~] BE2 Nazwa, siłownia i data pod „Więcej opcji”, domyślnie zwinięte; wpisana nazwa zostaje przy starcie z planu — testy w obu klientach
+
+## BF. Lista ćwiczeń: ostatnie na górze (#170)
+
+- [~] BF1 „Ostatnio używane” (do 8, od najnowszych), pod nimi „Pozostałe” A–Z; przy wpisanym wyszukiwaniu jedna lista A–Z — fixture `recentExercises.json`, testy w obu klientach, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
+- [~] BF2 Partie mięśni pod jednym przyciskiem „Partia” (okno z listą); bez sortowania (I4) i „Wykonywane” (I5), „Moje własne” tylko w zakładce Ćwiczenia (I7); zmienia I8 — testy w obu klientach, Chrome
