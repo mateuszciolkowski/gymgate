@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { formatNumber } from "@/utils/numberFormat";
 import { loadOpacity, muscleLoad, type MuscleLoad } from "@/utils/muscleLoad";
 import type { WorkoutItem } from "@/types";
@@ -47,10 +47,9 @@ export function MuscleMap({ load, full, hint = "Serie na partię; poboczna liczy
   );
 }
 
-/** A small "Partie mięśni" button that shows the body map under it (#147); nothing until a part is trained. */
-export function MuscleMapToggle(props: MuscleMapProps) {
+/** A small "Partie mięśni" button that shows `children` (a body map) under it (#147). */
+export function MusclesToggle({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  if (props.load.groups.length === 0) return null;
   return (
     <div className="mb-4">
       <button
@@ -70,12 +69,16 @@ export function MuscleMapToggle(props: MuscleMapProps) {
       </button>
       {open && (
         <div className="mt-2 rounded-2xl p-4" style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}>
-          <MuscleMap {...props} />
+          {children}
         </div>
       )}
     </div>
   );
 }
+
+/** The button with a map; nothing until a part is trained. */
+export const MuscleMapToggle = (props: MuscleMapProps) =>
+  props.load.groups.length === 0 ? null : <MusclesToggle><MuscleMap {...props} /></MusclesToggle>;
 
 /** The toggle for a workout in progress or finished, counted from its items. */
 export const WorkoutMuscleMap = ({ items }: { items: WorkoutItem[] }) => <MuscleMapToggle load={muscleLoad(items)} />;

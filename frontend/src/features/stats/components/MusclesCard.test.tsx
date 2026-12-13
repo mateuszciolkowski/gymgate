@@ -15,6 +15,8 @@ const done = (daysAgo: number, group: string) =>
 
 it("shows the parts of the last 7 days, then of 30 days (#239)", () => {
   render(<MusclesCard workouts={[done(1, "CHEST"), done(20, "BICEPS")]} />);
+  expect(screen.queryByTestId("muscle-map")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Partie mięśni" }));
   expect(screen.getAllByRole("listitem").map((e) => e.textContent)).toEqual(["Klatka piersiowa 2"]);
   fireEvent.click(screen.getByRole("button", { name: "30 dni" }));
   expect(screen.getAllByRole("listitem").map((e) => e.textContent)).toEqual(["Klatka piersiowa 2", "Biceps 2"]);
@@ -22,7 +24,8 @@ it("shows the parts of the last 7 days, then of 30 days (#239)", () => {
 
 it("says when the last 7 days are empty, and disappears after 30", () => {
   const { rerender } = render(<MusclesCard workouts={[done(20, "BICEPS")]} />);
+  fireEvent.click(screen.getByRole("button", { name: "Partie mięśni" }));
   expect(screen.getByText("Brak treningów w ostatnich 7 dniach.")).toBeTruthy();
   rerender(<MusclesCard workouts={[done(40, "BICEPS")]} />);
-  expect(screen.queryByTestId("stats-muscles")).toBeNull();
+  expect(screen.queryByText("Partie mięśni")).toBeNull();
 });
