@@ -1,6 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import { eq } from "drizzle-orm";
-import { getExercise, listExercises } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createWorkout, getExercise, listExercises } from "@/db/repositories";
 import { exercises } from "@/db/schema";
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
@@ -70,7 +70,6 @@ describe("ExerciseFormScreen (create)", () => {
   });
   it("adds the new exercise to the workout when opened from the picker", async () => {
     const { db, ctx } = world();
-    const { createWorkout } = jest.requireActual("@/db/repositories");
     const w = createWorkout(ctx);
     await renderThemed(<ExerciseFormScreen workoutId={w.id} />);
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "Nowe");
@@ -164,12 +163,36 @@ describe("ExerciseList", () => {
     await fireEvent.press(screen.getByTestId("exercise-g"));
     expect(onSelect).toHaveBeenCalledWith("g");
   });
+  it("last used on top, the rest A-Z; muscle groups behind one button (#170)", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, "a", "Arnoldki", null);
+    seedExercise(db, "b", "Brzuszki", null);
+    seedExercise(db, "c", "Czołganie", null);
+    db.update(exercises).set({ muscleGroups: ["ABS"] }).where(eq(exercises.id, "c")).run();
+    const w = createWorkout(ctx);
+    addSet(ctx, addItem(ctx, w.id, "c").id, { weight: 10, repetitions: 5 });
+    completeWorkout(ctx, w.id, 100);
+    await renderThemed(<ExerciseList mode="select" excludeIds={new Set()} onSelect={jest.fn()} />);
+    const order = () => screen.getAllByTestId(/^exercise-[abc]$/).map((n) => n.props.testID);
+    expect(order()).toEqual(["exercise-c", "exercise-a", "exercise-b"]);
+    expect(screen.getByText("Ostatnio używane")).toBeOnTheScreen();
+    expect(screen.getByText("Pozostałe")).toBeOnTheScreen();
+    expect(screen.queryByTestId("exercise-sort")).toBeNull();
+    expect(screen.queryByTestId("exercise-filter-mine")).toBeNull();
+    expect(screen.queryByTestId("exercise-group-ABS")).toBeNull();
+    await fireEvent.press(screen.getByTestId("exercise-group"));
+    await fireEvent.press(screen.getByTestId("exercise-group-ABS"));
+    expect(order()).toEqual(["exercise-c"]);
+    expect(screen.queryByTestId("exercise-group-ABS")).toBeNull();
+  });
   it("select mode hides added exercises and says so when nothing is left", async () => {
     const { db } = world();
     seedExercise(db, "g", "Globalne", null);
     await renderThemed(<ExerciseList mode="select" excludeIds={new Set(["g"])} onSelect={jest.fn()} />);
     expect(screen.queryByTestId("exercise-g")).toBeNull();
     expect(screen.getByText("Wszystkie ćwiczenia zostały już dodane")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("picker-search"), "zzz"); // an empty search is not "all added"
+    expect(screen.getByText("Nie znaleziono ćwiczeń")).toBeOnTheScreen();
   });
 });
 

@@ -12,13 +12,9 @@ export interface ExerciseFilter {
   userId: string;
   query: string;
   group?: string;
-  desc?: boolean;
   onlyMine?: boolean;
-  onlyPerformed?: boolean;
   /** Exercises already in the workout (picker only). */
   excludeIds?: ReadonlySet<string>;
-  /** Exercise ids that have stats. */
-  performedIds?: ReadonlySet<string>;
 }
 
 export const groupLabel = (group: string) => MUSCLE_GROUPS.find((m) => m.value === group)?.label ?? group;
@@ -32,6 +28,14 @@ export function filterExercises<T extends FilterableExercise>(all: T[], f: Exerc
     .filter((e) => !f.excludeIds?.has(e.id))
     .filter((e) => !q || fuzzyMatch(e.name, q) || e.muscleGroups.some((g) => fuzzyMatch(g, q) || fuzzyMatch(groupLabel(g), q)))
     .filter((e) => !f.onlyMine || e.creatorUserId === f.userId)
-    .filter((e) => !f.onlyPerformed || f.performedIds?.has(e.id))
-    .sort((a, b) => a.name.localeCompare(b.name, "pl") * (f.desc ? -1 : 1));
+    .sort((a, b) => a.name.localeCompare(b.name, "pl"));
+}
+
+export const RECENT_LIMIT = 8;
+
+/** Splits a listed (filtered, A-Z) set of exercises: the last used on top, newest first (#170); fixture `shared/parity/recentExercises.json`. */
+export function splitRecent<T extends { id: string }>(list: T[], lastUsed: ReadonlyMap<string, string>): { recent: T[]; rest: T[] } {
+  const time = (e: T) => new Date(lastUsed.get(e.id) ?? 0).getTime();
+  const recent = list.filter((e) => lastUsed.has(e.id)).sort((a, b) => time(b) - time(a)).slice(0, RECENT_LIMIT);
+  return { recent, rest: list.filter((e) => !recent.includes(e)) };
 }

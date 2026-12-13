@@ -1,10 +1,11 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, type ReactNode } from "react";
 import { useData } from "@/contexts/data";
 import type { Exercise } from "@/types";
 import type { ExerciseStats } from "@/types";
 import { MUSCLE_GROUPS } from "@/constants";
 import { useAuth } from "@/contexts/AuthContext";
-import { exerciseMatchesQuery } from "@/utils/exerciseSearch";
+import { FilterChip, Modal } from "@/components/ui";
+import { exerciseMatchesQuery, splitRecent } from "@/utils/exerciseSearch";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { formatNumber } from "@/utils/numberFormat";
 
@@ -24,8 +25,7 @@ export function ExerciseList({
   excludeExerciseIds = [],
 }: ExerciseListProps) {
   const [selectedMuscleGroup, setSelectedMuscleGroup] = useState<string | undefined>(undefined);
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-  const [showOnlyPerformed, setShowOnlyPerformed] = useState(false);
+  const [groupsOpen, setGroupsOpen] = useState(false);
   const [showOnlyMyExercises, setShowOnlyMyExercises] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -59,14 +59,36 @@ export function ExerciseList({
       list = list.filter((ex) => String(ex.creator?.id) === String(user.id));
     }
 
-    if (showOnlyPerformed) {
-      const performedIds = new Set(allStats.map((s) => s.exerciseId));
-      list = list.filter((ex) => performedIds.has(ex.id));
-    }
-
-    list.sort((a, b) => sortOrder === "asc" ? a.name.localeCompare(b.name, "pl") : b.name.localeCompare(a.name, "pl"));
+    list.sort((a, b) => a.name.localeCompare(b.name, "pl"));
     return list;
-  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, showOnlyPerformed, allStats, sortOrder, mode]);
+  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, mode]);
+
+  const statsById = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s])), [allStats]);
+  // Search results stay one list, best read A-Z.
+  const { recent, rest } = useMemo(
+    () =>
+      searchQuery.trim()
+        ? { recent: [], rest: filtered }
+        : splitRecent(filtered, new Map(allStats.map((s) => [s.exerciseId, s.lastWorkoutDate]))),
+    [filtered, allStats, searchQuery],
+  );
+  const pickGroup = (group: string | undefined) => {
+    setSelectedMuscleGroup(group);
+    setGroupsOpen(false);
+  };
+  const groupLabel = MUSCLE_GROUPS.find((g) => g.value === selectedMuscleGroup)?.label;
+
+  const renderItem = (exercise: Exercise) => (
+    <ExerciseItem
+      key={exercise.id}
+      exercise={exercise}
+      mode={mode}
+      stats={statsById.get(exercise.id)}
+      onSelect={onSelectExercise}
+      onEdit={onEditExercise}
+      onDelete={onDeleteExercise}
+    />
+  );
 
   return (
     <div className="flex flex-col">
@@ -102,65 +124,28 @@ export function ExerciseList({
         </div>
       </div>
 
-      {/* Sort + filter pills */}
+      {/* Filters */}
       <div className="px-5 py-2.5 flex gap-2 flex-wrap" style={{ borderBottom: "1px solid var(--gg-border)" }}>
-        <button
-          onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
-          className="px-3 py-1 rounded-lg text-[11px] font-bold border-none cursor-pointer transition-all"
-          style={{
-            background: "var(--gg-surface2)",
-            color: "var(--gg-text)",
-            border: "1px solid var(--gg-border)",
-          }}
-        >
-          {sortOrder === "asc" ? "A → Z" : "Z → A"}
-        </button>
-        <button
-          onClick={() => setShowOnlyPerformed(!showOnlyPerformed)}
-          className="px-3 py-1 rounded-lg text-[11px] font-bold border-none cursor-pointer transition-all"
-          style={{
-            background: showOnlyPerformed ? "var(--gg-surface)" : "var(--gg-surface2)",
-            color: showOnlyPerformed ? "var(--gg-a2)" : "var(--gg-text-muted)",
-            border: showOnlyPerformed ? "1px solid var(--gg-a1)" : "1px solid var(--gg-border)",
-          }}
-        >
-          Wykonywane
-        </button>
-        <button
-          onClick={() => setShowOnlyMyExercises(!showOnlyMyExercises)}
-          className="px-3 py-1 rounded-lg text-[11px] font-bold border-none cursor-pointer transition-all"
-          style={{
-            background: showOnlyMyExercises ? "var(--gg-surface)" : "var(--gg-surface2)",
-            color: showOnlyMyExercises ? "var(--gg-a2)" : "var(--gg-text-muted)",
-            border: showOnlyMyExercises ? "1px solid var(--gg-a1)" : "1px solid var(--gg-border)",
-          }}
-        >
-          Moje własne
-        </button>
+        <FilterPill active={!!selectedMuscleGroup} onClick={() => setGroupsOpen(true)} hasPopup>
+          {groupLabel ? `Partia: ${groupLabel}` : "Partia"}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </FilterPill>
+        {mode === "manage" && (
+          <FilterPill active={showOnlyMyExercises} pressed={showOnlyMyExercises} onClick={() => setShowOnlyMyExercises((v) => !v)}>
+            Moje własne
+          </FilterPill>
+        )}
       </div>
-
-      {/* Muscle group chips */}
-      <div className="px-5 py-2.5 overflow-x-auto scrollbar-hide" style={{ borderBottom: "1px solid var(--gg-border)" }}>
-        <div className="flex gap-1.5 min-w-min">
-          {MUSCLE_GROUPS.map((group) => {
-            const isActive = selectedMuscleGroup === group.value;
-            return (
-              <button
-                key={group.value}
-                onClick={() => setSelectedMuscleGroup(isActive ? undefined : group.value)}
-                className="text-[11px] font-semibold whitespace-nowrap flex-shrink-0 cursor-pointer px-3 py-1 rounded-full transition-all"
-                style={{
-                  border: `1px solid ${isActive ? "var(--gg-a1)" : "var(--gg-border)"}`,
-                  background: isActive ? "var(--gg-surface2)" : "transparent",
-                  color: isActive ? "var(--gg-a2)" : "var(--gg-text-sub)",
-                }}
-              >
-                {group.label}
-              </button>
-            );
-          })}
+      <Modal isOpen={groupsOpen} onClose={() => setGroupsOpen(false)} title="Partia">
+        <div className="flex flex-wrap gap-2.5 overflow-y-auto" style={{ maxHeight: "calc(100dvh - 160px)" }}>
+          <FilterChip label="Wszystkie" isActive={!selectedMuscleGroup} onClick={() => pickGroup(undefined)} />
+          {MUSCLE_GROUPS.map((g) => (
+            <FilterChip key={g.value} label={g.label} isActive={selectedMuscleGroup === g.value} onClick={() => pickGroup(g.value)} />
+          ))}
         </div>
-      </div>
+      </Modal>
 
       {/* List */}
       <div className="px-5 py-4 pb-28 flex flex-col gap-2.5 max-w-2xl mx-auto w-full">
@@ -174,26 +159,55 @@ export function ExerciseList({
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-12 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
-            {mode === "select" && excludeExerciseIds.length > 0
+            {mode === "select" && excludeExerciseIds.length > 0 && !searchQuery.trim() && !selectedMuscleGroup
               ? "Wszystkie ćwiczenia zostały już dodane"
               : "Nie znaleziono ćwiczeń"}
           </div>
         ) : (
-          filtered.map((exercise) => (
-            <ExerciseItem
-              key={exercise.id}
-              exercise={exercise}
-              mode={mode}
-              stats={allStats.find((s) => s.exerciseId === exercise.id)}
-              onSelect={onSelectExercise}
-              onEdit={onEditExercise}
-              onDelete={onDeleteExercise}
-              performedHighlight={showOnlyPerformed}
-            />
-          ))
+          <>
+            {recent.length > 0 && <SectionLabel>Ostatnio używane</SectionLabel>}
+            {recent.map(renderItem)}
+            {recent.length > 0 && rest.length > 0 && <SectionLabel>Pozostałe</SectionLabel>}
+            {rest.map(renderItem)}
+          </>
         )}
       </div>
     </div>
+  );
+}
+
+function SectionLabel({ children }: { children: string }) {
+  return (
+    <h2 className="text-[11px] font-bold uppercase tracking-wider mt-1" style={{ color: "var(--gg-text-sub)" }}>
+      {children}
+    </h2>
+  );
+}
+
+interface FilterPillProps {
+  active: boolean;
+  pressed?: boolean;
+  hasPopup?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}
+
+function FilterPill({ active, pressed, hasPopup, onClick, children }: FilterPillProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      aria-haspopup={hasPopup ? "dialog" : undefined}
+      onClick={onClick}
+      className="hit-44 py-2 leading-tight px-3.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors flex items-center gap-1.5"
+      style={{
+        background: active ? "var(--gg-surface)" : "var(--gg-surface2)",
+        color: active ? "var(--gg-a2)" : "var(--gg-text-sub)",
+        border: active ? "1px solid var(--gg-a1)" : "1px solid var(--gg-border)",
+      }}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -204,14 +218,12 @@ interface ExerciseItemProps {
   onSelect?: (exerciseId: string) => void;
   onEdit?: (exercise: Exercise) => void;
   onDelete?: (id: string, name: string) => void;
-  performedHighlight?: boolean;
 }
 
-function ExerciseItem({ exercise, mode, stats, onSelect, onEdit, onDelete, performedHighlight }: ExerciseItemProps) {
+function ExerciseItem({ exercise, mode, stats, onSelect, onEdit, onDelete }: ExerciseItemProps) {
   const { user } = useAuth();
   const creatorId = exercise.creator?.id ?? exercise.creatorUserId;
   const canEdit = !!user && (user.isAdmin || (creatorId != null && creatorId === user.id));
-  const isPerformed = performedHighlight && !!stats;
 
   return (
     <div
@@ -219,7 +231,7 @@ function ExerciseItem({ exercise, mode, stats, onSelect, onEdit, onDelete, perfo
       className="rounded-2xl transition-all duration-150 p-4"
       style={{
         background: "var(--gg-surface)",
-        border: isPerformed ? "1px solid var(--gg-a1)" : "1px solid var(--gg-border)",
+        border: "1px solid var(--gg-border)",
         boxShadow: "var(--gg-shadow)",
         cursor: mode === "select" ? "pointer" : "default",
       }}

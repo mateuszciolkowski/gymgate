@@ -57,28 +57,20 @@ appId: com.gymgate.app
     id: "exercise-search-clear"
 - tapOn:
     id: "exercise-filter-mine"
+# muscle group button
 - scrollUntilVisible:
     element:
-      id: "exercise-sort"
-    direction: UP
-- retry:
-    maxRetries: 3
-    commands:
-      - tapOn:
-          id: "exercise-sort"
-      - assertVisible: "Z → A"
-- tapOn:
-    id: "exercise-sort"
-# group chip
-- scrollUntilVisible:
-    element:
-      id: "exercise-group-CHEST"
+      id: "exercise-group"
     direction: UP
 - tapOn:
-    id: "exercise-group-CHEST"
-- assertVisible: "Maestro Przysiad"
+    id: "exercise-group"
 - tapOn:
     id: "exercise-group-CHEST"
+- assertVisible: "Partia: Klatka piersiowa"
+- tapOn:
+    id: "exercise-group"
+- tapOn:
+    id: "exercise-group-all"
 # edit
 - scrollUntilVisible:
     element:

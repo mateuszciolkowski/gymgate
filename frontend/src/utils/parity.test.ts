@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
-import { exerciseMatchesQuery } from "./exerciseSearch";
+import { exerciseMatchesQuery, RECENT_LIMIT, splitRecent } from "./exerciseSearch";
 import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { parseSetInput } from "./setValidation";
@@ -60,6 +60,15 @@ describe("shared parity fixtures", () => {
   it("exerciseSearch", () => {
     for (const c of fixture("exerciseSearch").cases) {
       expect([c.name, c.query, exerciseMatchesQuery(c, c.query)]).toEqual([c.name, c.query, c.expected]);
+    }
+  });
+
+  it("recentExercises", () => {
+    const f = fixture("recentExercises");
+    expect(RECENT_LIMIT).toBe(f.limit);
+    for (const c of f.cases) {
+      const { recent, rest } = splitRecent(c.ids.map((id: string) => ({ id })), new Map(Object.entries<string>(c.stats)));
+      expect([c.name, recent.map((e) => (e as { id: string }).id), rest.map((e) => (e as { id: string }).id)]).toEqual([c.name, c.recent, c.rest]);
     }
   });
 
