@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { saveWeeklyGoal } from "@/utils/progressionStore";
 import { StatsScreen } from "./StatsScreen";
 
 let workouts: Array<{ id: string; status: string; workoutDate: string; createdAt: string; items: never[] }> = [];
@@ -33,7 +34,6 @@ describe("StatsScreen streak tile", () => {
     workouts = [w("a", at(12)), w("b", at(6)), w("c", at(1)), w("d", at(11), "DRAFT")];
     render(<StatsScreen onOpenExerciseDetails={() => {}} />);
     const tile = screen.getByTestId("stat-card-Seria");
-    expect(within(tile).getByText("Seria")).toBeTruthy();
     expect(within(tile).getByText("3")).toBeTruthy();
     expect(within(tile).getByText("tygodnie z rzędu")).toBeTruthy();
     expect(within(tile).getByText("Ten tydzień zaliczony")).toBeTruthy();
@@ -45,7 +45,21 @@ describe("StatsScreen streak tile", () => {
     render(<StatsScreen onOpenExerciseDetails={() => {}} />);
     fireEvent.click(screen.getByTestId("stat-card-Seria"));
     const rows = within(screen.getByRole("dialog")).getAllByRole("listitem").map((r) => r.textContent);
-    expect(rows).toEqual(["11–17 maj · ten tydzień2 z 2 ✓", "4–10 maj0 z 2", "27 kwi – 3 maj1 z 2"]);
+    expect(rows).toEqual(["11–17 maj · ten tydzień2 z 2, cel osiągnięty", "04–10 maj0 z 2", "127 kwi – 3 maj1 z 2"]);
+  });
+
+  it("judges each week by the goal it had (ADR 021)", () => {
+    localStorage.setItem("gymgate-weekly-goal", "1");
+    workouts = [w("a", at(12)), w("b", at(5)), w("c", at(28, 3))];
+    saveWeeklyGoal(2); // this week, on 13 May
+    render(<StatsScreen onOpenExerciseDetails={() => {}} />);
+    const tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("2")).toBeTruthy();
+    expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeTruthy();
+    fireEvent.click(tile);
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText("Cel osiągnięty: 2 z 3 tyg.")).toBeTruthy();
+    expect(dialog.getByText("Od tego tygodnia cel: 2 treningi")).toBeTruthy();
   });
 
   it("asks to keep the streak when only last week counts", () => {

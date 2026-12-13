@@ -2,14 +2,12 @@ import { useIsFocused, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { weeksWord } from "@/domain/formatters";
-import { streakHint } from "@/domain/weeklyStreak";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
 import { MusclesCard } from "./MusclesCard";
-import { WeeksModal } from "./WeeksModal";
+import { StreakButton } from "./StreakButton";
 import { formatNumber } from "@/domain/numberFormat";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
@@ -23,9 +21,8 @@ export function StatsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { overview, streak, weeks, weeklyGoal, stats, current, names, muscles } = useStats(useIsFocused());
+  const { overview, streak, weeks, stats, current, names, muscles } = useStats(useIsFocused());
   const [showCurrent, setShowCurrent] = useState(false);
-  const [showWeeks, setShowWeeks] = useState(false);
 
   const list = useMemo(
     () =>
@@ -38,7 +35,7 @@ export function StatsScreen() {
         : stats,
     [stats, current, showCurrent],
   );
-  const cards: Array<{ label: string; value: number; sub: string; icon: IconName; hi?: boolean; hint?: string; onPress?: () => void }> =
+  const cards: Array<{ label: string; value: number; sub: string; icon: IconName; hi?: boolean }> =
     [
       {
         label: "Miesiąc",
@@ -49,15 +46,6 @@ export function StatsScreen() {
       },
       { label: "Ten rok", value: overview.workoutsLastYear, sub: "treningów", icon: "statBars" },
       { label: "Łącznie", value: overview.totalSets, sub: "wykonanych serii", icon: "statLines" },
-      {
-        label: "Seria",
-        value: streak.streak,
-        sub: `${weeksWord(streak.streak)} z rzędu`,
-        icon: "statFlame",
-        hi: streak.currentWeekDone,
-        hint: streakHint(streak, weeklyGoal),
-        onPress: () => setShowWeeks(true),
-      },
     ];
   const shadow = toBoxShadow(theme.shadow);
 
@@ -77,15 +65,13 @@ export function StatsScreen() {
         </Text>
       </View>
 
+      <StreakButton streak={streak} weeks={weeks} />
+
       <View style={styles.grid}>
         {cards.map((card) => (
-          <Pressable
+          <View
             key={card.label}
             testID={`stat-card-${card.label}`}
-            disabled={!card.onPress}
-            accessible={!!card.onPress}
-            accessibilityRole={card.onPress ? "button" : undefined}
-            onPress={card.onPress}
             style={[
               styles.card,
               { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
@@ -108,19 +94,9 @@ export function StatsScreen() {
             <Text numberOfLines={1} style={[styles.cardSub, { color: c.textMuted }]}>
               {card.sub}
             </Text>
-            {card.hint ? (
-              <Text
-                testID="stat-card-hint"
-                style={[styles.cardHint, { color: card.hi ? c.a2 : c.textMuted }]}
-              >
-                {card.hint}
-              </Text>
-            ) : null}
-            {card.onPress ? <Text style={[styles.cardLink, { color: c.a2 }]}>Zobacz tygodnie ›</Text> : null}
-          </Pressable>
+          </View>
         ))}
       </View>
-      <WeeksModal isOpen={showWeeks} weeks={weeks} goal={weeklyGoal} onClose={() => setShowWeeks(false)} />
 
       <MusclesCard loads={muscles} />
 
@@ -244,8 +220,6 @@ const styles = StyleSheet.create({
   },
   cardValue: { fontFamily: pwaBarlow[900], fontSize: 24, lineHeight: 30, letterSpacing: -0.6 },
   cardSub: { fontFamily: fonts.dmSans[500], fontSize: 10, lineHeight: 15, marginTop: 2 },
-  cardLink: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginTop: 6 },
-  cardHint: { fontFamily: fonts.dmSans[500], fontSize: 10, lineHeight: 15, marginTop: 6 },
   toggleRow: {
     flexDirection: "row",
     alignItems: "center",

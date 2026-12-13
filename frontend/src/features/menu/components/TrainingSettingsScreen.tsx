@@ -105,7 +105,7 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
       {choice === "goal" && (
         <ChoiceModal
           title="Cel tygodniowy"
-          subtitle="Ile treningów w tygodniu liczy się do serii"
+          subtitle="Ile treningów w tygodniu liczy się do serii. Zmiana działa od tego tygodnia, wcześniejsze zachowują swój cel."
           options={Array.from({ length: MAX_WEEKLY_GOAL }, (_, i) => ({ value: i + 1, label: String(i + 1) }))}
           value={weeklyGoal}
           onClose={() => setChoice(null)}

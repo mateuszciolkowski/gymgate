@@ -1,6 +1,6 @@
 import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "@/domain/muscleLoad";
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings } from "@/domain/progression";
-import { parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY } from "@/domain/weeklyStreak";
+import { changeGoal, GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "@/domain/weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "@/domain/setStep";
 
 /** Device key/value store (expo-sqlite/kv-store in the app, a fake in tests). */
@@ -33,7 +33,12 @@ export const progressionSummary = (s: ProgressionSettings) => `Zakres ${s.repMin
 /** Weekly workout goal for the streak tile (#222), on the device like the progression settings. */
 export const loadWeeklyGoal = (): number => parseWeeklyGoal(store?.getItemSync(WEEKLY_GOAL_STORAGE_KEY) ?? null);
 
+/** Which goal applied from which week (ADR 021). */
+export const loadGoalHistory = (): GoalPeriod[] => parseGoalHistory(store?.getItemSync(GOAL_HISTORY_STORAGE_KEY) ?? null, loadWeeklyGoal());
+
+/** The new goal counts from the current week; earlier weeks keep the goal they had. */
 export function saveWeeklyGoal(goal: number): void {
+  store?.setItemSync(GOAL_HISTORY_STORAGE_KEY, JSON.stringify(changeGoal(loadGoalHistory(), goal, new Date())));
   store?.setItemSync(WEEKLY_GOAL_STORAGE_KEY, String(goal));
 }
 

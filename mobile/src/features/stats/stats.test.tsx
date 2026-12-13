@@ -1,4 +1,4 @@
-import { setProgressionStore } from "@/features/settings/progressionStore";
+import { saveWeeklyGoal, setProgressionStore } from "@/features/settings/progressionStore";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
 import { seedExercise, setupWorld } from "@/db/testing";
@@ -100,7 +100,7 @@ describe("StatsScreen streak tile", () => {
     await renderThemed(<StatsScreen />);
     await fireEvent.press(screen.getByTestId("stat-card-Seria"));
     expect(screen.getByText("Tydzień po tygodniu")).toBeOnTheScreen();
-    expect(screen.getByText("1 trening ✓")).toBeOnTheScreen();
+    expect(screen.getByText("1 z 1")).toBeOnTheScreen();
   });
 
   it("shows the streak from the local database, plural and done hint", async () => {
@@ -112,7 +112,6 @@ describe("StatsScreen streak tile", () => {
     freeze();
     await renderThemed(<StatsScreen />);
     const tile = screen.getByTestId("stat-card-Seria");
-    expect(within(tile).getByText("Seria")).toBeOnTheScreen();
     expect(within(tile).getByText("3")).toBeOnTheScreen();
     expect(within(tile).getByText("tygodnie z rzędu")).toBeOnTheScreen();
     expect(within(tile).getByText("Ten tydzień zaliczony")).toBeOnTheScreen();
@@ -146,6 +145,27 @@ describe("StatsScreen streak tile", () => {
       const tile = screen.getByTestId("stat-card-Seria");
       expect(within(tile).getByText("1")).toBeOnTheScreen();
       expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeOnTheScreen();
+    } finally {
+      setProgressionStore(null);
+    }
+  });
+
+  it("judges each week by the goal it had (ADR 021)", async () => {
+    const data = new Map([["gymgate-weekly-goal", "1"]]);
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      const { db, ctx } = world();
+      seedExercise(db, BENCH, "Wyciskanie");
+      for (const d of ["2026-05-12", "2026-05-05", "2026-04-28"]) day(ctx, d, BENCH, [[50, 5]]);
+      freeze();
+      saveWeeklyGoal(2);
+      await renderThemed(<StatsScreen />);
+      const tile = screen.getByTestId("stat-card-Seria");
+      expect(within(tile).getByText("2")).toBeOnTheScreen();
+      expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeOnTheScreen();
+      await fireEvent.press(tile);
+      expect(screen.getByText("Cel osiągnięty: 2 z 3 tyg.")).toBeOnTheScreen();
+      expect(screen.getByText("Od tego tygodnia cel: 2 treningi")).toBeOnTheScreen();
     } finally {
       setProgressionStore(null);
     }

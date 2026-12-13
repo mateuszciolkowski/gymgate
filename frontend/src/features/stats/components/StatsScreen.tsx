@@ -1,11 +1,8 @@
 import { memo, useMemo, useState, type ReactNode } from "react";
 import { useStatsData } from "@/contexts/data";
-import { weeksWord } from "@/utils/plural";
-import { streakHint, weeklyStreak } from "@/utils/weeklyStreak";
-import { loadWeeklyGoal } from "@/utils/progressionStore";
 import type { Workout } from "@/types/workout";
 import { MusclesCard } from "./MusclesCard";
-import { WeeksModal } from "./WeeksModal";
+import { StreakButton } from "./StreakButton";
 import { formatNumber } from "@/utils/numberFormat";
 
 interface StatsScreenProps {
@@ -35,7 +32,6 @@ export const StatsScreen = memo(function StatsScreen({
 }: StatsScreenProps) {
   const { stats, overview, workouts } = useStatsData();
   const [showCurrent, setShowCurrent] = useState(false);
-  const [showWeeks, setShowWeeks] = useState(false);
 
   const firstSetMap = useMemo(() => computeFirstSetWeightMap(workouts), [workouts]);
 
@@ -51,10 +47,7 @@ export const StatsScreen = memo(function StatsScreen({
     return list.sort((a, b) => Number(b.maxWeight) - Number(a.maxWeight));
   }, [stats, showCurrent, firstSetMap]);
 
-  const weeklyGoal = loadWeeklyGoal();
-  const streak = useMemo(() => weeklyStreak(workouts, new Date(), undefined, weeklyGoal), [workouts, weeklyGoal]);
-
-  const statCards: Array<{ label: string; value: number; sublabel: string; icon: ReactNode; highlight?: boolean; hint?: string; onClick?: () => void }> = [
+  const statCards: Array<{ label: string; value: number; sublabel: string; icon: ReactNode; highlight?: boolean }> = [
     {
       label: "Miesiąc",
       value: overview?.workoutsLastMonth ?? 0,
@@ -90,19 +83,6 @@ export const StatsScreen = memo(function StatsScreen({
         </svg>
       ),
     },
-    {
-      label: "Seria",
-      value: streak.streak,
-      sublabel: `${weeksWord(streak.streak)} z rzędu`,
-      icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>
-        </svg>
-      ),
-      highlight: streak.currentWeekDone,
-      hint: streakHint(streak, weeklyGoal),
-      onClick: () => setShowWeeks(true),
-    },
   ];
 
   return (
@@ -123,16 +103,15 @@ export const StatsScreen = memo(function StatsScreen({
         </h1>
       </div>
 
+      <StreakButton workouts={workouts} />
+
       {/* Stats grid */}
       <div className="grid grid-cols-2 gap-2.5 mb-6">
-        {statCards.map((card, i) => {
-          const Tile = card.onClick ? "button" : "div";
-          return (
-          <Tile
+        {statCards.map((card, i) => (
+          <div
             key={i}
             data-testid={`stat-card-${card.label}`}
-            onClick={card.onClick}
-            className={`rounded-2xl p-3.5 transition-all text-left ${card.onClick ? "cursor-pointer active:scale-[0.98]" : ""}`}
+            className="rounded-2xl p-3.5 last:col-span-2"
             style={{
               background: "var(--gg-surface)",
               border: "1px solid var(--gg-border)",
@@ -167,25 +146,9 @@ export const StatsScreen = memo(function StatsScreen({
             <div className="text-[10px] font-medium mt-0.5 truncate" style={{ color: "var(--gg-text-muted)" }}>
               {card.sublabel}
             </div>
-            {card.hint && (
-              <div
-                data-testid="stat-card-hint"
-                className="text-[10px] font-medium mt-1.5"
-                style={{ color: card.highlight ? "var(--gg-a2)" : "var(--gg-text-muted)" }}
-              >
-                {card.hint}
-              </div>
-            )}
-            {card.onClick && (
-              <div className="text-[12px] font-bold mt-1.5" style={{ color: "var(--gg-a2)" }}>
-                Zobacz tygodnie ›
-              </div>
-            )}
-          </Tile>
-          );
-        })}
+          </div>
+        ))}
       </div>
-      {showWeeks && <WeeksModal workouts={workouts} goal={weeklyGoal} onClose={() => setShowWeeks(false)} />}
 
       <MusclesCard workouts={workouts} />
 
