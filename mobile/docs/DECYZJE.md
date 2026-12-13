@@ -250,3 +250,5 @@ Format: numer, data, decyzja, powód, skutek.
 ## Klawiatura cyfr przy serii (#262)
 
 **D-53 (2026-12-13) Własna klawiatura cyfr jest tylko w PWA.** Apka ma przy tych polach systemową klawiaturę z samymi cyframi (`decimal-pad`, `number-pad`), a przeglądarka na iPhonie pokazuje pełną i przesuwa stronę. PWA ukrywa ją przez `inputMode="none"` i rysuje własne cyfry na dole; z myszą i zwykłą klawiaturą nic się nie zmienia.
+
+**D-54 (2026-12-13) Ta sama klawiatura cyfr w apce (zastępuje D-53).** Właściciel chce identycznego wyglądu w obu klientach. Pola serii w apce mają `showSoftInputOnFocus={false}`, a `NumPad` rysuje cyfry nad całą aplikacją (`NumPadProvider` w `app/(app)/_layout.tsx`), żeby dolny pasek ich nie zasłaniał. Reguła klawiszy jest wspólna: `pressPadKey`, fixture `setStep.json`.

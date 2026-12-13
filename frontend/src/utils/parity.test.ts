@@ -27,7 +27,7 @@ import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { formatDistance, nearestGyms } from "./gymNear";
 import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
 import { parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
-import { parseWeightStep, stepSetValue } from "./setStep";
+import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, workoutDateIso } from "./workoutDates";
@@ -227,6 +227,7 @@ describe("shared parity fixtures", () => {
     const f = fixture("setStep");
     for (const c of f.step) expect([c, stepSetValue(c.raw, c.delta, c.min)]).toEqual([c, c.expected]);
     for (const c of f.parse) expect([c.raw, parseWeightStep(c.raw)]).toEqual([c.raw, c.expected]);
+    for (const c of f.pad) expect([c, pressPadKey(c.text, c.key, c.start, c.end, c.decimal)]).toEqual([c, c.expected]);
   });
 
   it("syncStatus", () => {

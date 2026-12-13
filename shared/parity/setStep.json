@@ -1,5 +1,5 @@
 {
-  "_doc": "stepSetValue(raw, delta, min): the value typed in a set field (dot or comma; empty or invalid = 0) plus delta, rounded to 2 decimals, never below min (weight min 0, reps min 1). parseWeightStep(raw): the weight step stored on the device, 1 | 2.5 | 5, otherwise 2.5 (#207).",
+  "_doc": "stepSetValue(raw, delta, min): the value typed in a set field (dot or comma; empty or invalid = 0) plus delta, rounded to 2 decimals, never below min (weight min 0, reps min 1). parseWeightStep(raw): the weight step stored on the device, 1 | 2.5 | 5, otherwise 2.5 (#207). pressPadKey(text, key, start, end, decimal): a key of the number pad on the selection start..end, empty key = backspace; null = not taken (#262).",
   "step": [
     { "raw": "60", "delta": 2.5, "min": 0, "expected": 62.5 },
     { "raw": "62,5", "delta": 2.5, "min": 0, "expected": 65 },
@@ -18,5 +18,16 @@
     { "raw": "5", "expected": 5 },
     { "raw": "3", "expected": 2.5 },
     { "raw": "x", "expected": 2.5 }
+  ],
+  "pad": [
+    { "text": "60", "key": "7", "start": 0, "end": 2, "decimal": true, "expected": { "text": "7", "caret": 1 } },
+    { "text": "7", "key": "2", "start": 1, "end": 1, "decimal": true, "expected": { "text": "72", "caret": 2 } },
+    { "text": "72", "key": ",", "start": 2, "end": 2, "decimal": true, "expected": { "text": "72,", "caret": 3 } },
+    { "text": "72,", "key": ",", "start": 3, "end": 3, "decimal": true, "expected": null },
+    { "text": "8", "key": ",", "start": 1, "end": 1, "decimal": false, "expected": null },
+    { "text": "72,5", "key": "", "start": 4, "end": 4, "decimal": true, "expected": { "text": "72,", "caret": 3 } },
+    { "text": "72,5", "key": "", "start": 0, "end": 4, "decimal": true, "expected": { "text": "", "caret": 0 } },
+    { "text": "", "key": "", "start": 0, "end": 0, "decimal": true, "expected": { "text": "", "caret": 0 } },
+    { "text": "125", "key": "0", "start": 1, "end": 1, "decimal": false, "expected": { "text": "1025", "caret": 2 } }
   ]
 }

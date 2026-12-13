@@ -63,8 +63,8 @@ first and sends its changes when it is online.
    a skipped exercise is remembered on the workout. When nothing is left, the plan is done. You
    can always add any other exercise from the catalogue as well.
 3. **Exercises and sets.** You add an exercise from the catalogue; it starts without sets. You
-   add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000); on a touch screen
-   the PWA shows its own digits at the bottom instead of the phone keyboard (#262). The client fills the
+   add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) on digits shown at
+   the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). The client fills the
    new set in from last time. With "Sugestie progresu" switched on, the exercise also says when
    to add weight, a set or a rep, and stays silent otherwise (ADR 020). Once a set is logged,
    a small "Partie mięśni" button opens a body map with the sets per muscle group; the body
@@ -277,8 +277,8 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    ćwiczenie trening zapamiętuje. Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
    dodać dowolne inne ćwiczenie z katalogu.
 3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
-   z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); na ekranie dotykowym PWA
-   pokazuje własne cyfry na dole ekranu zamiast klawiatury telefonu (#262). Klient wypełnia nową serię
+   z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je na cyfrach
+   na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). Klient wypełnia nową serię
    wartościami z poprzedniego razu. Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
    kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Po pierwszej serii
    mały przycisk „Partie mięśni” otwiera sylwetkę z liczbą serii na partię; sylwetkę

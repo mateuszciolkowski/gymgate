@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { Keyboard, StyleSheet, useWindowDimensions, View } from "react-native";
+import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   addItem,
@@ -24,6 +24,7 @@ import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
 import { confirmAlert, guardWrite, LoadingBlock, showToast, successHaptic, tapHaptic, useBarClearance, WorkoutMuscleMap } from "@/ui";
 import { useWorkoutScreen } from "./queries";
+import { NUM_PAD_HEIGHT, useNumPad } from "./NumPad";
 import { PlanBanner } from "./PlanBanner";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { UndoToast } from "./UndoToast";
@@ -67,6 +68,22 @@ export function WorkoutScreen({ id }: { id: string }) {
   const [emptyExercises, setEmptyExercises] = useState<{ id: string; name: string }[] | null>(null);
   const known = useRef<Set<string> | null>(null);
   const leaving = useRef(false);
+  const scroll = useRef<KeyboardAwareScrollViewRef>(null);
+  const scrollY = useRef(0);
+  const { target: pad } = useNumPad();
+  const { height: windowHeight } = useWindowDimensions();
+  const padTop = windowHeight - NUM_PAD_HEIGHT - insets.bottom;
+
+  // The edited set scrolls above the number pad (#262); the page gets room for it in paddingBottom.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      pad?.editor.current?.measureInWindow((_x, y, _w, h) => {
+        const covered = y + h + 12 - padTop;
+        if (covered > 0) scroll.current?.scrollTo({ y: scrollY.current + covered, animated: true });
+      }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [pad, padTop]);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/trainings"));
 
@@ -166,13 +183,21 @@ export function WorkoutScreen({ id }: { id: string }) {
   };
 
   return (
-    <View style={styles.root}>
+    // A tap that nothing else takes leaves the set field, which closes the number pad.
+    <View style={styles.root} onStartShouldSetResponder={() => true} onResponderRelease={() => Keyboard.dismiss()}>
     <KeyboardAwareScrollView
+      ref={scroll}
+      // The number pad is not a keyboard; the effect above does the scrolling for it.
+      enabled={!pad}
+      onScroll={(e) => {
+        scrollY.current = e.nativeEvent.contentOffset.y;
+      }}
+      scrollEventThrottle={16}
       bottomOffset={24}
       style={{ backgroundColor: c.bg }}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top + 16, paddingBottom: clearance },
+        { paddingTop: insets.top + 16, paddingBottom: clearance + (pad ? NUM_PAD_HEIGHT : 0) },
       ]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"

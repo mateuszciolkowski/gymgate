@@ -1,6 +1,9 @@
+import { useState } from "react";
+import { Keyboard, Text } from "react-native";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
+import { NumPadProvider } from "./NumPad";
 import { SetEditor } from "./SetEditor";
 
 describe("SetEditor accessibility (#204)", () => {
@@ -25,7 +28,7 @@ describe("SetEditor −/+ buttons (#207)", () => {
     await renderThemed(<SetEditor setNumber={1} initialWeight="60" initialReps="8" testIDPrefix="set" onConfirm={onConfirm} onCancel={jest.fn()} />);
     await fireEvent.press(screen.getByRole("button", { name: "Zwiększ ciężar o 2,5 kg" }));
     await fireEvent.press(screen.getByRole("button", { name: "Zmniejsz powtórzenia o 1" }));
-    expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe("62.5");
+    expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe("62,5");
     await fireEvent.press(screen.getByRole("button", { name: "Zapisz serię" }));
     expect(onConfirm).toHaveBeenCalledWith(62.5, 7);
   });
@@ -45,6 +48,53 @@ describe("SetEditor −/+ buttons (#207)", () => {
     await act(() => jest.advanceTimersByTime(200));
     await fireEvent(plus, "pressOut");
     await act(() => jest.advanceTimersByTime(500));
-    expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe("67.5");
+    expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe("67,5");
+  });
+});
+
+describe("number pad of the set editor (#262)", () => {
+  const editor = (screenPath: string, onConfirm = jest.fn()) => (
+    <NumPadProvider screen={screenPath}>
+      <SetEditor setNumber={1} initialWeight="60" initialReps="8" testIDPrefix="set" onConfirm={onConfirm} onCancel={jest.fn()} />
+    </NumPadProvider>
+  );
+  const tap = async (...names: string[]) => {
+    for (const name of names) await fireEvent.press(screen.getByRole("button", { name }));
+  };
+
+  it("replaces the system keyboard; the first digit replaces the value, backspace removes one", async () => {
+    const onConfirm = jest.fn();
+    await renderThemed(editor("/workout/1", onConfirm));
+    expect(screen.getByLabelText("Ciężar (kg)").props.showSoftInputOnFocus).toBe(false);
+    await fireEvent(screen.getByLabelText("Ciężar (kg)"), "focus");
+    await tap("7", "2", "Przecinek", "Przecinek", "5", "0", "Usuń cyfrę");
+    expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe("72,5");
+    await fireEvent(screen.getByLabelText("Ciężar (kg)"), "blur");
+    await fireEvent(screen.getByLabelText("Powtórzenia"), "focus");
+    expect(screen.queryByRole("button", { name: "Przecinek" })).toBeNull();
+    await tap("1", "0", "Zapisz serię");
+    expect(onConfirm).toHaveBeenCalledWith(72.5, 10);
+  });
+
+  it("closes when the field loses focus and lets go of the focus when the screen changes", async () => {
+    function App() {
+      const [path, setPath] = useState("/workout/1");
+      return (
+        <>
+          {editor(path)}
+          <Text onPress={() => setPath("/stats")}>Statystyki</Text>
+        </>
+      );
+    }
+    await renderThemed(<App />);
+    await fireEvent(screen.getByLabelText("Ciężar (kg)"), "focus");
+    expect(screen.getByTestId("num-pad")).toBeOnTheScreen();
+    await fireEvent(screen.getByLabelText("Ciężar (kg)"), "blur");
+    expect(screen.queryByTestId("num-pad")).toBeNull();
+    await fireEvent(screen.getByLabelText("Ciężar (kg)"), "focus");
+    expect(screen.getByTestId("num-pad")).toBeOnTheScreen();
+    const dismiss = jest.spyOn(Keyboard, "dismiss");
+    await fireEvent.press(screen.getByText("Statystyki"));
+    expect(dismiss).toHaveBeenCalledTimes(1);
   });
 });
