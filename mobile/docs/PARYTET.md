@@ -502,3 +502,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## BA. Sylwetka w kreatorze planu (#151)
 
 - [~] BA1 Pod listą ćwiczeń przycisk „Partie mięśni” otwiera sylwetkę i liczbę ćwiczeń na partię; zmienia się po dodaniu i usunięciu ćwiczenia, bez ćwiczeń go nie ma — fixture `muscleLoad.json` (`plan`), testy formularza w obu klientach, Chrome 320 i 390 px, symulator iOS
+
+## BB. Seria i oś tygodni (ADR 021)
+
+- [~] BB1 Seria to szeroki przycisk na górze statystyk; otwiera oś tygodni z liczbą treningów, celem danego tygodnia i zaznaczeniem, czy był osiągnięty; miejsce zmiany celu jest podpisane — testy statystyk w obu klientach, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
+- [x] BB2 Zmiana celu działa od bieżącego tygodnia, wcześniejsze zachowują swój, także w serii — fixture `weeklyStreak.json`

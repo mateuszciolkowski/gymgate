@@ -4,7 +4,7 @@ import type { Db } from "@/db/types";
 import { allExerciseStats, currentFirstSets, overview, progression, setSummaries } from "@/domain/stats";
 import { MUSCLE_PERIODS, recentMuscleLoad } from "@/domain/muscleLoad";
 import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
-import { loadWeeklyGoal } from "@/features/settings/progressionStore";
+import { loadGoalHistory } from "@/features/settings/progressionStore";
 import { bestE1RM, sessionSeries } from "@/domain/strengthMetrics";
 import { useDbQuery } from "@/providers";
 
@@ -23,8 +23,8 @@ export function useStats(active = true) {
         }),
       }));
       const muscles = MUSCLE_PERIODS.map((p) => recentMuscleLoad(withExercises, new Date(), p.days));
-      const weeklyGoal = loadWeeklyGoal();
-      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, weeklyGoal), weeks: weeklyHistory(rows, new Date()), weeklyGoal, stats: allExerciseStats(rows), current: currentFirstSets(rows), names, muscles };
+      const goals = loadGoalHistory();
+      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats: allExerciseStats(rows), current: currentFirstSets(rows), names, muscles };
     }, []),
     active,
   );

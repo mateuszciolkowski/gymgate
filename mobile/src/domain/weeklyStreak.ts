@@ -2,8 +2,8 @@
  * Weekly workout streak (issue #153). Mirrors `frontend/src/utils/weeklyStreak.ts`; both run the same cases from
  * `shared/parity/weeklyStreak.json`.
  *
- * A week is ISO Monday-Sunday in the device's local time zone; it counts when it has at least `goal` COMPLETED
- * workouts (by `workoutDate`; the goal is set on the device, #222, OQ-2). The streak is the number of consecutive
+ * A week is ISO Monday-Sunday in the device's local time zone; it counts when it has at least as many COMPLETED
+ * workouts (by `workoutDate`) as the goal set on the device for that week (#222, ADR 021). The streak is the number of consecutive
  * counted weeks ending with the current week if it counts, otherwise with last week (the current week is still in
  * progress).
  */
@@ -31,7 +31,43 @@ export function parseWeeklyGoal(raw: string | null): number {
   return Number.isInteger(n) && n >= 1 && n <= MAX_WEEKLY_GOAL ? n : 1;
 }
 
-/** Line under the streak tile. */
+/** A weekly goal and the first week (week index) it applies to. Lists are ordered by week. */
+export interface GoalPeriod {
+  week: number;
+  goal: number;
+}
+
+export const GOAL_HISTORY_STORAGE_KEY = "gymgate-weekly-goal-history";
+
+/** Goals over time from device storage (ADR 021); without a usable list, `goal` applies to every week. */
+export function parseGoalHistory(raw: string | null, goal: number): GoalPeriod[] {
+  try {
+    const list: unknown = JSON.parse(raw ?? "null");
+    if (
+      Array.isArray(list) &&
+      list.length > 0 &&
+      list.every((p, i) => Number.isInteger(p?.week) && parseWeeklyGoal(String(p.goal)) === p.goal && (i === 0 || p.week > list[i - 1].week))
+    )
+      return list.map(({ week, goal }: GoalPeriod) => ({ week, goal }));
+  } catch {
+    // broken storage: the single goal below
+  }
+  return [{ week: 0, goal }];
+}
+
+/** The goal in force in a week. */
+export function goalOfWeek(goals: readonly GoalPeriod[], week: number): number {
+  return (goals.filter((p) => p.week <= week).at(-1) ?? goals[0])?.goal ?? 1;
+}
+
+/** Sets the goal from the week of `now` on; earlier weeks keep theirs. */
+export function changeGoal(goals: readonly GoalPeriod[], goal: number, now: Date, timeZone?: string): GoalPeriod[] {
+  const week = weekIndex(localDayNumber(now, timeZone));
+  const earlier = goals.filter((p) => p.week < week);
+  return earlier.at(-1)?.goal === goal ? earlier : [...earlier, { week, goal }];
+}
+
+/** Line under the streak. */
 export function streakHint({ streak, currentWeekDone, currentWeekCount }: WeeklyStreak, goal: number): string {
   if (currentWeekDone) return "Ten tydzień zaliczony";
   if (goal > 1) {
@@ -69,12 +105,12 @@ function countPerWeek(workouts: StreakWorkout[], current: number, timeZone?: str
 
 /**
  * `now` is passed in (deterministic tests). `timeZone` is an IANA name for tests; production leaves it out
- * and the device's local zone is used. `goal` is the number of workouts a week needs to count.
+ * and the device's local zone is used. `goals` says how many workouts each week needs to count.
  */
-export function weeklyStreak(workouts: StreakWorkout[], now: Date, timeZone?: string, goal = 1): WeeklyStreak {
+export function weeklyStreak(workouts: StreakWorkout[], now: Date, timeZone?: string, goals: readonly GoalPeriod[] = []): WeeklyStreak {
   const current = weekIndex(localDayNumber(now, timeZone));
   const perWeek = countPerWeek(workouts, current, timeZone);
-  const counts = (week: number) => (perWeek.get(week) ?? 0) >= goal;
+  const counts = (week: number) => (perWeek.get(week) ?? 0) >= goalOfWeek(goals, week);
   const currentWeekDone = counts(current);
   let streak = 0;
   for (let week = currentWeekDone ? current : current - 1; counts(week); week -= 1) streak += 1;
@@ -86,6 +122,8 @@ export interface WeekSummary {
   label: string;
   /** COMPLETED workouts in the week. */
   count: number;
+  /** The goal in force in that week. */
+  goal: number;
 }
 
 const MONTHS = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
@@ -100,11 +138,15 @@ function weekLabel(week: number, currentYear: number): string {
 }
 
 /** Weeks from the current one back to the first workout, empty ones included, at most a year (#257). */
-export function weeklyHistory(workouts: StreakWorkout[], now: Date, timeZone?: string): WeekSummary[] {
+export function weeklyHistory(workouts: StreakWorkout[], now: Date, timeZone?: string, goals: readonly GoalPeriod[] = []): WeekSummary[] {
   const today = localDayNumber(now, timeZone);
   const current = weekIndex(today);
   const perWeek = countPerWeek(workouts, current, timeZone);
   const first = Math.max(Math.min(current, ...perWeek.keys()), current - MAX_WEEKS + 1);
   const currentYear = new Date(today * MS_PER_DAY).getUTCFullYear();
-  return Array.from({ length: current - first + 1 }, (_, i) => ({ label: weekLabel(current - i, currentYear), count: perWeek.get(current - i) ?? 0 }));
+  return Array.from({ length: current - first + 1 }, (_, i) => ({
+    label: weekLabel(current - i, currentYear),
+    count: perWeek.get(current - i) ?? 0,
+    goal: goalOfWeek(goals, current - i),
+  }));
 }

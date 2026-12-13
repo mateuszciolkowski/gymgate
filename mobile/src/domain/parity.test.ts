@@ -27,7 +27,7 @@ import { starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { formatDistance, nearestGyms } from "./gymNear";
 import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
-import { parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
+import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
@@ -246,10 +246,13 @@ describe("shared parity fixtures", () => {
   });
 
   it("weeklyStreak", () => {
+    const goalsOf = (c: { goal?: number; goals?: [] }) => c.goals ?? [{ week: 0, goal: c.goal ?? 1 }];
     for (const c of fixture("weeklyStreak").cases) {
-      expect([c.name, weeklyStreak(c.workouts, new Date(c.now), c.timeZone, c.goal)]).toEqual([c.name, c.expected]);
+      expect([c.name, weeklyStreak(c.workouts, new Date(c.now), c.timeZone, goalsOf(c))]).toEqual([c.name, c.expected]);
     }
-    for (const c of fixture("weeklyStreak").history) expect([c.name, weeklyHistory(c.workouts, new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
+    for (const c of fixture("weeklyStreak").history) expect([c.name, weeklyHistory(c.workouts, new Date(c.now), c.timeZone, goalsOf(c))]).toEqual([c.name, c.expected]);
+    for (const c of fixture("weeklyStreak").changeGoal) expect([c.name, changeGoal(c.goals, c.goal, new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
+    for (const [raw, goal, expected] of fixture("weeklyStreak").parseGoalHistory) expect([raw, parseGoalHistory(raw, goal)]).toEqual([raw, expected]);
     for (const h of fixture("weeklyStreak").hints) expect(streakHint(h.streak, h.goal)).toBe(h.expected);
     for (const p of fixture("weeklyStreak").parse) expect([p.raw, parseWeeklyGoal(p.raw)]).toEqual([p.raw, p.expected]);
   });
