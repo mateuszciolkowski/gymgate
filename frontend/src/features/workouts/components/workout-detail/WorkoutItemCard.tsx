@@ -79,9 +79,18 @@ export const WorkoutItemCard = memo(
     const progression = isExpanded && canEdit ? loadProgressionSettings() : null;
     const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
     const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
-    const suggestion = draftSet && progression && advice && history ? suggestedSet(advice, history.sessions[0], nextSetNumber, progression) : null;
+    const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0], nextSetNumber, progression) : null;
+
+    // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
+    const addSetNow = (v: DraftValues) => onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps), setNumber: nextSetNumber });
+    const hasLastValues = item.sets.length > 0 || !!matchingPreviousForDraft || !!stats;
 
     const noteToDisplay = item.previousNote ?? lastExerciseNote;
+
+    // With the editor open a chip fills it; otherwise it saves the set, and shows only when the assistant wants more.
+    const chips = (draftSet || suggestion) && canEdit && !!previousSets?.length && (
+      <SuggestionChips last={lastValues()} suggested={suggestion} current={draftSet} showSuggested={progression?.enabled === true} onPick={draftSet ? setDraftSet : addSetNow} />
+    );
 
     useEffect(() => {
       if (!isEditingNotes) setEditNotesValue(item.notes ?? "");
@@ -234,6 +243,7 @@ export const WorkoutItemCard = memo(
             {item.sets.length === 0 && !draftSet ? (
               <div className="text-center py-4 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
                 Brak zapisanych serii.
+                {chips && <div className="mt-3">{chips}</div>}
               </div>
             ) : (
               <div className="flex flex-col gap-2 mb-3">
@@ -266,9 +276,7 @@ export const WorkoutItemCard = memo(
                   );
                 })}
 
-                {draftSet && canEdit && !!previousSets?.length && (
-                  <SuggestionChips last={lastValues()} suggested={suggestion} current={draftSet} showSuggested={progression?.enabled === true} onPick={setDraftSet} />
-                )}
+                {chips}
                 {draftSet && canEdit && (
                   <SetEditor
                     key={`${draftSet.weight}|${draftSet.reps}`}
@@ -291,7 +299,8 @@ export const WorkoutItemCard = memo(
                 <button
                   onClick={() => {
                     if (draftSet) return;
-                    setDraftSet(lastValues());
+                    if (hasLastValues) addSetNow(lastValues());
+                    else setDraftSet(lastValues());
                   }}
                   disabled={!!draftSet}
                   className="py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"

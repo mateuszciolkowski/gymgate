@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 import { computePreviousSets } from "@/utils/previousSets";
 import type { Workout, WorkoutItem } from "@/types/workout";
@@ -157,6 +157,52 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   it("shows no chips without a previous session", () => {
     renderCard([]);
     expect(screen.queryByText("Sugerowane")).toBeNull();
+  });
+});
+
+describe("WorkoutItemCard one-tap set (#167)", () => {
+  afterEach(() => localStorage.clear());
+  const twelves = [{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }];
+  const set = (weight: string, repetitions: number) => ({ id: "s1", itemId: "item-1", setNumber: 1, weight, repetitions, createdAt: "", updatedAt: "" });
+  const renderCard = (sets: WorkoutItem["sets"], previousSets = twelves) => {
+    const onAddSet = vi.fn();
+    const card = (expanded: boolean) => (
+      <WorkoutItemCard
+        item={makeItem({ sets })} exerciseNumber={1} isCompleted={false} isExpanded={expanded} previousSets={previousSets}
+        history={{ sessions: [twelves, twelves], weeklySets: 12, daysSinceLast: 7 }}
+        onToggleExpand={noop} onUpdateSet={noop} onDeleteSet={noop} onAddSet={onAddSet} onDeleteExercise={noop} onUpdateExerciseNotes={vi.fn()}
+      />
+    );
+    // Collapsing drops the editor that a just-added exercise opens by itself.
+    const { rerender } = render(card(true));
+    rerender(card(false));
+    rerender(card(true));
+    return onAddSet;
+  };
+
+  it("repeats the last set at once, without the editor", () => {
+    const onAddSet = renderCard([set("62.5", 7)]);
+    fireEvent.click(screen.getByText("+ Dodaj serię"));
+    expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 62.5, repetitions: 7, setNumber: 2 });
+    expect(screen.queryByDisplayValue("62,5")).toBeNull();
+  });
+
+  it("saves the first set from the previous session, and opens the editor when no values are known", () => {
+    const onAddSet = renderCard([]);
+    fireEvent.click(screen.getByText("+ Dodaj serię"));
+    expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 60, repetitions: 12, setNumber: 1 });
+    cleanup();
+    const unknown = renderCard([], []);
+    fireEvent.click(screen.getByText("+ Dodaj serię"));
+    expect(unknown).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue("0")).toBeTruthy();
+  });
+
+  it("without an open editor a chip saves the set", () => {
+    localStorage.setItem("progression", JSON.stringify({ enabled: true }));
+    const onAddSet = renderCard([]);
+    fireEvent.click(screen.getByRole("button", { name: /Sugerowane.*62,5 kg × 8/ }));
+    expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 62.5, repetitions: 8, setNumber: 1 });
   });
 });
 

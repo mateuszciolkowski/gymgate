@@ -156,7 +156,16 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const progression = isExpanded && canEdit ? loadProgressionSettings() : null;
   const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
   const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
-  const suggestion = draft && progression && advice && history ? suggestedSet(advice, history.sessions[0]!, nextSetNumber, progression) : null;
+  const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0]!, nextSetNumber, progression) : null;
+
+  // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
+  const addSetNow = (v: DraftValues) => onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps) });
+  const hasLastValues = item.sets.length > 0 || !!previousSets?.some((p) => p.setNumber === 1) || !!stats;
+  // With the editor open a chip fills it; otherwise it saves the set, and shows only when the assistant wants more.
+  const chips =
+    (draft || suggestion) && canEdit && previousSets?.length ? (
+      <SuggestionChips last={defaults()} suggested={suggestion} current={draft} showSuggested={progression?.enabled === true} onPick={draft ? setDraft : addSetNow} />
+    ) : null;
 
   // A freshly added exercise opens its pre-filled draft; collapsing discards it, re-expanding does not bring it back (PWA 1.7).
   if (isExpanded !== wasExpanded) {
@@ -275,7 +284,10 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
           ) : null}
 
           {item.sets.length === 0 && !draft ? (
-            <Text style={[styles.empty, { color: c.textMuted }]}>Brak zapisanych serii.</Text>
+            <View style={styles.sets}>
+              <Text style={[styles.empty, { color: c.textMuted }]}>Brak zapisanych serii.</Text>
+              {chips}
+            </View>
           ) : (
             <View style={styles.sets}>
               {item.sets.map((s) => (
@@ -287,9 +299,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   onDelete={onDeleteSet}
                 />
               ))}
-              {draft && canEdit && previousSets?.length ? (
-                <SuggestionChips last={defaults()} suggested={suggestion} current={draft} showSuggested={progression?.enabled === true} onPick={setDraft} />
-              ) : null}
+              {chips}
               {draft && canEdit ? (
                 <SetEditor
                   key={`${draft.weight}|${draft.reps}`}
@@ -313,7 +323,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                 accessibilityRole="button"
                 testID={`add-set-${number}`}
                 disabled={draft !== null}
-                onPress={() => setDraft(defaults())}
+                onPress={() => (hasLastValues ? addSetNow(defaults()) : setDraft(defaults()))}
                 style={[
                   styles.addSet,
                   {

@@ -48,8 +48,25 @@ describe("WorkoutItemCard", () => {
     await renderThemed(<WorkoutItemCard {...props({ autoDraft: false })} />);
     expect(screen.queryByTestId("draft-weight")).toBeNull();
     expect(screen.getByText("Brak zapisanych serii.")).toBeOnTheScreen();
+  });
+  it("'+ Dodaj serię' saves the previous session's set, then the last one, in one tap (#167)", async () => {
+    const p = props({ autoDraft: false });
+    const { unmount } = await renderThemed(<WorkoutItemCard {...p} />);
     await fireEvent.press(screen.getByText("+ Dodaj serię"));
-    expect(screen.getByTestId("draft-weight").props.value).toBe("60");
+    expect(p.onAddSet).toHaveBeenLastCalledWith("i1", { weight: 60, repetitions: 8 });
+    expect(screen.queryByTestId("draft-weight")).toBeNull();
+    await unmount();
+    const sets = [{ id: "s1", itemId: "i1", setNumber: 1, weight: "62.5", repetitions: 7, createdAt: "", updatedAt: "" }];
+    await renderThemed(<WorkoutItemCard {...p} item={{ ...item, sets }} />);
+    await fireEvent.press(screen.getByText("+ Dodaj serię"));
+    expect(p.onAddSet).toHaveBeenLastCalledWith("i1", { weight: 62.5, repetitions: 7 });
+  });
+  it("'+ Dodaj serię' opens the editor when no values are known (#167)", async () => {
+    const p = props({ autoDraft: false, previousSets: [] });
+    await renderThemed(<WorkoutItemCard {...p} />);
+    await fireEvent.press(screen.getByText("+ Dodaj serię"));
+    expect(p.onAddSet).not.toHaveBeenCalled();
+    expect(screen.getByTestId("draft-weight").props.value).toBe("0");
   });
   it("rejects invalid values with the PWA text", async () => {
     const p = props();
@@ -135,6 +152,15 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.getByTestId("draft-reps").props.value).toBe("8");
     await fireEvent.press(screen.getByTestId("suggestion-last"));
     expect(screen.getByTestId("draft-weight").props.value).toBe("60");
+  });
+
+  it("without an open editor a chip saves the set in one tap (#167)", async () => {
+    enable();
+    const p = props({ ...after(twelves, twelves), autoDraft: false });
+    await renderThemed(<WorkoutItemCard {...p} />);
+    await fireEvent.press(screen.getByTestId("suggestion-suggested"));
+    expect(p.onAddSet).toHaveBeenCalledWith("i1", { weight: 62.5, repetitions: 8 });
+    expect(screen.queryByTestId("draft-weight")).toBeNull();
   });
 
   it("follows the rep range stored on the device", async () => {
