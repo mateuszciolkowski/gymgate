@@ -11,7 +11,7 @@ export function ContinuePill({ workout }: { workout: Workout }) {
   const { theme } = useTheme();
   const c = theme.colors;
   const router = useRouter();
-  const elapsed = useWorkoutElapsed(workout);
+  const time = fmtTimer(useWorkoutElapsed(workout));
   return (
     <Pressable
       accessibilityRole="button"
@@ -20,9 +20,9 @@ export function ContinuePill({ workout }: { workout: Workout }) {
       onPress={() => router.navigate({ pathname: "/workout/[id]", params: { id: workout.id } })}
       style={({ pressed }) => [barStyles.item, barStyles.center, { transform: [{ scale: pressed ? 0.95 : 1 }] }]}
     >
-      <View style={[styles.pill, { backgroundColor: c.surface2, borderColor: c.a1 }]}>
+      <View style={[styles.pill, { width: time.length * CHAR_WIDTH + 26, backgroundColor: c.surface2, borderColor: c.a1 }]}>
         <Text testID="bar-timer" numberOfLines={1} allowFontScaling={false} style={[styles.timer, tabularNums, { color: c.a2 }]}>
-          {fmtTimer(elapsed)}
+          {time}
         </Text>
       </View>
       <BarLabel color={c.a2}>Wróć</BarLabel>
@@ -30,10 +30,12 @@ export function ContinuePill({ workout }: { workout: Workout }) {
   );
 }
 
+/** Menlo 17 px. The pill is wider than its slot, and text inside a slot would be cut to the slot's width (#265). */
+const CHAR_WIDTH = 10.3;
+
 const styles = StyleSheet.create({
   pill: {
     height: 44,
-    paddingHorizontal: 12,
     marginBottom: 4,
     borderRadius: 999,
     borderWidth: 1.5,
