@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState, type ButtonHTMLAttributes, type KeyboardEvent } from "react";
-import { Button, Switch, TextField } from "@/components/ui";
+import { Button, Modal, Switch, TextField } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { addGym, recentGymIds, useGyms, type Gym, type GymChoice } from "@/utils/gyms";
@@ -41,6 +41,7 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
   );
 
   const locate = () => {
+    if (isOnline) setMapOpen(true);
     if (!navigator.geolocation) return showToast("Ta przeglądarka nie podaje lokalizacji");
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
@@ -48,7 +49,6 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
         setLocating(false);
         setQuery("");
         setPosition({ latitude: coords.latitude, longitude: coords.longitude });
-        setMapOpen(true);
       },
       (error) => {
         setLocating(false);
@@ -57,6 +57,8 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
       { timeout: 10_000, maximumAge: 60_000 },
     );
   };
+
+  const nearby = <Toggle pressed={position !== null} disabled={locating} onClick={locate}>{locating ? "Szukam…" : "W pobliżu"}</Toggle>;
 
   if (adding) {
     return <AddGym initialName={query.trim()} isAdmin={user?.isAdmin ?? false} onCancel={() => setAdding(false)} onAdded={onPick} />;
@@ -76,24 +78,26 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
           style={{ background: "var(--gg-surface)" }}
         />
         <div className="flex gap-2 mt-2">
-          <Toggle pressed={mapOpen} onClick={() => setMapOpen((v) => !v)}>Mapa</Toggle>
-          <Toggle pressed={position !== null} disabled={locating} onClick={locate}>{locating ? "Szukam…" : "W pobliżu"}</Toggle>
+          <Toggle onClick={() => setMapOpen(true)}>Mapa</Toggle>
+          {nearby}
         </div>
+        {value.gymName && (
+          <Toggle className="w-full mt-2" onClick={() => onPick({ gymId: null, gymName: "" })}>✕ Bez siłowni</Toggle>
+        )}
       </div>
-      {mapOpen &&
-        (isOnline ? (
-          <Suspense fallback={mapMessage("Ładowanie mapy…")}>
-            <GymMap gyms={gyms} position={position} onPick={(gym) => onPick({ gymId: gym.id, gymName: gym.name })} fallback={mapMessage("Nie udało się wczytać mapy. Wyszukiwarka działa dalej.")} />
-          </Suspense>
+      <Modal isOpen={mapOpen} onClose={() => setMapOpen(false)} title="Mapa siłowni" subtitle="Dotknij znacznika, żeby wybrać siłownię" maxWidth="lg">
+        {isOnline ? (
+          <div className="rounded-xl overflow-hidden" style={{ border: "1px solid var(--gg-border-med)" }}>
+            <Suspense fallback={mapMessage("Ładowanie mapy…")}>
+              <GymMap gyms={gyms} position={position} onPick={(gym) => onPick({ gymId: gym.id, gymName: gym.name })} fallback={mapMessage("Nie udało się wczytać mapy. Wyszukiwarka działa dalej.")} />
+            </Suspense>
+          </div>
         ) : (
           mapMessage("Mapa wymaga internetu. Wyszukiwarka działa dalej.")
-        ))}
-      <div className="max-h-52 overflow-y-auto">
-        {!query.trim() && (
-          <button type="button" className={rowClass} style={{ color: value.gymName ? "var(--gg-text-muted)" : "var(--gg-a2)" }} onClick={() => onPick({ gymId: null, gymName: "" })}>
-            Bez siłowni
-          </button>
         )}
+        <div className="flex mt-3">{nearby}</div>
+      </Modal>
+      <div className="max-h-52 overflow-y-auto">
         {results.map(({ gym, distance }) => (
           <button key={gym.id} type="button" className={rowClass} onClick={() => onPick({ gymId: gym.id, gymName: gym.name })}>
             <span className="block truncate font-semibold" style={{ color: gym.id === value.gymId ? "var(--gg-a2)" : "var(--gg-text)" }}>
@@ -122,12 +126,12 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
   );
 }
 
-function Toggle({ pressed, ...props }: { pressed: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
+function Toggle({ pressed, className = "flex-1", ...props }: { pressed?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       type="button"
       aria-pressed={pressed}
-      className="flex-1 min-h-11 rounded-xl text-[13px] font-bold cursor-pointer transition-colors disabled:opacity-60"
+      className={`${className} min-h-11 rounded-xl text-[13px] font-bold cursor-pointer transition-colors disabled:opacity-60`}
       style={{ background: "var(--gg-surface)", border: `1px solid ${pressed ? "var(--gg-a1)" : "var(--gg-border)"}`, color: pressed ? "var(--gg-a2)" : "var(--gg-text)" }}
       {...props}
     />

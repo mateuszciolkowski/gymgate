@@ -23,7 +23,7 @@ export function GymField({ value, onChange }: { value: GymChoice; onChange: (cho
           color: value.gymName ? "var(--gg-text)" : "var(--gg-text-muted)",
         }}
       >
-        <span id={`${labelId}-value`} className="truncate">{value.gymName || "Bez siłowni"}</span>
+        <span id={`${labelId}-value`} className="truncate">{value.gymName || "Wybierz siłownię"}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)", flexShrink: 0, transform: open ? "rotate(180deg)" : undefined }}>
           <polyline points="6 9 12 15 18 9" />
         </svg>

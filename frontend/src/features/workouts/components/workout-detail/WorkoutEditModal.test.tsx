@@ -53,7 +53,7 @@ describe("WorkoutEditModal", () => {
     const onSave = setup();
     fireEvent.change(screen.getByDisplayValue("Klatka"), { target: { value: "  " } });
     fireEvent.click(screen.getByText("CityFit"));
-    fireEvent.click(screen.getByText("Bez siłowni"));
+    fireEvent.click(screen.getByText("✕ Bez siłowni"));
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onSave).toHaveBeenCalled());
     expect(onSave.mock.calls[0][0]).toMatchObject({ workoutName: "", gymName: "", gymId: null });

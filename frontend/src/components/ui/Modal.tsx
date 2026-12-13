@@ -1,7 +1,11 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// Open dialogs, the top one last: Escape and Tab belong to it alone when one opens over another.
+const openDialogs: object[] = [];
 
 export interface ModalProps {
   isOpen: boolean;
@@ -27,8 +31,14 @@ export function Modal({
 
   useEffect(() => {
     if (!isOpen) return;
+    openDialogs.push(panelRef);
+    return () => void openDialogs.splice(openDialogs.indexOf(panelRef), 1);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && openDialogs.at(-1) === panelRef) {
         onClose();
       }
     };
@@ -44,7 +54,7 @@ export function Modal({
     const panel = panelRef.current;
     panel?.focus({ preventScroll: true });
     const handleTab = (e: KeyboardEvent) => {
-      if (e.key !== "Tab" || !panel) return;
+      if (e.key !== "Tab" || !panel || openDialogs.at(-1) !== panelRef) return;
       const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
       if (items.length === 0) {
         e.preventDefault();
@@ -77,7 +87,8 @@ export function Modal({
     xl: "max-w-xl",
   }[maxWidth];
 
-  return (
+  // In the body: inside an animated screen `fixed` would cover only that screen, not the bars around it.
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
       onClick={(e) => {
@@ -136,6 +147,7 @@ export function Modal({
 
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

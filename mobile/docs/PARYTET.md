@@ -462,3 +462,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] AS1 „Mapa” w oknie wyboru: grupy przybliżają, znacznik wybiera siłownię; bez internetu komunikat, wyszukiwarka działa — testy w obu klientach, PWA przeklikane w Chrome, apka na symulatorze iOS; Android i prawdziwy telefon niesprawdzone
 - [~] AS2 „W pobliżu”: po zgodzie mapa przesuwa się do użytkownika, a najbliższe siłownie są na górze z odległością; odmowa nie blokuje wyboru; położenie nie trafia na serwer ani do pamięci — fixture `gymNear.json`, testy w obu klientach, w Chrome sprawdzone też żądania i localStorage, zgoda i odmowa także na symulatorze iOS; komunikat w apce stoi w oknie wyboru, bo toast zasłania okno
+
+## AT. Uwagi po testach: okno mapy, poświata, tygodnie (#255, #256, #257)
+
+- [~] AT1 „Mapa” i „W pobliżu” otwierają osobne okno „Mapa siłowni”; wybór znacznika zamyka je; puste pole pokazuje „Wybierz siłownię”, a „✕ Bez siłowni” to przycisk widoczny tylko przy wybranej siłowni — testy w obu klientach, Chrome i symulator iOS
+- [~] AT2 Przyciski bez kolorowej poświaty (token `--gg-glow` usunięty) — Chrome i symulator iOS
+- [~] AT3 Kafelek „Seria” otwiera listę tygodni z liczbą treningów i celem, do 52 tygodni wstecz — fixture `weeklyStreak.json` (`history`), testy w obu klientach, Chrome i symulator iOS

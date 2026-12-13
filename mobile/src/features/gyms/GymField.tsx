@@ -20,7 +20,7 @@ export function GymField({ value, onChange, testID }: { value: GymChoice; onChan
         style={[styles.field, { backgroundColor: c.surface2, borderColor: open ? c.a1 : c.border }]}
       >
         <Text numberOfLines={1} style={[styles.text, { color: value.gymName ? c.text : c.textMuted }]}>
-          {value.gymName || "Bez siłowni"}
+          {value.gymName || "Wybierz siłownię"}
         </Text>
         <View style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>
           <Icon name="chevronDown" size={14} color={c.textMuted} />

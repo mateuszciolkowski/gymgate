@@ -7,7 +7,7 @@ import { nearestGyms, type Position } from "@/domain/gymNear";
 import { gymAddress, searchGyms } from "@/domain/gymSearch";
 import { useAction, useDbQuery, useSync } from "@/providers";
 import { fonts, useTheme } from "@/theme";
-import { Button, openUrl, Switch, TextField } from "@/ui";
+import { Button, Modal, openUrl, Switch, TextField } from "@/ui";
 import { GymMap } from "./GymMap";
 
 const LOCATE_TIMEOUT_MS = 10_000;
@@ -48,6 +48,7 @@ export function GymPicker({ value, onPick }: Props) {
   const typed = query.trim();
 
   const locate = async () => {
+    if (!isOffline) setMapOpen(true);
     setLocating(true);
     setNotice(null);
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -62,7 +63,6 @@ export function GymPicker({ value, onPick }: Props) {
       ]);
       setQuery("");
       setPosition({ latitude: coords.latitude, longitude: coords.longitude });
-      setMapOpen(true);
     } catch {
       setNotice("Nie udało się ustalić położenia");
     } finally {
@@ -71,6 +71,13 @@ export function GymPicker({ value, onPick }: Props) {
     }
   };
 
+  const nearby = { pressed: position !== null, disabled: locating, label: locating ? "Szukam…" : "W pobliżu", onPress: () => void locate() };
+  const noticeText = notice ? (
+    <Text accessibilityLiveRegion="polite" style={[styles.address, styles.empty, { color: c.textMuted }]}>
+      {notice}
+    </Text>
+  ) : null;
+
   if (adding) return <AddGym initialName={typed} isAdmin={profile?.isAdmin ?? false} onCancel={() => setAdding(false)} onAdded={onPick} />;
 
   return (
@@ -78,26 +85,30 @@ export function GymPicker({ value, onPick }: Props) {
       <View style={styles.search}>
         <TextField testID="gym-search" accessibilityLabel="Szukaj siłowni" value={query} onChangeText={setQuery} placeholder="Nazwa, ulica albo miasto" autoCorrect={false} returnKeyType="search" />
         <View style={styles.buttons}>
-          <Toggle testID="gym-map-toggle" pressed={mapOpen} label="Mapa" onPress={() => setMapOpen((v) => !v)} />
-          <Toggle testID="gym-nearby" pressed={position !== null} disabled={locating} label={locating ? "Szukam…" : "W pobliżu"} onPress={() => void locate()} />
+          <Toggle testID="gym-map-toggle" label="Mapa" onPress={() => setMapOpen(true)} />
+          <Toggle testID="gym-nearby" {...nearby} />
         </View>
+        {value.gymName ? (
+          <View style={styles.buttons}>
+            <Toggle testID="gym-none" label="✕ Bez siłowni" onPress={() => onPick({ gymId: null, gymName: "" })} />
+          </View>
+        ) : null}
       </View>
-      {notice ? (
-        <Text accessibilityLiveRegion="polite" style={[styles.address, styles.empty, { color: c.textMuted }]}>
-          {notice}
-        </Text>
-      ) : null}
-      {!mapOpen ? null : isOffline ? (
-        <Text style={[styles.address, styles.empty, { color: c.textMuted }]}>Mapa wymaga internetu. Wyszukiwarka działa dalej.</Text>
-      ) : (
-        <GymMap gyms={gyms} position={position} onPick={(g) => onPick({ gymId: g.id, gymName: g.name })} />
-      )}
-      <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.results}>
-        {typed ? null : (
-          <Pressable testID="gym-none" accessibilityRole="button" onPress={() => onPick({ gymId: null, gymName: "" })} style={styles.row}>
-            <Text style={[styles.address, { color: value.gymName ? c.textMuted : c.a2 }]}>Bez siłowni</Text>
-          </Pressable>
+      {mapOpen ? null : noticeText}
+      <Modal isOpen={mapOpen} onClose={() => setMapOpen(false)} title="Mapa siłowni" subtitle="Dotknij znacznika, żeby wybrać siłownię" maxWidth="lg">
+        {isOffline ? (
+          <Text style={[styles.address, styles.empty, { color: c.textMuted }]}>Mapa wymaga internetu. Wyszukiwarka działa dalej.</Text>
+        ) : (
+          <View style={[styles.mapFrame, { borderColor: c.borderMed }]}>
+            <GymMap gyms={gyms} position={position} onPick={(g) => onPick({ gymId: g.id, gymName: g.name })} />
+          </View>
         )}
+        {noticeText}
+        <View style={[styles.buttons, styles.mapButtons]}>
+          <Toggle testID="gym-map-nearby" {...nearby} />
+        </View>
+      </Modal>
+      <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.results}>
         {results.map(({ gym: g, distance }) => (
           <Pressable key={g.id} testID={`gym-${g.id}`} accessibilityRole="button" accessibilityState={{ selected: g.id === value.gymId }} onPress={() => onPick({ gymId: g.id, gymName: g.name })} style={styles.row}>
             <Text numberOfLines={1} style={[styles.name, { color: g.id === value.gymId ? c.a2 : c.text }]}>
@@ -122,7 +133,7 @@ export function GymPicker({ value, onPick }: Props) {
   );
 }
 
-function Toggle({ label, pressed, disabled, onPress, testID }: { label: string; pressed: boolean; disabled?: boolean; onPress: () => void; testID: string }) {
+function Toggle({ label, pressed = false, disabled, onPress, testID }: { label: string; pressed?: boolean; disabled?: boolean; onPress: () => void; testID: string }) {
   const c = useTheme().theme.colors;
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected: pressed, disabled }} disabled={disabled} onPress={onPress} style={[styles.toggle, { backgroundColor: c.surface, borderColor: pressed ? c.a1 : c.border }]}>
@@ -186,6 +197,8 @@ const styles = StyleSheet.create({
   link: { minHeight: 44, justifyContent: "center" },
   add: { fontFamily: fonts.dmSans[700], fontSize: 13 },
   source: { fontFamily: fonts.dmSans[400], fontSize: 12 },
+  mapFrame: { borderRadius: 12, borderWidth: 1, overflow: "hidden" },
+  mapButtons: { marginTop: 12 },
   form: { padding: 12, gap: 8 },
   buttons: { flexDirection: "row", gap: 8 },
   flex: { flex: 1 },

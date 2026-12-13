@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Camera, GeoJSONSource, Layer, Map, type CameraRef, type GeoJSONSourceRef, type StyleSpecification } from "@maplibre/maplibre-react-native";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import type { Position } from "@/domain/gymNear";
 import type { GymLike } from "@/domain/gymSearch";
 import { fonts, useTheme } from "@/theme";
@@ -31,6 +31,7 @@ interface Props {
 export function GymMap({ gyms, position, onPick }: Props) {
   const { theme, isDark } = useTheme();
   const c = theme.colors;
+  const { height } = useWindowDimensions();
   const camera = useRef<CameraRef>(null);
   const source = useRef<GeoJSONSourceRef>(null);
   const [style, setStyle] = useState<StyleSpecification | null>(null);
@@ -75,7 +76,7 @@ export function GymMap({ gyms, position, onPick }: Props) {
     return <Text style={[styles.message, { color: c.textMuted }]}>{failed ? "Nie udało się wczytać mapy. Wyszukiwarka działa dalej." : "Ładowanie mapy…"}</Text>;
   }
   return (
-    <View testID="gym-map" accessibilityLabel="Mapa siłowni" style={styles.map}>
+    <View testID="gym-map" accessibilityLabel="Mapa siłowni" style={{ height: Math.min(height * 0.6, 520) }}>
       <Map mapStyle={style} style={styles.fill} touchRotate={false} touchPitch={false} logo={false} compass={false} onDidFailLoadingMap={() => setFailed(true)}>
         <Camera ref={camera} initialViewState={position ? { center: [position.longitude, position.latitude], zoom: NEARBY_ZOOM } : POLAND} />
         <GeoJSONSource ref={source} id="gyms" data={data} cluster clusterRadius={44} clusterMaxZoom={13} onPress={(e) => void press(e.nativeEvent.features[0])}>
@@ -102,7 +103,6 @@ export function GymMap({ gyms, position, onPick }: Props) {
 }
 
 const styles = StyleSheet.create({
-  map: { height: 260 },
   fill: { flex: 1 },
   message: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19, paddingHorizontal: 14, paddingVertical: 12 },
 });
