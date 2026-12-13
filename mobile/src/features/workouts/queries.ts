@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { completedStatsKey, getActiveWorkout, getPlan, getStatsOverview, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { computePreviousSets } from "@/domain/previousSets";
+import { exerciseHistory } from "@/domain/progression";
 import { computeWorkoutElapsed } from "@/domain/workoutTimer";
 import type { Workout } from "@/domain/types";
 import { useDb, useDbQuery } from "@/providers";
@@ -52,9 +53,13 @@ export function useWorkoutScreen(id: string) {
   // Previous sessions only change when this workout's exercises do: not re-hydrating the whole history on every set.
   const { db } = useDb();
   const exerciseKey = data.workout?.items.map((i) => i.exerciseId).join(",") ?? "";
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const previous = useMemo(() => computePreviousSets(listWorkouts(db), id), [db, id, exerciseKey]);
-  return { ...data, stats, previous };
+  const workoutDate = data.workout?.status === "DRAFT" ? data.workout.workoutDate : null;
+  const { previous, history } = useMemo(() => {
+    const all = listWorkouts(db);
+    return { previous: computePreviousSets(all, id), history: workoutDate ? exerciseHistory(all, { id, workoutDate }) : null };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [db, id, exerciseKey, workoutDate]);
+  return { ...data, stats, previous, history };
 }
 
 export function usePlansForNewWorkout(userId: string) {

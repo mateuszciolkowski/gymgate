@@ -5,8 +5,8 @@ import { MUSCLE_GROUPS } from "@/constants";
 import { SetRowEditable } from "./SetRowEditable";
 import { DraftSetRow } from "./DraftSetRow";
 import { SuggestionChips, type DraftValues } from "./SuggestionChips";
-import { suggestNextSet } from "@/utils/progression";
-import { loadProgressionSettings } from "@/utils/progressionStore";
+import { adviceText, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/utils/progression";
+import { loadProgressionSettings, loadWeightStep } from "@/utils/progressionStore";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 import { formatNumber } from "@/utils/numberFormat";
 
@@ -26,6 +26,8 @@ interface WorkoutItemCardProps {
   lastSetsSummary?: string;
   lastExerciseNote?: string;
   previousSets?: PreviousSetData[];
+  /** Earlier sessions for the progression assistant; only while the workout is in progress. */
+  history?: ExerciseHistory;
   /** Receives `clientKey(item)`, which survives the temp-to-server id swap. */
   onToggleExpand: (key: string) => void;
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
@@ -48,6 +50,7 @@ export const WorkoutItemCard = memo(
     lastSetsSummary,
     lastExerciseNote,
     previousSets,
+    history,
     onToggleExpand,
     onUpdateSet,
     onDeleteSet,
@@ -73,8 +76,10 @@ export const WorkoutItemCard = memo(
     };
 
     const [draftSet, setDraftSet] = useState<DraftValues | null>(item.sets.length === 0 && canEdit ? lastValues : null);
-    const progression = draftSet ? loadProgressionSettings() : null;
-    const suggestion = draftSet && progression ? suggestNextSet(previousSets ?? [], nextSetNumber, progression) : null;
+    const progression = isExpanded && canEdit ? loadProgressionSettings() : null;
+    const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
+    const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
+    const suggestion = draftSet && progression && advice && history ? suggestedSet(advice, history.sessions[0], nextSetNumber, progression) : null;
 
     const noteToDisplay = item.previousNote ?? lastExerciseNote;
 
@@ -218,6 +223,13 @@ export const WorkoutItemCard = memo(
               </div>
             )}
 
+            {adviceCopy && (
+              <div className="mb-3 px-3 py-2 rounded-xl" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-a1)" }}>
+                <p className="m-0 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>{adviceCopy.title}</p>
+                <p className="m-0 mt-0.5 text-[12px]" style={{ color: "var(--gg-text-sub)" }}>{adviceCopy.text}</p>
+              </div>
+            )}
+
             {/* Sets list */}
             {item.sets.length === 0 && !draftSet ? (
               <div className="text-center py-4 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
@@ -254,7 +266,7 @@ export const WorkoutItemCard = memo(
                   );
                 })}
 
-                {draftSet && canEdit && (
+                {draftSet && canEdit && !!previousSets?.length && (
                   <SuggestionChips last={lastValues()} suggested={suggestion} current={draftSet} showSuggested={progression?.enabled === true} onPick={setDraftSet} />
                 )}
                 {draftSet && canEdit && (
@@ -416,6 +428,7 @@ export const WorkoutItemCard = memo(
     if (prevProps.lastSetsSummary !== nextProps.lastSetsSummary) return false;
     if ((prevProps.lastExerciseNote ?? null) !== (nextProps.lastExerciseNote ?? null)) return false;
     if (prevProps.previousSets !== nextProps.previousSets) return false;
+    if (prevProps.history !== nextProps.history) return false;
     return true;
   },
 );

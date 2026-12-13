@@ -17,7 +17,7 @@ import { sortPhotosByStage } from "./photoOrder";
 import { polishServerMessage } from "./serverMessages";
 import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
-import { parseProgressionSettings, suggestNextSet } from "./progression";
+import { exerciseHistory, parseProgressionSettings, progressionAdvice, suggestedSet } from "./progression";
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
@@ -172,10 +172,12 @@ describe("shared parity fixtures", () => {
 
   it("progression", () => {
     const f = fixture("progression");
-    for (const c of f.suggest) expect([c.name, suggestNextSet(c.previous, c.setNumber, f.settings)]).toEqual([c.name, c.expected]);
-    for (const c of f.suggestAll) {
-      expect([c.name, suggestNextSet(c.previous, c.setNumber, { ...f.settings, countedSets: "all" })]).toEqual([c.name, c.expected]);
+    for (const c of f.advice) {
+      const settings = { ...f.settings, countedSets: c.countedSets ?? f.settings.countedSets };
+      expect([c.name, progressionAdvice(c.history, settings, c.step ?? f.step)]).toEqual([c.name, c.expected]);
     }
+    for (const c of f.suggestedSet) expect([c.name, suggestedSet(c.advice, c.last, c.setNumber, f.settings)]).toEqual([c.name, c.expected]);
+    expect(Object.fromEntries(exerciseHistory(f.history.workouts, f.history.current))).toEqual(f.history.expected);
     for (const c of f.parse) expect([c.raw, parseProgressionSettings(c.raw)]).toEqual([c.raw, c.expected]);
   });
 

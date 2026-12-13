@@ -47,7 +47,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const router = useRouter();
   const act = useAction();
   const { db } = useDb();
-  const { workout, plan, previous, stats } = useWorkoutScreen(id);
+  const { workout, plan, previous, history, stats } = useWorkoutScreen(id);
   // Set delete (button or swipe) and exercise swipe are deferred for the undo window; the row is hidden meanwhile.
   const {
     pending: pendingDelete,
@@ -224,6 +224,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         stats={stats}
         latestSetsByExerciseId={previous.latestSetsByExerciseId}
         previousSetsByExerciseId={previous.previousSetsByExerciseId}
+        historyByExerciseId={history}
         onToggle={(itemId) => {
           setFresh(null);
           setExpanded((cur) => (cur === itemId ? null : itemId));

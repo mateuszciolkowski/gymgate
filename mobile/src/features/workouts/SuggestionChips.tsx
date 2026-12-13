@@ -8,7 +8,7 @@ import { HIT_SLOP_Y } from "@/ui/touch";
 const same = (a: DraftValues, b: DraftValues) => Number(a.weight) === Number(b.weight) && Number(a.reps) === Number(b.reps);
 const label = (v: DraftValues) => `${formatNumber(v.weight)} kg × ${v.reps}`;
 
-/** "Jak ostatnio" / "Sugerowane" above the new set (PWA SuggestionChips, ADR 011); "Sugerowane" only when switched on (#138). */
+/** "Jak ostatnio" / "Sugerowane" above the new set (PWA SuggestionChips, ADR 020, #138); with the assistant on, both show only when it wants more than last time. */
 export function SuggestionChips({
   last,
   suggested,
@@ -17,6 +17,7 @@ export function SuggestionChips({
   onPick,
 }: {
   last: DraftValues;
+  /** Null when the assistant has nothing to add for this set (ADR 020). */
   suggested: SuggestedSet | null;
   current: DraftValues;
   /** Off by default (#138): then only "Jak ostatnio" is offered. */
@@ -25,12 +26,11 @@ export function SuggestionChips({
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
-  if (!suggested) return null;
-  const next = { weight: suggested.weight, reps: String(suggested.reps) };
-  if (showSuggested && same(next, last)) return null;
+  const next = suggested && { weight: suggested.weight, reps: String(suggested.reps) };
+  if (showSuggested && (!next || same(next, last))) return null;
   const options = [
     { key: "last", title: "Jak ostatnio", values: last },
-    ...(showSuggested ? [{ key: "suggested", title: "Sugerowane", values: next }] : []),
+    ...(showSuggested && next ? [{ key: "suggested", title: "Sugerowane", values: next }] : []),
   ];
   return (
     <View style={styles.row}>

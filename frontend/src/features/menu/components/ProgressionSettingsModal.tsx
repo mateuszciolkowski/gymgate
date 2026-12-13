@@ -19,7 +19,7 @@ const inputStyle = {
   color: "var(--gg-text)",
 };
 
-/** "Ustawienia sugestii": rep range and which sets count (ADR 011). */
+/** "Ustawienia sugestii": rep range and which sets count (ADR 020). */
 export function ProgressionSettingsModal({ initial, onSave, onClose }: ProgressionSettingsModalProps) {
   const [repMin, setRepMin] = useState(String(initial.repMin));
   const [repMax, setRepMax] = useState(String(initial.repMax));
@@ -37,10 +37,10 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
   };
 
   return (
-    <Modal isOpen onClose={onClose} title="Ustawienia sugestii" subtitle="Podpowiedź przy dodawaniu serii" maxWidth="md">
+    <Modal isOpen onClose={onClose} title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom" maxWidth="md">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-          Gdy wszystkie liczone serie dojdą do górnej granicy, sugerujemy +2,5 kg i dolną granicę powtórzeń. W przeciwnym razie ten sam ciężar i jedno powtórzenie więcej.
+          Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Poza tym trzymaj ten sam poziom.
         </p>
         <div className="flex items-end gap-3">
           <label className="flex-1 flex flex-col gap-1.5 text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>

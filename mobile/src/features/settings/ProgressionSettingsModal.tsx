@@ -10,7 +10,7 @@ const COUNTED: Array<{ value: CountedSets; label: string }> = [
   { value: "all", label: "Wszystkie serie" },
 ];
 
-/** "Ustawienia sugestii" (PWA ProgressionSettingsModal): rep range and which sets count (ADR 011). */
+/** "Ustawienia sugestii" (PWA ProgressionSettingsModal): rep range and which sets count (ADR 020). */
 export function ProgressionSettingsModal({
   initial,
   onSave,
@@ -37,9 +37,9 @@ export function ProgressionSettingsModal({
   };
 
   return (
-    <Modal isOpen onClose={onClose} title="Ustawienia sugestii" subtitle="Podpowiedź przy dodawaniu serii">
+    <Modal isOpen onClose={onClose} title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom">
       <Text style={[styles.text, { color: c.textSub }]}>
-        Gdy wszystkie liczone serie dojdą do górnej granicy, sugerujemy +2,5 kg i dolną granicę powtórzeń. W przeciwnym razie ten sam ciężar i jedno powtórzenie więcej.
+        Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Poza tym trzymaj ten sam poziom.
       </Text>
       <View style={styles.range}>
         <View style={styles.flex}>

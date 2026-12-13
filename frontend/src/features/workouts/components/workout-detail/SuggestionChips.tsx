@@ -8,6 +8,7 @@ export interface DraftValues {
 
 interface SuggestionChipsProps {
   last: DraftValues;
+  /** Null when the assistant has nothing to add for this set (ADR 020). */
   suggested: SuggestedSet | null;
   current: DraftValues;
   /** Off by default (#138): then only "Jak ostatnio" is offered. */
@@ -18,14 +19,13 @@ interface SuggestionChipsProps {
 const same = (a: DraftValues, b: DraftValues) => Number(a.weight) === Number(b.weight) && Number(a.reps) === Number(b.reps);
 const label = (v: DraftValues) => `${formatNumber(v.weight)} kg × ${v.reps}`;
 
-/** "Jak ostatnio" / "Sugerowane" above the new set (ADR 011, #138); "Sugerowane" only when switched on, and then hidden when it equals the last values. */
+/** "Jak ostatnio" / "Sugerowane" above the new set (ADR 020, #138); with the assistant on, both show only when it wants more than last time. */
 export function SuggestionChips({ last, suggested, current, showSuggested, onPick }: SuggestionChipsProps) {
-  if (!suggested) return null;
-  const next = { weight: suggested.weight, reps: String(suggested.reps) };
-  if (showSuggested && same(next, last)) return null;
+  const next = suggested && { weight: suggested.weight, reps: String(suggested.reps) };
+  if (showSuggested && (!next || same(next, last))) return null;
   const options = [
     { key: "last", title: "Jak ostatnio", values: last },
-    ...(showSuggested ? [{ key: "suggested", title: "Sugerowane", values: next }] : []),
+    ...(showSuggested && next ? [{ key: "suggested", title: "Sugerowane", values: next }] : []),
   ];
   return (
     <div className={`grid gap-2 ${options.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>

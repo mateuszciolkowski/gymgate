@@ -55,7 +55,7 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
           checked={progression.enabled}
           onChange={setSuggestionsEnabled}
           label="Sugestie progresu"
-          description="Podpowiedź „Sugerowane” przy dodawaniu serii"
+          description="Podpowiedź tylko wtedy, gdy warto dołożyć"
           icon={trendIcon(progression.enabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
         />
         {progression.enabled && (

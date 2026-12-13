@@ -32,6 +32,7 @@ function Harness({ items }: { items: WorkoutItem[] }) {
       allStats={[]}
       latestSetsByExerciseId={new Map()}
       previousSetsByExerciseId={new Map()}
+      historyByExerciseId={null}
       onToggleExpand={(key) => setExpanded((prev) => (prev === key ? null : key))}
       onUpdateSet={noop}
       onDeleteSet={noop}
