@@ -7,7 +7,7 @@ const dir = join(root, "features/workouts/components/workout-detail");
 // Workout path (#200): workout screen, set rows, exercise card, timer/summary cards, summary modal.
 const FILES = readdirSync(dir)
   .filter((f) =>
-    /^(Workout(Detail|Summary|Timer|Item).*|SetRowEditable|DraftSetRow|SuggestionChips)\.tsx$/.test(
+    /^(Workout(Detail|Summary|Timer|Item).*|SetRowEditable|SetEditor|SuggestionChips)\.tsx$/.test(
       f,
     ),
   )

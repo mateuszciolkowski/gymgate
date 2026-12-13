@@ -47,7 +47,7 @@ describe("touch targets (#168)", () => {
 
   it("set editors save with a large button; exercise-card icon buttons use .hit-44", () => {
     // "Zapisz serię" / "Anuluj" are full Buttons of size lg, 52 px high (#206, at least 48).
-    for (const f of ["SetRowEditable.tsx", "DraftSetRow.tsx"]) {
+    for (const f of ["SetEditor.tsx"]) {
       const src = srcOf(`/workout-detail/${f}`);
       expect(src.match(/<Button [^>]*size="lg"/g)?.length, f).toBe(2);
     }

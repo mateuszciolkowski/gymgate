@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { DraftSetRow } from "./DraftSetRow";
+import { SetEditor } from "./SetEditor";
 
 describe("set −/+ buttons (#207)", () => {
   afterEach(() => {
@@ -11,14 +11,14 @@ describe("set −/+ buttons (#207)", () => {
   });
 
   const renderDraft = (onConfirm = vi.fn()) =>
-    render(<DraftSetRow setNumber={1} defaultWeight="60" defaultReps="8" onConfirm={onConfirm} onCancel={vi.fn()} />);
+    render(<SetEditor setNumber={1} defaultWeight="60" defaultReps="8" onConfirm={onConfirm} onCancel={vi.fn()} />);
 
   it("a tap steps the weight by 2,5 kg and reps by 1; the result is saved", () => {
     const onConfirm = vi.fn();
     renderDraft(onConfirm);
     fireEvent.click(screen.getByRole("button", { name: "Zwiększ ciężar o 2,5 kg" }));
     fireEvent.click(screen.getByRole("button", { name: "Zmniejsz powtórzenia o 1" }));
-    expect((screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value).toBe("62.5");
+    expect((screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value).toBe("62,5");
     fireEvent.click(screen.getByRole("button", { name: "Zapisz serię" }));
     expect(onConfirm).toHaveBeenCalledWith(62.5, 7);
   });
@@ -38,6 +38,6 @@ describe("set −/+ buttons (#207)", () => {
     act(() => vi.advanceTimersByTime(400 + 200));
     fireEvent.pointerUp(plus);
     fireEvent.click(plus);
-    expect((screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value).toBe("67.5");
+    expect((screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value).toBe("67,5");
   });
 });

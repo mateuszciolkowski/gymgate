@@ -10,7 +10,7 @@ import { PasswordField } from "./PasswordField";
 import { TextField } from "./TextField";
 import { LoginScreen } from "@/features/auth/components/LoginScreen";
 import { RegisterScreen } from "@/features/auth/components/RegisterScreen";
-import { DraftSetRow } from "@/features/workouts/components/workout-detail/DraftSetRow";
+import { SetEditor } from "@/features/workouts/components/workout-detail/SetEditor";
 
 afterEach(cleanup);
 
@@ -35,8 +35,8 @@ describe("form field accessibility (#204)", () => {
     expect(screen.getByRole("textbox").id).not.toBe("");
   });
 
-  it("DraftSetRow labels are linked to the weight and reps inputs", () => {
-    render(<DraftSetRow setNumber={1} defaultWeight="50" defaultReps="5" onConfirm={vi.fn()} onCancel={vi.fn()} />);
+  it("SetEditor labels are linked to the weight and reps inputs", () => {
+    render(<SetEditor setNumber={1} defaultWeight="50" defaultReps="5" onConfirm={vi.fn()} onCancel={vi.fn()} />);
     expect((screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value).toBe("50");
     expect((screen.getByLabelText("Powtórzenia") as HTMLInputElement).value).toBe("5");
   });

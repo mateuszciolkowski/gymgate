@@ -3,7 +3,7 @@ import { useState, useEffect, memo } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { MUSCLE_GROUPS } from "@/constants";
 import { SetRowEditable } from "./SetRowEditable";
-import { DraftSetRow } from "./DraftSetRow";
+import { SetEditor } from "./SetEditor";
 import { SuggestionChips, type DraftValues } from "./SuggestionChips";
 import { adviceText, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/utils/progression";
 import { loadProgressionSettings, loadWeightStep } from "@/utils/progressionStore";
@@ -270,12 +270,11 @@ export const WorkoutItemCard = memo(
                   <SuggestionChips last={lastValues()} suggested={suggestion} current={draftSet} showSuggested={progression?.enabled === true} onPick={setDraftSet} />
                 )}
                 {draftSet && canEdit && (
-                  <DraftSetRow
+                  <SetEditor
                     key={`${draftSet.weight}|${draftSet.reps}`}
                     setNumber={nextSetNumber}
                     defaultWeight={draftSet.weight}
                     defaultReps={draftSet.reps}
-                    previousSet={matchingPreviousForDraft}
                     onConfirm={(w, r) => {
                       onAddSet(item.id, { weight: w, repetitions: r, setNumber: nextSetNumber });
                       setDraftSet(null);
