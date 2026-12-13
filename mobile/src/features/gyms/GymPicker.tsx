@@ -7,7 +7,7 @@ import { nearestGyms, type Position } from "@/domain/gymNear";
 import { gymAddress, searchGyms } from "@/domain/gymSearch";
 import { useAction, useDbQuery, useSync } from "@/providers";
 import { fonts, useTheme } from "@/theme";
-import { Button, openUrl, showToast, Switch, TextField } from "@/ui";
+import { Button, openUrl, Switch, TextField } from "@/ui";
 import { GymMap } from "./GymMap";
 
 const LOCATE_TIMEOUT_MS = 10_000;
@@ -34,6 +34,8 @@ export function GymPicker({ value, onPick }: Props) {
   const [locating, setLocating] = useState(false);
   // Kept only while the picker is open; never stored or sent to our server.
   const [position, setPosition] = useState<Position | null>(null);
+  // Shown inline: a toast would be hidden behind the window this picker sits in.
+  const [notice, setNotice] = useState<string | null>(null);
   const isOffline = useSync().offline;
   const defaultGymId = profile?.defaultGymId;
   const results = useMemo<Array<{ gym: (typeof gyms)[number]; distance?: string }>>(
@@ -47,10 +49,11 @@ export function GymPicker({ value, onPick }: Props) {
 
   const locate = async () => {
     setLocating(true);
+    setNotice(null);
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const { granted } = await Location.requestForegroundPermissionsAsync();
-      if (!granted) return showToast("Brak zgody na lokalizację. Wyszukaj siłownię albo przesuń mapę.");
+      if (!granted) return setNotice("Brak zgody na lokalizację. Wyszukaj siłownię albo przesuń mapę.");
       const { coords } = await Promise.race([
         Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
         new Promise<never>((_, reject) => {
@@ -61,7 +64,7 @@ export function GymPicker({ value, onPick }: Props) {
       setPosition({ latitude: coords.latitude, longitude: coords.longitude });
       setMapOpen(true);
     } catch {
-      showToast("Nie udało się ustalić położenia");
+      setNotice("Nie udało się ustalić położenia");
     } finally {
       clearTimeout(timer);
       setLocating(false);
@@ -79,6 +82,11 @@ export function GymPicker({ value, onPick }: Props) {
           <Toggle testID="gym-nearby" pressed={position !== null} disabled={locating} label={locating ? "Szukam…" : "W pobliżu"} onPress={() => void locate()} />
         </View>
       </View>
+      {notice ? (
+        <Text accessibilityLiveRegion="polite" style={[styles.address, styles.empty, { color: c.textMuted }]}>
+          {notice}
+        </Text>
+      ) : null}
       {!mapOpen ? null : isOffline ? (
         <Text style={[styles.address, styles.empty, { color: c.textMuted }]}>Mapa wymaga internetu. Wyszukiwarka działa dalej.</Text>
       ) : (
@@ -131,13 +139,14 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
   const [street, setStreet] = useState("");
   const [city, setCity] = useState("");
   const [isGlobal, setIsGlobal] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const save = () => {
     try {
       const gym = act((ctx) => createGym(ctx, { name, street, city, isGlobal }));
       onAdded({ gymId: gym.id, gymName: gym.name });
-    } catch (error) {
-      showToast(error instanceof Error ? error.message : "Nie udało się dodać siłowni");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Nie udało się dodać siłowni");
     }
   };
 
@@ -151,6 +160,7 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
       ) : (
         <Text style={[styles.source, { color: c.textMuted }]}>Tę siłownię widzisz tylko Ty.</Text>
       )}
+      {error ? <Text style={[styles.address, { color: c.text }]}>{error}</Text> : null}
       <View style={styles.buttons}>
         <Button variant="secondary" testID="gym-add-cancel" onPress={onCancel} style={styles.flex}>
           Wróć

@@ -117,6 +117,7 @@ describe("GymField (#249)", () => {
       await fireEvent.press(screen.getByTestId("gym"));
       await fireEvent.press(screen.getByTestId("gym-nearby"));
       expect(getPosition).not.toHaveBeenCalled();
+      expect(screen.getByText(/Brak zgody na lokalizację/)).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("gym-map-toggle"));
       expect(screen.getByText("Mapa wymaga internetu. Wyszukiwarka działa dalej.")).toBeOnTheScreen();
       await fireEvent.changeText(screen.getByTestId("gym-search"), "mokotow");
