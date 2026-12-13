@@ -51,7 +51,8 @@ Both clients do the same steps; the PWA talks to the server at once, the app sav
 first and sends its changes when it is online.
 
 1. **Start.** You start a workout, empty or from a training plan you can see (your own, a
-   built-in one or a public one). In the PWA, a workout that is still in progress comes back
+   built-in one or a public one). "Nowy trening" lists "Pusty trening" and your starred and
+   the built-in plans; one tap starts, and name, gym and date wait under "Więcej opcji". In the PWA, a workout that is still in progress comes back
    instead: the PWA opens it, and the server also answers a second start with that same
    workout. The app always starts a new one on the phone, even offline; when it reaches the
    server, the later start is the one in progress and an earlier one stays in progress too.
@@ -266,7 +267,8 @@ Oba klienty robią te same kroki; PWA rozmawia z serwerem od razu, aplikacja zap
 na telefonie i wysyła zmiany, gdy ma sieć.
 
 1. **Start.** Zaczynasz trening, pusty albo z planu treningowego, który widzisz (własnego,
-   wbudowanego albo publicznego). W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
+   wbudowanego albo publicznego). „Nowy trening” pokazuje „Pusty trening” oraz plany z gwiazdką
+   i wbudowane; jedno dotknięcie zaczyna, a nazwa, siłownia i data czekają pod „Więcej opcji”. W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
    otwiera, a serwer też odpowiada na drugi start tym samym treningiem. Aplikacja zawsze
    zaczyna nowy na telefonie, także bez sieci; gdy dotrze do serwera, trwającym jest późniejszy
    start, a wcześniejszy też zostaje w trakcie. Trening dostaje Twoją siłownię domyślną; możesz

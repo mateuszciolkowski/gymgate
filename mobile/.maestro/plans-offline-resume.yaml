@@ -19,5 +19,4 @@ appId: com.gymgate.app
 - assertVisible: ".*Offline Plan.*"
 - tapOn:
     id: "plan-delete-.*"
-- tapOn: "Usuń"
 - assertVisible: "Stwórz swój pierwszy plan treningowy"

@@ -41,12 +41,7 @@ appId: com.gymgate.app
 - tapOn:
     id: "bar-new-workout"
 - tapOn:
-    id: "workout-plan"
-- assertVisible: ".*Ulubione.*"
-- tapOn:
     id: "plan-option-.*"
-- tapOn:
-    id: "workout-submit"
 - assertVisible: "Czas trwania"
 - assertVisible: "Plan 0/2"
 - assertVisible: ".*Kolejne z planu.*"

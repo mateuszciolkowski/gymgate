@@ -21,13 +21,9 @@ appId: com.gymgate.app
       - assertVisible: "Historia sesji"
 - tapOn:
     id: "bar-new-workout"
-- tapOn:
-    id: "workout-plan"
-- tapOn:
-    id: "plan-option-7e2e0000-0000-4000-8000-000000000001"
 - takeScreenshot: ${OUT}/12b-nowy-trening-plan
 - tapOn:
-    id: "workout-submit"
+    id: "plan-option-7e2e0000-0000-4000-8000-000000000001"
 - assertVisible: "Czas trwania"
 - assertVisible: "Plan 0/2"
 - assertVisible: ".*Kolejne z planu.*Wyciskanie sztangi na ławce płaskiej.*"

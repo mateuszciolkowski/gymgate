@@ -518,3 +518,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] BD1 Kosz przy serii, ćwiczeniu w treningu i planie usuwa od razu, pasek daje „Cofnij” przez 5 s; zmienia F4, F22 i J11 — testy w obu klientach, Chrome 390 px; apka niesprawdzona na urządzeniu
 - [~] BD2 Usunięcie treningu i własnego ćwiczenia pyta w oknie aplikacji (`ConfirmModal`) zamiast okna systemu; zmienia wygląd E3 i I14 — testy, Chrome 390 px
+
+## BE. Start treningu jednym dotknięciem (#166)
+
+- [~] BE1 „Nowy trening” to lista: „Pusty trening”, plany z gwiazdką, plany wbudowane; dotknięcie od razu zaczyna (nazwa = skrót planu, siłownia domyślna) — `WorkoutFormModal.test.tsx`, `newWorkoutSheet.test.tsx`, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
+- [~] BE2 Nazwa, siłownia i data pod „Więcej opcji”, domyślnie zwinięte; wpisana nazwa zostaje przy starcie z planu — testy w obu klientach
