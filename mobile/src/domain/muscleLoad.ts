@@ -73,6 +73,18 @@ export function loadOpacity(sets: number, full = 6): number {
   return sets < full / 2 ? 0.4 : sets < full ? 0.7 : 1;
 }
 
+/** Exercises on a part that give the full tint in a plan: a secondary part, one exercise and two or more look different. */
+export const PLAN_FULL = 2;
+
+/** Load of a plan in the form (#151). A plan has no sets, so each exercise counts as one. */
+export function planMuscleLoad(
+  items: ReadonlyArray<{ exerciseId: string; muscleGroups: readonly string[] }>,
+  exercises: ReadonlyArray<LoadItem["exercise"] & { id: string }>,
+): MuscleLoad {
+  const byId = new Map(exercises.map((e) => [e.id, e]));
+  return muscleLoad(items.map((i) => ({ exercise: byId.get(i.exerciseId) ?? i, sets: [1] })));
+}
+
 /** Periods of the map in the statistics (#239). `full`: sets that give the full tint, about 10 a week. */
 export const MUSCLE_PERIODS = [
   { days: 7, label: "7 dni", full: 10 },

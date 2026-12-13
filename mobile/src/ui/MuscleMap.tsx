@@ -19,8 +19,14 @@ function mix(top: string, under: string, opacity: number): string {
   return `rgb(${[0, 1, 2].map((i) => Math.round(at(top, i) * opacity + at(under, i) * (1 - opacity))).join(",")})`;
 }
 
+interface MuscleMapProps {
+  load: MuscleLoad;
+  full?: number;
+  hint?: string;
+}
+
 /** Front and back of the body with the trained parts tinted by their sets (`full` sets: full tint), and the sets per muscle group (#147, PWA MuscleMap). */
-export function MuscleMap({ load, full }: { load: MuscleLoad; full?: number }) {
+export function MuscleMap({ load, full, hint = "Serie na partię; poboczna liczy się jako pół serii." }: MuscleMapProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   if (load.groups.length === 0) return null;
@@ -41,17 +47,17 @@ export function MuscleMap({ load, full }: { load: MuscleLoad; full?: number }) {
           </Text>
         ))}
       </View>
-      <Text style={[styles.hint, { color: c.textMuted }]}>Serie na partię; poboczna liczy się jako pół serii.</Text>
+      <Text style={[styles.hint, { color: c.textMuted }]}>{hint}</Text>
     </View>
   );
 }
 
-/** A small "Partie mięśni" button that shows the body map under it (#147, PWA MuscleMapToggle); nothing until a set is logged. */
-export function MuscleMapToggle({ load }: { load: MuscleLoad }) {
+/** A small "Partie mięśni" button that shows the body map under it (#147, PWA MuscleMapToggle); nothing until a part is trained. */
+export function MuscleMapToggle(props: MuscleMapProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   const [open, setOpen] = useState(false);
-  if (load.groups.length === 0) return null;
+  if (props.load.groups.length === 0) return null;
   return (
     <View style={styles.toggleWrap}>
       <Pressable
@@ -69,7 +75,7 @@ export function MuscleMapToggle({ load }: { load: MuscleLoad }) {
       </Pressable>
       {open ? (
         <View style={[styles.panel, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <MuscleMap load={load} />
+          <MuscleMap {...props} />
         </View>
       ) : null}
     </View>

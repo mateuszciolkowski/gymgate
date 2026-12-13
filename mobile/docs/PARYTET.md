@@ -498,3 +498,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AZ. Sylwetka partii mięśni w statystykach (#239)
 
 - [~] AZ1 Karta „Partie mięśni” z ostatnich 7 albo 30 dni: sylwetka i serie na partię z zakończonych treningów; bez treningów w 30 dniach karty nie ma — fixture `muscleLoad.json` (`recent`, `opacityFull`), testy statystyk w obu klientach, Chrome 320 i 390 px, symulator iOS (ciemny motyw)
+
+## BA. Sylwetka w kreatorze planu (#151)
+
+- [~] BA1 Pod listą ćwiczeń przycisk „Partie mięśni” otwiera sylwetkę i liczbę ćwiczeń na partię; zmienia się po dodaniu i usunięciu ćwiczenia, bez ćwiczeń go nie ma — fixture `muscleLoad.json` (`plan`), testy formularza w obu klientach, Chrome 320 i 390 px, symulator iOS

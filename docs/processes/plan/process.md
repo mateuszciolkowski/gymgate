@@ -44,7 +44,8 @@ does the same things in the PWA and in the app.
 2. **Getting an own plan.** The user either copies a ready plan (built-in, community, or one of
    their own) — the copy is private and is called "<name> (kopia)", then "(kopia 2)" and so on —
    or creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
-   to 50 different exercises in the order they will be done.
+   to 50 different exercises in the order they will be done. Under the exercises, „Partie
+   mięśni” shows the body with the muscle groups the plan loads (#151).
 3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
    administrator. A change can rename the plan, change its short name, the exercises and their
    order, or make it public (only when every exercise is a global one).
@@ -220,7 +221,8 @@ robi to samo w PWA i w aplikacji.
 2. **Własny plan.** Użytkownik albo kopiuje gotowy plan (wbudowany, społeczności albo swój) —
    kopia jest prywatna i nazywa się „<nazwa> (kopia)”, potem „(kopia 2)” i tak dalej — albo
    tworzy plan od zera: nazwa od 3 do 100 znaków, opcjonalny skrót i od 1 do 50 różnych ćwiczeń
-   w kolejności wykonywania.
+   w kolejności wykonywania. Pod ćwiczeniami
+   przycisk „Partie mięśni” pokazuje sylwetkę z partiami, które plan obciąża (#151).
 3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
    może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności albo upublicznienia (tylko gdy każde
    ćwiczenie jest globalne).

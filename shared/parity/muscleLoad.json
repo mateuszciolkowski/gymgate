@@ -1,5 +1,5 @@
 {
-  "description": "#147, ADR 017. muscleLoad(items): sets per muscle group (primary 1, secondary 0.5) and per part of the body drawing (an exercise counts once per part, with its highest weight). loadOpacity(sets, full = 6): tint of a part. recentMuscleLoad(workouts, now, days): the load of completed workouts from the last `days` days (#239). parseBodyGender(raw): body drawing kept on the device, male unless \"female\".",
+  "description": "#147, ADR 017. muscleLoad(items): sets per muscle group (primary 1, secondary 0.5) and per part of the body drawing (an exercise counts once per part, with its highest weight). loadOpacity(sets, full = 6): tint of a part. recentMuscleLoad(workouts, now, days): the load of completed workouts from the last `days` days (#239). planMuscleLoad(items, exercises): exercises per group in a plan (#151); primary groups come from `exercises`, an unknown exercise uses its own groups. parseBodyGender(raw): body drawing kept on the device, male unless \"female\".",
   "cases": [
     { "name": "no sets: nothing", "items": [{ "exercise": { "muscleGroups": ["CHEST"] }, "sets": [] }], "expected": { "groups": [], "parts": {} } },
     { "name": "primary 1, secondary 0.5, summed over exercises",
@@ -31,6 +31,11 @@
       } }
   ],
   "opacity": [[0, 0], [0.5, 0.4], [2.5, 0.4], [3, 0.7], [5.5, 0.7], [6, 1], [12, 1]],
+  "plan": {
+    "exercises": [{ "id": "a", "muscleGroups": ["TRICEPS", "CHEST"], "primaryMuscleGroups": ["CHEST"] }],
+    "items": [{ "exerciseId": "a", "muscleGroups": ["TRICEPS", "CHEST"] }, { "exerciseId": "gone", "muscleGroups": ["CHEST", "BICEPS"] }],
+    "expected": { "chest": 2, "triceps": 0.5, "biceps": 0.5 }
+  },
   "opacityFull": [[4.5, 10, 0.4], [5, 10, 0.7], [10, 10, 1], [19, 40, 0.4], [20, 40, 0.7], [40, 40, 1]],
   "recent": {
     "now": "2026-05-13T12:00:00.000Z",

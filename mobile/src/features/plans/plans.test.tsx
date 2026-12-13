@@ -188,6 +188,17 @@ describe("PlanFormScreen", () => {
     expect(getDraft("new")).toBeNull();
   });
 
+  it("shows the body map of the plan and updates it when an exercise goes (#151)", async () => {
+    world();
+    await renderThemed(<PlanFormScreen />);
+    expect(screen.queryByTestId("muscle-map-toggle")).toBeNull();
+    await act(async () => appendToDraft("new", { id: "e1", name: "Wyciskanie", muscleGroups: ["CHEST"] }));
+    await fireEvent.press(screen.getByTestId("muscle-map-toggle"));
+    expect(screen.getByText("Klatka piersiowa 1")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("plan-row-remove-e1"));
+    expect(screen.queryByTestId("muscle-map-toggle")).toBeNull();
+  });
+
   it("removes an exercise and refuses a public plan with a private exercise", async () => {
     world();
     await renderThemed(<PlanFormScreen />);

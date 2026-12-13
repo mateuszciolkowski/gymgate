@@ -5,8 +5,14 @@ import type { WorkoutItem } from "@/types";
 import { loadBodyGender } from "@/utils/progressionStore";
 import { BODY } from "./bodyPaths";
 
+interface MuscleMapProps {
+  load: MuscleLoad;
+  full?: number;
+  hint?: string;
+}
+
 /** Front and back of the body with the trained parts tinted by their sets (`full` sets: full tint), and the sets per muscle group (#147). */
-export function MuscleMap({ load, full }: { load: MuscleLoad; full?: number }) {
+export function MuscleMap({ load, full, hint = "Serie na partię; poboczna liczy się jako pół serii." }: MuscleMapProps) {
   if (load.groups.length === 0) return null;
   const body = BODY[loadBodyGender()];
   return (
@@ -35,16 +41,16 @@ export function MuscleMap({ load, full }: { load: MuscleLoad; full?: number }) {
         ))}
       </ul>
       <p className="m-0 mt-2 text-label text-center" style={{ color: "var(--gg-text-muted)" }}>
-        Serie na partię; poboczna liczy się jako pół serii.
+        {hint}
       </p>
     </div>
   );
 }
 
-/** A small "Partie mięśni" button that shows the body map under it (#147); nothing until a set is logged. */
-export function MuscleMapToggle({ load }: { load: MuscleLoad }) {
+/** A small "Partie mięśni" button that shows the body map under it (#147); nothing until a part is trained. */
+export function MuscleMapToggle(props: MuscleMapProps) {
   const [open, setOpen] = useState(false);
-  if (load.groups.length === 0) return null;
+  if (props.load.groups.length === 0) return null;
   return (
     <div className="mb-4">
       <button
@@ -64,7 +70,7 @@ export function MuscleMapToggle({ load }: { load: MuscleLoad }) {
       </button>
       {open && (
         <div className="mt-2 rounded-2xl p-4" style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}>
-          <MuscleMap load={load} />
+          <MuscleMap {...props} />
         </div>
       )}
     </div>

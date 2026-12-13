@@ -21,6 +21,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
 import { ExerciseSelectionModal } from "@/features/exercises";
 import { MUSCLE_GROUPS } from "@/constants/muscleGroups";
+import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
+import { PLAN_FULL, planMuscleLoad } from "@/utils/muscleLoad";
 import { Switch, Button, FormField, IconButton, TextField } from "@/components/ui";
 import { MAX_PLAN_EXERCISES, draftFromPlan, planDraftError, type PlanDraft, type PlanExerciseItem } from "../planDraft";
 import { PlanHistoryModal } from "./PlanHistoryModal";
@@ -346,8 +348,12 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         )}
       </div>
 
+      <div className="pt-2">
+        <MuscleMapToggle load={planMuscleLoad(items, exercises)} full={PLAN_FULL} hint="Ćwiczenia na partię; poboczna liczy się jako pół." />
+      </div>
+
       {/* Save button */}
-      <div className="pt-4 pb-6">
+      <div className="pb-6">
         <Button
           onClick={handleSave}
           loading={saving}
