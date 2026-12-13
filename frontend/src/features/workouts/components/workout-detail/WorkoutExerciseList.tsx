@@ -23,7 +23,6 @@ interface WorkoutExerciseListProps {
   onDeleteSet: CardProps["onDeleteSet"];
   onAddSet: CardProps["onAddSet"];
   onDeleteExercise: CardProps["onDeleteExercise"];
-  onSwipeDeleteExercise?: CardProps["onSwipeDeleteExercise"];
   onUpdateExerciseNotes: CardProps["onUpdateExerciseNotes"];
 }
 
@@ -43,7 +42,6 @@ export function WorkoutExerciseList({
   onDeleteSet,
   onAddSet,
   onDeleteExercise,
-  onSwipeDeleteExercise,
   onUpdateExerciseNotes,
 }: WorkoutExerciseListProps) {
   return (
@@ -81,7 +79,6 @@ export function WorkoutExerciseList({
             onDeleteSet={onDeleteSet}
             onAddSet={onAddSet}
             onDeleteExercise={onDeleteExercise}
-            onSwipeDeleteExercise={onSwipeDeleteExercise}
             onUpdateExerciseNotes={onUpdateExerciseNotes}
           />
         ))

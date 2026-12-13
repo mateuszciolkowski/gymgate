@@ -1,5 +1,6 @@
 export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
+export { ConfirmModal } from "./ConfirmModal";
 export { EmptyState } from "./EmptyState";
 export { ErrorScreen } from "./ErrorScreen";
 export { FilterChip } from "./FilterChip";

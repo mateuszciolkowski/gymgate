@@ -70,7 +70,7 @@ first and sends its changes when it is online.
    to add weight, a set or a rep, and stays silent otherwise (ADR 020). Once a set is logged,
    a small "Partie mięśni" button opens a body map with the sets per muscle group; the body
    (male or female) is picked in the training settings and kept on the device (#147). A wrong set can be corrected or deleted, and a whole exercise can
-   be removed with its sets.
+   be removed with its sets; both go at once and "Cofnij" brings them back for 5 s (ADR 023).
 4. **Notes.** You can write a note on an exercise. The system keeps it for the next time: when
    you add the same exercise to a later workout, the note from last time shows there once.
 5. **Finishing.** Both clients refuse to finish a workout without exercises, or with an
@@ -285,7 +285,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Po pierwszej serii
    mały przycisk „Partie mięśni” otwiera sylwetkę z liczbą serii na partię; sylwetkę
    (mężczyzna albo kobieta) wybiera się w ustawieniach treningu i zostaje na urządzeniu (#147). Błędną serię można poprawić albo usunąć, a całe ćwiczenie
-   usunąć razem z seriami.
+   usunąć razem z seriami; znikają od razu, a „Cofnij” przywraca je przez 5 s (ADR 023).
 4. **Notatki.** Do ćwiczenia możesz zapisać notatkę. System odkłada ją na następny raz: gdy
    dodasz to samo ćwiczenie do późniejszego treningu, notatka z poprzedniego razu pokaże się
    tam jeden raz.

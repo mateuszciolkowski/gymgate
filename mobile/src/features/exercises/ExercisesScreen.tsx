@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { deleteExercise, exerciseDeleteImpact, type ExerciseRow } from "@/db/repositories";
 import { useAction, useDb } from "@/providers";
-import { confirmAlert, Icon, showToast } from "@/ui";
+import { ConfirmModal, Icon, showToast } from "@/ui";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { ExerciseList } from "./ExerciseList";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -24,16 +25,20 @@ export function ExercisesScreen() {
   const act = useAction();
   const { db } = useDb();
 
-  const remove = async (e: ExerciseRow) => {
-    if (!(await confirmAlert(deleteMessage(e.name, exerciseDeleteImpact(db, e.id)), "Usuń"))) return;
+  const [toDelete, setToDelete] = useState<ExerciseRow | null>(null);
+
+  const remove = () => {
+    if (!toDelete) return;
+    setToDelete(null);
     try {
-      act((ctx) => deleteExercise(ctx, e.id));
+      act((ctx) => deleteExercise(ctx, toDelete.id));
     } catch {
       showToast("Błąd podczas usuwania ćwiczenia");
     }
   };
 
   return (
+    <>
     <ExerciseList
       mode="manage"
       header={
@@ -51,8 +56,16 @@ export function ExercisesScreen() {
         </View>
       }
       onEdit={(e) => router.push({ pathname: "/exercise-edit", params: { id: e.id } })}
-      onDelete={(e) => void remove(e)}
+      onDelete={setToDelete}
     />
+    <ConfirmModal
+      title="Usunąć ćwiczenie?"
+      message={toDelete && deleteMessage(toDelete.name, exerciseDeleteImpact(db, toDelete.id))}
+      confirmLabel="Usuń"
+      onConfirm={remove}
+      onClose={() => setToDelete(null)}
+    />
+    </>
   );
 }
 

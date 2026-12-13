@@ -40,7 +40,7 @@ export function useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, d
     [deleteExercise, deleteSet, onBack],
   );
 
-  // The set row asks for confirmation (button) or is swiped away; both end here and stay undoable for a few seconds.
+  // The bin button and the swipe both end here and stay undoable for a few seconds (ADR 023).
   const { pending: pendingSetDelete, request: handleDeleteSet, undo: undoDeleteSet, flush: flushPendingSetDelete } = useUndoableSetDelete(commitDeleteSet);
 
   const handleUpdateSet = useCallback(
@@ -54,24 +54,10 @@ export function useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, d
     [onBack, updateSet],
   );
 
-  const handleDeleteExercise = useCallback(
-    async (itemId: string) => {
-      if (confirm("Czy na pewno chcesz usunąć to ćwiczenie z treningu?")) {
-        try { await deleteExercise(itemId); } catch (error) {
-          if (error instanceof WorkoutNotFoundError) {
-            onBack();
-          }
-        }
-      }
-    },
-    [deleteExercise, onBack],
-  );
-
-  // Swiping the exercise card (ADR 014): no question, the toast offers "Cofnij" instead.
-  const handleSwipeDeleteExercise = useCallback((itemId: string) => handleDeleteSet(itemId, null), [handleDeleteSet]);
+  // Bin or swipe: no question, the toast offers "Cofnij" instead (ADR 023).
+  const handleDeleteExercise = useCallback((itemId: string) => handleDeleteSet(itemId, null), [handleDeleteSet]);
 
   return {
-    handleSwipeDeleteExercise,
     pendingSetDelete,
     undoDeleteSet,
     flushPendingSetDelete,

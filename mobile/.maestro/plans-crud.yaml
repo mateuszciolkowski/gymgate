@@ -129,8 +129,6 @@ appId: com.gymgate.app
 - assertVisible: ".*\\(kopia\\).*"
 - tapOn:
     id: "plan-delete-.*"
-- tapOn: "Usuń"
 - tapOn:
     id: "plan-delete-.*"
-- tapOn: "Usuń"
 - assertVisible: "Stwórz swój pierwszy plan treningowy"

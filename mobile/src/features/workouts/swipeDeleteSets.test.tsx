@@ -74,6 +74,9 @@ async function swipe(index: number, dx: number, startX = 80, dy = 0) {
   });
 }
 
+/** The swipe rows of the sets; the first one is the exercise card around them. */
+const setRows = () => screen.getAllByTestId("swipe-row").slice(1);
+
 describe("swipe right to delete a set (#146)", () => {
   beforeEach(() => {
     jest.useFakeTimers();
@@ -94,11 +97,11 @@ describe("swipe right to delete a set (#146)", () => {
     const commit = await setup();
     await swipe(0, 200);
     await advance(ANIM);
-    expect(screen.getAllByTestId("swipe-row")).toHaveLength(1);
+    expect(setRows()).toHaveLength(1);
     expect(screen.getByText("Usunięto serię")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByText("Cofnij"));
-    expect(screen.getAllByTestId("swipe-row")).toHaveLength(2);
+    expect(setRows()).toHaveLength(2);
     expect(screen.queryByText("Usunięto serię")).toBeNull();
     await advance(UNDO_DELAY_MS * 2);
     expect(commit).not.toHaveBeenCalled();
@@ -121,21 +124,32 @@ describe("swipe right to delete a set (#146)", () => {
     await swipe(0, 200, 80, 200); // mostly vertical
     await swipe(0, 200, 10); // starts in the drawer edge zone
     await advance(UNDO_DELAY_MS + ANIM);
-    expect(screen.getAllByTestId("swipe-row")).toHaveLength(2);
+    expect(setRows()).toHaveLength(2);
     expect(screen.queryByText("Usunięto serię")).toBeNull();
     expect(commit).not.toHaveBeenCalled();
+  });
+
+  it("the bin button deletes without a question, with Cofnij (ADR 023)", async () => {
+    const commit = await setup();
+    await fireEvent.press(screen.getByTestId("set-delete-1"));
+    expect(setRows()).toHaveLength(1);
+    await fireEvent.press(screen.getByText("Cofnij"));
+    expect(setRows()).toHaveLength(2);
+    await fireEvent.press(screen.getByTestId("set-delete-1"));
+    await advance(UNDO_DELAY_MS);
+    expect(commit).toHaveBeenCalledTimes(1);
   });
 
   it("a partial swipe leaves the red button open; tapping it deletes (ADR 015)", async () => {
     const commit = await setup();
     await swipe(0, 100);
     await advance(ANIM);
-    expect(screen.getAllByTestId("swipe-row")).toHaveLength(2);
+    expect(setRows()).toHaveLength(2);
     expect(screen.queryByText("Usunięto serię")).toBeNull();
 
-    await fireEvent.press(screen.getAllByTestId("swipe-delete")[0]);
+    await fireEvent.press(screen.getAllByTestId("swipe-delete").at(-2)!);
     await advance(ANIM);
-    expect(screen.getAllByTestId("swipe-row")).toHaveLength(1);
+    expect(setRows()).toHaveLength(1);
     expect(screen.getByText("Usunięto serię")).toBeOnTheScreen();
     await advance(UNDO_DELAY_MS);
     expect(commit).toHaveBeenCalledWith({ id: "s1" });
@@ -168,7 +182,6 @@ describe("swipe on a whole exercise card (ADR 015)", () => {
         onUpdateSet={jest.fn()}
         onDeleteSet={jest.fn()}
         onDeleteItem={jest.fn()}
-        onSwipeDeleteItem={jest.fn()}
         onUpdateNotes={jest.fn()}
       />,
     );

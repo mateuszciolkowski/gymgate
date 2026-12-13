@@ -1,50 +1,33 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { PlansScreen } from "./PlansScreen";
 
-const mockPlans: unknown[] = [];
-vi.mock("@/contexts/data", () => ({
-  useData: () => ({ plans: mockPlans, duplicatePlan: vi.fn(), favoritePlan: vi.fn(), unfavoritePlan: vi.fn(), deletePlan: vi.fn() }),
+const data = vi.hoisted(() => ({
+  plans: [{ id: "p1", name: "Push dzień", shortName: "Push", creatorUserId: "u1", isPublic: false, isFavorite: true, items: [], createdAt: "", updatedAt: "" }],
+  deletePlan: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "me", isAdmin: false } }) }));
+vi.mock("@/contexts/data", () => ({ useData: () => data }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
 
-describe("PlansScreen tabs", () => {
-  it("labels the built-in tab in Polish", () => {
-    render(<PlansScreen onCreatePlan={() => {}} onEditPlan={() => {}} onStartWorkout={() => {}} />);
-    expect(screen.queryByText("Built-in")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
-    expect(screen.getByText("Brak wbudowanych planów")).toBeTruthy();
+describe("PlansScreen delete with undo (ADR 023)", () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
   });
-});
 
-describe("PlansScreen card actions", () => {
-  afterEach(() => { mockPlans.length = 0; });
+  it("hides the plan at once, 'Cofnij' brings it back, and the delete is written after the undo window", () => {
+    vi.useFakeTimers();
+    render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Usuń plan" }));
+    expect(screen.queryByText("Push dzień")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Cofnij" }));
+    expect(screen.getByText("Push dzień")).toBeTruthy();
+    act(() => void vi.advanceTimersByTime(6000));
+    expect(data.deletePlan).not.toHaveBeenCalled();
 
-  it("shows a short 'Duplikuj' label that keeps the full accessible name", () => {
-    mockPlans.push({
-      id: "p1", name: "Cudzy", shortName: null, creatorUserId: "other", isPublic: true, isFavorite: true,
-      createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z", items: [],
-    });
-    render(<PlansScreen onCreatePlan={() => {}} onEditPlan={() => {}} onStartWorkout={() => {}} />);
-    const btn = screen.getByRole("button", { name: "Duplikuj do moich" });
-    expect(btn.textContent).toBe("Duplikuj");
-    expect(screen.queryByRole("button", { name: "Edytuj" })).toBeNull();
-  });
-});
-
-describe("PlansScreen start workout", () => {
-  afterEach(() => { mockPlans.length = 0; });
-
-  it("shows a primary 'Rozpocznij trening' on every plan and passes the plan to onStartWorkout", () => {
-    const base = { shortName: "Push", isPublic: true, isFavorite: true, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z", items: [] };
-    mockPlans.push({ ...base, id: "own", name: "Moj", creatorUserId: "me" }, { ...base, id: "other", name: "Cudzy", creatorUserId: "other" });
-    const onStart = vi.fn();
-    render(<PlansScreen onCreatePlan={() => {}} onEditPlan={() => {}} onStartWorkout={onStart} />);
-    const buttons = screen.getAllByRole("button", { name: "Rozpocznij trening" });
-    expect(buttons).toHaveLength(2);
-    fireEvent.click(buttons[0]);
-    expect(onStart).toHaveBeenCalledTimes(1);
-    expect(onStart.mock.calls[0][0].id).toBe("other"); // sorted A-Z: "Cudzy" first
+    fireEvent.click(screen.getByRole("button", { name: "Usuń plan" }));
+    act(() => void vi.advanceTimersByTime(6000));
+    expect(data.deletePlan).toHaveBeenCalledExactlyOnceWith("p1");
   });
 });

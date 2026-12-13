@@ -59,6 +59,9 @@ function swipe(row: Element, from: number, to: number, dy = 0) {
   pointer(row, "pointerup", to, 100 + dy);
 }
 
+/** The swipe rows of the sets; the first one is the exercise card around them. */
+const setRows = () => screen.getAllByTestId("swipe-row").slice(1);
+
 describe("swipe right to delete a set (#146)", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
@@ -69,13 +72,13 @@ describe("swipe right to delete a set (#146)", () => {
   it("hides the row with a toast, undo restores it without deleting", () => {
     const commit = vi.fn();
     render(<Harness commit={commit} />);
-    swipe(screen.getAllByTestId("swipe-row")[0], 60, 250);
+    swipe(setRows()[0], 60, 250);
     act(() => void vi.advanceTimersByTime(ANIM));
-    expect(screen.getAllByTestId("swipe-row")).toHaveLength(1);
+    expect(setRows()).toHaveLength(1);
     expect(screen.getByText("Usunięto serię")).toBeTruthy();
 
     fireEvent.click(screen.getByText("Cofnij"));
-    expect(screen.getAllByTestId("swipe-row")).toHaveLength(2);
+    expect(setRows()).toHaveLength(2);
     expect(screen.queryByText("Usunięto serię")).toBeNull();
     act(() => void vi.advanceTimersByTime(UNDO_DELAY_MS * 2));
     expect(commit).not.toHaveBeenCalled();
@@ -84,7 +87,7 @@ describe("swipe right to delete a set (#146)", () => {
   it("deletes exactly once when the timer ends", () => {
     const commit = vi.fn();
     render(<Harness commit={commit} />);
-    swipe(screen.getAllByTestId("swipe-row")[0], 60, 250);
+    swipe(setRows()[0], 60, 250);
     act(() => void vi.advanceTimersByTime(ANIM));
     expect(commit).not.toHaveBeenCalled();
     act(() => void vi.advanceTimersByTime(UNDO_DELAY_MS));
@@ -96,27 +99,43 @@ describe("swipe right to delete a set (#146)", () => {
   it("a short swipe, a vertical drag and a drawer-edge start do nothing", () => {
     const commit = vi.fn();
     render(<Harness commit={commit} />);
-    const row = screen.getAllByTestId("swipe-row")[0];
+    const row = setRows()[0];
     swipe(row, 60, 90); // under half the button: snaps back
     swipe(row, 60, 200, 200); // mostly vertical
     swipe(row, 10, 250); // starts in the drawer edge zone
     act(() => void vi.advanceTimersByTime(UNDO_DELAY_MS + 300));
-    expect(screen.getAllByTestId("swipe-row")).toHaveLength(2);
+    expect(setRows()).toHaveLength(2);
     expect(screen.queryByText("Usunięto serię")).toBeNull();
     expect(commit).not.toHaveBeenCalled();
+  });
+
+  it("the bin buttons of a set and an exercise delete without a question, with Cofnij (ADR 023)", () => {
+    const commit = vi.fn();
+    const { unmount } = render(<Harness commit={commit} />);
+    fireEvent.click(screen.getAllByTitle("Usuń serię")[0]);
+    expect(setRows()).toHaveLength(1);
+    fireEvent.click(screen.getByText("Cofnij"));
+    expect(setRows()).toHaveLength(2);
+    unmount();
+    render(<ExerciseHarness commit={commit} />);
+    fireEvent.click(screen.getByTitle("Usuń ćwiczenie"));
+    expect(screen.queryByText("Wyciskanie")).toBeNull();
+    expect(commit).not.toHaveBeenCalled();
+    act(() => void vi.advanceTimersByTime(UNDO_DELAY_MS));
+    expect(commit).toHaveBeenCalledExactlyOnceWith("item-1", null);
   });
 
   it("a partial swipe leaves the red button open; tapping it deletes (ADR 015)", () => {
     const commit = vi.fn();
     render(<Harness commit={commit} />);
-    swipe(screen.getAllByTestId("swipe-row")[0], 60, 130);
+    swipe(setRows()[0], 60, 130);
     act(() => void vi.advanceTimersByTime(ANIM));
-    expect(screen.getAllByTestId("swipe-row")).toHaveLength(2);
+    expect(setRows()).toHaveLength(2);
     expect(screen.queryByText("Usunięto serię")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Usuń" }));
     act(() => void vi.advanceTimersByTime(ANIM));
-    expect(screen.getAllByTestId("swipe-row")).toHaveLength(1);
+    expect(setRows()).toHaveLength(1);
     expect(screen.getByText("Usunięto serię")).toBeTruthy();
     act(() => void vi.advanceTimersByTime(UNDO_DELAY_MS));
     expect(commit).toHaveBeenCalledWith("item-1", "s1");
@@ -125,7 +144,7 @@ describe("swipe right to delete a set (#146)", () => {
   it("an open row closes on a tap on it or elsewhere, without deleting", () => {
     const commit = vi.fn();
     render(<Harness commit={commit} />);
-    const row = screen.getAllByTestId("swipe-row")[0];
+    const row = setRows()[0];
     swipe(row, 60, 130);
     fireEvent.click(row.lastElementChild!.lastElementChild!);
     expect(screen.queryByRole("button", { name: "Usuń" })).toBeNull();
@@ -140,9 +159,9 @@ describe("swipe right to delete a set (#146)", () => {
   it("a second delete commits the first at once; leaving the screen commits the pending one", () => {
     const commit = vi.fn();
     const { unmount } = render(<Harness commit={commit} />);
-    swipe(screen.getAllByTestId("swipe-row")[0], 60, 250);
+    swipe(setRows()[0], 60, 250);
     act(() => void vi.advanceTimersByTime(ANIM));
-    swipe(screen.getAllByTestId("swipe-row")[0], 60, 250);
+    swipe(setRows()[0], 60, 250);
     act(() => void vi.advanceTimersByTime(ANIM));
     expect(commit).toHaveBeenCalledTimes(1);
     expect(commit).toHaveBeenLastCalledWith("item-1", "s1");
@@ -168,8 +187,7 @@ function ExerciseHarness({ commit, expanded = false }: { commit: (itemId: string
           onUpdateSet={noop}
           onDeleteSet={request}
           onAddSet={noop}
-          onDeleteExercise={noop}
-          onSwipeDeleteExercise={(id) => request(id, null)}
+          onDeleteExercise={(id) => request(id, null)}
           onUpdateExerciseNotes={async () => {}}
         />
       ))}

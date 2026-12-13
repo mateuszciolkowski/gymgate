@@ -513,3 +513,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] BC1 „+ Dodaj serię” zapisuje od razu serię z ostatnimi wartościami (ostatnia seria → poprzedni trening → statystyki); bez znanych wartości otwiera edytor; zmienia F14 — `WorkoutItemCard.test.tsx` w obu klientach, Chrome; apka niesprawdzona na urządzeniu
 - [x] BC2 Chip „Sugerowane” przy zamkniętym edytorze zapisuje serię jednym dotknięciem, przy otwartym wypełnia pola — testy w obu klientach
+
+## BD. Cofnij zamiast potwierdzenia (#201, ADR 023)
+
+- [~] BD1 Kosz przy serii, ćwiczeniu w treningu i planie usuwa od razu, pasek daje „Cofnij” przez 5 s; zmienia F4, F22 i J11 — testy w obu klientach, Chrome 390 px; apka niesprawdzona na urządzeniu
+- [~] BD2 Usunięcie treningu i własnego ćwiczenia pyta w oknie aplikacji (`ConfirmModal`) zamiast okna systemu; zmienia wygląd E3 i I14 — testy, Chrome 390 px
