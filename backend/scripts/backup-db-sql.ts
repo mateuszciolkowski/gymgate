@@ -67,6 +67,7 @@ async function createSqlBackup() {
   type Row = Record<string, unknown>;
   const all = (table: string) => prisma.$queryRawUnsafe<Row[]>(`SELECT * FROM "${table}"`);
   const users = await all("users");
+  const gyms = await all("gyms");
   const exercises = await all("exercises");
   const exercisePhotos = await all("exercise_photos");
   const workoutPlans = await all("workout_plans");
@@ -83,7 +84,7 @@ async function createSqlBackup() {
     `-- ==========================================================`,
     `-- GymGate Supabase PostgreSQL Backup`,
     `-- Exported at: ${new Date().toISOString()}`,
-    `-- Total tables: 12`,
+    `-- Total tables: 13`,
     `-- ==========================================================`,
     ``,
     `SET statement_timeout = 0;`,
@@ -92,8 +93,13 @@ async function createSqlBackup() {
     ``,
     `BEGIN;`,
     ``,
-    // users.activeWorkoutId points at workouts, which are inserted later: insert NULL first, restore it at the end.
-    ...generateTableInserts("users", users.map((u) => ({ ...u, activeWorkoutId: null }))),
+    // Left in the shared database by the reverted #107 and unknown to the migrations: without it a restore into
+    // a clean schema fails.
+    `ALTER TABLE "exercises" ADD COLUMN IF NOT EXISTS "videoUrl" TEXT;`,
+    ``,
+    // users point at workouts and gyms, which are inserted later: insert NULL first, restore it at the end.
+    ...generateTableInserts("users", users.map((u) => ({ ...u, activeWorkoutId: null, defaultGymId: null }))),
+    ...generateTableInserts("gyms", gyms),
     ...generateTableInserts("exercises", exercises),
     ...generateTableInserts("exercise_photos", exercisePhotos),
     ...generateTableInserts("workout_plans", workoutPlans),
@@ -112,6 +118,9 @@ async function createSqlBackup() {
     ...users
       .filter((u) => u.activeWorkoutId)
       .map((u) => `UPDATE "users" SET "activeWorkoutId" = ${escapeSqlValue(u.activeWorkoutId)} WHERE "id" = ${escapeSqlValue(u.id)};`),
+    ...users
+      .filter((u) => u.defaultGymId)
+      .map((u) => `UPDATE "users" SET "defaultGymId" = ${escapeSqlValue(u.defaultGymId)} WHERE "id" = ${escapeSqlValue(u.id)};`),
     `COMMIT;`,
     ``,
   ];
@@ -123,6 +132,7 @@ async function createSqlBackup() {
   console.log(`📁 Ścieżka do pliku: ${backupFilePath}`);
   console.log(`📊 Podsumowanie wygenerowanych instrukcji SQL:`);
   console.log(`   - users: ${users.length}`);
+  console.log(`   - gyms: ${gyms.length}`);
   console.log(`   - exercises: ${exercises.length}`);
   console.log(`   - workouts: ${workouts.length}`);
   console.log(`   - workout_items: ${workoutItems.length}`);
