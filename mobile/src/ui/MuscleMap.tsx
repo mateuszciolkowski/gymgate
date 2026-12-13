@@ -52,8 +52,8 @@ export function MuscleMap({ load, full, hint = "Serie na partię; poboczna liczy
   );
 }
 
-/** A small "Partie mięśni" button that shows `children` (a body map) under it (#147, PWA MusclesToggle). */
-export function MusclesToggle({ children }: { children: ReactNode }) {
+/** A small "Partie mięśni" button that shows `children` (a body map) under it (#147, PWA MusclesToggle); `wide` spans the screen (stats). */
+export function MusclesToggle({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const { theme } = useTheme();
   const c = theme.colors;
   const [open, setOpen] = useState(false);
@@ -64,12 +64,16 @@ export function MusclesToggle({ children }: { children: ReactNode }) {
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen((v) => !v)}
-        style={[styles.toggle, { backgroundColor: c.surface2, borderColor: c.border }]}
+        style={[
+          styles.toggle,
+          wide ? [styles.wide, { backgroundColor: c.surface }] : { backgroundColor: c.surface2 },
+          { borderColor: c.border },
+        ]}
       >
-        <Icon name="user" color={c.textSub} />
-        <Text style={[styles.toggleText, { color: c.textSub }]}>Partie mięśni</Text>
+        <Icon name="user" color={wide ? c.text : c.textSub} />
+        <Text style={[styles.toggleText, wide ? [styles.wideText, { color: c.text }] : { color: c.textSub }]}>Partie mięśni</Text>
         <View style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>
-          <Icon name="chevronDown" color={c.textSub} />
+          <Icon name="chevronDown" color={wide ? c.text : c.textSub} />
         </View>
       </Pressable>
       {open ? (
@@ -92,6 +96,8 @@ const styles = StyleSheet.create({
   toggleWrap: { marginBottom: 16, alignItems: "flex-start" },
   toggle: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1 },
   toggleText: { fontFamily: fonts.dmSans[600], fontSize: 12 },
+  wide: { alignSelf: "stretch", minHeight: 48, gap: 8, paddingHorizontal: 16, borderRadius: 16 },
+  wideText: { flex: 1, fontSize: 14 },
   panel: { alignSelf: "stretch", marginTop: 8, borderRadius: 16, borderWidth: 1, padding: 16 },
   bodies: { flexDirection: "row", justifyContent: "center", gap: 24 },
   groups: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 12 },
