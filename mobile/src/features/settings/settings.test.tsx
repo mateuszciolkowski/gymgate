@@ -70,11 +70,10 @@ describe("SettingsScreen", () => {
   it("shows header, profile card, rows and version footer", async () => {
     await renderThemed(<SettingsScreen />);
     expect(screen.getByText("Ustawienia")).toBeOnTheScreen();
-    expect(screen.getByText("Profil i opcje")).toBeOnTheScreen();
     expect(screen.getByText("JK")).toBeOnTheScreen();
     expect(screen.getByText("Jan Kowalski")).toBeOnTheScreen();
     expect(screen.getByText("jan@x.pl")).toBeOnTheScreen();
-    expect(screen.getByText("Aktualny: Ciemny")).toBeOnTheScreen();
+    expect(screen.getByText("Aktualny: Szmaragd")).toBeOnTheScreen();
     expect(screen.getByText("Wyloguj się")).toBeOnTheScreen();
     expect(screen.getByText(/^GymGate v\d+\.\d+\.\d+$/)).toBeOnTheScreen();
   });
@@ -133,18 +132,15 @@ describe("SettingsScreen", () => {
     }
   });
 
-  it("lists 6 dark and 6 light themes in the tabs and marks the active one", async () => {
+  it("lists 4 dark and 3 light themes in two sections and marks the active one", async () => {
     await renderThemed(<SettingsScreen />);
     await fireEvent.press(screen.getByTestId("settings-theme"));
-    expect(screen.getByText("Wybierz motyw kolorystyczny")).toBeOnTheScreen();
-    expect(THEME_OPTIONS).toHaveLength(12);
-    for (const t of THEME_OPTIONS.filter((o) => o.isDark)) expect(screen.getByTestId(`theme-option-${t.id}`)).toBeOnTheScreen();
-    expect(screen.queryByTestId("theme-option-light")).toBeNull();
+    expect(screen.getByText("Wybierz motyw")).toBeOnTheScreen();
+    expect(THEME_OPTIONS.filter((o) => o.isDark)).toHaveLength(4);
+    expect(THEME_OPTIONS.filter((o) => !o.isDark)).toHaveLength(3);
+    for (const t of THEME_OPTIONS) expect(screen.getByTestId(`theme-option-${t.id}`)).toBeOnTheScreen();
     expect(screen.getAllByTestId("theme-active")).toHaveLength(1);
-    await fireEvent.press(screen.getByTestId("theme-tab-light"));
-    for (const t of THEME_OPTIONS.filter((o) => !o.isDark)) expect(screen.getByTestId(`theme-option-${t.id}`)).toBeOnTheScreen();
-    expect(screen.queryByTestId("theme-option-dark")).toBeNull();
-    expect(screen.queryByTestId("theme-active")).toBeNull();
+    expect(screen.getByTestId("theme-option-dark").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
   });
 
   it("applies the picked theme at once and closes the sheet", async () => {
@@ -155,10 +151,9 @@ describe("SettingsScreen", () => {
       </>,
     );
     await fireEvent.press(screen.getByTestId("settings-theme"));
-    await fireEvent.press(screen.getByTestId("theme-tab-light"));
-    await fireEvent.press(screen.getByTestId("theme-option-sand"));
-    expect(screen.getByText("sand")).toBeOnTheScreen();
-    expect(screen.getByText("Aktualny: Piaskowy")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("theme-option-blossom"));
+    expect(screen.getByText("blossom")).toBeOnTheScreen();
+    expect(screen.getByText("Aktualny: Róż")).toBeOnTheScreen();
     expect(screen.queryByTestId("theme-sheet")).toBeNull();
   });
 

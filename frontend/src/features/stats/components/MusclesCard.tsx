@@ -10,7 +10,7 @@ export function MusclesCard({ workouts }: { workouts: Workout[] }) {
   if (loads.every((l) => l.groups.length === 0)) return null;
   const load = loads[index];
   return (
-    <MusclesToggle>
+    <MusclesToggle wide>
       <div className="flex justify-center mb-4">
         <div className="flex p-0.5 rounded-xl" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}>
           {MUSCLE_PERIODS.map((p, i) => (

@@ -49,7 +49,7 @@ export const ScreenHeader = memo(function ScreenHeader({
         <div className="flex-1">
           {label && (
             <p
-              className="text-[11px] font-bold uppercase tracking-[0.12em] mb-1"
+              className="text-[11px] font-bold mb-1"
               style={{ color: "var(--gg-text-muted)" }}
             >
               {label}

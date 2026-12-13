@@ -180,7 +180,7 @@ describe("StatsScreen", () => {
   it("shows the empty state and zero tiles without completed workouts", async () => {
     world();
     await renderThemed(<StatsScreen />);
-    expect(screen.getByText("Twoje postępy")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Statystyki" })).toBeOnTheScreen();
     expect(
       screen.getByText("Brak statystyk. Zakończ pierwszy trening, aby zobaczyć rekordy."),
     ).toBeOnTheScreen();

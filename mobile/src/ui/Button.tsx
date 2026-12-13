@@ -1,4 +1,3 @@
-import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { fonts, radius, useTheme } from "@/theme";
@@ -47,14 +46,11 @@ export function Button({
   const c = theme.colors;
   const s = sizes[size];
   const isPrimary = variant === "primary";
-  const gradient = isPrimary && !loading;
 
-  const color = { primary: "#ffffff", secondary: c.text, danger: c.error, ghost: c.textSub }[variant];
+  const color = { primary: c.onAccent, secondary: c.text, danger: c.error, ghost: c.textSub }[variant];
   const variantStyle: ViewStyle = {
     primary: {
-      backgroundColor: loading ? c.surface3 : undefined,
-      borderWidth: 1,
-      borderColor: "rgba(255, 255, 255, 0.15)",
+      backgroundColor: loading ? c.surface3 : c.btnBg,
     },
     secondary: {
       backgroundColor: c.surface2,
@@ -90,14 +86,6 @@ export function Button({
         style,
       ]}
     >
-      {gradient ? (
-        <LinearGradient
-          colors={theme.gradBtn.colors}
-          start={theme.gradBtn.start}
-          end={theme.gradBtn.end}
-          style={[StyleSheet.absoluteFill, { borderRadius: s.borderRadius - 1 }]}
-        />
-      ) : null}
       {loading ? (
         <>
           <Spinner color={color} />

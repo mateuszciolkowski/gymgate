@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 0 },
   input: { minHeight: 46, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14 },
   times: { borderTopWidth: 1, paddingTop: 12, marginBottom: 4 },
-  sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase", marginBottom: 8 },
+  sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, marginBottom: 8 },
   timeRow: { flexDirection: "row", gap: 12 },
   timeCol: { flex: 1, minWidth: 0 },
   timeLabel: { fontFamily: fonts.dmSans[500], fontSize: 10, lineHeight: 15, marginBottom: 4 },

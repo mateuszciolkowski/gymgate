@@ -115,7 +115,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
           </svg>
         </button>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wider mb-0.5" style={{ color: "var(--gg-text-muted)" }}>
+          <p className="text-[11px] font-bold mb-0.5" style={{ color: "var(--gg-text-muted)" }}>
             Historia ćwiczenia
           </p>
           <h2
@@ -139,7 +139,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               boxShadow: "var(--gg-shadow)",
             }}
           >
-            <p className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: "var(--gg-text-muted)" }}>
+            <p className="text-[10px] font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
               {card.label}
             </p>
             <p
@@ -153,7 +153,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
       </div>
 
       {/* Trend */}
-      <p className="text-[11px] font-bold uppercase tracking-wider mb-2" style={{ color: "var(--gg-text-muted)" }}>
+      <p className="text-[11px] font-bold mb-2" style={{ color: "var(--gg-text-muted)" }}>
         Trend
       </p>
       <div className="grid grid-cols-2 gap-2.5 mb-4">
@@ -164,7 +164,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             className={`rounded-2xl p-3.5${card.wide ? " col-span-2" : ""}`}
             style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
           >
-            <p className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: "var(--gg-text-muted)" }}>
+            <p className="text-[10px] font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
               {card.label}
             </p>
             <p className="font-barlow font-black text-[20px] leading-tight num-tabular" style={{ color: "var(--gg-text)" }}>
@@ -186,7 +186,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               className="flex-1 px-2.5 py-1.5 text-[11px] font-bold border-none cursor-pointer rounded-lg transition-all"
               style={{
                 background: metric === m.key ? "var(--gg-a1)" : "transparent",
-                color: metric === m.key ? "#fff" : "var(--gg-text-muted)",
+                color: metric === m.key ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
               }}
             >
               {m.button}
@@ -232,7 +232,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
           className="flex items-center justify-between px-4 py-3 border-b"
           style={{ borderColor: "var(--gg-border)" }}
         >
-          <p className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
+          <p className="text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
             Ostatnie sesje
           </p>
           <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
@@ -244,7 +244,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 className="px-2.5 py-1 text-[11px] font-bold border-none cursor-pointer rounded-lg transition-all"
                 style={{
                   background: dateSort === dir ? "var(--gg-a1)" : "transparent",
-                  color: dateSort === dir ? "#fff" : "var(--gg-text-muted)",
+                  color: dateSort === dir ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
                 }}
               >
                 {dir === "desc" ? "Najnowsze" : "Najstarsze"}

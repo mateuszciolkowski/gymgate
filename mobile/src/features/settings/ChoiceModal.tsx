@@ -34,7 +34,7 @@ export function ChoiceModal<T extends string | number>({
             onPress={() => onSave(o.value)}
             style={[styles.option, { backgroundColor: value === o.value ? c.a1 : c.surface2 }]}
           >
-            <Text style={[styles.text, { color: value === o.value ? "#ffffff" : c.text }, tabularNums]}>{o.label}</Text>
+            <Text style={[styles.text, { color: value === o.value ? c.onAccent : c.text }, tabularNums]}>{o.label}</Text>
           </Pressable>
         ))}
       </View>

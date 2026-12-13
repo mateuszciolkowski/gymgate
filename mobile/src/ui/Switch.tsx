@@ -150,8 +150,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     lineHeight: 15,
     color: "#000000",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,

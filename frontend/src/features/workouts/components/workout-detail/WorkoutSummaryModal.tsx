@@ -17,7 +17,7 @@ const kg = (n: number) => `${formatNumber(n)} kg`;
 function Stat({ label, value, testId }: { label: string; value: string; testId: string }) {
   return (
     <div className="rounded-xl p-3" style={{ background: "var(--gg-surface2)" }} data-testid={testId}>
-      <div className="text-label font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
+      <div className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
         {label}
       </div>
       <div className="font-barlow font-extrabold text-[22px] leading-tight num-tabular" style={{ color: "var(--gg-text)" }}>
@@ -52,7 +52,7 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
         <MuscleMapToggle load={summary.muscles} />
 
         <section>
-          <h4 className="text-label font-bold uppercase tracking-wider m-0 mb-2" style={{ color: "var(--gg-text-muted)" }}>
+          <h4 className="text-label font-bold m-0 mb-2" style={{ color: "var(--gg-text-muted)" }}>
             Ćwiczenia ({totals.exercises})
           </h4>
           <ul className="list-none m-0 p-0 flex flex-col gap-2">
@@ -65,7 +65,7 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
                   {cmp?.record && (
                     <span
                       data-testid={`summary-record-${e.exerciseId}`}
-                      className="text-label font-bold uppercase tracking-wider rounded-md px-1.5 py-0.5"
+                      className="text-label font-bold rounded-md px-1.5 py-0.5"
                       style={{ color: "var(--gg-a1)", background: "var(--gg-surface3)" }}
                     >
                       Rekord

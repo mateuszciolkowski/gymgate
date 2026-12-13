@@ -97,7 +97,7 @@ const Card = memo(function Card({
           <ExercisePhotoButton photos={e.photos} exerciseName={e.name} />
           {mode === "select" ? (
             <View style={[styles.action, { backgroundColor: c.btnBg }]}>
-              <Icon name="plusLines" size={14} color="#ffffff" />
+              <Icon name="plusLines" size={14} color={c.onAccent} />
             </View>
           ) : canEdit ? (
             <>
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   pillText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
   groupsScroll: { flexGrow: 0 },
   groups: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase", marginTop: 4, marginBottom: 10 },
+  sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, marginTop: 4, marginBottom: 10 },
   none: {
     fontFamily: fonts.dmSans[400],
     fontSize: 13,
@@ -375,8 +375,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[600],
     fontSize: 10,
     lineHeight: 15,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,

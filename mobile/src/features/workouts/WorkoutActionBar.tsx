@@ -51,8 +51,8 @@ export function WorkoutActionBar({ isCompleted, editMode, onAddExercise, onFinis
           onPress={onFinish}
           style={({ pressed }) => [styles.action, { backgroundColor: c.btnBg, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
         >
-          <Icon name="check" size={15} strokeWidth={2.5} color="#ffffff" />
-          <Text style={[styles.actionText, { color: "#ffffff" }]}>Zakończ trening</Text>
+          <Icon name="check" size={15} strokeWidth={2.5} color={c.onAccent} />
+          <Text style={[styles.actionText, { color: c.onAccent }]}>Zakończ trening</Text>
         </Pressable>
       </View>
     </View>

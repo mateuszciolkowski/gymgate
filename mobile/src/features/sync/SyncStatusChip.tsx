@@ -10,7 +10,9 @@ export function SyncStatusChip({ pending, online }: { pending: number; online: b
   const { theme } = useTheme();
   const c = theme.colors;
   const status = syncStatus(pending, online);
-  const tone = status.kind === "synced" ? { bg: c.tagBg, fg: c.tagText } : { bg: c.activeBg, fg: c.activeBorder };
+  const synced = status.kind === "synced";
+  // Quiet when all is sent: a dot and muted text; waiting or offline stands out.
+  const tone = synced ? { bg: "transparent", fg: c.textMuted, dot: c.a1 } : { bg: c.activeBg, fg: c.activeBorder, dot: c.activeBorder };
   return (
     <View
       testID="sync-status-chip"
@@ -19,7 +21,7 @@ export function SyncStatusChip({ pending, online }: { pending: number; online: b
       accessibilityLabel={`Stan synchronizacji: ${status.label}`}
       style={[styles.chip, { backgroundColor: tone.bg }]}
     >
-      <View style={[styles.dot, { backgroundColor: tone.fg }]} />
+      <View style={[styles.dot, { backgroundColor: tone.dot }]} />
       <Text style={[styles.text, { color: tone.fg }]}>{status.label}</Text>
     </View>
   );

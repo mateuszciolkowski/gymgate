@@ -181,7 +181,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
                       : { backgroundColor: c.surface, borderColor: c.borderMed },
                   ]}
                 >
-                  <Text style={[styles.primaryText, { color: primaryNow.includes(g) ? "#fff" : c.textMuted }]}>Wiodąca</Text>
+                  <Text style={[styles.primaryText, { color: primaryNow.includes(g) ? c.onAccent : c.textMuted }]}>Wiodąca</Text>
                 </Pressable>
               ) : null}
               {groups.length > 1 ? (

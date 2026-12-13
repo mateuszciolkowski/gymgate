@@ -64,7 +64,7 @@ export function ProgressionSettingsModal({
             onPress={() => setCountedSets(o.value)}
             style={[styles.switchBtn, countedSets === o.value && { backgroundColor: c.a1 }]}
           >
-            <Text style={[styles.switchText, { color: countedSets === o.value ? "#ffffff" : c.textMuted }]}>{o.label}</Text>
+            <Text style={[styles.switchText, { color: countedSets === o.value ? c.onAccent : c.textMuted }]}>{o.label}</Text>
           </Pressable>
         ))}
       </View>
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   text: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, marginBottom: 16 },
   range: { flexDirection: "row", gap: 12 },
-  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase", marginBottom: 6 },
+  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, marginBottom: 6 },
   switch: { flexDirection: "row", padding: 2, borderRadius: 8 },
   switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8 },
   switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },

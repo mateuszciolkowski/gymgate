@@ -29,9 +29,9 @@ export function buttonVariantStyle(variant: ButtonVariant, loading = false): CSS
     case "primary":
     default:
       return {
-        background: loading ? "var(--gg-surface3)" : "var(--gg-grad-btn)",
-        color: "#ffffff",
-        border: "1px solid rgba(255, 255, 255, 0.15)",
+        background: loading ? "var(--gg-surface3)" : "var(--gg-btn-bg)",
+        color: "var(--gg-on-accent)",
+        border: "none",
         boxShadow: "none",
       };
   }

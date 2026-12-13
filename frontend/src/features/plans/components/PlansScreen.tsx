@@ -258,15 +258,9 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
     <div className="px-5 pt-5 screen-enter">
       {/* Header */}
       <div className="mb-5">
-        <p
-          className="text-[11px] font-bold uppercase tracking-[0.12em] mb-1"
-          style={{ color: "var(--gg-text-muted)" }}
-        >
-          Twoje plany
-        </p>
         <h1
-          className="font-barlow font-black leading-none"
-          style={{ fontSize: 36, letterSpacing: "-0.03em", color: "var(--gg-text)" }}
+          className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
+          style={{ color: "var(--gg-text)" }}
         >
           Plany
         </h1>
@@ -286,13 +280,13 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
       {/* CTA */}
       <button
         onClick={onCreatePlan}
-        className="w-full flex items-center justify-center gap-2 font-bold text-[15px] text-white rounded-[16px] border-none cursor-pointer mb-4"
+        className="w-full flex items-center justify-center gap-2 font-bold text-[15px] text-[var(--gg-on-accent)] rounded-[16px] border-none cursor-pointer mb-4"
         style={{
           padding: 15,
-          background: "var(--gg-grad-btn)",
+          background: "var(--gg-btn-bg)",
         }}
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-on-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <line x1="12" y1="4" x2="12" y2="20"/>
           <line x1="4" y1="12" x2="20" y2="12"/>
         </svg>
@@ -342,7 +336,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         <button
           onClick={() => setShowFilters((v) => !v)}
           className="flex items-center justify-center rounded-[12px] border-none cursor-pointer gap-1 px-3 text-[12px] font-bold"
-          style={{ background: showFilters ? "var(--gg-a1)" : "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: showFilters ? "white" : "var(--gg-text-sub)", height: 38, flexShrink: 0 }}
+          style={{ background: showFilters ? "var(--gg-a1)" : "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: showFilters ? "var(--gg-on-accent)" : "var(--gg-text-sub)", height: 38, flexShrink: 0 }}
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/>
@@ -358,7 +352,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
               key={val}
               onClick={() => setSort(val)}
               className="text-[12px] font-bold rounded-[12px] border-none cursor-pointer px-3 py-1.5"
-              style={{ background: sort === val ? "var(--gg-a1)" : "var(--gg-surface2)", color: sort === val ? "white" : "var(--gg-text-sub)", border: "1px solid var(--gg-border)" }}
+              style={{ background: sort === val ? "var(--gg-a1)" : "var(--gg-surface2)", color: sort === val ? "var(--gg-on-accent)" : "var(--gg-text-sub)", border: "1px solid var(--gg-border)" }}
             >
               {label}
             </button>

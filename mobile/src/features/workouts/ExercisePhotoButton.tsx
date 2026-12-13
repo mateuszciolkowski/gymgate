@@ -77,8 +77,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[600],
     fontSize: 11,
     lineHeight: 16.5,
-    letterSpacing: 0.55,
-    textTransform: "uppercase",
     marginBottom: 6,
   },
   image: { width: "100%", aspectRatio: 4 / 3, borderRadius: 12, borderWidth: 1 },

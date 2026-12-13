@@ -9,7 +9,7 @@ appId: com.gymgate.app
     optional: true
 - tapOn:
     id: "bar-tab-stats"
-- assertVisible: "Twoje postępy"
+- assertVisible: "Statystyki"
 - assertVisible: "Rekordy osobiste \\(PR\\)"
 - assertVisible: "wykonanych serii"
 - assertVisible: "Wyciskanie sztangi na ławce.*"
@@ -31,4 +31,4 @@ appId: com.gymgate.app
 - assertVisible: ".*sie 2026.*"
 - tapOn:
     id: "stats-back"
-- assertVisible: "Twoje postępy"
+- assertVisible: "Statystyki"

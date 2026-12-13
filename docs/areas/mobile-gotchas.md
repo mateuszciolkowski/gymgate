@@ -38,7 +38,7 @@ mobile/
     session/ api/       – mobile sessions (1 h access token, rotating refresh token), HTTP client
     providers/          – SessionProvider, DbProvider (useDbQuery, useAction), SyncProvider
     features/           – screens per area: workouts, exercises, plans, stats, settings, sync, liveActivity
-    theme/ ui/          – 12 generated themes, shared components, icons (PWA SVG paths)
+    theme/ ui/          – 7 themes generated from the PWA CSS, shared components, icons (PWA SVG paths)
   docs/                 – STATUS, PLAN, PARYTET (parity checklist), DECYZJE (decisions), DLA_MATEUSZA (owner notes)
 ```
 
@@ -107,7 +107,7 @@ mobile/
     session/ api/       – mobile sessions (1 h access token, rotating refresh token), HTTP client
     providers/          – SessionProvider, DbProvider (useDbQuery, useAction), SyncProvider
     features/           – screens per area: workouts, exercises, plans, stats, settings, sync, liveActivity
-    theme/ ui/          – 12 generated themes, shared components, icons (PWA SVG paths)
+    theme/ ui/          – 7 themes generated from the PWA CSS, shared components, icons (PWA SVG paths)
   docs/                 – STATUS, PLAN, PARYTET (parity checklist), DECYZJE (decisions), DLA_MATEUSZA (owner notes)
 ```
 

@@ -3,6 +3,7 @@
  * `frontend/src/utils/parity.test.ts`, so both clients must keep identical behaviour.
  */
 import { readFileSync } from "fs";
+import { resolveTheme } from "@/theme/ThemeProvider";
 import { join } from "path";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { filterExercises, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
@@ -290,5 +291,9 @@ describe("shared parity fixtures", () => {
     const f = fixture("workoutsCsv");
     for (const c of f.cases) expect([c.name, workoutsCsv(c.workouts, c.timeZone)]).toEqual([c.name, c.expected]);
     for (const c of f.fileName) expect(csvFileName(new Date(c.now), c.timeZone)).toBe(c.expected);
+  });
+
+  it("themeFallback", () => {
+    for (const c of fixture("themeFallback").cases) expect([c.stored, resolveTheme(c.stored)]).toEqual([c.stored, c.expected]);
   });
 });

@@ -139,7 +139,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
               onPress={() => setMetric(m.key)}
               style={[styles.sortBtn, styles.metricBtn, metric === m.key && { backgroundColor: c.a1 }]}
             >
-              <Text style={[styles.sortText, { color: metric === m.key ? "#ffffff" : c.textMuted }]}>{m.button}</Text>
+              <Text style={[styles.sortText, { color: metric === m.key ? c.onAccent : c.textMuted }]}>{m.button}</Text>
             </Pressable>
           ))}
         </View>
@@ -183,7 +183,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                 onPress={() => setOrder(dir)}
                 style={[styles.sortBtn, order === dir && { backgroundColor: c.a1 }]}
               >
-                <Text style={[styles.sortText, { color: order === dir ? "#ffffff" : c.textMuted }]}>
+                <Text style={[styles.sortText, { color: order === dir ? c.onAccent : c.textMuted }]}>
                   {dir === "desc" ? "Najnowsze" : "Najstarsze"}
                 </Text>
               </Pressable>
@@ -224,8 +224,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 11,
     lineHeight: 16.5,
-    letterSpacing: 0.55,
-    textTransform: "uppercase",
     marginBottom: 2,
   },
   title: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 25 },
@@ -236,8 +234,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 10,
     lineHeight: 15,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
     marginBottom: 4,
   },
   cardValue: { fontFamily: pwaBarlow[900], fontSize: 20, lineHeight: 25 },
@@ -258,8 +254,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 12,
     lineHeight: 18,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
   },
   sort: { flexDirection: "row", padding: 2, borderRadius: 8 },
   sortBtn: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },

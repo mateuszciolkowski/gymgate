@@ -129,7 +129,7 @@ export const WorkoutItemCard = memo(
           <div className="flex-1 min-w-0 pr-2">
             <div className="flex items-center gap-2">
               <span
-                className="text-label font-mono font-bold px-1.5 py-0.5 rounded-lg"
+                className="text-label num-tabular font-bold px-1.5 py-0.5 rounded-lg"
                 style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
               >
                 #{exerciseNumber}
@@ -148,7 +148,7 @@ export const WorkoutItemCard = memo(
                 return (
                   <span
                     key={group}
-                    className="text-label font-semibold px-2 py-0.5 rounded-lg uppercase tracking-wider"
+                    className="text-label font-semibold px-2 py-0.5 rounded-lg"
                     style={{
                       color: "var(--gg-tag-text)",
                       background: "var(--gg-tag-bg)",
@@ -260,7 +260,7 @@ export const WorkoutItemCard = memo(
                       className="flex items-center gap-2 rounded-xl px-3 py-2.5"
                       style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
                     >
-                      <span className="text-[12px] font-mono font-bold w-6 text-center shrink-0" style={{ color: "var(--gg-text-muted)" }}>
+                      <span className="text-[12px] num-tabular font-bold w-6 text-center shrink-0" style={{ color: "var(--gg-text-muted)" }}>
                         #{set.setNumber}
                       </span>
                       <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
@@ -366,7 +366,7 @@ export const WorkoutItemCard = memo(
                   </button>
                   <button
                     onClick={handleSaveExerciseNotes}
-                    className="flex-1 py-2 px-3 rounded-xl text-[12px] font-bold cursor-pointer border-none text-white transition-transform active:scale-95 shadow-sm"
+                    className="flex-1 py-2 px-3 rounded-xl text-[12px] font-bold cursor-pointer border-none text-[var(--gg-on-accent)] transition-transform active:scale-95 shadow-sm"
                     style={{ background: "var(--gg-btn-bg)" }}
                   >
                     Zapisz notatkę

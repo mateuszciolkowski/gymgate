@@ -27,7 +27,7 @@ export function WorkoutTimerCard({
       >
         <div className="flex items-center justify-between gap-4">
           <div>
-            <div className="text-label font-bold uppercase tracking-wider mb-1" style={{ color: "var(--gg-text-muted)" }}>
+            <div className="text-label font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
               Czas trwania
             </div>
             <div
@@ -82,7 +82,7 @@ export function WorkoutTimerCard({
           style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}
           title="Kliknij, aby edytować notatki do sesji"
         >
-          <span className="text-label font-bold uppercase tracking-wider block mb-1" style={{ color: "var(--gg-text-muted)" }}>
+          <span className="text-label font-bold block mb-1" style={{ color: "var(--gg-text-muted)" }}>
             Notatki do treningu
           </span>
           <p className="text-[13px] m-0 font-medium whitespace-pre-wrap leading-relaxed" style={{ color: "var(--gg-text)" }}>

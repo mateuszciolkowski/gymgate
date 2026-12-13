@@ -219,7 +219,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           </svg>
         </IconButton>
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] m-0" style={{ color: "var(--gg-text-muted)" }}>
+          <p className="text-[11px] font-bold m-0" style={{ color: "var(--gg-text-muted)" }}>
             {isEditing ? "Edycja" : "Nowy plan"}
           </p>
           <h1 className="font-barlow font-black leading-none m-0 mt-0.5" style={{ fontSize: 28, letterSpacing: "-0.02em", color: "var(--gg-text)" }}>
@@ -298,7 +298,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       {/* Exercise list */}
       <div className="mb-2">
         <label
-          className="block text-[12px] font-bold uppercase tracking-[0.06em] mb-2"
+          className="block text-[12px] font-bold mb-2"
           style={{ color: "var(--gg-text-sub)" }}
         >
           Ćwiczenia{" "}

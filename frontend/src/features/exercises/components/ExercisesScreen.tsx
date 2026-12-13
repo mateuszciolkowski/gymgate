@@ -33,12 +33,6 @@ export const ExercisesScreen = memo(function ExercisesScreen({
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div>
-          <p
-            className="text-[11px] font-bold uppercase tracking-[0.12em] mb-0.5"
-            style={{ color: "var(--gg-text-muted)" }}
-          >
-            Twoja baza
-          </p>
           <h1
             className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
             style={{ color: "var(--gg-text)" }}
@@ -49,7 +43,7 @@ export const ExercisesScreen = memo(function ExercisesScreen({
 
         <button
           onClick={onAddExercise}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-[13px] text-white border-none cursor-pointer transition-transform active:scale-95 shadow-sm"
+          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-[13px] text-[var(--gg-on-accent)] border-none cursor-pointer transition-transform active:scale-95 shadow-sm"
           style={{ background: "var(--gg-btn-bg)" }}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

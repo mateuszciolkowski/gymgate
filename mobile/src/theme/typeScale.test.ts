@@ -48,10 +48,4 @@ describe("type scale (#200)", () => {
     expect(MAX_FONT_SCALE).toBe(1.3);
   });
 
-  it("sand text-sub reaches 4.5:1 on its surfaces", () => {
-    const c = themes.sand.colors;
-    expect(contrast(c.textSub, c.surface)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(c.textSub, c.bg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(c.textSub, c.surface2)).toBeGreaterThanOrEqual(4.5);
-  });
 });

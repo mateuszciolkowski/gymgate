@@ -27,7 +27,7 @@ export function AuthLayout({ subtitle, logoGap, children }: { subtitle: string; 
               { backgroundColor: c.btnBg, boxShadow: [{ offsetX: 0, offsetY: 4, blurRadius: 16, color: "rgba(0,0,0,0.3)" }] },
             ]}
           >
-            <Icon name="trophy" color="#ffffff" />
+            <Icon name="trophy" color={c.onAccent} />
           </View>
           <Text accessibilityRole="header" style={[styles.brand, { color: c.text }]}>
             GymGate
@@ -65,7 +65,7 @@ export function AuthField({ label, error, secureTextEntry, ...input }: TextField
   );
 }
 
-/** Solid submit button of the auth screens (`var(--gg-btn-bg)`, not the gradient of ui/Button). */
+/** Solid submit button of the auth screens (`var(--gg-btn-bg)`). */
 export function SubmitButton({ label, loading, onPress, testID }: { label: string; loading: boolean; onPress: () => void; testID: string }) {
   const { theme } = useTheme();
   return (
@@ -80,8 +80,8 @@ export function SubmitButton({ label, loading, onPress, testID }: { label: strin
         { backgroundColor: theme.colors.btnBg, opacity: loading ? 0.5 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
       ]}
     >
-      {loading ? <Spinner color="#ffffff" /> : null}
-      <Text style={styles.submitLabel}>{label}</Text>
+      {loading ? <Spinner color={theme.colors.onAccent} /> : null}
+      <Text style={[styles.submitLabel, { color: theme.colors.onAccent }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -137,7 +137,7 @@ export function TermsCheckbox({ checked, onChange, error, disabled }: { checked:
           onPress={toggle}
           style={[styles.box, { borderColor: error ? c.error : c.borderMed, backgroundColor: checked ? c.btnBg : c.surface }]}
         >
-          {checked ? <Icon name="check" size={14} strokeWidth={3} color="#ffffff" /> : null}
+          {checked ? <Icon name="check" size={14} strokeWidth={3} color={c.onAccent} /> : null}
         </Pressable>
         <Text onPress={toggle} style={[styles.termsText, { color: c.textSub }]}>
           Akceptuję{" "}
@@ -169,10 +169,10 @@ const styles = StyleSheet.create({
   banner: { borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 16, backgroundColor: "rgba(239,68,68,0.08)", borderWidth: 1, borderColor: "rgba(239,68,68,0.25)" },
   bannerText: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
   field: { gap: 6 },
-  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase" },
+  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
   fieldError: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18 },
   submit: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, padding: 14, borderRadius: 12, marginTop: 8 },
-  submitLabel: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21, color: "#ffffff" },
+  submitLabel: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
   footer: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center", marginTop: 24 },
   footerLink: { fontFamily: fonts.dmSans[700] },
 });

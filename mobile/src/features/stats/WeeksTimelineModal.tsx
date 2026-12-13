@@ -41,7 +41,7 @@ export function WeeksTimelineModal({ isOpen, weeks, onClose }: { isOpen: boolean
                   style={[styles.node, { backgroundColor: done ? c.btnBg : c.surface2, borderColor: done || i === 0 ? c.a1 : c.borderMed }]}
                 >
                   {done ? (
-                    <Icon name="check" size={14} strokeWidth={3} color="#ffffff" />
+                    <Icon name="check" size={14} strokeWidth={3} color={c.onAccent} />
                   ) : (
                     <Text style={[styles.nodeText, tabularNums, { color: c.textMuted }]}>{week.count}</Text>
                   )}

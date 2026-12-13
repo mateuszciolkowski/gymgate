@@ -154,7 +154,7 @@ export function Drawer({
               style={[styles.profile, { paddingTop: insets.top + 56, borderBottomColor: c.border }]}
             >
               <View style={[styles.avatar, { backgroundColor: c.btnBg }]}>
-                <Text style={styles.avatarText}>{initials}</Text>
+                <Text style={[styles.avatarText, { color: c.onAccent }]}>{initials}</Text>
               </View>
               {user ? (
                 <>
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 12,
   },
-  avatarText: { fontFamily: pwaBarlow[700], fontSize: 18, lineHeight: 27, color: "#ffffff" },
+  avatarText: { fontFamily: pwaBarlow[700], fontSize: 18, lineHeight: 27 },
   name: { fontFamily: pwaBarlow[800], fontSize: 18, lineHeight: 27 },
   email: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
   items: { paddingHorizontal: 12, paddingVertical: 12, gap: 4 },

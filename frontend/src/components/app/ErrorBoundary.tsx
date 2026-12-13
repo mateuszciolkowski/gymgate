@@ -37,7 +37,7 @@ export class ErrorBoundary extends Component<
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="rounded-xl px-5 py-3 text-[14px] font-bold text-white border-none cursor-pointer"
+          className="rounded-xl px-5 py-3 text-[14px] font-bold text-[var(--gg-on-accent)] border-none cursor-pointer"
           style={{ background: "var(--gg-btn-bg)" }}
         >
           Odśwież aplikację

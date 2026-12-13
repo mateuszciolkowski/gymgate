@@ -262,3 +262,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-57 (2026-12-13) Sylwetka jest wszędzie ukryta za przyciskiem „Partie mięśni”.** Decyzja właściciela: trening, podsumowanie, statystyki i kreator planu pokazują ją dopiero po dotknięciu.
 
 **D-58 (2026-12-13) Trwający trening nie pokazuje sylwetki.** Decyzja właściciela: przycisk „Partie mięśni” jest w zakończonym treningu, w podsumowaniu, w statystykach i w kreatorze planu, ale nie w trakcie treningu. Zmienia D-57 tylko dla trwającego treningu.
+
+**D-59 (2026-12-13) Siedem motywów i czystszy wygląd w obu klientach.** Decyzja właściciela: zostają cztery ciemne (Szmaragd, Kobalt, Żar, Malina) i trzy jasne (Mięta, Błękit, Róż), męskie, kobiece i neutralne; usunięty motyw na urządzeniu przechodzi na najbliższy. Apka generuje motywy wprost z `frontend/src/index.css`, więc kolory nie mogą się rozjechać.

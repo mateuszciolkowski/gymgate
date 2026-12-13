@@ -49,11 +49,20 @@ describe("ThemeProvider", () => {
 
   it("restores a stored theme", async () => {
     await render(
-      <ThemeProvider storage={fakeStorage({ [THEME_STORAGE_KEY]: "sage" })}>
+      <ThemeProvider storage={fakeStorage({ [THEME_STORAGE_KEY]: "violet" })}>
         <Probe />
       </ThemeProvider>,
     );
-    expect(screen.getByTestId("name").props.children).toBe("sage");
+    expect(screen.getByTestId("name").props.children).toBe("violet");
+  });
+
+  it("restores a removed theme as the closest kept one", async () => {
+    await render(
+      <ThemeProvider storage={fakeStorage({ [THEME_STORAGE_KEY]: "crimson" })}>
+        <Probe />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId("name").props.children).toBe("ember");
   });
 
   it("ignores an invalid stored theme", async () => {

@@ -116,7 +116,7 @@ export function SetEditor({
       <div className="flex items-start gap-2 w-full">
         {/* Set number badge */}
         <span
-          className="w-6 text-center font-bold text-[13px] font-mono shrink-0 pt-[30px]"
+          className="w-6 text-center font-bold text-[13px] num-tabular shrink-0 pt-[30px]"
           style={{ color: "var(--gg-a2)" }}
         >
           #{setNumber}
@@ -124,7 +124,7 @@ export function SetEditor({
 
         {/* Weight column */}
         <div className="flex-1 min-w-0 flex flex-col">
-          <label htmlFor={weightId} className="text-label font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
+          <label htmlFor={weightId} className="text-label font-bold text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
             Ciężar (kg)
           </label>
           <input
@@ -151,7 +151,7 @@ export function SetEditor({
 
         {/* Reps column */}
         <div className="flex-1 min-w-0 flex flex-col">
-          <label htmlFor={repsId} className="text-label font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
+          <label htmlFor={repsId} className="text-label font-bold text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
             Powtórzenia
           </label>
           <input

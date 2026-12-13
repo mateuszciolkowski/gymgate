@@ -76,7 +76,7 @@ export default function GymMap({ gyms, position, onPick, fallback }: GymMapProps
       const accent = cssColor("--gg-a1") || "#10b981";
       created.addSource("gyms", { type: "geojson", data: toGeoJson(latest.current.gyms), cluster: true, clusterRadius: 44, clusterMaxZoom: 13 });
       created.addLayer({ id: "groups", type: "circle", source: "gyms", filter: ["has", "point_count"], paint: { "circle-color": accent, "circle-opacity": 0.85, "circle-radius": ["step", ["get", "point_count"], 16, 20, 20, 100, 26] } });
-      created.addLayer({ id: "counts", type: "symbol", source: "gyms", filter: ["has", "point_count"], layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 12 }, paint: { "text-color": "#ffffff" } });
+      created.addLayer({ id: "counts", type: "symbol", source: "gyms", filter: ["has", "point_count"], layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 12 }, paint: { "text-color": cssColor("--gg-on-accent") || "#ffffff" } });
       created.addLayer({ id: "points", type: "circle", source: "gyms", filter: ["!", ["has", "point_count"]], paint: { "circle-color": accent, "circle-radius": 9, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
       created.addLayer({ id: "names", type: "symbol", source: "gyms", minzoom: 12, filter: ["!", ["has", "point_count"]], layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-max-width": 9 }, paint: { "text-color": isDarkTheme() ? "#ffffff" : "#1b1f1d", "text-halo-color": isDarkTheme() ? "#000000" : "#ffffff", "text-halo-width": 1.2 } });
       setMap(created);

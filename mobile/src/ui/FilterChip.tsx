@@ -13,7 +13,7 @@ export function FilterChip({ label, isActive, onPress, testID }: { label: string
       onPress={onPress}
       style={[styles.chip, { backgroundColor: isActive ? c.btnBg : c.surface2 }]}
     >
-      <Text style={[styles.label, { color: isActive ? "#ffffff" : c.textSub }]}>{label}</Text>
+      <Text style={[styles.label, { color: isActive ? c.onAccent : c.textSub }]}>{label}</Text>
     </Pressable>
   );
 }

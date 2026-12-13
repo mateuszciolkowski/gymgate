@@ -140,8 +140,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: typeScale.label,
     lineHeight: 16.5,
-    letterSpacing: 0.55,
-    textTransform: "uppercase",
     marginBottom: 4,
   },
   timer: { fontFamily: pwaBarlow[900], fontSize: 44, lineHeight: 44, letterSpacing: -1.1 },

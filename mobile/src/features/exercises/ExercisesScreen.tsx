@@ -44,14 +44,13 @@ export function ExercisesScreen() {
       header={
         <View style={[styles.header, { paddingTop: insets.top + 24 }]}>
           <View>
-            <Text style={[styles.overline, { color: c.textMuted }]}>Twoja baza</Text>
             <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
               Ćwiczenia
             </Text>
           </View>
           <Pressable hitSlop={HIT_SLOP_Y} accessibilityRole="button" testID="exercise-add" onPress={() => router.push("/exercise-new")} style={[styles.add, { backgroundColor: c.btnBg }]}>
-            <Icon name="plusLines" size={15} strokeWidth={2.5} color="#ffffff" />
-            <Text style={styles.addText}>Nowe ćwiczenie</Text>
+            <Icon name="plusLines" size={15} strokeWidth={2.5} color={c.onAccent} />
+            <Text style={[styles.addText, { color: c.onAccent }]}>Nowe ćwiczenie</Text>
           </Pressable>
         </View>
       }
@@ -71,8 +70,7 @@ export function ExercisesScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 16 },
-  overline: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 1.32, textTransform: "uppercase", marginBottom: 2 },
   add: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12 },
-  addText: { fontFamily: fonts.dmSans[700], fontSize: 13, color: "#ffffff" },
-  title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 38, letterSpacing: -0.75 },
+  addText: { fontFamily: fonts.dmSans[700], fontSize: 13 },
+title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },
 });

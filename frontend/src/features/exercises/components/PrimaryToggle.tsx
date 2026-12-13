@@ -15,7 +15,7 @@ export function PrimaryToggle({ on, disabled, onToggle }: PrimaryToggleProps) {
       className="px-3 min-h-11 rounded-[12px] text-[12px] font-bold cursor-pointer flex-shrink-0"
       style={{
         background: on ? "var(--gg-a1)" : "var(--gg-surface)",
-        color: on ? "#fff" : "var(--gg-text-sub)",
+        color: on ? "var(--gg-on-accent)" : "var(--gg-text-sub)",
         border: `1.5px solid ${on ? "var(--gg-a1)" : "var(--gg-border)"}`,
       }}
     >

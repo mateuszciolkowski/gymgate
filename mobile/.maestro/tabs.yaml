@@ -33,7 +33,7 @@ appId: com.gymgate.app
     id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
-- assertVisible: "Profil i opcje"
+- assertVisible: "Motyw kolorystyczny"
 - tapOn:
     id: "top-menu"
 - tapOn:

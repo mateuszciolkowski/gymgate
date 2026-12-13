@@ -255,7 +255,6 @@ export function PlansScreen() {
   const header = (
     <View style={styles.top}>
       <View style={styles.titleBlock}>
-        <Text style={[styles.overline, { color: c.textMuted }]}>Twoje plany</Text>
         <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
           Plany
         </Text>
@@ -270,7 +269,7 @@ export function PlansScreen() {
         testID="plan-create"
         size="lg"
         fullWidth
-        icon={<Icon name="plusLines" size={18} strokeWidth={2.5} color="#ffffff" />}
+        icon={<Icon name="plusLines" size={18} strokeWidth={2.5} color={c.onAccent} />}
         onPress={create}
         style={styles.cta}
       >
@@ -326,8 +325,8 @@ export function PlansScreen() {
             { backgroundColor: showSort ? c.a1 : c.surface2, borderColor: c.border },
           ]}
         >
-          <Icon name="sortLines" color={showSort ? "#ffffff" : c.textSub} />
-          <Text style={[styles.sortText, { color: showSort ? "#ffffff" : c.textSub }]}>Sortuj</Text>
+          <Icon name="sortLines" color={showSort ? c.onAccent : c.textSub} />
+          <Text style={[styles.sortText, { color: showSort ? c.onAccent : c.textSub }]}>Sortuj</Text>
         </Pressable>
       </View>
       {showSort ? (
@@ -344,7 +343,7 @@ export function PlansScreen() {
                 { backgroundColor: sort === id ? c.a1 : c.surface2, borderColor: c.border },
               ]}
             >
-              <Text style={[styles.sortText, { color: sort === id ? "#ffffff" : c.textSub }]}>
+              <Text style={[styles.sortText, { color: sort === id ? c.onAccent : c.textSub }]}>
                 {label}
               </Text>
             </Pressable>
@@ -408,15 +407,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   top: { marginBottom: 0 },
   titleBlock: { marginBottom: 20 },
-  overline: {
-    fontFamily: fonts.dmSans[700],
-    fontSize: 11,
-    lineHeight: 16.5,
-    letterSpacing: 1.32,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-  title: { fontFamily: pwaBarlow[900], fontSize: 36, lineHeight: 36, letterSpacing: -1.08 },
+title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },
   hint: {
     flexDirection: "row",
     alignItems: "center",

@@ -496,9 +496,9 @@ Uwagi:
 
 ### 8.3 Ustawienia (`menu`)
 
-- Nagłówek: nadtytuł „Ustawienia”, tytuł „Profil i opcje”.
+- Nagłówek: tytuł „Ustawienia” (od BJ1; wcześniej nadtytuł „Ustawienia” i tytuł „Profil i opcje”).
 - Karta profilu (tylko odczyt): inicjały, imię i nazwisko, e-mail.
-- „Motyw kolorystyczny” / „Aktualny: {nazwa}”: otwiera arkusz „Wybierz motyw kolorystyczny” z zakładkami „Ciemne” / „Jasne” (startowa wg bieżącego motywu). Każdy motyw: podgląd palety, nazwa, opis, znacznik przy aktywnym. Wybór stosuje motyw i zamyka arkusz.
+- „Motyw kolorystyczny” / „Aktualny: {nazwa}”: otwiera arkusz „Wybierz motyw” z sekcjami „Ciemne” i „Jasne”. Każdy motyw to kafelek z małym podglądem ekranu w tym motywie, nazwą i opisem; aktywny ma obwódkę. Wybór stosuje motyw i zamyka arkusz.
 - „Odśwież pamięć podręczną (Cache)” / „Wyczyść dane offline i pobierz najnowsze z serwera”: potwierdzenie „Pobrać świeże dane z serwera i zaktualizować lokalną bazę?”, potem „Pomyślnie zsynchronizowano dane z serwerem.” albo „Nie udało się zresetować lokalnego cache.”
 - „Wyloguj się” (bez potwierdzenia).
 - Stopka: „GymGate v1.0.0 · Offline-First Training App”.
@@ -507,12 +507,12 @@ Motywy (identyfikator, nazwa, opis):
 
 | Ciemne | Jasne |
 |---|---|
-| `dark` Ciemny, Emerald Dark | `light` Jasny, Emerald Light |
-| `steel` Stalowy, Steel Blue | `blossom` Różany, Blossom Light |
-| `graphite` Grafitowy, Graphite Dark | `sky` Niebieski, Sky Light |
-| `violet` Fioletowy, Violet Dark | `sand` Piaskowy, Sand Light |
-| `ember` Bursztynowy, Ember Dark | `sage` Szałwiowy, Sage Light |
-| `crimson` Karmazynowy, Crimson Dark | `slate` Grafitowy jasny, Slate Light |
+| `dark` Szmaragd, Ciemny, zielony | `light` Mięta, Jasny, zielony |
+| `steel` Kobalt, Granat i błękit | `sky` Błękit, Jasny, niebieski |
+| `ember` Żar, Węgiel i pomarańcz | `blossom` Róż, Jasny, różany |
+| `violet` Malina, Śliwka i róż | |
+
+Usunięte motywy przechodzą na najbliższy: `graphite` → `steel`, `crimson` → `ember`, `sand` i `sage` → `light`, `slate` → `sky` (fixture `shared/parity/themeFallback.json`).
 
 Motyw jest zapisywany w `localStorage` pod kluczem `theme` (domyślnie `dark`, nieznana wartość też daje `dark`) i stosowany jako klasa na elemencie `html`. Jest ustawieniem urządzenia, nie konta: nie synchronizuje się i przetrwa wylogowanie. Aplikacja nie reaguje na systemowy tryb ciemny/jasny.
 
@@ -682,7 +682,7 @@ Błędów nie przenosimy. Każde odstępstwo apki od zachowania PWA jest odnotow
 
 ## 12. System wizualny
 
-Źródło prawdy: `frontend/src/index.css`. Wartości wszystkich motywów w formie do wczytania przez apkę: `mobile/docs/tokeny-motywow.json` (wygenerowane skryptem z `index.css`).
+Źródło prawdy: `frontend/src/index.css`. Apka generuje swoje motywy wprost z tego pliku (`mobile/tools/gen-themes.mjs`).
 
 ### 12.1 Tokeny (każdy motyw definiuje komplet)
 
@@ -699,7 +699,7 @@ Błędów nie przenosimy. Każde odstępstwo apki od zachowania PWA jest odnotow
 | `--gg-nav-bg` | półprzezroczyste tło dolnego paska (z rozmyciem) |
 | `--gg-shadow`, `--gg-shadow-elevated` | cień karty i elementu uniesionego |
 | `--gg-active-border`, `--gg-active-glow`, `--gg-active-bg` | aktywny trening i ostrzeżenia (bursztyn) |
-| `--gg-error` | błąd (`#EF4444`; nadpisany w `ember` i `crimson`) |
+| `--gg-error` | błąd (osobny w ciemnych i jasnych motywach) |
 
 ### 12.2 Typografia
 

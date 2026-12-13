@@ -13,7 +13,7 @@ export function AuthLayout({ subtitle, children }: { subtitle: string; children:
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div
-            className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 text-white"
+            className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 text-[var(--gg-on-accent)]"
             style={{ background: "var(--gg-btn-bg)", boxShadow: "0 4px 16px rgba(0,0,0,0.3)" }}
           >
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -63,7 +63,7 @@ export function AuthField({ label, ...input }: { label: string } & InputHTMLAttr
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={id}
-        className="text-[11px] font-bold uppercase tracking-wider"
+        className="text-[11px] font-bold"
         style={{ color: "var(--gg-text-muted)" }}
       >
         {label}
@@ -99,7 +99,7 @@ export function AuthSubmit({ disabled, children }: { disabled?: boolean; childre
     <button
       type="submit"
       disabled={disabled}
-      className="w-full font-bold text-[14px] text-white rounded-xl border-none cursor-pointer disabled:opacity-50 mt-2 transition-transform active:scale-[0.98]"
+      className="w-full font-bold text-[14px] text-[var(--gg-on-accent)] rounded-xl border-none cursor-pointer disabled:opacity-50 mt-2 transition-transform active:scale-[0.98]"
       style={{ padding: "14px", background: "var(--gg-btn-bg)" }}
     >
       {children}

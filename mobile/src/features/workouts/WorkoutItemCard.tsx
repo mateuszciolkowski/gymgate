@@ -374,7 +374,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   onPress={saveNotes}
                   style={[styles.notesSave, { backgroundColor: c.btnBg }]}
                 >
-                  <Text style={[styles.notesButtonText, { color: "#ffffff" }]}>Zapisz notatkę</Text>
+                  <Text style={[styles.notesButtonText, { color: c.onAccent }]}>Zapisz notatkę</Text>
                 </Pressable>
               </View>
             </View>
@@ -408,8 +408,8 @@ const styles = StyleSheet.create({
   headerMain: { flex: 1, minWidth: 0, paddingRight: 8 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   numberChip: {
-    fontFamily: "Menlo",
-    fontWeight: "700",
+    fontFamily: fonts.dmSans[700],
+    fontVariant: ["tabular-nums"],
     fontSize: typeScale.label,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -422,8 +422,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[600],
     fontSize: typeScale.label,
     lineHeight: 15,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
@@ -465,8 +463,8 @@ const styles = StyleSheet.create({
   setNumber: {
     width: 24,
     textAlign: "center",
-    fontFamily: "Menlo",
-    fontWeight: "700",
+    fontFamily: fonts.dmSans[700],
+    fontVariant: ["tabular-nums"],
     fontSize: 12,
   },
   setValues: {

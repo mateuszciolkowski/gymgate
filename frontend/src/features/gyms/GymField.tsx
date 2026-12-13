@@ -8,7 +8,7 @@ export function GymField({ value, onChange }: { value: GymChoice; onChange: (cho
   const labelId = useId();
   return (
     <div className="min-w-0">
-      <span id={labelId} className="block text-[11px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "var(--gg-text-sub)" }}>
+      <span id={labelId} className="block text-[11px] font-bold mb-1.5" style={{ color: "var(--gg-text-sub)" }}>
         Siłownia <span className="text-[10px] font-normal normal-case opacity-60">(opcjonalnie)</span>
       </span>
       <button

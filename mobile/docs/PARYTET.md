@@ -543,3 +543,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] BI1 Trwający trening nie pokazuje „Partie mięśni”; zakończony i podsumowanie dalej tak (zmienia AW1, D-58) — Chrome; apka niesprawdzona na urządzeniu
 - [~] BI2 Przytrzymanie −/+ w edytorze serii kończy się po puszczeniu palca gdziekolwiek, a samo z siebie najwyżej po 3 s (zmienia AB4) — testy w obu klientach; apka niesprawdzona na urządzeniu
+
+## BJ. Nowe motywy i czystszy wygląd (13 grudnia)
+
+- [~] BJ1 7 motywów zamiast 12: ciemne Szmaragd, Kobalt, Żar, Malina; jasne Mięta, Błękit, Róż; usunięty motyw zapisany na urządzeniu przechodzi na najbliższy (fixture `themeFallback.json`); wybór w kafelkach z podglądem, sekcje Ciemne / Jasne — testy w obu klientach, Chrome; apka niesprawdzona na urządzeniu
+- [~] BJ2 Napis na przycisku w kolorze motywu (`onAccent`, ciemny na jasnych akcentach), przyciski bez gradientu; tekst i napisy mają co najmniej 4,5:1 w każdym motywie — test kontrastu w PWA na tym samym CSS
+- [~] BJ3 Czystszy wygląd: bez nadtytułów nad tytułem ekranu, Ustawienia mają tytuł „Ustawienia”, małe etykiety bez wielkich liter, szare plakietki partii, cienkie ramki, „Zsynchronizowano” jako kropka z cichym napisem, bez plakietki „Aktywność”, liczby w kolorze tekstu; liczby zwykłą czcionką z równą szerokością cyfr (pigułka timera w apce zostaje przy Menlo, #265) — Chrome
+- [~] BJ4 W Statystykach „Partie mięśni” to szeroki przycisk na całą szerokość — Chrome
