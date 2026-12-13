@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Body, { type Slug } from "react-native-body-highlighter";
 import { loadOpacity, muscleLoad, type MuscleLoad } from "@/domain/muscleLoad";
@@ -52,12 +52,11 @@ export function MuscleMap({ load, full, hint = "Serie na partię; poboczna liczy
   );
 }
 
-/** A small "Partie mięśni" button that shows the body map under it (#147, PWA MuscleMapToggle); nothing until a part is trained. */
-export function MuscleMapToggle(props: MuscleMapProps) {
+/** A small "Partie mięśni" button that shows `children` (a body map) under it (#147, PWA MusclesToggle). */
+export function MusclesToggle({ children }: { children: ReactNode }) {
   const { theme } = useTheme();
   const c = theme.colors;
   const [open, setOpen] = useState(false);
-  if (props.load.groups.length === 0) return null;
   return (
     <View style={styles.toggleWrap}>
       <Pressable
@@ -75,12 +74,16 @@ export function MuscleMapToggle(props: MuscleMapProps) {
       </Pressable>
       {open ? (
         <View style={[styles.panel, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <MuscleMap {...props} />
+          {children}
         </View>
       ) : null}
     </View>
   );
 }
+
+/** The button with a map; nothing until a part is trained. */
+export const MuscleMapToggle = (props: MuscleMapProps) =>
+  props.load.groups.length === 0 ? null : <MusclesToggle><MuscleMap {...props} /></MusclesToggle>;
 
 /** The toggle for a workout in progress or finished, counted from its items. */
 export const WorkoutMuscleMap = ({ items }: { items: WorkoutItem[] }) => <MuscleMapToggle load={muscleLoad(items)} />;
