@@ -236,3 +236,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Siłownie (#249)
 
 **D-41 (2026-12-13) Siłownia domyślna: apka offline, PWA tylko z siecią.** Wybór, wyszukiwanie i dodawanie siłowni działają offline w obu klientach. Siłownię domyślną apka zapisuje przez outbox (`profile`), a PWA przez `PATCH /api/auth/me`, jak resztę danych konta, więc wymaga tam sieci. Migracja lokalna apki czyści kursor synchronizacji raz, bo wcześniejsze wersje pominęły wiersze `gyms`.
+
+## Dolny pasek „liquid glass” (#155)
+
+**D-50 (2026-12-13) Szkło systemowe tylko w apce na iOS 26+.** Dolny pasek używa `expo-glass-effect` (`UIGlassEffect`). Na starszym iOS i na Androidzie zostaje rozmycie `expo-blur`. PWA się nie zmienia: przeglądarka nie udostępnia tego efektu, a pasek ma tam już rozmycie tła. Na szkle nieaktywne zakładki mają pełny kolor tekstu, bo szkło jest jaśniejsze niż tło motywu. Pasek trwającego treningu („Dodaj ćwiczenie” / „Zakończ trening”) zostaje bez zmian.

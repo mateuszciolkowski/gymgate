@@ -1,4 +1,5 @@
 import { BlurView } from "expo-blur";
+import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -27,6 +28,12 @@ export function BarLabel({ children, color }: { children: string; color: string 
   );
 }
 
+/**
+ * Background of the bar: the system Liquid Glass on iOS 26+ (#155), the blur with the theme colour elsewhere.
+ * The glass draws its own edge, so it needs no border.
+ */
+const hasGlass = isGlassEffectAPIAvailable();
+
 /** Floating pill bar (PWA BottomNavigation): two labelled tabs, the centre "Trenuj" or the running timer, two tabs (#248). */
 export function BottomBar({
   activeTab,
@@ -39,7 +46,8 @@ export function BottomBar({
   const insets = useSafeAreaInsets();
   const renderTab = (tab: (typeof BAR_TABS)[number]) => {
     const active = activeTab === tab.id;
-    const color = active ? c.a2 : c.textMuted;
+    // The glass is lighter than the theme background, so the muted colour would be hard to read on it.
+    const color = active ? c.a2 : hasGlass ? c.text : c.textMuted;
     return (
       <Pressable
         key={tab.id}
@@ -62,13 +70,15 @@ export function BottomBar({
       style={[styles.outer, { paddingBottom: Math.max(16, insets.bottom) }]}
     >
       <View style={[styles.shadow, { boxShadow: toBoxShadow(theme.shadowElevated) }]}>
-        <View style={[styles.bar, { borderColor: c.borderMed }]}>
-          <BlurView
-            intensity={40}
-            tint={isDark ? "dark" : "light"}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: c.navBg }]} />
+        <View style={[styles.bar, { borderColor: hasGlass ? "transparent" : c.borderMed }]}>
+          {hasGlass ? (
+            <GlassView testID="bar-glass" colorScheme={isDark ? "dark" : "light"} style={[StyleSheet.absoluteFill, styles.glass]} />
+          ) : (
+            <>
+              <BlurView intensity={40} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
+              <View style={[StyleSheet.absoluteFill, { backgroundColor: c.navBg }]} />
+            </>
+          )}
           <View style={styles.side}>{BAR_TABS.slice(0, 2).map(renderTab)}</View>
           {workoutPill ?? (
             <Pressable
@@ -118,6 +128,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     overflow: "hidden",
   },
+  glass: { borderRadius: 999 },
   side: { flex: 1, flexDirection: "row", justifyContent: "space-around" },
   plus: {
     width: 36,
