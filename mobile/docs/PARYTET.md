@@ -493,7 +493,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## AY. Niższy dolny pasek z wystającym środkiem (#265)
 
-- [~] AY1 Pasek ma 56 zamiast 66 px, ikony zakładek są wyśrodkowane; plus (52 px) i licznik (44 px, czcionka 17) wystają ponad pasek i reagują na dotyk także w tej części — Chrome 320, 390 i 430 px, symulator iOS; prawdziwe telefony niesprawdzone
+- [~] AY1 Pasek ma 56 zamiast 66 px, ikony zakładek są wyśrodkowane; plus (44 px) i licznik (40 px, czcionka 16) są w pasku w około 3/4, reszta wystaje ponad niego i też reaguje na dotyk — Chrome 320, 390 i 430 px, symulator iOS; prawdziwe telefony niesprawdzone
 
 ## AZ. Sylwetka partii mięśni w statystykach (#239)
 

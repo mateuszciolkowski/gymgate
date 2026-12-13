@@ -60,9 +60,9 @@ const navTabs: { id: TabType; label: string; icon: (active: boolean) => ReactEle
 ];
 
 const labelClass = "text-label leading-[14px] font-medium whitespace-nowrap";
-/** The centre action is taller than the bar and sticks out above it (#265); its caption stays in line with the others. */
+/** A quarter of the centre action sticks out above the bar (#265); its caption stays in line with the others. */
 const centerButtonClass =
-  "flex flex-col items-center justify-end gap-0.5 shrink-0 w-14 h-[72px] -mt-7 pb-1 px-0 bg-transparent border-none cursor-pointer transition-transform active:scale-95";
+  "flex flex-col items-center justify-end shrink-0 w-14 h-[60px] -mt-4 pb-1 px-0 bg-transparent border-none cursor-pointer transition-transform active:scale-95";
 
 function formatElapsed(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -95,7 +95,7 @@ function WorkoutTimerPill({
       aria-label="Wróć: kontynuuj trening"
     >
       <span
-        className="flex items-center justify-center h-11 px-3 mb-1 rounded-full font-mono font-bold text-[17px] num-tabular"
+        className="flex items-center justify-center h-10 px-3 mb-0.5 rounded-full font-mono font-bold text-[16px] num-tabular"
         style={{
           color: "var(--gg-a2)",
           background: "var(--gg-surface2)",
@@ -168,10 +168,10 @@ export const BottomNavigation = memo(function BottomNavigation({
         ) : (
           <button onClick={onAddWorkout} className={centerButtonClass} aria-label="Trenuj: nowy trening">
             <span
-              className="flex items-center justify-center w-[52px] h-[52px] shrink-0 rounded-full text-white"
+              className="flex items-center justify-center w-11 h-11 shrink-0 rounded-full text-white"
               style={{ background: "var(--gg-btn-bg)", boxShadow: "0 2px 10px rgba(0,0,0,0.3)" }}
             >
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="12" y1="5" x2="12" y2="19"/>
                 <line x1="5" y1="12" x2="19" y2="12"/>
               </svg>

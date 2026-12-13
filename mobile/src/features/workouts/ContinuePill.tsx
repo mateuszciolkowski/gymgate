@@ -30,18 +30,18 @@ export function ContinuePill({ workout }: { workout: Workout }) {
   );
 }
 
-/** Menlo 17 px. The pill is wider than its slot, and text inside a slot would be cut to the slot's width (#265). */
-const CHAR_WIDTH = 10.3;
+/** Menlo 16 px. The pill is wider than its slot, and text inside a slot would be cut to the slot's width (#265). */
+const CHAR_WIDTH = 9.7;
 
 const styles = StyleSheet.create({
   pill: {
-    height: 44,
-    marginBottom: 4,
+    height: 40,
+    marginBottom: 2,
     borderRadius: 999,
     borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
     boxShadow: [{ offsetX: 0, offsetY: 2, blurRadius: 10, color: "rgba(0,0,0,0.3)" }],
   },
-  timer: { fontFamily: "Menlo", fontWeight: "700", fontSize: 17 },
+  timer: { fontFamily: "Menlo", fontWeight: "700", fontSize: 16 },
 });

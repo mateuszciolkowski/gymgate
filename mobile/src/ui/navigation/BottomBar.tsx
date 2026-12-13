@@ -14,7 +14,7 @@ interface BottomBarProps {
   workoutPill?: ReactNode;
 }
 
-/** Bottom padding that keeps scrollable content clear of the floating bar (56 bar + 22 of the centre button above it + safe area + 12 gap). */
+/** Bottom padding that keeps scrollable content clear of the floating bar (56 bar + 11 of the centre button above it + safe area + 23 gap). */
 export function useBarClearance(): number {
   return 90 + Math.max(16, useSafeAreaInsets().bottom);
 }
@@ -90,7 +90,7 @@ export function BottomBar({
               style={({ pressed }) => [barStyles.item, barStyles.center, { transform: [{ scale: pressed ? 0.95 : 1 }] }]}
             >
               <View style={[styles.plus, { backgroundColor: c.btnBg }]}>
-                <Icon name="plusLines" size={26} color="#ffffff" />
+                <Icon name="plusLines" size={24} color="#ffffff" />
               </View>
               <BarLabel color={c.text}>Trenuj</BarLabel>
             </Pressable>
@@ -105,7 +105,7 @@ export function BottomBar({
 /** Shared with the running-workout pill, which takes the centre slot. */
 export const barStyles = StyleSheet.create({
   item: { minWidth: 44, height: 44, alignItems: "center", justifyContent: "center", gap: 2 },
-  center: { width: 56, height: 72, marginTop: -28, paddingBottom: 4, justifyContent: "flex-end" },
+  center: { width: 56, height: 60, marginTop: -16, paddingBottom: 4, gap: 0, justifyContent: "flex-end" },
 });
 
 const styles = StyleSheet.create({
@@ -131,9 +131,9 @@ const styles = StyleSheet.create({
   background: { borderRadius: 999, overflow: "hidden" },
   side: { flex: 1, flexDirection: "row", justifyContent: "space-around" },
   plus: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
     boxShadow: [{ offsetX: 0, offsetY: 2, blurRadius: 10, color: "rgba(0,0,0,0.3)" }],
