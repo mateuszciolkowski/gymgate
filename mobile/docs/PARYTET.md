@@ -481,7 +481,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## AW. Sylwetka partii mięśni (#147)
 
-- [~] AW1 W trwającym i zakończonym treningu mały przycisk „Partie mięśni”; dotknięcie pokazuje sylwetkę przód/tył i serie na partię (wiodąca 1, poboczna 0,5) — fixture `muscleLoad.json`, Chrome, symulator iOS w jasnym i ciemnym motywie
+- [~] AW1 W zakończonym treningu mały przycisk „Partie mięśni” (w trwającym go nie ma, D-58); dotknięcie pokazuje sylwetkę przód/tył i serie na partię (wiodąca 1, poboczna 0,5) — fixture `muscleLoad.json`, Chrome, symulator iOS w jasnym i ciemnym motywie
 - [~] AW2 Podsumowanie po treningu ma ten sam przycisk i sylwetkę — fixture `workoutSummary.json`, Chrome, symulator iOS
 - [x] AW3 Apka przekazuje partie wiodące ćwiczenia do treningu (wcześniej gubiła je, co zaniżało też tygodniowe serie w asystencie progresu) — test repozytorium
 - [~] AW4 Ustawienia → Trening → „Sylwetka”: mężczyzna (domyślnie) albo kobieta, zapisane na urządzeniu; mapa rysuje wybraną sylwetkę — fixture `muscleLoad.json` (`bodyGender`), testy ustawień w obu klientach, Chrome, symulator iOS
@@ -538,3 +538,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] BH1 Skrót nazywa trening i okno planu w treningu, bez skrótu pełna nazwa; w „Nowy trening” skrót i pod nim pełna nazwa (zmienia D6, W1) — fixture `workoutDates.json` (`nextWorkoutName`), testy w obu klientach, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
 - [~] BH2 Karta planu: pełna nazwa (do 2 linii), obok „Skrót: …”; wyszukiwarka planów szuka po obu; pole „Skrót” w formularzu (zmienia J13) — testy w obu klientach, Chrome
+
+## BI. Poprawki z testów właściciela (13 grudnia)
+
+- [~] BI1 Trwający trening nie pokazuje „Partie mięśni”; zakończony i podsumowanie dalej tak (zmienia AW1, D-58) — Chrome; apka niesprawdzona na urządzeniu
+- [~] BI2 Przytrzymanie −/+ w edytorze serii kończy się po puszczeniu palca gdziekolwiek, a samo z siebie najwyżej po 3 s (zmienia AB4) — testy w obu klientach; apka niesprawdzona na urządzeniu
