@@ -63,6 +63,16 @@ describe("StatsScreen streak tile", () => {
   // Wednesday 2026-05-13 12:00 UTC.
   const freeze = () => jest.useFakeTimers({ now: new Date("2026-05-13T12:00:00.000Z"), doNotFake: ["nextTick", "setImmediate", "setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
 
+  it("opens the weeks with the workouts done in each (#257)", async () => {
+    const { ctx } = world();
+    seedExercise(ctx.db, BENCH, "Wyciskanie");
+    day(ctx, new Date().toISOString().slice(0, 10), BENCH, [[60, 8]]);
+    await renderThemed(<StatsScreen />);
+    await fireEvent.press(screen.getByTestId("stat-card-Seria"));
+    expect(screen.getByText("Tydzień po tygodniu")).toBeOnTheScreen();
+    expect(screen.getByText("1 trening ✓")).toBeOnTheScreen();
+  });
+
   it("shows the streak from the local database, plural and done hint", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");
