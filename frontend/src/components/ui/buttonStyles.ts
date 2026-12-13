@@ -32,7 +32,7 @@ export function buttonVariantStyle(variant: ButtonVariant, loading = false): CSS
         background: loading ? "var(--gg-surface3)" : "var(--gg-grad-btn)",
         color: "#ffffff",
         border: "1px solid rgba(255, 255, 255, 0.15)",
-        boxShadow: loading ? "none" : "0 4px 22px var(--gg-glow, rgba(0,0,0,0.35))",
+        boxShadow: "none",
       };
   }
 }

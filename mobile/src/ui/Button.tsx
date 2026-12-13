@@ -55,7 +55,6 @@ export function Button({
       backgroundColor: loading ? c.surface3 : undefined,
       borderWidth: 1,
       borderColor: "rgba(255, 255, 255, 0.15)",
-      boxShadow: loading ? undefined : [{ offsetX: 0, offsetY: 4, blurRadius: 22, color: c.glow }],
     },
     secondary: {
       backgroundColor: c.surface2,

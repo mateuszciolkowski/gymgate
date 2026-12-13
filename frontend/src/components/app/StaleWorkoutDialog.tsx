@@ -75,7 +75,7 @@ export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWork
           <button
             onClick={onComplete}
             className="flex-1 py-2.5 rounded-xl text-[13px] font-bold cursor-pointer text-white border-none"
-            style={{ background: "var(--gg-grad-btn)", boxShadow: "0 3px 14px var(--gg-glow)" }}
+            style={{ background: "var(--gg-grad-btn)" }}
           >
             Zakończ trening
           </button>

@@ -34,8 +34,6 @@ export interface ThemeColors {
   activeGlow: string;
   activeBg: string;
   error: string;
-  /** --gg-glow resolved from color-mix (btnBg at 35%). */
-  glow: string;
 }
 
 export interface Theme {

@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { listExercises, loadCompletedForStats } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { allExerciseStats, currentFirstSets, overview, progression, setSummaries } from "@/domain/stats";
-import { weeklyStreak } from "@/domain/weeklyStreak";
+import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
 import { loadWeeklyGoal } from "@/features/settings/progressionStore";
 import { bestE1RM, sessionSeries } from "@/domain/strengthMetrics";
 import { useDbQuery } from "@/providers";
@@ -14,7 +14,7 @@ export function useStats(active = true) {
       const rows = loadCompletedForStats(db);
       const names = new Map(listExercises(db).map((e) => [e.id, e.name]));
       const weeklyGoal = loadWeeklyGoal();
-      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, weeklyGoal), weeklyGoal, stats: allExerciseStats(rows), current: currentFirstSets(rows), names };
+      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, weeklyGoal), weeks: weeklyHistory(rows, new Date()), weeklyGoal, stats: allExerciseStats(rows), current: currentFirstSets(rows), names };
     }, []),
     active,
   );

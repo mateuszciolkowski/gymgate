@@ -17,6 +17,20 @@ describe("Modal (#175)", () => {
     cleanup();
   });
 
+  it("Escape closes only the top dialog when one opens over another (#255)", () => {
+    const outer = vi.fn();
+    const inner = vi.fn();
+    const ui = (innerOpen: boolean) => (
+      <Modal isOpen onClose={outer} title="Dół">
+        <Modal isOpen={innerOpen} onClose={inner} title="Góra">treść</Modal>
+      </Modal>
+    );
+    render(ui(false)).rerender(ui(true));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect([outer.mock.calls.length, inner.mock.calls.length]).toEqual([0, 1]);
+    cleanup();
+  });
+
   it("is a labelled dialog, takes focus and gives it back to the trigger", () => {
     function Host() {
       const [open, setOpen] = useState(false);

@@ -30,8 +30,7 @@ export const themes = {
       "activeBorder": "#F59E0B",
       "activeGlow": "rgba(245, 158, 11, 0.15)",
       "activeBg": "rgba(245, 158, 11, 0.08)",
-      "error": "#EF4444",
-      "glow": "rgba(16, 185, 129, 0.35)"
+      "error": "#EF4444"
     },
     "gradBtn": {
       "colors": [
@@ -99,8 +98,7 @@ export const themes = {
       "activeBorder": "#F59E0B",
       "activeGlow": "rgba(245, 158, 11, 0.15)",
       "activeBg": "rgba(245, 158, 11, 0.08)",
-      "error": "#EF4444",
-      "glow": "rgba(37, 99, 235, 0.35)"
+      "error": "#EF4444"
     },
     "gradBtn": {
       "colors": [
@@ -168,8 +166,7 @@ export const themes = {
       "activeBorder": "#F59E0B",
       "activeGlow": "rgba(245, 158, 11, 0.15)",
       "activeBg": "rgba(245, 158, 11, 0.08)",
-      "error": "#EF4444",
-      "glow": "rgba(51, 65, 85, 0.35)"
+      "error": "#EF4444"
     },
     "gradBtn": {
       "colors": [
@@ -237,8 +234,7 @@ export const themes = {
       "activeBorder": "#F59E0B",
       "activeGlow": "rgba(245, 158, 11, 0.15)",
       "activeBg": "rgba(245, 158, 11, 0.08)",
-      "error": "#EF4444",
-      "glow": "rgba(147, 51, 234, 0.35)"
+      "error": "#EF4444"
     },
     "gradBtn": {
       "colors": [
@@ -306,8 +302,7 @@ export const themes = {
       "activeBorder": "#10B981",
       "activeGlow": "rgba(16, 185, 129, 0.15)",
       "activeBg": "rgba(16, 185, 129, 0.08)",
-      "error": "#EF4444",
-      "glow": "rgba(217, 119, 6, 0.35)"
+      "error": "#EF4444"
     },
     "gradBtn": {
       "colors": [
@@ -375,8 +370,7 @@ export const themes = {
       "activeBorder": "#F59E0B",
       "activeGlow": "rgba(245, 158, 11, 0.15)",
       "activeBg": "rgba(245, 158, 11, 0.08)",
-      "error": "#EF4444",
-      "glow": "rgba(220, 38, 38, 0.35)"
+      "error": "#EF4444"
     },
     "gradBtn": {
       "colors": [
@@ -444,8 +438,7 @@ export const themes = {
       "activeBorder": "#D97706",
       "activeGlow": "rgba(217, 119, 6, 0.12)",
       "activeBg": "rgba(217, 119, 6, 0.07)",
-      "error": "#EF4444",
-      "glow": "rgba(5, 150, 105, 0.35)"
+      "error": "#EF4444"
     },
     "gradBtn": {
       "colors": [
@@ -513,8 +506,7 @@ export const themes = {
       "activeBorder": "#D97706",
       "activeGlow": "rgba(217, 119, 6, 0.12)",
       "activeBg": "rgba(217, 119, 6, 0.07)",
-      "error": "#EF4444",
-      "glow": "rgba(147, 51, 234, 0.35)"
+      "error": "#EF4444"
     },
     "gradBtn": {
       "colors": [
@@ -582,8 +574,7 @@ export const themes = {
       "activeBorder": "#D97706",
       "activeGlow": "rgba(217, 119, 6, 0.12)",
       "activeBg": "rgba(217, 119, 6, 0.07)",
-      "error": "#EF4444",
-      "glow": "rgba(37, 99, 235, 0.35)"
+      "error": "#EF4444"
     },
     "gradBtn": {
       "colors": [
@@ -651,8 +642,7 @@ export const themes = {
       "activeBorder": "#059669",
       "activeGlow": "rgba(5, 150, 105, 0.12)",
       "activeBg": "rgba(5, 150, 105, 0.07)",
-      "error": "#EF4444",
-      "glow": "rgba(217, 119, 6, 0.35)"
+      "error": "#EF4444"
     },
     "gradBtn": {
       "colors": [
@@ -720,8 +710,7 @@ export const themes = {
       "activeBorder": "#D97706",
       "activeGlow": "rgba(217, 119, 6, 0.12)",
       "activeBg": "rgba(217, 119, 6, 0.07)",
-      "error": "#EF4444",
-      "glow": "rgba(22, 163, 74, 0.35)"
+      "error": "#EF4444"
     },
     "gradBtn": {
       "colors": [
@@ -789,8 +778,7 @@ export const themes = {
       "activeBorder": "#D97706",
       "activeGlow": "rgba(217, 119, 6, 0.12)",
       "activeBg": "rgba(217, 119, 6, 0.07)",
-      "error": "#EF4444",
-      "glow": "rgba(51, 65, 85, 0.35)"
+      "error": "#EF4444"
     },
     "gradBtn": {
       "colors": [

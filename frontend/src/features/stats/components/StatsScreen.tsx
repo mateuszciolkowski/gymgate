@@ -4,6 +4,7 @@ import { weeksWord } from "@/utils/plural";
 import { streakHint, weeklyStreak } from "@/utils/weeklyStreak";
 import { loadWeeklyGoal } from "@/utils/progressionStore";
 import type { Workout } from "@/types/workout";
+import { WeeksModal } from "./WeeksModal";
 import { formatNumber } from "@/utils/numberFormat";
 
 interface StatsScreenProps {
@@ -33,6 +34,7 @@ export const StatsScreen = memo(function StatsScreen({
 }: StatsScreenProps) {
   const { stats, overview, workouts } = useStatsData();
   const [showCurrent, setShowCurrent] = useState(false);
+  const [showWeeks, setShowWeeks] = useState(false);
 
   const firstSetMap = useMemo(() => computeFirstSetWeightMap(workouts), [workouts]);
 
@@ -51,7 +53,7 @@ export const StatsScreen = memo(function StatsScreen({
   const weeklyGoal = loadWeeklyGoal();
   const streak = useMemo(() => weeklyStreak(workouts, new Date(), undefined, weeklyGoal), [workouts, weeklyGoal]);
 
-  const statCards: Array<{ label: string; value: number; sublabel: string; icon: ReactNode; highlight?: boolean; hint?: string }> = [
+  const statCards: Array<{ label: string; value: number; sublabel: string; icon: ReactNode; highlight?: boolean; hint?: string; onClick?: () => void }> = [
     {
       label: "Miesiąc",
       value: overview?.workoutsLastMonth ?? 0,
@@ -98,6 +100,7 @@ export const StatsScreen = memo(function StatsScreen({
       ),
       highlight: streak.currentWeekDone,
       hint: streakHint(streak, weeklyGoal),
+      onClick: () => setShowWeeks(true),
     },
   ];
 
@@ -121,11 +124,14 @@ export const StatsScreen = memo(function StatsScreen({
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 gap-2.5 mb-6">
-        {statCards.map((card, i) => (
-          <div
+        {statCards.map((card, i) => {
+          const Tile = card.onClick ? "button" : "div";
+          return (
+          <Tile
             key={i}
             data-testid={`stat-card-${card.label}`}
-            className="rounded-2xl p-3.5 transition-all"
+            onClick={card.onClick}
+            className={`rounded-2xl p-3.5 transition-all text-left ${card.onClick ? "cursor-pointer active:scale-[0.98]" : ""}`}
             style={{
               background: "var(--gg-surface)",
               border: "1px solid var(--gg-border)",
@@ -169,9 +175,16 @@ export const StatsScreen = memo(function StatsScreen({
                 {card.hint}
               </div>
             )}
-          </div>
-        ))}
+            {card.onClick && (
+              <div className="text-[12px] font-bold mt-1.5" style={{ color: "var(--gg-a2)" }}>
+                Zobacz tygodnie ›
+              </div>
+            )}
+          </Tile>
+          );
+        })}
       </div>
+      {showWeeks && <WeeksModal workouts={workouts} goal={weeklyGoal} onClose={() => setShowWeeks(false)} />}
 
       {/* Records / Current toggle */}
       <div className="flex items-center justify-between mb-4">

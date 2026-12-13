@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { StatsScreen } from "./StatsScreen";
 
 let workouts: Array<{ id: string; status: string; workoutDate: string; createdAt: string; items: never[] }> = [];
@@ -37,6 +37,15 @@ describe("StatsScreen streak tile", () => {
     expect(within(tile).getByText("3")).toBeTruthy();
     expect(within(tile).getByText("tygodnie z rzędu")).toBeTruthy();
     expect(within(tile).getByText("Ten tydzień zaliczony")).toBeTruthy();
+  });
+
+  it("opens the weeks with the workouts done in each (#257)", () => {
+    localStorage.setItem("gymgate-weekly-goal", "2");
+    workouts = [w("a", at(12)), w("b", at(11)), w("c", at(1))];
+    render(<StatsScreen onOpenExerciseDetails={() => {}} />);
+    fireEvent.click(screen.getByTestId("stat-card-Seria"));
+    const rows = within(screen.getByRole("dialog")).getAllByRole("listitem").map((r) => r.textContent);
+    expect(rows).toEqual(["11–17 maj · ten tydzień2 z 2 ✓", "4–10 maj0 z 2", "27 kwi – 3 maj1 z 2"]);
   });
 
   it("asks to keep the streak when only last week counts", () => {

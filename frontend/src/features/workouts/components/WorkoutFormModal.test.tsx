@@ -46,7 +46,7 @@ describe("WorkoutFormModal", () => {
 
     render(<WorkoutFormModal onClose={vi.fn()} onSubmit={onSubmit} />);
     fireEvent.click(screen.getByText("Zdrofit"));
-    fireEvent.click(screen.getByText("Bez siłowni"));
+    fireEvent.click(screen.getByText("✕ Bez siłowni"));
     fireEvent.click(screen.getByText("Rozpocznij"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2));
     expect(onSubmit.mock.calls[1][0]).toMatchObject({ gymId: null, gymName: undefined });

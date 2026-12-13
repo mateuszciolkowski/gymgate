@@ -694,7 +694,6 @@ Błędów nie przenosimy. Każde odstępstwo apki od zachowania PWA jest odnotow
 | `--gg-text`, `--gg-text-sub`, `--gg-text-muted` | tekst główny, pomocniczy, wyciszony |
 | `--gg-a1`, `--gg-a2` | akcent podstawowy i jaśniejszy (wartości, aktywne ikony) |
 | `--gg-btn-bg`, `--gg-btn-hover` | przycisk główny; oba tworzą gradient 135° (`--gg-grad-btn`) |
-| `--gg-glow` | poświata przycisku: `--gg-btn-bg` w 35% krycia |
 | `--gg-tag-bg`, `--gg-tag-text` | etykiety grup mięśniowych |
 | `--gg-record-bg`, `--gg-record-text` | wyróżnienie rekordu |
 | `--gg-nav-bg` | półprzezroczyste tło dolnego paska (z rozmyciem) |

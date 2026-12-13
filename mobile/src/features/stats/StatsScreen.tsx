@@ -8,6 +8,7 @@ import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
+import { WeeksModal } from "./WeeksModal";
 import { formatNumber } from "@/domain/numberFormat";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
@@ -21,8 +22,9 @@ export function StatsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { overview, streak, weeklyGoal, stats, current, names } = useStats(useIsFocused());
+  const { overview, streak, weeks, weeklyGoal, stats, current, names } = useStats(useIsFocused());
   const [showCurrent, setShowCurrent] = useState(false);
+  const [showWeeks, setShowWeeks] = useState(false);
 
   const list = useMemo(
     () =>
@@ -35,7 +37,7 @@ export function StatsScreen() {
         : stats,
     [stats, current, showCurrent],
   );
-  const cards: Array<{ label: string; value: number; sub: string; icon: IconName; hi?: boolean; hint?: string }> =
+  const cards: Array<{ label: string; value: number; sub: string; icon: IconName; hi?: boolean; hint?: string; onPress?: () => void }> =
     [
       {
         label: "Miesiąc",
@@ -53,6 +55,7 @@ export function StatsScreen() {
         icon: "statFlame",
         hi: streak.currentWeekDone,
         hint: streakHint(streak, weeklyGoal),
+        onPress: () => setShowWeeks(true),
       },
     ];
   const shadow = toBoxShadow(theme.shadow);
@@ -75,9 +78,13 @@ export function StatsScreen() {
 
       <View style={styles.grid}>
         {cards.map((card) => (
-          <View
+          <Pressable
             key={card.label}
             testID={`stat-card-${card.label}`}
+            disabled={!card.onPress}
+            accessible={!!card.onPress}
+            accessibilityRole={card.onPress ? "button" : undefined}
+            onPress={card.onPress}
             style={[
               styles.card,
               { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
@@ -108,9 +115,11 @@ export function StatsScreen() {
                 {card.hint}
               </Text>
             ) : null}
-          </View>
+            {card.onPress ? <Text style={[styles.cardLink, { color: c.a2 }]}>Zobacz tygodnie ›</Text> : null}
+          </Pressable>
         ))}
       </View>
+      <WeeksModal isOpen={showWeeks} weeks={weeks} goal={weeklyGoal} onClose={() => setShowWeeks(false)} />
 
       <View style={styles.toggleRow}>
         <Text style={[styles.toggleTitle, { color: c.text }]}>
@@ -232,6 +241,7 @@ const styles = StyleSheet.create({
   },
   cardValue: { fontFamily: pwaBarlow[900], fontSize: 24, lineHeight: 30, letterSpacing: -0.6 },
   cardSub: { fontFamily: fonts.dmSans[500], fontSize: 10, lineHeight: 15, marginTop: 2 },
+  cardLink: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginTop: 6 },
   cardHint: { fontFamily: fonts.dmSans[500], fontSize: 10, lineHeight: 15, marginTop: 6 },
   toggleRow: {
     flexDirection: "row",

@@ -117,5 +117,5 @@ export default function GymMap({ gyms, position, onPick, fallback }: GymMapProps
   }, [map, position]);
 
   if (failed) return fallback;
-  return <div ref={box} data-testid="gym-map" role="region" aria-label="Mapa siłowni" style={{ height: 260 }} />;
+  return <div ref={box} data-testid="gym-map" role="region" aria-label="Mapa siłowni" style={{ height: "min(60dvh, 520px)" }} />;
 }

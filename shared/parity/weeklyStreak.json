@@ -1,5 +1,5 @@
 {
-  "_doc": "weeklyStreak(workouts, now, timeZone, goal = 1): a week is ISO Monday-Sunday in the given IANA time zone (the clients pass nothing = device local zone). A week counts with >= goal COMPLETED workouts (by workoutDate; the goal is set on the device, #222). streak = consecutive counted weeks ending with the current week if it counts, else with last week. currentWeekDone tells whether the current week already counts; currentWeekCount is its COMPLETED workouts so far. hints: streakHint(streak, goal). parse: parseWeeklyGoal(raw) -> whole number 1-7, else 1.",
+  "_doc": "weeklyStreak(workouts, now, timeZone, goal = 1): a week is ISO Monday-Sunday in the given IANA time zone (the clients pass nothing = device local zone). A week counts with >= goal COMPLETED workouts (by workoutDate; the goal is set on the device, #222). streak = consecutive counted weeks ending with the current week if it counts, else with last week. currentWeekDone tells whether the current week already counts; currentWeekCount is its COMPLETED workouts so far. hints: streakHint(streak, goal). parse: parseWeeklyGoal(raw) -> whole number 1-7, else 1. history: weeklyHistory(workouts, now, timeZone) -> weeks from the current one back to the first COMPLETED workout (#257), empty weeks included, at most 52, with a Monday-Sunday label; the year is added when the week ends in another year than now.",
   "cases": [
     {
       "name": "no workouts",
@@ -484,6 +484,86 @@
     {
       "raw": "abc",
       "expected": 1
+    }
+  ],
+  "history": [
+    {
+      "name": "no workouts: only the current week",
+      "timeZone": "Europe/Warsaw",
+      "now": "2026-05-13T10:00:00Z",
+      "workouts": [],
+      "expected": [
+        {
+          "label": "11–17 maj",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "empty weeks stay, months in the range, drafts and future workouts ignored",
+      "timeZone": "Europe/Warsaw",
+      "now": "2026-05-13T10:00:00Z",
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-05-11T08:00:00Z"
+        },
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-05-12T08:00:00Z"
+        },
+        {
+          "status": "DRAFT",
+          "workoutDate": "2026-05-06T08:00:00Z"
+        },
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-04-28T08:00:00Z"
+        },
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-05-20T08:00:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "label": "11–17 maj",
+          "count": 2
+        },
+        {
+          "label": "4–10 maj",
+          "count": 0
+        },
+        {
+          "label": "27 kwi – 3 maj",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "year boundary",
+      "timeZone": "Europe/Warsaw",
+      "now": "2026-01-02T10:00:00Z",
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2025-12-30T10:00:00Z"
+        },
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2025-12-24T10:00:00Z"
+        }
+      ],
+      "expected": [
+        {
+          "label": "29 gru – 4 sty",
+          "count": 1
+        },
+        {
+          "label": "22–28 gru 2025",
+          "count": 1
+        }
+      ]
     }
   ]
 }
