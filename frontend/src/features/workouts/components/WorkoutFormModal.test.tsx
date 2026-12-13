@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { WorkoutFormModal } from "./WorkoutFormModal";
 
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { isAdmin: false, defaultGymId: "g1" } }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", isAdmin: false, defaultGymId: "g1" } }) }));
 vi.mock("@/utils/gyms", async (load) => ({
   ...(await load<typeof import("@/utils/gyms")>()),
   useGyms: () => [{ id: "g1", name: "Zdrofit", street: "Długa 3", city: "Gdańsk" }],
@@ -56,11 +56,18 @@ describe("WorkoutFormModal", () => {
     expect(onSubmit.mock.calls[1][0]).toMatchObject({ gymId: null, gymName: undefined });
   });
 
-  it("starts a plan in one tap, favourites first; a second tap does nothing (#166)", async () => {
+  it("shows favourites, the rest under 'Pozostałe plany'", () => {
+    render(<WorkoutFormModal onClose={vi.fn()} onSubmit={vi.fn()} />);
+    const rows = () => screen.getAllByRole("button").map((b) => b.textContent);
+    expect(rows().slice(-3)).toEqual(["Pusty trening", "★PushPush dzień0 ćw.", "Pozostałe plany (2)"]);
+    fireEvent.click(screen.getByText("Pozostałe plany (2)"));
+    expect(rows().slice(-3)).toEqual(["★PushPush dzień0 ćw.", "FBWFull Body0 ćw.", "XBez gwiazdki0 ćw."]);
+  });
+
+  it("starts a plan in one tap; a second tap does nothing (#166)", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<WorkoutFormModal onClose={vi.fn()} onSubmit={onSubmit} />);
-    const rows = screen.getAllByRole("button").map((b) => b.textContent);
-    expect(rows.slice(-3)).toEqual(["Pusty trening", "★PushPush dzień0 ćw.", "FBWFull Body0 ćw."]);
+    fireEvent.click(screen.getByText("Pozostałe plany (2)"));
     expect(screen.queryByPlaceholderText("np. Klatka + Triceps")).toBeNull();
     fireEvent.click(screen.getByText("Push dzień"));
     fireEvent.click(screen.getByText("Full Body"));

@@ -1,0 +1,12 @@
+{
+  "_doc": "Plans in the new-workout sheet: favourites show first; the rest (own plans and built-in plans, not other users' plans) hide under 'Pozostałe plany'. Both keep the input order.",
+  "userId": "u1",
+  "plans": [
+    { "id": "own", "creatorUserId": "u1", "isFavorite": false },
+    { "id": "favOwn", "creatorUserId": "u1", "isFavorite": true },
+    { "id": "builtIn", "creatorUserId": null, "isFavorite": false },
+    { "id": "favBuiltIn", "creatorUserId": null, "isFavorite": true },
+    { "id": "someoneElse", "creatorUserId": "u2", "isFavorite": false }
+  ],
+  "expected": { "favorites": ["favOwn", "favBuiltIn"], "others": ["own", "builtIn"] }
+}

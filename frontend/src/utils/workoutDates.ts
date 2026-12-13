@@ -70,3 +70,11 @@ export const planLabel = (plan: { name: string; shortName?: string | null }): st
 /** Name of a workout started from a plan (or empty): a typed name wins, else the plan's label. */
 export const nextWorkoutName = (current: string, plan: { name: string; shortName?: string | null } | null | undefined): string =>
   current.trim() || (plan ? planLabel(plan) : "");
+
+/** Plans in the new-workout sheet: favourites, and the rest (own and built-in) under "Pozostałe plany" (fixture `startPlans.json`). */
+export function startPlans<P extends { creatorUserId: string | null; isFavorite?: boolean }>(plans: readonly P[], userId: string | undefined) {
+  return {
+    favorites: plans.filter((p) => p.isFavorite),
+    others: plans.filter((p) => !p.isFavorite && (p.creatorUserId === null || p.creatorUserId === userId)),
+  };
+}
