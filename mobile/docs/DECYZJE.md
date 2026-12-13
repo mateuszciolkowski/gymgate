@@ -256,3 +256,5 @@ Format: numer, data, decyzja, powód, skutek.
 ## Sylwetka w statystykach (#239)
 
 **D-55 (2026-12-13) Okresy to ostatnie 7 i 30 dni, a nie tydzień i miesiąc z kalendarza.** W poniedziałek mapa z kalendarza byłaby pusta. Pełny kolor oznacza około 10 serii na partię w tygodniu (10 w 7 dniach, 40 w 30 dniach); w jednym treningu zostaje 6.
+
+**D-56 (2026-12-13) Sylwetka w kreatorze planu liczy ćwiczenia, a nie serie (#151).** Plan nie zapisuje liczby serii, więc ćwiczenie to 1 dla partii wiodącej i pół dla pobocznej. Pełny kolor jest od 2 ćwiczeń, dzięki czemu partia poboczna, jedno ćwiczenie i dwa ćwiczenia mają trzy różne odcienie.

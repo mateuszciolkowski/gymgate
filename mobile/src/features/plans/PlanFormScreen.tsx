@@ -6,12 +6,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createPlan, getPlan, getProfile, updatePlan } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { groupLabel } from "@/domain/exerciseFilter";
+import { PLAN_FULL, planMuscleLoad } from "@/domain/muscleLoad";
 import { MAX_PLAN_EXERCISES, draftFromPlan, planDraftError } from "@/domain/planDraft";
 import { ValidationError } from "@/domain/validation";
 import { useExercises } from "@/features/workouts/queries";
 import { useAction, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, FormField, Icon, IconButton, Switch, TextField, useBarClearance } from "@/ui";
+import { Button, FormField, Icon, IconButton, MuscleMapToggle, Switch, TextField, useBarClearance } from "@/ui";
 import { clearDraft, ensureDraft, updateDraft, usePlanDraft } from "./draftStore";
 import { PlanHistoryModal } from "./PlanHistoryModal";
 import { ReorderList, ROW_HEIGHT, moveItem } from "./ReorderList";
@@ -250,6 +251,10 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           </Pressable>
         ) : null}
 
+        <View style={styles.muscles}>
+          <MuscleMapToggle load={planMuscleLoad(draft.items, exercises)} full={PLAN_FULL} hint="Ćwiczenia na partię; poboczna liczy się jako pół." />
+        </View>
+
         <Button
           testID="plan-submit"
           size="lg"
@@ -299,6 +304,7 @@ const styles = StyleSheet.create({
   errorText: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19.5 },
   field: { borderWidth: 1.5, fontSize: 14 },
   switch: { marginBottom: 16 },
+  muscles: { marginTop: 16 },
   label: {
     fontFamily: fonts.dmSans[700],
     fontSize: 12,

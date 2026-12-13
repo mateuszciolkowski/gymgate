@@ -26,6 +26,15 @@ const draft: PlanDraft = {
 const noop = () => {};
 
 describe("PlanFormScreen draft handling", () => {
+  it("shows the body map of the plan and updates it when an exercise goes (#151)", () => {
+    const { unmount } = render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
+    fireEvent.click(screen.getByText("Partie mięśni"));
+    expect(screen.getByTestId("muscle-map").textContent).toContain("Klatka piersiowa 1");
+    fireEvent.click(screen.getByLabelText("Usuń ćwiczenie z planu"));
+    expect(screen.queryByText("Partie mięśni")).toBeNull();
+    unmount();
+  });
+
   it("restores the unsaved draft (name + exercises) when mounted with initialDraft", () => {
     render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
     expect(screen.getByDisplayValue("Moj plan")).toBeTruthy();
