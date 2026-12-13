@@ -95,7 +95,7 @@ describe("repository write stamps (id / createdAt / updatedAt)", () => {
   describe("exercise", () => {
     it("create without stamp: no id / timestamps", async () => {
       await new ExerciseRepository().create({ name: "A", muscleGroups: ["CHEST"], userId: "u1" });
-      expect(m.exCreate.mock.calls[0]![0].data).toEqual({ name: "A", muscleGroups: ["CHEST"], description: null, creatorUserId: "u1" });
+      expect(m.exCreate.mock.calls[0]![0].data).toEqual({ name: "A", muscleGroups: ["CHEST"], primaryMuscleGroups: ["CHEST"], description: null, creatorUserId: "u1" });
     });
 
     it("create with stamp", async () => {
