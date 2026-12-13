@@ -48,6 +48,8 @@ lerna-debug.log*
 # ZAWSZE ignoruj pliki .env z sekretami i kluczami API
 .env
 .env.local
+# Shared (dev+prod) database URL for automatic backups, read by .claude/hooks/backup-guard.sh
+.env.backup
 .env.development.local
 .env.test.local
 .env.production.local
