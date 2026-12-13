@@ -3,13 +3,13 @@ interface UndoToastProps {
   onUndo: () => void;
 }
 
-/** Bottom toast with a "Cofnij" button (above the bottom navigation). */
+/** Bottom toast with a "Cofnij" button, full width above the bottom navigation (#261). */
 export function UndoToast({ message, onUndo }: UndoToastProps) {
   return (
     <div
       role="status"
       data-testid="undo-toast"
-      className="fixed left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 rounded-xl px-4 py-3 shadow-lg"
+      className="fixed left-4 right-4 mx-auto max-w-xl z-50 flex items-center justify-between gap-4 rounded-xl px-4 py-3 shadow-lg"
       style={{
         bottom: "calc(88px + env(safe-area-inset-bottom))",
         background: "var(--gg-surface3)",
@@ -21,7 +21,7 @@ export function UndoToast({ message, onUndo }: UndoToastProps) {
       <button
         type="button"
         onClick={onUndo}
-        className="border-none bg-transparent cursor-pointer text-[13px] font-bold"
+        className="min-h-11 px-2 -my-2 -mr-2 border-none bg-transparent cursor-pointer text-[13px] font-bold"
         style={{ color: "var(--gg-a2)" }}
       >
         Cofnij

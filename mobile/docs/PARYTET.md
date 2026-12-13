@@ -485,3 +485,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] AW2 Podsumowanie po treningu ma ten sam przycisk i sylwetkę — fixture `workoutSummary.json`, Chrome, symulator iOS
 - [x] AW3 Apka przekazuje partie wiodące ćwiczenia do treningu (wcześniej gubiła je, co zaniżało też tygodniowe serie w asystencie progresu) — test repozytorium
 - [~] AW4 Ustawienia → Trening → „Sylwetka”: mężczyzna (domyślnie) albo kobieta, zapisane na urządzeniu; mapa rysuje wybraną sylwetkę — fixture `muscleLoad.json` (`bodyGender`), testy ustawień w obu klientach, Chrome, symulator iOS
+
+## AX. Wpisywanie serii (#261, #262)
+
+- [~] AX1 Pasek „Cofnij” po usunięciu serii ma całą szerokość ekranu, przycisk po prawej — Chrome; apka niesprawdzona na urządzeniu
+- [~] AX2 (tylko PWA, D-53) Na ekranie dotykowym pola serii otwierają cyfry 0–9, przecinek (tylko ciężar) i cofanie na dole ekranu zamiast klawiatury telefonu — testy `SetEditor`, Chrome z emulacją dotyku; prawdziwy iPhone niesprawdzony

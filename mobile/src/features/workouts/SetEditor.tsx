@@ -20,7 +20,7 @@ interface SetEditorProps {
   onCancel: () => void;
 }
 
-/** Inline editor of one set: used for the new-set draft and for editing a saved set (PWA DraftSetRow / SetRowEditable). */
+/** Inline editor of one set: used for the new-set draft and for editing a saved set (PWA SetEditor). */
 export function SetEditor({
   setNumber,
   initialWeight,

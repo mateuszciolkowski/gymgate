@@ -3,7 +3,7 @@ import { toHundredths } from "./weight";
 
 /**
  * Local equivalents of server validations so rejections stay rare (MIGRACJA 6.5).
- * Messages are the ones the server / PWA show: set form (DraftSetRow.tsx), exercise forms
+ * Messages are the ones the server / PWA show: set form (SetEditor.tsx), exercise forms
  * (AddExerciseScreen/EditExerciseScreen), plan form (PlanFormScreen.tsx), plan.service.ts and
  * sync.schema.ts for the rest.
  */

@@ -1,10 +1,6 @@
-import { useEffect, useId, useState } from "react";
-import { Button } from "@/components/ui";
+import { useState } from "react";
 import type { WorkoutSet } from "@/types";
-import { parseSetInput } from "@/utils/setValidation";
-import { stepSetValue } from "@/utils/setStep";
-import { loadWeightStep } from "@/utils/progressionStore";
-import { StepButtons } from "./StepButtons";
+import { SetEditor } from "./SetEditor";
 import { formatNumber } from "@/utils/numberFormat";
 import { SwipeToDelete } from "./SwipeToDelete";
 
@@ -17,49 +13,13 @@ interface SetRowEditableProps {
 
 export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditableProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const weightId = useId();
-  const repsId = useId();
-  const [weight, setWeight] = useState(set.weight);
-  const [reps, setReps] = useState(set.repetitions.toString());
-  const [editError, setEditError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!isEditing) {
-      setWeight(set.weight);
-      setReps(set.repetitions.toString());
-    }
-  }, [set.weight, set.repetitions, isEditing]);
-
-  const handleAccept = () => {
-    const parsed = parseSetInput(weight, reps);
-    if (!parsed.ok) {
-      setEditError(parsed.message);
-      return;
-    }
-    const { weight: nextWeight, reps: nextReps } = parsed;
-    setEditError(null);
+  const handleSave = (weight: number, reps: number) => {
     const payload: { weight?: number; repetitions?: number } = {};
-    if (nextWeight !== Number(set.weight)) payload.weight = nextWeight;
-    if (nextReps !== set.repetitions) payload.repetitions = nextReps;
+    if (weight !== Number(set.weight)) payload.weight = weight;
+    if (reps !== set.repetitions) payload.repetitions = reps;
     if (Object.keys(payload).length > 0) onSave(set.id, payload);
     setIsEditing(false);
-  };
-
-  const handleCancel = () => {
-    setWeight(set.weight);
-    setReps(set.repetitions.toString());
-    setEditError(null);
-    setIsEditing(false);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleAccept();
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      handleCancel();
-    }
   };
 
   const handleDelete = () => {
@@ -70,91 +30,14 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
 
   if (isEditing) {
     return (
-      <div
-        className="flex flex-col gap-1.5 w-full rounded-xl p-2.5 transition-all"
-        style={{
-          background: "var(--gg-surface2)",
-          border: "1.5px solid var(--gg-a1)",
-        }}
-      >
-        <div className="flex items-start gap-2 w-full">
-          <span
-            className="w-6 text-center font-bold text-[13px] font-mono shrink-0 pt-[30px]"
-            style={{ color: "var(--gg-a2)" }}
-          >
-            #{set.setNumber}
-          </span>
-
-          {/* Weight column */}
-          <div className="flex-1 min-w-0 flex flex-col">
-            <label htmlFor={weightId} className="text-label font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
-              Ciężar (kg)
-            </label>
-            <input
-              id={weightId}
-              type="number"
-              value={weight}
-              onChange={(e) => { setWeight(e.target.value); setEditError(null); }}
-              onKeyDown={handleKeyDown}
-              step="0.5"
-              min="0"
-              autoFocus
-              placeholder="0"
-              className="w-full px-2 py-2 rounded-xl font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
-              style={{
-                background: "var(--gg-surface)",
-                border: "1px solid var(--gg-border-med)",
-                color: "var(--gg-text)",
-              }}
-            />
-            <StepButtons what="ciężar" unit=" kg" step={loadWeightStep()} onStep={(d) => { setWeight((v) => String(stepSetValue(v, d, 0))); setEditError(null); }} />
-          </div>
-
-          <span className="font-bold text-[14px] shrink-0 opacity-40 pt-[30px]" style={{ color: "var(--gg-text)" }}>
-            ×
-          </span>
-
-          {/* Reps column */}
-          <div className="flex-1 min-w-0 flex flex-col">
-            <label htmlFor={repsId} className="text-label font-bold uppercase tracking-wider text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
-              Powtórzenia
-            </label>
-            <input
-              id={repsId}
-              type="number"
-              value={reps}
-              onChange={(e) => { setReps(e.target.value); setEditError(null); }}
-              onKeyDown={handleKeyDown}
-              min="1"
-              placeholder="1"
-              className="w-full px-2 py-2 rounded-xl font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
-              style={{
-                background: "var(--gg-surface)",
-                border: "1px solid var(--gg-border-med)",
-                color: "var(--gg-text)",
-              }}
-            />
-            <StepButtons what="powtórzenia" step={1} onStep={(d) => { setReps((v) => String(stepSetValue(v, d, 1))); setEditError(null); }} />
-          </div>
-
-        </div>
-
-        {/* Full-width save in thumb reach, at least 48 px (#206). */}
-        <div className="flex gap-2">
-          <Button variant="secondary" size="lg" aria-label="Anuluj edycję serii" onClick={handleCancel}>
-            Anuluj
-          </Button>
-          <Button variant="primary" size="lg" fullWidth onClick={handleAccept}>
-            Zapisz serię
-          </Button>
-        </div>
-
-        {editError && (
-          <p className="text-label text-center font-semibold" style={{ color: "var(--gg-error)" }}>
-            {editError}
-          </p>
-        )}
-      </div>
+      <SetEditor
+        setNumber={set.setNumber}
+        defaultWeight={set.weight}
+        defaultReps={set.repetitions.toString()}
+        cancelLabel="Anuluj edycję serii"
+        onConfirm={handleSave}
+        onCancel={() => setIsEditing(false)}
+      />
     );
   }
 

@@ -142,7 +142,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.getByText("Dołóż ciężar")).toBeTruthy();
     expect(screen.getByText(/Zrób 2 × 62,5 kg × 8 powt\./)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Sugerowane.*62,5 kg × 8/ }));
-    expect(screen.getByDisplayValue("62.5")).toBeTruthy();
+    expect(screen.getByDisplayValue("62,5")).toBeTruthy();
     expect(screen.getByDisplayValue("8")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Jak ostatnio/ }));
     expect(screen.getByDisplayValue("60")).toBeTruthy();
