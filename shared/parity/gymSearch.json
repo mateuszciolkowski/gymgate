@@ -1,0 +1,27 @@
+{
+  "description": "#249. searchGyms(gyms, query, firstIds): empty query = only the gyms of firstIds (default gym, then recent ones), in that order, no duplicates, unknown ids skipped. Otherwise every typed word must occur in name, street or city (case and Polish diacritics ignored); names starting with the whole query come first, then by name, then by city and street; at most 30. gymAddress(gym): street and city, joined with a comma.",
+  "gyms": [
+    { "id": "1", "name": "Zdrofit Mokotów", "street": "Wołoska 12", "city": "Warszawa" },
+    { "id": "2", "name": "Zdrofit", "street": "Długa 3", "city": "Gdańsk" },
+    { "id": "3", "name": "Siłownia Żelazna", "street": "Żelazna 8", "city": "Łódź" },
+    { "id": "4", "name": "Strefa Zdrofit", "street": null, "city": "Warszawa" },
+    { "id": "5", "name": "Just Gym", "street": "Kredowa", "city": "Kielce" },
+    { "id": "6", "name": "Garaż", "street": null, "city": null }
+  ],
+  "search": [
+    { "name": "empty query: default, then recent", "query": "  ", "firstIds": ["5", "2", "5", "gone"], "expected": ["5", "2"] },
+    { "name": "empty query, nothing chosen before", "query": "", "firstIds": [], "expected": [] },
+    { "name": "name prefix before a match inside", "query": "zdrofit", "firstIds": [], "expected": ["2", "1", "4"] },
+    { "name": "words from name and city, any order", "query": "warszawa zdro", "firstIds": [], "expected": ["4", "1"] },
+    { "name": "street", "query": "dluga", "firstIds": [], "expected": ["2"] },
+    { "name": "no diacritics typed", "query": "lodz silownia", "firstIds": [], "expected": ["3"] },
+    { "name": "diacritics and case typed", "query": "ŁÓDŹ", "firstIds": [], "expected": ["3"] },
+    { "name": "gym without an address", "query": "garaz", "firstIds": [], "expected": ["6"] },
+    { "name": "one word without a match", "query": "zdrofit krakow", "firstIds": [], "expected": [] }
+  ],
+  "address": [
+    { "name": "both", "gym": { "street": "Długa 3", "city": "Gdańsk" }, "expected": "Długa 3, Gdańsk" },
+    { "name": "city only", "gym": { "street": null, "city": "Gdańsk" }, "expected": "Gdańsk" },
+    { "name": "none", "gym": { "street": null, "city": null }, "expected": "" }
+  ]
+}
