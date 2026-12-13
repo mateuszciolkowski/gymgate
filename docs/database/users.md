@@ -16,6 +16,7 @@ Purpose: One row is one account. Created by registration in the `auth` module; c
 - `tokenVersion` — bumped on password change or reset; access JWTs carry it as `tv` and older ones are rejected. Default 0.
 - `termsVersion` — version of the terms of service the user accepted; NULL means the account was created before the terms existed.
 - `termsAcceptedAt` — when the terms were accepted; NULL together with `termsVersion`.
+- `defaultGymId` — the gym a new workout gets by itself (`gyms.id`); becomes NULL when the gym is deleted.
 
 ## Invariants
 
@@ -47,6 +48,7 @@ Cel: Jeden wiersz to jedno konto. Tworzy je rejestracja w module `auth`; zmienia
 - `tokenVersion` — zwiększany przy zmianie lub resecie hasła; tokeny dostępowe JWT niosą go jako `tv`, a starsze są odrzucane. Domyślnie 0.
 - `termsVersion` — wersja regulaminu zaakceptowana przez użytkownika; NULL oznacza konto założone, zanim regulamin powstał.
 - `termsAcceptedAt` — kiedy zaakceptowano regulamin; NULL razem z `termsVersion`.
+- `defaultGymId` — siłownia, którą nowy trening dostaje sam (`gyms.id`); staje się NULL, gdy siłownia zostanie usunięta.
 
 ## Niezmienniki
 

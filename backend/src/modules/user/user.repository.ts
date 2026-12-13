@@ -55,6 +55,8 @@ export const findUserExport = (id: string) => {
       phone: true,
       termsVersion: true,
       termsAcceptedAt: true,
+      defaultGymId: true,
+      gyms: true,
       exercises: true,
       workouts: { include: { items: { include: { sets: true } } }, orderBy: { workoutDate: 'asc' } },
       workoutPlans: { include: { items: true } },

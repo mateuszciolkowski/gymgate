@@ -1,5 +1,6 @@
 import { BadRequestError } from "../../common/errors.js";
 import * as repo from "./sync.pull.repository.js";
+import { findVisible as findGyms } from "../gym/gym.repository.js";
 import type { PullQuery } from "./sync.schema.js";
 
 /** Max changes per incremental response and workouts per snapshot page (PLAN 5.4). */
@@ -8,7 +9,7 @@ export const SNAPSHOT_WORKOUTS_PER_PAGE = 200;
 /** Journal / processed-operation retention; a cursor issued earlier needs a full resync. */
 export const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 
-type Entity = "workout" | "workoutItem" | "workoutSet" | "exercise" | "plan" | "pendingNote";
+type Entity = "workout" | "workoutItem" | "workoutSet" | "exercise" | "plan" | "pendingNote" | "gym";
 
 export interface Upserts {
   workouts: unknown[];
@@ -17,6 +18,7 @@ export interface Upserts {
   exercises: unknown[];
   plans: unknown[];
   pendingNotes: unknown[];
+  gyms: unknown[];
   profile: unknown | null;
 }
 
@@ -74,6 +76,7 @@ const emptyUpserts = (): Upserts => ({
   exercises: [],
   plans: [],
   pendingNotes: [],
+  gyms: [],
   profile: null,
 });
 
@@ -100,16 +103,18 @@ const snapshot = async (userId: string, token: string | undefined, now: Date): P
   const upserts = emptyUpserts();
   if (!token) {
     // Small, bounded collections go out on the first page.
-    const [exercises, plans, favorites, notes, profile] = await Promise.all([
+    const [exercises, plans, favorites, notes, gyms, profile] = await Promise.all([
       repo.findExercises(userId),
       repo.findPlans(userId),
       repo.findFavoritePlanIds(userId),
       repo.findPendingNotes(userId),
+      findGyms(userId),
       repo.findProfile(userId),
     ]);
     upserts.exercises = exercises;
     upserts.plans = withFavorite(plans, favorites);
     upserts.pendingNotes = notes;
+    upserts.gyms = gyms;
     upserts.profile = profile;
   }
 
@@ -202,6 +207,12 @@ const incremental = async (userId: string, cursor: string, now: Date): Promise<P
     upserts.pendingNotes = rows;
     const found = new Set(rows.map((r) => r.exerciseId));
     deletes.push(...nIds.filter((id) => !found.has(id)).map((id) => ({ entity: "pendingNote" as const, id })));
+  }
+  const gIds = idsOf("gym");
+  if (gIds.length) {
+    const rows = await findGyms(userId, gIds);
+    upserts.gyms = rows;
+    deletes.push(...missing("gym", gIds, ids(rows)));
   }
   if (wanted.has("profile")) upserts.profile = await repo.findProfile(userId);
 

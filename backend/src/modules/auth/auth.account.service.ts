@@ -1,3 +1,4 @@
+import { defaultGymRelation } from "../gym/gym.service.js";
 import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
@@ -153,6 +154,7 @@ export const updateProfile = async (userId: string, data: UpdateProfileDto) =>
       ...(data.firstName !== undefined && { firstName: data.firstName }),
       ...(data.lastName !== undefined && { lastName: data.lastName }),
       ...(data.phone !== undefined && { phone: data.phone || null }),
+      ...(data.defaultGymId !== undefined && (await defaultGymRelation(userId, data.defaultGymId))),
     }),
   );
 

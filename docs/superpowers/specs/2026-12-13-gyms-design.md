@@ -42,7 +42,7 @@ Trial download from OpenStreetMap on 2026-12-13 (`leisure=fitness_centre`): 1960
 - `Gym`: `id`, `name`, `street?`, `city?`, `latitude?`, `longitude?`, `osmId?` (unique), `creatorUserId?` (null = visible to everyone, as in `Exercise`), timestamps.
 - `Workout.gymId?` and `User.defaultGymId?`; deleting a gym sets them to null. The migration only adds.
 - `gymName` stays. With `gymId`, the server also stores the gym's name in `gymName`, so older clients keep showing it. When an older client changes `gymName` without sending `gymId`, the link is cleared, so the two never disagree.
-- REST for the PWA: `GET /api/gyms` (global + own), `POST`, `PATCH /:id`, `DELETE /:id` with the exercise rules: own only, global only for an admin. Workout create and update accept `gymId`; `PATCH /api/auth/me` accepts `defaultGymId`. A gym the user cannot see is rejected.
+- REST for the PWA: `GET /api/gyms` (global + own), `POST`, `PATCH /:id`, `DELETE /:id` with the exercise rules: own only, global only for an admin. Workout create and update accept `gymId`; `PATCH /api/auth/me` accepts `defaultGymId`. A gym the user cannot see (deleted, or private to someone else) is never linked: the workout is still saved with its `gymName`, so no training is lost, and setting it as the default gym is refused. `POST` accepts an id made by the client, so a retry never creates a second gym.
 - Sync: its own trigger for `gyms`, `gyms` in the pull, push operations `gym.create|update|delete` and `profile.setDefaultGym`, and `gymId` in the workout operations.
 
 ## Clients

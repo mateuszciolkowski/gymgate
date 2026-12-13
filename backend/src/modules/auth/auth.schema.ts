@@ -51,6 +51,7 @@ export const updateProfileSchema = z.object({
     firstName: name("Imię").optional(),
     lastName: name("Nazwisko").optional(),
     phone: z.string().trim().max(30).nullable().optional(),
+    defaultGymId: z.string().uuid().nullable().optional(),
   }),
 });
 

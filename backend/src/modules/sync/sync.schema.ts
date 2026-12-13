@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MuscleGroup } from "@prisma/client";
+import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
 
 /** Max operations per push request (PLAN 5.3). */
 export const MAX_PUSH_OPS = 100;
@@ -60,6 +61,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     workoutDate: iso,
     workoutName: z.string().nullish(),
     gymName: z.string().nullish(),
+    gymId: id.nullish(),
     workoutPlanId: id.nullish(),
     startedAt: iso,
   }),
@@ -68,6 +70,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     workoutDate: iso.optional(),
     workoutName: z.string().nullable().optional(),
     gymName: z.string().nullable().optional(),
+    gymId: id.nullable().optional(),
     workoutNotes: z.string().nullable().optional(),
     durationSeconds: int4.nonnegative().optional(),
   }),
@@ -126,6 +129,11 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("plan.duplicate", { id, sourceId: id, name: z.string().min(3).max(100) }),
   op("plan.favorite", { id }),
   op("plan.unfavorite", { id }),
+  op("gym.create", { id, ...gymFields, isGlobal: z.boolean().optional() }),
+  op("gym.update", { id, ...gymPatchFields }),
+  op("gym.delete", { id }),
+  // `id` = the account itself, so a rejection can return the current profile.
+  op("profile.setDefaultGym", { id, gymId: id.nullable() }),
 ]);
 
 export type Operation = z.infer<typeof operationSchema>;
