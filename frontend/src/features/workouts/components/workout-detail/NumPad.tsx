@@ -18,7 +18,7 @@ export function NumPad({ height, decimal, onKey, onBackspace }: NumPadProps) {
       tabIndex={-1}
       aria-label={label}
       onClick={onClick}
-      className="rounded-xl border-none cursor-pointer select-none font-barlow font-bold text-[22px] num-tabular active:opacity-60"
+      className="rounded-xl border-none cursor-pointer select-none font-barlow font-bold text-[17px] num-tabular active:opacity-60"
       style={{ background: "var(--gg-surface3)", color: "var(--gg-text)", touchAction: "manipulation" }}
     >
       {text}

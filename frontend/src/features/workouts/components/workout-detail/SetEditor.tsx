@@ -7,7 +7,7 @@ import { loadWeightStep } from "@/utils/progressionStore";
 import { NumPad } from "./NumPad";
 import { StepButtons } from "./StepButtons";
 
-const NUM_PAD_HEIGHT = 248;
+const NUM_PAD_HEIGHT = 224;
 
 type Field = "weight" | "reps";
 
