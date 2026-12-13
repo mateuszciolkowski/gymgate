@@ -3,7 +3,7 @@ import { MUSCLE_GROUPS } from "@/constants"
 import { useAuth } from "@/contexts/AuthContext"
 import { Switch, Button, FormField } from "@/components/ui"
 import { PRIMARY_HINT, resolvePrimary } from "@/utils/primaryMuscles"
-import { PrimaryToggle } from "./PrimaryToggle"
+import { MuscleRoleSwitch } from "./MuscleRoleSwitch"
 
 interface AddExerciseScreenProps {
   isAdmin?: boolean;
@@ -55,8 +55,8 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
 
   const validCount = selectedGroups.filter(g => g.trim() !== '').length
   const primaryNow = resolvePrimary(selectedGroups.filter(g => g.trim() !== ''), primary)
-  const togglePrimary = (g: string) =>
-    setPrimary(primaryNow.includes(g) ? primaryNow.filter(x => x !== g) : [...primaryNow, g])
+  const setRole = (g: string, main: boolean) =>
+    setPrimary(main ? [...primaryNow, g] : primaryNow.filter(x => x !== g))
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -132,7 +132,8 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
         <FormField label="Grupy mięśniowe" className="mb-0">
           <div className="flex flex-col gap-2">
             {selectedGroups.map((group, i) => (
-              <div key={i} className="flex gap-2">
+              <div key={i} className="flex flex-col gap-1.5">
+                <div className="flex gap-2">
                 <select
                   value={group}
                   onChange={(e) => updateMuscleGroup(i, e.target.value)}
@@ -150,9 +151,6 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
                     </option>
                   ))}
                 </select>
-                {group && validCount > 1 && (
-                  <PrimaryToggle on={primaryNow.includes(group)} disabled={isSubmitting} onToggle={() => togglePrimary(group)} />
-                )}
                 {selectedGroups.length > 1 && (
                   <button
                     type="button"
@@ -167,10 +165,20 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
                     </svg>
                   </button>
                 )}
+                </div>
+                {group && (
+                  <MuscleRoleSwitch
+                    label={MUSCLE_GROUPS.find(mg => mg.value === group)?.label ?? group}
+                    primary={primaryNow.includes(group)}
+                    lockMain={primaryNow.length === 1}
+                    disabled={isSubmitting}
+                    onChange={(main) => setRole(group, main)}
+                  />
+                )}
               </div>
             ))}
           </div>
-          {validCount > 1 && <p className="mt-2 text-[12px]" style={{ color: "var(--gg-text-sub)" }}>{PRIMARY_HINT}</p>}
+          {validCount > 0 && <p className="mt-2 text-[12px]" style={{ color: "var(--gg-text-sub)" }}>{PRIMARY_HINT}</p>}
           {selectedGroups.length < MUSCLE_GROUPS.length && (
             <button
               type="button"

@@ -550,3 +550,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] BJ2 Napis na przycisku w kolorze motywu (`onAccent`, ciemny na jasnych akcentach), przyciski bez gradientu; tekst i napisy mają co najmniej 4,5:1 w każdym motywie — test kontrastu w PWA na tym samym CSS
 - [~] BJ3 Czystszy wygląd: bez nadtytułów nad tytułem ekranu, Ustawienia mają tytuł „Ustawienia”, małe etykiety bez wielkich liter, szare plakietki partii, cienkie ramki, „Zsynchronizowano” jako kropka z cichym napisem, bez plakietki „Aktywność”, liczby w kolorze tekstu; liczby zwykłą czcionką z równą szerokością cyfr (pigułka timera w apce zostaje przy Menlo, #265) — Chrome
 - [~] BJ4 W Statystykach „Partie mięśni” to szeroki przycisk na całą szerokość — Chrome
+
+## BK. Główna albo dodatkowa przy każdej partii (13 grudnia)
+
+- [~] BK1 Formularz ćwiczenia: pod każdą wybraną partią przełącznik „Główna | Dodatkowa” (zastępuje „Wiodąca” z AP1); ostatniej głównej nie da się przełączyć na dodatkową; podpowiedź „Główna liczy się jako cała seria, dodatkowa jako pół serii.” — testy w obu klientach, Chrome
