@@ -8,6 +8,7 @@ import * as userRepo from "../user/user.repository.js";
 import * as tokenRepo from "./authToken.repository.js";
 import { signAccessToken } from "./auth.service.js";
 import { ACCESS_TTL_SECONDS } from "./auth.mobile.service.js";
+import { mergeWeeklyGoals } from "../user/weeklyGoals.js";
 import type { ChangePasswordDto, UpdateProfileDto } from "./auth.schema.js";
 
 /**
@@ -154,7 +155,9 @@ export const updateProfile = async (userId: string, data: UpdateProfileDto) =>
       ...(data.firstName !== undefined && { firstName: data.firstName }),
       ...(data.lastName !== undefined && { lastName: data.lastName }),
       ...(data.phone !== undefined && { phone: data.phone || null }),
-      ...(data.weeklyGoals !== undefined && { weeklyGoals: data.weeklyGoals }),
+      ...(data.weeklyGoals !== undefined && {
+        weeklyGoals: mergeWeeklyGoals((await userRepo.findUserById(userId))?.weeklyGoals, data.weeklyGoals),
+      }),
       ...(data.defaultGymId !== undefined && (await defaultGymRelation(userId, data.defaultGymId))),
     }),
   );

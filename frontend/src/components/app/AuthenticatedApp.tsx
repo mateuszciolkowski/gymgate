@@ -62,6 +62,7 @@ export function AuthenticatedApp({
     createExercise,
     updateExercise,
     deleteExercise,
+    resolveExerciseId,
     activeWorkoutId,
     getWorkout,
     completeWorkout,
@@ -294,7 +295,8 @@ export function AuthenticatedApp({
     if (screen === "stats-exercise-detail" && selectedStatsExerciseId) {
       return (
         <StatsExerciseDetailScreen
-          exerciseId={selectedStatsExerciseId}
+          // An exercise created offline keeps its temp id here; after sync the list and workouts use the server id.
+          exerciseId={resolveExerciseId(selectedStatsExerciseId)}
           onBack={() => {
             setSelectedStatsExerciseId(null);
             setScreen(exerciseDetailOrigin);
@@ -427,7 +429,10 @@ export function AuthenticatedApp({
       }
       bottomBar={
         // The open active workout has its own bottom bar with its actions instead of the tabs (#206).
-        screen === "workout-detail" && selectedWorkoutId === activeWorkoutId ? null : (
+        // Compared by the resolved workout: a workout started offline keeps its temp id here after sync swaps in the
+        // server id, and the tabs would then stack on top of the action bar.
+        screen === "workout-detail" && !!activeWorkoutId && !!selectedWorkoutId &&
+        (selectedWorkoutId === activeWorkoutId || getWorkout(selectedWorkoutId)?.id === activeWorkoutId) ? null : (
         <BottomNavigation
           activeTab={activeTab}
           onTabChange={setActiveTab}

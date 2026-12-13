@@ -4,7 +4,7 @@ import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { serverErrorText } from "@/utils/serverMessages";
 import { API_BASE } from "@/config/api";
 import type { Workout } from "@/types";
-import type { Gym } from "@/utils/gyms";
+import { sendQueuedGym, type Gym } from "@/utils/gyms";
 import { WorkoutNotFoundError } from "./types";
 import type { DataStore } from "./useDataStore";
 
@@ -53,6 +53,7 @@ export function useWorkoutActions(store: DataStore) {
         // response was lost (timeout), the replay is deduplicated instead of
         // creating a second workout.
         const tempWorkoutId = `temp_workout_${Date.now()}`;
+        await sendQueuedGym(data.gymId).catch(() => {});
         try {
           const response = await authFetch(`${API_BASE}/api/workouts`, {
             method: "POST",
@@ -149,6 +150,7 @@ export function useWorkoutActions(store: DataStore) {
         if (await mustQueue(realWorkoutId)) {
           throw new TypeError("Workout changes must be synced through the queue");
         }
+        await sendQueuedGym(data.gymId as string | null | undefined).catch(() => {});
 
         const response = await authFetch(
           API_BASE + "/api/workouts/" + realWorkoutId,

@@ -30,6 +30,19 @@ describe("PlansScreen delete with undo (ADR 023)", () => {
     act(() => void vi.advanceTimersByTime(6000));
     expect(data.deletePlan).toHaveBeenCalledExactlyOnceWith("p1");
   });
+
+  it("offline: the plan stays and the user is told at once (the PWA deletes plans online only)", () => {
+    vi.useFakeTimers();
+    data.deletePlan.mockClear();
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Usuń plan" }));
+    expect(screen.getByText("Push dzień")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Cofnij" })).toBeNull();
+    act(() => void vi.advanceTimersByTime(6000));
+    expect(data.deletePlan).not.toHaveBeenCalled();
+    online.mockRestore();
+  });
 });
 
 describe("PlansScreen names (ADR 024)", () => {

@@ -11,6 +11,7 @@ import * as gymService from "../gym/gym.service.js";
 import { findById as findGymHead } from "../gym/gym.repository.js";
 import type { UpdateWorkoutDto } from "../workout/workout.schema.js";
 import * as repo from "./sync.repository.js";
+import { mergeWeeklyGoals } from "../user/weeklyGoals.js";
 import {
   operationSchema,
   type OpOf,
@@ -433,7 +434,7 @@ const profileHandlers = {
   },
   "profile.setWeeklyGoals": async (op: OpOf<"profile.setWeeklyGoals">, c: Ctx): Promise<Outcome> => {
     if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
-    await repo.updateUser(c.userId, { weeklyGoals: op.weeklyGoals });
+    await repo.updateUser(c.userId, { weeklyGoals: mergeWeeklyGoals(await repo.findWeeklyGoals(c.userId), op.weeklyGoals) });
     return "applied";
   },
 };

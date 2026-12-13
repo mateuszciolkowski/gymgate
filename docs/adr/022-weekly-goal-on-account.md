@@ -1,11 +1,13 @@
 ---
 paths: [backend/prisma/schema.prisma, backend/src/modules/auth/auth.schema.ts, backend/src/modules/sync/sync.schema.ts, frontend/src/utils/progressionStore.ts, frontend/src/contexts/AuthContext.tsx, mobile/src/features/settings/progressionStore.ts, mobile/src/features/settings/adoptDeviceGoals.ts, mobile/src/db/repositories/profile.ts]
 owner: @mateuszciolkowski
-status: accepted
+status: superseded
 date: 2026-12-13
 ---
 
 # ADR-022 – The Weekly Goal Lives on the Account
+
+Superseded by [ADR 025](025-weekly-goal-merged-by-week.md).
 
 ## Context
 
@@ -33,6 +35,8 @@ ADR 013 and ADR 021 keep the weekly goal and its history on the device, so the P
 <!-- PL -->
 
 # ADR-022 – Cel tygodniowy jest zapisany na koncie
+
+Zastąpiony przez [ADR 025](025-weekly-goal-merged-by-week.md).
 
 ## Kontekst
 

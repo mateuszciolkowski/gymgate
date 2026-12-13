@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AppState } from "react-native";
 import { completionError } from "@/domain/validation";
 import { planCompletion } from "@/domain/completionPlan";
 
@@ -48,6 +49,15 @@ export function useUndoableSetDelete(commit: (pending: PendingDelete) => void, d
     pendingRef.current = null;
     setPending(null);
   }, []);
+
+  // Going to the background commits at once: timers pause there and a killed app never unmounts, so the delete would
+  // come back (PWA: visibilitychange).
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state !== "active") flush();
+    });
+    return () => sub.remove();
+  }, [flush]);
 
   // Leaving the screen keeps the user's intent: the delete is not lost.
   useEffect(

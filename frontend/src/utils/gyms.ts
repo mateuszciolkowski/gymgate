@@ -48,6 +48,17 @@ export async function addGym(input: { name: string; street?: string; city?: stri
   return gym;
 }
 
+/**
+ * Before a direct REST call that links `gymId` (start or edit a workout, set the default gym): a gym added offline may
+ * still wait in the queue right after the network comes back, and the server would then drop the link. Sending the
+ * queue first keeps it; offline the caller queues anyway, so this does nothing.
+ */
+export async function sendQueuedGym(gymId: string | null | undefined): Promise<void> {
+  if (!gymId || !navigator.onLine) return;
+  const ops = await localStore.getPendingSyncOperations();
+  if (ops.some((op) => op.entity === "gym" && (op.data as { id?: string } | undefined)?.id === gymId)) await syncManager.syncNow();
+}
+
 export function useGyms(): Gym[] {
   const [gyms, setGyms] = useState<Gym[]>([]);
   useEffect(() => {
