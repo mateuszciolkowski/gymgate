@@ -1,5 +1,5 @@
 {
-  "_doc": "Workout day rules shared by both clients. A 'day' is a calendar date YYYY-MM-DD in the given IANA timeZone (the clients pass nothing = device zone). workoutDateIso(day, now): the chosen day at now's local hour and minute, as an ISO instant. movedWorkoutDate(original, day): the original ISO string untouched when the day did not change, else the new day at the original local time of day. localDay(instant): the calendar date of an instant in the zone (default of the date field; NOT the UTC date). nextWorkoutName(current, plan, previous): picking a plan fills an empty name or replaces the previous plan's short name.",
+  "_doc": "Workout day rules shared by both clients. A 'day' is a calendar date YYYY-MM-DD in the given IANA timeZone (the clients pass nothing = device zone). workoutDateIso(day, now): the chosen day at now's local hour and minute, as an ISO instant. movedWorkoutDate(original, day): the original ISO string untouched when the day did not change, else the new day at the original local time of day. localDay(instant): the calendar date of an instant in the zone (default of the date field; NOT the UTC date). nextWorkoutName(current, plan): a typed name wins, else the plan's short name, else its full name (ADR 024).",
   "localDay": [
     { "name": "00:30 Polish summer time is the next calendar day locally, but still yesterday in UTC", "timeZone": "Europe/Warsaw", "instant": "2026-07-14T22:30:00Z", "expected": "2026-07-15" },
     { "name": "00:30 Polish winter time", "timeZone": "Europe/Warsaw", "instant": "2026-12-09T23:30:00Z", "expected": "2026-12-10" },
@@ -20,11 +20,11 @@
     { "name": "a new day after midnight local time keeps 00:40", "timeZone": "Europe/Warsaw", "original": "2026-07-14T22:40:00.000Z", "day": "2026-07-01", "expected": "2026-06-30T22:40:00.000Z" }
   ],
   "nextWorkoutName": [
-    { "name": "empty name takes the short name", "current": "", "plan": { "shortName": "Push" }, "previous": null, "expected": "Push" },
-    { "name": "blank name takes the short name", "current": "   ", "plan": { "shortName": "Push" }, "previous": null, "expected": "Push" },
-    { "name": "typed name is kept", "current": "Moje", "plan": { "shortName": "Push" }, "previous": null, "expected": "Moje" },
-    { "name": "previous plan's short name is replaced", "current": "Pull", "plan": { "shortName": "Push" }, "previous": { "shortName": "Pull" }, "expected": "Push" },
-    { "name": "plan without a short name changes nothing", "current": "Moje", "plan": { "shortName": null }, "previous": null, "expected": "Moje" },
-    { "name": "no plan changes nothing", "current": "Moje", "plan": null, "previous": { "shortName": "Pull" }, "expected": "Moje" }
+    { "name": "empty name takes the short name", "current": "", "plan": { "name": "Push dzień", "shortName": "Push" }, "expected": "Push" },
+    { "name": "blank name takes the short name", "current": "   ", "plan": { "name": "Push dzień", "shortName": "Push" }, "expected": "Push" },
+    { "name": "typed name is kept, trimmed", "current": " Moje ", "plan": { "name": "Push dzień", "shortName": "Push" }, "expected": "Moje" },
+    { "name": "no short name: the full name", "current": "", "plan": { "name": "Push dzień", "shortName": null }, "expected": "Push dzień" },
+    { "name": "blank short name: the full name", "current": "", "plan": { "name": "Push dzień", "shortName": " " }, "expected": "Push dzień" },
+    { "name": "no plan and no name", "current": "", "plan": null, "expected": "" }
   ]
 }

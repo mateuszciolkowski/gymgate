@@ -18,6 +18,7 @@ import { EmptyState, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { useTrainings } from "./queries";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { HIT_SLOP } from "@/ui/touch";
+import { planLabel } from "@/domain/workoutDates";
 
 const setsOf = (w: Workout) => w.items.reduce((sum, i) => sum + i.sets.length, 0);
 
@@ -153,7 +154,7 @@ export function TrainingsScreen() {
   // Built-in plan from the empty list (#209), as from a plan card: the plan's short name, date now, no gym.
   const startPlan = (p: WorkoutPlan) => {
     try {
-      open(act((ctx) => createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: p.shortName || undefined, workoutPlanId: p.id })).id);
+      open(act((ctx) => createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: planLabel(p), workoutPlanId: p.id })).id);
     } catch {
       showToast("Błąd tworzenia treningu");
     }

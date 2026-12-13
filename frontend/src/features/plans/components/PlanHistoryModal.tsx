@@ -29,7 +29,7 @@ function describeChange(c: PlanChange): string {
     case "name":
       return `Nazwa: „${c.from}” → „${c.to}”`;
     case "shortName":
-      return `Nazwa skrócona: ${c.from ? `„${c.from}”` : "brak"} → ${c.to ? `„${c.to}”` : "brak"}`;
+      return `Skrót: ${c.from ? `„${c.from}”` : "brak"} → ${c.to ? `„${c.to}”` : "brak"}`;
     case "public":
       return c.to ? "Plan stał się publiczny" : "Plan stał się prywatny";
   }

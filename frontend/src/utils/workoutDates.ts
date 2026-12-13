@@ -64,12 +64,9 @@ export function movedWorkoutDate(originalIso: string, day: Date, timeZone?: stri
   return instantOf({ ...next, h: original.h, min: original.min }, timeZone).toISOString();
 }
 
-/** Plan picked -> short name fills an empty name, or replaces the previous plan's short name. */
-export function nextWorkoutName(
-  current: string,
-  plan: { shortName?: string | null } | null | undefined,
-  previous: { shortName?: string | null } | null | undefined,
-): string {
-  if (!plan?.shortName) return current;
-  return !current.trim() || (previous?.shortName && current === previous.shortName) ? plan.shortName : current;
-}
+/** What a plan is called while training: its short name, or the full one when there is none (ADR 024). */
+export const planLabel = (plan: { name: string; shortName?: string | null }): string => plan.shortName?.trim() || plan.name;
+
+/** Name of a workout started from a plan (or empty): a typed name wins, else the plan's label. */
+export const nextWorkoutName = (current: string, plan: { name: string; shortName?: string | null } | null | undefined): string =>
+  current.trim() || (plan ? planLabel(plan) : "");

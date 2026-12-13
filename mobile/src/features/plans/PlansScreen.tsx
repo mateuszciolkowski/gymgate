@@ -31,6 +31,7 @@ import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { clearDraft } from "./draftStore";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
+import { planLabel } from "@/domain/workoutDates";
 
 const TABS: { id: PlanListTab; label: string }[] = [
   { id: "favorites", label: "Ulubione" },
@@ -83,12 +84,13 @@ const PlanCard = memo(function PlanCard({
       >
         <View style={styles.cardTop}>
           <View style={styles.flex}>
-            <Text numberOfLines={1} style={[styles.name, { color: c.text }]}>
+            <Text numberOfLines={2} style={[styles.name, { color: c.text }]}>
               {plan.name}
             </Text>
             <Text style={[styles.meta, { color: c.textMuted }]}>
               {exerciseCountLabel(plan.items.length)}
               {plan.isPublic ? <Text style={{ color: c.a1 }}>{"  "}• Publiczny</Text> : null}
+              {plan.shortName && plan.shortName !== plan.name ? `  • Skrót: ${plan.shortName}` : null}
             </Text>
           </View>
           <View style={{ transform: [{ rotate: expanded ? "180deg" : "0deg" }], marginTop: 3 }}>
@@ -218,7 +220,7 @@ export function PlansScreen() {
         const w = act((ctx) =>
           createWorkout(ctx, {
             workoutDate: new Date().toISOString(),
-            workoutName: p.shortName || undefined,
+            workoutName: planLabel(p),
             workoutPlanId: p.id,
           }),
         );

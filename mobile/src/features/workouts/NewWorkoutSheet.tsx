@@ -12,7 +12,7 @@ import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { Icon, showToast, TextField } from "@/ui";
 import type { WorkoutPlan } from "@/domain/types";
 import { HIT_SLOP } from "@/ui/touch";
-import { nextWorkoutName, workoutDateIso } from "./newWorkout";
+import { nextWorkoutName, planLabel, workoutDateIso } from "./newWorkout";
 import { usePlansForNewWorkout } from "./queries";
 
 const longDate = (d: Date) => d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
@@ -54,7 +54,7 @@ export function NewWorkoutSheet() {
       const w = act((ctx) =>
         createWorkout(ctx, {
           workoutDate: workoutDateIso(day),
-          workoutName: nextWorkoutName(name, plan, undefined).trim() || undefined,
+          workoutName: nextWorkoutName(name, plan) || undefined,
           gymName: gym.gymName || undefined,
           gymId: gym.gymId,
           workoutPlanId: plan?.id,
@@ -120,7 +120,7 @@ export function NewWorkoutSheet() {
             <View style={styles.rows}>
               <StartRow testID="workout-submit" label="Pusty trening" disabled={busy} onPress={() => start()} />
               {plans.map((p) => (
-                <StartRow key={p.id} testID={`plan-option-${p.id}`} label={p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
+                <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
               ))}
             </View>
           </ScrollView>
@@ -133,13 +133,14 @@ export function NewWorkoutSheet() {
 interface StartRowProps {
   testID: string;
   label: string;
+  subLabel?: string;
   detail?: string;
   favorite?: boolean;
   disabled: boolean;
   onPress: () => void;
 }
 
-function StartRow({ testID, label, detail, favorite, disabled, onPress }: StartRowProps) {
+function StartRow({ testID, label, subLabel, detail, favorite, disabled, onPress }: StartRowProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   return (
@@ -151,7 +152,10 @@ function StartRow({ testID, label, detail, favorite, disabled, onPress }: StartR
       style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.surface3 : c.surface2, borderColor: c.border, opacity: disabled ? 0.5 : 1 }]}
     >
       {favorite ? <Text accessibilityLabel="Ulubiony" style={{ color: c.a1 }}>★</Text> : null}
-      <Text style={[styles.rowLabel, { color: c.text }]}>{label}</Text>
+      <View style={styles.flex}>
+        <Text style={[styles.rowLabel, { color: c.text }]}>{label}</Text>
+        {subLabel ? <Text style={[styles.rowDetail, { color: c.textMuted }]}>{subLabel}</Text> : null}
+      </View>
       {detail ? <Text style={[styles.rowDetail, { color: c.textMuted }]}>{detail}</Text> : null}
       <View style={styles.rowArrow}>
         <Icon name="chevronDown" size={14} strokeWidth={2.5} color={c.a2} />
@@ -192,7 +196,8 @@ const styles = StyleSheet.create({
   optionsText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
   rows: { gap: 8 },
   row: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
-  rowLabel: { flex: 1, fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },
+  flex: { flex: 1 },
+  rowLabel: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },
   rowDetail: { fontFamily: fonts.dmSans[400], fontSize: 12 },
   rowArrow: { transform: [{ rotate: "-90deg" }] },
 });

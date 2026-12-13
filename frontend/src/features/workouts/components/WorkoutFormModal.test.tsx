@@ -60,7 +60,7 @@ describe("WorkoutFormModal", () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<WorkoutFormModal onClose={vi.fn()} onSubmit={onSubmit} />);
     const rows = screen.getAllByRole("button").map((b) => b.textContent);
-    expect(rows.slice(-3)).toEqual(["Pusty trening", "★Push dzień0 ćw.", "Full Body0 ćw."]);
+    expect(rows.slice(-3)).toEqual(["Pusty trening", "★PushPush dzień0 ćw.", "FBWFull Body0 ćw."]);
     expect(screen.queryByPlaceholderText("np. Klatka + Triceps")).toBeNull();
     fireEvent.click(screen.getByText("Push dzień"));
     fireEvent.click(screen.getByText("Full Body"));

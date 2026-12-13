@@ -122,27 +122,27 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           </View>
         ) : null}
 
-        <FormField label="Nazwa planu">
+        <FormField label="Nazwa planu" hint="Po niej rozpoznasz plan na liście planów">
           <TextField
             testID="plan-name"
             value={draft.name}
             onChangeText={(name) => set({ name })}
-            placeholder="np. FBW Klatka Piersiowa"
+            placeholder="np. Push – klatka, barki i triceps"
             maxLength={100}
             editable={!busy}
             style={styles.field}
           />
         </FormField>
         <FormField
-          label="Nazwa skrócona"
+          label="Skrót"
           optional
-          hint="Wpisywana automatycznie jako nazwa treningu przy wyborze planu"
+          hint="Tak nazwie się trening z tego planu. Bez skrótu: pełna nazwa"
         >
           <TextField
             testID="plan-short-name"
             value={draft.shortName}
             onChangeText={(shortName) => set({ shortName })}
-            placeholder="np. FBW Trening A"
+            placeholder="np. Push"
             maxLength={50}
             editable={!busy}
             style={styles.field}
