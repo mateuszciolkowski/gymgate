@@ -225,7 +225,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Wyciskanie na ławce\",\n  \"muscleGroups\": [\"CHEST\", \"TRICEPS\"],\n  \"description\": \"Klasyczne wyciskanie sztangi na ławce poziomej\"\n}"
+              "raw": "{\n  \"name\": \"Wyciskanie na ławce\",\n  \"muscleGroups\": [\"CHEST\", \"TRICEPS\"],\n  \"primaryMuscleGroups\": [\"CHEST\"],\n  \"description\": \"Klasyczne wyciskanie sztangi na ławce poziomej\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/api/exercises", "host": ["{{baseUrl}}"], "path": ["api", "exercises"] }
           }

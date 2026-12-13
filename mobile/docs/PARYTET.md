@@ -443,3 +443,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AO. Start z gotowego planu (#209)
 
 - [~] AO1 Pusta lista treningów: „Zacznij z gotowego planu” (Mężczyzna/Kobieta → „Rozpocznij” wbudowany FBW Trening A) i „Pusty trening” — fixture `starterPlans.json`, testy `StarterPlanCard` w obu klientach, Maestro `register.yaml`; na urządzeniu niesprawdzone
+
+## AP. Partie wiodące ćwiczenia (#150, ADR 017)
+
+- [~] AP1 Formularz ćwiczenia: przy każdej z kilku wybranych partii przełącznik „Wiodąca” (domyślnie pierwsza; można zaznaczyć kilka); zapis lokalny + `exercise.create|update` z `primaryMuscleGroups`; stare ćwiczenia czytane przez `primaryMuscles()` — fixture `primaryMuscles.json`, test formularza w obu klientach, test repozytorium (app), itest push (backend); na urządzeniu niesprawdzone

@@ -7,6 +7,7 @@ Purpose: One row is one exercise: a global one from the built-in catalogue, or o
 - `id` — primary key (UUID).
 - `name` — display name, in Polish.
 - `muscleGroups` — array of `MuscleGroup` values: the muscles the exercise trains.
+- `primaryMuscleGroups` — subset of `muscleGroups` the exercise mainly trains (default empty array); the rest are secondary. The service keeps it non-empty; the migration set the first group for existing rows (ADR 017).
 - `description` — optional free text.
 - `creatorUserId` — owner (`users.id`); NULL or the legacy id `"1"` means a global exercise, visible to everyone.
 - `createdAt` — when the row was created.
@@ -32,6 +33,7 @@ Cel: Jeden wiersz to jedno ćwiczenie: globalne z wbudowanego katalogu albo utwo
 - `id` — klucz główny (UUID).
 - `name` — nazwa wyświetlana, po polsku.
 - `muscleGroups` — tablica wartości `MuscleGroup`: mięśnie, które ćwiczenie angażuje.
+- `primaryMuscleGroups` — podzbiór `muscleGroups`, który ćwiczenie głównie trenuje (domyślnie pusta tablica); reszta to partie poboczne. Serwis pilnuje, żeby nie była pusta; migracja wpisała pierwszą partię istniejącym wierszom (ADR 017).
 - `description` — opcjonalny dowolny opis.
 - `creatorUserId` — właściciel (`users.id`); NULL albo historyczne id `"1"` oznacza ćwiczenie globalne, widoczne dla wszystkich.
 - `createdAt` — kiedy wiersz został utworzony.

@@ -216,6 +216,21 @@ describe("POST /api/sync/push", () => {
       expect((await get(user, "/api/exercises")).body.data.find((e: { id: string }) => e.id === id)).toBeUndefined();
     });
 
+    it("partie wiodące (ADR 017): domyślnie pierwsza, kilka wybranych, po zmianie listy zostają te, które na niej są", async () => {
+      const a = uuid();
+      const b = uuid();
+      await pushOk(user, [
+        op("exercise.create", { id: a, name: "Stary klient", muscleGroups: ["CHEST", "TRICEPS"] }),
+        op("exercise.create", { id: b, name: "Martwy", muscleGroups: ["BACK", "GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["BACK", "GLUTES"] }),
+      ]);
+      const find = async (id: string) => (await get(user, "/api/exercises")).body.data.find((e: { id: string }) => e.id === id);
+      expect((await find(a)).primaryMuscleGroups).toEqual(["CHEST"]);
+      expect((await find(b)).primaryMuscleGroups).toEqual(["BACK", "GLUTES"]);
+
+      await pushOk(user, [op("exercise.update", { id: b, muscleGroups: ["GLUTES", "HAMSTRINGS"] }, iso(1000))]);
+      expect((await find(b)).primaryMuscleGroups).toEqual(["GLUTES"]);
+    });
+
     it("usunięcie ćwiczenia kasuje kaskadowo historię treningów (jak stary endpoint)", async () => {
       const exId = uuid();
       const { id: workoutId, create } = workoutOps();

@@ -69,6 +69,10 @@ components:
         muscleGroups:
           type: array
           items: { $ref: "#/components/schemas/MuscleGroup" }
+        primaryMuscleGroups:
+          type: array
+          description: Subset of muscleGroups the exercise mainly trains; the rest are secondary (ADR 017).
+          items: { $ref: "#/components/schemas/MuscleGroup" }
         description: { type: string, nullable: true }
         creatorUserId: { type: string, format: uuid, nullable: true }
         createdAt: { type: string, format: date-time }
@@ -659,6 +663,10 @@ paths:
                   type: array
                   items: { $ref: "#/components/schemas/MuscleGroup" }
                   minItems: 1
+                primaryMuscleGroups:
+                  type: array
+                  description: Subset of muscleGroups; missing or outside the list falls back to the first group (ADR 017).
+                  items: { $ref: "#/components/schemas/MuscleGroup" }
                 description: { type: string }
       responses:
         "201":
@@ -703,6 +711,10 @@ paths:
                 name: { type: string }
                 muscleGroups:
                   type: array
+                  items: { $ref: "#/components/schemas/MuscleGroup" }
+                primaryMuscleGroups:
+                  type: array
+                  description: Subset of muscleGroups; when muscleGroups changes without it, the primary groups still listed are kept, else the first group (ADR 017).
                   items: { $ref: "#/components/schemas/MuscleGroup" }
                 description: { type: string }
       responses:

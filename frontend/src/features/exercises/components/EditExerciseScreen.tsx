@@ -2,11 +2,13 @@ import { memo, useState } from 'react'
 import type { Exercise } from "@/types"
 import { MUSCLE_GROUPS } from "@/constants"
 import { Button, FormField } from "@/components/ui"
+import { PRIMARY_HINT, primaryMuscles, resolvePrimary } from "@/utils/primaryMuscles"
+import { PrimaryToggle } from "./PrimaryToggle"
 
 interface EditExerciseScreenProps {
   exercise: Exercise
   onBack: () => void
-  onUpdate: (id: string, data: { name?: string; muscleGroups?: string[]; description?: string }) => Promise<void>
+  onUpdate: (id: string, data: { name?: string; muscleGroups?: string[]; primaryMuscleGroups?: string[]; description?: string }) => Promise<void>
 }
 
 const fieldStyle: React.CSSProperties = {
@@ -29,6 +31,7 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
 }: EditExerciseScreenProps) {
   const [name, setName] = useState(exercise.name)
   const [selectedGroups, setSelectedGroups] = useState<string[]>(exercise.muscleGroups)
+  const [primary, setPrimary] = useState<string[]>(() => primaryMuscles(exercise))
   const [description, setDescription] = useState(exercise.description || '')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -40,6 +43,11 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
     g[i] = v
     setSelectedGroups(g)
   }
+
+  const validCount = selectedGroups.filter(g => g.trim() !== '').length
+  const primaryNow = resolvePrimary(selectedGroups.filter(g => g.trim() !== ''), primary)
+  const togglePrimary = (g: string) =>
+    setPrimary(primaryNow.includes(g) ? primaryNow.filter(x => x !== g) : [...primaryNow, g])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -54,6 +62,7 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
       await onUpdate(exercise.id, {
         name: name.trim(),
         muscleGroups: validGroups,
+        primaryMuscleGroups: resolvePrimary(validGroups, primary),
         // "" clears the description on the server (as the app does, D-23)
         description: description.trim()
       })
@@ -124,6 +133,9 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
                     </option>
                   ))}
                 </select>
+                {group && validCount > 1 && (
+                  <PrimaryToggle on={primaryNow.includes(group)} disabled={isSubmitting} onToggle={() => togglePrimary(group)} />
+                )}
                 {selectedGroups.length > 1 && (
                   <button
                     type="button"
@@ -141,6 +153,7 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
               </div>
             ))}
           </div>
+          {validCount > 1 && <p className="mt-2 text-[12px]" style={{ color: "var(--gg-text-sub)" }}>{PRIMARY_HINT}</p>}
           {selectedGroups.length < MUSCLE_GROUPS.length && (
             <button
               type="button"

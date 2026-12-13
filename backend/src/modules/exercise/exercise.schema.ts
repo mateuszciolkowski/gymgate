@@ -13,6 +13,8 @@ export const createExerciseSchema = z.object({
   body: z.object({
     name: z.string().min(1, 'Nazwa jest wymagana').max(200),
     muscleGroups: z.array(muscleGroupSchema).min(1, 'Wybierz co najmniej jedną partię mięśni'),
+    // Subset of muscleGroups (ADR 017); missing = the first group.
+    primaryMuscleGroups: z.array(muscleGroupSchema).optional(),
     description: z.string().optional(),
     photos: z.array(exercisePhotoSchema).optional(),
     isGlobal: z.boolean().optional(),
@@ -26,6 +28,7 @@ export const updateExerciseSchema = z.object({
   body: z.object({
     name: z.string().min(1).max(200).optional(),
     muscleGroups: z.array(muscleGroupSchema).min(1).optional(),
+    primaryMuscleGroups: z.array(muscleGroupSchema).optional(),
     description: z.string().optional(),
   }),
 });

@@ -43,9 +43,11 @@ exercises, which only their author sees.
 2. **Picking.** If the exercise is there, the user picks it into a workout or a plan (those are
    the workout and plan processes).
 3. **Adding.** If it is missing, the user adds their own: a name and at least one muscle group,
-   a description if they want. Only an administrator can add a global exercise.
-4. **Editing.** The author can change the name, the muscle groups and the description of their
-   own exercise. A global exercise is only browsed; an administrator changes it.
+   marking which of them are primary (the first one unless they choose; the rest count as
+   secondary, ADR 017), a description if they want. Only an administrator can add a global
+   exercise.
+4. **Editing.** The author can change the name, the muscle groups (and which are primary) and
+   the description of their own exercise. A global exercise is only browsed; an administrator changes it.
 5. **Deleting.** The author can delete their own exercise after a confirmation. It disappears
    with everything that uses it: its entries in workouts (with their sets), in plans, its
    statistics and its pending note. The app's confirmation says how many workouts and plans
@@ -198,8 +200,10 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
 2. **Wybór.** Jeśli ćwiczenie jest, użytkownik wybiera je do treningu albo planu (to procesy
    treningu i planów).
 3. **Dodanie.** Jeśli go brakuje, użytkownik dodaje własne: nazwę i co najmniej jedną partię
-   mięśni, opis jeśli chce. Ćwiczenie globalne może dodać tylko administrator.
-4. **Poprawka.** Autor może zmienić nazwę, partie mięśni i opis swojego ćwiczenia. Ćwiczenie
+   mięśni, zaznaczając, które są wiodące (pierwsza, jeśli nie wybierze; reszta liczy się jako
+   poboczne, ADR 017), opis jeśli chce. Ćwiczenie globalne może dodać tylko administrator.
+4. **Poprawka.** Autor może zmienić nazwę, partie mięśni (i które są wiodące) oraz opis swojego
+   ćwiczenia. Ćwiczenie
    globalne tylko się przegląda; zmienia je administrator.
 5. **Usunięcie.** Autor może usunąć swoje ćwiczenie po potwierdzeniu. Znika razem ze
    wszystkim, co go używa: z pozycjami w treningach (z ich seriami), w planach, ze

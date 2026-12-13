@@ -56,12 +56,13 @@ export class ExerciseRepository {
   }
 
   async create(data: CreateExerciseDto & { userId?: string; isGlobal?: boolean }, stamp?: WriteStamp) {
-    const { photos, description, userId, isGlobal, name, muscleGroups } = data;
+    const { photos, description, userId, isGlobal, name, muscleGroups, primaryMuscleGroups } = data;
 
     // Explicit fields only: nothing else from the request may reach Prisma (nested writes).
     const createInput: any = {
       name,
       muscleGroups,
+      primaryMuscleGroups: primaryMuscleGroups ?? muscleGroups.slice(0, 1),
       description: description ?? null,
       creatorUserId: isGlobal ? null : (userId || "1"),
       ...(stamp?.id !== undefined && { id: stamp.id }),
@@ -93,6 +94,10 @@ export class ExerciseRepository {
 
     if (data.muscleGroups !== undefined) {
       updateData.muscleGroups = data.muscleGroups;
+    }
+
+    if (data.primaryMuscleGroups !== undefined) {
+      updateData.primaryMuscleGroups = data.primaryMuscleGroups;
     }
 
     if (data.description !== undefined) {

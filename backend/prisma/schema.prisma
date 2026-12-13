@@ -52,6 +52,8 @@ model Exercise {
   id              String        @id @default(uuid())
   name            String
   muscleGroups    MuscleGroup[]
+  /// Subset of muscleGroups the exercise mainly trains; the rest are secondary (ADR 017).
+  primaryMuscleGroups MuscleGroup[] @default([])
   description     String?
   creatorUserId   String?
   createdAt       DateTime      @default(now())

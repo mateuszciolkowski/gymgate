@@ -279,6 +279,7 @@ const exerciseHandlers = {
       {
         name: op.name,
         muscleGroups: op.muscleGroups,
+        ...(op.primaryMuscleGroups !== undefined && { primaryMuscleGroups: op.primaryMuscleGroups }),
         ...(op.description != null && { description: op.description }),
         ...(op.isGlobal !== undefined && { isGlobal: op.isGlobal }),
         userId: c.userId,
@@ -300,6 +301,7 @@ const exerciseHandlers = {
       {
         ...(op.name !== undefined && { name: op.name }),
         ...(op.muscleGroups !== undefined && { muscleGroups: op.muscleGroups }),
+        ...(op.primaryMuscleGroups !== undefined && { primaryMuscleGroups: op.primaryMuscleGroups }),
         ...(op.description !== undefined && { description: op.description }),
       } as never,
       c.userId,

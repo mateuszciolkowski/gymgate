@@ -45,5 +45,12 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1796907804678,
     "hash": "0002_round_the_order"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `exercises` ADD `primary_muscle_groups` text DEFAULT '[]' NOT NULL;"
+    ],
+    "folderMillis": 1797119634569,
+    "hash": "0003_overconfident_hawkeye"
   }
 ];

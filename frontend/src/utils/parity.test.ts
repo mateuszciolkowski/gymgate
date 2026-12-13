@@ -22,6 +22,7 @@ import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { starterPlan } from "./starterPlans";
+import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { parseWeeklyGoal, streakHint, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, stepSetValue } from "./setStep";
 import { syncStatus } from "./syncStatus";
@@ -105,6 +106,12 @@ describe("shared parity fixtures", () => {
 
   it("summaryCheer", () => {
     for (const c of fixture("summaryCheer").cases) expect([c.name, summaryCheer(c.totals)]).toEqual([c.name, c.expected]);
+  });
+
+  it("primaryMuscles", () => {
+    const f = fixture("primaryMuscles");
+    for (const c of f.primaryMuscles) expect([c.name, primaryMuscles(c.exercise)]).toEqual([c.name, c.expected]);
+    for (const c of f.resolvePrimary) expect([c.name, resolvePrimary(c.groups, c.requested, c.current)]).toEqual([c.name, c.expected]);
   });
 
   it("starterPlans", () => {

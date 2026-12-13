@@ -7,6 +7,7 @@ Purpose: One row is one exercise the user can see: global or their own; the loca
 - `id` — primary key; the same id as on the server.
 - `name` — display name.
 - `muscle_groups` — JSON array of muscle group names.
+- `primary_muscle_groups` — JSON array, the primary groups among `muscle_groups` (ADR 017); `[]` until the server sends it, then read through `primaryMuscles()`.
 - `description` — optional free text.
 - `creator_user_id` — owner; NULL for a global exercise.
 - `photos` — JSON array `[{ id, photoStage, photoUrl }]`; default `[]`.
@@ -31,6 +32,7 @@ Cel: Jeden wiersz to jedno ćwiczenie widoczne dla użytkownika: globalne albo w
 - `id` — klucz główny; to samo id co na serwerze.
 - `name` — nazwa wyświetlana.
 - `muscle_groups` — tablica JSON z nazwami grup mięśni.
+- `primary_muscle_groups` — tablica JSON, partie wiodące spośród `muscle_groups` (ADR 017); `[]`, dopóki serwer jej nie przyśle, czytana przez `primaryMuscles()`.
 - `description` — opcjonalny dowolny opis.
 - `creator_user_id` — właściciel; NULL dla ćwiczenia globalnego.
 - `photos` — tablica JSON `[{ id, photoStage, photoUrl }]`; domyślnie `[]`.
