@@ -2,6 +2,7 @@ import { showToast } from "@/utils/toast";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useData, useWorkoutData, WorkoutNotFoundError } from "@/contexts/data";
 import { computePreviousSets } from "@/utils/previousSets";
+import { exerciseHistory } from "@/utils/progression";
 import { ExerciseSelectionModal } from "@/features/exercises";
 import { WorkoutTopBar } from "./WorkoutTopBar";
 import { WorkoutTimerCard } from "./WorkoutTimerCard";
@@ -129,6 +130,11 @@ export function WorkoutDetailScreen({
   const { latestSetsByExerciseId, previousSetsByExerciseId } = useMemo(
     () => computePreviousSets(workouts, workoutId),
     [workouts, workoutId],
+  );
+  const draftDate = workout?.status === "DRAFT" ? workout.workoutDate : null;
+  const historyByExerciseId = useMemo(
+    () => (draftDate ? exerciseHistory(workouts, { id: workoutId, workoutDate: draftDate }) : null),
+    [workouts, workoutId, draftDate],
   );
 
   const orderedWorkoutItems = useMemo(
@@ -301,6 +307,7 @@ export function WorkoutDetailScreen({
           allStats={allStats}
           latestSetsByExerciseId={latestSetsByExerciseId}
           previousSetsByExerciseId={previousSetsByExerciseId}
+          historyByExerciseId={historyByExerciseId}
           onToggleExpand={handleToggleExpand}
           onUpdateSet={handleUpdateSet}
           onDeleteSet={handleDeleteSet}

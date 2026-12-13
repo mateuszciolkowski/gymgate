@@ -98,7 +98,8 @@ describe("WorkoutItemCard draft prefill", () => {
 describe("WorkoutItemCard progression suggestion (#125)", () => {
   afterEach(() => localStorage.clear());
 
-  const renderCard = (previousSets: Array<{ setNumber: number; weight: string; repetitions: number }>) =>
+  type Sets = Array<{ setNumber: number; weight: string; repetitions: number }>;
+  const renderCard = (previousSets: Sets, sessions: Sets[] = previousSets.length > 0 ? [previousSets, previousSets] : []) =>
     render(
       <WorkoutItemCard
         item={makeItem({ sets: [] })}
@@ -106,6 +107,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
         isCompleted={false}
         isExpanded={true}
         previousSets={previousSets}
+        history={sessions.length > 0 ? { sessions, weeklySets: 12, daysSinceLast: 7 } : undefined}
         onToggleExpand={noop}
         onUpdateSet={noop}
         onDeleteSet={noop}
@@ -122,12 +124,23 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     renderCard(twelves);
     expect(screen.getByRole("button", { name: /Jak ostatnio.*60 kg × 12/ })).toBeTruthy();
     expect(screen.queryByText("Sugerowane")).toBeNull();
+    expect(screen.queryByText("Dołóż ciężar")).toBeNull();
+  });
+
+  it("switched on, stays silent when the level should be kept (ADR 020)", () => {
+    enable();
+    renderCard(twelves, [twelves]);
+    expect(screen.queryByText(/^Dołóż/)).toBeNull();
+    expect(screen.queryByText("Sugerowane")).toBeNull();
+    expect(screen.queryByText("Jak ostatnio")).toBeNull();
   });
 
   it("offers 'Jak ostatnio' and 'Sugerowane' once switched on; picking the suggestion fills the draft", () => {
     enable();
     renderCard([{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }]);
     expect(screen.getByRole("button", { name: /Jak ostatnio.*60 kg × 12/ })).toBeTruthy();
+    expect(screen.getByText("Dołóż ciężar")).toBeTruthy();
+    expect(screen.getByText(/Zrób 2 × 62,5 kg × 8 powt\./)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Sugerowane.*62,5 kg × 8/ }));
     expect(screen.getByDisplayValue("62.5")).toBeTruthy();
     expect(screen.getByDisplayValue("8")).toBeTruthy();
@@ -135,7 +148,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.getByDisplayValue("60")).toBeTruthy();
   });
 
-  it("follows the rep range from the settings and hides when there is nothing new", () => {
+  it("follows the rep range from the settings", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, repMin: 10, repMax: 15, countedSets: "heaviest" }));
     renderCard([{ setNumber: 1, weight: "60", repetitions: 12 }]);
     expect(screen.getByRole("button", { name: /Sugerowane.*60 kg × 13/ })).toBeTruthy();

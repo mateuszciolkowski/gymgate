@@ -42,7 +42,7 @@ export function TrainingSettingsScreen() {
           checked={progression.enabled}
           onChange={setSuggestionsEnabled}
           label="Sugestie progresu"
-          description="Podpowiedź „Sugerowane” przy dodawaniu serii"
+          description="Podpowiedź tylko wtedy, gdy warto dołożyć"
           icon={<Icon name="stats" color={progression.enabled ? c.a1 : c.textMuted} />}
         />
         {progression.enabled ? (

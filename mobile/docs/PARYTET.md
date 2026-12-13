@@ -468,3 +468,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] AT1 „Mapa” i „W pobliżu” otwierają osobne okno „Mapa siłowni”; wybór znacznika zamyka je; puste pole pokazuje „Wybierz siłownię”, a „✕ Bez siłowni” to przycisk widoczny tylko przy wybranej siłowni — testy w obu klientach, Chrome i symulator iOS
 - [~] AT2 Przyciski bez kolorowej poświaty (token `--gg-glow` usunięty) — Chrome i symulator iOS
 - [~] AT3 Kafelek „Seria” otwiera listę tygodni z liczbą treningów i celem, do 52 tygodni wstecz — fixture `weeklyStreak.json` (`history`), testy w obu klientach, Chrome i symulator iOS
+
+## AU. Asystent progresu tylko wtedy, gdy warto dołożyć (ADR 020)
+
+- [~] AU1 Przy włączonych sugestiach ramka „Dołóż ciężar / 1 serię / 1 powtórzenie” i przyciski „Jak ostatnio” / „Sugerowane” są widoczne tylko przy zaleceniu; bez niego nic się nie pokazuje (zmienia R1 i R2) — testy karty ćwiczenia w obu klientach
+- [x] AU2 Ta sama reguła w obu klientach: ciężar, seria, powtórzenie albo cisza — fixture `progression.json` (`advice`, `suggestedSet`, `history`) w obu runnerach

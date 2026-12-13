@@ -1,8 +1,8 @@
 import { memo, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { draftDefaults, type DraftValues } from "@/domain/draftSet";
-import { suggestNextSet } from "@/domain/progression";
-import { loadProgressionSettings } from "@/features/settings/progressionStore";
+import { adviceText, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/domain/progression";
+import { loadProgressionSettings, loadWeightStep } from "@/features/settings/progressionStore";
 import { SuggestionChips } from "./SuggestionChips";
 import { setsWord } from "@/domain/formatters";
 import { MUSCLE_GROUPS } from "@/domain/muscleGroups";
@@ -28,6 +28,8 @@ export interface ItemCardProps {
   stats?: ExerciseStatsResult;
   lastSetsSummary?: string;
   previousSets?: PreviousSetData[];
+  /** Earlier sessions for the progression assistant; only while the workout is in progress. */
+  history?: ExerciseHistory;
   onToggle: (itemId: string) => void;
   onAddSet: (itemId: string, data: { weight: number; repetitions: number }) => void;
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
@@ -134,6 +136,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   stats,
   lastSetsSummary,
   previousSets,
+  history,
   onToggle,
   onAddSet,
   onUpdateSet,
@@ -150,8 +153,10 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const [notesValue, setNotesValue] = useState(item.notes ?? "");
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
   const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats });
-  const progression = draft ? loadProgressionSettings() : null;
-  const suggestion = draft && progression ? suggestNextSet(previousSets ?? [], nextSetNumber, progression) : null;
+  const progression = isExpanded && canEdit ? loadProgressionSettings() : null;
+  const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
+  const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
+  const suggestion = draft && progression && advice && history ? suggestedSet(advice, history.sessions[0]!, nextSetNumber, progression) : null;
 
   // A freshly added exercise opens its pre-filled draft; collapsing discards it, re-expanding does not bring it back (PWA 1.7).
   if (isExpanded !== wasExpanded) {
@@ -262,6 +267,13 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
             </View>
           ) : null}
 
+          {adviceCopy ? (
+            <View testID={`item-advice-${number}`} style={[styles.advice, { backgroundColor: c.surface2, borderColor: c.a1 }]}>
+              <Text style={[styles.adviceTitle, { color: c.a2 }]}>{adviceCopy.title}</Text>
+              <Text style={[styles.adviceText, { color: c.textSub }]}>{adviceCopy.text}</Text>
+            </View>
+          ) : null}
+
           {item.sets.length === 0 && !draft ? (
             <Text style={[styles.empty, { color: c.textMuted }]}>Brak zapisanych serii.</Text>
           ) : (
@@ -275,7 +287,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   onDelete={onDeleteSet}
                 />
               ))}
-              {draft && canEdit ? (
+              {draft && canEdit && previousSets?.length ? (
                 <SuggestionChips last={defaults()} suggested={suggestion} current={draft} showSuggested={progression?.enabled === true} onPick={setDraft} />
               ) : null}
               {draft && canEdit ? (
@@ -438,6 +450,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingVertical: 16,
   },
+  advice: { marginBottom: 12, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },
+  adviceTitle: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
+  adviceText: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
   sets: { gap: 8, marginBottom: 12 },
   setRow: {
     flexDirection: "row",

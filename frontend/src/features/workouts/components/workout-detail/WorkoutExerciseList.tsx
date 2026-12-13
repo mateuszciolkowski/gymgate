@@ -1,6 +1,7 @@
 import { withoutPendingSet, type PendingSetDelete } from "./useUndoableSetDelete";
 import type { ComponentProps } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
+import type { ExerciseHistory } from "@/utils/progression";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
 type CardProps = ComponentProps<typeof WorkoutItemCard>;
@@ -16,6 +17,7 @@ interface WorkoutExerciseListProps {
   allStats: ExerciseStats[];
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, CardProps["previousSets"]>;
+  historyByExerciseId: Map<string, ExerciseHistory> | null;
   onToggleExpand: CardProps["onToggleExpand"];
   onUpdateSet: CardProps["onUpdateSet"];
   onDeleteSet: CardProps["onDeleteSet"];
@@ -35,6 +37,7 @@ export function WorkoutExerciseList({
   allStats,
   latestSetsByExerciseId,
   previousSetsByExerciseId,
+  historyByExerciseId,
   onToggleExpand,
   onUpdateSet,
   onDeleteSet,
@@ -72,6 +75,7 @@ export function WorkoutExerciseList({
             lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
             lastExerciseNote={item.previousNote ?? undefined}
             previousSets={previousSetsByExerciseId.get(item.exerciseId)}
+            history={historyByExerciseId?.get(item.exerciseId)}
             onToggleExpand={onToggleExpand}
             onUpdateSet={onUpdateSet}
             onDeleteSet={onDeleteSet}

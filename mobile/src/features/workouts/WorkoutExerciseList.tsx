@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { PreviousSetData } from "@/domain/previousSets";
+import type { ExerciseHistory } from "@/domain/progression";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem } from "@/domain/types";
 import { fonts, useTheme } from "@/theme";
@@ -15,6 +16,7 @@ interface Props {
   stats: Map<string, ExerciseStatsResult>;
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, PreviousSetData[]>;
+  historyByExerciseId: Map<string, ExerciseHistory> | null;
   onToggle: ItemCardProps["onToggle"];
   onAddSet: ItemCardProps["onAddSet"];
   onUpdateSet: ItemCardProps["onUpdateSet"];
@@ -34,6 +36,7 @@ export function WorkoutExerciseList({
   stats,
   latestSetsByExerciseId,
   previousSetsByExerciseId,
+  historyByExerciseId,
   onToggle,
   onAddSet,
   onUpdateSet,
@@ -67,6 +70,7 @@ export function WorkoutExerciseList({
             stats={stats.get(item.exerciseId)}
             lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
             previousSets={previousSetsByExerciseId.get(item.exerciseId)}
+            history={historyByExerciseId?.get(item.exerciseId)}
             onToggle={onToggle}
             onAddSet={onAddSet}
             onUpdateSet={onUpdateSet}
