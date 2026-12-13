@@ -60,8 +60,9 @@ const navTabs: { id: TabType; label: string; icon: (active: boolean) => ReactEle
 ];
 
 const labelClass = "text-label leading-[14px] font-medium whitespace-nowrap";
+/** The centre action is taller than the bar and sticks out above it (#265); its caption stays in line with the others. */
 const centerButtonClass =
-  "flex flex-col items-center justify-end gap-0.5 shrink-0 min-w-14 h-[52px] px-0 bg-transparent border-none cursor-pointer transition-transform active:scale-95";
+  "flex flex-col items-center justify-end gap-0.5 shrink-0 w-14 h-[72px] -mt-7 pb-1 px-0 bg-transparent border-none cursor-pointer transition-transform active:scale-95";
 
 function formatElapsed(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -94,11 +95,12 @@ function WorkoutTimerPill({
       aria-label="Wróć: kontynuuj trening"
     >
       <span
-        className="flex items-center justify-center h-[34px] px-2 rounded-full font-mono font-bold text-[14px] num-tabular"
+        className="flex items-center justify-center h-11 px-3 mb-1 rounded-full font-mono font-bold text-[17px] num-tabular"
         style={{
           color: "var(--gg-a2)",
           background: "var(--gg-surface2)",
-          border: "1px solid var(--gg-a1)",
+          border: "1.5px solid var(--gg-a1)",
+          boxShadow: "0 2px 10px rgba(0,0,0,0.3)",
         }}
       >
         {formatElapsed(elapsed)}
@@ -127,7 +129,7 @@ export const BottomNavigation = memo(function BottomNavigation({
       <button
         key={tab.id}
         onClick={() => handleTabChange(tab.id)}
-        className="flex flex-col items-center justify-end gap-1 shrink-0 min-w-11 h-[52px] px-0 bg-transparent border-none cursor-pointer transition-transform active:scale-95"
+        className="flex flex-col items-center justify-center gap-0.5 shrink-0 min-w-11 h-11 px-0 bg-transparent border-none cursor-pointer transition-transform active:scale-95"
         style={{ color: isActive ? "var(--gg-a2)" : "var(--gg-text-muted)" }}
         aria-current={isActive ? "page" : undefined}
       >
@@ -150,7 +152,7 @@ export const BottomNavigation = memo(function BottomNavigation({
       aria-label="Nawigacja główna"
     >
       <div
-        className="flex items-center w-full max-w-md pointer-events-auto rounded-full px-2 py-1.5"
+        className="flex items-center w-full max-w-md pointer-events-auto rounded-full px-2 py-[5px]"
         style={{
           background: "var(--gg-nav-bg)",
           border: "1px solid var(--gg-border-med)",
@@ -166,10 +168,10 @@ export const BottomNavigation = memo(function BottomNavigation({
         ) : (
           <button onClick={onAddWorkout} className={centerButtonClass} aria-label="Trenuj: nowy trening">
             <span
-              className="flex items-center justify-center w-9 h-9 rounded-full text-white"
+              className="flex items-center justify-center w-[52px] h-[52px] shrink-0 rounded-full text-white"
               style={{ background: "var(--gg-btn-bg)", boxShadow: "0 2px 10px rgba(0,0,0,0.3)" }}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="12" y1="5" x2="12" y2="19"/>
                 <line x1="5" y1="12" x2="19" y2="12"/>
               </svg>

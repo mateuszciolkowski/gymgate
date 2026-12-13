@@ -490,3 +490,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] AX1 Pasek „Cofnij” po usunięciu serii ma całą szerokość ekranu, przycisk po prawej — Chrome; apka niesprawdzona na urządzeniu
 - [~] AX2 Pola serii otwierają cyfry 0–9, przecinek (tylko ciężar) i cofanie na dole ekranu zamiast klawiatury telefonu, w obu klientach z tym samym wyglądem (D-54; w PWA tylko na ekranie dotykowym) — fixture `setStep.json` (`pad`), testy `SetEditor`, Chrome z emulacją dotyku, symulator iOS; prawdziwe telefony niesprawdzone
+
+## AY. Niższy dolny pasek z wystającym środkiem (#265)
+
+- [~] AY1 Pasek ma 56 zamiast 66 px, ikony zakładek są wyśrodkowane; plus (52 px) i licznik (44 px, czcionka 17) wystają ponad pasek i reagują na dotyk także w tej części — Chrome 320, 390 i 430 px, symulator iOS; prawdziwe telefony niesprawdzone

@@ -40,7 +40,7 @@ describe("touch targets (#168)", () => {
     for (const name of ["Treningi", "Ćwiczenia", "Plany", "Statystyki"]) {
       const cls = screen.getByRole("button", { name }).className;
       expect(cls).toContain("min-w-11");
-      expect(cls).toContain("h-[52px]");
+      expect(cls).toMatch(/\bh-(11|\[72px\])/);
     }
     cleanup();
   });
