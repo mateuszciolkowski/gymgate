@@ -8,6 +8,7 @@ import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
+import { MusclesCard } from "./MusclesCard";
 import { WeeksModal } from "./WeeksModal";
 import { formatNumber } from "@/domain/numberFormat";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -22,7 +23,7 @@ export function StatsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { overview, streak, weeks, weeklyGoal, stats, current, names } = useStats(useIsFocused());
+  const { overview, streak, weeks, weeklyGoal, stats, current, names, muscles } = useStats(useIsFocused());
   const [showCurrent, setShowCurrent] = useState(false);
   const [showWeeks, setShowWeeks] = useState(false);
 
@@ -120,6 +121,8 @@ export function StatsScreen() {
         ))}
       </View>
       <WeeksModal isOpen={showWeeks} weeks={weeks} goal={weeklyGoal} onClose={() => setShowWeeks(false)} />
+
+      <MusclesCard loads={muscles} />
 
       <View style={styles.toggleRow}>
         <Text style={[styles.toggleTitle, { color: c.text }]}>

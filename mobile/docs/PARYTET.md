@@ -494,3 +494,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## AY. Niższy dolny pasek z wystającym środkiem (#265)
 
 - [~] AY1 Pasek ma 56 zamiast 66 px, ikony zakładek są wyśrodkowane; plus (52 px) i licznik (44 px, czcionka 17) wystają ponad pasek i reagują na dotyk także w tej części — Chrome 320, 390 i 430 px, symulator iOS; prawdziwe telefony niesprawdzone
+
+## AZ. Sylwetka partii mięśni w statystykach (#239)
+
+- [~] AZ1 Karta „Partie mięśni” z ostatnich 7 albo 30 dni: sylwetka i serie na partię z zakończonych treningów; bez treningów w 30 dniach karty nie ma — fixture `muscleLoad.json` (`recent`, `opacityFull`), testy statystyk w obu klientach, Chrome 320 i 390 px, symulator iOS (ciemny motyw)

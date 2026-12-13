@@ -5,8 +5,8 @@ import type { WorkoutItem } from "@/types";
 import { loadBodyGender } from "@/utils/progressionStore";
 import { BODY } from "./bodyPaths";
 
-/** Front and back of the body with the trained parts tinted by their sets, and the sets per muscle group (#147). */
-export function MuscleMap({ load }: { load: MuscleLoad }) {
+/** Front and back of the body with the trained parts tinted by their sets (`full` sets: full tint), and the sets per muscle group (#147). */
+export function MuscleMap({ load, full }: { load: MuscleLoad; full?: number }) {
   if (load.groups.length === 0) return null;
   const body = BODY[loadBodyGender()];
   return (
@@ -16,7 +16,7 @@ export function MuscleMap({ load }: { load: MuscleLoad }) {
           <svg key={side} viewBox={body[side].viewBox} height={220} width={110}>
             <path d={body[side].outline} fill="none" stroke="var(--gg-border-med)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
             {body[side].parts.map((p) => {
-              const opacity = loadOpacity(load.parts[p.slug] ?? 0);
+              const opacity = loadOpacity(load.parts[p.slug] ?? 0, full);
               return (
                 <g key={p.slug}>
                   <path d={p.d} fill="var(--gg-surface3)" />

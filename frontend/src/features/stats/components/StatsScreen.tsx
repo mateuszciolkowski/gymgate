@@ -4,6 +4,7 @@ import { weeksWord } from "@/utils/plural";
 import { streakHint, weeklyStreak } from "@/utils/weeklyStreak";
 import { loadWeeklyGoal } from "@/utils/progressionStore";
 import type { Workout } from "@/types/workout";
+import { MusclesCard } from "./MusclesCard";
 import { WeeksModal } from "./WeeksModal";
 import { formatNumber } from "@/utils/numberFormat";
 
@@ -185,6 +186,8 @@ export const StatsScreen = memo(function StatsScreen({
         })}
       </div>
       {showWeeks && <WeeksModal workouts={workouts} goal={weeklyGoal} onClose={() => setShowWeeks(false)} />}
+
+      <MusclesCard workouts={workouts} />
 
       {/* Records / Current toggle */}
       <div className="flex items-center justify-between mb-4">
