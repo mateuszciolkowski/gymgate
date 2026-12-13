@@ -66,7 +66,8 @@ first and sends its changes when it is online.
    add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000). The client fills the
    new set in from last time. With "Sugestie progresu" switched on, the exercise also says when
    to add weight, a set or a rep, and stays silent otherwise (ADR 020). Once a set is logged,
-   "Partie mięśni" opens a body map with the sets per muscle group (#147). A wrong set can be corrected or deleted, and a whole exercise can
+   a small "Partie mięśni" button opens a body map with the sets per muscle group; the body
+   (male or female) is picked in the training settings and kept on the device (#147). A wrong set can be corrected or deleted, and a whole exercise can
    be removed with its sets.
 4. **Notes.** You can write a note on an exercise. The system keeps it for the next time: when
    you add the same exercise to a later workout, the note from last time shows there once.
@@ -76,7 +77,7 @@ first and sends its changes when it is online.
    hours, the client asks whether it is over; finishing it there skips that check and records
    the time from the start to the last activity. Finishing makes the workout finished. After
    a normal finish both clients show a summary (time, exercises with sets, volume and best
-   set, a body map of the trained muscle groups, totals) computed on the device from the workout's own data; "Gotowe"
+   set, a body map of the trained muscle groups behind a small button, totals) computed on the device from the workout's own data; "Gotowe"
    goes back to where finishing used to go. The abandoned-workout dialog shows no summary.
 6. **What the system does by itself.** On finishing, it recounts the records and stats of
    every exercise of the workout, keeps every exercise's note for next time and frees the
@@ -278,7 +279,8 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000). Klient wypełnia nową serię
    wartościami z poprzedniego razu. Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
    kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Po pierwszej serii
-   „Partie mięśni” otwiera sylwetkę z liczbą serii na partię (#147). Błędną serię można poprawić albo usunąć, a całe ćwiczenie
+   mały przycisk „Partie mięśni” otwiera sylwetkę z liczbą serii na partię; sylwetkę
+   (mężczyzna albo kobieta) wybiera się w ustawieniach treningu i zostaje na urządzeniu (#147). Błędną serię można poprawić albo usunąć, a całe ćwiczenie
    usunąć razem z seriami.
 4. **Notatki.** Do ćwiczenia możesz zapisać notatkę. System odkłada ją na następny raz: gdy
    dodasz to samo ćwiczenie do późniejszego treningu, notatka z poprzedniego razu pokaże się
@@ -289,7 +291,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
    ostatniej aktywności. Zakończenie zmienia trening w zakończony. Po zwykłym zakończeniu oba
    klienty pokazują podsumowanie (czas, ćwiczenia z seriami, objętością i najlepszą serią,
-   sylwetkę z trenowanymi partiami mięśni, sumy) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
+   sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
    wcześniej prowadziło zakończenie. Okno porzuconego treningu nie pokazuje podsumowania.
 6. **Co system robi sam.** Przy zakończeniu przelicza rekordy i statystyki każdego ćwiczenia
    treningu, odkłada notatkę każdego ćwiczenia na następny raz i zwalnia miejsce na nowy

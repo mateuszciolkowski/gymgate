@@ -481,6 +481,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## AW. Sylwetka partii mięśni (#147)
 
-- [~] AW1 W trwającym i zakończonym treningu wiersz „Partie mięśni” z trzema najczęstszymi partiami; dotknięcie pokazuje sylwetkę przód/tył i serie na partię (wiodąca 1, poboczna 0,5) — fixture `muscleLoad.json`, Chrome, symulator iOS w jasnym i ciemnym motywie
-- [~] AW2 Podsumowanie po treningu pokazuje tę samą sylwetkę — fixture `workoutSummary.json`, Chrome, symulator iOS
+- [~] AW1 W trwającym i zakończonym treningu mały przycisk „Partie mięśni”; dotknięcie pokazuje sylwetkę przód/tył i serie na partię (wiodąca 1, poboczna 0,5) — fixture `muscleLoad.json`, Chrome, symulator iOS w jasnym i ciemnym motywie
+- [~] AW2 Podsumowanie po treningu ma ten sam przycisk i sylwetkę — fixture `workoutSummary.json`, Chrome, symulator iOS
 - [x] AW3 Apka przekazuje partie wiodące ćwiczenia do treningu (wcześniej gubiła je, co zaniżało też tygodniowe serie w asystencie progresu) — test repozytorium
+- [~] AW4 Ustawienia → Trening → „Sylwetka”: mężczyzna (domyślnie) albo kobieta, zapisane na urządzeniu; mapa rysuje wybraną sylwetkę — fixture `muscleLoad.json` (`bodyGender`), testy ustawień w obu klientach, Chrome, symulator iOS

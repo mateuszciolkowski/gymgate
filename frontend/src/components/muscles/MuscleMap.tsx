@@ -1,17 +1,21 @@
+import { useState } from "react";
 import { formatNumber } from "@/utils/numberFormat";
-import { loadOpacity, type MuscleLoad } from "@/utils/muscleLoad";
+import { loadOpacity, muscleLoad, type MuscleLoad } from "@/utils/muscleLoad";
+import type { WorkoutItem } from "@/types";
+import { loadBodyGender } from "@/utils/progressionStore";
 import { BODY } from "./bodyPaths";
 
 /** Front and back of the body with the trained parts tinted by their sets, and the sets per muscle group (#147). */
 export function MuscleMap({ load }: { load: MuscleLoad }) {
   if (load.groups.length === 0) return null;
+  const body = BODY[loadBodyGender()];
   return (
     <div data-testid="muscle-map">
       <div className="flex justify-center gap-6" aria-hidden="true">
         {(["front", "back"] as const).map((side) => (
-          <svg key={side} viewBox={BODY[side].viewBox} height={220} width={110}>
-            <path d={BODY[side].outline} fill="none" stroke="var(--gg-border-med)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-            {BODY[side].parts.map((p) => {
+          <svg key={side} viewBox={body[side].viewBox} height={220} width={110}>
+            <path d={body[side].outline} fill="none" stroke="var(--gg-border-med)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+            {body[side].parts.map((p) => {
               const opacity = loadOpacity(load.parts[p.slug] ?? 0);
               return (
                 <g key={p.slug}>
@@ -36,3 +40,36 @@ export function MuscleMap({ load }: { load: MuscleLoad }) {
     </div>
   );
 }
+
+/** A small "Partie mięśni" button that shows the body map under it (#147); nothing until a set is logged. */
+export function MuscleMapToggle({ load }: { load: MuscleLoad }) {
+  const [open, setOpen] = useState(false);
+  if (load.groups.length === 0) return null;
+  return (
+    <div className="mb-4">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="min-h-9 px-3 inline-flex items-center gap-1.5 rounded-full text-[12px] font-semibold cursor-pointer"
+        style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: "var(--gg-text-sub)" }}
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        Partie mięśni
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : undefined }}>
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+      {open && (
+        <div className="mt-2 rounded-2xl p-4" style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}>
+          <MuscleMap load={load} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The toggle for a workout in progress or finished, counted from its items. */
+export const WorkoutMuscleMap = ({ items }: { items: WorkoutItem[] }) => <MuscleMapToggle load={muscleLoad(items)} />;

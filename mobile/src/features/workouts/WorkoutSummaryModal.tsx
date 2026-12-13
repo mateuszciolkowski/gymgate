@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { fmtDuration, setsWord } from "@/domain/formatters";
 import { summaryCheer, type WorkoutSummary } from "@/domain/workoutSummary";
 import { fonts, pwaBarlow, typeScale, useTheme } from "@/theme";
-import { Button, Modal, MuscleMap } from "@/ui";
+import { Button, Modal, MuscleMapToggle } from "@/ui";
 import { formatNumber } from "@/domain/numberFormat";
 
 interface Props {
@@ -43,14 +43,7 @@ export function WorkoutSummaryModal({ summary, onClose }: Props) {
           ))}
         </View>
 
-        {summary.muscles.groups.length > 0 ? (
-          <>
-            <Text style={heading}>Partie mięśni</Text>
-            <View style={[styles.row, { backgroundColor: c.surface2 }]}>
-              <MuscleMap load={summary.muscles} />
-            </View>
-          </>
-        ) : null}
+        <MuscleMapToggle load={summary.muscles} />
 
         <Text style={heading}>Ćwiczenia ({totals.exercises})</Text>
         <View style={styles.list}>

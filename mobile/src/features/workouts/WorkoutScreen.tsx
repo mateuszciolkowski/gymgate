@@ -22,14 +22,13 @@ import { computeWorkoutElapsed } from "@/domain/workoutTimer";
 import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/domain/workoutSummary";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
-import { confirmAlert, guardWrite, LoadingBlock, showToast, successHaptic, tapHaptic, useBarClearance } from "@/ui";
+import { confirmAlert, guardWrite, LoadingBlock, showToast, successHaptic, tapHaptic, useBarClearance, WorkoutMuscleMap } from "@/ui";
 import { useWorkoutScreen } from "./queries";
 import { PlanBanner } from "./PlanBanner";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { UndoToast } from "./UndoToast";
 import { prepareCompletion, useUndoableSetDelete, withoutPendingSet } from "./useUndoableSetDelete";
 import { WorkoutActionBar } from "./WorkoutActionBar";
-import { WorkoutMusclesCard } from "./WorkoutMusclesCard";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
 import { WorkoutSummaryCard } from "./WorkoutSummaryCard";
 import { WorkoutTimerCard } from "./WorkoutTimerCard";
@@ -216,7 +215,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         </>
       )}
 
-      <WorkoutMusclesCard items={items} />
+      <WorkoutMuscleMap items={items} />
 
       <WorkoutExerciseList
         items={items}

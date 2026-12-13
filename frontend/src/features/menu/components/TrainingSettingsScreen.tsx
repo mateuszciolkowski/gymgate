@@ -5,10 +5,11 @@ import { GymPicker } from "@/features/gyms/GymPicker";
 import { accountRequest } from "@/utils/account";
 import { useGyms } from "@/utils/gyms";
 import { showToast } from "@/utils/toast";
-import { loadProgressionSettings, loadWeeklyGoal, loadWeightStep, progressionSummary, saveProgressionSettings, saveWeeklyGoal, saveWeightStep } from "@/utils/progressionStore";
+import { loadBodyGender, loadProgressionSettings, loadWeeklyGoal, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeeklyGoal, saveWeightStep } from "@/utils/progressionStore";
 import { workoutsWord } from "@/utils/plural";
 import { MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
 import { WEIGHT_STEPS } from "@/utils/setStep";
+import { BODY_GENDERS, bodyGenderLabel } from "@/utils/muscleLoad";
 import { formatNumber } from "@/utils/numberFormat";
 import { ChoiceModal } from "./ChoiceModal";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
@@ -27,7 +28,8 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
   const [showProgression, setShowProgression] = useState(false);
   const [weeklyGoal, setWeeklyGoal] = useState(loadWeeklyGoal);
   const [weightStep, setWeightStep] = useState(loadWeightStep);
-  const [choice, setChoice] = useState<"goal" | "step" | "gym" | null>(null);
+  const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | null>(null);
+  const [bodyGender, setBodyGender] = useState(loadBodyGender);
   const { user, refreshUser } = useAuth();
   const defaultGym = useGyms().find((g) => g.id === user?.defaultGymId);
 
@@ -72,6 +74,12 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
           label="Krok ciężaru"
           desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`}
           onClick={() => setChoice("step")}
+        />
+        <SettingsRow
+          icon={icon(<><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></>)}
+          label="Sylwetka"
+          desc={`Mapa partii mięśni: ${bodyGenderLabel(bodyGender)}`}
+          onClick={() => setChoice("body")}
         />
         <SettingsRow
           icon={icon(<><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></>)}
@@ -125,6 +133,21 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
           onSave={(step) => {
             saveWeightStep(step);
             setWeightStep(step);
+            setChoice(null);
+          }}
+        />
+      )}
+
+      {choice === "body" && (
+        <ChoiceModal
+          title="Sylwetka"
+          subtitle="Jaką sylwetkę pokazuje mapa partii mięśni"
+          options={BODY_GENDERS}
+          value={bodyGender}
+          onClose={() => setChoice(null)}
+          onSave={(gender) => {
+            saveBodyGender(gender);
+            setBodyGender(gender);
             setChoice(null);
           }}
         />

@@ -9,8 +9,9 @@ import { Icon, Modal, ScreenContainer, ScreenHeader, Switch } from "@/ui";
 import { workoutsWord } from "@/domain/formatters";
 import { MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
 import { WEIGHT_STEPS } from "@/domain/setStep";
+import { BODY_GENDERS, bodyGenderLabel } from "@/domain/muscleLoad";
 import { formatNumber } from "@/domain/numberFormat";
-import { loadProgressionSettings, loadWeeklyGoal, loadWeightStep, progressionSummary, saveProgressionSettings, saveWeeklyGoal, saveWeightStep } from "./progressionStore";
+import { loadBodyGender, loadProgressionSettings, loadWeeklyGoal, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeeklyGoal, saveWeightStep } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { ChoiceModal } from "./ChoiceModal";
 import { Row } from "./SettingsRow";
@@ -24,7 +25,8 @@ export function TrainingSettingsScreen() {
   const [progressionOpen, setProgressionOpen] = useState(false);
   const [weeklyGoal, setWeeklyGoal] = useState(loadWeeklyGoal);
   const [weightStep, setWeightStep] = useState(loadWeightStep);
-  const [choice, setChoice] = useState<"goal" | "step" | "gym" | null>(null);
+  const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | null>(null);
+  const [bodyGender, setBodyGender] = useState(loadBodyGender);
   const act = useAction();
   const defaultGym = useDbQuery(getDefaultGym);
   const setSuggestionsEnabled = (enabled: boolean) => {
@@ -50,6 +52,7 @@ export function TrainingSettingsScreen() {
         ) : null}
         <Row testID="settings-weekly-goal" icon={<Icon name="statFlame" color={c.textSub} />} label="Cel tygodniowy" desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`} onPress={() => setChoice("goal")} />
         <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
+        <Row testID="settings-body-gender" icon={<Icon name="user" color={c.textSub} />} label="Sylwetka" desc={`Mapa partii mięśni: ${bodyGenderLabel(bodyGender)}`} onPress={() => setChoice("body")} />
         <Row testID="settings-default-gym" icon={<Icon name="dumbbell" color={c.textSub} />} label="Siłownia domyślna" desc={defaultGym?.name ?? "Brak"} onPress={() => setChoice("gym")} />
       </View>
 
@@ -102,6 +105,21 @@ export function TrainingSettingsScreen() {
           onSave={(step) => {
             saveWeightStep(step);
             setWeightStep(step);
+            setChoice(null);
+          }}
+        />
+      ) : null}
+      {choice === "body" ? (
+        <ChoiceModal
+          title="Sylwetka"
+          subtitle="Jaką sylwetkę pokazuje mapa partii mięśni"
+          options={BODY_GENDERS}
+          value={bodyGender}
+          testIDPrefix="body-gender"
+          onClose={() => setChoice(null)}
+          onSave={(gender) => {
+            saveBodyGender(gender);
+            setBodyGender(gender);
             setChoice(null);
           }}
         />

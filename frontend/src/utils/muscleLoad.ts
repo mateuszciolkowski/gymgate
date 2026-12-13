@@ -72,3 +72,15 @@ export function loadOpacity(sets: number): number {
   if (sets <= 0) return 0;
   return sets < 3 ? 0.4 : sets < 6 ? 0.7 : 1;
 }
+
+/** Body drawing shown in the muscle map, picked in the training settings and kept on the device (#147). */
+export type BodyGender = "male" | "female";
+export const BODY_GENDER_STORAGE_KEY = "gymgate-body-gender";
+export const BODY_GENDERS: Array<{ value: BodyGender; label: string }> = [
+  { value: "male", label: "Mężczyzna" },
+  { value: "female", label: "Kobieta" },
+];
+
+export const parseBodyGender = (raw: string | null): BodyGender => (raw === "female" ? "female" : "male");
+
+export const bodyGenderLabel = (gender: BodyGender): string => BODY_GENDERS.find((g) => g.value === gender)!.label.toLowerCase();
