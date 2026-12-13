@@ -12,6 +12,7 @@ Purpose: One row: the signed-in user; the local copy of the server table `users`
 - `is_admin` — administrator flag; default false.
 - `active_workout_id` — the workout in progress (`workouts.id`); NULL when there is none.
 - `default_gym_id` — the gym a new workout gets by itself (`gyms.id`); NULL when not set.
+- `weekly_goals` — JSON: the weekly workout goals over time, `[{ week, goal }]` ordered by week (ADR 022); NULL when never set.
 
 ## Invariants
 
@@ -36,6 +37,7 @@ Cel: Jeden wiersz: zalogowany użytkownik; lokalna kopia serwerowej tabeli `user
 - `is_admin` — flaga administratora; domyślnie false.
 - `active_workout_id` — trwający trening (`workouts.id`); NULL, gdy żadnego nie ma.
 - `default_gym_id` — siłownia, którą nowy trening dostaje sam (`gyms.id`); NULL, gdy nieustawiona.
+- `weekly_goals` — JSON: cele tygodniowe w czasie, `[{ week, goal }]` uporządkowane według tygodni (ADR 022); NULL, gdy nigdy nieustawione.
 
 ## Niezmienniki
 

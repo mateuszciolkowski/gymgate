@@ -6,7 +6,11 @@ import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { BODY } from "@/components/muscles/bodyPaths";
 
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { firstName: "Jan", lastName: "Kowalski", email: "jan@x.pl" }, logout: vi.fn() }) }));
+const account = vi.hoisted(() => ({ weeklyGoals: null as Array<{ week: number; goal: number }> | null, request: vi.fn(), refresh: vi.fn() }));
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => ({ user: { firstName: "Jan", lastName: "Kowalski", email: "jan@x.pl", weeklyGoals: account.weeklyGoals }, logout: vi.fn(), refreshUser: account.refresh }),
+}));
+vi.mock("@/utils/account", () => ({ accountRequest: account.request }));
 vi.mock("@/contexts/data", () => ({ useData: () => ({ resetLocalCache: vi.fn(), workouts: [] }), CacheResetRefusedError: class extends Error {} }));
 
 describe("Settings → Trening: suggestions switch (#138)", () => {
@@ -37,13 +41,18 @@ describe("Settings → Trening: weekly goal (#222)", () => {
     localStorage.clear();
   });
 
-  it("defaults to 1, and picking 3 saves it and updates the row", () => {
-    render(<TrainingSettingsScreen onBack={vi.fn()} />);
+  it("defaults to 1; picking 3 saves it on the account with the goal of earlier weeks (ADR 022)", async () => {
+    account.weeklyGoals = null;
+    const { unmount } = render(<TrainingSettingsScreen onBack={vi.fn()} />);
     expect(screen.getByText("1 trening w tygodniu")).toBeTruthy();
     fireEvent.click(screen.getByText("Cel tygodniowy"));
     fireEvent.click(screen.getByRole("button", { name: "3" }));
+    await vi.waitFor(() => expect(account.refresh).toHaveBeenCalled());
+    expect(account.request).toHaveBeenCalledWith("/me", "PATCH", { weeklyGoals: [{ week: 0, goal: 1 }, { week: expect.any(Number), goal: 3 }] });
+    unmount();
+    account.weeklyGoals = [{ week: 0, goal: 1 }, { week: 2900, goal: 3 }];
+    render(<TrainingSettingsScreen onBack={vi.fn()} />);
     expect(screen.getByText("3 treningi w tygodniu")).toBeTruthy();
-    expect(localStorage.getItem("gymgate-weekly-goal")).toBe("3");
   });
 });
 

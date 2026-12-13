@@ -230,6 +230,22 @@ describe("AuthContext account self-service", () => {
     return hook;
   };
 
+  it.each([
+    ["moves to an account that has none", null, true],
+    ["gives way to the one already on the account", [{ week: 0, goal: 4 }], false],
+  ])("a weekly goal kept in this browser %s (ADR 022)", async (_name, onAccount, sent) => {
+    localStorage.setItem("gymgate-weekly-goal", "2");
+    let weeklyGoals: unknown = onAccount;
+    const { result } = await renderWithApi({
+      "GET /me": () => ok({ ...user, weeklyGoals }),
+      "PATCH /me": () => ok({ ...user, weeklyGoals: (weeklyGoals = [{ week: 0, goal: 2 }]) }),
+    });
+    await waitFor(() => expect(localStorage.getItem("gymgate-weekly-goal")).toBeNull());
+    expect(result.current.user?.weeklyGoals).toEqual(onAccount ?? [{ week: 0, goal: 2 }]);
+    const patch = calls().find(([, init]) => init?.method === "PATCH");
+    expect(patch ? JSON.parse(String(patch[1]?.body)) : null).toEqual(sent ? { weeklyGoals: [{ week: 0, goal: 2 }] } : null);
+  });
+
   it("deleteAccount wipes local data and logs out without the unsynced-changes prompt", async () => {
     const { result } = await renderWithApi({ "DELETE /account": () => ok(null) });
     await localStore.put("workouts", { id: "w1" });

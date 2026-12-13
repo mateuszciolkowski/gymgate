@@ -431,6 +431,11 @@ const profileHandlers = {
     await repo.updateUser(c.userId, await gymService.defaultGymRelation(c.userId, op.gymId));
     return "applied";
   },
+  "profile.setWeeklyGoals": async (op: OpOf<"profile.setWeeklyGoals">, c: Ctx): Promise<Outcome> => {
+    if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
+    await repo.updateUser(c.userId, { weeklyGoals: op.weeklyGoals });
+    return "applied";
+  },
 };
 
 type Handlers = { [T in OperationType]: (op: OpOf<T>, c: Ctx) => Promise<Outcome> };

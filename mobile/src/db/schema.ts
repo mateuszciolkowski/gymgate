@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import type { GoalPeriod } from "../domain/weeklyStreak";
 
 // Timestamps are ISO-8601 UTC strings with milliseconds (what the server sends), so text order == time order.
 // No foreign keys on purpose: cascades are done by repositories (PLAN 4.3) and pull may apply rows in any order.
@@ -132,6 +133,8 @@ export const profile = sqliteTable("profile", {
   activeWorkoutId: text("active_workout_id"),
   /** Gym a new workout gets by itself (#249). */
   defaultGymId: text("default_gym_id"),
+  /** Weekly goals over time (ADR 022); null = never set. */
+  weeklyGoals: text("weekly_goals", { mode: "json" }).$type<GoalPeriod[]>(),
 });
 
 // ---- sync tables (PLAN 4.2) ----

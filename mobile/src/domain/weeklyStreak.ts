@@ -3,7 +3,7 @@
  * `shared/parity/weeklyStreak.json`.
  *
  * A week is ISO Monday-Sunday in the device's local time zone; it counts when it has at least as many COMPLETED
- * workouts (by `workoutDate`) as the goal set on the device for that week (#222, ADR 021). The streak is the number of consecutive
+ * workouts (by `workoutDate`) as the goal of that week (#222, ADR 021). The streak is the number of consecutive
  * counted weeks ending with the current week if it counts, otherwise with last week (the current week is still in
  * progress).
  */
@@ -39,7 +39,7 @@ export interface GoalPeriod {
 
 export const GOAL_HISTORY_STORAGE_KEY = "gymgate-weekly-goal-history";
 
-/** Goals over time from device storage (ADR 021); without a usable list, `goal` applies to every week. */
+/** Goals over time kept on the device before ADR 022; without a usable list, `goal` applies to every week. */
 export function parseGoalHistory(raw: string | null, goal: number): GoalPeriod[] {
   try {
     const list: unknown = JSON.parse(raw ?? "null");

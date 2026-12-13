@@ -72,7 +72,8 @@ sessions that start and end.
    the new address, valid 24 hours. The address changes only when the link is opened (a PWA
    page); the old address is told.
 8. **Profile.** First name, last name and phone can be changed in either client, and so
-   can the default gym (Ustawienia → Trening), which every new workout gets.
+   can the default gym (Ustawienia → Trening), which every new workout gets, and the weekly goal
+   with its history (ADR 022).
 9. **Your data.** In the PWA you can download everything the account holds as one file.
 10. **Deleting the account.** With your password, in either client. The account and all its
     data disappear at once and a goodbye mail is sent.
@@ -180,7 +181,8 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
 - `PATCH /api/auth/me` with any of `firstName`, `lastName` (trimmed, at least 2 characters:
   "Imię musi mieć minimum 2 znaki", "Nazwisko musi mieć minimum 2 znaki") and `phone` (`null` or
   an empty text clears it) and `defaultGymId` (a gym the user can see, else
-  `404 Nie znaleziono siłowni`; `null` clears it) returns the user without the password hash. The
+  `404 Nie znaleziono siłowni`; `null` clears it) and `weeklyGoals` (`[{ week, goal }]`, weeks
+  ascending, goal 1-7) returns the user without the password hash. The
   app calls it online only and stores the answer in its local profile.
 - `GET /api/auth/export` returns one JSON document: `exportedAt`, the profile, own exercises,
   workouts with items and sets, own plans, favourites, stats and pending notes. No password
@@ -283,7 +285,8 @@ tylko sesje, które się zaczynają i kończą.
    godziny. Adres zmienia się dopiero po otwarciu linku (strona PWA); stary adres dostaje
    powiadomienie.
 8. **Profil.** Imię, nazwisko i telefon zmienisz w dowolnym kliencie, tak samo
-   siłownię domyślną (Ustawienia → Trening), którą dostaje każdy nowy trening.
+   siłownię domyślną (Ustawienia → Trening), którą dostaje każdy nowy trening, i cel tygodniowy
+   z historią (ADR 022).
 9. **Twoje dane.** W PWA pobierzesz wszystko, co ma konto, jako jeden plik.
 10. **Usunięcie konta.** Z hasłem, w dowolnym kliencie. Konto i wszystkie jego dane znikają od
     razu, a na adres idzie mail pożegnalny.
@@ -389,7 +392,8 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
 - `PATCH /api/auth/me` z dowolnym z pól `firstName`, `lastName` (przycięte, co najmniej 2 znaki:
   „Imię musi mieć minimum 2 znaki”, „Nazwisko musi mieć minimum 2 znaki”) i `phone` (`null`
   albo pusty tekst go czyści) i `defaultGymId` (siłownia widoczna dla użytkownika, inaczej
-  `404 Nie znaleziono siłowni`; `null` ją czyści) zwraca użytkownika bez skrótu hasła.
+  `404 Nie znaleziono siłowni`; `null` ją czyści) i `weeklyGoals` (`[{ week, goal }]`, tygodnie
+  rosnąco, cel 1–7) zwraca użytkownika bez skrótu hasła.
   Aplikacja woła go tylko online i zapisuje odpowiedź w swoim lokalnym profilu.
 - `GET /api/auth/export` zwraca jeden dokument JSON: `exportedAt`, profil, własne ćwiczenia,
   treningi z pozycjami i seriami, własne plany, ulubione, statystyki i oczekujące notatki. Bez

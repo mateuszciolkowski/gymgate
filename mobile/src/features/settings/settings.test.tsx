@@ -112,21 +112,6 @@ describe("SettingsScreen", () => {
     }
   });
 
-  it("weekly goal defaults to 1; picking 3 saves it and updates the row (#222)", async () => {
-    const data = new Map<string, string>();
-    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
-    try {
-      await renderThemed(<TrainingSettingsScreen />);
-      expect(screen.getByText("1 trening w tygodniu")).toBeOnTheScreen();
-      await fireEvent.press(screen.getByTestId("settings-weekly-goal"));
-      await fireEvent.press(screen.getByTestId("weekly-goal-3"));
-      expect(screen.getByText("3 treningi w tygodniu")).toBeOnTheScreen();
-      expect(data.get("gymgate-weekly-goal")).toBe("3");
-    } finally {
-      setProgressionStore(null);
-    }
-  });
-
   it("body drawing defaults to male; picking Kobieta saves it and the muscle map draws a woman (#147)", async () => {
     const data = new Map<string, string>();
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });

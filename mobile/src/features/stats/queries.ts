@@ -1,10 +1,10 @@
 import { useCallback } from "react";
-import { listExercises, loadCompletedForStats } from "@/db/repositories";
+import { getProfile, listExercises, loadCompletedForStats } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { allExerciseStats, currentFirstSets, overview, progression, setSummaries } from "@/domain/stats";
 import { MUSCLE_PERIODS, recentMuscleLoad } from "@/domain/muscleLoad";
 import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
-import { loadGoalHistory } from "@/features/settings/progressionStore";
+import { goalHistory } from "@/features/settings/progressionStore";
 import { bestE1RM, sessionSeries } from "@/domain/strengthMetrics";
 import { useDbQuery } from "@/providers";
 
@@ -23,7 +23,7 @@ export function useStats(active = true) {
         }),
       }));
       const muscles = MUSCLE_PERIODS.map((p) => recentMuscleLoad(withExercises, new Date(), p.days));
-      const goals = loadGoalHistory();
+      const goals = goalHistory(getProfile(db)?.weeklyGoals);
       return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats: allExerciseStats(rows), current: currentFirstSets(rows), names, muscles };
     }, []),
     active,

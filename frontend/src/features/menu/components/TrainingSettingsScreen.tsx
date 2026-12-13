@@ -5,9 +5,9 @@ import { GymPicker } from "@/features/gyms/GymPicker";
 import { accountRequest } from "@/utils/account";
 import { useGyms } from "@/utils/gyms";
 import { showToast } from "@/utils/toast";
-import { loadBodyGender, loadProgressionSettings, loadWeeklyGoal, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeeklyGoal, saveWeightStep } from "@/utils/progressionStore";
+import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
 import { workoutsWord } from "@/utils/plural";
-import { MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
+import { changeGoal, MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
 import { WEIGHT_STEPS } from "@/utils/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/utils/muscleLoad";
 import { formatNumber } from "@/utils/numberFormat";
@@ -22,24 +22,25 @@ const icon = (children: React.ReactNode, color = "currentColor") => (
 );
 const trendIcon = (color?: string) => icon(<><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></>, color);
 
-/** Settings → Trening: the training preferences kept on this device (suggestions, weekly goal, weight step) and the default gym of the account. */
+/** Settings → Trening: the training preferences kept on this device (suggestions, weight step), and the weekly goal and default gym of the account. */
 export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [showProgression, setShowProgression] = useState(false);
-  const [weeklyGoal, setWeeklyGoal] = useState(loadWeeklyGoal);
   const [weightStep, setWeightStep] = useState(loadWeightStep);
   const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | null>(null);
   const [bodyGender, setBodyGender] = useState(loadBodyGender);
   const { user, refreshUser } = useAuth();
+  const goals = goalHistory(user?.weeklyGoals);
+  const weeklyGoal = goals.at(-1)?.goal ?? 1;
   const defaultGym = useGyms().find((g) => g.id === user?.defaultGymId);
 
-  const setDefaultGym = async (gymId: string | null) => {
+  const saveOnAccount = async (change: object, failed: string) => {
     try {
-      await accountRequest("/me", "PATCH", { defaultGymId: gymId });
+      await accountRequest("/me", "PATCH", change);
       await refreshUser();
       setChoice(null);
     } catch (error) {
-      showToast(error instanceof Error ? error.message : "Nie udało się zapisać siłowni");
+      showToast(error instanceof Error ? error.message : failed);
     }
   };
 
@@ -110,16 +111,14 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
           value={weeklyGoal}
           onClose={() => setChoice(null)}
           onSave={(goal) => {
-            saveWeeklyGoal(goal);
-            setWeeklyGoal(goal);
-            setChoice(null);
+            void saveOnAccount({ weeklyGoals: changeGoal(goals, goal, new Date()) }, "Nie udało się zapisać celu");
           }}
         />
       )}
 
       {choice === "gym" && (
         <Modal isOpen onClose={() => setChoice(null)} title="Siłownia domyślna" subtitle="Nowy trening dostaje ją sam">
-          <GymPicker value={{ gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" }} onPick={(g) => void setDefaultGym(g.gymId)} />
+          <GymPicker value={{ gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" }} onPick={(g) => void saveOnAccount({ defaultGymId: g.gymId }, "Nie udało się zapisać siłowni")} />
         </Modal>
       )}
 

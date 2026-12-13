@@ -31,8 +31,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 019 | [The Gym Map Uses MapLibre with OpenFreeMap Tiles, and the Position Stays on the Device](019-gym-map-maplibre-openfreemap.md) |
 | 020 | [The Progression Assistant Speaks Only When More Is Recommended](020-progression-assistant-only-when-more.md) |
 | 021 | [Each Week Is Judged by the Goal It Had](021-weekly-goal-per-week.md) |
+| 022 | [The Weekly Goal Lives on the Account](022-weekly-goal-on-account.md) |
 
-Next free number: 022
+Next free number: 023
 
 ---
 
@@ -71,5 +72,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 019 | [Mapa siłowni używa MapLibre z kafelkami OpenFreeMap, a położenie zostaje na urządzeniu](019-gym-map-maplibre-openfreemap.md) |
 | 020 | [Asystent progresu odzywa się tylko wtedy, gdy zaleca więcej](020-progression-assistant-only-when-more.md) |
 | 021 | [Każdy tydzień ocenia cel, który wtedy obowiązywał](021-weekly-goal-per-week.md) |
+| 022 | [Cel tygodniowy jest zapisany na koncie](022-weekly-goal-on-account.md) |
 
-Następny wolny numer: 022
+Następny wolny numer: 023

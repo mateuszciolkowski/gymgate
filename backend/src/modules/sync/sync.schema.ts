@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MuscleGroup } from "@prisma/client";
+import { weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
 
 /** Max operations per push request (PLAN 5.3). */
@@ -134,6 +135,7 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("gym.delete", { id }),
   // `id` = the account itself, so a rejection can return the current profile.
   op("profile.setDefaultGym", { id, gymId: id.nullable() }),
+  op("profile.setWeeklyGoals", { id, weeklyGoals }),
 ]);
 
 export type Operation = z.infer<typeof operationSchema>;

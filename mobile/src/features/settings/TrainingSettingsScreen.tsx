@@ -2,32 +2,33 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTheme } from "@/theme";
-import { getDefaultGym, setDefaultGym } from "@/db/repositories";
+import { getDefaultGym, getProfile, setDefaultGym, setWeeklyGoals } from "@/db/repositories";
 import { GymPicker } from "@/features/gyms/GymPicker";
 import { useAction, useDbQuery } from "@/providers";
 import { Icon, Modal, ScreenContainer, ScreenHeader, Switch } from "@/ui";
 import { workoutsWord } from "@/domain/formatters";
-import { MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
+import { changeGoal, MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
 import { WEIGHT_STEPS } from "@/domain/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/domain/muscleLoad";
 import { formatNumber } from "@/domain/numberFormat";
-import { loadBodyGender, loadProgressionSettings, loadWeeklyGoal, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeeklyGoal, saveWeightStep } from "./progressionStore";
+import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { ChoiceModal } from "./ChoiceModal";
 import { Row } from "./SettingsRow";
 
-/** Settings → Trening (PWA TrainingSettingsScreen): training preferences kept on this device and the default gym of the account. */
+/** Settings → Trening (PWA TrainingSettingsScreen): training preferences kept on this device, and the weekly goal and default gym of the account. */
 export function TrainingSettingsScreen() {
   const { theme } = useTheme();
   const c = theme.colors;
   const router = useRouter();
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [progressionOpen, setProgressionOpen] = useState(false);
-  const [weeklyGoal, setWeeklyGoal] = useState(loadWeeklyGoal);
   const [weightStep, setWeightStep] = useState(loadWeightStep);
   const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | null>(null);
   const [bodyGender, setBodyGender] = useState(loadBodyGender);
   const act = useAction();
+  const goals = goalHistory(useDbQuery(getProfile)?.weeklyGoals);
+  const weeklyGoal = goals.at(-1)?.goal ?? 1;
   const defaultGym = useDbQuery(getDefaultGym);
   const setSuggestionsEnabled = (enabled: boolean) => {
     const next = { ...progression, enabled };
@@ -77,8 +78,7 @@ export function TrainingSettingsScreen() {
           testIDPrefix="weekly-goal"
           onClose={() => setChoice(null)}
           onSave={(goal) => {
-            saveWeeklyGoal(goal);
-            setWeeklyGoal(goal);
+            act((ctx) => setWeeklyGoals(ctx, changeGoal(goals, goal, new Date())));
             setChoice(null);
           }}
         />

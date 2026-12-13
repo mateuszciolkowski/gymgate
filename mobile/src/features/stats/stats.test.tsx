@@ -1,8 +1,9 @@
-import { saveWeeklyGoal, setProgressionStore } from "@/features/settings/progressionStore";
+import { setProgressionStore } from "@/features/settings/progressionStore";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
-import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createWorkout, setWeeklyGoals } from "@/db/repositories";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
+import { changeGoal } from "@/domain/weeklyStreak";
 import { renderThemed } from "@/ui/testUtils";
 import { StatsExerciseScreen } from "./StatsExerciseScreen";
 import { StatsScreen } from "./StatsScreen";
@@ -151,24 +152,18 @@ describe("StatsScreen streak tile", () => {
   });
 
   it("judges each week by the goal it had (ADR 021)", async () => {
-    const data = new Map([["gymgate-weekly-goal", "1"]]);
-    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
-    try {
-      const { db, ctx } = world();
-      seedExercise(db, BENCH, "Wyciskanie");
-      for (const d of ["2026-05-12", "2026-05-05", "2026-04-28"]) day(ctx, d, BENCH, [[50, 5]]);
-      freeze();
-      saveWeeklyGoal(2);
-      await renderThemed(<StatsScreen />);
-      const tile = screen.getByTestId("stat-card-Seria");
-      expect(within(tile).getByText("2")).toBeOnTheScreen();
-      expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeOnTheScreen();
-      await fireEvent.press(tile);
-      expect(screen.getByText("Cel osiągnięty: 2 z 3 tyg.")).toBeOnTheScreen();
-      expect(screen.getByText("Od tego tygodnia cel: 2 treningi")).toBeOnTheScreen();
-    } finally {
-      setProgressionStore(null);
-    }
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    for (const d of ["2026-05-12", "2026-05-05", "2026-04-28"]) day(ctx, d, BENCH, [[50, 5]]);
+    freeze();
+    setWeeklyGoals(ctx, changeGoal([{ week: 0, goal: 1 }], 2, new Date()));
+    await renderThemed(<StatsScreen />);
+    const tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("2")).toBeOnTheScreen();
+    expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeOnTheScreen();
+    await fireEvent.press(tile);
+    expect(screen.getByText("Cel osiągnięty: 2 z 3 tyg.")).toBeOnTheScreen();
+    expect(screen.getByText("Od tego tygodnia cel: 2 treningi")).toBeOnTheScreen();
   });
 
   it("shows 0 and the starting hint with no workouts", async () => {

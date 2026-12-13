@@ -46,12 +46,19 @@ export const changeEmailSchema = z.object({
   body: z.object({ password: z.string().min(1, "Hasło jest wymagane"), newEmail: email }),
 });
 export const confirmEmailSchema = z.object({ body: z.object({ token: emailToken }) });
+/** Weekly goals over time (ADR 022): `week` = Monday-based index of the first week the goal applies to. */
+export const weeklyGoals = z
+  .array(z.object({ week: z.number().int().min(0).max(100_000), goal: z.number().int().min(1).max(7) }))
+  .min(1)
+  .max(500)
+  .refine((list) => list.every((p, i) => i === 0 || p.week > list[i - 1]!.week), "Tygodnie muszą być rosnące");
 export const updateProfileSchema = z.object({
   body: z.object({
     firstName: name("Imię").optional(),
     lastName: name("Nazwisko").optional(),
     phone: z.string().trim().max(30).nullable().optional(),
     defaultGymId: z.string().uuid().nullable().optional(),
+    weeklyGoals: weeklyGoals.optional(),
   }),
 });
 

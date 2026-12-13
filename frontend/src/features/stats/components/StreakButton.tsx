@@ -1,17 +1,19 @@
 import { useMemo, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import { weeksWord } from "@/utils/plural";
-import { loadGoalHistory } from "@/utils/progressionStore";
+import { goalHistory } from "@/utils/progressionStore";
 import { streakHint, weeklyHistory, weeklyStreak, type StreakWorkout } from "@/utils/weeklyStreak";
 import { WeekSegments, WeeksTimelineModal } from "./WeeksTimelineModal";
 
 /** Wide streak button at the top of the statistics; opens the timeline of weeks. */
 export function StreakButton({ workouts }: { workouts: StreakWorkout[] }) {
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
   const { streak, weeks } = useMemo(() => {
-    const goals = loadGoalHistory();
+    const goals = goalHistory(user?.weeklyGoals);
     const now = new Date();
     return { streak: weeklyStreak(workouts, now, undefined, goals), weeks: weeklyHistory(workouts, now, undefined, goals) };
-  }, [workouts]);
+  }, [workouts, user?.weeklyGoals]);
   const color = streak.currentWeekDone ? "var(--gg-a2)" : "var(--gg-text)";
   return (
     <>

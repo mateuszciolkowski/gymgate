@@ -86,6 +86,7 @@ export function applyPull(tx: Db, data: PullData, opts: ApplyOptions = {}): void
       ...u.profile,
       activeWorkoutId: outboxEmpty ? u.profile.activeWorkoutId : undefined,
       defaultGymId: free("profile", u.profile.id) ? u.profile.defaultGymId : undefined,
+      weeklyGoals: free("profile", u.profile.id) ? u.profile.weeklyGoals : undefined,
     });
   }
 
