@@ -478,3 +478,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] AV1 Na iOS 26+ pasek jest systemowym szkłem w jasnym i ciemnym motywie, podpisy są czytelne, zakładki działają — testy `BottomBar`, symulator iOS 27; prawdziwy iPhone niesprawdzony
 - [~] AV2 Na starszym iOS i Androidzie zostaje rozmycie — test komponentu; na urządzeniu niesprawdzone
+
+## AW. Sylwetka partii mięśni (#147)
+
+- [~] AW1 W trwającym i zakończonym treningu wiersz „Partie mięśni” z trzema najczęstszymi partiami; dotknięcie pokazuje sylwetkę przód/tył i serie na partię (wiodąca 1, poboczna 0,5) — fixture `muscleLoad.json`, Chrome, symulator iOS w jasnym i ciemnym motywie
+- [~] AW2 Podsumowanie po treningu pokazuje tę samą sylwetkę — fixture `workoutSummary.json`, Chrome, symulator iOS
+- [x] AW3 Apka przekazuje partie wiodące ćwiczenia do treningu (wcześniej gubiła je, co zaniżało też tygodniowe serie w asystencie progresu) — test repozytorium

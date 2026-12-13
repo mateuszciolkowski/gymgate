@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { Modal, Button } from "@/components/ui";
+import { MuscleMap } from "@/components/muscles/MuscleMap";
 import { summaryCheer, type WorkoutSummary } from "@/utils/workoutSummary";
 import { fmtDuration } from "./formatters";
 import { formatNumber } from "@/utils/numberFormat";
@@ -47,6 +48,17 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
           <Stat testId="summary-duration" label="Czas" value={fmtDuration(summary.durationSeconds)} />
           <Stat testId="summary-reps" label="Powtórzenia" value={String(totals.reps)} />
         </div>
+
+        {summary.muscles.groups.length > 0 && (
+          <section>
+            <h4 className="text-label font-bold uppercase tracking-wider m-0 mb-2" style={{ color: "var(--gg-text-muted)" }}>
+              Partie mięśni
+            </h4>
+            <div className="rounded-xl p-3" style={{ background: "var(--gg-surface2)" }}>
+              <MuscleMap load={summary.muscles} />
+            </div>
+          </section>
+        )}
 
         <section>
           <h4 className="text-label font-bold uppercase tracking-wider m-0 mb-2" style={{ color: "var(--gg-text-muted)" }}>

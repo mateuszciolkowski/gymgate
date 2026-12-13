@@ -29,6 +29,7 @@ import { WorkoutEditModal } from "./WorkoutEditModal";
 import { UndoToast } from "./UndoToast";
 import { prepareCompletion, useUndoableSetDelete, withoutPendingSet } from "./useUndoableSetDelete";
 import { WorkoutActionBar } from "./WorkoutActionBar";
+import { WorkoutMusclesCard } from "./WorkoutMusclesCard";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
 import { WorkoutSummaryCard } from "./WorkoutSummaryCard";
 import { WorkoutTimerCard } from "./WorkoutTimerCard";
@@ -214,6 +215,8 @@ export function WorkoutScreen({ id }: { id: string }) {
           ) : null}
         </>
       )}
+
+      <WorkoutMusclesCard items={items} />
 
       <WorkoutExerciseList
         items={items}

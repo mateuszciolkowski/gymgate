@@ -259,6 +259,14 @@ describe("items, sets and pending notes", () => {
 });
 
 describe("exercises", () => {
+  it("a workout item carries the primary muscle groups of its exercise (#147)", () => {
+    const { ctx } = world();
+    const ex = createExercise(ctx, { name: "Martwy", muscleGroups: ["BACK", "GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["BACK", "GLUTES"] });
+    const w = createWorkout(ctx, {});
+    addItem(ctx, w.id, ex.id);
+    expect(getWorkout(ctx.db, w.id)!.items[0]!.exercise.primaryMuscleGroups).toEqual(["BACK", "GLUTES"]);
+  });
+
   it("primary muscle groups (ADR 017): first by default, several kept, a new list keeps the ones still listed; sent in the ops", () => {
     const { db, ctx } = world();
     const a = createExercise(ctx, { name: "Bench", muscleGroups: ["CHEST", "TRICEPS"] });
