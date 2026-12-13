@@ -97,7 +97,7 @@ export function EditProfileModal({ user, session, onClose }: Close & { user: Ses
       submitLabel="Zapisz profil"
       testID="profile"
       doneText={PROFILE_SAVED_TEXT}
-      validate={() => (firstName.trim().length < 2 ? SHORT_FIRST_NAME : lastName.trim().length < 2 ? SHORT_LAST_NAME : undefined)}
+      validate={() => (firstName.trim().length < 2 ? SHORT_FIRST_NAME : lastName.trim().length === 1 ? SHORT_LAST_NAME : undefined)}
       run={() => session.updateProfile({ firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() || null })}
       onClose={onClose}
     >
@@ -106,7 +106,7 @@ export function EditProfileModal({ user, session, onClose }: Close & { user: Ses
           <FormField label="Imię">
             <TextField testID="profile-firstName" accessibilityLabel="Imię" value={firstName} onChangeText={setFirstName} editable={!busy} maxLength={100} autoComplete="given-name" />
           </FormField>
-          <FormField label="Nazwisko">
+          <FormField label="Nazwisko" optional>
             <TextField testID="profile-lastName" accessibilityLabel="Nazwisko" value={lastName} onChangeText={setLastName} editable={!busy} maxLength={100} autoComplete="family-name" />
           </FormField>
           <FormField label="Telefon" optional>

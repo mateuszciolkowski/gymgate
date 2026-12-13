@@ -173,6 +173,19 @@ describe("account flows", () => {
     expect((await login(" JAN.KOWALSKI@test.local ", "Haslo123")).status).toBe(200);
   });
 
+  it("rejestracja bez nazwiska i telefonu: nazwisko to pusty tekst, da się je dodać i usunąć w profilu (#171)", async () => {
+    for (const [path, mail] of [["/api/auth/register", "krotka@test.local"], ["/api/auth/mobile/register", "krotka2@test.local"]] as const) {
+      const res = await post(path, { email: mail, password: "Haslo123", firstName: "Ola", termsVersion: "1.0" });
+      expect(res.status, JSON.stringify(res.body)).toBe(201);
+      expect(res.body.data.user).toMatchObject({ firstName: "Ola", lastName: "", phone: null });
+    }
+    const auth = (await login("krotka@test.local", "Haslo123")).body.data.token;
+    for (const lastName of ["Nowak", ""]) {
+      const res = await request(app).patch("/api/auth/me").set("Authorization", `Bearer ${auth}`).send({ lastName });
+      expect(res.body.data.lastName).toBe(lastName);
+    }
+  });
+
   it("PATCH /api/auth/me zmienia profil i nie przyjmuje innych pól", async () => {
     const res = await request(app)
       .patch("/api/auth/me")

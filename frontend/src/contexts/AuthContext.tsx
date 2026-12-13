@@ -34,8 +34,6 @@ interface AuthContextType {
     email: string;
     password: string;
     firstName: string;
-    lastName: string;
-    phone?: string;
     termsVersion?: string;
   }) => Promise<void>;
   /** `skipUnsyncedPrompt`: log out without asking about unsynced changes (account deleted). */
@@ -197,8 +195,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     email: string;
     password: string;
     firstName: string;
-    lastName: string;
-    phone?: string;
     termsVersion?: string;
   }) => {
     const { token, user } = await postAuth(

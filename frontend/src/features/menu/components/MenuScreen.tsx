@@ -101,7 +101,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
   ];
 
   const initials = user
-    ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
+    ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase()
     : "?";
 
   return (

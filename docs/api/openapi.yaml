@@ -209,12 +209,12 @@ components:
 
     RegisterBody:
       type: object
-      required: [email, password, firstName, lastName]
+      required: [email, password, firstName]
       properties:
         email: { type: string, format: email }
         password: { type: string, minLength: 6 }
         firstName: { type: string, minLength: 2 }
-        lastName: { type: string, minLength: 2 }
+        lastName: { type: string, description: "Opcjonalne: puste albo min. 2 znaki; brak zapisuje pusty tekst" }
         phone: { type: string }
 
     DeviceInfo:
@@ -318,12 +318,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [email, password, firstName, lastName]
+              required: [email, password, firstName]
               properties:
                 email: { type: string, format: email }
                 password: { type: string, minLength: 6 }
                 firstName: { type: string }
-                lastName: { type: string }
+                lastName: { type: string, description: "Opcjonalne: puste albo min. 2 znaki; brak zapisuje pusty tekst" }
                 phone: { type: string }
       responses:
         "201":
@@ -406,7 +406,7 @@ paths:
               type: object
               properties:
                 firstName: { type: string, minLength: 2 }
-                lastName: { type: string, minLength: 2 }
+                lastName: { type: string, maxLength: 100, description: "Puste (czyści) albo min. 2 znaki" }
                 phone: { type: string, nullable: true }
                 defaultGymId: { type: string, format: uuid, nullable: true }
                 weeklyGoals: { $ref: "#/components/schemas/WeeklyGoals" }

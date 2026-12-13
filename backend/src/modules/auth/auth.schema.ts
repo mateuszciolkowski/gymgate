@@ -9,12 +9,15 @@ const newPassword = z
 const emailToken = z.string().min(20).max(200);
 const name = (label: string) => z.string().trim().min(2, `${label} musi mieć minimum 2 znaki`).max(100);
 
+// Not asked for at sign up (#171); stored as "" when missing, because both clients read it as a text.
+const lastName = z.string().trim().refine((v) => v.length !== 1, "Nazwisko musi mieć minimum 2 znaki");
+
 export const registerSchema = z.object({
   body: z.object({
     email,
     password: newPassword,
     firstName: z.string().min(2, "Imię musi mieć minimum 2 znaki"),
-    lastName: z.string().min(2, "Nazwisko musi mieć minimum 2 znaki"),
+    lastName: lastName.default(""),
     phone: z.string().max(30).optional(),
     // Version of the terms of service the user accepted in the form (absent in old app builds).
     termsVersion: z.string().max(20).optional(),
@@ -55,7 +58,7 @@ export const weeklyGoals = z
 export const updateProfileSchema = z.object({
   body: z.object({
     firstName: name("Imię").optional(),
-    lastName: name("Nazwisko").optional(),
+    lastName: lastName.pipe(z.string().max(100)).optional(),
     phone: z.string().trim().max(30).nullable().optional(),
     defaultGymId: z.string().uuid().nullable().optional(),
     weeklyGoals: weeklyGoals.optional(),

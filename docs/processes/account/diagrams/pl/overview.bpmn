@@ -42,7 +42,7 @@
       <bpmn:incoming>flow.pwa_has_account.yes</bpmn:incoming>
       <bpmn:outgoing>flow.auth.login.to.auth.me</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="auth.register" name="Załóż konto: imię, nazwisko, e-mail, hasło" gg:endpoint="POST /api/auth/register">
+    <bpmn:task id="auth.register" name="Załóż konto: imię, e-mail, hasło" gg:endpoint="POST /api/auth/register">
       <bpmn:incoming>flow.pwa_has_account.no</bpmn:incoming>
       <bpmn:outgoing>flow.auth.register.to.auth.me</bpmn:outgoing>
     </bpmn:task>
@@ -80,7 +80,7 @@
       <bpmn:incoming>flow.app_has_account.yes</bpmn:incoming>
       <bpmn:outgoing>flow.app.auth.login.to.app.auth.refresh</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="app.auth.register" name="Załóż konto: imię, nazwisko, e-mail, hasło" gg:endpoint="POST /api/auth/mobile/register">
+    <bpmn:task id="app.auth.register" name="Załóż konto: imię, e-mail, hasło" gg:endpoint="POST /api/auth/mobile/register">
       <bpmn:incoming>flow.app_has_account.no</bpmn:incoming>
       <bpmn:outgoing>flow.app.auth.register.to.app.auth.refresh</bpmn:outgoing>
     </bpmn:task>

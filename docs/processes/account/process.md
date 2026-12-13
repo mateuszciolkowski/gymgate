@@ -50,8 +50,8 @@ e-mail address, data export); Polish: [pl](diagrams/pl/overview.svg),
 in both clients, the browser (PWA) and the phone app; an account has no status of its own, only
 sessions that start and end.
 
-1. **Sign up.** You give your first name, last name, e-mail, a password (at least 6 characters)
-   and, optionally, a phone number, and accept the terms. You are signed in at once and get a
+1. **Sign up.** You give your first name, e-mail and a password (at least 6 characters)
+   and accept the terms. A last name and a phone can be added later in the profile (#171). You are signed in at once and get a
    welcome mail. An e-mail that already has an account is refused.
 2. **Sign in.** E-mail and password, in either client. Capital letters in the e-mail do not
    matter.
@@ -120,8 +120,9 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
 
 - Fields: `email` (a valid address, at most 254 characters, stored lower-case), `password` (at
   least 6 characters: "Hasło musi mieć minimum 6 znaków"; at most 72 bytes, because bcrypt reads
-  no more: "Hasło jest za długie (maksymalnie 72 bajty)"), `firstName` and `lastName` (at least
-  2 characters), optional `phone` and `termsVersion` (stored with `termsAcceptedAt`). The app
+  no more: "Hasło jest za długie (maksymalnie 72 bajty)"), `firstName` (at least
+  2 characters), optional `lastName` (empty or at least 2 characters, stored as an empty text
+  when missing), `phone` and `termsVersion` (stored with `termsAcceptedAt`). The app
   may add `deviceId` and `deviceName`.
 - An e-mail that has an account, whatever its capital letters: `409` "Użytkownik z tym emailem
   już istnieje".
@@ -179,7 +180,7 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
 ### Profile and data export
 
 - `PATCH /api/auth/me` with any of `firstName`, `lastName` (trimmed, at least 2 characters:
-  "Imię musi mieć minimum 2 znaki", "Nazwisko musi mieć minimum 2 znaki") and `phone` (`null` or
+  "Imię musi mieć minimum 2 znaki", "Nazwisko musi mieć minimum 2 znaki"; an empty `lastName` clears it) and `phone` (`null` or
   an empty text clears it) and `defaultGymId` (a gym the user can see, else
   `404 Nie znaleziono siłowni`; `null` clears it) and `weeklyGoals` (`[{ week, goal }]`, weeks
   ascending, goal 1-7) returns the user without the password hash. The
@@ -239,8 +240,7 @@ Found while writing this process; not decided, not in `docs/open-questions.md` y
   times may then be refused sign-in from the same address for 15 minutes. Intended?
 - Sign up answers `409` for a known e-mail while forgotten password hides whether an account
   exists. Is the enumeration through sign up accepted?
-- Sign up does not trim `firstName` and `lastName` (two spaces pass), while the profile edit
-  does.
+- Sign up does not trim `firstName` (two spaces pass), while the profile edit does.
 - PWA sign-out and app sign-out leave the already issued JWT valid (90 days for the PWA, up to
   1 hour for the app).
 
@@ -263,8 +263,8 @@ eksport danych); po angielsku: [en](diagrams/en/overview.svg),
 w obu klientach, w przeglądarce (PWA) i w aplikacji na telefonie; konto nie ma własnego statusu,
 tylko sesje, które się zaczynają i kończą.
 
-1. **Rejestracja.** Podajesz imię, nazwisko, e-mail, hasło (co najmniej 6 znaków) i opcjonalnie
-   telefon oraz akceptujesz regulamin. Od razu jesteś zalogowany i dostajesz mail powitalny.
+1. **Rejestracja.** Podajesz imię, e-mail i hasło (co najmniej 6 znaków) oraz akceptujesz
+   regulamin. Nazwisko i telefon można dodać później w profilu (#171). Od razu jesteś zalogowany i dostajesz mail powitalny.
    E-mail, który ma już konto, zostaje odrzucony.
 2. **Logowanie.** E-mail i hasło, w dowolnym kliencie. Wielkie litery w e-mailu nie mają
    znaczenia.
@@ -332,8 +332,9 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
 
 - Pola: `email` (poprawny adres, najwyżej 254 znaki, zapisywany małymi literami), `password`
   (co najmniej 6 znaków: „Hasło musi mieć minimum 6 znaków”; najwyżej 72 bajty, bo bcrypt więcej
-  nie czyta: „Hasło jest za długie (maksymalnie 72 bajty)”), `firstName` i `lastName` (co
-  najmniej 2 znaki), opcjonalne `phone` i `termsVersion` (zapisywane z `termsAcceptedAt`).
+  nie czyta: „Hasło jest za długie (maksymalnie 72 bajty)”), `firstName` (co
+  najmniej 2 znaki), opcjonalne `lastName` (puste albo co najmniej 2 znaki, bez niego zapisany
+  jest pusty tekst), `phone` i `termsVersion` (zapisywane z `termsAcceptedAt`).
   Aplikacja może dodać `deviceId` i `deviceName`.
 - E-mail, który ma konto, niezależnie od wielkości liter: `409` „Użytkownik z tym emailem już
   istnieje”.
@@ -390,7 +391,7 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
 ### Profil i eksport danych
 
 - `PATCH /api/auth/me` z dowolnym z pól `firstName`, `lastName` (przycięte, co najmniej 2 znaki:
-  „Imię musi mieć minimum 2 znaki”, „Nazwisko musi mieć minimum 2 znaki”) i `phone` (`null`
+  „Imię musi mieć minimum 2 znaki”, „Nazwisko musi mieć minimum 2 znaki”; puste `lastName` je czyści) i `phone` (`null`
   albo pusty tekst go czyści) i `defaultGymId` (siłownia widoczna dla użytkownika, inaczej
   `404 Nie znaleziono siłowni`; `null` ją czyści) i `weeklyGoals` (`[{ week, goal }]`, tygodnie
   rosnąco, cel 1–7) zwraca użytkownika bez skrótu hasła.
@@ -452,8 +453,7 @@ Znalezione przy opisie tego procesu; nierozstrzygnięte, jeszcze nie w `docs/ope
   Zamierzone?
 - Rejestracja odpowiada `409` dla znanego e-maila, a zapomniane hasło ukrywa, czy konto istnieje.
   Czy wyliczanie kont przez rejestrację jest akceptowane?
-- Rejestracja nie przycina `firstName` i `lastName` (dwie spacje przechodzą), a edycja profilu
-  tak.
+- Rejestracja nie przycina `firstName` (dwie spacje przechodzą), a edycja profilu tak.
 - Wylogowanie w PWA i w aplikacji zostawia ważny wydany JWT (90 dni dla PWA, do 1 godziny dla
   aplikacji).
 

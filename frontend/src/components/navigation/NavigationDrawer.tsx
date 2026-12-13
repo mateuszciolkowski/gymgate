@@ -184,7 +184,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
   const hidden = !isOpen && !isDragging;
 
   const initials = user
-    ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
+    ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase()
     : "?";
 
   const handleNavigate = useCallback(

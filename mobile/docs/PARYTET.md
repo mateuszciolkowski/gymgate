@@ -528,3 +528,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] BF1 „Ostatnio używane” (do 8, od najnowszych), pod nimi „Pozostałe” A–Z; przy wpisanym wyszukiwaniu jedna lista A–Z — fixture `recentExercises.json`, testy w obu klientach, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
 - [~] BF2 Partie mięśni pod jednym przyciskiem „Partia” (okno z listą); bez sortowania (I4) i „Wykonywane” (I5), „Moje własne” tylko w zakładce Ćwiczenia (I7); zmienia I8 — testy w obu klientach, Chrome
+
+## BG. Krótka rejestracja (#171)
+
+- [~] BG1 Rejestracja pyta o imię, e-mail, hasło (z okiem) i zgodę; bez nazwiska, telefonu i powtórzenia hasła (zmienia A9, A10, A12, A15) — testy w obu klientach i backendu, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
+- [~] BG2 Nazwisko w profilu jest opcjonalne i można je wyczyścić; inicjały bez nazwiska to jedna litera — testy w obu klientach

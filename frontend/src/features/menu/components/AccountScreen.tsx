@@ -155,7 +155,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
       <Section title="Profil">
         <form onSubmit={saveProfile}>
           <Field label="Imię" value={firstName} onChange={(e) => setFirstName(e.target.value)} required minLength={2} maxLength={100} />
-          <Field label="Nazwisko" value={lastName} onChange={(e) => setLastName(e.target.value)} required minLength={2} maxLength={100} />
+          <Field label="Nazwisko" optional value={lastName} onChange={(e) => setLastName(e.target.value)} minLength={2} maxLength={100} />
           <Field label="Telefon" optional type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
           <Button type="submit" fullWidth disabled={!isOnline} loading={profile.loading}>Zapisz profil</Button>
           <Result {...profile} />
