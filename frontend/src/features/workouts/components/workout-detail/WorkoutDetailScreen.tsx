@@ -300,7 +300,8 @@ export function WorkoutDetailScreen({
           <WorkoutSummaryCard workout={workout} onOpenNotes={() => setIsWorkoutNotesModalOpen(true)} />
         )}
 
-        <WorkoutMuscleMap items={withoutPendingSet(workout.items, pendingSetDelete)} />
+        {/* Not while training: the owner wants the screen free of it (D-58). */}
+        {isCompleted && <WorkoutMuscleMap items={workout.items} />}
 
         <WorkoutExerciseList
           items={orderedWorkoutItems}

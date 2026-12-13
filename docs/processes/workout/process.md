@@ -68,8 +68,9 @@ first and sends its changes when it is online.
    the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). "+ Dodaj serię"
    saves a set with the values of the last one at once, and a tap on a number corrects it (#167); without known
    values it opens the editor. With "Sugestie progresu" switched on, the exercise also says when
-   to add weight, a set or a rep, and stays silent otherwise (ADR 020). Once a set is logged,
-   a small "Partie mięśni" button opens a body map with the sets per muscle group; the body
+   to add weight, a set or a rep, and stays silent otherwise (ADR 020). A finished workout has
+   a small "Partie mięśni" button that opens a body map with the sets per muscle group; the workout
+   in progress does not show it (D-58). The body
    (male or female) is picked in the training settings and kept on the device (#147). A wrong set can be corrected or deleted, and a whole exercise can
    be removed with its sets; both go at once and "Cofnij" brings them back for 5 s (ADR 023).
 4. **Notes.** You can write a note on an exercise. The system keeps it for the next time: when
@@ -284,8 +285,9 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). „+ Dodaj serię”
    od razu zapisuje serię z wartościami ostatniej, a dotknięcie liczby ją poprawia (#167); bez znanych
    wartości otwiera edytor. Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
-   kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Po pierwszej serii
-   mały przycisk „Partie mięśni” otwiera sylwetkę z liczbą serii na partię; sylwetkę
+   kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Zakończony trening
+   ma mały przycisk „Partie mięśni”, który otwiera sylwetkę z liczbą serii na partię; trwający
+   trening go nie pokazuje (D-58). Sylwetkę
    (mężczyzna albo kobieta) wybiera się w ustawieniach treningu i zostaje na urządzeniu (#147). Błędną serię można poprawić albo usunąć, a całe ćwiczenie
    usunąć razem z seriami; znikają od razu, a „Cofnij” przywraca je przez 5 s (ADR 023).
 4. **Notatki.** Do ćwiczenia możesz zapisać notatkę. System odkłada ją na następny raz: gdy

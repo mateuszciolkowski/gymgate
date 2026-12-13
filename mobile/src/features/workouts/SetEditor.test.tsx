@@ -50,6 +50,14 @@ describe("SetEditor −/+ buttons (#207)", () => {
     await act(() => jest.advanceTimersByTime(500));
     expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe("67,5");
   });
+
+  it("a hold without a release stops by itself", async () => {
+    await renderThemed(<SetEditor setNumber={1} initialWeight="60" initialReps="8" testIDPrefix="set" onConfirm={jest.fn()} onCancel={jest.fn()} />);
+    jest.useFakeTimers();
+    await fireEvent(screen.getByTestId("set-weight-step-plus"), "longPress");
+    await act(() => jest.advanceTimersByTime(60_000));
+    expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe(String(60 + 2.5 * (1 + 30)).replace(".", ","));
+  });
 });
 
 describe("number pad of the set editor (#262)", () => {

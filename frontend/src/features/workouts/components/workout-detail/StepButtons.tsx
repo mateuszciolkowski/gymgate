@@ -3,14 +3,23 @@ import { formatNumber } from "@/utils/numberFormat";
 
 const HOLD_DELAY_MS = 400;
 const REPEAT_MS = 100;
+/** A hold never runs on by itself: at most 3 s of repeats, then the finger has to press again. */
+const MAX_REPEATS = 30;
 
-/** A tap fires once; holding fires again every 100 ms after 400 ms (#207). */
+/**
+ * A tap fires once; holding fires again every 100 ms after 400 ms (#207). The release is listened for on the whole
+ * window as well, so a lost pointerup (iOS, a scroll, a re-render under the finger) cannot leave it running.
+ */
 function HoldButton({ label, text, onFire }: { label: string; text: string; onFire: () => void }) {
   const timer = useRef<number | undefined>(undefined);
   const held = useRef(false);
   const stop = () => {
     window.clearTimeout(timer.current);
     window.clearInterval(timer.current);
+    timer.current = undefined;
+    window.removeEventListener("pointerup", stop);
+    window.removeEventListener("pointercancel", stop);
+    window.removeEventListener("blur", stop);
   };
   useEffect(() => stop, []);
   return (
@@ -18,11 +27,19 @@ function HoldButton({ label, text, onFire }: { label: string; text: string; onFi
       type="button"
       aria-label={label}
       onPointerDown={() => {
+        stop();
         held.current = false;
+        window.addEventListener("pointerup", stop);
+        window.addEventListener("pointercancel", stop);
+        window.addEventListener("blur", stop);
         timer.current = window.setTimeout(() => {
           held.current = true;
           onFire();
-          timer.current = window.setInterval(onFire, REPEAT_MS);
+          let repeats = 0;
+          timer.current = window.setInterval(() => {
+            if (++repeats > MAX_REPEATS) stop();
+            else onFire();
+          }, REPEAT_MS);
         }, HOLD_DELAY_MS);
       }}
       onPointerUp={stop}

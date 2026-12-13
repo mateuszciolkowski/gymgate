@@ -6,13 +6,18 @@ import { HIT_SLOP_Y } from "@/ui/touch";
 
 const HOLD_DELAY_MS = 400;
 const REPEAT_MS = 100;
+/** A hold never runs on by itself: at most 3 s of repeats, then the finger has to press again (as in the PWA). */
+const MAX_REPEATS = 30;
 
-/** A tap fires once; holding fires again every 100 ms after 400 ms (#207, PWA StepButtons). */
+/** A tap fires once; holding fires again every 100 ms after 400 ms (#207, PWA StepButtons). Any end of the touch stops it. */
 function HoldButton({ label, text, testID, onFire }: { label: string; text: string; testID: string; onFire: () => void }) {
   const { theme } = useTheme();
   const c = theme.colors;
   const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
-  const stop = () => clearInterval(timer.current);
+  const stop = () => {
+    clearInterval(timer.current);
+    timer.current = undefined;
+  };
   useEffect(() => stop, []);
   return (
     <Pressable
@@ -22,9 +27,15 @@ function HoldButton({ label, text, testID, onFire }: { label: string; text: stri
       hitSlop={HIT_SLOP_Y}
       onPress={onFire}
       delayLongPress={HOLD_DELAY_MS}
+      onPressIn={stop}
       onLongPress={() => {
+        stop();
         onFire();
-        timer.current = setInterval(onFire, REPEAT_MS);
+        let repeats = 0;
+        timer.current = setInterval(() => {
+          if (++repeats > MAX_REPEATS) stop();
+          else onFire();
+        }, REPEAT_MS);
       }}
       onPressOut={stop}
       style={[styles.button, { backgroundColor: c.surface3 }]}

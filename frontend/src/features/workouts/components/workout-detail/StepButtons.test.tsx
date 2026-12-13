@@ -40,4 +40,19 @@ describe("set −/+ buttons (#207)", () => {
     fireEvent.click(plus);
     expect((screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value).toBe("67,5");
   });
+
+  it("stops when the finger is lifted elsewhere, and never runs on by itself", () => {
+    vi.useFakeTimers();
+    renderDraft();
+    const plus = screen.getByRole("button", { name: "Zwiększ ciężar o 2,5 kg" });
+    const weight = () => (screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value;
+    fireEvent.pointerDown(plus);
+    act(() => vi.advanceTimersByTime(400 + 200));
+    fireEvent.pointerUp(window);
+    act(() => vi.advanceTimersByTime(2000));
+    expect(weight()).toBe("67,5");
+    fireEvent.pointerDown(plus);
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(weight()).toBe(String(67.5 + 2.5 * (1 + 30)).replace(".", ","));
+  });
 });

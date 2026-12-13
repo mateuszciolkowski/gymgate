@@ -236,7 +236,8 @@ export function WorkoutScreen({ id }: { id: string }) {
         </>
       )}
 
-      <WorkoutMuscleMap items={items} />
+      {/* Not while training: the owner wants the screen free of it (D-58). */}
+      {isCompleted ? <WorkoutMuscleMap items={items} /> : null}
 
       <WorkoutExerciseList
         items={items}

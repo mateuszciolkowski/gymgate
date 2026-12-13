@@ -260,3 +260,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-56 (2026-12-13) Sylwetka w kreatorze planu liczy ćwiczenia, a nie serie (#151).** Plan nie zapisuje liczby serii, więc ćwiczenie to 1 dla partii wiodącej i pół dla pobocznej. Pełny kolor jest od 2 ćwiczeń, dzięki czemu partia poboczna, jedno ćwiczenie i dwa ćwiczenia mają trzy różne odcienie.
 
 **D-57 (2026-12-13) Sylwetka jest wszędzie ukryta za przyciskiem „Partie mięśni”.** Decyzja właściciela: trening, podsumowanie, statystyki i kreator planu pokazują ją dopiero po dotknięciu.
+
+**D-58 (2026-12-13) Trwający trening nie pokazuje sylwetki.** Decyzja właściciela: przycisk „Partie mięśni” jest w zakończonym treningu, w podsumowaniu, w statystykach i w kreatorze planu, ale nie w trakcie treningu. Zmienia D-57 tylko dla trwającego treningu.
