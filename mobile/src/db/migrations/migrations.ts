@@ -52,5 +52,15 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797119634569,
     "hash": "0003_overconfident_hawkeye"
+  },
+  {
+    "sql": [
+      "CREATE TABLE `gyms` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`name` text NOT NULL,\n\t`street` text,\n\t`city` text,\n\t`latitude` real,\n\t`longitude` real,\n\t`creator_user_id` text,\n\t`created_at` text NOT NULL,\n\t`updated_at` text NOT NULL\n);",
+      "ALTER TABLE `profile` ADD `default_gym_id` text;",
+      "ALTER TABLE `workouts` ADD `gym_id` text;",
+      "-- An older build may have moved its cursor past the gyms: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797156130413,
+    "hash": "0004_parallel_lily_hollister"
   }
 ];

@@ -71,7 +71,8 @@ sessions that start and end.
 7. **E-mail address.** You give your password and the new address; the system mails a link to
    the new address, valid 24 hours. The address changes only when the link is opened (a PWA
    page); the old address is told.
-8. **Profile.** First name, last name and phone can be changed in either client.
+8. **Profile.** First name, last name and phone can be changed in either client, and so
+   can the default gym (Ustawienia → Trening), which every new workout gets.
 9. **Your data.** In the PWA you can download everything the account holds as one file.
 10. **Deleting the account.** With your password, in either client. The account and all its
     data disappear at once and a goodbye mail is sent.
@@ -281,7 +282,8 @@ tylko sesje, które się zaczynają i kończą.
 7. **Adres e-mail.** Podajesz hasło i nowy adres; system wysyła link na nowy adres, ważny 24
    godziny. Adres zmienia się dopiero po otwarciu linku (strona PWA); stary adres dostaje
    powiadomienie.
-8. **Profil.** Imię, nazwisko i telefon zmienisz w dowolnym kliencie.
+8. **Profil.** Imię, nazwisko i telefon zmienisz w dowolnym kliencie, tak samo
+   siłownię domyślną (Ustawienia → Trening), którą dostaje każdy nowy trening.
 9. **Twoje dane.** W PWA pobierzesz wszystko, co ma konto, jako jeden plik.
 10. **Usunięcie konta.** Z hasłem, w dowolnym kliencie. Konto i wszystkie jego dane znikają od
     razu, a na adres idzie mail pożegnalny.

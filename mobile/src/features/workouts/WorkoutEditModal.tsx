@@ -4,11 +4,13 @@ import { durationBetween, fmtTotal, hhmm, initialTimes, movedWorkoutDate } from 
 import type { Workout } from "@/domain/types";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Button, FormField, Modal, showToast } from "@/ui";
+import { GymField } from "@/features/gyms/GymField";
 import { PickerField } from "./PickerField";
 
 export interface WorkoutDetailsPatch {
   workoutName: string;
   gymName: string;
+  gymId: string | null;
   workoutDate: string;
   durationSeconds?: number;
 }
@@ -35,7 +37,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
   const completed = workout.status === "COMPLETED";
   const load = () => ({
     name: workout.workoutName ?? "",
-    gym: workout.gymName ?? "",
+    gym: { gymId: workout.gymId ?? null, gymName: workout.gymName ?? "" },
     day: new Date(workout.workoutDate),
     ...initialTimes(workout.createdAt, workout.durationSeconds),
   });
@@ -52,7 +54,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
     try {
       onSave({
         workoutName: form.name.trim(),
-        gymName: form.gym.trim(),
+        ...form.gym,
         workoutDate: movedWorkoutDate(workout.workoutDate, form.day),
         ...(completed && { durationSeconds: total }),
       });
@@ -70,7 +72,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
           <TextInput testID="edit-name" value={form.name} onChangeText={(name) => setForm((f) => ({ ...f, name }))} placeholder="Nazwa treningu" placeholderTextColor={c.textMuted} selectionColor={c.a1} style={input} />
         </FormField>
         <FormField label="Siłownia" optional>
-          <TextInput testID="edit-gym" value={form.gym} onChangeText={(gym) => setForm((f) => ({ ...f, gym }))} placeholder="Nazwa siłowni" placeholderTextColor={c.textMuted} selectionColor={c.a1} style={input} />
+          <GymField testID="edit-gym" value={form.gym} onChange={(gym) => setForm((f) => ({ ...f, gym }))} />
         </FormField>
         <FormField label="Data treningu">
           <PickerField mode="date" testID="edit-date" value={form.day} label={longDate(form.day)} maximumDate={today} onChange={(day) => setForm((f) => ({ ...f, day }))} />

@@ -169,6 +169,7 @@ export function AuthenticatedApp({
   const handleCreateWorkout = async (data: {
     workoutName?: string;
     gymName?: string;
+    gymId?: string | null;
     workoutDate: string;
     workoutPlanId?: string;
   }) => {

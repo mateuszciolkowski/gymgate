@@ -6,6 +6,7 @@ const ENTITY_LABELS: Record<SyncOperation["entity"], string> = {
   set: "serii",
   exercise: "ćwiczenia",
   plan: "planu",
+  gym: "siłowni",
 };
 
 const ACTION_LABELS: Record<SyncOperation["type"], string> = {

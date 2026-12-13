@@ -4,7 +4,7 @@
  */
 
 const DB_NAME = "gymgate_db";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 interface StoreConfig {
   exercises: { key: string; data: unknown };
@@ -12,6 +12,7 @@ interface StoreConfig {
   activeWorkout: { key: string; data: unknown };
   stats: { key: string; data: unknown };
   plans: { key: string; data: unknown };
+  gyms: { key: string; data: unknown };
   pendingSync: { key: string; data: SyncOperation };
   metadata: { key: string; data: { lastSync?: number; value?: unknown } };
 }
@@ -19,7 +20,7 @@ interface StoreConfig {
 export interface SyncOperation {
   id: string;
   type: "create" | "update" | "delete";
-  entity: "workout" | "exercise" | "set" | "workoutItem" | "plan";
+  entity: "workout" | "exercise" | "set" | "workoutItem" | "plan" | "gym";
   workoutId?: string;
   endpoint: string;
   method: string;
@@ -44,6 +45,7 @@ const ALL_STORES: Array<keyof StoreConfig> = [
   "activeWorkout",
   "stats",
   "plans",
+  "gyms",
   "pendingSync",
   "metadata",
 ];
@@ -112,6 +114,11 @@ const openDB = (): Promise<IDBDatabase> => {
       // Store for workout plans
       if (!database.objectStoreNames.contains("plans")) {
         database.createObjectStore("plans", { keyPath: "id" });
+      }
+
+      // Store for gyms (#249)
+      if (!database.objectStoreNames.contains("gyms")) {
+        database.createObjectStore("gyms", { keyPath: "id" });
       }
 
       // Store for pending sync operations

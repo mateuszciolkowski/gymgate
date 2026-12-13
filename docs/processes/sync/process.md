@@ -85,7 +85,8 @@ Diagrams: `overview` (push and pull) and `stage-pull` (snapshot paging and resyn
 
 - The app's sync engine runs one cycle (push, then pull) on start, foreground, reconnect, a local
   write (after a 2 s debounce), every 2 minutes and on the user's "refresh" in settings, which
-  also forces a full snapshot.
+  also forces a full snapshot. So does the app update that adds gyms: its local migration clears
+  the cursor, unsent changes stay.
 - The PWA writes through its ordinary endpoints; the triggers log the change.
 - The server purges the change log and the stored operations older than 90 days at start and
   every 24 hours (`purgeOldSyncData`).
@@ -147,7 +148,7 @@ Query: nothing (snapshot, page 1), `snapshotToken` (next snapshot page) or `curs
 (incremental). Every response has `cursor`, `hasMore`, `resyncRequired`, `upserts`, `deletes`
 and `serverTime`; snapshot pages also have `snapshotToken`.
 
-- **Snapshot**: page 1 carries the visible exercises, plans, pending notes, the `profile` and the
+- **Snapshot**: page 1 carries the visible exercises, gyms, plans, pending notes, the `profile` and the
   first 200 workouts with their items and sets; while more workouts remain, `hasMore` is true and
   `snapshotToken` asks for the next page, which carries only workouts, items and sets. The
   `cursor` is taken before anything is read and is the same on every page; changes made while
@@ -282,7 +283,8 @@ Diagramy: `overview` (wysyłanie i pobieranie) i `stage-pull` (strony pełnej ko
 
 - Silnik synchronizacji aplikacji wykonuje jeden cykl (push, potem pull) przy starcie, powrocie na
   pierwszy plan, odzyskaniu połączenia, lokalnym zapisie (po 2 s zwłoki), co 2 minuty i na
-  „odśwież” użytkownika w ustawieniach, które wymusza też pełną kopię.
+  „odśwież” użytkownika w ustawieniach, które wymusza też pełną kopię. Tak samo działa aktualizacja
+  aplikacji dodająca siłownie: jej lokalna migracja czyści kursor, niewysłane zmiany zostają.
 - PWA zapisuje przez swoje zwykłe endpointy; wyzwalacze wpisują zmianę do dziennika.
 - Serwer czyści dziennik zmian i zapisane operacje starsze niż 90 dni przy starcie i co 24
   godziny (`purgeOldSyncData`).
@@ -345,7 +347,7 @@ Zapytanie: nic (pełna kopia, strona 1), `snapshotToken` (następna strona kopii
 (przyrostowo). Każda odpowiedź ma `cursor`, `hasMore`, `resyncRequired`, `upserts`, `deletes` i
 `serverTime`; strony pełnej kopii mają też `snapshotToken`.
 
-- **Pełna kopia**: strona 1 niesie widoczne ćwiczenia, plany, notatki oczekujące, `profile` i
+- **Pełna kopia**: strona 1 niesie widoczne ćwiczenia, siłownie, plany, notatki oczekujące, `profile` i
   pierwsze 200 treningów z pozycjami i seriami; dopóki zostały treningi, `hasMore` jest true, a
   `snapshotToken` prosi o następną stronę, która niesie tylko treningi, pozycje i serie. `cursor`
   jest brany, zanim cokolwiek zostanie przeczytane, i jest taki sam na każdej stronie; zmiany

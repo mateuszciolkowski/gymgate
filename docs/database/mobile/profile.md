@@ -11,6 +11,7 @@ Purpose: One row: the signed-in user; the local copy of the server table `users`
 - `phone` — optional phone number.
 - `is_admin` — administrator flag; default false.
 - `active_workout_id` — the workout in progress (`workouts.id`); NULL when there is none.
+- `default_gym_id` — the gym a new workout gets by itself (`gyms.id`); NULL when not set.
 
 ## Invariants
 
@@ -34,6 +35,7 @@ Cel: Jeden wiersz: zalogowany użytkownik; lokalna kopia serwerowej tabeli `user
 - `phone` — opcjonalny numer telefonu.
 - `is_admin` — flaga administratora; domyślnie false.
 - `active_workout_id` — trwający trening (`workouts.id`); NULL, gdy żadnego nie ma.
+- `default_gym_id` — siłownia, którą nowy trening dostaje sam (`gyms.id`); NULL, gdy nieustawiona.
 
 ## Niezmienniki
 

@@ -3,8 +3,8 @@
  * Every test registers its own user, so runs are independent. The "PWA" uses the old endpoints.
  */
 import { eq } from "drizzle-orm";
-import { getAllStats, addItem, addSet, completeWorkout, createExercise, createPlan, createWorkout, deleteSet, getActiveWorkoutId, getPlan, updateSet, updateWorkout } from "../db/repositories";
-import { outbox, plans, profile, workoutSets, workouts } from "../db/schema";
+import { getAllStats, addItem, addSet, completeWorkout, createExercise, createGym, createPlan, createWorkout, deleteSet, getActiveWorkoutId, getDefaultGym, getPlan, listGyms, setDefaultGym, updateSet, updateWorkout } from "../db/repositories";
+import { gyms, outbox, plans, profile, syncState, workoutSets, workouts } from "../db/schema";
 import { toHundredths } from "../domain/weight";
 import { listOpenIssues, groupIssues, retryIssue, discardIssue } from "./issues";
 import { pendingCount } from "./outbox";
@@ -317,6 +317,38 @@ describe("6.8 protocol scenarios", () => {
     expect(getActiveWorkoutId(b.db)).toBeNull();
     const [server] = await serverWorkouts(pwa);
     expect(server!.items[0]!.sets.map((s) => s.id).sort()).toEqual(localData(a.db).sets.map((s) => s.id).sort());
+  });
+
+  it("gym added offline and used at once, default gym in both clients, full list after an update (#249)", async () => {
+    const { d, pwa } = await start();
+    d.net.offline = true;
+    const gym = createGym(d.ctx, { name: "Garaż", city: "Radom" });
+    setDefaultGym(d.ctx, gym.id);
+    const w = createWorkout(d.ctx, {});
+    d.net.offline = false;
+    d.engine.requestSync("network");
+    await d.sync();
+    expect(listOpenIssues(d.db)).toEqual([]);
+    expect((await serverWorkouts(pwa))[0]).toMatchObject({ id: w.id, gymId: gym.id, gymName: "Garaż" });
+    expect(await pwa.get("/api/auth/me")).toMatchObject({ defaultGymId: gym.id });
+
+    const fromPwa = await pwa.req<{ id: string }>("POST", "/api/gyms", { name: "Z przeglądarki" });
+    await pwa.req("PATCH", "/api/auth/me", { defaultGymId: fromPwa.id });
+    await d.sync();
+    expect(getDefaultGym(d.db)?.name).toBe("Z przeglądarki");
+
+    // A build without gyms moved its cursor past them; the migration clears the cursor, unsent changes stay.
+    const all = listGyms(d.db).length;
+    d.db.delete(gyms).run();
+    d.db.update(syncState).set({ cursor: null }).run();
+    updateWorkout(d.ctx, w.id, { workoutName: "Po aktualizacji" });
+    await d.sync();
+    expect(listGyms(d.db)).toHaveLength(all);
+    expect((await serverWorkouts(pwa))[0]).toMatchObject({ workoutName: "Po aktualizacji", gymId: gym.id });
+
+    const other = await registerDevice();
+    await other.sync();
+    expect(listGyms(other.db).some((g) => g.id === gym.id)).toBe(false);
   });
 
   it("local statistics equal the server's after sync (own data)", async () => {

@@ -45,6 +45,7 @@ export interface DataContextType {
   createWorkout: (data: {
     workoutName?: string;
     gymName?: string;
+    gymId?: string | null;
     workoutDate?: string;
     workoutPlanId?: string;
   }) => Promise<Workout>;

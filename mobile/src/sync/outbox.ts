@@ -2,7 +2,7 @@ import { and, asc, count, eq } from "drizzle-orm";
 import { outbox, syncIssues } from "../db/schema";
 import type { Db } from "../db/types";
 
-export type OutboxEntity = "workout" | "item" | "set" | "exercise" | "plan";
+export type OutboxEntity = "workout" | "item" | "set" | "exercise" | "plan" | "gym" | "profile";
 
 export type OutboxRow = typeof outbox.$inferSelect;
 

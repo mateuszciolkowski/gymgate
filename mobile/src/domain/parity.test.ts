@@ -24,6 +24,7 @@ import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./streng
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
+import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
 import { parseWeeklyGoal, streakHint, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, stepSetValue } from "./setStep";
 import { syncStatus } from "./syncStatus";
@@ -112,6 +113,14 @@ describe("shared parity fixtures", () => {
 
   it("summaryCheer", () => {
     for (const c of fixture("summaryCheer").cases) expect([c.name, summaryCheer(c.totals)]).toEqual([c.name, c.expected]);
+  });
+
+  it("gymSearch", () => {
+    const f = fixture("gymSearch");
+    for (const c of f.search) expect([c.name, searchGyms(f.gyms as GymLike[], c.query, c.firstIds).map((g) => g.id)]).toEqual([c.name, c.expected]);
+    for (const c of f.address) expect([c.name, gymAddress(c.gym)]).toEqual([c.name, c.expected]);
+    const many = Array.from({ length: 40 }, (_, i) => ({ id: String(i), name: `Gym ${i}` }));
+    expect(searchGyms(many, "gym", [])).toHaveLength(30);
   });
 
   it("primaryMuscles", () => {

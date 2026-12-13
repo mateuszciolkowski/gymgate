@@ -232,3 +232,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Eksport treningów do CSV (#210)
 
 **D-40 (2026-12-12) Apka udostępnia CSV jako tekst.** Oba klienty budują ten sam plik (`workoutsCsv`, fixture `shared/parity/workoutsCsv.json`): zakończone treningi od najstarszego, jeden wiersz na serię, średnik i przecinek dziesiętny, notatki ćwiczenia i treningu. PWA pobiera plik `gymgate-treningi-RRRR-MM-DD.csv` (z BOM, żeby Excel czytał polskie litery). Apka nie ma `expo-sharing` ani `expo-file-system` jako zależności, więc oddaje CSV jako tekst przez systemowe „Udostępnij” (`Share.share`, tytuł = nazwa pliku); udostępnienie pliku `.csv` wymaga dodania tych modułów i nowej wersji natywnej.
+
+## Siłownie (#249)
+
+**D-41 (2026-12-13) Siłownia domyślna: apka offline, PWA tylko z siecią.** Wybór, wyszukiwanie i dodawanie siłowni działają offline w obu klientach. Siłownię domyślną apka zapisuje przez outbox (`profile`), a PWA przez `PATCH /api/auth/me`, jak resztę danych konta, więc wymaga tam sieci. Migracja lokalna apki czyści kursor synchronizacji raz, bo wcześniejsze wersje pominęły wiersze `gyms`.

@@ -8,14 +8,14 @@ export function getProfile(db: Db): Profile | null {
   return db.select().from(profile).limit(1).get() ?? null;
 }
 
-/** Upserts the signed-in user (from login or pull). Keeps the local active-workout pointer unless given. */
-export function saveProfile(db: Db, p: Omit<Profile, "activeWorkoutId"> & { activeWorkoutId?: string | null }): void {
-  const { activeWorkoutId, ...rest } = p;
+/** Upserts the signed-in user (from login or pull). Keeps the local active-workout pointer and default gym unless given. */
+export function saveProfile(db: Db, p: Omit<Profile, "activeWorkoutId" | "defaultGymId"> & { activeWorkoutId?: string | null; defaultGymId?: string | null }): void {
+  const { activeWorkoutId, defaultGymId, ...rest } = p;
   db.insert(profile)
-    .values({ ...rest, activeWorkoutId: activeWorkoutId ?? null })
+    .values({ ...rest, activeWorkoutId: activeWorkoutId ?? null, defaultGymId: defaultGymId ?? null })
     .onConflictDoUpdate({
       target: profile.id,
-      set: { ...rest, ...(activeWorkoutId !== undefined && { activeWorkoutId }) },
+      set: { ...rest, ...(activeWorkoutId !== undefined && { activeWorkoutId }), ...(defaultGymId !== undefined && { defaultGymId }) },
     })
     .run();
 }

@@ -67,6 +67,7 @@ export interface Workout {
   status: WorkoutStatus;
   workoutName?: string | null;
   gymName?: string | null;
+  gymId?: string | null;
   location?: string | null;
   workoutNotes?: string | null;
   durationSeconds?: number | null;
@@ -161,6 +162,7 @@ export interface CreateWorkoutDto {
   workoutDate?: string;
   workoutName?: string;
   gymName?: string;
+  gymId?: string | null;
   location?: string;
   workoutNotes?: string;
   workoutPlanId?: string;
@@ -171,6 +173,7 @@ export interface UpdateWorkoutDto {
   status?: WorkoutStatus;
   workoutName?: string;
   gymName?: string;
+  gymId?: string | null;
   location?: string;
   workoutNotes?: string;
   durationSeconds?: number;

@@ -1,5 +1,8 @@
 import { useState, useRef, useEffect, useMemo } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
+import { GymField } from "@/features/gyms/GymField";
+import { useGyms, type GymChoice } from "@/utils/gyms";
 import { Button, FormField, Modal, TextField } from "@/components/ui";
 import { localDayString, nextWorkoutName, parseDay, workoutDateIso } from "@/utils/workoutDates";
 
@@ -8,6 +11,7 @@ interface WorkoutFormModalProps {
   onSubmit: (data: {
     workoutName?: string;
     gymName?: string;
+    gymId?: string | null;
     workoutDate: string;
     workoutPlanId?: string;
   }) => void | Promise<void>;
@@ -16,7 +20,10 @@ interface WorkoutFormModalProps {
 export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
   const today = localDayString(new Date());
   const [workoutName, setWorkoutName] = useState("");
-  const [gymName, setGymName] = useState("");
+  const { user } = useAuth();
+  const defaultGym = useGyms().find((g) => g.id === user?.defaultGymId);
+  const [pickedGym, setPickedGym] = useState<GymChoice | null>(null);
+  const gym = pickedGym ?? { gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" };
   const [workoutDate, setWorkoutDate] = useState(today);
   const [workoutPlanId, setWorkoutPlanId] = useState<string>("");
   const [planPickerOpen, setPlanPickerOpen] = useState(false);
@@ -62,7 +69,8 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
     try {
       await onSubmit({
         workoutName: workoutName.trim() || undefined,
-        gymName: gymName.trim() || undefined,
+        gymName: gym.gymName || undefined,
+        gymId: gym.gymId,
         workoutDate: workoutDateIso(parseDay(workoutDate)),
         workoutPlanId: workoutPlanId || undefined,
       });
@@ -88,13 +96,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
             />
           </FormField>
 
-          <FormField label="Siłownia / Lokalizacja" optional className="">
-            <TextField
-              value={gymName}
-              onChange={(e) => setGymName(e.target.value)}
-              placeholder="np. CityFit, Zdrofit"
-            />
-          </FormField>
+          <GymField value={gym} onChange={setPickedGym} />
 
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "var(--gg-text-sub)" }}>
