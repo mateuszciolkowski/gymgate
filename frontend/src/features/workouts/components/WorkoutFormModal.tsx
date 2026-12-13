@@ -1,9 +1,10 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { GymField } from "@/features/gyms/GymField";
 import { useGyms, type GymChoice } from "@/utils/gyms";
-import { Button, FormField, Modal, TextField } from "@/components/ui";
+import { FormField, Modal, TextField } from "@/components/ui";
+import type { WorkoutPlan } from "@/types";
 import { localDayString, nextWorkoutName, parseDay, workoutDateIso } from "@/utils/workoutDates";
 
 interface WorkoutFormModalProps {
@@ -25,10 +26,8 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
   const [pickedGym, setPickedGym] = useState<GymChoice | null>(null);
   const gym = pickedGym ?? { gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" };
   const [workoutDate, setWorkoutDate] = useState(today);
-  const [workoutPlanId, setWorkoutPlanId] = useState<string>("");
-  const [planPickerOpen, setPlanPickerOpen] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const planPickerRef = useRef<HTMLDivElement>(null);
 
   const { plans } = useData();
   const visiblePlans = useMemo(
@@ -39,40 +38,17 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
     [plans],
   );
 
-  const selectedPlanName = visiblePlans.find((p) => p.id === workoutPlanId)?.name;
-
-  const handlePlanSelect = (planId: string) => {
-    const prevPlan = visiblePlans.find((p) => p.id === workoutPlanId);
-    setWorkoutPlanId(planId);
-    if (planId) {
-      const plan = visiblePlans.find((p) => p.id === planId);
-      setWorkoutName(nextWorkoutName(workoutName, plan, prevPlan));
-    }
-    setPlanPickerOpen(false);
-  };
-
-  useEffect(() => {
-    if (!planPickerOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (planPickerRef.current && !planPickerRef.current.contains(e.target as Node)) {
-        setPlanPickerOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [planPickerOpen]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  /** One tap starts the workout (#166), with the plan or empty; the options are used when filled in. */
+  const start = async (plan?: WorkoutPlan) => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
       await onSubmit({
-        workoutName: workoutName.trim() || undefined,
+        workoutName: nextWorkoutName(workoutName, plan, undefined).trim() || undefined,
         gymName: gym.gymName || undefined,
         gymId: gym.gymId,
         workoutDate: workoutDateIso(parseDay(workoutDate)),
-        workoutPlanId: workoutPlanId || undefined,
+        workoutPlanId: plan?.id,
       });
     } catch {
       setIsSubmitting(false);
@@ -86,8 +62,23 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
   });
 
   return (
-    <Modal isOpen onClose={onClose} title="Nowy trening" subtitle="Wypełnij szczegóły i przejdź do sesji">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <Modal isOpen onClose={onClose} title="Nowy trening" subtitle="Dotknij, żeby zacząć">
+      <div className="flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: "calc(100dvh - 180px)" }}>
+        <button
+          type="button"
+          aria-expanded={showOptions}
+          onClick={() => setShowOptions((v) => !v)}
+          className="self-start min-h-11 -my-2 flex items-center gap-1.5 border-none bg-transparent p-0 text-[13px] font-bold cursor-pointer"
+          style={{ color: "var(--gg-text-sub)" }}
+        >
+          Więcej opcji
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: showOptions ? "rotate(180deg)" : undefined, transition: "transform 0.15s ease" }}>
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+
+        {showOptions && (
+          <>
           <FormField label="Nazwa treningu" optional className="">
             <TextField
               value={workoutName}
@@ -136,102 +127,43 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
             </button>
           </div>
 
-          {visiblePlans.length > 0 && (
-            <div ref={planPickerRef}>
-              <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "var(--gg-text-sub)" }}>
-                Plan treningowy <span className="text-[10px] font-normal normal-case opacity-60">(opcjonalnie)</span>
-              </label>
+          </>
+        )}
 
-              <button
-                type="button"
-                onClick={() => setPlanPickerOpen((v) => !v)}
-                className="w-full px-3.5 py-3 rounded-xl text-[14px] flex justify-between items-center cursor-pointer transition-all"
-                style={{
-                  background: "var(--gg-surface2)",
-                  border: planPickerOpen ? "1px solid var(--gg-a1)" : "1px solid var(--gg-border)",
-                  color: selectedPlanName ? "var(--gg-text)" : "var(--gg-text-muted)",
-                }}
-              >
-                <span className="truncate">{selectedPlanName ?? "Zacznij bez planu"}</span>
-                <svg
-                  width="14" height="14" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                  style={{
-                    color: "var(--gg-text-muted)",
-                    transform: planPickerOpen ? "rotate(180deg)" : "rotate(0deg)",
-                    transition: "transform 0.15s ease",
-                  }}
-                >
-                  <polyline points="6 9 12 15 18 9"/>
-                </svg>
-              </button>
-
-              {planPickerOpen && (
-                <div
-                  className="mt-1.5 rounded-xl overflow-hidden max-h-52 overflow-y-auto"
-                  style={{
-                    background: "var(--gg-surface2)",
-                    border: "1px solid var(--gg-border-med)",
-                    boxShadow: "var(--gg-shadow)",
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => { setWorkoutPlanId(""); setPlanPickerOpen(false); }}
-                    className="w-full px-3.5 py-2.5 text-left flex items-center justify-between text-[13px] border-b cursor-pointer transition-colors hover:bg-[var(--gg-surface3)]"
-                    style={{
-                      borderColor: "var(--gg-border)",
-                      color: workoutPlanId === "" ? "var(--gg-a2)" : "var(--gg-text-muted)",
-                    }}
-                  >
-                    <span>Zacznij bez planu</span>
-                    {workoutPlanId === "" && (
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 12l5 5 9-9"/>
-                      </svg>
-                    )}
-                  </button>
-
-                  {visiblePlans.map((plan) => (
-                    <button
-                      key={plan.id}
-                      type="button"
-                      onClick={() => handlePlanSelect(plan.id)}
-                      className="w-full px-3.5 py-2.5 text-left flex items-center justify-between text-[13px] cursor-pointer transition-colors hover:bg-[var(--gg-surface3)]"
-                      style={{
-                        color: workoutPlanId === plan.id ? "var(--gg-a2)" : "var(--gg-text)",
-                      }}
-                    >
-                      <span className="flex items-center gap-2 min-w-0 pr-2">
-                        <span className="truncate">{plan.name}</span>
-                        {plan.isFavorite && (
-                          <span
-                            className="shrink-0 px-1.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider"
-                            style={{ background: "var(--gg-surface3)", color: "var(--gg-a1)" }}
-                          >
-                            ★ Ulubione
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-[11px] font-mono shrink-0" style={{ color: "var(--gg-text-muted)" }}>
-                        {plan.items.length} ćw.
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-3 pt-3">
-            <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>
-              Anuluj
-            </Button>
-            <Button type="submit" loading={isSubmitting} loadingText="Tworzenie…">
-              Rozpocznij
-            </Button>
-          </div>
-        </form>
+        <div className="flex flex-col gap-2">
+          <StartRow label="Pusty trening" disabled={isSubmitting} onClick={() => void start()} />
+          {visiblePlans.map((plan) => (
+            <StartRow key={plan.id} label={plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
+          ))}
+        </div>
+      </div>
     </Modal>
+  );
+}
+
+interface StartRowProps {
+  label: string;
+  detail?: string;
+  favorite?: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}
+
+function StartRow({ label, detail, favorite, disabled, onClick }: StartRowProps) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-left flex items-center gap-2 cursor-pointer transition-transform active:scale-[0.98] disabled:opacity-50"
+      style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: "var(--gg-text)" }}
+    >
+      {favorite && <span role="img" aria-label="Ulubiony" style={{ color: "var(--gg-a1)" }}>★</span>}
+      <span className="flex-1 min-w-0 text-[15px] font-bold leading-snug">{label}</span>
+      {detail && <span className="text-[12px] shrink-0 num-tabular" style={{ color: "var(--gg-text-muted)" }}>{detail}</span>}
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0" style={{ color: "var(--gg-a2)" }}>
+        <polyline points="9 6 15 12 9 18"/>
+      </svg>
+    </button>
   );
 }

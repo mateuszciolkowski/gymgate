@@ -9,7 +9,9 @@ vi.mock("@/utils/gyms", async (load) => ({
   useGyms: () => [{ id: "g1", name: "Zdrofit", street: "Długa 3", city: "Gdańsk" }],
 }));
 
-vi.mock("@/contexts/data", () => ({ useData: () => ({ plans: [], workouts: [] }) }));
+const plan = (id: string, name: string, shortName: string, over = {}) => ({ id, name, shortName, creatorUserId: "u1", isFavorite: false, items: [], ...over });
+const plans = [plan("built-in", "Full Body", "FBW", { creatorUserId: null }), plan("fav", "Push dzień", "Push", { isFavorite: true }), plan("hidden", "Bez gwiazdki", "X")];
+vi.mock("@/contexts/data", () => ({ useData: () => ({ plans, workouts: [] }) }));
 
 beforeAll(() => {
   vi.stubEnv("TZ", "Europe/Warsaw");
@@ -27,11 +29,12 @@ describe("WorkoutFormModal", () => {
   it("00:30 Polish time: today is the default day and is sent with the current local time (issue #189)", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<WorkoutFormModal onClose={vi.fn()} onSubmit={onSubmit} />);
+    fireEvent.click(screen.getByText("Więcej opcji"));
     const input = document.getElementById("workout-date-input") as HTMLInputElement;
     expect(input.value).toBe("2026-07-15");
     expect(input.max).toBe("2026-07-15");
     expect(screen.getByText("15 lipca 2026")).toBeTruthy();
-    fireEvent.click(screen.getByText("Rozpocznij"));
+    fireEvent.click(screen.getByText("Pusty trening"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0].workoutDate).toBe("2026-07-14T22:30:00.000Z");
   });
@@ -39,16 +42,39 @@ describe("WorkoutFormModal", () => {
   it("starts with the default gym, which can be dropped (#249)", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     const { unmount } = render(<WorkoutFormModal onClose={vi.fn()} onSubmit={onSubmit} />);
-    fireEvent.click(screen.getByText("Rozpocznij"));
+    fireEvent.click(screen.getByText("Pusty trening"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0]).toMatchObject({ gymId: "g1", gymName: "Zdrofit" });
     unmount();
 
     render(<WorkoutFormModal onClose={vi.fn()} onSubmit={onSubmit} />);
+    fireEvent.click(screen.getByText("Więcej opcji"));
     fireEvent.click(screen.getByText("Zdrofit"));
     fireEvent.click(screen.getByText("✕ Bez siłowni"));
-    fireEvent.click(screen.getByText("Rozpocznij"));
+    fireEvent.click(screen.getByText("Pusty trening"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2));
     expect(onSubmit.mock.calls[1][0]).toMatchObject({ gymId: null, gymName: undefined });
+  });
+
+  it("starts a plan in one tap, favourites first; a second tap does nothing (#166)", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<WorkoutFormModal onClose={vi.fn()} onSubmit={onSubmit} />);
+    const rows = screen.getAllByRole("button").map((b) => b.textContent);
+    expect(rows.slice(-3)).toEqual(["Pusty trening", "★Push dzień0 ćw.", "Full Body0 ćw."]);
+    expect(screen.queryByPlaceholderText("np. Klatka + Triceps")).toBeNull();
+    fireEvent.click(screen.getByText("Push dzień"));
+    fireEvent.click(screen.getByText("Full Body"));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ workoutPlanId: "fav", workoutName: "Push", gymId: "g1" });
+  });
+
+  it("keeps a name typed under 'Więcej opcji' when a plan starts", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<WorkoutFormModal onClose={vi.fn()} onSubmit={onSubmit} />);
+    fireEvent.click(screen.getByText("Więcej opcji"));
+    fireEvent.change(screen.getByPlaceholderText("np. Klatka + Triceps"), { target: { value: "Moja nazwa" } });
+    fireEvent.click(screen.getByText("Push dzień"));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ workoutPlanId: "fav", workoutName: "Moja nazwa" });
   });
 });

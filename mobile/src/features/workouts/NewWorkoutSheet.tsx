@@ -9,7 +9,9 @@ import { GymField } from "@/features/gyms/GymField";
 import type { GymChoice } from "@/features/gyms/GymPicker";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
-import { Button, Icon, showToast, TextField } from "@/ui";
+import { Icon, showToast, TextField } from "@/ui";
+import type { WorkoutPlan } from "@/domain/types";
+import { HIT_SLOP } from "@/ui/touch";
 import { nextWorkoutName, workoutDateIso } from "./newWorkout";
 import { usePlansForNewWorkout } from "./queries";
 
@@ -31,18 +33,10 @@ export function NewWorkoutSheet() {
   const gym = pickedGym ?? { gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" };
   const [day, setDay] = useState(new Date(today.getFullYear(), today.getMonth(), today.getDate()));
   const [dateOpen, setDateOpen] = useState(false);
-  const [planId, setPlanId] = useState("");
-  const [planOpen, setPlanOpen] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const selected = plans.find((p) => p.id === planId);
   const close = () => (router.canGoBack() ? router.back() : router.replace("/trainings"));
-
-  const pickPlan = (id: string) => {
-    setName((n) => nextWorkoutName(n, plans.find((p) => p.id === id), selected));
-    setPlanId(id);
-    setPlanOpen(false);
-  };
 
   const openDate = () => {
     if (Platform.OS === "android") {
@@ -52,17 +46,18 @@ export function NewWorkoutSheet() {
     }
   };
 
-  const submit = () => {
+  /** One tap starts the workout (#166), with the plan or empty; the options are used when filled in. */
+  const start = (plan?: WorkoutPlan) => {
     if (busy) return;
     setBusy(true);
     try {
       const w = act((ctx) =>
         createWorkout(ctx, {
           workoutDate: workoutDateIso(day),
-          workoutName: name.trim() || undefined,
+          workoutName: nextWorkoutName(name, plan, undefined).trim() || undefined,
           gymName: gym.gymName || undefined,
           gymId: gym.gymId,
-          workoutPlanId: planId || undefined,
+          workoutPlanId: plan?.id,
         }),
       );
       router.replace({ pathname: "/workout/[id]", params: { id: w.id } });
@@ -86,9 +81,24 @@ export function NewWorkoutSheet() {
         >
           <View style={[styles.handle, { backgroundColor: c.surface3 }]} />
           <Text style={[styles.title, { color: c.text }]}>Nowy trening</Text>
-          <Text style={[styles.subtitle, { color: c.textMuted }]}>Wypełnij szczegóły i przejdź do sesji</Text>
+          <Text style={[styles.subtitle, { color: c.textMuted }]}>Dotknij, żeby zacząć</Text>
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={styles.form} contentContainerStyle={styles.formContent}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showOptions }}
+              testID="workout-options"
+              hitSlop={HIT_SLOP}
+              onPress={() => setShowOptions((v) => !v)}
+              style={styles.options}
+            >
+              <Text style={[styles.optionsText, { color: c.textSub }]}>Więcej opcji</Text>
+              <View style={{ transform: [{ rotate: showOptions ? "180deg" : "0deg" }] }}>
+                <Icon name="chevronDown" size={14} color={c.textSub} />
+              </View>
+            </Pressable>
+            {showOptions ? (
+              <>
             <Field label="Nazwa treningu" optional>
               <TextField testID="workout-name" value={name} onChangeText={setName} placeholder="np. Klatka + Triceps" />
             </Field>
@@ -104,57 +114,49 @@ export function NewWorkoutSheet() {
                 <DateTimePicker value={day} mode="date" display="inline" maximumDate={today} locale="pl-PL" themeVariant={theme.isDark ? "dark" : "light"} accentColor={c.a1} onChange={(_e, d) => d && setDay(d)} />
               ) : null}
             </Field>
-            {plans.length > 0 ? (
-              <Field label="Plan treningowy" optional>
-                <Pressable
-                  accessibilityRole="button"
-                  testID="workout-plan"
-                  onPress={() => setPlanOpen((v) => !v)}
-                  style={[input, styles.picker, planOpen && { borderColor: c.a1 }]}
-                >
-                  <Text numberOfLines={1} style={[styles.pickerText, styles.shrink, { color: selected ? c.text : c.textMuted }]}>
-                    {selected?.name ?? "Zacznij bez planu"}
-                  </Text>
-                  <View style={{ transform: [{ rotate: planOpen ? "180deg" : "0deg" }] }}>
-                    <Icon name="chevronDown" size={14} color={c.textMuted} />
-                  </View>
-                </Pressable>
-                {planOpen ? (
-                  <View style={[styles.menu, { backgroundColor: c.surface2, borderColor: c.borderMed, boxShadow: toBoxShadow(theme.shadow) }]}>
-                    <ScrollView nestedScrollEnabled style={styles.menuScroll}>
-                      <Pressable onPress={() => pickPlan("")} style={[styles.option, { borderBottomWidth: 1, borderBottomColor: c.border }]}>
-                        <Text style={[styles.optionText, { color: planId === "" ? c.a2 : c.textMuted }]}>Zacznij bez planu</Text>
-                        {planId === "" ? <Icon name="check" size={14} color={c.a2} /> : null}
-                      </Pressable>
-                      {plans.map((p) => (
-                        <Pressable key={p.id} testID={`plan-option-${p.id}`} onPress={() => pickPlan(p.id)} style={styles.option}>
-                          <View style={styles.optionName}>
-                            <Text numberOfLines={1} style={[styles.optionText, styles.shrink, { color: planId === p.id ? c.a2 : c.text }]}>
-                              {p.name}
-                            </Text>
-                            {p.isFavorite ? <Text style={[styles.badge, { backgroundColor: c.surface3, color: c.a1 }]}>★ Ulubione</Text> : null}
-                          </View>
-                          <Text style={[styles.planCount, { color: c.textMuted }]}>{p.items.length} ćw.</Text>
-                        </Pressable>
-                      ))}
-                    </ScrollView>
-                  </View>
-                ) : null}
-              </Field>
+              </>
             ) : null}
 
-            <View style={styles.buttons}>
-              <Button variant="secondary" testID="workout-cancel" disabled={busy} onPress={close} style={styles.flex}>
-                Anuluj
-              </Button>
-              <Button testID="workout-submit" loading={busy} loadingText="Tworzenie…" onPress={submit} style={styles.flex}>
-                Rozpocznij
-              </Button>
+            <View style={styles.rows}>
+              <StartRow testID="workout-submit" label="Pusty trening" disabled={busy} onPress={() => start()} />
+              {plans.map((p) => (
+                <StartRow key={p.id} testID={`plan-option-${p.id}`} label={p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
+              ))}
             </View>
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
     </View>
+  );
+}
+
+interface StartRowProps {
+  testID: string;
+  label: string;
+  detail?: string;
+  favorite?: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}
+
+function StartRow({ testID, label, detail, favorite, disabled, onPress }: StartRowProps) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      testID={testID}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.surface3 : c.surface2, borderColor: c.border, opacity: disabled ? 0.5 : 1 }]}
+    >
+      {favorite ? <Text accessibilityLabel="Ulubiony" style={{ color: c.a1 }}>★</Text> : null}
+      <Text style={[styles.rowLabel, { color: c.text }]}>{label}</Text>
+      {detail ? <Text style={[styles.rowDetail, { color: c.textMuted }]}>{detail}</Text> : null}
+      <View style={styles.rowArrow}>
+        <Icon name="chevronDown" size={14} strokeWidth={2.5} color={c.a2} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -186,14 +188,11 @@ const styles = StyleSheet.create({
   input: { minHeight: 46, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14 },
   picker: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   pickerText: { fontFamily: fonts.dmSans[400], fontSize: 14 },
-  shrink: { flexShrink: 1 },
-  menu: { marginTop: 6, borderRadius: 12, borderWidth: 1, overflow: "hidden" },
-  menuScroll: { maxHeight: 208 },
-  option: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 10 },
-  optionName: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, paddingRight: 8 },
-  optionText: { fontFamily: fonts.dmSans[400], fontSize: 13 },
-  badge: { fontFamily: fonts.dmSans[700], fontSize: 10, letterSpacing: 0.5, textTransform: "uppercase", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
-  planCount: { fontFamily: "Menlo", fontSize: 11 },
-  buttons: { flexDirection: "row", gap: 12, paddingTop: 12 },
-  flex: { flex: 1 },
+  options: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6 },
+  optionsText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
+  rows: { gap: 8 },
+  row: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
+  rowLabel: { flex: 1, fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },
+  rowDetail: { fontFamily: fonts.dmSans[400], fontSize: 12 },
+  rowArrow: { transform: [{ rotate: "-90deg" }] },
 });
