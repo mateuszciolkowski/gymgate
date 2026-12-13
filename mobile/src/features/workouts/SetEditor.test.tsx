@@ -5,7 +5,6 @@ import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
 import { NumPadProvider } from "./NumPad";
 import { SetEditor } from "./SetEditor";
-import { MAX_REPEATS } from "./StepButtons";
 
 describe("SetEditor accessibility (#204)", () => {
   it("names the weight and reps inputs for screen readers", async () => {
@@ -57,7 +56,7 @@ describe("SetEditor −/+ buttons (#207)", () => {
     jest.useFakeTimers();
     await fireEvent(screen.getByTestId("set-weight-step-plus"), "longPress");
     await act(() => jest.advanceTimersByTime(60_000));
-    expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe(String(60 + 2.5 * (1 + MAX_REPEATS)).replace(".", ","));
+    expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe(String(60 + 2.5 * (1 + 30)).replace(".", ","));
   });
 });
 

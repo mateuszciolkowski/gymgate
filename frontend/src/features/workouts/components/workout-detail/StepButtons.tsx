@@ -4,7 +4,7 @@ import { formatNumber } from "@/utils/numberFormat";
 const HOLD_DELAY_MS = 400;
 const REPEAT_MS = 100;
 /** A hold never runs on by itself: at most 3 s of repeats, then the finger has to press again. */
-export const MAX_REPEATS = 30;
+const MAX_REPEATS = 30;
 
 /**
  * A tap fires once; holding fires again every 100 ms after 400 ms (#207). The release is listened for on the whole

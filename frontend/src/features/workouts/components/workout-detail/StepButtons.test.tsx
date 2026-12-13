@@ -2,7 +2,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { SetEditor } from "./SetEditor";
-import { MAX_REPEATS } from "./StepButtons";
 
 describe("set −/+ buttons (#207)", () => {
   afterEach(() => {
@@ -54,6 +53,6 @@ describe("set −/+ buttons (#207)", () => {
     expect(weight()).toBe("67,5");
     fireEvent.pointerDown(plus);
     act(() => vi.advanceTimersByTime(60_000));
-    expect(weight()).toBe(String(67.5 + 2.5 * (1 + MAX_REPEATS)).replace(".", ","));
+    expect(weight()).toBe(String(67.5 + 2.5 * (1 + 30)).replace(".", ","));
   });
 });
