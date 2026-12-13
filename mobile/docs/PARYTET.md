@@ -508,3 +508,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] BB1 Seria to szeroki przycisk na górze statystyk; otwiera oś tygodni z liczbą treningów, celem danego tygodnia i zaznaczeniem, czy był osiągnięty; miejsce zmiany celu jest podpisane — testy statystyk w obu klientach, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
 - [x] BB2 Zmiana celu działa od bieżącego tygodnia, wcześniejsze zachowują swój, także w serii — fixture `weeklyStreak.json`
 - [x] BB3 Cel tygodniowy z historią jest na koncie, ten sam w PWA i apce; cel z urządzenia przechodzi na konto raz, gdy konto nie ma żadnego (ADR 022) — `weekly-goals.itest.ts`, testy w obu klientach
+
+## BC. Seria jednym dotknięciem (#167)
+
+- [~] BC1 „+ Dodaj serię” zapisuje od razu serię z ostatnimi wartościami (ostatnia seria → poprzedni trening → statystyki); bez znanych wartości otwiera edytor; zmienia F14 — `WorkoutItemCard.test.tsx` w obu klientach, Chrome; apka niesprawdzona na urządzeniu
+- [x] BC2 Chip „Sugerowane” przy zamkniętym edytorze zapisuje serię jednym dotknięciem, przy otwartym wypełnia pola — testy w obu klientach

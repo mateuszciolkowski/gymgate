@@ -64,8 +64,9 @@ first and sends its changes when it is online.
    can always add any other exercise from the catalogue as well.
 3. **Exercises and sets.** You add an exercise from the catalogue; it starts without sets. You
    add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) on digits shown at
-   the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). The client fills the
-   new set in from last time. With "Sugestie progresu" switched on, the exercise also says when
+   the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). "+ Dodaj serię"
+   saves a set with the values of the last one at once, and a tap on a number corrects it (#167); without known
+   values it opens the editor. With "Sugestie progresu" switched on, the exercise also says when
    to add weight, a set or a rep, and stays silent otherwise (ADR 020). Once a set is logged,
    a small "Partie mięśni" button opens a body map with the sets per muscle group; the body
    (male or female) is picked in the training settings and kept on the device (#147). A wrong set can be corrected or deleted, and a whole exercise can
@@ -278,8 +279,9 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    dodać dowolne inne ćwiczenie z katalogu.
 3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
    z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je na cyfrach
-   na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). Klient wypełnia nową serię
-   wartościami z poprzedniego razu. Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
+   na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). „+ Dodaj serię”
+   od razu zapisuje serię z wartościami ostatniej, a dotknięcie liczby ją poprawia (#167); bez znanych
+   wartości otwiera edytor. Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
    kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Po pierwszej serii
    mały przycisk „Partie mięśni” otwiera sylwetkę z liczbą serii na partię; sylwetkę
    (mężczyzna albo kobieta) wybiera się w ustawieniach treningu i zostaje na urządzeniu (#147). Błędną serię można poprawić albo usunąć, a całe ćwiczenie

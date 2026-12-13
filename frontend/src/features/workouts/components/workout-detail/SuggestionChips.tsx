@@ -10,7 +10,8 @@ interface SuggestionChipsProps {
   last: DraftValues;
   /** Null when the assistant has nothing to add for this set (ADR 020). */
   suggested: SuggestedSet | null;
-  current: DraftValues;
+  /** Values in the open editor; null when there is none and a tap saves the set (#167). */
+  current: DraftValues | null;
   /** Off by default (#138): then only "Jak ostatnio" is offered. */
   showSuggested: boolean;
   onPick: (values: DraftValues) => void;
@@ -30,7 +31,7 @@ export function SuggestionChips({ last, suggested, current, showSuggested, onPic
   return (
     <div className={`grid gap-2 ${options.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
       {options.map((o) => {
-        const active = same(o.values, current);
+        const active = current !== null && same(o.values, current);
         return (
           <button
             key={o.key}
