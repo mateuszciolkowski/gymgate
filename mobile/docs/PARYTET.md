@@ -471,5 +471,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## AU. Asystent progresu tylko wtedy, gdy warto dołożyć (ADR 020)
 
-- [~] AU1 Przy włączonych sugestiach ramka „Dołóż ciężar / 1 serię / 1 powtórzenie” i przyciski „Jak ostatnio” / „Sugerowane” są widoczne tylko przy zaleceniu; bez niego nic się nie pokazuje (zmienia R1 i R2) — testy karty ćwiczenia w obu klientach
+- [~] AU1 Przy włączonych sugestiach ramka „Dołóż ciężar / 1 serię / 1 powtórzenie” i przyciski „Jak ostatnio” / „Sugerowane” są widoczne tylko przy zaleceniu; bez niego nic się nie pokazuje (zmienia R1 i R2) — testy karty ćwiczenia w obu klientach, Chrome i symulator iOS
 - [x] AU2 Ta sama reguła w obu klientach: ciężar, seria, powtórzenie albo cisza — fixture `progression.json` (`advice`, `suggestedSet`, `history`) w obu runnerach
+
+## AV. Dolny pasek „liquid glass” (#155, D-50, tylko apka)
+
+- [~] AV1 Na iOS 26+ pasek jest systemowym szkłem w jasnym i ciemnym motywie, podpisy są czytelne, zakładki działają — testy `BottomBar`, symulator iOS 27; prawdziwy iPhone niesprawdzony
+- [~] AV2 Na starszym iOS i Androidzie zostaje rozmycie — test komponentu; na urządzeniu niesprawdzone
