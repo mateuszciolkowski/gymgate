@@ -23,6 +23,7 @@ import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./streng
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
+import { formatDistance, nearestGyms } from "./gymNear";
 import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
 import { parseWeeklyGoal, streakHint, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, stepSetValue } from "./setStep";
@@ -115,6 +116,12 @@ describe("shared parity fixtures", () => {
     for (const c of f.address) expect([c.name, gymAddress(c.gym)]).toEqual([c.name, c.expected]);
     const many = Array.from({ length: 40 }, (_, i) => ({ id: String(i), name: `Gym ${i}` }));
     expect(searchGyms(many, "gym", [])).toHaveLength(30);
+  });
+
+  it("gymNear", () => {
+    const f = fixture("gymNear");
+    expect(nearestGyms(f.gyms as GymLike[], f.position).map((r) => ({ id: r.gym.id, distance: r.distance }))).toEqual(f.nearest);
+    for (const c of f.format) expect([c.metres, formatDistance(c.metres)]).toEqual([c.metres, c.expected]);
   });
 
   it("primaryMuscles", () => {

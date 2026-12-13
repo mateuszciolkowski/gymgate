@@ -8,6 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { Icon } from "./icons";
 
@@ -35,6 +36,9 @@ export function Modal({
 }: ModalProps) {
   const { theme } = useTheme();
   const c = theme.colors;
+  const insets = useSafeAreaInsets();
+  // Screens under StatusFrame get a zero top inset, but this window covers the whole screen.
+  const top = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0);
   return (
     <RNModal
       visible={isOpen}
@@ -47,7 +51,7 @@ export function Modal({
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.fill}
       >
-        <Pressable accessible={false} style={styles.backdrop} onPress={onClose}>
+        <Pressable accessible={false} style={[styles.backdrop, { paddingTop: top + 16, paddingBottom: insets.bottom + 16 }]} onPress={onClose}>
           <Pressable
             accessible={false}
             onPress={() => undefined}
@@ -96,9 +100,10 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.6)",
     alignItems: "center",
     justifyContent: "center",
-    padding: 16,
+    paddingHorizontal: 16,
   },
-  window: { width: "100%", borderRadius: 16, borderWidth: 1, padding: 20, overflow: "hidden" },
+  // Shrinks to the screen, so a long content scrolls instead of running off it.
+  window: { width: "100%", flexShrink: 1, borderRadius: 16, borderWidth: 1, padding: 20, overflow: "hidden" },
   header: {
     flexDirection: "row",
     alignItems: "center",

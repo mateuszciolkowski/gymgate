@@ -55,8 +55,9 @@ first and sends its changes when it is online.
    instead: the PWA opens it, and the server also answers a second start with that same
    workout. The app always starts a new one on the phone, even offline; when it reaches the
    server, the later start is the one in progress and an earlier one stays in progress too.
-   The workout gets your default gym; you can pick another one (by name, street or city), add a
-   missing one or choose none, at the start or later in editing, also offline.
+   The workout gets your default gym; you can pick another one (by name, street or
+   city, or on a map, also with "W pobliżu"), add a missing one or choose none, at the start or
+   later in editing. Everything except the map works offline.
 2. **The plan.** A workout from a plan starts empty. The client suggests the next exercise of
    the plan (in plan order, without the ones already added or skipped). You do it or skip it;
    a skipped exercise is remembered on the workout. When nothing is left, the plan is done. You
@@ -264,8 +265,9 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    otwiera, a serwer też odpowiada na drugi start tym samym treningiem. Aplikacja zawsze
    zaczyna nowy na telefonie, także bez sieci; gdy dotrze do serwera, trwającym jest późniejszy
    start, a wcześniejszy też zostaje w trakcie. Trening dostaje Twoją siłownię domyślną; możesz
-   wybrać inną (po nazwie, ulicy albo mieście), dodać brakującą albo nie wybrać żadnej, na
-   początku albo później w edycji, także bez sieci.
+   wybrać inną (po nazwie, ulicy albo mieście, albo na mapie, także przez
+   „W pobliżu”), dodać brakującą albo nie wybrać żadnej, na początku albo później w edycji. Bez
+   sieci działa wszystko poza mapą.
 2. **Plan.** Trening z planu zaczyna się pusty. Klient podpowiada kolejne ćwiczenie planu
    (w kolejności planu, bez już dodanych i pominiętych). Robisz je albo pomijasz; pominięte
    ćwiczenie trening zapamiętuje. Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też

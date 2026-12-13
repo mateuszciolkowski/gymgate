@@ -1,11 +1,16 @@
+import * as Location from "expo-location";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { createGym, getProfile, listGyms, recentGymIds } from "@/db/repositories";
 import type { Db } from "@/db/types";
+import { nearestGyms, type Position } from "@/domain/gymNear";
 import { gymAddress, searchGyms } from "@/domain/gymSearch";
-import { useAction, useDbQuery } from "@/providers";
+import { useAction, useDbQuery, useSync } from "@/providers";
 import { fonts, useTheme } from "@/theme";
-import { Button, openUrl, showToast, Switch, TextField } from "@/ui";
+import { Button, openUrl, Switch, TextField } from "@/ui";
+import { GymMap } from "./GymMap";
+
+const LOCATE_TIMEOUT_MS = 10_000;
 
 /** The gym of a workout; `gymId` is null for none and for names typed before gyms existed. */
 export interface GymChoice {
@@ -18,16 +23,53 @@ interface Props {
   onPick: (choice: GymChoice) => void;
 }
 
-/** Search with suggestions, "Bez siłowni" and "Dodaj siłownię" (#249; PWA GymPicker). */
+/** Search with suggestions, "Bez siłowni", "Dodaj siłownię" (#249), the map and "W pobliżu" (#250; PWA GymPicker). */
 export function GymPicker({ value, onPick }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
   const { gyms, profile, recent } = useDbQuery(useCallback((db: Db) => ({ gyms: listGyms(db), profile: getProfile(db), recent: recentGymIds(db) }), []));
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [locating, setLocating] = useState(false);
+  // Kept only while the picker is open; never stored or sent to our server.
+  const [position, setPosition] = useState<Position | null>(null);
+  // Shown inline: a toast would be hidden behind the window this picker sits in.
+  const [notice, setNotice] = useState<string | null>(null);
+  const isOffline = useSync().offline;
   const defaultGymId = profile?.defaultGymId;
-  const results = useMemo(() => searchGyms(gyms, query, [...(defaultGymId ? [defaultGymId] : []), ...recent]), [gyms, query, defaultGymId, recent]);
+  const results = useMemo<Array<{ gym: (typeof gyms)[number]; distance?: string }>>(
+    () =>
+      position && !query.trim()
+        ? nearestGyms(gyms, position)
+        : searchGyms(gyms, query, [...(defaultGymId ? [defaultGymId] : []), ...recent]).map((gym) => ({ gym })),
+    [gyms, query, defaultGymId, recent, position],
+  );
   const typed = query.trim();
+
+  const locate = async () => {
+    setLocating(true);
+    setNotice(null);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const { granted } = await Location.requestForegroundPermissionsAsync();
+      if (!granted) return setNotice("Brak zgody na lokalizację. Wyszukaj siłownię albo przesuń mapę.");
+      const { coords } = await Promise.race([
+        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("timeout")), LOCATE_TIMEOUT_MS);
+        }),
+      ]);
+      setQuery("");
+      setPosition({ latitude: coords.latitude, longitude: coords.longitude });
+      setMapOpen(true);
+    } catch {
+      setNotice("Nie udało się ustalić położenia");
+    } finally {
+      clearTimeout(timer);
+      setLocating(false);
+    }
+  };
 
   if (adding) return <AddGym initialName={typed} isAdmin={profile?.isAdmin ?? false} onCancel={() => setAdding(false)} onAdded={onPick} />;
 
@@ -35,20 +77,34 @@ export function GymPicker({ value, onPick }: Props) {
     <View style={[styles.box, { backgroundColor: c.surface2, borderColor: c.borderMed }]}>
       <View style={styles.search}>
         <TextField testID="gym-search" accessibilityLabel="Szukaj siłowni" value={query} onChangeText={setQuery} placeholder="Nazwa, ulica albo miasto" autoCorrect={false} returnKeyType="search" />
+        <View style={styles.buttons}>
+          <Toggle testID="gym-map-toggle" pressed={mapOpen} label="Mapa" onPress={() => setMapOpen((v) => !v)} />
+          <Toggle testID="gym-nearby" pressed={position !== null} disabled={locating} label={locating ? "Szukam…" : "W pobliżu"} onPress={() => void locate()} />
+        </View>
       </View>
+      {notice ? (
+        <Text accessibilityLiveRegion="polite" style={[styles.address, styles.empty, { color: c.textMuted }]}>
+          {notice}
+        </Text>
+      ) : null}
+      {!mapOpen ? null : isOffline ? (
+        <Text style={[styles.address, styles.empty, { color: c.textMuted }]}>Mapa wymaga internetu. Wyszukiwarka działa dalej.</Text>
+      ) : (
+        <GymMap gyms={gyms} position={position} onPick={(g) => onPick({ gymId: g.id, gymName: g.name })} />
+      )}
       <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.results}>
         {typed ? null : (
           <Pressable testID="gym-none" accessibilityRole="button" onPress={() => onPick({ gymId: null, gymName: "" })} style={styles.row}>
             <Text style={[styles.address, { color: value.gymName ? c.textMuted : c.a2 }]}>Bez siłowni</Text>
           </Pressable>
         )}
-        {results.map((g) => (
+        {results.map(({ gym: g, distance }) => (
           <Pressable key={g.id} testID={`gym-${g.id}`} accessibilityRole="button" accessibilityState={{ selected: g.id === value.gymId }} onPress={() => onPick({ gymId: g.id, gymName: g.name })} style={styles.row}>
             <Text numberOfLines={1} style={[styles.name, { color: g.id === value.gymId ? c.a2 : c.text }]}>
               {g.name}
             </Text>
             <Text numberOfLines={1} style={[styles.address, { color: c.textMuted }]}>
-              {[gymAddress(g), g.id === defaultGymId && "domyślna"].filter(Boolean).join(" · ")}
+              {[distance, gymAddress(g), g.id === defaultGymId && "domyślna"].filter(Boolean).join(" · ")}
             </Text>
           </Pressable>
         ))}
@@ -66,6 +122,15 @@ export function GymPicker({ value, onPick }: Props) {
   );
 }
 
+function Toggle({ label, pressed, disabled, onPress, testID }: { label: string; pressed: boolean; disabled?: boolean; onPress: () => void; testID: string }) {
+  const c = useTheme().theme.colors;
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected: pressed, disabled }} disabled={disabled} onPress={onPress} style={[styles.toggle, { backgroundColor: c.surface, borderColor: pressed ? c.a1 : c.border }]}>
+      <Text style={[styles.add, { color: pressed ? c.a2 : c.text }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: string; isAdmin: boolean; onCancel: () => void; onAdded: (choice: GymChoice) => void }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -74,13 +139,14 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
   const [street, setStreet] = useState("");
   const [city, setCity] = useState("");
   const [isGlobal, setIsGlobal] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const save = () => {
     try {
       const gym = act((ctx) => createGym(ctx, { name, street, city, isGlobal }));
       onAdded({ gymId: gym.id, gymName: gym.name });
-    } catch (error) {
-      showToast(error instanceof Error ? error.message : "Nie udało się dodać siłowni");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Nie udało się dodać siłowni");
     }
   };
 
@@ -94,6 +160,7 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
       ) : (
         <Text style={[styles.source, { color: c.textMuted }]}>Tę siłownię widzisz tylko Ty.</Text>
       )}
+      {error ? <Text style={[styles.address, { color: c.text }]}>{error}</Text> : null}
       <View style={styles.buttons}>
         <Button variant="secondary" testID="gym-add-cancel" onPress={onCancel} style={styles.flex}>
           Wróć
@@ -108,7 +175,8 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
 
 const styles = StyleSheet.create({
   box: { marginTop: 6, borderRadius: 12, borderWidth: 1, overflow: "hidden" },
-  search: { padding: 8 },
+  search: { padding: 8, gap: 8 },
+  toggle: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 12, borderWidth: 1 },
   results: { maxHeight: 208 },
   row: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, paddingVertical: 8 },
   name: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19 },

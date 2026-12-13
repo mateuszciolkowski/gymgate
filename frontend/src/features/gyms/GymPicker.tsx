@@ -1,10 +1,14 @@
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { lazy, Suspense, useMemo, useState, type ButtonHTMLAttributes, type KeyboardEvent } from "react";
 import { Button, Switch, TextField } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
-import { addGym, recentGymIds, useGyms, type GymChoice } from "@/utils/gyms";
+import { addGym, recentGymIds, useGyms, type Gym, type GymChoice } from "@/utils/gyms";
+import { nearestGyms, type Position } from "@/utils/gymNear";
 import { gymAddress, searchGyms } from "@/utils/gymSearch";
 import { showToast } from "@/utils/toast";
+
+// The map library is large, so it loads only when the map is opened.
+const GymMap = lazy(() => import("./GymMap"));
 
 interface GymPickerProps {
   value: GymChoice;
@@ -13,17 +17,46 @@ interface GymPickerProps {
 
 const rowClass = "w-full px-3.5 py-2.5 min-h-11 text-left text-[13px] cursor-pointer border-none bg-transparent transition-colors hover:bg-[var(--gg-surface3)]";
 
-/** Search with suggestions, "Bez siłowni" and "Dodaj siłownię" (#249). Sits inside forms, so nothing here submits. */
+const mapMessage = (text: string) => (
+  <p className="m-0 px-3.5 py-3 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>{text}</p>
+);
+
+/** Search with suggestions, "Bez siłowni", "Dodaj siłownię" (#249), the map and "W pobliżu" (#250). Sits inside forms, so nothing here submits. */
 export function GymPicker({ value, onPick }: GymPickerProps) {
   const { user } = useAuth();
-  const { workouts } = useData();
+  const { workouts, isOnline } = useData();
   const gyms = useGyms();
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [locating, setLocating] = useState(false);
+  // Kept only while the picker is open; never stored or sent to our server.
+  const [position, setPosition] = useState<Position | null>(null);
 
   const defaultGymId = user?.defaultGymId;
   const firstIds = useMemo(() => [...(defaultGymId ? [defaultGymId] : []), ...recentGymIds(workouts)], [defaultGymId, workouts]);
-  const results = useMemo(() => searchGyms(gyms, query, firstIds), [gyms, query, firstIds]);
+  const results = useMemo<Array<{ gym: Gym; distance?: string }>>(
+    () => (position && !query.trim() ? nearestGyms(gyms, position) : searchGyms(gyms, query, firstIds).map((gym) => ({ gym }))),
+    [gyms, query, firstIds, position],
+  );
+
+  const locate = () => {
+    if (!navigator.geolocation) return showToast("Ta przeglądarka nie podaje lokalizacji");
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocating(false);
+        setQuery("");
+        setPosition({ latitude: coords.latitude, longitude: coords.longitude });
+        setMapOpen(true);
+      },
+      (error) => {
+        setLocating(false);
+        showToast(error.code === error.PERMISSION_DENIED ? "Brak zgody na lokalizację. Wyszukaj siłownię albo przesuń mapę." : "Nie udało się ustalić położenia");
+      },
+      { timeout: 10_000, maximumAge: 60_000 },
+    );
+  };
 
   if (adding) {
     return <AddGym initialName={query.trim()} isAdmin={user?.isAdmin ?? false} onCancel={() => setAdding(false)} onAdded={onPick} />;
@@ -42,20 +75,32 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
           enterKeyHint="search"
           style={{ background: "var(--gg-surface)" }}
         />
+        <div className="flex gap-2 mt-2">
+          <Toggle pressed={mapOpen} onClick={() => setMapOpen((v) => !v)}>Mapa</Toggle>
+          <Toggle pressed={position !== null} disabled={locating} onClick={locate}>{locating ? "Szukam…" : "W pobliżu"}</Toggle>
+        </div>
       </div>
+      {mapOpen &&
+        (isOnline ? (
+          <Suspense fallback={mapMessage("Ładowanie mapy…")}>
+            <GymMap gyms={gyms} position={position} onPick={(gym) => onPick({ gymId: gym.id, gymName: gym.name })} fallback={mapMessage("Nie udało się wczytać mapy. Wyszukiwarka działa dalej.")} />
+          </Suspense>
+        ) : (
+          mapMessage("Mapa wymaga internetu. Wyszukiwarka działa dalej.")
+        ))}
       <div className="max-h-52 overflow-y-auto">
         {!query.trim() && (
           <button type="button" className={rowClass} style={{ color: value.gymName ? "var(--gg-text-muted)" : "var(--gg-a2)" }} onClick={() => onPick({ gymId: null, gymName: "" })}>
             Bez siłowni
           </button>
         )}
-        {results.map((gym) => (
+        {results.map(({ gym, distance }) => (
           <button key={gym.id} type="button" className={rowClass} onClick={() => onPick({ gymId: gym.id, gymName: gym.name })}>
             <span className="block truncate font-semibold" style={{ color: gym.id === value.gymId ? "var(--gg-a2)" : "var(--gg-text)" }}>
               {gym.name}
             </span>
             <span className="block truncate text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
-              {[gymAddress(gym), gym.id === defaultGymId && "domyślna"].filter(Boolean).join(" · ")}
+              {[distance, gymAddress(gym), gym.id === defaultGymId && "domyślna"].filter(Boolean).join(" · ")}
             </span>
           </button>
         ))}
@@ -74,6 +119,18 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
         </a>
       </div>
     </div>
+  );
+}
+
+function Toggle({ pressed, ...props }: { pressed: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      className="flex-1 min-h-11 rounded-xl text-[13px] font-bold cursor-pointer transition-colors disabled:opacity-60"
+      style={{ background: "var(--gg-surface)", border: `1px solid ${pressed ? "var(--gg-a1)" : "var(--gg-border)"}`, color: pressed ? "var(--gg-a2)" : "var(--gg-text)" }}
+      {...props}
+    />
   );
 }
 

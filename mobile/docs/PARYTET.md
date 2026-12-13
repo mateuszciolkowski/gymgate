@@ -454,6 +454,11 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## AR. Siłownie: wybór, dodawanie, siłownia domyślna (#249, ADR 018)
 
-- [~] AR1 Pole „Siłownia” w nowym treningu i w edycji: wyszukiwarka po nazwie, ulicy i mieście (bez polskich znaków też), pusta pokazuje „Bez siłowni”, domyślną i ostatnio używane; „Dodaj siłownię” (admin: „Widoczna dla wszystkich”); „© OpenStreetMap”; działa offline — fixture `gymSearch.json`, testy pola w obu klientach, scenariusz `sync.protocol.ts`, PWA przeklikane w Chrome (także offline); w apce na urządzeniu niesprawdzone
+- [~] AR1 Pole „Siłownia” w nowym treningu i w edycji: wyszukiwarka po nazwie, ulicy i mieście (bez polskich znaków też), pusta pokazuje „Bez siłowni”, domyślną i ostatnio używane; „Dodaj siłownię” (admin: „Widoczna dla wszystkich”); „© OpenStreetMap”; działa offline — fixture `gymSearch.json`, testy pola w obu klientach, scenariusz `sync.protocol.ts`, PWA przeklikane w Chrome (także offline), w apce wybór i zapis treningu z siłownią przeklikane na symulatorze iOS
 - [~] AR2 Siłownia domyślna w Ustawienia → Trening, wspólna dla konta; dostaje ją każdy nowy trening — testy w obu klientach, scenariusz `sync.protocol.ts`; różnica: w PWA zmiana wymaga sieci (jak reszta konta), w apce działa offline (`profile.setDefaultGym`)
 - [~] AR3 Po aktualizacji apka pobiera raz pełną kopię (migracja lokalna czyści kursor), niewysłane zmiany zostają — test migracji, scenariusz `sync.protocol.ts`
+
+## AS. Mapa siłowni i „W pobliżu” (#250, ADR 019)
+
+- [~] AS1 „Mapa” w oknie wyboru: grupy przybliżają, znacznik wybiera siłownię; bez internetu komunikat, wyszukiwarka działa — testy w obu klientach, PWA przeklikane w Chrome, apka na symulatorze iOS; Android i prawdziwy telefon niesprawdzone
+- [~] AS2 „W pobliżu”: po zgodzie mapa przesuwa się do użytkownika, a najbliższe siłownie są na górze z odległością; odmowa nie blokuje wyboru; położenie nie trafia na serwer ani do pamięci — fixture `gymNear.json`, testy w obu klientach, w Chrome sprawdzone też żądania i localStorage, zgoda i odmowa także na symulatorze iOS; komunikat w apce stoi w oknie wyboru, bo toast zasłania okno

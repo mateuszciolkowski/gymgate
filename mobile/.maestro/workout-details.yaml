@@ -26,8 +26,14 @@ appId: com.gymgate.app
 - hideKeyboard
 - tapOn:
     id: "workout-gym"
+- tapOn:
+    id: "gym-search"
 - inputText: "Gym X"
 - hideKeyboard
+- tapOn:
+    id: "gym-add"
+- tapOn:
+    id: "gym-add-save"
 - tapOn:
     id: "workout-submit"
 - assertVisible: "Gym X"
@@ -41,7 +47,8 @@ appId: com.gymgate.app
 - inputText: "Detale B"
 - tapOn:
     id: "edit-gym"
-- eraseText: 20
+- tapOn:
+    id: "gym-none"
 - retry:
     maxRetries: 2
     commands:

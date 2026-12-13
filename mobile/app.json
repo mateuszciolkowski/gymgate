@@ -27,7 +27,18 @@
       "expo-sqlite",
       "expo-dev-client",
       "expo-image",
-      "expo-widgets"
+      "expo-widgets",
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "GymGate pokaże siłownie w pobliżu. Położenie zostaje na telefonie i nie jest zapisywane.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
