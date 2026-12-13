@@ -41,7 +41,7 @@ const pullPage = async (u: User, qs = ""): Promise<Page> => {
   return res.body.data;
 };
 
-const emptyUpserts = () => ({ workouts: [], workoutItems: [], workoutSets: [], exercises: [], plans: [], pendingNotes: [], profile: null }) as Page["upserts"];
+const emptyUpserts = () => ({ workouts: [], workoutItems: [], workoutSets: [], exercises: [], plans: [], pendingNotes: [], gyms: [], profile: null }) as Page["upserts"];
 const merge = (into: Page, page: Page) => {
   for (const k of ["workouts", "workoutItems", "workoutSets", "exercises", "plans", "pendingNotes"] as const) {
     into.upserts[k].push(...page.upserts[k]);
@@ -161,7 +161,7 @@ describe("GET /api/sync/pull", () => {
       expect(snap.upserts.plans.find((p) => p.id === builtin.id)!.isFavorite).toBe(false);
 
       expect(snap.upserts.profile).toEqual({
-        id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, phone: null, isAdmin: false, activeWorkoutId: workout.id,
+        id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, phone: null, isAdmin: false, activeWorkoutId: workout.id, defaultGymId: null,
       });
       expect(snap.upserts.profile).not.toHaveProperty("password");
 

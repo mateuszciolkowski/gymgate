@@ -168,3 +168,18 @@ describe("pullAll incremental", () => {
     expect(db.select().from(workouts).where(eq(workouts.id, w.id)).get()).toBeDefined(); // pending create survived the prune
   });
 });
+
+describe("a newer server (#249)", () => {
+  it("ignores rows, fields and deletes this build does not know", async () => {
+    const { db } = setupWorld();
+    const page = emptyPull({
+      upserts: { ...emptyPull().upserts, workouts: [wRow("a", { futureField: "x" })], profile: { ...prof, futureField: "x" }, futureRows: [{ id: "f1" }] } as never,
+      deletes: [{ entity: "futureEntity", id: "f2" }] as never,
+    });
+    await pullAll({ db, api: fakeApi(() => page) });
+    expect(db.select().from(workouts).all().map((w) => w.id)).toEqual(["a"]);
+    expect(db.select().from(profile).get()?.email).toBe("t@t.pl");
+    await pullAll({ db, api: fakeApi(() => emptyPull({ upserts: { ...emptyPull().upserts, workouts: [wRow("a", { workoutName: "new", futureField: "y" })] } as never })) });
+    expect(db.select().from(workouts).get()?.workoutName).toBe("new");
+  });
+});

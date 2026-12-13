@@ -7,6 +7,8 @@ import * as workoutService from "../workout/workout.service.js";
 import * as workoutRepo from "../workout/workout.repository.js";
 import { ExerciseService } from "../exercise/exercise.service.js";
 import { PlanService, canModify } from "../plan/plan.service.js";
+import * as gymService from "../gym/gym.service.js";
+import { findById as findGymHead } from "../gym/gym.repository.js";
 import type { UpdateWorkoutDto } from "../workout/workout.schema.js";
 import * as repo from "./sync.repository.js";
 import {
@@ -76,9 +78,9 @@ export const toRejection = (error: unknown): { code: string; message: string } |
   return null;
 };
 
-const entityOf = (type: string): "workout" | "item" | "set" | "exercise" | "plan" => {
-  const prefix = type.split(".")[0];
-  return prefix === "item" || prefix === "set" || prefix === "exercise" || prefix === "plan" ? prefix : "workout";
+const entityOf = (type: string): repo.CurrentEntity => {
+  const prefix = type.split(".")[0] as repo.CurrentEntity;
+  return repo.CURRENT_ENTITIES.includes(prefix) ? prefix : "workout";
 };
 
 // ---- handlers -----------------------------------------------------------------------
@@ -109,11 +111,13 @@ const workoutHandlers = {
       await planService.getPlanById(op.workoutPlanId, c.userId);
     }
 
+    const gym = await gymService.resolveGymLink(c.userId, op);
     await workoutRepo.createWorkout({
       id: op.id,
       workoutDate: new Date(op.workoutDate),
       workoutName: op.workoutName ?? null,
-      gymName: op.gymName ?? null,
+      gymName: gym.gymName ?? null,
+      ...gymService.gymRelation(gym, false),
       location: null,
       workoutNotes: null,
       user: { connect: { id: c.userId } },
@@ -145,6 +149,7 @@ const workoutHandlers = {
       ...(op.workoutDate !== undefined && { workoutDate: op.workoutDate }),
       ...(op.workoutName !== undefined && { workoutName: op.workoutName }),
       ...(op.gymName !== undefined && { gymName: op.gymName }),
+      ...(op.gymId !== undefined && { gymId: op.gymId }),
       ...(op.workoutNotes !== undefined && { workoutNotes: op.workoutNotes }),
       ...(op.durationSeconds !== undefined && { durationSeconds: op.durationSeconds }),
     } as UpdateWorkoutDto;
@@ -399,6 +404,35 @@ const planHandlers = {
   },
 };
 
+const gymHandlers = {
+  "gym.create": async (op: OpOf<"gym.create">, c: Ctx): Promise<Outcome> => {
+    await gymService.createGym(op, c, { createdAt: c.at, updatedAt: c.at });
+    return "applied";
+  },
+
+  "gym.update": async (op: OpOf<"gym.update">, c: Ctx): Promise<Outcome> => {
+    const head = await gymService.findVisibleGym(op.id, c.userId);
+    if (head && isSuperseded(c.at, head.updatedAt)) return "superseded";
+    await gymService.updateGym(op.id, op, c, wo(c.at));
+    return "applied";
+  },
+
+  "gym.delete": async (op: OpOf<"gym.delete">, c: Ctx): Promise<Outcome> => {
+    if (!(await findGymHead(op.id))) return "applied"; // deleting a missing record succeeds
+    await gymService.deleteGym(op.id, c);
+    return "applied";
+  },
+};
+
+const profileHandlers = {
+  // Last write wins: `users.updatedAt` also moves with the active workout, so it cannot order this change.
+  "profile.setDefaultGym": async (op: OpOf<"profile.setDefaultGym">, c: Ctx): Promise<Outcome> => {
+    if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
+    await repo.updateUser(c.userId, await gymService.defaultGymRelation(c.userId, op.gymId));
+    return "applied";
+  },
+};
+
 type Handlers = { [T in OperationType]: (op: OpOf<T>, c: Ctx) => Promise<Outcome> };
 
 const handlers: Handlers = {
@@ -407,6 +441,8 @@ const handlers: Handlers = {
   ...setHandlers,
   ...exerciseHandlers,
   ...planHandlers,
+  ...gymHandlers,
+  ...profileHandlers,
 };
 
 const run = <T extends OperationType>(op: OpOf<T>, c: Ctx): Promise<Outcome> =>

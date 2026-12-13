@@ -1,6 +1,8 @@
 import { db } from "../../config/txContext.js";
 import type { Prisma } from "@prisma/client";
 import { photosByStage } from "../../common/photoOrder.js";
+import { findVisible as findVisibleGyms } from "../gym/gym.repository.js";
+import { findProfile } from "./sync.pull.repository.js";
 
 /** Prisma queries for the push pipeline. No business rules here. */
 
@@ -38,9 +40,15 @@ export const findPlanHead = (id: string) =>
     select: { id: true, creatorUserId: true, isPublic: true, updatedAt: true },
   });
 
+export const updateUser = (id: string, data: Prisma.UserUpdateInput) =>
+  db().user.update({ where: { id }, data, select: { id: true } });
+
+export const CURRENT_ENTITIES = ["workout", "item", "set", "exercise", "plan", "gym", "profile"] as const;
+export type CurrentEntity = (typeof CURRENT_ENTITIES)[number];
+
 /** Current server state of a record as the user may see it; null when absent or not visible. */
 export const findCurrent = async (
-  entity: "workout" | "item" | "set" | "exercise" | "plan",
+  entity: CurrentEntity,
   id: string,
   userId: string,
 ): Promise<unknown> => {
@@ -61,5 +69,9 @@ export const findCurrent = async (
         where: { id, OR: [{ creatorUserId: userId }, { creatorUserId: null }, { isPublic: true }] },
         include: { items: { orderBy: { orderInPlan: "asc" } } },
       });
+    case "gym":
+      return (await findVisibleGyms(userId, [id]))[0] ?? null;
+    case "profile":
+      return id === userId ? findProfile(userId) : null;
   }
 };

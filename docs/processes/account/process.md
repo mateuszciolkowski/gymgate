@@ -178,8 +178,9 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
 
 - `PATCH /api/auth/me` with any of `firstName`, `lastName` (trimmed, at least 2 characters:
   "Imię musi mieć minimum 2 znaki", "Nazwisko musi mieć minimum 2 znaki") and `phone` (`null` or
-  an empty text clears it) returns the user without the password hash. The app calls it online
-  only and stores the answer in its local profile.
+  an empty text clears it) and `defaultGymId` (a gym the user can see, else
+  `404 Nie znaleziono siłowni`; `null` clears it) returns the user without the password hash. The
+  app calls it online only and stores the answer in its local profile.
 - `GET /api/auth/export` returns one JSON document: `exportedAt`, the profile, own exercises,
   workouts with items and sets, own plans, favourites, stats and pending notes. No password
   hash. The PWA saves it as a file.
@@ -385,8 +386,9 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
 
 - `PATCH /api/auth/me` z dowolnym z pól `firstName`, `lastName` (przycięte, co najmniej 2 znaki:
   „Imię musi mieć minimum 2 znaki”, „Nazwisko musi mieć minimum 2 znaki”) i `phone` (`null`
-  albo pusty tekst go czyści) zwraca użytkownika bez skrótu hasła. Aplikacja woła go tylko
-  online i zapisuje odpowiedź w swoim lokalnym profilu.
+  albo pusty tekst go czyści) i `defaultGymId` (siłownia widoczna dla użytkownika, inaczej
+  `404 Nie znaleziono siłowni`; `null` ją czyści) zwraca użytkownika bez skrótu hasła.
+  Aplikacja woła go tylko online i zapisuje odpowiedź w swoim lokalnym profilu.
 - `GET /api/auth/export` zwraca jeden dokument JSON: `exportedAt`, profil, własne ćwiczenia,
   treningi z pozycjami i seriami, własne plany, ulubione, statystyki i oczekujące notatki. Bez
   skrótu hasła. PWA zapisuje go jako plik.

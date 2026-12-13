@@ -27,6 +27,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 015 | [A Swipe Reveals a Delete Button; a Tap or a Full Swipe Deletes](015-swipe-reveals-delete-button.md) (superseded by 016) |
 | 016 | [Only a Collapsed Exercise Card Swipes; the Delete Button Is a Soft Tint](016-swipe-collapsed-cards-soft-button.md) |
 | 017 | [Exercises Name Their Primary Muscle Groups Next to the Full List](017-primary-muscle-groups.md) |
+| 018 | [Gyms Live in the Database, Come from OpenStreetMap and Keep `gymName` in Step](018-gyms-list-and-workout-link.md) |
 
 Next free number: 018
 
@@ -63,5 +64,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 015 | [Przesunięcie odsłania przycisk usuwania; usuwa tapnięcie albo pełne przesunięcie](015-swipe-reveals-delete-button.md) (zastąpione przez 016) |
 | 016 | [Przesuwa się tylko zwinięta karta ćwiczenia; przycisk usuwania ma delikatne tło](016-swipe-collapsed-cards-soft-button.md) |
 | 017 | [Ćwiczenie wskazuje partie wiodące obok pełnej listy partii](017-primary-muscle-groups.md) |
+| 018 | [Siłownie są w bazie, pochodzą z OpenStreetMap i pilnują zgodności z `gymName`](018-gyms-list-and-workout-link.md) |
 
 Następny wolny numer: 018

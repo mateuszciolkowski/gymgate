@@ -13,6 +13,7 @@ import { ZodError } from "zod";
 import { AppError, sendError } from "./common/errors.js";
 import prisma from "./config/database.js";
 import { exerciseRouter } from "./modules/exercise/exercise.routes.js";
+import { gymRouter } from "./modules/gym/gym.routes.js";
 import userRouter from "./modules/user/user.routes.js";
 import workoutRouter from "./modules/workout/workout.routes.js";
 import authRouter from "./modules/auth/auth.routes.js";
@@ -100,6 +101,7 @@ export const createApp = (): Express => {
 
   app.use("/api/auth", authRouter);
   app.use("/api/exercises", exerciseRouter);
+  app.use("/api/gyms", gymRouter);
   app.use("/api/users", userRouter);
   app.use("/api/workouts", workoutRouter);
   app.use("/api/plans", planRouter);
