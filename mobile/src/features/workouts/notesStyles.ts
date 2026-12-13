@@ -7,8 +7,6 @@ export const notesStyles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 10,
     lineHeight: 15,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
     marginBottom: 4,
   },
   notesText: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 21 },

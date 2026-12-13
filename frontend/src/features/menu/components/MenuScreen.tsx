@@ -20,7 +20,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
   const { resetLocalCache, workouts } = useData();
   const [showThemePicker, setShowThemePicker] = useState(false);
 
-  const currentThemeLabel = THEMES.find((t) => t.id === theme)?.label ?? "Ciemny";
+  const currentThemeLabel = THEMES.find((t) => t.id === theme)?.label ?? "Szmaragd";
 
   const items = [
     {
@@ -108,17 +108,11 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       {/* Header */}
       <div className="mb-5">
-        <p
-          className="text-[11px] font-bold uppercase tracking-[0.12em] mb-0.5"
-          style={{ color: "var(--gg-text-muted)" }}
-        >
-          Ustawienia
-        </p>
         <h1
           className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
           style={{ color: "var(--gg-text)" }}
         >
-          Profil i opcje
+          Ustawienia
         </h1>
       </div>
 
@@ -133,7 +127,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
           }}
         >
           <div
-            className="flex items-center justify-center rounded-xl font-barlow font-extrabold text-[18px] text-white flex-shrink-0"
+            className="flex items-center justify-center rounded-xl font-barlow font-extrabold text-[18px] text-[var(--gg-on-accent)] flex-shrink-0"
             style={{
               width: 48,
               height: 48,

@@ -92,7 +92,7 @@ export function ExerciseSelectionModal({
               fullWidth
               onClick={handleCreate}
               icon={
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--gg-on-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="12" y1="4" x2="12" y2="20"/>
                   <line x1="4" y1="12" x2="20" y2="12"/>
                 </svg>

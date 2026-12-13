@@ -270,7 +270,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         {/* User profile */}
         <div className="px-6 pt-14 pb-6 border-b" style={{ borderColor: "var(--gg-border)" }}>
           <div
-            className="flex items-center justify-center rounded-2xl font-barlow font-bold text-white mb-3"
+            className="flex items-center justify-center rounded-2xl font-barlow font-bold text-[var(--gg-on-accent)] mb-3"
             style={{
               width: 48,
               height: 48,

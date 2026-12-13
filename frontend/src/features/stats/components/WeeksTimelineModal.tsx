@@ -31,7 +31,7 @@ export function WeeksTimelineModal({ weeks, onClose }: { weeks: WeekSummary[]; o
                   style={{
                     background: done ? "var(--gg-btn-bg)" : "var(--gg-surface2)",
                     border: `1.5px solid ${done || i === 0 ? "var(--gg-a1)" : "var(--gg-border-med)"}`,
-                    color: done ? "#fff" : "var(--gg-text-muted)",
+                    color: done ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
                   }}
                 >
                   {done ? (

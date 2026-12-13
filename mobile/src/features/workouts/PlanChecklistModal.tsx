@@ -99,7 +99,7 @@ export function PlanChecklistModal({
                 <Icon
                   name={added ? "check" : "plus"}
                   size={12}
-                  color={added ? "#ffffff" : c.textSub}
+                  color={added ? c.onAccent : c.textSub}
                 />
               </View>
             </Pressable>
@@ -128,8 +128,6 @@ const styles = StyleSheet.create({
   state: {
     fontFamily: fonts.dmSans[700],
     fontSize: 11,
-    letterSpacing: 0.4,
-    textTransform: "uppercase",
   },
   mark: {
     width: 24,

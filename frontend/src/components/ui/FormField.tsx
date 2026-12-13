@@ -24,7 +24,7 @@ export const FormField = memo(function FormField({
     <FieldContext.Provider value={ids}>
     <div className={className}>
       {label && (
-        <label htmlFor={id} className="block text-[12px] font-bold uppercase tracking-[0.06em] mb-2" style={{ color: "var(--gg-text-sub)" }}>
+        <label htmlFor={id} className="block text-[12px] font-bold mb-2" style={{ color: "var(--gg-text-sub)" }}>
           {label}{" "}
           {optional && (
             <span style={{ color: "var(--gg-text-muted)", textTransform: "none", fontWeight: 400 }}>

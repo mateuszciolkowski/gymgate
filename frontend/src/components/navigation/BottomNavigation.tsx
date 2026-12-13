@@ -95,7 +95,7 @@ function WorkoutTimerPill({
       aria-label="Wróć: kontynuuj trening"
     >
       <span
-        className="flex items-center justify-center h-10 px-3 mb-0.5 rounded-full font-mono font-bold text-[16px] num-tabular"
+        className="flex items-center justify-center h-10 px-3 mb-0.5 rounded-full font-bold text-[16px] num-tabular"
         style={{
           color: "var(--gg-a2)",
           background: "var(--gg-surface2)",
@@ -168,7 +168,7 @@ export const BottomNavigation = memo(function BottomNavigation({
         ) : (
           <button onClick={onAddWorkout} className={centerButtonClass} aria-label="Trenuj: nowy trening">
             <span
-              className="flex items-center justify-center w-11 h-11 shrink-0 rounded-full text-white"
+              className="flex items-center justify-center w-11 h-11 shrink-0 rounded-full text-[var(--gg-on-accent)]"
               style={{ background: "var(--gg-btn-bg)", boxShadow: "0 2px 10px rgba(0,0,0,0.3)" }}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

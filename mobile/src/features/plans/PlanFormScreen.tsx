@@ -282,8 +282,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 11,
     lineHeight: 16.5,
-    letterSpacing: 1.32,
-    textTransform: "uppercase",
   },
   title: {
     fontFamily: pwaBarlow[900],
@@ -309,11 +307,9 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 12,
     lineHeight: 18,
-    letterSpacing: 0.72,
-    textTransform: "uppercase",
     marginBottom: 8,
   },
-  count: { fontFamily: fonts.dmSans[400], textTransform: "none", letterSpacing: 0 },
+  count: { fontFamily: fonts.dmSans[400], textTransform: "none" },
   row: {
     height: ROW_HEIGHT - 8,
     flexDirection: "row",

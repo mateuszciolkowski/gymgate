@@ -59,7 +59,7 @@ export function WorkoutNotesModal({ isOpen, initialNotes, onClose, onSave }: Pro
 }
 
 const styles = StyleSheet.create({
-  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase", marginBottom: 6 },
+  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, marginBottom: 6 },
   input: { minHeight: 114, padding: 14, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21 },
   grow: { flex: 1 },
   buttons: { flexDirection: "row", gap: 10, marginTop: 16, paddingTop: 12, borderTopWidth: 1 },

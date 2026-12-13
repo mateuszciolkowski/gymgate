@@ -33,5 +33,5 @@ appId: com.gymgate.app
 - takeScreenshot: ${OUT}/88-usuwanie-offline
 - tapOn:
     id: "delete-cancel"
-- assertVisible: "Profil i opcje"
+- assertVisible: "Motyw kolorystyczny"
 - assertNotVisible: "Zaloguj się do swojego konta"

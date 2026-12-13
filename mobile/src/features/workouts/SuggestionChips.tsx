@@ -61,6 +61,6 @@ export function SuggestionChips({
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 8 },
   chip: { flex: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
-  title: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, lineHeight: 15, letterSpacing: 0.5, textTransform: "uppercase" },
+  title: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, lineHeight: 15 },
   value: { fontFamily: pwaBarlow[800], fontSize: 15, lineHeight: 21 },
 });

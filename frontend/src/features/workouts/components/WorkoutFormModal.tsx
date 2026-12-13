@@ -90,7 +90,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
           <GymField value={gym} onChange={setPickedGym} />
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "var(--gg-text-sub)" }}>
+            <label className="block text-[11px] font-bold mb-1.5" style={{ color: "var(--gg-text-sub)" }}>
               Data treningu
             </label>
             <input

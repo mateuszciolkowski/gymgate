@@ -25,6 +25,8 @@ export interface ThemeColors {
   a2: string;
   btnBg: string;
   btnHover: string;
+  /** Text and icons on an accent background (buttons, active chips). */
+  onAccent: string;
   tagBg: string;
   tagText: string;
   recordBg: string;
@@ -40,12 +42,6 @@ export interface Theme {
   name: ThemeName;
   isDark: boolean;
   colors: ThemeColors;
-  /** --gg-grad-btn as expo-linear-gradient props. */
-  gradBtn: {
-    colors: readonly [string, string];
-    start: { x: number; y: number };
-    end: { x: number; y: number };
-  };
   shadow: readonly BoxShadow[];
   shadowElevated: readonly BoxShadow[];
 }

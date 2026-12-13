@@ -9,7 +9,7 @@ appId: com.gymgate.app
 - assertVisible: "Historia sesji"
 - tapOn:
     id: "bar-tab-exercises"
-- assertVisible: "Twoja baza"
+- assertVisible: "Nowe ćwiczenie"
 - takeScreenshot: ${OUT}/40-cwiczenia
 # create: validation first
 - tapOn:
@@ -43,7 +43,7 @@ appId: com.gymgate.app
 - tapOn:
     id: "exercise-submit"
 # back on the list; the new exercise is visible and editable
-- assertVisible: "Twoja baza"
+- assertVisible: "Nowe ćwiczenie"
 - tapOn:
     id: "exercise-search"
 - inputText: "maestro przysaid"

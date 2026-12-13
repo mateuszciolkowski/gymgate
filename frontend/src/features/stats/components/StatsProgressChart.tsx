@@ -105,7 +105,7 @@ function ChartSvg({
             x1={LEFT} y1={plotY(tick)} x2={RIGHT} y2={plotY(tick)}
             stroke="var(--gg-border)" strokeWidth="0.45" strokeDasharray="1.5 1.5"
           />
-          <text x="1" y={plotY(tick) + 1.2} fontSize="3.4" fill="var(--gg-text-muted)" fontFamily="monospace">
+          <text x="1" y={plotY(tick) + 1.2} fontSize="3.4" fill="var(--gg-text-muted)">
             {tickLabel(tick, ySuffix)}
           </text>
         </g>
@@ -196,7 +196,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
       }}
     >
       <div className="flex items-center justify-between mb-3">
-        <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
+        <span className="text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
           {label}
         </span>
         <span data-testid="chart-latest" className="font-barlow font-extrabold text-[17px] num-tabular" style={{ color: "var(--gg-a2)" }}>

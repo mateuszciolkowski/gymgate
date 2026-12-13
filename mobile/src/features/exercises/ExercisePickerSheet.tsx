@@ -78,7 +78,7 @@ export function ExercisePickerSheet({
           <Button
             testID="picker-new-exercise"
             fullWidth
-            icon={<Icon name="plusLines" size={17} strokeWidth={2.5} color="#ffffff" />}
+            icon={<Icon name="plusLines" size={17} strokeWidth={2.5} color={c.onAccent} />}
             onPress={() =>
               router.replace({
                 pathname: "/exercise-new",

@@ -86,7 +86,7 @@ export function WorkoutTopBar({
             name={isCompleted && editMode ? "check" : "pencil"}
             size={15}
             strokeWidth={isCompleted && editMode ? 2.5 : 2}
-            color={editMode ? "#ffffff" : c.textSub}
+            color={editMode ? c.onAccent : c.textSub}
           />
         </Pressable>
         <Pressable

@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 10 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   version: { fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 22 },
-  current: { fontFamily: fonts.dmSans[700], fontSize: 10, letterSpacing: 1 },
+  current: { fontFamily: fonts.dmSans[700], fontSize: 10 },
   date: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5 },
   changes: { marginTop: 8, gap: 4 },
   changeRow: { flexDirection: "row", gap: 8 },

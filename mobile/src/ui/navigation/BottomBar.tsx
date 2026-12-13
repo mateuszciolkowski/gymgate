@@ -90,7 +90,7 @@ export function BottomBar({
               style={({ pressed }) => [barStyles.item, barStyles.center, { transform: [{ scale: pressed ? 0.95 : 1 }] }]}
             >
               <View style={[styles.plus, { backgroundColor: c.btnBg }]}>
-                <Icon name="plusLines" size={24} color="#ffffff" />
+                <Icon name="plusLines" size={24} color={c.onAccent} />
               </View>
               <BarLabel color={c.text}>Trenuj</BarLabel>
             </Pressable>

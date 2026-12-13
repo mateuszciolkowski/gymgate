@@ -43,7 +43,7 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
       style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
     >
       <span
-        className="text-[12px] font-bold w-6 shrink-0 text-center font-mono"
+        className="text-[12px] font-bold w-6 shrink-0 text-center num-tabular"
         style={{ color: "var(--gg-text-muted)" }}
       >
         #{set.setNumber}

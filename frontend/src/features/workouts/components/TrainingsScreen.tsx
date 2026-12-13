@@ -172,12 +172,6 @@ export const TrainingsScreen = memo(function TrainingsScreen({
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       {/* Top Header */}
       <div className="mb-4">
-        <p
-          className="text-[11px] font-bold uppercase tracking-[0.12em] mb-0.5"
-          style={{ color: "var(--gg-text-muted)" }}
-        >
-          Dziennik treningowy
-        </p>
         <h1
           className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
           style={{ color: "var(--gg-text)" }}
@@ -197,7 +191,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
       >
         <div className="flex items-center gap-4 text-[13px] num-tabular">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider block" style={{ color: "var(--gg-text-muted)" }}>
+            <span className="text-[10px] font-bold block" style={{ color: "var(--gg-text-muted)" }}>
               Ten rok
             </span>
             <strong className="font-extrabold text-[16px]" style={{ color: "var(--gg-text)" }}>
@@ -209,22 +203,15 @@ export const TrainingsScreen = memo(function TrainingsScreen({
           <div className="border-l h-7" style={{ borderColor: "var(--gg-border)" }} />
 
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider block" style={{ color: "var(--gg-text-muted)" }}>
+            <span className="text-[10px] font-bold block" style={{ color: "var(--gg-text-muted)" }}>
               Wykonano
             </span>
-            <strong className="font-extrabold text-[16px]" style={{ color: "var(--gg-a2)" }}>
+            <strong className="font-extrabold text-[16px]" style={{ color: "var(--gg-text)" }}>
               {totalSets ?? "–"}
             </strong>{" "}
             <span className="text-[11px]" style={{ color: "var(--gg-text-muted)" }}>serii</span>
           </div>
         </div>
-
-        <span
-          className="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider"
-          style={{ background: "var(--gg-tag-bg)", color: "var(--gg-tag-text)" }}
-        >
-          Aktywność
-        </span>
       </div>
 
       {/* Active draft workouts */}
@@ -232,7 +219,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-2.5">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-sub)" }}>
+            <span className="text-[11px] font-bold" style={{ color: "var(--gg-text-sub)" }}>
               Trening w toku
             </span>
           </div>
@@ -245,8 +232,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
                 className="w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] rounded-2xl p-4 flex items-center justify-between"
                 style={{
                   background: "var(--gg-active-bg)",
-                  border: "1.5px solid var(--gg-active-border)",
-                  boxShadow: "0 2px 12px var(--gg-active-glow)",
+                  border: "1px solid var(--gg-active-border)",
                 }}
               >
                 <div className="flex-1 min-w-0 pr-3">
@@ -284,7 +270,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
       <div>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
+            <span className="text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
               Historia sesji
             </span>
             <span

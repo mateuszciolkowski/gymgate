@@ -56,7 +56,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
         {/* Logo */}
         <div className="text-center mb-7">
           <div
-            className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 text-white"
+            className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 text-[var(--gg-on-accent)]"
             style={{ background: "var(--gg-btn-bg)", boxShadow: "0 4px 16px rgba(0,0,0,0.3)" }}
           >
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -104,7 +104,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 m-auto w-[14px] h-[14px] opacity-0 peer-checked:opacity-100 transition-opacity"
                 fill="none"
-                stroke="#ffffff"
+                stroke="var(--gg-on-accent)"
                 strokeWidth={3}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -127,7 +127,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
           <button
             type="submit"
             disabled={loading}
-            className="w-full font-bold text-[14px] text-white rounded-xl border-none cursor-pointer disabled:opacity-50 mt-2 transition-transform active:scale-[0.98]"
+            className="w-full font-bold text-[14px] text-[var(--gg-on-accent)] rounded-xl border-none cursor-pointer disabled:opacity-50 mt-2 transition-transform active:scale-[0.98]"
             style={{
               padding: "14px",
               background: "var(--gg-btn-bg)",

@@ -5,7 +5,7 @@ import { THEME_NAMES, themes } from "./themes.generated";
 const root = join(__dirname, "../..");
 
 describe("generated themes", () => {
-  it("is up to date with docs/tokeny-motywow.json", () => {
+  it("is up to date with frontend/src/index.css", () => {
     expect(() =>
       execFileSync(process.execPath, [join(root, "tools/gen-themes.mjs"), "--check"], {
         stdio: "pipe",
@@ -13,21 +13,8 @@ describe("generated themes", () => {
     ).not.toThrow();
   });
 
-  it("contains all 12 PWA themes", () => {
-    expect([...THEME_NAMES].sort()).toEqual([
-      "blossom",
-      "crimson",
-      "dark",
-      "ember",
-      "graphite",
-      "light",
-      "sage",
-      "sand",
-      "sky",
-      "slate",
-      "steel",
-      "violet",
-    ]);
+  it("contains the 7 PWA themes", () => {
+    expect([...THEME_NAMES].sort()).toEqual(["blossom", "dark", "ember", "light", "sky", "steel", "violet"]);
     expect(Object.keys(themes).sort()).toEqual([...THEME_NAMES].sort());
   });
 
@@ -39,31 +26,19 @@ describe("generated themes", () => {
       expect(keysOf(t)).toBe(keysOf(ref));
       expect(keysOf(t.colors)).toBe(keysOf(ref.colors));
       expect(t.name).toBe(name);
-      expect(t.shadow.length).toBeGreaterThan(0);
       expect(t.shadowElevated.length).toBeGreaterThan(0);
     }
   });
 
-  it("marks the six dark and six light themes", () => {
+  it("marks the four dark and three light themes", () => {
     const dark = THEME_NAMES.filter((n) => themes[n].isDark);
-    expect(dark).toEqual(["dark", "steel", "graphite", "violet", "ember", "crimson"]);
+    expect(dark).toEqual(["dark", "steel", "ember", "violet"]);
   });
 
   it("resolves derived CSS values to explicit RN values", () => {
-    expect(themes.dark.colors.btnHover).toBe("#059669");
-    expect(themes.dark.gradBtn).toEqual({
-      colors: ["#10B981", "#059669"],
-      start: { x: 0, y: 0 },
-      end: { x: 1, y: 1 },
-    });
-    expect(themes.dark.shadow).toHaveLength(2);
-    expect(themes.dark.shadow[0]).toEqual({
-      offsetX: 0,
-      offsetY: 1,
-      blurRadius: 3,
-      spreadRadius: 0,
-      color: "rgba(0, 0, 0, 0.4)",
-    });
+    expect(themes.dark.colors.tagBg).toBe(themes.dark.colors.surface2);
+    expect(themes.dark.shadow).toEqual([]);
+    expect(themes.light.shadow[0]).toEqual({ offsetX: 0, offsetY: 1, blurRadius: 2, spreadRadius: 0, color: "rgba(0, 0, 0, 0.05)" });
     for (const name of THEME_NAMES) {
       for (const value of Object.values(themes[name].colors)) {
         expect(value).toMatch(/^(#[0-9A-Fa-f]{6}|rgba\()/);

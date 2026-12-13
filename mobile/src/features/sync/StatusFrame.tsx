@@ -64,7 +64,7 @@ export function StatusFrame({ children }: { children: ReactNode }) {
               accessibilityLabel="Otwórz menu"
               testID="top-menu"
               onPress={nav.openDrawer}
-              style={({ pressed }) => [styles.menu, { backgroundColor: c.surface2, transform: [{ scale: pressed ? 0.95 : 1 }] }]}
+              style={({ pressed }) => [styles.menu, { backgroundColor: "transparent", transform: [{ scale: pressed ? 0.95 : 1 }] }]}
             >
               <Icon name="menuLines" size={20} color={c.text} />
             </Pressable>

@@ -1,0 +1,19 @@
+{
+  "_doc": "The stored theme name on a device: a kept theme stays, a removed one becomes the closest kept theme, anything else the default (dark).",
+  "cases": [
+    { "stored": "dark", "expected": "dark" },
+    { "stored": "steel", "expected": "steel" },
+    { "stored": "ember", "expected": "ember" },
+    { "stored": "violet", "expected": "violet" },
+    { "stored": "light", "expected": "light" },
+    { "stored": "sky", "expected": "sky" },
+    { "stored": "blossom", "expected": "blossom" },
+    { "stored": "graphite", "expected": "steel" },
+    { "stored": "crimson", "expected": "ember" },
+    { "stored": "sand", "expected": "light" },
+    { "stored": "sage", "expected": "light" },
+    { "stored": "slate", "expected": "sky" },
+    { "stored": "nope", "expected": "dark" },
+    { "stored": null, "expected": "dark" }
+  ]
+}

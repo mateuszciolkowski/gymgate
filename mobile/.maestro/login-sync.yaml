@@ -29,7 +29,7 @@ appId: com.gymgate.app
 - extendedWaitUntil:
     visible: "Historia sesji"
     timeout: 30000
-- assertVisible: "Dziennik treningowy"
+- assertVisible: "Historia sesji"
 - assertVisible: "Od najnowszych"
 - scrollUntilVisible:
     element: "Barki i ramiona.*"

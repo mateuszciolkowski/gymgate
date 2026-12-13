@@ -82,7 +82,7 @@ export function WorkoutActionBar({ isCompleted, isEditMode, onAddExercise, onCom
         </button>
         <button
           onClick={onComplete}
-          className="min-h-12 px-3 rounded-full font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98] text-white"
+          className="min-h-12 px-3 rounded-full font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98] text-[var(--gg-on-accent)]"
           style={{ background: "var(--gg-btn-bg)" }}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

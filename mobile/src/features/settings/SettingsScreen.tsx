@@ -32,7 +32,7 @@ export function SettingsScreen() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const user = state.user;
   const initials = user ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase() : "?";
-  const themeLabel = THEME_OPTIONS.find((t) => t.id === themeName)?.label ?? "Ciemny";
+  const themeLabel = THEME_OPTIONS.find((t) => t.id === themeName)?.label ?? "Szmaragd";
 
   const refresh = async () => {
     if (!(await confirmAlert(refreshConfirmText(sync.pending)))) return;
@@ -42,12 +42,12 @@ export function SettingsScreen() {
 
   return (
     <ScreenContainer>
-      <ScreenHeader label="Ustawienia" title="Profil i opcje" />
+      <ScreenHeader title="Ustawienia" />
 
       {user ? (
         <View testID="profile-card" style={[styles.profile, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) }]}>
           <View style={[styles.avatar, { backgroundColor: c.btnBg }]}>
-            <Text style={styles.avatarText}>{initials}</Text>
+            <Text style={[styles.avatarText, { color: c.onAccent }]}>{initials}</Text>
           </View>
           <View style={styles.flex}>
             <Text numberOfLines={1} style={[styles.name, { color: c.text }]}>
@@ -112,12 +112,12 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   profile: { flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 16, borderWidth: 1, padding: 16, marginBottom: 20 },
   avatar: { width: 48, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  avatarText: { fontFamily: pwaBarlow[800], fontSize: 18, lineHeight: 27, color: "#ffffff" },
+  avatarText: { fontFamily: pwaBarlow[800], fontSize: 18, lineHeight: 27 },
   name: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 25.5 },
   email: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   list: { gap: 10 },
   gap: { marginTop: 8 },
   note: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
-  section: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase" },
+  section: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
   footer: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 32 },
 });

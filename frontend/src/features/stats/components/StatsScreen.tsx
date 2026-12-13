@@ -89,14 +89,8 @@ export const StatsScreen = memo(function StatsScreen({
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       {/* Header */}
       <div className="mb-6">
-        <p
-          className="text-[11px] font-bold uppercase tracking-[0.12em] mb-1"
-          style={{ color: "var(--gg-text-muted)" }}
-        >
-          Twoje postępy
-        </p>
         <h1
-          className="font-barlow font-extrabold text-[32px] tracking-tight leading-none"
+          className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
           style={{ color: "var(--gg-text)" }}
         >
           Statystyki
@@ -120,7 +114,7 @@ export const StatsScreen = memo(function StatsScreen({
           >
             <div className="flex justify-between items-center mb-1.5">
               <span
-                className="text-[10px] font-bold uppercase tracking-wider truncate pr-1"
+                className="text-[10px] font-bold truncate pr-1"
                 style={{ color: "var(--gg-text-muted)" }}
               >
                 {card.label}
@@ -137,9 +131,7 @@ export const StatsScreen = memo(function StatsScreen({
             </div>
             <div
               className="font-barlow font-black text-[24px] leading-tight num-tabular tracking-tight truncate"
-              style={{
-                color: card.highlight ? "var(--gg-a2)" : "var(--gg-text)",
-              }}
+              style={{ color: "var(--gg-text)" }}
             >
               {card.value}
             </div>
@@ -227,7 +219,7 @@ export const StatsScreen = memo(function StatsScreen({
                 </span>
                 <div className="flex items-center gap-3 shrink-0">
                   <span
-                    className="font-mono font-bold text-[15px] num-tabular"
+                    className="font-bold text-[15px] num-tabular"
                     style={{ color: !showCurrent ? "var(--gg-a2)" : "var(--gg-text)" }}
                   >
                     {displayWeight} kg

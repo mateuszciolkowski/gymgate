@@ -31,6 +31,7 @@ import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, workoutDateIso } from "./workoutDates";
+import { resolveTheme } from "@/hooks/useTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
 // Vite bundles the JSON at test time (the app tsconfig has no Node types).
@@ -284,5 +285,9 @@ describe("shared parity fixtures", () => {
     const f = fixture("workoutsCsv");
     for (const c of f.cases) expect([c.name, workoutsCsv(c.workouts, c.timeZone)]).toEqual([c.name, c.expected]);
     for (const c of f.fileName) expect(csvFileName(new Date(c.now), c.timeZone)).toBe(c.expected);
+  });
+
+  it("themeFallback", () => {
+    for (const c of fixture("themeFallback").cases) expect([c.stored, resolveTheme(c.stored)]).toEqual([c.stored, c.expected]);
   });
 });

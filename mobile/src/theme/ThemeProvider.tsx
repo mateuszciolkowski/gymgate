@@ -25,10 +25,23 @@ export function isThemeName(value: unknown): value is ThemeName {
   return typeof value === "string" && (THEME_NAMES as readonly string[]).includes(value);
 }
 
+/** Themes removed from the picker: a device that stored one gets the closest kept theme (PWA resolveTheme). */
+const REPLACED_THEMES: Record<string, ThemeName> = {
+  graphite: "steel",
+  crimson: "ember",
+  sand: "light",
+  sage: "light",
+  slate: "sky",
+};
+
+export function resolveTheme(stored: string | null): ThemeName {
+  if (isThemeName(stored)) return stored;
+  return (stored && REPLACED_THEMES[stored]) || DEFAULT_THEME;
+}
+
 function readStored(storage: ThemeStorage): ThemeName {
   try {
-    const stored = storage.getItemSync(THEME_STORAGE_KEY);
-    return isThemeName(stored) ? stored : DEFAULT_THEME;
+    return resolveTheme(storage.getItemSync(THEME_STORAGE_KEY));
   } catch {
     return DEFAULT_THEME;
   }

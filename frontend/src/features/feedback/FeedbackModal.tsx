@@ -70,7 +70,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
                 className="hit-44 flex-1 px-2.5 py-1.5 text-[12px] font-bold border-none cursor-pointer rounded-lg transition-all"
                 style={{
                   background: type === t.value ? "var(--gg-a1)" : "transparent",
-                  color: type === t.value ? "#fff" : "var(--gg-text-muted)",
+                  color: type === t.value ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
                 }}
               >
                 {t.label}
@@ -78,7 +78,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
             ))}
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="feedback-message" className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
+            <label htmlFor="feedback-message" className="text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
               Treść
             </label>
             <textarea

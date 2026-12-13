@@ -13,7 +13,7 @@ export interface FormFieldProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Label (uppercase), control, hint or error. Same metrics as frontend/src/components/ui/FormField.tsx. */
+/** Label, control, hint or error. Same metrics as frontend/src/components/ui/FormField.tsx. */
 export function FormField({ label, optional = false, hint, error, children, style }: FormFieldProps) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -94,11 +94,9 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 12,
     lineHeight: 18,
-    letterSpacing: 0.72,
-    textTransform: "uppercase",
     marginBottom: 8,
   },
-  optional: { fontFamily: fonts.dmSans[400], textTransform: "none", letterSpacing: 0 },
+  optional: { fontFamily: fonts.dmSans[400], textTransform: "none" },
   hint: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 13.75, marginTop: 6 },
   error: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18, marginTop: 6 },
   input: {

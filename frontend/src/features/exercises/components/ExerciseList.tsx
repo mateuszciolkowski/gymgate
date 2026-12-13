@@ -178,7 +178,7 @@ export function ExerciseList({
 
 function SectionLabel({ children }: { children: string }) {
   return (
-    <h2 className="text-[11px] font-bold uppercase tracking-wider mt-1" style={{ color: "var(--gg-text-sub)" }}>
+    <h2 className="text-[11px] font-bold mt-1" style={{ color: "var(--gg-text-sub)" }}>
       {children}
     </h2>
   );
@@ -257,7 +257,7 @@ function ExerciseItem({ exercise, mode, stats, onSelect, onEdit, onDelete }: Exe
           <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} />
           {mode === "select" ? (
             <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-white"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--gg-on-accent)]"
               style={{ background: "var(--gg-btn-bg)" }}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -301,7 +301,7 @@ function ExerciseItem({ exercise, mode, stats, onSelect, onEdit, onDelete }: Exe
           return (
             <span
               key={mg}
-              className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-lg"
+              className="text-[10px] font-semibold px-2 py-0.5 rounded-lg"
               style={{ color: "var(--gg-tag-text)", background: "var(--gg-tag-bg)" }}
             >
               {group?.label || mg}

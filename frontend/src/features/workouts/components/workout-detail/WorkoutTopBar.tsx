@@ -71,7 +71,7 @@ export function WorkoutTopBar({
           className="hit-44 w-9 h-9 rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors"
           style={{
             background: isEditMode ? "var(--gg-a1)" : "var(--gg-surface2)",
-            color: isEditMode ? "white" : "var(--gg-text-sub)",
+            color: isEditMode ? "var(--gg-on-accent)" : "var(--gg-text-sub)",
           }}
           title={isCompleted ? (isEditMode ? "Zakończ edycję ćwiczeń" : "Edytuj ćwiczenia") : "Edytuj szczegóły treningu"}
         >

@@ -20,7 +20,6 @@ import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme, type ThemeColors 
 import { Modal } from "@/ui";
 import { formatNumber } from "@/domain/numberFormat";
 
-const MONO = Platform.select({ ios: "Menlo", default: "monospace" });
 const LEFT = 18;
 const RIGHT = 96;
 const TOP = 8;
@@ -111,7 +110,6 @@ function ChartSvg({
                   y={plotY(v) + 1.2}
                   fontSize={3.4}
                   fill={c.textMuted}
-                  fontFamily={MONO}
                 >
                   {tickLabel(v, ySuffix)}
                 </SvgText>
@@ -299,8 +297,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 12,
     lineHeight: 18,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
     flexShrink: 1,
   },
   latest: { fontFamily: pwaBarlow[800], fontSize: 17, lineHeight: 25.5 },

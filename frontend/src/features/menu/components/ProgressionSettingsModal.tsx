@@ -43,17 +43,17 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
           Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Poza tym trzymaj ten sam poziom.
         </p>
         <div className="flex items-end gap-3">
-          <label className="flex-1 flex flex-col gap-1.5 text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
+          <label className="flex-1 flex flex-col gap-1.5 text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
             Od (powt.)
             <input type="number" min={1} max={MAX_REPS_SETTING} value={repMin} onChange={(e) => setRepMin(e.target.value)} className="w-full px-3 py-2 rounded-xl text-[16px] outline-none text-center" style={inputStyle} />
           </label>
-          <label className="flex-1 flex flex-col gap-1.5 text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
+          <label className="flex-1 flex flex-col gap-1.5 text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
             Do (powt.)
             <input type="number" min={1} max={MAX_REPS_SETTING} value={repMax} onChange={(e) => setRepMax(e.target.value)} className="w-full px-3 py-2 rounded-xl text-[16px] outline-none text-center" style={inputStyle} />
           </label>
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
+          <span className="text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
             Liczone serie
           </span>
           <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
@@ -66,7 +66,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
                 className="flex-1 px-2.5 py-1.5 text-[12px] font-bold border-none cursor-pointer rounded-lg transition-all"
                 style={{
                   background: countedSets === o.value ? "var(--gg-a1)" : "transparent",
-                  color: countedSets === o.value ? "#fff" : "var(--gg-text-muted)",
+                  color: countedSets === o.value ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
                 }}
               >
                 {o.label}

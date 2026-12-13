@@ -1,44 +1,26 @@
-// Generates src/theme/themes.generated.ts from docs/tokeny-motywow.json (extracted from frontend/src/index.css).
+// Generates src/theme/themes.generated.ts from the theme blocks of frontend/src/index.css (the PWA is the source).
 //
 // Usage:  node tools/gen-themes.mjs           write the file
 //         node tools/gen-themes.mjs --check   exit 1 if the committed file is stale
 //
 // CSS -> React Native conversion rules
-//  1. Plain hex / rgba() colours are copied verbatim (React Native understands both).
-//  2. `linear-gradient(135deg, btn-bg, btn-hover)` (--gg-grad-btn) becomes a stop array for
-//     expo-linear-gradient: { colors: [btnBg, btnHover], start: {x:0,y:0}, end: {x:1,y:1} }
-//     (135deg = top-left to bottom-right; exact for squares, a close approximation for wide buttons).
-//  3. `box-shadow: a, b` (--gg-shadow, --gg-shadow-elevated) becomes an array of RN `boxShadow`
-//     objects { offsetX, offsetY, blurRadius, spreadRadius, color } (style prop `boxShadow`, new architecture).
-//  4. `backdrop-filter: blur()` has no token: the blur itself is rendered with expo-blur by the
+//  1. Plain hex / rgba() colours are copied verbatim (React Native understands both); `var(--gg-x)` takes the
+//     theme's own value of --gg-x.
+//  2. `box-shadow: a, b` (--gg-shadow, --gg-shadow-elevated) becomes an array of RN `boxShadow` objects
+//     { offsetX, offsetY, blurRadius, spreadRadius, color }; `none` becomes an empty array.
+//  3. `backdrop-filter: blur()` has no token: the blur itself is rendered with expo-blur by the
 //     components; `colors.navBg` is the translucent tint placed on top of it.
-//  6. `--gg-error` falls back to #EF4444 when a theme does not override it (as in the CSS :root).
-//  7. Source quirk: the JSON extractor swallowed the real `--gg-btn-hover` of `dark` into a comment
-//     line, so it is taken from index.css (:root) via OVERRIDES below.
+//  4. The default theme is the `:root, .dark` block; every other theme is a `.<name>` block.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SRC = join(root, "docs/tokeny-motywow.json");
+const SRC = join(root, "../frontend/src/index.css");
 const OUT = join(root, "src/theme/themes.generated.ts");
 
-export const THEME_ORDER = [
-  "dark",
-  "steel",
-  "graphite",
-  "violet",
-  "ember",
-  "crimson",
-  "light",
-  "blossom",
-  "sky",
-  "sand",
-  "sage",
-  "slate",
-];
-const DARK = new Set(["dark", "steel", "graphite", "violet", "ember", "crimson"]);
-const OVERRIDES = { dark: { "--gg-btn-hover": "#059669" } };
+export const THEME_ORDER = ["dark", "steel", "ember", "violet", "light", "sky", "blossom"];
+const DARK = new Set(["dark", "steel", "ember", "violet"]);
 
 const COLOR_TOKENS = {
   bg: "--gg-bg",
@@ -55,6 +37,7 @@ const COLOR_TOKENS = {
   a2: "--gg-a2",
   btnBg: "--gg-btn-bg",
   btnHover: "--gg-btn-hover",
+  onAccent: "--gg-on-accent",
   tagBg: "--gg-tag-bg",
   tagText: "--gg-tag-text",
   recordBg: "--gg-record-bg",
@@ -67,6 +50,7 @@ const COLOR_TOKENS = {
 };
 
 function parseShadow(css) {
+  if (css === "none") return [];
   // "0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25)"
   const parts = css.split(/,(?![^(]*\))/).map((s) => s.trim());
   return parts.map((p) => {
@@ -86,10 +70,10 @@ function parseShadow(css) {
 }
 
 function buildTheme(name, raw) {
-  const t = { ...raw, ...(OVERRIDES[name] ?? {}) };
+  const t = raw;
   const colors = {};
   for (const [key, token] of Object.entries(COLOR_TOKENS)) {
-    const v = t[token] ?? (token === "--gg-error" ? "#EF4444" : undefined);
+    const v = t[token]?.replace(/^var\((--gg-[\w-]+)\)$/, (_, ref) => t[ref]);
     if (v === undefined) throw new Error(`Theme ${name} is missing ${token}`);
     colors[key] = v;
   }
@@ -97,25 +81,25 @@ function buildTheme(name, raw) {
     name,
     isDark: DARK.has(name),
     colors,
-    gradBtn: {
-      colors: [colors.btnBg, colors.btnHover],
-      start: { x: 0, y: 0 },
-      end: { x: 1, y: 1 },
-    },
     shadow: parseShadow(t["--gg-shadow"]),
     shadowElevated: parseShadow(t["--gg-shadow-elevated"]),
   };
 }
 
 export function generate() {
-  const json = JSON.parse(readFileSync(SRC, "utf8"));
-  const names = Object.keys(json.motywy);
+  const css = readFileSync(SRC, "utf8");
+  const motywy = {};
+  for (const m of css.matchAll(/\n(:root, \.dark|\.([a-z]+)) \{\n([^}]*)\}/g)) {
+    const name = m[2] ?? "dark";
+    motywy[name] = Object.fromEntries([...m[3].matchAll(/(--gg-[\w-]+):\s*([^;]+);/g)].map((d) => [d[1], d[2].trim()]));
+  }
+  const names = Object.keys(motywy);
   if (names.length !== THEME_ORDER.length || !THEME_ORDER.every((n) => names.includes(n))) {
     throw new Error(`Expected themes ${THEME_ORDER.join(", ")}, got ${names.join(", ")}`);
   }
-  const themes = Object.fromEntries(THEME_ORDER.map((n) => [n, buildTheme(n, json.motywy[n])]));
+  const themes = Object.fromEntries(THEME_ORDER.map((n) => [n, buildTheme(n, motywy[n])]));
   return (
-    "// GENERATED by tools/gen-themes.mjs from docs/tokeny-motywow.json. Do not edit; run `npm run gen:themes`.\n" +
+    "// GENERATED by tools/gen-themes.mjs from frontend/src/index.css. Do not edit; run `npm run gen:themes`.\n" +
     'import type { Theme } from "./types";\n\n' +
     `export const THEME_NAMES = ${JSON.stringify(THEME_ORDER)} as const;\n\n` +
     `export const themes = ${JSON.stringify(themes, null, 2)} as const satisfies Record<(typeof THEME_NAMES)[number], Theme>;\n`

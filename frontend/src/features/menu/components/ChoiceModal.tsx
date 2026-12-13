@@ -23,7 +23,7 @@ export function ChoiceModal<T extends string | number>({ title, subtitle, option
             className="hit-44 py-3 text-[16px] font-bold border-none cursor-pointer rounded-xl transition-all num-tabular"
             style={{
               background: value === o.value ? "var(--gg-a1)" : "var(--gg-surface2)",
-              color: value === o.value ? "#fff" : "var(--gg-text)",
+              color: value === o.value ? "var(--gg-on-accent)" : "var(--gg-text)",
             }}
           >
             {o.label}

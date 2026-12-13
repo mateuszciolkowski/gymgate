@@ -43,7 +43,7 @@ appId: com.gymgate.app
 - assertVisible: ".*Zachowaj dane na urządzeniu.*"
 - takeScreenshot: ${OUT}/85-wylogowanie-niewyslane
 - tapOn: "Anuluj"
-- assertVisible: "Profil i opcje"
+- assertVisible: "Motyw kolorystyczny"
 - tapOn:
     id: "settings-logout"
 - tapOn: "Porzuć zmiany"
