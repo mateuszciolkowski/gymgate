@@ -7,6 +7,7 @@ One file per mistake worth not repeating: `YYYY-MM-DD-kebab-title.md`, started f
 | date | title |
 |------|-------|
 | 2026-12-12 | [PWA UI state keyed by a temp id is lost when sync swaps the id](2026-12-12-pwa-ui-state-keyed-by-temp-id.md) |
+| 2026-12-15 | [A new Json column made every SQL backup unrestorable while the hook reported success](2026-12-15-backup-json-column-unrestorable.md) |
 
 ---
 
@@ -21,3 +22,4 @@ Jeden plik na błąd, którego nie warto powtarzać: `YYYY-MM-DD-kebab-title.md`
 | data | tytuł |
 |------|-------|
 | 2026-12-12 | [Stan UI w PWA trzymany po tymczasowym id ginie, gdy synchronizacja podmienia id](2026-12-12-pwa-ui-state-keyed-by-temp-id.md) |
+| 2026-12-15 | [Nowa kolumna Json sprawiła, że żadnego backupu SQL nie dało się odtworzyć, a hook zgłaszał sukces](2026-12-15-backup-json-column-unrestorable.md) |
