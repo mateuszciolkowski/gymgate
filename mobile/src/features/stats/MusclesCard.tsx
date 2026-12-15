@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { MUSCLE_PERIODS, type MuscleLoad } from "@/domain/muscleLoad";
+import { loadBodyGender } from "@/features/settings/progressionStore";
 import { fonts, useTheme } from "@/theme";
 import { MuscleMap, MusclesToggle } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -32,7 +33,7 @@ export function MusclesCard({ loads }: { loads: MuscleLoad[] }) {
         </View>
       </View>
       {load.groups.length > 0 ? (
-        <MuscleMap load={load} full={MUSCLE_PERIODS[index]!.full} />
+        <MuscleMap load={load} full={MUSCLE_PERIODS[index]!.full} gender={loadBodyGender()} />
       ) : (
         <Text style={[styles.empty, { color: c.textMuted }]}>Brak treningów w ostatnich 7 dniach.</Text>
       )}
