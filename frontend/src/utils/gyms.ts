@@ -19,18 +19,34 @@ export interface GymChoice {
 const URL = `${API_BASE}/api/gyms`;
 const changed = new EventTarget();
 
-/** Replaces the local list with the server's, keeping gyms added offline that are still in the queue. */
-export async function refreshGyms(): Promise<void> {
-  if (!navigator.onLine) return;
+/**
+ * Replaces the local list with the server's, keeping gyms added offline that are still in the queue. Returns
+ * whether it got the list.
+ */
+export async function refreshGyms(): Promise<boolean> {
+  if (!navigator.onLine) return false;
   try {
     const server = await apiRequest<Gym[]>(URL, "GET");
     const known = new Set(server.map((g) => g.id));
     const waiting = (await localStore.getPendingSyncOperations()).filter((op) => op.entity === "gym").map((op) => op.data as Gym);
     await localStore.replaceAll("gyms", [...server, ...waiting.filter((g) => !known.has(g.id))]);
     changed.dispatchEvent(new Event("change"));
+    return true;
   } catch (error) {
     console.error("[Gyms] Failed to refresh:", error);
+    return false;
   }
+}
+
+/** The catalogue is ~1.6k rows and changes rarely; a gym the user adds goes in at once through addGym. */
+export const GYMS_REFRESH_TTL_MS = 12 * 60 * 60 * 1000;
+let lastGymsRefreshAt = Number.NEGATIVE_INFINITY;
+
+/** refreshGyms on the first call after the app starts, then at most once per GYMS_REFRESH_TTL_MS; a failure retries next call. */
+export async function refreshGymsIfStale(now = Date.now()): Promise<void> {
+  if (now - lastGymsRefreshAt < GYMS_REFRESH_TTL_MS) return;
+  lastGymsRefreshAt = now;
+  if (!(await refreshGyms())) lastGymsRefreshAt = Number.NEGATIVE_INFINITY;
 }
 
 /** Adds a gym; the id is made here, so a retry never creates a second one and it can be used at once offline. */

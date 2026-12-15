@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiRequest, OfflineError } from "./account";
-import { addGym, recentGymIds, refreshGyms, sendQueuedGym } from "./gyms";
+import { addGym, GYMS_REFRESH_TTL_MS, recentGymIds, refreshGyms, refreshGymsIfStale, sendQueuedGym } from "./gyms";
 import { localStore } from "./localStore";
 import { syncManager } from "./syncManager";
 
@@ -59,5 +59,21 @@ describe("gyms", () => {
     expect(sync).not.toHaveBeenCalled();
     await sendQueuedGym("g-new");
     expect(sync).toHaveBeenCalledOnce();
+  });
+
+  it("refreshes on the first call, then at most once per TTL, and retries after a failure", async () => {
+    vi.spyOn(localStore, "getPendingSyncOperations").mockResolvedValue([]);
+    request.mockResolvedValue([]);
+    const t0 = 1_000_000_000_000;
+    await refreshGymsIfStale(t0);
+    await refreshGymsIfStale(t0 + GYMS_REFRESH_TTL_MS - 1);
+    expect(request).toHaveBeenCalledTimes(1);
+
+    request.mockRejectedValueOnce(new Error("500"));
+    await refreshGymsIfStale(t0 + GYMS_REFRESH_TTL_MS);
+    await refreshGymsIfStale(t0 + GYMS_REFRESH_TTL_MS + 1);
+    expect(request).toHaveBeenCalledTimes(3);
+    await refreshGymsIfStale(t0 + GYMS_REFRESH_TTL_MS + 2);
+    expect(request).toHaveBeenCalledTimes(3);
   });
 });
