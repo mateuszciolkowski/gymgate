@@ -15,9 +15,14 @@ interface CsvWorkout {
   items: Array<{ notes?: string | null; exercise: { name: string }; sets: Array<{ setNumber: number; weight: string; repetitions: number }> }>;
 }
 
+/**
+ * Text starting with = + - @ tab or CR would run as a formula in Excel (names can come from other users' public plans),
+ * so it gets a leading ' and quotes; plain numbers such as a weight of -5 stay numbers.
+ */
 const cell = (value: string | number | null | undefined): string => {
-  const text = value == null ? "" : String(value);
-  return /[";\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  const raw = value == null ? "" : String(value);
+  const text = /^[=+\-@\t\r]/.test(raw) && !/^-?\d+(,\d+)?$/.test(raw) ? `'${raw}` : raw;
+  return text !== raw || /[";\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
 /**
