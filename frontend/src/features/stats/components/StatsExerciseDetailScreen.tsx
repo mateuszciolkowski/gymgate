@@ -130,7 +130,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             {exercise?.name ?? exerciseStat?.exercise?.name ?? "Szczegóły ćwiczenia"}
           </h2>
         </div>
-        {exercise && <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} />}
+        {exercise && <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail />}
         {canEdit && onEdit && (
           <button
             type="button"

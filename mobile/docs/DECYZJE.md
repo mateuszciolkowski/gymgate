@@ -264,3 +264,7 @@ Format: numer, data, decyzja, powód, skutek.
 **D-58 (2026-12-13) Trwający trening nie pokazuje sylwetki.** Decyzja właściciela: przycisk „Partie mięśni” jest w zakończonym treningu, w podsumowaniu, w statystykach i w kreatorze planu, ale nie w trakcie treningu. Zmienia D-57 tylko dla trwającego treningu.
 
 **D-59 (2026-12-13) Siedem motywów i czystszy wygląd w obu klientach.** Decyzja właściciela: zostają cztery ciemne (Szmaragd, Kobalt, Żar, Malina) i trzy jasne (Mięta, Błękit, Róż), męskie, kobiece i neutralne; usunięty motyw na urządzeniu przechodzi na najbliższy. Apka generuje motywy wprost z `frontend/src/index.css`, więc kolory nie mogą się rozjechać.
+
+## Zdjęcie ćwiczenia w karcie (#297)
+
+**D-61 (2026-12-15) Miniatura zdjęcia zamiast przycisku „Pokaż zdjęcie”.** Właściciel uznał duży napis w karcie trwającego treningu za nietrafiony. W obu klientach karta ćwiczenia i szczegóły ćwiczenia w Statystykach pokazują małą (40 px) miniaturę pierwszego zdjęcia obok przycisków w nagłówku; dotknięcie otwiera podgląd jak wcześniej. Lista ćwiczeń zostaje przy ikonie.
