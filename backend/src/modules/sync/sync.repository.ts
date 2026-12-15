@@ -43,10 +43,6 @@ export const findPlanHead = (id: string) =>
 export const updateUser = (id: string, data: Prisma.UserUpdateInput) =>
   db().user.update({ where: { id }, data, select: { id: true } });
 
-/** The stored weekly goal history, merged with a pushed change (ADR 025). */
-export const findWeeklyGoals = async (id: string) =>
-  (await db().user.findUnique({ where: { id }, select: { weeklyGoals: true } }))?.weeklyGoals ?? null;
-
 export const CURRENT_ENTITIES = ["workout", "item", "set", "exercise", "plan", "gym", "profile"] as const;
 export type CurrentEntity = (typeof CURRENT_ENTITIES)[number];
 

@@ -1,11 +1,13 @@
 ---
 paths: [backend/src/modules/user/weeklyGoals.ts, backend/src/modules/auth/auth.account.service.ts, backend/src/modules/sync/sync.service.ts, backend/src/modules/sync/sync.repository.ts, backend/prisma/schema.prisma, backend/src/modules/auth/auth.schema.ts, backend/src/modules/sync/sync.schema.ts, frontend/src/utils/progressionStore.ts, frontend/src/contexts/AuthContext.tsx, mobile/src/features/settings/progressionStore.ts, mobile/src/features/settings/adoptDeviceGoals.ts, mobile/src/db/repositories/profile.ts]
 owner: @mateuszciolkowski
-status: accepted
+status: superseded
 date: 2026-12-13
 ---
 
 # ADR-025 – The Weekly Goal Lives on the Account and the Server Merges It by Week
+
+Superseded by [ADR 026](026-weekly-goal-keeps-later-weeks.md).
 
 ## Context
 
@@ -36,6 +38,8 @@ Supersedes [ADR 022](022-weekly-goal-on-account.md). ADR 022 keeps the weekly go
 <!-- PL -->
 
 # ADR-025 – Cel tygodniowy jest na koncie, a serwer scala go po tygodniach
+
+Zastąpiony przez [ADR 026](026-weekly-goal-keeps-later-weeks.md).
 
 ## Kontekst
 

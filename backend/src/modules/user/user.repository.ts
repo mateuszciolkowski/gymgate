@@ -1,3 +1,4 @@
+import { db } from "../../config/txContext.js";
 import prisma from '../../config/database.js'
 import type { Prisma } from '@prisma/client'
 
@@ -67,3 +68,10 @@ export const findUserExport = (id: string) => {
     },
   })
 }
+
+// db(): joins the caller's runInUserTx, so the read below holds the user-row lock.
+export const findWeeklyGoals = async (id: string) =>
+  (await db().user.findUnique({ where: { id }, select: { weeklyGoals: true } }))?.weeklyGoals ?? null;
+
+export const updateWeeklyGoals = (id: string, weeklyGoals: Prisma.InputJsonValue) =>
+  db().user.update({ where: { id }, data: { weeklyGoals } });

@@ -183,7 +183,7 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
   "Imię musi mieć minimum 2 znaki", "Nazwisko musi mieć minimum 2 znaki"; an empty `lastName` clears it) and `phone` (`null` or
   an empty text clears it) and `defaultGymId` (a gym the user can see, else
   `404 Nie znaleziono siłowni`; `null` clears it) and `weeklyGoals` (`[{ week, goal }]`, weeks
-  ascending, goal 1-7) returns the user without the password hash. The
+  ascending, goal 1-7, merged into the stored goals by week, ADR 026) returns the user without the password hash. The
   app calls it online only and stores the answer in its local profile.
 - `GET /api/auth/export` returns one JSON document: `exportedAt`, the profile, own exercises,
   workouts with items and sets, own plans, favourites, stats and pending notes. No password
@@ -394,7 +394,7 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
   „Imię musi mieć minimum 2 znaki”, „Nazwisko musi mieć minimum 2 znaki”; puste `lastName` je czyści) i `phone` (`null`
   albo pusty tekst go czyści) i `defaultGymId` (siłownia widoczna dla użytkownika, inaczej
   `404 Nie znaleziono siłowni`; `null` ją czyści) i `weeklyGoals` (`[{ week, goal }]`, tygodnie
-  rosnąco, cel 1–7) zwraca użytkownika bez skrótu hasła.
+  rosnąco, cel 1–7, scalane z zapisanymi celami po tygodniach, ADR 026) zwraca użytkownika bez skrótu hasła.
   Aplikacja woła go tylko online i zapisuje odpowiedź w swoim lokalnym profilu.
 - `GET /api/auth/export` zwraca jeden dokument JSON: `exportedAt`, profil, własne ćwiczenia,
   treningi z pozycjami i seriami, własne plany, ulubione, statystyki i oczekujące notatki. Bez
