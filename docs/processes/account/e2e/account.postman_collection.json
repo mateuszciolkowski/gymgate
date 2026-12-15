@@ -350,7 +350,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Komunikat: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));"
+                  "pm.test(\"Komunikat: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));"
                 ]
               }
             }
@@ -540,7 +540,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Komunikat: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));",
+                  "pm.test(\"Komunikat: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));",
                   "pm.test(\"Błąd pola: Hasło musi mieć minimum 6 znaków\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Hasło musi mieć minimum 6 znaków\"));"
                 ]
               }
@@ -1295,7 +1295,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Komunikat: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));"
+                  "pm.test(\"Komunikat: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));"
                 ]
               }
             }
@@ -2536,7 +2536,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Komunikat: Validation failed\", () => pm.expect(pm.response.json().error).to.eql(\"Validation failed\"));"
+                  "pm.test(\"Komunikat: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));"
                 ]
               }
             }

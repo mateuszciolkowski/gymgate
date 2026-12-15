@@ -38,5 +38,37 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1796404683774,
     "hash": "0001_bored_captain_britain"
+  },
+  {
+    "sql": [
+      "CREATE TABLE `feedback_queue` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`payload` text NOT NULL,\n\t`created_at` text NOT NULL,\n\t`attempts` integer DEFAULT 0 NOT NULL,\n\t`last_error` text\n);"
+    ],
+    "folderMillis": 1796907804678,
+    "hash": "0002_round_the_order"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `exercises` ADD `primary_muscle_groups` text DEFAULT '[]' NOT NULL;"
+    ],
+    "folderMillis": 1797119634569,
+    "hash": "0003_overconfident_hawkeye"
+  },
+  {
+    "sql": [
+      "CREATE TABLE `gyms` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`name` text NOT NULL,\n\t`street` text,\n\t`city` text,\n\t`latitude` real,\n\t`longitude` real,\n\t`creator_user_id` text,\n\t`created_at` text NOT NULL,\n\t`updated_at` text NOT NULL\n);",
+      "ALTER TABLE `profile` ADD `default_gym_id` text;",
+      "ALTER TABLE `workouts` ADD `gym_id` text;",
+      "-- An older build may have moved its cursor past the gyms: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797156130413,
+    "hash": "0004_parallel_lily_hollister"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `profile` ADD `weekly_goals` text;",
+      "-- An older build may have moved its cursor past a goal set in the PWA: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797174938822,
+    "hash": "0005_red_mikhail_rasputin"
   }
 ];

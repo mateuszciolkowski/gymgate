@@ -13,15 +13,14 @@ export const FilterChip = memo(function FilterChip({
 }: FilterChipProps) {
   return (
     <button
+      type="button"
+      aria-pressed={isActive}
       onClick={onClick}
-      className={`
-        px-3 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap
-        ${
-          isActive
-            ? "bg-emerald-600 text-white shadow-md"
-            : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
-        }
-      `}
+      className="min-h-9 px-3.5 rounded-full border-none cursor-pointer text-[14px] font-medium whitespace-nowrap"
+      style={{
+        background: isActive ? "var(--gg-btn-bg)" : "var(--gg-surface2)",
+        color: isActive ? "var(--gg-on-accent)" : "var(--gg-text-sub)",
+      }}
     >
       {label}
     </button>

@@ -1,4 +1,5 @@
 import { desc, eq, inArray } from "drizzle-orm";
+import { resolvePrimary } from "../../domain/primaryMuscles";
 import { validateExercise, ValidationError } from "../../domain/validation";
 import { exercises, pendingNotes, planItems, workoutItems, workoutSets } from "../schema";
 import { act, type Ctx, type Db } from "../types";
@@ -19,6 +20,8 @@ export function getExercise(db: Db, id: string): ExerciseRow | null {
 export interface CreateExerciseInput {
   name: string;
   muscleGroups: string[];
+  /** Primary groups among muscleGroups (ADR 017); missing = the first group. */
+  primaryMuscleGroups?: string[];
   description?: string | null;
   /** Admin only: creates a built-in exercise (creator null). */
   isGlobal?: boolean;
@@ -34,6 +37,7 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
       id,
       name: input.name.trim(),
       muscleGroups: input.muscleGroups,
+      primaryMuscleGroups: resolvePrimary(input.muscleGroups, input.primaryMuscleGroups),
       description: input.description || null,
       creatorUserId: input.isGlobal ? null : ctx.userId,
       photos: [],
@@ -45,6 +49,7 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
       id,
       name: row.name,
       muscleGroups: row.muscleGroups,
+      primaryMuscleGroups: row.primaryMuscleGroups,
       ...(row.description && { description: row.description }),
       ...(input.isGlobal && { isGlobal: true }),
     });
@@ -55,6 +60,7 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
 export interface UpdateExerciseInput {
   name?: string;
   muscleGroups?: string[];
+  primaryMuscleGroups?: string[];
   description?: string | null;
 }
 
@@ -62,14 +68,17 @@ export function updateExercise(ctx: Ctx, id: string, patch: UpdateExerciseInput)
   validateExercise(patch, "update");
   return act(ctx, (tx, at) => {
     const current = getExercise(tx, id);
-    if (!current) throw new NotFoundLocalError("Exercise not found");
+    if (!current) throw new NotFoundLocalError("Nie znaleziono ćwiczenia");
     const isAdmin = getProfile(tx)?.isAdmin ?? false;
     if (!isAdmin && current.creatorUserId !== ctx.userId) {
-      throw new ValidationError("Unauthorized: You can only edit your own exercises");
+      throw new ValidationError("Możesz edytować tylko własne ćwiczenia");
     }
     const set = {
       ...(patch.name !== undefined && { name: patch.name.trim() }),
       ...(patch.muscleGroups !== undefined && { muscleGroups: patch.muscleGroups }),
+      ...((patch.muscleGroups !== undefined || patch.primaryMuscleGroups !== undefined) && {
+        primaryMuscleGroups: resolvePrimary(patch.muscleGroups ?? current.muscleGroups, patch.primaryMuscleGroups, current.primaryMuscleGroups),
+      }),
       ...(patch.description !== undefined && { description: patch.description || null }),
       updatedAt: at,
     };
@@ -91,10 +100,10 @@ export function exerciseDeleteImpact(db: Db, id: string): { workouts: number; pl
 export function deleteExercise(ctx: Ctx, id: string): void {
   act(ctx, (tx, at) => {
     const current = getExercise(tx, id);
-    if (!current) throw new NotFoundLocalError("Exercise not found");
+    if (!current) throw new NotFoundLocalError("Nie znaleziono ćwiczenia");
     const isAdmin = getProfile(tx)?.isAdmin ?? false;
     if (!isAdmin && current.creatorUserId !== ctx.userId) {
-      throw new ValidationError("Unauthorized: You can only delete your own exercises");
+      throw new ValidationError("Możesz usuwać tylko własne ćwiczenia");
     }
     deleteExerciseRows(tx, id);
     emit(ctx, tx, at, "exercise.delete", "exercise", id, { id });

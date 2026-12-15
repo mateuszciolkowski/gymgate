@@ -64,7 +64,7 @@ ExercisePhoto
 | Code | Situation |
 |------|-----------|
 | 401  | Missing / expired token |
-| 404  | Exercise not found |
+| 404  | Nie znaleziono ćwiczenia |
 | 422  | Zod validation error |
 
 ## Files

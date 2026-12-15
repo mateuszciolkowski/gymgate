@@ -4,6 +4,7 @@ import { HttpError, ReauthRequiredError } from "../api/errors";
 import { getProfile, saveProfile } from "../db/repositories/profile";
 import type { Db } from "../db/types";
 import { pendingCount } from "../sync/outbox";
+import { flushFeedback as flushQueuedFeedback, isFeedbackRateLimited, queueFeedback, queuedFeedbackCount, shouldQueueFeedback, type FeedbackPayload } from "./feedbackQueue";
 
 /** Platform storage (Keychain/Keystore in the app, a Map in tests). `secureStore` matches. */
 export interface KeyValueStore {
@@ -59,6 +60,7 @@ export function createSession(opts: SessionOptions) {
   /** Account of the open database (the stored id, not the profile row: that one only exists after login or a pull). */
   let userId: string | null = null;
   let refreshing: Promise<void> | null = null;
+  let flushing: Promise<number> | null = null;
   /** Bumped on every login, logout and account deletion: work started for an earlier session must not touch this one. */
   let generation = 0;
   const leaveSession = () => {
@@ -75,7 +77,18 @@ export function createSession(opts: SessionOptions) {
     listeners.forEach((l) => l());
   };
   const client = createApiClient({ baseUrl: opts.baseUrl, fetchImpl: opts.fetchImpl, tokenProvider: { getToken: () => accessToken } });
-  const pendingOf = (id: string) => pendingCount(db && userId === id ? db : opts.openDb(id));
+  /** Unsent outbox changes plus queued feedback reports: both are lost when the account's database is deleted. */
+  const unsent = (d: Db) => pendingCount(d) + queuedFeedbackCount(d);
+  const pendingOf = (id: string) => unsent(db && userId === id ? db : opts.openDb(id));
+
+  function flushFeedback(): Promise<number> {
+    if (!db) return Promise.resolve(0);
+    // Single-flight: two overlapping runs would send the same report twice.
+    flushing ??= flushQueuedFeedback(db, (body) => request("/api/feedback", { method: "POST", body })).finally(() => {
+      flushing = null;
+    });
+    return flushing;
+  }
 
   async function deviceId(): Promise<string> {
     const existing = await store.get(KEYS.deviceId);
@@ -238,18 +251,21 @@ export function createSession(opts: SessionOptions) {
       return enter(res.data, o);
     },
 
-    async register(input: { email: string; password: string; firstName: string; lastName: string; phone?: string; termsVersion?: string }, o: AccountSwitchOptions = {}): Promise<Db> {
+    async register(input: { email: string; password: string; firstName: string; lastName?: string; termsVersion?: string }, o: AccountSwitchOptions = {}): Promise<Db> {
       const res = await client.post<{ data: AuthData }>("/api/auth/mobile/register", await authBody(input), { auth: false });
       return enter(res.data, o);
     },
 
     /**
-     * Signs out. With unsent changes the caller must choose: "keep" (database stays for the next login of this account)
+     * Signs out. Queued feedback reports are sent first when possible. With unsent changes (outbox ops and reports left
+     * in the queue) the caller must choose: "keep" (database stays for the next login of this account)
      * or "discard" (deviation from the PWA, which drops them silently); otherwise PendingChangesError is thrown.
      */
     async logout(o: { pendingChanges?: "keep" | "discard" } = {}): Promise<void> {
       const leaving = userId ?? (await store.get(KEYS.userId));
-      const pending = db ? pendingCount(db) : 0;
+      // Queued feedback reports go now when the server answers; the ones left count as unsent changes below.
+      if (db) await flushFeedback().catch(() => 0);
+      const pending = db ? unsent(db) : 0;
       if (pending > 0 && !o.pendingChanges) throw new PendingChangesError(pending);
       leaveSession(); // from here on a token refresh still in flight is dropped instead of stored again
       const refreshToken = await store.get(KEYS.refresh);
@@ -296,10 +312,24 @@ export function createSession(opts: SessionOptions) {
       if (db) saveProfile(db, { id: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName, phone: u.phone ?? null, isAdmin: !!u.isAdmin });
       reloadUser();
     },
-    /** Online only (no outbox): POST /api/feedback, the server files it as a GitHub issue. */
-    async sendFeedback(input: { type: string; message: string; context: Record<string, string | undefined> }): Promise<void> {
-      await request("/api/feedback", { method: "POST", body: input });
+    /**
+     * POST /api/feedback, the server files it as a GitHub issue. Without a connection (or while a new login is needed)
+     * the report is kept in `feedback_queue` and sent after the next successful sync (#144): "queued". Refused by the
+     * rate limit (429) it is kept the same way: "limited" (#157).
+     */
+    async sendFeedback(input: FeedbackPayload): Promise<"sent" | "queued" | "limited"> {
+      try {
+        await request("/api/feedback", { method: "POST", body: input });
+        return "sent";
+      } catch (error) {
+        const limited = isFeedbackRateLimited(error);
+        if (!db || (!shouldQueueFeedback(error) && !limited)) throw error;
+        queueFeedback(db, input, opts.newId(), new Date().toISOString());
+        return limited ? "limited" : "queued";
+      }
     },
+    /** Sends the reports queued offline; called after a successful sync. */
+    flushFeedback,
     reloadUser,
   };
 }

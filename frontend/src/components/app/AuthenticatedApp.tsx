@@ -22,12 +22,18 @@ import {
   ExercisesScreen,
   AddExerciseScreen,
   EditExerciseScreen,
+  exerciseDeleteImpact,
+  useOfflinePhotos,
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen } from "@/features/stats";
-import { PlansScreen, PlanFormScreen, appendExercise, type PlanDraft } from "@/features/plans";
-import { MenuScreen, AccountScreen } from "@/features/menu";
+import { PlansScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
+import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
+import { useFeedbackQueue } from "@/features/feedback";
+import { showToast } from "@/utils/toast";
+import { ToastHost } from "./ToastHost";
 import { SyncFailureBanner } from "./SyncFailureBanner";
 import { ConnectionStatusBanner } from "./ConnectionStatusBanner";
+import { SyncStatusChip } from "./SyncStatusChip";
 import { UpdateBanner } from "./UpdateBanner";
 import { StaleWorkoutDialog } from "./StaleWorkoutDialog";
 
@@ -39,6 +45,9 @@ interface AuthenticatedAppProps {
   theme: Theme;
   setTheme: (t: Theme) => void;
 }
+
+/** Main (tab) screens show the ☰ button in the top strip (#141); sub-screens have their back button. */
+const MAIN_SCREENS: readonly Screen[] = ["trainings", "exercises", "stats", "plans", "menu"];
 
 export function AuthenticatedApp({
   activeTab,
@@ -53,6 +62,8 @@ export function AuthenticatedApp({
     createWorkout,
     createExercise,
     updateExercise,
+    deleteExercise,
+    resolveExerciseId,
     activeWorkoutId,
     getWorkout,
     completeWorkout,
@@ -61,7 +72,19 @@ export function AuthenticatedApp({
     dismissSyncFailures,
     syncNow,
     isOnline,
+    pendingSyncCount,
+    plans,
+    exercises,
+    workouts,
+    lastSync,
   } = useData();
+  useFeedbackQueue(isOnline, lastSync);
+  useOfflinePhotos({
+    plans,
+    exercises,
+    activeWorkout: (activeWorkoutId && getWorkout(activeWorkoutId)) || null,
+    isOnline,
+  });
 
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
   const [editingPlan, setEditingPlan] = useState<WorkoutPlan | null>(null);
@@ -80,6 +103,13 @@ export function AuthenticatedApp({
   const [selectedStatsExerciseId, setSelectedStatsExerciseId] = useState<
     string | null
   >(null);
+  // The exercise screen opens from Ćwiczenia and from Statystyki; back returns there.
+  const [exerciseDetailOrigin, setExerciseDetailOrigin] = useState<"exercises" | "stats">("stats");
+  const openExercise = (exerciseId: string, origin: "exercises" | "stats") => {
+    setSelectedStatsExerciseId(exerciseId);
+    setExerciseDetailOrigin(origin);
+    setScreen("stats-exercise-detail");
+  };
   const [isWorkoutFormOpen, setIsWorkoutFormOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [staleWorkout, setStaleWorkout] = useState<Workout | null>(null);
@@ -150,6 +180,7 @@ export function AuthenticatedApp({
   const handleCreateWorkout = async (data: {
     workoutName?: string;
     gymName?: string;
+    gymId?: string | null;
     workoutDate: string;
     workoutPlanId?: string;
   }) => {
@@ -159,9 +190,21 @@ export function AuthenticatedApp({
       setSelectedWorkoutId(newWorkout.id);
       setScreen("workout-detail");
     } catch (error) {
-      alert("Nie udało się utworzyć treningu");
+      showToast("Nie udało się utworzyć treningu");
       // Re-throw so the modal unlocks its button and allows retrying.
       throw error;
+    }
+  };
+
+  // One tap from a plan card. Same rule as the "new workout" button: a workout in progress
+  // is opened instead of starting a second one. Default date = now, no gym.
+  const handleStartFromPlan = async (plan: WorkoutPlan) => {
+    try {
+      const id = await startWorkoutFromPlan(plan, { activeWorkout: activeWorkout ?? null, createWorkout });
+      setSelectedWorkoutId(id);
+      setScreen("workout-detail");
+    } catch {
+      showToast("Nie udało się utworzyć treningu");
     }
   };
 
@@ -207,16 +250,15 @@ export function AuthenticatedApp({
         <AddExerciseScreen
           isAdmin={authUser?.isAdmin}
           onBack={() => setScreen(addExerciseOrigin)}
+          // A failure propagates so the form stays open with the server's text (DataContext rolls back).
           onAddExercise={async (data) => {
-            try {
-              const newExercise = await createExercise(data);
-              if (addExerciseOrigin === "workout-detail") {
-                setPendingExerciseAdd(newExercise.id);
-              } else if (addExerciseOrigin === "plan-form") {
-                setPlanDraft((d) => d && appendExercise(d, newExercise));
-              }
-              setScreen(addExerciseOrigin);
-            } catch { /* DataContext handles rollback */ }
+            const newExercise = await createExercise(data);
+            if (addExerciseOrigin === "workout-detail") {
+              setPendingExerciseAdd(newExercise.id);
+            } else if (addExerciseOrigin === "plan-form") {
+              setPlanDraft((d) => d && appendExercise(d, newExercise));
+            }
+            setScreen(addExerciseOrigin);
           }}
         />
       );
@@ -228,14 +270,25 @@ export function AuthenticatedApp({
           exercise={editingExercise}
           onBack={() => {
             setEditingExercise(null);
-            setScreen("exercises");
+            setScreen("stats-exercise-detail");
           }}
+          // A failure propagates so the form stays open with the server's text (DataContext rolls back).
           onUpdate={async (id, data) => {
+            await updateExercise(id, data);
+            setEditingExercise(null);
+            setScreen("stats-exercise-detail");
+          }}
+          deleteImpact={exerciseDeleteImpact(resolveExerciseId(editingExercise.id), workouts, plans)}
+          onDelete={async () => {
             try {
-              await updateExercise(id, data);
+              await deleteExercise(editingExercise.id);
               setEditingExercise(null);
-              setScreen("exercises");
-            } catch { /* DataContext handles rollback */ }
+              setSelectedStatsExerciseId(null);
+              // Back to the tab the exercise was opened from (Ćwiczenia or Statystyki), tab bar included.
+              setActiveTab(exerciseDetailOrigin);
+            } catch (error) {
+              showToast(error instanceof Error ? error.message : "Błąd podczas usuwania ćwiczenia");
+            }
           }}
         />
       );
@@ -244,10 +297,15 @@ export function AuthenticatedApp({
     if (screen === "stats-exercise-detail" && selectedStatsExerciseId) {
       return (
         <StatsExerciseDetailScreen
-          exerciseId={selectedStatsExerciseId}
+          // An exercise created offline keeps its temp id here; after sync the list and workouts use the server id.
+          exerciseId={resolveExerciseId(selectedStatsExerciseId)}
           onBack={() => {
             setSelectedStatsExerciseId(null);
-            setScreen("stats");
+            setScreen(exerciseDetailOrigin);
+          }}
+          onEdit={(exercise) => {
+            setEditingExercise(exercise);
+            setScreen("edit-exercise");
           }}
         />
       );
@@ -255,6 +313,10 @@ export function AuthenticatedApp({
 
     if (screen === "account") {
       return <AccountScreen onBack={() => setScreen("menu")} />;
+    }
+
+    if (screen === "training-settings") {
+      return <TrainingSettingsScreen onBack={() => setScreen("menu")} />;
     }
 
     if (screen === "plan-form") {
@@ -293,24 +355,19 @@ export function AuthenticatedApp({
               setAddExerciseOrigin("exercises");
               setScreen("add-exercise");
             }}
-            onEditExercise={(exercise) => {
-              setEditingExercise(exercise);
-              setScreen("edit-exercise");
-            }}
+            onOpenExercise={(id) => openExercise(id, "exercises")}
           />
         );
       case "stats":
         return (
           <StatsScreen
-            onOpenExerciseDetails={(exerciseId) => {
-              setSelectedStatsExerciseId(exerciseId);
-              setScreen("stats-exercise-detail");
-            }}
+            onOpenExerciseDetails={(exerciseId) => openExercise(exerciseId, "stats")}
           />
         );
       case "plans":
         return (
           <PlansScreen
+            onStartWorkout={handleStartFromPlan}
             onCreatePlan={() => {
               setPlanDraft(null);
               setEditingPlan(null);
@@ -329,6 +386,7 @@ export function AuthenticatedApp({
             theme={theme}
             setTheme={setTheme}
             onOpenAccount={() => setScreen("account")}
+            onOpenTraining={() => setScreen("training-settings")}
           />
         );
       default:
@@ -341,8 +399,14 @@ export function AuthenticatedApp({
       topBanner={
         (
           <>
+            <ToastHost />
             {!isOnline && <ConnectionStatusBanner />}
             <UpdateBanner />
+            <SyncStatusChip
+              pending={pendingSyncCount}
+              online={isOnline}
+              onOpenMenu={MAIN_SCREENS.includes(screen) ? () => setIsDrawerOpen(true) : undefined}
+            />
             {failedSyncOperations.length > 0 && (
               <SyncFailureBanner
                 operations={failedSyncOperations}
@@ -366,15 +430,20 @@ export function AuthenticatedApp({
         />
       }
       bottomBar={
+        // The open active workout has its own bottom bar with its actions instead of the tabs (#206).
+        // Compared by the resolved workout: a workout started offline keeps its temp id here after sync swaps in the
+        // server id, and the tabs would then stack on top of the action bar.
+        screen === "workout-detail" && !!activeWorkoutId && !!selectedWorkoutId &&
+        (selectedWorkoutId === activeWorkoutId || getWorkout(selectedWorkoutId)?.id === activeWorkoutId) ? null : (
         <BottomNavigation
           activeTab={activeTab}
           onTabChange={setActiveTab}
           onAddWorkout={handleAddWorkoutClick}
-          onOpenMenu={() => setIsDrawerOpen(true)}
           isWorkoutDetail={screen === "workout-detail"}
           hasActiveWorkout={!!workoutStartedAt}
           workoutStartedAt={workoutStartedAt}
         />
+        )
       }
     >
       {renderScreen()}

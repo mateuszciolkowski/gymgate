@@ -147,6 +147,12 @@ export const exercises = [
     creatorUserId: "1",
   },
   {
+    name: "High row na maszynie",
+    muscleGroups: ["BACK", "LATS", "MIDDLE_BACK", "SHOULDERS"],
+    description: "Wiosłowanie na maszynie z wysoko ustawionymi uchwytami (typ Hammer Strength) — górna część pleców i tylna część barków",
+    creatorUserId: null,
+  },
+  {
     name: "Ściąganie drążka wyciągu górnego",
     muscleGroups: ["BACK", "LATS", "BICEPS"],
     description: "Alternatywa dla podciągania",
@@ -554,7 +560,8 @@ export async function seedExercises() {
   }
 
   const result = await prisma.exercise.createMany({
-    data: toCreate.map((e) => ({ ...e, muscleGroups: [...e.muscleGroups] })),
+    // Same default as exercise.service: the first group is primary when the seed names none (ADR 017).
+    data: toCreate.map((e) => ({ ...e, muscleGroups: [...e.muscleGroups], primaryMuscleGroups: e.muscleGroups.slice(0, 1) })),
   });
   console.log(
     `✓ Created ${result.count} exercises (skipped ${exercises.length - toCreate.length} existing)`,

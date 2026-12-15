@@ -63,3 +63,34 @@ export function formatAxisDate(ms: number, format: "day" | "month"): string {
     format === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "2-digit" },
   );
 }
+
+/**
+ * Index of the point whose plot X is nearest to `x` (ties go to the earlier point); -1 when there are none.
+ * `xs` are the points' plot X coordinates in ascending order.
+ */
+export function nearestPointIndex(xs: number[], x: number): number {
+  let best = -1;
+  let bestDist = Infinity;
+  xs.forEach((px, i) => {
+    const d = Math.abs(px - x);
+    if (d < bestDist) {
+      best = i;
+      bestDist = d;
+    }
+  });
+  return best;
+}
+
+/**
+ * Converts an X offset inside the rendered SVG box (CSS px / dp) to viewBox units (viewBox is 100 wide),
+ * allowing for the horizontal letterboxing of `preserveAspectRatio="xMidYMid meet"`.
+ */
+export function toViewX(localX: number, width: number, height: number, viewHeight: number): number {
+  const scale = Math.min(width / 100, height / viewHeight);
+  return (localX - (width - 100 * scale) / 2) / scale;
+}
+
+/** Scrub readout date: day, short month and year. */
+export function formatScrubDate(ms: number): string {
+  return new Date(ms).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
+}

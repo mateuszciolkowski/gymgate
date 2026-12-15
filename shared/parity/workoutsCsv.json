@@ -1,0 +1,41 @@
+{
+  "_doc": "CSV export of finished workouts (#210). input: workouts as the clients hold them, timeZone for the local day; expected: the whole file, rows joined with CRLF. fileName: export day -> file name.",
+  "cases": [
+    {
+      "name": "one row per set, oldest first, drafts left out, decimal comma, quoting",
+      "timeZone": "Europe/Warsaw",
+      "workouts": [
+        { "workoutDate": "2026-12-10T17:00:00.000Z", "status": "COMPLETED", "workoutName": "Push", "workoutNotes": "Dobry dzień; mocno",
+          "items": [
+            { "notes": null, "exercise": { "name": "Wyciskanie" }, "sets": [ { "setNumber": 1, "weight": "60.00", "repetitions": 8 }, { "setNumber": 2, "weight": "62.5", "repetitions": 6 } ] },
+            { "notes": "Łokcie \"blisko\"", "exercise": { "name": "Pompki" }, "sets": [] }
+          ] },
+        { "workoutDate": "2026-12-08T23:30:00.000Z", "status": "COMPLETED", "workoutName": null, "workoutNotes": null, "items": [] },
+        { "workoutDate": "2026-12-11T10:00:00.000Z", "status": "DRAFT", "workoutName": "W toku", "workoutNotes": null,
+          "items": [ { "notes": null, "exercise": { "name": "Przysiad" }, "sets": [ { "setNumber": 1, "weight": "100", "repetitions": 5 } ] } ] }
+      ],
+      "expected": "Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu\r\n2026-12-09;Trening;;;;;;\r\n2026-12-10;Push;Wyciskanie;1;60;8;;\"Dobry dzień; mocno\"\r\n2026-12-10;Push;Wyciskanie;2;62,5;6;;\"Dobry dzień; mocno\"\r\n2026-12-10;Push;Pompki;;;;\"Łokcie \"\"blisko\"\"\";\"Dobry dzień; mocno\"\r\n"
+    },
+    {
+      "name": "formula-like text is neutralised with a leading quote and quoted; plain negative numbers stay numbers",
+      "timeZone": "Europe/Warsaw",
+      "workouts": [
+        { "workoutDate": "2026-12-10T10:00:00.000Z", "status": "COMPLETED", "workoutName": "=HYPERLINK(\"http://x\",\"a\")", "workoutNotes": "+1",
+          "items": [
+            { "notes": "-5 kg", "exercise": { "name": "@x" }, "sets": [ { "setNumber": 1, "weight": "-5", "repetitions": 8 } ] },
+            { "notes": null, "exercise": { "name": "\tTab" }, "sets": [] }
+          ] }
+      ],
+      "expected": "Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu\r\n2026-12-10;\"'=HYPERLINK(\"\"http://x\"\",\"\"a\"\")\";\"'@x\";1;-5;8;\"'-5 kg\";\"'+1\"\r\n2026-12-10;\"'=HYPERLINK(\"\"http://x\"\",\"\"a\"\")\";\"'\tTab\";;;;;\"'+1\"\r\n"
+    },
+    {
+      "name": "nothing finished: header only",
+      "timeZone": "Europe/Warsaw",
+      "workouts": [],
+      "expected": "Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu\r\n"
+    }
+  ],
+  "fileName": [
+    { "now": "2026-12-12T22:30:00.000Z", "timeZone": "Europe/Warsaw", "expected": "gymgate-treningi-2026-12-12.csv" }
+  ]
+}

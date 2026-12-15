@@ -37,21 +37,36 @@ kinds: **global** exercises, which come with GymGate and everyone sees, and the 
 exercises, which only their author sees.
 
 1. **Browsing.** The user opens the catalogue and sees the global exercises and their own,
-   newest first. They search by name and filter by muscle group, by "only mine" and "only
-   performed". In the PWA the list comes from the server; the app keeps the
+   the last used ones
+   (up to 8) on top and the rest A-Z. They search by name and filter by muscle group; search and
+   filter list the exercises with that group as a main one first, then those where it is
+   secondary, each part A-Z (fixture `shared/parity/exerciseSearch.json`); the
+   catalogue screen can also show only their own. In the PWA the list comes from the server; the app keeps the
    catalogue on the phone (downloaded with the sync) and browses it without a network.
+   A tap on an exercise in the catalogue opens the exercise screen (the same one as from
+   Statystyki): main and secondary muscle groups, the description, the photos and, once done,
+   the tiles, trend, chart and last sessions, counted from the workouts on the device, so they
+   show offline too; never done shows "Brak treningów z tym ćwiczeniem.".
 2. **Picking.** If the exercise is there, the user picks it into a workout or a plan (those are
    the workout and plan processes).
 3. **Adding.** If it is missing, the user adds their own: a name and at least one muscle group,
-   a description if they want. Only an administrator can add a global exercise.
-4. **Editing.** The author can change the name, the muscle groups and the description of their
-   own exercise. A global exercise is only browsed; an administrator changes it.
-5. **Deleting.** The author can delete their own exercise after a confirmation. It disappears
+   setting each one as main ("Główna") or secondary ("Dodatkowa"; the first one is main unless
+   they choose, at least one stays main, ADR 017), a description if they want. Only an administrator can add a global
+   exercise.
+4. **Editing.** "Edytuj" on the exercise screen (shown to the author, and to an administrator) opens
+   the form. The author can change the name, the muscle groups (and which are primary) and
+   the description of their own exercise. A global exercise is only browsed; an administrator changes it.
+5. **Deleting.** At the bottom of the edit form, "Usuń ćwiczenie" deletes it after a confirmation
+   (the catalogue cards have no edit or delete buttons). It disappears
    with everything that uses it: its entries in workouts (with their sets), in plans, its
-   statistics and its pending note. The app's confirmation says how many workouts and plans
-   it takes with it.
+   statistics and its pending note. The confirmation in both clients says how many workouts and
+   plans on the device it takes with it. When the server refuses, the PWA shows the server's text
+   and returns to the tab the exercise was opened from only after a successful delete.
 6. **Photos.** Some exercises have photos of the movement (start, middle, end). A photo button
-   on the exercise shows them in that order. Users do not add photos in either client.
+   on the exercise shows them in that order; on a workout's exercise card it is a labelled
+   "Pokaż zdjęcie" button under the muscle groups. Users do not add photos in either client.
+   Photos of the exercises in favourite plans and in the active workout are downloaded ahead
+   of time, so they also show offline (#143).
 
 The app does steps 3–5 on the phone at once, offline too; the change reaches the server at the
 next sync, and the other client sees it on its next load.
@@ -101,7 +116,7 @@ deletion are done by the database itself (see side effects).
 
 `GET /api/exercises` lists the global exercises and the caller's own, newest first, with
 `count`; an administrator also gets only these, not other users' private ones.
-`GET /api/exercises/{id}` answers another user's private exercise with 404 `Exercise not found`, as if
+`GET /api/exercises/{id}` answers another user's private exercise with 404 `Nie znaleziono ćwiczenia`, as if
 it did not exist; for an administrator it answers any exercise. The `creator` of an exercise
 carries the id and the name only, never the e-mail or the password hash.
 
@@ -110,11 +125,12 @@ carries the id and the name only, never the e-mail or the password hash.
 | HTTP | Error | When |
 |---|---|---|
 | 401 | `Brak tokenu autoryzacji` | no token |
-| 400 | `Validation failed` (with `details`) | `name` empty or longer than 200 characters, `muscleGroups` empty or with an unknown group, an id that is not a UUID, an unknown `muscleGroup` filter |
+| 400 | `Nieprawidłowe dane` (with `details`) | `name` empty or longer than 200 characters, `muscleGroups` empty or with an unknown group, an id that is not a UUID, an unknown `muscleGroup` filter |
 | 403 | `Brak uprawnień do tworzenia globalnych ćwiczeń` | `isGlobal: true` from a user who is not an administrator |
-| 404 | `Exercise not found` | the id does not exist (also for `PATCH` and `DELETE`), or `GET` of another user's private exercise |
-| 403 | `Unauthorized: You can only edit your own exercises` | `PATCH` of a global or another user's exercise |
-| 403 | `Unauthorized: You can only delete your own exercises` | `DELETE` of a global or another user's exercise |
+| 404 | `Nie znaleziono ćwiczenia` | the id does not exist (also for `PATCH` and `DELETE`), or `GET` of another user's private exercise |
+| 403 | `Możesz edytować tylko własne ćwiczenia` | `PATCH` of a global or another user's exercise |
+| 403 | `Możesz usuwać tylko własne ćwiczenia` | `DELETE` of a global or another user's exercise |
+| 409 | `Tego ćwiczenia używają treningi lub plany innych osób, więc nie można go usunąć` | `DELETE` (administrator included) of an exercise that another user's workout or plan uses |
 
 Unknown body fields are dropped. `PATCH` changes only the fields it is given.
 
@@ -126,8 +142,8 @@ and the same `opId` sent again gets the stored answer (`applied` comes back as `
 | Operation | Result |
 |---|---|
 | `exercise.create` | `applied`; the same `id` already existing and owned by the user is `applied` again (idempotent); someone else's `id` → `rejected` `forbidden`; `isGlobal` from a non-administrator → `rejected` `forbidden` with `Brak uprawnień do tworzenia globalnych ćwiczeń`; bad fields → `rejected` `validation` |
-| `exercise.update` | missing → `rejected` `not_found` (`Exercise not found`); global or someone else's → `rejected` `forbidden` (`Unauthorized: You can only edit your own exercises`) with the current state; `at` older than the record's last change → `superseded` with the current state; otherwise `applied` |
-| `exercise.delete` | missing → `applied` (already gone); global or someone else's → `rejected` `forbidden` (`Unauthorized: You can only delete your own exercises`); otherwise `applied`, with the same cascade as `DELETE` |
+| `exercise.update` | missing → `rejected` `not_found` (`Nie znaleziono ćwiczenia`); global or someone else's → `rejected` `forbidden` (`Możesz edytować tylko własne ćwiczenia`) with the current state; `at` older than the record's last change → `superseded` with the current state; otherwise `applied` |
+| `exercise.delete` | missing → `applied` (already gone); global or someone else's → `rejected` `forbidden` (`Możesz usuwać tylko własne ćwiczenia`); used by another user's workout or plan → `rejected` `conflict`; otherwise `applied`, with the same cascade as `DELETE` |
 
 The app checks the same rules on the phone before it writes (`mobile/src/domain/validation.ts`,
 `mobile/src/db/repositories/exercises.ts`), with Polish messages of its own; the server's check
@@ -140,6 +156,13 @@ returns them in that order (`backend/src/common/photoOrder.ts`). The files are s
 `/uploads/`. The owner adds photos to the global exercises directly in the database with a
 script, outside both clients. `POST /api/exercises` also accepts `photos`, from any user, but
 neither client sends them (see open questions).
+
+Offline copies (#143): the app downloads the photos of the favourite plans' and the active
+workout's exercises into expo-image's disk cache after each sync
+(`mobile/src/features/workouts/photoPrefetch.ts`); the PWA puts them into the `exercise-photos`
+Cache Storage that its service worker serves images from first
+(`frontend/src/utils/photoPrefetch.ts`, `vite.config.ts`). Which URLs: the shared fixture
+`shared/parity/photoCache.json`.
 
 ## Side effects
 
@@ -182,22 +205,36 @@ Katalog to lista ćwiczeń, które użytkownik może wstawić do treningu albo p
 rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy, oraz **własne**
 ćwiczenia użytkownika, które widzi tylko ich autor.
 
-1. **Przeglądanie.** Użytkownik otwiera katalog i widzi ćwiczenia globalne i swoje, od
-   najnowszych. Szuka po nazwie i filtruje po partii mięśni, po „tylko moje” i „tylko
-   wykonane”. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
+1. **Przeglądanie.** Użytkownik otwiera katalog i widzi ćwiczenia globalne i swoje, na górze
+   ostatnio używane (do 8), reszta od A do Z. Szuka po nazwie i filtruje po partii mięśni;
+   wyszukiwanie i filtr pokazują najpierw ćwiczenia, w których ta partia jest główna, potem te,
+   w których jest dodatkowa, każdą część od A do Z (fixture `shared/parity/exerciseSearch.json`);
+   ekran katalogu może też pokazać tylko jego własne. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
    na telefonie (pobrany synchronizacją) i przegląda go bez sieci.
+   Dotknięcie ćwiczenia w katalogu otwiera ekran ćwiczenia (ten sam co ze Statystyk): partie
+   główne i dodatkowe, opis, zdjęcia, a gdy było robione, kafelki, trend, wykres i ostatnie
+   sesje, liczone z treningów na urządzeniu, więc działają też bez sieci; nierobione pokazuje
+   „Brak treningów z tym ćwiczeniem.”.
 2. **Wybór.** Jeśli ćwiczenie jest, użytkownik wybiera je do treningu albo planu (to procesy
    treningu i planów).
 3. **Dodanie.** Jeśli go brakuje, użytkownik dodaje własne: nazwę i co najmniej jedną partię
-   mięśni, opis jeśli chce. Ćwiczenie globalne może dodać tylko administrator.
-4. **Poprawka.** Autor może zmienić nazwę, partie mięśni i opis swojego ćwiczenia. Ćwiczenie
+   mięśni, przy każdej wybierając „Główna” albo „Dodatkowa” (pierwsza jest główna, jeśli nie
+   wybierze; co najmniej jedna zostaje główna, ADR 017), opis jeśli chce. Ćwiczenie globalne może dodać tylko administrator.
+4. **Poprawka.** „Edytuj” na ekranie ćwiczenia (widzi je autor i administrator) otwiera
+   formularz. Autor może zmienić nazwę, partie mięśni (i które są wiodące) oraz opis swojego
+   ćwiczenia. Ćwiczenie
    globalne tylko się przegląda; zmienia je administrator.
-5. **Usunięcie.** Autor może usunąć swoje ćwiczenie po potwierdzeniu. Znika razem ze
+5. **Usunięcie.** Na dole formularza edycji „Usuń ćwiczenie” usuwa je po potwierdzeniu
+   (karty w katalogu nie mają przycisków edycji ani usuwania). Znika razem ze
    wszystkim, co go używa: z pozycjami w treningach (z ich seriami), w planach, ze
-   statystykami i z notatką oczekującą. Potwierdzenie w aplikacji mówi, ile treningów i
-   planów zabiera ze sobą.
+   statystykami i z notatką oczekującą. Potwierdzenie w obu klientach mówi, ile treningów i
+   planów na urządzeniu zabiera ze sobą. Gdy serwer odmawia, PWA pokazuje tekst serwera i
+   wraca do zakładki, z której otwarto ćwiczenie, dopiero po udanym usunięciu.
 6. **Zdjęcia.** Część ćwiczeń ma zdjęcia ruchu (start, środek, koniec). Przycisk zdjęcia przy
-   ćwiczeniu pokazuje je w tej kolejności. Użytkownicy nie dodają zdjęć w żadnym kliencie.
+   ćwiczeniu pokazuje je w tej kolejności; na karcie ćwiczenia w treningu to przycisk
+   „Pokaż zdjęcie” z napisem, pod partiami mięśni. Użytkownicy nie dodają zdjęć w żadnym kliencie.
+   Zdjęcia ćwiczeń z ulubionych planów i z aktywnego treningu są pobierane z wyprzedzeniem,
+   więc widać je także offline (#143).
 
 Aplikacja robi kroki 3–5 od razu na telefonie, także offline; zmiana trafia na serwer przy
 najbliższej synchronizacji, a drugi klient widzi ją przy następnym wczytaniu.
@@ -247,7 +284,7 @@ robi sama baza danych (zobacz skutki uboczne).
 
 `GET /api/exercises` zwraca ćwiczenia globalne i własne wołającego, od najnowszych, z
 `count`; administrator też dostaje tylko te, nie prywatne innych użytkowników.
-`GET /api/exercises/{id}` na prywatne ćwiczenie innego użytkownika odpowiada 404 `Exercise not found`,
+`GET /api/exercises/{id}` na prywatne ćwiczenie innego użytkownika odpowiada 404 `Nie znaleziono ćwiczenia`,
 jakby nie istniało; administratorowi zwraca każde ćwiczenie. `creator` ćwiczenia niesie tylko
 id i imię z nazwiskiem, nigdy e-maila ani skrótu hasła.
 
@@ -256,11 +293,12 @@ id i imię z nazwiskiem, nigdy e-maila ani skrótu hasła.
 | HTTP | Błąd | Kiedy |
 |---|---|---|
 | 401 | `Brak tokenu autoryzacji` | brak tokenu |
-| 400 | `Validation failed` (z `details`) | `name` puste albo dłuższe niż 200 znaków, `muscleGroups` puste albo z nieznaną partią, id, które nie jest UUID, nieznany filtr `muscleGroup` |
+| 400 | `Nieprawidłowe dane` (z `details`) | `name` puste albo dłuższe niż 200 znaków, `muscleGroups` puste albo z nieznaną partią, id, które nie jest UUID, nieznany filtr `muscleGroup` |
 | 403 | `Brak uprawnień do tworzenia globalnych ćwiczeń` | `isGlobal: true` od użytkownika, który nie jest administratorem |
-| 404 | `Exercise not found` | id nie istnieje (także dla `PATCH` i `DELETE`) albo `GET` prywatnego ćwiczenia innego użytkownika |
-| 403 | `Unauthorized: You can only edit your own exercises` | `PATCH` globalnego albo cudzego ćwiczenia |
-| 403 | `Unauthorized: You can only delete your own exercises` | `DELETE` globalnego albo cudzego ćwiczenia |
+| 404 | `Nie znaleziono ćwiczenia` | id nie istnieje (także dla `PATCH` i `DELETE`) albo `GET` prywatnego ćwiczenia innego użytkownika |
+| 403 | `Możesz edytować tylko własne ćwiczenia` | `PATCH` globalnego albo cudzego ćwiczenia |
+| 403 | `Możesz usuwać tylko własne ćwiczenia` | `DELETE` globalnego albo cudzego ćwiczenia |
+| 409 | `Tego ćwiczenia używają treningi lub plany innych osób, więc nie można go usunąć` | `DELETE` (także administratora) ćwiczenia, którego używa trening albo plan innego użytkownika |
 
 Nieznane pola ciała są odrzucane. `PATCH` zmienia tylko podane pola.
 
@@ -272,8 +310,8 @@ ten sam `opId` wysłany ponownie dostaje zapisaną odpowiedź (`applied` wraca j
 | Operacja | Wynik |
 |---|---|
 | `exercise.create` | `applied`; to samo `id`, które już istnieje i należy do użytkownika, to znowu `applied` (idempotentne); cudze `id` → `rejected` `forbidden`; `isGlobal` od nie-administratora → `rejected` `forbidden` z `Brak uprawnień do tworzenia globalnych ćwiczeń`; złe pola → `rejected` `validation` |
-| `exercise.update` | brak → `rejected` `not_found` (`Exercise not found`); globalne albo cudze → `rejected` `forbidden` (`Unauthorized: You can only edit your own exercises`) z aktualnym stanem; `at` starsze niż ostatnia zmiana rekordu → `superseded` z aktualnym stanem; inaczej `applied` |
-| `exercise.delete` | brak → `applied` (już nie ma); globalne albo cudze → `rejected` `forbidden` (`Unauthorized: You can only delete your own exercises`); inaczej `applied`, z tą samą kaskadą co `DELETE` |
+| `exercise.update` | brak → `rejected` `not_found` (`Nie znaleziono ćwiczenia`); globalne albo cudze → `rejected` `forbidden` (`Możesz edytować tylko własne ćwiczenia`) z aktualnym stanem; `at` starsze niż ostatnia zmiana rekordu → `superseded` z aktualnym stanem; inaczej `applied` |
+| `exercise.delete` | brak → `applied` (już nie ma); globalne albo cudze → `rejected` `forbidden` (`Możesz usuwać tylko własne ćwiczenia`); używane przez trening albo plan innego użytkownika → `rejected` `conflict`; inaczej `applied`, z tą samą kaskadą co `DELETE` |
 
 Aplikacja sprawdza te same reguły na telefonie przed zapisem (`mobile/src/domain/validation.ts`,
 `mobile/src/db/repositories/exercises.ts`), z własnymi polskimi komunikatami; liczy się
@@ -286,6 +324,13 @@ zwraca je w tej kolejności (`backend/src/common/photoOrder.ts`). Pliki są serw
 `/uploads/`. Właściciel dodaje zdjęcia do ćwiczeń globalnych bezpośrednio w bazie skryptem, poza
 oboma klientami. `POST /api/exercises` przyjmuje też `photos`, od każdego użytkownika, ale
 żaden klient ich nie wysyła (zobacz otwarte pytania).
+
+Kopie offline (#143): aplikacja po każdej synchronizacji pobiera zdjęcia ćwiczeń z ulubionych
+planów i z aktywnego treningu do pamięci dyskowej expo-image
+(`mobile/src/features/workouts/photoPrefetch.ts`); PWA wkłada je do Cache Storage
+`exercise-photos`, z którego jej service worker najpierw serwuje obrazy
+(`frontend/src/utils/photoPrefetch.ts`, `vite.config.ts`). Które adresy: wspólny fixture
+`shared/parity/photoCache.json`.
 
 ## Skutki uboczne
 

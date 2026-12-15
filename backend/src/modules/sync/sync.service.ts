@@ -1,3 +1,4 @@
+import "../../common/zodLocale.js";
 import { Prisma } from "@prisma/client";
 import { ZodError } from "zod";
 import { AppError, BadRequestError, ForbiddenError, NotFoundError } from "../../common/errors.js";
@@ -6,8 +7,11 @@ import * as workoutService from "../workout/workout.service.js";
 import * as workoutRepo from "../workout/workout.repository.js";
 import { ExerciseService } from "../exercise/exercise.service.js";
 import { PlanService, canModify } from "../plan/plan.service.js";
+import * as gymService from "../gym/gym.service.js";
+import { findById as findGymHead } from "../gym/gym.repository.js";
 import type { UpdateWorkoutDto } from "../workout/workout.schema.js";
 import * as repo from "./sync.repository.js";
+import { saveWeeklyGoals } from "../user/weeklyGoals.js";
 import {
   operationSchema,
   type OpOf,
@@ -62,7 +66,7 @@ export const toRejection = (error: unknown): { code: string; message: string } |
   if (error instanceof AppError) return { code: error.status === 409 ? "conflict" : "bad_request", message: error.message };
   if (error instanceof ZodError) {
     const details = error.issues.map((i) => `${i.path.join(".") || "op"}: ${i.message}`).join("; ");
-    return { code: "validation", message: `Validation failed: ${details}` };
+    return { code: "validation", message: `Nieprawidłowe dane: ${details}` };
   }
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === "P2025") return { code: "not_found", message: "Rekord nie istnieje" };
@@ -75,9 +79,9 @@ export const toRejection = (error: unknown): { code: string; message: string } |
   return null;
 };
 
-const entityOf = (type: string): "workout" | "item" | "set" | "exercise" | "plan" => {
-  const prefix = type.split(".")[0];
-  return prefix === "item" || prefix === "set" || prefix === "exercise" || prefix === "plan" ? prefix : "workout";
+const entityOf = (type: string): repo.CurrentEntity => {
+  const prefix = type.split(".")[0] as repo.CurrentEntity;
+  return repo.CURRENT_ENTITIES.includes(prefix) ? prefix : "workout";
 };
 
 // ---- handlers -----------------------------------------------------------------------
@@ -108,11 +112,13 @@ const workoutHandlers = {
       await planService.getPlanById(op.workoutPlanId, c.userId);
     }
 
+    const gym = await gymService.resolveGymLink(c.userId, op);
     await workoutRepo.createWorkout({
       id: op.id,
       workoutDate: new Date(op.workoutDate),
       workoutName: op.workoutName ?? null,
-      gymName: op.gymName ?? null,
+      gymName: gym.gymName ?? null,
+      ...gymService.gymRelation(gym, false),
       location: null,
       workoutNotes: null,
       user: { connect: { id: c.userId } },
@@ -144,6 +150,7 @@ const workoutHandlers = {
       ...(op.workoutDate !== undefined && { workoutDate: op.workoutDate }),
       ...(op.workoutName !== undefined && { workoutName: op.workoutName }),
       ...(op.gymName !== undefined && { gymName: op.gymName }),
+      ...(op.gymId !== undefined && { gymId: op.gymId }),
       ...(op.workoutNotes !== undefined && { workoutNotes: op.workoutNotes }),
       ...(op.durationSeconds !== undefined && { durationSeconds: op.durationSeconds }),
     } as UpdateWorkoutDto;
@@ -193,7 +200,7 @@ const itemHandlers = {
     // Same as the PWA path the workout must be the user's own (service: NotFound / Forbidden).
     await workoutService.getWorkoutById(op.workoutId, c.userId);
     if (!(await repo.findCurrent("exercise", op.exerciseId, c.userId))) {
-      throw new NotFoundError("Exercise not found");
+      throw new NotFoundError("Nie znaleziono ćwiczenia");
     }
     await workoutService.addExerciseToWorkout(
       op.workoutId,
@@ -271,13 +278,14 @@ const exerciseHandlers = {
     const existing = await repo.findExerciseHead(op.id);
     if (existing) {
       const own = existing.creatorUserId === c.userId || (c.isAdmin && existing.creatorUserId === null);
-      if (!own) throw new ForbiddenError("Unauthorized: You can only edit your own exercises");
+      if (!own) throw new ForbiddenError("Możesz edytować tylko własne ćwiczenia");
       return "applied";
     }
     await exerciseService.createExercise(
       {
         name: op.name,
         muscleGroups: op.muscleGroups,
+        ...(op.primaryMuscleGroups !== undefined && { primaryMuscleGroups: op.primaryMuscleGroups }),
         ...(op.description != null && { description: op.description }),
         ...(op.isGlobal !== undefined && { isGlobal: op.isGlobal }),
         userId: c.userId,
@@ -289,9 +297,9 @@ const exerciseHandlers = {
 
   "exercise.update": async (op: OpOf<"exercise.update">, c: Ctx): Promise<Outcome> => {
     const head = await repo.findExerciseHead(op.id);
-    if (!head) throw new NotFoundError("Exercise not found");
+    if (!head) throw new NotFoundError("Nie znaleziono ćwiczenia");
     if (!c.isAdmin && head.creatorUserId !== c.userId) {
-      throw new ForbiddenError("Unauthorized: You can only edit your own exercises");
+      throw new ForbiddenError("Możesz edytować tylko własne ćwiczenia");
     }
     if (isSuperseded(c.at, head.updatedAt)) return "superseded";
     await exerciseService.updateExercise(
@@ -299,6 +307,7 @@ const exerciseHandlers = {
       {
         ...(op.name !== undefined && { name: op.name }),
         ...(op.muscleGroups !== undefined && { muscleGroups: op.muscleGroups }),
+        ...(op.primaryMuscleGroups !== undefined && { primaryMuscleGroups: op.primaryMuscleGroups }),
         ...(op.description !== undefined && { description: op.description }),
       } as never,
       c.userId,
@@ -321,7 +330,7 @@ const planHandlers = {
   "plan.create": async (op: OpOf<"plan.create">, c: Ctx): Promise<Outcome> => {
     const existing = await repo.findPlanHead(op.id);
     if (existing) {
-      if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("You can only edit your own plans");
+      if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
       return "applied";
     }
     await planService.createPlan(
@@ -341,8 +350,8 @@ const planHandlers = {
 
   "plan.update": async (op: OpOf<"plan.update">, c: Ctx): Promise<Outcome> => {
     const head = await repo.findPlanHead(op.id);
-    if (!head) throw new NotFoundError("Plan not found");
-    if (!canModify(head, c.userId, c.isAdmin)) throw new ForbiddenError("You can only edit your own plans");
+    if (!head) throw new NotFoundError("Nie znaleziono planu");
+    if (!canModify(head, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
     if (isSuperseded(c.at, head.updatedAt)) return "superseded";
     await planService.updatePlan(
       op.id,
@@ -370,7 +379,7 @@ const planHandlers = {
   "plan.duplicate": async (op: OpOf<"plan.duplicate">, c: Ctx): Promise<Outcome> => {
     const existing = await repo.findPlanHead(op.id);
     if (existing) {
-      if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("You can only edit your own plans");
+      if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
       return "applied";
     }
     await planService.duplicatePlan(op.sourceId, c.userId, op.name, {
@@ -396,6 +405,40 @@ const planHandlers = {
   },
 };
 
+const gymHandlers = {
+  "gym.create": async (op: OpOf<"gym.create">, c: Ctx): Promise<Outcome> => {
+    await gymService.createGym(op, c, { createdAt: c.at, updatedAt: c.at });
+    return "applied";
+  },
+
+  "gym.update": async (op: OpOf<"gym.update">, c: Ctx): Promise<Outcome> => {
+    const head = await gymService.findVisibleGym(op.id, c.userId);
+    if (head && isSuperseded(c.at, head.updatedAt)) return "superseded";
+    await gymService.updateGym(op.id, op, c, wo(c.at));
+    return "applied";
+  },
+
+  "gym.delete": async (op: OpOf<"gym.delete">, c: Ctx): Promise<Outcome> => {
+    if (!(await findGymHead(op.id))) return "applied"; // deleting a missing record succeeds
+    await gymService.deleteGym(op.id, c);
+    return "applied";
+  },
+};
+
+const profileHandlers = {
+  // Last write wins: `users.updatedAt` also moves with the active workout, so it cannot order this change.
+  "profile.setDefaultGym": async (op: OpOf<"profile.setDefaultGym">, c: Ctx): Promise<Outcome> => {
+    if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
+    await repo.updateUser(c.userId, await gymService.defaultGymRelation(c.userId, op.gymId));
+    return "applied";
+  },
+  "profile.setWeeklyGoals": async (op: OpOf<"profile.setWeeklyGoals">, c: Ctx): Promise<Outcome> => {
+    if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
+    await saveWeeklyGoals(c.userId, op.weeklyGoals);
+    return "applied";
+  },
+};
+
 type Handlers = { [T in OperationType]: (op: OpOf<T>, c: Ctx) => Promise<Outcome> };
 
 const handlers: Handlers = {
@@ -404,6 +447,8 @@ const handlers: Handlers = {
   ...setHandlers,
   ...exerciseHandlers,
   ...planHandlers,
+  ...gymHandlers,
+  ...profileHandlers,
 };
 
 const run = <T extends OperationType>(op: OpOf<T>, c: Ctx): Promise<Outcome> =>

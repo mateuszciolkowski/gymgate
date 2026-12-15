@@ -46,7 +46,7 @@ npx expo start --dev-client               # sam Metro, gdy build już stoi na ur
 | `npm run lint` | `expo lint` (ESLint + eslint-config-expo + prettier) |
 | `npm test` | Jest (`jest-expo`), w tym test aktualności wygenerowanych motywów |
 | `npm run format` | Prettier |
-| `npm run gen:themes` | Generuje `src/theme/themes.generated.ts` z `docs/tokeny-motywow.json` |
+| `npm run gen:themes` | Generuje `src/theme/themes.generated.ts` z bloków motywów w `frontend/src/index.css` |
 
 CI: `.github/workflows/mobile-ci.yml` (typecheck, lint, test na zmianach w `mobile/**`).
 
@@ -55,7 +55,7 @@ CI: `.github/workflows/mobile-ci.yml` (typecheck, lint, test na zmianach w `mobi
 ```
 app/            trasy expo-router: (auth)/login|register, (app)/(tabs)/{trainings,exercises,stats,plans,settings}
 src/domain/     czysta logika skopiowana z PWA razem z testami (bez React i bez bazy)
-src/theme/      12 motywów (generowane), typografia, ThemeProvider + useTheme (wybór w expo-sqlite/kv-store)
+src/theme/      7 motywów (generowane z CSS PWA), typografia, ThemeProvider + useTheme (wybór w expo-sqlite/kv-store)
 src/ui/         ikony (react-native-svg, ścieżki z PWA), ScreenPlaceholder
 src/api/        klient HTTP: timeout 15 s, błędy Network/Timeout/Http, wstrzykiwany dostawca tokenu
 src/session/    secureStore (expo-secure-store)
@@ -64,4 +64,4 @@ tools/          gen-themes.mjs, pwa-smoke, pwa-wzorzec
 
 ## Motywy
 
-Źródło: `docs/tokeny-motywow.json`. Generator (`tools/gen-themes.mjs`) zamienia wartości CSS bez odpowiednika w RN (`color-mix`, gradient, `box-shadow`) na jawne wartości; reguły są w komentarzu na początku pliku. Nie edytuj `themes.generated.ts` ręcznie; test w `src/theme/themes.test.ts` wykrywa nieaktualny plik.
+Źródło: bloki motywów w `frontend/src/index.css` (`:root, .dark` i `.<nazwa>`). Generator (`tools/gen-themes.mjs`) zamienia wartości CSS bez odpowiednika w RN (`var()`, `box-shadow`) na jawne wartości; reguły są w komentarzu na początku pliku. Nie edytuj `themes.generated.ts` ręcznie; test w `src/theme/themes.test.ts` wykrywa nieaktualny plik.

@@ -50,3 +50,46 @@ export function sessionSeries(workouts: MetricsWorkout[], exerciseId: string, me
 /** Best estimated 1RM across all completed workouts (0 when there are none). */
 export const bestE1RM = (workouts: MetricsWorkout[], exerciseId: string): number =>
   Math.max(0, ...sessionSeries(workouts, exerciseId, "e1rm").map((p) => p.value));
+
+export interface ExerciseInsights {
+  /** % change of the best e1RM so far against the best one 4 / 12 weeks ago; null when there was no session back then. */
+  e1rmChange4w: number | null;
+  e1rmChange12w: number | null;
+  /** Sessions after the last one that beat every earlier session; null without sessions. */
+  sessionsSinceRecord: number | null;
+  /** Sessions per week over the last 28 days. */
+  perWeek4w: number;
+  /** Whole days since the last session; null without sessions. */
+  daysSinceLast: number | null;
+}
+
+const DAY_MS = 86_400_000;
+
+/** Trend tiles of the exercise stats screen, from sessionSeries(..., "e1rm") (oldest first). Parity fixture exerciseInsights.json. */
+export function exerciseInsights(e1rm: SessionPoint[], now: Date): ExerciseInsights {
+  const nowMs = now.getTime();
+  const best = Math.max(0, ...e1rm.map((p) => p.value));
+  const change = (weeks: number): number | null => {
+    const cutoff = nowMs - weeks * 7 * DAY_MS;
+    const before = e1rm.filter((p) => time(p.workoutDate) <= cutoff);
+    const bestBefore = Math.max(0, ...before.map((p) => p.value));
+    return bestBefore > 0 ? round((best / bestBefore - 1) * 100, 1) : null;
+  };
+  let record = -Infinity;
+  let lastRecord = -1;
+  e1rm.forEach((p, i) => {
+    if (p.value > record) {
+      record = p.value;
+      lastRecord = i;
+    }
+  });
+  const last = e1rm[e1rm.length - 1];
+  const recent = e1rm.filter((p) => time(p.workoutDate) > nowMs - 28 * DAY_MS && time(p.workoutDate) <= nowMs).length;
+  return {
+    e1rmChange4w: change(4),
+    e1rmChange12w: change(12),
+    sessionsSinceRecord: last ? e1rm.length - 1 - lastRecord : null,
+    perWeek4w: round(recent / 4, 1),
+    daysSinceLast: last ? Math.max(0, Math.floor((nowMs - time(last.workoutDate)) / DAY_MS)) : null,
+  };
+}

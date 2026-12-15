@@ -1,40 +1,21 @@
 import { memo } from "react";
-import { useData } from "@/contexts/data";
 import { ExerciseList } from "./ExerciseList";
-import type { Exercise } from "@/types";
 
 interface ExercisesScreenProps {
   onAddExercise: () => void;
-  onEditExercise: (exercise: Exercise) => void;
+  /** A tap on a card opens the exercise screen (history, chart, "Edytuj"). */
+  onOpenExercise: (exerciseId: string) => void;
 }
 
 export const ExercisesScreen = memo(function ExercisesScreen({
   onAddExercise,
-  onEditExercise,
+  onOpenExercise,
 }: ExercisesScreenProps) {
-  const { deleteExercise } = useData();
-
-  const handleDelete = async (id: string, name: string) => {
-    if (window.confirm(`Czy na pewno chcesz usunąć ćwiczenie "${name}"?`)) {
-      try {
-        await deleteExercise(id);
-      } catch {
-        alert("Błąd podczas usuwania ćwiczenia");
-      }
-    }
-  };
-
   return (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div>
-          <p
-            className="text-[11px] font-bold uppercase tracking-[0.12em] mb-0.5"
-            style={{ color: "var(--gg-text-muted)" }}
-          >
-            Twoja baza
-          </p>
           <h1
             className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
             style={{ color: "var(--gg-text)" }}
@@ -45,7 +26,7 @@ export const ExercisesScreen = memo(function ExercisesScreen({
 
         <button
           onClick={onAddExercise}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-[13px] text-white border-none cursor-pointer transition-transform active:scale-95 shadow-sm"
+          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-[13px] text-[var(--gg-on-accent)] border-none cursor-pointer transition-transform active:scale-95 shadow-sm"
           style={{ background: "var(--gg-btn-bg)" }}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -60,8 +41,7 @@ export const ExercisesScreen = memo(function ExercisesScreen({
       <div className="-mx-5">
         <ExerciseList
           mode="manage"
-          onEditExercise={onEditExercise}
-          onDeleteExercise={handleDelete}
+          onSelectExercise={onOpenExercise}
         />
       </div>
     </div>

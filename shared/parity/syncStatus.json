@@ -1,0 +1,16 @@
+{
+  "description": "Sync status chip (#211): pending = changes not yet sent, online = device connectivity. kind drives the colour, label is the Polish text shown in both clients.",
+  "cases": [
+    { "pending": 0, "online": true, "expected": { "kind": "synced", "label": "Zsynchronizowano" } },
+    { "pending": 1, "online": true, "expected": { "kind": "pending", "label": "1 zmiana czeka" } },
+    { "pending": 2, "online": true, "expected": { "kind": "pending", "label": "2 zmiany czekają" } },
+    { "pending": 4, "online": true, "expected": { "kind": "pending", "label": "4 zmiany czekają" } },
+    { "pending": 5, "online": true, "expected": { "kind": "pending", "label": "5 zmian czeka" } },
+    { "pending": 12, "online": true, "expected": { "kind": "pending", "label": "12 zmian czeka" } },
+    { "pending": 14, "online": true, "expected": { "kind": "pending", "label": "14 zmian czeka" } },
+    { "pending": 22, "online": true, "expected": { "kind": "pending", "label": "22 zmiany czekają" } },
+    { "pending": 25, "online": true, "expected": { "kind": "pending", "label": "25 zmian czeka" } },
+    { "pending": 0, "online": false, "expected": { "kind": "offline", "label": "Offline" } },
+    { "pending": 3, "online": false, "expected": { "kind": "offline", "label": "Offline · 3 zmiany czekają" } }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "_comment": "Rules both clients share: weight >= 0 and <= 9999.99, reps an integer in 1..10000. The app's extra 0.5 kg step rule is open (OQ-4) and not covered here, so every weight below is a multiple of 0.5. An empty weight is not covered either (PWA reads it as 0).",
+  "cases": [
+    { "weight": "60", "reps": 8, "valid": true },
+    { "weight": "0", "reps": 1, "valid": true },
+    { "weight": "62.5", "reps": 10, "valid": true },
+    { "weight": "9999.5", "reps": 10000, "valid": true },
+    { "weight": "-0.5", "reps": 5, "valid": false },
+    { "weight": "-5", "reps": 5, "valid": false },
+    { "weight": "10000", "reps": 5, "valid": false },
+    { "weight": "abc", "reps": 5, "valid": false },
+    { "weight": "60", "reps": 0, "valid": false },
+    { "weight": "60", "reps": -3, "valid": false },
+    { "weight": "60", "reps": 2.5, "valid": false },
+    { "weight": "60", "reps": 10001, "valid": false },
+    { "weight": "60", "reps": null, "valid": false }
+  ]
+}

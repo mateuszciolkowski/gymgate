@@ -13,31 +13,121 @@ const workouts = [
   workout("w3", "2026-03-09T12:00:00.000Z", "DRAFT", [set("200", 10, 1)]),
 ];
 
+const exercises = [
+  { id: "ex1", name: "Wyciskanie", muscleGroups: ["CHEST", "TRICEPS"], primaryMuscleGroups: ["CHEST"], description: "Łopatki ściągnięte", creatorUserId: "u1", photos: [] },
+  { id: "ex2", name: "Przysiad", muscleGroups: ["QUADS"], primaryMuscleGroups: ["QUADS"], description: null, creatorUserId: null, photos: [] },
+];
+const auth = { user: { id: "u1", isAdmin: false } };
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 vi.mock("@/contexts/data", () => ({
-  useData: () => ({ workouts }),
+  useData: () => ({ workouts, exercises }),
   useStatsData: () => ({
-    stats: [{ exerciseId: "ex1", maxWeight: "100", maxWeightReps: 5, totalWorkouts: 2, lastWeight: "60", lastReps: 12, exercise: { name: "Wyciskanie" } }],
+    // Stale server row (before w2 synced): the tiles must come from the workouts on the device.
+    stats: [{ exerciseId: "ex1", maxWeight: "90", maxWeightReps: 3, totalWorkouts: 1, lastWeight: "90", lastReps: 3, exercise: { name: "Wyciskanie" } }],
     getExerciseProgression: () => Promise.resolve({ exerciseId: "ex1", metric: "maxSetWeight", points: [] }),
   }),
 }));
 
+// jsdom has no PointerEvent; testing-library would then dispatch a plain Event without coordinates.
+if (!("PointerEvent" in window)) {
+  class PointerEventPolyfill extends MouseEvent {
+    pointerId: number;
+    pointerType: string;
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 0;
+      this.pointerType = init.pointerType ?? "";
+    }
+  }
+  Object.defineProperty(window, "PointerEvent", { value: PointerEventPolyfill, configurable: true });
+}
+
 describe("StatsExerciseDetailScreen", () => {
+  it("shows main and secondary groups, the description, and 'Edytuj' for the author", () => {
+    const onEdit = vi.fn();
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} onEdit={onEdit} />);
+    expect(screen.getByTestId("exercise-main-groups").textContent).toBe("Główne: Klatka piersiowa");
+    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Dodatkowe: Triceps");
+    expect(screen.getByText("Łopatki ściągnięte")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Edytuj ćwiczenie"));
+    expect(onEdit).toHaveBeenCalledWith(exercises[0]);
+  });
+
+  it("built-in exercise never done: no 'Edytuj' for a regular user, one line instead of the stats", () => {
+    render(<StatsExerciseDetailScreen exerciseId="ex2" onBack={() => {}} onEdit={vi.fn()} />);
+    expect(screen.queryByLabelText("Edytuj ćwiczenie")).toBeNull();
+    expect(screen.getByTestId("exercise-no-history").textContent).toBe("Brak treningów z tym ćwiczeniem.");
+    expect(screen.queryByText("Maks. ciężar")).toBeNull();
+  });
+
+  it("lists the last sessions from the workouts on the device (offline), drafts left out", () => {
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    expect(screen.getAllByText("60 kg × 12")).toHaveLength(2); // "Ostatnio" tile + session row (the server progression mock is empty)
+    expect(screen.getByText("100 kg × 5, 80 kg × 10")).toBeTruthy();
+    expect(screen.queryByText("200 kg × 10")).toBeNull(); // draft
+  });
+
+  it("stat tiles come from the workouts on the device, not the stale server row", () => {
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    const tile = (label: string) => screen.getByText(label).nextElementSibling?.textContent;
+    expect(tile("Maks. ciężar")).toBe("100 kg");
+    expect(tile("Powt. przy PR")).toBe("5");
+    expect(tile("Sesje")).toBe("2");
+    expect(tile("Ostatnio")).toBe("60 kg × 12");
+  });
+
+  it("history row lists the sets of every card when the exercise is in a workout twice", () => {
+    const twice = {
+      ...workout("w4", "2026-03-10T12:00:00.000Z", "COMPLETED", []),
+      items: [
+        { exerciseId: "ex1", orderInWorkout: 1, sets: [set("50", 10, 1)] },
+        { exerciseId: "ex2", orderInWorkout: 2, sets: [set("70", 5, 1)] },
+        { exerciseId: "ex1", orderInWorkout: 3, sets: [set("55", 8, 1)] },
+      ],
+    };
+    workouts.push(twice as never);
+    try {
+      render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+      expect(screen.getByText("50 kg × 10, 55 kg × 8")).toBeTruthy();
+    } finally {
+      workouts.pop();
+    }
+  });
+
+  it("back button and the history sort are accessible", () => {
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    expect(screen.getByRole("button", { name: "Wróć" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Najnowsze" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Najstarsze" }));
+    expect(screen.getByRole("button", { name: "Najstarsze" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("shows the best estimated 1RM tile (draft ignored)", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     expect(screen.getByText("Szac. 1RM")).toBeTruthy();
-    expect(screen.getByText("116.7 kg")).toBeTruthy();
+    expect(screen.getByText("116,7 kg")).toBeTruthy();
+  });
+
+  it("shows the trend tiles: 1RM change, sessions since the record, frequency and last session", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-03-15T12:00:00.000Z"));
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    expect(screen.getByTestId("insight-change4w").textContent).toContain("—");
+    expect(screen.getByTestId("insight-change12w").textContent).toContain("—");
+    expect(screen.getByTestId("insight-since-record").textContent).toContain("1 sesja");
+    expect(screen.getByTestId("insight-per-week").textContent).toContain("0,5× / tydz.");
+    expect(screen.getByTestId("insight-last").textContent).toContain("7 dni temu");
+    vi.useRealTimers();
   });
 
   it("switches the chart metric and its headline value", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     expect(screen.getByText("Ciężar podnoszony w czasie")).toBeTruthy();
-    expect(screen.getByTestId("chart-latest").textContent).toBe("60.0 kg");
+    expect(screen.getByTestId("chart-latest").textContent).toBe("60 kg");
     fireEvent.click(screen.getByRole("button", { name: "1RM" }));
     expect(screen.getByText("Szac. 1RM w czasie")).toBeTruthy();
-    expect(screen.getByTestId("chart-latest").textContent).toBe("84.0 kg");
-    fireEvent.click(screen.getByRole("button", { name: "Objętość" }));
-    expect(screen.getByText("Objętość w czasie")).toBeTruthy();
-    expect(screen.getByTestId("chart-latest").textContent).toBe("720.0 kg");
+    expect(screen.getByTestId("chart-latest").textContent).toBe("84 kg");
+    expect(screen.queryByRole("button", { name: "Objętość" })).toBeNull();
   });
 
   describe("chart range and zoom (#124)", () => {
@@ -62,6 +152,40 @@ describe("StatsExerciseDetailScreen", () => {
       fireEvent.click(screen.getByRole("button", { name: "Powiększ wykres: Ciężar podnoszony w czasie" }));
       expect(screen.getAllByRole("img", { name: "Ciężar podnoszony w czasie" })).toHaveLength(2);
       expect(screen.getAllByText("100").length).toBeGreaterThan(0); // value label of the first session
+    });
+
+    describe("scrubbing (#152)", () => {
+      const chart = () => {
+        render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+        const svg = screen.getByRole("img", { name: "Ciężar podnoszony w czasie" });
+        // 300 x 180 box for a 100 x 60 viewBox: 3 px per unit, no letterboxing.
+        svg.getBoundingClientRect = () => ({ left: 10, top: 0, width: 300, height: 180, right: 310, bottom: 180, x: 10, y: 0, toJSON: () => ({}) });
+        return svg;
+      };
+
+      it("shows the nearest point's date and value while pressed and hides on release", () => {
+        const svg = chart();
+        expect(screen.queryByTestId("chart-scrub")).toBeNull();
+        fireEvent.pointerDown(svg, { pointerId: 1, pointerType: "touch", clientX: 10 + 60 });
+        expect(screen.getByTestId("chart-scrub-readout").textContent).toBe("1 mar 2026 · 100 kg");
+        fireEvent.pointerMove(svg, { pointerId: 1, pointerType: "touch", clientX: 10 + 270 });
+        expect(screen.getByTestId("chart-scrub-readout").textContent).toBe("8 mar 2026 · 60 kg");
+        fireEvent.pointerUp(svg, { pointerId: 1, pointerType: "touch" });
+        expect(screen.queryByTestId("chart-scrub")).toBeNull();
+      });
+
+      it("does not open the enlarged chart after a scrub, and follows a hovering mouse", () => {
+        const svg = chart();
+        fireEvent.pointerDown(svg, { pointerId: 1, pointerType: "touch", clientX: 70 });
+        fireEvent.pointerMove(svg, { pointerId: 1, pointerType: "touch", clientX: 200 });
+        fireEvent.pointerUp(svg, { pointerId: 1, pointerType: "touch" });
+        fireEvent.click(svg);
+        expect(screen.getAllByRole("img", { name: "Ciężar podnoszony w czasie" })).toHaveLength(1);
+        fireEvent.pointerMove(svg, { pointerId: 2, pointerType: "mouse", clientX: 70 });
+        expect(screen.getByTestId("chart-scrub-readout").textContent).toContain("100 kg");
+        fireEvent.pointerLeave(svg, { pointerId: 2, pointerType: "mouse" });
+        expect(screen.queryByTestId("chart-scrub")).toBeNull();
+      });
     });
   });
 });

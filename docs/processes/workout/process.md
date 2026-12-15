@@ -20,6 +20,7 @@ code:
   - frontend/src/contexts/data/useWorkoutItemActions.ts
   - frontend/src/contexts/data/useDataStore.ts
   - frontend/src/features/workouts/components/workout-detail/WorkoutDetailScreen.tsx
+  - frontend/src/utils/completionPlan.ts
   - frontend/src/components/app/AuthenticatedApp.tsx
   - frontend/src/utils/workoutTimer.ts
   - mobile/src/db/repositories/workouts.ts
@@ -33,6 +34,7 @@ code:
   - mobile/src/domain/workoutTimer.ts
   - mobile/src/domain/stats.ts
   - mobile/src/features/workouts/WorkoutScreen.tsx
+  - mobile/src/domain/completionPlan.ts
   - mobile/src/features/workouts/AbandonedWorkoutDialog.tsx
 ---
 
@@ -49,24 +51,38 @@ Both clients do the same steps; the PWA talks to the server at once, the app sav
 first and sends its changes when it is online.
 
 1. **Start.** You start a workout, empty or from a training plan you can see (your own, a
-   built-in one or a public one). In the PWA, a workout that is still in progress comes back
+   built-in one or a public one). "Nowy trening" lists "Pusty trening" and your starred plans;
+   "Pozostałe plany" shows your other plans and the built-in ones; one tap starts, and name, gym and date wait under "Więcej opcji". In the PWA, a workout that is still in progress comes back
    instead: the PWA opens it, and the server also answers a second start with that same
    workout. The app always starts a new one on the phone, even offline; when it reaches the
    server, the later start is the one in progress and an earlier one stays in progress too.
+   The workout gets your default gym; you can pick another one (by name, street or
+   city, or on a map, also with "W pobliżu"), add a missing one or choose none, at the start or
+   later in editing. Everything except the map works offline.
 2. **The plan.** A workout from a plan starts empty. The client suggests the next exercise of
    the plan (in plan order, without the ones already added or skipped). You do it or skip it;
    a skipped exercise is remembered on the workout. When nothing is left, the plan is done. You
    can always add any other exercise from the catalogue as well.
 3. **Exercises and sets.** You add an exercise from the catalogue; it starts without sets. You
-   add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000). The client fills the
-   new set in from last time. A wrong set can be corrected or deleted, and a whole exercise can
-   be removed with its sets.
+   add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) on digits shown at
+   the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). "+ Dodaj serię"
+   saves a set with the values of the last one at once, and a tap on a number corrects it (#167); without known
+   values it opens the editor. With "Sugestie progresu" switched on, the exercise also says when
+   to add weight, a set or a rep, and stays silent otherwise (ADR 020). A finished workout has
+   a small "Partie mięśni" button that opens a body map with the sets per muscle group; the workout
+   in progress does not show it (D-58). The body
+   (male or female) is picked in the training settings and kept on the device (#147). A wrong set can be corrected or deleted, and a whole exercise can
+   be removed with its sets; both go at once and "Cofnij" brings them back for 5 s (ADR 023).
 4. **Notes.** You can write a note on an exercise. The system keeps it for the next time: when
    you add the same exercise to a later workout, the note from last time shows there once.
 5. **Finishing.** Both clients refuse to finish a workout without exercises, or with an
-   exercise that has no set. When the workout in progress has had no activity for over two
+   exercise that has no set. When only some exercises lack sets, a sheet „Ćwiczenia bez serii”
+   offers to delete them and finish at once. When the workout in progress has had no activity for over two
    hours, the client asks whether it is over; finishing it there skips that check and records
-   the time from the start to the last activity. Finishing makes the workout finished.
+   the time from the start to the last activity. Finishing makes the workout finished. After
+   a normal finish both clients show a summary (time, exercises with sets, volume and best
+   set, a body map of the trained muscle groups behind a small button, totals) computed on the device from the workout's own data; "Gotowe"
+   goes back to where finishing used to go. The abandoned-workout dialog shows no summary.
 6. **What the system does by itself.** On finishing, it recounts the records and stats of
    every exercise of the workout, keeps every exercise's note for next time and frees the
    place for a new workout. Only finished workouts count in the stats: while a workout is in
@@ -135,7 +151,9 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   (201, the request body is ignored, a `workoutPlanId` too). Only then it creates a new
   `DRAFT` and makes it the one in progress.
 - `workoutPlanId` must name a plan the user can see: own, built-in or public; else
-  `404 Plan not found`.
+  `404 Nie znaleziono planu`.
+- `gymId` links a gym the user can see and copies its name to `gymName`; any other gym is not
+  linked, but the workout is saved. A changed `gymName` without `gymId` drops the link (ADR 018).
 - `GET /api/workouts/active` clears a pointer to a missing or `COMPLETED` workout and answers
   `activeWorkoutId: null`.
 - `workout.create` always creates the workout (its `id` comes from the phone). It becomes the
@@ -154,7 +172,7 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 
 - An added exercise gets no set. Without `orderInWorkout` it goes last. Its `previousNote` is
   the pending note of that exercise, which is deleted in the same transaction.
-- A set: `weight` 0–9999.99, `repetitions` 1–10,000, else `400 Validation failed` with
+- A set: `weight` 0–9999.99, `repetitions` 1–10,000, else `400 Nieprawidłowe dane` with
   `details`. Without `setNumber` (PWA) it gets the next number; the app sends its own.
 - Every change of `notes` sets the pending note of the exercise (trimmed; an empty note clears
   it). Finishing does the same for every exercise of the workout.
@@ -169,7 +187,11 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   exercise has a set" lives in the clients only (`WorkoutDetailScreen.tsx`,
   `mobile/src/domain/validation.ts`, `completionError`), with the messages „Dodaj przynajmniej
   jedno ćwiczenie przed zakończeniem treningu.” and „Ćwiczenie "…" nie ma żadnych serii. Dodaj
-  serię lub usuń to ćwiczenie.”.
+  serię lub usuń to ćwiczenie.”. When only some exercises lack sets, both clients show a sheet
+  „Ćwiczenia bez serii” with their names instead of that message: „Usuń puste i zakończ” deletes
+  those exercises through the normal delete and then finishes, „Wróć do treningu” changes
+  nothing. `planCompletion` decides (fixture `shared/parity/completionPlan.json`). A workout with
+  no sets at all still only shows the message.
 - The abandoned-workout dialog (`STALE_WORKOUT_MS`, two hours without activity) finishes
   without that check and sends the duration from the start to the last activity.
 - `PATCH /api/workouts/{id}` with `status: COMPLETED` on a `DRAFT`: recounts the stats of every
@@ -246,25 +268,39 @@ Oba klienty robią te same kroki; PWA rozmawia z serwerem od razu, aplikacja zap
 na telefonie i wysyła zmiany, gdy ma sieć.
 
 1. **Start.** Zaczynasz trening, pusty albo z planu treningowego, który widzisz (własnego,
-   wbudowanego albo publicznego). W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
+   wbudowanego albo publicznego). „Nowy trening” pokazuje „Pusty trening” oraz plany z gwiazdką;
+   „Pozostałe plany” pokazuje resztę własnych i wbudowane; jedno dotknięcie zaczyna, a nazwa, siłownia i data czekają pod „Więcej opcji”. W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
    otwiera, a serwer też odpowiada na drugi start tym samym treningiem. Aplikacja zawsze
    zaczyna nowy na telefonie, także bez sieci; gdy dotrze do serwera, trwającym jest późniejszy
-   start, a wcześniejszy też zostaje w trakcie.
+   start, a wcześniejszy też zostaje w trakcie. Trening dostaje Twoją siłownię domyślną; możesz
+   wybrać inną (po nazwie, ulicy albo mieście, albo na mapie, także przez
+   „W pobliżu”), dodać brakującą albo nie wybrać żadnej, na początku albo później w edycji. Bez
+   sieci działa wszystko poza mapą.
 2. **Plan.** Trening z planu zaczyna się pusty. Klient podpowiada kolejne ćwiczenie planu
    (w kolejności planu, bez już dodanych i pominiętych). Robisz je albo pomijasz; pominięte
    ćwiczenie trening zapamiętuje. Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
    dodać dowolne inne ćwiczenie z katalogu.
 3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
-   z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000). Klient wypełnia nową serię
-   wartościami z poprzedniego razu. Błędną serię można poprawić albo usunąć, a całe ćwiczenie
-   usunąć razem z seriami.
+   z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je na cyfrach
+   na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). „+ Dodaj serię”
+   od razu zapisuje serię z wartościami ostatniej, a dotknięcie liczby ją poprawia (#167); bez znanych
+   wartości otwiera edytor. Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
+   kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Zakończony trening
+   ma mały przycisk „Partie mięśni”, który otwiera sylwetkę z liczbą serii na partię; trwający
+   trening go nie pokazuje (D-58). Sylwetkę
+   (mężczyzna albo kobieta) wybiera się w ustawieniach treningu i zostaje na urządzeniu (#147). Błędną serię można poprawić albo usunąć, a całe ćwiczenie
+   usunąć razem z seriami; znikają od razu, a „Cofnij” przywraca je przez 5 s (ADR 023).
 4. **Notatki.** Do ćwiczenia możesz zapisać notatkę. System odkłada ją na następny raz: gdy
    dodasz to samo ćwiczenie do późniejszego treningu, notatka z poprzedniego razu pokaże się
    tam jeden raz.
 5. **Zakończenie.** Oba klienty nie pozwalają zakończyć treningu bez ćwiczeń ani z ćwiczeniem
-   bez serii. Gdy trwający trening nie ma żadnej aktywności od ponad dwóch godzin, klient pyta,
+   bez serii. Gdy tylko część ćwiczeń nie ma serii, okno „Ćwiczenia bez serii”
+   proponuje je usunąć i od razu zakończyć trening. Gdy trwający trening nie ma żadnej aktywności od ponad dwóch godzin, klient pyta,
    czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
-   ostatniej aktywności. Zakończenie zmienia trening w zakończony.
+   ostatniej aktywności. Zakończenie zmienia trening w zakończony. Po zwykłym zakończeniu oba
+   klienty pokazują podsumowanie (czas, ćwiczenia z seriami, objętością i najlepszą serią,
+   sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
+   wcześniej prowadziło zakończenie. Okno porzuconego treningu nie pokazuje podsumowania.
 6. **Co system robi sam.** Przy zakończeniu przelicza rekordy i statystyki każdego ćwiczenia
    treningu, odkłada notatkę każdego ćwiczenia na następny raz i zwalnia miejsce na nowy
    trening. W statystykach liczą się tylko zakończone treningi: póki trening trwa, nic się tam
@@ -333,7 +369,10 @@ brakujący 404.
   (201, treść żądania jest pomijana, także `workoutPlanId`). Dopiero wtedy tworzy nowy `DRAFT`
   i czyni go trwającym.
 - `workoutPlanId` musi wskazywać plan, który użytkownik widzi: własny, wbudowany albo
-  publiczny; inaczej `404 Plan not found`.
+  publiczny; inaczej `404 Nie znaleziono planu`.
+- `gymId` wiąże trening z siłownią widoczną dla użytkownika i kopiuje jej nazwę do `gymName`; inna
+  siłownia nie jest podpinana, ale trening się zapisuje. Zmienione `gymName` bez `gymId` usuwa
+  powiązanie (ADR 018).
 - `GET /api/workouts/active` czyści wskaźnik na brakujący albo `COMPLETED` trening i odpowiada
   `activeWorkoutId: null`.
 - `workout.create` zawsze tworzy trening (jego `id` pochodzi z telefonu). Staje się trwającym,
@@ -351,7 +390,7 @@ brakujący 404.
 
 - Dodane ćwiczenie nie dostaje serii. Bez `orderInWorkout` trafia na koniec. Jego
   `previousNote` to odłożona notatka tego ćwiczenia, usuwana w tej samej transakcji.
-- Seria: `weight` 0–9999,99, `repetitions` 1–10 000, inaczej `400 Validation failed` z
+- Seria: `weight` 0–9999,99, `repetitions` 1–10 000, inaczej `400 Nieprawidłowe dane` z
   `details`. Bez `setNumber` (PWA) dostaje kolejny numer; aplikacja wysyła własny.
 - Każda zmiana `notes` ustawia odłożoną notatkę ćwiczenia (przyciętą; pusta notatka ją czyści).
   Zakończenie robi to samo dla każdego ćwiczenia treningu.
@@ -366,7 +405,11 @@ brakujący 404.
   ma serię” jest tylko w klientach (`WorkoutDetailScreen.tsx`,
   `mobile/src/domain/validation.ts`, `completionError`), z komunikatami „Dodaj przynajmniej
   jedno ćwiczenie przed zakończeniem treningu.” i „Ćwiczenie "…" nie ma żadnych serii. Dodaj
-  serię lub usuń to ćwiczenie.”.
+  serię lub usuń to ćwiczenie.”. Gdy tylko część ćwiczeń nie ma serii, oba klienty zamiast
+  komunikatu pokazują okno „Ćwiczenia bez serii” z ich nazwami: „Usuń puste i zakończ” usuwa te
+  ćwiczenia zwykłym usunięciem i kończy trening, „Wróć do treningu” nic nie zmienia. Decyzję
+  podejmuje `planCompletion` (fixture `shared/parity/completionPlan.json`). Trening bez żadnej
+  serii dalej tylko pokazuje komunikat.
 - Okno porzuconego treningu (`STALE_WORKOUT_MS`, dwie godziny bez aktywności) kończy bez tego
   sprawdzenia i wysyła czas od startu do ostatniej aktywności.
 - `PATCH /api/workouts/{id}` ze `status: COMPLETED` na `DRAFT`: przelicza statystyki każdego

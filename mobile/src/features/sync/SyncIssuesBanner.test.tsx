@@ -1,5 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { addItem, createWorkout } from "@/db/repositories";
+import { Alert } from "react-native";
+import { addItem, createWorkout, deleteExercise, getExercise } from "@/db/repositories";
 import { outbox } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx } from "@/db/types";
@@ -9,9 +10,11 @@ import { renderThemed } from "@/ui/testUtils";
 import { SyncIssuesBanner } from "./SyncIssuesBanner";
 
 const mockWorld: { ctx: Ctx | null } = { ctx: null };
+const mockResync = jest.fn(async () => undefined);
 jest.mock("@/providers", () => ({
   useDb: () => ({ db: mockWorld.ctx?.db, userId: "u1" }),
   useAction: () => (run: (ctx: Ctx | null) => unknown) => run(mockWorld.ctx),
+  useSync: () => ({ engine: { resync: mockResync } }),
 }));
 
 function rejectedWorld() {
@@ -45,6 +48,29 @@ describe("SyncIssuesBanner", () => {
     expect(openIssueCount(db)).toBe(0);
     expect(nextBatch(db).map((o) => o.type)).toEqual(["workout.create"]);
     expect(db.select().from(outbox).all()).toHaveLength(1);
+  });
+  it("'Odrzuć zmiany' on a rejected exercise delete restores the exercise and pulls a full snapshot", async () => {
+    const { db, ctx } = setupWorld({ isAdmin: true });
+    mockWorld.ctx = ctx;
+    seedExercise(db, "ex", "Wyciskanie");
+    deleteExercise(ctx, "ex");
+    const [del] = nextBatch(db);
+    const at = "2026-01-01T12:00:00.000Z";
+    const server = { id: "ex", name: "Wyciskanie", muscleGroups: ["CHEST"], description: null, creatorUserId: null, photos: [], createdAt: at, updatedAt: at };
+    markRejected(db, del!.opId, { code: "conflict", error: "Ćwiczenie jest używane przez innych użytkowników", current: server }, at);
+    const alert = jest.spyOn(Alert, "alert").mockImplementation((_t, message, buttons) => {
+      expect(message).toBe("Usunięcie ćwiczenia: Ćwiczenie jest używane przez innych użytkowników");
+      buttons!.find((b) => b.text === "Odrzuć zmiany")!.onPress!();
+    });
+    try {
+      await renderThemed(<SyncIssuesBanner issues={listOpenIssues(db)} online onHide={jest.fn()} />);
+      expect(screen.getByText("· Usunięcie ćwiczenia")).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId("issues-details"));
+      expect(getExercise(db, "ex")?.name).toBe("Wyciskanie");
+      expect(mockResync).toHaveBeenCalledTimes(1);
+    } finally {
+      alert.mockRestore();
+    }
   });
   it("'Ponów' is disabled offline", async () => {
     const db = rejectedWorld();

@@ -33,6 +33,8 @@ jobs:
             mobile:
               - 'mobile/**'
               - 'shared/**'
+              # The app's themes are generated from the PWA stylesheet.
+              - 'frontend/src/index.css'
               - '.github/workflows/mobile-ci.yml'
 
       - name: Skip info

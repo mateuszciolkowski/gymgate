@@ -6,7 +6,8 @@ export type Screen =
   | "workout-detail"
   | "stats-exercise-detail"
   | "plan-form"
-  | "account";
+  | "account"
+  | "training-settings";
 
 export interface NavItem {
   id: TabType;

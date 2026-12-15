@@ -1,3 +1,4 @@
+import { showToast } from "@/utils/toast";
 import { memo, useState, useEffect } from "react";
 import { Modal, Button } from "@/components/ui";
 
@@ -30,7 +31,7 @@ export const WorkoutNotesModal = memo(function WorkoutNotesModal({
       await onSave(notes.trim());
       onClose();
     } catch {
-      alert("Nie udało się zapisać notatek");
+      showToast("Nie udało się zapisać notatek");
     } finally {
       setSaving(false);
     }
@@ -46,7 +47,7 @@ export const WorkoutNotesModal = memo(function WorkoutNotesModal({
     >
       <form onSubmit={handleSave} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
+          <label className="text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
             Treść notatki
           </label>
           <textarea

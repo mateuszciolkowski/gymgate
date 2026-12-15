@@ -19,7 +19,7 @@ function describeChange(c: PlanChange): string {
     case "name":
       return `Nazwa: „${c.from}” → „${c.to}”`;
     case "shortName":
-      return `Nazwa skrócona: ${c.from ? `„${c.from}”` : "brak"} → ${c.to ? `„${c.to}”` : "brak"}`;
+      return `Skrót: ${c.from ? `„${c.from}”` : "brak"} → ${c.to ? `„${c.to}”` : "brak"}`;
     case "public":
       return c.to ? "Plan stał się publiczny" : "Plan stał się prywatny";
   }
@@ -109,10 +109,10 @@ const styles = StyleSheet.create({
   scroll: { maxHeight: 460 },
   flex: { flex: 1 },
   note: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
-  card: { borderRadius: 14, borderWidth: 1, padding: 14, marginBottom: 10 },
+  card: { borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 10 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   version: { fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 22 },
-  current: { fontFamily: fonts.dmSans[700], fontSize: 10, letterSpacing: 1 },
+  current: { fontFamily: fonts.dmSans[700], fontSize: 10 },
   date: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5 },
   changes: { marginTop: 8, gap: 4 },
   changeRow: { flexDirection: "row", gap: 8 },

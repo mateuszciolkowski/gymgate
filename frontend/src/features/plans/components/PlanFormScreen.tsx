@@ -21,8 +21,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
 import { ExerciseSelectionModal } from "@/features/exercises";
 import { MUSCLE_GROUPS } from "@/constants/muscleGroups";
-import { Switch, Button, FormField } from "@/components/ui";
-import { MAX_PLAN_EXERCISES, draftFromPlan, type PlanDraft, type PlanExerciseItem } from "../planDraft";
+import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
+import { PLAN_FULL, planMuscleLoad } from "@/utils/muscleLoad";
+import { Switch, Button, FormField, IconButton, TextField } from "@/components/ui";
+import { MAX_PLAN_EXERCISES, draftFromPlan, planDraftError, type PlanDraft, type PlanExerciseItem } from "../planDraft";
 import { PlanHistoryModal } from "./PlanHistoryModal";
 
 function muscleLabel(value: string): string {
@@ -44,7 +46,7 @@ function SortableExerciseRow({ item, onRemove }: SortableExerciseRowProps) {
     opacity: isDragging ? 0.4 : 1,
     background: "var(--gg-surface2)",
     border: "1px solid var(--gg-border)",
-    borderRadius: 14,
+    borderRadius: 12,
     padding: "12px 14px",
     marginBottom: 8,
     display: "flex",
@@ -58,7 +60,7 @@ function SortableExerciseRow({ item, onRemove }: SortableExerciseRowProps) {
       <button
         {...attributes}
         {...listeners}
-        className="flex items-center justify-center border-none bg-transparent cursor-grab p-0 flex-shrink-0"
+        className="hit-44 flex items-center justify-center border-none bg-transparent cursor-grab p-0 flex-shrink-0"
         style={{ color: "var(--gg-text-muted)", touchAction: "none" }}
         aria-label="Przeciągnij aby zmienić kolejność"
       >
@@ -90,7 +92,7 @@ function SortableExerciseRow({ item, onRemove }: SortableExerciseRowProps) {
       {/* Remove button */}
       <button
         onClick={onRemove}
-        className="flex items-center justify-center border-none bg-transparent cursor-pointer p-1 flex-shrink-0 rounded-lg"
+        className="hit-44 flex items-center justify-center border-none bg-transparent cursor-pointer p-1 flex-shrink-0 rounded-lg"
         style={{ color: "var(--gg-text-muted)" }}
         aria-label="Usuń ćwiczenie z planu"
       >
@@ -165,21 +167,11 @@ export const PlanFormScreen = memo(function PlanFormScreen({
     setItems((prev) => prev.filter((i) => i.exerciseId !== exerciseId));
   }, []);
 
-  const hasPrivateExercise = (isPublic || isGlobal) && items.some((item) => {
-    const ex = exercises.find((e) => e.id === item.exerciseId);
-    if (!ex) return false;
-    const creatorId = ex.creator?.id ?? ex.creatorUserId;
-    return creatorId !== null && creatorId !== undefined && creatorId !== "1";
-  });
-
-  const validate = (): string | null => {
-    if (name.trim().length < 3) return "Nazwa planu musi mieć co najmniej 3 znaki";
-    if (name.trim().length > 100) return "Nazwa planu może mieć maksymalnie 100 znaków";
-    if (items.length === 0) return "Dodaj co najmniej 1 ćwiczenie";
-    if (items.length > MAX_PLAN_EXERCISES) return `Plan może zawierać maksymalnie ${MAX_PLAN_EXERCISES} ćwiczeń`;
-    if (hasPrivateExercise) return "Plan publiczny lub globalny nie może zawierać prywatnych ćwiczeń";
-    return null;
-  };
+  const validate = (): string | null =>
+    planDraftError({ name, isPublic, isGlobal, items }, (id) => {
+      const ex = exercises.find((e) => e.id === id);
+      return ex ? (ex.creator?.id ?? ex.creatorUserId) : undefined;
+    });
 
   const handleSave = async () => {
     const validationError = validate();
@@ -221,18 +213,13 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       <div className="px-5 pt-5 screen-enter">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <button
-          onClick={onBack}
-          className="flex items-center justify-center w-[38px] h-[38px] rounded-[12px] flex-shrink-0 cursor-pointer"
-          style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
-          aria-label="Wróć"
-        >
+        <IconButton label="Wróć" size={38} onClick={onBack}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 18l-6-6 6-6"/>
           </svg>
-        </button>
+        </IconButton>
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] m-0" style={{ color: "var(--gg-text-muted)" }}>
+          <p className="text-[11px] font-bold m-0" style={{ color: "var(--gg-text-muted)" }}>
             {isEditing ? "Edycja" : "Nowy plan"}
           </p>
           <h1 className="font-barlow font-black leading-none m-0 mt-0.5" style={{ fontSize: 28, letterSpacing: "-0.02em", color: "var(--gg-text)" }}>
@@ -240,21 +227,13 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           </h1>
         </div>
         {isEditing && (
-          <button
-            onClick={() => setShowHistory(true)}
-            className="ml-auto text-[14px] font-medium border-none bg-transparent cursor-pointer"
-            style={{ color: "var(--gg-a1)" }}
-          >
+          <Button variant="ghost" className="ml-auto" onClick={() => setShowHistory(true)}>
             Historia
-          </button>
+          </Button>
         )}
-        <button
-          onClick={onBack}
-          className={`${isEditing ? "" : "ml-auto "}text-[14px] font-medium border-none bg-transparent cursor-pointer`}
-          style={{ color: "var(--gg-text-muted)" }}
-        >
+        <Button variant="ghost" className={isEditing ? "" : "ml-auto"} onClick={onBack}>
           Anuluj
-        </button>
+        </Button>
       </div>
 
       {/* Error */}
@@ -268,52 +247,26 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       )}
 
       {/* Name field */}
-      <FormField label="Nazwa planu">
-        <input
-          type="text"
+      <FormField label="Nazwa planu" hint="Po niej rozpoznasz plan na liście planów">
+        <TextField
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="np. FBW Klatka Piersiowa"
+          placeholder="np. Push – klatka, barki i triceps"
           maxLength={100}
-          style={{
-            width: "100%",
-            padding: "13px 14px",
-            borderRadius: 14,
-            fontSize: 14,
-            color: "var(--gg-text)",
-            background: "var(--gg-surface2)",
-            border: "1.5px solid var(--gg-border)",
-            outline: "none",
-            fontFamily: "'DM Sans', sans-serif",
-            boxSizing: "border-box",
-          }}
         />
       </FormField>
 
       {/* Short name field */}
       <FormField
-        label="Nazwa skrócona"
+        label="Skrót"
         optional
-        hint="Wpisywana automatycznie jako nazwa treningu przy wyborze planu"
+        hint="Tak nazwie się trening z tego planu. Bez skrótu: pełna nazwa"
       >
-        <input
-          type="text"
+        <TextField
           value={shortName}
           onChange={(e) => setShortName(e.target.value)}
-          placeholder="np. FBW Trening A"
+          placeholder="np. Push"
           maxLength={50}
-          style={{
-            width: "100%",
-            padding: "13px 14px",
-            borderRadius: 14,
-            fontSize: 14,
-            color: "var(--gg-text)",
-            background: "var(--gg-surface2)",
-            border: "1.5px solid var(--gg-border)",
-            outline: "none",
-            fontFamily: "'DM Sans', sans-serif",
-            boxSizing: "border-box",
-          }}
         />
       </FormField>
 
@@ -345,7 +298,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       {/* Exercise list */}
       <div className="mb-2">
         <label
-          className="block text-[12px] font-bold uppercase tracking-[0.06em] mb-2"
+          className="block text-[12px] font-bold mb-2"
           style={{ color: "var(--gg-text-sub)" }}
         >
           Ćwiczenia{" "}
@@ -378,7 +331,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         {items.length < MAX_PLAN_EXERCISES && (
           <button
             onClick={() => setShowExerciseModal(true)}
-            className="w-full flex items-center justify-center gap-2 text-[14px] font-medium rounded-[14px] border-none cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 text-[14px] font-medium rounded-[12px] border-none cursor-pointer"
             style={{
               padding: "13px 0",
               background: "transparent",
@@ -395,8 +348,12 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         )}
       </div>
 
+      <div className="pt-2">
+        <MuscleMapToggle load={planMuscleLoad(items, exercises)} full={PLAN_FULL} hint="Ćwiczenia na partię; poboczna liczy się jako pół." />
+      </div>
+
       {/* Save button */}
-      <div className="pt-4 pb-6">
+      <div className="pb-6">
         <Button
           onClick={handleSave}
           loading={saving}

@@ -1,57 +1,29 @@
 import Constants from "expo-constants";
-import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Share, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { logoutWithPrompt } from "@/features/auth/logout";
-import { useSession, useSync } from "@/providers";
+import { useDb, useSession, useSync } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { PRIVACY_URL, TERMS_URL, WEB_URL } from "@/api/config";
-import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showAlert } from "@/ui";
+import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showToast } from "@/ui";
 import { ChangeEmailModal, ChangePasswordModal, EditProfileModal } from "./AccountModals";
 import { DeleteAccountModal } from "./DeleteAccountModal";
-import { loadProgressionSettings, progressionSummary, saveProgressionSettings } from "./progressionStore";
-import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
-import { refreshCache, refreshConfirmText } from "./settingsActions";
+import { Row } from "./SettingsRow";
+import { refreshCache, refreshConfirmText, shareWorkoutsCsv } from "./settingsActions";
 import { THEME_OPTIONS } from "./themeOptions";
 import { ThemeSheet } from "./ThemeSheet";
 
 export const ACCOUNT_OFFLINE = "Jesteś offline. Zmiany na koncie wymagają połączenia z internetem.";
-
-function Row({ icon, label, desc, onPress, testID, danger, disabled, chevron = true }: { icon: ReactNode; label: string; desc?: string; onPress: () => void; testID: string; danger?: boolean; disabled?: boolean; chevron?: boolean }) {
-  const { theme } = useTheme();
-  const c = theme.colors;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={desc ? `${label}. ${desc}` : label}
-      accessibilityState={{ disabled: !!disabled }}
-      testID={testID}
-      disabled={disabled}
-      onPress={onPress}
-      style={[styles.row, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow), opacity: disabled ? 0.5 : 1 }]}
-    >
-      <View style={[styles.rowIcon, { backgroundColor: danger ? "rgba(239,68,68,0.12)" : c.surface2 }]}>{icon}</View>
-      <View style={styles.flex}>
-        <Text numberOfLines={1} style={[styles.rowLabel, { color: danger ? c.error : c.text }]}>
-          {label}
-        </Text>
-        {desc ? (
-          <Text numberOfLines={1} style={[styles.rowDesc, { color: c.textMuted }]}>
-            {desc}
-          </Text>
-        ) : null}
-      </View>
-      {chevron ? <Icon name="chevronRight" size={15} color={c.textMuted} /> : null}
-    </Pressable>
-  );
-}
 
 /** Settings tab (PWA MenuScreen): profile card, theme, cache refresh, logout, version; plus account deletion (D4). */
 export function SettingsScreen() {
   const { theme, themeName } = useTheme();
   const c = theme.colors;
   const { state, logout, session } = useSession();
-  const [progression, setProgression] = useState(loadProgressionSettings);
-  const [progressionOpen, setProgressionOpen] = useState(false);
+  const router = useRouter();
+  const { db } = useDb();
+  const exportCsv = () => shareWorkoutsCsv(db, (c) => Share.share(c)).catch(() => showToast("Nie udało się wyeksportować treningów"));
   const { engine, state: sync, offline } = useSync();
   /** Online-only account dialogs (straight to the server, never through the outbox). */
   const [account, setAccount] = useState<"profile" | "password" | "email" | null>(null);
@@ -60,22 +32,22 @@ export function SettingsScreen() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const user = state.user;
   const initials = user ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase() : "?";
-  const themeLabel = THEME_OPTIONS.find((t) => t.id === themeName)?.label ?? "Ciemny";
+  const themeLabel = THEME_OPTIONS.find((t) => t.id === themeName)?.label ?? "Szmaragd";
 
   const refresh = async () => {
     if (!(await confirmAlert(refreshConfirmText(sync.pending)))) return;
-    showAlert(await refreshCache(engine).catch(() => refreshCache(null)));
+    showToast(await refreshCache(engine).catch(() => refreshCache(null)));
   };
-  const onLogout = () => logoutWithPrompt(logout, chooseLogout).catch(() => showAlert("Nie udało się wylogować"));
+  const onLogout = () => logoutWithPrompt(logout, chooseLogout).catch(() => showToast("Nie udało się wylogować"));
 
   return (
     <ScreenContainer>
-      <ScreenHeader label="Ustawienia" title="Profil i opcje" />
+      <ScreenHeader title="Ustawienia" />
 
       {user ? (
         <View testID="profile-card" style={[styles.profile, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) }]}>
           <View style={[styles.avatar, { backgroundColor: c.btnBg }]}>
-            <Text style={styles.avatarText}>{initials}</Text>
+            <Text style={[styles.avatarText, { color: c.onAccent }]}>{initials}</Text>
           </View>
           <View style={styles.flex}>
             <Text numberOfLines={1} style={[styles.name, { color: c.text }]}>
@@ -90,8 +62,9 @@ export function SettingsScreen() {
 
       <View style={styles.list}>
         <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Motyw kolorystyczny" desc={`Aktualny: ${themeLabel}`} onPress={() => setThemeOpen(true)} />
-        <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Sugestie progresu" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
-        <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież pamięć podręczną (Cache)" desc="Wyczyść dane offline i pobierz najnowsze z serwera" onPress={() => void refresh()} />
+        <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Sugestie progresu, cel tygodniowy, krok ciężaru" onPress={() => router.push("/training-settings")} />
+        <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Eksportuj treningi (CSV)" desc="Zakończone treningi, seria po serii, do Excela" onPress={() => void exportCsv()} />
+        <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Wyczyść dane lokalne i pobierz od nowa" onPress={() => void refresh()} />
         <View style={[styles.list, styles.gap]}>
           {offline ? (
             <Text testID="account-offline" style={[styles.note, { color: c.textMuted }]}>
@@ -116,20 +89,9 @@ export function SettingsScreen() {
         <Row testID="settings-delete" danger chevron={false} icon={<Icon name="trash" size={18} strokeWidth={2} color={c.error} />} label="Usuń konto" onPress={() => setDeleteOpen(true)} />
       </View>
 
-      <Text style={[styles.footer, { color: c.textMuted }]}>GymGate v{Constants.expoConfig?.version ?? "1.0.0"} · Offline-First Training App</Text>
+      <Text style={[styles.footer, { color: c.textMuted }]}>GymGate v{Constants.expoConfig?.version ?? "1.0.0"}</Text>
 
       <ThemeSheet isOpen={themeOpen} onClose={() => setThemeOpen(false)} />
-      {progressionOpen ? (
-        <ProgressionSettingsModal
-          initial={progression}
-          onClose={() => setProgressionOpen(false)}
-          onSave={(next) => {
-            saveProgressionSettings(next);
-            setProgression(next);
-            setProgressionOpen(false);
-          }}
-        />
-      ) : null}
       {account === "profile" && user ? <EditProfileModal user={user} session={session} onClose={closeAccount} /> : null}
       {account === "password" ? <ChangePasswordModal session={session} onClose={closeAccount} /> : null}
       {account === "email" ? <ChangeEmailModal session={session} onClose={closeAccount} /> : null}
@@ -150,16 +112,12 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   profile: { flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 16, borderWidth: 1, padding: 16, marginBottom: 20 },
   avatar: { width: 48, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  avatarText: { fontFamily: pwaBarlow[800], fontSize: 18, lineHeight: 27, color: "#ffffff" },
+  avatarText: { fontFamily: pwaBarlow[800], fontSize: 18, lineHeight: 27 },
   name: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 25.5 },
   email: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   list: { gap: 10 },
   gap: { marginTop: 8 },
   note: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
-  section: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase" },
-  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 44, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
-  rowIcon: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  rowLabel: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
-  rowDesc: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5, marginTop: 2 },
+  section: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
   footer: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 32 },
 });

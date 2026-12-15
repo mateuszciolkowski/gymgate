@@ -1,0 +1,1 @@
+ALTER TABLE `exercises` ADD `primary_muscle_groups` text DEFAULT '[]' NOT NULL;

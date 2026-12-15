@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import type { PushResponse, Transport } from "../api/contract";
 import { ApiError, HttpError } from "../api/errors";
 import { outbox } from "../db/schema";
+import { polishServerMessage } from "../domain/serverMessages";
 import type { Db } from "../db/types";
 import { applyPull, currentToPull } from "./apply";
 import { recordServerTime } from "./clock";
@@ -115,7 +116,7 @@ export async function pushAll({ db, api, deviceId, now, isStopped }: PushDeps): 
         if (!r) continue;
         outcome.sent++;
         if (r.status === "rejected") {
-          markRejected(tx, row.opId, { code: r.code, error: r.error ?? "Rejected", current: r.current }, now());
+          markRejected(tx, row.opId, { code: r.code, error: polishServerMessage(r.error ?? "Odrzucone przez serwer"), current: r.current }, now());
           outcome.rejected++;
         } else {
           markApplied(tx, [row.opId]);

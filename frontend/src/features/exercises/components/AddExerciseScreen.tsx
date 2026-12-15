@@ -2,17 +2,19 @@ import { memo, useState } from 'react'
 import { MUSCLE_GROUPS } from "@/constants"
 import { useAuth } from "@/contexts/AuthContext"
 import { Switch, Button, FormField } from "@/components/ui"
+import { PRIMARY_HINT, resolvePrimary } from "@/utils/primaryMuscles"
+import { MuscleRoleSwitch } from "./MuscleRoleSwitch"
 
 interface AddExerciseScreenProps {
   isAdmin?: boolean;
   onBack: () => void;
-  onAddExercise: (exercise: { name: string; muscleGroups: string[]; description?: string; isGlobal?: boolean }) => Promise<void>;
+  onAddExercise: (exercise: { name: string; muscleGroups: string[]; primaryMuscleGroups?: string[]; description?: string; isGlobal?: boolean }) => Promise<void>;
 }
 
 const fieldStyle: React.CSSProperties = {
   width: "100%",
   padding: "13px 14px",
-  borderRadius: 14,
+  borderRadius: 12,
   fontSize: 14,
   color: "var(--gg-text)",
   background: "var(--gg-surface)",
@@ -31,6 +33,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
   const isAdmin = propIsAdmin ?? !!user?.isAdmin
   const [name, setName] = useState('')
   const [selectedGroups, setSelectedGroups] = useState<string[]>([''])
+  const [primary, setPrimary] = useState<string[]>([])
   const [description, setDescription] = useState('')
   const [isGlobal, setIsGlobal] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -49,6 +52,11 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
     newGroups[index] = value
     setSelectedGroups(newGroups)
   }
+
+  const validCount = selectedGroups.filter(g => g.trim() !== '').length
+  const primaryNow = resolvePrimary(selectedGroups.filter(g => g.trim() !== ''), primary)
+  const setRole = (g: string, main: boolean) =>
+    setPrimary(main ? [...primaryNow, g] : primaryNow.filter(x => x !== g))
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -70,6 +78,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
       await onAddExercise({
         name: name.trim(),
         muscleGroups: validGroups,
+        primaryMuscleGroups: resolvePrimary(validGroups, primary),
         description: description.trim() || undefined,
         isGlobal: isAdmin ? isGlobal : undefined,
       })
@@ -123,7 +132,8 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
         <FormField label="Grupy mięśniowe" className="mb-0">
           <div className="flex flex-col gap-2">
             {selectedGroups.map((group, i) => (
-              <div key={i} className="flex gap-2">
+              <div key={i} className="flex flex-col gap-1.5">
+                <div className="flex gap-2">
                 <select
                   value={group}
                   onChange={(e) => updateMuscleGroup(i, e.target.value)}
@@ -155,9 +165,20 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
                     </svg>
                   </button>
                 )}
+                </div>
+                {group && (
+                  <MuscleRoleSwitch
+                    label={MUSCLE_GROUPS.find(mg => mg.value === group)?.label ?? group}
+                    primary={primaryNow.includes(group)}
+                    lockMain={primaryNow.length === 1}
+                    disabled={isSubmitting}
+                    onChange={(main) => setRole(group, main)}
+                  />
+                )}
               </div>
             ))}
           </div>
+          {validCount > 0 && <p className="mt-2 text-[12px]" style={{ color: "var(--gg-text-sub)" }}>{PRIMARY_HINT}</p>}
           {selectedGroups.length < MUSCLE_GROUPS.length && (
             <button
               type="button"

@@ -1,6 +1,9 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useState, type ReactNode } from "react";
 import { useStatsData } from "@/contexts/data";
 import type { Workout } from "@/types/workout";
+import { MusclesCard } from "./MusclesCard";
+import { StreakButton } from "./StreakButton";
+import { formatNumber } from "@/utils/numberFormat";
 
 interface StatsScreenProps {
   onOpenExerciseDetails: (exerciseId: string) => void;
@@ -44,7 +47,7 @@ export const StatsScreen = memo(function StatsScreen({
     return list.sort((a, b) => Number(b.maxWeight) - Number(a.maxWeight));
   }, [stats, showCurrent, firstSetMap]);
 
-  const statCards = [
+  const statCards: Array<{ label: string; value: number; sublabel: string; icon: ReactNode; highlight?: boolean }> = [
     {
       label: "Miesiąc",
       value: overview?.workoutsLastMonth ?? 0,
@@ -86,26 +89,23 @@ export const StatsScreen = memo(function StatsScreen({
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       {/* Header */}
       <div className="mb-6">
-        <p
-          className="text-[11px] font-bold uppercase tracking-[0.12em] mb-1"
-          style={{ color: "var(--gg-text-muted)" }}
-        >
-          Twoje postępy
-        </p>
         <h1
-          className="font-barlow font-extrabold text-[32px] tracking-tight leading-none"
+          className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
           style={{ color: "var(--gg-text)" }}
         >
           Statystyki
         </h1>
       </div>
 
+      <StreakButton workouts={workouts} />
+
       {/* Stats grid */}
-      <div className="grid grid-cols-3 gap-2.5 mb-6">
+      <div className="grid grid-cols-2 gap-2.5 mb-6">
         {statCards.map((card, i) => (
           <div
             key={i}
-            className="rounded-2xl p-3.5 transition-all"
+            data-testid={`stat-card-${card.label}`}
+            className="rounded-2xl p-3.5 last:col-span-2"
             style={{
               background: "var(--gg-surface)",
               border: "1px solid var(--gg-border)",
@@ -114,7 +114,7 @@ export const StatsScreen = memo(function StatsScreen({
           >
             <div className="flex justify-between items-center mb-1.5">
               <span
-                className="text-[10px] font-bold uppercase tracking-wider truncate pr-1"
+                className="text-[10px] font-bold truncate pr-1"
                 style={{ color: "var(--gg-text-muted)" }}
               >
                 {card.label}
@@ -131,9 +131,7 @@ export const StatsScreen = memo(function StatsScreen({
             </div>
             <div
               className="font-barlow font-black text-[24px] leading-tight num-tabular tracking-tight truncate"
-              style={{
-                color: card.highlight ? "var(--gg-a2)" : "var(--gg-text)",
-              }}
+              style={{ color: "var(--gg-text)" }}
             >
               {card.value}
             </div>
@@ -143,6 +141,8 @@ export const StatsScreen = memo(function StatsScreen({
           </div>
         ))}
       </div>
+
+      <MusclesCard workouts={workouts} />
 
       {/* Records / Current toggle */}
       <div className="flex items-center justify-between mb-4">
@@ -195,8 +195,8 @@ export const StatsScreen = memo(function StatsScreen({
           sortedStats.map((entry) => {
             const current = firstSetMap.get(entry.exerciseId);
             const displayWeight = showCurrent
-              ? (current ? Number(current.weight).toLocaleString("pl-PL") : "—")
-              : Number(entry.maxWeight).toLocaleString("pl-PL");
+              ? (current ? formatNumber(current.weight) : "—")
+              : formatNumber(entry.maxWeight);
             const hasData = !showCurrent || !!current;
 
             return (
@@ -219,7 +219,7 @@ export const StatsScreen = memo(function StatsScreen({
                 </span>
                 <div className="flex items-center gap-3 shrink-0">
                   <span
-                    className="font-mono font-bold text-[15px] num-tabular"
+                    className="font-bold text-[15px] num-tabular"
                     style={{ color: !showCurrent ? "var(--gg-a2)" : "var(--gg-text)" }}
                   >
                     {displayWeight} kg

@@ -6,7 +6,7 @@ info:
     REST API dla aplikacji GymGate – strength training tracker.
     Wszystkie chronione endpointy wymagają nagłówka `Authorization: Bearer <token>`.
     Odpowiedzi sukcesu: `{ success: true, data: ... }`.
-    Odpowiedzi błędu: `{ success: false, error: "..." }`.
+    Odpowiedzi błędu: `{ success: false, error: "..." }`; tekst `error` (oraz `details[].message` przy walidacji) jest po polsku i gotowy do pokazania użytkownikowi (np. `Nie znaleziono planu`, `Nieprawidłowe dane`). Klienty nie powinny porównywać tych tekstów, tylko status HTTP i kod odrzucenia (`code`).
 
 servers:
   - url: http://localhost:3000
@@ -50,6 +50,34 @@ components:
         firstName: { type: string }
         lastName: { type: string }
         phone: { type: string, nullable: true }
+        defaultGymId: { type: string, format: uuid, nullable: true }
+        weeklyGoals: { allOf: [{ $ref: "#/components/schemas/WeeklyGoals" }], nullable: true }
+
+    WeeklyGoals:
+      type: array
+      description: "Cele tygodniowe w czasie, tygodnie rosnąco. Serwer scala po tygodniach: ostatni wpis wygrywa dla swojego tygodnia, pozostałe tygodnie zostają z serwera (ADR 026)"
+      minItems: 1
+      maxItems: 500
+      items:
+        type: object
+        required: [week, goal]
+        properties:
+          week: { type: integer, minimum: 0, description: "Indeks pierwszego tygodnia (od poniedziałku), od którego cel obowiązuje" }
+          goal: { type: integer, minimum: 1, maximum: 7 }
+
+    Gym:
+      type: object
+      description: A gym visible to everyone (creatorUserId null) or only to its author (ADR 018).
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        street: { type: string, nullable: true }
+        city: { type: string, nullable: true }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        creatorUserId: { type: string, format: uuid, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
 
     ExercisePhoto:
       type: object
@@ -68,6 +96,10 @@ components:
         name: { type: string }
         muscleGroups:
           type: array
+          items: { $ref: "#/components/schemas/MuscleGroup" }
+        primaryMuscleGroups:
+          type: array
+          description: Subset of muscleGroups the exercise mainly trains; the rest are secondary (ADR 017).
           items: { $ref: "#/components/schemas/MuscleGroup" }
         description: { type: string, nullable: true }
         creatorUserId: { type: string, format: uuid, nullable: true }
@@ -119,6 +151,7 @@ components:
         status: { $ref: "#/components/schemas/WorkoutStatus" }
         workoutName: { type: string, nullable: true }
         gymName: { type: string, nullable: true }
+        gymId: { type: string, format: uuid, nullable: true, description: "Linked gym; gymName keeps its name (ADR 018)" }
         location: { type: string, nullable: true }
         workoutNotes: { type: string, nullable: true }
         durationSeconds: { type: integer, nullable: true }
@@ -176,12 +209,12 @@ components:
 
     RegisterBody:
       type: object
-      required: [email, password, firstName, lastName]
+      required: [email, password, firstName]
       properties:
         email: { type: string, format: email }
         password: { type: string, minLength: 6 }
         firstName: { type: string, minLength: 2 }
-        lastName: { type: string, minLength: 2 }
+        lastName: { type: string, description: "Opcjonalne: puste albo min. 2 znaki; brak zapisuje pusty tekst" }
         phone: { type: string }
 
     DeviceInfo:
@@ -205,7 +238,8 @@ components:
         Płaska operacja `{ opId, type, at, ...pola }`. `at` = czas zmiany na urządzeniu (serwer obcina
         przyszłość do własnego czasu). Typy i pola: `workout.create|update|complete|delete|skipPlanExercise`,
         `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`,
-        `plan.create|update|delete|duplicate|favorite|unfavorite` (szczegóły: `backend/src/modules/sync/API.md`).
+        `plan.create|update|delete|duplicate|favorite|unfavorite`, `gym.create|update|delete`,
+        `profile.setDefaultGym`, `profile.setWeeklyGoals` (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
       additionalProperties: true
       properties:
@@ -233,7 +267,8 @@ components:
         exercises: { type: array, items: { type: object } }
         plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan }]` i `isFavorite`" }
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
-        profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId" }
+        gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
+        profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals" }
 
     SyncPullResponse:
       type: object
@@ -248,7 +283,7 @@ components:
           items:
             type: object
             properties:
-              entity: { type: string, enum: [workout, workoutItem, workoutSet, exercise, plan, pendingNote] }
+              entity: { type: string, enum: [workout, workoutItem, workoutSet, exercise, plan, pendingNote, gym] }
               id: { type: string }
         serverTime: { type: string, format: date-time }
 
@@ -283,12 +318,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [email, password, firstName, lastName]
+              required: [email, password, firstName]
               properties:
                 email: { type: string, format: email }
                 password: { type: string, minLength: 6 }
                 firstName: { type: string }
-                lastName: { type: string }
+                lastName: { type: string, description: "Opcjonalne: puste albo min. 2 znaki; brak zapisuje pusty tekst" }
                 phone: { type: string }
       responses:
         "201":
@@ -371,10 +406,13 @@ paths:
               type: object
               properties:
                 firstName: { type: string, minLength: 2 }
-                lastName: { type: string, minLength: 2 }
+                lastName: { type: string, maxLength: 100, description: "Puste (czyści) albo min. 2 znaki" }
                 phone: { type: string, nullable: true }
+                defaultGymId: { type: string, format: uuid, nullable: true }
+                weeklyGoals: { $ref: "#/components/schemas/WeeklyGoals" }
       responses:
         "200": { description: Zaktualizowany użytkownik }
+        "404": { description: Nie znaleziono siłowni }
   /api/auth/account:
     delete:
       tags: [Auth]
@@ -659,6 +697,10 @@ paths:
                   type: array
                   items: { $ref: "#/components/schemas/MuscleGroup" }
                   minItems: 1
+                primaryMuscleGroups:
+                  type: array
+                  description: Subset of muscleGroups; missing or outside the list falls back to the first group (ADR 017).
+                  items: { $ref: "#/components/schemas/MuscleGroup" }
                 description: { type: string }
       responses:
         "201":
@@ -704,6 +746,10 @@ paths:
                 muscleGroups:
                   type: array
                   items: { $ref: "#/components/schemas/MuscleGroup" }
+                primaryMuscleGroups:
+                  type: array
+                  description: Subset of muscleGroups; when muscleGroups changes without it, the primary groups still listed are kept, else the first group (ADR 017).
+                  items: { $ref: "#/components/schemas/MuscleGroup" }
                 description: { type: string }
       responses:
         "200":
@@ -723,6 +769,92 @@ paths:
       responses:
         "204": { description: Usunięto }
         "403": { description: Ćwiczenie należy do innego użytkownika }
+        "404": { description: Nie znaleziono }
+        "409": { description: Ćwiczenia używają treningi lub plany innych osób }
+
+  # ── GYMS ─────────────────────────────────────────────────────────────────
+
+  /api/gyms:
+    get:
+      tags: [Gyms]
+      summary: Siłownie widoczne dla użytkownika (wspólne i własne)
+      responses:
+        "200":
+          description: Lista siłowni
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Gym" }
+    post:
+      tags: [Gyms]
+      summary: Dodaj siłownię
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                id: { type: string, format: uuid, description: "Id nadane przez klienta; powtórka zwraca tę samą siłownię" }
+                name: { type: string, maxLength: 200 }
+                street: { type: string, maxLength: 200, nullable: true }
+                city: { type: string, maxLength: 100, nullable: true }
+                isGlobal: { type: boolean, description: "Widoczna dla wszystkich; tylko admin" }
+      responses:
+        "201":
+          description: Dodana siłownia
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/Gym" }
+        "403": { description: Brak uprawnień }
+
+  /api/gyms/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      tags: [Gyms]
+      summary: Edytuj siłownię
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 200 }
+                street: { type: string, maxLength: 200, nullable: true }
+                city: { type: string, maxLength: 100, nullable: true }
+      responses:
+        "200":
+          description: Zaktualizowana siłownia
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/Gym" }
+        "403": { description: Siłownię wspólną zmienia tylko admin }
+        "404": { description: Nie znaleziono }
+    delete:
+      tags: [Gyms]
+      summary: Usuń siłownię
+      responses:
+        "204": { description: Usunięto }
+        "403": { description: Siłownię wspólną usuwa tylko admin }
         "404": { description: Nie znaleziono }
 
   # ── WORKOUTS ──────────────────────────────────────────────────────────────
@@ -766,6 +898,7 @@ paths:
                 workoutDate: { type: string, format: date-time }
                 workoutName: { type: string }
                 gymName: { type: string }
+                gymId: { type: string, format: uuid, nullable: true }
                 location: { type: string }
                 workoutNotes: { type: string }
                 workoutPlanId: { type: string, format: uuid }
@@ -847,6 +980,7 @@ paths:
                 status: { $ref: "#/components/schemas/WorkoutStatus" }
                 workoutName: { type: string }
                 gymName: { type: string }
+                gymId: { type: string, format: uuid, nullable: true }
                 workoutNotes: { type: string }
                 durationSeconds: { type: integer }
       responses:
@@ -1526,7 +1660,7 @@ paths:
       description: |
         Tworzy issue w publicznym repozytorium projektu z etykietami `feedback` oraz `bug` / `enhancement` /
         `question` (wg typu). Issue zawiera treść, kontekst i anonimowy skrót ID użytkownika, bez e-maila
-        i imienia. 5 zgłoszeń na godzinę na użytkownika.
+        i imienia. 20 zgłoszeń na godzinę na użytkownika (#157); zgłoszenie odrzucone limitem klienty kolejkują i wysyłają później.
       requestBody:
         required: true
         content:

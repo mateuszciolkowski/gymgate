@@ -15,7 +15,7 @@ export const EmptyState = memo(function EmptyState({
     <div className="flex flex-col items-center justify-center text-center py-10 px-4">
       {icon && (
         <div
-          className="flex items-center justify-center w-16 h-16 rounded-[20px] mb-4"
+          className="flex items-center justify-center w-16 h-16 rounded-[16px] mb-4"
           style={{
             background: "var(--gg-surface2)",
             boxShadow: "var(--gg-shadow)",

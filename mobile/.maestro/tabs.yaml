@@ -1,4 +1,4 @@
-# Navigation through all five tabs via the bottom bar (3 tabs) and the drawer (all 5).
+# Navigation through all five tabs via the bottom bar (4 tabs) and the drawer (all 5).
 # Needs the seeded account (the list shows "Historia sesji"); Ustawienia is the real screen now.
 appId: com.gymgate.app
 ---
@@ -12,13 +12,16 @@ appId: com.gymgate.app
     id: "bar-tab-exercises"
 - assertVisible: "Ćwiczenia"
 - tapOn:
+    id: "bar-tab-plans"
+- assertVisible: "Plany"
+- tapOn:
     id: "bar-tab-stats"
 - assertVisible: "Statystyki"
 - tapOn:
     id: "bar-tab-trainings"
 - assertVisible: "Historia sesji"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - assertVisible: "Wyloguj się"
 - assertVisible: "Jan Kowalski"
 - assertVisible: "test@gymgate.com"
@@ -27,22 +30,22 @@ appId: com.gymgate.app
     id: "drawer-item-plans"
 - assertVisible: "Plany"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
-- assertVisible: "Profil i opcje"
+- assertVisible: "Motyw kolorystyczny"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-exercises"
 - assertVisible: "Ćwiczenia"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-stats"
 - assertVisible: "Statystyki"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-trainings"
 - assertVisible: "Historia sesji"

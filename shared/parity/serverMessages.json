@@ -1,0 +1,28 @@
+{
+  "_doc": "English backend error texts (older server versions, rejections stored in the app's outbox before the backend spoke Polish) mapped to the Polish text shown to the user. Unknown and Polish texts stay unchanged.",
+  "cases": [
+    { "input": "Exercise not found", "expected": "Nie znaleziono ćwiczenia" },
+    { "input": "Plan not found", "expected": "Nie znaleziono planu" },
+    { "input": "User not found", "expected": "Użytkownik nie znaleziony" },
+    { "input": "User ID is required", "expected": "Brak identyfikatora użytkownika" },
+    { "input": "Unauthorized: You can only edit your own exercises", "expected": "Możesz edytować tylko własne ćwiczenia" },
+    { "input": "Unauthorized: You can only delete your own exercises", "expected": "Możesz usuwać tylko własne ćwiczenia" },
+    { "input": "Only admins can create global plans", "expected": "Tylko administrator może tworzyć plany globalne" },
+    { "input": "You can only edit your own plans", "expected": "Możesz edytować tylko własne plany" },
+    { "input": "You can only delete your own plans", "expected": "Możesz usuwać tylko własne plany" },
+    { "input": "You can only view history of your own plans", "expected": "Możesz przeglądać historię tylko własnych planów" },
+    { "input": "Exercises not found: a1, b2", "expected": "Nie znaleziono ćwiczeń: a1, b2" },
+    { "input": "Cannot make plan public: contains private exercises (Martwy ciąg, Wiosło)", "expected": "Nie można udostępnić planu: zawiera prywatne ćwiczenia (Martwy ciąg, Wiosło)" },
+    { "input": "Plan with this name already exists", "expected": "Plan o tej nazwie już istnieje" },
+    { "input": "Global plan with this name already exists", "expected": "Plan globalny o tej nazwie już istnieje" },
+    { "input": "Cannot generate unique name for plan copy — please rename manually", "expected": "Nie można utworzyć unikalnej nazwy kopii planu — zmień nazwę ręcznie" },
+    { "input": "Plan was modified at the same time elsewhere, please retry", "expected": "Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie" },
+    { "input": "Validation failed", "expected": "Nieprawidłowe dane" },
+    { "input": "Validation failed: name: Name must be at least 3 characters; exerciseIds: At least one exercise is required", "expected": "Nieprawidłowe dane: name: Nazwa musi mieć co najmniej 3 znaki; exerciseIds: Dodaj co najmniej jedno ćwiczenie" },
+    { "input": "Internal server error", "expected": "Wewnętrzny błąd serwera" },
+    { "input": "Not allowed by CORS", "expected": "Niedozwolone źródło żądania (CORS)" },
+    { "input": "Nie znaleziono planu", "expected": "Nie znaleziono planu" },
+    { "input": "Coś nieznanego", "expected": "Coś nieznanego" },
+    { "input": "", "expected": "" }
+  ]
+}

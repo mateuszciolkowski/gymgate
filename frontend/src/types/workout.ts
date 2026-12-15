@@ -25,6 +25,8 @@ export type MuscleGroup =
 
 export interface WorkoutSet {
   id: string;
+  /** Temp id the PWA created the set with (echoed by the API); see `clientKey`. */
+  clientId?: string | null;
   itemId: string;
   setNumber: number;
   weight: string; // Decimal from backend comes as string
@@ -35,6 +37,8 @@ export interface WorkoutSet {
 
 export interface WorkoutItem {
   id: string;
+  /** Temp id the PWA created the item with (echoed by the API); unlike `id` it never changes, see `clientKey`. */
+  clientId?: string | null;
   workoutId: string;
   exerciseId: string;
   orderInWorkout: number;
@@ -46,6 +50,8 @@ export interface WorkoutItem {
     id: string;
     name: string;
     muscleGroups: string[];
+    /** Primary groups (ADR 017); missing on rows not refreshed yet. */
+    primaryMuscleGroups?: string[];
     description?: string | null;
     photos?: Array<{
       id: string;
@@ -63,6 +69,7 @@ export interface Workout {
   status: WorkoutStatus;
   workoutName?: string | null;
   gymName?: string | null;
+  gymId?: string | null;
   location?: string | null;
   workoutNotes?: string | null;
   durationSeconds?: number | null;
@@ -91,6 +98,9 @@ export interface ExerciseStats {
     muscleGroups: string[];
   };
 }
+
+/** Stable UI key of a workout item or set: `id` changes from temp_* to the server id after sync, `clientId` does not (#223). */
+export const clientKey = (row: { id: string; clientId?: string | null }): string => row.clientId ?? row.id;
 
 export interface StatsOverview {
   workoutsLastMonth: number;
@@ -154,6 +164,7 @@ export interface CreateWorkoutDto {
   workoutDate?: string;
   workoutName?: string;
   gymName?: string;
+  gymId?: string | null;
   location?: string;
   workoutNotes?: string;
   workoutPlanId?: string;
@@ -164,6 +175,7 @@ export interface UpdateWorkoutDto {
   status?: WorkoutStatus;
   workoutName?: string;
   gymName?: string;
+  gymId?: string | null;
   location?: string;
   workoutNotes?: string;
   durationSeconds?: number;

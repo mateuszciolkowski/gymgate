@@ -70,9 +70,9 @@ export function AbandonedWorkoutDialog({ workout }: { workout: Workout }) {
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end", alignItems: "center", paddingHorizontal: 16, paddingBottom: 32 },
-  card: { width: "100%", maxWidth: 384, borderRadius: 22, borderWidth: 1.5, padding: 20, boxShadow: [{ offsetX: 0, offsetY: 16, blurRadius: 48, color: "rgba(0,0,0,0.5)" }] },
+  card: { width: "100%", maxWidth: 384, borderRadius: 16, borderWidth: 1.5, padding: 20, boxShadow: [{ offsetX: 0, offsetY: 16, blurRadius: 48, color: "rgba(0,0,0,0.5)" }] },
   head: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
-  icon: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  icon: { width: 36, height: 36, borderRadius: 999, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   titles: { flex: 1 },
   title: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
   sub: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },

@@ -1,4 +1,5 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { PasswordToggle } from "@/components/ui";
 
 // Shared pieces of the forgot-password, reset-password and confirm-email
 // screens; same look as LoginScreen and RegisterScreen.
@@ -12,7 +13,7 @@ export function AuthLayout({ subtitle, children }: { subtitle: string; children:
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div
-            className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 text-white"
+            className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 text-[var(--gg-on-accent)]"
             style={{ background: "var(--gg-btn-bg)", boxShadow: "0 4px 16px rgba(0,0,0,0.3)" }}
           >
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -52,30 +53,44 @@ export function AuthMessage({ error = false, children }: { error?: boolean; chil
   );
 }
 
+/** Labelled auth input (`htmlFor` + `useId`, #204). Password fields get the show/hide eye; e-mail and password turn off capitalisation and spellcheck (#205). */
 export function AuthField({ label, ...input }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const id = useId();
+  const [shown, setShown] = useState(false);
+  const isPassword = input.type === "password";
+  const noAutoFix = isPassword || input.type === "email";
   return (
-    <label className="flex flex-col gap-1.5">
-      <span
-        className="text-[11px] font-bold uppercase tracking-wider"
+    <div className="flex flex-col gap-1.5">
+      <label
+        htmlFor={id}
+        className="text-[11px] font-bold"
         style={{ color: "var(--gg-text-muted)" }}
       >
         {label}
-      </span>
-      <input
-        {...input}
-        style={{
-          width: "100%",
-          padding: "13px 15px",
-          borderRadius: 14,
-          fontSize: 15,
-          color: "var(--gg-text)",
-          background: "var(--gg-surface)",
-          border: "1px solid var(--gg-border-med)",
-          outline: "none",
-          fontFamily: "'DM Sans', sans-serif",
-        }}
-      />
-    </label>
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          {...(noAutoFix ? { autoCapitalize: "none", autoCorrect: "off", spellCheck: false } : {})}
+          {...input}
+          type={isPassword && shown ? "text" : input.type}
+          style={{
+            width: "100%",
+            padding: "13px 15px",
+            paddingRight: isPassword ? 48 : 15,
+            borderRadius: 12,
+            fontSize: 16,
+            color: "var(--gg-text)",
+            background: "var(--gg-surface)",
+            border: "1px solid var(--gg-border-med)",
+            outline: "none",
+            fontFamily: "'DM Sans', sans-serif",
+            boxSizing: "border-box",
+          }}
+        />
+        {isPassword && <PasswordToggle shown={shown} onToggle={() => setShown((s) => !s)} disabled={input.disabled} />}
+      </div>
+    </div>
   );
 }
 
@@ -84,7 +99,7 @@ export function AuthSubmit({ disabled, children }: { disabled?: boolean; childre
     <button
       type="submit"
       disabled={disabled}
-      className="w-full font-bold text-[14px] text-white rounded-xl border-none cursor-pointer disabled:opacity-50 mt-2 transition-transform active:scale-[0.98]"
+      className="w-full font-bold text-[14px] text-[var(--gg-on-accent)] rounded-xl border-none cursor-pointer disabled:opacity-50 mt-2 transition-transform active:scale-[0.98]"
       style={{ padding: "14px", background: "var(--gg-btn-bg)" }}
     >
       {children}

@@ -10,6 +10,7 @@ Purpose: One row is one workout of the signed-in user; the local copy of the ser
 - `status` — `DRAFT` or `COMPLETED`.
 - `workout_name` — optional name.
 - `gym_name` — optional name of the gym.
+- `gym_id` — the linked gym (`gyms.id`); NULL for none and for typed names (ADR 018).
 - `location` — optional place.
 - `workout_notes` — optional note for the whole workout.
 - `duration_seconds` — duration in seconds; NULL when not measured.
@@ -39,6 +40,7 @@ Cel: Jeden wiersz to jeden trening zalogowanego użytkownika; lokalna kopia serw
 - `status` — `DRAFT` albo `COMPLETED`.
 - `workout_name` — opcjonalna nazwa.
 - `gym_name` — opcjonalna nazwa siłowni.
+- `gym_id` — powiązana siłownia (`gyms.id`); NULL, gdy brak albo nazwa była wpisana ręcznie (ADR 018).
 - `location` — opcjonalne miejsce.
 - `workout_notes` — opcjonalna notatka do całego treningu.
 - `duration_seconds` — czas trwania w sekundach; NULL, gdy nie zmierzono.

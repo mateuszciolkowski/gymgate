@@ -25,6 +25,8 @@ appId: com.gymgate.app
 - assertVisible: "Rozpocznij"
 - takeScreenshot: ${OUT}/12-nowy-trening
 - tapOn:
+    id: "workout-options"
+- tapOn:
     id: "workout-name"
 - inputText: "Klatka piersiowa"
 - hideKeyboard

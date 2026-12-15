@@ -1,4 +1,7 @@
+import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "@/domain/muscleLoad";
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings } from "@/domain/progression";
+import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "@/domain/weeklyStreak";
+import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "@/domain/setStep";
 
 /** Device key/value store (expo-sqlite/kv-store in the app, a fake in tests). */
 interface KvStore {
@@ -26,3 +29,32 @@ export const countedSetsLabel = (counted: ProgressionSettings["countedSets"]) =>
   counted === "heaviest" ? "serie z największym ciężarem" : "wszystkie serie";
 
 export const progressionSummary = (s: ProgressionSettings) => `Zakres ${s.repMin}–${s.repMax} powt. · ${countedSetsLabel(s.countedSets)}`;
+
+/** Goals over time kept on this device before they moved to the account (ADR 022); null when none was set here. */
+export function deviceGoals(): GoalPeriod[] | null {
+  const goal = store?.getItemSync(WEEKLY_GOAL_STORAGE_KEY) ?? null;
+  return goal ? parseGoalHistory(store?.getItemSync(GOAL_HISTORY_STORAGE_KEY) ?? null, parseWeeklyGoal(goal)) : null;
+}
+
+/** After the goals of this device were sent to the account. */
+export function clearDeviceGoals(): void {
+  store?.setItemSync(WEEKLY_GOAL_STORAGE_KEY, "");
+  store?.setItemSync(GOAL_HISTORY_STORAGE_KEY, "");
+}
+
+/** Which goal applied from which week (ADR 021): the account's list, or this device's until the account has one. */
+export const goalHistory = (account: GoalPeriod[] | null | undefined): GoalPeriod[] => account ?? deviceGoals() ?? [{ week: 0, goal: 1 }];
+
+/** Weight step of the −/+ buttons in the set editor (#207), on the device. */
+export const loadWeightStep = (): number => parseWeightStep(store?.getItemSync(WEIGHT_STEP_STORAGE_KEY) ?? null);
+
+export function saveWeightStep(step: number): void {
+  store?.setItemSync(WEIGHT_STEP_STORAGE_KEY, String(step));
+}
+
+/** Body drawing of the muscle map (#147), on the device. */
+export const loadBodyGender = (): BodyGender => parseBodyGender(store?.getItemSync(BODY_GENDER_STORAGE_KEY) ?? null);
+
+export function saveBodyGender(gender: BodyGender): void {
+  store?.setItemSync(BODY_GENDER_STORAGE_KEY, gender);
+}

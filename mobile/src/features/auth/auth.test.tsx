@@ -80,10 +80,8 @@ describe("ForgotPasswordScreen", () => {
 describe("RegisterScreen", () => {
   const fill = async () => {
     await fireEvent.changeText(screen.getByTestId("register-firstName"), "Jan");
-    await fireEvent.changeText(screen.getByTestId("register-lastName"), "Kowalski");
     await fireEvent.changeText(screen.getByTestId("register-email"), "jan@x.pl");
     await fireEvent.changeText(screen.getByTestId("register-password"), "secret1");
-    await fireEvent.changeText(screen.getByTestId("register-confirmPassword"), "secret1");
     await fireEvent.press(screen.getByTestId("register-terms"));
   };
   it("blocks submit until the terms are accepted, then sends the terms version", async () => {
@@ -105,15 +103,6 @@ describe("RegisterScreen", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ termsVersion: "1.0" })));
     expect(TERMS_VERSION).toBe("1.0");
   });
-  it("shows the mismatch banner and does not submit", async () => {
-    const onSubmit = jest.fn();
-    await renderThemed(<RegisterScreen onSubmit={onSubmit} onSwitchToLogin={jest.fn()} />);
-    await fill();
-    await fireEvent.changeText(screen.getByTestId("register-confirmPassword"), "secret2");
-    await fireEvent.press(screen.getByTestId("register-submit"));
-    expect(screen.getByText("Hasła nie są identyczne")).toBeOnTheScreen();
-    expect(onSubmit).not.toHaveBeenCalled();
-  });
   it("applies the server name rules locally", async () => {
     await renderThemed(<RegisterScreen onSubmit={jest.fn()} onSwitchToLogin={jest.fn()} />);
     await fill();
@@ -121,18 +110,43 @@ describe("RegisterScreen", () => {
     await fireEvent.press(screen.getByTestId("register-submit"));
     expect(screen.getByText("Imię musi mieć minimum 2 znaki")).toBeOnTheScreen();
   });
-  it("omits an empty phone", async () => {
+  it("sends only the first name, e-mail, password and terms version (#171)", async () => {
     const onSubmit = jest.fn().mockResolvedValue(undefined);
     await renderThemed(<RegisterScreen onSubmit={onSubmit} onSwitchToLogin={jest.fn()} />);
     await fill();
     await fireEvent.press(screen.getByTestId("register-submit"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
-    expect(onSubmit).toHaveBeenCalledWith({ email: "jan@x.pl", password: "secret1", firstName: "Jan", lastName: "Kowalski", phone: undefined, termsVersion: "1.0" });
+    expect(onSubmit).toHaveBeenCalledWith({ email: "jan@x.pl", password: "secret1", firstName: "Jan", termsVersion: "1.0" });
   });
   it("shows the generic message for a non-Error rejection", async () => {
     await renderThemed(<RegisterScreen onSubmit={() => Promise.reject("x")} onSwitchToLogin={jest.fn()} />);
     await fill();
     await fireEvent.press(screen.getByTestId("register-submit"));
     expect(await screen.findByText("Błąd rejestracji")).toBeOnTheScreen();
+  });
+});
+
+describe("auth field accessibility (#204, #205)", () => {
+  it("labels every login and register input and offers the password eye", async () => {
+    await renderThemed(<LoginScreen onSubmit={jest.fn()} onSwitchToRegister={jest.fn()} onForgotPassword={jest.fn()} />);
+    expect(screen.getByLabelText("Email")).toBeOnTheScreen();
+    const password = screen.getByLabelText("Hasło");
+    expect(password.props.secureTextEntry).toBe(true);
+    await fireEvent.press(screen.getByRole("button", { name: "Pokaż hasło" }));
+    expect(screen.getByLabelText("Hasło").props.secureTextEntry).toBe(false);
+    await fireEvent.press(screen.getByRole("button", { name: "Ukryj hasło" }));
+    expect(screen.getByLabelText("Hasło").props.secureTextEntry).toBe(true);
+  });
+  it("the eye has a 44px touch box", async () => {
+    await renderThemed(<LoginScreen onSubmit={jest.fn()} onSwitchToRegister={jest.fn()} onForgotPassword={jest.fn()} />);
+    const eye = screen.getByRole("button", { name: "Pokaż hasło" });
+    expect(eye.props.hitSlop).toBeGreaterThanOrEqual(6);
+  });
+  it("register labels its three fields; the password has an eye", async () => {
+    await renderThemed(<RegisterScreen onSubmit={jest.fn()} onSwitchToLogin={jest.fn()} />);
+    for (const l of ["Imię", "Email", "Hasło"]) {
+      expect(screen.getByLabelText(l)).toBeOnTheScreen();
+    }
+    expect(screen.getAllByRole("button", { name: "Pokaż hasło" })).toHaveLength(1);
   });
 });

@@ -1,0 +1,52 @@
+{
+  "description": "#147, ADR 017. muscleLoad(items): sets per muscle group (primary 1, secondary 0.5) and per part of the body drawing (an exercise counts once per part, with its highest weight). loadOpacity(sets, full = 6): tint of a part. recentMuscleLoad(workouts, now, days): the load of completed workouts from the last `days` days (#239). planMuscleLoad(items, exercises): exercises per group in a plan (#151); primary groups come from `exercises`, an unknown exercise uses its own groups. parseBodyGender(raw): body drawing kept on the device, male unless \"female\".",
+  "cases": [
+    { "name": "no sets: nothing", "items": [{ "exercise": { "muscleGroups": ["CHEST"] }, "sets": [] }], "expected": { "groups": [], "parts": {} } },
+    { "name": "primary 1, secondary 0.5, summed over exercises",
+      "items": [
+        { "exercise": { "muscleGroups": ["CHEST", "TRICEPS"], "primaryMuscleGroups": ["CHEST"] }, "sets": [1, 2, 3] },
+        { "exercise": { "muscleGroups": ["TRICEPS"], "primaryMuscleGroups": ["TRICEPS"] }, "sets": [1, 2] }
+      ],
+      "expected": {
+        "groups": [{ "value": "TRICEPS", "label": "Triceps", "sets": 3.5 }, { "value": "CHEST", "label": "Klatka piersiowa", "sets": 3 }],
+        "parts": { "chest": 3, "triceps": 3.5 }
+      } },
+    { "name": "groups on one part count once, with the highest weight",
+      "items": [{ "exercise": { "muscleGroups": ["BACK", "LATS"], "primaryMuscleGroups": ["LATS"] }, "sets": [1, 2] }],
+      "expected": {
+        "groups": [{ "value": "LATS", "label": "Najszersze", "sets": 2 }, { "value": "BACK", "label": "Plecy", "sets": 1 }],
+        "parts": { "upper-back": 2 }
+      } },
+    { "name": "missing primary field: the first group; a group without a part stays in the list",
+      "items": [{ "exercise": { "muscleGroups": ["HIP_FLEXORS", "ABS"] }, "sets": [1] }],
+      "expected": {
+        "groups": [{ "value": "HIP_FLEXORS", "label": "Zginacze bioder", "sets": 1 }, { "value": "ABS", "label": "Brzuch", "sets": 0.5 }],
+        "parts": { "abs": 0.5 }
+      } },
+    { "name": "full body lights every part, equal sets keep the group order",
+      "items": [{ "exercise": { "muscleGroups": ["FULL_BODY", "CHEST"], "primaryMuscleGroups": ["FULL_BODY", "CHEST"] }, "sets": [1] }],
+      "expected": {
+        "groups": [{ "value": "CHEST", "label": "Klatka piersiowa", "sets": 1 }, { "value": "FULL_BODY", "label": "Całe ciało", "sets": 1 }],
+        "parts": { "chest": 1, "upper-back": 1, "deltoids": 1, "biceps": 1, "triceps": 1, "forearm": 1, "abs": 1, "obliques": 1, "lower-back": 1, "quadriceps": 1, "hamstring": 1, "gluteal": 1, "calves": 1, "adductors": 1, "trapezius": 1, "neck": 1 }
+      } }
+  ],
+  "opacity": [[0, 0], [0.5, 0.4], [2.5, 0.4], [3, 0.7], [5.5, 0.7], [6, 1], [12, 1]],
+  "plan": {
+    "exercises": [{ "id": "a", "muscleGroups": ["TRICEPS", "CHEST"], "primaryMuscleGroups": ["CHEST"] }],
+    "items": [{ "exerciseId": "a", "muscleGroups": ["TRICEPS", "CHEST"] }, { "exerciseId": "gone", "muscleGroups": ["CHEST", "BICEPS"] }],
+    "expected": { "chest": 2, "triceps": 0.5, "biceps": 0.5 }
+  },
+  "opacityFull": [[4.5, 10, 0.4], [5, 10, 0.7], [10, 10, 1], [19, 40, 0.4], [20, 40, 0.7], [40, 40, 1]],
+  "recent": {
+    "now": "2026-05-13T12:00:00.000Z",
+    "workouts": [
+      { "status": "COMPLETED", "workoutDate": "2026-05-12T12:00:00.000Z", "items": [{ "exercise": { "muscleGroups": ["CHEST"] }, "sets": [1, 2] }] },
+      { "status": "COMPLETED", "workoutDate": "2026-05-06T12:00:00.000Z", "items": [{ "exercise": { "muscleGroups": ["CHEST"] }, "sets": [1] }] },
+      { "status": "COMPLETED", "workoutDate": "2026-05-06T11:59:59.000Z", "items": [{ "exercise": { "muscleGroups": ["CHEST"] }, "sets": [1] }] },
+      { "status": "DRAFT", "workoutDate": "2026-05-12T12:00:00.000Z", "items": [{ "exercise": { "muscleGroups": ["CHEST"] }, "sets": [1] }] },
+      { "status": "COMPLETED", "workoutDate": "2026-04-01T12:00:00.000Z", "items": [{ "exercise": { "muscleGroups": ["CHEST"] }, "sets": [1] }] }
+    ],
+    "chest": [[7, 3], [30, 4]]
+  },
+  "bodyGender": [[null, "male"], ["female", "female"], ["male", "male"], ["kobieta", "male"]]
+}

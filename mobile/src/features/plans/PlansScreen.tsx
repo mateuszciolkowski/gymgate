@@ -4,6 +4,7 @@ import { memo, useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
+  createWorkout,
   deletePlan,
   duplicatePlan,
   getProfile,
@@ -24,8 +25,13 @@ import {
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, Icon, confirmAlert, showAlert, useBarClearance } from "@/ui";
+import { Button, guardWrite, Icon, IconButton, showToast, useBarClearance } from "@/ui";
+import { useActiveWorkout } from "@/features/workouts/queries";
+import { UndoToast } from "@/features/workouts/UndoToast";
+import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { clearDraft } from "./draftStore";
+import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
+import { planLabel } from "@/domain/workoutDates";
 
 const TABS: { id: PlanListTab; label: string }[] = [
   { id: "favorites", label: "Ulubione" },
@@ -45,6 +51,7 @@ interface CardProps {
   isOwner: boolean;
   canEdit: boolean;
   onEdit: (p: WorkoutPlan) => void;
+  onStart: (p: WorkoutPlan) => void;
   onDelete: (p: WorkoutPlan) => void;
   onDuplicate: (p: WorkoutPlan) => void;
   onFavorite: (p: WorkoutPlan) => void;
@@ -55,6 +62,7 @@ const PlanCard = memo(function PlanCard({
   isOwner,
   canEdit,
   onEdit,
+  onStart,
   onDelete,
   onDuplicate,
   onFavorite,
@@ -63,7 +71,6 @@ const PlanCard = memo(function PlanCard({
   const c = theme.colors;
   const [expanded, setExpanded] = useState(false);
   const muscles = planMuscles(plan);
-  const small = [styles.small, { backgroundColor: c.surface2, borderColor: c.border }];
   return (
     <View
       testID={`plan-${plan.id}`}
@@ -77,12 +84,13 @@ const PlanCard = memo(function PlanCard({
       >
         <View style={styles.cardTop}>
           <View style={styles.flex}>
-            <Text numberOfLines={1} style={[styles.name, { color: c.text }]}>
+            <Text numberOfLines={2} style={[styles.name, { color: c.text }]}>
               {plan.name}
             </Text>
             <Text style={[styles.meta, { color: c.textMuted }]}>
               {exerciseCountLabel(plan.items.length)}
               {plan.isPublic ? <Text style={{ color: c.a1 }}>{"  "}• Publiczny</Text> : null}
+              {plan.shortName && plan.shortName !== plan.name ? `  • Skrót: ${plan.shortName}` : null}
             </Text>
           </View>
           <View style={{ transform: [{ rotate: expanded ? "180deg" : "0deg" }], marginTop: 3 }}>
@@ -117,50 +125,47 @@ const PlanCard = memo(function PlanCard({
         </View>
       ) : null}
 
+      <Button
+        testID={`plan-start-${plan.id}`}
+        fullWidth
+        onPress={() => onStart(plan)}
+        style={styles.start}
+      >
+        Rozpocznij trening
+      </Button>
+
       <View style={styles.actions}>
         {canEdit ? (
-          <Pressable
-            accessibilityRole="button"
-            testID={`plan-edit-${plan.id}`}
-            onPress={() => onEdit(plan)}
-            style={[small, styles.wide]}
-          >
-            <Text style={[styles.smallText, { color: c.textSub }]}>Edytuj</Text>
-          </Pressable>
+          <Button variant="secondary" size="sm" testID={`plan-edit-${plan.id}`} onPress={() => onEdit(plan)} style={styles.wide}>
+            Edytuj
+          </Button>
         ) : null}
         {!isOwner ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            variant="secondary"
+            size="sm"
+            accessibilityLabel="Duplikuj do moich"
             testID={`plan-duplicate-${plan.id}`}
             onPress={() => onDuplicate(plan)}
-            style={[small, styles.wide]}
+            style={styles.wide}
           >
-            <Text style={[styles.smallText, { color: c.textSub }]}>Duplikuj do moich</Text>
-          </Pressable>
+            Duplikuj
+          </Button>
         ) : null}
-        <Pressable
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
+        <IconButton
+          label={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
+          size={38}
           testID={`plan-favorite-${plan.id}`}
           onPress={() => onFavorite(plan)}
-          style={[small, styles.icon]}
         >
           <Text style={{ color: plan.isFavorite ? c.a1 : c.textMuted, fontSize: 18 }}>
             {plan.isFavorite ? "★" : "☆"}
           </Text>
-        </Pressable>
+        </IconButton>
         {canEdit ? (
-          <Pressable
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Usuń plan"
-            testID={`plan-delete-${plan.id}`}
-            onPress={() => onDelete(plan)}
-            style={[small, styles.icon]}
-          >
+          <IconButton label="Usuń plan" size={38} testID={`plan-delete-${plan.id}`} onPress={() => onDelete(plan)}>
             <Icon name="bin" size={15} color={c.error} />
-          </Pressable>
+          </IconButton>
         ) : null}
       </View>
     </View>
@@ -176,8 +181,13 @@ export function PlansScreen() {
   const router = useRouter();
   const act = useAction();
   const { userId } = useDb();
-  const plans = useDbQuery(useCallback((db: Db) => listAllPlans(db), []), useIsFocused());
+  const allPlans = useDbQuery(useCallback((db: Db) => listAllPlans(db), []), useIsFocused());
+  // The plan disappears at once and is deleted when "Cofnij" goes away (ADR 023), like a set in a workout.
+  const { pending, request, undo } = useUndoableSetDelete((p) => guardWrite(() => act((ctx) => deletePlan(ctx, p.id))));
+  const plans = useMemo(() => (pending ? allPlans.filter((p) => p.id !== pending.id) : allPlans), [allPlans, pending]);
+  const remove = useCallback((p: WorkoutPlan) => request({ id: p.id }), [request]);
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
+  const active = useActiveWorkout();
   const [tab, setTab] = useState<PlanListTab>("favorites");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<PlanSort>("az");
@@ -197,23 +207,36 @@ export function PlansScreen() {
     },
     [router],
   );
-  const remove = useCallback(
-    async (p: WorkoutPlan) => {
-      if (!(await confirmAlert(`Usunąć plan "${p.name}"?`, "Usuń"))) return;
+  // One tap from a plan card. Same rule as the "Nowy trening" button: while a workout is in progress
+  // the bar offers "Kontynuuj trening" instead, so this opens that workout rather than starting a second.
+  const activeId = active?.id ?? null;
+  const start = useCallback(
+    (p: WorkoutPlan) => {
+      if (activeId) {
+        router.navigate({ pathname: "/workout/[id]", params: { id: activeId } });
+        return;
+      }
       try {
-        act((ctx) => deletePlan(ctx, p.id));
+        const w = act((ctx) =>
+          createWorkout(ctx, {
+            workoutDate: new Date().toISOString(),
+            workoutName: planLabel(p),
+            workoutPlanId: p.id,
+          }),
+        );
+        router.push({ pathname: "/workout/[id]", params: { id: w.id } });
       } catch {
-        showAlert("Nie udało się usunąć planu");
+        showToast("Błąd tworzenia treningu");
       }
     },
-    [act],
+    [act, activeId, router],
   );
   const duplicate = useCallback(
     (p: WorkoutPlan) => {
       try {
         act((ctx) => duplicatePlan(ctx, p.id));
       } catch {
-        showAlert("Nie udało się zduplikować planu");
+        showToast("Nie udało się zduplikować planu");
       }
     },
     [act],
@@ -223,7 +246,7 @@ export function PlansScreen() {
       try {
         act((ctx) => setPlanFavorite(ctx, p.id, !p.isFavorite));
       } catch {
-        showAlert("Nie udało się zmienić ulubionego");
+        showToast("Nie udało się zmienić ulubionego");
       }
     },
     [act],
@@ -232,7 +255,6 @@ export function PlansScreen() {
   const header = (
     <View style={styles.top}>
       <View style={styles.titleBlock}>
-        <Text style={[styles.overline, { color: c.textMuted }]}>Twoje plany</Text>
         <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
           Plany
         </Text>
@@ -247,7 +269,7 @@ export function PlansScreen() {
         testID="plan-create"
         size="lg"
         fullWidth
-        icon={<Icon name="plusLines" size={18} strokeWidth={2.5} color="#ffffff" />}
+        icon={<Icon name="plusLines" size={18} strokeWidth={2.5} color={c.onAccent} />}
         onPress={create}
         style={styles.cta}
       >
@@ -255,7 +277,7 @@ export function PlansScreen() {
       </Button>
       <View style={[styles.tabs, { backgroundColor: c.surface2, borderColor: c.border }]}>
         {TABS.map((t) => (
-          <Pressable
+          <Pressable hitSlop={HIT_SLOP_Y}
             key={t.id}
             accessibilityRole="button"
             accessibilityState={{ selected: tab === t.id }}
@@ -283,7 +305,7 @@ export function PlansScreen() {
             style={[styles.searchInput, { color: c.text }]}
           />
           {search ? (
-            <Pressable
+            <Pressable hitSlop={HIT_SLOP}
               accessibilityRole="button"
               accessibilityLabel="Wyczyść"
               testID="plans-search-clear"
@@ -293,7 +315,7 @@ export function PlansScreen() {
             </Pressable>
           ) : null}
         </View>
-        <Pressable
+        <Pressable hitSlop={HIT_SLOP}
           accessibilityRole="button"
           accessibilityState={{ expanded: showSort }}
           testID="plans-sort"
@@ -303,14 +325,14 @@ export function PlansScreen() {
             { backgroundColor: showSort ? c.a1 : c.surface2, borderColor: c.border },
           ]}
         >
-          <Icon name="sortLines" color={showSort ? "#ffffff" : c.textSub} />
-          <Text style={[styles.sortText, { color: showSort ? "#ffffff" : c.textSub }]}>Sortuj</Text>
+          <Icon name="sortLines" color={showSort ? c.onAccent : c.textSub} />
+          <Text style={[styles.sortText, { color: showSort ? c.onAccent : c.textSub }]}>Sortuj</Text>
         </Pressable>
       </View>
       {showSort ? (
         <View style={styles.sorts}>
           {SORTS.map(([id, label]) => (
-            <Pressable
+            <Pressable hitSlop={HIT_SLOP_Y}
               key={id}
               accessibilityRole="button"
               accessibilityState={{ selected: sort === id }}
@@ -321,7 +343,7 @@ export function PlansScreen() {
                 { backgroundColor: sort === id ? c.a1 : c.surface2, borderColor: c.border },
               ]}
             >
-              <Text style={[styles.sortText, { color: sort === id ? "#ffffff" : c.textSub }]}>
+              <Text style={[styles.sortText, { color: sort === id ? c.onAccent : c.textSub }]}>
                 {label}
               </Text>
             </Pressable>
@@ -332,6 +354,7 @@ export function PlansScreen() {
   );
 
   return (
+    <View style={styles.flex}>
     <FlashList
       style={{ backgroundColor: c.bg }}
       data={list}
@@ -351,12 +374,15 @@ export function PlansScreen() {
           isOwner={p.creatorUserId === userId}
           canEdit={canEditPlan(p, userId, isAdmin)}
           onEdit={edit}
+          onStart={start}
           onDelete={remove}
           onDuplicate={duplicate}
           onFavorite={favorite}
         />
       )}
     />
+    {pending ? <UndoToast message="Usunięto plan" onUndo={undo} bottom={clearance + 8} /> : null}
+    </View>
   );
 }
 
@@ -381,20 +407,12 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   top: { marginBottom: 0 },
   titleBlock: { marginBottom: 20 },
-  overline: {
-    fontFamily: fonts.dmSans[700],
-    fontSize: 11,
-    lineHeight: 16.5,
-    letterSpacing: 1.32,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-  title: { fontFamily: pwaBarlow[900], fontSize: 36, lineHeight: 36, letterSpacing: -1.08 },
+title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },
   hint: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    borderRadius: 13,
+    borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -402,8 +420,8 @@ const styles = StyleSheet.create({
   },
   hintText: { flex: 1, fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
   cta: { marginBottom: 16 },
-  tabs: { flexDirection: "row", padding: 4, borderRadius: 14, borderWidth: 1, marginBottom: 16 },
-  tab: { flex: 1, alignItems: "center", paddingVertical: 8, borderRadius: 10 },
+  tabs: { flexDirection: "row", padding: 4, borderRadius: 12, borderWidth: 1, marginBottom: 16 },
+  tab: { flex: 1, alignItems: "center", paddingVertical: 8, borderRadius: 12 },
   tabText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
   searchRow: { flexDirection: "row", gap: 8, marginBottom: 16 },
   search: {
@@ -429,7 +447,7 @@ const styles = StyleSheet.create({
   },
   sortText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   sorts: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 },
-  sortChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 9, borderWidth: 1 },
+  sortChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, borderWidth: 1 },
   empty: { alignItems: "center", paddingVertical: 48 },
   emptyTitle: {
     fontFamily: fonts.dmSans[500],
@@ -440,7 +458,7 @@ const styles = StyleSheet.create({
   },
   emptyHint: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
   card: {
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1.5,
     paddingTop: 18,
     paddingHorizontal: 18,
@@ -465,15 +483,7 @@ const styles = StyleSheet.create({
   itemRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
   itemNo: { width: 20, textAlign: "right", fontFamily: fonts.dmSans[700], fontSize: 11 },
   itemName: { flex: 1, fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
+  start: { marginTop: 8 },
   actions: { flexDirection: "row", gap: 8, marginTop: 8 },
-  small: {
-    borderRadius: 11,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 9,
-  },
-  wide: { flex: 1 },
-  icon: { width: 38, paddingVertical: 0, height: 38 },
-  smallText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
+  wide: { flex: 1, minWidth: 0 },
 });

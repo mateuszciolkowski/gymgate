@@ -59,6 +59,11 @@ describe("accountRequest errors", () => {
     );
   });
 
+  it("shows an English error of an older server in Polish", async () => {
+    stubFetch(() => json(403, { success: false, error: "Unauthorized: You can only edit your own exercises" }));
+    await expect(accountRequest("/me", "PATCH", {})).rejects.toThrow("Możesz edytować tylko własne ćwiczenia");
+  });
+
   it("turns a network failure and a non-JSON answer into readable Polish messages", async () => {
     stubFetch(() => {
       throw new TypeError("Failed to fetch");

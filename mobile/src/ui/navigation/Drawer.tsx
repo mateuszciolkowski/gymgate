@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
@@ -121,7 +122,11 @@ export function Drawer({
           </Animated.View>
 
           <Animated.View
-            accessibilityViewIsModal
+            testID="drawer-panel"
+            accessibilityViewIsModal={isOpen}
+            // A closed drawer sits off screen: hide it from VoiceOver / TalkBack.
+            accessibilityElementsHidden={!isOpen}
+            importantForAccessibility={isOpen ? "yes" : "no-hide-descendants"}
             style={[
               styles.panel,
               {
@@ -149,7 +154,7 @@ export function Drawer({
               style={[styles.profile, { paddingTop: insets.top + 56, borderBottomColor: c.border }]}
             >
               <View style={[styles.avatar, { backgroundColor: c.btnBg }]}>
-                <Text style={styles.avatarText}>{initials}</Text>
+                <Text style={[styles.avatarText, { color: c.onAccent }]}>{initials}</Text>
               </View>
               {user ? (
                 <>
@@ -212,7 +217,7 @@ export function Drawer({
                 <Text style={[styles.logoutLabel, { color: c.error }]}>Wyloguj się</Text>
               </Pressable>
             </View>
-            <Text style={[styles.version, { color: c.textMuted }]}>GymGate v1.0.0</Text>
+            <Text style={[styles.version, { color: c.textMuted }]}>GymGate v{Constants.expoConfig?.version ?? "1.0.0"}</Text>
           </Animated.View>
         </View>
       </GestureDetector>
@@ -230,7 +235,7 @@ const styles = StyleSheet.create({
     right: 16,
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
     zIndex: 1,
@@ -244,7 +249,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 12,
   },
-  avatarText: { fontFamily: pwaBarlow[700], fontSize: 18, lineHeight: 27, color: "#ffffff" },
+  avatarText: { fontFamily: pwaBarlow[700], fontSize: 18, lineHeight: 27 },
   name: { fontFamily: pwaBarlow[800], fontSize: 18, lineHeight: 27 },
   email: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
   items: { paddingHorizontal: 12, paddingVertical: 12, gap: 4 },
@@ -267,7 +272,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingVertical: 15,
     paddingHorizontal: 18,
-    borderRadius: 14,
+    borderRadius: 12,
   },
   logoutLabel: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 25.5 },
   version: {

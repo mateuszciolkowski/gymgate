@@ -1,5 +1,5 @@
 // Wire contract of backend/src/modules/{sync,auth}/API.md (mobile must not import backend code).
-import type { exercises, workoutItems, workoutSets, workouts } from "../db/schema";
+import type { exercises, gyms, workoutItems, workoutSets, workouts } from "../db/schema";
 import type { Profile } from "../db/repositories/profile";
 
 /** The calls the sync engine needs. The session provides one that refreshes the access token on 401. */
@@ -24,10 +24,13 @@ export interface PushResponse {
   data: { serverTime: string; results: PushResult[] };
 }
 
-export type WireWorkout = typeof workouts.$inferSelect;
+// gymId, gyms and defaultGymId: absent from servers older than ADR 018; weeklyGoals: older than ADR 022.
+export type WireWorkout = Omit<typeof workouts.$inferSelect, "gymId"> & { gymId?: string | null };
+export type WireGym = typeof gyms.$inferSelect;
 export type WireItem = typeof workoutItems.$inferSelect;
 export type WireSet = typeof workoutSets.$inferSelect;
-export type WireExercise = typeof exercises.$inferSelect;
+// primaryMuscleGroups: absent from servers older than ADR 017; the column default then stays.
+export type WireExercise = Omit<typeof exercises.$inferSelect, "primaryMuscleGroups"> & { primaryMuscleGroups?: string[] };
 export interface WirePlan {
   id: string;
   name: string;
@@ -44,9 +47,9 @@ export interface WirePendingNote {
   note: string;
   updatedAt: string;
 }
-export type WireProfile = Omit<Profile, "activeWorkoutId"> & { activeWorkoutId: string | null };
+export type WireProfile = Omit<Profile, "defaultGymId" | "weeklyGoals"> & Partial<Pick<Profile, "defaultGymId" | "weeklyGoals">>;
 
-export type DeleteEntity = "workout" | "workoutItem" | "workoutSet" | "exercise" | "plan" | "pendingNote";
+export type DeleteEntity = "workout" | "workoutItem" | "workoutSet" | "exercise" | "plan" | "pendingNote" | "gym";
 
 export interface PullData {
   cursor: string | null;
@@ -60,6 +63,7 @@ export interface PullData {
     exercises: WireExercise[];
     plans: WirePlan[];
     pendingNotes: WirePendingNote[];
+    gyms?: WireGym[];
     profile: WireProfile | null;
   };
   deletes: Array<{ entity: DeleteEntity; id: string }>;

@@ -60,7 +60,7 @@ describe("auth.controller", () => {
       expect(res.statusCode).toBe(500);
       expect(res.body).toEqual({
         success: false,
-        error: "Internal server error",
+        error: "Wewnętrzny błąd serwera",
       });
     });
   });
@@ -107,7 +107,7 @@ describe("auth.controller", () => {
     });
 
     it("mapuje NotFoundError na 404", async () => {
-      vi.mocked(getUserById).mockRejectedValue(new NotFoundError("User not found"));
+      vi.mocked(getUserById).mockRejectedValue(new NotFoundError("Użytkownik nie znaleziony"));
       const res = createMockRes();
 
       await authController.getCurrentUser(makeReq({ userId: "ghost" }), res);

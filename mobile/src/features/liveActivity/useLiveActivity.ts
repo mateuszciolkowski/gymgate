@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Platform } from "react-native";
-import { useActiveWorkout } from "@/features/workouts/queries";
-import { addItem, addSet, getActiveWorkout, getAllStats, getPlan, listWorkouts } from "@/db/repositories";
+import { useActiveWorkout, useAllStats } from "@/features/workouts/queries";
+import { addItem, addSet, getActiveWorkout, getPlan, getStatsMap, listWorkouts } from "@/db/repositories";
 import type { Workout } from "@/domain/types";
 import { computePreviousSets } from "@/domain/previousSets";
 import type { Db } from "@/db/types";
@@ -51,7 +51,7 @@ function readActivity(db: Db, accent: string): ActivityProps | null {
   const w = getActiveWorkout(db);
   if (!w) return null;
   const plan = w.workoutPlanId ? getPlan(db, w.workoutPlanId) : null;
-  const stats = new Map(getAllStats(db).map((s) => [s.exerciseId, s]));
+  const stats = getStatsMap(db);
   return workoutToActivity(w, getClockOffset(db), accent, undefined, buildGuide(w, plan, computePreviousSets(listWorkouts(db), w.id), stats));
 }
 
@@ -66,7 +66,7 @@ export function useLiveActivity(): void {
   const workout = useActiveWorkout();
   const planId = workout?.workoutPlanId ?? null;
   const plan = useDbQuery(useCallback((d: Db) => (planId ? getPlan(d, planId) : null), [planId]));
-  const stats = useDbQuery(useCallback((d: Db) => new Map(getAllStats(d).map((s) => [s.exerciseId, s])), []));
+  const stats = useAllStats();
   // Previous sessions only change with this workout's exercises (same rule as the workout screen).
   const exerciseKey = workout?.items.map((i) => i.exerciseId).join(",") ?? "";
   const workoutId = workout?.id ?? null;

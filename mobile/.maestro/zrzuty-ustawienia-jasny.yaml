@@ -9,23 +9,19 @@ appId: com.gymgate.app
     optional: true
 - assertVisible: "Historia sesji"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
 - tapOn:
     id: "settings-theme"
 - tapOn:
-    id: "theme-tab-light"
-- tapOn:
     id: "theme-option-light"
-- assertVisible: ".*Aktualny: Jasny.*"
+- assertVisible: ".*Aktualny: Mięta.*"
 - takeScreenshot: ${OUT}/80-ustawienia
 - tapOn:
     id: "settings-theme"
-- assertVisible: "Wybierz motyw kolorystyczny"
+- assertVisible: "Wybierz motyw"
 - takeScreenshot: ${OUT}/81-wybor-motywu
 - tapOn:
-    id: "theme-tab-dark"
-- tapOn:
     id: "theme-option-dark"
-- assertVisible: ".*Aktualny: Ciemny.*"
+- assertVisible: ".*Aktualny: Szmaragd.*"

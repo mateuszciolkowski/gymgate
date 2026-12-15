@@ -3,6 +3,7 @@ import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { API_BASE } from "@/config/api";
 import type { Exercise } from "@/types";
+import { serverErrorText } from "@/utils/serverMessages";
 import type { DataStore } from "./useDataStore";
 
 /** Exercise actions: CRUD with offline support (temp IDs + sync queue). */
@@ -21,6 +22,7 @@ export function useExerciseActions(store: DataStore) {
     async (data: {
       name: string;
       muscleGroups: string[];
+      primaryMuscleGroups?: string[];
       description?: string;
       isGlobal?: boolean;
     }) => {
@@ -31,7 +33,10 @@ export function useExerciseActions(store: DataStore) {
           body: JSON.stringify(data),
         });
 
-        if (!response.ok) throw new Error("Błąd tworzenia ćwiczenia");
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(serverErrorText(err, "Błąd tworzenia ćwiczenia"));
+        }
 
         const result = await response.json();
         const newExercise = result.data;
@@ -48,6 +53,7 @@ export function useExerciseActions(store: DataStore) {
           id: tempExerciseId,
           name: data.name,
           muscleGroups: data.muscleGroups,
+          primaryMuscleGroups: data.primaryMuscleGroups,
           description: data.description || undefined,
           photos: [],
           creator: {
@@ -104,10 +110,13 @@ export function useExerciseActions(store: DataStore) {
           },
         );
 
-        if (!response.ok) throw new Error("Błąd aktualizacji ćwiczenia");
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(serverErrorText(err, "Błąd aktualizacji ćwiczenia"));
+        }
 
         const result = await response.json();
-        setExercises((prev) => prev.map((e) => (e.id === id ? result.data : e)));
+        applyExerciseUpdate(id, () => result.data);
         await localStore.put("exercises", result.data);
       } catch (error) {
         if (!isOfflineError(error)) throw error;
@@ -146,7 +155,11 @@ export function useExerciseActions(store: DataStore) {
             },
           );
 
-          if (!response.ok) throw new Error("Błąd usuwania ćwiczenia");
+          if (!response.ok) {
+            // e.g. 409 when other users' workouts or plans use it: the server's Polish text reaches the toast.
+            const err = await response.json().catch(() => ({}));
+            throw new Error(serverErrorText(err, "Błąd usuwania ćwiczenia"));
+          }
         } catch (error) {
           if (!isOfflineError(error)) throw error;
           await queueSyncOperation({
@@ -162,8 +175,10 @@ export function useExerciseActions(store: DataStore) {
         await removePendingOperationsReferencingTempId(id);
       }
 
-      setExercises((prev) => prev.filter((e) => e.id !== id));
+      // After sync the row on the device has the server id while a screen may still hold the temp one: drop both.
+      setExercises((prev) => prev.filter((e) => e.id !== id && e.id !== realExerciseId));
       await localStore.delete("exercises", id);
+      if (realExerciseId !== id) await localStore.delete("exercises", realExerciseId);
     },
     [
       getRealId,
@@ -175,7 +190,7 @@ export function useExerciseActions(store: DataStore) {
   );
 
   return useMemo(
-    () => ({ createExercise, updateExercise, deleteExercise }),
-    [createExercise, updateExercise, deleteExercise],
+    () => ({ createExercise, updateExercise, deleteExercise, resolveExerciseId: getRealId }),
+    [createExercise, updateExercise, deleteExercise, getRealId],
   );
 }

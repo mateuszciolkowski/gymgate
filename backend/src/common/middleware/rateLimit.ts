@@ -52,10 +52,10 @@ export const createUserRateLimiter = (limit: number, skipInTest = true) =>
 export const syncRateLimiter = createUserRateLimiter(60);
 export const syncPullRateLimiter = createUserRateLimiter(60);
 
-/** Per-user limiter for POST /api/feedback: 5 reports per hour. Mount after authMiddleware. */
+/** Per-user limiter for POST /api/feedback: 20 reports per hour (#157). Mount after authMiddleware. */
 export const feedbackRateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  limit: 5,
+  limit: 20,
   standardHeaders: "draft-7",
   legacyHeaders: false,
   skip: () => isTestEnv,

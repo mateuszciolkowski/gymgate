@@ -1,7 +1,8 @@
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import { useAction, useDb } from "@/providers";
-import { describeIssue, discardIssue, groupIssues, retryIssue, type SyncIssue } from "@/sync";
+import { useAction, useDb, useSync } from "@/providers";
+import { describeIssue, discardIssue, discardNeedsResync, groupIssues, retryIssue, type SyncIssue } from "@/sync";
 import { fonts, useTheme } from "@/theme";
+import { HIT_SLOP } from "@/ui/touch";
 
 /**
  * Rejected changes (PLAN 5.6), in the style of the PWA SyncFailureBanner: "{akcja} {obiekt}" lines, "Ponów" and "Zamknij".
@@ -12,6 +13,11 @@ export function SyncIssuesBanner({ issues, online, onHide }: { issues: SyncIssue
   const c = theme.colors;
   const { db } = useDb();
   const act = useAction();
+  const { engine } = useSync();
+  const discardAll = () => {
+    issues.forEach((i) => discardIssue(db, i.id));
+    if (issues.some(discardNeedsResync)) void engine?.resync();
+  };
 
   const groups = groupIssues(issues);
   const lines = [...new Set(groups.map((g) => (g.kind === "single" ? describeIssue(g.issues[0]!) : g.message)))];
@@ -30,7 +36,7 @@ export function SyncIssuesBanner({ issues, online, onHide }: { issues: SyncIssue
       groups.map((g) => `${g.kind === "single" ? describeIssue(g.issues[0]!) : "Usunięto na serwerze"}: ${g.message}`).join("\n\n"),
       [
         { text: "Zostaw", style: "cancel" },
-        { text: "Odrzuć zmiany", style: "destructive", onPress: () => issues.forEach((i) => discardIssue(db, i.id)) },
+        { text: "Odrzuć zmiany", style: "destructive", onPress: discardAll },
       ],
     );
 
@@ -45,10 +51,10 @@ export function SyncIssuesBanner({ issues, online, onHide }: { issues: SyncIssue
         ))}
       </Pressable>
       <View style={styles.actions}>
-        <Pressable accessibilityRole="button" testID="issues-retry" disabled={!online} onPress={retry}>
+        <Pressable hitSlop={HIT_SLOP} accessibilityRole="button" testID="issues-retry" disabled={!online} onPress={retry}>
           <Text style={[styles.action, { color: c.activeBorder, opacity: online ? 1 : 0.4 }]}>Ponów</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" testID="issues-close" onPress={onHide}>
+        <Pressable hitSlop={HIT_SLOP} accessibilityRole="button" testID="issues-close" onPress={onHide}>
           <Text style={[styles.close, { color: c.textMuted }]}>Zamknij</Text>
         </Pressable>
       </View>

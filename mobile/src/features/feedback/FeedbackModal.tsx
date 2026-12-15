@@ -4,6 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-na
 import { authErrorMessage, SERVER_TEXT } from "@/features/auth/messages";
 import { fonts, useTheme } from "@/theme";
 import { Button, Modal } from "@/ui";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
 export type FeedbackType = "BUG" | "IDEA" | "OTHER";
 
@@ -21,7 +22,13 @@ const TYPES: Array<{ value: FeedbackType; label: string }> = [
 const MAX_LENGTH = 2000;
 export const SHORT_FEEDBACK = "Opisz uwagę (co najmniej 3 znaki)";
 
-/** "Zgłoś uwagę" (PWA FeedbackModal): online only, sent as a public GitHub issue. A failed send keeps the text. */
+/**
+ * "Zgłoś uwagę" (PWA FeedbackModal): sent as a public GitHub issue. Offline, `send` keeps the report and resolves
+ * "queued": it goes out after the next sync (#144). Any other failure keeps the text in the form.
+ */
+export const QUEUED_FEEDBACK = "Brak połączenia. Zgłoszenie zostało zapisane i wyślemy je automatycznie, gdy wrócisz online.";
+/** The rate limit refused the report (#157); it is queued like an offline one (PWA LIMITED_FEEDBACK). */
+export const LIMITED_FEEDBACK = "Wysłano dużo zgłoszeń w krótkim czasie. To zgłoszenie zostało zapisane i wyślemy je automatycznie później.";
 export function FeedbackModal({
   screen,
   send,
@@ -29,7 +36,7 @@ export function FeedbackModal({
 }: {
   /** Tab the drawer was opened from. */
   screen: string;
-  send: (input: FeedbackInput) => Promise<unknown>;
+  send: (input: FeedbackInput) => Promise<"sent" | "queued" | "limited">;
   onClose: () => void;
 }) {
   const { theme } = useTheme();
@@ -38,7 +45,7 @@ export function FeedbackModal({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<"sent" | "queued" | "limited" | null>(null);
 
   const submit = async () => {
     const text = message.trim();
@@ -46,7 +53,7 @@ export function FeedbackModal({
     setBusy(true);
     setError("");
     try {
-      await send({
+      const result = await send({
         type,
         message: text,
         context: {
@@ -56,7 +63,7 @@ export function FeedbackModal({
           screen,
         },
       });
-      setDone(true);
+      setDone(result);
     } catch (e) {
       setError(authErrorMessage(e, SERVER_TEXT));
     } finally {
@@ -69,7 +76,7 @@ export function FeedbackModal({
       {done ? (
         <View style={styles.form}>
           <Text testID="feedback-done" style={[styles.text, { color: c.textSub }]}>
-            Dziękujemy! Zgłoszenie zostało wysłane.
+            {done === "queued" ? QUEUED_FEEDBACK : done === "limited" ? LIMITED_FEEDBACK : "Dziękujemy! Zgłoszenie zostało wysłane."}
           </Text>
           <Button variant="secondary" onPress={onClose} testID="feedback-close">
             Zamknij
@@ -79,7 +86,7 @@ export function FeedbackModal({
         <View>
           <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
             {TYPES.map((t) => (
-              <Pressable
+              <Pressable hitSlop={HIT_SLOP_Y}
                 key={t.value}
                 accessibilityRole="button"
                 accessibilityState={{ selected: type === t.value }}
@@ -87,7 +94,7 @@ export function FeedbackModal({
                 onPress={() => setType(t.value)}
                 style={[styles.switchBtn, type === t.value && { backgroundColor: c.a1 }]}
               >
-                <Text style={[styles.switchText, { color: type === t.value ? "#ffffff" : c.textMuted }]}>{t.label}</Text>
+                <Text style={[styles.switchText, { color: type === t.value ? c.onAccent : c.textMuted }]}>{t.label}</Text>
               </Pressable>
             ))}
           </View>
@@ -129,9 +136,9 @@ const styles = StyleSheet.create({
   form: { gap: 16 },
   text: { fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21 },
   switch: { flexDirection: "row", padding: 2, borderRadius: 8, marginBottom: 16 },
-  switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 6 },
+  switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8 },
   switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
-  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase", marginBottom: 6 },
+  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, marginBottom: 6 },
   input: { minHeight: 114, padding: 14, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21 },
   note: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 12 },
   error: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19.5, marginTop: 12 },

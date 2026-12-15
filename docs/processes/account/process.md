@@ -50,8 +50,8 @@ e-mail address, data export); Polish: [pl](diagrams/pl/overview.svg),
 in both clients, the browser (PWA) and the phone app; an account has no status of its own, only
 sessions that start and end.
 
-1. **Sign up.** You give your first name, last name, e-mail, a password (at least 6 characters)
-   and, optionally, a phone number, and accept the terms. You are signed in at once and get a
+1. **Sign up.** You give your first name, e-mail and a password (at least 6 characters)
+   and accept the terms. A last name and a phone can be added later in the profile (#171). You are signed in at once and get a
    welcome mail. An e-mail that already has an account is refused.
 2. **Sign in.** E-mail and password, in either client. Capital letters in the e-mail do not
    matter.
@@ -62,8 +62,11 @@ sessions that start and end.
    days). When the short one runs out, the app trades the long one for a new pair. Every long
    pass is used once; if an older one shows up again, the system takes it as stolen and ends
    that login on that phone.
-5. **Signing out.** In the app the server ends that login. In the browser signing out only
-   forgets the session and the local data on that device; the server is not asked.
+5. **Signing out.** In the app the server ends that login; in the browser signing out only
+   forgets the session and the local data on that device, and the server is not asked. In both
+   clients feedback reports written offline are sent first, and the ones that still cannot go
+   count with the unsent changes, so the user chooses to keep them or drop them. A cache reset in
+   the browser keeps them.
 6. **Password.** Signed in, you change it by giving the current one and a new one: every other
    device is signed out, this one stays. Forgotten, you ask for a link by e-mail (in either
    client); the link opens a page of the PWA, valid 60 minutes and only once, where you set a
@@ -71,7 +74,9 @@ sessions that start and end.
 7. **E-mail address.** You give your password and the new address; the system mails a link to
    the new address, valid 24 hours. The address changes only when the link is opened (a PWA
    page); the old address is told.
-8. **Profile.** First name, last name and phone can be changed in either client.
+8. **Profile.** First name, last name and phone can be changed in either client, and so
+   can the default gym (Ustawienia → Trening), which every new workout gets, and the weekly goal
+   with its history (ADR 022).
 9. **Your data.** In the PWA you can download everything the account holds as one file.
 10. **Deleting the account.** With your password, in either client. The account and all its
     data disappear at once and a goodbye mail is sent.
@@ -112,14 +117,15 @@ użytkownika".
 ## Rules
 
 Every answer is `{ success, data }` or `{ success: false, error }`. A body that fails its schema
-is `400` with `error` "Validation failed" and the field messages in `details`.
+is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
 
 ### Sign up and sign in
 
 - Fields: `email` (a valid address, at most 254 characters, stored lower-case), `password` (at
   least 6 characters: "Hasło musi mieć minimum 6 znaków"; at most 72 bytes, because bcrypt reads
-  no more: "Hasło jest za długie (maksymalnie 72 bajty)"), `firstName` and `lastName` (at least
-  2 characters), optional `phone` and `termsVersion` (stored with `termsAcceptedAt`). The app
+  no more: "Hasło jest za długie (maksymalnie 72 bajty)"), `firstName` (at least
+  2 characters), optional `lastName` (empty or at least 2 characters, stored as an empty text
+  when missing), `phone` and `termsVersion` (stored with `termsAcceptedAt`). The app
   may add `deviceId` and `deviceName`.
 - An e-mail that has an account, whatever its capital letters: `409` "Użytkownik z tym emailem
   już istnieje".
@@ -177,9 +183,11 @@ is `400` with `error` "Validation failed" and the field messages in `details`.
 ### Profile and data export
 
 - `PATCH /api/auth/me` with any of `firstName`, `lastName` (trimmed, at least 2 characters:
-  "Imię musi mieć minimum 2 znaki", "Nazwisko musi mieć minimum 2 znaki") and `phone` (`null` or
-  an empty text clears it) returns the user without the password hash. The app calls it online
-  only and stores the answer in its local profile.
+  "Imię musi mieć minimum 2 znaki", "Nazwisko musi mieć minimum 2 znaki"; an empty `lastName` clears it) and `phone` (`null` or
+  an empty text clears it) and `defaultGymId` (a gym the user can see, else
+  `404 Nie znaleziono siłowni`; `null` clears it) and `weeklyGoals` (`[{ week, goal }]`, weeks
+  ascending, goal 1-7, merged into the stored goals by week, ADR 026) returns the user without the password hash. The
+  app calls it online only and stores the answer in its local profile.
 - `GET /api/auth/export` returns one JSON document: `exportedAt`, the profile, own exercises,
   workouts with items and sets, own plans, favourites, stats and pending notes. No password
   hash. The PWA saves it as a file.
@@ -235,8 +243,7 @@ Found while writing this process; not decided, not in `docs/open-questions.md` y
   times may then be refused sign-in from the same address for 15 minutes. Intended?
 - Sign up answers `409` for a known e-mail while forgotten password hides whether an account
   exists. Is the enumeration through sign up accepted?
-- Sign up does not trim `firstName` and `lastName` (two spaces pass), while the profile edit
-  does.
+- Sign up does not trim `firstName` (two spaces pass), while the profile edit does.
 - PWA sign-out and app sign-out leave the already issued JWT valid (90 days for the PWA, up to
   1 hour for the app).
 
@@ -259,8 +266,8 @@ eksport danych); po angielsku: [en](diagrams/en/overview.svg),
 w obu klientach, w przeglądarce (PWA) i w aplikacji na telefonie; konto nie ma własnego statusu,
 tylko sesje, które się zaczynają i kończą.
 
-1. **Rejestracja.** Podajesz imię, nazwisko, e-mail, hasło (co najmniej 6 znaków) i opcjonalnie
-   telefon oraz akceptujesz regulamin. Od razu jesteś zalogowany i dostajesz mail powitalny.
+1. **Rejestracja.** Podajesz imię, e-mail i hasło (co najmniej 6 znaków) oraz akceptujesz
+   regulamin. Nazwisko i telefon można dodać później w profilu (#171). Od razu jesteś zalogowany i dostajesz mail powitalny.
    E-mail, który ma już konto, zostaje odrzucony.
 2. **Logowanie.** E-mail i hasło, w dowolnym kliencie. Wielkie litery w e-mailu nie mają
    znaczenia.
@@ -271,8 +278,11 @@ tylko sesje, które się zaczynają i kończą.
    dni). Gdy krótka wygaśnie, aplikacja wymienia długą na nową parę. Każda długa przepustka
    działa raz; jeśli starsza pojawi się ponownie, system uznaje ją za skradzioną i kończy to
    logowanie na tym telefonie.
-5. **Wylogowanie.** W aplikacji serwer kończy to logowanie. W przeglądarce wylogowanie tylko
-   zapomina sesję i lokalne dane na tym urządzeniu; serwer nie jest pytany.
+5. **Wylogowanie.** W aplikacji serwer kończy to logowanie; w przeglądarce wylogowanie tylko
+   zapomina sesję i lokalne dane na tym urządzeniu, a serwer nie jest pytany. W obu klientach
+   zgłoszenia napisane bez internetu idą najpierw, a te, których nadal nie da się wysłać, liczą
+   się z niewysłanymi zmianami, więc użytkownik wybiera, czy je zostawić, czy porzucić. Reset
+   pamięci podręcznej w przeglądarce je zachowuje.
 6. **Hasło.** Zalogowany zmieniasz je, podając obecne i nowe: każde inne urządzenie zostaje
    wylogowane, to zostaje. Zapomniane: prosisz o link mailem (w dowolnym kliencie); link otwiera
    stronę PWA, ważny 60 minut i tylko raz, na której ustawiasz nowe hasło; wtedy każda sesja
@@ -280,7 +290,9 @@ tylko sesje, które się zaczynają i kończą.
 7. **Adres e-mail.** Podajesz hasło i nowy adres; system wysyła link na nowy adres, ważny 24
    godziny. Adres zmienia się dopiero po otwarciu linku (strona PWA); stary adres dostaje
    powiadomienie.
-8. **Profil.** Imię, nazwisko i telefon zmienisz w dowolnym kliencie.
+8. **Profil.** Imię, nazwisko i telefon zmienisz w dowolnym kliencie, tak samo
+   siłownię domyślną (Ustawienia → Trening), którą dostaje każdy nowy trening, i cel tygodniowy
+   z historią (ADR 022).
 9. **Twoje dane.** W PWA pobierzesz wszystko, co ma konto, jako jeden plik.
 10. **Usunięcie konta.** Z hasłem, w dowolnym kliencie. Konto i wszystkie jego dane znikają od
     razu, a na adres idzie mail pożegnalny.
@@ -320,14 +332,15 @@ tego użytkownika”.
 ## Reguły
 
 Każda odpowiedź to `{ success, data }` albo `{ success: false, error }`. Treść niezgodna ze
-schematem daje `400` z `error` „Validation failed” i komunikatami pól w `details`.
+schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `details`.
 
 ### Rejestracja i logowanie
 
 - Pola: `email` (poprawny adres, najwyżej 254 znaki, zapisywany małymi literami), `password`
   (co najmniej 6 znaków: „Hasło musi mieć minimum 6 znaków”; najwyżej 72 bajty, bo bcrypt więcej
-  nie czyta: „Hasło jest za długie (maksymalnie 72 bajty)”), `firstName` i `lastName` (co
-  najmniej 2 znaki), opcjonalne `phone` i `termsVersion` (zapisywane z `termsAcceptedAt`).
+  nie czyta: „Hasło jest za długie (maksymalnie 72 bajty)”), `firstName` (co
+  najmniej 2 znaki), opcjonalne `lastName` (puste albo co najmniej 2 znaki, bez niego zapisany
+  jest pusty tekst), `phone` i `termsVersion` (zapisywane z `termsAcceptedAt`).
   Aplikacja może dodać `deviceId` i `deviceName`.
 - E-mail, który ma konto, niezależnie od wielkości liter: `409` „Użytkownik z tym emailem już
   istnieje”.
@@ -384,9 +397,11 @@ schematem daje `400` z `error` „Validation failed” i komunikatami pól w `de
 ### Profil i eksport danych
 
 - `PATCH /api/auth/me` z dowolnym z pól `firstName`, `lastName` (przycięte, co najmniej 2 znaki:
-  „Imię musi mieć minimum 2 znaki”, „Nazwisko musi mieć minimum 2 znaki”) i `phone` (`null`
-  albo pusty tekst go czyści) zwraca użytkownika bez skrótu hasła. Aplikacja woła go tylko
-  online i zapisuje odpowiedź w swoim lokalnym profilu.
+  „Imię musi mieć minimum 2 znaki”, „Nazwisko musi mieć minimum 2 znaki”; puste `lastName` je czyści) i `phone` (`null`
+  albo pusty tekst go czyści) i `defaultGymId` (siłownia widoczna dla użytkownika, inaczej
+  `404 Nie znaleziono siłowni`; `null` ją czyści) i `weeklyGoals` (`[{ week, goal }]`, tygodnie
+  rosnąco, cel 1–7, scalane z zapisanymi celami po tygodniach, ADR 026) zwraca użytkownika bez skrótu hasła.
+  Aplikacja woła go tylko online i zapisuje odpowiedź w swoim lokalnym profilu.
 - `GET /api/auth/export` zwraca jeden dokument JSON: `exportedAt`, profil, własne ćwiczenia,
   treningi z pozycjami i seriami, własne plany, ulubione, statystyki i oczekujące notatki. Bez
   skrótu hasła. PWA zapisuje go jako plik.
@@ -444,8 +459,7 @@ Znalezione przy opisie tego procesu; nierozstrzygnięte, jeszcze nie w `docs/ope
   Zamierzone?
 - Rejestracja odpowiada `409` dla znanego e-maila, a zapomniane hasło ukrywa, czy konto istnieje.
   Czy wyliczanie kont przez rejestrację jest akceptowane?
-- Rejestracja nie przycina `firstName` i `lastName` (dwie spacje przechodzą), a edycja profilu
-  tak.
+- Rejestracja nie przycina `firstName` (dwie spacje przechodzą), a edycja profilu tak.
 - Wylogowanie w PWA i w aplikacji zostawia ważny wydany JWT (90 dni dla PWA, do 1 godziny dla
   aplikacji).
 

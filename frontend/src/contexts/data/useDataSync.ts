@@ -5,6 +5,7 @@ import type { Workout, ExerciseStats, StatsOverview, WorkoutPlan } from "@/types
 import type { Exercise } from "@/types";
 import type { DataStore } from "./useDataStore";
 import { CacheResetRefusedError } from "./types";
+import { keepingQueuedFeedback } from "@/features/feedback/feedbackApi";
 
 const OWNER_USER_ID_KEY = "ownerUserId";
 
@@ -28,6 +29,7 @@ export function useDataSync(store: DataStore) {
     setIsOnline,
     setLastSync,
     setFailedSyncOperations,
+    refreshPendingSyncCount,
     invalidateProgressionCache,
     purgeLocalWorkout,
     fetchAllFromServer,
@@ -174,7 +176,9 @@ export function useDataSync(store: DataStore) {
     if (!user) return;
 
     // Listen for sync completion
+    void refreshPendingSyncCount();
     const unsubscribe = syncManager.onSync(async () => {
+      void refreshPendingSyncCount();
       if (!initialLoadDone.current) return;
 
       try {
@@ -255,6 +259,7 @@ export function useDataSync(store: DataStore) {
     initialLoadDone,
     invalidateProgressionCache,
     purgeLocalWorkout,
+    refreshPendingSyncCount,
     setActiveWorkoutId,
     setExercises,
     setFailedSyncOperations,
@@ -294,7 +299,7 @@ export function useDataSync(store: DataStore) {
       );
     }
 
-    await localStore.clearAll();
+    await keepingQueuedFeedback(() => localStore.clearAll());
     if (user) {
       await localStore.setMetadata(OWNER_USER_ID_KEY, user.id);
     }

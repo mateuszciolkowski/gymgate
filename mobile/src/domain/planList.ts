@@ -14,7 +14,7 @@ export function planTabs(plans: WorkoutPlan[], userId: string): Record<PlanListT
   };
 }
 
-/** Search (fuzzy, by name) then sort, like the PWA. */
+/** Search (fuzzy, by full or short name) then sort, like the PWA. */
 export function visiblePlans(list: WorkoutPlan[], search: string, sort: PlanSort): WorkoutPlan[] {
   const time = (p: WorkoutPlan) => new Date(p.createdAt).getTime();
   const cmp = {
@@ -23,7 +23,7 @@ export function visiblePlans(list: WorkoutPlan[], search: string, sort: PlanSort
     newest: (a: WorkoutPlan, b: WorkoutPlan) => time(b) - time(a),
     oldest: (a: WorkoutPlan, b: WorkoutPlan) => time(a) - time(b),
   }[sort];
-  return list.filter((p) => fuzzyMatch(p.name, search)).sort(cmp);
+  return list.filter((p) => fuzzyMatch(p.name, search) || fuzzyMatch(p.shortName ?? "", search)).sort(cmp);
 }
 
 /** Up to three distinct muscle groups of the plan's exercises, in plan order. */

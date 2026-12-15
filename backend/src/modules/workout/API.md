@@ -15,6 +15,7 @@ Base URL: `/api/workouts`
   "workoutDate": "2025-12-30T10:00:00Z", // optional, default: now
   "workoutName": "Trening PUSH", // optional
   "gymName": "Gold's Gym", // optional
+  "gymId": "uuid", // optional: a visible gym is linked and its name stored in gymName (ADR 018)
   "location": "Warszawa", // optional
   "workoutNotes": "Dobra forma dzisiaj", // optional
   "workoutPlanId": "uuid", // optional, UUID widocznego planu (mine/builtin/community public)
@@ -34,6 +35,7 @@ Base URL: `/api/workouts`
     "status": "DRAFT",
     "workoutName": "Trening PUSH",
     "gymName": "Gold's Gym",
+    "gymId": "uuid",
     "location": "Warszawa",
     "workoutNotes": "Dobra forma dzisiaj",
     "items": [],
@@ -45,7 +47,7 @@ Base URL: `/api/workouts`
 
 `lastNote` can be `null` when the latest completed workout item for this exercise had no note.
 
-**`workoutPlanId` validation:** the server checks whether the plan is visible to the caller (owner, built-in, or another user's `isPublic=true`). If not visible → `404` (`Plan not found`). This prevents attaching a workout to another user's private plan.
+**`workoutPlanId` validation:** the server checks whether the plan is visible to the caller (owner, built-in, or another user's `isPublic=true`). If not visible → `404` (`Nie znaleziono planu`). This prevents attaching a workout to another user's private plan.
 
 ### 2. Get User Workouts
 

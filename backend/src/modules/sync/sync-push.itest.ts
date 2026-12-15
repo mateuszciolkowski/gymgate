@@ -216,6 +216,21 @@ describe("POST /api/sync/push", () => {
       expect((await get(user, "/api/exercises")).body.data.find((e: { id: string }) => e.id === id)).toBeUndefined();
     });
 
+    it("partie wiodące (ADR 017): domyślnie pierwsza, kilka wybranych, po zmianie listy zostają te, które na niej są", async () => {
+      const a = uuid();
+      const b = uuid();
+      await pushOk(user, [
+        op("exercise.create", { id: a, name: "Stary klient", muscleGroups: ["CHEST", "TRICEPS"] }),
+        op("exercise.create", { id: b, name: "Martwy", muscleGroups: ["BACK", "GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["BACK", "GLUTES"] }),
+      ]);
+      const find = async (id: string) => (await get(user, "/api/exercises")).body.data.find((e: { id: string }) => e.id === id);
+      expect((await find(a)).primaryMuscleGroups).toEqual(["CHEST"]);
+      expect((await find(b)).primaryMuscleGroups).toEqual(["BACK", "GLUTES"]);
+
+      await pushOk(user, [op("exercise.update", { id: b, muscleGroups: ["GLUTES", "HAMSTRINGS"] }, iso(1000))]);
+      expect((await find(b)).primaryMuscleGroups).toEqual(["GLUTES"]);
+    });
+
     it("usunięcie ćwiczenia kasuje kaskadowo historię treningów (jak stary endpoint)", async () => {
       const exId = uuid();
       const { id: workoutId, create } = workoutOps();
@@ -318,8 +333,8 @@ describe("POST /api/sync/push", () => {
         ["rejected", "not_found"],
         ["rejected", "bad_request"],
       ]);
-      expect(r[0]!.error).toBe("Plan with this name already exists");
-      expect(r[1]!.error).toContain("Cannot make plan public: contains private exercises (Moje)");
+      expect(r[0]!.error).toBe("Plan o tej nazwie już istnieje");
+      expect(r[1]!.error).toContain("Nie można udostępnić planu: zawiera prywatne ćwiczenia (Moje)");
       expect(await prisma.workoutPlan.count()).toBe(1);
     });
 
@@ -532,7 +547,7 @@ describe("POST /api/sync/push", () => {
         ["rejected", "unknown_type"],
         ["rejected", "validation"],
       ]);
-      expect(r[3]!.error).toContain("Name must be at least 3 characters");
+      expect(r[3]!.error).toContain("Nazwa musi mieć co najmniej 3 znaki");
     });
 
     it("nie znaleziono: seria, pozycja, trening, ćwiczenie", async () => {
@@ -548,7 +563,7 @@ describe("POST /api/sync/push", () => {
         "Nie znaleziono serii",
         "Pozycja treningowa nie znaleziona",
         "Trening nie znaleziony",
-        "Exercise not found",
+        "Nie znaleziono ćwiczenia",
         "Pozycja treningowa nie znaleziona",
       ]);
     });
@@ -593,7 +608,7 @@ describe("POST /api/sync/push", () => {
       const w = workoutOps();
       w.create.workoutPlanId = privatePlan;
       const r = await pushOk(user, [w.create]);
-      expect(r[0]).toMatchObject({ status: "rejected", code: "not_found", error: "Plan not found" });
+      expect(r[0]).toMatchObject({ status: "rejected", code: "not_found", error: "Nie znaleziono planu" });
       expect(await prisma.workout.count()).toBe(0);
     });
 

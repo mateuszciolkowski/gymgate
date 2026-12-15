@@ -4,6 +4,9 @@ import { renderThemed } from "@/ui/testUtils";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
+// Swiping a set is covered in swipeDeleteSets.test.tsx; here the rows are plain views.
+jest.mock("react-native-gesture-handler", () => ({ GestureDetector: ({ children }: { children: unknown }) => children, usePanGesture: () => ({}) }));
+
 const item: WorkoutItem = {
   id: "i1",
   workoutId: "w1",
@@ -45,8 +48,25 @@ describe("WorkoutItemCard", () => {
     await renderThemed(<WorkoutItemCard {...props({ autoDraft: false })} />);
     expect(screen.queryByTestId("draft-weight")).toBeNull();
     expect(screen.getByText("Brak zapisanych serii.")).toBeOnTheScreen();
+  });
+  it("'+ Dodaj serię' saves the previous session's set, then the last one, in one tap (#167)", async () => {
+    const p = props({ autoDraft: false });
+    const { unmount } = await renderThemed(<WorkoutItemCard {...p} />);
     await fireEvent.press(screen.getByText("+ Dodaj serię"));
-    expect(screen.getByTestId("draft-weight").props.value).toBe("60");
+    expect(p.onAddSet).toHaveBeenLastCalledWith("i1", { weight: 60, repetitions: 8 });
+    expect(screen.queryByTestId("draft-weight")).toBeNull();
+    await unmount();
+    const sets = [{ id: "s1", itemId: "i1", setNumber: 1, weight: "62.5", repetitions: 7, createdAt: "", updatedAt: "" }];
+    await renderThemed(<WorkoutItemCard {...p} item={{ ...item, sets }} />);
+    await fireEvent.press(screen.getByText("+ Dodaj serię"));
+    expect(p.onAddSet).toHaveBeenLastCalledWith("i1", { weight: 62.5, repetitions: 7 });
+  });
+  it("'+ Dodaj serię' opens the editor when no values are known (#167)", async () => {
+    const p = props({ autoDraft: false, previousSets: [] });
+    await renderThemed(<WorkoutItemCard {...p} />);
+    await fireEvent.press(screen.getByText("+ Dodaj serię"));
+    expect(p.onAddSet).not.toHaveBeenCalled();
+    expect(screen.getByTestId("draft-weight").props.value).toBe("0");
   });
   it("rejects invalid values with the PWA text", async () => {
     const p = props();
@@ -84,7 +104,7 @@ describe("WorkoutItemCard", () => {
     await renderThemed(<WorkoutItemCard {...p} />);
     await fireEvent.press(screen.getByText("Notatki"));
     await fireEvent.changeText(screen.getByTestId("item-notes-input-1"), "zmiana");
-    await fireEvent.press(screen.getByText("Anuluj", { exact: true }));
+    await fireEvent.press(screen.getByTestId("item-notes-cancel-1"));
     expect(p.onUpdateNotes).not.toHaveBeenCalled();
     expect(screen.getByText("stara")).toBeOnTheScreen();
   });
@@ -99,26 +119,72 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   afterEach(() => setProgressionStore(null));
   const twelves = [{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }];
 
-  it("offers 'Jak ostatnio' and 'Sugerowane'; picking the suggestion fills the draft", async () => {
-    await renderThemed(<WorkoutItemCard {...props({ previousSets: twelves })} />);
+  const after = (...sessions: (typeof twelves)[]) => ({ previousSets: sessions[0], history: { sessions, weeklySets: 12, daysSinceLast: 7 } });
+
+  const enable = (extra = {}) => {
+    const data = new Map([["progression", JSON.stringify({ enabled: true, ...extra })]]);
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+  };
+
+  it("is off by default: only 'Jak ostatnio', no 'Sugerowane' (#138)", async () => {
+    await renderThemed(<WorkoutItemCard {...props(after(twelves, twelves))} />);
+    expect(screen.getByTestId("suggestion-last")).toHaveTextContent(/60 kg × 12/);
+    expect(screen.queryByTestId("suggestion-suggested")).toBeNull();
+    expect(screen.queryByTestId("item-advice-1")).toBeNull();
+  });
+
+  it("switched on, stays silent when the level should be kept (ADR 020)", async () => {
+    enable();
+    await renderThemed(<WorkoutItemCard {...props(after(twelves))} />);
+    expect(screen.queryByTestId("item-advice-1")).toBeNull();
+    expect(screen.queryByTestId("suggestion-suggested")).toBeNull();
+    expect(screen.queryByTestId("suggestion-last")).toBeNull();
+  });
+
+  it("offers 'Jak ostatnio' and 'Sugerowane' once switched on; picking the suggestion fills the draft", async () => {
+    enable();
+    await renderThemed(<WorkoutItemCard {...props(after(twelves, twelves))} />);
+    expect(screen.getByTestId("item-advice-1")).toHaveTextContent(/Dołóż ciężar.*Zrób 2 × 62,5 kg × 8 powt\./);
     expect(screen.getByTestId("suggestion-last")).toHaveTextContent(/60 kg × 12/);
     expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/62,5 kg × 8/);
     await fireEvent.press(screen.getByTestId("suggestion-suggested"));
-    expect(screen.getByTestId("draft-weight").props.value).toBe("62.5");
+    expect(screen.getByTestId("draft-weight").props.value).toBe("62,5");
     expect(screen.getByTestId("draft-reps").props.value).toBe("8");
     await fireEvent.press(screen.getByTestId("suggestion-last"));
     expect(screen.getByTestId("draft-weight").props.value).toBe("60");
   });
 
+  it("without an open editor a chip saves the set in one tap (#167)", async () => {
+    enable();
+    const p = props({ ...after(twelves, twelves), autoDraft: false });
+    await renderThemed(<WorkoutItemCard {...p} />);
+    await fireEvent.press(screen.getByTestId("suggestion-suggested"));
+    expect(p.onAddSet).toHaveBeenCalledWith("i1", { weight: 62.5, repetitions: 8 });
+    expect(screen.queryByTestId("draft-weight")).toBeNull();
+  });
+
   it("follows the rep range stored on the device", async () => {
-    const data = new Map([["progression", JSON.stringify({ repMin: 10, repMax: 15, countedSets: "heaviest" })]]);
-    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
-    await renderThemed(<WorkoutItemCard {...props({ previousSets: [{ setNumber: 1, weight: "60", repetitions: 12 }] })} />);
+    enable({ repMin: 10, repMax: 15, countedSets: "heaviest" });
+    await renderThemed(<WorkoutItemCard {...props(after(twelves.slice(0, 1), twelves.slice(0, 1)))} />);
     expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/60 kg × 13/);
   });
 
   it("shows no chips without a previous session", async () => {
     await renderThemed(<WorkoutItemCard {...props({ previousSets: [] })} />);
     expect(screen.queryByTestId("suggestion-suggested")).toBeNull();
+  });
+
+  it("shows a saved set's weight with the decimal comma (#193)", async () => {
+    const withSet = { ...item, sets: [{ id: "s1", itemId: "i1", setNumber: 1, weight: "62.5", repetitions: 8, createdAt: "", updatedAt: "" }] };
+    await renderThemed(<WorkoutItemCard {...props({ item: withSet, autoDraft: false })} />);
+    expect(screen.getByText("62,5")).toBeOnTheScreen();
+  });
+  it("shows a labeled 'Pokaż zdjęcie' button that opens the photo without toggling the card", async () => {
+    const photos = [{ id: "p1", photoStage: "START", photoUrl: "/photos/p1.jpg" }];
+    const p = props({ isExpanded: false, item: { ...item, exercise: { ...item.exercise, photos } } as WorkoutItem });
+    await renderThemed(<WorkoutItemCard {...p} />);
+    await fireEvent.press(screen.getByText("Pokaż zdjęcie"));
+    expect(p.onToggle).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Pozycja startowa")).toBeOnTheScreen();
   });
 });

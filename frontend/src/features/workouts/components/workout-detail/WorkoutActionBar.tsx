@@ -1,0 +1,96 @@
+import { useEffect, useState } from "react";
+
+interface WorkoutActionBarProps {
+  isCompleted: boolean;
+  isEditMode: boolean;
+  onAddExercise: () => void;
+  onComplete: () => void;
+}
+
+const isField = (el: EventTarget | null) => el instanceof HTMLElement && el.matches("input, textarea, select");
+
+/** True while a text field has focus, i.e. while the on-screen keyboard is likely open. */
+function useFieldFocused() {
+  const [focused, setFocused] = useState(() => isField(document.activeElement));
+  useEffect(() => {
+    const onIn = (e: FocusEvent) => setFocused(isField(e.target));
+    const onOut = (e: FocusEvent) => setFocused(isField(e.relatedTarget));
+    document.addEventListener("focusin", onIn);
+    document.addEventListener("focusout", onOut);
+    return () => {
+      document.removeEventListener("focusin", onIn);
+      document.removeEventListener("focusout", onOut);
+    };
+  }, []);
+  return focused;
+}
+
+const plusIcon = (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <line x1="12" y1="5" x2="12" y2="20" />
+    <line x1="4" y1="12" x2="20" y2="12" />
+  </svg>
+);
+
+const secondary = { background: "var(--gg-surface)", border: "1px solid var(--gg-border-med)", color: "var(--gg-text)" };
+
+/**
+ * Active workout: a bar stuck to the bottom of the screen with "Dodaj ćwiczenie" / "Zakończ trening", in place of the tab
+ * bar and hidden while the keyboard is open (#206). Edit mode of a completed workout: "Dodaj ćwiczenie" under the list.
+ */
+export function WorkoutActionBar({ isCompleted, isEditMode, onAddExercise, onComplete }: WorkoutActionBarProps) {
+  const fieldFocused = useFieldFocused();
+
+  if (isCompleted) {
+    if (!isEditMode) return null;
+    return (
+      <button
+        onClick={() => onAddExercise()}
+        className="w-full mt-3 py-3 px-3 rounded-xl font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+        style={secondary}
+      >
+        {plusIcon}
+        <span>Dodaj ćwiczenie</span>
+      </button>
+    );
+  }
+
+  if (fieldFocused) return null;
+  // Positioned against the app frame like the tab bar (MainLayout), so it stays at the bottom whatever the list length.
+  return (
+    <div
+      className="absolute bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none"
+      style={{ padding: "0.5rem 1rem max(1rem, env(safe-area-inset-bottom, 1rem))" }}
+    >
+      <div
+        data-testid="workout-action-bar"
+        className="grid grid-cols-2 gap-2 w-full max-w-md rounded-full p-1.5 pointer-events-auto"
+        style={{
+          background: "var(--gg-nav-bg)",
+          border: "1px solid var(--gg-border-med)",
+          boxShadow: "var(--gg-shadow-elevated)",
+          backdropFilter: "blur(20px)",
+        }}
+      >
+        <button
+          onClick={() => onAddExercise()}
+          className="min-h-12 px-3 rounded-full font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+          style={secondary}
+        >
+          {plusIcon}
+          <span>Dodaj ćwiczenie</span>
+        </button>
+        <button
+          onClick={onComplete}
+          className="min-h-12 px-3 rounded-full font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98] text-[var(--gg-on-accent)]"
+          style={{ background: "var(--gg-btn-bg)" }}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M5 12l5 5 9-9" />
+          </svg>
+          <span>Zakończ trening</span>
+        </button>
+      </div>
+    </div>
+  );
+}

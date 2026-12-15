@@ -6,15 +6,18 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createPlan, getPlan, getProfile, updatePlan } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { groupLabel } from "@/domain/exerciseFilter";
+import { PLAN_FULL, planMuscleLoad } from "@/domain/muscleLoad";
+import { loadBodyGender } from "@/features/settings/progressionStore";
 import { MAX_PLAN_EXERCISES, draftFromPlan, planDraftError } from "@/domain/planDraft";
 import { ValidationError } from "@/domain/validation";
 import { useExercises } from "@/features/workouts/queries";
 import { useAction, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, FormField, Icon, Switch, TextField, useBarClearance } from "@/ui";
+import { Button, FormField, Icon, IconButton, MuscleMapToggle, Switch, TextField, useBarClearance } from "@/ui";
 import { clearDraft, ensureDraft, updateDraft, usePlanDraft } from "./draftStore";
 import { PlanHistoryModal } from "./PlanHistoryModal";
 import { ReorderList, ROW_HEIGHT, moveItem } from "./ReorderList";
+import { HIT_SLOP } from "@/ui/touch";
 
 /** PWA PlanFormScreen: create (no `editId`) or edit a plan. The unsaved form lives in `draftStore`. */
 export function PlanFormScreen({ editId }: { editId?: string }) {
@@ -91,16 +94,9 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Pressable
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Wróć"
-            testID="plan-form-back"
-            onPress={back}
-            style={[styles.back, { backgroundColor: c.surface2, borderColor: c.border }]}
-          >
+          <IconButton label="Wróć" size={38} testID="plan-form-back" onPress={back}>
             <Icon name="chevronLeft" size={18} strokeWidth={2} color={c.text} />
-          </Pressable>
+          </IconButton>
           <View style={styles.flex}>
             <Text style={[styles.overline, { color: c.textMuted }]}>
               {editing ? "Edycja" : "Nowy plan"}
@@ -110,17 +106,13 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
             </Text>
           </View>
           {editing ? (
-            <Pressable
-              accessibilityRole="button"
-              testID="plan-history-open"
-              onPress={() => setHistory(true)}
-            >
-              <Text style={[styles.link, { color: c.a1 }]}>Historia</Text>
-            </Pressable>
+            <Button variant="ghost" testID="plan-history-open" onPress={() => setHistory(true)}>
+              Historia
+            </Button>
           ) : null}
-          <Pressable accessibilityRole="button" testID="plan-form-cancel" onPress={back}>
-            <Text style={[styles.link, { color: c.textMuted }]}>Anuluj</Text>
-          </Pressable>
+          <Button variant="ghost" testID="plan-form-cancel" onPress={back}>
+            Anuluj
+          </Button>
         </View>
 
         {error ? (
@@ -131,27 +123,27 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           </View>
         ) : null}
 
-        <FormField label="Nazwa planu">
+        <FormField label="Nazwa planu" hint="Po niej rozpoznasz plan na liście planów">
           <TextField
             testID="plan-name"
             value={draft.name}
             onChangeText={(name) => set({ name })}
-            placeholder="np. FBW Klatka Piersiowa"
+            placeholder="np. Push – klatka, barki i triceps"
             maxLength={100}
             editable={!busy}
             style={styles.field}
           />
         </FormField>
         <FormField
-          label="Nazwa skrócona"
+          label="Skrót"
           optional
-          hint="Wpisywana automatycznie jako nazwa treningu przy wyborze planu"
+          hint="Tak nazwie się trening z tego planu. Bez skrótu: pełna nazwa"
         >
           <TextField
             testID="plan-short-name"
             value={draft.shortName}
             onChangeText={(shortName) => set({ shortName })}
-            placeholder="np. FBW Trening A"
+            placeholder="np. Push"
             maxLength={50}
             editable={!busy}
             style={styles.field}
@@ -230,7 +222,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   </Text>
                 ) : null}
               </View>
-              <Pressable
+              <Pressable hitSlop={HIT_SLOP}
                 accessibilityRole="button"
                 accessibilityLabel="Usuń ćwiczenie z planu"
                 testID={`plan-row-remove-${item.exerciseId}`}
@@ -260,6 +252,10 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           </Pressable>
         ) : null}
 
+        <View style={styles.muscles}>
+          <MuscleMapToggle load={planMuscleLoad(draft.items, exercises)} full={PLAN_FULL} hint="Ćwiczenia na partię; poboczna liczy się jako pół." gender={loadBodyGender()} />
+        </View>
+
         <Button
           testID="plan-submit"
           size="lg"
@@ -283,20 +279,10 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 24 },
   flex: { flex: 1, minWidth: 0 },
-  back: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   overline: {
     fontFamily: fonts.dmSans[700],
     fontSize: 11,
     lineHeight: 16.5,
-    letterSpacing: 1.32,
-    textTransform: "uppercase",
   },
   title: {
     fontFamily: pwaBarlow[900],
@@ -317,21 +303,20 @@ const styles = StyleSheet.create({
   errorText: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19.5 },
   field: { borderWidth: 1.5, fontSize: 14 },
   switch: { marginBottom: 16 },
+  muscles: { marginTop: 16 },
   label: {
     fontFamily: fonts.dmSans[700],
     fontSize: 12,
     lineHeight: 18,
-    letterSpacing: 0.72,
-    textTransform: "uppercase",
     marginBottom: 8,
   },
-  count: { fontFamily: fonts.dmSans[400], textTransform: "none", letterSpacing: 0 },
+  count: { fontFamily: fonts.dmSans[400], textTransform: "none" },
   row: {
     height: ROW_HEIGHT - 8,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderRadius: 14,
+    borderRadius: 999,
     borderWidth: 1,
     paddingHorizontal: 14,
   },
@@ -345,7 +330,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     paddingVertical: 13,
-    borderRadius: 14,
+    borderRadius: 12,
     borderWidth: 1.5,
     borderStyle: "dashed",
     marginTop: 0,

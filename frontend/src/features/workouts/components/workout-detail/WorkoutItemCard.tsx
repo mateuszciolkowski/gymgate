@@ -1,12 +1,14 @@
+import { SwipeToDelete } from "./SwipeToDelete";
 import { useState, useEffect, memo } from "react";
-import type { ExerciseStats, WorkoutItem } from "@/types";
+import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { MUSCLE_GROUPS } from "@/constants";
 import { SetRowEditable } from "./SetRowEditable";
-import { DraftSetRow } from "./DraftSetRow";
+import { SetEditor } from "./SetEditor";
 import { SuggestionChips, type DraftValues } from "./SuggestionChips";
-import { suggestNextSet } from "@/utils/progression";
-import { loadProgressionSettings } from "@/utils/progressionStore";
+import { adviceText, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/utils/progression";
+import { loadProgressionSettings, loadWeightStep } from "@/utils/progressionStore";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
+import { formatNumber } from "@/utils/numberFormat";
 
 interface PreviousSetData {
   setNumber: number;
@@ -24,10 +26,14 @@ interface WorkoutItemCardProps {
   lastSetsSummary?: string;
   lastExerciseNote?: string;
   previousSets?: PreviousSetData[];
-  onToggleExpand: (itemId: string) => void;
+  /** Earlier sessions for the progression assistant; only while the workout is in progress. */
+  history?: ExerciseHistory;
+  /** Receives `clientKey(item)`, which survives the temp-to-server id swap. */
+  onToggleExpand: (key: string) => void;
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
   onDeleteSet: (itemId: string, setId: string) => void;
   onAddSet: (itemId: string, data: { weight: number; repetitions: number; setNumber: number }) => void;
+  /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
   onDeleteExercise: (itemId: string) => void;
   onUpdateExerciseNotes: (itemId: string, notes: string) => Promise<void>;
 }
@@ -43,6 +49,7 @@ export const WorkoutItemCard = memo(
     lastSetsSummary,
     lastExerciseNote,
     previousSets,
+    history,
     onToggleExpand,
     onUpdateSet,
     onDeleteSet,
@@ -67,9 +74,21 @@ export const WorkoutItemCard = memo(
     };
 
     const [draftSet, setDraftSet] = useState<DraftValues | null>(item.sets.length === 0 && canEdit ? lastValues : null);
-    const suggestion = draftSet ? suggestNextSet(previousSets ?? [], nextSetNumber, loadProgressionSettings()) : null;
+    const progression = isExpanded && canEdit ? loadProgressionSettings() : null;
+    const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
+    const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
+    const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0], nextSetNumber, progression) : null;
+
+    // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
+    const addSetNow = (v: DraftValues) => onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps), setNumber: nextSetNumber });
+    const hasLastValues = item.sets.length > 0 || !!matchingPreviousForDraft || !!stats;
 
     const noteToDisplay = item.previousNote ?? lastExerciseNote;
+
+    // With the editor open a chip fills it; otherwise it saves the set, and shows only when the assistant wants more.
+    const chips = (draftSet || suggestion) && canEdit && !!previousSets?.length && (
+      <SuggestionChips last={lastValues()} suggested={suggestion} current={draftSet} showSuggested={progression?.enabled === true} onPick={draftSet ? setDraftSet : addSetNow} />
+    );
 
     useEffect(() => {
       if (!isEditingNotes) setEditNotesValue(item.notes ?? "");
@@ -90,7 +109,7 @@ export const WorkoutItemCard = memo(
       await onUpdateExerciseNotes(item.id, notes);
     };
 
-    return (
+    const card = (
       <div
         className="overflow-hidden rounded-2xl transition-all"
         style={{
@@ -103,14 +122,14 @@ export const WorkoutItemCard = memo(
         <div
           role="button"
           tabIndex={0}
-          onClick={() => onToggleExpand(item.id)}
-          onKeyDown={(e) => e.key === "Enter" && onToggleExpand(item.id)}
+          onClick={() => onToggleExpand(clientKey(item))}
+          onKeyDown={(e) => e.key === "Enter" && onToggleExpand(clientKey(item))}
           className="w-full text-left cursor-pointer transition-colors p-4 flex justify-between items-start"
         >
           <div className="flex-1 min-w-0 pr-2">
             <div className="flex items-center gap-2">
               <span
-                className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-md"
+                className="text-label num-tabular font-bold px-1.5 py-0.5 rounded-lg"
                 style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
               >
                 #{exerciseNumber}
@@ -129,7 +148,7 @@ export const WorkoutItemCard = memo(
                 return (
                   <span
                     key={group}
-                    className="text-[10px] font-semibold px-2 py-0.5 rounded-md uppercase tracking-wider"
+                    className="text-label font-semibold px-2 py-0.5 rounded-lg"
                     style={{
                       color: "var(--gg-tag-text)",
                       background: "var(--gg-tag-bg)",
@@ -139,7 +158,7 @@ export const WorkoutItemCard = memo(
                   </span>
                 );
               })}
-              <span className="text-[11px] font-medium ml-1" style={{ color: "var(--gg-text-muted)" }}>
+              <span className="text-label font-medium ml-1" style={{ color: "var(--gg-text-muted)" }}>
                 · {item.sets.length} {item.sets.length === 1 ? "seria" : "serie"}
               </span>
             </div>
@@ -147,7 +166,7 @@ export const WorkoutItemCard = memo(
             {/* Carry-over note directly in header */}
             {noteToDisplay && (
               <div
-                className="mt-2.5 flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px]"
+                className="mt-2.5 flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg text-label"
                 style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
               >
                 <span className="shrink-0 font-bold" style={{ color: "var(--gg-a2)" }}>Uwaga:</span>
@@ -156,14 +175,19 @@ export const WorkoutItemCard = memo(
                 </span>
               </div>
             )}
+
+            {item.exercise.photos && item.exercise.photos.length > 0 && (
+              <div className="mt-2.5">
+                <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} labeled />
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} />
             {canEdit && (
               <button
                 onClick={(e) => { e.stopPropagation(); onDeleteExercise(item.id); }}
-                className="w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
+                className="hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
                 style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)", minHeight: 32 }}
                 title="Usuń ćwiczenie"
               >
@@ -195,19 +219,26 @@ export const WorkoutItemCard = memo(
           <div className="px-4 pb-4 pt-1 border-t" style={{ borderColor: "var(--gg-border)" }}>
             {/* Summary lines */}
             {stats && (
-              <div className="mb-3 mt-2 px-1 text-[11px] num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+              <div className="mb-3 mt-2 px-1 text-label num-tabular" style={{ color: "var(--gg-text-muted)" }}>
                 <div className="flex flex-wrap items-baseline gap-x-1.5">
                   <span>Ostatnio:</span>
                   <strong className="font-semibold" style={{ color: "var(--gg-text-sub)" }}>
-                    {lastSetsSummary ?? `${stats.lastWeight} kg × ${stats.lastReps}`}
+                    {lastSetsSummary ?? `${formatNumber(stats.lastWeight)} kg × ${stats.lastReps}`}
                   </strong>
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-1.5 mt-0.5">
                   <span>Rekord:</span>
                   <strong className="font-semibold" style={{ color: "var(--gg-a2)" }}>
-                    {stats.maxWeight} kg × {stats.maxWeightReps}
+                    {formatNumber(stats.maxWeight)} kg × {stats.maxWeightReps}
                   </strong>
                 </div>
+              </div>
+            )}
+
+            {adviceCopy && (
+              <div className="mb-3 px-3 py-2 rounded-xl" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-a1)" }}>
+                <p className="m-0 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>{adviceCopy.title}</p>
+                <p className="m-0 mt-0.5 text-[12px]" style={{ color: "var(--gg-text-sub)" }}>{adviceCopy.text}</p>
               </div>
             )}
 
@@ -215,13 +246,14 @@ export const WorkoutItemCard = memo(
             {item.sets.length === 0 && !draftSet ? (
               <div className="text-center py-4 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
                 Brak zapisanych serii.
+                {chips && <div className="mt-3">{chips}</div>}
               </div>
             ) : (
               <div className="flex flex-col gap-2 mb-3">
                 {item.sets.map((set) => {
                   return canEdit ? (
                     <SetRowEditable
-                      key={set.id}
+                      key={clientKey(set)}
                       set={set}
                       itemId={item.id}
                       onSave={onUpdateSet}
@@ -229,15 +261,15 @@ export const WorkoutItemCard = memo(
                     />
                   ) : (
                     <div
-                      key={set.id}
+                      key={clientKey(set)}
                       className="flex items-center gap-2 rounded-xl px-3 py-2.5"
                       style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
                     >
-                      <span className="text-[12px] font-mono font-bold w-6 text-center shrink-0" style={{ color: "var(--gg-text-muted)" }}>
+                      <span className="text-[12px] num-tabular font-bold w-6 text-center shrink-0" style={{ color: "var(--gg-text-muted)" }}>
                         #{set.setNumber}
                       </span>
                       <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
-                        <span className="font-barlow font-extrabold text-[18px]">{set.weight}</span>
+                        <span className="font-barlow font-extrabold text-[18px]">{formatNumber(set.weight)}</span>
                         <span className="text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
                         <span className="text-[14px] px-0.5 font-bold opacity-40">×</span>
                         <span className="font-barlow font-extrabold text-[18px]">{set.repetitions}</span>
@@ -247,16 +279,13 @@ export const WorkoutItemCard = memo(
                   );
                 })}
 
+                {chips}
                 {draftSet && canEdit && (
-                  <SuggestionChips last={lastValues()} suggested={suggestion} current={draftSet} onPick={setDraftSet} />
-                )}
-                {draftSet && canEdit && (
-                  <DraftSetRow
+                  <SetEditor
                     key={`${draftSet.weight}|${draftSet.reps}`}
                     setNumber={nextSetNumber}
                     defaultWeight={draftSet.weight}
                     defaultReps={draftSet.reps}
-                    previousSet={matchingPreviousForDraft}
                     onConfirm={(w, r) => {
                       onAddSet(item.id, { weight: w, repetitions: r, setNumber: nextSetNumber });
                       setDraftSet(null);
@@ -273,7 +302,8 @@ export const WorkoutItemCard = memo(
                 <button
                   onClick={() => {
                     if (draftSet) return;
-                    setDraftSet(lastValues());
+                    if (hasLastValues) addSetNow(lastValues());
+                    else setDraftSet(lastValues());
                   }}
                   disabled={!!draftSet}
                   className="py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
@@ -341,7 +371,7 @@ export const WorkoutItemCard = memo(
                   </button>
                   <button
                     onClick={handleSaveExerciseNotes}
-                    className="flex-1 py-2 px-3 rounded-xl text-[12px] font-bold cursor-pointer border-none text-white transition-transform active:scale-95 shadow-sm"
+                    className="flex-1 py-2 px-3 rounded-xl text-[12px] font-bold cursor-pointer border-none text-[var(--gg-on-accent)] transition-transform active:scale-95 shadow-sm"
                     style={{ background: "var(--gg-btn-bg)" }}
                   >
                     Zapisz notatkę
@@ -362,7 +392,7 @@ export const WorkoutItemCard = memo(
                 title={canEdit ? "Kliknij, aby edytować notatkę" : undefined}
               >
                 <div className="flex-1 min-w-0">
-                  <span className="font-bold block mb-0.5 text-[11px]" style={{ color: "var(--gg-text-muted)" }}>
+                  <span className="font-bold block mb-0.5 text-label" style={{ color: "var(--gg-text-muted)" }}>
                     Notatka:
                   </span>
                   <p className="m-0 font-medium leading-relaxed" style={{ color: "var(--gg-text)" }}>
@@ -375,6 +405,8 @@ export const WorkoutItemCard = memo(
         )}
       </div>
     );
+    // A collapsed card swipes as a whole; an expanded one only lets its sets swipe (the wrapper stays, so the card keeps its state).
+    return canEdit ? <SwipeToDelete disabled={isExpanded} onDelete={() => onDeleteExercise(item.id)}>{card}</SwipeToDelete> : card;
   },
   (prevProps, nextProps) => {
     if (prevProps === nextProps) return true;
@@ -407,6 +439,7 @@ export const WorkoutItemCard = memo(
     if (prevProps.lastSetsSummary !== nextProps.lastSetsSummary) return false;
     if ((prevProps.lastExerciseNote ?? null) !== (nextProps.lastExerciseNote ?? null)) return false;
     if (prevProps.previousSets !== nextProps.previousSets) return false;
+    if (prevProps.history !== nextProps.history) return false;
     return true;
   },
 );

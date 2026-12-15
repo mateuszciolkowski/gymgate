@@ -4,7 +4,7 @@ Każda pozycja to funkcja lub stan PWA, który apka musi odtworzyć. Opis zachow
 
 Oznaczenia: `[ ]` do zrobienia, `[x]` zweryfikowane, `[~]` zrobione, niezweryfikowane na urządzeniu, `[o]` świadome odstępstwo (wpis w `DECYZJE.md`).
 
-Stan: 166 z 253 pozycji zweryfikowanych.
+Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## A. Start, logowanie, rejestracja, sesja (7)
 
@@ -39,8 +39,8 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 
 - [x] B1 Ekran startowy: Treningi — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [~] B2 Dolny pasek: trzy zakładki z ikonami, stan aktywny (tło, kolor, grubość kreski) — widoczne w Maestro i na zrzutach, bez dokładnego porównania
-- [x] B3 Dolny pasek: przycisk szuflady — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
-- [x] B4 Dolny pasek: „Nowy trening” bez aktywnego treningu — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
+- [x] B3 Przycisk szuflady ☰ w górnym pasku (obok znacznika synchronizacji) na ekranach głównych, nie na dolnym pasku (#141) — `StatusFrame.test.tsx` (apka), `SyncStatusChip.test.tsx` (PWA), Maestro `top-menu`
+- [x] B4 Dolny pasek: „Trenuj” (dawniej „Nowy trening”, układ: AQ1) bez aktywnego treningu — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] B5 Dolny pasek: pastylka z licznikiem przy aktywnym treningu, prowadzi do treningu — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [ ] B6 Dolny pasek: żadna zakładka nie jest aktywna na ekranie treningu
 - [~] B7 Dolny pasek: pływający, rozmyte tło, margines bezpieczny od dołu — widoczne w Maestro i na zrzutach, bez dokładnego porównania
@@ -187,7 +187,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [x] I22 Nowe ćwiczenie: działa offline i jest od razu używalne w treningu i planie — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [x] I23 Edycja ćwiczenia: pola wypełnione, walidacja, „Zapisz zmiany” — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [~] I24 Zdjęcie ćwiczenia: modal z tytułem, etykiety etapów przy wielu zdjęciach — brak zdjęć w danych testowych
-- [~] I25 Zdjęcia dostępne offline po pierwszym pobraniu — pamięć dyskowa expo-image, niesprawdzone
+- [~] I25 Zdjęcia dostępne offline po pierwszym pobraniu — pamięć dyskowa expo-image, niesprawdzone; od #143 zdjęcia ulubionych planów i aktywnego treningu są pobierane z wyprzedzeniem w obu klientach (apka: po synchronizacji, PWA: Cache Storage + service worker) — testy jednostkowe i fixture `photoCache.json`, offline na urządzeniu niesprawdzone
 - [~] I26 Admin: przełącznik „Globalne ćwiczenie” ze znaczkiem — test komponentu; brak konta admina na symulatorze
 - [x] I27 Admin: edycja i usuwanie cudzych i globalnych ćwiczeń — test jednostkowy/komponentu
 
@@ -202,6 +202,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [x] J7 Karta: rozwijana lista ćwiczeń — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J8 „Edytuj” i „Usuń” tylko dla uprawnionych — test jednostkowy/komponentu
 - [x] J9 „Duplikuj do moich” dla cudzych i wbudowanych; „Kopiowanie…”; nazwa „(kopia)”, „(kopia 2)” — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
+- [x] J9a Wiersz akcji karty planu: etykieta „Duplikuj” (a11y „Duplikuj do moich”), jedna linia, wyśrodkowana, przyciski 38 pt (#149) — test komponentu w obu klientach
 - [x] J10 Gwiazdka ulubionych; ulubione pojawiają się w wyborze planu treningu — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J11 Usunięcie z potwierdzeniem; treningi tracą powiązanie z planem — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J12 Formularz: nagłówek nowy / edycja, „Anuluj” — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
@@ -224,7 +225,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 
 ## K. Statystyki (6)
 
-- [x] K1 Nagłówek i trzy kafle (miesiąc, rok, serie) — test komponentu + Maestro na symulatorze iOS (Etap 10, wg raportu agenta)
+- [x] K1 Nagłówek i kafle (miesiąc, rok, serie; od #153 także „Seria” tygodni, siatka 2×2) — test komponentu + Maestro na symulatorze iOS (Etap 10, wg raportu agenta)
 - [x] K2 Przełącznik „Rekordy” / „Aktualne” z tytułami — test komponentu + Maestro na symulatorze iOS (Etap 10, wg raportu agenta)
 - [x] K3 Lista rekordów: sortowanie malejąco, format liczby z przecinkiem — test komponentu + zrzut vs wzorzec (wg raportu agenta; zrzut 52 obejrzany przez orkiestratora)
 - [~] K4 Lista aktualnych: pierwsza seria najnowszego treningu, „—” i przygaszenie bez danych — reguła pierwszej serii w teście jednostkowym; „—” i przygaszenie bez testu
@@ -237,6 +238,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [x] K10 Stan „Brak historii dla tego ćwiczenia.” — test jednostkowy/komponentu
 - [~] K11 Statystyki liczone lokalnie dają wynik identyczny z serwerem (test porównujący na danych z seeda) — test:parity nieuruchomiony w tym etapie; nowe funkcje to porty logiki PWA bez odpowiednika na serwerze
 - [~] K12 Statystyki aktualizują się offline po zakończeniu treningu — odczyt przez żywe zapytanie; bez testu offline
+- [x] K15 Kafel „SERIA” (#153): kolejne tygodnie z treningiem (ISO pon.–niedz., czas lokalny, tylko zakończone), odmiana „tydzień/tygodnie/tygodni”, podpowiedź czy ten tydzień zaliczony; dane z lokalnej bazy — fixture `weeklyStreak.json` w obu runnerach + testy komponentu w obu klientach; od #222 tydzień liczy się przy celu tygodniowym 1–7 (Ustawienia → „Cel tygodniowy”, na urządzeniu, ADR 013), podpowiedź „N z G w tym tygodniu”
 - [x] K13 Kolejność przy tym samym dniu rozstrzygana jak na serwerze (`createdAt`) — test jednostkowy/komponentu
 
 ## L. Ustawienia (8.3)
@@ -253,7 +255,7 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 - [~] L10 Zmiana hasła: obecne i nowe hasło, sesja apki zostaje, pozostałe urządzenia wylogowane; błędne hasło (403) pokazuje błąd i nie wylogowuje (D-83) — test sesji i komponentu
 - [~] L11 Zmiana adresu e-mail: hasło i nowy adres, potem informacja o linku na nowym adresie; nowy adres w apce po synchronizacji — test sesji i komponentu
 - [~] L12 Profil, hasło i e-mail tylko online: offline wiersze wyłączone z komunikatem (D-82) — test komponentu
-- [~] L13 „Regulamin” i „Polityka prywatności” otwierane w przeglądarce systemowej (`WEB_URL`) — test komponentu
+- [~] L13 „Regulamin” i „Polityka prywatności” otwierane w przeglądarce systemowej (`WEB_URL`) — test komponentu; adresy to statyczne pliki `.html` bez query (test `legalUrls`), PWA: service worker i Vercel zawsze serwują je jako pliki (#156)
 - [o] L14 Eksport danych: tylko w PWA; „Pobierz moje dane” otwiera PWA w przeglądarce (D-81) — test komponentu
 
 ## M. Banery i stan synchronizacji (8.4)
@@ -312,10 +314,265 @@ Stan: 166 z 253 pozycji zweryfikowanych.
 
 - [~] Q1 Pozycja „Zgłoś uwagę” w menu bocznym otwiera formularz (typ, treść, informacja o publicznym zgłoszeniu) — testy komponentu formularza w obu klientach; pozycja w szufladzie niewidziana na urządzeniu
 - [x] Q2 Wysłanie tworzy issue z etykietami `feedback` + typ, z klientem, wersją, systemem, ekranem i anonimowym ID — testy jednostkowe backendu
-- [x] Q3 Błąd serwera lub brak sieci pokazuje komunikat i zostawia wpisany tekst — testy komponentu w obu klientach
+- [x] Q3 Błąd serwera pokazuje komunikat i zostawia wpisany tekst — testy komponentu w obu klientach
+- [~] Q4 Zgłoszenie bez sieci trafia do kolejki (apka: tabela `feedback_queue`, PWA: IndexedDB) i wysyła się samo po powrocie sieci; 400 usuwa je, 429/5xx zostawiają (#144) — testy jednostkowe w obu klientach; na urządzeniu niesprawdzone
 
 ## R. Sugestie progresu (#125, ADR 011)
 
 - [x] R1 Przy szkicu serii przyciski „Jak ostatnio” / „Sugerowane” wypełniają szkic; ukryte bez poprzedniej sesji — testy karty ćwiczenia w obu klientach
 - [x] R2 Reguła podwójnej progresji (krok 2,5 kg, masa ciała +1 powt., bez obniżania) — fixture `progression.json` w obu runnerach
 - [x] R3 Ustawienia „Sugestie progresu” (zakres powtórzeń, liczone serie) zapisane na urządzeniu — testy modala i zapisu w obu klientach
+- [x] R4 Sugestie progresu domyślnie wyłączone (#138, ADR 012): przełącznik „Sugestie progresu” w menu/ustawieniach, wpis „Ustawienia sugestii” tylko po włączeniu; po wyłączeniu zostaje „Jak ostatnio”, znika „Sugerowane” — testy karty ćwiczenia, ekranu menu/ustawień i fixture `progression.json` w obu klientach
+
+## S. Podsumowanie po treningu (#154)
+
+- [~] S1 Po zakończeniu treningu okno „Trening zakończony”: czas, powtórzenia i ćwiczenia (serie, objętość, najlepsza seria); bez łącznych serii, łącznej objętości i grup mięśniowych (decyzja właściciela 2026-12-11); „Gotowe” wraca jak dotąd — fixture `workoutSummary.json` w obu runnerach i testy komponentu w obu klientach; na urządzeniu niesprawdzone
+- [~] S2 Podsumowanie działa offline (dane z lokalnej bazy, bez sieci) — z konstrukcji; na urządzeniu niesprawdzone
+- [~] S3 Nad statystykami podsumowania pochwała („Super robota!”, „Świetna sesja!”…), ta sama w obu klientach dla tego samego treningu; bez serii brak pochwały (#225) — fixture `summaryCheer.json` w obu runnerach i testy komponentu w obu klientach; PWA sprawdzone w przeglądarce, apka na urządzeniu niesprawdzona
+
+## T. Potrząśnięcie otwiera „Zgłoś uwagę” (#145)
+
+- [~] T1 Potrząśnięcie telefonem otwiera formularz „Zgłoś uwagę” (typ „Błąd”, ekran = bieżąca zakładka); nie otwiera się, gdy formularz jest już otwarty ani przy otwartej klawiaturze — apka: `expo-sensors`, test hooka; na urządzeniu niesprawdzone, wymaga nowego buildu deweloperskiego
+- [~] T2 PWA: to samo tylko tam, gdzie `devicemotion` nie wymaga zgody (Android Chrome); iOS i desktop bez reakcji (D-35) — test hooka w PWA
+- [x] T3 Wykrywanie potrząśnięcia (dwa piki > 2,2 g w 700 ms, przerwa 1,5 s) — fixture `shake.json` w obu runnerach
+
+## U. Wykres: podgląd wartości palcem (#152)
+
+- [~] U1 Przytrzymanie i przeciągnięcie po wykresie postępu pokazuje pionową linię przy najbliższym punkcie z datą i wartością (np. „1 mar 2026 · 100 kg”); puszczenie ukrywa — PWA: zdarzenia wskaźnika (na komputerze także najechanie myszą), apka: przytrzymanie 200 ms + przeciąganie (gesture-handler), żeby nie kolidowało z przewijaniem; fixture `chartScrub.json` i testy komponentu w obu klientach; na urządzeniu niesprawdzone
+
+## V. Spójne teksty i liczby (#173)
+
+- [x] V1 Liczby widoczne dla użytkownika (ciężary, 1RM, etykiety wykresów, podsumowania serii, Live Activity) mają polski przecinek („116,7 kg”) i bez zbędnych zer („60 kg”) — jedna funkcja `formatNumber` w obu klientach (`frontend/src/utils/numberFormat.ts`, `mobile/src/domain/numberFormat.ts`), fixture `numberFormat.json`
+- [x] V2 Bez angielskich tekstów: stopka z wersją bez „Offline-First Training App” (PWA: wersja z `package.json`, apka: z `expo-constants`; ta sama stopka w szufladzie i Ustawieniach), „Odśwież dane lokalne” zamiast „… (Cache)”, opisy motywów po polsku, komunikaty błędów lokalnych repozytoriów apki po polsku
+## W. Rozpocznij trening z planu (#165)
+
+- [~] W1 Na karcie planu (własnym, wbudowanym i publicznym) główny przycisk „Rozpocznij trening” nad rzędem akcji: tworzy szkic z `workoutPlanId` i nazwą skróconą planu (data = teraz, bez siłowni) i od razu otwiera ekran treningu; gdy trwa inny trening, otwiera ten trwający (jak „Kontynuuj trening” zamiast „Nowy trening”) — testy komponentu w obu klientach (PWA: `startFromPlan.test.ts`, `PlansScreen.test.tsx`; apka: `plans.test.tsx`); na urządzeniu niesprawdzone
+## X. Dostępność: Esc, fokus, szuflada, kontrast (#175)
+
+- [~] X1 Zamknięta szuflada jest ukryta przed czytnikiem ekranu — PWA: `inert` + `aria-hidden`, apka: `accessibilityElementsHidden` + `importantForAccessibility="no-hide-descendants"`; testy w obu klientach; na urządzeniu (VoiceOver/TalkBack) niesprawdzone
+- [x] X2 Esc zamyka okna i szufladę, fokus wchodzi do okna i wraca na przycisk, który je otworzył — tylko PWA (D-36), apka nie ma klawiatury sprzętowej ani fokusu
+- [x] X3 „Nowy trening” używa wspólnego `Modal` (Esc działa) — tylko PWA; w apce to natywny arkusz
+- [x] X4 Kolor `textMuted` ma kontrast co najmniej 4,5:1 na `bg`, `surface` i `surface2` we wszystkich 12 motywach — `index.css` i `themes.generated.ts` z jednego źródła
+- [x] X5 Komunikaty błędów serwera są po polsku (#182): backend odpowiada po polsku (te same teksty co lokalne repozytoria apki), a oba klienty tłumaczą starsze angielskie teksty wspólną tabelą — fixture `shared/parity/serverMessages.json`, PWA `utils/serverMessages.ts`, apka `domain/serverMessages.ts` (problemy synchronizacji, błędy logowania)
+
+## Y. Cele dotykowe co najmniej 44x44 (#168)
+
+- [~] Y1 Każdy element interaktywny ma pole dotyku co najmniej 44x44 (iOS HIG): małe ikony zostają wizualnie bez zmian, powiększa się tylko pole trafienia — PWA: klasa `.hit-44` (niewidoczny `::before`) i dolny pasek 44x44, apka: `hitSlop` (`ui/touch.ts`: `HIT_SLOP`, `HIT_SLOP_Y`) i dolny pasek 44x44; testy w obu klientach, w PWA pomiar Playwright przy 390 px; na urządzeniu niesprawdzone
+
+## Z. Przeciągnięcie serii w prawo usuwa ją z możliwością cofnięcia (#146)
+
+- [~] Z1 Przeciągnięcie wiersza serii w prawo odsłania czerwony przycisk z koszem (zostaje otwarty); tapnięcie go albo przeciągnięcie za 60% szerokości usuwa wiersz z widoku (ADR 015), toast „Usunięto serię” z „Cofnij” przez 5 s; zapis dopiero po upływie czasu (lub zastąpieniu / opuszczeniu ekranu), „Cofnij” nie zapisuje nic — testy komponentu w obu klientach; gest na urządzeniu niesprawdzony (zakres: tylko serie, OQ-3)
+- [~] Z5 Przeciągnięcie całej zwiniętej karty ćwiczenia w treningu w prawo (rozwinięta się nie przesuwa, tylko jej serie; ADR 016) odsłania przycisk z koszem jak w Z1 (delikatne czerwone tło, ikona 18 px); tapnięcie go albo pełne przeciągnięcie usuwa ćwiczenie z widoku, toast „Usunięto ćwiczenie” z „Cofnij” przez 5 s; zapis po oknie, przy kolejnym usunięciu, wyjściu z ekranu albo przed zakończeniem; przeciągnięcie serii w karcie usuwa tylko serię (ADR 014, ADR 015) — `SwipeDeleteSets.test.tsx` (PWA), `emptyExercises.test.tsx` i `swipeDeleteSets.test.tsx` (apka); gest na urządzeniu niesprawdzony
+- [x] Z2 Decyzja o gestach (strefa krawędzi szuflady 40 px, wyraźny poziomy zamiar, przycisk 80 px otwiera się od połowy, pełne przesunięcie od 60%, ADR 015) — fixture `swipeDelete.json` w obu runnerach
+- [x] Z3 Zakończenie treningu w oknie „Cofnij” widzi stan po usunięciu serii (#188): sprawdzenie „ćwiczenie bez serii” i podsumowanie liczą bez oczekującej serii, a oczekujące usunięcie zapisuje się przed zakończeniem (`prepareCompletion` w obu `useUndoableSetDelete`) — testy `FinishDuringUndo.test.tsx` (PWA) i `finishDuringUndo.test.tsx` (apka)
+- [x] Z4 Zakończenie treningu z ćwiczeniami bez serii (gdy część ćwiczeń ma serie) pokazuje okno „Ćwiczenia bez serii” z nazwami: „Usuń puste i zakończ” usuwa te ćwiczenia zwykłym usunięciem i kończy trening (podsumowanie jak zawsze), „Wróć do treningu” nic nie zmienia; trening bez żadnej serii dalej tylko pokazuje komunikat (#202) — fixture `completionPlan.json` w obu runnerach, testy `EmptyExercises.test.tsx` (PWA) i `emptyExercises.test.tsx` (apka)
+
+## AA. Wspólne przyciski, pola i promienie (#174)
+
+- [~] AA1 Te same 4 warianty `Button` (primary, secondary, ghost, danger), `IconButton` z polem dotyku 44x44, jedno `TextField` i 4 tokeny promienia (8/12/16/999) w obu klientach — PWA: `components/ui/{Button,IconButton,TextField}.tsx`, `--gg-radius-*` w `index.css`; apka: `ui/{Button,IconButton,FormField}.tsx`, `theme/radius.ts`; testy `sharedControls.test.tsx` w obu; migracja surowych `<button>`/`Pressable` trwa stopniowo, na urządzeniu niesprawdzone
+
+## AB. Szukanie, komunikaty błędów i walidacja serii (#191, #193)
+
+- [x] AB1 Szukanie ćwiczeń dopasowuje też polską etykietę grupy mięśniowej (D-18) w obu klientach — PWA: `utils/exerciseSearch.ts`; apka: `domain/exerciseFilter.ts`; fixture `exerciseSearch.json` w obu runnerach
+- [x] AB2 PWA pokazuje powód odrzucenia z serwera (`serverErrorText`: `details[0].message`) przy tworzeniu/edycji ćwiczenia, edycji treningu i logowaniu/rejestracji; apka od początku (`features/auth/messages.ts`)
+- [x] AB3 Wspólna walidacja serii: ciężar 0..9999,99, powtórzenia całkowite 1..10000 — PWA `utils/setValidation.ts` (DraftSetRow, SetRowEditable); apka `domain/validation.ts`; fixture `setValidation.json` w obu runnerach
+- [x] AB4 Przyciski −/+ pod ciężarem i powtórzeniami w edytorze serii (#207): krok ciężaru z Ustawień („Krok ciężaru” 1 / 2,5 / 5 kg, domyślnie 2,5, na urządzeniu), powtórzenia o 1; przytrzymanie powtarza co 100 ms po 400 ms; pole dalej edytowalne — PWA `StepButtons` w `DraftSetRow`/`SetRowEditable`, apka `StepButtons` w `SetEditor`; fixture `setStep.json` w obu runnerach + `StepButtons.test.tsx` (PWA), `SetEditor.test.tsx` (apka); przytrzymanie na urządzeniu niesprawdzone
+- [x] AB5 Błędy bez blokujących okienek (#208): `showToast` + `ToastHost` (pasek nad dolną nawigacją, znika po 4 s, ogłaszany czytnikom) zamiast `alert()`/`showAlert` w treningu, planach, ćwiczeniach, odświeżaniu danych i wylogowaniu; okienko zostaje tylko dla „usunięte na innym urządzeniu” (PWA `useWorkoutActions`, apka `guardWrite`) — `ToastHost.test.tsx` (PWA), `toast.test.tsx`, `errorHandling.test.tsx`, `settings.test.tsx` (apka); bez przycisku „Ponów”
+- [ ] AB4 Krok 0,5 kg ciężaru obowiązuje tylko w apce — decyzja produktowa otwarta, OQ-4 (`TODO(OQ-4)`)
+- [x] AB5 Ciężar zapisanej serii z przecinkiem dziesiętnym (`formatNumber`) w `WorkoutItemCard` i `SetRowEditable` (PWA) oraz `WorkoutItemCard` (apka)
+
+## AC. Ekran pierwszego pobierania danych (#195, #192)
+
+- [~] AC1 Po nieudanym pierwszym pobraniu ekran „Pobieranie danych...” pokazuje „Spróbuj ponownie” (synchronizacja od razu) i „Wyloguj się” (to samo wylogowanie z pytaniem o niewysłane zmiany co w menu) — tylko apka: PWA nie ma tego ekranu; test `DownloadScreen.test.tsx`; na urządzeniu niesprawdzone
+- [x] AC2 Statystyki ćwiczeń są liczone lokalnie tylko przy zmianie zakończonych treningów (odcisk: liczba i najnowszy `updatedAt` treningów, ćwiczeń i serii), nie przy każdym zapisie serii — tylko apka (PWA nie ma lokalnej bazy statystyk); wynik statystyk bez zmian; test `statsRead.bench.test.tsx` (300 treningów x 6 x 4 serie: 2 → 0 przebiegów na dotknięcie serii)
+
+## AD. Data treningu w czasie lokalnym i czyszczenie pól (#189, #190)
+
+- [x] AD1 Domyślna i wybierana data „Nowy trening” oraz edycji to dzień lokalny (nie UTC): po północy czasu polskiego dziś jest dostępne; nowy trening dostaje dzień z bieżącą godziną i minutą — fixture `workoutDates.json` (`localDay`, `workoutDateIso`) w obu runnerach; testy `WorkoutFormModal.test.tsx` (PWA, strefa Europe/Warsaw)
+- [x] AD2 Edycja treningu przy niezmienionym dniu wysyła oryginalny znacznik czasu, przy zmienionym dniu zachowuje godzinę — fixture `workoutDates.json` (`movedWorkoutDate`) w obu runnerach; test `WorkoutEditModal.test.tsx` (PWA)
+- [x] AD3 Wybór planu uzupełnia pustą nazwę (lub zamienia skrót poprzedniego planu) — fixture `workoutDates.json` (`nextWorkoutName`) w obu runnerach
+- [x] AD4 Opróżnione pole nazwy / siłowni treningu i opisu ćwiczenia czyści wartość (D-23): PWA wysyła `""` zamiast pomijać pole — testy `WorkoutEditModal.test.tsx` i `EditExerciseScreen.test.tsx` (PWA); apka bez zmian (test w `modals.test.tsx`)
+
+## AE. Przybliżanie, etykiety pól i pole hasła (#199, #204, #205)
+
+- [o] AE1 Przybliżanie szczypaniem w PWA włączone (usunięte `maximum-scale=1.0, user-scalable=no`), pola formularzy mają co najmniej 16 px na telefonie, żeby iOS nie przybliżał ekranu przy fokusie — tylko PWA: apka ma systemowe przybliżenie i skalowanie czcionki (D-37); test `fieldA11y.test.tsx` (PWA)
+- [~] AE2 Etykiety pól powiązane z polami dla czytników ekranu: PWA `FormField`/`TextField` (`htmlFor`, `aria-invalid`, `aria-describedby` na tekst błędu lub podpowiedzi), `DraftSetRow`, `SetRowEditable`, logowanie, rejestracja; apka `accessibilityLabel` na polach `SetEditor` („Ciężar (kg)”, „Powtórzenia”), ekranach logowania i konta — testy `fieldA11y.test.tsx` (PWA), `SetEditor.test.tsx`, `auth.test.tsx` (apka); czytnik na urządzeniu niesprawdzony
+- [~] AE3 Pola logowania, rejestracji i zmiany hasła w PWA mają te same `autoComplete` co apka (`email`, `current-password`, `new-password`, `given-name`, `family-name`, `tel`), `autoCapitalize="none"` i wyłączone sprawdzanie pisowni na e-mailu i haśle — test `fieldA11y.test.tsx` (PWA); autouzupełnianie menedżera haseł na urządzeniu niesprawdzone
+- [~] AE4 Oko „Pokaż hasło” / „Ukryj hasło” (pole dotyku 44x44) przy hasłach logowania, rejestracji, resetu i zmiany hasła, usuwania konta i zmiany e-maila w obu klientach; pole „Potwierdź hasło” zostaje (#171) — PWA `PasswordField`/`AuthField`; apka `PasswordField` w `ui/FormField.tsx`; testy w obu klientach
+
+## AF. Fixture'y parytetu planów (#194)
+
+- [x] AF1 Walidacja formularza planu (`planDraftError`), dodawanie ćwiczenia do szkicu (`appendExercise`), historia wersji planu (`diffVersions`) i reguła „następne ćwiczenie z planu” (`nextFromPlan`, `remainingFromPlan`) mają wspólne fixture'y `planDraft.json`, `planHistory.json`, `planNext.json` w obu runnerach; PWA używa `planDraftError` w `PlanFormScreen` i `nextFromPlan` w `useWorkoutPlan` (bez zmiany zachowania)
+
+## AG. Skala typograficzna i kontrast (#200)
+
+- [x] AG1 Ścieżka treningu (ekran treningu, wiersze i edytor serii, karta ćwiczenia, karty minutnika i podsumowania, modal podsumowania) nie ma tekstu mniejszego niż 12 px: tokeny `typeScale` (label 12, body 14, value 16) w apce i `--text-label/body/value` w PWA; testy `typeScale.test.ts` (apka) i `typeScale.test.ts` (PWA) skanują źródła
+- [x] AG2 Motyw „sand”: `--gg-text-sub` / `textSub` `#6F5629` daje co najmniej 4,5:1 na tle, powierzchni i powierzchni 2 (było 4,41:1); zmiana w `tokeny-motywow.json` i `index.css`, `themes.generated.ts` zregenerowany; testy kontrastu w obu klientach
+- [o] AG3 `maxFontSizeMultiplier` 1,3 na `Text`/`TextInput` w edytorze i wierszach serii — tylko apka: PWA skaluje się przez przybliżanie strony (AE1); test `typeScale.test.ts` (apka)
+
+
+## AH. Trend w statystykach ćwiczenia (decyzja właściciela 2026-12-11)
+
+- [x] AH1 Wykres „Objętość w czasie” usunięty z obu klientów; zostają „Ciężar” i „1RM” — testy ekranu statystyk ćwiczenia w obu klientach
+- [x] AH2 Sekcja „Trend” pod kafelkami: zmiana szac. 1RM w 4 i 12 tygodni, sesje od ostatniego rekordu, częstość (sesje / tydzień z 28 dni), ostatni raz — `exerciseInsights` w obu `strengthMetrics`, fixture `exerciseInsights.json`, testy ekranu w obu klientach; PWA sprawdzone w przeglądarce, apka na urządzeniu niesprawdzona
+
+## AI. Znacznik stanu synchronizacji (#211)
+
+- [~] AI1 Mały znacznik na górze każdego ekranu: „Zsynchronizowano”, „N zmian czeka” (1 zmiana czeka / 2–4 zmiany czekają / 5+ zmian czeka) albo „Offline” (z liczbą zmian, jeśli jakieś czekają); czytnik ekranu ogłasza zmianę (`role="status"` + `aria-live="polite"` w PWA, `accessibilityLiveRegion="polite"` w apce); banery błędów i offline zostają — wspólny tekst `syncStatus` z fixture `shared/parity/syncStatus.json`; PWA `components/app/SyncStatusChip.tsx` (liczba z kolejki IndexedDB w `DataContext.pendingSyncCount`), apka `features/sync/SyncStatusChip.tsx` w `StatusFrame` (liczba z outboxu, `state.pending`); testy `SyncStatusChip.test.tsx` w obu klientach; wygląd na urządzeniu niesprawdzony
+
+## AJ. Ustawienia treningowe w osobnym ekranie
+
+- [x] AJ1 Ustawienia mają jeden wiersz „Trening” (Sugestie progresu, cel tygodniowy, krok ciężaru), który otwiera osobny ekran z przyciskiem „Wróć”; tam przełącznik „Sugestie progresu”, „Ustawienia sugestii” (gdy włączone), „Cel tygodniowy” i „Krok ciężaru”; zapis bez zmian (na urządzeniu) — `TrainingSettingsScreen.test.tsx` (PWA), `settings.test.tsx` (apka)
+
+## AK. Eksport treningów do CSV (#210)
+
+- [~] AK1 Ustawienia → „Eksportuj treningi (CSV)”: zakończone treningi, jeden wiersz na serię (data, trening, ćwiczenie, seria, ciężar, powtórzenia, notatki ćwiczenia i treningu), offline — fixture `workoutsCsv.json` w obu runnerach, test pobrania (PWA) i `shareWorkoutsCsv` (apka); apka udostępnia tekst, nie plik (D-40); na urządzeniu niesprawdzone
+
+## AL. Zakładka „Plany” w dolnym pasku (#238)
+
+- [~] AL1 Dolny pasek: Treningi, Ćwiczenia, Plany, Statystyki; układ przycisku i licznika zastąpiony przez AQ1 (#248) — testy touchTargets w obu klientach, Maestro `tabs.yaml`; na urządzeniu niesprawdzone
+
+## AM. Rekordy w podsumowaniu treningu (#203)
+
+- [~] AM1 Podsumowanie: znaczek „Rekord” (najlepsza seria lepsza od każdej wcześniejszej, ciężar, potem powtórzenia) i „+N% objętości vs ostatnio” (powtórzenia przy masie ciała), z zakończonych treningów na urządzeniu — fixture `summaryRecords.json` w obu runnerach, testy okna w obu klientach; na urządzeniu niesprawdzone
+
+## AN. Akcje treningu w zasięgu kciuka (#206)
+
+- [~] AN1 Trwający trening: dolny pasek „Dodaj ćwiczenie” / „Zakończ trening” zamiast zakładek, chowany przy klawiaturze; „Zapisz serię” i „Anuluj” jako duże przyciski (52 px) pod polami serii — testy `WorkoutActionBar` w obu klientach, touchTargets (PWA); na urządzeniu niesprawdzone
+
+## AO. Start z gotowego planu (#209)
+
+- [~] AO1 Pusta lista treningów: „Zacznij z gotowego planu” (Mężczyzna/Kobieta → „Rozpocznij” wbudowany FBW Trening A) i „Pusty trening” — fixture `starterPlans.json`, testy `StarterPlanCard` w obu klientach, Maestro `register.yaml`; na urządzeniu niesprawdzone
+
+## AP. Partie wiodące ćwiczenia (#150, ADR 017)
+
+- [~] AP1 Formularz ćwiczenia: przy każdej z kilku wybranych partii przełącznik „Wiodąca” (domyślnie pierwsza; można zaznaczyć kilka); zapis lokalny + `exercise.create|update` z `primaryMuscleGroups`; stare ćwiczenia czytane przez `primaryMuscles()` — fixture `primaryMuscles.json`, test formularza w obu klientach, test repozytorium (app), itest push (backend); na urządzeniu niesprawdzone
+
+## AQ. Plus na środku dolnego paska i podpisy (#248)
+
+- [~] AQ1 Dolny pasek: Treningi, Ćwiczenia, plus „Trenuj” na środku, Plany, Statystyki, z podpisami 12 px; w trakcie treningu na środku czas i „Wróć” — testy `BottomNavigation` (PWA) i `BottomBar` (apka), touchTargets, pomiar PWA w Chrome przy 320/375/390/430 px; w apce na urządzeniu niesprawdzone
+
+## AR. Siłownie: wybór, dodawanie, siłownia domyślna (#249, ADR 018)
+
+- [~] AR1 Pole „Siłownia” w nowym treningu i w edycji: wyszukiwarka po nazwie, ulicy i mieście (bez polskich znaków też), pusta pokazuje „Bez siłowni”, domyślną i ostatnio używane; „Dodaj siłownię” (admin: „Widoczna dla wszystkich”); „© OpenStreetMap”; działa offline — fixture `gymSearch.json`, testy pola w obu klientach, scenariusz `sync.protocol.ts`, PWA przeklikane w Chrome (także offline), w apce wybór i zapis treningu z siłownią przeklikane na symulatorze iOS
+- [~] AR2 Siłownia domyślna w Ustawienia → Trening, wspólna dla konta; dostaje ją każdy nowy trening — testy w obu klientach, scenariusz `sync.protocol.ts`; różnica: w PWA zmiana wymaga sieci (jak reszta konta), w apce działa offline (`profile.setDefaultGym`)
+- [~] AR3 Po aktualizacji apka pobiera raz pełną kopię (migracja lokalna czyści kursor), niewysłane zmiany zostają — test migracji, scenariusz `sync.protocol.ts`
+
+## AS. Mapa siłowni i „W pobliżu” (#250, ADR 019)
+
+- [~] AS1 „Mapa” w oknie wyboru: grupy przybliżają, znacznik wybiera siłownię; bez internetu komunikat, wyszukiwarka działa — testy w obu klientach, PWA przeklikane w Chrome, apka na symulatorze iOS; Android i prawdziwy telefon niesprawdzone
+- [~] AS2 „W pobliżu”: po zgodzie mapa przesuwa się do użytkownika, a najbliższe siłownie są na górze z odległością; odmowa nie blokuje wyboru; położenie nie trafia na serwer ani do pamięci — fixture `gymNear.json`, testy w obu klientach, w Chrome sprawdzone też żądania i localStorage, zgoda i odmowa także na symulatorze iOS; komunikat w apce stoi w oknie wyboru, bo toast zasłania okno
+
+## AT. Uwagi po testach: okno mapy, poświata, tygodnie (#255, #256, #257)
+
+- [~] AT1 „Mapa” i „W pobliżu” otwierają osobne okno „Mapa siłowni”; wybór znacznika zamyka je; puste pole pokazuje „Wybierz siłownię”, a „✕ Bez siłowni” to przycisk widoczny tylko przy wybranej siłowni — testy w obu klientach, Chrome i symulator iOS
+- [~] AT2 Przyciski bez kolorowej poświaty (token `--gg-glow` usunięty) — Chrome i symulator iOS
+- [~] AT3 Kafelek „Seria” otwiera listę tygodni z liczbą treningów i celem, do 52 tygodni wstecz — fixture `weeklyStreak.json` (`history`), testy w obu klientach, Chrome i symulator iOS
+
+## AU. Asystent progresu tylko wtedy, gdy warto dołożyć (ADR 020)
+
+- [~] AU1 Przy włączonych sugestiach ramka „Dołóż ciężar / 1 serię / 1 powtórzenie” i przyciski „Jak ostatnio” / „Sugerowane” są widoczne tylko przy zaleceniu; bez niego nic się nie pokazuje (zmienia R1 i R2) — testy karty ćwiczenia w obu klientach, Chrome i symulator iOS
+- [x] AU2 Ta sama reguła w obu klientach: ciężar, seria, powtórzenie albo cisza — fixture `progression.json` (`advice`, `suggestedSet`, `history`) w obu runnerach
+
+## AV. Dolny pasek „liquid glass” (#155, D-50, tylko apka)
+
+- [~] AV1 Na iOS 26+ pasek jest systemowym szkłem w jasnym i ciemnym motywie, podpisy są czytelne, zakładki działają — testy `BottomBar`, symulator iOS 27; prawdziwy iPhone niesprawdzony
+- [~] AV2 Na starszym iOS i Androidzie zostaje rozmycie — test komponentu; na urządzeniu niesprawdzone
+
+## AW. Sylwetka partii mięśni (#147)
+
+- [~] AW1 W zakończonym treningu mały przycisk „Partie mięśni” (w trwającym go nie ma, D-58); dotknięcie pokazuje sylwetkę przód/tył i serie na partię (wiodąca 1, poboczna 0,5) — fixture `muscleLoad.json`, Chrome, symulator iOS w jasnym i ciemnym motywie
+- [~] AW2 Podsumowanie po treningu ma ten sam przycisk i sylwetkę — fixture `workoutSummary.json`, Chrome, symulator iOS
+- [x] AW3 Apka przekazuje partie wiodące ćwiczenia do treningu (wcześniej gubiła je, co zaniżało też tygodniowe serie w asystencie progresu) — test repozytorium
+- [~] AW4 Ustawienia → Trening → „Sylwetka”: mężczyzna (domyślnie) albo kobieta, zapisane na urządzeniu; mapa rysuje wybraną sylwetkę — fixture `muscleLoad.json` (`bodyGender`), testy ustawień w obu klientach, Chrome, symulator iOS
+
+## AX. Wpisywanie serii (#261, #262)
+
+- [~] AX1 Pasek „Cofnij” po usunięciu serii ma całą szerokość ekranu, przycisk po prawej — Chrome; apka niesprawdzona na urządzeniu
+- [~] AX2 Pola serii otwierają cyfry 0–9, przecinek (tylko ciężar) i cofanie na dole ekranu zamiast klawiatury telefonu, w obu klientach z tym samym wyglądem (D-54; w PWA tylko na ekranie dotykowym) — fixture `setStep.json` (`pad`), testy `SetEditor`, Chrome z emulacją dotyku, symulator iOS; prawdziwe telefony niesprawdzone
+
+## AY. Niższy dolny pasek z wystającym środkiem (#265)
+
+- [~] AY1 Pasek ma 56 zamiast 66 px, ikony zakładek są wyśrodkowane; plus (44 px) i licznik (40 px, czcionka 16) są w pasku w około 3/4, reszta wystaje ponad niego i też reaguje na dotyk — Chrome 320, 390 i 430 px, symulator iOS; prawdziwe telefony niesprawdzone
+
+## AZ. Sylwetka partii mięśni w statystykach (#239)
+
+- [~] AZ1 Przycisk „Partie mięśni” otwiera mapę z ostatnich 7 albo 30 dni: sylwetka i serie na partię z zakończonych treningów; bez treningów w 30 dniach przycisku nie ma — fixture `muscleLoad.json` (`recent`, `opacityFull`), testy statystyk w obu klientach, Chrome 320 i 390 px, symulator iOS (ciemny motyw)
+
+## BA. Sylwetka w kreatorze planu (#151)
+
+- [~] BA1 Pod listą ćwiczeń przycisk „Partie mięśni” otwiera sylwetkę i liczbę ćwiczeń na partię; zmienia się po dodaniu i usunięciu ćwiczenia, bez ćwiczeń go nie ma — fixture `muscleLoad.json` (`plan`), testy formularza w obu klientach, Chrome 320 i 390 px, symulator iOS
+
+## BB. Seria i oś tygodni (ADR 021)
+
+- [~] BB1 Seria to szeroki przycisk na górze statystyk; otwiera oś tygodni z liczbą treningów, celem danego tygodnia i zaznaczeniem, czy był osiągnięty; miejsce zmiany celu jest podpisane — testy statystyk w obu klientach, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
+- [x] BB2 Zmiana celu działa od bieżącego tygodnia, wcześniejsze zachowują swój, także w serii — fixture `weeklyStreak.json`
+- [x] BB3 Cel tygodniowy z historią jest na koncie, ten sam w PWA i apce; cel z urządzenia przechodzi na konto raz, gdy konto nie ma żadnego (ADR 022) — `weekly-goals.itest.ts`, testy w obu klientach
+
+## BC. Seria jednym dotknięciem (#167)
+
+- [~] BC1 „+ Dodaj serię” zapisuje od razu serię z ostatnimi wartościami (ostatnia seria → poprzedni trening → statystyki); bez znanych wartości otwiera edytor; zmienia F14 — `WorkoutItemCard.test.tsx` w obu klientach, Chrome; apka niesprawdzona na urządzeniu
+- [x] BC2 Chip „Sugerowane” przy zamkniętym edytorze zapisuje serię jednym dotknięciem, przy otwartym wypełnia pola — testy w obu klientach
+
+## BD. Cofnij zamiast potwierdzenia (#201, ADR 023)
+
+- [~] BD1 Kosz przy serii, ćwiczeniu w treningu i planie usuwa od razu, pasek daje „Cofnij” przez 5 s; zmienia F4, F22 i J11 — testy w obu klientach, Chrome 390 px; apka niesprawdzona na urządzeniu
+- [~] BD2 Usunięcie treningu i własnego ćwiczenia pyta w oknie aplikacji (`ConfirmModal`) zamiast okna systemu; zmienia wygląd E3 i I14 — testy, Chrome 390 px
+
+## BE. Start treningu jednym dotknięciem (#166)
+
+- [~] BE1 „Nowy trening” to lista: „Pusty trening”, plany z gwiazdką, plany wbudowane; dotknięcie od razu zaczyna (nazwa = skrót planu, siłownia domyślna) — `WorkoutFormModal.test.tsx`, `newWorkoutSheet.test.tsx`, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
+- [~] BE2 Nazwa, siłownia i data pod „Więcej opcji”, domyślnie zwinięte; wpisana nazwa zostaje przy starcie z planu — testy w obu klientach
+
+## BF. Lista ćwiczeń: ostatnie na górze (#170)
+
+- [~] BF1 „Ostatnio używane” (do 8, od najnowszych), pod nimi „Pozostałe” A–Z; przy wpisanym wyszukiwaniu jedna lista A–Z — fixture `recentExercises.json`, testy w obu klientach, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
+- [~] BF2 Partie mięśni pod jednym przyciskiem „Partia” (okno z listą); bez sortowania (I4) i „Wykonywane” (I5), „Moje własne” tylko w zakładce Ćwiczenia (I7); zmienia I8 — testy w obu klientach, Chrome
+
+## BG. Krótka rejestracja (#171)
+
+- [~] BG1 Rejestracja pyta o imię, e-mail, hasło (z okiem) i zgodę; bez nazwiska, telefonu i powtórzenia hasła (zmienia A9, A10, A12, A15) — testy w obu klientach i backendu, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
+- [~] BG2 Nazwisko w profilu jest opcjonalne i można je wyczyścić; inicjały bez nazwiska to jedna litera — testy w obu klientach
+
+## BH. Dwie nazwy planu (#172, ADR 024)
+
+- [~] BH1 Skrót nazywa trening i okno planu w treningu, bez skrótu pełna nazwa; w „Nowy trening” skrót i pod nim pełna nazwa (zmienia D6, W1) — fixture `workoutDates.json` (`nextWorkoutName`), testy w obu klientach, Chrome 320 i 390 px; apka niesprawdzona na urządzeniu
+- [~] BH2 Karta planu: pełna nazwa (do 2 linii), obok „Skrót: …”; wyszukiwarka planów szuka po obu; pole „Skrót” w formularzu (zmienia J13) — testy w obu klientach, Chrome
+
+## BI. Poprawki z testów właściciela (13 grudnia)
+
+- [~] BI1 Trwający trening nie pokazuje „Partie mięśni”; zakończony i podsumowanie dalej tak (zmienia AW1, D-58) — Chrome; apka niesprawdzona na urządzeniu
+- [~] BI2 Przytrzymanie −/+ w edytorze serii kończy się po puszczeniu palca gdziekolwiek, a samo z siebie najwyżej po 3 s (zmienia AB4) — testy w obu klientach; apka niesprawdzona na urządzeniu
+
+## BJ. Nowe motywy i czystszy wygląd (13 grudnia)
+
+- [~] BJ1 7 motywów zamiast 12: ciemne Szmaragd, Kobalt, Żar, Malina; jasne Mięta, Błękit, Róż; usunięty motyw zapisany na urządzeniu przechodzi na najbliższy (fixture `themeFallback.json`); wybór w kafelkach z podglądem, sekcje Ciemne / Jasne — testy w obu klientach, Chrome; apka niesprawdzona na urządzeniu
+- [~] BJ2 Napis na przycisku w kolorze motywu (`onAccent`, ciemny na jasnych akcentach), przyciski bez gradientu; tekst i napisy mają co najmniej 4,5:1 w każdym motywie — test kontrastu w PWA na tym samym CSS
+- [~] BJ3 Czystszy wygląd: bez nadtytułów nad tytułem ekranu, Ustawienia mają tytuł „Ustawienia”, małe etykiety bez wielkich liter, szare plakietki partii, cienkie ramki, „Zsynchronizowano” jako kropka z cichym napisem, bez plakietki „Aktywność”, liczby w kolorze tekstu; liczby zwykłą czcionką z równą szerokością cyfr (pigułka timera w apce zostaje przy Menlo, #265) — Chrome
+- [~] BJ4 W Statystykach „Partie mięśni” to szeroki przycisk na całą szerokość — Chrome
+
+## BK. Główna albo dodatkowa przy każdej partii (13 grudnia)
+
+- [~] BK1 Formularz ćwiczenia: pod każdą wybraną partią przełącznik „Główna | Dodatkowa” (zastępuje „Wiodąca” z AP1); ostatniej głównej nie da się przełączyć na dodatkową; podpowiedź „Główna liczy się jako cała seria, dodatkowa jako pół serii.” — testy w obu klientach, Chrome
+
+## BL. Nowy trening: ulubione plany, reszta pod „Pozostałe plany” (13 grudnia)
+
+- [~] BL1 „Nowy trening” pokazuje „Pusty trening” i plany z gwiazdką; przycisk „Pozostałe plany (N)” odsłania pozostałe własne i wbudowane (aplikacja wcześniej nie pokazywała własnych bez gwiazdki); pozostałe zawsze domyślnie schowane, także bez ulubionych — wspólna reguła `startPlans` (fixture `startPlans.json`), testy w obu klientach, Chrome
+
+## BM. Ekran ćwiczenia (13 grudnia)
+
+- [~] BM1 Dotknięcie karty w „Ćwiczenia” otwiera ekran ćwiczenia (ten sam co ze Statystyk); karty nie mają już ołówka ani kosza — testy w obu klientach, Chrome
+- [~] BM2 Ekran ćwiczenia: partie „Główne” i „Dodatkowe”, opis, zdjęcia; bez treningów z ćwiczeniem tylko „Brak treningów z tym ćwiczeniem.” zamiast kafelków i wykresu — testy w obu klientach
+- [~] BM3 „Edytuj” (ołówek w nagłówku) widzi autor i administrator; zapis wraca na ekran ćwiczenia — testy w obu klientach
+- [~] BM4 „Usuń ćwiczenie” na dole edycji, z potwierdzeniem; po usunięciu lista ćwiczeń — testy w obu klientach
+- [~] BM5 PWA: „Ostatnie sesje” liczone z treningów w przeglądarce (wcześniej z serwera, offline bez pamięci podręcznej puste); aplikacja liczyła je już lokalnie — test PWA
+
+## BN. Przegląd pracy offline przed wydaniem (13 grudnia)
+
+- [x] BN1 „Cofnij” po usunięciu: schowanie aplikacji (PWA: karta w tle, zamknięcie; aplikacja: tło) zapisuje usunięcie od razu — wcześniej zabita aplikacja przywracała serię — testy hooka w obu klientach
+- [~] BN2 PWA: usuwanie planu offline od razu mówi „Usuwanie planu wymaga internetu.” zamiast znikać i wracać po 5 s (aplikacja usuwa offline przez kolejkę) — test PWA
+- [~] BN3 PWA: brak mapy siłowni (zła sieć, stara wersja po wdrożeniu) pokazuje komunikat zamiast ekranu błędu całej aplikacji
+- [~] BN4 PWA: trening zaczęty offline po powrocie sieci nie pokazuje dwóch dolnych pasków naraz; ekran ćwiczenia dodanego offline działa po synchronizacji, a jego usunięcie znika też z urządzenia (aplikacja ma stałe id)
+- [~] BN5 PWA: zmiana partii ćwiczenia (także offline) od razu zmienia sylwetkę w statystykach i treningach (aplikacja czyta bieżące ćwiczenie) — test PWA
+- [~] BN6 PWA: siłownia dodana offline i wybrana zaraz po powrocie sieci nie znika z treningu ani z siłowni domyślnej (kolejka idzie pierwsza) — test PWA
+- [x] BN7 Serwer scala cele tygodniowe po tygodniach (ADR 025): starsza kopia w jednym kliencie nie kasuje celu z minionego tygodnia ustawionego w drugim — test jednostkowy i integracyjny

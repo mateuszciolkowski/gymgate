@@ -1,6 +1,6 @@
 # Progression suggestions: research note (#125)
 
-Status: research, no decision yet. The owner picks a rule; the choice becomes an ADR and an implementation issue.
+Status: decided. ADR 011 chose double progression; ADR 020 changed the rule after the evidence review at the end.
 
 ## What is settled (from #125)
 
@@ -78,13 +78,45 @@ Keep B as a later, optional addition: a RIR field can refine A without replacing
 4. Weight step until #126 is done: 2.5 kg for everything, or 1 kg / 2 kg for dumbbells?
 5. Bodyweight exercises (pull-ups, dips): add reps only, no weight step?
 
+
+
+## Evidence review (2026-12-13): when to add and when to hold
+
+The rule in use is [ADR 020](../adr/020-progression-assistant-only-when-more.md). It replaces the rule recommended above, which suggested one more rep after almost every session. Abstracts were read on PubMed; for the ACSM 2026 stand also parts of the open full text.
+
+| Source | What it found | What we take from it |
+|---|---|---|
+| [ACSM 2009](https://doi.org/10.1249/MSS.0b013e3181915670), position stand | Raise the load 2–10% once the current load can be done for one to two reps over the target | The top of the range has to be beaten or repeated before more weight; a step that is too big for the load waits |
+| [ACSM 2026](https://doi.org/10.1249/MSS.0000000000003897), overview of 137 reviews | Strength: 2–3 sets per exercise, loads ≥80% 1RM. Hypertrophy: ≥10 weekly sets. Training to failure did not consistently matter. Continued overload is needed only for continued long-term progress | 10 weekly sets as the mark; holding the level is a valid state, so silence is fine |
+| [Pelland 2026](https://doi.org/10.1007/s40279-025-02344-w), 67 studies | More weekly sets, more growth and strength, with diminishing returns, much steeper for strength; counting indirect sets as half fitted best | Secondary muscles count as half a set; sets are added one at a time |
+| [Per-session volume 2026](https://doi.org/10.1007/s40279-026-02590-6), meta-regressions | Diminishing returns within a session too | A limit on sets per exercise |
+| [Plotkin 2022](https://doi.org/10.7717/peerj.14142), 43 trained people, 8 weeks | Adding reps and adding load gave similar results | One more rep is a full alternative to more weight |
+| [Robinson 2024](https://doi.org/10.1007/s40279-024-02069-2), meta-regressions | Closer to failure: more growth, no clear effect on strength; exploratory, effort was estimated | Not used: the app does not record effort |
+| [Spiering 2021](https://doi.org/10.1519/JSC.0000000000003964), narrative review | Younger people kept strength and size for up to 32 weeks on one weekly session and one set per exercise, if the load stayed the same | Holding the level costs little; never lower the weight |
+| [Coleman 2024](https://doi.org/10.7717/peerj.16777), 39 people, 9 weeks | A week off in the middle did not help growth and slightly hurt strength | No automatic deload advice |
+
+### Our own assumptions
+
+No study gives these numbers; they are cautious product choices and can be changed in the fixture:
+
+- two sessions running at the top of the range (one session if every set goes above it);
+- total reps within ±1 count as the same result (one small [bench press study](https://doi.org/10.1519/JSC.0000000000005325) with elastic bands saw an error of up to 1.4 reps between tests);
+- two level sessions before one more rep, three before one more set;
+- at most four working sets per exercise;
+- no advice after a break of more than 28 days;
+- the Epley estimate decides whether the step fits: after it, the bottom of the range must still be within reach. For 8–12 this allows steps up to about 10%.
+
+### Limits
+
+The evidence is group averages, mostly young healthy adults over a few weeks or months. The app does not know effort, sleep, pain or technique. Warm-up sets are not marked, so they count towards weekly sets. This is a hint, not medical or coaching advice.
+
 ---
 
 <!-- PL -->
 
 # Sugestie progresu: notatka z researchu (#125)
 
-Status: research, bez decyzji. Właściciel wybiera regułę; wybór staje się ADR-em i issue implementacyjnym.
+Status: zdecydowane. ADR 011 wybrał podwójną progresję; ADR 020 zmienił regułę po przeglądzie badań na końcu.
 
 ## Co jest ustalone (z #125)
 
@@ -161,3 +193,33 @@ B zostawić jako późniejszy, opcjonalny dodatek: pole RIR może doprecyzować 
 3. Które serie się liczą: wszystkie, czy użytkownik ma móc oznaczyć rozgrzewkę?
 4. Krok ciężaru do czasu #126: 2,5 kg dla wszystkiego czy 1 kg / 2 kg dla hantli?
 5. Ćwiczenia z masą ciała (podciąganie, dipy): tylko więcej powtórzeń, bez kroku ciężaru?
+
+## Przegląd badań (2026-12-13): kiedy dołożyć, a kiedy trzymać poziom
+
+Obowiązująca reguła jest w [ADR 020](../adr/020-progression-assistant-only-when-more.md). Zastępuje regułę zalecaną wyżej, która podpowiadała jedno powtórzenie więcej po prawie każdym treningu. Streszczenia przeczytano w PubMed, a przy stanowisku ACSM 2026 także fragmenty otwartego pełnego tekstu.
+
+| Źródło | Co ustalono | Co z tego bierzemy |
+|---|---|---|
+| [ACSM 2009](https://doi.org/10.1249/MSS.0b013e3181915670), stanowisko | Zwiększ ciężar o 2–10%, gdy obecnym da się zrobić jedno–dwa powtórzenia ponad cel | Górę zakresu trzeba przekroczyć albo powtórzyć, zanim dojdzie ciężar; za duży krok czeka |
+| [ACSM 2026](https://doi.org/10.1249/MSS.0000000000003897), przegląd 137 przeglądów | Siła: 2–3 serie na ćwiczenie, ciężar ≥80% 1RM. Masa: ≥10 serii w tygodniu. Trening do upadku nie miał stałego wpływu. Dalsze dokładanie jest potrzebne tylko do dalszego, długiego progresu | 10 serii w tygodniu jako próg; trzymanie poziomu to poprawny stan, więc cisza jest w porządku |
+| [Pelland 2026](https://doi.org/10.1007/s40279-025-02344-w), 67 badań | Więcej serii w tygodniu to większa masa i siła, ale z malejącym zyskiem, dużo szybciej malejącym dla siły; najlepiej pasowało liczenie serii pośrednich jako połowy | Partie poboczne liczą się jako pół serii; serie dokładamy po jednej |
+| [Objętość w sesji 2026](https://doi.org/10.1007/s40279-026-02590-6), metaregresje | Malejący zysk także w obrębie jednego treningu | Limit serii na ćwiczenie |
+| [Plotkin 2022](https://doi.org/10.7717/peerj.14142), 43 osoby trenujące, 8 tygodni | Dokładanie powtórzeń i dokładanie ciężaru dały podobne wyniki | Jedno powtórzenie więcej jest pełnoprawną alternatywą dla ciężaru |
+| [Robinson 2024](https://doi.org/10.1007/s40279-024-02069-2), metaregresje | Bliżej upadku: większa masa, bez wyraźnego wpływu na siłę; analiza eksploracyjna, wysiłek szacowany | Nie używamy: aplikacja nie zapisuje wysiłku |
+| [Spiering 2021](https://doi.org/10.1519/JSC.0000000000003964), przegląd narracyjny | Młodsze osoby utrzymywały siłę i masę do 32 tygodni przy jednym treningu w tygodniu i jednej serii na ćwiczenie, jeśli ciężar się nie zmieniał | Trzymanie poziomu mało kosztuje; nigdy nie obniżamy ciężaru |
+| [Coleman 2024](https://doi.org/10.7717/peerj.16777), 39 osób, 9 tygodni | Tydzień przerwy w środku nie pomógł masie i lekko zaszkodził sile | Bez automatycznego zalecania lżejszego tygodnia |
+
+### Nasze własne założenia
+
+Żadne badanie nie podaje tych liczb; to ostrożne decyzje produktowe i można je zmienić w fixture:
+
+- dwa treningi z rzędu na górze zakresu (jeden, jeśli każda seria ją przekroczy);
+- suma powtórzeń różna o ±1 to ten sam wynik (jedno małe [badanie wyciskania](https://doi.org/10.1519/JSC.0000000000005325) z gumami pokazało błąd do 1,4 powtórzenia między testami);
+- dwa równe treningi przed dołożeniem powtórzenia, trzy przed dołożeniem serii;
+- najwyżej cztery serie robocze na ćwiczenie;
+- brak podpowiedzi po przerwie dłuższej niż 28 dni;
+- o tym, czy krok pasuje, decyduje wzór Epleya: po dołożeniu dół zakresu musi być nadal osiągalny. Dla 8–12 oznacza to kroki do około 10%.
+
+### Ograniczenia
+
+Badania opisują średnie dla grup, głównie młodych zdrowych dorosłych, przez kilka tygodni lub miesięcy. Aplikacja nie zna wysiłku, snu, bólu ani techniki. Serie rozgrzewkowe nie są oznaczone, więc liczą się do serii w tygodniu. To wskazówka, a nie porada medyczna ani trenerska.

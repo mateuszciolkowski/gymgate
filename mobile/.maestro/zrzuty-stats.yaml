@@ -9,7 +9,7 @@ appId: com.gymgate.app
     optional: true
 - tapOn:
     id: "bar-tab-stats"
-- assertVisible: "Twoje postępy"
+- assertVisible: "Statystyki"
 - takeScreenshot: ${OUT}/50-statystyki
 - tapOn:
     id: "stats-mode-current"

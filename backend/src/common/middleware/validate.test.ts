@@ -68,7 +68,7 @@ describe("validate middleware", () => {
     expect(next).not.toHaveBeenCalled();
     expect(res.statusCode).toBe(400);
     expect(res.body.success).toBe(false);
-    expect(res.body.error).toBe("Validation failed");
+    expect(res.body.error).toBe("Nieprawidłowe dane");
     expect(Array.isArray(res.body.details)).toBe(true);
     expect(res.body.details.length).toBeGreaterThan(0);
     expect(res.body.details[0]).toHaveProperty("path");

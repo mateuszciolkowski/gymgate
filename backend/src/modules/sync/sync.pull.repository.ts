@@ -59,7 +59,7 @@ export const purgeOperationsBefore = async (cutoff: Date) =>
 // ---- flat row selects (shapes a flat client DB needs; clientId is never exposed) ----------
 
 const workoutSelect = {
-  id: true, userId: true, workoutDate: true, status: true, workoutName: true, gymName: true,
+  id: true, userId: true, workoutDate: true, status: true, workoutName: true, gymName: true, gymId: true,
   location: true, workoutNotes: true, durationSeconds: true, workoutPlanId: true,
   skippedPlanExerciseIds: true, createdAt: true, updatedAt: true,
 } as const;
@@ -74,7 +74,7 @@ const setSelect = {
 } as const;
 
 const exerciseSelect = {
-  id: true, name: true, muscleGroups: true, description: true, creatorUserId: true, createdAt: true, updatedAt: true,
+  id: true, name: true, muscleGroups: true, primaryMuscleGroups: true, description: true, creatorUserId: true, createdAt: true, updatedAt: true,
   photos: { select: { id: true, photoStage: true, photoUrl: true }, orderBy: { photoStage: "asc" } },
 } as const;
 
@@ -134,7 +134,7 @@ export const findPendingNotes = (userId: string, exerciseIds?: string[]) =>
 export const findProfile = (userId: string) =>
   db().user.findUnique({
     where: { id: userId },
-    select: { id: true, email: true, firstName: true, lastName: true, phone: true, isAdmin: true, activeWorkoutId: true },
+    select: { id: true, email: true, firstName: true, lastName: true, phone: true, isAdmin: true, activeWorkoutId: true, defaultGymId: true, weeklyGoals: true },
   });
 
 /** One page of the initial snapshot: own workouts ordered by id, strictly after `afterId`. */

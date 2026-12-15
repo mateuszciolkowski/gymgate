@@ -1,4 +1,4 @@
-# Picker: filter row, "Dodaj nowe ćwiczenie" -> form -> the new exercise lands in the workout. Needs a signed-in app.
+# Picker: "Partia" button, "Dodaj nowe ćwiczenie" -> form -> the new exercise lands in the workout. Needs a signed-in app.
 appId: com.gymgate.app
 ---
 - launchApp
@@ -21,6 +21,8 @@ appId: com.gymgate.app
 - tapOn:
     id: "bar-new-workout"
 - tapOn:
+    id: "workout-options"
+- tapOn:
     id: "workout-name"
 - inputText: "Z pickera"
 - hideKeyboard
@@ -30,7 +32,7 @@ appId: com.gymgate.app
 - tapOn:
     id: "add-exercise"
 - assertVisible: "Wybierz ćwiczenie"
-- assertVisible: "Wykonywane"
+- assertVisible: "Partia"
 - takeScreenshot: ${OUT}/22-wybor-cwiczenia
 - tapOn:
     id: "picker-new-exercise"
@@ -65,7 +67,13 @@ appId: com.gymgate.app
     id: "exercise-search"
 - inputText: "picker nowe"
 - hideKeyboard
+- tapOn: "Picker Nowe"
 - tapOn:
-    id: "exercise-delete-.*"
+    id: "exercise-open-edit"
+- scrollUntilVisible:
+    element:
+      id: "exercise-delete"
+- tapOn:
+    id: "exercise-delete"
 - tapOn: "Usuń"
 - assertVisible: "Nie znaleziono ćwiczeń"

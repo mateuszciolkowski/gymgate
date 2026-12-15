@@ -15,12 +15,8 @@ describe("filterExercises", () => {
   it("shows global and own, hides other users' exercises; sorts by Polish alphabet", () => {
     expect(names(filterExercises(all, base))).toEqual(["Arnoldki", "Łydki stojąc", "Moje", "Wyciskanie"]);
   });
-  it("Z -> A reverses the order", () => {
-    expect(names(filterExercises(all, { ...base, desc: true }))[0]).toBe("Wyciskanie");
-  });
   it("combines filters (own + group)", () => {
     expect(names(filterExercises(all, { ...base, onlyMine: true, group: "CHEST" }))).toEqual(["Moje"]);
-    expect(names(filterExercises(all, { ...base, onlyPerformed: true, performedIds: new Set(["5"]) }))).toEqual(["Arnoldki"]);
   });
   it("search is fuzzy, diacritic-insensitive and matches Polish group names", () => {
     expect(names(filterExercises(all, { ...base, query: "lydki" }))).toEqual(["Łydki stojąc"]);

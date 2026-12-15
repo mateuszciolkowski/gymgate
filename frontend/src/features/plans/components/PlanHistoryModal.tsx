@@ -29,7 +29,7 @@ function describeChange(c: PlanChange): string {
     case "name":
       return `Nazwa: „${c.from}” → „${c.to}”`;
     case "shortName":
-      return `Nazwa skrócona: ${c.from ? `„${c.from}”` : "brak"} → ${c.to ? `„${c.to}”` : "brak"}`;
+      return `Skrót: ${c.from ? `„${c.from}”` : "brak"} → ${c.to ? `„${c.to}”` : "brak"}`;
     case "public":
       return c.to ? "Plan stał się publiczny" : "Plan stał się prywatny";
   }
@@ -79,7 +79,7 @@ export function PlanHistoryModal({ planId, onClose }: PlanHistoryModalProps) {
           return (
             <div
               key={ver.version}
-              className="mb-2.5 rounded-[14px] p-3.5"
+              className="mb-2.5 rounded-[12px] p-3.5"
               style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
             >
               <button
@@ -91,12 +91,12 @@ export function PlanHistoryModal({ planId, onClose }: PlanHistoryModalProps) {
                 <span className="font-barlow font-bold text-[15px]" style={{ color: "var(--gg-text)" }}>
                   Wersja {ver.version}
                   {i === 0 && (
-                    <span className="ml-2 text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-a1)" }}>
+                    <span className="ml-2 text-[10px] font-bold" style={{ color: "var(--gg-a1)" }}>
                       Aktualna
                     </span>
                   )}
                 </span>
-                <span className="text-[11px] font-mono shrink-0" style={{ color: "var(--gg-text-muted)" }}>
+                <span className="text-[11px] num-tabular shrink-0" style={{ color: "var(--gg-text-muted)" }}>
                   {formatDate(ver.createdAt)} {isOpen ? "▴" : "▾"}
                 </span>
               </button>

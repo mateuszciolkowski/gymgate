@@ -1,0 +1,156 @@
+import { useState } from "react";
+import { Modal, ScreenHeader, Switch } from "@/components/ui";
+import { useAuth } from "@/contexts/AuthContext";
+import { GymPicker } from "@/features/gyms/GymPicker";
+import { accountRequest } from "@/utils/account";
+import { sendQueuedGym, useGyms } from "@/utils/gyms";
+import { showToast } from "@/utils/toast";
+import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
+import { workoutsWord } from "@/utils/plural";
+import { changeGoal, MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
+import { WEIGHT_STEPS } from "@/utils/setStep";
+import { BODY_GENDERS, bodyGenderLabel } from "@/utils/muscleLoad";
+import { formatNumber } from "@/utils/numberFormat";
+import { ChoiceModal } from "./ChoiceModal";
+import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
+import { SettingsRow } from "./SettingsRow";
+
+const icon = (children: React.ReactNode, color = "currentColor") => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    {children}
+  </svg>
+);
+const trendIcon = (color?: string) => icon(<><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></>, color);
+
+/** Settings → Trening: the training preferences kept on this device (suggestions, weight step), and the weekly goal and default gym of the account. */
+export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
+  const [progression, setProgression] = useState(loadProgressionSettings);
+  const [showProgression, setShowProgression] = useState(false);
+  const [weightStep, setWeightStep] = useState(loadWeightStep);
+  const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | null>(null);
+  const [bodyGender, setBodyGender] = useState(loadBodyGender);
+  const { user, refreshUser } = useAuth();
+  const goals = goalHistory(user?.weeklyGoals);
+  const weeklyGoal = goals.at(-1)?.goal ?? 1;
+  const defaultGym = useGyms().find((g) => g.id === user?.defaultGymId);
+
+  const saveOnAccount = async (change: object, failed: string) => {
+    try {
+      await accountRequest("/me", "PATCH", change);
+      await refreshUser();
+      setChoice(null);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : failed);
+    }
+  };
+
+  const setSuggestionsEnabled = (enabled: boolean) => {
+    const next = { ...progression, enabled };
+    saveProgressionSettings(next);
+    setProgression(next);
+  };
+
+  return (
+    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+      <ScreenHeader title="Trening" label="Ustawienia" onBack={onBack} />
+      <div className="flex flex-col gap-2.5">
+        <Switch
+          checked={progression.enabled}
+          onChange={setSuggestionsEnabled}
+          label="Sugestie progresu"
+          description="Podpowiedź tylko wtedy, gdy warto dołożyć"
+          icon={trendIcon(progression.enabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+        />
+        {progression.enabled && (
+          <SettingsRow icon={trendIcon()} label="Ustawienia sugestii" desc={progressionSummary(progression)} onClick={() => setShowProgression(true)} />
+        )}
+        <SettingsRow
+          icon={icon(<path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>)}
+          label="Cel tygodniowy"
+          desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`}
+          onClick={() => setChoice("goal")}
+        />
+        <SettingsRow
+          icon={icon(<><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>)}
+          label="Krok ciężaru"
+          desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`}
+          onClick={() => setChoice("step")}
+        />
+        <SettingsRow
+          icon={icon(<><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></>)}
+          label="Sylwetka"
+          desc={`Mapa partii mięśni: ${bodyGenderLabel(bodyGender)}`}
+          onClick={() => setChoice("body")}
+        />
+        <SettingsRow
+          icon={icon(<><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></>)}
+          label="Siłownia domyślna"
+          desc={defaultGym?.name ?? "Brak"}
+          onClick={() => setChoice("gym")}
+        />
+      </div>
+
+      {showProgression && (
+        <ProgressionSettingsModal
+          initial={progression}
+          onClose={() => setShowProgression(false)}
+          onSave={(next) => {
+            const merged = { ...progression, ...next };
+            saveProgressionSettings(merged);
+            setProgression(merged);
+            setShowProgression(false);
+          }}
+        />
+      )}
+
+      {choice === "goal" && (
+        <ChoiceModal
+          title="Cel tygodniowy"
+          subtitle="Ile treningów w tygodniu liczy się do serii. Zmiana działa od tego tygodnia, wcześniejsze zachowują swój cel."
+          options={Array.from({ length: MAX_WEEKLY_GOAL }, (_, i) => ({ value: i + 1, label: String(i + 1) }))}
+          value={weeklyGoal}
+          onClose={() => setChoice(null)}
+          onSave={(goal) => {
+            void saveOnAccount({ weeklyGoals: changeGoal(goals, goal, new Date()) }, "Nie udało się zapisać celu");
+          }}
+        />
+      )}
+
+      {choice === "gym" && (
+        <Modal isOpen onClose={() => setChoice(null)} title="Siłownia domyślna" subtitle="Nowy trening dostaje ją sam">
+          <GymPicker value={{ gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" }} onPick={(g) => void sendQueuedGym(g.gymId).catch(() => {}).then(() => saveOnAccount({ defaultGymId: g.gymId }, "Nie udało się zapisać siłowni"))} />
+        </Modal>
+      )}
+
+      {choice === "step" && (
+        <ChoiceModal
+          title="Krok ciężaru"
+          subtitle="O ile zmieniają ciężar przyciski −/+ przy serii"
+          options={WEIGHT_STEPS.map((s) => ({ value: s, label: `${formatNumber(s)} kg` }))}
+          value={weightStep}
+          onClose={() => setChoice(null)}
+          onSave={(step) => {
+            saveWeightStep(step);
+            setWeightStep(step);
+            setChoice(null);
+          }}
+        />
+      )}
+
+      {choice === "body" && (
+        <ChoiceModal
+          title="Sylwetka"
+          subtitle="Jaką sylwetkę pokazuje mapa partii mięśni"
+          options={BODY_GENDERS}
+          value={bodyGender}
+          onClose={() => setChoice(null)}
+          onSave={(gender) => {
+            saveBodyGender(gender);
+            setBodyGender(gender);
+            setChoice(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}

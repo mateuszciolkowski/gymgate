@@ -1,0 +1,52 @@
+{
+  "apiBase": "https://api.example.com",
+  "resolve": [
+    { "photoUrl": "bench/start.jpg", "expected": "https://api.example.com/uploads/bench/start.jpg" },
+    { "photoUrl": "/uploads/bench/end.jpg", "expected": "https://api.example.com/uploads/bench/end.jpg" },
+    { "photoUrl": "uploads/row.png", "expected": "https://api.example.com/uploads/row.png" },
+    { "photoUrl": "https://cdn.example.com/squat.jpg", "expected": "https://cdn.example.com/squat.jpg" }
+  ],
+  "exercises": [
+    { "id": "bench", "photos": [
+      { "id": "b2", "photoStage": "END", "photoUrl": "bench/end.jpg" },
+      { "id": "b1", "photoStage": "START", "photoUrl": "/uploads/bench/start.jpg" }
+    ] },
+    { "id": "squat", "photos": [{ "id": "s1", "photoStage": "START", "photoUrl": "https://cdn.example.com/squat.jpg" }] },
+    { "id": "row", "photos": [{ "id": "r1", "photoStage": "START", "photoUrl": "row.png" }] },
+    { "id": "curl", "photos": [] },
+    { "id": "press", "photos": [{ "id": "p1", "photoStage": "START", "photoUrl": "press.png" }] }
+  ],
+  "cases": [
+    {
+      "name": "favourite plans in order, photos by stage, no duplicates, other plans skipped",
+      "plans": [
+        { "isFavorite": true, "exerciseIds": ["bench", "curl", "squat"] },
+        { "isFavorite": false, "exerciseIds": ["press"] },
+        { "isFavorite": true, "exerciseIds": ["squat", "row", "unknown"] }
+      ],
+      "activeExerciseIds": [],
+      "expected": [
+        "https://api.example.com/uploads/bench/start.jpg",
+        "https://api.example.com/uploads/bench/end.jpg",
+        "https://cdn.example.com/squat.jpg",
+        "https://api.example.com/uploads/row.png"
+      ]
+    },
+    {
+      "name": "active workout exercises come first",
+      "plans": [{ "isFavorite": true, "exerciseIds": ["bench"] }],
+      "activeExerciseIds": ["press", "bench"],
+      "expected": [
+        "https://api.example.com/uploads/press.png",
+        "https://api.example.com/uploads/bench/start.jpg",
+        "https://api.example.com/uploads/bench/end.jpg"
+      ]
+    },
+    {
+      "name": "nothing favourite, no active workout",
+      "plans": [{ "isFavorite": false, "exerciseIds": ["bench"] }],
+      "activeExerciseIds": [],
+      "expected": []
+    }
+  ]
+}

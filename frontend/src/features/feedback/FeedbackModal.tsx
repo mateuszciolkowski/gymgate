@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal } from "@/components/ui";
-import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, sendFeedback, type FeedbackType } from "./feedbackApi";
+import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, LIMITED_FEEDBACK, QUEUED_FEEDBACK, sendFeedback, type FeedbackType } from "./feedbackApi";
 
 interface FeedbackModalProps {
   isOpen: boolean;
@@ -9,19 +9,22 @@ interface FeedbackModalProps {
   screen: string;
 }
 
-/** "Zgłoś uwagę": type + message, sent as a public GitHub issue. A failed send keeps the text. */
+/**
+ * "Zgłoś uwagę": type + message, sent as a public GitHub issue. Offline the report is queued and sent later (#144);
+ * any other failure keeps the text.
+ */
 export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
   const [type, setType] = useState<FeedbackType>("BUG");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<"sent" | "queued" | "limited" | null>(null);
 
   const close = () => {
     if (sent) {
       setMessage("");
       setType("BUG");
-      setSent(false);
+      setSent(null);
     }
     setError(null);
     onClose();
@@ -36,8 +39,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
     setSending(true);
     setError(null);
     try {
-      await sendFeedback(type, message.trim(), screen);
-      setSent(true);
+      setSent(await sendFeedback(type, message.trim(), screen));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Nie udało się wysłać uwagi.");
     } finally {
@@ -50,9 +52,9 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
       {sent ? (
         <div className="flex flex-col gap-4">
           <p className="text-[14px]" style={{ color: "var(--gg-text)" }}>
-            Dziękujemy! Zgłoszenie zostało wysłane.
+            {sent === "queued" ? QUEUED_FEEDBACK : sent === "limited" ? LIMITED_FEEDBACK : "Dziękujemy! Zgłoszenie zostało wysłane."}
           </p>
-          <Button type="button" onClick={close} fullWidth>
+          <Button type="button" variant="secondary" onClick={close} fullWidth>
             Zamknij
           </Button>
         </div>
@@ -65,10 +67,10 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
                 type="button"
                 aria-pressed={type === t.value}
                 onClick={() => setType(t.value)}
-                className="flex-1 px-2.5 py-1.5 text-[12px] font-bold border-none cursor-pointer rounded-md transition-all"
+                className="hit-44 flex-1 px-2.5 py-1.5 text-[12px] font-bold border-none cursor-pointer rounded-lg transition-all"
                 style={{
                   background: type === t.value ? "var(--gg-a1)" : "transparent",
-                  color: type === t.value ? "#fff" : "var(--gg-text-muted)",
+                  color: type === t.value ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
                 }}
               >
                 {t.label}
@@ -76,7 +78,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
             ))}
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="feedback-message" className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
+            <label htmlFor="feedback-message" className="text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
               Treść
             </label>
             <textarea
@@ -104,9 +106,14 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
               {error}
             </p>
           )}
-          <Button type="submit" loading={sending} loadingText="Wysyłanie…" fullWidth>
-            Wyślij
-          </Button>
+          <div className="flex gap-2.5">
+            <Button type="button" variant="secondary" onClick={close} disabled={sending} className="flex-1">
+              Anuluj
+            </Button>
+            <Button type="submit" loading={sending} loadingText="Wysyłanie…" className="flex-1">
+              Wyślij
+            </Button>
+          </div>
         </form>
       )}
     </Modal>

@@ -48,7 +48,7 @@ export const Switch = memo(function Switch({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="relative flex-shrink-0 rounded-full border-none cursor-pointer transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+      className="hit-44 relative flex-shrink-0 rounded-full border-none cursor-pointer transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
       style={{
         width: 48,
         height: 28,
@@ -75,7 +75,7 @@ export const Switch = memo(function Switch({
 
   return (
     <div
-      className={`flex items-center justify-between rounded-[14px] px-4 py-3.5 transition-all duration-200 ${className}`}
+      className={`flex items-center justify-between rounded-[12px] px-4 py-3.5 transition-all duration-200 ${className}`}
       style={{
         background: getContainerBg(),
         border: getContainerBorder(),
@@ -84,7 +84,7 @@ export const Switch = memo(function Switch({
       <div className="flex items-center gap-3 min-w-0 pr-3">
         {icon && (
           <div
-            className="flex items-center justify-center flex-shrink-0 rounded-[10px]"
+            className="flex items-center justify-center flex-shrink-0 rounded-[12px]"
             style={{
               width: 36,
               height: 36,
@@ -105,7 +105,7 @@ export const Switch = memo(function Switch({
             </span>
             {badge && (
               <span
-                className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded tracking-wider flex-shrink-0"
+                className="text-[10px] font-extrabold px-1.5 py-0.5 rounded tracking-wider flex-shrink-0"
                 style={{
                   background: variant === "admin" ? "var(--gg-a2)" : "var(--gg-a1)",
                   color: "#000",

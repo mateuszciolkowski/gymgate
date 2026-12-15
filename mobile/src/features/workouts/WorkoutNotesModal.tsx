@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Keyboard, StyleSheet, Text, TextInput, View } from "react-native";
 import { fonts, useTheme } from "@/theme";
-import { Button, Modal, showAlert } from "@/ui";
+import { Button, Modal, showToast } from "@/ui";
 
 interface Props {
   isOpen: boolean;
@@ -27,7 +27,7 @@ export function WorkoutNotesModal({ isOpen, initialNotes, onClose, onSave }: Pro
       onSave(notes.trim());
       onClose();
     } catch {
-      showAlert("Nie udało się zapisać notatek");
+      showToast("Nie udało się zapisać notatek");
     }
   };
 
@@ -59,7 +59,7 @@ export function WorkoutNotesModal({ isOpen, initialNotes, onClose, onSave }: Pro
 }
 
 const styles = StyleSheet.create({
-  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, letterSpacing: 0.55, textTransform: "uppercase", marginBottom: 6 },
+  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, marginBottom: 6 },
   input: { minHeight: 114, padding: 14, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21 },
   grow: { flex: 1 },
   buttons: { flexDirection: "row", gap: 10, marginTop: 16, paddingTop: 12, borderTopWidth: 1 },

@@ -64,7 +64,7 @@ describe("ExerciseController", () => {
 
     it("NotFoundError -> 404", async () => {
       serviceMethods.getExerciseById.mockRejectedValue(
-        new NotFoundError("Exercise not found"),
+        new NotFoundError("Nie znaleziono ćwiczenia"),
       );
       const res = createMockRes();
 
@@ -119,7 +119,7 @@ describe("ExerciseController", () => {
   describe("update", () => {
     it("ForbiddenError z serwisu -> 403", async () => {
       serviceMethods.updateExercise.mockRejectedValue(
-        new ForbiddenError("Unauthorized: You can only edit your own exercises"),
+        new ForbiddenError("Możesz edytować tylko własne ćwiczenia"),
       );
       const res = createMockRes();
 

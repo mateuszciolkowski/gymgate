@@ -85,7 +85,8 @@ Diagrams: `overview` (push and pull) and `stage-pull` (snapshot paging and resyn
 
 - The app's sync engine runs one cycle (push, then pull) on start, foreground, reconnect, a local
   write (after a 2 s debounce), every 2 minutes and on the user's "refresh" in settings, which
-  also forces a full snapshot.
+  also forces a full snapshot. So does the app update that adds gyms: its local migration clears
+  the cursor, unsent changes stay.
 - The PWA writes through its ordinary endpoints; the triggers log the change.
 - The server purges the change log and the stored operations older than 90 days at start and
   every 24 hours (`purgeOldSyncData`).
@@ -100,8 +101,8 @@ The envelope is checked first; one bad operation never fails the whole request.
 | HTTP | Error | When |
 |---|---|---|
 | 401 | `Nieprawidłowy lub wygasły token` | no or bad token |
-| 400 | `Validation failed`, `At least one operation is required` | `ops` is empty |
-| 400 | `Validation failed`, `At most 100 operations per request` | more than 100 operations |
+| 400 | `Nieprawidłowe dane`, `Wymagana jest co najmniej jedna operacja` | `ops` is empty |
+| 400 | `Nieprawidłowe dane`, `Co najwyżej 100 operacji w jednym żądaniu` | more than 100 operations |
 | 429 | `Zbyt wiele żądań synchronizacji. Spróbuj ponownie za chwilę.` | more than 60 pushes per minute per user |
 
 Then every operation, in order, in its own transaction that starts by locking the user row:
@@ -129,7 +130,9 @@ Per-operation results (`data.results[]`, always HTTP 200):
 Examples of the representative operation: `workout.create` with `startedAt` older than 30 days
 is `rejected` with `stale_start` (`Czas startu treningu jest starszy niż 30 dni`); a
 `workout.create` for an id that already exists for the same user is `applied` (idempotent
-create) even under a new `opId`.
+create) even under a new `opId`. `gym.create|update|delete` follow the exercise rules, and
+`profile.setDefaultGym` sets the default gym (the last write wins) and `profile.setWeeklyGoals`
+the weekly goals, merged into the stored ones by week under the user-row lock (ADR 026).
 
 ### Change log (triggers)
 
@@ -146,7 +149,7 @@ Query: nothing (snapshot, page 1), `snapshotToken` (next snapshot page) or `curs
 (incremental). Every response has `cursor`, `hasMore`, `resyncRequired`, `upserts`, `deletes`
 and `serverTime`; snapshot pages also have `snapshotToken`.
 
-- **Snapshot**: page 1 carries the visible exercises, plans, pending notes, the `profile` and the
+- **Snapshot**: page 1 carries the visible exercises, gyms, plans, pending notes, the `profile` and the
   first 200 workouts with their items and sets; while more workouts remain, `hasMore` is true and
   `snapshotToken` asks for the next page, which carries only workouts, items and sets. The
   `cursor` is taken before anything is read and is the same on every page; changes made while
@@ -162,7 +165,7 @@ and `serverTime`; snapshot pages also have `snapshotToken`.
 |---|---|---|
 | 400 | `Nieprawidłowy kursor` | `cursor` is not `v1.<txid>.<seq>.<issuedAtMs>` |
 | 400 | `Nieprawidłowy token pobierania` | `snapshotToken` cannot be decoded |
-| 400 | `Validation failed`, `Podaj cursor albo snapshotToken, nie oba` | both are sent |
+| 400 | `Nieprawidłowe dane`, `Podaj cursor albo snapshotToken, nie oba` | both are sent |
 | 429 | `Zbyt wiele żądań synchronizacji. Spróbuj ponownie za chwilę.` | more than 60 pulls per minute per user |
 
 ### What the app does with the results (`mobile/src/sync/`)
@@ -171,7 +174,9 @@ and `serverTime`; snapshot pages also have `snapshotToken`.
   app writes the server's `current` over its local record.
 - `rejected`: the operation stays in the outbox as rejected and opens a row in `sync_issues`;
   the user can retry it after an edit (a new `opId`) or discard it (the local record goes back
-  to the server's version, or is deleted when the server has none).
+  to the server's version, or is deleted when the server has none). A discarded `exercise.delete`
+  restores the exercise from `current` and then pulls a snapshot, because the local delete had
+  already removed its workout items, sets and plan items.
 - No connection, a timeout, 401, 408, 429, 502, 503, 504: the batch stays untouched (same
   `opId`s) and the engine retries after 5 s, 15 s, 60 s, then every 5 minutes, without limit.
 - Another failure of a batch: the batch is halved down to one operation; a single operation
@@ -281,7 +286,8 @@ Diagramy: `overview` (wysyłanie i pobieranie) i `stage-pull` (strony pełnej ko
 
 - Silnik synchronizacji aplikacji wykonuje jeden cykl (push, potem pull) przy starcie, powrocie na
   pierwszy plan, odzyskaniu połączenia, lokalnym zapisie (po 2 s zwłoki), co 2 minuty i na
-  „odśwież” użytkownika w ustawieniach, które wymusza też pełną kopię.
+  „odśwież” użytkownika w ustawieniach, które wymusza też pełną kopię. Tak samo działa aktualizacja
+  aplikacji dodająca siłownie: jej lokalna migracja czyści kursor, niewysłane zmiany zostają.
 - PWA zapisuje przez swoje zwykłe endpointy; wyzwalacze wpisują zmianę do dziennika.
 - Serwer czyści dziennik zmian i zapisane operacje starsze niż 90 dni przy starcie i co 24
   godziny (`purgeOldSyncData`).
@@ -296,8 +302,8 @@ Najpierw sprawdzana jest koperta; jedna zła operacja nigdy nie psuje całego ż
 | HTTP | Błąd | Kiedy |
 |---|---|---|
 | 401 | `Nieprawidłowy lub wygasły token` | brak albo zły token |
-| 400 | `Validation failed`, `At least one operation is required` | `ops` jest puste |
-| 400 | `Validation failed`, `At most 100 operations per request` | więcej niż 100 operacji |
+| 400 | `Nieprawidłowe dane`, `Wymagana jest co najmniej jedna operacja` | `ops` jest puste |
+| 400 | `Nieprawidłowe dane`, `Co najwyżej 100 operacji w jednym żądaniu` | więcej niż 100 operacji |
 | 429 | `Zbyt wiele żądań synchronizacji. Spróbuj ponownie za chwilę.` | więcej niż 60 pushy na minutę na użytkownika |
 
 Potem każda operacja, po kolei, we własnej transakcji, która zaczyna się od blokady wiersza
@@ -326,7 +332,9 @@ Wyniki operacji (`data.results[]`, zawsze HTTP 200):
 Przykłady dla operacji reprezentatywnej: `workout.create` ze `startedAt` starszym niż 30 dni jest
 `rejected` z `stale_start` (`Czas startu treningu jest starszy niż 30 dni`); `workout.create` dla
 id, które już istnieje u tego samego użytkownika, jest `applied` (idempotentne tworzenie) nawet
-pod nowym `opId`.
+pod nowym `opId`. `gym.create|update|delete` działają według zasad ćwiczeń, a
+`profile.setDefaultGym` ustawia siłownię domyślną (wygrywa ostatni zapis), a `profile.setWeeklyGoals`
+cele tygodniowe, scalane z zapisanymi po tygodniach pod blokadą wiersza użytkownika (ADR 026).
 
 ### Dziennik zmian (wyzwalacze)
 
@@ -343,7 +351,7 @@ Zapytanie: nic (pełna kopia, strona 1), `snapshotToken` (następna strona kopii
 (przyrostowo). Każda odpowiedź ma `cursor`, `hasMore`, `resyncRequired`, `upserts`, `deletes` i
 `serverTime`; strony pełnej kopii mają też `snapshotToken`.
 
-- **Pełna kopia**: strona 1 niesie widoczne ćwiczenia, plany, notatki oczekujące, `profile` i
+- **Pełna kopia**: strona 1 niesie widoczne ćwiczenia, siłownie, plany, notatki oczekujące, `profile` i
   pierwsze 200 treningów z pozycjami i seriami; dopóki zostały treningi, `hasMore` jest true, a
   `snapshotToken` prosi o następną stronę, która niesie tylko treningi, pozycje i serie. `cursor`
   jest brany, zanim cokolwiek zostanie przeczytane, i jest taki sam na każdej stronie; zmiany
@@ -359,7 +367,7 @@ Zapytanie: nic (pełna kopia, strona 1), `snapshotToken` (następna strona kopii
 |---|---|---|
 | 400 | `Nieprawidłowy kursor` | `cursor` nie ma postaci `v1.<txid>.<seq>.<issuedAtMs>` |
 | 400 | `Nieprawidłowy token pobierania` | `snapshotToken` nie daje się odczytać |
-| 400 | `Validation failed`, `Podaj cursor albo snapshotToken, nie oba` | wysłano oba |
+| 400 | `Nieprawidłowe dane`, `Podaj cursor albo snapshotToken, nie oba` | wysłano oba |
 | 429 | `Zbyt wiele żądań synchronizacji. Spróbuj ponownie za chwilę.` | więcej niż 60 pobrań na minutę na użytkownika |
 
 ### Co aplikacja robi z wynikami (`mobile/src/sync/`)
@@ -368,7 +376,9 @@ Zapytanie: nic (pełna kopia, strona 1), `snapshotToken` (następna strona kopii
   zapisuje `current` z serwera na swój lokalny rekord.
 - `rejected`: operacja zostaje w outboxie jako odrzucona i otwiera wiersz w `sync_issues`;
   użytkownik może ją ponowić po poprawce (nowy `opId`) albo porzucić (lokalny rekord wraca do
-  wersji z serwera albo jest usuwany, gdy serwer go nie ma).
+  wersji z serwera albo jest usuwany, gdy serwer go nie ma). Porzucone `exercise.delete` przywraca
+  ćwiczenie z `current`, a potem pobiera snapshot, bo lokalne usunięcie zdjęło już jego ćwiczenia
+  w treningach, serie i pozycje planów.
 - Brak połączenia, timeout, 401, 408, 429, 502, 503, 504: paczka zostaje nietknięta (te same
   `opId`) i silnik ponawia po 5 s, 15 s, 60 s, potem co 5 minut, bez limitu.
 - Inna porażka paczki: paczka jest dzielona na pół aż do jednej operacji; pojedyncza operacja

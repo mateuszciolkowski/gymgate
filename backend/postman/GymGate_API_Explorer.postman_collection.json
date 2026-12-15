@@ -225,7 +225,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Wyciskanie na ławce\",\n  \"muscleGroups\": [\"CHEST\", \"TRICEPS\"],\n  \"description\": \"Klasyczne wyciskanie sztangi na ławce poziomej\"\n}"
+              "raw": "{\n  \"name\": \"Wyciskanie na ławce\",\n  \"muscleGroups\": [\"CHEST\", \"TRICEPS\"],\n  \"primaryMuscleGroups\": [\"CHEST\"],\n  \"description\": \"Klasyczne wyciskanie sztangi na ławce poziomej\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/api/exercises", "host": ["{{baseUrl}}"], "path": ["api", "exercises"] }
           }
@@ -251,6 +251,117 @@
             "method": "DELETE",
             "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
             "url": { "raw": "{{baseUrl}}/api/exercises/{{exerciseId}}", "host": ["{{baseUrl}}"], "path": ["api", "exercises", "{{exerciseId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gyms",
+      "item": [
+        {
+          "name": "GET /gyms",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gyms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gyms"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /gyms",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gyms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gyms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Moja siłownia\",\n  \"city\": \"Warszawa\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /gyms/{{gymId}}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gyms/{{gymId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gyms",
+                "{{gymId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"city\": \"Kraków\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /gyms/{{gymId}}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gyms/{{gymId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gyms",
+                "{{gymId}}"
+              ]
+            }
           }
         }
       ]
@@ -702,7 +813,7 @@
               "mode": "raw",
               "raw": "{\n  \"type\": \"IDEA\",\n  \"message\": \"Dodajcie ciemny motyw wykresu\",\n  \"context\": { \"client\": \"pwa\", \"screen\": \"stats\" }\n}"
             },
-            "description": "Tworzy issue na GitHubie (lokalnie bez GITHUB_FEEDBACK_TOKEN tylko log). 5 zgłoszeń na godzinę na użytkownika."
+            "description": "Tworzy issue na GitHubie (lokalnie bez GITHUB_FEEDBACK_TOKEN tylko log). 20 zgłoszeń na godzinę na użytkownika (#157); zgłoszenie odrzucone limitem klienty kolejkują i wysyłają później."
           }
         }
       ]

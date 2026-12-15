@@ -9,7 +9,7 @@ appId: com.gymgate.app
 - assertVisible: "Historia sesji"
 - tapOn:
     id: "bar-tab-exercises"
-- assertVisible: "Twoja baza"
+- assertVisible: "Nowe ćwiczenie"
 - takeScreenshot: ${OUT}/40-cwiczenia
 # create: validation first
 - tapOn:
@@ -43,7 +43,7 @@ appId: com.gymgate.app
 - tapOn:
     id: "exercise-submit"
 # back on the list; the new exercise is visible and editable
-- assertVisible: "Twoja baza"
+- assertVisible: "Nowe ćwiczenie"
 - tapOn:
     id: "exercise-search"
 - inputText: "maestro przysaid"
@@ -57,28 +57,20 @@ appId: com.gymgate.app
     id: "exercise-search-clear"
 - tapOn:
     id: "exercise-filter-mine"
+# muscle group button
 - scrollUntilVisible:
     element:
-      id: "exercise-sort"
-    direction: UP
-- retry:
-    maxRetries: 3
-    commands:
-      - tapOn:
-          id: "exercise-sort"
-      - assertVisible: "Z → A"
-- tapOn:
-    id: "exercise-sort"
-# group chip
-- scrollUntilVisible:
-    element:
-      id: "exercise-group-CHEST"
+      id: "exercise-group"
     direction: UP
 - tapOn:
-    id: "exercise-group-CHEST"
-- assertVisible: "Maestro Przysiad"
+    id: "exercise-group"
 - tapOn:
     id: "exercise-group-CHEST"
+- assertVisible: "Partia: Klatka piersiowa"
+- tapOn:
+    id: "exercise-group"
+- tapOn:
+    id: "exercise-group-all"
 # edit
 - scrollUntilVisible:
     element:
@@ -88,8 +80,12 @@ appId: com.gymgate.app
     id: "exercise-search"
 - inputText: "maestro przysiad"
 - hideKeyboard
+# the card opens the exercise screen; editing is there (author or admin)
+- tapOn: "Maestro Przysiad"
+- assertVisible:
+    id: "exercise-no-history"
 - tapOn:
-    id: "exercise-edit-.*"
+    id: "exercise-open-edit"
 - assertVisible: "Edytuj ćwiczenie"
 - tapOn:
     id: "exercise-name"
@@ -99,14 +95,18 @@ appId: com.gymgate.app
 - tapOn:
     id: "exercise-submit"
 - assertVisible: "Maestro Przysiad v2"
-# delete: cancel first, then confirm
+# delete from the edit form: cancel first, then confirm
 - tapOn:
-    id: "exercise-delete-.*"
+    id: "exercise-open-edit"
+- scrollUntilVisible:
+    element:
+      id: "exercise-delete"
+- tapOn:
+    id: "exercise-delete"
 - assertVisible: "Czy na pewno chcesz usunąć ćwiczenie.*"
 - tapOn: "Anuluj"
-- assertVisible: "Maestro Przysiad v2"
 - tapOn:
-    id: "exercise-delete-.*"
+    id: "exercise-delete"
 - tapOn: "Usuń"
 - assertNotVisible: "Maestro Przysiad v2"
 - assertVisible: "Nie znaleziono ćwiczeń"

@@ -4,6 +4,7 @@ import type { Workout, WorkoutItem, WorkoutSet } from "../../domain/types";
 import { exercises, planItems, plans, profile, workoutItems, workoutSets, workouts } from "../schema";
 import { act, type Ctx, type Db } from "../types";
 import { emit, emptyToNull, forChunks, inChunks, NotFoundLocalError } from "./common";
+import { getDefaultGym } from "./gyms";
 import { syncPendingNote } from "./notes";
 import { setActiveWorkoutPointer } from "./profile";
 
@@ -44,6 +45,7 @@ function hydrate(db: Db, rows: WorkoutRow[]): Workout[] {
         // The exercise row can be missing only transiently (pull order); keep the item readable.
         name: ex?.name ?? "",
         muscleGroups: ex?.muscleGroups ?? [],
+        primaryMuscleGroups: ex?.primaryMuscleGroups ?? [],
         description: ex?.description ?? null,
         photos: ex?.photos ?? [],
       },
@@ -101,6 +103,8 @@ export interface CreateWorkoutInput {
   workoutDate?: string;
   workoutName?: string | null;
   gymName?: string | null;
+  /** undefined = the default gym when creating, unchanged when updating; null = no linked gym. */
+  gymId?: string | null;
   workoutPlanId?: string | null;
 }
 
@@ -109,8 +113,9 @@ export function createWorkout(ctx: Ctx, input: CreateWorkoutInput = {}): Workout
   return act(ctx, (tx, at) => {
     if (input.workoutPlanId) {
       const plan = tx.select({ id: plans.id }).from(plans).where(eq(plans.id, input.workoutPlanId)).get();
-      if (!plan) throw new NotFoundLocalError("Plan not found");
+      if (!plan) throw new NotFoundLocalError("Nie znaleziono planu");
     }
+    const defaultGym = input.gymId === undefined && !input.gymName ? getDefaultGym(tx) : null;
     const id = ctx.newId();
     const row: WorkoutRow = {
       id,
@@ -118,7 +123,8 @@ export function createWorkout(ctx: Ctx, input: CreateWorkoutInput = {}): Workout
       workoutDate: input.workoutDate ?? at,
       status: "DRAFT",
       workoutName: emptyToNull(input.workoutName),
-      gymName: emptyToNull(input.gymName),
+      gymName: defaultGym?.name ?? emptyToNull(input.gymName),
+      gymId: defaultGym?.id ?? input.gymId ?? null,
       location: null,
       workoutNotes: null,
       durationSeconds: null,
@@ -134,6 +140,7 @@ export function createWorkout(ctx: Ctx, input: CreateWorkoutInput = {}): Workout
       workoutDate: row.workoutDate,
       ...(row.workoutName && { workoutName: row.workoutName }),
       ...(row.gymName && { gymName: row.gymName }),
+      ...(row.gymId && { gymId: row.gymId }),
       ...(row.workoutPlanId && { workoutPlanId: row.workoutPlanId }),
       startedAt: at,
     });
@@ -145,6 +152,8 @@ export interface UpdateWorkoutInput {
   workoutDate?: string;
   workoutName?: string | null;
   gymName?: string | null;
+  /** undefined = the default gym when creating, unchanged when updating; null = no linked gym. */
+  gymId?: string | null;
   workoutNotes?: string | null;
   durationSeconds?: number;
 }
@@ -156,6 +165,7 @@ export function updateWorkout(ctx: Ctx, id: string, patch: UpdateWorkoutInput): 
       ...(patch.workoutDate !== undefined && { workoutDate: patch.workoutDate }),
       ...(patch.workoutName !== undefined && { workoutName: emptyToNull(patch.workoutName) }),
       ...(patch.gymName !== undefined && { gymName: emptyToNull(patch.gymName) }),
+      ...(patch.gymId !== undefined && { gymId: patch.gymId }),
       ...(patch.workoutNotes !== undefined && { workoutNotes: emptyToNull(patch.workoutNotes) }),
       ...(patch.durationSeconds !== undefined && { durationSeconds: patch.durationSeconds }),
     };

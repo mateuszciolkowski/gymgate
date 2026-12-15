@@ -23,20 +23,28 @@ import App from "./App.tsx";
 import { ErrorBoundary } from "./components/app/ErrorBoundary";
 import { AuthProvider } from "./contexts/AuthContext";
 import { DataProvider } from "./contexts/data";
+import { showLegalPageInsteadOfApp } from "./utils/legalBoot";
 import { initPwaUpdates } from "./utils/pwaUpdate";
 import { requestPersistentStorage } from "./utils/localStore";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <AuthProvider>
-        <DataProvider>
-          <App />
-        </DataProvider>
-      </AuthProvider>
-    </ErrorBoundary>
-  </StrictMode>,
-);
+async function boot() {
+  // Before anything else: a stale service worker may hand us the SPA shell for a legal page (#156).
+  if (await showLegalPageInsteadOfApp()) return;
 
-initPwaUpdates();
-void requestPersistentStorage();
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <ErrorBoundary>
+        <AuthProvider>
+          <DataProvider>
+            <App />
+          </DataProvider>
+        </AuthProvider>
+      </ErrorBoundary>
+    </StrictMode>,
+  );
+
+  initPwaUpdates();
+  void requestPersistentStorage();
+}
+
+void boot();

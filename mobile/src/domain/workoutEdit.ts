@@ -29,11 +29,5 @@ export function fmtTotal(seconds: number): string {
   return h > 0 ? `${h}h ${m}m` : `${m} min`;
 }
 
-const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-
-/** Keeps the stored instant when the day did not change; a new day keeps the original time of day. */
-export function movedWorkoutDate(originalIso: string, day: Date): string {
-  const original = new Date(originalIso);
-  if (sameDay(original, day)) return originalIso;
-  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), original.getHours(), original.getMinutes()).toISOString();
-}
+/** Moving the workout to another day keeps the stored instant when the day is unchanged (shared fixture `workoutDates.json`). */
+export { movedWorkoutDate } from "./workoutDates";

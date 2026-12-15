@@ -43,3 +43,12 @@ export const fontSizes = [10, 11, 12, 13, 14, 15, 17, 18, 20, 22, 28] as const;
 
 /** Tabular digits for weights, reps and timers (PWA `num-tabular`). */
 export const tabularNums = { fontVariant: ["tabular-nums"] } as const;
+
+/** Upper bound for system font scaling on set rows and the set editor (#200). */
+export const MAX_FONT_SCALE = 1.3;
+
+/**
+ * Minimal type scale (#200): nothing on the workout path is smaller than `label`.
+ * Same values as `--text-label/body/value` in frontend/src/index.css.
+ */
+export const typeScale = { label: 12, body: 14, value: 16 } as const;

@@ -13,7 +13,7 @@ appId: com.gymgate.app
 - scroll
 - takeScreenshot: ${OUT}/11-treningi-przewiniete
 - scrollUntilVisible:
-    element: "Dziennik treningowy"
+    element: "Historia sesji"
     direction: UP
 - openLink: "gymgate:///workout-new"
 - tapOn:

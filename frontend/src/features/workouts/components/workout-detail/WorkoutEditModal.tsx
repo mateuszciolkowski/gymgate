@@ -1,5 +1,9 @@
+import { showToast } from "@/utils/toast";
 import { memo, useState, useEffect } from "react";
 import { Modal, Button, FormField } from "@/components/ui";
+import { GymField } from "@/features/gyms/GymField";
+import type { GymChoice } from "@/utils/gyms";
+import { localDayString, movedWorkoutDate, parseDay } from "@/utils/workoutDates";
 
 interface WorkoutEditModalProps {
   isOpen: boolean;
@@ -8,6 +12,7 @@ interface WorkoutEditModalProps {
   initialData: {
     workoutName?: string | null;
     gymName?: string | null;
+    gymId?: string | null;
     workoutDate: string;
     durationSeconds?: number | null;
     createdAt?: string;
@@ -15,6 +20,7 @@ interface WorkoutEditModalProps {
   onSave: (data: {
     workoutName?: string;
     gymName?: string;
+    gymId?: string | null;
     workoutDate: string;
     durationSeconds?: number;
   }) => Promise<void> | void;
@@ -66,9 +72,9 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
   onSave,
 }: WorkoutEditModalProps) {
   const [workoutName, setWorkoutName] = useState(initialData.workoutName ?? "");
-  const [gymName, setGymName] = useState(initialData.gymName ?? "");
+  const [gym, setGym] = useState<GymChoice>({ gymId: initialData.gymId ?? null, gymName: initialData.gymName ?? "" });
   const [workoutDate, setWorkoutDate] = useState(
-    initialData.workoutDate ? new Date(initialData.workoutDate).toISOString().split("T")[0] : "",
+    initialData.workoutDate ? localDayString(new Date(initialData.workoutDate)) : "",
   );
 
   // Time handling for completed workouts
@@ -92,9 +98,9 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
   useEffect(() => {
     if (isOpen) {
       setWorkoutName(initialData.workoutName ?? "");
-      setGymName(initialData.gymName ?? "");
+      setGym({ gymId: initialData.gymId ?? null, gymName: initialData.gymName ?? "" });
       setWorkoutDate(
-        initialData.workoutDate ? new Date(initialData.workoutDate).toISOString().split("T")[0] : "",
+        initialData.workoutDate ? localDayString(new Date(initialData.workoutDate)) : "",
       );
 
       if (initialData.createdAt) {
@@ -116,12 +122,14 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
       const payload: {
         workoutName?: string;
         gymName?: string;
+    gymId?: string | null;
         workoutDate: string;
         durationSeconds?: number;
       } = {
-        workoutName: workoutName.trim() || undefined,
-        gymName: gymName.trim() || undefined,
-        workoutDate: workoutDate || new Date().toISOString().split("T")[0],
+        // Emptied fields are sent as "" so the server clears them (as the app does, D-23).
+        workoutName: workoutName.trim(),
+        ...gym,
+        workoutDate: workoutDate ? movedWorkoutDate(initialData.workoutDate, parseDay(workoutDate)) : initialData.workoutDate,
       };
 
       if (isCompleted && editedDurationSeconds !== null) {
@@ -131,7 +139,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
       await onSave(payload);
       onClose();
     } catch {
-      alert("Nie udało się zapisać zmian");
+      showToast("Nie udało się zapisać zmian");
     } finally {
       setSaving(false);
     }
@@ -156,23 +164,15 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
           />
         </FormField>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
-          <FormField label="Siłownia" optional className="mb-0 min-w-0">
-            <input
-              type="text"
-              value={gymName}
-              onChange={(e) => setGymName(e.target.value)}
-              placeholder="Nazwa siłowni"
-              style={inputStyle}
-            />
-          </FormField>
+        <GymField value={gym} onChange={setGym} />
 
+        <div className="min-w-0">
           <FormField label="Data treningu" className="mb-0 min-w-0">
             <input
               type="date"
               value={workoutDate}
               onChange={(e) => setWorkoutDate(e.target.value)}
-              max={new Date().toISOString().split("T")[0]}
+              max={localDayString(new Date())}
               style={inputStyle}
             />
           </FormField>
@@ -181,7 +181,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
         {/* Time range (only for completed workouts) */}
         {isCompleted && (
           <div className="pt-3 border-t" style={{ borderColor: "var(--gg-border)" }}>
-            <label className="block text-[11px] font-bold uppercase tracking-wider mb-2" style={{ color: "var(--gg-text-muted)" }}>
+            <label className="block text-[11px] font-bold mb-2" style={{ color: "var(--gg-text-muted)" }}>
               Czas trwania sesji
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">

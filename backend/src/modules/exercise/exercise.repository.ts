@@ -56,12 +56,13 @@ export class ExerciseRepository {
   }
 
   async create(data: CreateExerciseDto & { userId?: string; isGlobal?: boolean }, stamp?: WriteStamp) {
-    const { photos, description, userId, isGlobal, name, muscleGroups } = data;
+    const { photos, description, userId, isGlobal, name, muscleGroups, primaryMuscleGroups } = data;
 
     // Explicit fields only: nothing else from the request may reach Prisma (nested writes).
     const createInput: any = {
       name,
       muscleGroups,
+      primaryMuscleGroups: primaryMuscleGroups ?? muscleGroups.slice(0, 1),
       description: description ?? null,
       creatorUserId: isGlobal ? null : (userId || "1"),
       ...(stamp?.id !== undefined && { id: stamp.id }),
@@ -95,6 +96,10 @@ export class ExerciseRepository {
       updateData.muscleGroups = data.muscleGroups;
     }
 
+    if (data.primaryMuscleGroups !== undefined) {
+      updateData.primaryMuscleGroups = data.primaryMuscleGroups;
+    }
+
     if (data.description !== undefined) {
       updateData.description = data.description ?? null;
     }
@@ -111,6 +116,15 @@ export class ExerciseRepository {
         creator: { select: creatorSelect },
       },
     });
+  }
+
+  /** Whether another user's workout or plan uses the exercise (deleting it would cascade into their data). */
+  async isUsedByOthers(id: string, userId: string) {
+    const [items, planItems] = await Promise.all([
+      db().workoutItem.count({ where: { exerciseId: id, workout: { userId: { not: userId } } } }),
+      db().workoutPlanItem.count({ where: { exerciseId: id, plan: { OR: [{ creatorUserId: null }, { creatorUserId: { not: userId } }] } } }),
+    ]);
+    return items + planItems > 0;
   }
 
   async delete(id: string) {

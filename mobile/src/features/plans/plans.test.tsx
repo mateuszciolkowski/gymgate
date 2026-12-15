@@ -1,8 +1,8 @@
 import { Alert } from "react-native";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { HttpError, NetworkError } from "@/api";
-import { planItems, plans } from "@/db/schema";
-import { createPlan, getPlan, listAllPlans } from "@/db/repositories";
+import { planItems, plans, workouts } from "@/db/schema";
+import { createPlan, createWorkout, getActiveWorkout, getPlan, listAllPlans } from "@/db/repositories";
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
@@ -62,7 +62,7 @@ describe("PlansScreen", () => {
     expect(screen.getByText("Brak publicznych planów społeczności")).toBeOnTheScreen();
   });
 
-  it("favorites an own plan, finds it in 'Ulubione', searches and deletes it after confirmation", async () => {
+  it("favorites an own plan, finds it in 'Ulubione', searches and deletes it with undo", async () => {
     const { ctx } = world();
     const plan = createPlan(ctx, { name: "Push dzień", exerciseIds: ["e1", "e2"], isPublic: false });
     await renderThemed(<PlansScreen />);
@@ -77,14 +77,15 @@ describe("PlansScreen", () => {
     await fireEvent.press(screen.getByTestId("plans-search-clear"));
     expect(screen.getByTestId(`plan-${plan.id}`)).toBeOnTheScreen();
 
-    const spy = alertSpy();
-    void fireEvent.press(screen.getByTestId(`plan-delete-${plan.id}`)); // resolves only after the confirm button
-    await waitFor(() => expect(spy).toHaveBeenCalled());
-    const [, message, buttons] = spy.mock.calls[0]!;
-    expect(message).toBe('Usunąć plan "Push dzień"?');
-    (buttons as { text: string; onPress?: () => void }[]).find((b) => b.text === "Usuń")!.onPress!();
-    await waitFor(() => expect(listAllPlans(ctx.db)).toHaveLength(0));
-    spy.mockRestore();
+    // No question: the card goes at once, "Cofnij" brings it back, leaving the screen writes the delete (ADR 023).
+    await fireEvent.press(screen.getByTestId(`plan-delete-${plan.id}`));
+    expect(screen.queryByTestId(`plan-${plan.id}`)).toBeNull();
+    expect(listAllPlans(ctx.db)).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId("undo-toast-undo"));
+    expect(screen.getByTestId(`plan-${plan.id}`)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`plan-delete-${plan.id}`));
+    await screen.unmount();
+    expect(listAllPlans(ctx.db)).toHaveLength(0);
   });
 
   it("offers 'Duplikuj do moich' (no edit/delete) on a built-in plan and copies it as '(kopia)'", async () => {
@@ -97,6 +98,8 @@ describe("PlansScreen", () => {
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
     expect(screen.queryByTestId(`plan-edit-${w.id}`)).toBeNull();
     expect(screen.queryByTestId(`plan-delete-${w.id}`)).toBeNull();
+    expect(screen.getByLabelText("Duplikuj do moich")).toBeOnTheScreen();
+    expect(screen.getByText("Duplikuj").props.numberOfLines).toBe(1);
     await fireEvent.press(screen.getByTestId(`plan-duplicate-${w.id}`));
     expect(listAllPlans(ctx.db).map((p) => p.name).sort()).toEqual(["Wbudowany", "Wbudowany (kopia)"]);
   });
@@ -108,6 +111,35 @@ describe("PlansScreen", () => {
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
     expect(screen.getByTestId(`plan-edit-${p.id}`)).toBeOnTheScreen();
     expect(screen.getByTestId(`plan-delete-${p.id}`)).toBeOnTheScreen();
+  });
+
+  it("'Rozpocznij trening' creates a draft with the plan id and short name and opens it", async () => {
+    const { ctx } = world();
+    mockRouter.push.mockClear();
+    const plan = createPlan(ctx, { name: "Push dzień", shortName: "Push", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlansScreen />);
+    await fireEvent.press(screen.getByTestId("plans-tab-mine"));
+    await fireEvent.press(screen.getByTestId(`plan-start-${plan.id}`));
+    const active = getActiveWorkout(ctx.db)!;
+    expect(active).toMatchObject({ status: "DRAFT", workoutPlanId: plan.id, workoutName: "Push", gymName: null });
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: active.id } });
+    expect(outboxOps(ctx.db).map((o) => o.type)).toContain("workout.create");
+  });
+
+  it("'Rozpocznij trening' is offered on a built-in plan and opens the workout in progress instead of a second one", async () => {
+    const { ctx } = world();
+    const at = "2026-01-01T00:00:00.000Z";
+    ctx.db.insert(plans).values({ id: "builtin-1", name: "Wbudowany", shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    const running = createWorkout(ctx, {});
+    mockRouter.push.mockClear();
+    const navigate = jest.fn();
+    (mockRouter as Record<string, unknown>).navigate = navigate;
+    await renderThemed(<PlansScreen />);
+    await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
+    await fireEvent.press(screen.getByTestId("plan-start-builtin-1"));
+    expect(navigate).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: running.id } });
+    expect(mockRouter.push).not.toHaveBeenCalled();
+    expect(ctx.db.select().from(workouts).all()).toHaveLength(1);
   });
 
   it("expands the exercise list and sorts", async () => {
@@ -155,6 +187,17 @@ describe("PlanFormScreen", () => {
     expect(outboxOps(db)[0]).toMatchObject({ type: "plan.create", exerciseIds: ["e2", "e1"] });
     expect(mockRouter.back).toHaveBeenCalled();
     expect(getDraft("new")).toBeNull();
+  });
+
+  it("shows the body map of the plan and updates it when an exercise goes (#151)", async () => {
+    world();
+    await renderThemed(<PlanFormScreen />);
+    expect(screen.queryByTestId("muscle-map-toggle")).toBeNull();
+    await act(async () => appendToDraft("new", { id: "e1", name: "Wyciskanie", muscleGroups: ["CHEST"] }));
+    await fireEvent.press(screen.getByTestId("muscle-map-toggle"));
+    expect(screen.getByText("Klatka piersiowa 1")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("plan-row-remove-e1"));
+    expect(screen.queryByTestId("muscle-map-toggle")).toBeNull();
   });
 
   it("removes an exercise and refuses a public plan with a private exercise", async () => {

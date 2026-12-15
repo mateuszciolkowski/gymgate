@@ -1,3 +1,4 @@
+import "./common/zodLocale.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import express, {
@@ -12,6 +13,7 @@ import { ZodError } from "zod";
 import { AppError, sendError } from "./common/errors.js";
 import prisma from "./config/database.js";
 import { exerciseRouter } from "./modules/exercise/exercise.routes.js";
+import { gymRouter } from "./modules/gym/gym.routes.js";
 import userRouter from "./modules/user/user.routes.js";
 import workoutRouter from "./modules/workout/workout.routes.js";
 import authRouter from "./modules/auth/auth.routes.js";
@@ -55,7 +57,7 @@ export const createApp = (): Express => {
           callback(null, true);
         } else {
           console.error(`CORS policy: Origin ${origin} not allowed`);
-          callback(new Error("Not allowed by CORS"));
+          callback(new Error("Niedozwolone źródło żądania (CORS)"));
         }
       },
       credentials: true,
@@ -99,6 +101,7 @@ export const createApp = (): Express => {
 
   app.use("/api/auth", authRouter);
   app.use("/api/exercises", exerciseRouter);
+  app.use("/api/gyms", gymRouter);
   app.use("/api/users", userRouter);
   app.use("/api/workouts", workoutRouter);
   app.use("/api/plans", planRouter);
@@ -118,7 +121,7 @@ export const createApp = (): Express => {
       if (err instanceof ZodError) {
         res.status(400).json({
           success: false,
-          error: "Validation failed",
+          error: "Nieprawidłowe dane",
           details: err.issues.map((issue) => ({
             path: issue.path.join("."),
             message: issue.message,

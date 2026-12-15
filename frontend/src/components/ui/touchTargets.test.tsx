@@ -1,0 +1,63 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { Modal } from "./Modal";
+import { Switch } from "./Switch";
+import { BottomNavigation } from "@/components/navigation/BottomNavigation";
+
+// Touch targets >= 44x44 (#168). jsdom has no layout, so these assert the
+// technique: either a 44px box (w-11 h-11) or the `.hit-44` class, which
+// extends the hit area with an invisible ::before (see index.css; checked
+// in a real browser by the Playwright script, vitest blanks CSS imports).
+
+const sources = import.meta.glob<string>("/src/**/*.tsx", { query: "?raw", import: "default", eager: true });
+const srcOf = (suffix: string) => Object.entries(sources).find(([k]) => k.endsWith(suffix))?.[1] ?? "";
+
+describe("touch targets (#168)", () => {
+  it("no component overrides the global 44px rule with minHeight: 0", () => {
+    const offenders = Object.entries(sources)
+      .filter(([f, src]) => !/\.test\.tsx$/.test(f) && /minHeight:\s*0\b/.test(src))
+      .map(([f]) => f);
+    expect(offenders).toEqual([]);
+  });
+
+  it("Modal close button and Switch keep a 44px hit area", () => {
+    render(
+      <Modal isOpen onClose={() => {}} title="T">
+        <Switch checked={false} onChange={() => {}} />
+      </Modal>,
+    );
+    const close = screen.getByLabelText("Zamknij");
+    expect(close.className).toContain("hit-44");
+    expect(close.style.minHeight).toBe("");
+    expect(screen.getByRole("switch").className).toContain("hit-44");
+    cleanup();
+  });
+
+  it("bottom bar tabs are at least 44x44; the menu button left the bar for the top strip (#141)", () => {
+    render(<BottomNavigation activeTab="trainings" onTabChange={vi.fn()} onAddWorkout={vi.fn()} />);
+    expect(screen.queryByLabelText("Otwórz menu")).toBeNull();
+    for (const name of ["Treningi", "Ćwiczenia", "Plany", "Statystyki"]) {
+      const cls = screen.getByRole("button", { name }).className;
+      expect(cls).toContain("min-w-11");
+      expect(cls).toMatch(/\bh-(11|\[60px\])/);
+    }
+    cleanup();
+  });
+
+  it("set editors save with a large button; exercise-card icon buttons use .hit-44", () => {
+    // "Zapisz serię" / "Anuluj" are full Buttons of size lg, 52 px high (#206, at least 48).
+    for (const f of ["SetEditor.tsx"]) {
+      const src = srcOf(`/workout-detail/${f}`);
+      expect(src.match(/<Button [^>]*size="lg"/g)?.length, f).toBe(2);
+    }
+    expect(srcOf("/components/ui/Button.tsx")).toContain("minHeight: 52");
+    expect(srcOf("/components/ui/IconButton.tsx")).toContain("hit-44");
+    for (const f of ["WorkoutItemCard.tsx", "WorkoutTopBar.tsx"]) {
+      const src = srcOf(`/workout-detail/${f}`);
+      const smallButtons = src.match(/className="[^"]*\bw-(7|8|9) h-(7|8|9)\b[^"]*cursor-pointer[^"]*"/g) ?? [];
+      expect(smallButtons.length, f).toBeGreaterThan(0);
+      for (const b of smallButtons) expect(b, `${f}: ${b}`).toContain("hit-44");
+    }
+  });
+});

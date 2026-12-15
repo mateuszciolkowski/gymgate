@@ -4,6 +4,7 @@ import { addSet, deleteItem } from "@/db/repositories";
 import { setupWorld } from "@/db/testing";
 import { DELETED_ELSEWHERE, guardWrite, WRITE_FAILED } from "./alerts";
 import { ErrorScreen } from "./ErrorScreen";
+import { subscribeToast } from "./toast";
 
 describe("guardWrite", () => {
   let alert: jest.SpyInstance;
@@ -22,10 +23,14 @@ describe("guardWrite", () => {
     expect(alert.mock.calls.map((c) => c[1])).toEqual([DELETED_ELSEWHERE, DELETED_ELSEWHERE]);
   });
 
-  it("any other failure is reported too instead of crashing the press handler", () => {
+  it("any other failure is reported as a toast instead of crashing the press handler (#208)", () => {
     const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    const toast = jest.fn();
+    const unsubscribe = subscribeToast(toast);
     expect(guardWrite(() => { throw new Error("disk full"); })).toBeUndefined();
-    expect(alert).toHaveBeenCalledWith("", WRITE_FAILED);
+    unsubscribe();
+    expect(toast).toHaveBeenCalledWith(WRITE_FAILED);
+    expect(alert).not.toHaveBeenCalled();
     warn.mockRestore();
   });
 });

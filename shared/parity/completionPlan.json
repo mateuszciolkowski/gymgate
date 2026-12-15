@@ -1,0 +1,11 @@
+{
+  "_doc": "What 'Zakończ trening' must do for a workout (issue #202). items: id, name, sets = number of sets (after a pending set delete). kind: no-exercises = block with a message; no-sets = no exercise has a set, block with a message (no product decision on discarding workouts); empty-exercises = some exercises lack sets while others have them, offer to remove them (emptyItemIds in workout order, names alike); ready = complete now.",
+  "cases": [
+    { "name": "no exercises", "items": [], "expected": { "kind": "no-exercises", "emptyItemIds": [], "names": [] } },
+    { "name": "all exercises have sets", "items": [{ "id": "a", "name": "Wyciskanie", "sets": 3 }, { "id": "b", "name": "Przysiad", "sets": 1 }], "expected": { "kind": "ready", "emptyItemIds": [], "names": [] } },
+    { "name": "one exercise without sets", "items": [{ "id": "a", "name": "Wyciskanie", "sets": 3 }, { "id": "b", "name": "Przysiad", "sets": 0 }], "expected": { "kind": "empty-exercises", "emptyItemIds": ["b"], "names": ["Przysiad"] } },
+    { "name": "several without sets keep workout order", "items": [{ "id": "a", "name": "Martwy ciąg", "sets": 0 }, { "id": "b", "name": "Wyciskanie", "sets": 2 }, { "id": "c", "name": "Podciąganie", "sets": 0 }], "expected": { "kind": "empty-exercises", "emptyItemIds": ["a", "c"], "names": ["Martwy ciąg", "Podciąganie"] } },
+    { "name": "single exercise without sets is the no-sets case", "items": [{ "id": "a", "name": "Wyciskanie", "sets": 0 }], "expected": { "kind": "no-sets", "emptyItemIds": [], "names": [] } },
+    { "name": "every exercise without sets is the no-sets case", "items": [{ "id": "a", "name": "Wyciskanie", "sets": 0 }, { "id": "b", "name": "Przysiad", "sets": 0 }], "expected": { "kind": "no-sets", "emptyItemIds": [], "names": [] } }
+  ]
+}

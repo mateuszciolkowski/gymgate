@@ -4,7 +4,7 @@ Both clients. Responses use `{ success, data }` / `{ success: false, error }`.
 
 ## POST /api/feedback
 
-Auth: Bearer JWT. Limit: 5 reports per hour per user (429).
+Auth: Bearer JWT. Limit: 20 reports per hour per user (429, #157). Both clients queue a report refused with 429 and send it later.
 
 Request:
 
@@ -22,10 +22,12 @@ The server creates an issue in the GitHub repository (`GITHUB_FEEDBACK_REPO`, de
 
 | Code | When |
 |---|---|
-| 400 | `Validation failed` (with `details`) |
+| 400 | `Nieprawidłowe dane` (with `details`) |
 | 401 | no or invalid token |
 | 429 | `Zbyt wiele zgłoszeń. Spróbuj ponownie później.` |
 | 502 | GitHub refused the issue (logged) |
 | 503 | production without `GITHUB_FEEDBACK_TOKEN` |
+
+Offline (#144): both clients keep a report that could not reach the server (app: `feedback_queue` table, PWA: IndexedDB metadata `pendingFeedback`) and send the same body later, oldest first. A queued report the server answers with a 4xx other than 429 is dropped; 429 and 5xx keep it for the next try.
 
 Env: `GITHUB_FEEDBACK_TOKEN` (fine-grained token, this repository only, Issues: read and write), `GITHUB_FEEDBACK_REPO`. Without a token, development logs the issue instead of sending it, and tests collect it in `createdIssues`.

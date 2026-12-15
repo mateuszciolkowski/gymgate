@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import type { GoalPeriod } from "../domain/weeklyStreak";
 
 // Timestamps are ISO-8601 UTC strings with milliseconds (what the server sends), so text order == time order.
 // No foreign keys on purpose: cascades are done by repositories (PLAN 4.3) and pull may apply rows in any order.
@@ -13,6 +14,8 @@ export const workouts = sqliteTable(
     status: text("status", { enum: ["DRAFT", "COMPLETED"] }).notNull(),
     workoutName: text("workout_name"),
     gymName: text("gym_name"),
+    /** Linked gym (ADR 018); null for none and for typed names. */
+    gymId: text("gym_id"),
     location: text("location"),
     workoutNotes: text("workout_notes"),
     durationSeconds: integer("duration_seconds"),
@@ -61,6 +64,8 @@ export const exercises = sqliteTable("exercises", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   muscleGroups: text("muscle_groups", { mode: "json" }).$type<string[]>().notNull(),
+  /** Subset of muscleGroups the exercise mainly trains (ADR 017); empty until the server sends it. */
+  primaryMuscleGroups: text("primary_muscle_groups", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
   description: text("description"),
   creatorUserId: text("creator_user_id"),
   photos: text("photos", { mode: "json" })
@@ -104,6 +109,19 @@ export const pendingNotes = sqliteTable(
   (t) => [uniqueIndex("pending_notes_exercise_uq").on(t.exerciseId)],
 );
 
+/** Gyms the user can see: everyone's (creator null) and own (ADR 018). */
+export const gyms = sqliteTable("gyms", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  street: text("street"),
+  city: text("city"),
+  latitude: real("latitude"),
+  longitude: real("longitude"),
+  creatorUserId: text("creator_user_id"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
 /** One row: the signed-in user (id = user id). */
 export const profile = sqliteTable("profile", {
   id: text("id").primaryKey(),
@@ -113,6 +131,10 @@ export const profile = sqliteTable("profile", {
   phone: text("phone"),
   isAdmin: integer("is_admin", { mode: "boolean" }).notNull().default(false),
   activeWorkoutId: text("active_workout_id"),
+  /** Gym a new workout gets by itself (#249). */
+  defaultGymId: text("default_gym_id"),
+  /** Weekly goals over time (ADR 022); null = never set. */
+  weeklyGoals: text("weekly_goals", { mode: "json" }).$type<GoalPeriod[]>(),
 });
 
 // ---- sync tables (PLAN 4.2) ----
@@ -125,7 +147,7 @@ export const outbox = sqliteTable(
     type: text("type").notNull(),
     /** Full flat wire operation `{ opId, type, at, ...fields }` as JSON. */
     payload: text("payload").notNull(),
-    entity: text("entity", { enum: ["workout", "item", "set", "exercise", "plan"] }).notNull(),
+    entity: text("entity", { enum: ["workout", "item", "set", "exercise", "plan", "gym", "profile"] }).notNull(),
     entityId: text("entity_id").notNull(),
     createdAt: text("created_at").notNull(),
     attempts: integer("attempts").notNull().default(0),
@@ -134,6 +156,19 @@ export const outbox = sqliteTable(
   },
   (t) => [index("outbox_entity_idx").on(t.entity, t.entityId)],
 );
+
+/**
+ * Feedback reports ("Zgłoś uwagę") written while the server could not be reached (#144); sent after the next
+ * successful sync. Not a synced table: the server only receives them through POST /api/feedback.
+ */
+export const feedbackQueue = sqliteTable("feedback_queue", {
+  id: text("id").primaryKey(),
+  /** The POST /api/feedback body as JSON. */
+  payload: text("payload").notNull(),
+  createdAt: text("created_at").notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+});
 
 /** Single row (id = 1). */
 export const syncState = sqliteTable("sync_state", {

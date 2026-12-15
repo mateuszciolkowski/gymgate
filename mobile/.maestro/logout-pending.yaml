@@ -22,6 +22,8 @@ appId: com.gymgate.app
 - tapOn:
     id: "bar-new-workout"
 - tapOn:
+    id: "workout-options"
+- tapOn:
     id: "workout-name"
 - inputText: "Pending discard"
 - hideKeyboard
@@ -29,7 +31,7 @@ appId: com.gymgate.app
     id: "workout-submit"
 - assertVisible: "Czas trwania"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
 - extendedWaitUntil:
@@ -41,7 +43,7 @@ appId: com.gymgate.app
 - assertVisible: ".*Zachowaj dane na urządzeniu.*"
 - takeScreenshot: ${OUT}/85-wylogowanie-niewyslane
 - tapOn: "Anuluj"
-- assertVisible: "Profil i opcje"
+- assertVisible: "Motyw kolorystyczny"
 - tapOn:
     id: "settings-logout"
 - tapOn: "Porzuć zmiany"

@@ -1,0 +1,45 @@
+{
+  "_comment": "Exercise search box: the query matches the name, a muscle group enum value or its Polish label (D-18). ranking: the listed exercises, A-Z, but those found by a primary group (or by name) before those found only by a secondary group, for the query and for the group filter alike.",
+  "cases": [
+    { "name": "Podciąganie", "muscleGroups": ["BACK", "BICEPS"], "query": "plecy", "expected": true },
+    { "name": "Wyciskanie", "muscleGroups": ["CHEST"], "query": "klatka", "expected": true },
+    { "name": "Wyciskanie", "muscleGroups": ["CHEST"], "query": "chest", "expected": true },
+    { "name": "Przysiad", "muscleGroups": ["QUADS", "GLUTES"], "query": "posladki", "expected": true },
+    { "name": "Wyciskanie", "muscleGroups": ["CHEST"], "query": "plecy", "expected": false },
+    { "name": "Wyciskanie", "muscleGroups": ["CHEST"], "query": "", "expected": true }
+  ],
+  "ranking": [
+    {
+      "name": "query: primary group first, then secondary, A-Z inside",
+      "query": "triceps",
+      "exercises": [
+        { "name": "Dipy", "muscleGroups": ["CHEST", "TRICEPS"], "primaryMuscleGroups": ["CHEST"] },
+        { "name": "Wyciskanie francuskie", "muscleGroups": ["TRICEPS"], "primaryMuscleGroups": ["TRICEPS"] },
+        { "name": "Pompki diamentowe", "muscleGroups": ["TRICEPS", "CHEST"], "primaryMuscleGroups": ["TRICEPS"] },
+        { "name": "Arnoldki", "muscleGroups": ["SHOULDERS", "TRICEPS"], "primaryMuscleGroups": ["SHOULDERS"] }
+      ],
+      "expected": ["Pompki diamentowe", "Wyciskanie francuskie", "Arnoldki", "Dipy"]
+    },
+    {
+      "name": "group filter: primary first",
+      "query": "",
+      "group": "CHEST",
+      "exercises": [
+        { "name": "Dipy", "muscleGroups": ["TRICEPS", "CHEST"], "primaryMuscleGroups": ["TRICEPS"] },
+        { "name": "Wyciskanie", "muscleGroups": ["CHEST", "TRICEPS"], "primaryMuscleGroups": ["CHEST"] },
+        { "name": "Arnoldki", "muscleGroups": ["SHOULDERS"] }
+      ],
+      "expected": ["Wyciskanie", "Dipy"]
+    },
+    {
+      "name": "name match counts as primary; old row without the field: first group is primary",
+      "query": "klatka",
+      "exercises": [
+        { "name": "Pompki", "muscleGroups": ["TRICEPS", "CHEST"] },
+        { "name": "Rozpiętki klatka", "muscleGroups": ["SHOULDERS"], "primaryMuscleGroups": ["SHOULDERS"] },
+        { "name": "Wyciskanie", "muscleGroups": ["CHEST"] }
+      ],
+      "expected": ["Rozpiętki klatka", "Wyciskanie", "Pompki"]
+    }
+  ]
+}

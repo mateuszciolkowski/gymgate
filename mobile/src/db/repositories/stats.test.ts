@@ -1,5 +1,5 @@
 import { seedExercise, setupWorld } from "../testing";
-import { addItem, addSet, completeWorkout, createWorkout, getAllStats, getExerciseStats, getProgression, getStatsOverview } from "./index";
+import { addItem, addSet, completeWorkout, completedStatsKey, createWorkout, deleteSet, getAllStats, getExerciseStats, getProgression, getStatsMap, getStatsOverview, updateSet } from "./index";
 
 const E = "aaaaaaaa-0000-4000-8000-000000000001";
 
@@ -26,5 +26,46 @@ describe("stats queries over the local database", () => {
       totalSets: 3,
       totalVolume: 745,
     });
+  });
+});
+
+describe("completedStatsKey / getStatsMap (#192)", () => {
+  function world() {
+    const { db, ctx } = setupWorld();
+    seedExercise(db, E, "Bench");
+    const w = createWorkout(ctx);
+    const item = addItem(ctx, w.id, E);
+    const set = addSet(ctx, item.id, { weight: 60, repetitions: 5 });
+    return { db, ctx, w, item, set };
+  }
+
+  it("is untouched by writes to a DRAFT workout and serves the cached map", () => {
+    const { db, ctx, w } = world();
+    completeWorkout(ctx, w.id, 100);
+    const draft = createWorkout(ctx);
+    const draftItem = addItem(ctx, draft.id, E);
+    const key = completedStatsKey(db);
+    const first = getStatsMap(db);
+    addSet(ctx, draftItem.id, { weight: 100, repetitions: 1 });
+    addSet(ctx, draftItem.id, { weight: 101, repetitions: 1 });
+    expect(completedStatsKey(db)).toBe(key);
+    expect(getStatsMap(db)).toBe(first);
+  });
+
+  it("changes when a workout is completed or a set of a completed workout is edited or deleted, with the stats following", () => {
+    const { db, ctx, w, set } = world();
+    const k0 = completedStatsKey(db);
+    expect(getStatsMap(db).size).toBe(0);
+    completeWorkout(ctx, w.id, 100);
+    const k1 = completedStatsKey(db);
+    expect(k1).not.toBe(k0);
+    expect(getStatsMap(db).get(E)?.maxWeight).toBe("60");
+    updateSet(ctx, set.id, { weight: 70 });
+    const k2 = completedStatsKey(db);
+    expect(k2).not.toBe(k1);
+    expect(getStatsMap(db).get(E)?.maxWeight).toBe("70");
+    deleteSet(ctx, set.id);
+    expect(completedStatsKey(db)).not.toBe(k2);
+    expect([...getStatsMap(db).values()]).toEqual(getAllStats(db));
   });
 });

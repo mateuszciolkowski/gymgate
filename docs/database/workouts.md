@@ -9,7 +9,8 @@ Purpose: One row is one training session of a user, in progress (`DRAFT`) or fin
 - `workoutDate` — when the workout took place; default now.
 - `status` — `WorkoutStatus`: `DRAFT` or `COMPLETED`; default `DRAFT`.
 - `workoutName` — optional name.
-- `gymName` — optional name of the gym.
+- `gymName` — optional name of the gym; typed by hand, or copied from the linked gym for older clients.
+- `gymId` — the linked gym (`gyms.id`); NULL for old workouts and typed names (ADR 018).
 - `location` — optional place.
 - `workoutNotes` — optional note for the whole workout.
 - `durationSeconds` — duration in seconds; NULL when not measured.
@@ -22,10 +23,10 @@ Purpose: One row is one training session of a user, in progress (`DRAFT`) or fin
 ## Invariants
 
 - `userId` with `clientId` is unique: a retried create finds the existing workout (unique index).
-- Deleting the user deletes the workout; deleting the plan sets `workoutPlanId` to NULL (`onDelete: SetNull`).
+- Deleting the user deletes the workout; deleting the plan sets `workoutPlanId` to NULL, deleting the gym sets `gymId` to NULL and keeps `gymName` (`onDelete: SetNull`).
 - A workout attaches only to a plan the user can see (own, built-in or public): application code.
 - Completing or deleting a workout, or editing a set of a `COMPLETED` one, rebuilds `exercise_user_stats`: application code.
-- Indexes: `workoutPlanId`; `userId` with `status` and `workoutDate`.
+- Indexes: `workoutPlanId`; `gymId`; `userId` with `status` and `workoutDate`.
 - Every insert, update and delete is written to `sync_changes` by a trigger.
 
 ---
@@ -43,7 +44,8 @@ Cel: Jeden wiersz to jedna sesja treningowa użytkownika, trwająca (`DRAFT`) al
 - `workoutDate` — kiedy trening się odbył; domyślnie teraz.
 - `status` — `WorkoutStatus`: `DRAFT` albo `COMPLETED`; domyślnie `DRAFT`.
 - `workoutName` — opcjonalna nazwa.
-- `gymName` — opcjonalna nazwa siłowni.
+- `gymName` — opcjonalna nazwa siłowni; wpisana ręcznie albo skopiowana z powiązanej siłowni dla starszych klientów.
+- `gymId` — powiązana siłownia (`gyms.id`); NULL dla starych treningów i nazw wpisanych ręcznie (ADR 018).
 - `location` — opcjonalne miejsce.
 - `workoutNotes` — opcjonalna notatka do całego treningu.
 - `durationSeconds` — czas trwania w sekundach; NULL, gdy nie zmierzono.
@@ -56,8 +58,8 @@ Cel: Jeden wiersz to jedna sesja treningowa użytkownika, trwająca (`DRAFT`) al
 ## Niezmienniki
 
 - `userId` razem z `clientId` jest unikalne: ponowiony zapis trafia na istniejący trening (indeks unikalny).
-- Usunięcie użytkownika usuwa trening; usunięcie planu ustawia `workoutPlanId` na NULL (`onDelete: SetNull`).
+- Usunięcie użytkownika usuwa trening; usunięcie planu ustawia `workoutPlanId` na NULL, usunięcie siłowni ustawia `gymId` na NULL i zostawia `gymName` (`onDelete: SetNull`).
 - Trening można podpiąć tylko do planu widocznego dla użytkownika (własny, wbudowany albo publiczny): kod aplikacji.
 - Zakończenie albo usunięcie treningu, albo edycja serii w treningu `COMPLETED`, przebudowuje `exercise_user_stats`: kod aplikacji.
-- Indeksy: `workoutPlanId`; `userId` razem ze `status` i `workoutDate`.
+- Indeksy: `workoutPlanId`; `gymId`; `userId` razem ze `status` i `workoutDate`.
 - Każde dodanie, zmianę i usunięcie wyzwalacz zapisuje do `sync_changes`.

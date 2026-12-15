@@ -15,7 +15,7 @@ export function addItem(ctx: Ctx, workoutId: string, exerciseId: string): ItemRo
   return act(ctx, (tx, at) => {
     requireWorkout(tx, workoutId);
     if (!tx.select({ id: exercises.id }).from(exercises).where(eq(exercises.id, exerciseId)).get()) {
-      throw new NotFoundLocalError("Exercise not found");
+      throw new NotFoundLocalError("Nie znaleziono ćwiczenia");
     }
     const maxOrder = tx.select({ m: max(workoutItems.orderInWorkout) }).from(workoutItems).where(eq(workoutItems.workoutId, workoutId)).get()?.m ?? 0;
     const row: ItemRow = {

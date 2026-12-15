@@ -1,8 +1,10 @@
 import { useCallback, useMemo } from "react";
 import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
+import { serverErrorText } from "@/utils/serverMessages";
 import { API_BASE } from "@/config/api";
 import type { Workout } from "@/types";
+import { sendQueuedGym, type Gym } from "@/utils/gyms";
 import { WorkoutNotFoundError } from "./types";
 import type { DataStore } from "./useDataStore";
 
@@ -27,9 +29,10 @@ export function useWorkoutActions(store: DataStore) {
   } = store;
 
   const createWorkout = useCallback(
-    async (data: {
+    async (input: {
       workoutName?: string;
       gymName?: string;
+      gymId?: string | null;
       workoutDate?: string;
       workoutPlanId?: string;
     }) => {
@@ -39,11 +42,18 @@ export function useWorkoutActions(store: DataStore) {
       }
 
       const run = async (): Promise<Workout> => {
+        // Every way of starting a workout (form, plan card) gets the default gym unless the caller decided.
+        const defaultGym =
+          input.gymId === undefined && !input.gymName && user?.defaultGymId
+            ? await localStore.get<Gym>("gyms", user.defaultGymId).catch(() => null)
+            : null;
+        const data = defaultGym ? { ...input, gymId: defaultGym.id, gymName: defaultGym.name } : input;
         // Generated up front and sent as `clientId` on the direct call AND on
         // the queued fallback: if the request reached the server but the
         // response was lost (timeout), the replay is deduplicated instead of
         // creating a second workout.
         const tempWorkoutId = `temp_workout_${Date.now()}`;
+        await sendQueuedGym(data.gymId).catch(() => {});
         try {
           const response = await authFetch(`${API_BASE}/api/workouts`, {
             method: "POST",
@@ -80,6 +90,7 @@ export function useWorkoutActions(store: DataStore) {
             status: "DRAFT",
             workoutName: data.workoutName || null,
             gymName: data.gymName || null,
+            gymId: data.gymId ?? null,
             location: null,
             workoutNotes: null,
             workoutPlanId: data.workoutPlanId ?? null,
@@ -125,6 +136,7 @@ export function useWorkoutActions(store: DataStore) {
       setActiveWorkoutId,
       setWorkouts,
       user?.id,
+      user?.defaultGymId,
     ],
   );
 
@@ -138,6 +150,7 @@ export function useWorkoutActions(store: DataStore) {
         if (await mustQueue(realWorkoutId)) {
           throw new TypeError("Workout changes must be synced through the queue");
         }
+        await sendQueuedGym(data.gymId as string | null | undefined).catch(() => {});
 
         const response = await authFetch(
           API_BASE + "/api/workouts/" + realWorkoutId,
@@ -154,7 +167,10 @@ export function useWorkoutActions(store: DataStore) {
           throw new WorkoutNotFoundError(`Workout ${realWorkoutId} no longer exists`);
         }
 
-        if (!response.ok) throw new Error("Błąd aktualizacji treningu");
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(serverErrorText(err, "Błąd aktualizacji treningu"));
+        }
 
         const result = await response.json();
         setWorkouts((prev) => prev.map((w) => (w.id === id ? result.data : w)));

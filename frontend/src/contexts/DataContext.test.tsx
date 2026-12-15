@@ -515,6 +515,41 @@ describe("DataContext.addExerciseToWorkout", () => {
     const sentBody = JSON.parse((postCall?.[1] as RequestInit).body as string);
     expect(sentBody).toEqual({ exerciseId: "e1", clientId: expect.stringMatching(/^temp_item_/) });
   });
+
+  it("removing the item by its temp id after the server swapped it deletes it locally and on the server (ADR 014)", async () => {
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      const u = String(url);
+      const method = (opts as RequestInit | undefined)?.method ?? "GET";
+      if (method === "POST" && u.endsWith("/api/workouts/w1/exercises")) {
+        const body = JSON.parse((opts as RequestInit).body as string);
+        return Promise.resolve(makeRes(201, { data: { id: "item-real", clientId: body.clientId, workoutId: "w1", exerciseId: "e1", exercise, orderInWorkout: 0, sets: [] } }));
+      }
+      if (method === "DELETE") return Promise.resolve(makeRes(200, { data: null }));
+      if (u.endsWith("/api/workouts/active")) {
+        return Promise.resolve(makeRes(200, { data: { activeWorkoutId: "w1" } }));
+      }
+      if (u.endsWith("/api/workouts/w1")) return Promise.resolve(makeRes(200, { data: workout }));
+      if (u.endsWith("/api/workouts")) return Promise.resolve(makeRes(200, { data: [workout] }));
+      if (u.includes("/api/exercises")) return Promise.resolve(makeRes(200, { data: [exercise] }));
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    await act(async () => {
+      await result.current.addExerciseToWorkout("w1", "e1");
+    });
+    const postCall = mockedFetch.mock.calls.find(([url, opts]) => String(url).endsWith("/api/workouts/w1/exercises") && (opts as RequestInit | undefined)?.method === "POST");
+    const tempId = JSON.parse((postCall?.[1] as RequestInit).body as string).clientId as string;
+    await waitFor(() => expect(result.current.workouts[0].items.map((i) => i.id)).toEqual(["item-real"]));
+
+    await act(async () => {
+      await result.current.removeExerciseFromWorkout("w1", tempId);
+    });
+
+    expect(result.current.workouts[0].items).toEqual([]);
+    expect(mockedFetch.mock.calls.some(([url, opts]) => String(url).endsWith("/api/workouts/items/item-real") && (opts as RequestInit | undefined)?.method === "DELETE")).toBe(true);
+  });
 });
 
 // --- Reliability fixes ------------------------------------------------------
@@ -951,3 +986,63 @@ describe("DataContext server refresh vs a rejected workout create", () => {
   });
 });
 
+
+describe("DataContext shows the server's own rejection reason (#191)", () => {
+  const reject = (method: string, pathEnd: string, error: string) =>
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      if (String(url).endsWith(pathEnd) && (opts as RequestInit | undefined)?.method === method) {
+        return Promise.resolve(makeRes(400, { success: false, error: "Validation failed", details: [{ message: error }] }));
+      }
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+
+  it("createExercise throws the first validation detail", async () => {
+    reject("POST", "/api/exercises", "Nazwa ćwiczenia jest za długa");
+    const { result } = await renderData();
+    await expect(result.current.createExercise({ name: "x", muscleGroups: ["CHEST"] })).rejects.toThrow("Nazwa ćwiczenia jest za długa");
+  });
+
+  it("updateExercise throws the server error text, falling back to the generic one", async () => {
+    reject("PATCH", "/api/exercises/e1", "Możesz edytować tylko własne ćwiczenia");
+    const { result } = await renderData();
+    await expect(result.current.updateExercise("e1", { name: "y" })).rejects.toThrow("Możesz edytować tylko własne ćwiczenia");
+
+    mockedFetch.mockImplementation((_url: unknown, opts: unknown) =>
+      Promise.resolve((opts as RequestInit | undefined)?.method === "PATCH" ? makeRes(500, null) : makeRes(200, { data: [] })),
+    );
+    await expect(result.current.updateExercise("e1", { name: "y" })).rejects.toThrow("Błąd aktualizacji ćwiczenia");
+  });
+
+  it("updateWorkout throws the first validation detail", async () => {
+    reject("PATCH", "/api/workouts/w1", "Nieprawidłowa nazwa treningu");
+    const { result } = await renderData();
+    await expect(result.current.updateWorkout("w1", { workoutName: "" })).rejects.toThrow("Nieprawidłowa nazwa treningu");
+  });
+});
+
+describe("DataContext.updateExercise keeps the workout copies current (body maps)", () => {
+  it("offline: new main/secondary groups reach the exercise inside workouts, in memory and on the device", async () => {
+    installServer(draftWorkout(), (u, method) =>
+      method === "PATCH" && u.includes("/api/exercises/") ? Promise.reject(new TypeError("Failed to fetch")) : undefined,
+    );
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    await waitFor(() => expect(result.current.exercises.length).toBe(1));
+
+    setOnline(false);
+    try {
+      await act(async () => {
+        await result.current.updateExercise("e1", { muscleGroups: ["QUADS", "GLUTES"], primaryMuscleGroups: ["GLUTES"] });
+      });
+    } finally {
+      setOnline(true);
+    }
+
+    const copy = result.current.workouts[0].items[0].exercise;
+    expect(copy).toMatchObject({ muscleGroups: ["QUADS", "GLUTES"], primaryMuscleGroups: ["GLUTES"] });
+    await waitFor(async () => {
+      const stored = await localStore.get<{ items: { exercise: { primaryMuscleGroups?: string[] } }[] }>("workouts", "w1");
+      expect(stored?.items[0].exercise.primaryMuscleGroups).toEqual(["GLUTES"]);
+    });
+  });
+});

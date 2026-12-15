@@ -12,6 +12,7 @@ import * as workoutRepo from "./workout.repository.js";
 import type { WriteStamp } from "./workout.repository.js";
 import { Prisma } from "@prisma/client";
 import { PlanService } from "../plan/plan.service.js";
+import { gymRelation, resolveGymLink } from "../gym/gym.service.js";
 import {
   BadRequestError,
   ForbiddenError,
@@ -33,10 +34,12 @@ export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
     await new PlanService().getPlanById(data.workoutPlanId, userId);
   }
 
+  const gym = await resolveGymLink(userId, data);
   const workoutData: Prisma.WorkoutCreateInput = {
     workoutDate: data.workoutDate ? new Date(data.workoutDate) : new Date(),
     workoutName: data.workoutName ?? null,
-    gymName: data.gymName ?? null,
+    gymName: gym.gymName ?? null,
+    ...gymRelation(gym, false),
     location: data.location ?? null,
     workoutNotes: data.workoutNotes ?? null,
     user: { connect: { id: userId } },
@@ -106,11 +109,13 @@ export const updateWorkout = async (
     ...new Set(existingWorkout.items.map((item) => item.exerciseId)),
   ];
 
+  const gym = await resolveGymLink(userId, data, existingWorkout);
   const updateData: Prisma.WorkoutUpdateInput = {
     ...(data.workoutDate && { workoutDate: new Date(data.workoutDate) }),
     ...(data.status && { status: data.status }),
     ...(data.workoutName !== undefined && { workoutName: data.workoutName }),
-    ...(data.gymName !== undefined && { gymName: data.gymName }),
+    ...(gym.gymName !== undefined && { gymName: gym.gymName }),
+    ...gymRelation(gym, !!existingWorkout.gymId),
     ...(data.location !== undefined && { location: data.location }),
     ...(data.workoutNotes !== undefined && { workoutNotes: data.workoutNotes }),
     ...(data.durationSeconds !== undefined && { durationSeconds: data.durationSeconds }),

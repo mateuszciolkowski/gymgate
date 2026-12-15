@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { API_BASE } from "@/config/api";
+import { serverErrorText } from "@/utils/serverMessages";
 import type { WorkoutPlan, WorkoutPlanVersion } from "@/types";
 import type { DataStore } from "./useDataStore";
 
@@ -23,7 +24,7 @@ export function usePlanActions(store: DataStore) {
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        throw new Error(err?.message || "Błąd tworzenia planu");
+        throw new Error(serverErrorText(err, "Błąd tworzenia planu"));
       }
 
       const result = await response.json();
@@ -49,7 +50,7 @@ export function usePlanActions(store: DataStore) {
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        throw new Error(err?.message || "Błąd aktualizacji planu");
+        throw new Error(serverErrorText(err, "Błąd aktualizacji planu"));
       }
 
       const result = await response.json();
@@ -92,7 +93,7 @@ export function usePlanActions(store: DataStore) {
           throw new Error("Plan nie istnieje — plany zostały odświeżone, spróbuj ponownie.");
         }
         const err = await response.json().catch(() => ({}));
-        throw new Error(err?.message || "Błąd duplikacji planu");
+        throw new Error(serverErrorText(err, "Błąd duplikacji planu"));
       }
 
       const result = await response.json();

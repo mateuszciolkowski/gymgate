@@ -66,7 +66,7 @@ describe("user.controller getUserById", () => {
   });
 
   it("self ale user nie istnieje: 404", async () => {
-    vi.mocked(getUserService).mockRejectedValue(new NotFoundError("User not found"));
+    vi.mocked(getUserService).mockRejectedValue(new NotFoundError("Użytkownik nie znaleziony"));
     const res = createMockRes();
 
     await getUserController(makeReq({ params: { id: "u1" }, userId: "u1" }), res);

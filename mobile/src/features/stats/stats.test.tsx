@@ -1,7 +1,11 @@
-import { fireEvent, screen } from "@testing-library/react-native";
-import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
+import { setProgressionStore } from "@/features/settings/progressionStore";
+import { act, fireEvent, screen, within } from "@testing-library/react-native";
+import { addItem, addSet, completeWorkout, createWorkout, setWeeklyGoals } from "@/db/repositories";
+import { eq } from "drizzle-orm";
+import { exercises } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
+import { changeGoal } from "@/domain/weeklyStreak";
 import { renderThemed } from "@/ui/testUtils";
 import { StatsExerciseScreen } from "./StatsExerciseScreen";
 import { StatsScreen } from "./StatsScreen";
@@ -13,6 +17,33 @@ jest.mock("@/providers", () => ({
   useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
 }));
+
+// The pan hook is replaced by one that hands its config to the test, which then plays the gesture.
+const mockPan: {
+  config: {
+    onActivate: (e: { x: number }) => void;
+    onUpdate: (e: { x: number }) => void;
+    onFinalize: () => void;
+  };
+} = {
+  config: null as never,
+};
+jest.mock("react-native-gesture-handler", () => ({
+  GestureDetector: ({ children }: { children: unknown }) => children,
+  GestureHandlerRootView: ({ children }: { children: unknown }) => children,
+  usePanGesture: (config: never) => {
+    mockPan.config = config;
+    return {};
+  },
+}));
+
+// react-native-svg renders <Text> children as a TSpan host element whose `content` prop holds the string.
+const readout = () =>
+  (
+    screen.getByTestId("chart-scrub-readout").children[0] as unknown as {
+      props: { content: string };
+    }
+  ).props.content;
 
 const BENCH = "aaaaaaaa-0000-4000-8000-000000000001";
 const SQUAT = "aaaaaaaa-0000-4000-8000-000000000002";
@@ -30,12 +61,131 @@ function day(ctx: Ctx, date: string, ex: string, sets: Array<[number, number]>) 
   completeWorkout(ctx, w.id, 100);
 }
 
+describe("StatsScreen muscle map (#239)", () => {
+  const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+
+  it("shows the parts of the last 7 days, then of 30 days", async () => {
+    const { ctx } = world();
+    seedExercise(ctx.db, BENCH, "Wyciskanie");
+    day(ctx, ago(1), BENCH, [[60, 8], [60, 8]]);
+    day(ctx, ago(20), BENCH, [[60, 8]]);
+    await renderThemed(<StatsScreen />);
+    expect(screen.queryByTestId("muscle-map")).toBeNull();
+    await fireEvent.press(screen.getByTestId("muscle-map-toggle"));
+    expect(screen.getByText("Klatka piersiowa 2")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("stats-muscles-30"));
+    expect(screen.getByText("Klatka piersiowa 3")).toBeOnTheScreen();
+  });
+
+  it("says when the last 7 days are empty, and is hidden after 30", async () => {
+    const { ctx } = world();
+    seedExercise(ctx.db, BENCH, "Wyciskanie");
+    day(ctx, ago(40), BENCH, [[60, 8]]);
+    const { unmount } = await renderThemed(<StatsScreen />);
+    expect(screen.queryByTestId("muscle-map-toggle")).toBeNull();
+    await unmount();
+    day(ctx, ago(20), BENCH, [[60, 8]]);
+    await renderThemed(<StatsScreen />);
+    await fireEvent.press(screen.getByTestId("muscle-map-toggle"));
+    expect(screen.getByText("Brak treningów w ostatnich 7 dniach.")).toBeOnTheScreen();
+  });
+});
+
+describe("StatsScreen streak tile", () => {
+  afterEach(() => jest.useRealTimers());
+  // Wednesday 2026-05-13 12:00 UTC.
+  const freeze = () => jest.useFakeTimers({ now: new Date("2026-05-13T12:00:00.000Z"), doNotFake: ["nextTick", "setImmediate", "setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+
+  it("opens the weeks with the workouts done in each (#257)", async () => {
+    const { ctx } = world();
+    seedExercise(ctx.db, BENCH, "Wyciskanie");
+    day(ctx, new Date().toISOString().slice(0, 10), BENCH, [[60, 8]]);
+    await renderThemed(<StatsScreen />);
+    await fireEvent.press(screen.getByTestId("stat-card-Seria"));
+    expect(screen.getByText("Tydzień po tygodniu")).toBeOnTheScreen();
+    expect(screen.getByText("1 z 1")).toBeOnTheScreen();
+  });
+
+  it("shows the streak from the local database, plural and done hint", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    day(ctx, "2026-05-12", BENCH, [[50, 5]]);
+    day(ctx, "2026-05-06", BENCH, [[50, 5]]);
+    day(ctx, "2026-04-29", BENCH, [[50, 5]]);
+    freeze();
+    await renderThemed(<StatsScreen />);
+    const tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("3")).toBeOnTheScreen();
+    expect(within(tile).getByText("tygodnie z rzędu")).toBeOnTheScreen();
+    expect(within(tile).getByText("Ten tydzień zaliczony")).toBeOnTheScreen();
+  });
+
+  it("asks to keep the streak when only last week counts, and ignores drafts", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    day(ctx, "2026-05-06", BENCH, [[50, 5]]);
+    createWorkout(ctx, { workoutDate: "2026-05-12T12:00:00.000Z" }); // draft
+    freeze();
+    await renderThemed(<StatsScreen />);
+    const tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("1")).toBeOnTheScreen();
+    expect(within(tile).getByText("tydzień z rzędu")).toBeOnTheScreen();
+    expect(within(tile).getByText("Utrzymaj serię — zrób trening w tym tygodniu")).toBeOnTheScreen();
+  });
+
+  it("uses the weekly goal from the device: a week counts only with enough workouts (#222)", async () => {
+    const data = new Map([["gymgate-weekly-goal", "2"]]);
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      const { db, ctx } = world();
+      seedExercise(db, BENCH, "Wyciskanie");
+      day(ctx, "2026-05-12", BENCH, [[50, 5]]);
+      day(ctx, "2026-05-05", BENCH, [[50, 5]]);
+      day(ctx, "2026-05-07", BENCH, [[50, 5]]);
+      day(ctx, "2026-04-28", BENCH, [[50, 5]]);
+      freeze();
+      await renderThemed(<StatsScreen />);
+      const tile = screen.getByTestId("stat-card-Seria");
+      expect(within(tile).getByText("1")).toBeOnTheScreen();
+      expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeOnTheScreen();
+    } finally {
+      setProgressionStore(null);
+    }
+  });
+
+  it("judges each week by the goal it had (ADR 021)", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    for (const d of ["2026-05-12", "2026-05-05", "2026-04-28"]) day(ctx, d, BENCH, [[50, 5]]);
+    freeze();
+    setWeeklyGoals(ctx, changeGoal([{ week: 0, goal: 1 }], 2, new Date()));
+    await renderThemed(<StatsScreen />);
+    const tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("2")).toBeOnTheScreen();
+    expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeOnTheScreen();
+    await fireEvent.press(tile);
+    expect(screen.getByText("Cel osiągnięty: 2 z 3 tyg.")).toBeOnTheScreen();
+    expect(screen.getByText("Od tego tygodnia cel: 2 treningi")).toBeOnTheScreen();
+  });
+
+  it("shows 0 and the starting hint with no workouts", async () => {
+    world();
+    await renderThemed(<StatsScreen />);
+    const tile = screen.getByTestId("stat-card-Seria");
+    expect(within(tile).getByText("0")).toBeOnTheScreen();
+    expect(within(tile).getByText("tygodni z rzędu")).toBeOnTheScreen();
+    expect(within(tile).getByText("Zrób trening, by zacząć serię")).toBeOnTheScreen();
+  });
+});
+
 describe("StatsScreen", () => {
   it("shows the empty state and zero tiles without completed workouts", async () => {
     world();
     await renderThemed(<StatsScreen />);
-    expect(screen.getByText("Twoje postępy")).toBeOnTheScreen();
-    expect(screen.getByText("Brak statystyk. Zakończ pierwszy trening, aby zobaczyć rekordy.")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Statystyki" })).toBeOnTheScreen();
+    expect(
+      screen.getByText("Brak statystyk. Zakończ pierwszy trening, aby zobaczyć rekordy."),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Rekordy osobiste (PR)")).toBeOnTheScreen();
     expect(screen.getByText("wykonanych serii")).toBeOnTheScreen();
   });
@@ -43,7 +193,10 @@ describe("StatsScreen", () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");
     seedExercise(db, SQUAT, "Przysiad");
-    day(ctx, "2026-03-01", BENCH, [[92.5, 5], [60, 8]]);
+    day(ctx, "2026-03-01", BENCH, [
+      [92.5, 5],
+      [60, 8],
+    ]);
     day(ctx, "2026-03-08", BENCH, [[50, 8]]);
     day(ctx, "2026-03-09", SQUAT, [[100, 5]]);
     await renderThemed(<StatsScreen />);
@@ -56,7 +209,10 @@ describe("StatsScreen", () => {
     expect(screen.getByText("50 kg")).toBeOnTheScreen(); // first set of the newest bench workout
     expect(screen.queryByText("92,5 kg")).toBeNull();
     await fireEvent.press(screen.getByTestId(`stat-row-${BENCH}`));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/stats-exercise", params: { id: BENCH } });
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/stats-exercise",
+      params: { id: BENCH },
+    });
   });
 });
 
@@ -64,14 +220,22 @@ describe("StatsExerciseScreen", () => {
   it("shows the tiles, chart and sessions, and re-orders the last 8", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");
-    day(ctx, "2026-08-14", BENCH, [[60, 8], [65, 6], [70, 5]]);
-    day(ctx, "2026-09-07", BENCH, [[62.5, 8], [67.5, 6], [72.5, 5]]);
+    day(ctx, "2026-08-14", BENCH, [
+      [60, 8],
+      [65, 6],
+      [70, 5],
+    ]);
+    day(ctx, "2026-09-07", BENCH, [
+      [62.5, 8],
+      [67.5, 6],
+      [72.5, 5],
+    ]);
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
     expect(screen.getByText("Wyciskanie")).toBeOnTheScreen();
-    expect(screen.getAllByText("72.5 kg").length).toBeGreaterThan(0); // tile (+ chart value)
+    expect(screen.getAllByText("72,5 kg").length).toBeGreaterThan(0); // tile (+ chart value)
     expect(screen.getByText("Powt. przy PR")).toBeOnTheScreen();
-    expect(screen.getByText("72.5 kg × 5")).toBeOnTheScreen();
-    expect(screen.getByTestId("chart-latest")).toHaveTextContent("72.5 kg");
+    expect(screen.getByText("72,5 kg × 5")).toBeOnTheScreen();
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("72,5 kg");
     const sessions = () => screen.getAllByTestId("stats-session");
     expect(sessions()).toHaveLength(2);
     expect(sessions()[0]).toHaveTextContent(/7 wrz 2026/);
@@ -84,46 +248,90 @@ describe("StatsExerciseScreen", () => {
   it("shows the best estimated 1RM tile and switches the chart metric (draft ignored)", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");
-    day(ctx, "2026-03-01", BENCH, [[100, 5], [80, 10]]);
+    day(ctx, "2026-03-01", BENCH, [
+      [100, 5],
+      [80, 10],
+    ]);
     day(ctx, "2026-03-08", BENCH, [[60, 12]]);
     const draft = createWorkout(ctx, { workoutDate: "2026-03-09T12:00:00.000Z" });
     addSet(ctx, addItem(ctx, draft.id, BENCH).id, { weight: 200, repetitions: 10 });
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
     expect(screen.getByText("Szac. 1RM")).toBeOnTheScreen();
-    expect(screen.getByText("116.7 kg")).toBeOnTheScreen();
-    expect(screen.getByTestId("chart-latest")).toHaveTextContent("60.0 kg");
+    expect(screen.getByText("116,7 kg")).toBeOnTheScreen();
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("60 kg");
     await fireEvent.press(screen.getByTestId("stats-metric-e1rm"));
     expect(screen.getByText("Szac. 1RM w czasie")).toBeOnTheScreen();
-    expect(screen.getByTestId("chart-latest")).toHaveTextContent("84.0 kg");
-    await fireEvent.press(screen.getByTestId("stats-metric-volume"));
-    expect(screen.getByText("Objętość w czasie")).toBeOnTheScreen();
-    expect(screen.getByTestId("chart-latest")).toHaveTextContent("720.0 kg");
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("84 kg");
+    expect(screen.queryByTestId("stats-metric-volume")).toBeNull();
+  });
+  it("shows the trend tiles: 1RM change, sessions since the record, frequency and last session", async () => {
+    jest.useFakeTimers({
+      doNotFake: ["nextTick", "setImmediate", "setTimeout", "setInterval", "queueMicrotask"],
+    });
+    jest.setSystemTime(new Date("2026-03-15T12:00:00.000Z"));
+    try {
+      const { db, ctx } = world();
+      seedExercise(db, BENCH, "Wyciskanie");
+      day(ctx, "2026-03-01", BENCH, [
+        [100, 5],
+        [80, 10],
+      ]);
+      day(ctx, "2026-03-08", BENCH, [[60, 12]]);
+      await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+      expect(screen.getByTestId("insight-change4w")).toHaveTextContent("1RM · 4 tyg.—");
+      expect(screen.getByTestId("insight-change12w")).toHaveTextContent("1RM · 12 tyg.—");
+      expect(screen.getByTestId("insight-since-record")).toHaveTextContent("Od rekordu1 sesja");
+      expect(screen.getByTestId("insight-per-week")).toHaveTextContent("Częstość0,5× / tydz.");
+      expect(screen.getByTestId("insight-last")).toHaveTextContent("Ostatni raz7 dni temu");
+    } finally {
+      jest.useRealTimers();
+    }
   });
   it("shows only 8 sessions", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");
-    for (let d = 1; d <= 10; d++) day(ctx, `2026-03-${String(d).padStart(2, "0")}`, BENCH, [[50 + d, 5]]);
+    for (let d = 1; d <= 10; d++)
+      day(ctx, `2026-03-${String(d).padStart(2, "0")}`, BENCH, [[50 + d, 5]]);
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
     expect(screen.getAllByTestId("stats-session")).toHaveLength(8);
   });
-  it("empty history: chart placeholder, text and fallback title", async () => {
+  it("empty history: one line instead of tiles and chart, fallback title", async () => {
     world();
     await renderThemed(<StatsExerciseScreen exerciseId="missing" />);
     expect(screen.getByText("Szczegóły ćwiczenia")).toBeOnTheScreen();
-    expect(screen.getByText("Wykres pojawi się po zrealizowaniu sesji treningowych")).toBeOnTheScreen();
-    expect(screen.getByText("Brak historii dla tego ćwiczenia.")).toBeOnTheScreen();
-    expect(screen.getByText("0 kg × 0")).toBeOnTheScreen();
+    expect(screen.getByTestId("exercise-no-history")).toHaveTextContent("Brak treningów z tym ćwiczeniem.");
+    expect(screen.queryByText("Maks. ciężar")).toBeNull();
+    expect(screen.queryByTestId("exercise-open-edit")).toBeNull();
+  });
+  it("shows main and secondary groups; 'Edytuj' for the author", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, "own", "Martwy ciąg", ctx.userId);
+    db.update(exercises).set({ muscleGroups: ["BACK", "GLUTES"], primaryMuscleGroups: ["BACK"], description: "Plecy proste" }).where(eq(exercises.id, "own")).run();
+    await renderThemed(<StatsExerciseScreen exerciseId="own" />);
+    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne: Plecy");
+    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Dodatkowe: Pośladki");
+    expect(screen.getByText("Plecy proste")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("exercise-open-edit"));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/exercise-edit", params: { id: "own" } });
+  });
+  it("no 'Edytuj' on a built-in exercise for a regular user", async () => {
+    const { db } = world();
+    seedExercise(db, "global", "Wyciskanie");
+    await renderThemed(<StatsExerciseScreen exerciseId="global" />);
+    expect(screen.queryByTestId("exercise-open-edit")).toBeNull();
   });
   it("single point still draws the chart", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");
     day(ctx, "2026-03-01", BENCH, [[60, 5]]);
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
-    expect(screen.getByTestId("chart-latest")).toHaveTextContent("60.0 kg");
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("60 kg");
     expect(screen.getByTestId("chart-svg")).toBeOnTheScreen();
   });
   it("filters the chart by range and says when the range is empty (#124)", async () => {
-    jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "setTimeout", "setInterval", "queueMicrotask"] });
+    jest.useFakeTimers({
+      doNotFake: ["nextTick", "setImmediate", "setTimeout", "setInterval", "queueMicrotask"],
+    });
     jest.setSystemTime(new Date("2026-04-05T12:00:00.000Z"));
     try {
       const { db, ctx } = world();
@@ -152,5 +360,23 @@ describe("StatsExerciseScreen", () => {
     await fireEvent.press(screen.getByTestId("chart-open"));
     expect(screen.getByTestId("chart-svg-expanded")).toBeOnTheScreen();
     expect(screen.getAllByTestId("chart-value")).toHaveLength(2);
+  });
+  it("scrubbing shows the nearest point's date and value and hides on release (#152)", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    day(ctx, "2026-03-01", BENCH, [[100, 5]]);
+    day(ctx, "2026-03-08", BENCH, [[60, 12]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+    // 300 x 180 box for the 100 x 60 viewBox: 3 dp per unit, no letterboxing.
+    await fireEvent(screen.getByTestId("chart-scrub-area"), "layout", {
+      nativeEvent: { layout: { width: 300, height: 180 } },
+    });
+    expect(screen.queryByTestId("chart-scrub")).toBeNull();
+    await act(async () => mockPan.config.onActivate({ x: 60 }));
+    expect(readout()).toBe("1 mar 2026 · 100 kg");
+    await act(async () => mockPan.config.onUpdate({ x: 270 }));
+    expect(readout()).toBe("8 mar 2026 · 60 kg");
+    await act(async () => mockPan.config.onFinalize());
+    expect(screen.queryByTestId("chart-scrub")).toBeNull();
   });
 });

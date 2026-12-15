@@ -15,6 +15,7 @@ async function createBackup() {
 
   const [
     users,
+    gyms,
     exercises,
     exercisePhotos,
     workouts,
@@ -27,6 +28,7 @@ async function createBackup() {
     userFavoritePlans,
   ] = await Promise.all([
     prisma.user.findMany(),
+    prisma.gym.findMany(),
     prisma.exercise.findMany(),
     prisma.exercisePhoto.findMany(),
     prisma.workout.findMany(),
@@ -44,6 +46,7 @@ async function createBackup() {
       exportedAt: new Date().toISOString(),
       counts: {
         users: users.length,
+        gyms: gyms.length,
         exercises: exercises.length,
         exercisePhotos: exercisePhotos.length,
         workouts: workouts.length,
@@ -58,6 +61,7 @@ async function createBackup() {
     },
     tables: {
       users,
+      gyms,
       exercises,
       exercisePhotos,
       workouts,

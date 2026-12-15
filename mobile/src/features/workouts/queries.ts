@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getActiveWorkout, getAllStats, getPlan, getStatsOverview, getWorkout, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
+import { completedStatsKey, getActiveWorkout, getPlan, getStatsOverview, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { computePreviousSets } from "@/domain/previousSets";
+import { exerciseHistory } from "@/domain/progression";
 import { computeWorkoutElapsed } from "@/domain/workoutTimer";
 import type { Workout } from "@/domain/types";
 import { useDb, useDbQuery } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { initialPullDone } from "@/sync";
 
-/** Trainings tab: every workout (newest first) plus the activity-bar numbers. */
+/** Trainings tab: every workout (newest first), the activity-bar numbers and the built-in plans for the empty list (#209). */
 export function useTrainings(active = true) {
-  const read = useCallback((db: Db) => ({ workouts: listWorkouts(db), overview: getStatsOverview(db) }), []);
+  const read = useCallback(
+    (db: Db) => ({ workouts: listWorkouts(db), overview: getStatsOverview(db), builtinPlans: listPlans(db, "builtin", "") }),
+    [],
+  );
   return useDbQuery(read, active);
 }
 
@@ -22,6 +26,16 @@ export function useActiveWorkout(): Workout | null {
   return useDbQuery(useCallback((db: Db) => getActiveWorkout(db), []));
 }
 
+/**
+ * Statistics of every exercise by id. The history is re-read only when the completed workouts change (cheap
+ * fingerprint, not on every database write such as a set tap); the screen and the Live Activity share one result.
+ */
+export function useAllStats() {
+  const { db } = useDb();
+  const key = useDbQuery(useCallback((d: Db) => completedStatsKey(d), []));
+  return useMemo(() => statsMapForKey(db, key), [db, key]);
+}
+
 /** Everything the workout screen needs besides the workout: previous sessions' sets and the stats of every exercise. */
 export function useWorkoutScreen(id: string) {
   const read = useCallback(
@@ -30,18 +44,22 @@ export function useWorkoutScreen(id: string) {
       return {
         workout,
         plan: workout?.workoutPlanId ? getPlan(db, workout.workoutPlanId) : null,
-        stats: new Map(getAllStats(db).map((s) => [s.exerciseId, s])),
       };
     },
     [id],
   );
   const data = useDbQuery(read);
+  const stats = useAllStats();
   // Previous sessions only change when this workout's exercises do: not re-hydrating the whole history on every set.
   const { db } = useDb();
   const exerciseKey = data.workout?.items.map((i) => i.exerciseId).join(",") ?? "";
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const previous = useMemo(() => computePreviousSets(listWorkouts(db), id), [db, id, exerciseKey]);
-  return { ...data, previous };
+  const workoutDate = data.workout?.status === "DRAFT" ? data.workout.workoutDate : null;
+  const { previous, history } = useMemo(() => {
+    const all = listWorkouts(db);
+    return { previous: computePreviousSets(all, id), history: workoutDate ? exerciseHistory(all, { id, workoutDate }) : null };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [db, id, exerciseKey, workoutDate]);
+  return { ...data, stats, previous, history };
 }
 
 export function usePlansForNewWorkout(userId: string) {

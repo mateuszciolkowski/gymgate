@@ -23,6 +23,8 @@ appId: com.gymgate.app
 - tapOn:
     id: "bar-new-workout"
 - tapOn:
+    id: "workout-options"
+- tapOn:
     id: "workout-name"
 - inputText: "Odrzucone"
 - hideKeyboard

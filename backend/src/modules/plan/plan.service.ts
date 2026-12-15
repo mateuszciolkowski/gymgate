@@ -32,7 +32,7 @@ export class PlanService {
     const plan = await this.repository.findById(id, userId);
 
     if (!plan) {
-      throw new NotFoundError("Plan not found");
+      throw new NotFoundError("Nie znaleziono planu");
     }
 
     const isOwner = plan.creatorUserId === userId;
@@ -40,7 +40,7 @@ export class PlanService {
     const isVisiblePublic = plan.isPublic && plan.creatorUserId !== null;
 
     if (!isOwner && !isBuiltIn && !isVisiblePublic) {
-      throw new NotFoundError("Plan not found");
+      throw new NotFoundError("Nie znaleziono planu");
     }
 
     return plan;
@@ -53,7 +53,7 @@ export class PlanService {
     stamp?: WriteStamp,
   ) {
     if (data.isGlobal && !isAdmin) {
-      throw new ForbiddenError("Only admins can create global plans");
+      throw new ForbiddenError("Tylko administrator może tworzyć plany globalne");
     }
 
     const creatorUserId = data.isGlobal && isAdmin ? null : userId;
@@ -84,11 +84,11 @@ export class PlanService {
     const plan = await this.repository.findById(id);
 
     if (!plan) {
-      throw new NotFoundError("Plan not found");
+      throw new NotFoundError("Nie znaleziono planu");
     }
 
     if (!canModify(plan, userId, isAdmin)) {
-      throw new ForbiddenError("You can only edit your own plans");
+      throw new ForbiddenError("Możesz edytować tylko własne plany");
     }
 
     const nextCreatorUserId =
@@ -131,11 +131,11 @@ export class PlanService {
     const plan = await this.repository.findById(id);
 
     if (!plan) {
-      throw new NotFoundError("Plan not found");
+      throw new NotFoundError("Nie znaleziono planu");
     }
 
     if (!canModify(plan, userId, isAdmin)) {
-      throw new ForbiddenError("You can only delete your own plans");
+      throw new ForbiddenError("Możesz usuwać tylko własne plany");
     }
 
     await this.repository.delete(id);
@@ -146,11 +146,11 @@ export class PlanService {
     const plan = await this.repository.findById(id);
 
     if (!plan) {
-      throw new NotFoundError("Plan not found");
+      throw new NotFoundError("Nie znaleziono planu");
     }
 
     if (!canModify(plan, userId, isAdmin)) {
-      throw new ForbiddenError("You can only view history of your own plans");
+      throw new ForbiddenError("Możesz przeglądać historię tylko własnych planów");
     }
 
     const versions = await this.repository.findVersions(id);
@@ -200,13 +200,13 @@ export class PlanService {
     if (exercises.length !== exerciseIds.length) {
       const found = new Set(exercises.map((e) => e.id));
       const missing = exerciseIds.filter((id) => !found.has(id));
-      throw new BadRequestError(`Exercises not found: ${missing.join(", ")}`);
+      throw new BadRequestError(`Nie znaleziono ćwiczeń: ${missing.join(", ")}`);
     }
     if (requirePublic) {
       const privateOnes = exercises.filter((e) => !isGlobalCreatorId(e.creatorUserId));
       if (privateOnes.length > 0) {
         throw new BadRequestError(
-          `Cannot make plan public: contains private exercises (${privateOnes.map((e) => e.name).join(", ")})`,
+          `Nie można udostępnić planu: zawiera prywatne ćwiczenia (${privateOnes.map((e) => e.name).join(", ")})`,
         );
       }
     }
@@ -217,7 +217,7 @@ export class PlanService {
     const privateOnes = exercises.filter((e) => !isGlobalCreatorId(e.creatorUserId));
     if (privateOnes.length > 0) {
       throw new BadRequestError(
-        `Cannot make plan public: contains private exercises (${privateOnes.map((e) => e.name).join(", ")})`,
+        `Nie można udostępnić planu: zawiera prywatne ćwiczenia (${privateOnes.map((e) => e.name).join(", ")})`,
       );
     }
   }
@@ -227,8 +227,8 @@ export class PlanService {
     if (existing) {
       throw new ConflictError(
         creatorUserId
-          ? "Plan with this name already exists"
-          : "Global plan with this name already exists",
+          ? "Plan o tej nazwie już istnieje"
+          : "Plan globalny o tej nazwie już istnieje",
       );
     }
   }
@@ -239,7 +239,7 @@ export class PlanService {
     while (await this.repository.findByCreatorAndName(userId, candidate)) {
       if (counter > MAX_COPY_SUFFIX) {
         throw new ConflictError(
-          "Cannot generate unique name for plan copy — please rename manually",
+          "Nie można utworzyć unikalnej nazwy kopii planu — zmień nazwę ręcznie",
         );
       }
       candidate = `${baseName} (kopia ${counter})`;
@@ -264,8 +264,8 @@ export class PlanService {
         const target = JSON.stringify((err as { meta?: { target?: unknown } }).meta?.target ?? "name");
         throw new ConflictError(
           target.includes("version")
-            ? "Plan was modified at the same time elsewhere, please retry"
-            : "Plan with this name already exists",
+            ? "Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie"
+            : "Plan o tej nazwie już istnieje",
         );
       }
       throw err;

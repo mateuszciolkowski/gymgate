@@ -109,6 +109,15 @@ describe("AuthContext.login", () => {
     );
   });
 
+  it("shows the first validation detail instead of the generic 'Nieprawidłowe dane' (#191)", async () => {
+    stubFetch(async () =>
+      response(400, JSON.stringify({ success: false, error: "Validation failed", details: [{ message: "Hasło musi mieć co najmniej 8 znaków" }] })),
+    );
+    const { result } = await renderAuth();
+
+    await expect(result.current.login("a@b.pl", "x")).rejects.toThrow("Hasło musi mieć co najmniej 8 znaków");
+  });
+
   it("times out a hanging request with a readable Polish error", async () => {
     const { result } = await renderAuth();
     vi.useFakeTimers();
@@ -191,6 +200,33 @@ describe("AuthContext.logout", () => {
     expect(syncManager.shutdown).not.toHaveBeenCalled();
   });
 
+  it("offline, a queued feedback report counts as an unsynced change", async () => {
+    const { result } = await renderLoggedIn();
+    await localStore.setMetadata("pendingFeedback", [{ id: "f1", body: {}, createdAt: "", attempts: 0 }]);
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(confirmSpy.mock.calls[0][0]).toContain("(1)");
+    expect(await localStore.getMetadata("pendingFeedback")).toHaveLength(1);
+  });
+
+  it("online, queued feedback is sent before the wipe, so logout does not ask", async () => {
+    const { result } = await renderLoggedIn();
+    await localStore.setMetadata("pendingFeedback", [{ id: "f1", body: { type: "BUG" }, createdAt: "", attempts: 0 }]);
+    const confirmSpy = vi.spyOn(window, "confirm");
+
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/feedback"))).toBe(true);
+  });
+
   it("logs out without asking when nothing is pending", async () => {
     const { result } = await renderLoggedIn();
     const confirmSpy = vi.spyOn(window, "confirm");
@@ -220,6 +256,22 @@ describe("AuthContext account self-service", () => {
     await waitFor(() => expect(calls().some(([url]) => url.endsWith("/auth/me"))).toBe(true));
     return hook;
   };
+
+  it.each([
+    ["moves to an account that has none", null, true],
+    ["gives way to the one already on the account", [{ week: 0, goal: 4 }], false],
+  ])("a weekly goal kept in this browser %s (ADR 022)", async (_name, onAccount, sent) => {
+    localStorage.setItem("gymgate-weekly-goal", "2");
+    let weeklyGoals: unknown = onAccount;
+    const { result } = await renderWithApi({
+      "GET /me": () => ok({ ...user, weeklyGoals }),
+      "PATCH /me": () => ok({ ...user, weeklyGoals: (weeklyGoals = [{ week: 0, goal: 2 }]) }),
+    });
+    await waitFor(() => expect(localStorage.getItem("gymgate-weekly-goal")).toBeNull());
+    expect(result.current.user?.weeklyGoals).toEqual(onAccount ?? [{ week: 0, goal: 2 }]);
+    const patch = calls().find(([, init]) => init?.method === "PATCH");
+    expect(patch ? JSON.parse(String(patch[1]?.body)) : null).toEqual(sent ? { weeklyGoals: [{ week: 0, goal: 2 }] } : null);
+  });
 
   it("deleteAccount wipes local data and logs out without the unsynced-changes prompt", async () => {
     const { result } = await renderWithApi({ "DELETE /account": () => ok(null) });

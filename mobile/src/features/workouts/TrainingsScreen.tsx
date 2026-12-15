@@ -10,10 +10,15 @@ import {
   loggedSetsWord,
   setsWord,
 } from "@/domain/formatters";
-import type { Workout } from "@/domain/types";
+import type { Workout, WorkoutPlan } from "@/domain/types";
+import { createWorkout } from "@/db/repositories";
+import { useAction } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { EmptyState, Icon, PulseDot, useBarClearance } from "@/ui";
+import { EmptyState, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { useTrainings } from "./queries";
+import { StarterPlanCard } from "./StarterPlanCard";
+import { HIT_SLOP } from "@/ui/touch";
+import { planLabel } from "@/domain/workoutDates";
 
 const setsOf = (w: Workout) => w.items.reduce((sum, i) => sum + i.sets.length, 0);
 
@@ -104,8 +109,7 @@ function ActiveCard({ workout, onPress }: { workout: Workout; onPress: (id: stri
         {
           backgroundColor: c.activeBg,
           borderColor: c.activeBorder,
-          borderWidth: 1.5,
-          boxShadow: [{ offsetX: 0, offsetY: 2, blurRadius: 12, color: c.activeGlow }],
+          borderWidth: 1,
           transform: [{ scale: pressed ? 0.99 : 1 }],
         },
       ]}
@@ -133,7 +137,8 @@ export function TrainingsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { workouts, overview } = useTrainings(useIsFocused());
+  const { workouts, overview, builtinPlans } = useTrainings(useIsFocused());
+  const act = useAction();
   const [desc, setDesc] = useState(true);
 
   const { drafts, completed } = useMemo(() => {
@@ -145,11 +150,18 @@ export function TrainingsScreen() {
     };
   }, [workouts, desc]);
   const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
+  // Built-in plan from the empty list (#209), as from a plan card: the plan's short name, date now, no gym.
+  const startPlan = (p: WorkoutPlan) => {
+    try {
+      open(act((ctx) => createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: planLabel(p), workoutPlanId: p.id })).id);
+    } catch {
+      showToast("Błąd tworzenia treningu");
+    }
+  };
 
   const header = (
     <View>
       <View style={styles.header}>
-        <Text style={[styles.overline, { color: c.textMuted }]}>Dziennik treningowy</Text>
         <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
           Treningi
         </Text>
@@ -179,15 +191,18 @@ export function TrainingsScreen() {
           <View>
             <Text style={[styles.metricLabel, { color: c.textMuted }]}>Wykonano</Text>
             <Text style={[styles.metricLine, tabularNums]}>
-              <Text testID="activity-sets" style={[styles.metricValue, { color: c.a2 }]}>
+              <Text testID="activity-sets" style={[styles.metricValue, { color: c.text }]}>
                 {overview.totalSets}
               </Text>
               <Text style={[styles.metricUnit, { color: c.textMuted }]}> serii</Text>
             </Text>
           </View>
         </View>
-        <Text style={[styles.tag, { backgroundColor: c.tagBg, color: c.tagText }]}>Aktywność</Text>
       </View>
+
+      {workouts.length === 0 ? (
+        <StarterPlanCard plans={builtinPlans} onStart={startPlan} onEmptyWorkout={() => router.push("/workout-new")} />
+      ) : null}
 
       {drafts.length > 0 ? (
         <View style={styles.drafts}>
@@ -213,7 +228,7 @@ export function TrainingsScreen() {
           </Text>
         </View>
         {completed.length > 1 ? (
-          <Pressable
+          <Pressable hitSlop={HIT_SLOP}
             accessibilityRole="button"
             testID="sort-toggle"
             onPress={() => setDesc((v) => !v)}
@@ -248,7 +263,7 @@ export function TrainingsScreen() {
         <View style={[styles.empty, { backgroundColor: c.surface, borderColor: c.borderMed }]}>
           <EmptyState
             title="Brak ukończonych treningów"
-            description="Rozpocznij swój pierwszy trening, klikając przycisk powyżej."
+            description="Rozpocznij swój pierwszy trening przyciskiem „Trenuj” na dole."
             icon={<Icon name="emptyHistory" color={c.textMuted} />}
           />
         </View>
@@ -262,15 +277,7 @@ export function TrainingsScreen() {
 
 const styles = StyleSheet.create({
   header: { marginBottom: 16 },
-  overline: {
-    fontFamily: fonts.dmSans[700],
-    fontSize: 11,
-    lineHeight: 16.5,
-    letterSpacing: 1.32,
-    textTransform: "uppercase",
-    marginBottom: 2,
-  },
-  title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 30, letterSpacing: -0.75 },
+title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },
   activity: {
     borderRadius: 16,
     borderWidth: 1,
@@ -285,8 +292,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 10,
     lineHeight: 15,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
   },
   metricLine: { fontSize: 13, lineHeight: 24 },
   metricValue: { fontFamily: fonts.dmSans[700], fontSize: 16 },
@@ -296,8 +301,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 10,
     lineHeight: 15,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
@@ -309,8 +312,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 11,
     lineHeight: 16.5,
-    letterSpacing: 0.55,
-    textTransform: "uppercase",
   },
   list: { gap: 10 },
   historyHeader: {
@@ -324,8 +325,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 11,
     lineHeight: 16.5,
-    letterSpacing: 0.55,
-    textTransform: "uppercase",
   },
   count: {
     fontFamily: fonts.dmSans[700],
@@ -333,7 +332,7 @@ const styles = StyleSheet.create({
     lineHeight: 16.5,
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 8,
     overflow: "hidden",
   },
   sort: {

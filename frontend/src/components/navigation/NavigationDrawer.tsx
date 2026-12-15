@@ -1,6 +1,6 @@
-import { memo, useCallback, useRef, useState, type ReactElement } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { FeedbackModal } from "@/features/feedback";
+import { FeedbackModal, useShake } from "@/features/feedback";
 import type { TabType } from "@/types";
 import type { Theme } from "@/hooks/useTheme";
 
@@ -87,6 +87,8 @@ export const NavigationDrawer = memo(function NavigationDrawer({
 }: NavigationDrawerProps) {
   const { user, logout } = useAuth();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  // Shake opens "Zgłoś uwagę" on devices where the sensor needs no permission (#145).
+  useShake(() => setFeedbackOpen(true), !feedbackOpen);
 
   const [dragState, setDragState] = useState<{
     mode: "opening" | "closing" | null;
@@ -169,8 +171,20 @@ export const NavigationDrawer = memo(function NavigationDrawer({
     }
   }, [onClose]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
+
+  // A closed drawer is off screen: keep it out of the accessibility tree and the tab order.
+  const hidden = !isOpen && !isDragging;
+
   const initials = user
-    ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
+    ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase()
     : "?";
 
   const handleNavigate = useCallback(
@@ -237,6 +251,8 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Menu nawigacyjne"
+        aria-hidden={hidden || undefined}
+        inert={hidden}
       >
         {/* Close button */}
         <button
@@ -254,7 +270,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         {/* User profile */}
         <div className="px-6 pt-14 pb-6 border-b" style={{ borderColor: "var(--gg-border)" }}>
           <div
-            className="flex items-center justify-center rounded-2xl font-barlow font-bold text-white mb-3"
+            className="flex items-center justify-center rounded-2xl font-barlow font-bold text-[var(--gg-on-accent)] mb-3"
             style={{
               width: 48,
               height: 48,
@@ -330,7 +346,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         <div className="px-3 pb-3">
           <button
             onClick={handleLogout}
-            className="flex items-center gap-4 w-full text-left rounded-[14px] border-none cursor-pointer transition-all duration-150"
+            className="flex items-center gap-4 w-full text-left rounded-[12px] border-none cursor-pointer transition-all duration-150"
             style={{ padding: "15px 18px" }}
           >
             <span style={{ color: "var(--gg-error)" }}>
@@ -348,7 +364,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
 
         {/* Version */}
         <div className="px-7 pb-7 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
-          GymGate v1.0.0
+          GymGate v{__APP_VERSION__}
         </div>
       </div>
       <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} screen={activeTab} />

@@ -20,7 +20,7 @@ appId: com.gymgate.app
       - tapOn: "Usuń"
       - assertVisible: "Historia sesji"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-plans"
 - tapOn:
@@ -35,18 +35,13 @@ appId: com.gymgate.app
     id: "plans-tab-favorites"
 - assertVisible: ".*E2E mini plan.*"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-trainings"
 - tapOn:
     id: "bar-new-workout"
 - tapOn:
-    id: "workout-plan"
-- assertVisible: ".*Ulubione.*"
-- tapOn:
     id: "plan-option-.*"
-- tapOn:
-    id: "workout-submit"
 - assertVisible: "Czas trwania"
 - assertVisible: "Plan 0/2"
 - assertVisible: ".*Kolejne z planu.*"
@@ -56,7 +51,7 @@ appId: com.gymgate.app
 - tapOn: "Usuń"
 - assertVisible: "Historia sesji"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-plans"
 - assertVisible: ".*E2E mini plan.*"

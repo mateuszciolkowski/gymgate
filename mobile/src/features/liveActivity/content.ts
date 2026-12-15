@@ -2,6 +2,7 @@ import { computeWorkoutLastActivity, STALE_WORKOUT_MS } from "@/domain/workoutTi
 import type { Workout } from "@/domain/types";
 import { draftDefaults } from "@/domain/draftSet";
 import type { PreviousSetData } from "@/domain/previousSets";
+import { formatNumber } from "@/domain/numberFormat";
 
 /** Everything the Live Activity shows. Plain JSON: it is handed to the system and rendered by the widget extension. */
 export interface ActivityProps {
@@ -40,7 +41,7 @@ export function currentItem(workout: Workout) {
   return best?.item ?? null;
 }
 
-const kg = (w: string | number) => `${Number(w)}`;
+const kg = (w: string | number) => formatNumber(w);
 /** Keeps button labels on one line on the lock screen. */
 const short = (s: string, max = 16) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s);
 

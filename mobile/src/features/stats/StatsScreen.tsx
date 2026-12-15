@@ -6,8 +6,13 @@ import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
+import { MusclesCard } from "./MusclesCard";
+import { StreakButton } from "./StreakButton";
+import { formatNumber } from "@/domain/numberFormat";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
-const fmtKg = (w: string) => Number(w).toLocaleString("pl-PL");
+
+const fmtKg = (w: string) => formatNumber(w);
 
 /** Statistics tab (PWA StatsScreen): overview tiles, records / current toggle, list of exercises. */
 export function StatsScreen() {
@@ -16,7 +21,7 @@ export function StatsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { overview, stats, current, names } = useStats(useIsFocused());
+  const { overview, streak, weeks, stats, current, names, muscles } = useStats(useIsFocused());
   const [showCurrent, setShowCurrent] = useState(false);
 
   const list = useMemo(
@@ -54,11 +59,12 @@ export function StatsScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text style={[styles.overline, { color: c.textMuted }]}>Twoje postępy</Text>
         <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
           Statystyki
         </Text>
       </View>
+
+      <StreakButton streak={streak} weeks={weeks} />
 
       <View style={styles.grid}>
         {cards.map((card) => (
@@ -80,7 +86,7 @@ export function StatsScreen() {
             </View>
             <Text
               numberOfLines={1}
-              style={[styles.cardValue, { color: card.hi ? c.a2 : c.text }, tabularNums]}
+              style={[styles.cardValue, { color: c.text }, tabularNums]}
             >
               {card.value}
             </Text>
@@ -91,13 +97,15 @@ export function StatsScreen() {
         ))}
       </View>
 
+      <MusclesCard loads={muscles} />
+
       <View style={styles.toggleRow}>
         <Text style={[styles.toggleTitle, { color: c.text }]}>
           {showCurrent ? "Aktualne obciążenia" : "Rekordy osobiste (PR)"}
         </Text>
         <View style={[styles.toggle, { backgroundColor: c.surface2, borderColor: c.border }]}>
           {([false, true] as const).map((cur) => (
-            <Pressable
+            <Pressable hitSlop={HIT_SLOP_Y}
               key={String(cur)}
               accessibilityRole="button"
               accessibilityState={{ selected: showCurrent === cur }}
@@ -176,17 +184,9 @@ export function StatsScreen() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { marginBottom: 24 },
-  overline: {
-    fontFamily: fonts.dmSans[700],
-    fontSize: 11,
-    lineHeight: 16.5,
-    letterSpacing: 1.32,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-  title: { fontFamily: pwaBarlow[800], fontSize: 32, lineHeight: 32, letterSpacing: -0.8 },
-  grid: { flexDirection: "row", gap: 10, marginBottom: 24 },
-  card: { flex: 1, minWidth: 0, borderRadius: 16, borderWidth: 1, padding: 14 },
+title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 24 },
+  card: { flexGrow: 1, flexBasis: "45%", minWidth: 0, borderRadius: 16, borderWidth: 1, padding: 14 },
   cardTop: {
     flexDirection: "row",
     alignItems: "center",
@@ -199,8 +199,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSans[700],
     fontSize: 10,
     lineHeight: 15,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
   },
   iconBox: {
     width: 24,
@@ -245,8 +243,8 @@ const styles = StyleSheet.create({
   },
   rowRight: { flexDirection: "row", alignItems: "center", gap: 12, flexShrink: 0 },
   rowWeight: {
-    fontFamily: Platform.select({ ios: "Menlo", default: "monospace" }),
-    fontWeight: "700",
+    fontFamily: fonts.dmSans[700],
+    fontVariant: ["tabular-nums"],
     fontSize: 15,
     lineHeight: 22.5,
   },

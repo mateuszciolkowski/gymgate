@@ -32,6 +32,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     isOnline,
     lastSync,
     failedSyncOperations,
+    pendingSyncCount,
     getExerciseProgression,
   } = store;
 
@@ -47,6 +48,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       isOnline,
       lastSync,
       failedSyncOperations,
+      pendingSyncCount,
       getExerciseProgression,
       ...workoutActions,
       ...workoutItemActions,
@@ -65,6 +67,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       isOnline,
       lastSync,
       failedSyncOperations,
+      pendingSyncCount,
       getExerciseProgression,
       workoutActions,
       workoutItemActions,

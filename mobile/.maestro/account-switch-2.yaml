@@ -22,12 +22,12 @@ appId: com.gymgate.app
 - assertNotVisible: "Pending keep.*"
 - assertNotVisible: "Trening w toku"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-exercises"
 - assertNotVisible: "Wyciskanie.*"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-logout"
 - assertVisible: "Zaloguj się do swojego konta"

@@ -1,18 +1,25 @@
 import { memo, useState } from 'react'
 import type { Exercise } from "@/types"
 import { MUSCLE_GROUPS } from "@/constants"
-import { Button, FormField } from "@/components/ui"
+import { Button, ConfirmModal, FormField } from "@/components/ui"
+import { PRIMARY_HINT, primaryMuscles, resolvePrimary } from "@/utils/primaryMuscles"
+import { MuscleRoleSwitch } from "./MuscleRoleSwitch"
+import { deleteMessage } from "../exerciseDelete"
 
 interface EditExerciseScreenProps {
   exercise: Exercise
   onBack: () => void
-  onUpdate: (id: string, data: { name?: string; muscleGroups?: string[]; description?: string }) => Promise<void>
+  /** Deletes the exercise after the confirm (the list has no bin). */
+  onDelete?: () => Promise<void>
+  /** Workouts and plans on the device that the delete takes the exercise out of; shown in the confirm. */
+  deleteImpact?: { workouts: number; plans: number }
+  onUpdate: (id: string, data: { name?: string; muscleGroups?: string[]; primaryMuscleGroups?: string[]; description?: string }) => Promise<void>
 }
 
 const fieldStyle: React.CSSProperties = {
   width: "100%",
   padding: "13px 14px",
-  borderRadius: 14,
+  borderRadius: 12,
   fontSize: 14,
   color: "var(--gg-text)",
   background: "var(--gg-surface)",
@@ -25,10 +32,14 @@ const fieldStyle: React.CSSProperties = {
 export const EditExerciseScreen = memo(function EditExerciseScreen({
   exercise,
   onBack,
+  onDelete,
+  deleteImpact = { workouts: 0, plans: 0 },
   onUpdate
 }: EditExerciseScreenProps) {
   const [name, setName] = useState(exercise.name)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [selectedGroups, setSelectedGroups] = useState<string[]>(exercise.muscleGroups)
+  const [primary, setPrimary] = useState<string[]>(() => primaryMuscles(exercise))
   const [description, setDescription] = useState(exercise.description || '')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -40,6 +51,11 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
     g[i] = v
     setSelectedGroups(g)
   }
+
+  const validCount = selectedGroups.filter(g => g.trim() !== '').length
+  const primaryNow = resolvePrimary(selectedGroups.filter(g => g.trim() !== ''), primary)
+  const setRole = (g: string, main: boolean) =>
+    setPrimary(main ? [...primaryNow, g] : primaryNow.filter(x => x !== g))
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -54,7 +70,9 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
       await onUpdate(exercise.id, {
         name: name.trim(),
         muscleGroups: validGroups,
-        description: description.trim() || undefined
+        primaryMuscleGroups: resolvePrimary(validGroups, primary),
+        // "" clears the description on the server (as the app does, D-23)
+        description: description.trim()
       })
       onBack()
     } catch (err) {
@@ -105,7 +123,8 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
         <FormField label="Grupy mięśniowe" className="mb-0">
           <div className="flex flex-col gap-2">
             {selectedGroups.map((group, i) => (
-              <div key={i} className="flex gap-2">
+              <div key={i} className="flex flex-col gap-1.5">
+                <div className="flex gap-2">
                 <select
                   value={group}
                   onChange={(e) => updateMuscleGroup(i, e.target.value)}
@@ -137,9 +156,20 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
                     </svg>
                   </button>
                 )}
+                </div>
+                {group && (
+                  <MuscleRoleSwitch
+                    label={MUSCLE_GROUPS.find(mg => mg.value === group)?.label ?? group}
+                    primary={primaryNow.includes(group)}
+                    lockMain={primaryNow.length === 1}
+                    disabled={isSubmitting}
+                    onChange={(main) => setRole(group, main)}
+                  />
+                )}
               </div>
             ))}
           </div>
+          {validCount > 0 && <p className="mt-2 text-[12px]" style={{ color: "var(--gg-text-sub)" }}>{PRIMARY_HINT}</p>}
           {selectedGroups.length < MUSCLE_GROUPS.length && (
             <button
               type="button"
@@ -184,8 +214,20 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
           >
             Zapisz zmiany
           </Button>
+          {onDelete && (
+            <Button type="button" size="lg" variant="danger" fullWidth disabled={isSubmitting} onClick={() => setConfirmDelete(true)} className="mt-2">
+              Usuń ćwiczenie
+            </Button>
+          )}
         </div>
       </form>
+      <ConfirmModal
+        title="Usunąć ćwiczenie?"
+        message={confirmDelete ? deleteMessage(exercise.name, deleteImpact) : null}
+        confirmLabel="Usuń"
+        onConfirm={() => { setConfirmDelete(false); void onDelete?.() }}
+        onClose={() => setConfirmDelete(false)}
+      />
     </div>
   )
 })

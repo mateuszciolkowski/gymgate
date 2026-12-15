@@ -39,7 +39,7 @@
 <rect x="279" y="50" width="150" height="70" rx="10" fill="#fff" stroke="#22242a" stroke-width="2"/>
 <text font-size="12" fill="#22242a" text-anchor="middle"><tspan x="354" y="82">Zaloguj się: e-mail i</tspan><tspan x="354" y="95">hasło</tspan></text>
 <rect x="279" y="190" width="150" height="70" rx="10" fill="#fff" stroke="#22242a" stroke-width="2"/>
-<text font-size="12" fill="#22242a" text-anchor="middle"><tspan x="354" y="215">Załóż konto: imię,</tspan><tspan x="354" y="228">nazwisko, e-mail,</tspan><tspan x="354" y="241">hasło</tspan></text>
+<text font-size="12" fill="#22242a" text-anchor="middle"><tspan x="354" y="222">Załóż konto: imię,</tspan><tspan x="354" y="235">e-mail, hasło</tspan></text>
 <rect x="443" y="50" width="150" height="70" rx="10" fill="#fff" stroke="#22242a" stroke-width="2"/>
 <text font-size="12" fill="#22242a" text-anchor="middle"><tspan x="518" y="82">Przy każdym starcie:</tspan><tspan x="518" y="95">sprawdź sesję</tspan></text>
 <rect x="607" y="50" width="150" height="70" rx="10" fill="#fff" stroke="#22242a" stroke-width="2"/>
@@ -61,7 +61,7 @@
 <rect x="279" y="330" width="150" height="70" rx="10" fill="#fff" stroke="#22242a" stroke-width="2"/>
 <text font-size="12" fill="#22242a" text-anchor="middle"><tspan x="354" y="362">Zaloguj się: e-mail i</tspan><tspan x="354" y="375">hasło</tspan></text>
 <rect x="279" y="470" width="150" height="70" rx="10" fill="#fff" stroke="#22242a" stroke-width="2"/>
-<text font-size="12" fill="#22242a" text-anchor="middle"><tspan x="354" y="495">Załóż konto: imię,</tspan><tspan x="354" y="508">nazwisko, e-mail,</tspan><tspan x="354" y="521">hasło</tspan></text>
+<text font-size="12" fill="#22242a" text-anchor="middle"><tspan x="354" y="502">Załóż konto: imię,</tspan><tspan x="354" y="515">e-mail, hasło</tspan></text>
 <rect x="443" y="330" width="150" height="70" rx="10" fill="#fff" stroke="#22242a" stroke-width="2"/>
 <text font-size="12" fill="#22242a" text-anchor="middle"><tspan x="518" y="362">Co godzinę: odśwież</tspan><tspan x="518" y="375">sesję</tspan></text>
 <path d="M908,340 L933,365 L908,390 L883,365 Z" fill="#fff" stroke="#22242a" stroke-width="2"/><path d="M901,358 L915,372 M915,358 L901,372" stroke="#22242a" stroke-width="3"/>

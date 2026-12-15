@@ -3,6 +3,7 @@ import { localStore } from "@/utils/localStore";
 import type { SyncOperation } from "@/utils/localStore";
 import { syncManager, hasPendingWorkoutMutationsNow } from "@/utils/syncManager";
 import { authFetch } from "@/utils/auth";
+import { refreshGymsIfStale } from "@/utils/gyms";
 import { API_BASE } from "@/config/api";
 import { useAuth } from "../AuthContext";
 import type {
@@ -35,6 +36,7 @@ export function useDataStore() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [lastSync, setLastSync] = useState(0);
   const [failedSyncOperations, setFailedSyncOperations] = useState<SyncOperation[]>([]);
+  const [pendingSyncCount, setPendingSyncCount] = useState(0);
 
   const initialLoadDone = useRef(false);
   const progressionCacheRef = useRef<Map<string, ExerciseProgression>>(new Map());
@@ -110,10 +112,31 @@ export function useDataStore() {
         e.id === exerciseId ? updated : e,
       );
       setExercises((prev) => prev.map((e) => (e.id === exerciseId ? updated : e)));
+      // Workouts keep a copy of each exercise; the body maps read it, so main/secondary groups changed here (offline
+      // too) must reach those copies, in memory and on the device.
+      const touched: Workout[] = [];
+      const patch = (w: Workout): Workout => {
+        if (!w.items.some((i) => i.exerciseId === updated.id && i.exercise)) return w;
+        const next = { ...w, items: w.items.map((i) => (i.exerciseId === updated.id && i.exercise ? { ...i, exercise: { ...i.exercise, ...updated } } : i)) };
+        touched.push(next);
+        return next;
+      };
+      workoutsRef.current = workoutsRef.current.map(patch);
+      setWorkouts((prev) => prev.map((w) => touched.find((t) => t.id === w.id) ?? w));
+      for (const w of touched) void localStore.put("workouts", w);
       return updated;
     },
     [],
   );
+
+  // Re-reads the size of the offline queue; call after every change to it.
+  const refreshPendingSyncCount = useCallback(async () => {
+    try {
+      setPendingSyncCount((await localStore.getPendingSyncOperations()).length);
+    } catch {
+      // IndexedDB unavailable: keep the last known count.
+    }
+  }, []);
 
   const queueSyncOperation = useCallback(
     async (operation: {
@@ -125,8 +148,9 @@ export function useDataStore() {
       data?: unknown;
     }) => {
       await syncManager.queueOperation(operation);
+      void refreshPendingSyncCount();
     },
-    [],
+    [refreshPendingSyncCount],
   );
 
   const removePendingOperationsReferencingIds = useCallback(
@@ -160,8 +184,9 @@ export function useDataStore() {
       await Promise.all(
         operationsToRemove.map((operation) => localStore.removePendingSync(operation.id)),
       );
+      void refreshPendingSyncCount();
     },
-    [],
+    [refreshPendingSyncCount],
   );
 
   const removePendingOperationsReferencingTempId = useCallback(
@@ -374,6 +399,7 @@ export function useDataStore() {
   // Fetch all data from the server
   const fetchAllFromServer = useCallback(async () => {
     if (!isOnline) return;
+    void refreshGymsIfStale();
 
     const hasPendingWorkoutMutations = await hasPendingWorkoutMutationsNow();
     // Snapshot lokalnych zmian treningów sprzed wysłania GET-ów — po ich
@@ -502,6 +528,7 @@ export function useDataStore() {
     isOnline,
     lastSync,
     failedSyncOperations,
+    pendingSyncCount,
     // setters
     setWorkouts,
     setExercises,
@@ -513,6 +540,7 @@ export function useDataStore() {
     setIsOnline,
     setLastSync,
     setFailedSyncOperations,
+    refreshPendingSyncCount,
     // refs
     initialLoadDone,
     progressionCacheRef,

@@ -34,7 +34,7 @@ describe("workoutToActivity", () => {
       nextName: "Rozpiętki na ławce skośnej",
       plan: { done: 2, total: 5 },
     })!;
-    expect(p).toMatchObject({ plan: "Plan 2/5", setLabel: "seria 3", proposal: "62.5 kg × 6", logged: "Seria 2: 62.5 kg × 6" });
+    expect(p).toMatchObject({ plan: "Plan 2/5", setLabel: "seria 3", proposal: "62,5 kg × 6", logged: "Seria 2: 62,5 kg × 6" });
     expect(p.next!.startsWith("Rozpiętki")).toBe(true);
     expect(p.next!.length).toBeLessThanOrEqual(14);
     expect(workoutToActivity(workout(), 0, "#fff")).toMatchObject({ next: null, proposal: null, plan: null, setLabel: null });
@@ -54,7 +54,7 @@ describe("workoutToActivity", () => {
     const w = workout({
       items: [item("a", "Przysiad", 0, 1, [set(1, "100.00", 5, 2)]), item("b", "Wyciskanie", 1, 3, [set(1, "60", 8, 4), set(2, "62.5", 6, 9)])],
     });
-    expect(workoutToActivity(w, 0, "#fff")).toMatchObject({ exercise: "Wyciskanie", logged: "Seria 2: 62.5 kg × 6", lastActivityAt: Date.parse(at(9)) });
+    expect(workoutToActivity(w, 0, "#fff")).toMatchObject({ exercise: "Wyciskanie", logged: "Seria 2: 62,5 kg × 6", lastActivityAt: Date.parse(at(9)) });
   });
 
   it("switches back to an older exercise when a set is edited there", () => {

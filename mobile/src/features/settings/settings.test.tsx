@@ -4,9 +4,15 @@ import { HttpError, NetworkError, ReauthRequiredError } from "@/api/errors";
 import { PendingChangesError } from "@/session";
 import { useTheme } from "@/theme";
 import { renderThemed } from "@/ui/testUtils";
-import { DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
+import { MuscleMapToggle } from "@/ui";
+import { seedExercise, setupWorld } from "@/db/testing";
+import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
+import { shareWorkoutsCsv, DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
 import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "./AccountModals";
+import { loadBodyGender, setProgressionStore } from "./progressionStore";
+import { subscribeToast } from "@/ui/toast";
 import { ACCOUNT_OFFLINE, SettingsScreen } from "./SettingsScreen";
+import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
 import { THEME_OPTIONS } from "./themeOptions";
 
 const mockSession = {
@@ -15,7 +21,10 @@ const mockSession = {
   session: { deleteAccount: jest.fn(), updateProfile: jest.fn(), changePassword: jest.fn(), changeEmail: jest.fn() },
 };
 const mockSync = { engine: null as unknown, state: { pending: 0 }, offline: false };
-jest.mock("@/providers", () => ({ useSession: () => mockSession, useSync: () => mockSync }));
+jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null })); // native map
+jest.mock("@/providers", () => ({ useSession: () => mockSession, useSync: () => mockSync, useDb: () => ({ db: null }), useAction: () => jest.fn(), useDbQuery: () => null }));
+const mockRouter = { push: jest.fn(), back: jest.fn() };
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
 const engine = (status: string, lastError: string | null = null) => ({ resync: jest.fn().mockResolvedValue(undefined), getState: () => ({ status, lastError }) });
 
@@ -61,27 +70,77 @@ describe("SettingsScreen", () => {
   it("shows header, profile card, rows and version footer", async () => {
     await renderThemed(<SettingsScreen />);
     expect(screen.getByText("Ustawienia")).toBeOnTheScreen();
-    expect(screen.getByText("Profil i opcje")).toBeOnTheScreen();
     expect(screen.getByText("JK")).toBeOnTheScreen();
     expect(screen.getByText("Jan Kowalski")).toBeOnTheScreen();
     expect(screen.getByText("jan@x.pl")).toBeOnTheScreen();
-    expect(screen.getByText("Aktualny: Ciemny")).toBeOnTheScreen();
+    expect(screen.getByText("Aktualny: Szmaragd")).toBeOnTheScreen();
     expect(screen.getByText("Wyloguj się")).toBeOnTheScreen();
-    expect(screen.getByText(/^GymGate v\d+\.\d+\.\d+ · Offline-First Training App$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^GymGate v\d+\.\d+\.\d+$/)).toBeOnTheScreen();
   });
 
-  it("lists 6 dark and 6 light themes in the tabs and marks the active one", async () => {
+  it("groups the training preferences under one Trening row that opens its screen", async () => {
+    await renderThemed(<SettingsScreen />);
+    expect(screen.queryByTestId("settings-suggestions")).toBeNull();
+    expect(screen.queryByTestId("settings-weekly-goal")).toBeNull();
+    expect(screen.queryByTestId("settings-weight-step")).toBeNull();
+    await fireEvent.press(screen.getByTestId("settings-training"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/training-settings");
+  });
+
+  it("the Trening screen lists the switch, weekly goal and weight step; Wróć goes back", async () => {
+    await renderThemed(<TrainingSettingsScreen />);
+    expect(screen.getByTestId("settings-suggestions")).toBeOnTheScreen();
+    expect(screen.getByTestId("settings-weekly-goal")).toBeOnTheScreen();
+    expect(screen.getByTestId("settings-weight-step")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText("Wróć"));
+    expect(mockRouter.back).toHaveBeenCalled();
+  });
+
+  it("suggestions switch is off by default and hides the settings row; switching on shows it and persists (#138)", async () => {
+    const data = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      await renderThemed(<TrainingSettingsScreen />);
+      expect(screen.getByTestId("settings-suggestions").props.accessibilityState.checked).toBe(false);
+      expect(screen.queryByTestId("settings-progression")).toBeNull();
+      await fireEvent.press(screen.getByTestId("settings-suggestions"));
+      expect(screen.getByTestId("settings-progression")).toBeOnTheScreen();
+      expect(JSON.parse(data.get("progression") as string).enabled).toBe(true);
+    } finally {
+      setProgressionStore(null);
+    }
+  });
+
+  it("body drawing defaults to male; picking Kobieta saves it and the muscle map draws a woman (#147)", async () => {
+    const data = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      await renderThemed(<TrainingSettingsScreen />);
+      expect(screen.getByText("Mapa partii mięśni: mężczyzna")).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId("settings-body-gender"));
+      await fireEvent.press(screen.getByTestId("body-gender-female"));
+      expect(screen.getByText("Mapa partii mięśni: kobieta")).toBeOnTheScreen();
+      expect(data.get("gymgate-body-gender")).toBe("female");
+
+      await renderThemed(<MuscleMapToggle load={{ groups: [{ value: "CHEST", label: "Klatka piersiowa", sets: 3 }], parts: { chest: 3 } }} gender={loadBodyGender()} />);
+      expect(screen.queryByTestId("muscle-map")).toBeNull();
+      await fireEvent.press(screen.getByTestId("muscle-map-toggle"));
+      expect(screen.getByTestId("muscle-map")).toBeOnTheScreen();
+      expect(screen.getByLabelText("female-body-front", { includeHiddenElements: true })).toBeTruthy();
+    } finally {
+      setProgressionStore(null);
+    }
+  });
+
+  it("lists 4 dark and 3 light themes in two sections and marks the active one", async () => {
     await renderThemed(<SettingsScreen />);
     await fireEvent.press(screen.getByTestId("settings-theme"));
-    expect(screen.getByText("Wybierz motyw kolorystyczny")).toBeOnTheScreen();
-    expect(THEME_OPTIONS).toHaveLength(12);
-    for (const t of THEME_OPTIONS.filter((o) => o.isDark)) expect(screen.getByTestId(`theme-option-${t.id}`)).toBeOnTheScreen();
-    expect(screen.queryByTestId("theme-option-light")).toBeNull();
+    expect(screen.getByText("Wybierz motyw")).toBeOnTheScreen();
+    expect(THEME_OPTIONS.filter((o) => o.isDark)).toHaveLength(4);
+    expect(THEME_OPTIONS.filter((o) => !o.isDark)).toHaveLength(3);
+    for (const t of THEME_OPTIONS) expect(screen.getByTestId(`theme-option-${t.id}`)).toBeOnTheScreen();
     expect(screen.getAllByTestId("theme-active")).toHaveLength(1);
-    await fireEvent.press(screen.getByTestId("theme-tab-light"));
-    for (const t of THEME_OPTIONS.filter((o) => !o.isDark)) expect(screen.getByTestId(`theme-option-${t.id}`)).toBeOnTheScreen();
-    expect(screen.queryByTestId("theme-option-dark")).toBeNull();
-    expect(screen.queryByTestId("theme-active")).toBeNull();
+    expect(screen.getByTestId("theme-option-dark").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
   });
 
   it("applies the picked theme at once and closes the sheet", async () => {
@@ -92,10 +151,9 @@ describe("SettingsScreen", () => {
       </>,
     );
     await fireEvent.press(screen.getByTestId("settings-theme"));
-    await fireEvent.press(screen.getByTestId("theme-tab-light"));
-    await fireEvent.press(screen.getByTestId("theme-option-sand"));
-    expect(screen.getByText("sand")).toBeOnTheScreen();
-    expect(screen.getByText("Aktualny: Piaskowy")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("theme-option-blossom"));
+    expect(screen.getByText("blossom")).toBeOnTheScreen();
+    expect(screen.getByText("Aktualny: Róż")).toBeOnTheScreen();
     expect(screen.queryByTestId("theme-sheet")).toBeNull();
   });
 
@@ -106,9 +164,13 @@ describe("SettingsScreen", () => {
     const alert = jest.spyOn(Alert, "alert").mockImplementation((_t, msg, buttons) => {
       if (buttons && buttons.length > 1) buttons[1]?.onPress?.();
     });
+    const toast = jest.fn();
+    const unsubscribe = subscribeToast(toast);
     await renderThemed(<SettingsScreen />);
     await fireEvent.press(screen.getByTestId("settings-refresh"));
-    await waitFor(() => expect(alert).toHaveBeenCalledWith("", REFRESH_OK));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(REFRESH_OK));
+    unsubscribe();
+    expect(alert).toHaveBeenCalledTimes(1);
     expect(alert.mock.calls[0]?.[1]).toMatch(/Niewysłane zmiany \(2\)/);
     expect(e.resync).toHaveBeenCalledTimes(1);
   });
@@ -170,10 +232,14 @@ describe("SettingsScreen account self-service", () => {
     expect(screen.getByText("Imię musi mieć minimum 2 znaki")).toBeOnTheScreen();
     expect(mockSession.session.updateProfile).not.toHaveBeenCalled();
     await fireEvent.changeText(screen.getByTestId("profile-firstName"), " Adam ");
+    await fireEvent.changeText(screen.getByTestId("profile-lastName"), "K");
+    await fireEvent.press(screen.getByTestId("profile-submit"));
+    expect(screen.getByText("Nazwisko musi mieć minimum 2 znaki")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("profile-lastName"), " "); // optional since #171
     await fireEvent.press(screen.getByTestId("profile-submit"));
     expect(await screen.findByText(PROFILE_SAVED_TEXT)).toBeOnTheScreen();
     expect(screen.queryByTestId("profile-firstName")).toBeNull();
-    expect(mockSession.session.updateProfile).toHaveBeenCalledWith({ firstName: "Adam", lastName: "Kowalski", phone: null });
+    expect(mockSession.session.updateProfile).toHaveBeenCalledWith({ firstName: "Adam", lastName: "", phone: null });
   });
 
   it("changes the password; a wrong current password (403) shows the server text and keeps the dialog", async () => {
@@ -240,3 +306,20 @@ describe("SettingsScreen account self-service", () => {
     ]);
   });
 });
+
+describe("shareWorkoutsCsv (#210)", () => {
+  it("shares the finished workouts from the database as CSV text with the file name as title", async () => {
+    const { db, ctx } = setupWorld();
+    seedExercise(db, "e1", "Wyciskanie");
+    const w = createWorkout(ctx, { workoutName: "Push", workoutDate: "2026-12-10T17:00:00.000Z" });
+    const item = addItem(ctx, w.id, "e1");
+    addSet(ctx, item.id, { weight: "62.5", repetitions: 6 });
+    completeWorkout(ctx, w.id, 3600);
+    const share = jest.fn().mockResolvedValue(undefined);
+    await shareWorkoutsCsv(db, share, new Date("2026-12-12T10:00:00.000Z"));
+    const [{ title, message }] = share.mock.calls[0];
+    expect(title).toBe("gymgate-treningi-2026-12-12.csv");
+    expect(message.split("\r\n")[1]).toMatch(/^2026-12-10;Push;Wyciskanie;1;62,5;6;;$/);
+  });
+});
+

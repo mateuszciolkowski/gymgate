@@ -3,9 +3,14 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
+import { readFileSync } from 'fs'
+import { LEGAL_PATH_PATTERN } from './src/constants/legal'
+
+const { version } = JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')) as { version: string }
 
 // https://vite.dev/config/
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     react(),
     tailwindcss(),
@@ -37,9 +42,26 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+        // The map needs the internet anyway: do not download its library on install.
+        globIgnores: ['**/GymMap-*', '**/maplibre-gl*'],
         navigateFallback: '/index.html',
-        // Static legal pages are real files, not SPA routes.
-        navigateFallbackDenylist: [/^\/api\//, /^\/(regulamin|polityka-prywatnosci)\.html$/],
+        // Static legal pages are real files, not SPA routes (any URL form, query string included).
+        navigateFallbackDenylist: [/^\/api\//, LEGAL_PATH_PATTERN],
+        // Exercise photos: served from the cache first so they show offline. The backend answers CORS for /uploads
+        // and the <img> asks with crossOrigin, so only readable successes (200) are stored, never opaque errors.
+        // The app also fills this cache ahead of time (src/utils/photoPrefetch.ts, #143).
+        runtimeCaching: [
+          {
+            urlPattern: ({ request, url, sameOrigin }) =>
+              request.destination === 'image' && (!sameOrigin || url.pathname.startsWith('/uploads/')),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'exercise-photos',
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 90, purgeOnQuotaError: true },
+            },
+          },
+        ],
       },
     }),
   ],

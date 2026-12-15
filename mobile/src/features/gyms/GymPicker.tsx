@@ -1,0 +1,205 @@
+import * as Location from "expo-location";
+import { useCallback, useMemo, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { createGym, getProfile, listGyms, recentGymIds } from "@/db/repositories";
+import type { Db } from "@/db/types";
+import { nearestGyms, type Position } from "@/domain/gymNear";
+import { gymAddress, searchGyms } from "@/domain/gymSearch";
+import { useAction, useDbQuery, useSync } from "@/providers";
+import { fonts, useTheme } from "@/theme";
+import { Button, Modal, openUrl, Switch, TextField } from "@/ui";
+import { GymMap } from "./GymMap";
+
+const LOCATE_TIMEOUT_MS = 10_000;
+
+/** The gym of a workout; `gymId` is null for none and for names typed before gyms existed. */
+export interface GymChoice {
+  gymId: string | null;
+  gymName: string;
+}
+
+interface Props {
+  value: GymChoice;
+  onPick: (choice: GymChoice) => void;
+}
+
+/** Search with suggestions, "Bez siłowni", "Dodaj siłownię" (#249), the map and "W pobliżu" (#250; PWA GymPicker). */
+export function GymPicker({ value, onPick }: Props) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  const { gyms, profile, recent } = useDbQuery(useCallback((db: Db) => ({ gyms: listGyms(db), profile: getProfile(db), recent: recentGymIds(db) }), []));
+  const [query, setQuery] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [locating, setLocating] = useState(false);
+  // Kept only while the picker is open; never stored or sent to our server.
+  const [position, setPosition] = useState<Position | null>(null);
+  // Shown inline: a toast would be hidden behind the window this picker sits in.
+  const [notice, setNotice] = useState<string | null>(null);
+  const isOffline = useSync().offline;
+  const defaultGymId = profile?.defaultGymId;
+  const results = useMemo<Array<{ gym: (typeof gyms)[number]; distance?: string }>>(
+    () =>
+      position && !query.trim()
+        ? nearestGyms(gyms, position)
+        : searchGyms(gyms, query, [...(defaultGymId ? [defaultGymId] : []), ...recent]).map((gym) => ({ gym })),
+    [gyms, query, defaultGymId, recent, position],
+  );
+  const typed = query.trim();
+
+  const locate = async () => {
+    if (!isOffline) setMapOpen(true);
+    setLocating(true);
+    setNotice(null);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const { granted } = await Location.requestForegroundPermissionsAsync();
+      if (!granted) return setNotice("Brak zgody na lokalizację. Wyszukaj siłownię albo przesuń mapę.");
+      const { coords } = await Promise.race([
+        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("timeout")), LOCATE_TIMEOUT_MS);
+        }),
+      ]);
+      setQuery("");
+      setPosition({ latitude: coords.latitude, longitude: coords.longitude });
+    } catch {
+      setNotice("Nie udało się ustalić położenia");
+    } finally {
+      clearTimeout(timer);
+      setLocating(false);
+    }
+  };
+
+  const nearby = { pressed: position !== null, disabled: locating, label: locating ? "Szukam…" : "W pobliżu", onPress: () => void locate() };
+  const noticeText = notice ? (
+    <Text accessibilityLiveRegion="polite" style={[styles.address, styles.empty, { color: c.textMuted }]}>
+      {notice}
+    </Text>
+  ) : null;
+
+  if (adding) return <AddGym initialName={typed} isAdmin={profile?.isAdmin ?? false} onCancel={() => setAdding(false)} onAdded={onPick} />;
+
+  return (
+    <View style={[styles.box, { backgroundColor: c.surface2, borderColor: c.borderMed }]}>
+      <View style={styles.search}>
+        <TextField testID="gym-search" accessibilityLabel="Szukaj siłowni" value={query} onChangeText={setQuery} placeholder="Nazwa, ulica albo miasto" autoCorrect={false} returnKeyType="search" />
+        <View style={styles.buttons}>
+          <Toggle testID="gym-map-toggle" label="Mapa" onPress={() => setMapOpen(true)} />
+          <Toggle testID="gym-nearby" {...nearby} />
+        </View>
+        {value.gymName ? (
+          <View style={styles.buttons}>
+            <Toggle testID="gym-none" label="✕ Bez siłowni" onPress={() => onPick({ gymId: null, gymName: "" })} />
+          </View>
+        ) : null}
+      </View>
+      {mapOpen ? null : noticeText}
+      <Modal isOpen={mapOpen} onClose={() => setMapOpen(false)} title="Mapa siłowni" subtitle="Dotknij znacznika, żeby wybrać siłownię" maxWidth="lg">
+        {isOffline ? (
+          <Text style={[styles.address, styles.empty, { color: c.textMuted }]}>Mapa wymaga internetu. Wyszukiwarka działa dalej.</Text>
+        ) : (
+          <View style={[styles.mapFrame, { borderColor: c.borderMed }]}>
+            <GymMap gyms={gyms} position={position} onPick={(g) => onPick({ gymId: g.id, gymName: g.name })} />
+          </View>
+        )}
+        {noticeText}
+        <View style={[styles.buttons, styles.mapButtons]}>
+          <Toggle testID="gym-map-nearby" {...nearby} />
+        </View>
+      </Modal>
+      <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.results}>
+        {results.map(({ gym: g, distance }) => (
+          <Pressable key={g.id} testID={`gym-${g.id}`} accessibilityRole="button" accessibilityState={{ selected: g.id === value.gymId }} onPress={() => onPick({ gymId: g.id, gymName: g.name })} style={styles.row}>
+            <Text numberOfLines={1} style={[styles.name, { color: g.id === value.gymId ? c.a2 : c.text }]}>
+              {g.name}
+            </Text>
+            <Text numberOfLines={1} style={[styles.address, { color: c.textMuted }]}>
+              {[distance, gymAddress(g), g.id === defaultGymId && "domyślna"].filter(Boolean).join(" · ")}
+            </Text>
+          </Pressable>
+        ))}
+        {typed && results.length === 0 ? <Text style={[styles.address, styles.empty, { color: c.textMuted }]}>Nie ma takiej siłowni na liście.</Text> : null}
+      </ScrollView>
+      <View style={[styles.footer, { borderTopColor: c.border }]}>
+        <Pressable testID="gym-add" accessibilityRole="button" onPress={() => setAdding(true)} style={styles.link}>
+          <Text style={[styles.add, { color: c.a2 }]}>+ Dodaj siłownię</Text>
+        </Pressable>
+        <Pressable accessibilityRole="link" onPress={() => void openUrl("https://www.openstreetmap.org/copyright")} style={styles.link}>
+          <Text style={[styles.source, { color: c.textMuted }]}>© OpenStreetMap</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+function Toggle({ label, pressed = false, disabled, onPress, testID }: { label: string; pressed?: boolean; disabled?: boolean; onPress: () => void; testID: string }) {
+  const c = useTheme().theme.colors;
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected: pressed, disabled }} disabled={disabled} onPress={onPress} style={[styles.toggle, { backgroundColor: c.surface, borderColor: pressed ? c.a1 : c.border }]}>
+      <Text style={[styles.add, { color: pressed ? c.a2 : c.text }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: string; isAdmin: boolean; onCancel: () => void; onAdded: (choice: GymChoice) => void }) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  const act = useAction();
+  const [name, setName] = useState(initialName);
+  const [street, setStreet] = useState("");
+  const [city, setCity] = useState("");
+  const [isGlobal, setIsGlobal] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = () => {
+    try {
+      const gym = act((ctx) => createGym(ctx, { name, street, city, isGlobal }));
+      onAdded({ gymId: gym.id, gymName: gym.name });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Nie udało się dodać siłowni");
+    }
+  };
+
+  return (
+    <View style={[styles.box, styles.form, { backgroundColor: c.surface2, borderColor: c.borderMed }]}>
+      <TextField testID="gym-name" accessibilityLabel="Nazwa siłowni" value={name} onChangeText={setName} maxLength={200} placeholder="Nazwa siłowni" />
+      <TextField testID="gym-street" accessibilityLabel="Ulica i numer" value={street} onChangeText={setStreet} maxLength={200} placeholder="Ulica i numer (opcjonalnie)" />
+      <TextField testID="gym-city" accessibilityLabel="Miasto" value={city} onChangeText={setCity} maxLength={100} placeholder="Miasto (opcjonalnie)" />
+      {isAdmin ? (
+        <Switch testID="gym-global" checked={isGlobal} onChange={setIsGlobal} label="Widoczna dla wszystkich" description="Bez tego widzisz ją tylko Ty" />
+      ) : (
+        <Text style={[styles.source, { color: c.textMuted }]}>Tę siłownię widzisz tylko Ty.</Text>
+      )}
+      {error ? <Text style={[styles.address, { color: c.text }]}>{error}</Text> : null}
+      <View style={styles.buttons}>
+        <Button variant="secondary" testID="gym-add-cancel" onPress={onCancel} style={styles.flex}>
+          Wróć
+        </Button>
+        <Button testID="gym-add-save" disabled={!name.trim()} onPress={save} style={styles.flex}>
+          Dodaj
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  box: { marginTop: 6, borderRadius: 12, borderWidth: 1, overflow: "hidden" },
+  search: { padding: 8, gap: 8 },
+  toggle: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 12, borderWidth: 1 },
+  results: { maxHeight: 208 },
+  row: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, paddingVertical: 8 },
+  name: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19 },
+  address: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
+  empty: { paddingHorizontal: 14, paddingVertical: 8 },
+  footer: { flexDirection: "row", justifyContent: "space-between", gap: 8, paddingHorizontal: 14, borderTopWidth: 1 },
+  link: { minHeight: 44, justifyContent: "center" },
+  add: { fontFamily: fonts.dmSans[700], fontSize: 13 },
+  source: { fontFamily: fonts.dmSans[400], fontSize: 12 },
+  mapFrame: { borderRadius: 12, borderWidth: 1, overflow: "hidden" },
+  mapButtons: { marginTop: 12 },
+  form: { padding: 12, gap: 8 },
+  buttons: { flexDirection: "row", gap: 8 },
+  flex: { flex: 1 },
+});

@@ -9,7 +9,7 @@ appId: com.gymgate.app
     optional: true
 - assertVisible: "Historia sesji"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-plans"
 - assertVisible: "Stwórz nowy plan"
@@ -129,8 +129,6 @@ appId: com.gymgate.app
 - assertVisible: ".*\\(kopia\\).*"
 - tapOn:
     id: "plan-delete-.*"
-- tapOn: "Usuń"
 - tapOn:
     id: "plan-delete-.*"
-- tapOn: "Usuń"
 - assertVisible: "Stwórz swój pierwszy plan treningowy"

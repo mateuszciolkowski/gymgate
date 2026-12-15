@@ -40,6 +40,6 @@ describe("User Service", () => {
   it("should throw an error if user not found", async () => {
     vi.mocked(findUserById).mockResolvedValue(null);
 
-    await expect(getUserById("1")).rejects.toThrow("User not found");
+    await expect(getUserById("1")).rejects.toThrow("Użytkownik nie znaleziony");
   });
 });

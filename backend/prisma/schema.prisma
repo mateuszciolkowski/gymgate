@@ -52,6 +52,8 @@ model Exercise {
   id              String        @id @default(uuid())
   name            String
   muscleGroups    MuscleGroup[]
+  /// Subset of muscleGroups the exercise mainly trains; the rest are secondary (ADR 017).
+  primaryMuscleGroups MuscleGroup[] @default([])
   description     String?
   creatorUserId   String?
   createdAt       DateTime      @default(now())
@@ -95,6 +97,10 @@ model User {
   // Accepted terms of service (null = account created before the terms existed).
   termsVersion    String?
   termsAcceptedAt DateTime?
+  // Gym a new workout gets by itself (#249).
+  defaultGymId    String?
+  // Weekly workout goals over time, `[{ week, goal }]` ordered by week (ADR 022). Null = never set.
+  weeklyGoals     Json?
 
   exercises      Exercise[]
   workouts       Workout[]
@@ -106,6 +112,8 @@ model User {
   refreshTokens  RefreshToken[]
   authTokens     AuthToken[]
   activeWorkout  Workout?               @relation("ActiveWorkout", fields: [activeWorkoutId], references: [id], onDelete: SetNull)
+  gyms           Gym[]                  @relation("GymCreator")
+  defaultGym     Gym?                   @relation("DefaultGym", fields: [defaultGymId], references: [id], onDelete: SetNull)
 
   @@map("users")
 }
@@ -117,6 +125,8 @@ model Workout {
   status                 WorkoutStatus  @default(DRAFT)
   workoutName            String?
   gymName                String?
+  /// Linked gym; `gymName` keeps its name for older clients (ADR 018).
+  gymId                  String?
   location               String?
   workoutNotes           String?
   durationSeconds        Int?
@@ -132,11 +142,35 @@ model Workout {
   items         WorkoutItem[]
   activeForUser User?         @relation("ActiveWorkout")
   plan          WorkoutPlan?  @relation(fields: [workoutPlanId], references: [id], onDelete: SetNull)
+  gym           Gym?          @relation(fields: [gymId], references: [id], onDelete: SetNull)
 
   @@unique([userId, clientId])
   @@index([workoutPlanId])
   @@index([userId, status, workoutDate])
+  @@index([gymId])
   @@map("workouts")
+}
+
+/// A gym: creatorUserId null = visible to everyone (imported or added by an admin), else only to its author.
+model Gym {
+  id            String   @id @default(uuid())
+  name          String
+  street        String?
+  city          String?
+  latitude      Float?
+  longitude     Float?
+  /// OpenStreetMap id ("node/123"): the key of the import.
+  osmId         String?  @unique
+  creatorUserId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  creator      User?     @relation("GymCreator", fields: [creatorUserId], references: [id], onDelete: Cascade)
+  workouts     Workout[]
+  defaultUsers User[]    @relation("DefaultGym")
+
+  @@index([creatorUserId])
+  @@map("gyms")
 }
 
 model WorkoutPlan {

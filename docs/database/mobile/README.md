@@ -17,10 +17,12 @@ The native app is offline-first: screens read and write a local SQLite database 
 | [`plans`](plans.md) | workout plans with the favourite mark |
 | [`plan_items`](plan_items.md) | exercises of a plan, in order |
 | [`pending_notes`](pending_notes.md) | notes waiting for the next workout |
+| [`gyms`](gyms.md) | gyms the user can pick |
 | [`profile`](profile.md) | the signed-in user |
 | [`outbox`](outbox.md) | local changes waiting to be pushed |
 | [`sync_state`](sync_state.md) | cursor and clock of the sync engine |
 | [`sync_issues`](sync_issues.md) | operations the server rejected |
+| [`feedback_queue`](feedback_queue.md) | feedback reports waiting for a connection |
 
 ---
 
@@ -45,7 +47,9 @@ Aplikacja natywna działa offline-first: ekrany czytają i zapisują lokalną ba
 | [`plans`](plans.md) | plany treningowe z oznaczeniem ulubionego |
 | [`plan_items`](plan_items.md) | ćwiczenia planu, w kolejności |
 | [`pending_notes`](pending_notes.md) | notatki czekające na następny trening |
+| [`gyms`](gyms.md) | siłownie, które użytkownik może wybrać |
 | [`profile`](profile.md) | zalogowany użytkownik |
 | [`outbox`](outbox.md) | lokalne zmiany czekające na wysłanie |
 | [`sync_state`](sync_state.md) | kursor i zegar silnika synchronizacji |
 | [`sync_issues`](sync_issues.md) | operacje odrzucone przez serwer |
+| [`feedback_queue`](feedback_queue.md) | zgłoszenia czekające na połączenie |

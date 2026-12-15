@@ -1,0 +1,64 @@
+import { fireEvent, screen } from "@testing-library/react-native";
+import { createPlan, getActiveWorkout, setPlanFavorite } from "@/db/repositories";
+import { seedExercise, setupWorld } from "@/db/testing";
+import type { Ctx, Db } from "@/db/types";
+import { renderThemed } from "@/ui/testUtils";
+import { NewWorkoutSheet } from "./NewWorkoutSheet";
+
+const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
+const mockRouter = { replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null })); // native map
+jest.mock("react-native-keyboard-controller", () => ({ KeyboardAvoidingView: ({ children }: { children: unknown }) => children }));
+jest.mock("@/providers", () => ({
+  useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
+  useAction: () => (run: (ctx: Ctx) => unknown) => run(mockWorld.ctx),
+  useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
+}));
+
+/** One tap starts a workout (#166). */
+describe("NewWorkoutSheet", () => {
+  let planId: string;
+  beforeEach(() => {
+    mockWorld.ctx = setupWorld().ctx;
+    seedExercise(mockWorld.ctx.db, "e1", "Wyciskanie");
+    planId = createPlan(mockWorld.ctx, { name: "Push dzień", shortName: "Push", exerciseIds: ["e1"], isPublic: false }).id;
+    setPlanFavorite(mockWorld.ctx, planId, true);
+  });
+
+  it("a tap on a plan starts it with the plan's short name", async () => {
+    await renderThemed(<NewWorkoutSheet />);
+    expect(screen.queryByTestId("workout-name")).toBeNull();
+    expect(screen.getByText("Push")).toBeOnTheScreen();
+    expect(screen.getByText("Push dzień")).toBeOnTheScreen(); // built-in plans share short names, so both show
+    await fireEvent.press(screen.getByTestId(`plan-option-${planId}`));
+    const w = getActiveWorkout(mockWorld.ctx.db)!;
+    expect(w).toMatchObject({ workoutPlanId: planId, workoutName: "Push" });
+    expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: w.id } });
+  });
+
+  it("'Pusty trening' starts without a plan and uses the name from 'Więcej opcji'", async () => {
+    await renderThemed(<NewWorkoutSheet />);
+    await fireEvent.press(screen.getByTestId("workout-options"));
+    await fireEvent.changeText(screen.getByTestId("workout-name"), "Moja nazwa");
+    await fireEvent.press(screen.getByText("Pusty trening"));
+    expect(getActiveWorkout(mockWorld.ctx.db)).toMatchObject({ workoutPlanId: null, workoutName: "Moja nazwa" });
+  });
+
+  it("shows favourites; the other plans come after 'Pozostałe plany'", async () => {
+    const other = createPlan(mockWorld.ctx, { name: "Nogi", exerciseIds: ["e1"], isPublic: false }).id;
+    await renderThemed(<NewWorkoutSheet />);
+    expect(screen.queryByTestId(`plan-option-${other}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId("plans-show-others"));
+    expect(screen.getByTestId(`plan-option-${other}`)).toBeOnTheScreen();
+    expect(screen.queryByTestId("plans-show-others")).toBeNull();
+  });
+
+  it("without favourites the plans still wait under 'Pozostałe plany'", async () => {
+    setPlanFavorite(mockWorld.ctx, planId, false);
+    await renderThemed(<NewWorkoutSheet />);
+    expect(screen.queryByTestId(`plan-option-${planId}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId("plans-show-others"));
+    expect(screen.getByTestId(`plan-option-${planId}`)).toBeOnTheScreen();
+  });
+});

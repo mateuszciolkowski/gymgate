@@ -1,0 +1,131 @@
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
+import { useTheme } from "@/theme";
+import { getDefaultGym, getProfile, setDefaultGym, setWeeklyGoals } from "@/db/repositories";
+import { GymPicker } from "@/features/gyms/GymPicker";
+import { useAction, useDbQuery } from "@/providers";
+import { Icon, Modal, ScreenContainer, ScreenHeader, Switch } from "@/ui";
+import { workoutsWord } from "@/domain/formatters";
+import { changeGoal, MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
+import { WEIGHT_STEPS } from "@/domain/setStep";
+import { BODY_GENDERS, bodyGenderLabel } from "@/domain/muscleLoad";
+import { formatNumber } from "@/domain/numberFormat";
+import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
+import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
+import { ChoiceModal } from "./ChoiceModal";
+import { Row } from "./SettingsRow";
+
+/** Settings → Trening (PWA TrainingSettingsScreen): training preferences kept on this device, and the weekly goal and default gym of the account. */
+export function TrainingSettingsScreen() {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  const router = useRouter();
+  const [progression, setProgression] = useState(loadProgressionSettings);
+  const [progressionOpen, setProgressionOpen] = useState(false);
+  const [weightStep, setWeightStep] = useState(loadWeightStep);
+  const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | null>(null);
+  const [bodyGender, setBodyGender] = useState(loadBodyGender);
+  const act = useAction();
+  const goals = goalHistory(useDbQuery(getProfile)?.weeklyGoals);
+  const weeklyGoal = goals.at(-1)?.goal ?? 1;
+  const defaultGym = useDbQuery(getDefaultGym);
+  const setSuggestionsEnabled = (enabled: boolean) => {
+    const next = { ...progression, enabled };
+    saveProgressionSettings(next);
+    setProgression(next);
+  };
+
+  return (
+    <ScreenContainer>
+      <ScreenHeader label="Ustawienia" title="Trening" onBack={() => router.back()} />
+      <View style={styles.list}>
+        <Switch
+          testID="settings-suggestions"
+          checked={progression.enabled}
+          onChange={setSuggestionsEnabled}
+          label="Sugestie progresu"
+          description="Podpowiedź tylko wtedy, gdy warto dołożyć"
+          icon={<Icon name="stats" color={progression.enabled ? c.a1 : c.textMuted} />}
+        />
+        {progression.enabled ? (
+          <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Ustawienia sugestii" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
+        ) : null}
+        <Row testID="settings-weekly-goal" icon={<Icon name="statFlame" color={c.textSub} />} label="Cel tygodniowy" desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`} onPress={() => setChoice("goal")} />
+        <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
+        <Row testID="settings-body-gender" icon={<Icon name="user" color={c.textSub} />} label="Sylwetka" desc={`Mapa partii mięśni: ${bodyGenderLabel(bodyGender)}`} onPress={() => setChoice("body")} />
+        <Row testID="settings-default-gym" icon={<Icon name="dumbbell" color={c.textSub} />} label="Siłownia domyślna" desc={defaultGym?.name ?? "Brak"} onPress={() => setChoice("gym")} />
+      </View>
+
+      {progressionOpen ? (
+        <ProgressionSettingsModal
+          initial={progression}
+          onClose={() => setProgressionOpen(false)}
+          onSave={(next) => {
+            const merged = { ...progression, ...next };
+            saveProgressionSettings(merged);
+            setProgression(merged);
+            setProgressionOpen(false);
+          }}
+        />
+      ) : null}
+      {choice === "goal" ? (
+        <ChoiceModal
+          title="Cel tygodniowy"
+          subtitle="Ile treningów w tygodniu liczy się do serii. Zmiana działa od tego tygodnia, wcześniejsze zachowują swój cel."
+          options={Array.from({ length: MAX_WEEKLY_GOAL }, (_, i) => ({ value: i + 1, label: String(i + 1) }))}
+          value={weeklyGoal}
+          testIDPrefix="weekly-goal"
+          onClose={() => setChoice(null)}
+          onSave={(goal) => {
+            act((ctx) => setWeeklyGoals(ctx, changeGoal(goals, goal, new Date())));
+            setChoice(null);
+          }}
+        />
+      ) : null}
+      {choice === "gym" ? (
+        <Modal isOpen onClose={() => setChoice(null)} title="Siłownia domyślna" subtitle="Nowy trening dostaje ją sam">
+          <GymPicker
+            value={{ gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" }}
+            onPick={(gym) => {
+              act((ctx) => setDefaultGym(ctx, gym.gymId));
+              setChoice(null);
+            }}
+          />
+        </Modal>
+      ) : null}
+      {choice === "step" ? (
+        <ChoiceModal
+          title="Krok ciężaru"
+          subtitle="O ile zmieniają ciężar przyciski −/+ przy serii"
+          options={WEIGHT_STEPS.map((s) => ({ value: s, label: `${formatNumber(s)} kg` }))}
+          value={weightStep}
+          testIDPrefix="weight-step"
+          onClose={() => setChoice(null)}
+          onSave={(step) => {
+            saveWeightStep(step);
+            setWeightStep(step);
+            setChoice(null);
+          }}
+        />
+      ) : null}
+      {choice === "body" ? (
+        <ChoiceModal
+          title="Sylwetka"
+          subtitle="Jaką sylwetkę pokazuje mapa partii mięśni"
+          options={BODY_GENDERS}
+          value={bodyGender}
+          testIDPrefix="body-gender"
+          onClose={() => setChoice(null)}
+          onSave={(gender) => {
+            saveBodyGender(gender);
+            setBodyGender(gender);
+            setChoice(null);
+          }}
+        />
+      ) : null}
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({ list: { gap: 10 } });

@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Modal } from "@/components/ui";
 import type { WorkoutPlan } from "@/types/workout";
 import { planChecklist, type PlanItemState } from "@/utils/planChecklist";
+import { planLabel } from "@/utils/workoutDates";
 
 const LABEL: Record<PlanItemState, string> = { added: "Dodane", next: "Następne", skipped: "Pominięte", todo: "" };
 
@@ -34,7 +35,7 @@ export const PlanChecklistModal = memo(function PlanChecklistModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={plan?.name ?? "Plan"}
+      title={plan ? planLabel(plan) : "Plan"}
       subtitle={`Plan ${done}/${rows.length} · kliknij, aby dodać`}
       maxWidth="md"
     >
@@ -70,7 +71,7 @@ export const PlanChecklistModal = memo(function PlanChecklistModal({
               </span>
               {LABEL[r.state] && (
                 <span
-                  className="text-[11px] font-bold uppercase tracking-wide"
+                  className="text-[11px] font-bold"
                   style={{ color: highlight ? "var(--gg-active-border)" : "var(--gg-text-muted)" }}
                 >
                   {LABEL[r.state]}
@@ -81,7 +82,7 @@ export const PlanChecklistModal = memo(function PlanChecklistModal({
                 style={{
                   background: added ? "var(--gg-a1)" : "transparent",
                   border: `1px solid ${added ? "var(--gg-a1)" : "var(--gg-border-med)"}`,
-                  color: added ? "#ffffff" : "var(--gg-text-sub)",
+                  color: added ? "var(--gg-on-accent)" : "var(--gg-text-sub)",
                 }}
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

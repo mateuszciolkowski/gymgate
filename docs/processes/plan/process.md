@@ -44,7 +44,8 @@ does the same things in the PWA and in the app.
 2. **Getting an own plan.** The user either copies a ready plan (built-in, community, or one of
    their own) — the copy is private and is called "<name> (kopia)", then "(kopia 2)" and so on —
    or creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
-   to 50 different exercises in the order they will be done.
+   to 50 different exercises in the order they will be done. Under the exercises, „Partie
+   mięśni” shows the body with the muscle groups the plan loads (#151).
 3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
    administrator. A change can rename the plan, change its short name, the exercises and their
    order, or make it public (only when every exercise is a global one).
@@ -52,8 +53,11 @@ does the same things in the PWA and in the app.
    can open the version list (newest first) and see what changed between versions.
 5. **Favourites.** Any plan the user can see, a built-in one too, can be starred; the star is
    the user's own and can be removed at any time.
-6. **Deleting.** The author deletes the plan. Workouts done with it stay; they only lose the
+6. **Deleting.** The author deletes the plan; it goes at once and "Cofnij" brings it back for 5 s (ADR 023). Workouts done with it stay; they only lose the
    link to the plan.
+7. **Starting a workout.** Every plan card has a primary „Rozpocznij trening” button above the
+   other actions: one tap creates a draft workout with the plan and its short name, or the full one when there is no
+   short one (ADR 024; date = now, no gym) and opens it. If a workout is already in progress, that one is opened instead.
 
 In the app every change is first saved on the phone and reaches the server with the next sync,
 so it also works offline. In the PWA the plan actions need a connection. Starting a workout from
@@ -104,23 +108,23 @@ the same request (see "Side effects").
 | own, private | only the author | only the author |
 | own, public | everyone (community tab) | only the author |
 
-A plan the user cannot see answers 404 `Plan not found` to `GET`, duplicate and favourite. A plan
-the user sees but cannot change answers 403: `You can only edit your own plans` (`PUT`),
-`You can only delete your own plans` (`DELETE`), `You can only view history of your own plans`
+A plan the user cannot see answers 404 `Nie znaleziono planu` to `GET`, duplicate and favourite. A plan
+the user sees but cannot change answers 403: `Możesz edytować tylko własne plany` (`PUT`),
+`Możesz usuwać tylko własne plany` (`DELETE`), `Możesz przeglądać historię tylko własnych planów`
 (history). `PUT` and `DELETE` of another user's private plan answer 403 as well (they do not hide
-the plan). A missing plan answers 404 `Plan not found`; an id that is not a UUID answers 400
-`Validation failed`.
+the plan). A missing plan answers 404 `Nie znaleziono planu`; an id that is not a UUID answers 400
+`Nieprawidłowe dane`.
 
 ### Create and change (PWA)
 
 | HTTP | Error | When |
 |---|---|---|
-| 400 | `Validation failed` | name shorter than 3 (`Name must be at least 3 characters`) or longer than 100, no exercises (`At least one exercise is required`), more than 50, a repeated exercise (`Exercise IDs must be unique`), short name over 50 |
-| 400 | `Exercises not found: <id>, …` | an exercise does not exist |
-| 400 | `Cannot make plan public: contains private exercises (<name>, …)` | the plan is or becomes public and holds an exercise that is not global (global = `creatorUserId` `null` or `"1"`) |
+| 400 | `Nieprawidłowe dane` | name shorter than 3 (`Nazwa musi mieć co najmniej 3 znaki`) or longer than 100, no exercises (`Dodaj co najmniej jedno ćwiczenie`), more than 50, a repeated exercise (`Ćwiczenia w planie nie mogą się powtarzać`), short name over 50 |
+| 400 | `Nie znaleziono ćwiczeń: <id>, …` | an exercise does not exist |
+| 400 | `Nie można udostępnić planu: zawiera prywatne ćwiczenia (<name>, …)` | the plan is or becomes public and holds an exercise that is not global (global = `creatorUserId` `null` or `"1"`) |
 | 403 | `Brak uprawnień do tworzenia globalnych planów treningowych` | `isGlobal` = `true` on create by a user who is not an admin |
-| 409 | `Plan with this name already exists` | the author already has a plan with that name (exact match); for a built-in plan: `Global plan with this name already exists` |
-| 409 | `Plan was modified at the same time elsewhere, please retry` | two saves of one plan raced for the same version number |
+| 409 | `Plan o tej nazwie już istnieje` | the author already has a plan with that name (exact match); for a built-in plan: `Plan globalny o tej nazwie już istnieje` |
+| 409 | `Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie` | two saves of one plan raced for the same version number |
 
 - `PUT` with `exerciseIds` replaces all items in the given order; without it the items stay.
 - `isGlobal` (admin): `true` makes the plan built-in and public. Whenever `isGlobal` is sent on
@@ -131,7 +135,7 @@ the plan). A missing plan answers 404 `Plan not found`; an id that is not a UUID
 - `POST /api/plans/{id}/duplicate` needs only a visible source. The copy is private, owned by the
   user, without a short name, with the source's exercises in order, named `<name> (kopia)`,
   `<name> (kopia 2)` … up to 999 (then 409
-  `Cannot generate unique name for plan copy — please rename manually`).
+  `Nie można utworzyć unikalnej nazwy kopii planu — zmień nazwę ręcznie`).
 - The app computes the copy name on the phone and sends it as `name`; the server does not rename
   it, a taken name is rejected `conflict`.
 
@@ -184,7 +188,7 @@ pull brings the server's state back.
   `plan.service.test.ts`.
 - **Offline work in the app** and the PWA's offline message: a property of the clients, not of
   the API; the app's outbox is in the [sync process](../sync/process.md).
-- **The race** `Plan was modified at the same time elsewhere, please retry` and the 999-copies
+- **The race** `Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie` and the 999-copies
   limit: cannot be reached reliably through the API.
 
 ## Open questions and findings
@@ -217,7 +221,8 @@ robi to samo w PWA i w aplikacji.
 2. **Własny plan.** Użytkownik albo kopiuje gotowy plan (wbudowany, społeczności albo swój) —
    kopia jest prywatna i nazywa się „<nazwa> (kopia)”, potem „(kopia 2)” i tak dalej — albo
    tworzy plan od zera: nazwa od 3 do 100 znaków, opcjonalny skrót i od 1 do 50 różnych ćwiczeń
-   w kolejności wykonywania.
+   w kolejności wykonywania. Pod ćwiczeniami
+   przycisk „Partie mięśni” pokazuje sylwetkę z partiami, które plan obciąża (#151).
 3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
    może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności albo upublicznienia (tylko gdy każde
    ćwiczenie jest globalne).
@@ -226,8 +231,12 @@ robi to samo w PWA i w aplikacji.
    wersjami.
 5. **Ulubione.** Każdy plan, który użytkownik widzi, także wbudowany, można oznaczyć gwiazdką;
    gwiazdka należy do użytkownika i w każdej chwili można ją zdjąć.
-6. **Usunięcie.** Autor usuwa plan. Treningi zrobione z nim zostają; tracą tylko powiązanie z
+6. **Usunięcie.** Autor usuwa plan; znika od razu, a „Cofnij” przywraca go przez 5 s (ADR 023). Treningi zrobione z nim zostają; tracą tylko powiązanie z
    planem.
+7. **Rozpoczęcie treningu.** Każda karta planu ma główny przycisk „Rozpocznij trening” nad
+   pozostałymi akcjami: jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
+   skrótu z pełną nazwą (ADR 024; data = teraz, bez siłowni) i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
+   właśnie on.
 
 W aplikacji każda zmiana zapisuje się najpierw na telefonie i trafia na serwer przy następnej
 synchronizacji, więc działa też bez sieci. W PWA akcje planów wymagają połączenia. Rozpoczęcie
@@ -278,23 +287,23 @@ Backend nie ma tu własnego kroku: wersja i wiersze logu synchronizacji zapisuj�
 | własny, prywatny | tylko autor | tylko autor |
 | własny, publiczny | wszyscy (zakładka społeczności) | tylko autor |
 
-Plan, którego użytkownik nie widzi, odpowiada 404 `Plan not found` na `GET`, kopię i gwiazdkę.
-Plan, który użytkownik widzi, ale nie może zmienić, odpowiada 403: `You can only edit your own plans`
-(`PUT`), `You can only delete your own plans` (`DELETE`),
-`You can only view history of your own plans` (historia). `PUT` i `DELETE` cudzego prywatnego
-planu też odpowiadają 403 (nie ukrywają planu). Brakujący plan odpowiada 404 `Plan not found`;
-id, które nie jest UUID, odpowiada 400 `Validation failed`.
+Plan, którego użytkownik nie widzi, odpowiada 404 `Nie znaleziono planu` na `GET`, kopię i gwiazdkę.
+Plan, który użytkownik widzi, ale nie może zmienić, odpowiada 403: `Możesz edytować tylko własne plany`
+(`PUT`), `Możesz usuwać tylko własne plany` (`DELETE`),
+`Możesz przeglądać historię tylko własnych planów` (historia). `PUT` i `DELETE` cudzego prywatnego
+planu też odpowiadają 403 (nie ukrywają planu). Brakujący plan odpowiada 404 `Nie znaleziono planu`;
+id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
 
 ### Tworzenie i zmiana (PWA)
 
 | HTTP | Błąd | Kiedy |
 |---|---|---|
-| 400 | `Validation failed` | nazwa krótsza niż 3 (`Name must be at least 3 characters`) albo dłuższa niż 100, brak ćwiczeń (`At least one exercise is required`), więcej niż 50, powtórzone ćwiczenie (`Exercise IDs must be unique`), skrót ponad 50 |
-| 400 | `Exercises not found: <id>, …` | ćwiczenie nie istnieje |
-| 400 | `Cannot make plan public: contains private exercises (<name>, …)` | plan jest albo staje się publiczny i zawiera ćwiczenie, które nie jest globalne (globalne = `creatorUserId` `null` albo `"1"`) |
+| 400 | `Nieprawidłowe dane` | nazwa krótsza niż 3 (`Nazwa musi mieć co najmniej 3 znaki`) albo dłuższa niż 100, brak ćwiczeń (`Dodaj co najmniej jedno ćwiczenie`), więcej niż 50, powtórzone ćwiczenie (`Ćwiczenia w planie nie mogą się powtarzać`), skrót ponad 50 |
+| 400 | `Nie znaleziono ćwiczeń: <id>, …` | ćwiczenie nie istnieje |
+| 400 | `Nie można udostępnić planu: zawiera prywatne ćwiczenia (<name>, …)` | plan jest albo staje się publiczny i zawiera ćwiczenie, które nie jest globalne (globalne = `creatorUserId` `null` albo `"1"`) |
 | 403 | `Brak uprawnień do tworzenia globalnych planów treningowych` | `isGlobal` = `true` przy tworzeniu przez użytkownika, który nie jest adminem |
-| 409 | `Plan with this name already exists` | autor ma już plan o tej nazwie (dokładnie tej); dla planu wbudowanego: `Global plan with this name already exists` |
-| 409 | `Plan was modified at the same time elsewhere, please retry` | dwa zapisy jednego planu ścigały się o ten sam numer wersji |
+| 409 | `Plan o tej nazwie już istnieje` | autor ma już plan o tej nazwie (dokładnie tej); dla planu wbudowanego: `Plan globalny o tej nazwie już istnieje` |
+| 409 | `Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie` | dwa zapisy jednego planu ścigały się o ten sam numer wersji |
 
 - `PUT` z `exerciseIds` zastępuje wszystkie pozycje w podanej kolejności; bez niego pozycje
   zostają.
@@ -306,7 +315,7 @@ id, które nie jest UUID, odpowiada 400 `Validation failed`.
 - `POST /api/plans/{id}/duplicate` wymaga tylko widocznego źródła. Kopia jest prywatna, należy do
   użytkownika, bez skrótu, z ćwiczeniami źródła w kolejności, z nazwą `<name> (kopia)`,
   `<name> (kopia 2)` … do 999 (potem 409
-  `Cannot generate unique name for plan copy — please rename manually`).
+  `Nie można utworzyć unikalnej nazwy kopii planu — zmień nazwę ręcznie`).
 - Aplikacja liczy nazwę kopii na telefonie i wysyła ją jako `name`; serwer jej nie zmienia, zajęta
   nazwa jest odrzucana z `conflict`.
 
@@ -360,7 +369,7 @@ przywraca stan serwera.
   (ADR 010). Pokrywa je `plan.service.test.ts`.
 - **Praca bez sieci w aplikacji** i komunikat PWA o braku sieci: to cecha klientów, nie API;
   kolejka wysyłki aplikacji jest w [procesie synchronizacji](../sync/process.md).
-- **Wyścig** `Plan was modified at the same time elsewhere, please retry` i limit 999 kopii: nie da
+- **Wyścig** `Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie` i limit 999 kopii: nie da
   się ich niezawodnie osiągnąć przez API.
 
 ## Otwarte pytania i ustalenia

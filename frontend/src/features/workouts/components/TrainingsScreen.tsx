@@ -1,8 +1,11 @@
+import { showToast } from "@/utils/toast";
 import { memo, useMemo, useState } from "react";
 import { EmptyState } from "@/components/ui";
 import { useData } from "@/contexts/data";
 import { WorkoutFormModal } from "./WorkoutFormModal";
-import type { Workout } from "@/types";
+import { StarterPlanCard } from "./StarterPlanCard";
+import { startWorkoutFromPlan } from "@/features/plans";
+import type { Workout, WorkoutPlan } from "@/types";
 
 interface TrainingsScreenProps {
   onSelectWorkout: (workoutId: string) => void;
@@ -103,13 +106,14 @@ const WorkoutCard = memo(function WorkoutCard({
 export const TrainingsScreen = memo(function TrainingsScreen({
   onSelectWorkout,
 }: TrainingsScreenProps) {
-  const { workouts, isLoading: loading, createWorkout, statsOverview } = useData();
+  const { workouts, plans, isLoading: loading, createWorkout, statsOverview } = useData();
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
 
   const handleFormSubmit = async (data: {
     workoutName?: string;
     gymName?: string;
+    gymId?: string | null;
     workoutDate: string;
     workoutPlanId?: string;
   }) => {
@@ -118,7 +122,16 @@ export const TrainingsScreen = memo(function TrainingsScreen({
       setIsFormModalOpen(false);
       onSelectWorkout(newWorkout.id);
     } catch {
-      alert("Błąd tworzenia treningu");
+      showToast("Błąd tworzenia treningu");
+    }
+  };
+
+  // Built-in plan from the empty list (#209): same rule as a plan card, a workout in progress is opened instead.
+  const handleStartPlan = async (plan: WorkoutPlan) => {
+    try {
+      onSelectWorkout(await startWorkoutFromPlan(plan, { activeWorkout: workouts.find((w) => w.status === "DRAFT") ?? null, createWorkout }));
+    } catch {
+      showToast("Błąd tworzenia treningu");
     }
   };
 
@@ -159,12 +172,6 @@ export const TrainingsScreen = memo(function TrainingsScreen({
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       {/* Top Header */}
       <div className="mb-4">
-        <p
-          className="text-[11px] font-bold uppercase tracking-[0.12em] mb-0.5"
-          style={{ color: "var(--gg-text-muted)" }}
-        >
-          Dziennik treningowy
-        </p>
         <h1
           className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
           style={{ color: "var(--gg-text)" }}
@@ -184,7 +191,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
       >
         <div className="flex items-center gap-4 text-[13px] num-tabular">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider block" style={{ color: "var(--gg-text-muted)" }}>
+            <span className="text-[10px] font-bold block" style={{ color: "var(--gg-text-muted)" }}>
               Ten rok
             </span>
             <strong className="font-extrabold text-[16px]" style={{ color: "var(--gg-text)" }}>
@@ -196,22 +203,15 @@ export const TrainingsScreen = memo(function TrainingsScreen({
           <div className="border-l h-7" style={{ borderColor: "var(--gg-border)" }} />
 
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider block" style={{ color: "var(--gg-text-muted)" }}>
+            <span className="text-[10px] font-bold block" style={{ color: "var(--gg-text-muted)" }}>
               Wykonano
             </span>
-            <strong className="font-extrabold text-[16px]" style={{ color: "var(--gg-a2)" }}>
+            <strong className="font-extrabold text-[16px]" style={{ color: "var(--gg-text)" }}>
               {totalSets ?? "–"}
             </strong>{" "}
             <span className="text-[11px]" style={{ color: "var(--gg-text-muted)" }}>serii</span>
           </div>
         </div>
-
-        <span
-          className="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider"
-          style={{ background: "var(--gg-tag-bg)", color: "var(--gg-tag-text)" }}
-        >
-          Aktywność
-        </span>
       </div>
 
       {/* Active draft workouts */}
@@ -219,7 +219,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-2.5">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-sub)" }}>
+            <span className="text-[11px] font-bold" style={{ color: "var(--gg-text-sub)" }}>
               Trening w toku
             </span>
           </div>
@@ -232,8 +232,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
                 className="w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] rounded-2xl p-4 flex items-center justify-between"
                 style={{
                   background: "var(--gg-active-bg)",
-                  border: "1.5px solid var(--gg-active-border)",
-                  boxShadow: "0 2px 12px var(--gg-active-glow)",
+                  border: "1px solid var(--gg-active-border)",
                 }}
               >
                 <div className="flex-1 min-w-0 pr-3">
@@ -271,11 +270,11 @@ export const TrainingsScreen = memo(function TrainingsScreen({
       <div>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--gg-text-muted)" }}>
+            <span className="text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
               Historia sesji
             </span>
             <span
-              className="text-[11px] font-bold px-2 py-0.5 rounded-md num-tabular"
+              className="text-[11px] font-bold px-2 py-0.5 rounded-lg num-tabular"
               style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
             >
               {completedWorkouts.length}
@@ -296,6 +295,12 @@ export const TrainingsScreen = memo(function TrainingsScreen({
           )}
         </div>
 
+        {workouts.length === 0 && (
+          <div className="mb-3">
+            <StarterPlanCard plans={plans} onStart={(p) => void handleStartPlan(p)} onEmptyWorkout={() => setIsFormModalOpen(true)} />
+          </div>
+        )}
+
         {completedWorkouts.length === 0 ? (
           <div
             className="rounded-2xl p-8 text-center"
@@ -303,7 +308,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
           >
             <EmptyState
               title="Brak ukończonych treningów"
-              description="Rozpocznij swój pierwszy trening, klikając przycisk powyżej."
+              description="Rozpocznij swój pierwszy trening przyciskiem „Trenuj” na dole."
               icon={
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
                   <path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12"/>

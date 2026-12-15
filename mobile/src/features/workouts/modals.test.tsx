@@ -6,6 +6,9 @@ import { PlanChecklistModal } from "./PlanChecklistModal";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 
+jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null })); // native map
+jest.mock("@/providers", () => ({ useSync: () => ({ offline: false }), useAction: () => jest.fn(), useDbQuery: () => ({ gyms: [], profile: null, recent: [] }) }));
+
 const workout = (over: Partial<Workout> = {}): Workout => ({
   id: "w1",
   userId: "u1",
@@ -51,9 +54,10 @@ describe("WorkoutEditModal", () => {
     expect(screen.getByText("Aktywny trening")).toBeOnTheScreen();
     expect(screen.queryByTestId("edit-start")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("edit-name"), "  ");
-    await fireEvent.changeText(screen.getByTestId("edit-gym"), "");
+    await fireEvent.press(screen.getByTestId("edit-gym"));
+    await fireEvent.press(screen.getByTestId("gym-none"));
     await fireEvent.press(screen.getByTestId("edit-save"));
-    expect(onSave).toHaveBeenCalledWith({ workoutName: "", gymName: "", workoutDate: workout().workoutDate });
+    expect(onSave).toHaveBeenCalledWith({ workoutName: "", gymName: "", gymId: null, workoutDate: workout().workoutDate });
   });
   it("completed workout: start/end derived from createdAt + duration, total sent as durationSeconds", async () => {
     const onSave = jest.fn();
@@ -63,7 +67,7 @@ describe("WorkoutEditModal", () => {
     expect(screen.getByText("10:35")).toBeOnTheScreen();
     expect(screen.getByTestId("edit-total").props.children.join("")).toBe("Czas całkowity: 1h 5m");
     await fireEvent.press(screen.getByTestId("edit-save"));
-    expect(onSave).toHaveBeenCalledWith({ workoutName: "Klatka", gymName: "CityFit", workoutDate: workout().workoutDate, durationSeconds: 3900 });
+    expect(onSave).toHaveBeenCalledWith({ workoutName: "Klatka", gymName: "CityFit", gymId: null, workoutDate: workout().workoutDate, durationSeconds: 3900 });
   });
 });
 

@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, count, eq, inArray, max } from "drizzle-orm";
 import {
   allExerciseStats,
   exerciseStats,
@@ -26,15 +26,62 @@ export function loadCompletedForStats(db: Db): StatsWorkoutRow[] {
     (c) => db.select().from(workoutSets).where(inArray(workoutSets.itemId, c)).orderBy(asc(workoutSets.setNumber)).all(),
   );
   const setsByItem = new Map<string, typeof sets>();
-  for (const s of sets) setsByItem.set(s.itemId, [...(setsByItem.get(s.itemId) ?? []), s]);
+  for (const s of sets) {
+    const list = setsByItem.get(s.itemId);
+    if (list) list.push(s);
+    else setsByItem.set(s.itemId, [s]);
+  }
+  const itemsByWorkout = new Map<string, typeof items>();
+  for (const i of items) {
+    const list = itemsByWorkout.get(i.workoutId);
+    if (list) list.push(i);
+    else itemsByWorkout.set(i.workoutId, [i]);
+  }
   return ws.map((w) => ({
     id: w.id,
     status: w.status,
     workoutDate: w.workoutDate,
     createdAt: w.createdAt,
-    items: items.filter((i) => i.workoutId === w.id).map((i) => ({ ...i, sets: setsByItem.get(i.id) ?? [] })),
+    items: (itemsByWorkout.get(w.id) ?? []).map((i) => ({ ...i, sets: setsByItem.get(i.id) ?? [] })),
   }));
 }
+
+/**
+ * Cheap fingerprint of everything `loadCompletedForStats` reads: row counts and newest `updatedAt` of the completed
+ * workouts, their items and their sets (three aggregate queries, no row hydration). A set tap in a DRAFT workout
+ * leaves it unchanged; completing, deleting, editing or pulling a completed workout changes it.
+ */
+export function completedStatsKey(db: Db): string {
+  const w = db.select({ n: count(), m: max(workouts.updatedAt) }).from(workouts).where(eq(workouts.status, "COMPLETED")).get();
+  const i = db
+    .select({ n: count(), m: max(workoutItems.updatedAt) })
+    .from(workoutItems)
+    .innerJoin(workouts, eq(workoutItems.workoutId, workouts.id))
+    .where(eq(workouts.status, "COMPLETED"))
+    .get();
+  const s = db
+    .select({ n: count(), m: max(workoutSets.updatedAt) })
+    .from(workoutSets)
+    .innerJoin(workoutItems, eq(workoutSets.itemId, workoutItems.id))
+    .innerJoin(workouts, eq(workoutItems.workoutId, workouts.id))
+    .where(eq(workouts.status, "COMPLETED"))
+    .get();
+  return [w, i, s].map((r) => `${r?.n ?? 0}:${r?.m ?? ""}`).join("|");
+}
+
+const statsCache = new WeakMap<Db, { key: string; stats: Map<string, ExerciseStatsResult> }>();
+
+/** `getAllStats` by exercise id, recomputed only when `key` (see `completedStatsKey`) differs from the last call on this database. */
+export function statsMapForKey(db: Db, key: string): Map<string, ExerciseStatsResult> {
+  const hit = statsCache.get(db);
+  if (hit && hit.key === key) return hit.stats;
+  const stats = new Map(getAllStats(db).map((s) => [s.exerciseId, s]));
+  statsCache.set(db, { key, stats });
+  return stats;
+}
+
+/** Same as `new Map(getAllStats(db)...)` but served from the cache while the completed workouts are unchanged. */
+export const getStatsMap = (db: Db): Map<string, ExerciseStatsResult> => statsMapForKey(db, completedStatsKey(db));
 
 export const getStatsOverview = (db: Db, now: Date = new Date()): StatsOverview => overview(loadCompletedForStats(db), now);
 

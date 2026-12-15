@@ -15,6 +15,34 @@
       "when": 1796404683774,
       "tag": "0001_bored_captain_britain",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796907804678,
+      "tag": "0002_round_the_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797119634569,
+      "tag": "0003_overconfident_hawkeye",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797156130413,
+      "tag": "0004_parallel_lily_hollister",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797174938822,
+      "tag": "0005_red_mikhail_rasputin",
+      "breakpoints": true
     }
   ]
 }

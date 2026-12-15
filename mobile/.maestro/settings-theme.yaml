@@ -9,28 +9,26 @@ appId: com.gymgate.app
     optional: true
 - assertVisible: "Historia sesji"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
-- assertVisible: "Profil i opcje"
+- assertVisible: "Motyw kolorystyczny"
 - assertVisible: "Jan Kowalski"
 - assertVisible: "test@gymgate.com"
-- assertVisible: ".*Aktualny: Ciemny.*"
+- assertVisible: ".*Aktualny: Szmaragd.*"
 - assertVisible: "GymGate v1.0.0.*"
 - takeScreenshot: ${OUT}/80-ustawienia
 - tapOn:
     id: "settings-theme"
-- assertVisible: "Wybierz motyw kolorystyczny"
-- assertVisible: ".*Steel Blue.*"
+- assertVisible: "Wybierz motyw"
+- assertVisible: "Kobalt"
 - takeScreenshot: ${OUT}/81-wybor-motywu
-- tapOn:
-    id: "theme-tab-light"
-- assertVisible: ".*Sand Light.*"
+- assertVisible: "Mięta"
 - takeScreenshot: ${OUT}/82-wybor-motywu-jasne
 - tapOn:
-    id: "theme-option-sand"
-- assertVisible: ".*Aktualny: Piaskowy.*"
-- takeScreenshot: ${OUT}/83-ustawienia-piaskowy
+    id: "theme-option-blossom"
+- assertVisible: ".*Aktualny: Róż.*"
+- takeScreenshot: ${OUT}/83-ustawienia-roz
 # Persistence 1: app restart.
 - killApp
 - launchApp
@@ -40,15 +38,15 @@ appId: com.gymgate.app
     optional: true
 - assertVisible: "Historia sesji"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
-- assertVisible: ".*Aktualny: Piaskowy.*"
+- assertVisible: ".*Aktualny: Róż.*"
 # Persistence 2: logout (empty outbox signs out without a prompt) and login again.
 - tapOn:
     id: "settings-logout"
 - assertVisible: "Zaloguj się do swojego konta"
-- takeScreenshot: ${OUT}/84-logowanie-piaskowy
+- takeScreenshot: ${OUT}/84-logowanie-roz
 - tapOn:
     id: "login-email"
 - inputText: "test@gymgate.com"
@@ -60,15 +58,13 @@ appId: com.gymgate.app
     visible: "Historia sesji"
     timeout: 30000
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
-- assertVisible: ".*Aktualny: Piaskowy.*"
+- assertVisible: ".*Aktualny: Róż.*"
 # Back to dark.
 - tapOn:
     id: "settings-theme"
 - tapOn:
-    id: "theme-tab-dark"
-- tapOn:
     id: "theme-option-dark"
-- assertVisible: ".*Aktualny: Ciemny.*"
+- assertVisible: ".*Aktualny: Szmaragd.*"

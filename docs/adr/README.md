@@ -20,9 +20,24 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 008 | [One Doc per Table, Checked Against the Schema](008-database-docs-per-table.md) |
 | 009 | [Bilingual Docs: English First, Polish Below](009-bilingual-docs.md) |
 | 010 | [Business Processes Are BPMN Plus a Postman Collection, Guarded by a Sync Test](010-business-processes-bpmn-and-postman.md) |
-| 011 | [Progression Suggestions Use Double Progression with Device-Level Settings](011-progression-suggestions.md) |
+| 011 | [Progression Suggestions Use Double Progression with Device-Level Settings](011-progression-suggestions.md) (partly superseded by 020) |
+| 012 | [Progression Suggestions Are Opt-In](012-progression-suggestions-opt-in.md) |
+| 013 | [The Weekly Streak Counts Weeks That Reach a Goal Set on the Device](013-weekly-streak-goal.md) (partly superseded by 021, 022, 026) |
+| 014 | [Swipe Right Deletes Sets and Exercises in a Workout, with Undo](014-swipe-delete-sets-and-exercises.md) (superseded by 015) |
+| 015 | [A Swipe Reveals a Delete Button; a Tap or a Full Swipe Deletes](015-swipe-reveals-delete-button.md) (superseded by 016) |
+| 016 | [Only a Collapsed Exercise Card Swipes; the Delete Button Is a Soft Tint](016-swipe-collapsed-cards-soft-button.md) |
+| 017 | [Exercises Name Their Primary Muscle Groups Next to the Full List](017-primary-muscle-groups.md) |
+| 018 | [Gyms Live in the Database, Come from OpenStreetMap and Keep `gymName` in Step](018-gyms-list-and-workout-link.md) |
+| 019 | [The Gym Map Uses MapLibre with OpenFreeMap Tiles, and the Position Stays on the Device](019-gym-map-maplibre-openfreemap.md) |
+| 020 | [The Progression Assistant Speaks Only When More Is Recommended](020-progression-assistant-only-when-more.md) |
+| 021 | [Each Week Is Judged by the Goal It Had](021-weekly-goal-per-week.md) |
+| 022 | [The Weekly Goal Lives on the Account](022-weekly-goal-on-account.md) (superseded by 025) |
+| 023 | [Deleting Is Undone, Not Confirmed, Except for a Whole Workout](023-undo-instead-of-confirmation.md) |
+| 024 | [A Plan Keeps Two Names: the Short One for Training, the Full One for Choosing](024-two-plan-names.md) |
+| 025 | [The Weekly Goal Lives on the Account and the Server Merges It by Week](025-weekly-goal-merged-by-week.md) (superseded by 026) |
+| 026 | [The Server Merges the Weekly Goal by Week and Keeps Later Weeks](026-weekly-goal-keeps-later-weeks.md) |
 
-Next free number: 012
+Next free number: 027
 
 ---
 
@@ -50,6 +65,21 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 008 | [One Doc per Table, Checked Against the Schema](008-database-docs-per-table.md) |
 | 009 | [Bilingual Docs: English First, Polish Below](009-bilingual-docs.md) |
 | 010 | [Procesy biznesowe to BPMN plus kolekcja Postmana, pilnowane testem synchronizacji](010-business-processes-bpmn-and-postman.md) |
-| 011 | [Sugestie progresu: podwójna progresja z ustawieniami na urządzeniu](011-progression-suggestions.md) |
+| 011 | [Sugestie progresu: podwójna progresja z ustawieniami na urządzeniu](011-progression-suggestions.md) (częściowo zastąpiony przez 020) |
+| 012 | [Sugestie progresu są opcją do włączenia](012-progression-suggestions-opt-in.md) |
+| 013 | [Tygodniowa seria liczy tygodnie, w których osiągnięto cel ustawiony na urządzeniu](013-weekly-streak-goal.md) (częściowo zastąpiony przez 021, 022, 026) |
+| 014 | [Przesunięcie w prawo usuwa serie i ćwiczenia w treningu, z cofnięciem](014-swipe-delete-sets-and-exercises.md) (zastąpione przez 015) |
+| 015 | [Przesunięcie odsłania przycisk usuwania; usuwa tapnięcie albo pełne przesunięcie](015-swipe-reveals-delete-button.md) (zastąpione przez 016) |
+| 016 | [Przesuwa się tylko zwinięta karta ćwiczenia; przycisk usuwania ma delikatne tło](016-swipe-collapsed-cards-soft-button.md) |
+| 017 | [Ćwiczenie wskazuje partie wiodące obok pełnej listy partii](017-primary-muscle-groups.md) |
+| 018 | [Siłownie są w bazie, pochodzą z OpenStreetMap i pilnują zgodności z `gymName`](018-gyms-list-and-workout-link.md) |
+| 019 | [Mapa siłowni używa MapLibre z kafelkami OpenFreeMap, a położenie zostaje na urządzeniu](019-gym-map-maplibre-openfreemap.md) |
+| 020 | [Asystent progresu odzywa się tylko wtedy, gdy zaleca więcej](020-progression-assistant-only-when-more.md) |
+| 021 | [Każdy tydzień ocenia cel, który wtedy obowiązywał](021-weekly-goal-per-week.md) |
+| 022 | [Cel tygodniowy jest zapisany na koncie](022-weekly-goal-on-account.md) (zastąpiony przez 025) |
+| 023 | [Usunięcie można cofnąć zamiast potwierdzać, poza całym treningiem](023-undo-instead-of-confirmation.md) |
+| 024 | [Plan ma dwie nazwy: skrót na trening, pełną do wybierania](024-two-plan-names.md) |
+| 025 | [Cel tygodniowy jest na koncie, a serwer scala go po tygodniach](025-weekly-goal-merged-by-week.md) (zastąpiony przez 026) |
+| 026 | [Serwer scala cel tygodniowy po tygodniach i zachowuje późniejsze tygodnie](026-weekly-goal-keeps-later-weeks.md) |
 
-Następny wolny numer: 012
+Następny wolny numer: 027

@@ -259,6 +259,29 @@ describe("items, sets and pending notes", () => {
 });
 
 describe("exercises", () => {
+  it("a workout item carries the primary muscle groups of its exercise (#147)", () => {
+    const { ctx } = world();
+    const ex = createExercise(ctx, { name: "Martwy", muscleGroups: ["BACK", "GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["BACK", "GLUTES"] });
+    const w = createWorkout(ctx, {});
+    addItem(ctx, w.id, ex.id);
+    expect(getWorkout(ctx.db, w.id)!.items[0]!.exercise.primaryMuscleGroups).toEqual(["BACK", "GLUTES"]);
+  });
+
+  it("primary muscle groups (ADR 017): first by default, several kept, a new list keeps the ones still listed; sent in the ops", () => {
+    const { db, ctx } = world();
+    const a = createExercise(ctx, { name: "Bench", muscleGroups: ["CHEST", "TRICEPS"] });
+    expect(a.primaryMuscleGroups).toEqual(["CHEST"]);
+    const b = createExercise(ctx, { name: "Martwy", muscleGroups: ["BACK", "GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["BACK", "GLUTES"] });
+    expect(b.primaryMuscleGroups).toEqual(["BACK", "GLUTES"]);
+    expect(updateExercise(ctx, b.id, { muscleGroups: ["GLUTES", "HAMSTRINGS"] }).primaryMuscleGroups).toEqual(["GLUTES"]);
+    expect(updateExercise(ctx, b.id, { name: "Martwy 2" }).primaryMuscleGroups).toEqual(["GLUTES"]);
+    const ops = outboxOps(db);
+    expect(ops[1]).toMatchObject({ type: "exercise.create", primaryMuscleGroups: ["BACK", "GLUTES"] });
+    expect(ops[2]).toMatchObject({ type: "exercise.update", muscleGroups: ["GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["GLUTES"] });
+    expect(ops[3]).not.toHaveProperty("primaryMuscleGroups");
+    expectWireValid(db);
+  });
+
   it("create / update / delete with ops, permissions and validation", () => {
     const { db, ctx } = world();
     expect(() => createExercise(ctx, { name: " ", muscleGroups: ["CHEST"] })).toThrow("Nazwa ćwiczenia jest wymagana");
@@ -267,7 +290,7 @@ describe("exercises", () => {
     const e = createExercise(ctx, { name: " Row ", muscleGroups: ["BACK"], description: "d" });
     expect(e).toMatchObject({ name: "Row", creatorUserId: ctx.userId });
     updateExercise(ctx, e.id, { description: null, name: "Row 2" });
-    expect(() => updateExercise(ctx, EX_A, { name: "Hack" })).toThrow("Unauthorized: You can only edit your own exercises");
+    expect(() => updateExercise(ctx, EX_A, { name: "Hack" })).toThrow("Możesz edytować tylko własne ćwiczenia");
     deleteExercise(ctx, e.id);
     expect(outboxOps(db).map((o) => o.type)).toEqual(["exercise.create", "exercise.update", "exercise.delete"]);
     expect(outboxOps(db)[1]).toMatchObject({ name: "Row 2", description: null });
@@ -302,9 +325,9 @@ describe("plans", () => {
     const { db, ctx } = world();
     expect(() => createPlan(ctx, { name: "ab", exerciseIds: [EX_A], isPublic: false })).toThrow("Nazwa planu musi mieć co najmniej 3 znaki");
     expect(() => createPlan(ctx, { name: "Plan A", exerciseIds: [], isPublic: false })).toThrow("Dodaj co najmniej 1 ćwiczenie");
-    expect(() => createPlan(ctx, { name: "Plan A", exerciseIds: ["nope"], isPublic: false })).toThrow("Exercises not found: nope");
+    expect(() => createPlan(ctx, { name: "Plan A", exerciseIds: ["nope"], isPublic: false })).toThrow("Nie znaleziono ćwiczeń: nope");
     expect(() => createPlan(ctx, { name: "Plan A", exerciseIds: [EX_PRIVATE], isPublic: true })).toThrow("Cannot make plan public: contains private exercises (Mine)");
-    expect(() => createPlan(ctx, { name: "Plan A", exerciseIds: [EX_A], isPublic: false, isGlobal: true })).toThrow("Only admins can create global plans");
+    expect(() => createPlan(ctx, { name: "Plan A", exerciseIds: [EX_A], isPublic: false, isGlobal: true })).toThrow("Tylko administrator może tworzyć plany globalne");
     createPlan(ctx, { name: "Plan A", shortName: "PA", exerciseIds: [EX_A, EX_B], isPublic: true });
     expect(() => createPlan(ctx, { name: "Plan A", exerciseIds: [EX_A], isPublic: false })).toThrow("Plan with this name already exists");
     expect(countOf(db, plans)).toBe(1);

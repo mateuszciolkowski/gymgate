@@ -50,6 +50,7 @@
 {
   name: string                    // min 1, max 200
   muscleGroups: MuscleGroup[]    // min 1 element
+  primaryMuscleGroups?: MuscleGroup[]  // subset of muscleGroups; default: the first group (ADR 017)
   description?: string
   photos?: Array<{
     photoStage: PhotoStage       // START, MIDDLE, END
@@ -88,6 +89,7 @@
 {
   name?: string                   // min 1, max 200
   muscleGroups?: MuscleGroup[]   // min 1 element
+  primaryMuscleGroups?: MuscleGroup[]  // subset; without it a new muscleGroups keeps the primary groups still listed, else the first
   description?: string
 }
 ```
@@ -126,6 +128,7 @@
 | Code | Situation |
 |------|-----------|
 | 403  | exercise belongs to another user |
+| 409  | another user's workouts or plans use the exercise (deleting it would cascade into their data) |
 | 404  | exercise not found |
 
 ---
@@ -137,6 +140,7 @@
   id: string
   name: string
   muscleGroups: MuscleGroup[]
+  primaryMuscleGroups: MuscleGroup[]   // primary groups; the rest of muscleGroups are secondary
   description: string | null
   creatorUserId: string
   createdAt: string

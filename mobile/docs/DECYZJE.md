@@ -52,7 +52,7 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-22 (2026-11-15) Brak pull-to-refresh.** PWA go nie ma (wyłącza gest przeglądarki); odświeżanie ręczne tylko z Ustawień, a synchronizacja w tle jest automatyczna.
 
-**D-23 (2026-11-15) Pola da się wyczyścić.** Nazwa treningu, siłownia i opis ćwiczenia mogą zostać opróżnione (w PWA puste pole jest pomijane w żądaniu; B11).
+**D-23 (2026-11-15) Pola da się wyczyścić.** Nazwa treningu, siłownia i opis ćwiczenia mogą zostać opróżnione. Od #190 robi tak też PWA: przy edycji wysyła pusty tekst (REST przyjmuje `""`), a nie pomija pola.
 
 **D-24 (2026-11-15) Dialog porzuconego treningu zachowuje się jak w PWA**, czyli pozwala zakończyć trening bez sprawdzania reguł zakończenia (B9). Powód: to ratunkowe zamknięcie zapomnianego treningu; blokada zmusiłaby użytkownika do sztucznego dodawania serii.
 
@@ -207,3 +207,60 @@ Format: numer, data, decyzja, powód, skutek.
 **D-33 (2026-11-15) Numer serii nadaje urządzenie** (istniejący serwis ignoruje `setNumber` z żądania; ścieżka PWA bez zmian).
 
 **D-34 (2026-11-15) Czas serwera dla danych pochodnych.** Wersje historii planu i `exercise_pending_notes.updatedAt` dostają czas serwera; czas z urządzenia dostają tylko rekordy główne.
+
+## Potrząśnięcie otwiera „Zgłoś uwagę” (#145)
+
+**D-35 (2026-12-10) Potrząśnięcie w PWA tylko tam, gdzie czujnik nie wymaga zgody.** Apka reaguje zawsze (iOS i Android). PWA nasłuchuje `devicemotion` tylko, gdy przeglądarka nie wymaga `DeviceMotionEvent.requestPermission` (Android Chrome); na iOS Safari i desktopie nic się nie dzieje i nie pojawia się żadne pytanie o zgodę. Powód: dodatkowy monit o zgodę psułby spokojne uruchamianie PWA, a komputer nie ma czujnika. Skutek: na iPhonie funkcja działa tylko w apce. Wykrywanie (`shake.ts`) jest wspólne, z fixture `shared/parity/shake.json`. Apka dodaje natywny moduł `expo-sensors` (wymaga nowego buildu deweloperskiego).
+
+## Dostępność (#175)
+
+**D-36 (2026-12-10) Esc i zarządzanie fokusem tylko w PWA.** Esc zamykający okna, przeniesienie fokusu do okna i powrót na wyzwalacz dotyczą klawiatury i przeglądarki; w apce odpowiednikiem jest przycisk „wstecz”/gest systemu i czytnik ekranu (`accessibilityViewIsModal` zostaje). Wspólne są: ukrycie zamkniętej szuflady przed technologią asystującą i poprawione kolory `textMuted` (≥ 4,5:1).
+
+## Przybliżanie (#199)
+
+**D-37 (2026-12-11) Odblokowanie przybliżania tylko w PWA.** PWA traci blokadę `maximum-scale=1.0, user-scalable=no` (WCAG 1.4.4) i w zamian ma pola o rozmiarze czcionki co najmniej 16 px na telefonie (`index.css`), żeby iOS nie przybliżał ekranu przy fokusie pola. Apka nie ma takiej blokady: używa systemowego powiększenia i skalowania czcionki, więc nie wymaga zmiany.
+
+
+## Klucz UI po podmianie tymczasowego id (#223)
+
+**D-38 (2026-12-12) Poprawka tylko w PWA.** W PWA rozwinięte ćwiczenie w treningu zwijało się, a otwarty edytor serii zamykał, gdy synchronizacja podmieniała tymczasowe `temp_item_*` / `temp_set_*` na id z serwera. PWA używa teraz `clientKey(row) = clientId ?? id`. Apka nie ma tego błędu: tworzy UUID po stronie klienta, które się nie zmieniają, więc nie wymaga zmiany. Lekcja: `docs/lessons/2026-12-12-pwa-ui-state-keyed-by-temp-id.md`.
+
+## Znacznik stanu synchronizacji (#211)
+
+**D-39 (2026-12-11) Co liczy znacznik.** Liczba „czeka” to wszystkie niewysłane zmiany: w apce wpisy outboxu w stanie `pending`, w PWA wszystkie operacje w kolejce IndexedDB, także te, które wyczerpały próby (pokazuje je też baner błędów). Aplikacje nie mają wspólnego nagłówka, więc znacznik stoi we wspólnym pasku nad ekranami (PWA `topBanner`, apka `StatusFrame`), nie w nagłówku każdego ekranu. PWA odświeża liczbę po dodaniu i usunięciu operacji oraz po każdym przebiegu synchronizacji, więc w trakcie długiego przebiegu może być chwilowo zawyżona.
+
+## Eksport treningów do CSV (#210)
+
+**D-40 (2026-12-12) Apka udostępnia CSV jako tekst.** Oba klienty budują ten sam plik (`workoutsCsv`, fixture `shared/parity/workoutsCsv.json`): zakończone treningi od najstarszego, jeden wiersz na serię, średnik i przecinek dziesiętny, notatki ćwiczenia i treningu. PWA pobiera plik `gymgate-treningi-RRRR-MM-DD.csv` (z BOM, żeby Excel czytał polskie litery). Apka nie ma `expo-sharing` ani `expo-file-system` jako zależności, więc oddaje CSV jako tekst przez systemowe „Udostępnij” (`Share.share`, tytuł = nazwa pliku); udostępnienie pliku `.csv` wymaga dodania tych modułów i nowej wersji natywnej.
+
+## Siłownie (#249)
+
+**D-41 (2026-12-13) Siłownia domyślna: apka offline, PWA tylko z siecią.** Wybór, wyszukiwanie i dodawanie siłowni działają offline w obu klientach. Siłownię domyślną apka zapisuje przez outbox (`profile`), a PWA przez `PATCH /api/auth/me`, jak resztę danych konta, więc wymaga tam sieci. Migracja lokalna apki czyści kursor synchronizacji raz, bo wcześniejsze wersje pominęły wiersze `gyms`.
+
+## Dolny pasek „liquid glass” (#155)
+
+**D-50 (2026-12-13) Szkło systemowe tylko w apce na iOS 26+.** Dolny pasek używa `expo-glass-effect` (`UIGlassEffect`). Na starszym iOS i na Androidzie zostaje rozmycie `expo-blur`. PWA się nie zmienia: przeglądarka nie udostępnia tego efektu, a pasek ma tam już rozmycie tła. Na szkle nieaktywne zakładki mają pełny kolor tekstu, bo szkło jest jaśniejsze niż tło motywu. Pasek trwającego treningu („Dodaj ćwiczenie” / „Zakończ trening”) zostaje bez zmian.
+
+## Sylwetka partii mięśni (#147)
+
+**D-51 (2026-12-13) PWA rysuje sylwetkę sama, z rysunku biblioteki apki.** Apka używa `react-native-body-highlighter` (MIT). PWA nie dodaje `@mjcdev/react-body-highlighter`: to wersja 0.0.4, ciągnie `ramda` i ma ten sam rysunek, więc ścieżki z biblioteki apki są skopiowane do `frontend/src/components/muscles/bodyPaths.ts` z licencją (decyzja właściciela dopuszczała własne SVG). Biodra (zginacze) nie mają części na rysunku i są tylko na liście. Kolor części: odcień akcentu, mocniejszy przy 3 i 6 seriach.
+
+**D-52 (2026-12-13) Płeć sylwetki to ustawienie urządzenia, nie pole profilu.** Konto nie ma płci, a dodanie jej oznacza migrację wspólnej bazy, synchronizację i formularz profilu w obu klientach. „Sylwetka” w Ustawieniach → Trening zostaje na urządzeniu, jak krok ciężaru i cel tygodniowy; domyślnie mężczyzna. Mapa otwiera się małym przyciskiem „Partie mięśni” (prośba właściciela), w treningu i w podsumowaniu.
+
+## Klawiatura cyfr przy serii (#262)
+
+**D-53 (2026-12-13) Własna klawiatura cyfr jest tylko w PWA.** Apka ma przy tych polach systemową klawiaturę z samymi cyframi (`decimal-pad`, `number-pad`), a przeglądarka na iPhonie pokazuje pełną i przesuwa stronę. PWA ukrywa ją przez `inputMode="none"` i rysuje własne cyfry na dole; z myszą i zwykłą klawiaturą nic się nie zmienia.
+
+**D-54 (2026-12-13) Ta sama klawiatura cyfr w apce (zastępuje D-53).** Właściciel chce identycznego wyglądu w obu klientach. Pola serii w apce mają `showSoftInputOnFocus={false}`, a `NumPad` rysuje cyfry nad całą aplikacją (`NumPadProvider` w `app/(app)/_layout.tsx`), żeby dolny pasek ich nie zasłaniał. Reguła klawiszy jest wspólna: `pressPadKey`, fixture `setStep.json`.
+
+## Sylwetka w statystykach (#239)
+
+**D-55 (2026-12-13) Okresy to ostatnie 7 i 30 dni, a nie tydzień i miesiąc z kalendarza.** W poniedziałek mapa z kalendarza byłaby pusta. Pełny kolor oznacza około 10 serii na partię w tygodniu (10 w 7 dniach, 40 w 30 dniach); w jednym treningu zostaje 6.
+
+**D-56 (2026-12-13) Sylwetka w kreatorze planu liczy ćwiczenia, a nie serie (#151).** Plan nie zapisuje liczby serii, więc ćwiczenie to 1 dla partii wiodącej i pół dla pobocznej. Pełny kolor jest od 2 ćwiczeń, dzięki czemu partia poboczna, jedno ćwiczenie i dwa ćwiczenia mają trzy różne odcienie.
+
+**D-57 (2026-12-13) Sylwetka jest wszędzie ukryta za przyciskiem „Partie mięśni”.** Decyzja właściciela: trening, podsumowanie, statystyki i kreator planu pokazują ją dopiero po dotknięciu.
+
+**D-58 (2026-12-13) Trwający trening nie pokazuje sylwetki.** Decyzja właściciela: przycisk „Partie mięśni” jest w zakończonym treningu, w podsumowaniu, w statystykach i w kreatorze planu, ale nie w trakcie treningu. Zmienia D-57 tylko dla trwającego treningu.
+
+**D-59 (2026-12-13) Siedem motywów i czystszy wygląd w obu klientach.** Decyzja właściciela: zostają cztery ciemne (Szmaragd, Kobalt, Żar, Malina) i trzy jasne (Mięta, Błękit, Róż), męskie, kobiece i neutralne; usunięty motyw na urządzeniu przechodzi na najbliższy. Apka generuje motywy wprost z `frontend/src/index.css`, więc kolory nie mogą się rozjechać.

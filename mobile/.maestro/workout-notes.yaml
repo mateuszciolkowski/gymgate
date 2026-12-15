@@ -22,6 +22,8 @@ appId: com.gymgate.app
 - tapOn:
     id: "bar-new-workout"
 - tapOn:
+    id: "workout-options"
+- tapOn:
     id: "workout-name"
 - inputText: "Notatki A"
 - hideKeyboard
@@ -70,6 +72,8 @@ appId: com.gymgate.app
 # next workout with the same exercise shows the carried-over note
 - tapOn:
     id: "bar-new-workout"
+- tapOn:
+    id: "workout-options"
 - tapOn:
     id: "workout-name"
 - inputText: "Notatki B"

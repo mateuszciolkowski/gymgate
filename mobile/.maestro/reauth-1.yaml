@@ -22,6 +22,8 @@ appId: com.gymgate.app
 - tapOn:
     id: "bar-new-workout"
 - tapOn:
+    id: "workout-options"
+- tapOn:
     id: "workout-name"
 - inputText: "Reauth keep"
 - hideKeyboard
@@ -29,7 +31,7 @@ appId: com.gymgate.app
     id: "workout-submit"
 - assertVisible: "Czas trwania"
 - tapOn:
-    id: "bar-menu"
+    id: "top-menu"
 - tapOn:
     id: "drawer-item-trainings"
 - extendedWaitUntil:

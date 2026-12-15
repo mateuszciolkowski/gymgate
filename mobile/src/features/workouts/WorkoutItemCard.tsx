@@ -1,18 +1,21 @@
 import { memo, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { draftDefaults, type DraftValues } from "@/domain/draftSet";
-import { suggestNextSet } from "@/domain/progression";
-import { loadProgressionSettings } from "@/features/settings/progressionStore";
+import { adviceText, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/domain/progression";
+import { loadProgressionSettings, loadWeightStep } from "@/features/settings/progressionStore";
 import { SuggestionChips } from "./SuggestionChips";
 import { setsWord } from "@/domain/formatters";
 import { MUSCLE_GROUPS } from "@/domain/muscleGroups";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem, WorkoutSet } from "@/domain/types";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { confirmAlert, Icon } from "@/ui";
+import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
+import { Icon } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { SetEditor } from "./SetEditor";
+import { formatNumber } from "@/domain/numberFormat";
+import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
+import { SwipeToDelete } from "./SwipeToDelete";
 
 export interface ItemCardProps {
   item: WorkoutItem;
@@ -25,10 +28,13 @@ export interface ItemCardProps {
   stats?: ExerciseStatsResult;
   lastSetsSummary?: string;
   previousSets?: PreviousSetData[];
+  /** Earlier sessions for the progression assistant; only while the workout is in progress. */
+  history?: ExerciseHistory;
   onToggle: (itemId: string) => void;
   onAddSet: (itemId: string, data: { weight: number; repetitions: number }) => void;
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
   onDeleteSet: (setId: string) => void;
+  /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
   onDeleteItem: (itemId: string) => void;
   onUpdateNotes: (itemId: string, notes: string) => void;
 }
@@ -69,23 +75,24 @@ function SetRow({
     );
   }
 
-  return (
+  // Sets and whole exercises swipe-delete (ADR 014); the row swipes only while editable.
+  const row = (
     <View
       style={[styles.setRow, { backgroundColor: c.surface2, borderColor: c.border }]}
       testID={`set-row-${set.setNumber}`}
     >
-      <Text style={[styles.setNumber, { color: c.textMuted }]}>#{set.setNumber}</Text>
+      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setNumber, { color: c.textMuted }]}>#{set.setNumber}</Text>
       <Pressable
         disabled={!canEdit}
         onPress={() => setEditing(true)}
         style={styles.setValues}
         accessibilityLabel={canEdit ? `Edytuj serię ${set.setNumber}` : undefined}
       >
-        <Text style={[styles.setBig, tabularNums, { color: c.text }]}>{set.weight}</Text>
-        <Text style={[styles.setUnit, { color: c.textMuted }]}>kg</Text>
-        <Text style={[styles.setTimes, { color: c.text }]}>×</Text>
-        <Text style={[styles.setBig, tabularNums, { color: c.text }]}>{set.repetitions}</Text>
-        <Text style={[styles.setUnit, { color: c.textMuted }]}>powt.</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, tabularNums, { color: c.text }]}>{formatNumber(set.weight)}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>kg</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setTimes, { color: c.text }]}>×</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, tabularNums, { color: c.text }]}>{set.repetitions}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>powt.</Text>
       </Pressable>
       {canEdit ? (
         <View style={styles.setActions}>
@@ -103,11 +110,7 @@ function SetRow({
             accessibilityRole="button"
             accessibilityLabel="Usuń serię"
             testID={`set-delete-${set.setNumber}`}
-            onPress={() =>
-              void confirmAlert("Czy na pewno chcesz usunąć tę serię?", "Usuń").then(
-                (ok) => ok && onDelete(set.id),
-              )
-            }
+            onPress={() => onDelete(set.id)}
             style={[styles.smallButton, { backgroundColor: c.surface3 }]}
           >
             <Icon name="bin" size={13} color={c.textMuted} />
@@ -116,6 +119,7 @@ function SetRow({
       ) : null}
     </View>
   );
+  return canEdit ? <SwipeToDelete onDelete={() => onDelete(set.id)}>{row}</SwipeToDelete> : row;
 }
 
 export const WorkoutItemCard = memo(function WorkoutItemCard({
@@ -127,6 +131,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   stats,
   lastSetsSummary,
   previousSets,
+  history,
   onToggle,
   onAddSet,
   onUpdateSet,
@@ -142,7 +147,19 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const [notesValue, setNotesValue] = useState(item.notes ?? "");
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
   const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats });
-  const suggestion = draft ? suggestNextSet(previousSets ?? [], nextSetNumber, loadProgressionSettings()) : null;
+  const progression = isExpanded && canEdit ? loadProgressionSettings() : null;
+  const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
+  const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
+  const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0]!, nextSetNumber, progression) : null;
+
+  // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
+  const addSetNow = (v: DraftValues) => onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps) });
+  const hasLastValues = item.sets.length > 0 || !!previousSets?.some((p) => p.setNumber === 1) || !!stats;
+  // With the editor open a chip fills it; otherwise it saves the set, and shows only when the assistant wants more.
+  const chips =
+    (draft || suggestion) && canEdit && previousSets?.length ? (
+      <SuggestionChips last={defaults()} suggested={suggestion} current={draft} showSuggested={progression?.enabled === true} onPick={draft ? setDraft : addSetNow} />
+    ) : null;
 
   // A freshly added exercise opens its pre-filled draft; collapsing discards it, re-expanding does not bring it back (PWA 1.7).
   if (isExpanded !== wasExpanded) {
@@ -162,7 +179,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     setEditingNotes((v) => !v);
   };
 
-  return (
+  const card = (
     <View
       style={[
         styles.card,
@@ -206,21 +223,20 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
               </Text>
             </View>
           ) : null}
+          {item.exercise.photos && item.exercise.photos.length > 0 ? (
+            <View style={styles.photo}>
+              <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} labeled />
+            </View>
+          ) : null}
         </View>
         <View style={styles.headerButtons}>
-          <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} />
           {canEdit ? (
             <Pressable
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Usuń ćwiczenie"
               testID={`item-delete-${number}`}
-              onPress={() =>
-                void confirmAlert(
-                  "Czy na pewno chcesz usunąć to ćwiczenie z treningu?",
-                  "Usuń",
-                ).then((ok) => ok && onDeleteItem(item.id))
-              }
+              onPress={() => onDeleteItem(item.id)}
               style={[styles.headerButton, { backgroundColor: c.surface2 }]}
             >
               <Icon name="bin" size={13} color={c.textMuted} />
@@ -241,20 +257,30 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
               <Text style={[styles.summaryLine, tabularNums, { color: c.textMuted }]}>
                 Ostatnio:{" "}
                 <Text style={[styles.summaryValue, { color: c.textSub }]}>
-                  {lastSetsSummary ?? `${stats.lastWeight} kg × ${stats.lastReps}`}
+                  {lastSetsSummary ?? `${formatNumber(stats.lastWeight)} kg × ${stats.lastReps}`}
                 </Text>
               </Text>
               <Text style={[styles.summaryLine, tabularNums, { color: c.textMuted }]}>
                 Rekord:{" "}
                 <Text style={[styles.summaryValue, { color: c.a2 }]}>
-                  {stats.maxWeight} kg × {stats.maxWeightReps}
+                  {formatNumber(stats.maxWeight)} kg × {stats.maxWeightReps}
                 </Text>
               </Text>
             </View>
           ) : null}
 
+          {adviceCopy ? (
+            <View testID={`item-advice-${number}`} style={[styles.advice, { backgroundColor: c.surface2, borderColor: c.a1 }]}>
+              <Text style={[styles.adviceTitle, { color: c.a2 }]}>{adviceCopy.title}</Text>
+              <Text style={[styles.adviceText, { color: c.textSub }]}>{adviceCopy.text}</Text>
+            </View>
+          ) : null}
+
           {item.sets.length === 0 && !draft ? (
-            <Text style={[styles.empty, { color: c.textMuted }]}>Brak zapisanych serii.</Text>
+            <View style={styles.sets}>
+              <Text style={[styles.empty, { color: c.textMuted }]}>Brak zapisanych serii.</Text>
+              {chips}
+            </View>
           ) : (
             <View style={styles.sets}>
               {item.sets.map((s) => (
@@ -266,9 +292,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   onDelete={onDeleteSet}
                 />
               ))}
-              {draft && canEdit ? (
-                <SuggestionChips last={defaults()} suggested={suggestion} current={draft} onPick={setDraft} />
-              ) : null}
+              {chips}
               {draft && canEdit ? (
                 <SetEditor
                   key={`${draft.weight}|${draft.reps}`}
@@ -288,11 +312,11 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 
           {canEdit ? (
             <View style={styles.actions}>
-              <Pressable
+              <Pressable hitSlop={HIT_SLOP_Y}
                 accessibilityRole="button"
                 testID={`add-set-${number}`}
                 disabled={draft !== null}
-                onPress={() => setDraft(defaults())}
+                onPress={() => (hasLastValues ? addSetNow(defaults()) : setDraft(defaults()))}
                 style={[
                   styles.addSet,
                   {
@@ -304,7 +328,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
               >
                 <Text style={[styles.addSetText, { color: c.a2 }]}>+ Dodaj serię</Text>
               </Pressable>
-              <Pressable
+              <Pressable hitSlop={HIT_SLOP_Y}
                 accessibilityRole="button"
                 testID={`item-notes-toggle-${number}`}
                 onPress={toggleNotes}
@@ -336,7 +360,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                 ]}
               />
               <View style={styles.notesButtons}>
-                <Pressable
+                <Pressable hitSlop={HIT_SLOP}
                   accessibilityRole="button"
                   testID={`item-notes-cancel-${number}`}
                   onPress={() => {
@@ -348,13 +372,13 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                 >
                   <Text style={[styles.notesButtonText, { color: c.textMuted }]}>Anuluj</Text>
                 </Pressable>
-                <Pressable
+                <Pressable hitSlop={HIT_SLOP_Y}
                   accessibilityRole="button"
                   testID={`item-notes-save-${number}`}
                   onPress={saveNotes}
                   style={[styles.notesSave, { backgroundColor: c.btnBg }]}
                 >
-                  <Text style={[styles.notesButtonText, { color: "#ffffff" }]}>Zapisz notatkę</Text>
+                  <Text style={[styles.notesButtonText, { color: c.onAccent }]}>Zapisz notatkę</Text>
                 </Pressable>
               </View>
             </View>
@@ -373,6 +397,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
       ) : null}
     </View>
   );
+  // A collapsed card swipes as a whole; an expanded one only lets its sets swipe (the wrapper stays, so the card keeps its state).
+  return canEdit ? <SwipeToDelete disabled={isExpanded} onDelete={() => onDeleteItem(item.id)}>{card}</SwipeToDelete> : card;
 });
 
 const styles = StyleSheet.create({
@@ -386,28 +412,27 @@ const styles = StyleSheet.create({
   headerMain: { flex: 1, minWidth: 0, paddingRight: 8 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   numberChip: {
-    fontFamily: "Menlo",
-    fontWeight: "700",
-    fontSize: 11,
+    fontFamily: fonts.dmSans[700],
+    fontVariant: ["tabular-nums"],
+    fontSize: typeScale.label,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 8,
     overflow: "hidden",
   },
   name: { flexShrink: 1, fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 22.5 },
   tags: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 8 },
   tag: {
     fontFamily: fonts.dmSans[600],
-    fontSize: 10,
+    fontSize: typeScale.label,
     lineHeight: 15,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 8,
     overflow: "hidden",
   },
-  count: { fontFamily: fonts.dmSans[500], fontSize: 11, lineHeight: 16.5, marginLeft: 4 },
+  count: { fontFamily: fonts.dmSans[500], fontSize: typeScale.label, lineHeight: 16.5, marginLeft: 4 },
+  photo: { marginTop: 10 },
   headerButtons: { flexDirection: "row", alignItems: "center", gap: 8 },
   headerButton: {
     width: 32,
@@ -418,7 +443,7 @@ const styles = StyleSheet.create({
   },
   body: { borderTopWidth: 1, paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4 },
   summary: { marginTop: 8, marginBottom: 12, paddingHorizontal: 4, gap: 2 },
-  summaryLine: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5 },
+  summaryLine: { fontFamily: fonts.dmSans[400], fontSize: typeScale.label, lineHeight: 16.5 },
   summaryValue: { fontFamily: fonts.dmSans[600] },
   empty: {
     fontFamily: fonts.dmSans[400],
@@ -427,6 +452,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingVertical: 16,
   },
+  advice: { marginBottom: 12, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },
+  adviceTitle: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
+  adviceText: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
   sets: { gap: 8, marginBottom: 12 },
   setRow: {
     flexDirection: "row",
@@ -440,8 +468,8 @@ const styles = StyleSheet.create({
   setNumber: {
     width: 24,
     textAlign: "center",
-    fontFamily: "Menlo",
-    fontWeight: "700",
+    fontFamily: fonts.dmSans[700],
+    fontVariant: ["tabular-nums"],
     fontSize: 12,
   },
   setValues: {
@@ -473,12 +501,12 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
   },
-  carryLabel: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
+  carryLabel: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, lineHeight: 16.5 },
   carryText: {
     flex: 1,
     fontFamily: fonts.dmSans[400],
     fontStyle: "italic",
-    fontSize: 11,
+    fontSize: typeScale.label,
     lineHeight: 16.5,
   },
   actions: { flexDirection: "row", gap: 8, marginTop: 4 },
@@ -520,7 +548,7 @@ const styles = StyleSheet.create({
   notesShown: { marginTop: 10, borderRadius: 12, borderWidth: 1, padding: 12 },
   notesShownLabel: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
+    fontSize: typeScale.label,
     lineHeight: 16.5,
     marginBottom: 2,
   },

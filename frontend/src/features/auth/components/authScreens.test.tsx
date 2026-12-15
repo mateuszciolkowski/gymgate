@@ -133,7 +133,7 @@ describe("ForgotPasswordScreen", () => {
 
 describe("RegisterScreen terms checkbox", () => {
   const fill = (container: HTMLElement) => {
-    const values = ["Jan", "Kowalski", "jan@example.com", "", "secret1", "secret1"];
+    const values = ["Jan", "jan@example.com", "secret1"];
     container
       .querySelectorAll("input:not([type=checkbox])")
       .forEach((input, i) => fireEvent.change(input, { target: { value: values[i] } }));
@@ -159,8 +159,6 @@ describe("RegisterScreen terms checkbox", () => {
       email: "jan@example.com",
       password: "secret1",
       firstName: "Jan",
-      lastName: "Kowalski",
-      phone: undefined,
       termsVersion: TERMS_VERSION,
     });
     expect(TERMS_VERSION).toBe("1.0");
