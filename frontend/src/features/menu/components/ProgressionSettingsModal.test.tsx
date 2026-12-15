@@ -5,14 +5,15 @@ import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { DEFAULT_PROGRESSION } from "@/utils/progression";
 
 describe("ProgressionSettingsModal (#125)", () => {
-  it("saves the range and the counted sets", () => {
+  it("saves the range, the counted sets and the extra-set switch (#294)", () => {
     const onSave = vi.fn();
     render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={() => {}} />);
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "5" } });
     fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "8" } });
     fireEvent.click(screen.getByRole("button", { name: "Wszystkie serie" }));
+    fireEvent.click(screen.getByRole("switch"));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
-    expect(onSave).toHaveBeenCalledWith({ repMin: 5, repMax: 8, countedSets: "all" });
+    expect(onSave).toHaveBeenCalledWith({ repMin: 5, repMax: 8, countedSets: "all", extraSets: false });
   });
 
   it("refuses a range whose bottom is above the top", () => {

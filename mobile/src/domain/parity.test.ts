@@ -205,7 +205,7 @@ describe("shared parity fixtures", () => {
   it("progression", () => {
     const f = fixture("progression");
     for (const c of f.advice) {
-      const settings = { ...f.settings, countedSets: c.countedSets ?? f.settings.countedSets };
+      const settings = { ...f.settings, countedSets: c.countedSets ?? f.settings.countedSets, extraSets: c.extraSets ?? f.settings.extraSets };
       expect([c.name, progressionAdvice(c.history, settings, c.step ?? f.step)]).toEqual([c.name, c.expected]);
     }
     for (const c of f.suggestedSet) expect([c.name, suggestedSet(c.advice, c.last, c.setNumber, f.settings)]).toEqual([c.name, c.expected]);

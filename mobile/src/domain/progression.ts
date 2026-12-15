@@ -15,6 +15,8 @@ export interface ProgressionRange {
   repMax: number;
   /** Which sets of the previous session decide a weight increase: only the heaviest ones (warm-ups ignored) or all. */
   countedSets: CountedSets;
+  /** Whether a stalled exercise may get one more set (#294); off leaves only weight and reps. */
+  extraSets: boolean;
 }
 
 export interface ProgressionSettings extends ProgressionRange {
@@ -33,7 +35,7 @@ interface LoggedSet {
   repetitions: number;
 }
 
-export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest" };
+export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true };
 export const MAX_REPS_SETTING = 50;
 /** Device-level key (localStorage in the PWA, expo-sqlite/kv-store in the app), like the theme. */
 export const PROGRESSION_STORAGE_KEY = "progression";
@@ -47,7 +49,8 @@ export function isValidProgressionSettings(s: ProgressionRange): boolean {
     s.repMin >= 1 &&
     s.repMax >= s.repMin &&
     s.repMax <= MAX_REPS_SETTING &&
-    (s.countedSets === "heaviest" || s.countedSets === "all")
+    (s.countedSets === "heaviest" || s.countedSets === "all") &&
+    typeof s.extraSets === "boolean"
   );
 }
 
@@ -57,8 +60,9 @@ export function parseProgressionSettings(raw: string | null): ProgressionSetting
   try {
     const parsed = { ...DEFAULT_PROGRESSION, ...(JSON.parse(raw) as Partial<ProgressionSettings>) };
     const enabled = parsed.enabled === true;
-    if (!isValidProgressionSettings(parsed)) return { ...DEFAULT_PROGRESSION, enabled };
-    return { ...parsed, enabled };
+    const extraSets = parsed.extraSets !== false;
+    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, enabled, extraSets };
+    return { ...parsed, enabled, extraSets };
   } catch {
     return DEFAULT_PROGRESSION;
   }
@@ -69,6 +73,8 @@ export const WEEKLY_SETS_TARGET = 10;
 const MAX_WORKING_SETS = 4;
 /** After a longer break the last results say little about today. */
 const MAX_BREAK_DAYS = 28;
+/** After this many days without any workout strength may have dropped: hold the level (#294). */
+export const MAX_REST_DAYS = 10;
 /** Total reps may differ this much between level sessions: day-to-day noise, not progress. */
 const REPS_NOISE = 1;
 const DAY_MS = 86_400_000;
@@ -79,6 +85,8 @@ export interface ExerciseHistory {
   /** Sets of the least trained primary muscle in the 7 days up to the last session (secondary = half); null when unknown. */
   weeklySets: number | null;
   daysSinceLast: number;
+  /** Days since the last workout of any kind before the current one. */
+  daysSinceLastWorkout: number;
 }
 
 /** `weight` and `sets` (working sets) are what to do in this workout; `reps` only comes with a new weight. */
@@ -114,6 +122,7 @@ export function exerciseHistory(workouts: HistoryWorkout[], current: { id: strin
       }, 0);
 
   const result = new Map<string, ExerciseHistory>();
+  const daysSinceLastWorkout = past.length > 0 ? Math.floor((now - Date.parse(past[0]!.workoutDate)) / DAY_MS) : 0;
   for (const w of past) {
     for (const item of w.items) {
       if (item.sets.length === 0) continue;
@@ -131,6 +140,7 @@ export function exerciseHistory(workouts: HistoryWorkout[], current: { id: strin
         sessions: [sets],
         weeklySets: muscles.length > 0 ? Math.min(...muscles.map((m) => weeklySets(m, at))) : null,
         daysSinceLast: Math.floor((now - at) / DAY_MS),
+        daysSinceLastWorkout,
       });
     }
   }
@@ -145,14 +155,16 @@ function workingSets(sets: LoggedSet[], counted: CountedSets): LoggedSet[] {
 }
 
 /**
- * What to add in this workout, or null: keep the level (still improving, a worse session, a long break, no data).
+ * What to add in this workout, or null: keep the level (still improving, a worse session, a long break from this
+ * exercise or `MAX_REST_DAYS` without any workout, no data).
  * 1. weight: every working set at `repMax` in two sessions running, or above it in the last one, and the estimated
  *    1RM (Epley) still gives `repMin` reps after the step;
- * 2. one set: three level sessions, few weekly sets for the muscle and fewer than four working sets;
+ * 2. one set (when `extraSets` is on): three level sessions, few weekly sets for the muscle and fewer than four working sets;
  * 3. one rep: two level sessions.
  */
 export function progressionAdvice(history: ExerciseHistory | undefined, settings: ProgressionRange, step: number): ProgressionAdvice | null {
   if (!history || history.sessions.length === 0 || history.daysSinceLast > MAX_BREAK_DAYS) return null;
+  if (history.daysSinceLastWorkout >= MAX_REST_DAYS) return null;
   const [last, previous, older] = history.sessions.map((sets) => {
     const working = workingSets(sets, settings.countedSets);
     return {
@@ -175,7 +187,7 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
   const level = (a: typeof last, b: typeof last | undefined) =>
     b !== undefined && a.top === b.top && Math.abs(a.totalReps - b.totalReps) <= REPS_NOISE;
   if (!level(last, previous)) return null;
-  if (level(previous, older) && history.weeklySets !== null && history.weeklySets < WEEKLY_SETS_TARGET && last.count < MAX_WORKING_SETS) {
+  if (settings.extraSets && level(previous, older) && history.weeklySets !== null && history.weeklySets < WEEKLY_SETS_TARGET && last.count < MAX_WORKING_SETS) {
     return { kind: "set", weight, sets: last.count + 1 };
   }
   return { kind: "reps", weight, sets: last.count };

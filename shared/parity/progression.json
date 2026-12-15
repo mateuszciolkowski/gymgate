@@ -1,8 +1,8 @@
 {
-  "settings": {"repMin": 8, "repMax": 12, "countedSets": "heaviest"},
+  "settings": {"repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": true},
   "step": 2.5,
   "advice": [
-    {"name": "no previous session", "history": {"sessions": [], "weeklySets": 12, "daysSinceLast": 7}, "expected": null},
+    {"name": "no previous session", "history": {"sessions": [], "weeklySets": 12, "daysSinceLast": 7, "daysSinceLastWorkout": 7}, "expected": null},
     {
       "name": "top of the range once: hold",
       "history": {
@@ -14,7 +14,7 @@
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": null
     },
@@ -34,7 +34,7 @@
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": {"kind": "weight", "weight": "62.5", "reps": 8, "sets": 3}
     },
@@ -43,7 +43,7 @@
       "history": {
         "sessions": [[{"setNumber": 1, "weight": "60", "repetitions": 13}, {"setNumber": 2, "weight": "60", "repetitions": 13}]],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": {"kind": "weight", "weight": "62.5", "reps": 8, "sets": 2}
     },
@@ -63,7 +63,7 @@
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": null
     },
@@ -75,7 +75,7 @@
           [{"setNumber": 1, "weight": "40", "repetitions": 8}, {"setNumber": 2, "weight": "70", "repetitions": 12}]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": {"kind": "weight", "weight": "72.5", "reps": 8, "sets": 1}
     },
@@ -84,7 +84,7 @@
       "history": {
         "sessions": [[{"setNumber": 1, "weight": "40", "repetitions": 8}, {"setNumber": 2, "weight": "70", "repetitions": 13}]],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": null,
       "countedSets": "all"
@@ -97,7 +97,7 @@
           [{"setNumber": 1, "weight": "10", "repetitions": 12}, {"setNumber": 2, "weight": "10", "repetitions": 12}]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": {"kind": "reps", "weight": "10", "sets": 2}
     },
@@ -106,7 +106,7 @@
       "history": {
         "sessions": [[{"setNumber": 1, "weight": "10", "repetitions": 18}, {"setNumber": 2, "weight": "10", "repetitions": 18}]],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": {"kind": "weight", "weight": "12.5", "reps": 8, "sets": 2}
     },
@@ -118,7 +118,7 @@
           [{"setNumber": 1, "weight": "10", "repetitions": 12}, {"setNumber": 2, "weight": "10", "repetitions": 12}]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": {"kind": "weight", "weight": "11", "reps": 8, "sets": 2},
       "step": 1
@@ -139,7 +139,7 @@
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": null
     },
@@ -159,7 +159,7 @@
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": null
     },
@@ -179,7 +179,7 @@
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": null
     },
@@ -199,7 +199,7 @@
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": {"kind": "reps", "weight": "60", "sets": 3}
     },
@@ -212,7 +212,7 @@
           [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 9}]
         ],
         "weeklySets": 6,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": {"kind": "set", "weight": "60", "sets": 3}
     },
@@ -225,7 +225,7 @@
           [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 9}]
         ],
         "weeklySets": 10,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": {"kind": "reps", "weight": "60", "sets": 2}
     },
@@ -253,7 +253,7 @@
           ]
         ],
         "weeklySets": 6,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": {"kind": "reps", "weight": "60", "sets": 4}
     },
@@ -266,7 +266,7 @@
           [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}]
         ],
         "weeklySets": null,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": {"kind": "reps", "weight": "60", "sets": 2}
     },
@@ -286,7 +286,7 @@
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 29
+        "daysSinceLast": 29, "daysSinceLastWorkout": 29
       },
       "expected": null
     },
@@ -298,10 +298,13 @@
           [{"setNumber": 1, "weight": "0", "repetitions": 15}, {"setNumber": 2, "weight": "0", "repetitions": 14}]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7
+        "daysSinceLast": 7, "daysSinceLastWorkout": 7
       },
       "expected": {"kind": "reps", "weight": "0", "sets": 2}
-    }
+    },
+    {"name": "extra sets switched off: one rep instead of a set (#294)", "history": {"sessions": [[{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}], [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}], [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 9}]], "weeklySets": 6, "daysSinceLast": 7, "daysSinceLastWorkout": 7}, "expected": {"kind": "reps", "weight": "60", "sets": 2}, "extraSets": false},
+    {"name": "10 days without any workout: hold (#294)", "history": {"sessions": [[{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}, {"setNumber": 3, "weight": "60", "repetitions": 9}], [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}, {"setNumber": 3, "weight": "60", "repetitions": 10}]], "weeklySets": 12, "daysSinceLast": 10, "daysSinceLastWorkout": 10}, "expected": null},
+    {"name": "9 days without any workout: advice stays (#294)", "history": {"sessions": [[{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}, {"setNumber": 3, "weight": "60", "repetitions": 9}], [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}, {"setNumber": 3, "weight": "60", "repetitions": 10}]], "weeklySets": 12, "daysSinceLast": 9, "daysSinceLastWorkout": 9}, "expected": {"kind": "reps", "weight": "60", "sets": 3}}
   ],
   "suggestedSet": [
     {
@@ -396,7 +399,7 @@
           [{"setNumber": 1, "weight": "55", "repetitions": 10}]
         ],
         "weeklySets": 4.5,
-        "daysSinceLast": 2
+        "daysSinceLast": 2, "daysSinceLastWorkout": 2
       },
       "b": {
         "sessions": [
@@ -407,17 +410,18 @@
           ]
         ],
         "weeklySets": 4,
-        "daysSinceLast": 2
+        "daysSinceLast": 2, "daysSinceLastWorkout": 2
       }
     }
   },
   "parse": [
-    {"raw": null, "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest"}},
-    {"raw": "{\"repMin\":5,\"repMax\":8}", "expected": {"enabled": false, "repMin": 5, "repMax": 8, "countedSets": "heaviest"}},
-    {"raw": "{\"repMin\":10,\"repMax\":6}", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest"}},
-    {"raw": "{\"countedSets\":\"all\"}", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "all"}},
-    {"raw": "{\"enabled\":true,\"repMin\":6,\"repMax\":10}", "expected": {"enabled": true, "repMin": 6, "repMax": 10, "countedSets": "heaviest"}},
-    {"raw": "{\"enabled\":\"yes\"}", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest"}},
-    {"raw": "not json", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest"}}
+    {"raw": null, "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": true}},
+    {"raw": "{\"repMin\":5,\"repMax\":8}", "expected": {"enabled": false, "repMin": 5, "repMax": 8, "countedSets": "heaviest", "extraSets": true}},
+    {"raw": "{\"repMin\":10,\"repMax\":6}", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": true}},
+    {"raw": "{\"countedSets\":\"all\"}", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "all", "extraSets": true}},
+    {"raw": "{\"enabled\":true,\"repMin\":6,\"repMax\":10}", "expected": {"enabled": true, "repMin": 6, "repMax": 10, "countedSets": "heaviest", "extraSets": true}},
+    {"raw": "{\"enabled\":\"yes\"}", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": true}},
+    {"raw": "{\"extraSets\":false}", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": false}},
+    {"raw": "not json", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": true}}
   ]
 }

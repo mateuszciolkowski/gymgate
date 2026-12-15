@@ -29,15 +29,16 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 017 | [Exercises Name Their Primary Muscle Groups Next to the Full List](017-primary-muscle-groups.md) |
 | 018 | [Gyms Live in the Database, Come from OpenStreetMap and Keep `gymName` in Step](018-gyms-list-and-workout-link.md) |
 | 019 | [The Gym Map Uses MapLibre with OpenFreeMap Tiles, and the Position Stays on the Device](019-gym-map-maplibre-openfreemap.md) |
-| 020 | [The Progression Assistant Speaks Only When More Is Recommended](020-progression-assistant-only-when-more.md) |
+| 020 | [The Progression Assistant Speaks Only When More Is Recommended](020-progression-assistant-only-when-more.md) (partly superseded by 027) |
 | 021 | [Each Week Is Judged by the Goal It Had](021-weekly-goal-per-week.md) |
 | 022 | [The Weekly Goal Lives on the Account](022-weekly-goal-on-account.md) (superseded by 025) |
 | 023 | [Deleting Is Undone, Not Confirmed, Except for a Whole Workout](023-undo-instead-of-confirmation.md) |
 | 024 | [A Plan Keeps Two Names: the Short One for Training, the Full One for Choosing](024-two-plan-names.md) |
 | 025 | [The Weekly Goal Lives on the Account and the Server Merges It by Week](025-weekly-goal-merged-by-week.md) (superseded by 026) |
 | 026 | [The Server Merges the Weekly Goal by Week and Keeps Later Weeks](026-weekly-goal-keeps-later-weeks.md) |
+| 027 | [No Progression After 10 Days Without Training; the Extra Set Can Be Switched Off](027-progression-rest-days-and-extra-set-switch.md) |
 
-Next free number: 027
+Next free number: 028
 
 ---
 
@@ -74,12 +75,13 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 017 | [Ćwiczenie wskazuje partie wiodące obok pełnej listy partii](017-primary-muscle-groups.md) |
 | 018 | [Siłownie są w bazie, pochodzą z OpenStreetMap i pilnują zgodności z `gymName`](018-gyms-list-and-workout-link.md) |
 | 019 | [Mapa siłowni używa MapLibre z kafelkami OpenFreeMap, a położenie zostaje na urządzeniu](019-gym-map-maplibre-openfreemap.md) |
-| 020 | [Asystent progresu odzywa się tylko wtedy, gdy zaleca więcej](020-progression-assistant-only-when-more.md) |
+| 020 | [Asystent progresu odzywa się tylko wtedy, gdy zaleca więcej](020-progression-assistant-only-when-more.md) (częściowo zastąpiony przez 027) |
 | 021 | [Każdy tydzień ocenia cel, który wtedy obowiązywał](021-weekly-goal-per-week.md) |
 | 022 | [Cel tygodniowy jest zapisany na koncie](022-weekly-goal-on-account.md) (zastąpiony przez 025) |
 | 023 | [Usunięcie można cofnąć zamiast potwierdzać, poza całym treningiem](023-undo-instead-of-confirmation.md) |
 | 024 | [Plan ma dwie nazwy: skrót na trening, pełną do wybierania](024-two-plan-names.md) |
 | 025 | [Cel tygodniowy jest na koncie, a serwer scala go po tygodniach](025-weekly-goal-merged-by-week.md) (zastąpiony przez 026) |
 | 026 | [Serwer scala cel tygodniowy po tygodniach i zachowuje późniejsze tygodnie](026-weekly-goal-keeps-later-weeks.md) |
+| 027 | [Bez progresji po 10 dniach bez treningu; dodatkową serię można wyłączyć](027-progression-rest-days-and-extra-set-switch.md) |
 
-Następny wolny numer: 027
+Następny wolny numer: 028
