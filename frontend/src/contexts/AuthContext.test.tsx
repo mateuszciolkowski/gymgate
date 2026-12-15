@@ -200,6 +200,33 @@ describe("AuthContext.logout", () => {
     expect(syncManager.shutdown).not.toHaveBeenCalled();
   });
 
+  it("offline, a queued feedback report counts as an unsynced change", async () => {
+    const { result } = await renderLoggedIn();
+    await localStore.setMetadata("pendingFeedback", [{ id: "f1", body: {}, createdAt: "", attempts: 0 }]);
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(confirmSpy.mock.calls[0][0]).toContain("(1)");
+    expect(await localStore.getMetadata("pendingFeedback")).toHaveLength(1);
+  });
+
+  it("online, queued feedback is sent before the wipe, so logout does not ask", async () => {
+    const { result } = await renderLoggedIn();
+    await localStore.setMetadata("pendingFeedback", [{ id: "f1", body: { type: "BUG" }, createdAt: "", attempts: 0 }]);
+    const confirmSpy = vi.spyOn(window, "confirm");
+
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/feedback"))).toBe(true);
+  });
+
   it("logs out without asking when nothing is pending", async () => {
     const { result } = await renderLoggedIn();
     const confirmSpy = vi.spyOn(window, "confirm");

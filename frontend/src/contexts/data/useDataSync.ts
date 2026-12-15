@@ -5,6 +5,7 @@ import type { Workout, ExerciseStats, StatsOverview, WorkoutPlan } from "@/types
 import type { Exercise } from "@/types";
 import type { DataStore } from "./useDataStore";
 import { CacheResetRefusedError } from "./types";
+import { keepingQueuedFeedback } from "@/features/feedback/feedbackApi";
 
 const OWNER_USER_ID_KEY = "ownerUserId";
 
@@ -298,7 +299,7 @@ export function useDataSync(store: DataStore) {
       );
     }
 
-    await localStore.clearAll();
+    await keepingQueuedFeedback(() => localStore.clearAll());
     if (user) {
       await localStore.setMetadata(OWNER_USER_ID_KEY, user.id);
     }

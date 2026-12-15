@@ -7,6 +7,7 @@ import { FETCH_TIMEOUT_MS, isSessionRejected } from "@/utils/auth";
 import { clearDeviceGoals, deviceGoals } from "@/utils/progressionStore";
 import type { GoalPeriod } from "@/utils/weeklyStreak";
 import { serverErrorText } from "@/utils/serverMessages";
+import { flushQueuedFeedback, queuedFeedbackCount } from "@/features/feedback/feedbackApi";
 import {
   accountRequest,
   changePassword as requestPasswordChange,
@@ -211,9 +212,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async (options?: { skipUnsyncedPrompt?: boolean }) => {
+    // Queued reports live in this account's local store, which logout wipes: send them first, count what is left.
+    if (navigator.onLine) await flushQueuedFeedback().catch(() => 0);
     const pending = options?.skipUnsyncedPrompt
       ? 0
-      : (await localStore.getPendingSyncOperations().catch(() => [])).length;
+      : (await localStore.getPendingSyncOperations().catch(() => [])).length +
+        (await queuedFeedbackCount().catch(() => 0));
     if (
       pending > 0 &&
       !window.confirm(
