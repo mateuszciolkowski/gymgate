@@ -75,18 +75,22 @@ export function retryIssue(ctx: Ctx, issueId: number, patch: Record<string, unkn
 export interface IssueGroup {
   /** `parentDeleted`: the record was deleted elsewhere (not_found, nothing on the server); several ops collapse into one notice. */
   kind: "parentDeleted" | "single";
-  /** workout (also items and sets), exercise, plan or gym (also the default gym). */
-  subject: "workout" | "exercise" | "plan" | "gym";
+  /** workout (also items and sets), exercise, plan, gym (also the default gym) or profile (weekly goals). */
+  subject: "workout" | "exercise" | "plan" | "gym" | "profile";
   issues: SyncIssue[];
   message: string;
 }
 
-const SUBJECT: Record<string, IssueGroup["subject"]> = { workout: "workout", item: "workout", set: "workout", exercise: "exercise", plan: "plan", gym: "gym", profile: "gym" };
+const SUBJECT: Record<string, IssueGroup["subject"]> = { workout: "workout", item: "workout", set: "workout", exercise: "exercise", plan: "plan", gym: "gym" };
+/** The `profile` outbox entity carries both the default gym and the weekly goals: the op type tells them apart. */
+const subjectOf = (issue: Pick<SyncIssue, "type" | "entity">): IssueGroup["subject"] =>
+  issue.entity === "profile" ? (issue.type === "profile.setDefaultGym" ? "gym" : "profile") : (SUBJECT[issue.entity] ?? "workout");
 const DELETED_TEXT: Record<IssueGroup["subject"], string> = {
   workout: "Trening został usunięty na innym urządzeniu",
   exercise: "Ćwiczenie zostało usunięte na innym urządzeniu",
   plan: "Plan został usunięty na innym urządzeniu",
   gym: "Siłownia została usunięta na innym urządzeniu",
+  profile: "Nie znaleziono konta na serwerze",
 };
 
 /** PLAN 5.5: rejected ops of a record deleted elsewhere become one message, e.g. "...; 3 niewysłane zmiany pominięto". */
@@ -94,7 +98,7 @@ export function groupIssues(issues: SyncIssue[]): IssueGroup[] {
   const groups: IssueGroup[] = [];
   const deleted = new Map<IssueGroup["subject"], SyncIssue[]>();
   for (const issue of issues) {
-    const subject = SUBJECT[issue.entity] ?? "workout";
+    const subject = subjectOf(issue);
     if (issue.code === "not_found" && issue.current === null) deleted.set(subject, [...(deleted.get(subject) ?? []), issue]);
     else groups.push({ kind: "single", subject, issues: [issue], message: polishServerMessage(issue.error) });
   }
@@ -112,7 +116,16 @@ const ACTION = (type: string): string => {
   if (verb === "delete") return "Usunięcie";
   return "Zapisanie";
 };
-const OBJECT: Record<string, string> = { workout: "treningu", item: "ćwiczenia w treningu", set: "serii", exercise: "ćwiczenia", plan: "planu", gym: "siłowni", profile: "siłowni domyślnej" };
+const OBJECT: Record<string, string> = { workout: "treningu", item: "ćwiczenia w treningu", set: "serii", exercise: "ćwiczenia", plan: "planu", gym: "siłowni" };
+const objectOf = (issue: Pick<SyncIssue, "type" | "entity">): string =>
+  issue.entity === "profile" ? (issue.type === "profile.setDefaultGym" ? "siłowni domyślnej" : "celu tygodniowego") : (OBJECT[issue.entity] ?? "treningu");
 
 /** "{akcja} {obiekt}" line of the rejected-changes banner (PWA SyncFailureBanner wording), e.g. "Aktualizacja planu". */
-export const describeIssue = (issue: Pick<SyncIssue, "type" | "entity">): string => `${ACTION(issue.type)} ${OBJECT[issue.entity] ?? "treningu"}`;
+export const describeIssue = (issue: Pick<SyncIssue, "type" | "entity">): string => `${ACTION(issue.type)} ${objectOf(issue)}`;
+
+/**
+ * A rejected `exercise.delete` (the exercise is used in other users' workouts or plans) already removed the local
+ * workout items, sets and plan items of that exercise; `current` restores only the exercise row, so after discarding
+ * it the caller runs a full snapshot to get the rest back.
+ */
+export const discardNeedsResync = (issue: Pick<SyncIssue, "type" | "current">): boolean => issue.type === "exercise.delete" && issue.current !== null;

@@ -1,7 +1,7 @@
-import { addItem, addSet, createPlan, createWorkout, deleteItem, getPlan, updatePlan, updateSet } from "../db/repositories";
-import { outbox, workouts } from "../db/schema";
+import { addItem, addSet, createPlan, createWorkout, deleteExercise, deleteItem, getExercise, getPlan, updatePlan, updateSet } from "../db/repositories";
+import { outbox, workoutItems, workouts } from "../db/schema";
 import { seedExercise, setupWorld } from "../db/testing";
-import { describeIssue, discardIssue, groupIssues, listOpenIssues, openIssueCount, retryIssue } from "./issues";
+import { describeIssue, discardIssue, discardNeedsResync, groupIssues, listOpenIssues, openIssueCount, retryIssue } from "./issues";
 import { markApplied, markRejected, nextBatch } from "./outbox";
 
 const at = "2026-01-01T12:00:00.000Z";
@@ -58,6 +58,29 @@ describe("sync issues", () => {
     expect(openIssueCount(db)).toBe(0);
     expect(db.select().from(outbox).all()).toHaveLength(1);
   });
+
+  it("a rejected exercise.delete (used by other users) shows the server reason, discard restores the exercise and asks for a resync", () => {
+    const { db, ctx } = setupWorld({ isAdmin: true });
+    seedExercise(db, "ex", "Wyciskanie");
+    const w = createWorkout(ctx);
+    addItem(ctx, w.id, "ex");
+    const [create, add] = nextBatch(db);
+    markApplied(db, [create!.opId, add!.opId]);
+    deleteExercise(ctx, "ex");
+    expect(db.select().from(workoutItems).all()).toHaveLength(0); // local cascade
+    const [del] = nextBatch(db);
+    const server = { id: "ex", name: "Wyciskanie", muscleGroups: ["CHEST"], description: null, creatorUserId: null, photos: [], createdAt: at, updatedAt: at };
+    const reason = "Nie można usunąć ćwiczenia: używają go treningi lub plany innych użytkowników";
+    markRejected(db, del!.opId, { code: "conflict", error: reason, current: server }, at);
+    const [issue] = listOpenIssues(db);
+    const [group] = groupIssues([issue!]);
+    expect(group).toMatchObject({ kind: "single", subject: "exercise", message: reason });
+    expect(describeIssue(issue!)).toBe("Usunięcie ćwiczenia");
+    expect(discardNeedsResync(issue!)).toBe(true);
+    discardIssue(db, issue!.id);
+    expect(getExercise(db, "ex")?.name).toBe("Wyciskanie");
+    expect(nextBatch(db)).toHaveLength(0);
+  });
 });
 
 describe("groupIssues", () => {
@@ -78,6 +101,14 @@ describe("groupIssues", () => {
     const old = { ...(issue("plan", "forbidden", "{}", 5) as object), error: "You can only edit your own plans" } as never;
     expect(groupIssues([old])[0]!.message).toBe("Możesz edytować tylko własne plany");
   });
+
+  it("tells the weekly goals apart from the default gym on the shared profile entity", () => {
+    const goals = { ...(issue("profile", "not_found", null, 6) as object), type: "profile.setWeeklyGoals" } as never;
+    const gym = { ...(issue("profile", "not_found", null, 7) as object), type: "profile.setDefaultGym" } as never;
+    const groups = groupIssues([goals, gym]);
+    expect(groups.map((g) => g.subject).sort()).toEqual(["gym", "profile"]);
+    expect(groups.find((g) => g.subject === "profile")!.message).not.toContain("Siłownia");
+  });
 });
 
 describe("describeIssue", () => {
@@ -86,5 +117,7 @@ describe("describeIssue", () => {
     expect(describeIssue({ type: "set.add", entity: "set" })).toBe("Zapisanie serii");
     expect(describeIssue({ type: "item.delete", entity: "item" })).toBe("Usunięcie ćwiczenia w treningu");
     expect(describeIssue({ type: "workout.complete", entity: "workout" })).toBe("Zapisanie treningu");
+    expect(describeIssue({ type: "profile.setWeeklyGoals", entity: "profile" })).toBe("Zapisanie celu tygodniowego");
+    expect(describeIssue({ type: "profile.setDefaultGym", entity: "profile" })).toBe("Zapisanie siłowni domyślnej");
   });
 });
