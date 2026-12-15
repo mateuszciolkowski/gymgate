@@ -88,6 +88,9 @@ describe("gyms", () => {
     const startedAt = new Date(Date.now() - 60_000).toISOString();
     expect(await push(user, op("workout.create", { id, workoutDate: startedAt, startedAt, gymId: uuid(), gymName: "Usunięta" }))).toMatchObject([{ status: "applied" }]);
     expect(await workoutRow(id)).toMatchObject({ gymId: null, gymName: "Usunięta" });
+    // An update with only an unseen gymId (gym deleted while offline) keeps the stored name (ADR 018).
+    expect(await push(user, op("workout.update", { id, gymId: uuid() }, new Date().toISOString()))).toMatchObject([{ status: "applied" }]);
+    expect(await workoutRow(id)).toMatchObject({ gymId: null, gymName: "Usunięta" });
   });
 
   it("the default gym is set, refused when not visible, and cleared when the gym is deleted", async () => {
