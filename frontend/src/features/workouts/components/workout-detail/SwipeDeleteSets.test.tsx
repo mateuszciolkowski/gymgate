@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 import { UndoToast } from "./UndoToast";
+import { SwipeToDelete } from "./SwipeToDelete";
 import { SWIPE_COLLAPSE_MS, SWIPE_OUT_MS } from "@/utils/swipeDelete";
 import { UNDO_DELAY_MS, useUndoableSetDelete, withoutPendingSet } from "./useUndoableSetDelete";
 import type { WorkoutItem } from "@/types/workout";
@@ -94,6 +95,19 @@ describe("swipe right to delete a set (#146)", () => {
     expect(commit).toHaveBeenCalledTimes(1);
     expect(commit).toHaveBeenCalledWith("item-1", "s1");
     expect(screen.queryByText("Usunięto serię")).toBeNull();
+  });
+
+  it("leaving mid-animation deletes at once and fires no timer later", () => {
+    const onDelete = vi.fn();
+    const { unmount } = render(<SwipeToDelete onDelete={onDelete}><p>seria</p></SwipeToDelete>);
+    swipe(screen.getByTestId("swipe-row"), 60, 250);
+    act(() => void vi.advanceTimersByTime(SWIPE_OUT_MS));
+    expect(onDelete).not.toHaveBeenCalled();
+    unmount();
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    act(() => void vi.advanceTimersByTime(ANIM));
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("a short swipe, a vertical drag and a drawer-edge start do nothing", () => {

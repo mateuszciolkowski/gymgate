@@ -53,6 +53,20 @@ export function SwipeToDelete({ children, onDelete, disabled = false }: SwipeToD
     };
   }, [open]);
 
+  // The delete waits for the slide-out and collapse; leaving the screen meanwhile must neither lose it nor run the
+  // timers later against an unmounted row.
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingDelete = useRef<(() => void) | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      const run = pendingDelete.current;
+      pendingDelete.current = null;
+      run?.();
+    },
+    [],
+  );
+
   const remove = () => {
     const el = ref.current;
     start.current = null;
@@ -60,9 +74,12 @@ export function SwipeToDelete({ children, onDelete, disabled = false }: SwipeToD
     setHeight(el?.offsetHeight ?? 0);
     setPhase("out");
     setDx(el?.getBoundingClientRect().width ?? 0);
-    setTimeout(() => {
+    pendingDelete.current = onDelete;
+    timer.current = setTimeout(() => {
       setPhase("collapse");
-      setTimeout(() => {
+      timer.current = setTimeout(() => {
+        timer.current = null;
+        pendingDelete.current = null;
         onDelete();
         setPhase("idle");
         setHeight(null);
