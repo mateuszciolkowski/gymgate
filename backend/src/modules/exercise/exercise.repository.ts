@@ -118,6 +118,15 @@ export class ExerciseRepository {
     });
   }
 
+  /** Whether another user's workout or plan uses the exercise (deleting it would cascade into their data). */
+  async isUsedByOthers(id: string, userId: string) {
+    const [items, planItems] = await Promise.all([
+      db().workoutItem.count({ where: { exerciseId: id, workout: { userId: { not: userId } } } }),
+      db().workoutPlanItem.count({ where: { exerciseId: id, plan: { OR: [{ creatorUserId: null }, { creatorUserId: { not: userId } }] } } }),
+    ]);
+    return items + planItems > 0;
+  }
+
   async delete(id: string) {
     return await db().exercise.delete({
       where: { id },

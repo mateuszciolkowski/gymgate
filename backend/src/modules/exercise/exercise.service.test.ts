@@ -11,6 +11,7 @@ vi.mock('./exercise.repository.js', () => {
         create: vi.fn(),
         update: vi.fn(),
         delete: vi.fn(),
+        isUsedByOthers: vi.fn(),
       };
     }),
   };
@@ -77,6 +78,22 @@ describe('ExerciseService', () => {
       expect(mockRepo.update).toHaveBeenLastCalledWith('1', expect.objectContaining({ primaryMuscleGroups: ['TRICEPS'] }));
       await service.updateExercise('1', { name: 'Y' } as never, 'ja');
       expect(mockRepo.update).toHaveBeenLastCalledWith('1', { name: 'Y' });
+    });
+  });
+  describe('deleteExercise', () => {
+    it('odmawia (409), gdy ćwiczenia używają treningi lub plany innych osób, także adminowi', async () => {
+      mockRepo.findById.mockResolvedValue({ id: 'g', creatorUserId: null });
+      mockRepo.isUsedByOthers.mockResolvedValue(true);
+      await expect(service.deleteExercise('g', 'admin', true)).rejects.toMatchObject({ status: 409 });
+      expect(mockRepo.delete).not.toHaveBeenCalled();
+    });
+
+    it('usuwa własne ćwiczenie, którego nikt inny nie używa', async () => {
+      mockRepo.findById.mockResolvedValue({ id: 'm', creatorUserId: 'ja' });
+      mockRepo.isUsedByOthers.mockResolvedValue(false);
+      await service.deleteExercise('m', 'ja');
+      expect(mockRepo.isUsedByOthers).toHaveBeenCalledWith('m', 'ja');
+      expect(mockRepo.delete).toHaveBeenCalledWith('m');
     });
   });
 });

@@ -1,4 +1,4 @@
-import { NotFoundError, ForbiddenError } from "../../common/errors.js";
+import { NotFoundError, ForbiddenError, ConflictError } from "../../common/errors.js";
 import { isGlobalCreatorId } from "../../config/constants.js";
 import { ExerciseRepository } from "./exercise.repository.js";
 import type {
@@ -82,6 +82,10 @@ export class ExerciseService {
 
     if (!isAdmin && exercise.creatorUserId !== userId) {
       throw new ForbiddenError("Możesz usuwać tylko własne ćwiczenia");
+    }
+    // Workout items and plan items cascade with the exercise: never erase another user's history (admin included).
+    if (await this.repository.isUsedByOthers(id, userId)) {
+      throw new ConflictError("Tego ćwiczenia używają treningi lub plany innych osób, więc nie można go usunąć");
     }
 
     return this.repository.delete(id);
