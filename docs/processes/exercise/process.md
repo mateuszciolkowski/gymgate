@@ -59,8 +59,9 @@ exercises, which only their author sees.
 5. **Deleting.** At the bottom of the edit form, "Usuń ćwiczenie" deletes it after a confirmation
    (the catalogue cards have no edit or delete buttons). It disappears
    with everything that uses it: its entries in workouts (with their sets), in plans, its
-   statistics and its pending note. The app's confirmation says how many workouts and plans
-   it takes with it.
+   statistics and its pending note. The confirmation in both clients says how many workouts and
+   plans on the device it takes with it. When the server refuses, the PWA shows the server's text
+   and returns to the tab the exercise was opened from only after a successful delete.
 6. **Photos.** Some exercises have photos of the movement (start, middle, end). A photo button
    on the exercise shows them in that order; on a workout's exercise card it is a labelled
    "Pokaż zdjęcie" button under the muscle groups. Users do not add photos in either client.
@@ -226,8 +227,9 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
 5. **Usunięcie.** Na dole formularza edycji „Usuń ćwiczenie” usuwa je po potwierdzeniu
    (karty w katalogu nie mają przycisków edycji ani usuwania). Znika razem ze
    wszystkim, co go używa: z pozycjami w treningach (z ich seriami), w planach, ze
-   statystykami i z notatką oczekującą. Potwierdzenie w aplikacji mówi, ile treningów i
-   planów zabiera ze sobą.
+   statystykami i z notatką oczekującą. Potwierdzenie w obu klientach mówi, ile treningów i
+   planów na urządzeniu zabiera ze sobą. Gdy serwer odmawia, PWA pokazuje tekst serwera i
+   wraca do zakładki, z której otwarto ćwiczenie, dopiero po udanym usunięciu.
 6. **Zdjęcia.** Część ćwiczeń ma zdjęcia ruchu (start, środek, koniec). Przycisk zdjęcia przy
    ćwiczeniu pokazuje je w tej kolejności; na karcie ćwiczenia w treningu to przycisk
    „Pokaż zdjęcie” z napisem, pod partiami mięśni. Użytkownicy nie dodają zdjęć w żadnym kliencie.

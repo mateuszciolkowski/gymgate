@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { EditExerciseScreen } from "./EditExerciseScreen";
+import { exerciseDeleteImpact } from "../exerciseDelete";
 import type { Exercise } from "@/types";
 
 const exercise = { id: "e1", name: "Przysiad", muscleGroups: ["QUADS"], description: "Stary opis" } as unknown as Exercise;
@@ -49,5 +50,26 @@ describe("EditExerciseScreen", () => {
     expect(onDelete).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText("Usuń"));
     await waitFor(() => expect(onDelete).toHaveBeenCalledOnce());
+  });
+
+  it("the delete confirm says how many workouts and plans lose the exercise (D-10)", () => {
+    const impact = exerciseDeleteImpact(
+      "e1",
+      [{ items: [{ exerciseId: "e1" }, { exerciseId: "e1" }] }, { items: [{ exerciseId: "x" }] }, { items: [{ exerciseId: "e1" }] }],
+      [{ items: [{ exerciseId: "e1" }] }],
+    );
+    expect(impact).toEqual({ workouts: 2, plans: 1 });
+    render(<EditExerciseScreen exercise={exercise} onBack={vi.fn()} onUpdate={vi.fn()} onDelete={vi.fn()} deleteImpact={impact} />);
+    fireEvent.click(screen.getByText("Usuń ćwiczenie"));
+    expect(screen.getByText(/Zniknie też z historii: treningi: 2, plany: 1\./)).toBeTruthy();
+  });
+
+  it("a failed save keeps the form open with the server's text", async () => {
+    const onBack = vi.fn();
+    const onUpdate = vi.fn().mockRejectedValue(new Error("Możesz edytować tylko własne ćwiczenia"));
+    render(<EditExerciseScreen exercise={exercise} onBack={onBack} onUpdate={onUpdate} />);
+    fireEvent.click(screen.getByText("Zapisz zmiany"));
+    expect(await screen.findByText("Możesz edytować tylko własne ćwiczenia")).toBeTruthy();
+    expect(onBack).not.toHaveBeenCalled();
   });
 });

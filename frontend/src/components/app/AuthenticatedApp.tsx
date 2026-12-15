@@ -22,6 +22,7 @@ import {
   ExercisesScreen,
   AddExerciseScreen,
   EditExerciseScreen,
+  exerciseDeleteImpact,
   useOfflinePhotos,
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen } from "@/features/stats";
@@ -74,6 +75,7 @@ export function AuthenticatedApp({
     pendingSyncCount,
     plans,
     exercises,
+    workouts,
     lastSync,
   } = useData();
   useFeedbackQueue(isOnline, lastSync);
@@ -248,16 +250,15 @@ export function AuthenticatedApp({
         <AddExerciseScreen
           isAdmin={authUser?.isAdmin}
           onBack={() => setScreen(addExerciseOrigin)}
+          // A failure propagates so the form stays open with the server's text (DataContext rolls back).
           onAddExercise={async (data) => {
-            try {
-              const newExercise = await createExercise(data);
-              if (addExerciseOrigin === "workout-detail") {
-                setPendingExerciseAdd(newExercise.id);
-              } else if (addExerciseOrigin === "plan-form") {
-                setPlanDraft((d) => d && appendExercise(d, newExercise));
-              }
-              setScreen(addExerciseOrigin);
-            } catch { /* DataContext handles rollback */ }
+            const newExercise = await createExercise(data);
+            if (addExerciseOrigin === "workout-detail") {
+              setPendingExerciseAdd(newExercise.id);
+            } else if (addExerciseOrigin === "plan-form") {
+              setPlanDraft((d) => d && appendExercise(d, newExercise));
+            }
+            setScreen(addExerciseOrigin);
           }}
         />
       );
@@ -271,21 +272,22 @@ export function AuthenticatedApp({
             setEditingExercise(null);
             setScreen("stats-exercise-detail");
           }}
+          // A failure propagates so the form stays open with the server's text (DataContext rolls back).
           onUpdate={async (id, data) => {
-            try {
-              await updateExercise(id, data);
-              setEditingExercise(null);
-              setScreen("stats-exercise-detail");
-            } catch { /* DataContext handles rollback */ }
+            await updateExercise(id, data);
+            setEditingExercise(null);
+            setScreen("stats-exercise-detail");
           }}
+          deleteImpact={exerciseDeleteImpact(resolveExerciseId(editingExercise.id), workouts, plans)}
           onDelete={async () => {
             try {
               await deleteExercise(editingExercise.id);
               setEditingExercise(null);
               setSelectedStatsExerciseId(null);
-              setScreen("exercises");
-            } catch {
-              showToast("Błąd podczas usuwania ćwiczenia");
+              // Back to the tab the exercise was opened from (Ćwiczenia or Statystyki), tab bar included.
+              setActiveTab(exerciseDetailOrigin);
+            } catch (error) {
+              showToast(error instanceof Error ? error.message : "Błąd podczas usuwania ćwiczenia");
             }
           }}
         />

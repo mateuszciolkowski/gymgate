@@ -4,12 +4,15 @@ import { MUSCLE_GROUPS } from "@/constants"
 import { Button, ConfirmModal, FormField } from "@/components/ui"
 import { PRIMARY_HINT, primaryMuscles, resolvePrimary } from "@/utils/primaryMuscles"
 import { MuscleRoleSwitch } from "./MuscleRoleSwitch"
+import { deleteMessage } from "../exerciseDelete"
 
 interface EditExerciseScreenProps {
   exercise: Exercise
   onBack: () => void
   /** Deletes the exercise after the confirm (the list has no bin). */
   onDelete?: () => Promise<void>
+  /** Workouts and plans on the device that the delete takes the exercise out of; shown in the confirm. */
+  deleteImpact?: { workouts: number; plans: number }
   onUpdate: (id: string, data: { name?: string; muscleGroups?: string[]; primaryMuscleGroups?: string[]; description?: string }) => Promise<void>
 }
 
@@ -30,6 +33,7 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
   exercise,
   onBack,
   onDelete,
+  deleteImpact = { workouts: 0, plans: 0 },
   onUpdate
 }: EditExerciseScreenProps) {
   const [name, setName] = useState(exercise.name)
@@ -219,7 +223,7 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
       </form>
       <ConfirmModal
         title="Usunąć ćwiczenie?"
-        message={confirmDelete ? `Czy na pewno chcesz usunąć ćwiczenie "${exercise.name}"?` : null}
+        message={confirmDelete ? deleteMessage(exercise.name, deleteImpact) : null}
         confirmLabel="Usuń"
         onConfirm={() => { setConfirmDelete(false); void onDelete?.() }}
         onClose={() => setConfirmDelete(false)}

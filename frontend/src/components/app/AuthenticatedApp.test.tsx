@@ -1,0 +1,145 @@
+// @vitest-environment jsdom
+import type { ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useNavigation } from "@/hooks/useNavigation";
+import type { TabType } from "@/types";
+import { AuthenticatedApp } from "./AuthenticatedApp";
+
+// Screens are stubs: these tests cover only AuthenticatedApp's navigation and error wiring.
+type Props = Record<string, (...args: never[]) => unknown>;
+const { props, stub, data } = vi.hoisted(() => {
+  const props: Record<string, Props> = {};
+  const stub = (name: string, render?: (p: Props) => ReactNode) => (p: Props) => {
+    props[name] = p;
+    return <div data-testid={name}>{render?.(p)}</div>;
+  };
+  const workouts: Record<string, { id: string; status: string; createdAt: string; items: [] }> = {
+    w1: { id: "w1", status: "DRAFT", createdAt: "2026-12-15T10:00:00.000Z", items: [] },
+    w2: { id: "w2", status: "COMPLETED", createdAt: "2026-12-14T10:00:00.000Z", items: [] },
+  };
+  const data = {
+    createWorkout: vi.fn(),
+    createExercise: vi.fn(),
+    updateExercise: vi.fn(),
+    deleteExercise: vi.fn(),
+    resolveExerciseId: (id: string) => id,
+    activeWorkoutId: "w1",
+    // A workout started offline: the screen still holds temp_w1 after sync swapped in w1.
+    getWorkout: (id: string) => workouts[id === "temp_w1" ? "w1" : id],
+    completeWorkout: vi.fn(),
+    isLoading: false,
+    failedSyncOperations: [],
+    dismissSyncFailures: vi.fn(),
+    syncNow: vi.fn(),
+    isOnline: true,
+    pendingSyncCount: 0,
+    plans: [],
+    exercises: [],
+    workouts: [],
+    lastSync: null,
+  };
+  return { props, stub, data };
+});
+vi.mock("@/contexts/data", () => ({ useData: () => data }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", isAdmin: false } }) }));
+vi.mock("@/utils/toast", () => ({ showToast: vi.fn() }));
+vi.mock("@/components", () => ({
+  MainLayout: ({ children, bottomBar }: { children: ReactNode; bottomBar: ReactNode }) => (
+    <>
+      {children}
+      {bottomBar}
+    </>
+  ),
+  BottomNavigation: ({ activeTab }: { activeTab: string }) => <nav data-testid="tabs">{activeTab}</nav>,
+  NavigationDrawer: () => null,
+}));
+vi.mock("@/features/workouts", () => ({
+  TrainingsScreen: stub("trainings", (p) => (
+    <>
+      <button onClick={() => p.onSelectWorkout("temp_w1" as never)}>open active</button>
+      <button onClick={() => p.onSelectWorkout("w2" as never)}>open done</button>
+    </>
+  )),
+  WorkoutDetailScreen: stub("workout-detail"),
+  WorkoutFormModal: () => null,
+}));
+vi.mock("@/features/exercises", () => ({
+  ExercisesScreen: stub("exercises"),
+  AddExerciseScreen: stub("add-exercise"),
+  EditExerciseScreen: stub("edit-exercise"),
+  exerciseDeleteImpact: () => ({ workouts: 0, plans: 0 }),
+  useOfflinePhotos: () => {},
+}));
+vi.mock("@/features/stats", () => ({
+  StatsScreen: stub("stats", (p) => <button onClick={() => p.onOpenExerciseDetails("ex1" as never)}>open exercise</button>),
+  StatsExerciseDetailScreen: stub("stats-exercise-detail", (p) => (
+    <button onClick={() => p.onEdit({ id: "ex1", name: "Przysiad" } as never)}>edit</button>
+  )),
+}));
+vi.mock("@/features/plans", () => ({ PlansScreen: stub("plans"), PlanFormScreen: stub("plan-form"), appendExercise: vi.fn(), startWorkoutFromPlan: vi.fn() }));
+vi.mock("@/features/menu", () => ({ MenuScreen: stub("menu"), AccountScreen: stub("account"), TrainingSettingsScreen: stub("training-settings") }));
+vi.mock("@/features/feedback", () => ({ useFeedbackQueue: () => {} }));
+vi.mock("./ToastHost", () => ({ ToastHost: () => null }));
+vi.mock("./SyncFailureBanner", () => ({ SyncFailureBanner: () => null }));
+vi.mock("./ConnectionStatusBanner", () => ({ ConnectionStatusBanner: () => null }));
+vi.mock("./SyncStatusChip", () => ({ SyncStatusChip: () => null }));
+vi.mock("./UpdateBanner", () => ({ UpdateBanner: () => null }));
+vi.mock("./StaleWorkoutDialog", () => ({ StaleWorkoutDialog: () => null }));
+
+function App({ tab }: { tab: TabType }) {
+  const nav = useNavigation(tab);
+  return <AuthenticatedApp {...nav} theme={"dark" as never} setTheme={() => {}} />;
+}
+
+const openEditFromStats = () => {
+  render(<App tab="stats" />);
+  fireEvent.click(screen.getByText("open exercise"));
+  fireEvent.click(screen.getByText("edit"));
+  expect(screen.getByTestId("edit-exercise")).toBeTruthy();
+};
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe("AuthenticatedApp", () => {
+  it("hides the tab bar on the active workout, also when the screen still holds its temp id (#206)", () => {
+    render(<App tab="trainings" />);
+    fireEvent.click(screen.getByText("open active"));
+    expect(screen.getByTestId("workout-detail")).toBeTruthy();
+    expect(screen.queryByTestId("tabs")).toBeNull();
+  });
+
+  it("keeps the tab bar on a workout that is not the active one", () => {
+    render(<App tab="trainings" />);
+    fireEvent.click(screen.getByText("open done"));
+    expect(screen.getByTestId("workout-detail")).toBeTruthy();
+    expect(screen.getByTestId("tabs").textContent).toBe("trainings");
+  });
+
+  it("after deleting an exercise opened from Statystyki, returns to Statystyki with its tab active", async () => {
+    data.deleteExercise.mockResolvedValue(undefined);
+    openEditFromStats();
+    await act(async () => {
+      await props["edit-exercise"].onDelete();
+    });
+    expect(screen.getByTestId("stats")).toBeTruthy();
+    expect(screen.getByTestId("tabs").textContent).toBe("stats");
+  });
+
+  it("a failed exercise save rejects, so the form stays open with the server's text", async () => {
+    data.updateExercise.mockRejectedValue(new Error("Możesz edytować tylko własne ćwiczenia"));
+    openEditFromStats();
+    await expect(props["edit-exercise"].onUpdate("ex1" as never, {} as never)).rejects.toThrow("Możesz edytować tylko własne ćwiczenia");
+    expect(screen.getByTestId("edit-exercise")).toBeTruthy();
+  });
+
+  it("a failed exercise create rejects, so the add form shows the server's text", async () => {
+    data.createExercise.mockRejectedValue(new Error("Nazwa musi mieć co najmniej 3 znaki"));
+    render(<App tab="exercises" />);
+    act(() => void props.exercises.onAddExercise());
+    await expect(props["add-exercise"].onAddExercise({} as never)).rejects.toThrow("Nazwa musi mieć co najmniej 3 znaki");
+  });
+});
