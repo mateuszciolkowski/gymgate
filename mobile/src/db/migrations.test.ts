@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { applyMigrations } from "./migrate";
 import { migrations } from "./migrations/migrations";
+import * as schema from "./schema";
 import { openNodeDb } from "./testing";
 
 const tables = (db: ReturnType<typeof openNodeDb>) =>
@@ -55,5 +56,21 @@ describe("migrations", () => {
     for (const s of migrations[4]!.sql) db.run(sql.raw(s));
     expect(db.all(sql`SELECT cursor, initial_pull_at AS at FROM sync_state`)).toEqual([{ cursor: null, at: "t" }]);
     expect(db.all(sql`SELECT op_id AS id FROM outbox`)).toEqual([{ id: "o1" }]);
+  });
+
+  it("upgrades a database of the build on main (0000-0001): rows kept, new columns defaulted", () => {
+    const db = drizzle(new Database(":memory:"), { schema });
+    applyMigrations(db, migrations.slice(0, 2)); // what main ships, recorded in __drizzle_migrations like on a phone
+    db.run(sql`INSERT INTO profile (id, email, first_name, last_name) VALUES ('u1','a@t.pl','A','B')`);
+    db.run(sql`INSERT INTO exercises (id, name, muscle_groups, created_at, updated_at) VALUES ('e1','Przysiad','["QUADS"]','t','t')`);
+    db.run(sql`INSERT INTO workouts (id, user_id, workout_date, status, created_at, updated_at) VALUES ('w1','u1','2026-12-01','COMPLETED','t','t')`);
+    db.run(sql`INSERT INTO workout_items (id, workout_id, exercise_id, order_in_workout, created_at, updated_at) VALUES ('i1','w1','e1',1,'t','t')`);
+    db.run(sql`INSERT INTO workout_sets (id, item_id, set_number, weight, repetitions, created_at, updated_at) VALUES ('s1','i1',1,'100',5,'t','t')`);
+    applyMigrations(db);
+    expect(db.all(sql`SELECT count(*) AS n FROM __drizzle_migrations`)).toEqual([{ n: migrations.length }]);
+    expect(db.all(sql`SELECT id, weekly_goals AS goals, default_gym_id AS gym FROM profile`)).toEqual([{ id: "u1", goals: null, gym: null }]);
+    expect(db.all(sql`SELECT id, primary_muscle_groups AS p FROM exercises`)).toEqual([{ id: "e1", p: "[]" }]);
+    expect(db.all(sql`SELECT id, gym_id AS gym FROM workouts`)).toEqual([{ id: "w1", gym: null }]);
+    expect(db.all(sql`SELECT s.id, s.weight FROM workout_sets s JOIN workout_items i ON i.id = s.item_id`)).toEqual([{ id: "s1", weight: "100" }]);
   });
 });
