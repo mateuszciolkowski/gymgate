@@ -13,14 +13,14 @@ function fakeDeps(fetchImpl: (url: string) => Promise<Response>) {
 }
 
 describe("prefetchPhotos (#143)", () => {
-  it("stores missing photos in the photo cache with no-cors and skips cached ones", async () => {
+  it("stores missing photos in the photo cache with cors and skips cached ones", async () => {
     const { deps, stored, open, fetchMock } = fakeDeps(async () => new Response("img", { status: 200 }));
     stored.set("https://api/uploads/a.jpg", new Response("old"));
 
     expect(await prefetchPhotos(["https://api/uploads/a.jpg", "https://api/uploads/b.jpg"], deps)).toBe(1);
     expect(open).toHaveBeenCalledWith(PHOTO_CACHE);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith("https://api/uploads/b.jpg", { mode: "no-cors" });
+    expect(fetchMock).toHaveBeenCalledWith("https://api/uploads/b.jpg", { mode: "cors" });
     expect(stored.has("https://api/uploads/b.jpg")).toBe(true);
   });
 
@@ -30,6 +30,13 @@ describe("prefetchPhotos (#143)", () => {
       return new Response("", { status: 404 });
     });
     expect(await prefetchPhotos(["https://api/offline.jpg", "https://api/missing.jpg"], deps)).toBe(0);
+    expect(stored.size).toBe(0);
+  });
+
+  it("never stores an opaque response, whose status cannot be checked", async () => {
+    const opaque = { ok: false, status: 0, type: "opaque" } as Response;
+    const { deps, stored } = fakeDeps(async () => opaque);
+    expect(await prefetchPhotos(["https://cdn/x.jpg"], deps)).toBe(0);
     expect(stored.size).toBe(0);
   });
 });

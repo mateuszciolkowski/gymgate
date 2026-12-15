@@ -7,9 +7,9 @@ export interface PhotoPrefetchDeps {
 }
 
 /**
- * Puts the photos not cached yet into PHOTO_CACHE so they show offline (#143). `no-cors` because the photos may
- * come from another origin than the PWA (API host, CDN), exactly as an `<img>` loads them. Failures are skipped:
- * the next call tries them again.
+ * Puts the photos not cached yet into PHOTO_CACHE so they show offline (#143). `cors` (the backend's CORS covers
+ * /uploads, and the photo `<img>` uses crossOrigin) so the response is readable and only a success is stored: an
+ * opaque response could be an error page kept for 90 days. Failures are skipped: the next call tries them again.
  */
 export async function prefetchPhotos(urls: string[], deps?: PhotoPrefetchDeps): Promise<number> {
   const d = deps ?? (typeof caches === "undefined" ? null : { caches, fetch: fetch.bind(globalThis) });
@@ -19,9 +19,8 @@ export async function prefetchPhotos(urls: string[], deps?: PhotoPrefetchDeps): 
   for (const url of urls) {
     if (await cache.match(url)) continue;
     try {
-      const response = await d.fetch(url, { mode: "no-cors" });
-      // An opaque response (status 0) is fine; a readable one must be a success.
-      if (response.type !== "opaque" && !response.ok) continue;
+      const response = await d.fetch(url, { mode: "cors" });
+      if (!response.ok) continue;
       await cache.put(url, response);
       stored++;
     } catch {
