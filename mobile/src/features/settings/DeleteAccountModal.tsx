@@ -31,7 +31,7 @@ export function DeleteAccountModal({ isOpen, pending, onClose, onConfirm }: { is
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={close} title="Usuń konto" subtitle="Tej operacji nie można cofnąć">
+    <Modal isOpen={isOpen} onClose={close} dirty={password !== ""} title="Usuń konto" subtitle="Tej operacji nie można cofnąć">
       <Text style={[styles.text, { color: c.textSub }]}>
         Konto i wszystkie Twoje dane (treningi, własne ćwiczenia, plany, statystyki) zostaną trwale usunięte z serwera i z tego urządzenia.
         {pending > 0 ? ` Niewysłane zmiany (${pending}) przepadną.` : ""} Wymaga połączenia z internetem.

@@ -72,7 +72,7 @@ export function FeedbackModal({
   };
 
   return (
-    <Modal isOpen onClose={() => !busy && onClose()} title="Zgłoś uwagę" subtitle="Błąd, pomysł albo cokolwiek innego">
+    <Modal isOpen onClose={() => !busy && onClose()} dirty={!done && message.trim() !== ""} title="Zgłoś uwagę" subtitle="Błąd, pomysł albo cokolwiek innego">
       {done ? (
         <View style={styles.form}>
           <Text testID="feedback-done" style={[styles.text, { color: c.textSub }]}>

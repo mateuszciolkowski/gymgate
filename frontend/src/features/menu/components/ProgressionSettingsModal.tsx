@@ -37,7 +37,11 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
   };
 
   return (
-    <Modal isOpen onClose={onClose} title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom" maxWidth="md">
+    <Modal
+      isOpen
+      onClose={onClose}
+      dirty={repMin !== String(initial.repMin) || repMax !== String(initial.repMax) || countedSets !== initial.countedSets}
+      title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom" maxWidth="md">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
           Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Poza tym trzymaj ten sam poziom.

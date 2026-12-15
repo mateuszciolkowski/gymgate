@@ -9,7 +9,7 @@ import { GymField } from "@/features/gyms/GymField";
 import type { GymChoice } from "@/features/gyms/GymPicker";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
-import { Icon, showToast, TextField } from "@/ui";
+import { confirmDiscard, Icon, showToast, TextField } from "@/ui";
 import type { WorkoutPlan } from "@/domain/types";
 import { HIT_SLOP } from "@/ui/touch";
 import { nextWorkoutName, planLabel, startPlans, workoutDateIso } from "./newWorkout";
@@ -39,6 +39,10 @@ export function NewWorkoutSheet() {
   const [busy, setBusy] = useState(false);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace("/trainings"));
+  const startDay = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const dirty = !busy && (name.trim() !== "" || pickedGym !== null || day.getTime() !== startDay);
+  /** A tap outside asks first when the options were filled in (#291). */
+  const dismiss = () => (dirty ? void confirmDiscard().then((leave) => leave && close()) : close());
 
   const openDate = () => {
     if (Platform.OS === "android") {
@@ -73,7 +77,7 @@ export function NewWorkoutSheet() {
 
   return (
     <View style={styles.root}>
-      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel="Zamknij" />
+      <Pressable style={styles.backdrop} onPress={dismiss} accessibilityLabel="Zamknij" />
       <KeyboardAvoidingView behavior="padding" style={styles.avoid} pointerEvents="box-none">
         <View
           style={[

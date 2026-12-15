@@ -46,6 +46,24 @@ export function confirmAlert(message: string, confirmLabel = "OK", cancelLabel =
   });
 }
 
+export const DISCARD_TITLE = "Niezapisane zmiany";
+export const DISCARD_MESSAGE = "Wyjść bez zapisywania? Wpisane dane przepadną.";
+
+/** Asked before a tap outside a form drops what was typed (#291); resolves true on "Wyjdź". */
+export function confirmDiscard(): Promise<boolean> {
+  return new Promise((resolve) => {
+    Alert.alert(
+      DISCARD_TITLE,
+      DISCARD_MESSAGE,
+      [
+        { text: "Zostań", style: "cancel", onPress: () => resolve(false) },
+        { text: "Wyjdź", style: "destructive", onPress: () => resolve(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    );
+  });
+}
+
 /** Three-way choice for logging out with unsent changes. Resolves null on cancel. */
 export function chooseLogout(pending: number): Promise<"keep" | "discard" | null> {
   return new Promise((resolve) => {

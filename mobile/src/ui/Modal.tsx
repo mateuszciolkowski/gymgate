@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
+import { confirmDiscard } from "./alerts";
 import { Icon } from "./icons";
 
 export interface ModalProps {
@@ -20,11 +21,13 @@ export interface ModalProps {
   children: ReactNode;
   maxWidth?: "sm" | "md" | "lg" | "xl";
   showCloseButton?: boolean;
+  /** Unsaved input: a backdrop tap or Android back asks before closing (#291). The close button and the dialog's own buttons do not. */
+  dirty?: boolean;
 }
 
 const MAX_WIDTH = { sm: 384, md: 448, lg: 512, xl: 576 } as const;
 
-/** Centered window on a dimmed backdrop (PWA `Modal`). Android back and backdrop tap close it. */
+/** Centered window on a dimmed backdrop (PWA `Modal`). Android back and backdrop tap close it (after a question when `dirty`). */
 export function Modal({
   isOpen,
   onClose,
@@ -33,25 +36,27 @@ export function Modal({
   children,
   maxWidth = "md",
   showCloseButton = true,
+  dirty = false,
 }: ModalProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   // Screens under StatusFrame get a zero top inset, but this window covers the whole screen.
   const top = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0);
+  const dismiss = () => (dirty ? void confirmDiscard().then((leave) => leave && onClose()) : onClose());
   return (
     <RNModal
       visible={isOpen}
       transparent
       animationType="fade"
-      onRequestClose={onClose}
+      onRequestClose={dismiss}
       statusBarTranslucent
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.fill}
       >
-        <Pressable accessible={false} style={[styles.backdrop, { paddingTop: top + 16, paddingBottom: insets.bottom + 16 }]} onPress={onClose}>
+        <Pressable accessible={false} testID="modal-backdrop" style={[styles.backdrop, { paddingTop: top + 16, paddingBottom: insets.bottom + 16 }]} onPress={dismiss}>
           <Pressable
             accessible={false}
             onPress={() => undefined}
