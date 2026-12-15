@@ -1,41 +1,12 @@
 import { PrismaClient } from "@prisma/client";
 import * as fs from "fs";
 import * as path from "path";
+import { escapeSqlValue } from "./sqlValue.js";
 
 const prisma = new PrismaClient();
 
-function escapeSqlValue(val: unknown): string {
-  if (val === null || val === undefined) {
-    return "NULL";
-  }
-  if (typeof val === "boolean") {
-    return val ? "TRUE" : "FALSE";
-  }
-  if (typeof val === "number") {
-    return String(val);
-  }
-  if (val instanceof Date) {
-    return `'${val.toISOString()}'::timestamp with time zone`;
-  }
-  if (Array.isArray(val)) {
-    if (val.length === 0) {
-      return "'{}'";
-    }
-    const escapedElements = val.map((item) => `"${String(item).replace(/"/g, '\\"')}"`).join(",");
-    return `'{${escapedElements}}'`;
-  }
-  if (typeof val === "object") {
-    // e.g. Decimal or custom object
-    if ("toString" in val) {
-      const str = String(val);
-      if (!isNaN(Number(str))) return str;
-      return `'${str.replace(/'/g, "''")}'`;
-    }
-    return `'${JSON.stringify(val).replace(/'/g, "''")}'`;
-  }
-  // String
-  return `'${String(val).replace(/'/g, "''")}'`;
-}
+// Json columns go in as JSON text: an empty array would otherwise come out as the Postgres array literal '{}'.
+const json = (val: unknown) => (val == null ? null : JSON.stringify(val));
 
 function generateTableInserts(tableName: string, rows: Record<string, unknown>[]): string[] {
   if (rows.length === 0) return [];
@@ -98,7 +69,7 @@ async function createSqlBackup() {
     `ALTER TABLE "exercises" ADD COLUMN IF NOT EXISTS "videoUrl" TEXT;`,
     ``,
     // users point at workouts and gyms, which are inserted later: insert NULL first, restore it at the end.
-    ...generateTableInserts("users", users.map((u) => ({ ...u, activeWorkoutId: null, defaultGymId: null }))),
+    ...generateTableInserts("users", users.map((u) => ({ ...u, weeklyGoals: json(u.weeklyGoals), activeWorkoutId: null, defaultGymId: null }))),
     ...generateTableInserts("gyms", gyms),
     ...generateTableInserts("exercises", exercises),
     ...generateTableInserts("exercise_photos", exercisePhotos),
@@ -112,8 +83,7 @@ async function createSqlBackup() {
     ...generateTableInserts("user_favorite_plans", userFavoritePlans),
     ...generateTableInserts(
       "workout_plan_versions",
-      // Json column: write it as a JSON text literal (the generic array branch would emit a Postgres array).
-      workoutPlanVersions.map((v) => ({ ...v, exercises: JSON.stringify(v.exercises) })),
+      workoutPlanVersions.map((v) => ({ ...v, exercises: json(v.exercises) })),
     ),
     ...users
       .filter((u) => u.activeWorkoutId)
