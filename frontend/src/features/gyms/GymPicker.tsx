@@ -10,9 +10,16 @@ import { showToast } from "@/utils/toast";
 // The map library is large, so it loads only when the map is opened. It is not precached: on a link that looks
 // online but is not (or after a deploy removed the old chunk) the import fails, and that shows a message instead of
 // reaching the root error boundary, which would replace the whole app.
-const GymMap = lazy(() =>
-  import("./GymMap").catch(() => ({ default: () => mapMessage("Nie udało się wczytać mapy. Wyszukiwarka działa dalej.") })),
-);
+// React.lazy keeps a failed import's fallback forever, so after a failure the next opening of the map makes a fresh one.
+let mapImportFailed = false;
+const loadGymMap = () =>
+  lazy(() =>
+    import("./GymMap").catch(() => {
+      mapImportFailed = true;
+      return { default: () => mapMessage("Nie udało się wczytać mapy. Wyszukiwarka działa dalej.") };
+    }),
+  );
+let GymMap = loadGymMap();
 
 interface GymPickerProps {
   value: GymChoice;
@@ -33,6 +40,13 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const openMap = () => {
+    if (mapImportFailed) {
+      mapImportFailed = false;
+      GymMap = loadGymMap();
+    }
+    setMapOpen(true);
+  };
   const [locating, setLocating] = useState(false);
   // Kept only while the picker is open; never stored or sent to our server.
   const [position, setPosition] = useState<Position | null>(null);
@@ -45,7 +59,7 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
   );
 
   const locate = () => {
-    if (isOnline) setMapOpen(true);
+    if (isOnline) openMap();
     if (!navigator.geolocation) return showToast("Ta przeglądarka nie podaje lokalizacji");
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
@@ -82,7 +96,7 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
           style={{ background: "var(--gg-surface)" }}
         />
         <div className="flex gap-2 mt-2">
-          <Toggle onClick={() => setMapOpen(true)}>Mapa</Toggle>
+          <Toggle onClick={openMap}>Mapa</Toggle>
           {nearby}
         </div>
         {value.gymName && (
