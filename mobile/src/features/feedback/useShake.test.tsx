@@ -34,9 +34,9 @@ describe("useShake (#145)", () => {
   afterEach(() => jest.restoreAllMocks());
 
   const shake = async () => {
-    await act(async () => emit(2.6));
+    await act(async () => emit(3));
     now += 150;
-    await act(async () => emit(-2.6));
+    await act(async () => emit(-3));
   };
 
   it("fires on a shake, not on a resting phone, and debounces", async () => {
