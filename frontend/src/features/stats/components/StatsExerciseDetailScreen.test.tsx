@@ -22,7 +22,8 @@ vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 vi.mock("@/contexts/data", () => ({
   useData: () => ({ workouts, exercises }),
   useStatsData: () => ({
-    stats: [{ exerciseId: "ex1", maxWeight: "100", maxWeightReps: 5, totalWorkouts: 2, lastWeight: "60", lastReps: 12, exercise: { name: "Wyciskanie" } }],
+    // Stale server row (before w2 synced): the tiles must come from the workouts on the device.
+    stats: [{ exerciseId: "ex1", maxWeight: "90", maxWeightReps: 3, totalWorkouts: 1, lastWeight: "90", lastReps: 3, exercise: { name: "Wyciskanie" } }],
     getExerciseProgression: () => Promise.resolve({ exerciseId: "ex1", metric: "maxSetWeight", points: [] }),
   }),
 }));
@@ -64,6 +65,41 @@ describe("StatsExerciseDetailScreen", () => {
     expect(screen.getAllByText("60 kg × 12")).toHaveLength(2); // "Ostatnio" tile + session row (the server progression mock is empty)
     expect(screen.getByText("100 kg × 5, 80 kg × 10")).toBeTruthy();
     expect(screen.queryByText("200 kg × 10")).toBeNull(); // draft
+  });
+
+  it("stat tiles come from the workouts on the device, not the stale server row", () => {
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    const tile = (label: string) => screen.getByText(label).nextElementSibling?.textContent;
+    expect(tile("Maks. ciężar")).toBe("100 kg");
+    expect(tile("Powt. przy PR")).toBe("5");
+    expect(tile("Sesje")).toBe("2");
+    expect(tile("Ostatnio")).toBe("60 kg × 12");
+  });
+
+  it("history row lists the sets of every card when the exercise is in a workout twice", () => {
+    const twice = {
+      ...workout("w4", "2026-03-10T12:00:00.000Z", "COMPLETED", []),
+      items: [
+        { exerciseId: "ex1", orderInWorkout: 1, sets: [set("50", 10, 1)] },
+        { exerciseId: "ex2", orderInWorkout: 2, sets: [set("70", 5, 1)] },
+        { exerciseId: "ex1", orderInWorkout: 3, sets: [set("55", 8, 1)] },
+      ],
+    };
+    workouts.push(twice as never);
+    try {
+      render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+      expect(screen.getByText("50 kg × 10, 55 kg × 8")).toBeTruthy();
+    } finally {
+      workouts.pop();
+    }
+  });
+
+  it("back button and the history sort are accessible", () => {
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    expect(screen.getByRole("button", { name: "Wróć" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Najnowsze" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Najstarsze" }));
+    expect(screen.getByRole("button", { name: "Najstarsze" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("shows the best estimated 1RM tile (draft ignored)", () => {

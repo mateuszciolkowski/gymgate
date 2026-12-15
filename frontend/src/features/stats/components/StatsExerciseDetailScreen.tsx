@@ -5,7 +5,7 @@ import { MUSCLE_GROUPS } from "@/constants";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 import type { Exercise, ExerciseStats } from "@/types";
 import { primaryMuscles } from "@/utils/primaryMuscles";
-import { bestE1RM, exerciseInsights, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
+import { bestE1RM, exerciseInsights, localExerciseStats, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
 import { plural } from "@/utils/plural";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
 import { StatsProgressChart } from "./StatsProgressChart";
@@ -68,12 +68,13 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const setHistoryByWorkoutId = useMemo(() => {
     const map = new Map<string, string>();
     workouts.forEach((workout) => {
-      const item = workout.items.find((entry) => entry.exerciseId === exerciseId);
-      if (!item || item.sets.length === 0) return;
-      const setSummary = [...item.sets]
-        .sort((a, b) => a.setNumber - b.setNumber)
-        .map((set) => `${formatNumber(set.weight)} kg × ${set.repetitions}`)
-        .join(", ");
+      // The exercise can be in a workout twice: list the sets of every card, in card order.
+      const sets = [...workout.items]
+        .sort((a, b) => a.orderInWorkout - b.orderInWorkout)
+        .filter((entry) => entry.exerciseId === exerciseId)
+        .flatMap((entry) => [...entry.sets].sort((a, b) => a.setNumber - b.setNumber));
+      if (sets.length === 0) return;
+      const setSummary = sets.map((set) => `${formatNumber(set.weight)} kg × ${set.repetitions}`).join(", ");
       map.set(workout.id, setSummary);
     });
     return map;
@@ -95,12 +96,14 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   }, [sessions, dateSort]);
   const hasHistory = sessions.length > 0;
 
+  // From the device's workouts like the chart and history (the server's stats row lags offline and for a new exercise).
+  const local = useMemo(() => localExerciseStats(workouts, exerciseId), [workouts, exerciseId]);
   const statCards = [
-    { label: "Maks. ciężar", value: `${formatNumber(exerciseStat?.maxWeight ?? 0)} kg`, highlight: true },
+    { label: "Maks. ciężar", value: `${formatNumber(local?.maxWeight ?? 0)} kg`, highlight: true },
     { label: "Szac. 1RM", value: `${formatNumber(e1rm)} kg` },
-    { label: "Powt. przy PR", value: String(exerciseStat?.maxWeightReps ?? 0) },
-    { label: "Sesje", value: String(exerciseStat?.totalWorkouts ?? 0) },
-    { label: "Ostatnio", value: `${formatNumber(exerciseStat?.lastWeight ?? 0)} kg × ${exerciseStat?.lastReps ?? 0}`, wide: true },
+    { label: "Powt. przy PR", value: String(local?.maxWeightReps ?? 0) },
+    { label: "Sesje", value: String(local?.totalWorkouts ?? 0) },
+    { label: "Ostatnio", value: `${formatNumber(local?.lastWeight ?? 0)} kg × ${local?.lastReps ?? 0}`, wide: true },
   ];
 
   return (
@@ -108,9 +111,11 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
         <button
+          type="button"
           onClick={onBack}
           className="hit-44 flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0 cursor-pointer border-none transition-colors"
           style={{ background: "var(--gg-surface2)", color: "var(--gg-text)" }}
+          aria-label="Wróć"
           title="Wróć"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -276,6 +281,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               <button
                 key={dir}
                 type="button"
+                aria-pressed={dateSort === dir}
                 onClick={() => setDateSort(dir)}
                 className="px-2.5 py-1 text-[11px] font-bold border-none cursor-pointer rounded-lg transition-all"
                 style={{
