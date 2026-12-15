@@ -295,6 +295,25 @@ describe("session", () => {
     expect(store.data.get("gymgate.deviceId")).toBe("dev-1");
   });
 
+  it("logout sends queued feedback first; reports it cannot send count as unsent changes (#144)", async () => {
+    let online = false;
+    const { session, dbs, calls } = setup((url) => {
+      if (url.endsWith("/login")) return json(200, auth("u1"));
+      if (!online) throw new TypeError("Network request failed");
+      return json(201, { success: true, data: null });
+    });
+    await session.login("a", "b");
+    expect(await session.sendFeedback({ type: "BUG", message: "Offline", context: { client: "app" } })).toBe("queued");
+    await expect(session.logout()).rejects.toEqual(new PendingChangesError(1));
+    expect(dbs.get("u1")!.select().from(feedbackQueue).all()).toHaveLength(1);
+
+    online = true;
+    await session.logout();
+    expect(calls.filter((c) => c.url === "/api/feedback")).toHaveLength(3); // queued, failed flush, sent flush
+    expect(session.getState().status).toBe("signedOut");
+    expect(dbs.has("u1")).toBe(false);
+  });
+
   it("logout still succeeds when revoking fails (best effort)", async () => {
     const { session } = setup((url) => {
       if (url.endsWith("/login")) return json(200, auth("u1"));

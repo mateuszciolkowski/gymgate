@@ -1,4 +1,4 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, count, eq, sql } from "drizzle-orm";
 import { HttpError, isTransient, NetworkError, ReauthRequiredError, TimeoutError } from "../api/errors";
 import { feedbackQueue } from "../db/schema";
 import type { Db } from "../db/types";
@@ -13,6 +13,9 @@ export interface FeedbackPayload {
 export function queueFeedback(db: Db, payload: FeedbackPayload, id: string, at: string): void {
   db.insert(feedbackQueue).values({ id, payload: JSON.stringify(payload), createdAt: at }).run();
 }
+
+/** Reports still waiting to be sent; logout counts them with the unsent changes (they live in the per-user database). */
+export const queuedFeedbackCount = (db: Db): number => db.select({ n: count() }).from(feedbackQueue).get()?.n ?? 0;
 
 /**
  * True when a new report never reached the server (no connection, timeout, a new login needed): it is queued.

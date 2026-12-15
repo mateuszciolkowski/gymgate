@@ -62,8 +62,10 @@ sessions that start and end.
    days). When the short one runs out, the app trades the long one for a new pair. Every long
    pass is used once; if an older one shows up again, the system takes it as stolen and ends
    that login on that phone.
-5. **Signing out.** In the app the server ends that login. In the browser signing out only
-   forgets the session and the local data on that device; the server is not asked.
+5. **Signing out.** In the app the server ends that login. Feedback reports written offline are
+   sent first; the ones that still cannot go count with the unsent changes, so the user chooses
+   to keep them on the phone or drop them. In the browser signing out only forgets the session
+   and the local data on that device; the server is not asked.
 6. **Password.** Signed in, you change it by giving the current one and a new one: every other
    device is signed out, this one stays. Forgotten, you ask for a link by e-mail (in either
    client); the link opens a page of the PWA, valid 60 minutes and only once, where you set a
@@ -275,8 +277,10 @@ tylko sesje, które się zaczynają i kończą.
    dni). Gdy krótka wygaśnie, aplikacja wymienia długą na nową parę. Każda długa przepustka
    działa raz; jeśli starsza pojawi się ponownie, system uznaje ją za skradzioną i kończy to
    logowanie na tym telefonie.
-5. **Wylogowanie.** W aplikacji serwer kończy to logowanie. W przeglądarce wylogowanie tylko
-   zapomina sesję i lokalne dane na tym urządzeniu; serwer nie jest pytany.
+5. **Wylogowanie.** W aplikacji serwer kończy to logowanie. Zgłoszenia napisane bez internetu
+   idą najpierw; te, których nadal nie da się wysłać, liczą się z niewysłanymi zmianami, więc
+   użytkownik wybiera, czy zostawić je na telefonie, czy porzucić. W przeglądarce wylogowanie
+   tylko zapomina sesję i lokalne dane na tym urządzeniu; serwer nie jest pytany.
 6. **Hasło.** Zalogowany zmieniasz je, podając obecne i nowe: każde inne urządzenie zostaje
    wylogowane, to zostaje. Zapomniane: prosisz o link mailem (w dowolnym kliencie); link otwiera
    stronę PWA, ważny 60 minut i tylko raz, na której ustawiasz nowe hasło; wtedy każda sesja
