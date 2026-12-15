@@ -174,7 +174,9 @@ and `serverTime`; snapshot pages also have `snapshotToken`.
   app writes the server's `current` over its local record.
 - `rejected`: the operation stays in the outbox as rejected and opens a row in `sync_issues`;
   the user can retry it after an edit (a new `opId`) or discard it (the local record goes back
-  to the server's version, or is deleted when the server has none).
+  to the server's version, or is deleted when the server has none). A discarded `exercise.delete`
+  restores the exercise from `current` and then pulls a snapshot, because the local delete had
+  already removed its workout items, sets and plan items.
 - No connection, a timeout, 401, 408, 429, 502, 503, 504: the batch stays untouched (same
   `opId`s) and the engine retries after 5 s, 15 s, 60 s, then every 5 minutes, without limit.
 - Another failure of a batch: the batch is halved down to one operation; a single operation
@@ -374,7 +376,9 @@ Zapytanie: nic (pełna kopia, strona 1), `snapshotToken` (następna strona kopii
   zapisuje `current` z serwera na swój lokalny rekord.
 - `rejected`: operacja zostaje w outboxie jako odrzucona i otwiera wiersz w `sync_issues`;
   użytkownik może ją ponowić po poprawce (nowy `opId`) albo porzucić (lokalny rekord wraca do
-  wersji z serwera albo jest usuwany, gdy serwer go nie ma).
+  wersji z serwera albo jest usuwany, gdy serwer go nie ma). Porzucone `exercise.delete` przywraca
+  ćwiczenie z `current`, a potem pobiera snapshot, bo lokalne usunięcie zdjęło już jego ćwiczenia
+  w treningach, serie i pozycje planów.
 - Brak połączenia, timeout, 401, 408, 429, 502, 503, 504: paczka zostaje nietknięta (te same
   `opId`) i silnik ponawia po 5 s, 15 s, 60 s, potem co 5 minut, bez limitu.
 - Inna porażka paczki: paczka jest dzielona na pół aż do jednej operacji; pojedyncza operacja
