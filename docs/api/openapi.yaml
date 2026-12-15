@@ -55,7 +55,7 @@ components:
 
     WeeklyGoals:
       type: array
-      description: "Cele tygodniowe w czasie, tygodnie rosnąco. Serwer scala po tygodniach: ostatni wpis wygrywa dla swojego tygodnia, wcześniejsze tygodnie zostają z serwera (ADR 025)"
+      description: "Cele tygodniowe w czasie, tygodnie rosnąco. Serwer scala po tygodniach: ostatni wpis wygrywa dla swojego tygodnia, pozostałe tygodnie zostają z serwera (ADR 026)"
       minItems: 1
       maxItems: 500
       items:
@@ -770,6 +770,7 @@ paths:
         "204": { description: Usunięto }
         "403": { description: Ćwiczenie należy do innego użytkownika }
         "404": { description: Nie znaleziono }
+        "409": { description: Ćwiczenia używają treningi lub plany innych osób }
 
   # ── GYMS ─────────────────────────────────────────────────────────────────
 

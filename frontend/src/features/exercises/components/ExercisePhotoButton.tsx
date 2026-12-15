@@ -60,6 +60,8 @@ export function ExercisePhotoButton({ photos, exerciseName, labeled = false }: {
                 )}
                 <img
                   src={resolvePhotoUrl(photo.photoUrl, API_BASE)}
+                  // A CORS request, so the service worker can check the status before caching it (vite.config.ts).
+                  crossOrigin="anonymous"
                   alt={STAGE_LABELS[photo.photoStage] ?? photo.photoStage}
                   className="w-full rounded-xl"
                   style={{ border: "1px solid var(--gg-border)" }}

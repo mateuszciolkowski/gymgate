@@ -1,6 +1,6 @@
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import { useAction, useDb } from "@/providers";
-import { describeIssue, discardIssue, groupIssues, retryIssue, type SyncIssue } from "@/sync";
+import { useAction, useDb, useSync } from "@/providers";
+import { describeIssue, discardIssue, discardNeedsResync, groupIssues, retryIssue, type SyncIssue } from "@/sync";
 import { fonts, useTheme } from "@/theme";
 import { HIT_SLOP } from "@/ui/touch";
 
@@ -13,6 +13,11 @@ export function SyncIssuesBanner({ issues, online, onHide }: { issues: SyncIssue
   const c = theme.colors;
   const { db } = useDb();
   const act = useAction();
+  const { engine } = useSync();
+  const discardAll = () => {
+    issues.forEach((i) => discardIssue(db, i.id));
+    if (issues.some(discardNeedsResync)) void engine?.resync();
+  };
 
   const groups = groupIssues(issues);
   const lines = [...new Set(groups.map((g) => (g.kind === "single" ? describeIssue(g.issues[0]!) : g.message)))];
@@ -31,7 +36,7 @@ export function SyncIssuesBanner({ issues, online, onHide }: { issues: SyncIssue
       groups.map((g) => `${g.kind === "single" ? describeIssue(g.issues[0]!) : "Usunięto na serwerze"}: ${g.message}`).join("\n\n"),
       [
         { text: "Zostaw", style: "cancel" },
-        { text: "Odrzuć zmiany", style: "destructive", onPress: () => issues.forEach((i) => discardIssue(db, i.id)) },
+        { text: "Odrzuć zmiany", style: "destructive", onPress: discardAll },
       ],
     );
 

@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Body, { type Slug } from "react-native-body-highlighter";
-import { loadOpacity, muscleLoad, type MuscleLoad } from "@/domain/muscleLoad";
+import { loadOpacity, muscleLoad, type BodyGender, type MuscleLoad } from "@/domain/muscleLoad";
 import type { WorkoutItem } from "@/domain/types";
 import { formatNumber } from "@/domain/numberFormat";
-import { loadBodyGender } from "@/features/settings/progressionStore";
 import { fonts, tabularNums, typeScale, useTheme } from "@/theme";
 import { Icon } from "./icons";
 
@@ -23,14 +22,15 @@ interface MuscleMapProps {
   load: MuscleLoad;
   full?: number;
   hint?: string;
+  /** Body drawing chosen in the settings (the screen reads it; ui does not depend on features). */
+  gender?: BodyGender;
 }
 
 /** Front and back of the body with the trained parts tinted by their sets (`full` sets: full tint), and the sets per muscle group (#147, PWA MuscleMap). */
-export function MuscleMap({ load, full, hint = "Serie na partię; poboczna liczy się jako pół serii." }: MuscleMapProps) {
+export function MuscleMap({ load, full, hint = "Serie na partię; poboczna liczy się jako pół serii.", gender = "male" }: MuscleMapProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   if (load.groups.length === 0) return null;
-  const gender = loadBodyGender();
   // Every part gets a colour: the drawing has its own dark grey for the parts left out (head, hands, feet).
   const data = BODY_PARTS.map((slug) => ({ slug, color: mix(c.a1, c.surface3, loadOpacity(load.parts[slug] ?? 0, full)) }));
   return (
@@ -89,7 +89,7 @@ export const MuscleMapToggle = (props: MuscleMapProps) =>
   props.load.groups.length === 0 ? null : <MusclesToggle><MuscleMap {...props} /></MusclesToggle>;
 
 /** The toggle for a workout in progress or finished, counted from its items. */
-export const WorkoutMuscleMap = ({ items }: { items: WorkoutItem[] }) => <MuscleMapToggle load={muscleLoad(items)} />;
+export const WorkoutMuscleMap = ({ items, gender }: { items: WorkoutItem[]; gender?: BodyGender }) => <MuscleMapToggle load={muscleLoad(items)} gender={gender} />;
 
 const styles = StyleSheet.create({
   toggleWrap: { marginBottom: 16 },

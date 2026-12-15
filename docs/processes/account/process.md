@@ -62,8 +62,11 @@ sessions that start and end.
    days). When the short one runs out, the app trades the long one for a new pair. Every long
    pass is used once; if an older one shows up again, the system takes it as stolen and ends
    that login on that phone.
-5. **Signing out.** In the app the server ends that login. In the browser signing out only
-   forgets the session and the local data on that device; the server is not asked.
+5. **Signing out.** In the app the server ends that login; in the browser signing out only
+   forgets the session and the local data on that device, and the server is not asked. In both
+   clients feedback reports written offline are sent first, and the ones that still cannot go
+   count with the unsent changes, so the user chooses to keep them or drop them. A cache reset in
+   the browser keeps them.
 6. **Password.** Signed in, you change it by giving the current one and a new one: every other
    device is signed out, this one stays. Forgotten, you ask for a link by e-mail (in either
    client); the link opens a page of the PWA, valid 60 minutes and only once, where you set a
@@ -183,7 +186,7 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
   "Imię musi mieć minimum 2 znaki", "Nazwisko musi mieć minimum 2 znaki"; an empty `lastName` clears it) and `phone` (`null` or
   an empty text clears it) and `defaultGymId` (a gym the user can see, else
   `404 Nie znaleziono siłowni`; `null` clears it) and `weeklyGoals` (`[{ week, goal }]`, weeks
-  ascending, goal 1-7) returns the user without the password hash. The
+  ascending, goal 1-7, merged into the stored goals by week, ADR 026) returns the user without the password hash. The
   app calls it online only and stores the answer in its local profile.
 - `GET /api/auth/export` returns one JSON document: `exportedAt`, the profile, own exercises,
   workouts with items and sets, own plans, favourites, stats and pending notes. No password
@@ -275,8 +278,11 @@ tylko sesje, które się zaczynają i kończą.
    dni). Gdy krótka wygaśnie, aplikacja wymienia długą na nową parę. Każda długa przepustka
    działa raz; jeśli starsza pojawi się ponownie, system uznaje ją za skradzioną i kończy to
    logowanie na tym telefonie.
-5. **Wylogowanie.** W aplikacji serwer kończy to logowanie. W przeglądarce wylogowanie tylko
-   zapomina sesję i lokalne dane na tym urządzeniu; serwer nie jest pytany.
+5. **Wylogowanie.** W aplikacji serwer kończy to logowanie; w przeglądarce wylogowanie tylko
+   zapomina sesję i lokalne dane na tym urządzeniu, a serwer nie jest pytany. W obu klientach
+   zgłoszenia napisane bez internetu idą najpierw, a te, których nadal nie da się wysłać, liczą
+   się z niewysłanymi zmianami, więc użytkownik wybiera, czy je zostawić, czy porzucić. Reset
+   pamięci podręcznej w przeglądarce je zachowuje.
 6. **Hasło.** Zalogowany zmieniasz je, podając obecne i nowe: każde inne urządzenie zostaje
    wylogowane, to zostaje. Zapomniane: prosisz o link mailem (w dowolnym kliencie); link otwiera
    stronę PWA, ważny 60 minut i tylko raz, na której ustawiasz nowe hasło; wtedy każda sesja
@@ -394,7 +400,7 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
   „Imię musi mieć minimum 2 znaki”, „Nazwisko musi mieć minimum 2 znaki”; puste `lastName` je czyści) i `phone` (`null`
   albo pusty tekst go czyści) i `defaultGymId` (siłownia widoczna dla użytkownika, inaczej
   `404 Nie znaleziono siłowni`; `null` ją czyści) i `weeklyGoals` (`[{ week, goal }]`, tygodnie
-  rosnąco, cel 1–7) zwraca użytkownika bez skrótu hasła.
+  rosnąco, cel 1–7, scalane z zapisanymi celami po tygodniach, ADR 026) zwraca użytkownika bez skrótu hasła.
   Aplikacja woła go tylko online i zapisuje odpowiedź w swoim lokalnym profilu.
 - `GET /api/auth/export` zwraca jeden dokument JSON: `exportedAt`, profil, własne ćwiczenia,
   treningi z pozycjami i seriami, własne plany, ulubione, statystyki i oczekujące notatki. Bez

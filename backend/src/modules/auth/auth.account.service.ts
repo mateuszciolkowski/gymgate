@@ -8,7 +8,8 @@ import * as userRepo from "../user/user.repository.js";
 import * as tokenRepo from "./authToken.repository.js";
 import { signAccessToken } from "./auth.service.js";
 import { ACCESS_TTL_SECONDS } from "./auth.mobile.service.js";
-import { mergeWeeklyGoals } from "../user/weeklyGoals.js";
+import { saveWeeklyGoals } from "../user/weeklyGoals.js";
+import { runInUserTx } from "../../config/txContext.js";
 import type { ChangePasswordDto, UpdateProfileDto } from "./auth.schema.js";
 
 /**
@@ -149,18 +150,18 @@ export const confirmEmailChange = async (token: string) => {
   return { email: row.newEmail };
 };
 
-export const updateProfile = async (userId: string, data: UpdateProfileDto) =>
-  withoutPassword(
+export const updateProfile = async (userId: string, data: UpdateProfileDto) => {
+  // Same merge as the sync push, under the same user-row lock (ADR 026).
+  if (data.weeklyGoals !== undefined) await runInUserTx(userId, () => saveWeeklyGoals(userId, data.weeklyGoals!));
+  return withoutPassword(
     await userRepo.updateUser(userId, {
       ...(data.firstName !== undefined && { firstName: data.firstName }),
       ...(data.lastName !== undefined && { lastName: data.lastName }),
       ...(data.phone !== undefined && { phone: data.phone || null }),
-      ...(data.weeklyGoals !== undefined && {
-        weeklyGoals: mergeWeeklyGoals((await userRepo.findUserById(userId))?.weeklyGoals, data.weeklyGoals),
-      }),
       ...(data.defaultGymId !== undefined && (await defaultGymRelation(userId, data.defaultGymId))),
     }),
   );
+};
 
 /** Fresh PWA token for a still-valid session (sliding expiry). */
 export const renewSession = async (userId: string) => {

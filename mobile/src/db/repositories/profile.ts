@@ -29,7 +29,7 @@ export function setActiveWorkoutPointer(tx: Db, userId: string, workoutId: strin
   tx.update(profile).set({ activeWorkoutId: workoutId }).where(eq(profile.id, userId)).run();
 }
 
-/** Weekly goals over time (ADR 022); the whole list is sent, the last write wins. */
+/** Weekly goals over time (ADR 022); the whole list is sent and the server merges it by week (ADR 026). */
 export function setWeeklyGoals(ctx: Ctx, weeklyGoals: GoalPeriod[]): void {
   act(ctx, (tx, at) => {
     tx.update(profile).set({ weeklyGoals }).where(eq(profile.id, ctx.userId)).run();

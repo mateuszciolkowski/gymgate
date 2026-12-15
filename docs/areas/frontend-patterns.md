@@ -35,6 +35,7 @@ Workout plans:
 - **Plan CRUD is online-only:** `createPlan`, `updatePlan`, `deletePlan`, `duplicatePlan` throw immediately offline. `skipPlanExercise` and the plan suggestion work fully offline.
 - **Known lint debt:** the React Compiler rules (`react-hooks/set-state-in-effect`, `refs`, `purity`, `immutability`, `preserve-manual-memoization`) are set to `warn` in `eslint.config.js` because existing code (setState in effects, refs mirrored during render) trips them. CI fails on lint errors only.
 - Add new global state only inside `contexts/data`; keep feature UI in `features/`, shared UI in `components/`.
+- **Exception: gyms.** `utils/gyms.ts` keeps its own small store (IndexedDB `gyms` + an `EventTarget` read by `useGyms()`), outside `DataContext`. Gyms are a read-mostly public catalogue (~1.6k rows) used only by the gym pickers, which also render outside `DataContext` consumers; putting it in the context would re-render every data consumer on a catalogue refresh. `useDataStore` refreshes it (`refreshGymsIfStale`: on start, then at most once per 12 h; ADR 018). Do not copy this for user data: workouts, exercises, plans and stats stay in `DataContext`.
 - User-facing strings are Polish (UI text, `alert()`, user-facing errors); comments and identifiers are English. Do not translate.
 - The native app has the same logic in `mobile/src/domain/`: see `docs/areas/two-clients.md`.
 
@@ -118,6 +119,7 @@ Plany treningowe:
 - **CRUD planów działa tylko online:** `createPlan`, `updatePlan`, `deletePlan`, `duplicatePlan` offline od razu rzucają błąd. `skipPlanExercise` i podpowiedź z planu działają w pełni offline.
 - **Znany dług lintowania:** reguły React Compiler (`react-hooks/set-state-in-effect`, `refs`, `purity`, `immutability`, `preserve-manual-memoization`) są ustawione na `warn` w `eslint.config.js`, bo istniejący kod (setState w efektach, refy odzwierciedlane podczas renderowania) je narusza. CI kończy się niepowodzeniem tylko przy błędach lintowania.
 - Nowy stan globalny dodawaj wyłącznie w `contexts/data`; UI poszczególnych funkcji trzymaj w `features/`, a współdzielone UI w `components/`.
+- **Wyjątek: siłownie.** `utils/gyms.ts` ma własny mały store (IndexedDB `gyms` + `EventTarget` czytany przez `useGyms()`), poza `DataContext`. Siłownie to w większości tylko czytany publiczny katalog (~1,6 tys. wierszy) używany wyłącznie przez wybieraki siłowni, które renderują się też poza konsumentami `DataContext`; trzymanie go w kontekście przerysowywałoby każdego konsumenta danych przy odświeżeniu katalogu. `useDataStore` go odświeża (`refreshGymsIfStale`: przy starcie, potem najwyżej raz na 12 h; ADR 018). Nie kopiuj tego dla danych użytkownika: treningi, ćwiczenia, plany i statystyki zostają w `DataContext`.
 - Teksty widoczne dla użytkownika są po polsku (teksty UI, `alert()`, błędy pokazywane użytkownikowi); komentarze i identyfikatory są po angielsku. Nie tłumacz ich.
 - Aplikacja natywna ma tę samą logikę w `mobile/src/domain/`: zobacz `docs/areas/two-clients.md`.
 

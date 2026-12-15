@@ -14,7 +14,7 @@ interface ConfirmModalProps {
 export function ConfirmModal({ title, message, confirmLabel, onConfirm, onClose }: ConfirmModalProps) {
   return (
     <Modal isOpen={message !== null} onClose={onClose} title={title} maxWidth="sm">
-      <p className="m-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>
+      <p className="m-0 text-[14px] whitespace-pre-line" style={{ color: "var(--gg-text-sub)" }}>
         {message}
       </p>
       <div className="flex flex-col gap-2.5 mt-5">

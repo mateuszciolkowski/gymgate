@@ -32,11 +32,17 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "GymGate pokaże siłownie w pobliżu. Położenie zostaje na telefonie i nie jest zapisywane.",
+          "locationWhenInUsePermission": "GymGate pokaże siłownie w pobliżu. Położenia nie wysyłamy na nasz serwer i nie zapisujemy.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "motionUsagePermission": false,
           "locationFullAccuracyPermission": false
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": false
         }
       ]
     ],

@@ -7,6 +7,7 @@ import { createPlan, getPlan, getProfile, updatePlan } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { groupLabel } from "@/domain/exerciseFilter";
 import { PLAN_FULL, planMuscleLoad } from "@/domain/muscleLoad";
+import { loadBodyGender } from "@/features/settings/progressionStore";
 import { MAX_PLAN_EXERCISES, draftFromPlan, planDraftError } from "@/domain/planDraft";
 import { ValidationError } from "@/domain/validation";
 import { useExercises } from "@/features/workouts/queries";
@@ -252,7 +253,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
         ) : null}
 
         <View style={styles.muscles}>
-          <MuscleMapToggle load={planMuscleLoad(draft.items, exercises)} full={PLAN_FULL} hint="Ćwiczenia na partię; poboczna liczy się jako pół." />
+          <MuscleMapToggle load={planMuscleLoad(draft.items, exercises)} full={PLAN_FULL} hint="Ćwiczenia na partię; poboczna liczy się jako pół." gender={loadBodyGender()} />
         </View>
 
         <Button

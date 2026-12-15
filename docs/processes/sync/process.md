@@ -131,8 +131,8 @@ Examples of the representative operation: `workout.create` with `startedAt` olde
 is `rejected` with `stale_start` (`Czas startu treningu jest starszy niż 30 dni`); a
 `workout.create` for an id that already exists for the same user is `applied` (idempotent
 create) even under a new `opId`. `gym.create|update|delete` follow the exercise rules, and
-`profile.setDefaultGym` sets the default gym and `profile.setWeeklyGoals` the weekly goals
-(ADR 022); the last write wins.
+`profile.setDefaultGym` sets the default gym (the last write wins) and `profile.setWeeklyGoals`
+the weekly goals, merged into the stored ones by week under the user-row lock (ADR 026).
 
 ### Change log (triggers)
 
@@ -174,7 +174,9 @@ and `serverTime`; snapshot pages also have `snapshotToken`.
   app writes the server's `current` over its local record.
 - `rejected`: the operation stays in the outbox as rejected and opens a row in `sync_issues`;
   the user can retry it after an edit (a new `opId`) or discard it (the local record goes back
-  to the server's version, or is deleted when the server has none).
+  to the server's version, or is deleted when the server has none). A discarded `exercise.delete`
+  restores the exercise from `current` and then pulls a snapshot, because the local delete had
+  already removed its workout items, sets and plan items.
 - No connection, a timeout, 401, 408, 429, 502, 503, 504: the batch stays untouched (same
   `opId`s) and the engine retries after 5 s, 15 s, 60 s, then every 5 minutes, without limit.
 - Another failure of a batch: the batch is halved down to one operation; a single operation
@@ -331,8 +333,8 @@ Przykłady dla operacji reprezentatywnej: `workout.create` ze `startedAt` starsz
 `rejected` z `stale_start` (`Czas startu treningu jest starszy niż 30 dni`); `workout.create` dla
 id, które już istnieje u tego samego użytkownika, jest `applied` (idempotentne tworzenie) nawet
 pod nowym `opId`. `gym.create|update|delete` działają według zasad ćwiczeń, a
-`profile.setDefaultGym` ustawia siłownię domyślną, a `profile.setWeeklyGoals` cele tygodniowe
-(ADR 022); wygrywa ostatni zapis.
+`profile.setDefaultGym` ustawia siłownię domyślną (wygrywa ostatni zapis), a `profile.setWeeklyGoals`
+cele tygodniowe, scalane z zapisanymi po tygodniach pod blokadą wiersza użytkownika (ADR 026).
 
 ### Dziennik zmian (wyzwalacze)
 
@@ -374,7 +376,9 @@ Zapytanie: nic (pełna kopia, strona 1), `snapshotToken` (następna strona kopii
   zapisuje `current` z serwera na swój lokalny rekord.
 - `rejected`: operacja zostaje w outboxie jako odrzucona i otwiera wiersz w `sync_issues`;
   użytkownik może ją ponowić po poprawce (nowy `opId`) albo porzucić (lokalny rekord wraca do
-  wersji z serwera albo jest usuwany, gdy serwer go nie ma).
+  wersji z serwera albo jest usuwany, gdy serwer go nie ma). Porzucone `exercise.delete` przywraca
+  ćwiczenie z `current`, a potem pobiera snapshot, bo lokalne usunięcie zdjęło już jego ćwiczenia
+  w treningach, serie i pozycje planów.
 - Brak połączenia, timeout, 401, 408, 429, 502, 503, 504: paczka zostaje nietknięta (te same
   `opId`) i silnik ponawia po 5 s, 15 s, 60 s, potem co 5 minut, bez limitu.
 - Inna porażka paczki: paczka jest dzielona na pół aż do jednej operacji; pojedyncza operacja

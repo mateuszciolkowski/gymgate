@@ -110,6 +110,8 @@ export function ExerciseList({
           />
           {searchQuery && (
             <button
+              type="button"
+              aria-label="Wyczyść wyszukiwanie"
               onClick={() => setSearchQuery("")}
               className="border-none bg-transparent cursor-pointer text-[12px]"
               style={{ color: "var(--gg-text-muted)" }}
@@ -222,8 +224,14 @@ function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemProps) {
       role="button"
       tabIndex={0}
       aria-label={exercise.name}
-      onClick={() => onSelect?.(exercise.id)}
-      onKeyDown={(e) => { if (e.key === "Enter") onSelect?.(exercise.id); }}
+      // The photo modal is a portal: its clicks and keys bubble here through React without being inside the card.
+      onClick={(e) => { if (e.currentTarget.contains(e.target as Node)) onSelect?.(exercise.id); }}
+      onKeyDown={(e) => {
+        // Keys from the nested photo button or the modal are theirs, not the card's.
+        if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+        e.preventDefault();
+        onSelect?.(exercise.id);
+      }}
       className="rounded-2xl transition-all duration-150 p-4"
       style={{
         background: "var(--gg-surface)",

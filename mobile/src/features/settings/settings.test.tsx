@@ -9,7 +9,7 @@ import { seedExercise, setupWorld } from "@/db/testing";
 import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
 import { shareWorkoutsCsv, DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
 import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "./AccountModals";
-import { setProgressionStore } from "./progressionStore";
+import { loadBodyGender, setProgressionStore } from "./progressionStore";
 import { subscribeToast } from "@/ui/toast";
 import { ACCOUNT_OFFLINE, SettingsScreen } from "./SettingsScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
@@ -122,7 +122,7 @@ describe("SettingsScreen", () => {
       expect(screen.getByText("Mapa partii mięśni: kobieta")).toBeOnTheScreen();
       expect(data.get("gymgate-body-gender")).toBe("female");
 
-      await renderThemed(<MuscleMapToggle load={{ groups: [{ value: "CHEST", label: "Klatka piersiowa", sets: 3 }], parts: { chest: 3 } }} />);
+      await renderThemed(<MuscleMapToggle load={{ groups: [{ value: "CHEST", label: "Klatka piersiowa", sets: 3 }], parts: { chest: 3 } }} gender={loadBodyGender()} />);
       expect(screen.queryByTestId("muscle-map")).toBeNull();
       await fireEvent.press(screen.getByTestId("muscle-map-toggle"));
       expect(screen.getByTestId("muscle-map")).toBeOnTheScreen();

@@ -7,7 +7,7 @@ const ex = (id: string, name: string, muscleGroups: string[], creator?: { id: st
 const used = (exerciseId: string, lastWorkoutDate: string) => ({ exerciseId, lastWorkoutDate, lastWeight: "50", lastReps: 8, maxWeight: "60", maxWeightReps: 5 });
 vi.mock("@/contexts/data", () => ({
   useData: () => ({
-    exercises: [ex("bench", "Wyciskanie", ["CHEST"]), ex("curl", "Uginanie", ["BICEPS"], { id: "me" }), ex("fly", "Rozpiętki", ["CHEST"])],
+    exercises: [ex("bench", "Wyciskanie", ["CHEST"]), ex("curl", "Uginanie", ["BICEPS"], { id: "me" }), { ...ex("fly", "Rozpiętki", ["CHEST"]), photos: [{ id: "p1", photoStage: "START", photoUrl: "fly.jpg" }] }],
     stats: [used("curl", "2026-12-01T10:00:00.000Z"), used("bench", "2026-12-05T10:00:00.000Z")],
     isLoading: false,
   }),
@@ -65,5 +65,28 @@ describe("ExerciseList filters", () => {
     expect(screen.queryByTitle("Usuń")).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: "Wyciskanie" })[0]);
     expect(onSelect).toHaveBeenCalledWith("bench");
+  });
+
+  it("keyboard: Enter and Space open the card, but not keys from its photo button or photo modal", () => {
+    const onSelect = vi.fn();
+    render(<ExerciseList mode="manage" onSelectExercise={onSelect} />);
+    const card = screen.getAllByRole("button", { name: "Rozpiętki" })[0];
+    const photo = screen.getByTitle("Pokaż zdjęcie");
+    fireEvent.keyDown(photo, { key: "Enter" });
+    fireEvent.click(photo);
+    const modal = screen.getByRole("dialog");
+    fireEvent.keyDown(modal, { key: "Enter" });
+    fireEvent.click(modal);
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.keyDown(card, { key: " " });
+    fireEvent.keyDown(card, { key: "Enter" });
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  it("the search clear button is named", () => {
+    render(<ExerciseList mode="manage" />);
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "x" } });
+    fireEvent.click(screen.getByRole("button", { name: "Wyczyść wyszukiwanie" }));
+    expect((screen.getByPlaceholderText("Szukaj ćwiczenia...") as HTMLInputElement).value).toBe("");
   });
 });

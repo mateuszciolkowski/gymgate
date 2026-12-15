@@ -560,7 +560,8 @@ export async function seedExercises() {
   }
 
   const result = await prisma.exercise.createMany({
-    data: toCreate.map((e) => ({ ...e, muscleGroups: [...e.muscleGroups] })),
+    // Same default as exercise.service: the first group is primary when the seed names none (ADR 017).
+    data: toCreate.map((e) => ({ ...e, muscleGroups: [...e.muscleGroups], primaryMuscleGroups: e.muscleGroups.slice(0, 1) })),
   });
   console.log(
     `✓ Created ${result.count} exercises (skipped ${exercises.length - toCreate.length} existing)`,

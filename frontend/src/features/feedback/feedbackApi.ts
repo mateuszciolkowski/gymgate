@@ -93,6 +93,16 @@ export function flushQueuedFeedback(): Promise<number> {
   return flushing;
 }
 
+/** Reports still waiting to be sent. */
+export const queuedFeedbackCount = async (): Promise<number> => (await readQueue()).length;
+
+/** Runs a wipe of the local store and puts the queued reports back afterwards (a cache reset keeps them). */
+export async function keepingQueuedFeedback(wipe: () => Promise<void>): Promise<void> {
+  const queue = await readQueue();
+  await wipe();
+  if (queue.length > 0) await localStore.setMetadata(FEEDBACK_QUEUE_KEY, queue);
+}
+
 /** Re-reads the queue so a report added during a send is kept. */
 async function updateQueue(change: (q: QueuedFeedback[]) => QueuedFeedback[]): Promise<void> {
   await localStore.setMetadata(FEEDBACK_QUEUE_KEY, change(await readQueue()));

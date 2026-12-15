@@ -155,7 +155,11 @@ export function useExerciseActions(store: DataStore) {
             },
           );
 
-          if (!response.ok) throw new Error("Błąd usuwania ćwiczenia");
+          if (!response.ok) {
+            // e.g. 409 when other users' workouts or plans use it: the server's Polish text reaches the toast.
+            const err = await response.json().catch(() => ({}));
+            throw new Error(serverErrorText(err, "Błąd usuwania ćwiczenia"));
+          }
         } catch (error) {
           if (!isOfflineError(error)) throw error;
           await queueSyncOperation({

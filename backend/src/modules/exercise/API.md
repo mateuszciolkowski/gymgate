@@ -128,6 +128,7 @@
 | Code | Situation |
 |------|-----------|
 | 403  | exercise belongs to another user |
+| 409  | another user's workouts or plans use the exercise (deleting it would cascade into their data) |
 | 404  | exercise not found |
 
 ---

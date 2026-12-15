@@ -78,7 +78,9 @@ export const resolveGymLink = async (
     const gym = await findVisibleGym(input.gymId, userId);
     if (gym) return { gymId: gym.id, gymName: gym.name };
   }
-  if (input.gymId !== undefined) return { gymId: null, gymName: input.gymName ?? null };
+  // An unseen gym sent without a name keeps the stored name (ADR 018); an explicit null clears both.
+  if (input.gymId) return input.gymName === undefined ? { gymId: null } : { gymId: null, gymName: input.gymName };
+  if (input.gymId === null) return { gymId: null, gymName: input.gymName ?? null };
   if (input.gymName === undefined) return {};
   const changed = (input.gymName || null) !== (current.gymName || null);
   return { gymName: input.gymName, ...(changed && current.gymId && { gymId: null }) };

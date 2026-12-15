@@ -4,7 +4,7 @@ import { HttpError, ReauthRequiredError } from "../api/errors";
 import { getProfile, saveProfile } from "../db/repositories/profile";
 import type { Db } from "../db/types";
 import { pendingCount } from "../sync/outbox";
-import { flushFeedback as flushQueuedFeedback, isFeedbackRateLimited, queueFeedback, shouldQueueFeedback, type FeedbackPayload } from "./feedbackQueue";
+import { flushFeedback as flushQueuedFeedback, isFeedbackRateLimited, queueFeedback, queuedFeedbackCount, shouldQueueFeedback, type FeedbackPayload } from "./feedbackQueue";
 
 /** Platform storage (Keychain/Keystore in the app, a Map in tests). `secureStore` matches. */
 export interface KeyValueStore {
@@ -77,7 +77,18 @@ export function createSession(opts: SessionOptions) {
     listeners.forEach((l) => l());
   };
   const client = createApiClient({ baseUrl: opts.baseUrl, fetchImpl: opts.fetchImpl, tokenProvider: { getToken: () => accessToken } });
-  const pendingOf = (id: string) => pendingCount(db && userId === id ? db : opts.openDb(id));
+  /** Unsent outbox changes plus queued feedback reports: both are lost when the account's database is deleted. */
+  const unsent = (d: Db) => pendingCount(d) + queuedFeedbackCount(d);
+  const pendingOf = (id: string) => unsent(db && userId === id ? db : opts.openDb(id));
+
+  function flushFeedback(): Promise<number> {
+    if (!db) return Promise.resolve(0);
+    // Single-flight: two overlapping runs would send the same report twice.
+    flushing ??= flushQueuedFeedback(db, (body) => request("/api/feedback", { method: "POST", body })).finally(() => {
+      flushing = null;
+    });
+    return flushing;
+  }
 
   async function deviceId(): Promise<string> {
     const existing = await store.get(KEYS.deviceId);
@@ -246,12 +257,15 @@ export function createSession(opts: SessionOptions) {
     },
 
     /**
-     * Signs out. With unsent changes the caller must choose: "keep" (database stays for the next login of this account)
+     * Signs out. Queued feedback reports are sent first when possible. With unsent changes (outbox ops and reports left
+     * in the queue) the caller must choose: "keep" (database stays for the next login of this account)
      * or "discard" (deviation from the PWA, which drops them silently); otherwise PendingChangesError is thrown.
      */
     async logout(o: { pendingChanges?: "keep" | "discard" } = {}): Promise<void> {
       const leaving = userId ?? (await store.get(KEYS.userId));
-      const pending = db ? pendingCount(db) : 0;
+      // Queued feedback reports go now when the server answers; the ones left count as unsent changes below.
+      if (db) await flushFeedback().catch(() => 0);
+      const pending = db ? unsent(db) : 0;
       if (pending > 0 && !o.pendingChanges) throw new PendingChangesError(pending);
       leaveSession(); // from here on a token refresh still in flight is dropped instead of stored again
       const refreshToken = await store.get(KEYS.refresh);
@@ -315,14 +329,7 @@ export function createSession(opts: SessionOptions) {
       }
     },
     /** Sends the reports queued offline; called after a successful sync. */
-    flushFeedback(): Promise<number> {
-      if (!db) return Promise.resolve(0);
-      // Single-flight: two overlapping runs would send the same report twice.
-      flushing ??= flushQueuedFeedback(db, (body) => request("/api/feedback", { method: "POST", body })).finally(() => {
-        flushing = null;
-      });
-      return flushing;
-    },
+    flushFeedback,
     reloadUser,
   };
 }

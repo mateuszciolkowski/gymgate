@@ -22,6 +22,7 @@ import { computeWorkoutElapsed } from "@/domain/workoutTimer";
 import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/domain/workoutSummary";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
+import { loadBodyGender } from "@/features/settings/progressionStore";
 import { ConfirmModal, guardWrite, LoadingBlock, showToast, successHaptic, tapHaptic, useBarClearance, WorkoutMuscleMap } from "@/ui";
 import { useWorkoutScreen } from "./queries";
 import { NUM_PAD_HEIGHT, useNumPad } from "./NumPad";
@@ -237,7 +238,7 @@ export function WorkoutScreen({ id }: { id: string }) {
       )}
 
       {/* Not while training: the owner wants the screen free of it (D-58). */}
-      {isCompleted ? <WorkoutMuscleMap items={items} /> : null}
+      {isCompleted ? <WorkoutMuscleMap items={items} gender={loadBodyGender()} /> : null}
 
       <WorkoutExerciseList
         items={items}

@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { fmtDuration, setsWord } from "@/domain/formatters";
 import { summaryCheer, type WorkoutSummary } from "@/domain/workoutSummary";
+import { loadBodyGender } from "@/features/settings/progressionStore";
 import { fonts, pwaBarlow, typeScale, useTheme } from "@/theme";
 import { Button, Modal, MuscleMapToggle } from "@/ui";
 import { formatNumber } from "@/domain/numberFormat";
@@ -43,7 +44,7 @@ export function WorkoutSummaryModal({ summary, onClose }: Props) {
           ))}
         </View>
 
-        <MuscleMapToggle load={summary.muscles} />
+        <MuscleMapToggle load={summary.muscles} gender={loadBodyGender()} />
 
         <Text style={heading}>Ćwiczenia ({totals.exercises})</Text>
         <View style={styles.list}>

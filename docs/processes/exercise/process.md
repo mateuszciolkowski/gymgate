@@ -59,8 +59,9 @@ exercises, which only their author sees.
 5. **Deleting.** At the bottom of the edit form, "Usuń ćwiczenie" deletes it after a confirmation
    (the catalogue cards have no edit or delete buttons). It disappears
    with everything that uses it: its entries in workouts (with their sets), in plans, its
-   statistics and its pending note. The app's confirmation says how many workouts and plans
-   it takes with it.
+   statistics and its pending note. The confirmation in both clients says how many workouts and
+   plans on the device it takes with it. When the server refuses, the PWA shows the server's text
+   and returns to the tab the exercise was opened from only after a successful delete.
 6. **Photos.** Some exercises have photos of the movement (start, middle, end). A photo button
    on the exercise shows them in that order; on a workout's exercise card it is a labelled
    "Pokaż zdjęcie" button under the muscle groups. Users do not add photos in either client.
@@ -129,6 +130,7 @@ carries the id and the name only, never the e-mail or the password hash.
 | 404 | `Nie znaleziono ćwiczenia` | the id does not exist (also for `PATCH` and `DELETE`), or `GET` of another user's private exercise |
 | 403 | `Możesz edytować tylko własne ćwiczenia` | `PATCH` of a global or another user's exercise |
 | 403 | `Możesz usuwać tylko własne ćwiczenia` | `DELETE` of a global or another user's exercise |
+| 409 | `Tego ćwiczenia używają treningi lub plany innych osób, więc nie można go usunąć` | `DELETE` (administrator included) of an exercise that another user's workout or plan uses |
 
 Unknown body fields are dropped. `PATCH` changes only the fields it is given.
 
@@ -141,7 +143,7 @@ and the same `opId` sent again gets the stored answer (`applied` comes back as `
 |---|---|
 | `exercise.create` | `applied`; the same `id` already existing and owned by the user is `applied` again (idempotent); someone else's `id` → `rejected` `forbidden`; `isGlobal` from a non-administrator → `rejected` `forbidden` with `Brak uprawnień do tworzenia globalnych ćwiczeń`; bad fields → `rejected` `validation` |
 | `exercise.update` | missing → `rejected` `not_found` (`Nie znaleziono ćwiczenia`); global or someone else's → `rejected` `forbidden` (`Możesz edytować tylko własne ćwiczenia`) with the current state; `at` older than the record's last change → `superseded` with the current state; otherwise `applied` |
-| `exercise.delete` | missing → `applied` (already gone); global or someone else's → `rejected` `forbidden` (`Możesz usuwać tylko własne ćwiczenia`); otherwise `applied`, with the same cascade as `DELETE` |
+| `exercise.delete` | missing → `applied` (already gone); global or someone else's → `rejected` `forbidden` (`Możesz usuwać tylko własne ćwiczenia`); used by another user's workout or plan → `rejected` `conflict`; otherwise `applied`, with the same cascade as `DELETE` |
 
 The app checks the same rules on the phone before it writes (`mobile/src/domain/validation.ts`,
 `mobile/src/db/repositories/exercises.ts`), with Polish messages of its own; the server's check
@@ -225,8 +227,9 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
 5. **Usunięcie.** Na dole formularza edycji „Usuń ćwiczenie” usuwa je po potwierdzeniu
    (karty w katalogu nie mają przycisków edycji ani usuwania). Znika razem ze
    wszystkim, co go używa: z pozycjami w treningach (z ich seriami), w planach, ze
-   statystykami i z notatką oczekującą. Potwierdzenie w aplikacji mówi, ile treningów i
-   planów zabiera ze sobą.
+   statystykami i z notatką oczekującą. Potwierdzenie w obu klientach mówi, ile treningów i
+   planów na urządzeniu zabiera ze sobą. Gdy serwer odmawia, PWA pokazuje tekst serwera i
+   wraca do zakładki, z której otwarto ćwiczenie, dopiero po udanym usunięciu.
 6. **Zdjęcia.** Część ćwiczeń ma zdjęcia ruchu (start, środek, koniec). Przycisk zdjęcia przy
    ćwiczeniu pokazuje je w tej kolejności; na karcie ćwiczenia w treningu to przycisk
    „Pokaż zdjęcie” z napisem, pod partiami mięśni. Użytkownicy nie dodają zdjęć w żadnym kliencie.
@@ -295,6 +298,7 @@ id i imię z nazwiskiem, nigdy e-maila ani skrótu hasła.
 | 404 | `Nie znaleziono ćwiczenia` | id nie istnieje (także dla `PATCH` i `DELETE`) albo `GET` prywatnego ćwiczenia innego użytkownika |
 | 403 | `Możesz edytować tylko własne ćwiczenia` | `PATCH` globalnego albo cudzego ćwiczenia |
 | 403 | `Możesz usuwać tylko własne ćwiczenia` | `DELETE` globalnego albo cudzego ćwiczenia |
+| 409 | `Tego ćwiczenia używają treningi lub plany innych osób, więc nie można go usunąć` | `DELETE` (także administratora) ćwiczenia, którego używa trening albo plan innego użytkownika |
 
 Nieznane pola ciała są odrzucane. `PATCH` zmienia tylko podane pola.
 
@@ -307,7 +311,7 @@ ten sam `opId` wysłany ponownie dostaje zapisaną odpowiedź (`applied` wraca j
 |---|---|
 | `exercise.create` | `applied`; to samo `id`, które już istnieje i należy do użytkownika, to znowu `applied` (idempotentne); cudze `id` → `rejected` `forbidden`; `isGlobal` od nie-administratora → `rejected` `forbidden` z `Brak uprawnień do tworzenia globalnych ćwiczeń`; złe pola → `rejected` `validation` |
 | `exercise.update` | brak → `rejected` `not_found` (`Nie znaleziono ćwiczenia`); globalne albo cudze → `rejected` `forbidden` (`Możesz edytować tylko własne ćwiczenia`) z aktualnym stanem; `at` starsze niż ostatnia zmiana rekordu → `superseded` z aktualnym stanem; inaczej `applied` |
-| `exercise.delete` | brak → `applied` (już nie ma); globalne albo cudze → `rejected` `forbidden` (`Możesz usuwać tylko własne ćwiczenia`); inaczej `applied`, z tą samą kaskadą co `DELETE` |
+| `exercise.delete` | brak → `applied` (już nie ma); globalne albo cudze → `rejected` `forbidden` (`Możesz usuwać tylko własne ćwiczenia`); używane przez trening albo plan innego użytkownika → `rejected` `conflict`; inaczej `applied`, z tą samą kaskadą co `DELETE` |
 
 Aplikacja sprawdza te same reguły na telefonie przed zapisem (`mobile/src/domain/validation.ts`,
 `mobile/src/db/repositories/exercises.ts`), z własnymi polskimi komunikatami; liczy się

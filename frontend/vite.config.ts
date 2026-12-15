@@ -47,7 +47,8 @@ export default defineConfig({
         navigateFallback: '/index.html',
         // Static legal pages are real files, not SPA routes (any URL form, query string included).
         navigateFallbackDenylist: [/^\/api\//, LEGAL_PATH_PATTERN],
-        // Exercise photos (API host or CDN, so often opaque): served from the cache first so they show offline.
+        // Exercise photos: served from the cache first so they show offline. The backend answers CORS for /uploads
+        // and the <img> asks with crossOrigin, so only readable successes (200) are stored, never opaque errors.
         // The app also fills this cache ahead of time (src/utils/photoPrefetch.ts, #143).
         runtimeCaching: [
           {
@@ -56,8 +57,8 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'exercise-photos',
-              cacheableResponse: { statuses: [0, 200] },
-              expiration: { maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 90 },
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 90, purgeOnQuotaError: true },
             },
           },
         ],

@@ -17,6 +17,18 @@
       "expected": "Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu\r\n2026-12-09;Trening;;;;;;\r\n2026-12-10;Push;Wyciskanie;1;60;8;;\"Dobry dzień; mocno\"\r\n2026-12-10;Push;Wyciskanie;2;62,5;6;;\"Dobry dzień; mocno\"\r\n2026-12-10;Push;Pompki;;;;\"Łokcie \"\"blisko\"\"\";\"Dobry dzień; mocno\"\r\n"
     },
     {
+      "name": "formula-like text is neutralised with a leading quote and quoted; plain negative numbers stay numbers",
+      "timeZone": "Europe/Warsaw",
+      "workouts": [
+        { "workoutDate": "2026-12-10T10:00:00.000Z", "status": "COMPLETED", "workoutName": "=HYPERLINK(\"http://x\",\"a\")", "workoutNotes": "+1",
+          "items": [
+            { "notes": "-5 kg", "exercise": { "name": "@x" }, "sets": [ { "setNumber": 1, "weight": "-5", "repetitions": 8 } ] },
+            { "notes": null, "exercise": { "name": "\tTab" }, "sets": [] }
+          ] }
+      ],
+      "expected": "Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu\r\n2026-12-10;\"'=HYPERLINK(\"\"http://x\"\",\"\"a\"\")\";\"'@x\";1;-5;8;\"'-5 kg\";\"'+1\"\r\n2026-12-10;\"'=HYPERLINK(\"\"http://x\"\",\"\"a\"\")\";\"'\tTab\";;;;;\"'+1\"\r\n"
+    },
+    {
       "name": "nothing finished: header only",
       "timeZone": "Europe/Warsaw",
       "workouts": [],
