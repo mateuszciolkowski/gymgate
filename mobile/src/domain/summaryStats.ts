@@ -24,6 +24,18 @@ export interface SummaryStat {
   unit: string;
 }
 
+/** Longer names for the picker rows; the card uses the short `label`. */
+export const SUMMARY_STAT_NAMES: Record<SummaryStatId, string> = {
+  weekThisGoal: "Treningi w tym tygodniu",
+  weekStreak: "Seria tygodni",
+  workoutsThisYear: "Treningi w tym roku",
+  setsThisYear: "Serie w tym roku",
+  volumeThisMonth: "Objętość w tym miesiącu",
+  timeThisMonth: "Czas w tym miesiącu",
+  lastWorkout: "Ostatni trening",
+  recordsThisMonth: "Rekordy w tym miesiącu",
+};
+
 export const SUMMARY_STATS_COUNT = 3;
 export const DEFAULT_SUMMARY_STATS: SummaryStatId[] = ["weekThisGoal", "weekStreak", "workoutsThisYear"];
 export const SUMMARY_STATS_STORAGE_KEY = "gymgate-summary-stats";
@@ -109,21 +121,21 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
 
   return {
     weekThisGoal: goal
-      ? { label: "Ten tydzień", value: `${currentWeekCount}/${goal}`, unit: "treningów" }
+      ? { label: "Ten tydzień", value: `${currentWeekCount}/${goal}`, unit: workoutsWord(goal) }
       : { label: "Ten tydzień", value: String(currentWeekCount), unit: workoutsWord(currentWeekCount) },
     weekStreak: { label: "Seria", value: String(streak), unit: "tyg." },
     workoutsThisYear: { label: "Ten rok", value: String(workoutCount), unit: workoutsWord(workoutCount) },
-    setsThisYear: { label: "Serie w tym roku", value: String(sets), unit: setsWord(sets) },
-    volumeThisMonth: { label: "Objętość (miesiąc)", value: (kg / 1000).toFixed(1).replace(".", ","), unit: "t" },
-    timeThisMonth: { label: "Czas (miesiąc)", value: hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`, unit: "" },
+    setsThisYear: { label: "Serie", value: String(sets), unit: `${setsWord(sets)} · ten rok` },
+    volumeThisMonth: { label: "Objętość", value: (kg / 1000).toFixed(1).replace(".", ","), unit: "t · ten mies." },
+    timeThisMonth: { label: "Czas", value: hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`, unit: "ten mies." },
     lastWorkout:
       daysAgo === null
-        ? { label: "Ostatni trening", value: "–", unit: "" }
+        ? { label: "Ostatnio", value: "–", unit: "" }
         : daysAgo === 0
-          ? { label: "Ostatni trening", value: "dziś", unit: "" }
+          ? { label: "Ostatnio", value: "dziś", unit: "" }
           : daysAgo === 1
-            ? { label: "Ostatni trening", value: "wczoraj", unit: "" }
-            : { label: "Ostatni trening", value: String(daysAgo), unit: `${plural(daysAgo, "dzień", "dni", "dni")} temu` },
-    recordsThisMonth: { label: "Rekordy (miesiąc)", value: String(records), unit: plural(records, "rekord", "rekordy", "rekordów") },
+            ? { label: "Ostatnio", value: "wczoraj", unit: "" }
+            : { label: "Ostatnio", value: String(daysAgo), unit: `${plural(daysAgo, "dzień", "dni", "dni")} temu` },
+    recordsThisMonth: { label: "Rekordy", value: String(records), unit: "ten mies." },
   };
 }

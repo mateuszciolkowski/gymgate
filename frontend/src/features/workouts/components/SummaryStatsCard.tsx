@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, Modal } from "@/components/ui";
 import { loadSummaryStats, saveSummaryStats } from "@/utils/progressionStore";
-import { SUMMARY_STAT_IDS, SUMMARY_STATS_COUNT, type SummaryStat, type SummaryStatId } from "@/utils/summaryStats";
+import { SUMMARY_STAT_IDS, SUMMARY_STAT_NAMES, SUMMARY_STATS_COUNT, type SummaryStat, type SummaryStatId } from "@/utils/summaryStats";
 
 /** Summary card on top of Treningi: the 3 stats chosen on this device; a tap opens the picker. Same as the app's SummaryStatsCard. */
 export function SummaryStatsCard({ stats }: { stats: Record<SummaryStatId, SummaryStat> }) {
@@ -37,15 +37,12 @@ export function SummaryStatsCard({ stats }: { stats: Record<SummaryStatId, Summa
             <span className="text-label font-bold block truncate" style={{ color: "var(--gg-text-muted)" }}>
               {stats[id].label}
             </span>
-            <strong className="font-extrabold text-[16px]" style={{ color: "var(--gg-text)" }}>
+            <strong className="font-extrabold text-[16px] block truncate" style={{ color: "var(--gg-text)" }}>
               {stats[id].value}
             </strong>
-            {stats[id].unit && (
-              <span className="text-label" style={{ color: "var(--gg-text-muted)" }}>
-                {" "}
-                {stats[id].unit}
-              </span>
-            )}
+            <span className="text-label block truncate" style={{ color: "var(--gg-text-muted)" }}>
+              {stats[id].unit || "\u00a0"}
+            </span>
           </span>
         ))}
       </button>
@@ -78,12 +75,14 @@ export function SummaryStatsCard({ stats }: { stats: Record<SummaryStatId, Summa
                 >
                   {order >= 0 ? order + 1 : ""}
                 </span>
-                <span className="flex-1 min-w-0 text-[14px] font-semibold truncate" style={{ color: "var(--gg-text)" }}>
-                  {stats[id].label}
-                </span>
-                <span className="text-[13px] num-tabular shrink-0" style={{ color: "var(--gg-text-sub)" }}>
-                  {stats[id].value}
-                  {stats[id].unit && ` ${stats[id].unit}`}
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[14px] font-semibold truncate" style={{ color: "var(--gg-text)" }}>
+                    {SUMMARY_STAT_NAMES[id]}
+                  </span>
+                  <span className="block text-[12px] num-tabular truncate" style={{ color: "var(--gg-text-sub)" }}>
+                    {stats[id].value}
+                    {stats[id].unit && ` ${stats[id].unit}`}
+                  </span>
                 </span>
               </button>
             );

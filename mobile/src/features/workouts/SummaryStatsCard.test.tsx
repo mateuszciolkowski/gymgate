@@ -31,7 +31,7 @@ describe("SummaryStatsCard", () => {
     await fireEvent.press(screen.getByTestId("summary-stats"));
     for (const id of ["weekThisGoal", "weekStreak", "workoutsThisYear"]) await fireEvent.press(screen.getByTestId(`summary-option-${id}`));
     expect(screen.getByTestId("summary-done")).toBeDisabled();
-    expect(screen.getByText("1h 0m")).toBeOnTheScreen();
+    expect(screen.getByText(/^1h 0m/)).toBeOnTheScreen();
     for (const id of ["lastWorkout", "timeThisMonth", "workoutsThisYear"]) await fireEvent.press(screen.getByTestId(`summary-option-${id}`));
     expect(disabled("weekStreak")).toBe(true);
     expect(screen.getByTestId("summary-done")).toBeEnabled();

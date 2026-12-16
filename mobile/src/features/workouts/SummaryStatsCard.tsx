@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SUMMARY_STAT_IDS, SUMMARY_STATS_COUNT, type SummaryStat, type SummaryStatId } from "@/domain/summaryStats";
+import { SUMMARY_STAT_IDS, SUMMARY_STAT_NAMES, SUMMARY_STATS_COUNT, type SummaryStat, type SummaryStatId } from "@/domain/summaryStats";
 import { loadSummaryStats, saveSummaryStats } from "@/features/settings/progressionStore";
 import { fonts, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Button, Modal } from "@/ui";
@@ -39,9 +39,11 @@ export function SummaryStatsCard({ stats }: { stats: Record<SummaryStatId, Summa
             <Text numberOfLines={1} style={[styles.label, { color: c.textMuted }]}>
               {stats[id].label}
             </Text>
-            <Text style={[styles.line, tabularNums]}>
-              <Text style={[styles.value, { color: c.text }]}>{stats[id].value}</Text>
-              {stats[id].unit ? <Text style={[styles.unit, { color: c.textMuted }]}> {stats[id].unit}</Text> : null}
+            <Text numberOfLines={1} style={[styles.value, tabularNums, { color: c.text }]}>
+              {stats[id].value}
+            </Text>
+            <Text numberOfLines={1} style={[styles.unit, { color: c.textMuted }]}>
+              {stats[id].unit || " "}
             </Text>
           </View>
         ))}
@@ -65,13 +67,15 @@ export function SummaryStatsCard({ stats }: { stats: Record<SummaryStatId, Summa
                 <View style={[styles.badge, order >= 0 ? { backgroundColor: c.btnBg } : { borderWidth: 1, borderColor: c.borderMed }]}>
                   {order >= 0 ? <Text style={[styles.badgeText, { color: c.onAccent }]}>{order + 1}</Text> : null}
                 </View>
-                <Text numberOfLines={1} style={[styles.optionLabel, { color: c.text }]}>
-                  {stats[id].label}
-                </Text>
-                <Text style={[styles.optionValue, { color: c.textSub }, tabularNums]}>
-                  {stats[id].value}
-                  {stats[id].unit ? ` ${stats[id].unit}` : ""}
-                </Text>
+                <View style={styles.optionText}>
+                  <Text numberOfLines={1} style={[styles.optionLabel, { color: c.text }]}>
+                    {SUMMARY_STAT_NAMES[id]}
+                  </Text>
+                  <Text numberOfLines={1} style={[styles.optionValue, { color: c.textSub }, tabularNums]}>
+                    {stats[id].value}
+                    {stats[id].unit ? ` ${stats[id].unit}` : ""}
+                  </Text>
+                </View>
               </Pressable>
             );
           })}
@@ -89,15 +93,15 @@ const styles = StyleSheet.create({
   slot: { flex: 1, minWidth: 0 },
   slotDivided: { borderLeftWidth: 1, paddingLeft: 12, marginLeft: 12 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
-  line: { fontSize: 13, lineHeight: 24 },
-  value: { fontFamily: fonts.dmSans[700], fontSize: 16 },
-  unit: { fontFamily: fonts.dmSans[400], fontSize: 12 },
+  value: { fontFamily: fonts.dmSans[700], fontSize: 16, lineHeight: 24 },
+  unit: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   options: { flexGrow: 0 },
   optionsContent: { gap: 8 },
   option: { minHeight: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 12 },
   badge: { width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   badgeText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16 },
-  optionLabel: { flex: 1, fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
-  optionValue: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18 },
+  optionText: { flex: 1, minWidth: 0 },
+  optionLabel: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
+  optionValue: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   done: { marginTop: 16 },
 });

@@ -32,7 +32,7 @@ import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
 import { resolveTheme } from "@/hooks/useTheme";
-import { parseSummaryStats, summaryStats } from "./summaryStats";
+import { parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
 // Vite bundles the JSON at test time (the app tsconfig has no Node types).
@@ -314,5 +314,6 @@ describe("shared parity fixtures", () => {
       for (const [id, stat] of Object.entries(c.expected)) expect([c.name, id, result[id as keyof typeof result]]).toEqual([c.name, id, stat]);
     }
     for (const p of f.parse) expect([p.raw, parseSummaryStats(p.raw)]).toEqual([p.raw, p.expected]);
+    expect(SUMMARY_STAT_NAMES).toEqual(f.names);
   });
 });
