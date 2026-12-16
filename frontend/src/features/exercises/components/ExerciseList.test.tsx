@@ -121,6 +121,17 @@ describe("ExerciseList filters", () => {
     expect(headings().filter((h) => h === "Wyciskanie hantli")).toHaveLength(1);
   });
 
+  it("lists alternatives most similar first, not A-Z, like the app", () => {
+    extra.push(
+      { ...ex("smith", "Przysiad bułgarski na maszynie Smitha", ["QUADS", "GLUTES"]), muscles: ["QUADS", "GLUTES", "HAMSTRINGS"], primaryMuscles: ["QUADS", "GLUTES"] },
+      { ...ex("sumo", "Martwy ciąg sumo", ["GLUTES", "QUADS", "LOWER_BACK"]), muscles: ["GLUTES", "QUADS", "LOWER_BACK", "TRAPS"], primaryMuscles: ["GLUTES", "QUADS", "LOWER_BACK"] },
+      { ...ex("lunge", "Wykroki z hantlami", ["QUADS", "GLUTES"]), muscles: ["QUADS", "GLUTES", "HAMSTRINGS"], primaryMuscles: ["QUADS", "GLUTES"] },
+    );
+    render(<ExerciseList mode="select" familyOf="smith" excludeExerciseIds={["smith"]} />);
+    const h = headings();
+    expect(h.slice(h.indexOf("Alternatywy") + 1, h.indexOf("Alternatywy") + 3)).toEqual(["Wykroki z hantlami", "Martwy ciąg sumo"]);
+  });
+
   it("says 'all added' only when no filter empties the list", () => {
     render(<ExerciseList mode="select" excludeExerciseIds={["bench", "curl", "fly"]} />);
     expect(screen.getByText("Wszystkie ćwiczenia zostały już dodane")).toBeTruthy();
