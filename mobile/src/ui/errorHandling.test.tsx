@@ -16,11 +16,15 @@ describe("guardWrite", () => {
     expect(alert).not.toHaveBeenCalled();
   });
 
-  it("a record deleted on another device (pull landed while a dialog was open) is an alert, not a throw", () => {
+  it("a record deleted on another device (pull landed while a dialog was open) is a toast, not a throw or a dialog (#208)", () => {
     const { ctx } = setupWorld();
+    const toast = jest.fn();
+    const unsubscribe = subscribeToast(toast);
     expect(guardWrite(() => addSet(ctx, "gone-item", { weight: 50, repetitions: 5 }))).toBeUndefined();
     expect(guardWrite(() => deleteItem(ctx, "gone-item"))).toBeUndefined();
-    expect(alert.mock.calls.map((c) => c[1])).toEqual([DELETED_ELSEWHERE, DELETED_ELSEWHERE]);
+    unsubscribe();
+    expect(toast.mock.calls.map((c) => c[0]?.message)).toEqual([DELETED_ELSEWHERE, DELETED_ELSEWHERE]);
+    expect(alert).not.toHaveBeenCalled();
   });
 
   it("any other failure is reported as a toast instead of crashing the press handler (#208)", () => {
@@ -29,7 +33,7 @@ describe("guardWrite", () => {
     const unsubscribe = subscribeToast(toast);
     expect(guardWrite(() => { throw new Error("disk full"); })).toBeUndefined();
     unsubscribe();
-    expect(toast).toHaveBeenCalledWith(WRITE_FAILED);
+    expect(toast).toHaveBeenCalledWith({ message: WRITE_FAILED, action: undefined });
     expect(alert).not.toHaveBeenCalled();
     warn.mockRestore();
   });
