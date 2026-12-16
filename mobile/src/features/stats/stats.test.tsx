@@ -386,7 +386,7 @@ describe("StatsExerciseScreen", () => {
     expect(screen.getByTestId("exercise-equipment")).toHaveTextContent("Wolny ciężar");
     expect(screen.getByTestId("exercise-photo-placeholder")).toBeOnTheScreen();
     expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne · BarkiPrzód barków");
-    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze · Barki, Klatka, TricepsBok barkówGórna klatkaTrójgłowy ramienia (triceps)");
+    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze · Barki, Klatka, TricepsBok barkówGórna klatkaTrójgłowy – głowa długaTrójgłowy – głowa bocznaTrójgłowy – głowa przyśrodkowa");
     expect(screen.queryByTestId("exercise-muscles-toggle")).toBeNull();
     expect(screen.queryByText("Szczegóły")).toBeNull();
   });

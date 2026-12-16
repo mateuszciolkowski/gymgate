@@ -318,9 +318,9 @@ describe("exercises", () => {
 
   it("detailed muscles (ADR 029): stored with the derived legacy groups and sent with the equipment", () => {
     const { db, ctx } = world();
-    const ex = createExercise(ctx, { name: "Wyciskanie skos", muscles: ["UPPER_CHEST", "FRONT_DELTS", "TRICEPS"], primaryMuscles: ["UPPER_CHEST"], equipment: "FREE_WEIGHT" });
+    const ex = createExercise(ctx, { name: "Wyciskanie skos", muscles: ["UPPER_CHEST", "FRONT_DELTS", "TRICEPS_LATERAL"], primaryMuscles: ["UPPER_CHEST"], equipment: "FREE_WEIGHT" });
     expect(ex).toMatchObject({
-      muscles: ["UPPER_CHEST", "FRONT_DELTS", "TRICEPS"],
+      muscles: ["UPPER_CHEST", "FRONT_DELTS", "TRICEPS_LATERAL"],
       primaryMuscles: ["UPPER_CHEST"],
       muscleGroups: ["CHEST", "SHOULDERS", "TRICEPS"],
       primaryMuscleGroups: ["CHEST"],
@@ -330,10 +330,12 @@ describe("exercises", () => {
     // The old primary muscle is gone, so the first one becomes primary.
     expect(updated).toMatchObject({ muscles: ["SIDE_DELTS", "TRAPS"], primaryMuscles: ["SIDE_DELTS"], muscleGroups: ["SHOULDERS", "TRAPS"], primaryMuscleGroups: ["SHOULDERS"], equipment: null });
     const [create, update] = outboxOps(db);
-    expect(create).toMatchObject({ muscles: ["UPPER_CHEST", "FRONT_DELTS", "TRICEPS"], primaryMuscles: ["UPPER_CHEST"], muscleGroups: ["CHEST", "SHOULDERS", "TRICEPS"], equipment: "FREE_WEIGHT" });
+    expect(create).toMatchObject({ muscles: ["UPPER_CHEST", "FRONT_DELTS", "TRICEPS_LATERAL"], primaryMuscles: ["UPPER_CHEST"], muscleGroups: ["CHEST", "SHOULDERS", "TRICEPS"], equipment: "FREE_WEIGHT" });
     expect(update).toMatchObject({ muscles: ["SIDE_DELTS", "TRAPS"], primaryMuscles: ["SIDE_DELTS"], muscleGroups: ["SHOULDERS", "TRAPS"], primaryMuscleGroups: ["SHOULDERS"], equipment: null });
     expect(() => createExercise(ctx, { name: "X", muscles: [] })).toThrow("Wybierz przynajmniej jedną grupę mięśniową");
     expect(() => createExercise(ctx, { name: "X", muscles: ["SHOULDERS"] })).toThrow("Nieprawidłowa grupa mięśniowa");
+    // Generic arm and calf parts are legacy only too (ADR 034).
+    expect(() => createExercise(ctx, { name: "X", muscles: ["TRICEPS"] })).toThrow("Nieprawidłowa grupa mięśniowa");
     expect(() => updateExercise(ctx, ex.id, { muscles: [] })).toThrow("Wybierz przynajmniej jedną grupę mięśniową");
     expectWireValid(db);
   });
