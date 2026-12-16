@@ -5,7 +5,7 @@ import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePho
 import { EquipmentBadge } from "@/features/exercises/components/EquipmentBadge";
 import { ExerciseLinks, ExerciseMuscles } from "@/features/exercises/components/ExerciseMusclesInfo";
 import { familyVersions, visibleTo } from "@/features/exercises/musclePick";
-import { PhotoIcon } from "@/components/icons";
+import { EditIcon, PhotoIcon } from "@/components/icons";
 import { similarExercises } from "@/utils/muscles";
 import type { Exercise, ExerciseStats } from "@/types";
 import { bestE1RM, exerciseInsights, localExerciseStats, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
@@ -227,7 +227,13 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                   ) : (
                     <span>(domyślny)</span>
                   )}
-                  <span className="font-bold" style={{ color: "var(--gg-a2)" }}>Zmień</span>
+                  <span
+                    className="inline-flex items-center gap-1 min-h-9 px-3 rounded-full font-bold text-[12px]"
+                    style={{ color: "var(--gg-a2)", border: "1px solid var(--gg-a1)", background: "color-mix(in srgb, var(--gg-a1) 10%, transparent)" }}
+                  >
+                    <EditIcon className="w-3.5 h-3.5" />
+                    Zmień
+                  </span>
                 </button>
               )}
             </div>

@@ -254,6 +254,9 @@ describe("StatsExerciseScreen", () => {
       await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
       expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent("Izolowane · 8–12 powt.(domyślny)Zmień");
       expect(screen.getByTestId("exercise-rep-range").props.accessibilityLabel).toMatch(/^Zakres powtórzeń 8–12/);
+      // "Zmień" is an outlined pill button with a pencil, at least 36 tall (#304).
+      expect(screen.getByTestId("exercise-rep-range-edit")).toHaveTextContent("Zmień");
+      expect(screen.getByTestId("exercise-rep-range-edit")).toHaveStyle({ borderWidth: 1, minHeight: 36 });
       await fireEvent.press(screen.getByTestId("exercise-rep-range"));
       await fireEvent.changeText(screen.getByTestId("rep-range-min"), "10");
       await fireEvent.changeText(screen.getByTestId("rep-range-max"), "15");

@@ -1,17 +1,176 @@
 {
-  "_doc": "Exercise list sections (issue #170): of the listed exercises (ids, already filtered and sorted A-Z) the `limit` last used go on top, newest first; the rest keeps its order. stats = exerciseId -> lastWorkoutDate.",
+  "_doc": "Exercise list sections (issue #170): of the listed exercises (ids, already filtered and sorted A-Z) the `limit` last used go on top, newest first; the rest keeps its order. stats = exerciseId -> lastWorkoutDate. done: doneExercises(ids, stats) = every listed exercise with a date, newest first, no limit (the \"Wykonywane\" filter, #304).",
   "limit": 8,
   "cases": [
-    { "name": "no history", "ids": ["a", "b"], "stats": {}, "recent": [], "rest": ["a", "b"] },
-    { "name": "newest first, rest keeps its order", "ids": ["a", "b", "c", "d"], "stats": { "b": "2026-12-01T10:00:00.000Z", "d": "2026-12-05T10:00:00.000Z" }, "recent": ["d", "b"], "rest": ["a", "c"] },
-    { "name": "same workout keeps the A-Z order", "ids": ["a", "b", "c"], "stats": { "c": "2026-12-01T10:00:00.000Z", "a": "2026-12-01T10:00:00.000Z" }, "recent": ["a", "c"], "rest": ["b"] },
-    { "name": "used but filtered out is not shown", "ids": ["a"], "stats": { "z": "2026-12-01T10:00:00.000Z" }, "recent": [], "rest": ["a"] },
+    {
+      "name": "no history",
+      "ids": [
+        "a",
+        "b"
+      ],
+      "stats": {},
+      "recent": [],
+      "rest": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "newest first, rest keeps its order",
+      "ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "stats": {
+        "b": "2026-12-01T10:00:00.000Z",
+        "d": "2026-12-05T10:00:00.000Z"
+      },
+      "recent": [
+        "d",
+        "b"
+      ],
+      "rest": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "name": "same workout keeps the A-Z order",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "stats": {
+        "c": "2026-12-01T10:00:00.000Z",
+        "a": "2026-12-01T10:00:00.000Z"
+      },
+      "recent": [
+        "a",
+        "c"
+      ],
+      "rest": [
+        "b"
+      ]
+    },
+    {
+      "name": "used but filtered out is not shown",
+      "ids": [
+        "a"
+      ],
+      "stats": {
+        "z": "2026-12-01T10:00:00.000Z"
+      },
+      "recent": [],
+      "rest": [
+        "a"
+      ]
+    },
     {
       "name": "only the last eight",
-      "ids": ["a", "b", "c", "d", "e", "f", "g", "h", "i"],
-      "stats": { "a": "2026-12-01T10:00:00.000Z", "b": "2026-12-02T10:00:00.000Z", "c": "2026-12-03T10:00:00.000Z", "d": "2026-12-04T10:00:00.000Z", "e": "2026-12-05T10:00:00.000Z", "f": "2026-12-06T10:00:00.000Z", "g": "2026-12-07T10:00:00.000Z", "h": "2026-12-08T10:00:00.000Z", "i": "2026-12-09T10:00:00.000Z" },
-      "recent": ["i", "h", "g", "f", "e", "d", "c", "b"],
-      "rest": ["a"]
+      "ids": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i"
+      ],
+      "stats": {
+        "a": "2026-12-01T10:00:00.000Z",
+        "b": "2026-12-02T10:00:00.000Z",
+        "c": "2026-12-03T10:00:00.000Z",
+        "d": "2026-12-04T10:00:00.000Z",
+        "e": "2026-12-05T10:00:00.000Z",
+        "f": "2026-12-06T10:00:00.000Z",
+        "g": "2026-12-07T10:00:00.000Z",
+        "h": "2026-12-08T10:00:00.000Z",
+        "i": "2026-12-09T10:00:00.000Z"
+      },
+      "recent": [
+        "i",
+        "h",
+        "g",
+        "f",
+        "e",
+        "d",
+        "c",
+        "b"
+      ],
+      "rest": [
+        "a"
+      ]
+    }
+  ],
+  "done": [
+    {
+      "name": "only done ones, newest first",
+      "ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "stats": {
+        "b": "2026-12-01T10:00:00.000Z",
+        "d": "2026-12-05T10:00:00.000Z"
+      },
+      "expected": [
+        "d",
+        "b"
+      ]
+    },
+    {
+      "name": "no limit",
+      "ids": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i",
+        "j"
+      ],
+      "stats": {
+        "a": "2026-12-01T10:00:00.000Z",
+        "b": "2026-12-02T10:00:00.000Z",
+        "c": "2026-12-03T10:00:00.000Z",
+        "d": "2026-12-04T10:00:00.000Z",
+        "e": "2026-12-05T10:00:00.000Z",
+        "f": "2026-12-06T10:00:00.000Z",
+        "g": "2026-12-07T10:00:00.000Z",
+        "h": "2026-12-08T10:00:00.000Z",
+        "i": "2026-12-09T10:00:00.000Z",
+        "j": "2026-12-10T10:00:00.000Z"
+      },
+      "expected": [
+        "j",
+        "i",
+        "h",
+        "g",
+        "f",
+        "e",
+        "d",
+        "c",
+        "b",
+        "a"
+      ]
+    },
+    {
+      "name": "nothing done",
+      "ids": [
+        "a"
+      ],
+      "stats": {},
+      "expected": []
     }
   ]
 }

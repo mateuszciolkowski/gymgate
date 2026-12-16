@@ -6,7 +6,7 @@ import { readFileSync } from "fs";
 import { resolveTheme } from "@/theme/ThemeProvider";
 import { join } from "path";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
-import { filterExercises, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
+import { filterExercises, doneExercises, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
 import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { validateSet } from "./validation";
@@ -77,6 +77,8 @@ describe("shared parity fixtures", () => {
       const { recent, rest } = splitRecent(c.ids.map((id: string) => ({ id })), new Map(Object.entries<string>(c.stats)));
       expect([c.name, recent.map((e) => (e as { id: string }).id), rest.map((e) => (e as { id: string }).id)]).toEqual([c.name, c.recent, c.rest]);
     }
+    for (const c of f.done)
+      expect([c.name, doneExercises(c.ids.map((id: string) => ({ id })), new Map(Object.entries<string>(c.stats))).map((e) => (e as { id: string }).id)]).toEqual([c.name, c.expected]);
   });
 
   it("setValidation", () => {

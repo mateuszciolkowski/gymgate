@@ -2,7 +2,7 @@ import { useState, useMemo, type ReactNode } from "react";
 import { useData } from "@/contexts/data";
 import type { Exercise } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
-import { exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, splitRecent } from "@/utils/exerciseSearch";
+import { doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, splitRecent } from "@/utils/exerciseSearch";
 import { similarExercises } from "@/utils/muscles";
 import { familyVersions, muscleFilterLabel, visibleTo } from "../musclePick";
 import { ExerciseItem } from "./ExerciseItem";
@@ -25,10 +25,13 @@ export function ExerciseList({
   const [picked, setPicked] = useState<string[]>([]);
   const [groupsOpen, setGroupsOpen] = useState(false);
   const [showOnlyMyExercises, setShowOnlyMyExercises] = useState(false);
+  const [onlyDone, setOnlyDone] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const { exercises: allExercises, stats: allStats, isLoading: loading } = useData();
   const { user } = useAuth();
+  const statsById = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s])), [allStats]);
+  const lastUsed = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s.lastWorkoutDate])), [allStats]);
 
   const exercises = useMemo(() => allExercises.filter((ex) => exerciseHasMuscle(ex, picked)), [allExercises, picked]);
 
@@ -52,10 +55,10 @@ export function ExerciseList({
     // Primary-group matches first, then secondary-only ones; A-Z inside.
     const rank = new Map(list.map((ex) => [ex, exerciseRank(ex, searchQuery, picked)]));
     list.sort((a, b) => rank.get(a)! - rank.get(b)! || a.name.localeCompare(b.name, "pl"));
-    return list;
-  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, mode, picked]);
+    // "Wykonywane": only done exercises, last done first (#304).
+    return onlyDone ? doneExercises(list, lastUsed) : list;
+  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, mode, picked, onlyDone, lastUsed]);
 
-  const statsById = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s])), [allStats]);
   // For an alternative: other versions, then exercises on the same main muscles, each within the current results.
   const { versions, similar } = useMemo(() => {
     const of = allExercises.find((e) => e.id === familyOf);
@@ -67,13 +70,13 @@ export function ExerciseList({
       similar: filtered.filter((e) => similarIds.has(e.id) && !versionIds.has(e.id)),
     };
   }, [allExercises, familyOf, user?.id, filtered]);
-  // While searching or filtering by muscle only the ranked results show, without "Ostatnio używane".
+  // While searching, filtering by muscle or by "Wykonywane" only the results show, without "Ostatnio używane".
   const { recent, rest } = useMemo(() => {
     const others = filtered.filter((e) => !versions.includes(e) && !similar.includes(e));
-    return searchQuery.trim() || picked.length > 0
+    return searchQuery.trim() || picked.length > 0 || onlyDone
       ? { recent: [], rest: others }
-      : splitRecent(others, new Map(allStats.map((s) => [s.exerciseId, s.lastWorkoutDate])));
-  }, [filtered, versions, similar, allStats, searchQuery, picked]);
+      : splitRecent(others, lastUsed);
+  }, [filtered, versions, similar, lastUsed, searchQuery, picked, onlyDone]);
 
   const renderItem = (exercise: Exercise) => (
     <ExerciseItem
@@ -134,6 +137,9 @@ export function ExerciseList({
             Moje własne
           </FilterPill>
         )}
+        <FilterPill active={onlyDone} pressed={onlyDone} onClick={() => setOnlyDone((v) => !v)}>
+          Wykonywane
+        </FilterPill>
       </div>
       <MusclePickerModal isOpen={groupsOpen} onClose={() => setGroupsOpen(false)} picked={picked} onChange={setPicked} />
 
@@ -149,9 +155,11 @@ export function ExerciseList({
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-12 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
-            {mode === "select" && excludeExerciseIds.length > 0 && !searchQuery.trim() && picked.length === 0
-              ? "Wszystkie ćwiczenia zostały już dodane"
-              : "Nie znaleziono ćwiczeń"}
+            {onlyDone && !searchQuery.trim() && picked.length === 0 && !showOnlyMyExercises
+              ? "Nie masz jeszcze wykonanych ćwiczeń."
+              : mode === "select" && excludeExerciseIds.length > 0 && !searchQuery.trim() && picked.length === 0
+                ? "Wszystkie ćwiczenia zostały już dodane"
+                : "Nie znaleziono ćwiczeń"}
           </div>
         ) : (
           <>

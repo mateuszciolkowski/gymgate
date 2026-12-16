@@ -23,10 +23,32 @@ afterEach(() => {
 const headings = () => screen.getAllByRole("heading").map((h) => h.textContent);
 
 describe("ExerciseList filters", () => {
-  it("last used on top, the rest A-Z; no sorting and no 'Wykonywane' (#170)", () => {
+  it("last used on top, the rest A-Z; no sorting (#170)", () => {
     render(<ExerciseList mode="select" />);
     expect(headings()).toEqual(["Ostatnio używane", "Wyciskanie", "Uginanie", "Pozostałe", "Rozpiętki"]);
-    for (const gone of ["A → Z", "Wykonywane", "Moje własne", "Ze zdjęciem"]) expect(screen.queryByText(gone)).toBeNull();
+    for (const gone of ["A → Z", "Moje własne", "Ze zdjęciem"]) expect(screen.queryByText(gone)).toBeNull();
+  });
+
+  it("'Wykonywane' shows only done exercises, last done first, combined with a part (#304)", () => {
+    extra.push(ex("row", "Wiosłowanie", ["BACK"]));
+    render(<ExerciseList mode="select" />);
+    const chip = screen.getByRole("button", { name: "Wykonywane" });
+    fireEvent.click(chip);
+    expect(chip.getAttribute("aria-pressed")).toBe("true");
+    expect(headings()).toEqual(["Wyciskanie", "Uginanie"]);
+    fireEvent.click(screen.getByRole("button", { name: "Partia" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Biceps" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+    expect(headings()).toEqual(["Uginanie"]);
+  });
+
+  it("'Wykonywane' with 'Moje własne'; empty state when nothing done (#304)", () => {
+    render(<ExerciseList mode="manage" />);
+    fireEvent.click(screen.getByRole("button", { name: "Moje własne" }));
+    fireEvent.click(screen.getByRole("button", { name: "Wykonywane" }));
+    expect(headings()).toEqual(["Uginanie"]);
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "zzz" } });
+    expect(screen.getByText("Nie znaleziono ćwiczeń")).toBeTruthy();
   });
 
   it("muscles are behind one button; a body part picks all its muscles, a chip one (ADR 029)", () => {

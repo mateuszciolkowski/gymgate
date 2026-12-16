@@ -276,6 +276,35 @@ describe("ExerciseList", () => {
     expect(screen.getByTestId("exercise-group")).toHaveTextContent("Partia: Brzuch");
     expect(screen.queryByTestId("exercise-group-part-ABS")).toBeNull();
   });
+  it("'Wykonywane': only done exercises, last done first, one flat list; combines with a part filter (#304)", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, "a", "Arnoldki", null);
+    seedExercise(db, "b", "Brzuszki", null);
+    seedExercise(db, "c", "Czołganie", null);
+    db.update(exercises).set({ muscleGroups: ["ABS"] }).where(eq(exercises.id, "b")).run();
+    for (const [id, date] of [["b", "2026-01-01T10:00:00.000Z"], ["c", "2026-02-01T10:00:00.000Z"]] as const) {
+      const w = createWorkout(ctx, { workoutDate: date });
+      addSet(ctx, addItem(ctx, w.id, id).id, { weight: 10, repetitions: 5 });
+      completeWorkout(ctx, w.id, 100);
+    }
+    await renderThemed(<ExerciseList mode="manage" onSelect={jest.fn()} />);
+    const order = () => screen.getAllByTestId(/^exercise-[abc]$/).map((n) => n.props.testID);
+    await fireEvent.press(screen.getByTestId("exercise-filter-done"));
+    expect(order()).toEqual(["exercise-c", "exercise-b"]);
+    expect(screen.queryByText("Ostatnio używane")).toBeNull();
+    expect(screen.queryByText("Pozostałe")).toBeNull();
+    await fireEvent.press(screen.getByTestId("exercise-group"));
+    await fireEvent.press(screen.getByTestId("exercise-group-part-ABS"));
+    await fireEvent.press(screen.getByTestId("exercise-group-done"));
+    expect(order()).toEqual(["exercise-b"]);
+  });
+  it("'Wykonywane' with nothing done shows its empty state; the picker has the chip too (#304)", async () => {
+    const { db } = world();
+    seedExercise(db, "a", "Arnoldki", null);
+    await renderThemed(<ExerciseList mode="select" excludeIds={new Set()} onSelect={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId("exercise-filter-done"));
+    expect(screen.getByText("Nie masz jeszcze wykonanych ćwiczeń.")).toBeOnTheScreen();
+  });
   it("shows the equipment badge under the name and the main body parts as tags (#304)", async () => {
     const { db } = world();
     seedExercise(db, "g", "Wyciąganie", null);

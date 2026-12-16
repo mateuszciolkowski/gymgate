@@ -361,6 +361,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                 {repRange && defaultRange ? (
                   <Pressable
                     testID="exercise-rep-range"
+                    hitSlop={HIT_SLOP_Y}
                     accessibilityRole="button"
                     accessibilityLabel={`Zakres powtórzeń ${repRange.repMin}–${repRange.repMax}, zmień`}
                     onPress={() => setEditRange(true)}
@@ -384,7 +385,13 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                     ) : (
                       <Text style={[styles.infoText, { color: c.textMuted }]}>(domyślny)</Text>
                     )}
-                    <Text style={[styles.infoText, styles.rangeEdit, { color: c.a2 }]}>Zmień</Text>
+                    <View
+                      testID="exercise-rep-range-edit"
+                      style={[styles.rangeEdit, { borderColor: c.a1, backgroundColor: c.recordBg }]}
+                    >
+                      <Icon name="pencil" size={13} strokeWidth={2} color={c.a2} />
+                      <Text style={[styles.infoText, styles.rangeEditText, { color: c.a2 }]}>Zmień</Text>
+                    </View>
                   </Pressable>
                 ) : null}
               </View>
@@ -494,7 +501,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tabs: { marginBottom: 16 },
-  rangeEdit: { fontFamily: fonts.dmSans[700] },
+  rangeEdit: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    minHeight: 36,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: 999,
+  },
+  rangeEditText: { fontFamily: fonts.dmSans[700] },
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 20 },
   headerText: { flex: 1, minWidth: 0 },

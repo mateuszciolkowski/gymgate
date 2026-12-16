@@ -5,7 +5,7 @@ import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getAllStats } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { filterExercises, splitRecent } from "@/domain/exerciseFilter";
+import { doneExercises, filterExercises, splitRecent } from "@/domain/exerciseFilter";
 import { similarExercises } from "@/domain/muscles";
 import { useExercises } from "@/features/workouts/queries";
 import { useDb, useDbQuery } from "@/providers";
@@ -51,6 +51,7 @@ export function ExerciseList({
   const [picked, setPicked] = useState<string[]>([]);
   const [musclesOpen, setMusclesOpen] = useState(false);
   const [onlyMine, setOnlyMine] = useState(false);
+  const [onlyDone, setOnlyDone] = useState(false);
 
   const list = useMemo(() => {
     const listed = filterExercises(all, { userId, query, muscles: picked, onlyMine, excludeIds });
@@ -59,11 +60,12 @@ export function ExerciseList({
     // Picking alternatives: exercises on the same main muscles come right after the other versions (#304).
     const similar = target ? similarExercises(target, listed.filter((e) => !family.includes(e))) : [];
     const filtered = listed.filter((e) => !family.includes(e) && !similar.includes(e));
+    const lastUsed = new Map([...stats].map(([id, s]) => [id, s.lastWorkoutDate]));
+    // "Wykonywane": one flat list of the done ones, last done first (#304).
+    if (onlyDone) return doneExercises(listed, lastUsed).map((e) => ({ e, section: undefined }));
     // While searching or filtering only the ranked results show, without the last used ones (#304).
     const { recent, rest } =
-      query.trim() || picked.length > 0
-        ? { recent: [], rest: filtered }
-        : splitRecent(filtered, new Map([...stats].map(([id, s]) => [id, s.lastWorkoutDate])));
+      query.trim() || picked.length > 0 ? { recent: [], rest: filtered } : splitRecent(filtered, lastUsed);
     return [
       ...family.map((e, i) => ({ e, section: i === 0 ? "Inne wersje" : undefined })),
       ...similar.map((e, i) => ({ e, section: i === 0 ? "Alternatywy" : undefined })),
@@ -73,7 +75,7 @@ export function ExerciseList({
         section: i === 0 && recent.length + family.length + similar.length > 0 ? "Pozostałe" : undefined,
       })),
     ];
-  }, [all, userId, query, picked, onlyMine, excludeIds, stats, familyOf]);
+  }, [all, userId, query, picked, onlyMine, onlyDone, excludeIds, stats, familyOf]);
   const select = useCallback(
     (id: string) => {
       Keyboard.dismiss();
@@ -126,6 +128,7 @@ export function ExerciseList({
         {mode === "manage" ? (
           <Pill testID="exercise-filter-mine" label="Moje własne" active={onlyMine} onPress={() => setOnlyMine((v) => !v)} />
         ) : null}
+        <Pill testID="exercise-filter-done" label="Wykonywane" active={onlyDone} onPress={() => setOnlyDone((v) => !v)} />
       </View>
       <MusclePickerModal
         isOpen={musclesOpen}
@@ -153,9 +156,11 @@ export function ExerciseList({
       ListHeaderComponent={top}
       ListEmptyComponent={
         <Text style={[styles.none, { color: c.textMuted }]}>
-          {mode === "select" && excludeIds && excludeIds.size > 0 && !query.trim() && picked.length === 0
-            ? "Wszystkie ćwiczenia zostały już dodane"
-            : "Nie znaleziono ćwiczeń"}
+          {onlyDone && !query.trim() && picked.length === 0 && !onlyMine
+            ? "Nie masz jeszcze wykonanych ćwiczeń."
+            : mode === "select" && excludeIds && excludeIds.size > 0 && !query.trim() && picked.length === 0
+              ? "Wszystkie ćwiczenia zostały już dodane"
+              : "Nie znaleziono ćwiczeń"}
         </Text>
       }
       renderItem={({ item: { e, section } }) => (

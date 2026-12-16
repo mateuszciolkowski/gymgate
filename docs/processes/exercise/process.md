@@ -50,7 +50,7 @@ exercises, which only their author sees.
    body part picks all of its muscles (ADR 029); search and
    filter list the exercises with a picked muscle as a main one first, then those where it is
    secondary, each part A-Z (fixture `shared/parity/exerciseSearch.json`); the
-   catalogue screen can also show only their own. While a search or a filter is on, "Ostatnio używane" is hidden.
+   catalogue screen can also show only their own. While a search or a filter is on, "Ostatnio używane" is hidden. The "Wykonywane" chip shows only the exercises the user has done, last done first.
    Cards show the equipment badge under the name and the main body parts only. In the PWA the list comes from the server; the app keeps the
    catalogue on the phone (downloaded with the sync) and browses it without a network.
    A tap on an exercise in the catalogue opens the exercise screen (the same one as from
@@ -224,7 +224,7 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    mięśniach: filtr „Partia” grupuje szczegółowe mięśnie pod ich partią, a dotknięcie partii
    zaznacza wszystkie jej mięśnie (ADR 029); wyszukiwanie i filtr pokazują najpierw ćwiczenia,
    w których wybrany mięsień jest główny, potem te, w których jest dodatkowy, każdą część od A do Z (fixture `shared/parity/exerciseSearch.json`);
-   ekran katalogu może też pokazać tylko jego własne. Przy wyszukiwaniu albo filtrze „Ostatnio używane” są ukryte.
+   ekran katalogu może też pokazać tylko jego własne. Przy wyszukiwaniu albo filtrze „Ostatnio używane” są ukryte. Chip „Wykonywane” pokazuje tylko ćwiczenia, które użytkownik wykonał, od ostatnio wykonanego.
    Karty pokazują plakietkę sprzętu pod nazwą i tylko główne partie. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
    na telefonie (pobrany synchronizacją) i przegląda go bez sieci.
    Dotknięcie ćwiczenia w katalogu otwiera ekran ćwiczenia (ten sam co ze Statystyk): górną kartę
