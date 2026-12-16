@@ -49,10 +49,14 @@ export function resolveMuscleFields(input: MuscleInput, current?: MuscleFields):
   const muscleGroups = input.muscleGroups ?? current?.muscleGroups ?? [];
   const primaryMuscleGroups = resolvePrimaryMuscleGroups(muscleGroups, input.primaryMuscleGroups, current?.primaryMuscleGroups);
   const keepMuscles = current !== undefined && sameSet(muscleGroups, current.muscleGroups);
-  const muscles = (keepMuscles ? exerciseMuscles(current) : fromLegacy(muscleGroups)) as MuscleGroup[];
+  // Stored detailed fields stay as they are, a legacy-only value in them included (ADR 034: user rows are not rewritten).
+  const stored = keepMuscles && current.muscles.length > 0;
+  const muscles = (stored ? current.muscles : keepMuscles ? exerciseMuscles(current) : fromLegacy(muscleGroups)) as MuscleGroup[];
   const keepPrimary = keepMuscles && sameSet(primaryMuscleGroups, current.primaryMuscleGroups);
   const primaryMuscles = (
-    keepPrimary ? exercisePrimaryMuscles(current) : resolvePrimaryMuscleGroups(muscles, fromLegacy(primaryMuscleGroups) as MuscleGroup[])
+    keepPrimary
+      ? stored ? current.primaryMuscles : exercisePrimaryMuscles(current)
+      : resolvePrimaryMuscleGroups(muscles, fromLegacy(primaryMuscleGroups) as MuscleGroup[])
   ) as MuscleGroup[];
   return { muscleGroups, primaryMuscleGroups, muscles, primaryMuscles };
 }

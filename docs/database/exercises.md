@@ -8,7 +8,7 @@ Purpose: One row is one exercise: a global one from the built-in catalogue, or o
 - `name` — display name, in Polish.
 - `muscleGroups` — array of `MuscleGroup` values: the muscles the exercise trains.
 - `primaryMuscleGroups` — subset of `muscleGroups` the exercise mainly trains (default empty array); the rest are secondary. The service keeps it non-empty; the migration set the first group for existing rows (ADR 017). Derived from `primaryMuscles` since ADR 029.
-- `muscles` — detailed muscles (`MuscleGroup`, 24 values without `BACK` and `SHOULDERS`, ADR 029); `muscleGroups` is derived from it for old builds. A write with legacy groups only fills it from them.
+- `muscles` — detailed muscles (`MuscleGroup`, 32 values without `BACK`, `SHOULDERS`, `BICEPS`, `TRICEPS`, `FOREARMS` and `CALVES`, ADR 029, ADR 034; user rows may still hold `BICEPS` / `TRICEPS` / `FOREARMS` / `CALVES`, read as the muscles of that part); `muscleGroups` is derived from it for old builds. A write with legacy groups only fills it from them.
 - `primaryMuscles` — subset of `muscles` the exercise mainly trains; `primaryMuscleGroups` is derived from it.
 - `equipment` — `Equipment` (`FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT`) or NULL when not set.
 - `familyId` — optional text; exercises with the same value are versions of one movement on other equipment. Set by the admin as data.
@@ -39,7 +39,7 @@ Cel: Jeden wiersz to jedno ćwiczenie: globalne z wbudowanego katalogu albo utwo
 - `name` — nazwa wyświetlana, po polsku.
 - `muscleGroups` — tablica wartości `MuscleGroup`: mięśnie, które ćwiczenie angażuje.
 - `primaryMuscleGroups` — podzbiór `muscleGroups`, który ćwiczenie głównie trenuje (domyślnie pusta tablica); reszta to partie poboczne. Serwis pilnuje, żeby nie była pusta; migracja wpisała pierwszą partię istniejącym wierszom (ADR 017). Od ADR 029 wyliczana z `primaryMuscles`.
-- `muscles` — szczegółowe mięśnie (`MuscleGroup`, 24 wartości bez `BACK` i `SHOULDERS`, ADR 029); `muscleGroups` jest z niej wyliczana dla starych wersji. Zapis tylko ze starymi partiami wypełnia ją z nich.
+- `muscles` — szczegółowe mięśnie (`MuscleGroup`, 32 wartości bez `BACK`, `SHOULDERS`, `BICEPS`, `TRICEPS`, `FOREARMS` i `CALVES`, ADR 029, ADR 034; wiersze użytkowników mogą jeszcze mieć `BICEPS` / `TRICEPS` / `FOREARMS` / `CALVES`, czytane jako mięśnie tej partii); `muscleGroups` jest z niej wyliczana dla starych wersji. Zapis tylko ze starymi partiami wypełnia ją z nich.
 - `primaryMuscles` — podzbiór `muscles`, który ćwiczenie głównie trenuje; z niego wyliczana jest `primaryMuscleGroups`.
 - `equipment` — `Equipment` (`FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT`) albo NULL, gdy nieustawiony.
 - `familyId` — opcjonalny tekst; ćwiczenia z tą samą wartością to wersje jednego ruchu na innym sprzęcie. Ustawia admin jako dane.

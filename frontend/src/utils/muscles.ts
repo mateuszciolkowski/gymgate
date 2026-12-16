@@ -1,5 +1,5 @@
 /**
- * Detailed muscles, the body part each belongs to and the legacy group old builds read (ADR 029).
+ * Detailed muscles, the body part each belongs to and the legacy group old builds read (ADR 029, ADR 034).
  * Same file in backend/src/modules/exercise/muscles.ts and frontend/src/utils/muscles.ts; fixture `shared/parity/muscles.json`.
  */
 
@@ -32,9 +32,15 @@ export const MUSCLES = [
   { value: "MIDDLE_BACK", label: "Równoległoboczne (środek pleców)", part: "BACK", legacy: "MIDDLE_BACK" },
   { value: "TRAPS", label: "Czworoboczny (kaptur)", part: "BACK", legacy: "TRAPS" },
   { value: "LOWER_BACK", label: "Prostowniki grzbietu (dół pleców)", part: "BACK", legacy: "LOWER_BACK" },
-  { value: "BICEPS", label: "Dwugłowy ramienia (biceps)", part: "BICEPS", legacy: "BICEPS" },
-  { value: "TRICEPS", label: "Trójgłowy ramienia (triceps)", part: "TRICEPS", legacy: "TRICEPS" },
-  { value: "FOREARMS", label: "Przedramiona", part: "FOREARMS", legacy: "FOREARMS" },
+  { value: "BICEPS_LONG", label: "Dwugłowy – głowa długa", part: "BICEPS", legacy: "BICEPS" },
+  { value: "BICEPS_SHORT", label: "Dwugłowy – głowa krótka", part: "BICEPS", legacy: "BICEPS" },
+  { value: "BRACHIALIS", label: "Ramienny", part: "BICEPS", legacy: "BICEPS" },
+  { value: "TRICEPS_LONG", label: "Trójgłowy – głowa długa", part: "TRICEPS", legacy: "TRICEPS" },
+  { value: "TRICEPS_LATERAL", label: "Trójgłowy – głowa boczna", part: "TRICEPS", legacy: "TRICEPS" },
+  { value: "TRICEPS_MEDIAL", label: "Trójgłowy – głowa przyśrodkowa", part: "TRICEPS", legacy: "TRICEPS" },
+  { value: "BRACHIORADIALIS", label: "Ramienno-promieniowy", part: "FOREARMS", legacy: "FOREARMS" },
+  { value: "WRIST_FLEXORS", label: "Zginacze nadgarstka", part: "FOREARMS", legacy: "FOREARMS" },
+  { value: "WRIST_EXTENSORS", label: "Prostowniki nadgarstka", part: "FOREARMS", legacy: "FOREARMS" },
   { value: "ABS", label: "Prosty brzucha", part: "ABS", legacy: "ABS" },
   { value: "OBLIQUES", label: "Skośne brzucha", part: "ABS", legacy: "OBLIQUES" },
   { value: "HIP_FLEXORS", label: "Zginacze bioder", part: "ABS", legacy: "HIP_FLEXORS" },
@@ -43,7 +49,9 @@ export const MUSCLES = [
   { value: "QUADS", label: "Czworogłowy uda (przód uda)", part: "LEGS", legacy: "QUADS" },
   { value: "HAMSTRINGS", label: "Dwugłowy uda (tył uda)", part: "LEGS", legacy: "HAMSTRINGS" },
   { value: "ADDUCTORS", label: "Przywodziciele uda", part: "LEGS", legacy: "ADDUCTORS" },
-  { value: "CALVES", label: "Łydki", part: "CALVES", legacy: "CALVES" },
+  { value: "GASTROCNEMIUS", label: "Brzuchaty łydki", part: "CALVES", legacy: "CALVES" },
+  { value: "SOLEUS", label: "Płaszczkowaty", part: "CALVES", legacy: "CALVES" },
+  { value: "TIBIALIS", label: "Piszczelowy przedni", part: "CALVES", legacy: "CALVES" },
   { value: "NECK", label: "Kark", part: "NECK", legacy: "NECK" },
   { value: "FULL_BODY", label: "Całe ciało", part: "FULL_BODY", legacy: "FULL_BODY" },
 ] as const;
@@ -60,19 +68,24 @@ export const EQUIPMENT = [
 
 export type Equipment = (typeof EQUIPMENT)[number]["value"];
 
-/** Legacy-only groups and what an old build means by them. */
+/** Legacy-only groups (each named after its body part) and what an old build means by them: the part's muscles. */
 const LEGACY_ONLY: Record<string, string[]> = {
   BACK: ["LATS", "MIDDLE_BACK"],
   SHOULDERS: ["FRONT_DELTS", "SIDE_DELTS", "REAR_DELTS"],
+  BICEPS: ["BICEPS_LONG", "BICEPS_SHORT", "BRACHIALIS"],
+  TRICEPS: ["TRICEPS_LONG", "TRICEPS_LATERAL", "TRICEPS_MEDIAL"],
+  FOREARMS: ["BRACHIORADIALIS", "WRIST_FLEXORS", "WRIST_EXTENSORS"],
+  CALVES: ["GASTROCNEMIUS", "SOLEUS", "TIBIALIS"],
 };
 
-const LEGACY_ONLY_PART: Record<string, string> = { BACK: "BACK", SHOULDERS: "SHOULDERS" };
 const byValue = new Map<string, (typeof MUSCLES)[number]>(MUSCLES.map((m) => [m.value, m]));
 const uniq = (xs: string[]) => [...new Set(xs)];
 
-export const muscleLabel = (m: string): string => byValue.get(m)?.label ?? m;
-export const bodyPartOf = (m: string): string => byValue.get(m)?.part ?? LEGACY_ONLY_PART[m] ?? m;
 export const bodyPartLabel = (p: string): string => BODY_PARTS.find((b) => b.value === p)?.label ?? p;
+/** A legacy-only value (user rows keep e.g. a generic BICEPS) reads as its body part. */
+export const muscleLabel = (m: string): string => byValue.get(m)?.label ?? bodyPartLabel(m);
+/** Legacy-only values are named after their part, so anything unknown is its own part. */
+export const bodyPartOf = (m: string): string => byValue.get(m)?.part ?? m;
 export const equipmentLabel = (e: string): string => EQUIPMENT.find((x) => x.value === e)?.label ?? e;
 export const musclesOfPart = (p: string): string[] => MUSCLES.filter((m) => m.part === p).map((m) => m.value);
 
@@ -91,9 +104,12 @@ export function bodyParts(muscles: readonly string[]): string[] {
   return uniq(muscles.map(bodyPartOf));
 }
 
-/** The detailed muscles of an exercise; rows from servers before ADR 029 have only the legacy groups. */
+/**
+ * The detailed muscles of an exercise; rows from servers before ADR 029 have only the legacy groups,
+ * and user rows may still hold a legacy-only value such as BICEPS (ADR 034), expanded the same way.
+ */
 export function exerciseMuscles(e: { muscles?: readonly string[] | null; muscleGroups: readonly string[] }): string[] {
-  return e.muscles && e.muscles.length > 0 ? [...e.muscles] : fromLegacy(e.muscleGroups);
+  return fromLegacy(e.muscles && e.muscles.length > 0 ? e.muscles : e.muscleGroups);
 }
 
 /** Primary detailed muscles: the field kept to the listed ones, else fromLegacy of the legacy primary, else the first muscle. */
@@ -107,7 +123,7 @@ export function exercisePrimaryMuscles(e: {
   const legacyPrimary = (e.primaryMuscleGroups ?? []).filter((g) => e.muscleGroups.includes(g));
   const wanted =
     e.muscles && e.muscles.length > 0
-      ? (e.primaryMuscles ?? [])
+      ? fromLegacy(e.primaryMuscles ?? [])
       : fromLegacy(legacyPrimary.length > 0 ? legacyPrimary : e.muscleGroups.slice(0, 1));
   const kept = uniq([...wanted]).filter((m) => all.includes(m));
   return kept.length > 0 ? kept : all.slice(0, 1);
