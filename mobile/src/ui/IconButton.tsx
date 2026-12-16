@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, type StyleProp, type ViewStyle } from "react-native";
-import { radius, useTheme } from "@/theme";
+import { useTheme } from "@/theme";
 import { slopFor } from "./touch";
 
 export interface IconButtonProps {
@@ -39,7 +39,7 @@ export function IconButton({ label, variant = "secondary", size = 36, disabled =
         {
           width: size,
           height: size,
-          borderRadius: radius.md,
+          borderRadius: theme.radii.md,
           alignItems: "center",
           justifyContent: "center",
           opacity: disabled ? 0.5 : 1,

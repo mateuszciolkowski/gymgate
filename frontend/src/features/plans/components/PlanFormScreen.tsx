@@ -37,6 +37,7 @@ import {
   type PlanExerciseItem,
 } from "../planDraft";
 import { PlanHistoryModal } from "./PlanHistoryModal";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface SortableExerciseRowProps {
   item: PlanExerciseItem;
@@ -77,7 +78,7 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
         style={{ color: "var(--gg-text-muted)", touchAction: "none" }}
         aria-label="Przeciągnij aby zmienić kolejność"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="9" cy="5" r="1" fill="currentColor"/>
           <circle cx="9" cy="12" r="1" fill="currentColor"/>
           <circle cx="9" cy="19" r="1" fill="currentColor"/>
@@ -141,7 +142,7 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
 
       {/* Remove button */}
       <IconButton label="Usuń ćwiczenie z planu" variant="ghost" size={32} onClick={onRemove} style={{ color: "var(--gg-text-muted)" }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"/>
           <line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
@@ -273,15 +274,17 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <IconButton label="Wróć" size={38} onClick={onBack}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 18l-6-6 6-6"/>
-          </svg>
+          <ThemedIcon id="chevronLeft" size={18} style={{ color: "var(--gg-text)" }}>
+            <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </ThemedIcon>
         </IconButton>
         <div>
           <p className="text-label font-bold m-0" style={{ color: "var(--gg-text-muted)" }}>
             {isEditing ? "Edycja" : "Nowy plan"}
           </p>
-          <h1 className="font-barlow font-black leading-none m-0 mt-0.5" style={{ fontSize: 28, letterSpacing: "-0.02em", color: "var(--gg-text)" }}>
+          <h1 className="gg-screen-title font-barlow font-black leading-none m-0 mt-0.5" style={{ fontSize: 28, letterSpacing: "-0.02em", color: "var(--gg-text)" }}>
             {isEditing ? "Edytuj plan" : "Tworzenie planu"}
           </h1>
         </div>
@@ -402,7 +405,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
               color: "var(--gg-text-muted)",
             }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <line x1="12" y1="4" x2="12" y2="20"/>
               <line x1="4" y1="12" x2="20" y2="12"/>
             </svg>

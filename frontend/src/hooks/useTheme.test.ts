@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { VALID_THEMES } from "./useTheme";
+import { CUSTOM_ACCENTS, customThemeColors } from "@/utils/customTheme";
+import { CRAZY_THEMES, VALID_THEMES, isDarkTheme, resolveTheme } from "./useTheme";
 
 const css = readFileSync(join(__dirname, "../index.css"), "utf8");
 
@@ -21,12 +22,46 @@ function contrast(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+function expectReadable(tok: (name: string) => string) {
+  for (const fg of ["text", "text-sub", "text-muted", "a2"])
+    for (const bg of ["bg", "surface", "surface2"])
+      expect(contrast(tok(fg), tok(bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+  for (const bg of ["btn-bg", "btn-hover", "a1"])
+    expect(contrast(tok("on-accent"), tok(bg)), `label on ${bg}`).toBeGreaterThanOrEqual(4.5);
+}
+
 describe("themes", () => {
-  it.each(VALID_THEMES)("%s: text and button labels reach 4.5:1", (theme) => {
-    for (const fg of ["text", "text-sub", "text-muted", "a2"])
-      for (const bg of ["bg", "surface", "surface2"])
-        expect(contrast(token(theme, fg), token(theme, bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
-    for (const bg of ["btn-bg", "btn-hover", "a1"])
-      expect(contrast(token(theme, "on-accent"), token(theme, bg)), `label on ${bg}`).toBeGreaterThanOrEqual(4.5);
+  // `custom` has no index.css block: its colours are derived at run time (tested below).
+  it.each(VALID_THEMES.filter((t) => t !== "custom"))("%s: text and button labels reach 4.5:1", (theme) => {
+    expectReadable((name) => token(theme, name));
+  });
+
+  const combos = CUSTOM_ACCENTS.flatMap((a) =>
+    (["dark", "light"] as const).flatMap((mode) => [true, false].map((tinted) => ({ accent: a.hex, mode, tinted }))),
+  );
+  it.each(combos)("custom $accent $mode tinted=$tinted: text and button labels reach 4.5:1", (settings) => {
+    const colors = customThemeColors(settings) as Record<string, string>;
+    expectReadable((name) => colors[name]);
+  });
+});
+
+describe("crazy themes (ADR 032)", () => {
+  it.each(CRAZY_THEMES)("%s is stored as itself and has its own block", (theme) => {
+    expect(resolveTheme(theme)).toBe(theme);
+    expect(css).toContain(`\n.${theme} {`);
+    expect(isDarkTheme(theme)).toBe(theme.endsWith("-dark"));
+  });
+
+  it("the classic themes keep the default shape tokens from :root", () => {
+    for (const theme of ["steel", "ember", "violet", "light", "sky", "blossom"]) {
+      const start = css.indexOf(`\n.${theme} {`);
+      const block = css.slice(start, css.indexOf("}", start));
+      expect(block, theme).not.toMatch(/--gg-(font-display|radius|card-border|display-transform|tile\d|band|texture)/);
+    }
+    const root = css.slice(css.indexOf(":root {"), css.indexOf("}", css.indexOf(":root {")));
+    expect(root).toMatch(/--gg-font-display:\s*'Barlow'/);
+    expect(root).toMatch(/--gg-card-border-width:\s*1px/);
+    expect(root).toMatch(/--gg-band:\s*none/);
+    expect(root).toMatch(/--gg-texture-dot:\s*none/);
   });
 });

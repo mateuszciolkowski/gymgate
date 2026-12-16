@@ -18,8 +18,8 @@ import {
   type ExerciseInsights,
   type StrengthMetric,
 } from "@/domain/strengthMetrics";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, typeScale, useTheme } from "@/theme";
-import { Icon, IconButton, useBarClearance } from "@/ui";
+import { cardShape, fonts, pwaBarlow, tabularNums, toBoxShadow, typeScale, useTheme } from "@/theme";
+import { CardBand, Icon, IconButton, useBarClearance } from "@/ui";
 import { EquipmentBadge } from "@/features/exercises/EquipmentBadge";
 import { ExerciseMuscles, ExerciseVersions } from "./ExerciseMuscles";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
@@ -77,7 +77,7 @@ function insightCards(i: ExerciseInsights) {
  * (#304); "Edytuj" for the author or an admin.
  */
 export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
@@ -143,11 +143,12 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             style={[
               styles.card,
               card.wide && styles.cardWide,
-              { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
+              cardShape(theme),
+              { backgroundColor: c.surface, borderColor: c.border },
             ]}
           >
             <Text style={[styles.cardLabel, { color: c.textMuted }]}>{card.label}</Text>
-            <Text style={[styles.cardValue, { color: card.hi ? c.a2 : c.text }, tabularNums]}>
+            <Text style={[styles.cardValue, display(900), { color: card.hi ? c.a2 : c.text }, tabularNums]}>
               {card.value}
             </Text>
           </View>
@@ -166,11 +167,12 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
               style={[
                 styles.card,
                 card.wide && styles.cardWide,
-                { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
+                cardShape(theme),
+                { backgroundColor: c.surface, borderColor: c.border },
               ]}
             >
               <Text style={[styles.cardLabel, { color: c.textMuted }]}>{card.label}</Text>
-              <Text style={[styles.cardValue, { color: c.text }, tabularNums]}>{card.value}</Text>
+              <Text style={[styles.cardValue, display(900), { color: c.text }, tabularNums]}>{card.value}</Text>
             </View>
           ))}
         </View>
@@ -309,7 +311,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
               <Text
                 accessibilityRole="header"
                 numberOfLines={2}
-                style={[styles.title, { color: c.text }]}
+                style={[styles.title, display(700, true), { color: c.text }]}
               >
                 {name ?? "Szczegóły ćwiczenia"}
               </Text>
@@ -332,9 +334,11 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           <View
             style={[
               styles.info,
-              { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
+              cardShape(theme),
+              { backgroundColor: c.surface, borderColor: c.border },
             ]}
           >
+            <CardBand />
             <View style={styles.hero}>
               {exercise.photos?.length ? (
                 <ExercisePhotoButton
@@ -355,7 +359,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                 </View>
               )}
               <View style={styles.heroText}>
-                <Text accessibilityRole="header" style={[styles.heroName, { color: c.text }]}>
+                <Text accessibilityRole="header" style={[styles.heroName, display(700, true), { color: c.text }]}>
                   {exercise.name}
                 </Text>
                 <EquipmentBadge equipment={exercise.equipment} testID="exercise-equipment" />
@@ -398,24 +402,29 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                       own: repRange.custom,
                     },
                     { id: "kind", label: "Rodzaj", value: repRange.compound ? "Wielostawowe" : "Izolowane", own: false },
-                  ].map((t) => (
+                  ].map((t, i) => (
+                    // Theme tile tokens (ADR 032): tiles[0] = Serie, [1] = Powtórzenia, [2] = Rodzaj.
                     <View
                       key={t.id}
                       testID={`exercise-tile-${t.id}`}
-                      style={[styles.tile, { backgroundColor: c.surface2, borderColor: c.border }]}
+                      style={[
+                        styles.tile,
+                        { backgroundColor: theme.tiles[i].bg, borderColor: c.border, borderRadius: theme.radii.tile },
+                        theme.tileShape.disc && { aspectRatio: 1, borderWidth: 0, boxShadow: toBoxShadow(theme.tileShape.ring) },
+                      ]}
                     >
-                      <Text numberOfLines={1} style={[styles.tileLabel, { color: c.textSub }]}>
+                      <Text numberOfLines={1} style={[styles.tileLabel, { color: theme.tiles[i].label }]}>
                         {t.label}
                       </Text>
                       <Text
                         numberOfLines={1}
                         adjustsFontSizeToFit
-                        style={[styles.tileValue, t.id === "kind" && styles.tileValueText, { color: c.text }, tabularNums]}
+                        style={[styles.tileValue, display(700), t.id === "kind" && styles.tileValueText, t.id === "kind" && theme.tileShape.disc && styles.tileValueDisc, { color: theme.tiles[i].fg }, tabularNums]}
                       >
                         {t.value}
                       </Text>
                       {t.own ? (
-                        <Text numberOfLines={1} style={[styles.tileOwn, { color: c.a2 }]}>
+                        <Text numberOfLines={1} style={[styles.tileOwn, { color: theme.tiles[i].own }]}>
                           Własne
                         </Text>
                       ) : null}
@@ -430,23 +439,37 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
 
         <View
           accessibilityRole="tablist"
-          style={[styles.sort, styles.tabs, { backgroundColor: c.surface2 }]}
+          testID={`exercise-tabs-${theme.tabs}`}
+          style={[
+            styles.sort,
+            styles.tabs,
+            theme.tabs === "pill" ? { backgroundColor: c.surface2 } : theme.tabs === "boxed" ? styles.tabsBoxed : styles.tabsUnderline,
+          ]}
         >
-          {TABS.map((t, i) => (
-            <Pressable
-              hitSlop={HIT_SLOP_Y}
-              key={t.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === i }}
-              testID={`exercise-tab-${t.key}`}
-              onPress={() => showTab(i)}
-              style={[styles.sortBtn, styles.metricBtn, tab === i && { backgroundColor: c.a1 }]}
-            >
-              <Text style={[styles.sortText, { color: tab === i ? c.onAccent : c.textMuted }]}>
-                {t.label}
-              </Text>
-            </Pressable>
-          ))}
+          {TABS.map((t, i) => {
+            const on = tab === i;
+            // Tabs style (crazy themes): today's pill, an accent underline, or outlined boxes.
+            const look =
+              theme.tabs === "underline"
+                ? { borderBottomWidth: 2, borderRadius: 0, borderColor: on ? c.a1 : "transparent" }
+                : theme.tabs === "boxed"
+                  ? { borderWidth: 1, borderRadius: theme.radii.sm, borderColor: on ? c.a1 : c.borderMed, backgroundColor: on ? c.a1 : "transparent" }
+                  : on && { backgroundColor: c.a1 };
+            const color = theme.tabs === "underline" ? (on ? c.a2 : c.textSub) : on ? c.onAccent : c.textMuted;
+            return (
+              <Pressable
+                hitSlop={HIT_SLOP_Y}
+                key={t.key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                testID={`exercise-tab-${t.key}`}
+                onPress={() => showTab(i)}
+                style={[styles.sortBtn, styles.metricBtn, look]}
+              >
+                <Text style={[styles.sortText, { color }]}>{t.label}</Text>
+              </Pressable>
+            );
+          })}
         </View>
         <View onLayout={(e) => setPageWidth(e.nativeEvent.layout.width)}>
           <ScrollView
@@ -501,11 +524,13 @@ const styles = StyleSheet.create({
   planHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8 },
   planEdit: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 32 },
   tiles: { flexDirection: "row", alignItems: "stretch", gap: 8 },
-  tile: { flex: 1, minWidth: 0, borderRadius: 12, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 6, alignItems: "center", justifyContent: "center" },
+  tile: { flex: 1, minWidth: 0, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 6, alignItems: "center", justifyContent: "center" },
   tileLabel: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, lineHeight: 16 },
   tileValue: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 25 },
   // Same line height as the numbers so the tiles stay level; smaller so "Wielostawowe" fits.
   tileValueText: { fontSize: typeScale.value },
+  // A word inside a round plate: smaller so it fits the circle.
+  tileValueDisc: { fontSize: 13, lineHeight: 25 },
   tileOwn: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 15 },
   hero: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   heroText: { flex: 1, minWidth: 0, gap: 4 },
@@ -519,14 +544,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tabs: { marginBottom: 16 },
+  tabsBoxed: { padding: 0, gap: 6 },
+  tabsUnderline: { padding: 0, borderRadius: 0 },
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 20 },
   headerText: { flex: 1, minWidth: 0 },
   title: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 25 },
-  info: { borderRadius: 16, borderWidth: 1, padding: 14, gap: 4, marginBottom: 16 },
+  info: { padding: 14, gap: 4, marginBottom: 16 },
   infoText: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 16 },
-  card: { width: "48.5%", flexGrow: 1, borderRadius: 16, borderWidth: 1, padding: 14 },
+  card: { width: "48.5%", flexGrow: 1, padding: 14 },
   cardLabel: {
     fontFamily: fonts.dmSans[700],
     fontSize: 12,

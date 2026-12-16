@@ -30,7 +30,7 @@ const formatDate = (iso: string) =>
 
 /** "Historia planu": versions newest first with what changed; tapping a version lists its exercises (PWA PlanHistoryModal). */
 export function PlanHistoryModal({ planId, onClose }: { planId: string; onClose: () => void }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const { session } = useSession();
   const { userId } = useDb();
@@ -68,7 +68,7 @@ export function PlanHistoryModal({ planId, onClose }: { planId: string; onClose:
           return (
             <View key={ver.version} style={[styles.card, { backgroundColor: c.surface2, borderColor: c.border }]}>
               <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} testID={`plan-version-${ver.version}`} onPress={() => setExpanded(open ? null : ver.version)} style={styles.head}>
-                <Text style={[styles.version, { color: c.text }]}>
+                <Text style={[styles.version, display(700), { color: c.text }]}>
                   Wersja {ver.version}
                   {i === 0 ? <Text style={[styles.current, { color: c.a1 }]}>{"  "}AKTUALNA</Text> : null}
                 </Text>

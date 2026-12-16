@@ -41,9 +41,11 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 029 | [Exercises Carry Equipment, a Family and Detailed Muscles; the Body Part Is Derived](029-exercise-equipment-families-detailed-muscles.md) |
 | 030 | [Default Rep Range by Equipment, Then by the Stored Kind; Alternatives Are Similar Exercises](030-rep-range-by-equipment-and-similar-exercises.md) |
 | 031 | [Planned Sets: a User Default and an Own Count per Exercise, on the Device](031-planned-sets-per-user-and-exercise.md) |
+| 032 | ["Crazy Themes": Themes That Also Set Font, Shape and Tiles, Each Dark and Light](032-crazy-themes-shape-tokens.md) |
+| 033 | ["Własny" Theme: Colours Derived From a Chosen Accent](033-custom-theme-from-palette.md) |
 | 034 | [Finer Arm and Calf Muscles; the Muscle Picker Opens One Body Part at a Time](034-finer-arm-and-calf-muscles.md) |
 
-Next free number: 035 (032 and 033 are taken on the `feat/crazy-themes` branch)
+Next free number: 035
 
 ---
 
@@ -92,6 +94,8 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 029 | [Ćwiczenie ma sprzęt, rodzinę i szczegółowe mięśnie; partia jest wyliczana](029-exercise-equipment-families-detailed-muscles.md) |
 | 030 | [Domyślny zakres według sprzętu, potem według zapisanego rodzaju; alternatywy to podobne ćwiczenia](030-rep-range-by-equipment-and-similar-exercises.md) |
 | 031 | [Planowane serie: domyślna liczba użytkownika i własna dla ćwiczenia, na urządzeniu](031-planned-sets-per-user-and-exercise.md) |
+| 032 | [„Crazy themes”: motywy, które ustawiają też krój, kształt i kafelki, każdy ciemny i jasny](032-crazy-themes-shape-tokens.md) |
+| 033 | [Motyw „Własny”: kolory liczone z wybranego akcentu](033-custom-theme-from-palette.md) |
 | 034 | [Dokładniejsze mięśnie ramion i łydek; wybór mięśni otwiera jedną partię naraz](034-finer-arm-and-calf-muscles.md) |
 
-Następny wolny numer: 035 (032 i 033 są zajęte na gałęzi `feat/crazy-themes`)
+Następny wolny numer: 035

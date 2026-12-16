@@ -41,7 +41,7 @@ export function Modal({
   dirty = false,
   onDismiss,
 }: ModalProps) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   // Screens under StatusFrame get a zero top inset, but this window covers the whole screen.
@@ -73,7 +73,7 @@ export function Modal({
               <View style={styles.header}>
                 <View style={styles.titles}>
                   {title ? (
-                    <Text numberOfLines={1} style={[styles.title, { color: c.text }]}>
+                    <Text numberOfLines={1} style={[styles.title, display(700, true), { color: c.text }]}>
                       {title}
                     </Text>
                   ) : null}

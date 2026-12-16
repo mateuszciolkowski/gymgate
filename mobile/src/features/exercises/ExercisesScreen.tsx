@@ -7,7 +7,7 @@ import { ExerciseList } from "./ExerciseList";
 
 /** Exercises tab (PWA ExercisesScreen): a tap on a card opens the exercise screen. */
 export function ExercisesScreen() {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -18,7 +18,7 @@ export function ExercisesScreen() {
       header={
         <View style={[styles.header, { paddingTop: insets.top + 24 }]}>
           <View>
-            <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+            <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
               Ćwiczenia
             </Text>
           </View>

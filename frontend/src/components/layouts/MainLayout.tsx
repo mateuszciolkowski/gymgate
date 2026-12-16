@@ -19,8 +19,8 @@ export const MainLayout = memo(function MainLayout({
       style={{ background: "var(--gg-bg)", overflow: "hidden", position: "fixed", inset: 0 }}
     >
       <div
-        className="w-full h-[100dvh] md:h-[85vh] md:max-h-[900px] md:w-[430px] md:rounded-[52px] md:shadow-[0_40px_100px_rgba(0,0,0,0.65),0_0_0_10px_#181818,0_0_0_12px_#282828] relative overflow-hidden flex flex-col"
-        style={{ background: "var(--gg-bg)" }}
+        className="w-full h-[100dvh] md:h-[85vh] md:max-h-[900px] md:w-[430px] md:rounded-[52px] md:shadow-[0_40px_100px_rgba(0,0,0,0.65),0_0_0_10px_#181818,0_0_0_12px_#282828] relative overflow-hidden flex flex-col gg-texture"
+        style={{ backgroundColor: "var(--gg-bg)" }}
       >
         {topBanner}
         <main

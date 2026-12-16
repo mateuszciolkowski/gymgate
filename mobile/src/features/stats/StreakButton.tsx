@@ -8,7 +8,7 @@ import { WeekSegments, WeeksTimelineModal } from "./WeeksTimelineModal";
 
 /** Wide streak button at the top of the statistics; opens the timeline of weeks (PWA StreakButton). */
 export function StreakButton({ streak, weeks }: { streak: WeeklyStreak; weeks: WeekSummary[] }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const [open, setOpen] = useState(false);
   const done = streak.currentWeekDone;
@@ -29,7 +29,7 @@ export function StreakButton({ streak, weeks }: { streak: WeeklyStreak; weeks: W
           </View>
           <View style={styles.flex}>
             <View style={styles.count}>
-              <Text style={[styles.value, tabularNums, { color: done ? c.a2 : c.text }]}>{streak.streak}</Text>
+              <Text style={[styles.value, display(900), tabularNums, { color: done ? c.a2 : c.text }]}>{streak.streak}</Text>
               <Text style={[styles.unit, { color: c.text }]}>{`${weeksWord(streak.streak)} z rzędu`}</Text>
             </View>
             <Text testID="stat-card-hint" style={[styles.hint, { color: done ? c.a2 : c.textSub }]}>{streakHint(streak, weeks[0]!.goal)}</Text>

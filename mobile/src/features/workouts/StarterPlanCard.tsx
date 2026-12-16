@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { starterPlan, type StarterWho } from "@/domain/starterPlans";
 import type { WorkoutPlan } from "@/domain/types";
-import { fonts, pwaBarlow, useTheme } from "@/theme";
+import { cardShape, fonts, pwaBarlow, useTheme } from "@/theme";
 import { Button } from "@/ui";
 import { planLabel } from "@/domain/workoutDates";
 
@@ -19,16 +19,16 @@ const WHO: Array<[StarterWho, string]> = [
 
 /** Empty trainings list (#209, PWA StarterPlanCard): pick men/women, then start the built-in FBW "Trening A"; or an empty workout. */
 export function StarterPlanCard({ plans, onStart, onEmptyWorkout }: Props) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const [who, setWho] = useState<StarterWho | null>(null);
   const offered = WHO.filter(([w]) => starterPlan(plans, w));
   const chosen = who ? starterPlan(plans, who) : null;
 
   return (
-    <View testID="starter-plan" style={[styles.card, { backgroundColor: c.surface, borderColor: c.borderMed }]}>
+    <View testID="starter-plan" style={[styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.borderMed }]}>
       <View>
-        <Text style={[styles.title, { color: c.text }]}>Zacznij z gotowego planu</Text>
+        <Text style={[styles.title, display(800, true), { color: c.text }]}>Zacznij z gotowego planu</Text>
         <Text style={[styles.sub, { color: c.textSub }]}>
           {chosen
             ? `${planLabel(chosen)} · ${chosen.items.length} ćwiczeń, trening całego ciała`

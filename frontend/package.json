@@ -17,7 +17,11 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@fontsource/barlow": "^5.2.8",
     "@fontsource/barlow-condensed": "^5.2.8",
+    "@fontsource/big-shoulders-display": "^5.3.1",
+    "@fontsource/chakra-petch": "^5.3.1",
     "@fontsource/dm-sans": "^5.2.8",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/inter-tight": "^5.3.1",
     "maplibre-gl": "^6.22.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

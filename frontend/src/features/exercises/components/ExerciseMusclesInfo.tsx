@@ -11,7 +11,7 @@ export function PartTags({ exercise, children }: { exercise: Parameters<typeof m
   return (
     <div className="flex gap-1.5 flex-wrap items-center">
       {mainParts(exercise).map((p) => (
-        <span key={p} className="text-label font-semibold px-2 py-0.5 rounded-lg" style={{ color: "var(--gg-tag-text)", background: "var(--gg-tag-bg)" }}>
+        <span key={p} className="gg-chip gg-look-tag text-label font-semibold px-2 py-0.5">
           {bodyPartLabel(p)}
         </span>
       ))}
@@ -32,12 +32,12 @@ function MuscleChips({ label, muscles, main, testId }: { label: string; muscles:
         {muscles.map((m) => (
           <span
             key={m}
-            className="text-[12px] font-semibold px-2 py-0.5 rounded-lg"
-            style={
-              main
+            className="gg-chip gg-look-radius-sm text-[12px] font-semibold px-2 py-0.5"
+            style={{
+              ...(main
                 ? { background: "color-mix(in srgb, var(--gg-a1) 15%, transparent)", color: "var(--gg-a2)" }
-                : { background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }
-            }
+                : { background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }),
+            }}
           >
             {muscleLabel(m)}
           </span>
@@ -64,7 +64,7 @@ export function ExerciseLinks({ title, subtitle, exercises, onOpen }: { title: s
   if (exercises.length === 0) return null;
   return (
     <section aria-label={title} className="mb-4">
-      <h3 className="text-label font-bold m-0" style={{ color: "var(--gg-text)" }}>{title}</h3>
+      <h3 className="gg-section-label text-label font-bold m-0" style={{ color: "var(--gg-text)" }}>{title}</h3>
       <p className="text-[12px] m-0 mb-2" style={muted}>{subtitle}</p>
       <div className="flex flex-col gap-2">
         {exercises.map((v) => (
@@ -72,8 +72,8 @@ export function ExerciseLinks({ title, subtitle, exercises, onOpen }: { title: s
             key={v.id}
             type="button"
             onClick={() => onOpen?.(v.id)}
-            className="min-h-11 rounded-2xl px-3.5 py-2.5 text-left cursor-pointer flex flex-col"
-            style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)", color: "var(--gg-text)" }}
+            className="gg-card gg-look-panel gg-look-shadow min-h-11 rounded-2xl px-3.5 py-2.5 text-left cursor-pointer flex flex-col"
+            style={{ color: "var(--gg-text)" }}
           >
             <span className="font-barlow font-bold text-[15px]">{v.name}</span>
             <EquipmentBadge equipment={v.equipment} />

@@ -17,7 +17,7 @@ const kg = (n: number) => `${formatNumber(n)} kg`;
 
 /** Shown right after a workout is finished (#154, PWA WorkoutSummaryModal): praise (#225), time, reps and the exercises. Data comes from the local DB. */
 export function WorkoutSummaryModal({ summary, onClose }: Props) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   if (!summary) return null;
   const { totals } = summary;
@@ -32,7 +32,7 @@ export function WorkoutSummaryModal({ summary, onClose }: Props) {
     <Modal isOpen onClose={onClose} title="Trening zakończony" subtitle="Podsumowanie">
       <ScrollView testID="workout-summary" style={styles.scroll} contentContainerStyle={styles.content}>
         {cheer ? (
-          <Text testID="summary-cheer" style={[styles.cheer, { color: c.a1 }]}>
+          <Text testID="summary-cheer" style={[styles.cheer, display(900), { color: c.a1 }]}>
             {cheer}
           </Text>
         ) : null}

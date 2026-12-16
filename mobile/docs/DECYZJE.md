@@ -280,3 +280,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Błędy bez blokujących okienek, „Ponów” (#208)
 
 **D-85 (2026-12-16) Okienko zostaje tylko przy pytaniu, na które trzeba odpowiedzieć.** Błąd bez decyzji to toast; toast akcji tylko online (PWA: usuwanie, duplikowanie i ulubione planów, cel i siłownia domyślna na koncie, odświeżenie danych; apka: eksport CSV, odświeżenie danych, wylogowanie) ma przycisk „Ponów” i stoi 8 s zamiast 4 s. Zapisy idące przez kolejkę offline (PWA) albo outbox (apka) nie mają „Ponów”, bo ponawiają się same. „Usunięte na innym urządzeniu” też jest już toastem w obu klientach (dotąd okienko), więc ścieżka treningu nie ma żadnego blokującego okienka. Okienkami zostają: wylogowanie z niewysłanymi zmianami, usunięcie konta, odświeżenie danych lokalnych, porzucenie wpisanych danych, przełączenie konta przy logowaniu i usunięcie treningu; PWA pokazuje je w `ConfirmModal` zamiast `window.confirm`, apka w systemowym `Alert`. Błąd zapisu nowej siłowni stoi pod polem nazwy w obu klientach (WCAG 3.3.1).
+
+## Crazy themes: wygląd całych ekranów (ADR 032)
+
+**D-86 (2026-12-16) Wygląd całych ekranów crazy motywów jest na razie tylko w PWA.** W obu klientach crazy motywy mają kolory, kroje, kształty, kafelki, zestawy ikon, przyciski, dolny pasek i zakładki. W PWA każdy motyw dodatkowo przestylizowuje całe ekrany, okna i menu (`frontend/src/styles/skins/`). Właściciel zatrzymał dalsze prace („to, co jest, już nie rób więcej”); rozpoczęte przeniesienie do aplikacji leży na gałęzi `wip/app-skins`. Dokończenie w aplikacji to osobne zadanie.

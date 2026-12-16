@@ -34,6 +34,7 @@ import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
+import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
  
@@ -324,5 +325,22 @@ describe("shared parity fixtures", () => {
     const f = fixture("startPlans");
     const { favorites, others } = startPlans(f.plans as { id: string; creatorUserId: string | null; isFavorite: boolean }[], f.userId);
     expect({ favorites: favorites.map((p) => p.id), others: others.map((p) => p.id) }).toEqual(f.expected);
+  });
+});
+
+describe("customTheme (ADR 033)", () => {
+  const f = fixture("customTheme");
+  it("parses the stored settings", () => {
+    for (const c of f.parse) expect(parseCustomTheme(c.raw)).toEqual(c.expected);
+  });
+  it("derives every colour token", () => {
+    for (const c of f.colors) expect([c.settings, customThemeColors(c.settings)]).toEqual([c.settings, c.expected]);
+  });
+  it("converts picker positions to colours and back", () => {
+    for (const c of f.hsvToHex) expect(hsvToHex(c.h, c.s, c.v)).toBe(c.expected);
+    for (const c of f.hexToHsv) {
+      const { h, s, v } = hexToHsv(c.hex);
+      expect({ h: Math.round(h * 100) / 100, s: Math.round(s * 1e4) / 1e4, v: Math.round(v * 1e4) / 1e4 }).toEqual(c.expected);
+    }
   });
 });

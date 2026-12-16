@@ -1,4 +1,6 @@
-import Svg, { Circle, G, Line, Path, Polyline, Rect } from "react-native-svg";
+import Svg, { Circle, G, Line, Path, Polygon, Polyline, Rect } from "react-native-svg";
+import { useOptionalTheme, type Theme } from "@/theme";
+import { iconSets } from "./iconSets.generated";
 
 // Paths copied verbatim from the PWA (frontend/src/components/{icons,navigation,ui}), 24x24 grid.
 // `size` and `stroke` are the PWA defaults for each icon.
@@ -323,6 +325,62 @@ const defs = {
 export type IconName = keyof typeof defs;
 export const ICON_NAMES = Object.keys(defs) as IconName[];
 
+/** One drawing of shared/icons/iconSets.json (renderer rules: the PWA ThemedIcon draws the same way). */
+interface SetIconNodeAttrs {
+  [geometry: string]: string | number | undefined;
+  /** "current" fills the node in its colour even in an outline icon; "none" never fills it. */
+  fill?: "current" | "none";
+  /** "accent": the node takes the theme accent (a1) instead of the icon colour. */
+  tone?: "accent";
+  fillRule?: "evenodd" | "nonzero";
+  opacity?: number;
+}
+export interface SetIcon {
+  nodes: [string, SetIconNodeAttrs][];
+  /** Filled glyph without a stroke. */
+  fill?: boolean;
+  stroke?: number;
+  cap?: "round" | "square" | "butt";
+  join?: "round" | "miter";
+}
+export type IconSets = Record<string, Record<string, SetIcon>>;
+
+const SET_TAGS = { path: Path, rect: Rect, circle: Circle, line: Line, polyline: Polyline, polygon: Polygon } as const;
+/** App glyphs drawn as a set icon of another id: the header menu, the plus buttons and the pencil edit buttons. */
+const SET_ALIASES: Partial<Record<IconName, string>> = { menuLines: "menu", plusLines: "plus", pencil: "edit" };
+/** Below this size a faint filled node (the duotone soft circle or body) is dropped so the glyph stays clean. */
+const MIN_FAINT_SIZE = 16;
+
+function SetIconSvg({ icon, px, color, accent }: { icon: SetIcon; px: number; color: string; accent: string }) {
+  const filled = !!icon.fill;
+  return (
+    <Svg width={px} height={px} viewBox="0 0 24 24">
+      <G
+        strokeWidth={filled ? undefined : (icon.stroke ?? 2)}
+        strokeLinecap={icon.cap ?? "butt"}
+        strokeLinejoin={icon.join ?? "miter"}
+      >
+        {icon.nodes.map(([tag, attrs], i) => {
+          const { fill, tone, fillRule, opacity, ...geometry } = attrs;
+          if (px < MIN_FAINT_SIZE && fill === "current" && (opacity ?? 1) < 0.5) return null;
+          const Tag = SET_TAGS[tag as keyof typeof SET_TAGS];
+          const c = tone === "accent" ? accent : color;
+          return (
+            <Tag
+              key={i}
+              {...(geometry as object)}
+              fill={fill === "current" || (filled && fill !== "none") ? c : "none"}
+              stroke={filled ? undefined : c}
+              fillRule={fillRule}
+              opacity={opacity}
+            />
+          );
+        })}
+      </G>
+    </Svg>
+  );
+}
+
 interface IconProps {
   name: IconName;
   /** Defaults to the PWA size of that icon. */
@@ -330,19 +388,33 @@ interface IconProps {
   /** Defaults to the PWA stroke width of that icon. */
   strokeWidth?: number;
   color: string;
+  /** Draw in this theme instead of the current one (theme picker previews). */
+  theme?: Theme;
 }
 
-export function Icon({ name, size, strokeWidth, color }: IconProps) {
+export function Icon({ name, size, strokeWidth, color, theme }: IconProps) {
+  const current = useOptionalTheme();
+  const t = theme ?? current;
   const def: IconDef = defs[name];
   const px = size ?? def.size;
-  const sw = strokeWidth ?? def.stroke;
+  // A theme with its own icon set draws its version of the icons the set has, with the set's own stroke.
+  const setIcon = t && t.iconSet !== "default" ? iconSets[t.iconSet]?.[SET_ALIASES[name] ?? name] : undefined;
+  if (setIcon) return <SetIconSvg icon={setIcon} px={px} color={color} accent={t!.colors.a1} />;
+  // A crazy theme restyles every outline icon (stroke, caps, joins); the shape stays (spec: icons keep their shapes).
+  const style = t?.icon;
+  const themed = style?.stroke != null && !def.fill ? style : null;
+  const sw = themed?.stroke ?? strokeWidth ?? def.stroke;
+  const cap = themed?.cap ?? (def.round ? "round" : undefined);
+  const join = themed?.join ?? (def.round ? "round" : undefined);
+  const pathCap = themed ? undefined : def.round ? undefined : "round";
+  const pathJoin = themed ? undefined : def.round ? undefined : "round";
   return (
     <Svg width={px} height={px} viewBox="0 0 24 24" fill={def.fill ? color : "none"} color={color}>
       <G
         stroke={def.fill ? undefined : color}
         strokeWidth={def.fill ? undefined : sw}
-        strokeLinecap={def.round ? "round" : undefined}
-        strokeLinejoin={def.round ? "round" : undefined}
+        strokeLinecap={cap}
+        strokeLinejoin={join}
       >
         {def.nodes.map((node, i) => {
           switch (node[0]) {
@@ -351,8 +423,8 @@ export function Icon({ name, size, strokeWidth, color }: IconProps) {
                 <Path
                   key={i}
                   {...node[1]}
-                  strokeLinecap={def.round ? undefined : "round"}
-                  strokeLinejoin={def.round ? undefined : "round"}
+                  strokeLinecap={pathCap}
+                  strokeLinejoin={pathJoin}
                 />
               );
             case "line":

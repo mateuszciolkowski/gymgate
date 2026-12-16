@@ -7,7 +7,8 @@ import { SuggestionChips } from "./SuggestionChips";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem } from "@/domain/types";
-import { fonts, toBoxShadow, useTheme } from "@/theme";
+import { cardShape, fonts, useTheme } from "@/theme";
+import { CardBand } from "@/ui";
 import { SetEditor } from "./SetEditor";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { SwipeToDelete } from "./SwipeToDelete";
@@ -115,7 +116,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     <View
       style={[
         styles.card,
-        { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) },
+        cardShape(theme),
+        { backgroundColor: c.surface, borderColor: c.border },
       ]}
       testID={`item-card-${number}`}
     >
@@ -129,6 +131,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         onOpenSwap={() => setSwapOpen(true)}
         onDelete={() => onDeleteItem(item.id)}
       />
+      <CardBand />
 
       {isExpanded ? (
         <View style={[styles.body, { borderTopColor: c.border }]}>
@@ -231,7 +234,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 });
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, borderWidth: 1, overflow: "hidden" },
+  card: { overflow: "hidden" },
   body: { borderTopWidth: 1, paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4 },
   empty: {
     fontFamily: fonts.dmSans[400],

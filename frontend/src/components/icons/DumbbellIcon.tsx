@@ -9,7 +9,7 @@ export const DumbbellIcon = ({ className = 'w-6 h-6' }: IconProps) => (
     viewBox="0 0 24 24"
     strokeWidth={1.5}
     stroke="currentColor"
-    className={className}
+    className={`gg-icon ${className}`}
   >
     <rect x="2" y="9" width="3" height="6" rx="1" />
     <rect x="5" y="7" width="2" height="10" rx="0.5" />

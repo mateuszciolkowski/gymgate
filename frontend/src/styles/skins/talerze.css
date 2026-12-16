@@ -1,0 +1,397 @@
+/* Skin of the "talerze" crazy theme (written in Phase 2). Every rule is scoped to .talerze-dark / .talerze-light.
+   Weight plates: everything round. Index numbers are coloured plates (red 25, blue 20, yellow 15, green 10, white 5,
+   cycling by position), the timer sits inside a red plate, icon buttons are discs with a rim, set rows are bars
+   with the weight on a rubber bumper, buttons and rows are pills. Background: bar knurling. */
+
+.talerze-dark, .talerze-light {
+  --tz-red: #D7263D;
+  --tz-blue: #1F5FBF;
+  --tz-yellow: #F2C230;
+  --tz-green: #2BA84A;
+  --tz-white: #F5F5F0;
+  --tz-red-ink: #FFFFFF;
+  --tz-blue-ink: #FFFFFF;
+  --tz-yellow-ink: #1A1405;
+  --tz-green-ink: #04170A;
+  --tz-white-ink: #111111;
+  --tz-rim: rgba(0, 0, 0, 0.28);
+  --tz-groove: rgba(255, 255, 255, 0.07);
+  --tz-yellow-text: #F2C230;
+  --tz-knurl: rgba(255, 255, 255, 0.035);
+}
+.talerze-light {
+  --tz-white: #FFFFFF;
+  --tz-groove: rgba(0, 0, 0, 0.07);
+  --tz-yellow-text: #6E5500;
+  --tz-knurl: rgba(0, 0, 0, 0.045);
+}
+
+/* Plate colour by slot: --tz-p / --tz-pi (ink). */
+.talerze-dark, .talerze-light { --tz-p: var(--tz-red); --tz-pi: var(--tz-red-ink); }
+
+/* ── Background: knurling of a barbell grip ── */
+.talerze-dark body, .talerze-light body {
+  background-image:
+    repeating-linear-gradient(45deg, var(--tz-knurl) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, var(--tz-knurl) 0 1px, transparent 1px 7px);
+  background-size: auto;
+}
+
+/* ── Screen title: a barbell underneath (bar, collars, two red and blue plates) ── */
+.talerze-dark h1.gg-screen-title:not(.truncate)::after,
+.talerze-light h1.gg-screen-title:not(.truncate)::after {
+  content: "";
+  display: block;
+  width: 132px;
+  height: 18px;
+  margin-top: 8px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--tz-red), var(--tz-red)) 10px 0 / 9px 18px no-repeat,
+    linear-gradient(var(--tz-blue), var(--tz-blue)) 21px 2px / 7px 14px no-repeat,
+    linear-gradient(var(--tz-blue), var(--tz-blue)) 104px 2px / 7px 14px no-repeat,
+    linear-gradient(var(--tz-red), var(--tz-red)) 113px 0 / 9px 18px no-repeat,
+    linear-gradient(var(--gg-border-strong), var(--gg-border-strong)) 0 7px / 132px 4px no-repeat;
+  border-radius: 3px;
+}
+
+/* ── Section labels: a small plate in front ── */
+.talerze-dark .gg-section-label, .talerze-light .gg-section-label {
+  font-family: var(--gg-font-display), sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.talerze-dark :not(.rounded-full) + .gg-section-label::before, .talerze-light :not(.rounded-full) + .gg-section-label::before,
+.talerze-dark .gg-section-label:first-child::before, .talerze-light .gg-section-label:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  vertical-align: -1px;
+  border-radius: 50%;
+  background: var(--tz-blue);
+  box-shadow: inset 0 0 0 2px var(--tz-rim), 0 0 0 2px var(--gg-bg);
+}
+
+/* ── Cards: plate rim (a groove inside the edge) ── */
+.talerze-dark .gg-card, .talerze-light .gg-card {
+  border-radius: 28px;
+  border: 2px solid var(--gg-border);
+  box-shadow: inset 0 0 0 5px var(--gg-surface), inset 0 0 0 6px var(--tz-groove);
+}
+.talerze-dark .gg-look-plan, .talerze-light .gg-look-plan { border-radius: 28px; border-width: 2px; }
+/* The "Trening w toku" card and the open exercise: a yellow rim. */
+.talerze-dark .gg-card-active, .talerze-light .gg-card-active {
+  border: 3px solid var(--tz-yellow);
+  box-shadow: inset 0 0 0 5px var(--gg-surface), inset 0 0 0 6px rgba(242, 194, 48, 0.35);
+}
+.talerze-dark .gg-card-active.gg-look-active, .talerze-light .gg-card-active.gg-look-active {
+  background: radial-gradient(circle at 92% 50%, rgba(242, 194, 48, 0.16) 0 46px, transparent 47px), var(--gg-surface);
+  box-shadow: inset 0 0 0 5px var(--gg-surface), inset 0 0 0 6px rgba(242, 194, 48, 0.35);
+}
+/* Its pulsing dot becomes a small yellow plate. */
+.talerze-dark .rounded-full.bg-amber-400 + .gg-section-label, .talerze-light .rounded-full.bg-amber-400 + .gg-section-label { margin-left: 2px; }
+.talerze-dark .rounded-full.bg-amber-400, .talerze-light .rounded-full.bg-amber-400 {
+  width: 12px; height: 12px; background: var(--tz-yellow); box-shadow: inset 0 0 0 2px var(--tz-rim);
+}
+
+/* ── Index numbers: coloured plates ── */
+.talerze-dark .gg-index, .talerze-light .gg-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--tz-p);
+  color: var(--tz-pi) !important;
+  font-family: var(--gg-font-display), sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1;
+  box-shadow: inset 0 0 0 3px var(--tz-rim), inset 0 0 0 5px var(--tz-p), inset 0 0 0 6px rgba(0, 0, 0, 0.18);
+}
+/* Plan item numbers ("1.") are smaller plates. */
+.talerze-dark .gg-look-plan .gg-index, .talerze-light .gg-look-plan .gg-index {
+  min-width: 24px; width: 24px; height: 24px; font-size: 12px;
+  box-shadow: inset 0 0 0 2px var(--tz-rim);
+}
+/* Slots: the n-th item of any list (exercise card, set, history card, sheet row) passes its plate colour down. */
+:is(.talerze-dark, .talerze-light) .flex-col > :nth-child(5n+1) {
+  --tz-p: var(--tz-red); --tz-pi: var(--tz-red-ink);
+}
+:is(.talerze-dark, .talerze-light) .flex-col > :nth-child(5n+2) {
+  --tz-p: var(--tz-blue); --tz-pi: var(--tz-blue-ink);
+}
+:is(.talerze-dark, .talerze-light) .flex-col > :nth-child(5n+3) {
+  --tz-p: var(--tz-yellow); --tz-pi: var(--tz-yellow-ink);
+}
+:is(.talerze-dark, .talerze-light) .flex-col > :nth-child(5n+4) {
+  --tz-p: var(--tz-green); --tz-pi: var(--tz-green-ink);
+}
+:is(.talerze-dark, .talerze-light) .flex-col > :nth-child(5n+5) {
+  --tz-p: var(--tz-white); --tz-pi: var(--tz-white-ink);
+}
+
+/* ── Chips: pills with a rim ── */
+.talerze-dark .gg-chip, .talerze-light .gg-chip {
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--gg-border-strong);
+}
+.talerze-dark .gg-look-outline, .talerze-light .gg-look-outline { border-width: 1.5px; border-color: var(--gg-border-strong); box-shadow: none; }
+
+/* ── Icon buttons: discs with a rim and a raised hub ── */
+.talerze-dark .gg-icon-btn, .talerze-light .gg-icon-btn {
+  border-radius: 50% !important;
+  background: radial-gradient(circle, var(--gg-surface3) 0 42%, var(--gg-surface2) 44%);
+  box-shadow: inset 0 0 0 2px var(--gg-border-strong), inset 0 0 0 5px var(--gg-surface2), inset 0 0 0 6px var(--tz-rim);
+  border: none;
+}
+.talerze-dark .gg-icon-btn.gg-look-btn2, .talerze-light .gg-icon-btn.gg-look-btn2 {
+  background: radial-gradient(circle, var(--gg-surface3) 0 42%, var(--gg-surface2) 44%);
+}
+/* History card chevrons are plates in the card's slot colour. */
+.talerze-dark .gg-card .gg-icon-btn.gg-row-chevron, .talerze-light .gg-card .gg-icon-btn.gg-row-chevron {
+  background: var(--tz-p);
+  color: var(--tz-pi) !important;
+  box-shadow: inset 0 0 0 3px var(--tz-rim), inset 0 0 0 9px var(--tz-p), inset 0 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+/* ── Secondary buttons: outlined pills, display font ── */
+.talerze-dark .gg-btn-secondary, .talerze-light .gg-btn-secondary {
+  border-radius: 999px !important;
+  font-family: var(--gg-font-display), sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: inset 0 0 0 2px var(--gg-border-strong);
+  border: none !important;
+}
+/* "Plan 1/6": outlined yellow pill. */
+.talerze-dark .gg-btn-secondary.gg-look-active, .talerze-light .gg-btn-secondary.gg-look-active {
+  background: transparent;
+  color: var(--tz-yellow-text) !important;
+  box-shadow: inset 0 0 0 2.5px var(--tz-yellow);
+  font-size: 14px;
+  padding: 8px 16px;
+}
+/* "Wróć" in the active card: a yellow plate pill (inline yellow + black). */
+.talerze-dark .gg-card-active .gg-btn-secondary, .talerze-light .gg-card-active .gg-btn-secondary {
+  box-shadow: inset 0 0 0 3px var(--tz-rim);
+  padding: 10px 18px;
+}
+/* "+ Dodaj serię": green outline. */
+.talerze-dark .gg-btn-secondary[style*="gg-a2"], .talerze-light .gg-btn-secondary[style*="gg-a2"] {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 2px var(--gg-a1);
+}
+
+/* ── Buttons ── */
+.talerze-dark .gg-btn, .talerze-light .gg-btn { box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.18); }
+.talerze-dark .gg-action-bar, .talerze-light .gg-action-bar { border-radius: 999px; border-width: 2px !important; }
+
+/* ── Timer: the time inside a red plate ── */
+.talerze-dark .gg-timer-card, .talerze-light .gg-timer-card {
+  background:
+    repeating-radial-gradient(circle at 25% 50%, transparent 0 22px, var(--tz-groove) 22px 23px),
+    var(--gg-surface);
+}
+.talerze-dark .gg-timer-card .gg-section-label, .talerze-light .gg-timer-card .gg-section-label {
+  display: inline-block;
+  padding: 3px 10px 3px 6px;
+  border-radius: 999px;
+  background: var(--gg-surface);
+}
+.talerze-dark .gg-timer, .talerze-light .gg-timer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 156px;
+  height: 156px;
+  margin: 6px 0 2px;
+  border-radius: 50%;
+  font-size: 40px;
+  letter-spacing: 0;
+  color: var(--gg-text) !important;
+  background: radial-gradient(circle, var(--gg-surface) 0 50px, var(--gg-surface2) 51px 58px, var(--gg-surface) 59px);
+  box-shadow:
+    0 0 0 3px var(--tz-rim),
+    inset 0 0 0 14px var(--tz-red),
+    inset 0 0 0 16px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 17px var(--tz-red),
+    0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.talerze-dark .gg-timer-card .gg-chip, .talerze-light .gg-timer-card .gg-chip { background: var(--gg-surface2); }
+
+/* ── Banners: pills ── */
+.talerze-dark .gg-banner, .talerze-light .gg-banner {
+  border-radius: 999px;
+  border-width: 2px;
+}
+.talerze-dark .gg-banner.gg-look-banner, .talerze-light .gg-banner.gg-look-banner {
+  border-color: var(--tz-yellow);
+}
+.talerze-dark .gg-banner .gg-chip, .talerze-light .gg-banner .gg-chip {
+  background: var(--tz-yellow);
+  color: var(--tz-yellow-ink) !important;
+  white-space: nowrap;
+  font-family: var(--gg-font-display), sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 5px 11px;
+  box-shadow: inset 0 0 0 2px var(--tz-rim);
+}
+.talerze-dark .gg-banner .gg-btn-secondary, .talerze-light .gg-banner .gg-btn-secondary {
+  border-radius: 0 999px 999px 0 !important;
+  box-shadow: none;
+}
+
+/* ── Set rows: a bar with the weight on a rubber bumper ── */
+.talerze-dark .gg-set-row, .talerze-light .gg-set-row {
+  border-radius: 999px;
+  border: 2px solid var(--gg-border);
+  padding-left: 6px;
+  background:
+    linear-gradient(var(--gg-border-strong), var(--gg-border-strong)) 0 50% / 100% 2px no-repeat,
+    var(--gg-surface2);
+  background-clip: padding-box;
+}
+.talerze-dark .gg-set-row .gg-index, .talerze-light .gg-set-row .gg-index {
+  min-width: 32px; width: 32px; height: 32px; font-size: 13px;
+}
+.talerze-dark .gg-set-row > div:has(.gg-set-weight), .talerze-light .gg-set-row > div:has(.gg-set-weight) {
+  background: var(--gg-surface2);
+  border-radius: 999px;
+  padding: 2px 10px 2px 2px;
+  flex: 0 1 auto;
+  margin-inline: auto;
+}
+.talerze-dark .gg-set-weight, .talerze-light .gg-set-weight {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--gg-text);
+  color: var(--gg-bg);
+  font-size: 19px;
+  box-shadow: inset 0 0 0 3px rgba(128, 128, 128, 0.45);
+}
+.talerze-dark .gg-set-reps, .talerze-light .gg-set-reps { font-size: 20px; }
+.talerze-dark .gg-set-unit, .talerze-light .gg-set-unit { text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
+
+/* ── Inputs: pills ── */
+.talerze-dark .gg-input, .talerze-light .gg-input { border-radius: 999px; border-width: 2px; }
+
+/* ── Stats ── */
+.talerze-dark .gg-stat-value, .talerze-light .gg-stat-value { font-family: var(--gg-font-display), sans-serif; font-weight: 800; }
+.talerze-dark .gg-card.gg-stat .gg-chip, .talerze-light .gg-card.gg-stat .gg-chip { border-radius: 50%; }
+.talerze-dark .gg-record, .talerze-light .gg-record { border-radius: 999px; border-width: 2px; }
+.talerze-dark span.gg-record, .talerze-light span.gg-record { padding: 2px 9px; }
+
+/* ── Thumbnails: round ── */
+.talerze-dark .gg-thumb, .talerze-light .gg-thumb {
+  border-radius: 50% !important;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--gg-border-strong);
+}
+
+/* ── Rows (menus, sheets): pills with a small plate in front ── */
+.talerze-dark .gg-list-row, .talerze-light .gg-list-row { border-radius: 999px; }
+.talerze-dark .gg-list-row.gg-look-row, .talerze-light .gg-list-row.gg-look-row { border-width: 2px; padding-left: 10px; }
+.talerze-dark .gg-list-row.gg-look-row:not(:has(.gg-row-marker))::before,
+.talerze-light .gg-list-row.gg-look-row:not(:has(.gg-row-marker))::before {
+  content: "";
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gg-surface2) 0 3px, rgba(0, 0, 0, 0.3) 4px 5px, var(--tz-p) 6px);
+  box-shadow: inset 0 0 0 3px var(--tz-rim), 0 0 0 1px var(--gg-border-strong);
+  pointer-events: none;
+}
+/* The favourite star becomes a yellow plate (the star stays inside). */
+.talerze-dark .gg-list-row .gg-row-marker, .talerze-light .gg-list-row .gg-row-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 13px;
+  background: var(--tz-yellow);
+  color: var(--tz-yellow-ink) !important;
+  box-shadow: inset 0 0 0 3px var(--tz-rim);
+}
+.talerze-dark .gg-list-row .gg-row-chevron, .talerze-light .gg-list-row .gg-row-chevron {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--gg-surface3);
+}
+.talerze-dark .gg-row-marker.gg-look-fill, .talerze-light .gg-row-marker.gg-look-fill { border-radius: 50%; }
+
+/* ── Modals and sheets: a plate-rimmed panel ── */
+.talerze-dark .gg-modal, .talerze-light .gg-modal {
+  border-radius: 34px;
+  border: 2px solid var(--gg-border-strong);
+  box-shadow: inset 0 0 0 6px var(--gg-surface), inset 0 0 0 7px var(--tz-groove), 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+.talerze-dark .gg-modal-title, .talerze-light .gg-modal-title {
+  font-family: var(--gg-font-display), sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.talerze-dark h3.gg-modal-title::before, .talerze-light h3.gg-modal-title::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--tz-red);
+  box-shadow: inset 0 0 0 3px var(--tz-rim);
+}
+.talerze-dark .gg-link, .talerze-light .gg-link {
+  font-family: var(--gg-font-display), sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.talerze-dark .gg-link.w-full, .talerze-light .gg-link.w-full {
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--gg-border-strong);
+}
+
+/* ── Side menu: rounded panel, pill rows ── */
+.talerze-dark .gg-drawer, .talerze-light .gg-drawer {
+  border-radius: 0 34px 34px 0;
+  border-right: 3px solid var(--gg-border-strong);
+}
+.talerze-dark .gg-drawer .gg-list-row, .talerze-light .gg-drawer .gg-list-row { border-radius: 999px !important; }
+/* Each menu icon sits in a plate ring in its slot colour. */
+.talerze-dark .gg-drawer .gg-list-row > span:first-child:has(svg), .talerze-light .gg-drawer .gg-list-row > span:first-child:has(svg) {
+  display: inline-flex;
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--tz-p), 0 0 0 1px var(--gg-border-strong);
+}
+
+/* ── Empty states and tabs ── */
+.talerze-dark .gg-empty, .talerze-light .gg-empty { border-radius: 28px; }
+.talerze-dark .gg-tab, .talerze-light .gg-tab {
+  font-family: var(--gg-font-display), sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

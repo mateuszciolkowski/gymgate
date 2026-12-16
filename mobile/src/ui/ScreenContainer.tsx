@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useTheme } from "@/theme";
 import { useBarClearance } from "./navigation/BottomBar";
 
-/** Scrollable screen body: 20 px side margin, bottom space clearing for the floating bar, max width 672. */
+/** Scrollable screen body (transparent: the tab layout or stack paints the theme background): 20 px side margin, bottom space clearing for the floating bar, max width 672. */
 export function ScreenContainer({
   children,
   paddingTop = 24,
@@ -12,12 +11,10 @@ export function ScreenContainer({
   children: ReactNode;
   paddingTop?: number;
 }) {
-  const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   return (
     <ScrollView
-      style={{ backgroundColor: theme.colors.bg }}
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + paddingTop, paddingBottom: clearance },

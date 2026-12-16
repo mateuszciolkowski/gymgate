@@ -4,11 +4,11 @@ import { fonts, pwaBarlow, useTheme } from "@/theme";
 
 /** Temporary screen body for the routing skeleton: themed background + title in Barlow. */
 export function ScreenPlaceholder({ title }: { title: string }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.bg, paddingTop: insets.top + 24 }]}>
-      <Text style={[styles.title, { color: theme.colors.text }]}>{title}</Text>
+      <Text style={[styles.title, display(800, true), { color: theme.colors.text }]}>{title}</Text>
       <Text style={[styles.sub, { color: theme.colors.textSub }]}>GymGate</Text>
     </View>
   );

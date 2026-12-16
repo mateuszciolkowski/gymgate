@@ -19,7 +19,7 @@ const longDate = (d: Date) => d.toLocaleDateString("pl-PL", { day: "numeric", mo
 
 /** Bottom sheet "Nowy trening": creates the workout locally and opens it. */
 export function NewWorkoutSheet() {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -86,7 +86,7 @@ export function NewWorkoutSheet() {
           ]}
         >
           <View style={[styles.handle, { backgroundColor: c.surface3 }]} />
-          <Text style={[styles.title, { color: c.text }]}>Nowy trening</Text>
+          <Text style={[styles.title, display(800, true), { color: c.text }]}>Nowy trening</Text>
           <Text style={[styles.subtitle, { color: c.textMuted }]}>Dotknij, żeby zacząć</Text>
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={styles.form} contentContainerStyle={styles.formContent}>
