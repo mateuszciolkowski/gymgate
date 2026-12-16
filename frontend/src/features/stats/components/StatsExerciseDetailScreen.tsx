@@ -232,7 +232,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               className="flex flex-col gap-1.5 p-0 border-none bg-transparent cursor-pointer text-left"
             >
               <span className="flex items-center justify-between text-label font-bold">
-                <span style={{ color: "var(--gg-text-sub)" }}>Twój plan</span>
+                <span style={{ color: "var(--gg-text-sub)" }}>Twoje ustawienia treningowe</span>
                 <span className="inline-flex items-center gap-1" style={{ color: "var(--gg-a2)" }}>
                   <EditIcon className="w-3.5 h-3.5" />
                   Zmień

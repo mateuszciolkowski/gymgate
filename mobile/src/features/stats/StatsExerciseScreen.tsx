@@ -73,7 +73,7 @@ function insightCards(i: ExerciseInsights) {
 
 /**
  * Exercise screen (PWA StatsExerciseDetailScreen), opened from Ćwiczenia and Statystyki: a card with photo, name, equipment,
- * description, "Twój plan" with "Zmień" over tiles "Serie" / "Powtórzenia" / "Rodzaj" (both open the edit window), main/secondary muscles, then swipeable sections "Osiągnięcia" | "Trend" | "Historia" | "Wersje"
+ * description, "Twoje ustawienia treningowe" with "Zmień" over tiles "Serie" / "Powtórzenia" / "Rodzaj" (both open the edit window), main/secondary muscles, then swipeable sections "Osiągnięcia" | "Trend" | "Historia" | "Wersje"
  * (#304); "Edytuj" for the author or an admin.
  */
 export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
@@ -369,7 +369,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             {repRange && targetSets ? (
               <>
                 <View style={styles.planHead}>
-                  <Text style={[styles.tileLabel, { color: c.textSub }]}>Twój plan</Text>
+                  <Text style={[styles.tileLabel, { color: c.textSub }]}>Twoje ustawienia treningowe</Text>
                   <Pressable
                     testID="exercise-rep-range-edit"
                     hitSlop={HIT_SLOP_Y}

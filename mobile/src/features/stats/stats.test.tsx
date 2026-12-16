@@ -252,13 +252,13 @@ describe("StatsExerciseScreen", () => {
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
-      // "Twój plan · Zmień" over three tiles in one button (#304); no caption while the values are the defaults.
+      // "Twoje ustawienia treningowe · Zmień" over three tiles in one button (#304); no caption while the values are the defaults.
       expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie3", { exact: true });
       expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia8–12", { exact: true });
       expect(screen.getByTestId("exercise-tile-kind")).toHaveTextContent("RodzajIzolowane", { exact: true });
       expect(screen.getByTestId("exercise-rep-range").props.accessibilityLabel).toBe("Serie i powtórzenia: 3 × 8–12, zmień");
       expect(screen.getByTestId("exercise-rep-range-edit")).toHaveTextContent("Zmień", { exact: true });
-      expect(screen.getByText("Twój plan")).toBeOnTheScreen();
+      expect(screen.getByText("Twoje ustawienia treningowe")).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("exercise-rep-range"));
       await fireEvent.changeText(screen.getByTestId("rep-range-min"), "10");
       await fireEvent.changeText(screen.getByTestId("rep-range-max"), "15");

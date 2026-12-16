@@ -108,13 +108,13 @@ describe("StatsExerciseDetailScreen", () => {
     const row = screen.getByTestId("exercise-rep-range");
     expect(row.getAttribute("aria-label")).toBe("Serie i powtórzenia: 3 × 6–8, zmień");
     // Defaults: no "Własne" caption under any tile.
-    expect(row.textContent).toBe("Twój planZmieńSerie3Powtórzenia6–8RodzajWielostawowe");
+    expect(row.textContent).toBe("Twoje ustawienia treningoweZmieńSerie3Powtórzenia6–8RodzajWielostawowe");
     fireEvent.click(row);
     expect(screen.getByRole("dialog", { name: "Serie i powtórzenia" })).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "4" } });
     fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "6" } });
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
-    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twój planZmieńSerie3Powtórzenia4–6WłasneRodzajWielostawowe");
+    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twoje ustawienia treningoweZmieńSerie3Powtórzenia4–6WłasneRodzajWielostawowe");
     expect(JSON.parse(localStorage.getItem("progression") ?? "{}").ranges).toEqual({ ex1: { repMin: 4, repMax: 6 } });
     localStorage.removeItem("progression");
   });
@@ -126,11 +126,11 @@ describe("StatsExerciseDetailScreen", () => {
     fireEvent.click(screen.getByLabelText("Więcej serii"));
     fireEvent.click(screen.getByLabelText("Więcej serii"));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
-    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twój planZmieńSerie5WłasnePowtórzenia6–8RodzajWielostawowe");
+    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twoje ustawienia treningoweZmieńSerie5WłasnePowtórzenia6–8RodzajWielostawowe");
     expect(JSON.parse(localStorage.getItem("progression") ?? "{}").sets).toEqual({ ex1: 5 });
     fireEvent.click(screen.getByTestId("exercise-rep-range"));
     fireEvent.click(screen.getByRole("button", { name: "Domyślny" }));
-    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twój planZmieńSerie3Powtórzenia6–8RodzajWielostawowe");
+    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twoje ustawienia treningoweZmieńSerie3Powtórzenia6–8RodzajWielostawowe");
     expect(JSON.parse(localStorage.getItem("progression") ?? "{}").sets).toEqual({});
     localStorage.removeItem("progression");
   });
