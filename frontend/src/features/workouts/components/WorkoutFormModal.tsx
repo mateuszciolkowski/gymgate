@@ -57,7 +57,11 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
   });
 
   return (
-    <Modal isOpen onClose={onClose} title="Nowy trening" subtitle="Dotknij, żeby zacząć">
+    <Modal
+      isOpen
+      onClose={onClose}
+      dirty={!isSubmitting && (workoutName.trim() !== "" || pickedGym !== null || workoutDate !== today)}
+      title="Nowy trening" subtitle="Dotknij, żeby zacząć">
       <div className="flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: "calc(100dvh - 180px)" }}>
         <button
           type="button"

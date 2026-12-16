@@ -113,6 +113,15 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
     }
   }, [isOpen, initialData]);
 
+  const initialTime = (seconds: number) =>
+    initialData.createdAt ? new Date(new Date(initialData.createdAt).getTime() + seconds * 1000).toTimeString().slice(0, 5) : null;
+  const dirty =
+    workoutName !== (initialData.workoutName ?? "") ||
+    gym.gymId !== (initialData.gymId ?? null) ||
+    gym.gymName !== (initialData.gymName ?? "") ||
+    workoutDate !== (initialData.workoutDate ? localDayString(new Date(initialData.workoutDate)) : "") ||
+    (isCompleted && (startTime !== (initialTime(0) ?? "12:00") || endTime !== (initialTime(initialData.durationSeconds ?? 0) ?? "13:00")));
+
   const editedDurationSeconds = isCompleted ? calculateDurationSeconds(startTime, endTime) : null;
 
   const handleSave = async (e: React.FormEvent) => {
@@ -149,6 +158,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      dirty={!saving && dirty}
       title="Szczegóły treningu"
       subtitle={isCompleted ? "Zakończony trening" : "Aktywny trening"}
       maxWidth="md"

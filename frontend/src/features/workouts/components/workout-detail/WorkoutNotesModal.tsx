@@ -41,6 +41,7 @@ export const WorkoutNotesModal = memo(function WorkoutNotesModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      dirty={notes !== (initialNotes ?? "")}
       title="Notatki do treningu"
       subtitle="Sesja treningowa"
       maxWidth="md"

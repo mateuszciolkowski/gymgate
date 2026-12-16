@@ -37,7 +37,11 @@ export function ProgressionSettingsModal({
   };
 
   return (
-    <Modal isOpen onClose={onClose} title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom">
+    <Modal
+      isOpen
+      onClose={onClose}
+      dirty={repMin !== String(initial.repMin) || repMax !== String(initial.repMax) || countedSets !== initial.countedSets}
+      title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom">
       <Text style={[styles.text, { color: c.textSub }]}>
         Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Poza tym trzymaj ten sam poziom.
       </Text>

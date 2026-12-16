@@ -268,3 +268,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Zdjęcie ćwiczenia w karcie (#297)
 
 **D-61 (2026-12-15) Miniatura zdjęcia zamiast przycisku „Pokaż zdjęcie”.** Właściciel uznał duży napis w karcie trwającego treningu za nietrafiony. W obu klientach karta ćwiczenia i szczegóły ćwiczenia w Statystykach pokazują małą (40 px) miniaturę pierwszego zdjęcia obok przycisków w nagłówku; dotknięcie otwiera podgląd jak wcześniej. Lista ćwiczeń zostaje przy ikonie.
+
+## Niezapisane zmiany przy zamykaniu (#291)
+
+**D-60 (2026-12-15) Pytanie tylko przy tapnięciu poza oknem.** Okno z wpisanymi danymi (notatki, szczegóły treningu, nowy trening, ustawienia sugestii, zgłoszenie, formularze konta) po tapnięciu w tło, Esc albo „wstecz” na Androidzie pyta „Wyjść bez zapisywania?”. Przycisk ✕ i przyciski samego okna zamykają bez pytania, bo to świadomy wybór. Zgłoszenie uwagi w PWA nie pyta, bo zachowuje szkic po zamknięciu; apka go nie zachowuje, więc pyta. Apka używa systemowego okna (`confirmDiscard`), PWA okna w stylu aplikacji.

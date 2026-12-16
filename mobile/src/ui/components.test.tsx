@@ -1,9 +1,10 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
-import { Alert } from "react-native";
+import { Alert, Text } from "react-native";
 import { Button } from "./Button";
 import { FormField } from "./FormField";
 import { Switch, mixHex, withAlpha } from "./Switch";
+import { Modal } from "./Modal";
 import { confirmAlert, showAlert } from "./alerts";
 import { renderThemed } from "./testUtils";
 
@@ -100,5 +101,33 @@ describe("alerts", () => {
       buttons?.[0]?.onPress?.();
     });
     await expect(confirmAlert("Na pewno?")).resolves.toBe(false);
+  });
+});
+
+describe("Modal with unsaved input (#291)", () => {
+  afterEach(() => jest.restoreAllMocks());
+  const pressBackdrop = () => fireEvent.press(screen.getByTestId("modal-backdrop"));
+
+  it("closes at once on a backdrop tap when nothing was typed", async () => {
+    const alert = jest.spyOn(Alert, "alert");
+    const onClose = jest.fn();
+    await renderThemed(<Modal isOpen onClose={onClose} title="Notatki"><Text>treść</Text></Modal>);
+    pressBackdrop();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it("asks first when dirty: Zostań keeps it open, Wyjdź closes", async () => {
+    let choice = 0;
+    jest.spyOn(Alert, "alert").mockImplementation((_t, _m, buttons) => buttons?.[choice]?.onPress?.());
+    const onClose = jest.fn();
+    await renderThemed(<Modal isOpen onClose={onClose} dirty title="Notatki"><Text>treść</Text></Modal>);
+    pressBackdrop();
+    await Promise.resolve();
+    expect(onClose).not.toHaveBeenCalled();
+    choice = 1;
+    pressBackdrop();
+    await Promise.resolve();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

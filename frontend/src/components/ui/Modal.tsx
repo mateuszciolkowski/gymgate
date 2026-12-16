@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Button } from "./Button";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -15,6 +16,8 @@ export interface ModalProps {
   children: ReactNode;
   maxWidth?: "sm" | "md" | "lg" | "xl";
   showCloseButton?: boolean;
+  /** Unsaved input: a backdrop click or Escape asks before closing (#291). The close button and the dialog's own buttons do not. */
+  dirty?: boolean;
 }
 
 export function Modal({
@@ -25,9 +28,12 @@ export function Modal({
   children,
   maxWidth = "md",
   showCloseButton = true,
+  dirty = false,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const [askDiscard, setAskDiscard] = useState(false);
+  const dismiss = dirty ? () => setAskDiscard(true) : onClose;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -39,12 +45,13 @@ export function Modal({
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && openDialogs.at(-1) === panelRef) {
-        onClose();
+        if (dirty) setAskDiscard(true);
+        else onClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, dirty]);
 
   // Focus moves into the dialog on open and returns to the trigger on close;
   // Tab is kept inside the dialog while it is open.
@@ -88,12 +95,12 @@ export function Modal({
   }[maxWidth];
 
   // In the body: inside an animated screen `fixed` would cover only that screen, not the bars around it.
-  return createPortal(
+  const panel = createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
       onClick={(e) => {
         e.stopPropagation();
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) dismiss();
       }}
     >
       <div
@@ -150,4 +157,34 @@ export function Modal({
     </div>,
     document.body,
   );
+  if (!askDiscard) return panel;
+  return (
+    <>
+      {panel}
+      <Modal isOpen onClose={() => setAskDiscard(false)} title={DISCARD_TITLE} maxWidth="sm">
+        <p className="m-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>
+          {DISCARD_MESSAGE}
+        </p>
+        <div className="flex flex-col gap-2.5 mt-5">
+          <Button
+            variant="danger"
+            size="md"
+            fullWidth
+            onClick={() => {
+              setAskDiscard(false);
+              onClose();
+            }}
+          >
+            Wyjdź
+          </Button>
+          <Button variant="secondary" size="md" fullWidth onClick={() => setAskDiscard(false)}>
+            Zostań
+          </Button>
+        </div>
+      </Modal>
+    </>
+  );
 }
+
+const DISCARD_TITLE = "Niezapisane zmiany";
+const DISCARD_MESSAGE = "Wyjść bez zapisywania? Wpisane dane przepadną.";
