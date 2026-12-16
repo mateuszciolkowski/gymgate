@@ -44,7 +44,9 @@ does the same things in the PWA and in the app.
 2. **Getting an own plan.** The user either copies a ready plan (built-in, community, or one of
    their own) — the copy is private and is called "<name> (kopia)", then "(kopia 2)" and so on —
    or creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
-   to 50 different exercises in the order they will be done. Under the exercises, „Partie
+   to 50 different exercises in the order they will be done. Each exercise can get up to two
+   alternatives („Alternatywy”), to do instead when, say, the machine is taken (#295); in a
+   workout from the plan the exercise card then offers „Zamień”. Under the exercises, „Partie
    mięśni” shows the body with the muscle groups the plan loads (#151).
 3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
    administrator. A change can rename the plan, change its short name, the exercises and their
@@ -120,13 +122,17 @@ the plan). A missing plan answers 404 `Nie znaleziono planu`; an id that is not 
 | HTTP | Error | When |
 |---|---|---|
 | 400 | `Nieprawidłowe dane` | name shorter than 3 (`Nazwa musi mieć co najmniej 3 znaki`) or longer than 100, no exercises (`Dodaj co najmniej jedno ćwiczenie`), more than 50, a repeated exercise (`Ćwiczenia w planie nie mogą się powtarzać`), short name over 50 |
-| 400 | `Nie znaleziono ćwiczeń: <id>, …` | an exercise does not exist |
+| 400 | `Nie znaleziono ćwiczeń: <id>, …` | an exercise or an alternative does not exist |
+| 400 | `Nieprawidłowe dane` / `Ćwiczenie nie może być swoją alternatywą` | more than 2 alternatives for an exercise, a repeated alternative, an exercise as its own alternative, or an alternative for an exercise outside the plan (`Alternatywa dotyczy ćwiczenia spoza planu`) |
 | 400 | `Nie można udostępnić planu: zawiera prywatne ćwiczenia (<name>, …)` | the plan is or becomes public and holds an exercise that is not global (global = `creatorUserId` `null` or `"1"`) |
 | 403 | `Brak uprawnień do tworzenia globalnych planów treningowych` | `isGlobal` = `true` on create by a user who is not an admin |
 | 409 | `Plan o tej nazwie już istnieje` | the author already has a plan with that name (exact match); for a built-in plan: `Plan globalny o tej nazwie już istnieje` |
 | 409 | `Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie` | two saves of one plan raced for the same version number |
 
 - `PUT` with `exerciseIds` replaces all items in the given order; without it the items stay.
+- `alternatives` (`exerciseId` → up to 2 other ids) is optional on create and change. A `PUT`
+  without it keeps the alternatives of the exercises that stay, so older app builds never wipe
+  them. A public plan needs global alternatives as well.
 - `isGlobal` (admin): `true` makes the plan built-in and public. Whenever `isGlobal` is sent on
   `PUT`, the plan is forced public — see the open questions below.
 
@@ -172,7 +178,7 @@ pull brings the server's state back.
 
 - **Versions.** Create (and copy) writes version 1. A change writes version n+1 only when the
   name, short name, visibility or the ordered list of exercise ids changed — a save without a
-  change, or a global exercise renamed, adds nothing. A plan from before the history existed
+  change, a change of alternatives only, or a global exercise renamed, adds nothing. A plan from before the history existed
   gets its old state as version 1 on its first change; until then the history shows its current
   state as version 1. Each version keeps the exercise names of that moment.
 - **Sync log.** Database triggers write `sync_changes` for every change of `workout_plans`,
@@ -221,7 +227,9 @@ robi to samo w PWA i w aplikacji.
 2. **Własny plan.** Użytkownik albo kopiuje gotowy plan (wbudowany, społeczności albo swój) —
    kopia jest prywatna i nazywa się „<nazwa> (kopia)”, potem „(kopia 2)” i tak dalej — albo
    tworzy plan od zera: nazwa od 3 do 100 znaków, opcjonalny skrót i od 1 do 50 różnych ćwiczeń
-   w kolejności wykonywania. Pod ćwiczeniami
+   w kolejności wykonywania. Każde ćwiczenie może dostać do dwóch alternatyw („Alternatywy”),
+   do zrobienia zamiast niego, np. gdy maszyna jest zajęta (#295); w treningu z planu karta
+   ćwiczenia ma wtedy „Zamień”. Pod ćwiczeniami
    przycisk „Partie mięśni” pokazuje sylwetkę z partiami, które plan obciąża (#151).
 3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
    może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności albo upublicznienia (tylko gdy każde
@@ -299,7 +307,8 @@ id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
 | HTTP | Błąd | Kiedy |
 |---|---|---|
 | 400 | `Nieprawidłowe dane` | nazwa krótsza niż 3 (`Nazwa musi mieć co najmniej 3 znaki`) albo dłuższa niż 100, brak ćwiczeń (`Dodaj co najmniej jedno ćwiczenie`), więcej niż 50, powtórzone ćwiczenie (`Ćwiczenia w planie nie mogą się powtarzać`), skrót ponad 50 |
-| 400 | `Nie znaleziono ćwiczeń: <id>, …` | ćwiczenie nie istnieje |
+| 400 | `Nie znaleziono ćwiczeń: <id>, …` | ćwiczenie albo alternatywa nie istnieje |
+| 400 | `Nieprawidłowe dane` / `Ćwiczenie nie może być swoją alternatywą` | więcej niż 2 alternatywy ćwiczenia, powtórzona alternatywa, ćwiczenie jako własna alternatywa albo alternatywa ćwiczenia spoza planu (`Alternatywa dotyczy ćwiczenia spoza planu`) |
 | 400 | `Nie można udostępnić planu: zawiera prywatne ćwiczenia (<name>, …)` | plan jest albo staje się publiczny i zawiera ćwiczenie, które nie jest globalne (globalne = `creatorUserId` `null` albo `"1"`) |
 | 403 | `Brak uprawnień do tworzenia globalnych planów treningowych` | `isGlobal` = `true` przy tworzeniu przez użytkownika, który nie jest adminem |
 | 409 | `Plan o tej nazwie już istnieje` | autor ma już plan o tej nazwie (dokładnie tej); dla planu wbudowanego: `Plan globalny o tej nazwie już istnieje` |
@@ -307,6 +316,9 @@ id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
 
 - `PUT` z `exerciseIds` zastępuje wszystkie pozycje w podanej kolejności; bez niego pozycje
   zostają.
+- `alternatives` (`exerciseId` → do 2 innych id) jest opcjonalne przy tworzeniu i zmianie. `PUT`
+  bez niego zostawia alternatywy ćwiczeń, które zostają w planie, więc starsze wersje aplikacji
+  ich nie kasują. Plan publiczny wymaga też globalnych alternatyw.
 - `isGlobal` (admin): `true` robi z planu plan wbudowany i publiczny. Za każdym razem, gdy
   `isGlobal` jest wysłane w `PUT`, plan staje się publiczny — zobacz otwarte pytania niżej.
 
@@ -352,8 +364,8 @@ przywraca stan serwera.
 ## Skutki uboczne
 
 - **Wersje.** Utworzenie (i kopia) zapisuje wersję 1. Zmiana zapisuje wersję n+1 tylko wtedy, gdy
-  zmieniła się nazwa, skrót, widoczność albo uporządkowana lista id ćwiczeń — zapis bez zmiany
-  albo zmiana nazwy globalnego ćwiczenia niczego nie dodaje. Plan sprzed historii dostaje swój
+  zmieniła się nazwa, skrót, widoczność albo uporządkowana lista id ćwiczeń — zapis bez zmiany,
+  zmiana samych alternatyw albo zmiana nazwy globalnego ćwiczenia niczego nie dodaje. Plan sprzed historii dostaje swój
   stary stan jako wersję 1 przy pierwszej zmianie; do tego czasu historia pokazuje jego obecny
   stan jako wersję 1. Każda wersja zachowuje nazwy ćwiczeń z tamtej chwili.
 - **Log synchronizacji.** Triggery bazy zapisują `sync_changes` przy każdej zmianie

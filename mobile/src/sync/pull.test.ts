@@ -183,3 +183,14 @@ describe("a newer server (#249)", () => {
     expect(db.select().from(workouts).get()?.workoutName).toBe("new");
   });
 });
+
+describe("plan alternatives (#295)", () => {
+  it("stores alternativeExerciseIds of plan items; an older server without the field leaves []", async () => {
+    const { db } = setupWorld();
+    const plan = (items: object[]) => ({ id: "p1", name: "Plan", shortName: null, creatorUserId: "u1", isPublic: false, isFavorite: false, createdAt: stamp, updatedAt: stamp, items });
+    await pullAll({ db, api: fakeApi(() => emptyPull({ upserts: { ...emptyPull().upserts, plans: [plan([{ id: "pi1", exerciseId: "e1", orderInPlan: 0, alternativeExerciseIds: ["e2", "e3"] }])] } as never })) });
+    expect(db.select().from(planItems).all().map((i) => i.alternativeExerciseIds)).toEqual([["e2", "e3"]]);
+    await pullAll({ db, api: fakeApi(() => emptyPull({ upserts: { ...emptyPull().upserts, plans: [plan([{ id: "pi1", exerciseId: "e1", orderInPlan: 0 }])] } as never })) });
+    expect(db.select().from(planItems).all().map((i) => i.alternativeExerciseIds)).toEqual([[]]);
+  });
+});

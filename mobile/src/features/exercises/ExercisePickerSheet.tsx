@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { addItem } from "@/db/repositories";
-import { appendToDraft, getDraft } from "@/features/plans/draftStore";
+import { addAlternativeToDraft, appendToDraft, getDraft } from "@/features/plans/draftStore";
 import { useExercises, useWorkout } from "@/features/workouts/queries";
 import { useAction } from "@/providers";
 import { pwaBarlow, useTheme } from "@/theme";
@@ -12,14 +12,16 @@ import { ExerciseList } from "./ExerciseList";
 
 /**
  * Bottom sheet "Wybierz ćwiczenie" (PWA ExerciseSelectionModal + ExerciseList in select mode). Adds the pick to a workout
- * (`workoutId`) or to the plan form draft (`planKey`).
+ * (`workoutId`) or to the plan form draft (`planKey`); with `alternativeFor` as an alternative of that plan exercise (#295).
  */
 export function ExercisePickerSheet({
   workoutId,
   planKey,
+  alternativeFor,
 }: {
   workoutId?: string;
   planKey?: string;
+  alternativeFor?: string;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -28,22 +30,21 @@ export function ExercisePickerSheet({
   const workout = useWorkout(workoutId ?? "");
   const all = useExercises();
   // The plan draft cannot change while this sheet is open, so reading it once is enough.
-  const added = useMemo(
-    () =>
-      new Set(
-        planKey
-          ? getDraft(planKey)?.items.map((i) => i.exerciseId)
-          : workout?.items.map((i) => i.exerciseId),
-      ),
-    [planKey, workout],
-  );
+  const added = useMemo(() => {
+    if (!planKey) return new Set(workout?.items.map((i) => i.exerciseId));
+    const items = getDraft(planKey)?.items ?? [];
+    if (!alternativeFor) return new Set(items.map((i) => i.exerciseId));
+    const item = items.find((i) => i.exerciseId === alternativeFor);
+    return new Set([alternativeFor, ...(item?.alternatives ?? []).map((a) => a.id)]);
+  }, [planKey, alternativeFor, workout]);
 
   const close = () =>
     router.canGoBack() ? router.back() : router.replace(planKey ? "/plans" : "/trainings");
   const select = (exerciseId: string) => {
     if (planKey) {
       const exercise = all.find((e) => e.id === exerciseId);
-      if (exercise) appendToDraft(planKey, exercise);
+      if (exercise && alternativeFor) addAlternativeToDraft(planKey, alternativeFor, exercise);
+      else if (exercise) appendToDraft(planKey, exercise);
     } else if (workoutId) {
       guardWrite(() => act((ctx) => addItem(ctx, workoutId, exerciseId)));
     }
@@ -82,7 +83,7 @@ export function ExercisePickerSheet({
             onPress={() =>
               router.replace({
                 pathname: "/exercise-new",
-                params: planKey ? { planKey } : { workoutId },
+                params: planKey ? { planKey, ...(alternativeFor && { alternativeFor }) } : { workoutId },
               })
             }
           >

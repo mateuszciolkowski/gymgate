@@ -22,6 +22,15 @@ const exerciseIds = (min = 1) =>
     .max(50)
     .refine((ids) => new Set(ids).size === ids.length, "Exercise IDs must be unique");
 
+// plan.schema.ts alternativesSchema (#295)
+const alternatives = z.record(
+  z.string().uuid(),
+  z
+    .array(z.string().uuid())
+    .max(2)
+    .refine((ids) => new Set(ids).size === ids.length),
+);
+
 export const operationSchema = z.discriminatedUnion("type", [
   op("workout.create", {
     id,
@@ -71,6 +80,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     name: z.string().min(3).max(100),
     shortName: z.string().max(50).nullish(),
     exerciseIds: exerciseIds(),
+    alternatives: alternatives.optional(),
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
   }),
@@ -79,6 +89,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     name: z.string().min(3).max(100).optional(),
     shortName: z.string().max(50).nullable().optional(),
     exerciseIds: exerciseIds().optional(),
+    alternatives: alternatives.optional(),
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
   }),

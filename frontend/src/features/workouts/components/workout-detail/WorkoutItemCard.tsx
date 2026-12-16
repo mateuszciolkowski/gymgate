@@ -9,6 +9,7 @@ import { adviceText, progressionAdvice, suggestedSet, type ExerciseHistory } fro
 import { loadProgressionSettings, loadWeightStep } from "@/utils/progressionStore";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 import { formatNumber } from "@/utils/numberFormat";
+import { Modal } from "@/components/ui";
 
 interface PreviousSetData {
   setNumber: number;
@@ -28,6 +29,10 @@ interface WorkoutItemCardProps {
   previousSets?: PreviousSetData[];
   /** Earlier sessions for the progression assistant; only while the workout is in progress. */
   history?: ExerciseHistory;
+  /** Exercises of the same plan slot this one can be swapped to (#295). */
+  swapOptions?: { id: string; name: string }[];
+  /** "Zamień": replace the item with another exercise. */
+  onSwap?: (itemId: string, exerciseId: string) => void;
   /** Receives `clientKey(item)`, which survives the temp-to-server id swap. */
   onToggleExpand: (key: string) => void;
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
@@ -50,6 +55,8 @@ export const WorkoutItemCard = memo(
     lastExerciseNote,
     previousSets,
     history,
+    swapOptions,
+    onSwap,
     onToggleExpand,
     onUpdateSet,
     onDeleteSet,
@@ -61,6 +68,9 @@ export const WorkoutItemCard = memo(
     const [editNotesValue, setEditNotesValue] = useState(item.notes ?? "");
     const [displayedNotes, setDisplayedNotes] = useState(item.notes ?? "");
     const canEdit = !isCompleted || isEditMode;
+    const [isSwapOpen, setIsSwapOpen] = useState(false);
+    // Only before the first set: once sets are logged the exercise was done (#295).
+    const canSwap = !isCompleted && item.sets.length === 0 && !!onSwap && !!swapOptions?.length;
 
     const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
     const matchingPreviousForDraft = previousSets?.find((ps) => ps.setNumber === nextSetNumber);
@@ -180,6 +190,15 @@ export const WorkoutItemCard = memo(
 
           <div className="flex items-center gap-2 shrink-0">
             <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail />
+            {canSwap && (
+              <button
+                onClick={(e) => { e.stopPropagation(); setIsSwapOpen(true); }}
+                className="hit-44 h-8 px-2.5 rounded-lg border-none cursor-pointer text-[12px] font-bold transition-colors"
+                style={{ background: "var(--gg-surface2)", color: "var(--gg-a2)", minHeight: 32 }}
+              >
+                Zamień
+              </button>
+            )}
             {canEdit && (
               <button
                 onClick={(e) => { e.stopPropagation(); onDeleteExercise(item.id); }}
@@ -401,8 +420,30 @@ export const WorkoutItemCard = memo(
         )}
       </div>
     );
+    // Outside the card: portal events still bubble through the React tree, and the header would toggle.
+    const swapModal = canSwap && (
+      <Modal isOpen={isSwapOpen} onClose={() => setIsSwapOpen(false)} title="Zamień ćwiczenie" maxWidth="sm">
+        <div className="flex flex-col gap-2">
+          {swapOptions!.map((option) => (
+            <button
+              key={option.id}
+              onClick={() => { setIsSwapOpen(false); onSwap!(item.id, option.id); }}
+              className="w-full px-3.5 py-3 rounded-xl text-left text-[14px] font-semibold cursor-pointer"
+              style={{ color: "var(--gg-text)", background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
+            >
+              {option.name}
+            </button>
+          ))}
+        </div>
+      </Modal>
+    );
     // A collapsed card swipes as a whole; an expanded one only lets its sets swipe (the wrapper stays, so the card keeps its state).
-    return canEdit ? <SwipeToDelete disabled={isExpanded} onDelete={() => onDeleteExercise(item.id)}>{card}</SwipeToDelete> : card;
+    return (
+      <>
+        {canEdit ? <SwipeToDelete disabled={isExpanded} onDelete={() => onDeleteExercise(item.id)}>{card}</SwipeToDelete> : card}
+        {swapModal}
+      </>
+    );
   },
   (prevProps, nextProps) => {
     if (prevProps === nextProps) return true;
@@ -436,6 +477,9 @@ export const WorkoutItemCard = memo(
     if ((prevProps.lastExerciseNote ?? null) !== (nextProps.lastExerciseNote ?? null)) return false;
     if (prevProps.previousSets !== nextProps.previousSets) return false;
     if (prevProps.history !== nextProps.history) return false;
+    if (prevProps.onSwap !== nextProps.onSwap) return false;
+    const swapIds = (p: WorkoutItemCardProps) => (p.swapOptions ?? []).map((o) => `${o.id}:${o.name}`).join("|");
+    if (swapIds(prevProps) !== swapIds(nextProps)) return false;
     return true;
   },
 );

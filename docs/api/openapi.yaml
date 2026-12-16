@@ -191,6 +191,11 @@ components:
         planId: { type: string, format: uuid }
         exerciseId: { type: string, format: uuid }
         orderInPlan: { type: integer }
+        alternativeExerciseIds:
+          type: array
+          items: { type: string, format: uuid }
+          maxItems: 2
+          description: "Do dwóch ćwiczeń zamiennych (#295); id usuniętego ćwiczenia może zostać, klienci je pomijają"
         exercise: { $ref: "#/components/schemas/Exercise" }
 
     WorkoutPlan:
@@ -238,7 +243,7 @@ components:
         Płaska operacja `{ opId, type, at, ...pola }`. `at` = czas zmiany na urządzeniu (serwer obcina
         przyszłość do własnego czasu). Typy i pola: `workout.create|update|complete|delete|skipPlanExercise`,
         `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`,
-        `plan.create|update|delete|duplicate|favorite|unfavorite`, `gym.create|update|delete`,
+        `plan.create|update|delete|duplicate|favorite|unfavorite` (create/update przyjmują opcjonalne `alternatives`), `gym.create|update|delete`,
         `profile.setDefaultGym`, `profile.setWeeklyGoals` (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
       additionalProperties: true
@@ -265,7 +270,7 @@ components:
         workoutItems: { type: array, items: { type: object } }
         workoutSets: { type: array, items: { type: object } }
         exercises: { type: array, items: { type: object } }
-        plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan }]` i `isFavorite`" }
+        plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds }]` i `isFavorite`" }
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
         gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
         profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals" }
@@ -1391,6 +1396,13 @@ paths:
                   items: { type: string, format: uuid }
                   minItems: 1
                   maxItems: 50
+                alternatives:
+                  type: object
+                  description: "Ćwiczenia zamienne (#295): exerciseId z planu -> do 2 innych id. Pominięte przy edycji: ćwiczenia, które zostają, zachowują swoje"
+                  additionalProperties:
+                    type: array
+                    items: { type: string, format: uuid }
+                    maxItems: 2
                 isPublic: { type: boolean, default: false }
       responses:
         "201":
@@ -1447,6 +1459,13 @@ paths:
                 exerciseIds:
                   type: array
                   items: { type: string, format: uuid }
+                alternatives:
+                  type: object
+                  description: "Ćwiczenia zamienne (#295): exerciseId z planu -> do 2 innych id. Pominięte przy edycji: ćwiczenia, które zostają, zachowują swoje"
+                  additionalProperties:
+                    type: array
+                    items: { type: string, format: uuid }
+                    maxItems: 2
                 isPublic: { type: boolean }
       responses:
         "200":

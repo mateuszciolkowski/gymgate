@@ -70,5 +70,13 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797174938822,
     "hash": "0005_red_mikhail_rasputin"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `plan_items` ADD `alternative_exercise_ids` text DEFAULT '[]' NOT NULL;",
+      "-- An older build may have moved its cursor past a plan whose alternatives it dropped: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797373368964,
+    "hash": "0006_thin_proemial_gods"
   }
 ];

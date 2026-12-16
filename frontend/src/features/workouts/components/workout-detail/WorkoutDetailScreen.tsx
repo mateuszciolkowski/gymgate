@@ -50,7 +50,7 @@ export function WorkoutDetailScreen({
   const [emptyExercises, setEmptyExercises] = useState<{ id: string; name: string }[] | null>(null);
   const [finishing, setFinishing] = useState(false);
 
-  const { deleteWorkout, stats: allStats, workouts, plans, skipPlanExercise } = useData();
+  const { deleteWorkout, stats: allStats, workouts, plans, exercises, skipPlanExercise } = useData();
 
   const {
     workout,
@@ -71,7 +71,7 @@ export function WorkoutDetailScreen({
 
   // Seconds elapsed since the workout was created
   const elapsed = useWorkoutTimer(workout);
-  const { activePlan, nextFromPlan, planProgress } = useWorkoutPlan(workout, plans);
+  const { activePlan, nextFromPlan, planProgress, swapOptionsByExerciseId } = useWorkoutPlan(workout, plans, exercises);
   const {
     pendingSetDelete,
     undoDeleteSet,
@@ -80,7 +80,8 @@ export function WorkoutDetailScreen({
     handleDeleteSet,
     handleUpdateSet,
     handleDeleteExercise,
-  } = useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise });
+    handleSwapExercise,
+  } = useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise });
 
   const handleAddExercise = useCallback(
     (exerciseId: string) => {
@@ -313,6 +314,8 @@ export function WorkoutDetailScreen({
           latestSetsByExerciseId={latestSetsByExerciseId}
           previousSetsByExerciseId={previousSetsByExerciseId}
           historyByExerciseId={historyByExerciseId}
+          swapOptionsByExerciseId={swapOptionsByExerciseId}
+          onSwapExercise={handleSwapExercise}
           onToggleExpand={handleToggleExpand}
           onUpdateSet={handleUpdateSet}
           onDeleteSet={handleDeleteSet}

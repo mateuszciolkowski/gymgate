@@ -23,15 +23,18 @@ function hydrate(db: Db, rows: PlanRow[]): WorkoutPlan[] {
     rows.map((r) => r.id),
     (c) => db.select().from(planItems).where(inArray(planItems.planId, c)).orderBy(asc(planItems.orderInPlan)).all(),
   );
-  const exs = new Map(
-    inChunks([...new Set(items.map((i) => i.exerciseId))], (c) => db.select().from(exercises).where(inArray(exercises.id, c)).all()).map((e) => [e.id, e]),
-  );
+  const ids = [...new Set(items.flatMap((i) => [i.exerciseId, ...i.alternativeExerciseIds]))];
+  const exs = new Map(inChunks(ids, (c) => db.select().from(exercises).where(inArray(exercises.id, c)).all()).map((e) => [e.id, e]));
   return rows.map((r) => ({
     ...r,
     items: items
       .filter((i) => i.planId === r.id)
       .map((i) => ({
         ...i,
+        alternatives: i.alternativeExerciseIds.flatMap((id) => {
+          const e = exs.get(id);
+          return e ? [{ id, name: e.name }] : [];
+        }),
         exercise: { id: i.exerciseId, name: exs.get(i.exerciseId)?.name ?? "", muscleGroups: exs.get(i.exerciseId)?.muscleGroups ?? [] },
       })),
   }));
@@ -92,10 +95,27 @@ function loadExercises(db: Db, ids: string[]) {
   return found;
 }
 
-function writeItems(tx: Db, ctx: Ctx, planId: string, exerciseIds: string[]): void {
+/** Plan exerciseId -> up to 2 other exercise ids (#295), as sent in `plan.create` / `plan.update`. */
+export type PlanAlternatives = Record<string, string[]>;
+
+/** Local copy of the server rules (plan.schema.ts alternativesIssue + assertAlternativesExistAndPublic). */
+function checkAlternatives(tx: Db, alternatives: PlanAlternatives, exerciseIds: string[], isPublic: boolean): void {
+  for (const [exerciseId, ids] of Object.entries(alternatives)) {
+    if (!exerciseIds.includes(exerciseId)) throw new ValidationError("Alternatywa dotyczy ćwiczenia spoza planu");
+    if (ids.includes(exerciseId)) throw new ValidationError("Ćwiczenie nie może być swoją alternatywą");
+    if (ids.length > 2) throw new ValidationError("Ćwiczenie może mieć co najwyżej 2 alternatywy");
+    if (new Set(ids).size !== ids.length) throw new ValidationError("Alternatywy nie mogą się powtarzać");
+  }
+  const exs = loadExercises(tx, [...new Set(Object.values(alternatives).flat())]);
+  if (isPublic) assertPublicPlanExercises(exs);
+}
+
+function writeItems(tx: Db, ctx: Ctx, planId: string, exerciseIds: string[], alternatives: PlanAlternatives = {}): void {
   tx.delete(planItems).where(eq(planItems.planId, planId)).run();
   exerciseIds.forEach((exerciseId, orderInPlan) => {
-    tx.insert(planItems).values({ id: ctx.newId(), planId, exerciseId, orderInPlan }).run();
+    tx.insert(planItems)
+      .values({ id: ctx.newId(), planId, exerciseId, orderInPlan, alternativeExerciseIds: alternatives[exerciseId] ?? [] })
+      .run();
   });
 }
 
@@ -103,6 +123,8 @@ export interface CreatePlanInput {
   name: string;
   shortName?: string | null;
   exerciseIds: string[];
+  /** Only exercises with alternatives need a key. */
+  alternatives?: PlanAlternatives;
   isPublic: boolean;
   isGlobal?: boolean;
 }
@@ -118,17 +140,19 @@ export function createPlan(ctx: Ctx, input: CreatePlanInput): WorkoutPlan {
     const isPublic = input.isGlobal ? true : input.isPublic;
     const exs = loadExercises(tx, input.exerciseIds);
     if (isPublic) assertPublicPlanExercises(exs);
+    if (input.alternatives) checkAlternatives(tx, input.alternatives, input.exerciseIds, isPublic);
     if (nameTaken(tx, creatorUserId, name)) throw new ValidationError(planNameTakenMessage(creatorUserId === null));
 
     const id = ctx.newId();
     const shortName = input.shortName?.trim() || null;
     tx.insert(plans).values({ id, name, shortName, creatorUserId, isPublic, isFavorite: false, createdAt: at, updatedAt: at }).run();
-    writeItems(tx, ctx, id, input.exerciseIds);
+    writeItems(tx, ctx, id, input.exerciseIds, input.alternatives);
     emit(ctx, tx, at, "plan.create", "plan", id, {
       id,
       name,
       ...(shortName && { shortName }),
       exerciseIds: input.exerciseIds,
+      ...(input.alternatives && { alternatives: input.alternatives }),
       isPublic: input.isPublic,
       ...(input.isGlobal && { isGlobal: true }),
     });
@@ -140,6 +164,8 @@ export interface UpdatePlanInput {
   name?: string;
   shortName?: string | null;
   exerciseIds?: string[];
+  /** The full map; omitted, exercises that stay keep their alternatives (like the server). */
+  alternatives?: PlanAlternatives;
   isPublic?: boolean;
   isGlobal?: boolean;
 }
@@ -157,13 +183,14 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
 
     const nextCreator = patch.isGlobal !== undefined ? (patch.isGlobal ? null : ctx.userId) : plan.creatorUserId;
     const nextPublic = patch.isGlobal ? true : (patch.isPublic ?? plan.isPublic);
+    const current = tx.select().from(planItems).where(eq(planItems.planId, id)).all();
     if (patch.exerciseIds) {
       const exs = loadExercises(tx, patch.exerciseIds);
       if (nextPublic) assertPublicPlanExercises(exs);
     } else if (nextPublic) {
-      const current = tx.select({ id: planItems.exerciseId }).from(planItems).where(eq(planItems.planId, id)).all();
-      assertPublicPlanExercises(loadExercises(tx, current.map((c) => c.id)));
+      assertPublicPlanExercises(loadExercises(tx, current.map((c) => c.exerciseId)));
     }
+    if (patch.alternatives) checkAlternatives(tx, patch.alternatives, patch.exerciseIds ?? current.map((c) => c.exerciseId), nextPublic);
     if (name !== undefined && name !== plan.name && nameTaken(tx, nextCreator, name)) {
       throw new ValidationError(planNameTakenMessage(nextCreator === null));
     }
@@ -176,12 +203,19 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
       updatedAt: at,
     };
     tx.update(plans).set(set).where(eq(plans.id, id)).run();
-    if (patch.exerciseIds) writeItems(tx, ctx, id, patch.exerciseIds);
+    const alternatives = patch.alternatives ?? Object.fromEntries(current.map((c) => [c.exerciseId, c.alternativeExerciseIds]));
+    if (patch.exerciseIds) writeItems(tx, ctx, id, patch.exerciseIds, alternatives);
+    else if (patch.alternatives) {
+      for (const c of current) {
+        tx.update(planItems).set({ alternativeExerciseIds: alternatives[c.exerciseId] ?? [] }).where(eq(planItems.id, c.id)).run();
+      }
+    }
     emit(ctx, tx, at, "plan.update", "plan", id, {
       id,
       ...(name !== undefined && { name }),
       ...(patch.shortName !== undefined && { shortName: set.shortName }),
       ...(patch.exerciseIds && { exerciseIds: patch.exerciseIds }),
+      ...(patch.alternatives && { alternatives: patch.alternatives }),
       ...(patch.isPublic !== undefined && { isPublic: patch.isPublic }),
       ...(patch.isGlobal !== undefined && { isGlobal: patch.isGlobal }),
     });
@@ -217,11 +251,14 @@ export function duplicatePlan(ctx: Ctx, sourceId: string): WorkoutPlan {
     const name = freeCopyName(source.name, taken);
     const id = ctx.newId();
     tx.insert(plans).values({ id, name, shortName: null, creatorUserId: ctx.userId, isPublic: false, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    const items = [...source.items].sort((a, b) => a.orderInPlan - b.orderInPlan);
+    // The server copies the alternatives too (plan.service.ts duplicate).
     writeItems(
       tx,
       ctx,
       id,
-      [...source.items].sort((a, b) => a.orderInPlan - b.orderInPlan).map((i) => i.exerciseId),
+      items.map((i) => i.exerciseId),
+      Object.fromEntries(items.map((i) => [i.exerciseId, i.alternativeExerciseIds ?? []])),
     );
     emit(ctx, tx, at, "plan.duplicate", "plan", id, { id, sourceId, name });
     return getPlan(tx, id)!;

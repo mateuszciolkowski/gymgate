@@ -1,11 +1,14 @@
 import type { Exercise, WorkoutPlan } from "@/types";
 
 export const MAX_PLAN_EXERCISES = 50;
+export const MAX_PLAN_ALTERNATIVES = 2;
 
 export interface PlanExerciseItem {
   exerciseId: string;
   name: string;
   muscleGroups: string[];
+  /** Exercises that may replace this one in a workout (#295), max 2; may hold ids of deleted exercises. */
+  alternativeExerciseIds?: string[];
 }
 
 /** Unsaved state of the plan form — kept above the form so it survives leaving the screen. */
@@ -39,8 +42,29 @@ export function draftFromPlan(plan: WorkoutPlan | null | undefined): PlanDraft {
         exerciseId: item.exerciseId,
         name: item.exercise.name,
         muscleGroups: item.exercise.muscleGroups,
+        alternativeExerciseIds: item.alternativeExerciseIds ?? [],
       })),
   };
+}
+
+/** Adds an alternative to a plan exercise; ignores the exercise itself, duplicates and more than 2 (#295). */
+export function addAlternative(items: PlanExerciseItem[], exerciseId: string, alternativeId: string): PlanExerciseItem[] {
+  return items.map((i) => {
+    const alts = i.alternativeExerciseIds ?? [];
+    if (i.exerciseId !== exerciseId || alternativeId === exerciseId || alts.includes(alternativeId) || alts.length >= MAX_PLAN_ALTERNATIVES) return i;
+    return { ...i, alternativeExerciseIds: [...alts, alternativeId] };
+  });
+}
+
+export function removeAlternative(items: PlanExerciseItem[], exerciseId: string, alternativeId: string): PlanExerciseItem[] {
+  return items.map((i) =>
+    i.exerciseId === exerciseId ? { ...i, alternativeExerciseIds: (i.alternativeExerciseIds ?? []).filter((id) => id !== alternativeId) } : i,
+  );
+}
+
+/** The `alternatives` map of the plan save payload: every plan exercise, ids of unknown (deleted) exercises dropped. */
+export function alternativesPayload(items: PlanExerciseItem[], isKnown: (exerciseId: string) => boolean): Record<string, string[]> {
+  return Object.fromEntries(items.map((i) => [i.exerciseId, (i.alternativeExerciseIds ?? []).filter(isKnown)]));
 }
 
 /** Appends an exercise; ignores duplicates (backend has a unique [planId, exerciseId]) and the 50-item cap. */

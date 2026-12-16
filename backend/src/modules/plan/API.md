@@ -46,6 +46,7 @@ interface WorkoutPlanItem {
   planId: string
   exerciseId: string
   orderInPlan: number
+  alternativeExerciseIds: string[]  // up to 2 exercises to do instead (#295); ids of deleted exercises may stay, clients skip them
   exercise: Exercise         // full object from exercise/API.md
 }
 ```
@@ -71,6 +72,7 @@ Creates a plan belonging to the current user.
 {
   name: string              // 3-100 characters, unique name per user
   exerciseIds: string[]     // 1-50 UUIDs, no duplicates
+  alternatives?: Record<string, string[]>  // plan exerciseId -> up to 2 other exercise ids (#295)
   isPublic?: boolean        // default false
 }
 ```
@@ -79,7 +81,8 @@ Creates a plan belonging to the current user.
 
 **Errors:**
 - `409` — `Plan o tej nazwie już istnieje` (duplicate name; resilient to race conditions: server catches unique violation from DB)
-- `400` — `Nie znaleziono ćwiczeń: <id>, ...` (at least one exercise does not exist)
+- `400` — `Nie znaleziono ćwiczeń: <id>, ...` (at least one exercise or alternative does not exist)
+- `400` — `Ćwiczenie nie może być swoją alternatywą` / `Alternatywa dotyczy ćwiczenia spoza planu` / more than 2 alternatives
 - `400` — `Nie można udostępnić planu: zawiera prywatne ćwiczenia (<name>, ...)` (when `isPublic=true` with private exercises)
 
 ---
@@ -93,6 +96,7 @@ Updates a plan. Owner only.
 {
   name?: string             // 3-100
   exerciseIds?: string[]    // if provided: replace-all, order = orderInPlan
+  alternatives?: Record<string, string[]>  // omitted: exercises that stay keep their alternatives (older clients)
   isPublic?: boolean
 }
 ```

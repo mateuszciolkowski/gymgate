@@ -6,6 +6,7 @@ import { PlansScreen } from "./PlansScreen";
 const data = vi.hoisted(() => ({
   plans: [{ id: "p1", name: "Push dzień", shortName: "Push", creatorUserId: "u1", isPublic: false, isFavorite: true, items: [], createdAt: "", updatedAt: "" }],
   deletePlan: vi.fn(() => Promise.resolve()),
+  exercises: [] as { id: string; name: string }[],
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
@@ -57,5 +58,23 @@ describe("PlansScreen names (ADR 024)", () => {
       fireEvent.change(search, { target: { value: query } });
       expect(screen.queryAllByRole("heading", { name: "Push dzień" })).toHaveLength(found);
     }
+  });
+});
+
+describe("PlansScreen alternatives (#295)", () => {
+  afterEach(cleanup);
+
+  it("lists an exercise's alternatives under it and skips deleted ones", () => {
+    const original = data.plans;
+    data.plans = [{
+      ...original[0],
+      items: [{ id: "i1", planId: "p1", exerciseId: "bench", orderInPlan: 0, alternativeExerciseIds: ["dbpress", "gone"], exercise: { id: "bench", name: "Wyciskanie", muscleGroups: [] } }],
+    }] as never;
+    data.exercises = [{ id: "dbpress", name: "Wyciskanie hantli" }];
+    render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    fireEvent.click(screen.getByRole("heading", { name: "Push dzień" }));
+    expect(screen.getByText("Zamiennie: Wyciskanie hantli")).toBeTruthy();
+    data.plans = original;
+    data.exercises = [];
   });
 });

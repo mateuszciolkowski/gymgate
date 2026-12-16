@@ -124,6 +124,10 @@ export interface WorkoutPlanItem {
   planId: string;
   exerciseId: string;
   orderInPlan: number;
+  /** Up to 2 exercises to do instead (#295); may hold ids of deleted exercises: resolve with `alternatives`. */
+  alternativeExerciseIds?: string[];
+  /** The alternatives that resolve to a known exercise, in order. */
+  alternatives?: Array<{ id: string; name: string }>;
   exercise: {
     id: string;
     name: string;

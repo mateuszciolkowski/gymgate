@@ -213,8 +213,8 @@ describe("PlanService", () => {
         isPublic: true,
         name: "FBW",
         items: [
-          { exerciseId: "e2", orderInPlan: 1 },
-          { exerciseId: "e1", orderInPlan: 0 },
+          { exerciseId: "e2", orderInPlan: 1, alternativeExerciseIds: ["e3"] },
+          { exerciseId: "e1", orderInPlan: 0, alternativeExerciseIds: [] },
         ],
       });
       mockRepo.findByCreatorAndName.mockResolvedValue(null);
@@ -227,6 +227,7 @@ describe("PlanService", () => {
         creatorUserId: "user-1",
         isPublic: false,
         exerciseIds: ["e1", "e2"],
+        alternatives: { e1: [], e2: ["e3"] },
       });
     });
 
@@ -385,6 +386,38 @@ describe("PlanService", () => {
     it("throws NotFoundError when plan does not exist", async () => {
       mockRepo.findById.mockResolvedValue(null);
       await expect(service.unfavoritePlan("no-plan", "user-1")).rejects.toThrow("Nie znaleziono planu");
+    });
+  });
+
+  describe("alternatives (#295)", () => {
+    it("create checks that the alternatives exist and passes them on", async () => {
+      mockRepo.findExercisesByIds.mockImplementation(async (ids: string[]) => ids.map((id) => exerciseStub(id)));
+      mockRepo.findByCreatorAndName.mockResolvedValue(null);
+      mockRepo.create.mockResolvedValue({ id: "p1" });
+
+      await service.createPlan({ name: "Plan", exerciseIds: ["e1"], alternatives: { e1: ["e2", "e3"] }, isPublic: false }, "user-1");
+
+      expect(mockRepo.findExercisesByIds).toHaveBeenCalledWith(["e2", "e3"]);
+      expect(mockRepo.create).toHaveBeenCalledWith(expect.objectContaining({ alternatives: { e1: ["e2", "e3"] } }));
+    });
+
+    it("create rejects a missing alternative exercise", async () => {
+      mockRepo.findExercisesByIds.mockImplementation(async (ids: string[]) => ids.filter((id) => id !== "gone").map((id) => exerciseStub(id)));
+      mockRepo.findByCreatorAndName.mockResolvedValue(null);
+
+      await expect(
+        service.createPlan({ name: "Plan", exerciseIds: ["e1"], alternatives: { e1: ["gone"] }, isPublic: false }, "user-1"),
+      ).rejects.toThrow();
+      expect(mockRepo.create).not.toHaveBeenCalled();
+    });
+
+    it("rejects an exercise as its own alternative and a key outside the plan", async () => {
+      await expect(
+        service.createPlan({ name: "Plan", exerciseIds: ["e1"], alternatives: { e1: ["e1"] }, isPublic: false }, "user-1"),
+      ).rejects.toThrow("Ćwiczenie nie może być swoją alternatywą");
+      mockRepo.findById.mockResolvedValue({ id: "p1", creatorUserId: "user-1", isPublic: false, name: "Plan", items: [{ exerciseId: "e1", orderInPlan: 0, alternativeExerciseIds: [] }] });
+      await expect(service.updatePlan("p1", { alternatives: { e9: ["e2"] } }, "user-1")).rejects.toThrow("Alternatywa dotyczy ćwiczenia spoza planu");
+      expect(mockRepo.update).not.toHaveBeenCalled();
     });
   });
 });

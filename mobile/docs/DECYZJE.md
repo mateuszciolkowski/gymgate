@@ -272,3 +272,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Niezapisane zmiany przy zamykaniu (#291)
 
 **D-60 (2026-12-15) Pytanie tylko przy tapnięciu poza oknem.** Okno z wpisanymi danymi (notatki, szczegóły treningu, nowy trening, ustawienia sugestii, zgłoszenie, formularze konta) po tapnięciu w tło, Esc albo „wstecz” na Androidzie pyta „Wyjść bez zapisywania?”. Przycisk ✕ i przyciski samego okna zamykają bez pytania, bo to świadomy wybór. Zgłoszenie uwagi w PWA nie pyta, bo zachowuje szkic po zamknięciu; apka go nie zachowuje, więc pyta. Apka używa systemowego okna (`confirmDiscard`), PWA okna w stylu aplikacji.
+
+## Alternatywy w planie (#295)
+
+**D-62 (2026-12-15) Do dwóch alternatyw na ćwiczenie planu, „Zamień” na karcie.** Decyzja właściciela. Plan zapisuje alternatywy w `workout_plan_items.alternativeExerciseIds` (addytywnie; `PUT` bez `alternatives` zostawia je ćwiczeniom, które zostają, więc starsze wersje apki ich nie kasują). W trwającym treningu z planu karta ćwiczenia bez serii ma „Zamień”: pozycja jest usuwana, a wybrane ćwiczenie dodawane na koniec treningu (zwykłe `item.delete` + `item.add`, bez nowego endpointu), bez „Cofnij”. Alternatywa w treningu zalicza ćwiczenie planu w „Kolejne z planu” (`isPlanItemAdded`, fixture `planNext.json`). Apka przy migracji 0006 czyści kursor synchronizacji raz, żeby pobrać alternatywy planów pobranych wcześniej. PWA nie pokazuje w „Zamień” ćwiczeń, które już są w treningu; apka je pokazuje — drobna różnica do wyrównania, jeśli przeszkadza.

@@ -1,17 +1,26 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { PlanFormScreen } from "./PlanFormScreen";
 import type { PlanDraft } from "../planDraft";
 
-vi.mock("@/contexts/data", () => ({
-  useData: () => ({ createPlan: vi.fn(), updatePlan: vi.fn(), exercises: [] }),
+const data = vi.hoisted(() => ({
+  createPlan: vi.fn(() => Promise.resolve()),
+  updatePlan: vi.fn(),
+  exercises: [
+    { id: "bench", name: "Wyciskanie", muscleGroups: ["CHEST"], creatorUserId: null },
+    { id: "dbpress", name: "Wyciskanie hantli", muscleGroups: ["CHEST"], creatorUserId: null },
+  ],
 }));
+vi.mock("@/contexts/data", () => ({ useData: () => data }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { isAdmin: false } }) }));
-// The real modal pulls in the whole exercise list; only its "create new" button matters here.
+// The real modal pulls in the whole exercise list; its "create new" button and one pick are enough here.
 vi.mock("@/features/exercises", () => ({
-  ExerciseSelectionModal: ({ onCreateNewExercise }: { onCreateNewExercise?: () => void }) => (
-    <button onClick={onCreateNewExercise}>Dodaj nowe ćwiczenie</button>
+  ExerciseSelectionModal: ({ onCreateNewExercise, onSelectExercise }: { onCreateNewExercise?: () => void; onSelectExercise: (id: string) => void }) => (
+    <>
+      <button onClick={onCreateNewExercise}>Dodaj nowe ćwiczenie</button>
+      <button onClick={() => onSelectExercise("dbpress")}>Wybierz hantle</button>
+    </>
   ),
 }));
 
@@ -50,5 +59,27 @@ describe("PlanFormScreen draft handling", () => {
     fireEvent.click(screen.getByText("Dodaj nowe ćwiczenie"));
 
     expect(onCreate).toHaveBeenCalledWith({ ...draft, name: "Zmieniony" });
+  });
+});
+
+describe("PlanFormScreen alternatives (#295)", () => {
+  afterEach(cleanup);
+
+  it("adds an alternative, removes it, and always sends the alternatives map", async () => {
+    render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
+    fireEvent.click(screen.getByText("+ Alternatywa"));
+    fireEvent.click(screen.getByText("Wybierz hantle"));
+    expect(screen.getByText("Alternatywy")).toBeTruthy();
+    expect(screen.getByText("Wyciskanie hantli")).toBeTruthy();
+
+    fireEvent.click(screen.getByText("Zapisz plan"));
+    await waitFor(() => expect(data.createPlan).toHaveBeenCalledTimes(1));
+    expect(data.createPlan.mock.calls[0]).toEqual([expect.objectContaining({ exerciseIds: ["bench"], alternatives: { bench: ["dbpress"] } })]);
+
+    fireEvent.click(screen.getByLabelText("Usuń alternatywę Wyciskanie hantli"));
+    expect(screen.queryByText("Wyciskanie hantli")).toBeNull();
+    fireEvent.click(screen.getByText("Zapisz plan"));
+    await waitFor(() => expect(data.createPlan).toHaveBeenCalledTimes(2));
+    expect(data.createPlan.mock.calls[1]).toEqual([expect.objectContaining({ alternatives: { bench: [] } })]);
   });
 });

@@ -2,24 +2,32 @@ import type { WorkoutPlan } from "@/types/workout";
 
 export type PlanItemState = "added" | "next" | "skipped" | "todo";
 
-type PlanItems = { items: Array<{ exerciseId: string; orderInPlan: number }> };
+type PlanItemLike = { exerciseId: string; orderInPlan: number; alternativeExerciseIds?: readonly string[] | null };
+type PlanItems = { items: PlanItemLike[] };
 
-/** Next plan exercise to suggest: plan order, minus exercises already in the workout or skipped (same rule as the app's `nextFromPlan`). */
-export function nextFromPlan<T extends { exerciseId: string; orderInPlan: number }>(
+/** A plan exercise counts as added when it or one of its alternatives is in the workout (#295; app `isPlanItemAdded`). */
+export function isPlanItemAdded(item: { exerciseId: string; alternativeExerciseIds?: readonly string[] | null }, added: ReadonlySet<string>): boolean {
+  return added.has(item.exerciseId) || (item.alternativeExerciseIds ?? []).some((id) => added.has(id));
+}
+
+/** Next plan exercise to suggest: plan order, minus exercises already in the workout (or an alternative) or skipped (same rule as the app's `nextFromPlan`). */
+export function nextFromPlan<T extends PlanItemLike>(
   plan: { items: T[] } | null | undefined,
   addedExerciseIds: Iterable<string>,
   skippedExerciseIds: Iterable<string>,
 ): T | null {
   if (!plan) return null;
-  const done = new Set([...addedExerciseIds, ...skippedExerciseIds]);
-  return [...plan.items].sort((a, b) => a.orderInPlan - b.orderInPlan).find((i) => !done.has(i.exerciseId)) ?? null;
+  const added = new Set(addedExerciseIds);
+  const skipped = new Set(skippedExerciseIds);
+  return [...plan.items].sort((a, b) => a.orderInPlan - b.orderInPlan).find((i) => !isPlanItemAdded(i, added) && !skipped.has(i.exerciseId)) ?? null;
 }
 
 /** Plan exercises still to do (0 = plan completed; same rule as the app's `remainingFromPlan`). */
 export function remainingFromPlan(plan: PlanItems | null | undefined, addedExerciseIds: Iterable<string>, skippedExerciseIds: Iterable<string>): number {
   if (!plan) return 0;
-  const done = new Set([...addedExerciseIds, ...skippedExerciseIds]);
-  return plan.items.filter((i) => !done.has(i.exerciseId)).length;
+  const added = new Set(addedExerciseIds);
+  const skipped = new Set(skippedExerciseIds);
+  return plan.items.filter((i) => !isPlanItemAdded(i, added) && !skipped.has(i.exerciseId)).length;
 }
 
 /** Every plan exercise in plan order with its state in the workout (same rule as the app's `planChecklist`). */
@@ -30,6 +38,6 @@ export function planChecklist(plan: WorkoutPlan | undefined, addedExerciseIds: s
   const next = nextFromPlan(plan, added, skipped)?.exerciseId;
   return [...plan.items].sort((a, b) => a.orderInPlan - b.orderInPlan).map((i) => ({
     ...i,
-    state: (added.has(i.exerciseId) ? "added" : i.exerciseId === next ? "next" : skipped.has(i.exerciseId) ? "skipped" : "todo") as PlanItemState,
+    state: (isPlanItemAdded(i, added) ? "added" : i.exerciseId === next ? "next" : skipped.has(i.exerciseId) ? "skipped" : "todo") as PlanItemState,
   }));
 }
