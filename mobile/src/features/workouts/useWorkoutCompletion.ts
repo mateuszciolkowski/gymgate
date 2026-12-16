@@ -1,0 +1,74 @@
+import { useState, type RefObject } from "react";
+import { completeWorkout, deleteItem, listWorkouts } from "@/db/repositories";
+import type { Workout, WorkoutItem } from "@/domain/types";
+import { computeWorkoutElapsed } from "@/domain/workoutTimer";
+import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/domain/workoutSummary";
+import { useAction, useDb } from "@/providers";
+import { getClockOffset } from "@/sync/clock";
+import { showToast, successHaptic } from "@/ui";
+import { prepareCompletion, type PendingDelete } from "./useUndoableSetDelete";
+
+interface Params {
+  id: string;
+  workout: Workout | null;
+  /** The visible items (sorted, without the one waiting for "Cofnij"). */
+  items: WorkoutItem[];
+  pendingDelete: PendingDelete | null;
+  flushPendingSetDelete: () => void;
+  /** Set once the screen is about to leave, so the "workout vanished" effect does not redirect. */
+  leavingRef: RefObject<boolean>;
+}
+
+/** "Zakończ trening": the empty-exercises check (#202), completion and the summary (PWA useWorkoutCompletion). */
+export function useWorkoutCompletion({ id, workout, items, pendingDelete, flushPendingSetDelete, leavingRef }: Params) {
+  const act = useAction();
+  const { db } = useDb();
+  const [summary, setSummary] = useState<WorkoutSummary | null>(null);
+  const [emptyExercises, setEmptyExercises] = useState<{ id: string; name: string }[] | null>(null);
+
+  const complete = (summaryItems: WorkoutItem[]) => {
+    if (!workout) return;
+    try {
+      const elapsed = computeWorkoutElapsed(workout, Date.now() + getClockOffset(db)).elapsed;
+      const finished = computeWorkoutSummary(summaryItems, elapsed);
+      finished.comparisons = summaryRecords(finished.exercises, listWorkouts(db, { status: "COMPLETED" }), id);
+      act((ctx) => completeWorkout(ctx, id, elapsed));
+      successHaptic();
+      // The summary (from the local data) shows first; "Gotowe" goes back where finishing used to go.
+      leavingRef.current = true;
+      setSummary(finished);
+    } catch {
+      showToast("Nie udało się zapisać treningu");
+    }
+  };
+
+  const finish = () => {
+    if (!workout) return;
+    // The set in its undo window counts as deleted: check and summarise the post-delete state, commit the delete first.
+    const ready = prepareCompletion(workout.items, pendingDelete, flushPendingSetDelete);
+    if (!ready.ok) {
+      // Only some exercises lack sets (#202): offer to drop them instead of a dead end.
+      if (ready.empty.length > 0) setEmptyExercises(ready.empty);
+      else showToast(ready.problem);
+      return;
+    }
+    complete(ready.items);
+  };
+
+  // "Usuń puste i zakończ" (#202): the normal item delete for each empty item, then the usual completion.
+  const removeEmptyAndFinish = () => {
+    if (!emptyExercises) return;
+    const ids = new Set(emptyExercises.map((e) => e.id));
+    setEmptyExercises(null);
+    try {
+      flushPendingSetDelete();
+      for (const itemId of ids) act((ctx) => deleteItem(ctx, itemId));
+    } catch {
+      showToast("Nie udało się usunąć ćwiczeń");
+      return;
+    }
+    complete(items.filter((i) => !ids.has(i.id)));
+  };
+
+  return { summary, emptyExercises, closeEmptyExercises: () => setEmptyExercises(null), finish, removeEmptyAndFinish };
+}

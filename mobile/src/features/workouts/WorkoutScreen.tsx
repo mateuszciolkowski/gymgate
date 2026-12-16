@@ -6,11 +6,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   addItem,
   addSet,
-  completeWorkout,
   deleteItem,
   deleteSet,
   deleteWorkout,
-  listWorkouts,
   skipPlanExercise,
   swapItem,
   updateItemNotes,
@@ -18,23 +16,18 @@ import {
   updateWorkout,
 } from "@/db/repositories";
 import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
-import { useAction, useDb } from "@/providers";
-import { computeWorkoutElapsed } from "@/domain/workoutTimer";
-import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/domain/workoutSummary";
-import { getClockOffset } from "@/sync/clock";
+import { useAction } from "@/providers";
 import { useTheme } from "@/theme";
-import { loadBodyGender } from "@/features/settings/progressionStore";
-import { ConfirmModal, guardWrite, LoadingBlock, showToast, successHaptic, tapHaptic, useBarClearance, WorkoutMuscleMap } from "@/ui";
+import { ConfirmModal, guardWrite, LoadingBlock, showToast, tapHaptic, useBarClearance } from "@/ui";
 import { useWorkoutScreen } from "./queries";
 import { NUM_PAD_HEIGHT, useNumPad } from "./NumPad";
-import { PlanBanner } from "./PlanBanner";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { UndoToast } from "./UndoToast";
-import { prepareCompletion, useUndoableSetDelete, withoutPendingSet } from "./useUndoableSetDelete";
+import { useUndoableSetDelete, withoutPendingSet } from "./useUndoableSetDelete";
+import { useWorkoutCompletion } from "./useWorkoutCompletion";
 import { WorkoutActionBar } from "./WorkoutActionBar";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
-import { WorkoutSummaryCard } from "./WorkoutSummaryCard";
-import { WorkoutTimerCard } from "./WorkoutTimerCard";
+import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutTopBar } from "./WorkoutTopBar";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
@@ -49,7 +42,6 @@ export function WorkoutScreen({ id }: { id: string }) {
   const clearance = useBarClearance();
   const router = useRouter();
   const act = useAction();
-  const { db } = useDb();
   const { workout, plan, previous, history, stats } = useWorkoutScreen(id);
   // Deleting a set or an exercise (button or swipe) is deferred for the undo window; the row is hidden meanwhile.
   const {
@@ -67,8 +59,6 @@ export function WorkoutScreen({ id }: { id: string }) {
   const [planOpen, setPlanOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [summary, setSummary] = useState<WorkoutSummary | null>(null);
-  const [emptyExercises, setEmptyExercises] = useState<{ id: string; name: string }[] | null>(null);
   const known = useRef<Set<string> | null>(null);
   const leaving = useRef(false);
   const scroll = useRef<KeyboardAwareScrollViewRef>(null);
@@ -76,6 +66,15 @@ export function WorkoutScreen({ id }: { id: string }) {
   const { target: pad } = useNumPad();
   const { height: windowHeight } = useWindowDimensions();
   const padTop = windowHeight - NUM_PAD_HEIGHT - insets.bottom;
+  const items = workout ? withoutPendingSet([...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout), pendingDelete) : [];
+  const { summary, emptyExercises, closeEmptyExercises, finish, removeEmptyAndFinish } = useWorkoutCompletion({
+    id,
+    workout,
+    items,
+    pendingDelete,
+    flushPendingSetDelete,
+    leavingRef: leaving,
+  });
 
   // The edited set scrolls above the number pad (#262); the page gets room for it in paddingBottom.
   useEffect(() => {
@@ -111,7 +110,6 @@ export function WorkoutScreen({ id }: { id: string }) {
 
   if (!workout) return <LoadingBlock />;
   const isCompleted = workout.status === "COMPLETED";
-  const items = withoutPendingSet([...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout), pendingDelete);
   const canEdit = !isCompleted || editMode;
 
   const added = items.map((i) => i.exerciseId);
@@ -136,49 +134,7 @@ export function WorkoutScreen({ id }: { id: string }) {
     }
   };
 
-  const complete = (summaryItems: typeof items) => {
-    try {
-      const elapsed = computeWorkoutElapsed(workout, Date.now() + getClockOffset(db)).elapsed;
-      const finished = computeWorkoutSummary(summaryItems, elapsed);
-      finished.comparisons = summaryRecords(finished.exercises, listWorkouts(db, { status: "COMPLETED" }), id);
-      act((ctx) => completeWorkout(ctx, id, elapsed));
-      successHaptic();
-      // The summary (from the local data) shows first; "Gotowe" goes back where finishing used to go.
-      leaving.current = true;
-      setSummary(finished);
-    } catch {
-      showToast("Nie udało się zapisać treningu");
-    }
-  };
-
   const addExercise = () => router.push({ pathname: "/exercise-picker", params: { workoutId: id } });
-
-  const finish = () => {
-    // The set in its undo window counts as deleted: check and summarise the post-delete state, commit the delete first.
-    const ready = prepareCompletion(workout.items, pendingDelete, flushPendingSetDelete);
-    if (!ready.ok) {
-      // Only some exercises lack sets (#202): offer to drop them instead of a dead end.
-      if (ready.empty.length > 0) setEmptyExercises(ready.empty);
-      else showToast(ready.problem);
-      return;
-    }
-    complete(ready.items);
-  };
-
-  // "Usuń puste i zakończ" (#202): the normal item delete for each empty item, then the usual completion.
-  const removeEmptyAndFinish = () => {
-    if (!emptyExercises) return;
-    const ids = new Set(emptyExercises.map((e) => e.id));
-    setEmptyExercises(null);
-    try {
-      flushPendingSetDelete();
-      for (const itemId of ids) act((ctx) => deleteItem(ctx, itemId));
-    } catch {
-      showToast("Nie udało się usunąć ćwiczeń");
-      return;
-    }
-    complete(items.filter((i) => !ids.has(i.id)));
-  };
 
   return (
     // A tap that nothing else takes leaves the set field, which closes the number pad.
@@ -211,35 +167,22 @@ export function WorkoutScreen({ id }: { id: string }) {
         onDelete={() => setConfirmDelete(true)}
       />
 
-      {isCompleted ? (
-        <WorkoutSummaryCard workout={workout} onOpenNotes={() => setNotesOpen(true)} />
-      ) : (
-        <>
-          <WorkoutTimerCard
-            workout={workout}
-            planProgress={plan ? { done: planDone, total: planTotal } : null}
-            onOpenNotes={() => setNotesOpen(true)}
-            onOpenPlanChecklist={() => setPlanOpen(true)}
-          />
-
-          {plan ? (
-            <PlanBanner
-              nextName={nextName}
-              onAdd={() => next && guardWrite(() => act((ctx) => addItem(ctx, id, next.exerciseId)))}
-              onSkip={() => {
-                try {
-                  if (next) act((ctx) => skipPlanExercise(ctx, id, next.exerciseId));
-                } catch {
-                  // silent, as in the PWA
-                }
-              }}
-            />
-          ) : null}
-        </>
-      )}
-
-      {/* Not while training: the owner wants the screen free of it (D-58). */}
-      {isCompleted ? <WorkoutMuscleMap items={items} gender={loadBodyGender()} /> : null}
+      <WorkoutOverview
+        workout={workout}
+        items={items}
+        planProgress={plan ? { done: planDone, total: planTotal } : null}
+        nextName={nextName}
+        onOpenNotes={() => setNotesOpen(true)}
+        onOpenPlanChecklist={() => setPlanOpen(true)}
+        onAddNext={() => next && guardWrite(() => act((ctx) => addItem(ctx, id, next.exerciseId)))}
+        onSkipNext={() => {
+          try {
+            if (next) act((ctx) => skipPlanExercise(ctx, id, next.exerciseId));
+          } catch {
+            // silent, as in the PWA
+          }
+        }}
+      />
 
       <WorkoutExerciseList
         items={items}
@@ -287,7 +230,7 @@ export function WorkoutScreen({ id }: { id: string }) {
       <EmptyExercisesModal
         names={emptyExercises ? emptyExercises.map((e) => e.name) : null}
         onConfirm={removeEmptyAndFinish}
-        onClose={() => setEmptyExercises(null)}
+        onClose={closeEmptyExercises}
       />
       <ConfirmModal
         title="Usunąć trening?"

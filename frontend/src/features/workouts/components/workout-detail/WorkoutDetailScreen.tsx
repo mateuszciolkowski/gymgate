@@ -1,27 +1,22 @@
-import { showToast } from "@/utils/toast";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useData, useWorkoutData, WorkoutNotFoundError } from "@/contexts/data";
-import { computePreviousSets } from "@/utils/previousSets";
-import { exerciseHistory } from "@/utils/progression";
 import { ExerciseSelectionModal } from "@/features/exercises";
 import { WorkoutTopBar } from "./WorkoutTopBar";
-import { WorkoutTimerCard } from "./WorkoutTimerCard";
-import { WorkoutSummaryCard } from "./WorkoutSummaryCard";
-import { PlanBanner } from "./PlanBanner";
+import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutActionBar } from "./WorkoutActionBar";
-import { WorkoutMuscleMap } from "@/components/muscles/MuscleMap";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
 import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
-import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/utils/workoutSummary";
 import { useWorkoutTimer } from "./useWorkoutTimer";
 import { useWorkoutPlan } from "./useWorkoutPlan";
 import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
+import { useWorkoutCompletion } from "./useWorkoutCompletion";
+import { useWorkoutHistory } from "./useWorkoutHistory";
 import { ConfirmModal } from "@/components/ui";
+import { showToast } from "@/utils/toast";
 import { UndoToast } from "./UndoToast";
-import { prepareCompletion, withoutPendingSet } from "./useUndoableSetDelete";
 import { EmptyExercisesModal } from "./EmptyExercisesModal";
 
 interface WorkoutDetailScreenProps {
@@ -45,10 +40,7 @@ export function WorkoutDetailScreen({
   const [isWorkoutNotesModalOpen, setIsWorkoutNotesModalOpen] = useState(false);
   const [isPlanChecklistOpen, setIsPlanChecklistOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [summary, setSummary] = useState<WorkoutSummary | null>(null);
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
-  const [emptyExercises, setEmptyExercises] = useState<{ id: string; name: string }[] | null>(null);
-  const [finishing, setFinishing] = useState(false);
 
   const { deleteWorkout, stats: allStats, workouts, plans, exercises, skipPlanExercise } = useData();
 
@@ -82,19 +74,18 @@ export function WorkoutDetailScreen({
     handleDeleteExercise,
     handleSwapExercise,
   } = useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise });
-
-  const handleAddExercise = useCallback(
-    (exerciseId: string) => {
-      if (!workoutRef.current) return;
-      addExercise({ exerciseId }).catch((error) => {
-        if (error instanceof WorkoutNotFoundError) {
-          onBack();
-        }
-      });
-      setIsExerciseModalOpen(false);
-    },
-    [addExercise, onBack],
-  );
+  const { summary, emptyExercises, finishing, closeEmptyExercises, handleCompleteWorkout, handleRemoveEmptyAndComplete } =
+    useWorkoutCompletion({
+      workout,
+      workoutId,
+      elapsed,
+      workouts,
+      pendingSetDelete,
+      flushPendingSetDelete,
+      completeWorkout,
+      deleteExercise,
+      onBack,
+    });
 
   const handleAddFromPlan = useCallback(
     (exerciseId: string) => {
@@ -106,6 +97,15 @@ export function WorkoutDetailScreen({
       });
     },
     [addExercise, onBack],
+  );
+
+  const handleAddExercise = useCallback(
+    (exerciseId: string) => {
+      if (!workoutRef.current) return;
+      handleAddFromPlan(exerciseId);
+      setIsExerciseModalOpen(false);
+    },
+    [handleAddFromPlan],
   );
 
   const handleSkipPlanExercise = useCallback(
@@ -130,21 +130,9 @@ export function WorkoutDetailScreen({
     if (!loading && !workout) onBack();
   }, [loading, workout, onBack]);
 
-  const { latestSetsByExerciseId, previousSetsByExerciseId } = useMemo(
-    () => computePreviousSets(workouts, workoutId),
-    [workouts, workoutId],
-  );
-  const draftDate = workout?.status === "DRAFT" ? workout.workoutDate : null;
-  const historyByExerciseId = useMemo(
-    () => (draftDate ? exerciseHistory(workouts, { id: workoutId, workoutDate: draftDate }) : null),
-    [workouts, workoutId, draftDate],
-  );
-
+  const { latestSetsByExerciseId, previousSetsByExerciseId, historyByExerciseId } = useWorkoutHistory(workouts, workoutId, workout);
   const orderedWorkoutItems = useMemo(
-    () =>
-      workout
-        ? [...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout)
-        : [],
+    () => (workout ? [...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout) : []),
     [workout?.items],
   );
 
@@ -175,27 +163,10 @@ export function WorkoutDetailScreen({
 
   const isCompleted = workout.status === "COMPLETED";
 
-  const handleSaveWorkoutEditModal = async (data: {
-    workoutName?: string;
-    gymName?: string;
-    gymId?: string | null;
-    workoutDate: string;
-    durationSeconds?: number;
-  }) => {
+  // Details and notes modals: a vanished workout sends the user back.
+  const saveWorkout = async (data: Parameters<typeof updateWorkout>[0]) => {
     try {
       await updateWorkout(data);
-    } catch (err) {
-      if (err instanceof WorkoutNotFoundError) {
-        onBack();
-        return;
-      }
-      throw err;
-    }
-  };
-
-  const handleSaveWorkoutNotesModal = async (notes: string) => {
-    try {
-      await updateWorkout({ workoutNotes: notes });
     } catch (err) {
       if (err instanceof WorkoutNotFoundError) {
         onBack();
@@ -220,55 +191,6 @@ export function WorkoutDetailScreen({
     }
   };
 
-  const finishWorkout = async (items: typeof workout.items) => {
-    try {
-      const finished = computeWorkoutSummary(items, elapsed);
-      finished.comparisons = summaryRecords(finished.exercises, workouts, workoutId);
-      await completeWorkout(elapsed);
-      setSummary(finished); // "Gotowe" then goes back, where completion used to go
-    } catch (error) {
-      if (error instanceof WorkoutNotFoundError) {
-        onBack();
-        return;
-      }
-      showToast("Nie udało się zapisać treningu");
-    }
-  };
-
-  const handleCompleteWorkout = async () => {
-    // The set in its undo window counts as deleted: check and summarise the post-delete state, commit the delete first.
-    const ready = prepareCompletion(workout.items, pendingSetDelete, flushPendingSetDelete);
-    if (!ready.ok) {
-      // Only some exercises lack sets (#202): offer to drop them instead of a dead end.
-      if (ready.empty.length > 0) setEmptyExercises(ready.empty);
-      else showToast(ready.problem);
-      return;
-    }
-    await finishWorkout(ready.items);
-  };
-
-  // "Usuń puste i zakończ" (#202): the normal exercise delete for each empty item, then the usual completion.
-  const handleRemoveEmptyAndComplete = async () => {
-    if (!emptyExercises) return;
-    const ids = new Set(emptyExercises.map((e) => e.id));
-    setFinishing(true);
-    try {
-      flushPendingSetDelete();
-      for (const id of ids) await deleteExercise(id);
-      setEmptyExercises(null);
-      await finishWorkout(withoutPendingSet(workout.items, pendingSetDelete).filter((i) => !ids.has(i.id)));
-    } catch (error) {
-      setEmptyExercises(null);
-      if (error instanceof WorkoutNotFoundError) {
-        onBack();
-        return;
-      }
-      showToast("Nie udało się usunąć ćwiczeń");
-    } finally {
-      setFinishing(false);
-    }
-  };
-
   return (
     <>
       <div className="px-4 sm:px-5 pt-4 screen-enter">
@@ -283,26 +205,17 @@ export function WorkoutDetailScreen({
           onDelete={() => setConfirmDelete(true)}
         />
 
-        {/* Workout header card */}
-        {!isCompleted ? (
-          <>
-            <WorkoutTimerCard
-              workout={workout}
-              elapsed={elapsed}
-              planProgress={planProgress}
-              onOpenNotes={() => setIsWorkoutNotesModalOpen(true)}
-              onOpenPlanChecklist={() => setIsPlanChecklistOpen(true)}
-            />
-            {activePlan && (
-              <PlanBanner next={nextFromPlan} onAdd={handleAddFromPlan} onSkip={handleSkipPlanExercise} />
-            )}
-          </>
-        ) : (
-          <WorkoutSummaryCard workout={workout} onOpenNotes={() => setIsWorkoutNotesModalOpen(true)} />
-        )}
-
-        {/* Not while training: the owner wants the screen free of it (D-58). */}
-        {isCompleted && <WorkoutMuscleMap items={workout.items} />}
+        <WorkoutOverview
+          workout={workout}
+          elapsed={elapsed}
+          hasPlan={!!activePlan}
+          planProgress={planProgress}
+          nextFromPlan={nextFromPlan}
+          onOpenNotes={() => setIsWorkoutNotesModalOpen(true)}
+          onOpenPlanChecklist={() => setIsPlanChecklistOpen(true)}
+          onAddFromPlan={handleAddFromPlan}
+          onSkipPlanExercise={handleSkipPlanExercise}
+        />
 
         <WorkoutExerciseList
           items={orderedWorkoutItems}
@@ -351,16 +264,14 @@ export function WorkoutDetailScreen({
         />
       )}
 
-      {/* Workout details edit modal */}
       <WorkoutEditModal
         isOpen={isWorkoutEditModalOpen}
         onClose={() => setIsWorkoutEditModalOpen(false)}
         isCompleted={isCompleted}
         initialData={workout}
-        onSave={handleSaveWorkoutEditModal}
+        onSave={saveWorkout}
       />
 
-      {/* Workout notes modal */}
       <PlanChecklistModal
         isOpen={isPlanChecklistOpen}
         plan={activePlan}
@@ -373,13 +284,13 @@ export function WorkoutDetailScreen({
         isOpen={isWorkoutNotesModalOpen}
         onClose={() => setIsWorkoutNotesModalOpen(false)}
         initialNotes={workout.workoutNotes}
-        onSave={handleSaveWorkoutNotesModal}
+        onSave={(notes) => saveWorkout({ workoutNotes: notes })}
       />
       <EmptyExercisesModal
         names={emptyExercises ? emptyExercises.map((e) => e.name) : null}
         busy={finishing}
         onConfirm={handleRemoveEmptyAndComplete}
-        onClose={() => setEmptyExercises(null)}
+        onClose={closeEmptyExercises}
       />
       <WorkoutSummaryModal summary={summary} onClose={onBack} />
     </>

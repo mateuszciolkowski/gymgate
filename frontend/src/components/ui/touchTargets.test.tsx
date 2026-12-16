@@ -53,7 +53,7 @@ describe("touch targets (#168)", () => {
     }
     expect(srcOf("/components/ui/Button.tsx")).toContain("minHeight: 52");
     expect(srcOf("/components/ui/IconButton.tsx")).toContain("hit-44");
-    for (const f of ["WorkoutItemCard.tsx", "WorkoutTopBar.tsx"]) {
+    for (const f of ["WorkoutItemHeader.tsx", "WorkoutTopBar.tsx"]) {
       const src = srcOf(`/workout-detail/${f}`);
       const smallButtons = src.match(/className="[^"]*\bw-(7|8|9) h-(7|8|9)\b[^"]*cursor-pointer[^"]*"/g) ?? [];
       expect(smallButtons.length, f).toBeGreaterThan(0);
