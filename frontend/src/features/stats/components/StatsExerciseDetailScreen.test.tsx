@@ -49,8 +49,8 @@ describe("StatsExerciseDetailScreen", () => {
   it("shows main and secondary muscles, the description, and 'Edytuj' for the author", () => {
     const onEdit = vi.fn();
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} onEdit={onEdit} />);
-    expect(screen.getByTestId("exercise-main-groups").textContent).toBe("GłówneKlatka (środek)");
-    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("PomocniczeTrójgłowy ramienia (triceps)");
+    expect(screen.getByTestId("exercise-main-groups").textContent).toBe("Główne · KlatkaKlatka (środek)");
+    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze · TricepsTrójgłowy ramienia (triceps)");
     expect(screen.getByText("Łopatki ściągnięte")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Edytuj ćwiczenie"));
     expect(onEdit).toHaveBeenCalledWith(exercises[0]);
@@ -60,8 +60,8 @@ describe("StatsExerciseDetailScreen", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex3" onBack={() => {}} />);
     expect(screen.getByRole("heading", { name: "Wyciskanie na maszynie" })).toBeTruthy();
     expect(screen.getByText("Maszyna")).toBeTruthy();
-    expect(screen.getByTestId("exercise-main-groups").textContent).toBe("GłówneKlatka (środek)");
-    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("PomocniczePrzód barkówTrójgłowy ramienia (triceps)");
+    expect(screen.getByTestId("exercise-main-groups").textContent).toBe("Główne · KlatkaKlatka (środek)");
+    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze · Barki, TricepsPrzód barkówTrójgłowy ramienia (triceps)");
     expect(screen.queryByRole("button", { name: "Szczegóły" })).toBeNull();
   });
 

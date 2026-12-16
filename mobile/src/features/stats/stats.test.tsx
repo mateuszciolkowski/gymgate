@@ -328,8 +328,8 @@ describe("StatsExerciseScreen", () => {
     db.update(exercises).set({ muscleGroups: ["BACK", "GLUTES"], primaryMuscleGroups: ["BACK"], description: "Plecy proste" }).where(eq(exercises.id, "own")).run();
     await renderThemed(<StatsExerciseScreen exerciseId="own" />);
     // Legacy groups: BACK reads as its detailed muscles.
-    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("GłówneNajszerszy grzbietuRównoległoboczne (środek pleców)");
-    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("PomocniczePośladek wielki");
+    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne · PlecyNajszerszy grzbietuRównoległoboczne (środek pleców)");
+    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze · PośladkiPośladek wielki");
     expect(screen.getByText("Plecy proste")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("exercise-open-edit"));
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/exercise-edit", params: { id: "own" } });
@@ -345,8 +345,8 @@ describe("StatsExerciseScreen", () => {
     expect(screen.getByRole("header", { name: "Wyciskanie nad głowę" })).toBeOnTheScreen();
     expect(screen.getByTestId("exercise-equipment")).toHaveTextContent("Wolny ciężar");
     expect(screen.getByTestId("exercise-photo-placeholder")).toBeOnTheScreen();
-    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("GłównePrzód barków");
-    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("PomocniczeBok barkówGórna klatkaTrójgłowy ramienia (triceps)");
+    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne · BarkiPrzód barków");
+    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze · Barki, Klatka, TricepsBok barkówGórna klatkaTrójgłowy ramienia (triceps)");
     expect(screen.queryByTestId("exercise-muscles-toggle")).toBeNull();
     expect(screen.queryByText("Szczegóły")).toBeNull();
   });

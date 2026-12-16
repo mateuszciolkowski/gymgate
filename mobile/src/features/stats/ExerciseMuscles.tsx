@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { ExerciseRow } from "@/db/repositories";
 import { filterExercises, mainPartLabels } from "@/domain/exerciseFilter";
-import { exerciseMuscles, exercisePrimaryMuscles, muscleLabel, similarExercises } from "@/domain/muscles";
+import { bodyPartLabel, bodyParts, exerciseMuscles, exercisePrimaryMuscles, muscleLabel, similarExercises } from "@/domain/muscles";
 import { EquipmentBadge } from "@/features/exercises/EquipmentBadge";
 import { useExercises } from "@/features/workouts/queries";
 import { useDb } from "@/providers";
@@ -17,7 +17,11 @@ export function ExerciseMuscles({ exercise }: { exercise: ExerciseRow }) {
   const secondary = exerciseMuscles(exercise).filter((m) => !main.includes(m));
   const row = (testID: string, label: string, muscles: string[], accent: boolean) => (
     <View testID={testID} style={styles.chipRow}>
-      <Text style={[styles.rowLabel, { color: c.textMuted }]}>{label}</Text>
+      <Text style={[styles.rowLabel, { color: c.textMuted }]}>
+        {label}
+        {/* The general body parts first, so a beginner reads "Nogi" before the muscle names. */}
+        <Text style={{ color: c.text }}> · {bodyParts(muscles).map(bodyPartLabel).join(", ")}</Text>
+      </Text>
       {muscles.map((m) => (
         <Text
           key={m}

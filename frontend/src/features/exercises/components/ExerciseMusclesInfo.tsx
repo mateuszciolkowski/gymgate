@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Exercise } from "@/types";
-import { bodyPartLabel, exerciseMuscles, exercisePrimaryMuscles, muscleLabel } from "@/utils/muscles";
+import { bodyPartLabel, bodyParts, exerciseMuscles, exercisePrimaryMuscles, muscleLabel } from "@/utils/muscles";
 import { mainParts } from "../musclePick";
 import { EquipmentBadge } from "./EquipmentBadge";
 
@@ -23,7 +23,11 @@ export function PartTags({ exercise, children }: { exercise: Parameters<typeof m
 function MuscleChips({ label, muscles, main, testId }: { label: string; muscles: string[]; main: boolean; testId: string }) {
   return (
     <div data-testid={testId} className="flex flex-col gap-1.5">
-      <p className="text-label font-bold m-0" style={muted}>{label}</p>
+      <p className="text-label font-bold m-0" style={muted}>
+        {label}
+        {/* The general body parts first, so a beginner reads "Nogi" before the muscle names. */}
+        <span style={{ color: "var(--gg-text)" }}> · {bodyParts(muscles).map(bodyPartLabel).join(", ")}</span>
+      </p>
       <div className="flex flex-wrap gap-1.5">
         {muscles.map((m) => (
           <span
