@@ -80,7 +80,7 @@ export function streakHint({ streak, currentWeekDone, currentWeekCount }: Weekly
 const MS_PER_DAY = 86_400_000;
 
 /** Local calendar date of an instant as a day number (days since 1970-01-01 of that calendar date). */
-function localDayNumber(date: Date, timeZone?: string): number {
+export function localDayNumber(date: Date, timeZone?: string): number {
   if (!timeZone) return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / MS_PER_DAY;
   const parts = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date);
   const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
@@ -88,7 +88,7 @@ function localDayNumber(date: Date, timeZone?: string): number {
 }
 
 /** Monday-based week index of a day number (1970-01-01 was a Thursday). Pure calendar maths, so DST cannot shift it. */
-const weekIndex = (dayNumber: number): number => Math.floor((dayNumber + 3) / 7);
+export const weekIndex = (dayNumber: number): number => Math.floor((dayNumber + 3) / 7);
 
 /** COMPLETED workouts per week index, without weeks after `current`. */
 function countPerWeek(workouts: StreakWorkout[], current: number, timeZone?: string): Map<number, number> {

@@ -4,6 +4,10 @@ import { EmptyState } from "@/components/ui";
 import { useData } from "@/contexts/data";
 import { WorkoutFormModal } from "./WorkoutFormModal";
 import { StarterPlanCard } from "./StarterPlanCard";
+import { SummaryStatsCard } from "./SummaryStatsCard";
+import { useAuth } from "@/contexts/AuthContext";
+import { deviceGoals } from "@/utils/progressionStore";
+import { summaryStats } from "@/utils/summaryStats";
 import { startWorkoutFromPlan } from "@/features/plans";
 import type { Workout, WorkoutPlan } from "@/types";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
@@ -104,7 +108,8 @@ const WorkoutCard = memo(function WorkoutCard({
 export const TrainingsScreen = memo(function TrainingsScreen({
   onSelectWorkout,
 }: TrainingsScreenProps) {
-  const { workouts, plans, isLoading: loading, createWorkout, statsOverview } = useData();
+  const { workouts, plans, isLoading: loading, createWorkout } = useData();
+  const { user } = useAuth();
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
 
@@ -147,6 +152,11 @@ export const TrainingsScreen = memo(function TrainingsScreen({
     [workouts, dateSort],
   );
 
+  const stats = useMemo(
+    () => summaryStats(workouts, new Date(), { goals: user?.weeklyGoals ?? deviceGoals() }),
+    [workouts, user?.weeklyGoals],
+  );
+
   if (loading) {
     return (
       <div className="px-5 pt-6 screen-enter">
@@ -163,9 +173,6 @@ export const TrainingsScreen = memo(function TrainingsScreen({
     );
   }
 
-  const totalWorkouts = statsOverview?.workoutsLastYear ?? completedWorkouts.length;
-  const totalSets = statsOverview?.totalSets;
-
   return (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       {/* Top Header */}
@@ -178,34 +185,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
         </h1>
       </div>
 
-      {/* Modern Compact Activity Bar */}
-      <div
-        className="gg-card gg-look-card p-3.5 mb-5 flex items-center justify-between"
-      >
-        <div className="flex items-center gap-4 text-[13px] num-tabular">
-          <div className="gg-stat">
-            <span className="text-label font-bold block" style={{ color: "var(--gg-text-muted)" }}>
-              Ten rok
-            </span>
-            <strong className="gg-stat-value font-extrabold text-[16px]" style={{ color: "var(--gg-text)" }}>
-              {totalWorkouts}
-            </strong>{" "}
-            <span className="text-label" style={{ color: "var(--gg-text-muted)" }}>treningów</span>
-          </div>
-
-          <div className="border-l h-7" style={{ borderColor: "var(--gg-border)" }} />
-
-          <div className="gg-stat">
-            <span className="text-label font-bold block" style={{ color: "var(--gg-text-muted)" }}>
-              Wykonano
-            </span>
-            <strong className="gg-stat-value font-extrabold text-[16px]" style={{ color: "var(--gg-text)" }}>
-              {totalSets ?? "–"}
-            </strong>{" "}
-            <span className="text-label" style={{ color: "var(--gg-text-muted)" }}>serii</span>
-          </div>
-        </div>
-      </div>
+      <SummaryStatsCard stats={stats} />
 
       {/* Active draft workouts */}
       {draftWorkouts.length > 0 && (

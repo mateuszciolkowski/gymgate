@@ -34,6 +34,7 @@ import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
+import { parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
@@ -325,6 +326,16 @@ describe("shared parity fixtures", () => {
     const f = fixture("startPlans");
     const { favorites, others } = startPlans(f.plans as { id: string; creatorUserId: string | null; isFavorite: boolean }[], f.userId);
     expect({ favorites: favorites.map((p) => p.id), others: others.map((p) => p.id) }).toEqual(f.expected);
+  });
+
+  it("summaryStats", () => {
+    const f = fixture("summaryStats");
+    for (const c of f.cases) {
+      const result = summaryStats(c.workouts, new Date(c.now), { goals: c.goals, timeZone: c.timeZone });
+      for (const [id, stat] of Object.entries(c.expected)) expect([c.name, id, result[id as keyof typeof result]]).toEqual([c.name, id, stat]);
+    }
+    for (const p of f.parse) expect([p.raw, parseSummaryStats(p.raw)]).toEqual([p.raw, p.expected]);
+    expect(SUMMARY_STAT_NAMES).toEqual(f.names);
   });
 });
 

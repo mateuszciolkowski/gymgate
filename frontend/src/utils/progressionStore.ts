@@ -2,6 +2,7 @@ import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "./mus
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings, type RepRange } from "./progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
+import { parseSummaryStats, SUMMARY_STATS_STORAGE_KEY, type SummaryStatId } from "./summaryStats";
 
 /** Progression settings live on the device, like the theme (ADR 011). */
 export function loadProgressionSettings(): ProgressionSettings {
@@ -62,4 +63,11 @@ export const loadBodyGender = (): BodyGender => parseBodyGender(localStorage.get
 
 export function saveBodyGender(gender: BodyGender): void {
   localStorage.setItem(BODY_GENDER_STORAGE_KEY, gender);
+}
+
+/** The 3 stats of the Treningi summary card, on the device. */
+export const loadSummaryStats = (): SummaryStatId[] => parseSummaryStats(localStorage.getItem(SUMMARY_STATS_STORAGE_KEY));
+
+export function saveSummaryStats(ids: SummaryStatId[]): void {
+  localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(ids));
 }
