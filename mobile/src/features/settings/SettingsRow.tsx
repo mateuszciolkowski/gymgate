@@ -3,17 +3,17 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { fonts, toBoxShadow, useTheme } from "@/theme";
 import { Icon } from "@/ui";
 
-/** One tappable row of the settings lists (PWA SettingsRow): icon, label, optional description, chevron. */
-export function Row({ icon, label, desc, onPress, testID, danger, disabled, chevron = true }: { icon: ReactNode; label: string; desc?: string; onPress: () => void; testID: string; danger?: boolean; disabled?: boolean; chevron?: boolean }) {
+/** One row of the settings lists (PWA SettingsRow): icon, label, optional description, chevron; without onPress it is plain info. */
+export function Row({ icon, label, desc, onPress, testID, danger, disabled, chevron = true }: { icon: ReactNode; label: string; desc?: string; onPress?: () => void; testID: string; danger?: boolean; disabled?: boolean; chevron?: boolean }) {
   const { theme } = useTheme();
   const c = theme.colors;
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={onPress ? "button" : "text"}
       accessibilityLabel={desc ? `${label}. ${desc}` : label}
       accessibilityState={{ disabled: !!disabled }}
       testID={testID}
-      disabled={disabled}
+      disabled={disabled || !onPress}
       onPress={onPress}
       style={[styles.row, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow), opacity: disabled ? 0.5 : 1 }]}
     >

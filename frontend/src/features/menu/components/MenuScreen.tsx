@@ -1,5 +1,5 @@
 import { showRetryToast, showToast } from "@/utils/toast";
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, CacheResetRefusedError } from "@/contexts/data";
 import { ConfirmModal } from "@/components/ui";
@@ -9,8 +9,15 @@ import { themeLabel } from "./themeOptions";
 import { ThemePicker } from "./ThemePicker";
 import { downloadWorkoutsCsv } from "@/utils/workoutsCsv";
 import { SettingsRow } from "./SettingsRow";
+import { applyPwaUpdate, checkForPwaUpdate, subscribePwaUpdate, type PwaUpdateCheck } from "@/utils/pwaUpdate";
 
 const REFRESH_CONFIRM = "Pobrać świeże dane z serwera i zaktualizować lokalną bazę?";
+const VERSION_TEXT = `Wersja ${__APP_VERSION__} · ${__APP_BUILD_DATE__}`;
+const CHECK_MESSAGES: Record<Exclude<PwaUpdateCheck, "update">, string> = {
+  latest: "Masz najnowszą wersję",
+  offline: "Brak połączenia",
+  unsupported: "Ta przeglądarka nie sprawdza aktualizacji",
+};
 
 interface MenuScreenProps {
   theme: Theme;
@@ -25,6 +32,22 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
   const { resetLocalCache, workouts } = useData();
   const [showThemePicker, setShowThemePicker] = useState(false);
   const [askRefresh, setAskRefresh] = useState(false);
+  const [updateReady, setUpdateReady] = useState(false);
+  const [checking, setChecking] = useState(false);
+
+  useEffect(() => subscribePwaUpdate(setUpdateReady), []);
+
+  const checkUpdate = async () => {
+    setChecking(true);
+    const result = await checkForPwaUpdate();
+    setChecking(false);
+    if (result === "update") setUpdateReady(true);
+    else showToast(CHECK_MESSAGES[result]);
+  };
+  const onUpdateRow = () => {
+    if (updateReady) void applyPwaUpdate();
+    else if (!checking) void checkUpdate();
+  };
 
   const refreshLocalData = async () => {
     try {
@@ -85,18 +108,6 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       desc: "Zakończone treningi, seria po serii, do Excela",
       onClick: () => downloadWorkoutsCsv(workouts),
     },
-    {
-      icon: (
-        <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="23 4 23 10 17 10"/>
-          <polyline points="1 20 1 14 7 14"/>
-          <path d="M3.51 9a9 9 0 0114.13-3.36L23 10M1 14l5.36 4.36A9 9 0 0020.49 15"/>
-        </svg>
-      ),
-      label: "Odśwież dane lokalne",
-      desc: "Wyczyść dane lokalne i pobierz od nowa",
-      onClick: () => setAskRefresh(true),
-    },
   ];
 
   const initials = user
@@ -146,6 +157,34 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
         {items.map((item) => (
           <SettingsRow key={item.label} {...item} />
         ))}
+
+        <h2 className="text-[12px] font-bold m-0 mt-2" style={{ color: "var(--gg-text-muted)" }}>
+          Synchronizacja
+        </h2>
+        <SettingsRow
+          icon={
+            <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3v12"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <path d="M5 21h14"/>
+            </svg>
+          }
+          label={updateReady ? "Zainstaluj nową wersję" : "Sprawdź aktualizację"}
+          desc={updateReady ? "Dostępna nowa wersja aplikacji" : checking ? "Sprawdzanie…" : VERSION_TEXT}
+          onClick={onUpdateRow}
+        />
+        <SettingsRow
+          icon={
+            <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="23 4 23 10 17 10"/>
+              <polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0114.13-3.36L23 10M1 14l5.36 4.36A9 9 0 0020.49 15"/>
+            </svg>
+          }
+          label="Odśwież dane lokalne"
+          desc="Wyczyść dane lokalne i pobierz od nowa"
+          onClick={() => setAskRefresh(true)}
+        />
 
         {/* Logout */}
         <button

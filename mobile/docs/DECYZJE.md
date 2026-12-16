@@ -284,3 +284,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Crazy themes: wygląd całych ekranów (ADR 032)
 
 **D-86 (2026-12-16) Wygląd całych ekranów crazy motywów jest na razie tylko w PWA.** W obu klientach crazy motywy mają kolory, kroje, kształty, kafelki, zestawy ikon, przyciski, dolny pasek i zakładki. W PWA każdy motyw dodatkowo przestylizowuje całe ekrany, okna i menu (`frontend/src/styles/skins/`). Właściciel zatrzymał dalsze prace („to, co jest, już nie rób więcej”); rozpoczęte przeniesienie do aplikacji leży na gałęzi `wip/app-skins`. Dokończenie w aplikacji to osobne zadanie.
+
+## Synchronizacja i aktualizacje (16 grudnia)
+
+**D-87 (2026-12-16) „Sprawdź aktualizację” tylko w PWA.** Właściciel nie dostał paska „Dostępna nowa wersja aplikacji” po wdrożeniu: przeglądarka sprawdza nowego service workera tylko przy pełnym wczytaniu strony, a PWA wznowiona z tła (iOS) się nie przeładowuje. PWA sprawdza więc sama po powrocie z tła i co 30 min, a w Ustawieniach ma sekcję „Synchronizacja” z „Sprawdź aktualizację” (wersja z numerem commita i datą budowania; nowa wersja włącza się dopiero po dotknięciu, nigdy w trakcie treningu) i „Odśwież dane lokalne”. Aplikacja nie ma `expo-updates`: nową wersję daje tylko nowe wydanie ze sklepu, więc jej sekcja „Synchronizacja” ma wersję z numerem buildu i „Odśwież dane lokalne”, bez sprawdzania aktualizacji.
