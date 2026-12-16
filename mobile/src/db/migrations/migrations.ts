@@ -90,5 +90,15 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797414198125,
     "hash": "0007_exercise_equipment_muscles"
+  },
+  {
+    "sql": [
+      "CREATE TABLE `gym_machines` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`gym_id` text NOT NULL,\n\t`name` text NOT NULL,\n\t`created_at` text NOT NULL,\n\t`updated_at` text NOT NULL\n);",
+      "ALTER TABLE `workout_items` ADD `gym_machine_id` text;",
+      "ALTER TABLE `workout_items` ADD `usual_ratio` integer DEFAULT false NOT NULL;",
+      "-- An older build may have moved its cursor past the gym machines and dropped the machine of workout items (#304): without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797452596005,
+    "hash": "0008_gym_machines"
   }
 ];

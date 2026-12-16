@@ -75,13 +75,13 @@ export function retryIssue(ctx: Ctx, issueId: number, patch: Record<string, unkn
 export interface IssueGroup {
   /** `parentDeleted`: the record was deleted elsewhere (not_found, nothing on the server); several ops collapse into one notice. */
   kind: "parentDeleted" | "single";
-  /** workout (also items and sets), exercise, plan, gym (also the default gym) or profile (weekly goals). */
-  subject: "workout" | "exercise" | "plan" | "gym" | "profile";
+  /** workout (also items and sets), exercise, plan, gym (also the default gym), gymMachine or profile (weekly goals). */
+  subject: "workout" | "exercise" | "plan" | "gym" | "gymMachine" | "profile";
   issues: SyncIssue[];
   message: string;
 }
 
-const SUBJECT: Record<string, IssueGroup["subject"]> = { workout: "workout", item: "workout", set: "workout", exercise: "exercise", plan: "plan", gym: "gym" };
+const SUBJECT: Record<string, IssueGroup["subject"]> = { workout: "workout", item: "workout", set: "workout", exercise: "exercise", plan: "plan", gym: "gym", gymMachine: "gymMachine" };
 /** The `profile` outbox entity carries both the default gym and the weekly goals: the op type tells them apart. */
 const subjectOf = (issue: Pick<SyncIssue, "type" | "entity">): IssueGroup["subject"] =>
   issue.entity === "profile" ? (issue.type === "profile.setDefaultGym" ? "gym" : "profile") : (SUBJECT[issue.entity] ?? "workout");
@@ -90,6 +90,7 @@ const DELETED_TEXT: Record<IssueGroup["subject"], string> = {
   exercise: "Ćwiczenie zostało usunięte na innym urządzeniu",
   plan: "Plan został usunięty na innym urządzeniu",
   gym: "Siłownia została usunięta na innym urządzeniu",
+  gymMachine: "Maszyna została usunięta na innym urządzeniu",
   profile: "Nie znaleziono konta na serwerze",
 };
 
@@ -116,7 +117,7 @@ const ACTION = (type: string): string => {
   if (verb === "delete") return "Usunięcie";
   return "Zapisanie";
 };
-const OBJECT: Record<string, string> = { workout: "treningu", item: "ćwiczenia w treningu", set: "serii", exercise: "ćwiczenia", plan: "planu", gym: "siłowni" };
+const OBJECT: Record<string, string> = { workout: "treningu", item: "ćwiczenia w treningu", set: "serii", exercise: "ćwiczenia", plan: "planu", gym: "siłowni", gymMachine: "maszyny" };
 const objectOf = (issue: Pick<SyncIssue, "type" | "entity">): string =>
   issue.entity === "profile" ? (issue.type === "profile.setDefaultGym" ? "siłowni domyślnej" : "celu tygodniowego") : (OBJECT[issue.entity] ?? "treningu");
 

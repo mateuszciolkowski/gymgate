@@ -8,15 +8,21 @@ import { ValidationError } from "../../domain/validation";
 
 type ItemRow = typeof workoutItems.$inferSelect;
 
+/** The machine an exercise is done on (#304); null machine = the standard one of the workout's gym. */
+export interface ItemMachine {
+  gymMachineId: string | null;
+  usualRatio: boolean;
+}
+
 /**
  * Adds an exercise with NO sets (the first set is a UI draft). The carry-over note moves from
  * pending_notes into `previous_note` in the same transaction (server addExerciseToWorkoutWithPendingNote).
  */
-export function addItem(ctx: Ctx, workoutId: string, exerciseId: string): ItemRow {
-  return act(ctx, (tx, at) => insertItem(ctx, tx, at, workoutId, exerciseId));
+export function addItem(ctx: Ctx, workoutId: string, exerciseId: string, machine?: ItemMachine): ItemRow {
+  return act(ctx, (tx, at) => insertItem(ctx, tx, at, workoutId, exerciseId, machine));
 }
 
-function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId: string): ItemRow {
+function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId: string, machine?: ItemMachine): ItemRow {
   requireWorkout(tx, workoutId);
   if (!tx.select({ id: exercises.id }).from(exercises).where(eq(exercises.id, exerciseId)).get()) {
     throw new NotFoundLocalError("Nie znaleziono ćwiczenia");
@@ -34,6 +40,8 @@ function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId:
     orderInWorkout: maxOrder + 1,
     notes: null,
     previousNote: takePendingNote(tx, exerciseId),
+    gymMachineId: machine?.gymMachineId ?? null,
+    usualRatio: machine?.usualRatio ?? false,
     createdAt: at,
     updatedAt: at,
   };
@@ -43,6 +51,7 @@ function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId:
     workoutId,
     exerciseId,
     orderInWorkout: row.orderInWorkout,
+    ...(machine && { gymMachineId: row.gymMachineId, usualRatio: row.usualRatio }),
   });
   return row;
 }
@@ -76,6 +85,15 @@ export function updateItemNotes(ctx: Ctx, itemId: string, notes: string | null):
     tx.update(workoutItems).set({ notes, updatedAt: at }).where(eq(workoutItems.id, itemId)).run();
     syncPendingNote(tx, ctx.newId, item.exerciseId, notes, at);
     emit(ctx, tx, at, "item.update", "item", itemId, { id: itemId, notes });
+  });
+}
+
+/** "Zmień maszynę" / "Takie samo przełożenie jak zwykle" (#304): only these two fields are sent. */
+export function setItemMachine(ctx: Ctx, itemId: string, machine: ItemMachine): void {
+  act(ctx, (tx, at) => {
+    requireItem(tx, itemId);
+    tx.update(workoutItems).set({ ...machine, updatedAt: at }).where(eq(workoutItems.id, itemId)).run();
+    emit(ctx, tx, at, "item.update", "item", itemId, { id: itemId, gymMachineId: machine.gymMachineId, usualRatio: machine.usualRatio });
   });
 }
 

@@ -85,8 +85,8 @@ Diagrams: `overview` (push and pull) and `stage-pull` (snapshot paging and resyn
 
 - The app's sync engine runs one cycle (push, then pull) on start, foreground, reconnect, a local
   write (after a 2 s debounce), every 2 minutes and on the user's "refresh" in settings, which
-  also forces a full snapshot. So does the app update that adds gyms: its local migration clears
-  the cursor, unsent changes stay.
+  also forces a full snapshot. So do the app updates that add gyms and gym machines (#304): their
+  local migration clears the cursor, unsent changes stay.
 - The PWA writes through its ordinary endpoints; the triggers log the change.
 - The server purges the change log and the stored operations older than 90 days at start and
   every 24 hours (`purgeOldSyncData`).
@@ -190,7 +190,8 @@ and `serverTime`; snapshot pages also have `snapshotToken`.
 - Pull: without a stored cursor, on `resyncRequired` or on a forced refresh the app pulls a
   snapshot (each page in one local transaction, the cursor stored with the last page, local
   workouts the server no longer has are removed); otherwise it pulls incrementally while
-  `hasMore`. A record with an unsent operation is not overwritten by a pull.
+  `hasMore`. A record with an unsent operation is not overwritten by a pull. A deleted gym
+  machine leaves its local items without a machine; a deleted gym takes its machines with it.
 - A cursor the server answers with 400 is not reset by the app: the cycle fails and is retried
   with the backoff above (see open questions).
 
@@ -291,8 +292,9 @@ Diagramy: `overview` (wysyłanie i pobieranie) i `stage-pull` (strony pełnej ko
 
 - Silnik synchronizacji aplikacji wykonuje jeden cykl (push, potem pull) przy starcie, powrocie na
   pierwszy plan, odzyskaniu połączenia, lokalnym zapisie (po 2 s zwłoki), co 2 minuty i na
-  „odśwież” użytkownika w ustawieniach, które wymusza też pełną kopię. Tak samo działa aktualizacja
-  aplikacji dodająca siłownie: jej lokalna migracja czyści kursor, niewysłane zmiany zostają.
+  „odśwież” użytkownika w ustawieniach, które wymusza też pełną kopię. Tak samo działają aktualizacje
+  aplikacji dodające siłownie i maszyny (#304): ich lokalna migracja czyści kursor, niewysłane
+  zmiany zostają.
 - PWA zapisuje przez swoje zwykłe endpointy; wyzwalacze wpisują zmianę do dziennika.
 - Serwer czyści dziennik zmian i zapisane operacje starsze niż 90 dni przy starcie i co 24
   godziny (`purgeOldSyncData`).
@@ -397,7 +399,8 @@ Zapytanie: nic (pełna kopia, strona 1), `snapshotToken` (następna strona kopii
 - Pull: bez zapisanego kursora, przy `resyncRequired` albo przy wymuszonym odświeżeniu aplikacja
   pobiera pełną kopię (każda strona w jednej lokalnej transakcji, kursor zapisany z ostatnią
   stroną, lokalne treningi, których serwer już nie ma, są usuwane); inaczej pobiera przyrostowo,
-  dopóki `hasMore`. Rekord z niewysłaną operacją nie jest nadpisywany przez pobranie.
+  dopóki `hasMore`. Rekord z niewysłaną operacją nie jest nadpisywany przez pobranie. Usunięta
+  maszyna zostawia lokalne pozycje bez maszyny; usunięta siłownia zabiera swoje maszyny.
 - Kursora, na który serwer odpowiada 400, aplikacja nie resetuje: cykl pada i jest ponawiany z
   powyższym odstępem (zobacz otwarte pytania).
 

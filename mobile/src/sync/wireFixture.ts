@@ -33,6 +33,10 @@ const alternatives = z.record(
     .refine((ids) => new Set(ids).size === ids.length),
 );
 
+// workout.schema.ts itemMachineFields, gymMachine.schema.ts gymMachineFields (#304)
+const itemMachine = { gymMachineId: id.nullable().optional(), usualRatio: z.boolean().optional() };
+const machineName = z.string().trim().min(1).max(40);
+
 export const operationSchema = z.discriminatedUnion("type", [
   op("workout.create", {
     id,
@@ -55,8 +59,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("workout.complete", { id, durationSeconds: z.number().int().nonnegative() }),
   op("workout.delete", { id }),
   op("workout.skipPlanExercise", { id, exerciseId: id }),
-  op("item.add", { id, workoutId: id, exerciseId: id, orderInWorkout: z.number().int().positive() }),
-  op("item.update", { id, notes: z.string().nullable() }),
+  op("item.add", { id, workoutId: id, exerciseId: id, orderInWorkout: z.number().int().positive(), ...itemMachine }),
+  op("item.update", { id, notes: z.string().nullable().optional(), ...itemMachine }),
   op("item.delete", { id }),
   op("set.add", { id, itemId: id, setNumber: z.number().int().positive(), weight, repetitions: reps }),
   op("set.update", { id, weight: weight.optional(), repetitions: reps.optional() }),
@@ -114,6 +118,9 @@ export const operationSchema = z.discriminatedUnion("type", [
     city: z.string().trim().max(100).nullish(),
     isGlobal: z.boolean().optional(),
   }),
+  op("gymMachine.create", { id, gymId: id, name: machineName }),
+  op("gymMachine.update", { id, name: machineName }),
+  op("gymMachine.delete", { id }),
   op("profile.setDefaultGym", { id, gymId: id.nullable() }),
   op("profile.setWeeklyGoals", { id, weeklyGoals: z.array(z.object({ week: z.number().int().min(0), goal: z.number().int().min(1).max(7) })).min(1).max(500) }),
 ]);

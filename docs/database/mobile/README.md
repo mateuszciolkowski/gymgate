@@ -17,6 +17,7 @@ The native app is offline-first: screens read and write a local SQLite database 
 | [`plans`](plans.md) | workout plans with the favourite mark |
 | [`plan_items`](plan_items.md) | exercises of a plan, in order, with their alternatives |
 | [`pending_notes`](pending_notes.md) | notes waiting for the next workout |
+| [`gym_machines`](gym_machines.md) | the user's named machines inside a gym |
 | [`gyms`](gyms.md) | gyms the user can pick |
 | [`profile`](profile.md) | the signed-in user |
 | [`outbox`](outbox.md) | local changes waiting to be pushed |
@@ -47,6 +48,7 @@ Aplikacja natywna działa offline-first: ekrany czytają i zapisują lokalną ba
 | [`plans`](plans.md) | plany treningowe z oznaczeniem ulubionego |
 | [`plan_items`](plan_items.md) | ćwiczenia planu, w kolejności, z alternatywami |
 | [`pending_notes`](pending_notes.md) | notatki czekające na następny trening |
+| [`gym_machines`](gym_machines.md) | nazwane przez użytkownika maszyny w siłowni |
 | [`gyms`](gyms.md) | siłownie, które użytkownik może wybrać |
 | [`profile`](profile.md) | zalogowany użytkownik |
 | [`outbox`](outbox.md) | lokalne zmiany czekające na wysłanie |

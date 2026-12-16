@@ -57,6 +57,13 @@
       "when": 1797414198125,
       "tag": "0007_exercise_equipment_muscles",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797452596005,
+      "tag": "0008_gym_machines",
+      "breakpoints": true
     }
   ]
 }
