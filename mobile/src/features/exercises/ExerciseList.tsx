@@ -1,21 +1,18 @@
 import { useIsFocused } from "expo-router";
 import { FlashList } from "@shopify/flash-list";
-import { memo, useCallback, useMemo, useState, type ReactNode } from "react";
-import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getAllStats, getProfile, type ExerciseRow } from "@/db/repositories";
+import { getAllStats } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { filterExercises, groupLabel, splitRecent } from "@/domain/exerciseFilter";
-import { MUSCLE_GROUPS } from "@/domain/muscleGroups";
+import { filterExercises, splitRecent } from "@/domain/exerciseFilter";
 import { useExercises } from "@/features/workouts/queries";
-import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { useDb, useDbQuery } from "@/providers";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { FilterChip, Icon, Modal, useBarClearance } from "@/ui";
-import { formatNumber } from "@/domain/numberFormat";
-import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
-
-type Stats = ReturnType<typeof getAllStats>[number];
+import { fonts, useTheme } from "@/theme";
+import { Icon, useBarClearance } from "@/ui";
+import { HIT_SLOP } from "@/ui/touch";
+import { Card, Pill } from "./ExerciseCard";
+import { MusclePickerModal, muscleFilterLabel } from "./MusclePickerModal";
 
 interface Props {
   mode: "select" | "manage";
@@ -25,128 +22,9 @@ interface Props {
   onSelect?: (id: string) => void;
   /** Bottom padding under the last card (floating bar, safe area). */
   bottomPadding?: number;
+  /** Picking alternatives of this exercise: its other versions (same family) go first (#304). */
+  familyOf?: string;
 }
-
-function Pill({
-  label,
-  active,
-  icon,
-  onPress,
-  testID,
-}: {
-  label: string;
-  /** Shows that it opens a list. */
-  icon?: boolean;
-  active: boolean;
-  onPress: () => void;
-  testID: string;
-}) {
-  const { theme } = useTheme();
-  const c = theme.colors;
-  return (
-    <Pressable hitSlop={HIT_SLOP_Y}
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      testID={testID}
-      onPress={onPress}
-      style={[
-        styles.pill,
-        { backgroundColor: active ? c.surface : c.surface2, borderColor: active ? c.a1 : c.border },
-      ]}
-    >
-      <Text style={[styles.pillText, { color: active ? c.a2 : c.textSub }]}>{label}</Text>
-      {icon ? <Icon name="chevronDown" size={12} strokeWidth={2.5} color={active ? c.a2 : c.textSub} /> : null}
-    </Pressable>
-  );
-}
-
-const Card = memo(function Card({
-  exercise: e,
-  mode,
-  stats,
-  onSelect,
-}: {
-  exercise: ExerciseRow;
-  mode: "select" | "manage";
-  stats?: Stats;
-  onSelect?: (id: string) => void;
-}) {
-  const { theme } = useTheme();
-  const c = theme.colors;
-  const own = e.creatorUserId != null && e.creatorUserId !== "1";
-  const body = (
-    <>
-      <View style={styles.cardTop}>
-        <View style={styles.nameRow}>
-          {own ? (
-            <View style={styles.ownIcon}>
-              <Icon name="user" color={c.a2} />
-            </View>
-          ) : null}
-          <Text style={[styles.cardName, { color: c.text }]}>{e.name}</Text>
-        </View>
-        <View style={styles.actions}>
-          <ExercisePhotoButton photos={e.photos} exerciseName={e.name} />
-          {mode === "select" ? (
-            <View style={[styles.action, { backgroundColor: c.btnBg }]}>
-              <Icon name="plusLines" size={14} color={c.onAccent} />
-            </View>
-          ) : (
-            <Icon name="chevronRight" size={14} strokeWidth={2.5} color={c.textMuted} />
-          )}
-        </View>
-      </View>
-      <View style={styles.tags}>
-        {e.muscleGroups.map((g) => (
-          <Text key={g} style={[styles.tag, { color: c.tagText, backgroundColor: c.tagBg }]}>
-            {groupLabel(g)}
-          </Text>
-        ))}
-      </View>
-      {e.description ? (
-        <Text numberOfLines={2} style={[styles.description, { color: c.textMuted }]}>
-          {e.description}
-        </Text>
-      ) : null}
-      {stats ? (
-        <View style={[styles.stats, { backgroundColor: c.surface2, borderColor: c.border }]}>
-          <Text style={[styles.statText, tabularNums, { color: c.textMuted }]}>
-            Ostatnio:{" "}
-            <Text style={[styles.statValue, { color: c.text }]}>
-              {formatNumber(stats.lastWeight)} kg × {stats.lastReps}
-            </Text>
-          </Text>
-          <View style={[styles.statDivider, { backgroundColor: c.border }]} />
-          <Text style={[styles.statText, tabularNums, { color: c.textMuted }]}>
-            Rekord:{" "}
-            <Text style={[styles.statValue, { color: c.a2 }]}>
-              {formatNumber(stats.maxWeight)} kg × {stats.maxWeightReps}
-            </Text>
-          </Text>
-        </View>
-      ) : null}
-    </>
-  );
-  const cardStyle = [
-    styles.card,
-    {
-      backgroundColor: c.surface,
-      borderColor: c.border,
-      boxShadow: toBoxShadow(theme.shadow),
-    },
-  ];
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={e.name}
-      testID={`exercise-${e.id}`}
-      onPress={() => onSelect?.(e.id)}
-      style={cardStyle}
-    >
-      {body}
-    </Pressable>
-  );
-});
 
 /** PWA ExerciseList: search, filters, the last used exercises and the rest A-Z. One component for the tab and the picker. */
 export function ExerciseList({
@@ -155,6 +33,7 @@ export function ExerciseList({
   excludeIds,
   onSelect,
   bottomPadding,
+  familyOf,
 }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -168,25 +47,25 @@ export function ExerciseList({
     focused,
   );
   const [query, setQuery] = useState("");
-  const [group, setGroup] = useState<string | undefined>();
-  const [groupsOpen, setGroupsOpen] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [musclesOpen, setMusclesOpen] = useState(false);
   const [onlyMine, setOnlyMine] = useState(false);
 
   const list = useMemo(() => {
-    const filtered = filterExercises(all, { userId, query, group, onlyMine, excludeIds });
+    const listed = filterExercises(all, { userId, query, muscles: picked, onlyMine, excludeIds });
+    const familyId = familyOf ? all.find((e) => e.id === familyOf)?.familyId : null;
+    const family = familyId ? listed.filter((e) => e.familyId === familyId && e.id !== familyOf) : [];
+    const filtered = listed.filter((e) => !family.includes(e));
     // Search results stay one list, best read A-Z.
     const { recent, rest } = query.trim()
       ? { recent: [], rest: filtered }
       : splitRecent(filtered, new Map([...stats].map(([id, s]) => [id, s.lastWorkoutDate])));
     return [
+      ...family.map((e, i) => ({ e, section: i === 0 ? "Inne wersje" : undefined })),
       ...recent.map((e, i) => ({ e, section: i === 0 ? "Ostatnio używane" : undefined })),
-      ...rest.map((e, i) => ({ e, section: i === 0 && recent.length > 0 ? "Pozostałe" : undefined })),
+      ...rest.map((e, i) => ({ e, section: i === 0 && recent.length + family.length > 0 ? "Pozostałe" : undefined })),
     ];
-  }, [all, userId, query, group, onlyMine, excludeIds, stats]);
-  const pickGroup = (value: string | undefined) => {
-    setGroup(value);
-    setGroupsOpen(false);
-  };
+  }, [all, userId, query, picked, onlyMine, excludeIds, stats, familyOf]);
   const select = useCallback(
     (id: string) => {
       Keyboard.dismiss();
@@ -228,26 +107,26 @@ export function ExerciseList({
       >
         <Pill
           testID="exercise-group"
-          label={group ? `Partia: ${groupLabel(group)}` : "Partia"}
-          active={!!group}
+          label={muscleFilterLabel(picked)}
+          active={picked.length > 0}
           icon
           onPress={() => {
             Keyboard.dismiss();
-            setGroupsOpen(true);
+            setMusclesOpen(true);
           }}
         />
         {mode === "manage" ? (
           <Pill testID="exercise-filter-mine" label="Moje własne" active={onlyMine} onPress={() => setOnlyMine((v) => !v)} />
         ) : null}
       </View>
-      <Modal isOpen={groupsOpen} onClose={() => setGroupsOpen(false)} title="Partia">
-        <ScrollView style={styles.groupsScroll} contentContainerStyle={styles.groups}>
-          <FilterChip testID="exercise-group-all" label="Wszystkie" isActive={!group} onPress={() => pickGroup(undefined)} />
-          {MUSCLE_GROUPS.map((g) => (
-            <FilterChip key={g.value} testID={`exercise-group-${g.value}`} label={g.label} isActive={group === g.value} onPress={() => pickGroup(g.value)} />
-          ))}
-        </ScrollView>
-      </Modal>
+      <MusclePickerModal
+        isOpen={musclesOpen}
+        title="Partia"
+        picked={picked}
+        testID="exercise-group"
+        onChange={setPicked}
+        onClose={() => setMusclesOpen(false)}
+      />
       <View style={{ height: 16 }} />
     </View>
   );
@@ -266,7 +145,7 @@ export function ExerciseList({
       ListHeaderComponent={top}
       ListEmptyComponent={
         <Text style={[styles.none, { color: c.textMuted }]}>
-          {mode === "select" && excludeIds && excludeIds.size > 0 && !query.trim() && !group
+          {mode === "select" && excludeIds && excludeIds.size > 0 && !query.trim() && picked.length === 0
             ? "Wszystkie ćwiczenia zostały już dodane"
             : "Nie znaleziono ćwiczeń"}
         </Text>
@@ -300,10 +179,6 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, padding: 0, fontFamily: fonts.dmSans[400], fontSize: 14 },
   clear: { fontFamily: fonts.dmSans[400], fontSize: 12 },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  pill: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1 },
-  pillText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
-  groupsScroll: { flexGrow: 0 },
-  groups: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginTop: 4, marginBottom: 10 },
   none: {
     fontFamily: fonts.dmSans[400],
@@ -313,46 +188,4 @@ const styles = StyleSheet.create({
     paddingVertical: 48,
   },
   cardWrap: { paddingHorizontal: 20 },
-  card: { borderRadius: 16, borderWidth: 1, padding: 16 },
-  cardTop: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    marginBottom: 8,
-  },
-  nameRow: { flex: 1, flexDirection: "row", alignItems: "flex-start" },
-  ownIcon: { marginRight: 6, marginTop: 4 },
-  cardName: { flex: 1, fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 22 },
-  actions: { flexDirection: "row", gap: 6, marginLeft: 8 },
-  action: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 },
-  tag: {
-    fontFamily: fonts.dmSans[600],
-    fontSize: 12,
-    lineHeight: 18,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-    overflow: "hidden",
-  },
-  description: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 19.5, marginBottom: 8 },
-  stats: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginTop: 8,
-  },
-  statText: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
-  statValue: { fontFamily: fonts.dmSans[700] },
-  statDivider: { width: 1, height: 12 },
 });

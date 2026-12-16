@@ -7,6 +7,8 @@ interface ExerciseSelectionModalProps {
   onSelectExercise: (exerciseId: string) => void;
   existingExerciseIds: string[];
   onCreateNewExercise?: () => void;
+  /** Picking an alternative for this exercise: its other versions first (#304). */
+  familyOf?: string;
 }
 
 export function ExerciseSelectionModal({
@@ -14,6 +16,7 @@ export function ExerciseSelectionModal({
   onSelectExercise,
   existingExerciseIds,
   onCreateNewExercise,
+  familyOf,
 }: ExerciseSelectionModalProps) {
   useEffect(() => {
     const scrollY = window.scrollY;
@@ -108,6 +111,7 @@ export function ExerciseSelectionModal({
             mode="select"
             onSelectExercise={handleSelect}
             excludeExerciseIds={existingExerciseIds}
+            familyOf={familyOf}
           />
         </div>
       </div>

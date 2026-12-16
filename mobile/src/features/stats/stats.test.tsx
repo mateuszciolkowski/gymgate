@@ -327,10 +327,51 @@ describe("StatsExerciseScreen", () => {
     db.update(exercises).set({ muscleGroups: ["BACK", "GLUTES"], primaryMuscleGroups: ["BACK"], description: "Plecy proste" }).where(eq(exercises.id, "own")).run();
     await renderThemed(<StatsExerciseScreen exerciseId="own" />);
     expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne: Plecy");
-    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Dodatkowe: Pośladki");
+    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze: Pośladki");
     expect(screen.getByText("Plecy proste")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("exercise-open-edit"));
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/exercise-edit", params: { id: "own" } });
+  });
+  it("muscles: body parts by default, detailed muscles behind 'Szczegóły'; equipment badge (#304)", async () => {
+    const { db } = world();
+    seedExercise(db, "ohp", "Wyciskanie nad głowę");
+    db.update(exercises)
+      .set({ muscleGroups: ["SHOULDERS", "CHEST", "TRICEPS"], muscles: ["FRONT_DELTS", "SIDE_DELTS", "UPPER_CHEST", "TRICEPS"], primaryMuscles: ["FRONT_DELTS"], equipment: "FREE_WEIGHT" })
+      .where(eq(exercises.id, "ohp"))
+      .run();
+    await renderThemed(<StatsExerciseScreen exerciseId="ohp" />);
+    expect(screen.getByTestId("exercise-equipment")).toHaveTextContent("Wolny ciężar");
+    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne: Barki");
+    // Side delts are secondary, but Barki is already a main part.
+    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze: Klatka, Triceps");
+    expect(screen.queryByTestId("exercise-muscles-SHOULDERS")).toBeNull();
+    await fireEvent.press(screen.getByTestId("exercise-muscles-toggle"));
+    expect(screen.getByTestId("exercise-muscles-SHOULDERS")).toHaveTextContent("Barki: Przód barków (główny), Bok barków");
+    expect(screen.getByTestId("exercise-muscles-toggle")).toHaveTextContent("Mniej");
+  });
+  it("'Inne wersje' lists the visible exercises of the same family and opens them; hidden without any", async () => {
+    const { db } = world();
+    seedExercise(db, "bar", "Wyciskanie sztangi");
+    seedExercise(db, "machine", "Wyciskanie na maszynie");
+    seedExercise(db, "foreign", "Cudza wersja", "other");
+    seedExercise(db, "solo", "Samotne");
+    for (const id of ["bar", "machine", "foreign"]) db.update(exercises).set({ familyId: "press" }).where(eq(exercises.id, id)).run();
+    db.update(exercises).set({ equipment: "MACHINE" }).where(eq(exercises.id, "machine")).run();
+    await renderThemed(<StatsExerciseScreen exerciseId="bar" />);
+    expect(screen.getByText("Inne wersje")).toBeOnTheScreen();
+    expect(screen.getByTestId("exercise-version-machine")).toHaveTextContent("Wyciskanie na maszynieMaszyna");
+    expect(screen.queryByTestId("exercise-version-foreign")).toBeNull();
+    expect(screen.queryByTestId("exercise-version-bar")).toBeNull();
+    await fireEvent.press(screen.getByTestId("exercise-version-machine"));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/stats-exercise", params: { id: "machine" } });
+  });
+  it("no 'Inne wersje' without another version", async () => {
+    const { db } = world();
+    seedExercise(db, "solo", "Samotne");
+    seedExercise(db, "other", "Inne");
+    db.update(exercises).set({ familyId: "x" }).where(eq(exercises.id, "solo")).run();
+    await renderThemed(<StatsExerciseScreen exerciseId="solo" />);
+    expect(screen.queryByText("Inne wersje")).toBeNull();
   });
   it("no 'Edytuj' on a built-in exercise for a regular user", async () => {
     const { db } = world();

@@ -4,17 +4,22 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ExerciseList } from "./ExerciseList";
 
 const ex = (id: string, name: string, muscleGroups: string[], creator?: { id: string }) => ({ id, name, muscleGroups, photos: [], creator });
+// Extra rows a single test adds (family versions, #304); emptied after each test.
+const extra = vi.hoisted(() => [] as Array<Record<string, unknown>>);
 const used = (exerciseId: string, lastWorkoutDate: string) => ({ exerciseId, lastWorkoutDate, lastWeight: "50", lastReps: 8, maxWeight: "60", maxWeightReps: 5 });
 vi.mock("@/contexts/data", () => ({
   useData: () => ({
-    exercises: [ex("bench", "Wyciskanie", ["CHEST"]), ex("curl", "Uginanie", ["BICEPS"], { id: "me" }), { ...ex("fly", "Rozpiętki", ["CHEST"]), photos: [{ id: "p1", photoStage: "START", photoUrl: "fly.jpg" }] }],
+    exercises: [ex("bench", "Wyciskanie", ["CHEST"]), ex("curl", "Uginanie", ["BICEPS"], { id: "me" }), { ...ex("fly", "Rozpiętki", ["CHEST"]), photos: [{ id: "p1", photoStage: "START", photoUrl: "fly.jpg" }] }, ...extra],
     stats: [used("curl", "2026-12-01T10:00:00.000Z"), used("bench", "2026-12-05T10:00:00.000Z")],
     isLoading: false,
   }),
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "me" } }) }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  extra.length = 0;
+});
 const headings = () => screen.getAllByRole("heading").map((h) => h.textContent);
 
 describe("ExerciseList filters", () => {
@@ -24,16 +29,50 @@ describe("ExerciseList filters", () => {
     for (const gone of ["A → Z", "Wykonywane", "Moje własne", "Ze zdjęciem"]) expect(screen.queryByText(gone)).toBeNull();
   });
 
-  it("muscle groups are behind one button; picking one filters and names it", () => {
+  it("muscles are behind one button; a body part picks all its muscles, a chip one (ADR 029)", () => {
     render(<ExerciseList mode="select" />);
-    expect(screen.queryByRole("button", { name: "Klatka piersiowa" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Klatka" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Partia" }));
-    fireEvent.click(screen.getByRole("button", { name: "Klatka piersiowa" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Klatka" }));
+    for (const m of ["Górna klatka", "Klatka (środek)", "Dolna klatka"]) {
+      expect(screen.getByRole("button", { name: m }).getAttribute("aria-pressed")).toBe("true");
+    }
+    // A part with one muscle has no chips under it.
+    expect(screen.queryByRole("button", { name: "Dwugłowy ramienia (biceps)" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(headings()).toEqual(["Ostatnio używane", "Wyciskanie", "Pozostałe", "Rozpiętki"]);
-    fireEvent.click(screen.getByRole("button", { name: "Partia: Klatka piersiowa" }));
-    fireEvent.click(screen.getByRole("button", { name: "Wszystkie" }));
+    fireEvent.click(screen.getByRole("button", { name: "Partia: Klatka" }));
+    fireEvent.click(screen.getByRole("button", { name: "Górna klatka" }));
+    expect(screen.getByRole("checkbox", { name: "Klatka" }).getAttribute("aria-checked")).toBe("mixed");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Biceps" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+    expect(screen.getByRole("button", { name: "Mięśnie: 3" })).toBeTruthy();
     expect(screen.getByText("Uginanie")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mięśnie: 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Wyczyść" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+    expect(screen.getByRole("button", { name: "Partia" })).toBeTruthy();
+  });
+
+  it("shows the equipment badge next to the name", () => {
+    extra.push({ ...ex("press", "Wyciskanie na maszynie", ["CHEST"]), equipment: "MACHINE" });
+    render(<ExerciseList mode="manage" />);
+    expect(screen.getByRole("heading", { name: "Wyciskanie na maszynie Maszyna" })).toBeTruthy();
+  });
+
+  it("picking an alternative lists the exercise's other versions first (#304)", () => {
+    extra.push(
+      { ...ex("press", "Wyciskanie na maszynie", ["CHEST"]), familyId: "bench-press", equipment: "MACHINE" },
+      { ...ex("bench2", "Wyciskanie hantli", ["CHEST"]), familyId: "bench-press" },
+      { ...ex("own", "Cudze wyciskanie", ["CHEST"], { id: "other-user" }), familyId: "bench-press" },
+    );
+    const bench = { ...ex("base", "Wyciskanie sztangi", ["CHEST"]), familyId: "bench-press" };
+    extra.push(bench);
+    render(<ExerciseList mode="select" familyOf="base" excludeExerciseIds={["base"]} />);
+    expect(headings().slice(0, 4)).toEqual(["Inne wersje", "Wyciskanie hantli", "Wyciskanie na maszynieMaszyna", "Ostatnio używane"]);
+    expect(screen.queryByText("Cudze wyciskanie")).toBeNull();
+    expect(headings().filter((h) => h === "Wyciskanie hantli")).toHaveLength(1);
   });
 
   it("says 'all added' only when no filter empties the list", () => {

@@ -1,9 +1,9 @@
 import { memo, useState } from 'react'
 import type { Exercise } from "@/types"
-import { MUSCLE_GROUPS } from "@/constants"
 import { Button, ConfirmModal, FormField, IconButton, TextField } from "@/components/ui"
-import { PRIMARY_HINT, primaryMuscles, resolvePrimary } from "@/utils/primaryMuscles"
-import { MuscleRoleSwitch } from "./MuscleRoleSwitch"
+import { exerciseMuscles, exercisePrimaryMuscles } from "@/utils/muscles"
+import { musclePayload } from "../musclePick"
+import { ExerciseMuscleFields } from "./ExerciseMuscleFields"
 import { deleteMessage } from "../exerciseDelete"
 
 interface EditExerciseScreenProps {
@@ -13,7 +13,7 @@ interface EditExerciseScreenProps {
   onDelete?: () => Promise<void>
   /** Workouts and plans on the device that the delete takes the exercise out of; shown in the confirm. */
   deleteImpact?: { workouts: number; plans: number }
-  onUpdate: (id: string, data: { name?: string; muscleGroups?: string[]; primaryMuscleGroups?: string[]; description?: string }) => Promise<void>
+  onUpdate: (id: string, data: { name?: string; muscleGroups?: string[]; primaryMuscleGroups?: string[]; muscles?: string[]; primaryMuscles?: string[]; equipment?: string | null; description?: string }) => Promise<void>
 }
 
 const fieldStyle: React.CSSProperties = {
@@ -38,29 +38,16 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
 }: EditExerciseScreenProps) {
   const [name, setName] = useState(exercise.name)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [selectedGroups, setSelectedGroups] = useState<string[]>(exercise.muscleGroups)
-  const [primary, setPrimary] = useState<string[]>(() => primaryMuscles(exercise))
+  const [muscles, setMuscles] = useState<string[]>(() => exerciseMuscles(exercise))
+  const [primary, setPrimary] = useState<string[]>(() => exercisePrimaryMuscles(exercise))
+  const [equipment, setEquipment] = useState<string | null>(exercise.equipment ?? null)
   const [description, setDescription] = useState(exercise.description || '')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const addMuscleGroup = () => setSelectedGroups([...selectedGroups, ''])
-  const removeMuscleGroup = (i: number) => setSelectedGroups(selectedGroups.filter((_, idx) => idx !== i))
-  const updateMuscleGroup = (i: number, v: string) => {
-    const g = [...selectedGroups]
-    g[i] = v
-    setSelectedGroups(g)
-  }
-
-  const validCount = selectedGroups.filter(g => g.trim() !== '').length
-  const primaryNow = resolvePrimary(selectedGroups.filter(g => g.trim() !== ''), primary)
-  const setRole = (g: string, main: boolean) =>
-    setPrimary(main ? [...primaryNow, g] : primaryNow.filter(x => x !== g))
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const validGroups = selectedGroups.filter(g => g.trim() !== '')
-    if (!name.trim() || validGroups.length === 0) {
+    if (!name.trim() || muscles.length === 0) {
       setError('Wypełnij nazwę i wybierz przynajmniej jedną grupę mięśniową')
       return
     }
@@ -69,8 +56,7 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
       setError(null)
       await onUpdate(exercise.id, {
         name: name.trim(),
-        muscleGroups: validGroups,
-        primaryMuscleGroups: resolvePrimary(validGroups, primary),
+        ...musclePayload(muscles, primary, equipment),
         // "" clears the description on the server (as the app does, D-23)
         description: description.trim()
       })
@@ -114,67 +100,15 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
           />
         </FormField>
 
-        <FormField label="Grupy mięśniowe" className="mb-0">
-          <div className="flex flex-col gap-2">
-            {selectedGroups.map((group, i) => (
-              <div key={i} className="flex flex-col gap-1.5">
-                <div className="flex gap-2">
-                <select
-                  value={group}
-                  onChange={(e) => updateMuscleGroup(i, e.target.value)}
-                  disabled={isSubmitting}
-                  style={{ ...fieldStyle, flex: 1 }}
-                >
-                  <option value="">-- Wybierz grupę --</option>
-                  {MUSCLE_GROUPS.map(mg => (
-                    <option
-                      key={mg.value}
-                      value={mg.value}
-                      disabled={selectedGroups.includes(mg.value) && selectedGroups[i] !== mg.value}
-                    >
-                      {mg.label}
-                    </option>
-                  ))}
-                </select>
-                {selectedGroups.length > 1 && (
-                  <IconButton
-                    label="Usuń grupę"
-                    size={44}
-                    onClick={() => removeMuscleGroup(i)}
-                    disabled={isSubmitting}
-                  >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--gg-error)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="3 6 5 6 21 6"/>
-                      <path d="M19 6l-1 14H6L5 6"/>
-                    </svg>
-                  </IconButton>
-                )}
-                </div>
-                {group && (
-                  <MuscleRoleSwitch
-                    label={MUSCLE_GROUPS.find(mg => mg.value === group)?.label ?? group}
-                    primary={primaryNow.includes(group)}
-                    lockMain={primaryNow.length === 1}
-                    disabled={isSubmitting}
-                    onChange={(main) => setRole(group, main)}
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-          {validCount > 0 && <p className="mt-2 text-[12px]" style={{ color: "var(--gg-text-sub)" }}>{PRIMARY_HINT}</p>}
-          {selectedGroups.length < MUSCLE_GROUPS.length && (
-            <button
-              type="button"
-              onClick={addMuscleGroup}
-              disabled={isSubmitting}
-              className="mt-2 text-[13px] font-semibold border-none bg-transparent cursor-pointer"
-              style={{ color: "var(--gg-a2)" }}
-            >
-              + Dodaj grupę mięśniową
-            </button>
-          )}
-        </FormField>
+        <ExerciseMuscleFields
+          equipment={equipment}
+          onEquipment={setEquipment}
+          muscles={muscles}
+          onMuscles={setMuscles}
+          primary={primary}
+          onPrimary={setPrimary}
+          disabled={isSubmitting}
+        />
 
         <FormField label="Opis" optional className="mb-0">
           <textarea

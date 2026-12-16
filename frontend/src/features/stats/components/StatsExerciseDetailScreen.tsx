@@ -1,10 +1,11 @@
 import { memo, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, useStatsData } from "@/contexts/data";
-import { MUSCLE_GROUPS } from "@/constants";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
+import { EquipmentBadge } from "@/features/exercises/components/EquipmentBadge";
+import { ExerciseMuscles, OtherVersions } from "@/features/exercises/components/ExerciseMusclesInfo";
+import { familyVersions } from "@/features/exercises/musclePick";
 import type { Exercise, ExerciseStats } from "@/types";
-import { primaryMuscles } from "@/utils/primaryMuscles";
 import { bestE1RM, exerciseInsights, localExerciseStats, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
 import { plural } from "@/utils/plural";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
@@ -43,9 +44,9 @@ interface StatsExerciseDetailScreenProps {
   onBack: () => void;
   /** Shown to the author, and to an admin (same rule as before on the list). */
   onEdit?: (exercise: Exercise) => void;
+  /** Opens another exercise ("Inne wersje") the way the list does. */
+  onOpenExercise?: (exerciseId: string) => void;
 }
-
-const groupLabel = (g: string) => MUSCLE_GROUPS.find((m) => m.value === g)?.label ?? g;
 
 const getExerciseStat = (stats: ExerciseStats[], exerciseId: string) =>
   stats.find((entry) => entry.exerciseId === exerciseId) ?? null;
@@ -54,6 +55,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   exerciseId,
   onBack,
   onEdit,
+  onOpenExercise,
 }: StatsExerciseDetailScreenProps) {
   const { stats } = useStatsData();
   const { workouts, exercises } = useData();
@@ -61,8 +63,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const exercise = exercises.find((e) => e.id === exerciseId) ?? null;
   const creatorId = exercise?.creator?.id ?? exercise?.creatorUserId;
   const canEdit = !!exercise && !!user && (user.isAdmin || (creatorId != null && creatorId === user.id));
-  const main = exercise ? primaryMuscles(exercise) : [];
-  const secondary = exercise ? exercise.muscleGroups.filter((g) => !main.includes(g)) : [];
+  const versions = useMemo(() => familyVersions(exercises, exercise ?? undefined, user?.id), [exercises, exercise, user?.id]);
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
   const [metric, setMetric] = useState<StrengthMetric>("weight");
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
@@ -128,6 +129,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             style={{ color: "var(--gg-text)" }}
           >
             {exercise?.name ?? exerciseStat?.exercise?.name ?? "Szczegóły ćwiczenia"}
+            <EquipmentBadge equipment={exercise?.equipment} />
           </h2>
         </div>
         {exercise && <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail />}
@@ -146,10 +148,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
           className="rounded-2xl p-3.5 mb-4 flex flex-col gap-1 text-[13px]"
           style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)", color: "var(--gg-text)" }}
         >
-          <p data-testid="exercise-main-groups"><span style={{ color: "var(--gg-text-muted)" }}>Główne: </span>{main.map(groupLabel).join(", ")}</p>
-          {secondary.length > 0 && (
-            <p data-testid="exercise-secondary-groups"><span style={{ color: "var(--gg-text-muted)" }}>Dodatkowe: </span>{secondary.map(groupLabel).join(", ")}</p>
-          )}
+          <ExerciseMuscles exercise={exercise} />
           {exercise.description && <p className="mt-1" style={{ color: "var(--gg-text-sub)" }}>{exercise.description}</p>}
           {repRange && (
             <button
@@ -168,6 +167,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
           )}
         </div>
       )}
+      <OtherVersions versions={versions} onOpen={onOpenExercise} />
       {editRange && exercise && repRange && (
         <RepRangeModal
           initial={repRange}

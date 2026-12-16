@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { StatsExerciseDetailScreen } from "./StatsExerciseDetailScreen";
 
 const set = (weight: string, repetitions: number, setNumber: number) => ({ weight, repetitions, setNumber });
@@ -14,7 +14,9 @@ const workouts = [
 ];
 
 const exercises = [
-  { id: "ex1", name: "Wyciskanie", muscleGroups: ["CHEST", "TRICEPS"], primaryMuscleGroups: ["CHEST"], description: "Łopatki ściągnięte", creatorUserId: "u1", photos: [] },
+  { id: "ex1", name: "Wyciskanie", muscleGroups: ["CHEST", "TRICEPS"], primaryMuscleGroups: ["CHEST"], description: "Łopatki ściągnięte", creatorUserId: "u1", photos: [], familyId: "bench", equipment: "FREE_WEIGHT" },
+  { id: "ex3", name: "Wyciskanie na maszynie", muscleGroups: ["CHEST"], muscles: ["CHEST", "FRONT_DELTS", "TRICEPS"], primaryMuscles: ["CHEST"], familyId: "bench", equipment: "MACHINE", photos: [] },
+  { id: "ex4", name: "Cudze wyciskanie", muscleGroups: ["CHEST"], familyId: "bench", creator: { id: "u2" }, photos: [] },
   { id: "ex2", name: "Przysiad", muscleGroups: ["QUADS"], primaryMuscleGroups: ["QUADS"], description: null, creatorUserId: null, photos: [] },
 ];
 const auth = { user: { id: "u1", isAdmin: false } };
@@ -46,11 +48,37 @@ describe("StatsExerciseDetailScreen", () => {
   it("shows main and secondary groups, the description, and 'Edytuj' for the author", () => {
     const onEdit = vi.fn();
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} onEdit={onEdit} />);
-    expect(screen.getByTestId("exercise-main-groups").textContent).toBe("Główne: Klatka piersiowa");
-    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Dodatkowe: Triceps");
+    expect(screen.getByTestId("exercise-main-groups").textContent).toBe("Główne: Klatka");
+    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze: Triceps");
     expect(screen.getByText("Łopatki ściągnięte")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Edytuj ćwiczenie"));
     expect(onEdit).toHaveBeenCalledWith(exercises[0]);
+  });
+
+  it("muscles: body parts first, detailed ones behind 'Szczegóły'; the equipment badge (ADR 029)", () => {
+    render(<StatsExerciseDetailScreen exerciseId="ex3" onBack={() => {}} />);
+    expect(screen.getByText("Maszyna")).toBeTruthy();
+    expect(screen.getByTestId("exercise-main-groups").textContent).toBe("Główne: Klatka");
+    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze: Barki, Triceps");
+    expect(screen.queryByTestId("exercise-muscle-details")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Szczegóły" }));
+    expect(screen.getByTestId("exercise-muscle-details").textContent).toBe(
+      "Klatka: Klatka (środek) (główny)Barki: Przód barkówTriceps: Trójgłowy ramienia (triceps)",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Mniej" }));
+    expect(screen.queryByTestId("exercise-muscle-details")).toBeNull();
+  });
+
+  it("'Inne wersje' lists the visible versions of the family and opens one; hidden without a family", () => {
+    const onOpen = vi.fn();
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} onOpenExercise={onOpen} />);
+    const section = screen.getByRole("region", { name: "Inne wersje" });
+    expect(section.textContent).toBe("Inne wersjeWyciskanie na maszynieMaszyna");
+    fireEvent.click(screen.getByRole("button", { name: /Wyciskanie na maszynie/ }));
+    expect(onOpen).toHaveBeenCalledWith("ex3");
+    cleanup();
+    render(<StatsExerciseDetailScreen exerciseId="ex2" onBack={() => {}} />);
+    expect(screen.queryByText("Inne wersje")).toBeNull();
   });
 
   it("shows the exercise's rep range and saves an own one (#137)", () => {

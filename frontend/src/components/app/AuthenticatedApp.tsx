@@ -297,6 +297,7 @@ export function AuthenticatedApp({
     if (screen === "stats-exercise-detail" && selectedStatsExerciseId) {
       return (
         <StatsExerciseDetailScreen
+          key={selectedStatsExerciseId}
           // An exercise created offline keeps its temp id here; after sync the list and workouts use the server id.
           exerciseId={resolveExerciseId(selectedStatsExerciseId)}
           onBack={() => {
@@ -307,6 +308,7 @@ export function AuthenticatedApp({
             setEditingExercise(exercise);
             setScreen("edit-exercise");
           }}
+          onOpenExercise={(id) => openExercise(id, exerciseDetailOrigin)}
         />
       );
     }

@@ -382,6 +382,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [ ] AB4 Krok 0,5 kg ciężaru obowiązuje tylko w apce — decyzja produktowa otwarta, OQ-4 (`TODO(OQ-4)`)
 - [x] AB5 Ciężar zapisanej serii z przecinkiem dziesiętnym (`formatNumber`) w `WorkoutItemCard` i `SetRowEditable` (PWA) oraz `WorkoutItemCard` (apka)
 
+- [x] AB6 Szukanie i filtr po szczegółowych mięśniach (#304, ADR 029): zapytanie pasuje do mięśnia i jego partii, filtr „Partia” grupuje mięśnie pod partią, dotknięcie partii zaznacza wszystkie jej mięśnie — fixture `exerciseSearch.json` i `muscles.json`, testy `MusclePickerModal` / `musclePick` w obu klientach
+- [x] AB7 Sprzęt i rodziny ćwiczeń (#304): plakietka sprzętu na liście i ekranie ćwiczenia, „Inne wersje” na ekranie ćwiczenia i na początku wyboru alternatyw w planie, formularz z wyborem sprzętu i mięśni (zapis szczegółowych mięśni + starych partii) — testy listy, ekranu ćwiczenia, formularza i repozytorium w obu klientach
+
 ## AC. Ekran pierwszego pobierania danych (#195, #192)
 
 - [~] AC1 Po nieudanym pierwszym pobraniu ekran „Pobieranie danych...” pokazuje „Spróbuj ponownie” (synchronizacja od razu) i „Wyloguj się” (to samo wylogowanie z pytaniem o niewysłane zmiany co w menu) — tylko apka: PWA nie ma tego ekranu; test `DownloadScreen.test.tsx`; na urządzeniu niesprawdzone

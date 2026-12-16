@@ -16,7 +16,7 @@ describe("filterExercises", () => {
     expect(names(filterExercises(all, base))).toEqual(["Arnoldki", "Łydki stojąc", "Moje", "Wyciskanie"]);
   });
   it("combines filters (own + group)", () => {
-    expect(names(filterExercises(all, { ...base, onlyMine: true, group: "CHEST" }))).toEqual(["Moje"]);
+    expect(names(filterExercises(all, { ...base, onlyMine: true, muscles: ["CHEST"] }))).toEqual(["Moje"]);
   });
   it("search is fuzzy, diacritic-insensitive and matches Polish group names", () => {
     expect(names(filterExercises(all, { ...base, query: "lydki" }))).toEqual(["Łydki stojąc"]);

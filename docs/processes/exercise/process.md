@@ -18,12 +18,17 @@ code:
   - frontend/src/features/exercises/components/ExerciseList.tsx
   - frontend/src/features/exercises/components/AddExerciseScreen.tsx
   - frontend/src/features/exercises/components/EditExerciseScreen.tsx
+  - frontend/src/features/exercises/components/ExerciseMuscleFields.tsx
+  - frontend/src/features/exercises/components/MusclePickerModal.tsx
+  - frontend/src/features/exercises/musclePick.ts
   - frontend/src/features/exercises/components/ExercisePhotoButton.tsx
   - mobile/src/db/repositories/exercises.ts
   - mobile/src/domain/validation.ts
   - mobile/src/features/exercises/ExercisesScreen.tsx
   - mobile/src/features/exercises/ExerciseList.tsx
   - mobile/src/features/exercises/ExerciseFormScreen.tsx
+  - mobile/src/features/exercises/ExerciseMusclesFields.tsx
+  - mobile/src/features/exercises/MusclePickerModal.tsx
   - mobile/src/features/workouts/ExercisePhotoButton.tsx
 ---
 
@@ -38,23 +43,27 @@ exercises, which only their author sees.
 
 1. **Browsing.** The user opens the catalogue and sees the global exercises and their own,
    the last used ones
-   (up to 8) on top and the rest A-Z. They search by name and filter by muscle group; search and
-   filter list the exercises with that group as a main one first, then those where it is
+   (up to 8) on top and the rest A-Z. They search by name, muscle or body part and filter by
+   muscles: the "Partia" filter groups the detailed muscles under their body part, and a tap on a
+   body part picks all of its muscles (ADR 029); search and
+   filter list the exercises with a picked muscle as a main one first, then those where it is
    secondary, each part A-Z (fixture `shared/parity/exerciseSearch.json`); the
    catalogue screen can also show only their own. In the PWA the list comes from the server; the app keeps the
    catalogue on the phone (downloaded with the sync) and browses it without a network.
    A tap on an exercise in the catalogue opens the exercise screen (the same one as from
-   Statystyki): main and secondary muscle groups, the description, the photos and, once done,
+   Statystyki): the equipment badge, main and secondary body parts ("Szczegóły" shows the
+   detailed muscles), "Inne wersje" (the same movement on other equipment, when there is one),
+   the description, the photos and, once done,
    the tiles, trend, chart and last sessions, counted from the workouts on the device, so they
    show offline too; never done shows "Brak treningów z tym ćwiczeniem.".
 2. **Picking.** If the exercise is there, the user picks it into a workout or a plan (those are
    the workout and plan processes).
-3. **Adding.** If it is missing, the user adds their own: a name and at least one muscle group,
-   setting each one as main ("Główna") or secondary ("Dodatkowa"; the first one is main unless
+3. **Adding.** If it is missing, the user adds their own: a name, the equipment if they want, and at least one muscle
+   (picked under its body part), setting each one as main ("Główna") or secondary ("Dodatkowa"; the first one is main unless
    they choose, at least one stays main, ADR 017), a description if they want. Only an administrator can add a global
    exercise.
 4. **Editing.** "Edytuj" on the exercise screen (shown to the author, and to an administrator) opens
-   the form. The author can change the name, the muscle groups (and which are primary) and
+   the form. The author can change the name, the equipment, the muscles (and which are primary) and
    the description of their own exercise. A global exercise is only browsed; an administrator changes it.
 5. **Deleting.** At the bottom of the edit form, "Usuń ćwiczenie" deletes it after a confirmation
    (the catalogue cards have no edit or delete buttons). It disappears
@@ -206,22 +215,24 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
 ćwiczenia użytkownika, które widzi tylko ich autor.
 
 1. **Przeglądanie.** Użytkownik otwiera katalog i widzi ćwiczenia globalne i swoje, na górze
-   ostatnio używane (do 8), reszta od A do Z. Szuka po nazwie i filtruje po partii mięśni;
-   wyszukiwanie i filtr pokazują najpierw ćwiczenia, w których ta partia jest główna, potem te,
-   w których jest dodatkowa, każdą część od A do Z (fixture `shared/parity/exerciseSearch.json`);
+   ostatnio używane (do 8), reszta od A do Z. Szuka po nazwie, mięśniu albo partii i filtruje po
+   mięśniach: filtr „Partia” grupuje szczegółowe mięśnie pod ich partią, a dotknięcie partii
+   zaznacza wszystkie jej mięśnie (ADR 029); wyszukiwanie i filtr pokazują najpierw ćwiczenia,
+   w których wybrany mięsień jest główny, potem te, w których jest dodatkowy, każdą część od A do Z (fixture `shared/parity/exerciseSearch.json`);
    ekran katalogu może też pokazać tylko jego własne. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
    na telefonie (pobrany synchronizacją) i przegląda go bez sieci.
-   Dotknięcie ćwiczenia w katalogu otwiera ekran ćwiczenia (ten sam co ze Statystyk): partie
-   główne i dodatkowe, opis, zdjęcia, a gdy było robione, kafelki, trend, wykres i ostatnie
+   Dotknięcie ćwiczenia w katalogu otwiera ekran ćwiczenia (ten sam co ze Statystyk): plakietkę
+   sprzętu, partie główne i dodatkowe („Szczegóły” pokazuje konkretne mięśnie), „Inne wersje”
+   (ten sam ruch na innym sprzęcie, gdy jest), opis, zdjęcia, a gdy było robione, kafelki, trend, wykres i ostatnie
    sesje, liczone z treningów na urządzeniu, więc działają też bez sieci; nierobione pokazuje
    „Brak treningów z tym ćwiczeniem.”.
 2. **Wybór.** Jeśli ćwiczenie jest, użytkownik wybiera je do treningu albo planu (to procesy
    treningu i planów).
-3. **Dodanie.** Jeśli go brakuje, użytkownik dodaje własne: nazwę i co najmniej jedną partię
-   mięśni, przy każdej wybierając „Główna” albo „Dodatkowa” (pierwsza jest główna, jeśli nie
-   wybierze; co najmniej jedna zostaje główna, ADR 017), opis jeśli chce. Ćwiczenie globalne może dodać tylko administrator.
+3. **Dodanie.** Jeśli go brakuje, użytkownik dodaje własne: nazwę, sprzęt jeśli chce i co najmniej jeden
+   mięsień (wybrany pod swoją partią), przy każdym wybierając „Główna” albo „Dodatkowa” (pierwszy jest główny, jeśli nie
+   wybierze; co najmniej jeden zostaje główny, ADR 017), opis jeśli chce. Ćwiczenie globalne może dodać tylko administrator.
 4. **Poprawka.** „Edytuj” na ekranie ćwiczenia (widzi je autor i administrator) otwiera
-   formularz. Autor może zmienić nazwę, partie mięśni (i które są wiodące) oraz opis swojego
+   formularz. Autor może zmienić nazwę, sprzęt, mięśnie (i które są wiodące) oraz opis swojego
    ćwiczenia. Ćwiczenie
    globalne tylko się przegląda; zmienia je administrator.
 5. **Usunięcie.** Na dole formularza edycji „Usuń ćwiczenie” usuwa je po potwierdzeniu

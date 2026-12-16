@@ -434,6 +434,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         <ExerciseSelectionModal
           onClose={() => setAlternativeFor(null)}
           onSelectExercise={handleAddAlternative}
+          familyOf={alternativeFor}
           existingExerciseIds={[alternativeFor, ...(items.find((i) => i.exerciseId === alternativeFor)?.alternativeExerciseIds ?? [])]}
         />
       )}

@@ -5,9 +5,9 @@ import { exercises } from "@/db/schema";
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
-import { ExerciseFormScreen } from "./ExerciseFormScreen";
+import { deleteMessage, ExerciseFormScreen } from "./ExerciseFormScreen";
 import { ExerciseList } from "./ExerciseList";
-import { deleteMessage } from "./ExerciseFormScreen";
+import { muscleFilterLabel, togglePart } from "./MusclePickerModal";
 
 jest.mock("react-native-keyboard-controller", () => jest.requireActual("react-native-keyboard-controller/jest"));
 // FlashList is ESM-only and needs a native layout pass; a FlatList renders the same items.
@@ -20,6 +20,13 @@ jest.mock("@/providers", () => ({
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
   useAction: () => (run: (ctx: Ctx) => unknown) => run(mockWorld.ctx),
 }));
+
+/** Opens the form's muscle picker, toggles the given muscle chips / body parts and closes it. */
+async function pickMuscles(...ids: string[]) {
+  await fireEvent.press(screen.getByTestId("exercise-muscles"));
+  for (const id of ids) await fireEvent.press(screen.getByTestId(`exercise-muscles-${id}`));
+  await fireEvent.press(screen.getByTestId("exercise-muscles-done"));
+}
 
 function world(isAdmin = false) {
   const w = setupWorld({ isAdmin });
@@ -43,8 +50,7 @@ describe("ExerciseFormScreen (create)", () => {
     const { db } = world();
     await renderThemed(<ExerciseFormScreen />);
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "  Przysiad  ");
-    await fireEvent.press(screen.getByTestId("exercise-group-select-0"));
-    await fireEvent.press(screen.getByTestId("exercise-group-select-0-QUADS"));
+    await pickMuscles("muscle-QUADS");
     await fireEvent.changeText(screen.getByTestId("exercise-description"), "  opis ");
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     const [row] = listExercises(db);
@@ -52,44 +58,59 @@ describe("ExerciseFormScreen (create)", () => {
     expect(outboxOps(db).map((o) => o.type)).toEqual(["exercise.create"]);
     expect(mockRouter.back).toHaveBeenCalled();
   });
-  it("sets each chosen group as main or secondary (ADR 017)", async () => {
+  it("sets each chosen muscle as main or secondary (ADR 017)", async () => {
     const { db } = world();
     await renderThemed(<ExerciseFormScreen />);
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "Martwy ciąg");
-    await fireEvent.press(screen.getByTestId("exercise-group-select-0"));
-    await fireEvent.press(screen.getByTestId("exercise-group-select-0-BACK"));
-    expect(screen.getByTestId("exercise-group-role-0-main").props.accessibilityState.selected).toBe(true);
-    // The only main group cannot become secondary.
-    expect(screen.getByTestId("exercise-group-role-0-secondary").props.accessibilityState.disabled).toBe(true);
-    await fireEvent.press(screen.getByTestId("exercise-group-add"));
-    await fireEvent.press(screen.getByTestId("exercise-group-select-1"));
-    await fireEvent.press(screen.getByTestId("exercise-group-select-1-GLUTES"));
-    expect(screen.getByTestId("exercise-group-role-1-secondary").props.accessibilityState.selected).toBe(true);
-    await fireEvent.press(screen.getByTestId("exercise-group-role-1-main"));
+    await pickMuscles("muscle-LATS");
+    expect(screen.getByTestId("exercise-muscle-role-LATS-main").props.accessibilityState.selected).toBe(true);
+    // The only main muscle cannot become secondary.
+    expect(screen.getByTestId("exercise-muscle-role-LATS-secondary").props.accessibilityState.disabled).toBe(true);
+    await pickMuscles("muscle-GLUTES");
+    expect(screen.getByTestId("exercise-muscle-role-GLUTES-secondary").props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByTestId("exercise-muscle-role-GLUTES-main"));
     await fireEvent.press(screen.getByTestId("exercise-submit"));
-    expect(listExercises(db)[0]).toMatchObject({ muscleGroups: ["BACK", "GLUTES"], primaryMuscleGroups: ["BACK", "GLUTES"] });
+    expect(listExercises(db)[0]).toMatchObject({ muscles: ["LATS", "GLUTES"], primaryMuscles: ["LATS", "GLUTES"], primaryMuscleGroups: ["LATS", "GLUTES"] });
+  });
+  it("save sends the detailed muscles, the derived legacy groups and the equipment (ADR 029)", async () => {
+    const { db } = world();
+    await renderThemed(<ExerciseFormScreen />);
+    await fireEvent.changeText(screen.getByTestId("exercise-name"), "Wznosy");
+    await fireEvent.press(screen.getByTestId("exercise-equipment-CABLE"));
+    await pickMuscles("muscle-SIDE_DELTS", "muscle-UPPER_CHEST");
+    await fireEvent.press(screen.getByTestId("exercise-submit"));
+    expect(outboxOps(db)[0]).toMatchObject({
+      type: "exercise.create",
+      muscles: ["UPPER_CHEST", "SIDE_DELTS"],
+      primaryMuscles: ["UPPER_CHEST"],
+      muscleGroups: ["CHEST", "SHOULDERS"],
+      primaryMuscleGroups: ["CHEST"],
+      equipment: "CABLE",
+    });
   });
   it("adds the new exercise to the workout when opened from the picker", async () => {
     const { db, ctx } = world();
     const w = createWorkout(ctx);
     await renderThemed(<ExerciseFormScreen workoutId={w.id} />);
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "Nowe");
-    await fireEvent.press(screen.getByTestId("exercise-group-select-0"));
-    await fireEvent.press(screen.getByTestId("exercise-group-select-0-ABS"));
+    await pickMuscles("muscle-ABS");
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(outboxOps(db).map((o) => o.type)).toEqual(["workout.create", "exercise.create", "item.add"]);
   });
-  it("a group chosen in one field is disabled in the others; extra fields can be removed", async () => {
+  it("in the muscle picker a body part toggles all its muscles, a chip only itself", async () => {
     world();
     await renderThemed(<ExerciseFormScreen />);
-    await fireEvent.press(screen.getByTestId("exercise-group-select-0"));
-    await fireEvent.press(screen.getByTestId("exercise-group-select-0-ABS"));
-    await fireEvent.press(screen.getByTestId("exercise-group-add"));
-    await fireEvent.press(screen.getByTestId("exercise-group-select-1"));
-    expect(screen.getByTestId("exercise-group-select-1-ABS").props.accessibilityState.disabled).toBe(true);
-    await fireEvent.press(screen.getByTestId("exercise-group-select-1-BACK"));
-    await fireEvent.press(screen.getByTestId("exercise-group-remove-1"));
-    expect(screen.queryByTestId("exercise-group-select-1")).toBeNull();
+    await fireEvent.press(screen.getByTestId("exercise-muscles"));
+    await fireEvent.press(screen.getByTestId("exercise-muscles-part-SHOULDERS"));
+    const on = (m: string) => screen.getByTestId(`exercise-muscles-muscle-${m}`).props.accessibilityState.selected;
+    expect(["FRONT_DELTS", "SIDE_DELTS", "REAR_DELTS"].map(on)).toEqual([true, true, true]);
+    expect(screen.getByTestId("exercise-muscles-part-SHOULDERS").props.accessibilityState.checked).toBe(true);
+    await fireEvent.press(screen.getByTestId("exercise-muscles-muscle-REAR_DELTS"));
+    expect(screen.getByTestId("exercise-muscles-part-SHOULDERS").props.accessibilityState.checked).toBe("mixed");
+    // A part with one muscle has no chips.
+    expect(screen.queryByTestId("exercise-muscles-muscle-CALVES")).toBeNull();
+    await fireEvent.press(screen.getByTestId("exercise-muscles-clear"));
+    expect(on("FRONT_DELTS")).toBe(false);
   });
   it("global switch is hidden for regular users", async () => {
     world(false);
@@ -101,8 +122,7 @@ describe("ExerciseFormScreen (create)", () => {
     await renderThemed(<ExerciseFormScreen />);
     await fireEvent.press(screen.getByRole("switch"));
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "Globalne");
-    await fireEvent.press(screen.getByTestId("exercise-group-select-0"));
-    await fireEvent.press(screen.getByTestId("exercise-group-select-0-ABS"));
+    await pickMuscles("muscle-ABS");
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(listExercises(db)[0]).toMatchObject({ name: "Globalne", creatorUserId: null });
   });
@@ -125,6 +145,27 @@ describe("ExerciseFormScreen (edit)", () => {
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(getExercise(db, "e1")).toMatchObject({ name: "Nowa nazwa", description: null, muscleGroups: ["CHEST", "ABS"] });
     expect(mockRouter.back).toHaveBeenCalled();
+  });
+  it("is pre-filled with the detailed muscles and equipment and sends them on save", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, "e1", "Wiosłowanie", ctx.userId);
+    db.update(exercises)
+      .set({ muscleGroups: ["LATS", "BICEPS"], muscles: ["LATS", "BICEPS"], primaryMuscles: ["LATS"], equipment: "MACHINE" })
+      .where(eq(exercises.id, "e1"))
+      .run();
+    await renderThemed(<ExerciseFormScreen editId="e1" />);
+    expect(screen.getByTestId("exercise-equipment-MACHINE").props.accessibilityState.selected).toBe(true);
+    expect(screen.getByTestId("exercise-muscle-role-BICEPS-secondary").props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByTestId("exercise-equipment-none"));
+    await fireEvent.press(screen.getByTestId("exercise-submit"));
+    expect(outboxOps(db).at(-1)).toMatchObject({
+      type: "exercise.update",
+      muscles: ["LATS", "BICEPS"],
+      primaryMuscles: ["LATS"],
+      muscleGroups: ["LATS", "BICEPS"],
+      primaryMuscleGroups: ["LATS"],
+      equipment: null,
+    });
   });
   it("shows the repository error for someone else's exercise", async () => {
     const { db } = world();
@@ -183,7 +224,7 @@ describe("ExerciseList", () => {
     await fireEvent.press(screen.getByTestId("exercise-g"));
     expect(onSelect).toHaveBeenCalledWith("g");
   });
-  it("last used on top, the rest A-Z; muscle groups behind one button (#170)", async () => {
+  it("last used on top, the rest A-Z; muscles behind one button (#170)", async () => {
     const { db, ctx } = world();
     seedExercise(db, "a", "Arnoldki", null);
     seedExercise(db, "b", "Brzuszki", null);
@@ -199,11 +240,33 @@ describe("ExerciseList", () => {
     expect(screen.getByText("Pozostałe")).toBeOnTheScreen();
     expect(screen.queryByTestId("exercise-sort")).toBeNull();
     expect(screen.queryByTestId("exercise-filter-mine")).toBeNull();
-    expect(screen.queryByTestId("exercise-group-ABS")).toBeNull();
+    expect(screen.queryByTestId("exercise-group-part-ABS")).toBeNull();
     await fireEvent.press(screen.getByTestId("exercise-group"));
-    await fireEvent.press(screen.getByTestId("exercise-group-ABS"));
+    await fireEvent.press(screen.getByTestId("exercise-group-part-ABS"));
+    await fireEvent.press(screen.getByTestId("exercise-group-done"));
     expect(order()).toEqual(["exercise-c"]);
-    expect(screen.queryByTestId("exercise-group-ABS")).toBeNull();
+    expect(screen.getByTestId("exercise-group")).toHaveTextContent("Partia: Brzuch");
+    expect(screen.queryByTestId("exercise-group-part-ABS")).toBeNull();
+  });
+  it("shows the equipment badge next to the name", async () => {
+    const { db } = world();
+    seedExercise(db, "g", "Wyciąganie", null);
+    seedExercise(db, "n", "Bez sprzętu", null);
+    db.update(exercises).set({ equipment: "CABLE" }).where(eq(exercises.id, "g")).run();
+    await renderThemed(<ExerciseList mode="manage" onSelect={jest.fn()} />);
+    expect(screen.getByTestId("exercise-equipment-g")).toHaveTextContent("Wyciąg");
+    expect(screen.queryByTestId("exercise-equipment-n")).toBeNull();
+  });
+  it("picking alternatives: the item's other versions (same family) come first (#304)", async () => {
+    const { db } = world();
+    for (const [id, name] of [["a", "Wyciskanie sztangi"], ["b", "Ab wheel"], ["c", "Wyciskanie na maszynie"], ["d", "Wyciskanie hantli"]]) seedExercise(db, id!, name!, null);
+    db.update(exercises).set({ familyId: "press" }).where(eq(exercises.id, "a")).run();
+    db.update(exercises).set({ familyId: "press" }).where(eq(exercises.id, "c")).run();
+    await renderThemed(<ExerciseList mode="select" excludeIds={new Set(["a"])} familyOf="a" onSelect={jest.fn()} />);
+    const order = () => screen.getAllByTestId(/^exercise-[abcd]$/).map((n) => n.props.testID);
+    expect(order()).toEqual(["exercise-c", "exercise-b", "exercise-d"]);
+    expect(screen.getByText("Inne wersje")).toBeOnTheScreen();
+    expect(screen.getByText("Pozostałe")).toBeOnTheScreen();
   });
   it("select mode hides added exercises and says so when nothing is left", async () => {
     const { db } = world();
@@ -213,6 +276,21 @@ describe("ExerciseList", () => {
     expect(screen.getByText("Wszystkie ćwiczenia zostały już dodane")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("picker-search"), "zzz"); // an empty search is not "all added"
     expect(screen.getByText("Nie znaleziono ćwiczeń")).toBeOnTheScreen();
+  });
+});
+
+describe("muscle filter", () => {
+  it("labels: nothing, one whole body part, else a muscle count", () => {
+    expect(muscleFilterLabel([])).toBe("Partia");
+    expect(muscleFilterLabel(["FRONT_DELTS", "SIDE_DELTS", "REAR_DELTS"])).toBe("Partia: Barki");
+    expect(muscleFilterLabel(["CALVES"])).toBe("Partia: Łydki");
+    expect(muscleFilterLabel(["FRONT_DELTS"])).toBe("Mięśnie: 1");
+    expect(muscleFilterLabel(["CALVES", "NECK"])).toBe("Mięśnie: 2");
+  });
+  it("a body part toggles all its muscles", () => {
+    expect(togglePart(["CALVES"], "CHEST")).toEqual(["UPPER_CHEST", "CHEST", "LOWER_CHEST", "CALVES"]);
+    expect(togglePart(["CHEST"], "CHEST")).toEqual(["UPPER_CHEST", "CHEST", "LOWER_CHEST"]);
+    expect(togglePart(["UPPER_CHEST", "CHEST", "LOWER_CHEST", "CALVES"], "CHEST")).toEqual(["CALVES"]);
   });
 });
 

@@ -8,8 +8,8 @@ import { recentPoints } from "@/domain/stats";
 import { exerciseInsights, type ExerciseInsights, type StrengthMetric } from "@/domain/strengthMetrics";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, IconButton, useBarClearance } from "@/ui";
-import { groupLabel } from "@/domain/exerciseFilter";
-import { primaryMuscles } from "@/domain/primaryMuscles";
+import { EquipmentBadge } from "@/features/exercises/EquipmentBadge";
+import { ExerciseMuscles, ExerciseVersions } from "./ExerciseMuscles";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { useDb } from "@/providers";
 import { useExerciseHistory } from "./queries";
@@ -56,8 +56,6 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const { stat, exercise, name, isAdmin, points, summaries, series, e1rm } = useExerciseHistory(exerciseId);
   const { userId } = useDb();
   const canEdit = !!exercise && (isAdmin || exercise.creatorUserId === userId);
-  const main = exercise ? primaryMuscles(exercise) : [];
-  const secondary = exercise ? exercise.muscleGroups.filter((g) => !main.includes(g)) : [];
   const hasHistory = series.weight.length > 0;
   const [metric, setMetric] = useState<StrengthMetric>("weight");
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
@@ -99,6 +97,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           >
             {name ?? "Szczegóły ćwiczenia"}
           </Text>
+          <EquipmentBadge equipment={exercise?.equipment} testID="exercise-equipment" />
         </View>
         {exercise ? <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail /> : null}
         {canEdit ? (
@@ -114,16 +113,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
 
       {exercise ? (
         <View style={[styles.info, { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow }]}>
-          <Text testID="exercise-main-groups" style={[styles.infoText, { color: c.text }]}>
-            <Text style={{ color: c.textMuted }}>Główne: </Text>
-            {main.map(groupLabel).join(", ")}
-          </Text>
-          {secondary.length > 0 ? (
-            <Text testID="exercise-secondary-groups" style={[styles.infoText, { color: c.text }]}>
-              <Text style={{ color: c.textMuted }}>Dodatkowe: </Text>
-              {secondary.map(groupLabel).join(", ")}
-            </Text>
-          ) : null}
+          <ExerciseMuscles exercise={exercise} />
           {exercise.description ? (
             <Text style={[styles.infoText, styles.infoDescription, { color: c.textSub }]}>{exercise.description}</Text>
           ) : null}
@@ -144,6 +134,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           ) : null}
         </View>
       ) : null}
+      {exercise ? <ExerciseVersions exercise={exercise} /> : null}
       {editRange && exercise && repRange ? (
         <RepRangeModal
           initial={repRange}

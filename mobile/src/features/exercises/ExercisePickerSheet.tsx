@@ -91,7 +91,7 @@ export function ExercisePickerSheet({
           </Button>
         </View>
 
-        <ExerciseList mode="select" excludeIds={added} onSelect={select} bottomPadding={16} />
+        <ExerciseList mode="select" excludeIds={added} onSelect={select} bottomPadding={16} familyOf={planKey ? alternativeFor : undefined} />
       </View>
     </KeyboardAvoidingView>
   );
