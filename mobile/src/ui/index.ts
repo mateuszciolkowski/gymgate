@@ -17,7 +17,7 @@ export { ScreenHeader } from "./ScreenHeader";
 export { Spinner } from "./Spinner";
 export { Switch } from "./Switch";
 export { chooseLogout, confirmAlert, confirmDiscard, guardWrite, openUrl, showAlert } from "./alerts";
-export { showToast } from "./toast";
+export { showRetryToast, showToast } from "./toast";
 export { BarLabel, barStyles, useBarClearance } from "./navigation/BottomBar";
 export { successHaptic, tapHaptic } from "./haptics";
 export { MuscleMap, MuscleMapToggle, MusclesToggle, WorkoutMuscleMap } from "./MuscleMap";
