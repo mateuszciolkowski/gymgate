@@ -123,7 +123,8 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   const after = (...sessions: (typeof twelves)[]) => ({ previousSets: sessions[0], history: { sessions, weeklySets: 12, daysSinceLast: 7, daysSinceLastWorkout: 7 } });
 
   const enable = (extra = {}) => {
-    const data = new Map([["progression", JSON.stringify({ enabled: true, ...extra })]]);
+    // The exercise's own range 8–12 (#137), so the cases below keep their numbers.
+    const data = new Map([["progression", JSON.stringify({ enabled: true, ranges: { e1: { repMin: 8, repMax: 12 } }, ...extra })]]);
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
   };
 
@@ -164,8 +165,8 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.queryByTestId("draft-weight")).toBeNull();
   });
 
-  it("follows the rep range stored on the device", async () => {
-    enable({ repMin: 10, repMax: 15, countedSets: "heaviest" });
+  it("follows the exercise's default range: chest only is single-joint, 10–15 (#137)", async () => {
+    enable({ ranges: {} });
     await renderThemed(<WorkoutItemCard {...props(after(twelves.slice(0, 1), twelves.slice(0, 1)))} />);
     expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/60 kg × 13/);
   });

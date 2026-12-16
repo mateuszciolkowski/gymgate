@@ -1,5 +1,5 @@
 import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "./muscleLoad";
-import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings } from "./progression";
+import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings, type RepRange } from "./progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
 
@@ -12,10 +12,19 @@ export function saveProgressionSettings(settings: ProgressionSettings): void {
   localStorage.setItem(PROGRESSION_STORAGE_KEY, JSON.stringify(settings));
 }
 
+/** Sets or clears (null) one exercise's own rep range (#137). */
+export function saveExerciseRange(exerciseId: string, range: RepRange | null): void {
+  const settings = loadProgressionSettings();
+  const ranges = { ...settings.ranges };
+  if (range) ranges[exerciseId] = range;
+  else delete ranges[exerciseId];
+  saveProgressionSettings({ ...settings, ranges });
+}
+
 export const countedSetsLabel = (counted: ProgressionSettings["countedSets"]) =>
   counted === "heaviest" ? "serie z największym ciężarem" : "wszystkie serie";
 
-export const progressionSummary = (s: ProgressionSettings) => `Zakres ${s.repMin}–${s.repMax} powt. · ${countedSetsLabel(s.countedSets)}`;
+export const progressionSummary = (s: ProgressionSettings) => `Zakres wg ćwiczenia · ${countedSetsLabel(s.countedSets)}`;
 
 /** Goals over time kept on this device before they moved to the account (ADR 022); null when none was set here. */
 export function deviceGoals(): GoalPeriod[] | null {

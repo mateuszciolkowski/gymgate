@@ -7,6 +7,8 @@ date: 2026-12-08
 
 # ADR-011 – Progression Suggestions Use Double Progression with Device-Level Settings
 
+Partly superseded by [ADR 028](028-rep-range-per-exercise.md).
+
 ## Context
 
 #125 asks for a suggestion when adding a set: "jak ostatnio" or a suggested weight × reps, to help the user progress. The research note `docs/research/progression-suggestions.md` compared double progression, effort ratings (RIR) and an e1RM percentage. The owner answered its questions on 2026-12-08: the rep range is chosen in the settings, the counted sets are configurable with the heaviest sets as the default, the weight step is 2.5 kg until #126, bodyweight exercises get one more rep, and a worse session never lowers the weight.
@@ -38,6 +40,8 @@ date: 2026-12-08
 <!-- PL -->
 
 # ADR-011 – Sugestie progresu: podwójna progresja z ustawieniami na urządzeniu
+
+Częściowo zastąpione przez [ADR 028](028-rep-range-per-exercise.md).
 
 ## Kontekst
 

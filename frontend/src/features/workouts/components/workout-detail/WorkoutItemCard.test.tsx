@@ -117,7 +117,8 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
       />,
     );
 
-  const enable = () => localStorage.setItem("progression", JSON.stringify({ enabled: true }));
+  // The bench's own range 8–12 (#137), so the cases below keep their numbers.
+  const enable = () => localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
   const twelves = [{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }];
 
   it("is off by default: only 'Jak ostatnio', no 'Sugerowane' (#138)", () => {
@@ -148,8 +149,8 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.getByDisplayValue("60")).toBeTruthy();
   });
 
-  it("follows the rep range from the settings", () => {
-    localStorage.setItem("progression", JSON.stringify({ enabled: true, repMin: 10, repMax: 15, countedSets: "heaviest" }));
+  it("follows the exercise's default range: an exercise without muscles is single-joint, 10–15 (#137)", () => {
+    localStorage.setItem("progression", JSON.stringify({ enabled: true, repMin: 8, repMax: 12, countedSets: "heaviest" }));
     renderCard([{ setNumber: 1, weight: "60", repetitions: 12 }]);
     expect(screen.getByRole("button", { name: /Sugerowane.*60 kg × 13/ })).toBeTruthy();
   });
@@ -199,7 +200,7 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
   });
 
   it("without an open editor a chip saves the set", () => {
-    localStorage.setItem("progression", JSON.stringify({ enabled: true }));
+    localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
     const onAddSet = renderCard([]);
     fireEvent.click(screen.getByRole("button", { name: /Sugerowane.*62,5 kg × 8/ }));
     expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 62.5, repetitions: 8, setNumber: 1 });

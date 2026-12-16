@@ -5,7 +5,7 @@ import { MUSCLE_GROUPS } from "@/constants";
 import { SetRowEditable } from "./SetRowEditable";
 import { SetEditor } from "./SetEditor";
 import { SuggestionChips, type DraftValues } from "./SuggestionChips";
-import { adviceText, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/utils/progression";
+import { adviceText, exerciseRepRange, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/utils/progression";
 import { loadProgressionSettings, loadWeightStep } from "@/utils/progressionStore";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 import { formatNumber } from "@/utils/numberFormat";
@@ -84,7 +84,9 @@ export const WorkoutItemCard = memo(
     };
 
     const [draftSet, setDraftSet] = useState<DraftValues | null>(item.sets.length === 0 && canEdit ? lastValues : null);
-    const progression = isExpanded && canEdit ? loadProgressionSettings() : null;
+    const stored = isExpanded && canEdit ? loadProgressionSettings() : null;
+    // The exercise's own rep range (#137) replaces the device-wide one.
+    const progression = stored && { ...stored, ...exerciseRepRange(item.exercise, stored.ranges) };
     const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
     const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
     const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0], nextSetNumber, progression) : null;

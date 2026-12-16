@@ -53,6 +53,20 @@ describe("StatsExerciseDetailScreen", () => {
     expect(onEdit).toHaveBeenCalledWith(exercises[0]);
   });
 
+  it("shows the exercise's rep range and saves an own one (#137)", () => {
+    localStorage.removeItem("progression");
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    const row = screen.getByTestId("exercise-rep-range");
+    expect(row.textContent).toContain("Zakres powtórzeń: 6–10 (złożone)");
+    fireEvent.click(row);
+    fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "4" } });
+    fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "6" } });
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
+    expect(screen.getByTestId("exercise-rep-range").textContent).toContain("4–6 (własny)");
+    expect(JSON.parse(localStorage.getItem("progression") ?? "{}").ranges).toEqual({ ex1: { repMin: 4, repMax: 6 } });
+    localStorage.removeItem("progression");
+  });
+
   it("built-in exercise never done: no 'Edytuj' for a regular user, one line instead of the stats", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex2" onBack={() => {}} onEdit={vi.fn()} />);
     expect(screen.queryByLabelText("Edytuj ćwiczenie")).toBeNull();
