@@ -260,15 +260,11 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   <Icon name="close" size={16} strokeWidth={2} color={c.textMuted} />
                 </IconButton>
               </View>
+              {/* One fixed-height line (ReorderList rows have a fixed height): a "lub <name>" chip per alternative. */}
               <View testID={`plan-alternatives-${item.exerciseId}`} style={styles.alts}>
-                {item.alternatives?.length ? (
-                  <Text style={[styles.altLabel, { color: c.textMuted }]}>Alternatywy</Text>
-                ) : null}
                 {(item.alternatives ?? []).map((a) => (
-                  <View
-                    key={a.id}
-                    style={[styles.altChip, { backgroundColor: c.surface2, borderColor: c.border }]}
-                  >
+                  <View key={a.id} style={[styles.altChip, { backgroundColor: c.surface2, borderColor: c.border }]}>
+                    <Text style={[styles.altOr, { color: c.a2 }]}>lub</Text>
                     <Text numberOfLines={1} style={[styles.altName, { color: c.textSub }]}>
                       {a.name}
                     </Text>
@@ -290,7 +286,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                     testID={`plan-alt-add-${item.exerciseId}`}
                     onPress={() => openAlternativePicker(item.exerciseId)}
                   >
-                    <Text style={[styles.altAdd, { color: c.textMuted }]}>+ Alternatywa</Text>
+                    <Text style={[styles.altAdd, { color: c.a2 }]}>+ Alternatywa</Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -384,7 +380,7 @@ const styles = StyleSheet.create({
     paddingRight: 8,
     overflow: "hidden",
   },
-  altLabel: { fontFamily: fonts.dmSans[700], fontSize: 12 },
+  altOr: { fontFamily: fonts.dmSans[700], fontSize: 12 },
   altChip: {
     flexShrink: 1,
     flexDirection: "row",
@@ -396,7 +392,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   altName: { flexShrink: 1, fontFamily: fonts.dmSans[500], fontSize: 12 },
-  altAdd: { fontFamily: fonts.dmSans[500], fontSize: 12 },
+  altAdd: { fontFamily: fonts.dmSans[700], fontSize: 12 },
   row: {
     height: 62,
     flexDirection: "row",

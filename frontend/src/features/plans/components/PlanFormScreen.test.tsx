@@ -69,10 +69,10 @@ describe("PlanFormScreen alternatives (#295)", () => {
 
   it("adds an alternative, removes it, and always sends the alternatives map", async () => {
     render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
-    fireEvent.click(screen.getByText("+ Alternatywa"));
+    fireEvent.click(screen.getByText("+ Dodaj alternatywę"));
     expect(screen.getByRole("heading", { name: "Alternatywa dla: Wyciskanie" })).toBeTruthy();
     fireEvent.click(screen.getByText("Wybierz hantle"));
-    expect(screen.getByText("Alternatywy")).toBeTruthy();
+    expect(screen.getByText("Alternatywy (1/2)")).toBeTruthy();
     expect(screen.getByText("Wyciskanie hantli")).toBeTruthy();
 
     fireEvent.click(screen.getByText("Zapisz plan"));

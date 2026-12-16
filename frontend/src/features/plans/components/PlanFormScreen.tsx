@@ -100,38 +100,43 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
             {parts.map(bodyPartLabel).join(", ")}
           </p>
         )}
-        {/* Alternatives (#295): swappable in a workout when the machine is taken. */}
-        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-          {alternatives.length > 0 && (
-            <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>Alternatywy</span>
-          )}
-          {alternatives.map((alt) => (
-            <span
-              key={alt.id}
-              className="inline-flex items-center gap-1 text-label font-medium pl-2 pr-0.5 rounded-full"
-              style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", color: "var(--gg-text-sub)" }}
-            >
-              {alt.name}
-              <button
-                onClick={() => onRemoveAlternative(alt.id)}
-                className="border-none bg-transparent cursor-pointer px-1 text-[13px] leading-none"
-                style={{ color: "var(--gg-text-muted)" }}
-                aria-label={`Usuń alternatywę ${alt.name}`}
+        {/* Alternatives (#295): swappable in a workout when the machine is taken; one row each, "lub <name>". */}
+        {(alternatives.length > 0 || alternatives.length < MAX_PLAN_ALTERNATIVES) && (
+          <div className="mt-2 pt-2 flex flex-col gap-1" style={{ borderTop: "1px dashed var(--gg-border)" }}>
+            {alternatives.length > 0 && (
+              <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
+                Alternatywy ({alternatives.length}/{MAX_PLAN_ALTERNATIVES})
+              </span>
+            )}
+            {alternatives.map((alt) => (
+              <div
+                key={alt.id}
+                className="flex items-center gap-2 rounded-lg pl-2.5 pr-1 min-h-8"
+                style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}
               >
-                ×
+                <span className="text-label font-bold" style={{ color: "var(--gg-a2)" }}>lub</span>
+                <span className="flex-1 min-w-0 truncate text-label font-semibold" style={{ color: "var(--gg-text-sub)" }}>{alt.name}</span>
+                <button
+                  onClick={() => onRemoveAlternative(alt.id)}
+                  className="border-none bg-transparent cursor-pointer px-2 py-1 text-[15px] leading-none"
+                  style={{ color: "var(--gg-text-muted)" }}
+                  aria-label={`Usuń alternatywę ${alt.name}`}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+            {alternatives.length < MAX_PLAN_ALTERNATIVES && (
+              <button
+                onClick={onAddAlternative}
+                className="self-start border-none bg-transparent cursor-pointer py-1 px-0 text-label font-bold"
+                style={{ color: "var(--gg-a2)" }}
+              >
+                + Dodaj alternatywę
               </button>
-            </span>
-          ))}
-          {alternatives.length < MAX_PLAN_ALTERNATIVES && (
-            <button
-              onClick={onAddAlternative}
-              className="border-none bg-transparent cursor-pointer p-0 text-label font-bold"
-              style={{ color: "var(--gg-a2)" }}
-            >
-              + Alternatywa
-            </button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Remove button */}
