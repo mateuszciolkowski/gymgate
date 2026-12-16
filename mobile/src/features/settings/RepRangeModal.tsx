@@ -7,7 +7,7 @@ import { HIT_SLOP_Y } from "@/ui/touch";
 
 const SET_CHOICES = [1, 2, 3, 4, 5, 6];
 
-/** "Zakres powtórzeń" and planned sets of one exercise (#137, #304; PWA RepRangeModal): the assistant suggests within them. */
+/** "Serie i powtórzenia": rep range and planned sets of one exercise (#137, #304; PWA RepRangeModal): the assistant suggests within them. */
 export function RepRangeModal({
   initial,
   fallback,
@@ -49,8 +49,8 @@ export function RepRangeModal({
       isOpen
       onClose={onClose}
       dirty={repMin !== String(initial.repMin) || repMax !== String(initial.repMax) || sets !== initialSets}
-      title="Zakres powtórzeń"
-      subtitle="W nim asystent podpowiada ciężar i powtórzenia"
+      title="Serie i powtórzenia"
+      subtitle="Według nich asystent podpowiada ciężar i powtórzenia"
     >
       <Text style={[styles.text, { color: c.textSub }]}>
         Domyślnie: {defaultSets} × {fallback.repMin}–{fallback.repMax} powt.

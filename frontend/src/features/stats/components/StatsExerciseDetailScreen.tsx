@@ -9,7 +9,7 @@ import { EditIcon, PhotoIcon } from "@/components/icons";
 import { similarExercises } from "@/utils/muscles";
 import type { Exercise, ExerciseStats } from "@/types";
 import { bestE1RM, exerciseInsights, localExerciseStats, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
-import { plural, setsWord } from "@/utils/plural";
+import { plural } from "@/utils/plural";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
 import { IconButton } from "@/components/ui";
 import { StatsProgressChart } from "./StatsProgressChart";
@@ -25,15 +25,25 @@ const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
 
 const TABS = ["Osiągnięcia", "Trend", "Historia", "Wersje"] as const;
 
-/** Marks a rep range or set count the user set for the exercise. */
-function OwnRangePill() {
+/**
+ * One hero tile: label, value, "Własne" under an own value. Tiles stretch to one height in the row.
+ * `word` = a word value ("Wielostawowe"): slightly smaller and a wider tile, so it stays on one line.
+ */
+function HeroTile({ label, value, own, word }: { label: string; value: string; own?: boolean; word?: boolean }) {
   return (
-    <span
-      className="text-label font-bold px-1.5 py-0.5 rounded-full"
-      style={{ background: "color-mix(in srgb, var(--gg-a1) 15%, transparent)", color: "var(--gg-a2)" }}
+    <div
+      className={`${word ? "flex-[1.4]" : "flex-1"} min-w-0 rounded-xl px-2.5 py-2 text-center flex flex-col items-center justify-center`}
+      style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
     >
-      Własne
-    </span>
+      <p className="m-0 text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>{label}</p>
+      <p
+        className={`m-0 font-barlow font-bold leading-tight num-tabular whitespace-nowrap ${word ? "text-value" : "text-[20px]"}`}
+        style={{ color: "var(--gg-text)" }}
+      >
+        {value}
+      </p>
+      {own && <p className="m-0 text-label font-bold" style={{ color: "var(--gg-a2)" }}>Własne</p>}
+    </div>
   );
 }
 
@@ -210,39 +220,32 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 {exercise.name}
               </h2>
               <EquipmentBadge equipment={exercise.equipment} />
-              {repRange && (
-                <button
-                  type="button"
-                  data-testid="exercise-rep-range"
-                  title="Zakres powtórzeń"
-                  onClick={() => setEditRange(true)}
-                  className="mt-1 -mx-1 px-1 min-h-11 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-lg border-none bg-transparent cursor-pointer text-left text-[13px]"
-                  style={{ color: "var(--gg-text-muted)" }}
-                >
-                  <span>
-                    {repRange.compound ? "Wielostawowe" : "Izolowane"} · {target.sets} {setsWord(target.sets)} × {repRange.repMin}–{repRange.repMax} powt.
-                  </span>
-                  {repRange.custom || target.custom ? (
-                    <>
-                      <OwnRangePill />
-                      <span>(domyślnie {progression.defaultSets} × {defaultRange!.repMin}–{defaultRange!.repMax})</span>
-                    </>
-                  ) : (
-                    <span>(domyślny)</span>
-                  )}
-                  <span
-                    className="inline-flex items-center gap-1 min-h-9 px-3 rounded-full font-bold text-[12px]"
-                    style={{ color: "var(--gg-a2)", border: "1px solid var(--gg-a1)", background: "color-mix(in srgb, var(--gg-a1) 10%, transparent)" }}
-                  >
-                    <EditIcon className="w-3.5 h-3.5" />
-                    Zmień
-                  </span>
-                </button>
-              )}
+              {exercise.description && <p className="m-0 mt-1" style={{ color: "var(--gg-text-muted)" }}>{exercise.description}</p>}
             </div>
           </div>
+          {repRange && (
+            <button
+              type="button"
+              data-testid="exercise-rep-range"
+              aria-label={`Serie i powtórzenia: ${target.sets} × ${repRange.repMin}–${repRange.repMax}, zmień`}
+              onClick={() => setEditRange(true)}
+              className="flex flex-col gap-1.5 p-0 border-none bg-transparent cursor-pointer text-left"
+            >
+              <span className="flex items-center justify-between text-label font-bold">
+                <span style={{ color: "var(--gg-text-sub)" }}>Twój plan</span>
+                <span className="inline-flex items-center gap-1" style={{ color: "var(--gg-a2)" }}>
+                  <EditIcon className="w-3.5 h-3.5" />
+                  Zmień
+                </span>
+              </span>
+              <span className="flex gap-2">
+                <HeroTile label="Serie" value={String(target.sets)} own={target.custom} />
+                <HeroTile label="Powtórzenia" value={`${repRange.repMin}–${repRange.repMax}`} own={repRange.custom} />
+                <HeroTile label="Rodzaj" value={repRange.compound ? "Wielostawowe" : "Izolowane"} word />
+              </span>
+            </button>
+          )}
           <ExerciseMuscles exercise={exercise} />
-          {exercise.description && <p className="m-0" style={{ color: "var(--gg-text-muted)" }}>{exercise.description}</p>}
         </div>
       )}
       {editRange && exercise && repRange && (

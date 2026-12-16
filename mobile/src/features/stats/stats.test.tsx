@@ -252,24 +252,30 @@ describe("StatsExerciseScreen", () => {
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
-      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent("Izolowane · 3 serie × 8–12 powt.(domyślny)Zmień");
-      expect(screen.getByTestId("exercise-rep-range").props.accessibilityLabel).toMatch(/^Zakres powtórzeń 8–12/);
-      // "Zmień" is an outlined pill button with a pencil, at least 36 tall (#304).
-      expect(screen.getByTestId("exercise-rep-range-edit")).toHaveTextContent("Zmień");
-      expect(screen.getByTestId("exercise-rep-range-edit")).toHaveStyle({ borderWidth: 1, minHeight: 36 });
+      // "Twój plan · Zmień" over three tiles in one button (#304); no caption while the values are the defaults.
+      expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie3", { exact: true });
+      expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia8–12", { exact: true });
+      expect(screen.getByTestId("exercise-tile-kind")).toHaveTextContent("RodzajIzolowane", { exact: true });
+      expect(screen.getByTestId("exercise-rep-range").props.accessibilityLabel).toBe("Serie i powtórzenia: 3 × 8–12, zmień");
+      expect(screen.getByTestId("exercise-rep-range-edit")).toHaveTextContent("Zmień", { exact: true });
+      expect(screen.getByText("Twój plan")).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("exercise-rep-range"));
       await fireEvent.changeText(screen.getByTestId("rep-range-min"), "10");
       await fireEvent.changeText(screen.getByTestId("rep-range-max"), "15");
       await fireEvent.press(screen.getByTestId("rep-range-sets-4"));
       await fireEvent.press(screen.getByTestId("rep-range-save"));
-      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent("Izolowane · 4 serie × 10–15 powt.Własne(domyślnie 3 × 8–12)Zmień");
+      expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie4Własne", { exact: true });
+      expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia10–15Własne", { exact: true });
+      expect(screen.getByTestId("exercise-tile-kind")).toHaveTextContent("RodzajIzolowane", { exact: true });
       const stored = JSON.parse(data.get("progression") ?? "{}");
       expect(stored.ranges).toEqual({ [BENCH]: { repMin: 10, repMax: 15 } });
       expect(stored.sets).toEqual({ [BENCH]: 4 });
-      // "Domyślny" resets both.
-      await fireEvent.press(screen.getByTestId("exercise-rep-range"));
+      // "Domyślny" resets both; "Zmień" opens the same window.
+      await fireEvent.press(screen.getByTestId("exercise-rep-range-edit"));
+      expect(screen.getByText("Serie i powtórzenia")).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("rep-range-default"));
-      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent("Izolowane · 3 serie × 8–12 powt.(domyślny)Zmień");
+      expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie3", { exact: true });
+      expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia8–12", { exact: true });
     } finally {
       setProgressionStore(null);
     }
@@ -340,7 +346,8 @@ describe("StatsExerciseScreen", () => {
     // Legacy groups: BACK reads as its detailed muscles.
     expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne · PlecyNajszerszy grzbietuRównoległoboczne (środek pleców)");
     expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze · PośladkiPośladek wielki");
-    expect(screen.getByText("Plecy proste")).toBeOnTheScreen();
+    // Description sits under the equipment badge in the name column (#304).
+    expect(screen.getByTestId("exercise-description")).toHaveTextContent("Plecy proste");
     await fireEvent.press(screen.getByTestId("exercise-open-edit"));
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/exercise-edit", params: { id: "own" } });
   });

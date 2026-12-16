@@ -21,7 +21,7 @@ const inputStyle = {
   color: "var(--gg-text)",
 };
 
-/** "Zakres powtórzeń" of one exercise (#137; app RepRangeModal): the assistant suggests within it. */
+/** "Serie i powtórzenia" of one exercise (#137; app RepRangeModal): the assistant suggests within it. */
 export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, onSave, onClose }: RepRangeModalProps) {
   const [repMin, setRepMin] = useState(String(initial.repMin));
   const [repMax, setRepMax] = useState(String(initial.repMax));
@@ -62,8 +62,8 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, on
       isOpen
       onClose={onClose}
       dirty={repMin !== String(initial.repMin) || repMax !== String(initial.repMax) || sets !== initialSets}
-      title="Zakres powtórzeń"
-      subtitle="W nim asystent podpowiada ciężar i powtórzenia"
+      title="Serie i powtórzenia"
+      subtitle="Według nich asystent podpowiada ciężar i powtórzenia"
       maxWidth="md"
     >
       <form onSubmit={submit} className="flex flex-col gap-4">

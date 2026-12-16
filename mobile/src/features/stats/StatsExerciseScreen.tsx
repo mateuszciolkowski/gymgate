@@ -11,14 +11,14 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/domain/chartScale";
-import { fmtListDate, plural, setsWord } from "@/domain/formatters";
+import { fmtListDate, plural } from "@/domain/formatters";
 import { recentPoints } from "@/domain/stats";
 import {
   exerciseInsights,
   type ExerciseInsights,
   type StrengthMetric,
 } from "@/domain/strengthMetrics";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
+import { fonts, pwaBarlow, tabularNums, toBoxShadow, typeScale, useTheme } from "@/theme";
 import { Icon, IconButton, useBarClearance } from "@/ui";
 import { EquipmentBadge } from "@/features/exercises/EquipmentBadge";
 import { ExerciseMuscles, ExerciseVersions } from "./ExerciseMuscles";
@@ -73,7 +73,7 @@ function insightCards(i: ExerciseInsights) {
 
 /**
  * Exercise screen (PWA StatsExerciseDetailScreen), opened from Ćwiczenia and Statystyki: a card with photo, name, equipment,
- * rep range, main/secondary muscles and description, then swipeable sections "Osiągnięcia" | "Trend" | "Historia" | "Wersje"
+ * description, "Twój plan" with "Zmień" over tiles "Serie" / "Powtórzenia" / "Rodzaj" (both open the edit window), main/secondary muscles, then swipeable sections "Osiągnięcia" | "Trend" | "Historia" | "Wersje"
  * (#304); "Edytuj" for the author or an admin.
  */
 export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
@@ -289,7 +289,6 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     ),
     <ExerciseVersions key="versions" exercise={exercise} />,
   ];
-  const defaultRange = exercise ? exerciseRepRange(exercise, {}) : null;
 
   return (
     <>
@@ -360,50 +359,72 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                   {exercise.name}
                 </Text>
                 <EquipmentBadge equipment={exercise.equipment} testID="exercise-equipment" />
-                {repRange && defaultRange && targetSets ? (
-                  <Pressable
-                    testID="exercise-rep-range"
-                    hitSlop={HIT_SLOP_Y}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Zakres powtórzeń ${repRange.repMin}–${repRange.repMax}, ${targetSets.sets} ${setsWord(targetSets.sets)}, zmień`}
-                    onPress={() => setEditRange(true)}
-                    style={styles.rangeRow}
-                  >
-                    <Text style={[styles.infoText, { color: c.textMuted }]}>
-                      {repRange.compound ? "Wielostawowe" : "Izolowane"} · {targetSets.sets}{" "}
-                      {setsWord(targetSets.sets)} × {repRange.repMin}–{repRange.repMax} powt.
-                    </Text>
-                    {repRange.custom || targetSets.custom ? (
-                      <>
-                        <Text
-                          style={[styles.ownPill, { backgroundColor: c.a1, color: c.onAccent }]}
-                        >
-                          Własne
-                        </Text>
-                        <Text style={[styles.infoText, { color: c.textMuted }]}>
-                          (domyślnie {progression.defaultSets} × {defaultRange.repMin}–{defaultRange.repMax})
-                        </Text>
-                      </>
-                    ) : (
-                      <Text style={[styles.infoText, { color: c.textMuted }]}>(domyślny)</Text>
-                    )}
-                    <View
-                      testID="exercise-rep-range-edit"
-                      style={[styles.rangeEdit, { borderColor: c.a1, backgroundColor: c.recordBg }]}
-                    >
-                      <Icon name="pencil" size={13} strokeWidth={2} color={c.a2} />
-                      <Text style={[styles.infoText, styles.rangeEditText, { color: c.a2 }]}>Zmień</Text>
-                    </View>
-                  </Pressable>
+                {exercise.description ? (
+                  <Text testID="exercise-description" style={[styles.infoText, { color: c.textSub }]}>
+                    {exercise.description}
+                  </Text>
                 ) : null}
               </View>
             </View>
-            <ExerciseMuscles exercise={exercise} />
-            {exercise.description ? (
-              <Text style={[styles.infoText, styles.infoDescription, { color: c.textMuted }]}>
-                {exercise.description}
-              </Text>
+            {repRange && targetSets ? (
+              <>
+                <View style={styles.planHead}>
+                  <Text style={[styles.tileLabel, { color: c.textSub }]}>Twój plan</Text>
+                  <Pressable
+                    testID="exercise-rep-range-edit"
+                    hitSlop={HIT_SLOP_Y}
+                    accessibilityRole="button"
+                    accessibilityLabel="Zmień serie i powtórzenia"
+                    onPress={() => setEditRange(true)}
+                    style={styles.planEdit}
+                  >
+                    <Icon name="pencil" size={13} strokeWidth={2} color={c.a2} />
+                    <Text style={[styles.tileLabel, { color: c.a2 }]}>Zmień</Text>
+                  </Pressable>
+                </View>
+                <Pressable
+                  testID="exercise-rep-range"
+                  accessibilityRole="button"
+                  accessibilityLabel={`Serie i powtórzenia: ${targetSets.sets} × ${repRange.repMin}–${repRange.repMax}, zmień`}
+                  onPress={() => setEditRange(true)}
+                  style={styles.tiles}
+                >
+                  {[
+                    { id: "sets", label: "Serie", value: String(targetSets.sets), own: targetSets.custom },
+                    {
+                      id: "reps",
+                      label: "Powtórzenia",
+                      value: `${repRange.repMin}–${repRange.repMax}`,
+                      own: repRange.custom,
+                    },
+                    { id: "kind", label: "Rodzaj", value: repRange.compound ? "Wielostawowe" : "Izolowane", own: false },
+                  ].map((t) => (
+                    <View
+                      key={t.id}
+                      testID={`exercise-tile-${t.id}`}
+                      style={[styles.tile, { backgroundColor: c.surface2, borderColor: c.border }]}
+                    >
+                      <Text numberOfLines={1} style={[styles.tileLabel, { color: c.textSub }]}>
+                        {t.label}
+                      </Text>
+                      <Text
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        style={[styles.tileValue, t.id === "kind" && styles.tileValueText, { color: c.text }, tabularNums]}
+                      >
+                        {t.value}
+                      </Text>
+                      {t.own ? (
+                        <Text numberOfLines={1} style={[styles.tileOwn, { color: c.a2 }]}>
+                          Własne
+                        </Text>
+                      ) : null}
+                    </View>
+                  ))}
+                </Pressable>
+              </>
             ) : null}
+            <ExerciseMuscles exercise={exercise} />
           </View>
         ) : null}
 
@@ -477,23 +498,15 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
 }
 
 const styles = StyleSheet.create({
-  rangeRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    columnGap: 6,
-    rowGap: 2,
-    minHeight: 44,
-  },
-  ownPill: {
-    fontFamily: fonts.dmSans[700],
-    fontSize: 11,
-    lineHeight: 16,
-    paddingHorizontal: 7,
-    paddingVertical: 1,
-    borderRadius: 999,
-    overflow: "hidden",
-  },
+  planHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8 },
+  planEdit: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 32 },
+  tiles: { flexDirection: "row", alignItems: "stretch", gap: 8 },
+  tile: { flex: 1, minWidth: 0, borderRadius: 12, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 6, alignItems: "center", justifyContent: "center" },
+  tileLabel: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, lineHeight: 16 },
+  tileValue: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 25 },
+  // Same line height as the numbers so the tiles stay level; smaller so "Wielostawowe" fits.
+  tileValueText: { fontSize: typeScale.value },
+  tileOwn: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 15 },
   hero: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   heroText: { flex: 1, minWidth: 0, gap: 4 },
   heroName: { fontFamily: pwaBarlow[700], fontSize: 22, lineHeight: 27 },
@@ -506,23 +519,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tabs: { marginBottom: 16 },
-  rangeEdit: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    minHeight: 36,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderRadius: 999,
-  },
-  rangeEditText: { fontFamily: fonts.dmSans[700] },
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 20 },
   headerText: { flex: 1, minWidth: 0 },
   title: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 25 },
   info: { borderRadius: 16, borderWidth: 1, padding: 14, gap: 4, marginBottom: 16 },
   infoText: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19 },
-  infoDescription: { marginTop: 4 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 16 },
   card: { width: "48.5%", flexGrow: 1, borderRadius: 16, borderWidth: 1, padding: 14 },
   cardLabel: {
