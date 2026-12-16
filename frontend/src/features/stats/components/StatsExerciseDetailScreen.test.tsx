@@ -50,7 +50,7 @@ describe("StatsExerciseDetailScreen", () => {
     const onEdit = vi.fn();
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} onEdit={onEdit} />);
     expect(screen.getByTestId("exercise-main-groups").textContent).toBe("Główne · KlatkaKlatka (środek)");
-    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze · TricepsTrójgłowy ramienia (triceps)");
+    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze · TricepsTrójgłowy – głowa długaTrójgłowy – głowa bocznaTrójgłowy – głowa przyśrodkowa");
     // The description sits in the name column, above the series tiles.
     const description = screen.getByText("Łopatki ściągnięte");
     expect(description.compareDocumentPosition(screen.getByTestId("exercise-rep-range")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -63,7 +63,7 @@ describe("StatsExerciseDetailScreen", () => {
     expect(screen.getByRole("heading", { name: "Wyciskanie na maszynie" })).toBeTruthy();
     expect(screen.getByText("Maszyna")).toBeTruthy();
     expect(screen.getByTestId("exercise-main-groups").textContent).toBe("Główne · KlatkaKlatka (środek)");
-    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze · Barki, TricepsPrzód barkówTrójgłowy ramienia (triceps)");
+    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze · Barki, TricepsPrzód barkówTrójgłowy – głowa długaTrójgłowy – głowa bocznaTrójgłowy – głowa przyśrodkowa");
     expect(screen.queryByRole("button", { name: "Szczegóły" })).toBeNull();
   });
 
