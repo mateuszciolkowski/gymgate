@@ -2,6 +2,7 @@ import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "@/dom
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings, type RepRange } from "@/domain/progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "@/domain/weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "@/domain/setStep";
+import { parseSummaryStats, SUMMARY_STATS_STORAGE_KEY, type SummaryStatId } from "@/domain/summaryStats";
 
 /** Device key/value store (expo-sqlite/kv-store in the app, a fake in tests). */
 interface KvStore {
@@ -66,4 +67,11 @@ export const loadBodyGender = (): BodyGender => parseBodyGender(store?.getItemSy
 
 export function saveBodyGender(gender: BodyGender): void {
   store?.setItemSync(BODY_GENDER_STORAGE_KEY, gender);
+}
+
+/** The 3 stats of the Treningi summary card, on the device. */
+export const loadSummaryStats = (): SummaryStatId[] => parseSummaryStats(store?.getItemSync(SUMMARY_STATS_STORAGE_KEY) ?? null);
+
+export function saveSummaryStats(ids: SummaryStatId[]): void {
+  store?.setItemSync(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(ids));
 }

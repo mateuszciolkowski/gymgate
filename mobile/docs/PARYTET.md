@@ -577,3 +577,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] BN5 PWA: zmiana partii ćwiczenia (także offline) od razu zmienia sylwetkę w statystykach i treningach (aplikacja czyta bieżące ćwiczenie) — test PWA
 - [~] BN6 PWA: siłownia dodana offline i wybrana zaraz po powrocie sieci nie znika z treningu ani z siłowni domyślnej (kolejka idzie pierwsza) — test PWA
 - [x] BN7 Serwer scala cele tygodniowe po tygodniach (ADR 025): starsza kopia w jednym kliencie nie kasuje celu z minionego tygodnia ustawionego w drugim — test jednostkowy i integracyjny
+
+## BO. Karta podsumowania na „Treningi” do wyboru (16 grudnia)
+
+- [~] BO1 Karta nad listą treningów pokazuje 3 statystyki wybrane na urządzeniu (domyślnie „Ten tydzień”, „Seria”, „Ten rok”; zastępuje pasek z C2/C3); dotknięcie otwiera „Wybierz statystyki” z 8 opcjami i podglądem wartości, wybór dokładnie 3 w kolejności dotknięć, „Gotowe” przy 3; liczone lokalnie z treningów (fixture `summaryStats.json`) — testy w obu klientach, Chrome

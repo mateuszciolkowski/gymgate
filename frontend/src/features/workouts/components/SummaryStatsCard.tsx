@@ -1,0 +1,98 @@
+import { useState } from "react";
+import { Button, Modal } from "@/components/ui";
+import { loadSummaryStats, saveSummaryStats } from "@/utils/progressionStore";
+import { SUMMARY_STAT_IDS, SUMMARY_STATS_COUNT, type SummaryStat, type SummaryStatId } from "@/utils/summaryStats";
+
+/** Summary card on top of Treningi: the 3 stats chosen on this device; a tap opens the picker. Same as the app's SummaryStatsCard. */
+export function SummaryStatsCard({ stats }: { stats: Record<SummaryStatId, SummaryStat> }) {
+  const [chosen, setChosen] = useState(loadSummaryStats);
+  const [picking, setPicking] = useState<SummaryStatId[] | null>(null);
+
+  const toggle = (id: SummaryStatId) =>
+    setPicking((p) => (!p ? p : p.includes(id) ? p.filter((x) => x !== id) : p.length < SUMMARY_STATS_COUNT ? [...p, id] : p));
+  const done = () => {
+    if (picking?.length !== SUMMARY_STATS_COUNT) return;
+    saveSummaryStats(picking);
+    setChosen(picking);
+    setPicking(null);
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        data-testid="summary-stats"
+        aria-label="Zmień statystyki"
+        onClick={() => setPicking(chosen)}
+        className="w-full text-left cursor-pointer rounded-2xl p-3.5 mb-5 flex items-stretch transition-transform active:scale-[0.99]"
+        style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
+      >
+        {chosen.map((id, i) => (
+          <span
+            key={id}
+            data-testid={`summary-stat-${id}`}
+            className={`flex-1 min-w-0 num-tabular ${i > 0 ? "pl-3 ml-3 border-l" : ""}`}
+            style={{ borderColor: "var(--gg-border)" }}
+          >
+            <span className="text-label font-bold block truncate" style={{ color: "var(--gg-text-muted)" }}>
+              {stats[id].label}
+            </span>
+            <strong className="font-extrabold text-[16px]" style={{ color: "var(--gg-text)" }}>
+              {stats[id].value}
+            </strong>
+            {stats[id].unit && (
+              <span className="text-label" style={{ color: "var(--gg-text-muted)" }}>
+                {" "}
+                {stats[id].unit}
+              </span>
+            )}
+          </span>
+        ))}
+      </button>
+
+      <Modal isOpen={picking !== null} onClose={() => setPicking(null)} title="Wybierz statystyki" subtitle="Zaznacz 3, w kolejności na karcie">
+        <div className="flex flex-col gap-2 max-h-[60vh] overflow-y-auto">
+          {SUMMARY_STAT_IDS.map((id) => {
+            const order = picking?.indexOf(id) ?? -1;
+            const full = (picking?.length ?? 0) >= SUMMARY_STATS_COUNT;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={order >= 0}
+                disabled={order < 0 && full}
+                onClick={() => toggle(id)}
+                className="w-full min-h-11 rounded-xl px-3 py-2.5 flex items-center gap-3 text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{
+                  background: "var(--gg-surface2)",
+                  border: `1px solid ${order >= 0 ? "var(--gg-a1)" : "var(--gg-border)"}`,
+                }}
+              >
+                <span
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0"
+                  style={
+                    order >= 0
+                      ? { background: "var(--gg-btn-bg)", color: "var(--gg-on-accent)" }
+                      : { border: "1px solid var(--gg-border-med)" }
+                  }
+                >
+                  {order >= 0 ? order + 1 : ""}
+                </span>
+                <span className="flex-1 min-w-0 text-[14px] font-semibold truncate" style={{ color: "var(--gg-text)" }}>
+                  {stats[id].label}
+                </span>
+                <span className="text-[13px] num-tabular shrink-0" style={{ color: "var(--gg-text-sub)" }}>
+                  {stats[id].value}
+                  {stats[id].unit && ` ${stats[id].unit}`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <Button className="mt-4" fullWidth disabled={picking?.length !== SUMMARY_STATS_COUNT} onClick={done}>
+          Gotowe
+        </Button>
+      </Modal>
+    </>
+  );
+}

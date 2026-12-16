@@ -17,6 +17,8 @@ import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { EmptyState, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { useTrainings } from "./queries";
 import { StarterPlanCard } from "./StarterPlanCard";
+import { SummaryStatsCard } from "./SummaryStatsCard";
+import { summaryStats } from "@/domain/summaryStats";
 import { HIT_SLOP } from "@/ui/touch";
 import { planLabel } from "@/domain/workoutDates";
 
@@ -137,7 +139,8 @@ export function TrainingsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { workouts, overview, builtinPlans } = useTrainings(useIsFocused());
+  const { workouts, goals, builtinPlans } = useTrainings(useIsFocused());
+  const stats = useMemo(() => summaryStats(workouts, new Date(), { goals }), [workouts, goals]);
   const act = useAction();
   const [desc, setDesc] = useState(true);
 
@@ -167,38 +170,7 @@ export function TrainingsScreen() {
         </Text>
       </View>
 
-      <View
-        style={[
-          styles.activity,
-          {
-            backgroundColor: c.surface,
-            borderColor: c.border,
-            boxShadow: toBoxShadow(theme.shadow),
-          },
-        ]}
-      >
-        <View style={styles.metrics}>
-          <View>
-            <Text style={[styles.metricLabel, { color: c.textMuted }]}>Ten rok</Text>
-            <Text style={[styles.metricLine, tabularNums]}>
-              <Text testID="activity-workouts" style={[styles.metricValue, { color: c.text }]}>
-                {overview.workoutsLastYear}
-              </Text>
-              <Text style={[styles.metricUnit, { color: c.textMuted }]}> treningów</Text>
-            </Text>
-          </View>
-          <View style={[styles.divider, { backgroundColor: c.border }]} />
-          <View>
-            <Text style={[styles.metricLabel, { color: c.textMuted }]}>Wykonano</Text>
-            <Text style={[styles.metricLine, tabularNums]}>
-              <Text testID="activity-sets" style={[styles.metricValue, { color: c.text }]}>
-                {overview.totalSets}
-              </Text>
-              <Text style={[styles.metricUnit, { color: c.textMuted }]}> serii</Text>
-            </Text>
-          </View>
-        </View>
-      </View>
+      <SummaryStatsCard stats={stats} />
 
       {workouts.length === 0 ? (
         <StarterPlanCard plans={builtinPlans} onStart={startPlan} onEmptyWorkout={() => router.push("/workout-new")} />
@@ -278,25 +250,6 @@ export function TrainingsScreen() {
 const styles = StyleSheet.create({
   header: { marginBottom: 16 },
 title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },
-  activity: {
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 14,
-    marginBottom: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  metrics: { flexDirection: "row", alignItems: "center", gap: 16 },
-  metricLabel: {
-    fontFamily: fonts.dmSans[700],
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  metricLine: { fontSize: 13, lineHeight: 24 },
-  metricValue: { fontFamily: fonts.dmSans[700], fontSize: 16 },
-  metricUnit: { fontFamily: fonts.dmSans[400], fontSize: 12 },
-  divider: { width: 1, height: 28 },
   tag: {
     fontFamily: fonts.dmSans[700],
     fontSize: 12,
