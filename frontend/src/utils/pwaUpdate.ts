@@ -6,12 +6,25 @@ import { registerSW } from "virtual:pwa-register";
  * the user taps the banner. The app therefore never reloads by itself in the
  * middle of a workout, and the old fully-cached version keeps working offline
  * until the new one is completely downloaded.
+ *
+ * The browser looks for a new worker only on a full page load, and an installed
+ * PWA resumed from the background (iOS) never reloads, so the app asks for one
+ * itself: whenever it becomes visible again and every 30 minutes while visible.
  */
 type Listener = (needRefresh: boolean) => void;
+export type PwaUpdateCheck = "update" | "latest" | "offline" | "unsupported";
+
+export const UPDATE_INTERVAL_MS = 30 * 60 * 1000;
 
 let needRefresh = false;
 let applyUpdate: ((reloadPage?: boolean) => Promise<void>) | null = null;
+let registration: ServiceWorkerRegistration | undefined;
 const listeners = new Set<Listener>();
+
+const updateInBackground = (): void => {
+  if (document.visibilityState !== "visible" || !navigator.onLine) return;
+  void registration?.update().catch(() => undefined);
+};
 
 export const initPwaUpdates = (): void => {
   applyUpdate = registerSW({
@@ -20,7 +33,39 @@ export const initPwaUpdates = (): void => {
       needRefresh = true;
       listeners.forEach((cb) => cb(true));
     },
+    onRegisteredSW(_swUrl, reg) {
+      if (!reg) return;
+      registration = reg;
+      document.addEventListener("visibilitychange", updateInBackground);
+      setInterval(updateInBackground, UPDATE_INTERVAL_MS);
+    },
   });
+};
+
+/** Resolves once the worker leaves the "installing" state (installed, activating or redundant). */
+const settled = (worker: ServiceWorker): Promise<void> =>
+  new Promise((resolve) => {
+    const onChange = () => {
+      if (worker.state === "installing") return;
+      worker.removeEventListener("statechange", onChange);
+      resolve();
+    };
+    worker.addEventListener("statechange", onChange);
+    onChange();
+  });
+
+/** Settings "Sprawdź aktualizację": asks the server for a new worker and waits until it is known whether one exists. */
+export const checkForPwaUpdate = async (): Promise<PwaUpdateCheck> => {
+  if (!registration) return "unsupported";
+  if (!navigator.onLine) return "offline";
+  if (needRefresh) return "update";
+  try {
+    await registration.update();
+  } catch {
+    return "offline";
+  }
+  if (registration.installing) await settled(registration.installing);
+  return needRefresh || registration.waiting ? "update" : "latest";
 };
 
 export const subscribePwaUpdate = (cb: Listener): (() => void) => {
