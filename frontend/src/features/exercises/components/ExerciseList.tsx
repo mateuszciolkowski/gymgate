@@ -64,10 +64,13 @@ export function ExerciseList({
     const of = allExercises.find((e) => e.id === familyOf);
     const versionIds = new Set(familyVersions(allExercises, of, user?.id).map((e) => e.id));
     const visible = allExercises.filter((e) => visibleTo(e, user?.id));
-    const similarIds = new Set(of ? similarExercises(of, visible).map((e) => e.id) : []);
+    const inResults = new Map(filtered.map((e) => [e.id, e]));
     return {
       versions: filtered.filter((e) => versionIds.has(e.id)),
-      similar: filtered.filter((e) => similarIds.has(e.id) && !versionIds.has(e.id)),
+      // Most similar first, as the app shows them (not A-Z).
+      similar: (of ? similarExercises(of, visible) : [])
+        .map((e) => inResults.get(e.id))
+        .filter((e): e is (typeof filtered)[number] => e !== undefined && !versionIds.has(e.id)),
     };
   }, [allExercises, familyOf, user?.id, filtered]);
   // While searching, filtering by muscle or by "Wykonywane" only the results show, without "Ostatnio używane".

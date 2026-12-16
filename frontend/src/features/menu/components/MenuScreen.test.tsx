@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { showRetryToast, showToast } from "@/utils/toast";
+import { applyPwaUpdate, checkForPwaUpdate } from "@/utils/pwaUpdate";
 import { MenuScreen } from "./MenuScreen";
 
 const { auth, data } = vi.hoisted(() => ({
@@ -11,6 +12,14 @@ const { auth, data } = vi.hoisted(() => ({
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 vi.mock("@/contexts/data", async (load) => ({ ...(await load<typeof import("@/contexts/data")>()), useData: () => data }));
 vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
+vi.mock("@/utils/pwaUpdate", () => ({
+  checkForPwaUpdate: vi.fn(),
+  applyPwaUpdate: vi.fn(),
+  subscribePwaUpdate: (cb: (ready: boolean) => void) => {
+    cb(false);
+    return () => undefined;
+  },
+}));
 
 const renderMenu = () =>
   render(<MenuScreen theme="dark" setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} />);
@@ -64,5 +73,37 @@ describe("MenuScreen (#208)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Wyloguj" }));
     await expect(answer).resolves.toBe(true);
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("MenuScreen: Synchronizacja", () => {
+  it("groups update check and local refresh under one section, the version in the row", () => {
+    renderMenu();
+    const heading = screen.getByRole("heading", { name: "Synchronizacja" });
+    const rows = [screen.getByText("Sprawdź aktualizację"), screen.getByText("Odśwież dane lokalne")];
+    rows.forEach((row) => expect(heading.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
+    expect(screen.getByText(`Wersja ${__APP_VERSION__} · ${__APP_BUILD_DATE__}`)).toBeTruthy();
+    expect(__APP_VERSION__).toMatch(/^\d+\.\d+\.\d+ \(\w+\)$/);
+    expect(__APP_BUILD_DATE__).toMatch(/^\d{2}\.\d{2}\.\d{4}$/);
+  });
+
+  it.each([
+    ["latest", "Masz najnowszą wersję"],
+    ["offline", "Brak połączenia"],
+  ] as const)("a %s check says „%s”", async (result, message) => {
+    vi.mocked(checkForPwaUpdate).mockResolvedValueOnce(result);
+    renderMenu();
+    fireEvent.click(screen.getByText("Sprawdź aktualizację"));
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith(message));
+    expect(screen.getByText("Sprawdź aktualizację")).toBeTruthy();
+  });
+
+  it("a found update turns the row into „Zainstaluj nową wersję”, which installs it", async () => {
+    vi.mocked(checkForPwaUpdate).mockResolvedValueOnce("update");
+    renderMenu();
+    fireEvent.click(screen.getByText("Sprawdź aktualizację"));
+    fireEvent.click(await screen.findByText("Zainstaluj nową wersję"));
+    expect(applyPwaUpdate).toHaveBeenCalledOnce();
+    expect(showToast).not.toHaveBeenCalled();
   });
 });
