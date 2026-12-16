@@ -20,6 +20,7 @@ code:
   - frontend/src/contexts/data/useWorkoutItemActions.ts
   - frontend/src/contexts/data/useDataStore.ts
   - frontend/src/features/workouts/components/workout-detail/WorkoutDetailScreen.tsx
+  - frontend/src/features/workouts/components/workout-detail/useWorkoutCompletion.ts
   - frontend/src/utils/completionPlan.ts
   - frontend/src/components/app/AuthenticatedApp.tsx
   - frontend/src/utils/workoutTimer.ts
@@ -34,6 +35,7 @@ code:
   - mobile/src/domain/workoutTimer.ts
   - mobile/src/domain/stats.ts
   - mobile/src/features/workouts/WorkoutScreen.tsx
+  - mobile/src/features/workouts/useWorkoutCompletion.ts
   - mobile/src/domain/completionPlan.ts
   - mobile/src/features/workouts/AbandonedWorkoutDialog.tsx
 ---
@@ -189,7 +191,7 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 ### Finishing
 
 - The server accepts finishing any `DRAFT`, even one without exercises. The check "every
-  exercise has a set" lives in the clients only (`WorkoutDetailScreen.tsx`,
+  exercise has a set" lives in the clients only (`useWorkoutCompletion.ts` in both,
   `mobile/src/domain/validation.ts`, `completionError`), with the messages „Dodaj przynajmniej
   jedno ćwiczenie przed zakończeniem treningu.” and „Ćwiczenie "…" nie ma żadnych serii. Dodaj
   serię lub usuń to ćwiczenie.”. When only some exercises lack sets, both clients show a sheet
@@ -411,7 +413,7 @@ brakujący 404.
 ### Zakończenie
 
 - Serwer przyjmuje zakończenie każdego `DRAFT`, także bez ćwiczeń. Sprawdzenie „każde ćwiczenie
-  ma serię” jest tylko w klientach (`WorkoutDetailScreen.tsx`,
+  ma serię” jest tylko w klientach (`useWorkoutCompletion.ts` w obu,
   `mobile/src/domain/validation.ts`, `completionError`), z komunikatami „Dodaj przynajmniej
   jedno ćwiczenie przed zakończeniem treningu.” i „Ćwiczenie "…" nie ma żadnych serii. Dodaj
   serię lub usuń to ćwiczenie.”. Gdy tylko część ćwiczeń nie ma serii, oba klienty zamiast

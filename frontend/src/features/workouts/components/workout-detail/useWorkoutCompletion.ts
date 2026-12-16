@@ -1,0 +1,94 @@
+import { useState } from "react";
+import { WorkoutNotFoundError } from "@/contexts/data";
+import type { Workout } from "@/types";
+import { showToast } from "@/utils/toast";
+import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/utils/workoutSummary";
+import { prepareCompletion, withoutPendingSet, type PendingSetDelete } from "./useUndoableSetDelete";
+
+interface Params {
+  workout: Workout | null | undefined;
+  workoutId: string;
+  elapsed: number;
+  workouts: Workout[];
+  pendingSetDelete: PendingSetDelete | null;
+  flushPendingSetDelete: () => void;
+  completeWorkout: (durationSeconds?: number) => Promise<unknown>;
+  deleteExercise: (itemId: string) => Promise<unknown>;
+  onBack: () => void;
+}
+
+/** "Zakończ trening": the empty-exercises check (#202), completion and the summary; a vanished workout sends the user back. */
+export function useWorkoutCompletion({
+  workout,
+  workoutId,
+  elapsed,
+  workouts,
+  pendingSetDelete,
+  flushPendingSetDelete,
+  completeWorkout,
+  deleteExercise,
+  onBack,
+}: Params) {
+  const [summary, setSummary] = useState<WorkoutSummary | null>(null);
+  const [emptyExercises, setEmptyExercises] = useState<{ id: string; name: string }[] | null>(null);
+  const [finishing, setFinishing] = useState(false);
+
+  const finishWorkout = async (items: Workout["items"]) => {
+    try {
+      const finished = computeWorkoutSummary(items, elapsed);
+      finished.comparisons = summaryRecords(finished.exercises, workouts, workoutId);
+      await completeWorkout(elapsed);
+      setSummary(finished); // "Gotowe" then goes back, where completion used to go
+    } catch (error) {
+      if (error instanceof WorkoutNotFoundError) {
+        onBack();
+        return;
+      }
+      showToast("Nie udało się zapisać treningu");
+    }
+  };
+
+  const handleCompleteWorkout = async () => {
+    if (!workout) return;
+    // The set in its undo window counts as deleted: check and summarise the post-delete state, commit the delete first.
+    const ready = prepareCompletion(workout.items, pendingSetDelete, flushPendingSetDelete);
+    if (!ready.ok) {
+      // Only some exercises lack sets (#202): offer to drop them instead of a dead end.
+      if (ready.empty.length > 0) setEmptyExercises(ready.empty);
+      else showToast(ready.problem);
+      return;
+    }
+    await finishWorkout(ready.items);
+  };
+
+  // "Usuń puste i zakończ" (#202): the normal exercise delete for each empty item, then the usual completion.
+  const handleRemoveEmptyAndComplete = async () => {
+    if (!emptyExercises || !workout) return;
+    const ids = new Set(emptyExercises.map((e) => e.id));
+    setFinishing(true);
+    try {
+      flushPendingSetDelete();
+      for (const id of ids) await deleteExercise(id);
+      setEmptyExercises(null);
+      await finishWorkout(withoutPendingSet(workout.items, pendingSetDelete).filter((i) => !ids.has(i.id)));
+    } catch (error) {
+      setEmptyExercises(null);
+      if (error instanceof WorkoutNotFoundError) {
+        onBack();
+        return;
+      }
+      showToast("Nie udało się usunąć ćwiczeń");
+    } finally {
+      setFinishing(false);
+    }
+  };
+
+  return {
+    summary,
+    emptyExercises,
+    finishing,
+    closeEmptyExercises: () => setEmptyExercises(null),
+    handleCompleteWorkout,
+    handleRemoveEmptyAndComplete,
+  };
+}
