@@ -195,6 +195,11 @@ describe("shared parity fixtures", () => {
     const r = computePreviousSets(f.workouts, f.excludeWorkoutId);
     expect(Object.fromEntries(r.previousSetsByExerciseId)).toEqual(f.expected.previous);
     expect([...r.latestSetsByExerciseId.keys()].sort()).toEqual(f.expected.latestKeys);
+    for (const c of f.setupCases) {
+      const s = computePreviousSets(c.workouts, c.excludeWorkoutId, (_w, i) => (i as unknown as { setup: string }).setup, (id) => c.currentSetups[id]);
+      expect([c.name, Object.fromEntries(s.previousSetsByExerciseId)]).toEqual([c.name, c.expected.previous]);
+      expect([c.name, [...s.latestSetsByExerciseId.keys()].sort()]).toEqual([c.name, c.expected.latestKeys]);
+    }
   });
 
   it("exerciseInsights", () => {
@@ -229,6 +234,11 @@ describe("shared parity fixtures", () => {
     }
     for (const c of f.suggestedSet) expect([c.name, suggestedSet(c.advice, c.last, c.setNumber, f.settings)]).toEqual([c.name, c.expected]);
     expect(Object.fromEntries(exerciseHistory(f.history.workouts, f.history.current))).toEqual(f.history.expected);
+    const hs = f.historySetups;
+    for (const c of hs.cases) {
+      const h = exerciseHistory(hs.workouts, hs.current, (_w, i) => (i as unknown as { setup: string }).setup, (id: string) => c.currentSetups[id]);
+      expect([c.name, Object.fromEntries(h)]).toEqual([c.name, c.expected]);
+    }
     for (const c of f.parse) expect([c.raw, parseProgressionSettings(c.raw)]).toEqual([c.raw, c.expected]);
     for (const c of f.targetSets) expect([c.name, exerciseTargetSets(c.exerciseId, c.settings)]).toEqual([c.name, c.expected]);
     for (const c of f.repRange) expect([c.name, exerciseRepRange(c.exercise, c.ranges)]).toEqual([c.name, c.expected]);
