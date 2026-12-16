@@ -312,7 +312,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               {statCards.map((card, i) => (
                 <div
                   key={i}
-                  className={`gg-card gg-stat gg-look-card p-3.5 transition-all${card.wide ? " col-span-2" : ""}${card.highlight ? " gg-record" : ""}`}
+                  className={`gg-card gg-stat gg-look-card p-3.5 transition-all${card.wide ? " col-span-2" : ""}${card.highlight ? " gg-stat-highlight" : ""}`}
                 >
                   <p className="text-label font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
                     {card.label}

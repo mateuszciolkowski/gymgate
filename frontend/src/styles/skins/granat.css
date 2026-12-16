@@ -329,8 +329,7 @@
 }
 
 /* ── Tabs, nav ── */
-.granat-dark .gg-tab, .granat-light .gg-tab { font-style: italic; text-transform: uppercase; letter-spacing: 0.01em; border-radius: 999px; }
-.granat-dark .gg-tabs, .granat-light .gg-tabs { border-radius: 999px; }
+.granat-dark .gg-tab, .granat-light .gg-tab { font-style: italic; text-transform: uppercase; letter-spacing: 0.01em; }
 .granat-dark .gg-nav-shell, .granat-light .gg-nav-shell {
   border: 1.5px solid transparent;
   background:

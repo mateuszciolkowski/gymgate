@@ -1580,9 +1580,11 @@ html[data-nav-ind="plates"] .gg-nav-tab[aria-current="page"] .gg-nav-icon::befor
 }
 
 /* Segmented tabs (--gg-tabs-style). "pill" is the classic segmented control; .gg-tabs-soft its raised-surface variant. */
-.gg-tabs { background: var(--gg-surface2); border-radius: 0.5rem; padding: 2px; }
-.gg-tabs-soft { border: 1px solid var(--gg-border); border-radius: 0.75rem; }
-.gg-tab { background: transparent; color: var(--gg-text-muted); border: none; border-radius: 0.5rem; }
+/* The tab bar takes the card radius so it matches the cards under it; its tabs sit inset by the padding. */
+.gg-tabs { background: var(--gg-surface2); border-radius: var(--gg-radius-lg); padding: 3px; }
+.gg-tabs-soft { border: 1px solid var(--gg-border); border-radius: 0.75rem; padding: 2px; }
+.gg-tabs-soft .gg-tab { border-radius: 0.5rem; }
+.gg-tab { background: transparent; color: var(--gg-text-muted); border: none; border-radius: max(0px, calc(var(--gg-radius-lg) - 3px)); }
 .gg-tab:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--gg-a1); color: var(--gg-on-accent); }
 .gg-tabs-soft .gg-tab:is([aria-selected="true"], [aria-pressed="true"]) {
   background: var(--gg-surface);

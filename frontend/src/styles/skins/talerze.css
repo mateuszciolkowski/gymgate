@@ -389,9 +389,7 @@
 
 /* ── Empty states and tabs ── */
 .talerze-dark .gg-empty, .talerze-light .gg-empty { border-radius: 28px; }
-.talerze-dark .gg-tabs, .talerze-light .gg-tabs { border-radius: 999px; padding: 3px; }
 .talerze-dark .gg-tab, .talerze-light .gg-tab {
-  border-radius: 999px;
   font-family: var(--gg-font-display), sans-serif;
   font-weight: 800;
   text-transform: uppercase;
