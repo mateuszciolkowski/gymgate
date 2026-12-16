@@ -56,7 +56,7 @@ export class ExerciseRepository {
   }
 
   async create(data: CreateExerciseDto & { userId?: string; isGlobal?: boolean }, stamp?: WriteStamp) {
-    const { photos, description, userId, isGlobal, name, muscleGroups, primaryMuscleGroups, muscles, primaryMuscles, equipment } = data;
+    const { photos, description, userId, isGlobal, name, muscleGroups, primaryMuscleGroups, muscles, primaryMuscles, equipment, compound } = data;
 
     // Explicit fields only: nothing else from the request may reach Prisma (nested writes).
     const createInput: any = {
@@ -66,6 +66,7 @@ export class ExerciseRepository {
       ...(muscles !== undefined && { muscles }),
       ...(primaryMuscles !== undefined && { primaryMuscles }),
       equipment: equipment ?? null,
+      compound: compound ?? null,
       description: description ?? null,
       creatorUserId: isGlobal ? null : (userId || "1"),
       ...(stamp?.id !== undefined && { id: stamp.id }),
@@ -103,7 +104,7 @@ export class ExerciseRepository {
       updateData.primaryMuscleGroups = data.primaryMuscleGroups;
     }
 
-    for (const key of ["muscles", "primaryMuscles", "equipment"] as const) {
+    for (const key of ["muscles", "primaryMuscles", "equipment", "compound"] as const) {
       if (data[key] !== undefined) updateData[key] = data[key];
     }
 

@@ -24,6 +24,8 @@ interface DetailedInput {
   /** Primary muscles among `muscles`; missing = the current ones, else the first muscle. */
   primaryMuscles?: string[];
   equipment?: string | null;
+  /** Multi-joint or single-joint (ADR 030); null = derived from muscles. */
+  compound?: boolean | null;
 }
 
 const MUSCLE_VALUES: ReadonlySet<string> = new Set(MUSCLES.map((m) => m.value));
@@ -64,6 +66,7 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
       primaryMuscles: detailed?.primaryMuscles ?? [],
       equipment: input.equipment ?? null,
       familyId: null,
+      compound: input.compound ?? null,
       description: input.description || null,
       creatorUserId: input.isGlobal ? null : ctx.userId,
       photos: [],
@@ -78,6 +81,7 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
       primaryMuscleGroups: row.primaryMuscleGroups,
       ...(detailed && { muscles: row.muscles, primaryMuscles: row.primaryMuscles }),
       ...(input.equipment !== undefined && { equipment: input.equipment }),
+      ...(input.compound !== undefined && { compound: input.compound }),
       ...(row.description && { description: row.description }),
       ...(input.isGlobal && { isGlobal: true }),
     });
@@ -115,6 +119,7 @@ export function updateExercise(ctx: Ctx, id: string, patch: UpdateExerciseInput)
       ...(detailed ?? legacy),
       ...(patch.description !== undefined && { description: patch.description || null }),
       ...(patch.equipment !== undefined && { equipment: patch.equipment }),
+      ...(patch.compound !== undefined && { compound: patch.compound }),
       updatedAt: at,
     };
     tx.update(exercises).set(set).where(eq(exercises.id, id)).run();

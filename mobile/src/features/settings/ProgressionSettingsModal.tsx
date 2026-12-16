@@ -38,7 +38,7 @@ export function ProgressionSettingsModal({
         Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Po co najmniej 10 dniach bez treningu nic nie dokładaj. Poza tym trzymaj ten sam poziom.
       </Text>
       <Text style={[styles.text, { color: c.textSub }]}>
-        Zakres powtórzeń ma każde ćwiczenie osobno: złożone 6–10, izolowane 10–15. Zmienisz go w szczegółach ćwiczenia.
+        Zakres powtórzeń ma każde ćwiczenie osobno: wielostawowe 6–8, izolowane 8–12. Zmienisz go w szczegółach ćwiczenia.
       </Text>
       <Text style={[styles.label, { color: c.textMuted }]}>Liczone serie</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>

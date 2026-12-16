@@ -12,7 +12,8 @@ ALTER TABLE "exercises"
   ADD COLUMN "muscles" "MuscleGroup"[] NOT NULL DEFAULT ARRAY[]::"MuscleGroup"[],
   ADD COLUMN "primaryMuscles" "MuscleGroup"[] NOT NULL DEFAULT ARRAY[]::"MuscleGroup"[],
   ADD COLUMN "equipment" "Equipment",
-  ADD COLUMN "familyId" TEXT;
+  ADD COLUMN "familyId" TEXT,
+  ADD COLUMN "compound" BOOLEAN;
 
 CREATE INDEX "exercises_familyId_idx" ON "exercises"("familyId");
 

@@ -165,10 +165,11 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.queryByTestId("draft-weight")).toBeNull();
   });
 
-  it("follows the exercise's default range: chest only is single-joint, 10–15 (#137)", async () => {
+  it("follows the exercise's default range: chest only is single-joint, 8–12 (#137)", async () => {
     enable({ ranges: {} });
-    await renderThemed(<WorkoutItemCard {...props(after(twelves.slice(0, 1), twelves.slice(0, 1)))} />);
-    expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/60 kg × 13/);
+    const tens = [{ setNumber: 1, weight: "60", repetitions: 10 }];
+    await renderThemed(<WorkoutItemCard {...props(after(tens, tens))} />);
+    expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/60 kg × 11/);
   });
 
   it("shows no chips without a previous session", async () => {

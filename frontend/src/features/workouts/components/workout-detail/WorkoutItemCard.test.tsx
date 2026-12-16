@@ -149,10 +149,10 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.getByDisplayValue("60")).toBeTruthy();
   });
 
-  it("follows the exercise's default range: an exercise without muscles is single-joint, 10–15 (#137)", () => {
+  it("follows the exercise's default range: an exercise without muscles is single-joint, 8–12 (#137)", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, repMin: 8, repMax: 12, countedSets: "heaviest" }));
-    renderCard([{ setNumber: 1, weight: "60", repetitions: 12 }]);
-    expect(screen.getByRole("button", { name: /Sugerowane.*60 kg × 13/ })).toBeTruthy();
+    renderCard([{ setNumber: 1, weight: "60", repetitions: 10 }]);
+    expect(screen.getByRole("button", { name: /Sugerowane.*60 kg × 11/ })).toBeTruthy();
   });
 
   it("shows no chips without a previous session", () => {

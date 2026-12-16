@@ -41,12 +41,12 @@ describe("progression settings (#125)", () => {
 });
 
 describe("RepRangeModal (#137)", () => {
-  const fallback = { repMin: 6, repMax: 10, compound: true };
+  const fallback = { repMin: 6, repMax: 8, compound: true };
 
   it("saves an own range", async () => {
     const onSave = jest.fn();
     await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} onSave={onSave} onClose={jest.fn()} />);
-    expect(screen.getByText(/Domyślnie ćwiczenie złożone: 6–10 powt\./)).toBeTruthy();
+    expect(screen.getByText(/Domyślnie ćwiczenie wielostawowe: 6–8 powt\./)).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("rep-range-min"), "4");
     await fireEvent.changeText(screen.getByTestId("rep-range-max"), "6");
     await fireEvent.press(screen.getByTestId("rep-range-save"));
@@ -59,7 +59,7 @@ describe("RepRangeModal (#137)", () => {
     await fireEvent.press(screen.getByTestId("rep-range-default"));
     expect(onSave).toHaveBeenLastCalledWith(null);
     await fireEvent.changeText(screen.getByTestId("rep-range-min"), "6");
-    await fireEvent.changeText(screen.getByTestId("rep-range-max"), "10");
+    await fireEvent.changeText(screen.getByTestId("rep-range-max"), "8");
     await fireEvent.press(screen.getByTestId("rep-range-save"));
     expect(onSave).toHaveBeenLastCalledWith(null);
   });

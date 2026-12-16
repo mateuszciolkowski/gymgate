@@ -18,12 +18,12 @@ describe("ProgressionSettingsModal (#125)", () => {
 });
 
 describe("RepRangeModal (#137)", () => {
-  const fallback = { repMin: 6, repMax: 10, compound: true };
+  const fallback = { repMin: 6, repMax: 8, compound: true };
 
   it("saves an own range", () => {
     const onSave = vi.fn();
     render(<RepRangeModal initial={fallback} fallback={fallback} onSave={onSave} onClose={() => {}} />);
-    expect(screen.getByText(/Domyślnie ćwiczenie złożone: 6–10 powt\./)).toBeTruthy();
+    expect(screen.getByText(/Domyślnie ćwiczenie wielostawowe: 6–8 powt\./)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "4" } });
     fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "6" } });
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
@@ -36,7 +36,7 @@ describe("RepRangeModal (#137)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Domyślny" }));
     expect(onSave).toHaveBeenLastCalledWith(null);
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "6" } });
-    fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "8" } });
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     expect(onSave).toHaveBeenLastCalledWith(null);
   });

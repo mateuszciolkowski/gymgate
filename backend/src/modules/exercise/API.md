@@ -54,6 +54,7 @@
   muscles?: MuscleGroup[]        // detailed muscles (ADR 029); when sent, muscleGroups / primaryMuscleGroups are derived from them
   primaryMuscles?: MuscleGroup[] // subset of muscles
   equipment?: Equipment | null   // FREE_WEIGHT, MACHINE, PLATE_LOADED, CABLE, BODYWEIGHT
+  compound?: boolean | null      // multi-joint / single-joint (ADR 030); null = derived from muscles
   description?: string
   photos?: Array<{
     photoStage: PhotoStage       // START, MIDDLE, END
@@ -96,6 +97,7 @@
   muscles?: MuscleGroup[]        // ADR 029; legacy-only writes set muscles = fromLegacy(muscleGroups) unless the stored groups are resent
   primaryMuscles?: MuscleGroup[]
   equipment?: Equipment | null
+  compound?: boolean | null
   description?: string
 }
 ```
@@ -151,6 +153,7 @@
   primaryMuscles: MuscleGroup[]
   equipment: Equipment | null
   familyId: string | null              // same value = versions of one movement
+  compound: boolean | null             // multi-joint / single-joint (ADR 030)
   description: string | null
   creatorUserId: string
   createdAt: string

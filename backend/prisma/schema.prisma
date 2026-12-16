@@ -76,6 +76,8 @@ model Exercise {
   equipment       Equipment?
   /// Exercises sharing this value are versions of one movement on other equipment (ADR 029).
   familyId        String?
+  /// Multi-joint (true) or single-joint (false); null = derived from muscles (ADR 030)
+  compound        Boolean?
   description     String?
   creatorUserId   String?
   createdAt       DateTime      @default(now())

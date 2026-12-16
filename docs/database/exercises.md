@@ -12,6 +12,7 @@ Purpose: One row is one exercise: a global one from the built-in catalogue, or o
 - `primaryMuscles` — subset of `muscles` the exercise mainly trains; `primaryMuscleGroups` is derived from it.
 - `equipment` — `Equipment` (`FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT`) or NULL when not set.
 - `familyId` — optional text; exercises with the same value are versions of one movement on other equipment. Set by the admin as data.
+- `compound` — boolean or NULL: multi-joint (`true`) or single-joint (`false`), sets the default rep range (ADR 030); NULL = derived from the muscles.
 - `description` — optional free text.
 - `creatorUserId` — owner (`users.id`); NULL or the legacy id `"1"` means a global exercise, visible to everyone.
 - `createdAt` — when the row was created.
@@ -42,6 +43,7 @@ Cel: Jeden wiersz to jedno ćwiczenie: globalne z wbudowanego katalogu albo utwo
 - `primaryMuscles` — podzbiór `muscles`, który ćwiczenie głównie trenuje; z niego wyliczana jest `primaryMuscleGroups`.
 - `equipment` — `Equipment` (`FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT`) albo NULL, gdy nieustawiony.
 - `familyId` — opcjonalny tekst; ćwiczenia z tą samą wartością to wersje jednego ruchu na innym sprzęcie. Ustawia admin jako dane.
+- `compound` — boolean albo NULL: ćwiczenie wielostawowe (`true`) albo izolowane (`false`), ustala domyślny zakres powtórzeń (ADR 030); NULL = wyliczane z mięśni.
 - `description` — opcjonalny dowolny opis.
 - `creatorUserId` — właściciel (`users.id`); NULL albo historyczne id `"1"` oznacza ćwiczenie globalne, widoczne dla wszystkich.
 - `createdAt` — kiedy wiersz został utworzony.

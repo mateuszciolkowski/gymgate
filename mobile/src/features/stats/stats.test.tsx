@@ -252,13 +252,13 @@ describe("StatsExerciseScreen", () => {
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
-      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent(/Zakres powtórzeń: 10–15 \(izolowane\)/);
+      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent(/Zakres powtórzeń: 8–12 \(izolowane\)/);
       await fireEvent.press(screen.getByTestId("exercise-rep-range"));
-      await fireEvent.changeText(screen.getByTestId("rep-range-min"), "8");
-      await fireEvent.changeText(screen.getByTestId("rep-range-max"), "12");
+      await fireEvent.changeText(screen.getByTestId("rep-range-min"), "10");
+      await fireEvent.changeText(screen.getByTestId("rep-range-max"), "15");
       await fireEvent.press(screen.getByTestId("rep-range-save"));
-      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent(/8–12 \(własny\)/);
-      expect(JSON.parse(data.get("progression") ?? "{}").ranges).toEqual({ [BENCH]: { repMin: 8, repMax: 12 } });
+      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent(/10–15 \(własny\)/);
+      expect(JSON.parse(data.get("progression") ?? "{}").ranges).toEqual({ [BENCH]: { repMin: 10, repMax: 15 } });
     } finally {
       setProgressionStore(null);
     }

@@ -122,6 +122,10 @@ components:
           type: string
           nullable: true
           description: Exercises with the same value are versions of one movement on other equipment (ADR 029).
+        compound:
+          type: boolean
+          nullable: true
+          description: Multi-joint (true) or single-joint (false), sets the default rep range (ADR 030); null = derived from the muscles.
         description: { type: string, nullable: true }
         creatorUserId: { type: string, format: uuid, nullable: true }
         createdAt: { type: string, format: date-time }
@@ -739,6 +743,10 @@ paths:
                 equipment:
                   allOf: [{ $ref: "#/components/schemas/Equipment" }]
                   nullable: true
+                compound:
+                  type: boolean
+                  nullable: true
+                  description: Multi-joint or single-joint (ADR 030); null = derived from the muscles.
                 description: { type: string }
       responses:
         "201":
@@ -800,6 +808,10 @@ paths:
                 equipment:
                   allOf: [{ $ref: "#/components/schemas/Equipment" }]
                   nullable: true
+                compound:
+                  type: boolean
+                  nullable: true
+                  description: Multi-joint or single-joint (ADR 030); null = derived from the muscles.
                 description: { type: string }
       responses:
         "200":

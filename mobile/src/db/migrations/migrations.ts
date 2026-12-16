@@ -85,9 +85,10 @@ export const migrations: Migration[] = [
       "ALTER TABLE `exercises` ADD `primary_muscles` text DEFAULT '[]' NOT NULL;",
       "ALTER TABLE `exercises` ADD `equipment` text;",
       "ALTER TABLE `exercises` ADD `family_id` text;",
+      "ALTER TABLE `exercises` ADD `compound` integer;",
       "-- An older build may have moved its cursor past exercises whose detailed muscles, equipment and family it dropped (ADR 029): without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
     ],
-    "folderMillis": 1797412464199,
-    "hash": "0007_naive_wallow"
+    "folderMillis": 1797414198125,
+    "hash": "0007_exercise_equipment_muscles"
   }
 ];

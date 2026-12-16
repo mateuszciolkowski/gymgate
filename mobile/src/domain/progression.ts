@@ -90,9 +90,9 @@ export function parseProgressionSettings(raw: string | null): ProgressionSetting
   }
 }
 
-/** Default rep ranges by exercise kind (#137): multi-joint 6–10, single-joint 10–15. */
-export const COMPOUND_RANGE: RepRange = { repMin: 6, repMax: 10 };
-export const ISOLATION_RANGE: RepRange = { repMin: 10, repMax: 15 };
+/** Default rep ranges by exercise kind (#137): multi-joint 6–8, single-joint 8–12 (ADR 030). */
+export const COMPOUND_RANGE: RepRange = { repMin: 6, repMax: 8 };
+export const ISOLATION_RANGE: RepRange = { repMin: 8, repMax: 12 };
 /** Muscles that only help (grip, neck, core stabilisers): they do not make an exercise multi-joint. */
 const HELPER_MUSCLES = new Set(["FOREARMS", "NECK", "HIP_FLEXORS", "OBLIQUES", "ADDUCTORS"]);
 
@@ -100,12 +100,12 @@ const HELPER_MUSCLES = new Set(["FOREARMS", "NECK", "HIP_FLEXORS", "OBLIQUES", "
 export const isCompound = (muscleGroups: readonly string[]): boolean =>
   muscleGroups.filter((m) => !HELPER_MUSCLES.has(m)).length >= 2;
 
-/** The range the assistant uses for one exercise: the user's own, else the default of its kind. */
+/** The range the assistant uses for one exercise: the user's own, else the default of its kind (stored, else derived). */
 export function exerciseRepRange(
-  exercise: { id: string; muscleGroups: readonly string[] },
+  exercise: { id: string; muscleGroups: readonly string[]; compound?: boolean | null },
   ranges: Record<string, RepRange>,
 ): RepRange & { compound: boolean; custom: boolean } {
-  const compound = isCompound(exercise.muscleGroups);
+  const compound = exercise.compound ?? isCompound(exercise.muscleGroups);
   const own = ranges[exercise.id];
   return { ...(own ?? (compound ? COMPOUND_RANGE : ISOLATION_RANGE)), compound, custom: own !== undefined };
 }

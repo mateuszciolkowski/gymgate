@@ -24,7 +24,7 @@ import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleL
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
-import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, toLegacy } from "./muscles";
+import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
 import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
@@ -168,6 +168,10 @@ describe("shared parity fixtures", () => {
     for (const c of f.bodyParts) expect([c.name, bodyParts(c.muscles)]).toEqual([c.name, c.expected]);
     for (const c of f.exerciseMuscles)
       expect([c.name, exerciseMuscles(c.exercise), exercisePrimaryMuscles(c.exercise)]).toEqual([c.name, c.muscles, c.primary]);
+    for (const c of f.similarExercises) {
+      const ex = f.similarAll.find((e: { id: string }) => e.id === c.exercise);
+      expect([c.name, similarExercises(ex, f.similarAll, c.limit).map((e: { id: string }) => e.id)]).toEqual([c.name, c.expected]);
+    }
   });
 
   it("starterPlans", () => {

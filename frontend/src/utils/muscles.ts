@@ -112,3 +112,31 @@ export function exercisePrimaryMuscles(e: {
   const kept = uniq([...wanted]).filter((m) => all.includes(m));
   return kept.length > 0 ? kept : all.slice(0, 1);
 }
+
+/** Other exercises whose main muscles overlap (versions of the same movement excluded), best match first, ties by name. */
+export function similarExercises<
+  T extends {
+    id: string;
+    name: string;
+    familyId?: string | null;
+    muscles?: readonly string[] | null;
+    primaryMuscles?: readonly string[] | null;
+    muscleGroups: readonly string[];
+    primaryMuscleGroups?: readonly string[] | null;
+  },
+>(ex: T, all: readonly T[], limit = 6): T[] {
+  const primary = exercisePrimaryMuscles(ex);
+  const muscles = exerciseMuscles(ex);
+  return all
+    .filter((o) => o.id !== ex.id && !(ex.familyId && o.familyId === ex.familyId))
+    .map((o) => {
+      const own = exercisePrimaryMuscles(o);
+      const shared = own.filter((m) => primary.includes(m)).length;
+      const overlap = exerciseMuscles(o).filter((m) => muscles.includes(m)).length;
+      return { o, shared, score: shared * 3 + overlap - Math.abs(own.length - primary.length) };
+    })
+    .filter((s) => s.shared > 0)
+    .sort((a, b) => b.score - a.score || a.o.name.localeCompare(b.o.name, "pl"))
+    .slice(0, limit)
+    .map((s) => s.o);
+}

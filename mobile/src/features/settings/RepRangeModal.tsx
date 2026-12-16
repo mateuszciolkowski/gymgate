@@ -42,7 +42,7 @@ export function RepRangeModal({
       subtitle="W nim asystent podpowiada ciężar i powtórzenia"
     >
       <Text style={[styles.text, { color: c.textSub }]}>
-        Domyślnie {fallback.compound ? "ćwiczenie złożone" : "ćwiczenie izolowane"}: {fallback.repMin}–{fallback.repMax} powt.
+        Domyślnie {fallback.compound ? "ćwiczenie wielostawowe" : "ćwiczenie izolowane"}: {fallback.repMin}–{fallback.repMax} powt.
       </Text>
       <View style={styles.range}>
         <View style={styles.flex}>

@@ -127,7 +127,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             >
               <Text style={[styles.infoText, styles.flex1, { color: c.text }]}>
                 <Text style={{ color: c.textMuted }}>Zakres powtórzeń: </Text>
-                {repRange.repMin}–{repRange.repMax} {repRange.custom ? "(własny)" : `(${repRange.compound ? "złożone" : "izolowane"})`}
+                {repRange.repMin}–{repRange.repMax} {repRange.custom ? "(własny)" : `(${repRange.compound ? "wielostawowe" : "izolowane"})`}
               </Text>
               <Text style={[styles.infoText, styles.rangeEdit, { color: c.a2 }]}>Zmień</Text>
             </Pressable>

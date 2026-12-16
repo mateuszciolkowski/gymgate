@@ -72,6 +72,7 @@ export const exercises = sqliteTable("exercises", {
   equipment: text("equipment"),
   /** Same value = versions of one movement on other equipment. */
   familyId: text("family_id"),
+  compound: integer("compound", { mode: "boolean" }),
   description: text("description"),
   creatorUserId: text("creator_user_id"),
   photos: text("photos", { mode: "json" })

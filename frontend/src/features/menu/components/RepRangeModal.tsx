@@ -63,7 +63,7 @@ export function RepRangeModal({ initial, fallback, onSave, onClose }: RepRangeMo
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
         <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-          Domyślnie {fallback.compound ? "ćwiczenie złożone" : "ćwiczenie izolowane"}: {fallback.repMin}–{fallback.repMax} powt.
+          Domyślnie {fallback.compound ? "ćwiczenie wielostawowe" : "ćwiczenie izolowane"}: {fallback.repMin}–{fallback.repMax} powt.
         </p>
         <div className="flex items-end gap-3">
           {field("Od (powt.)", repMin, setRepMin)}

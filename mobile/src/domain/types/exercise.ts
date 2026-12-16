@@ -9,6 +9,8 @@ export interface Exercise {
   primaryMuscles?: string[];
   equipment?: string | null;
   familyId?: string | null;
+  /** Multi-joint or single-joint (ADR 030); null = derived from muscles. */
+  compound?: boolean | null;
   description?: string;
   creatorUserId?: string | null;
   creator?: {

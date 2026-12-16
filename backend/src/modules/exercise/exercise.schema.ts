@@ -20,6 +20,8 @@ export const createExerciseSchema = z.object({
     muscles: z.array(muscleGroupSchema).min(1).optional(),
     primaryMuscles: z.array(muscleGroupSchema).optional(),
     equipment: equipmentSchema.nullable().optional(),
+    // Multi-joint or single-joint (ADR 030); null = derived from muscles.
+    compound: z.boolean().nullable().optional(),
     description: z.string().optional(),
     photos: z.array(exercisePhotoSchema).optional(),
     isGlobal: z.boolean().optional(),
@@ -37,6 +39,8 @@ export const updateExerciseSchema = z.object({
     muscles: z.array(muscleGroupSchema).min(1).optional(),
     primaryMuscles: z.array(muscleGroupSchema).optional(),
     equipment: equipmentSchema.nullable().optional(),
+    // Multi-joint or single-joint (ADR 030); null = derived from muscles.
+    compound: z.boolean().nullable().optional(),
     description: z.string().optional(),
   }),
 });

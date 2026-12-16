@@ -85,7 +85,7 @@ describe("StatsExerciseDetailScreen", () => {
     localStorage.removeItem("progression");
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     const row = screen.getByTestId("exercise-rep-range");
-    expect(row.textContent).toContain("Zakres powtórzeń: 6–10 (złożone)");
+    expect(row.textContent).toContain("Zakres powtórzeń: 6–8 (wielostawowe)");
     fireEvent.click(row);
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "4" } });
     fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "6" } });

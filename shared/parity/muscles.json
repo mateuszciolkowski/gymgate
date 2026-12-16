@@ -1,5 +1,5 @@
 {
-  "description": "ADR 029. toLegacy(muscles): detailed muscles -> groups old builds read, order kept, no duplicates. fromLegacy(groups): BACK -> lats + middle back, SHOULDERS -> three delts, the rest unchanged. bodyParts(muscles): body part of each muscle, order of first appearance. exerciseMuscles / exercisePrimaryMuscles: detailed fields, else derived from the legacy ones; primary kept to the listed muscles, else the first.",
+  "description": "ADR 029. toLegacy(muscles): detailed muscles -> groups old builds read, order kept, no duplicates. fromLegacy(groups): BACK -> lats + middle back, SHOULDERS -> three delts, the rest unchanged. bodyParts(muscles): body part of each muscle, order of first appearance. exerciseMuscles / exercisePrimaryMuscles: detailed fields, else derived from the legacy ones; primary kept to the listed muscles, else the first. similarExercises(ex, all, limit): exercises sharing a main muscle, not ex itself nor its family; score = 3*shared main + shared muscles - |difference in main count|, ties by name.",
   "toLegacy": [
     {
       "name": "chest heads collapse",
@@ -188,6 +188,157 @@
       "primary": [
         "LATS",
         "MIDDLE_BACK"
+      ]
+    }
+  ],
+  "similarExercises": [
+    {
+      "name": "row: family excluded, shared main muscles first, legacy row via fromLegacy",
+      "exercise": "row",
+      "limit": 6,
+      "expected": [
+        "old",
+        "pull",
+        "lat"
+      ]
+    },
+    {
+      "name": "limit",
+      "exercise": "row",
+      "limit": 1,
+      "expected": [
+        "old"
+      ]
+    },
+    {
+      "name": "isolation finds only same main muscle",
+      "exercise": "curl",
+      "limit": 6,
+      "expected": []
+    },
+    {
+      "name": "no family: other versions count",
+      "exercise": "pull",
+      "limit": 6,
+      "expected": [
+        "lat",
+        "old",
+        "row2",
+        "row"
+      ]
+    }
+  ],
+  "similarAll": [
+    {
+      "id": "row",
+      "name": "Wiosłowanie sztangą",
+      "familyId": "fam-row",
+      "muscles": [
+        "LATS",
+        "MIDDLE_BACK",
+        "LOWER_BACK",
+        "REAR_DELTS",
+        "BICEPS"
+      ],
+      "primaryMuscles": [
+        "LATS",
+        "MIDDLE_BACK"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "row2",
+      "name": "Wiosłowanie hantlem",
+      "familyId": "fam-row",
+      "muscles": [
+        "LATS",
+        "MIDDLE_BACK",
+        "REAR_DELTS",
+        "BICEPS"
+      ],
+      "primaryMuscles": [
+        "LATS",
+        "MIDDLE_BACK"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "pull",
+      "name": "Podciąganie nachwytem",
+      "familyId": null,
+      "muscles": [
+        "LATS",
+        "MIDDLE_BACK",
+        "BICEPS"
+      ],
+      "primaryMuscles": [
+        "LATS"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "lat",
+      "name": "Ściąganie drążka",
+      "familyId": null,
+      "muscles": [
+        "LATS",
+        "MIDDLE_BACK",
+        "BICEPS"
+      ],
+      "primaryMuscles": [
+        "LATS"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "face",
+      "name": "Face pulls",
+      "familyId": null,
+      "muscles": [
+        "REAR_DELTS",
+        "MIDDLE_BACK",
+        "TRAPS"
+      ],
+      "primaryMuscles": [
+        "REAR_DELTS"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "shrug",
+      "name": "Szrugsy",
+      "familyId": null,
+      "muscles": [
+        "TRAPS"
+      ],
+      "primaryMuscles": [
+        "TRAPS"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "curl",
+      "name": "Uginanie sztangi",
+      "familyId": null,
+      "muscles": [
+        "BICEPS",
+        "FOREARMS"
+      ],
+      "primaryMuscles": [
+        "BICEPS"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "old",
+      "name": "Stare plecy",
+      "familyId": null,
+      "muscleGroups": [
+        "BACK",
+        "BICEPS"
+      ],
+      "primaryMuscleGroups": [
+        "BACK"
       ]
     }
   ]

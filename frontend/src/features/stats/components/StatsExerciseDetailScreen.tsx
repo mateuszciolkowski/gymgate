@@ -160,7 +160,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             >
               <span>
                 <span style={{ color: "var(--gg-text-muted)" }}>Zakres powtórzeń: </span>
-                {repRange.repMin}–{repRange.repMax} {repRange.custom ? "(własny)" : `(${repRange.compound ? "złożone" : "izolowane"})`}
+                {repRange.repMin}–{repRange.repMax} {repRange.custom ? "(własny)" : `(${repRange.compound ? "wielostawowe" : "izolowane"})`}
               </span>
               <span className="font-bold" style={{ color: "var(--gg-a2)" }}>Zmień</span>
             </button>
