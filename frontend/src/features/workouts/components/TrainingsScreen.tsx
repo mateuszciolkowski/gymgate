@@ -94,7 +94,7 @@ const WorkoutCard = memo(function WorkoutCard({
           className="w-8 h-8 rounded-xl flex items-center justify-center transition-colors group-hover:bg-[var(--gg-surface3)]"
           style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="9 18 15 12 9 6" />
           </svg>
         </div>
@@ -256,7 +256,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
                   }}
                 >
                   <span>Wróć</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="gg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="9 18 15 12 9 6"/>
                   </svg>
                 </div>
@@ -288,7 +288,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
               style={{ color: "var(--gg-text-sub)" }}
             >
               <span>{dateSort === "desc" ? "Od najnowszych" : "Od najstarszych"}</span>
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="gg-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points={dateSort === "desc" ? "6 9 12 15 18 9" : "18 15 12 9 6 9"}/>
               </svg>
             </button>
@@ -310,7 +310,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
               title="Brak ukończonych treningów"
               description="Rozpocznij swój pierwszy trening przyciskiem „Trenuj” na dole."
               icon={
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
+                <svg className="gg-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
                   <path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12"/>
                 </svg>
               }

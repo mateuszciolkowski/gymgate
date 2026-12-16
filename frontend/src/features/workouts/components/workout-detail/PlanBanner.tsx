@@ -32,7 +32,7 @@ export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
             className="flex items-center gap-1.5 px-3.5 border-none cursor-pointer shrink-0 text-[12px] font-bold transition-colors"
             style={{ background: "var(--gg-surface2)", borderLeft: "1px solid var(--gg-border)", color: "var(--gg-text-muted)" }}
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="gg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polygon points="5 4 15 12 5 20 5 4" />
               <line x1="19" y1="5" x2="19" y2="19" />
             </svg>
@@ -47,7 +47,7 @@ export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
           className="mb-3 flex items-center justify-center gap-2 rounded-xl py-3 px-4"
           style={{ background: "var(--gg-active-bg)", border: "1px solid var(--gg-active-border)", color: "var(--gg-active-border)" }}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12l5 5 9-9"/>
           </svg>
           <span className="text-[12px] font-bold">Wszystkie ćwiczenia z planu zostały dodane</span>

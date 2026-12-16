@@ -71,7 +71,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
           style={{ color: "var(--gg-text-sub)" }}
         >
           Więcej opcji
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: showOptions ? "rotate(180deg)" : undefined, transition: "transform 0.15s ease" }}>
+          <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: showOptions ? "rotate(180deg)" : undefined, transition: "transform 0.15s ease" }}>
             <polyline points="6 9 12 15 18 9"/>
           </svg>
         </button>
@@ -117,7 +117,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
               }}
             >
               <span>{formattedDate}</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
+              <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
                 <rect x="3" y="4" width="18" height="18" rx="2"/>
                 <line x1="16" y1="2" x2="16" y2="6"/>
                 <line x1="8" y1="2" x2="8" y2="6"/>
@@ -180,7 +180,7 @@ function StartRow({ label, subLabel, detail, favorite, disabled, onClick }: Star
         {subLabel && <span className="block text-[12px]" style={{ color: "var(--gg-text-muted)" }}>{subLabel}</span>}
       </span>
       {detail && <span className="text-[12px] shrink-0 num-tabular" style={{ color: "var(--gg-text-muted)" }}>{detail}</span>}
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0" style={{ color: "var(--gg-a2)" }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="gg-icon shrink-0" style={{ color: "var(--gg-a2)" }}>
         <polyline points="9 6 15 12 9 18"/>
       </svg>
     </button>

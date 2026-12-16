@@ -48,7 +48,7 @@ export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWork
             className="flex items-center justify-center rounded-full flex-shrink-0"
             style={{ width: 36, height: 36, background: "var(--gg-active-bg)", border: "1.5px solid var(--gg-active-border)" }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gg-active-border)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gg-active-border)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10"/>
               <polyline points="12 6 12 12 16 14"/>
             </svg>

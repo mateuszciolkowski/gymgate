@@ -11,6 +11,8 @@ export interface BoxShadow {
   blurRadius: number;
   spreadRadius: number;
   color: string;
+  /** Inner shadow (only present when true). */
+  inset?: boolean;
 }
 
 export interface ThemeColors {
@@ -67,4 +69,22 @@ export interface Theme {
   band: readonly [string, string, string] | null;
   /** Colour of the 1px background dot every 7px, or null. */
   textureDot: string | null;
+  /** Icon style: a stroke width for every outline icon, or null to keep each icon's own width (classic). */
+  icon: { stroke: number | null; cap: "round" | "square" | "butt"; join: "round" | "miter" };
+  button: {
+    /** One radius for every size, or null for the per-size theme radius (classic). */
+    radius: number | null;
+    transform: "none" | "uppercase";
+    /** Letter spacing in em: multiply by the font size. */
+    tracking: number;
+    /** `display` uses the theme's display font at its own weight. */
+    font: "body" | "display";
+    shadow: readonly BoxShadow[];
+    /** Border in the text colour when > 0. */
+    borderWidth: number;
+  };
+  /** Bottom bar: floating pill or flat bar glued to the bottom, and how the active tab is marked. */
+  nav: { style: "float" | "bar"; indicator: "color" | "fill" | "dot" | "underline" | "plates" };
+  /** Segmented tabs: today's pill control, an accent underline, or outlined boxes. */
+  tabs: "pill" | "underline" | "boxed";
 }

@@ -87,7 +87,7 @@ export function WorkoutItemHeader({
                 className="hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
                 style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)", minHeight: 32 }}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <circle cx="5" cy="12" r="2"/>
                   <circle cx="12" cy="12" r="2"/>
                   <circle cx="19" cy="12" r="2"/>
@@ -98,7 +98,7 @@ export function WorkoutItemHeader({
               className="w-8 h-8 rounded-lg flex items-center justify-center"
               style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
             >
-              <svg
+              <svg className="gg-icon"
                 width="14" height="14" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
                 style={{

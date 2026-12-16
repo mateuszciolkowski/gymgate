@@ -34,7 +34,7 @@ export function SettingsRow({ icon, label, desc, onClick }: SettingsRowProps) {
           {desc}
         </div>
       </div>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M9 18l6-6-6-6"/>
       </svg>
     </button>

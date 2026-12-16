@@ -40,6 +40,18 @@
   --gg-tile3-own: var(--gg-a2);
   --gg-band: none;
   --gg-texture-dot: none;
+  --gg-icon-stroke: auto;
+  --gg-icon-cap: round;
+  --gg-icon-join: round;
+  --gg-btn-radius: var(--gg-radius-md);
+  --gg-btn-transform: none;
+  --gg-btn-tracking: 0;
+  --gg-btn-font: body;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: float;
+  --gg-nav-indicator: color;
+  --gg-tabs-style: pill;
 
 }
 
@@ -304,6 +316,18 @@
   --gg-tile3-label: #A8ADB4;
   --gg-band: none;
   --gg-texture-dot: none;
+  --gg-icon-stroke: 2.4;
+  --gg-icon-cap: square;
+  --gg-icon-join: miter;
+  --gg-btn-radius: 10px;
+  --gg-btn-transform: uppercase;
+  --gg-btn-tracking: 0.04em;
+  --gg-btn-font: display;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: float;
+  --gg-nav-indicator: fill;
+  --gg-tabs-style: underline;
 }
 
 /* Grafit (jasny) */
@@ -354,6 +378,18 @@
   --gg-tile3-label: #4D545C;
   --gg-band: none;
   --gg-texture-dot: none;
+  --gg-icon-stroke: 2.4;
+  --gg-icon-cap: square;
+  --gg-icon-join: miter;
+  --gg-btn-radius: 10px;
+  --gg-btn-transform: uppercase;
+  --gg-btn-tracking: 0.04em;
+  --gg-btn-font: display;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: float;
+  --gg-nav-indicator: fill;
+  --gg-tabs-style: underline;
 }
 
 /* Bursztyn (ciemny) */
@@ -404,6 +440,18 @@
   --gg-tile3-label: #A3A3A3;
   --gg-band: none;
   --gg-texture-dot: none;
+  --gg-icon-stroke: 1.75;
+  --gg-icon-cap: square;
+  --gg-icon-join: miter;
+  --gg-btn-radius: 6px;
+  --gg-btn-transform: uppercase;
+  --gg-btn-tracking: 0.08em;
+  --gg-btn-font: display;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: bar;
+  --gg-nav-indicator: underline;
+  --gg-tabs-style: boxed;
 }
 
 /* Bursztyn (jasny) */
@@ -454,6 +502,18 @@
   --gg-tile3-label: #5C5548;
   --gg-band: none;
   --gg-texture-dot: none;
+  --gg-icon-stroke: 1.75;
+  --gg-icon-cap: square;
+  --gg-icon-join: miter;
+  --gg-btn-radius: 6px;
+  --gg-btn-transform: uppercase;
+  --gg-btn-tracking: 0.08em;
+  --gg-btn-font: display;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: bar;
+  --gg-nav-indicator: underline;
+  --gg-tabs-style: boxed;
 }
 
 /* Łupek (ciemny) */
@@ -504,6 +564,18 @@
   --gg-tile3-label: #B9C2B9;
   --gg-band: none;
   --gg-texture-dot: none;
+  --gg-icon-stroke: 2;
+  --gg-icon-cap: round;
+  --gg-icon-join: round;
+  --gg-btn-radius: 14px;
+  --gg-btn-transform: none;
+  --gg-btn-tracking: 0;
+  --gg-btn-font: body;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: float;
+  --gg-nav-indicator: dot;
+  --gg-tabs-style: underline;
 }
 
 /* Łupek (jasny) */
@@ -554,6 +626,18 @@
   --gg-tile3-label: #4F5D57;
   --gg-band: none;
   --gg-texture-dot: none;
+  --gg-icon-stroke: 2;
+  --gg-icon-cap: round;
+  --gg-icon-join: round;
+  --gg-btn-radius: 14px;
+  --gg-btn-transform: none;
+  --gg-btn-tracking: 0;
+  --gg-btn-font: body;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: float;
+  --gg-nav-indicator: dot;
+  --gg-tabs-style: underline;
 }
 
 /* Zeszyt (ciemny) */
@@ -604,6 +688,18 @@
   --gg-tile3-label: #AEB3C2;
   --gg-band: none;
   --gg-texture-dot: none;
+  --gg-icon-stroke: 1.5;
+  --gg-icon-cap: round;
+  --gg-icon-join: round;
+  --gg-btn-radius: 6px;
+  --gg-btn-transform: none;
+  --gg-btn-tracking: 0;
+  --gg-btn-font: body;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: bar;
+  --gg-nav-indicator: underline;
+  --gg-tabs-style: underline;
 }
 
 /* Zeszyt (jasny) */
@@ -654,6 +750,18 @@
   --gg-tile3-label: #545C70;
   --gg-band: none;
   --gg-texture-dot: none;
+  --gg-icon-stroke: 1.5;
+  --gg-icon-cap: round;
+  --gg-icon-join: round;
+  --gg-btn-radius: 6px;
+  --gg-btn-transform: none;
+  --gg-btn-tracking: 0;
+  --gg-btn-font: body;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: bar;
+  --gg-nav-indicator: underline;
+  --gg-tabs-style: underline;
 }
 
 /* Beton (ciemny) */
@@ -705,6 +813,18 @@
   --gg-band: none;
   --gg-texture-dot: none;
   --gg-tile2-own: #1B1B1B;
+  --gg-icon-stroke: 2.75;
+  --gg-icon-cap: square;
+  --gg-icon-join: miter;
+  --gg-btn-radius: 2px;
+  --gg-btn-transform: uppercase;
+  --gg-btn-tracking: 0.05em;
+  --gg-btn-font: display;
+  --gg-btn-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: bar;
+  --gg-nav-indicator: fill;
+  --gg-tabs-style: boxed;
 }
 
 /* Beton (jasny) */
@@ -756,6 +876,18 @@
   --gg-band: none;
   --gg-texture-dot: none;
   --gg-tile2-own: #1B1B1B;
+  --gg-icon-stroke: 2.75;
+  --gg-icon-cap: square;
+  --gg-icon-join: miter;
+  --gg-btn-radius: 2px;
+  --gg-btn-transform: uppercase;
+  --gg-btn-tracking: 0.05em;
+  --gg-btn-font: display;
+  --gg-btn-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: bar;
+  --gg-nav-indicator: fill;
+  --gg-tabs-style: boxed;
 }
 
 /* Kontrast (ciemny) */
@@ -807,6 +939,18 @@
   --gg-band: none;
   --gg-texture-dot: none;
   --gg-tile2-own: #000000;
+  --gg-icon-stroke: 2.5;
+  --gg-icon-cap: square;
+  --gg-icon-join: miter;
+  --gg-btn-radius: 10px;
+  --gg-btn-transform: none;
+  --gg-btn-tracking: 0;
+  --gg-btn-font: display;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: float;
+  --gg-nav-indicator: fill;
+  --gg-tabs-style: boxed;
 }
 
 /* Kontrast (jasny) */
@@ -858,6 +1002,18 @@
   --gg-band: none;
   --gg-texture-dot: none;
   --gg-tile2-own: #000000;
+  --gg-icon-stroke: 2.5;
+  --gg-icon-cap: square;
+  --gg-icon-join: miter;
+  --gg-btn-radius: 10px;
+  --gg-btn-transform: none;
+  --gg-btn-tracking: 0;
+  --gg-btn-font: display;
+  --gg-btn-shadow: 2px 2px 0 rgba(0, 0, 0, 1);
+  --gg-btn-border-width: 1.5px;
+  --gg-nav-style: float;
+  --gg-nav-indicator: fill;
+  --gg-tabs-style: boxed;
 }
 
 /* Granat (ciemny) */
@@ -908,6 +1064,18 @@
   --gg-tile3-label: #CBC8EC;
   --gg-band: #FF6FB5 #4FE3C1 #FFD34E;
   --gg-texture-dot: none;
+  --gg-icon-stroke: 2.25;
+  --gg-icon-cap: round;
+  --gg-icon-join: round;
+  --gg-btn-radius: 999px;
+  --gg-btn-transform: none;
+  --gg-btn-tracking: 0;
+  --gg-btn-font: body;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: float;
+  --gg-nav-indicator: dot;
+  --gg-tabs-style: pill;
 }
 
 /* Granat (jasny) */
@@ -958,6 +1126,18 @@
   --gg-tile3-label: #4E5378;
   --gg-band: #FF6FB5 #4FE3C1 #FFD34E;
   --gg-texture-dot: none;
+  --gg-icon-stroke: 2.25;
+  --gg-icon-cap: round;
+  --gg-icon-join: round;
+  --gg-btn-radius: 999px;
+  --gg-btn-transform: none;
+  --gg-btn-tracking: 0;
+  --gg-btn-font: body;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: float;
+  --gg-nav-indicator: dot;
+  --gg-tabs-style: pill;
 }
 
 /* Szwajcar (ciemny) */
@@ -1008,6 +1188,18 @@
   --gg-tile3-label: #B0B0B0;
   --gg-band: none;
   --gg-texture-dot: none;
+  --gg-icon-stroke: 2;
+  --gg-icon-cap: square;
+  --gg-icon-join: miter;
+  --gg-btn-radius: 0px;
+  --gg-btn-transform: none;
+  --gg-btn-tracking: 0;
+  --gg-btn-font: display;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: bar;
+  --gg-nav-indicator: underline;
+  --gg-tabs-style: underline;
 }
 
 /* Szwajcar (jasny) */
@@ -1058,6 +1250,18 @@
   --gg-tile3-label: #555555;
   --gg-band: none;
   --gg-texture-dot: none;
+  --gg-icon-stroke: 2;
+  --gg-icon-cap: square;
+  --gg-icon-join: miter;
+  --gg-btn-radius: 0px;
+  --gg-btn-transform: none;
+  --gg-btn-tracking: 0;
+  --gg-btn-font: display;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: bar;
+  --gg-nav-indicator: underline;
+  --gg-tabs-style: underline;
 }
 
 /* Talerze (ciemny) */
@@ -1111,6 +1315,18 @@
   --gg-tile3-own: #3D2F00;
   --gg-band: none;
   --gg-texture-dot: rgba(255,255,255,0.05);
+  --gg-icon-stroke: 2.75;
+  --gg-icon-cap: round;
+  --gg-icon-join: round;
+  --gg-btn-radius: 999px;
+  --gg-btn-transform: uppercase;
+  --gg-btn-tracking: 0.04em;
+  --gg-btn-font: display;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: float;
+  --gg-nav-indicator: plates;
+  --gg-tabs-style: pill;
 }
 
 /* Talerze (jasny) */
@@ -1164,6 +1380,18 @@
   --gg-tile3-own: #3D2F00;
   --gg-band: none;
   --gg-texture-dot: rgba(0,0,0,0.06);
+  --gg-icon-stroke: 2.75;
+  --gg-icon-cap: round;
+  --gg-icon-join: round;
+  --gg-btn-radius: 999px;
+  --gg-btn-transform: uppercase;
+  --gg-btn-tracking: 0.04em;
+  --gg-btn-font: display;
+  --gg-btn-shadow: none;
+  --gg-btn-border-width: 0px;
+  --gg-nav-style: float;
+  --gg-nav-indicator: plates;
+  --gg-tabs-style: pill;
 }
 
 /* ─── SCROLLBAR HIDE ─────────────────────────────────────── */
@@ -1231,6 +1459,120 @@ body,
 .gg-texture {
   background-image: radial-gradient(var(--gg-texture-dot) 1px, transparent 1.4px);
   background-size: 7px 7px;
+}
+
+/* ─── THEME CONTROLS (ADR 032): icons, buttons, tab bar, tabs ─────────────
+   CSS cannot branch on a custom property's value, so the keyword tokens are mirrored as data-* on <html>
+   (applyKeywordAttrs in useTheme.ts). The defaults in :root keep the classic themes and "Własny" as they were. */
+
+/* App icons (.gg-icon; never charts, the body map or photos) take the theme's stroke; "auto" keeps each icon's own. */
+html[data-icon-stroke]:not([data-icon-stroke="auto"]) :is(svg.gg-icon, .gg-icon svg),
+html[data-icon-stroke]:not([data-icon-stroke="auto"]) :is(svg.gg-icon, .gg-icon svg) * {
+  stroke-width: var(--gg-icon-stroke);
+  stroke-linecap: var(--gg-icon-cap);
+  stroke-linejoin: var(--gg-icon-join);
+}
+
+/* Buttons: large and round ones keep their radius in the classic themes; a crazy theme gives every button its own. */
+.gg-btn { border-radius: var(--gg-btn-radius); }
+.gg-btn-lg { border-radius: var(--gg-radius-lg); }
+.gg-btn-round { border-radius: 9999px; }
+.gg-crazy .gg-btn {
+  border-radius: var(--gg-btn-radius);
+  text-transform: var(--gg-btn-transform);
+  letter-spacing: var(--gg-btn-tracking);
+}
+.gg-crazy .gg-action-bar { border-radius: calc(var(--gg-btn-radius) + 6px); }
+html[data-btn-font="display"] .gg-btn {
+  font-family: var(--gg-font-display), sans-serif;
+  font-weight: var(--gg-font-display-weight);
+  font-synthesis-weight: none;
+}
+
+/* Tab bar: "float" is a pill over the content, "bar" a flat full-width bar glued to the bottom. */
+.gg-nav { padding: 0.5rem 1rem max(1rem, env(safe-area-inset-bottom, 1rem)); }
+.gg-nav-shell {
+  background: var(--gg-nav-bg);
+  border: 1px solid var(--gg-border-med);
+  box-shadow: var(--gg-shadow-elevated);
+  backdrop-filter: blur(20px);
+  border-radius: 9999px;
+}
+html[data-nav="bar"] .gg-nav { padding: 0; }
+html[data-nav="bar"] .gg-nav-shell {
+  max-width: none;
+  border-radius: 0;
+  border-width: 1px 0 0;
+  box-shadow: none;
+  padding-bottom: max(5px, env(safe-area-inset-bottom, 0px));
+}
+.gg-nav-tab { color: var(--gg-text-muted); }
+.gg-nav-tab[aria-current="page"] { color: var(--gg-a2); }
+/* Active marker (--gg-nav-indicator); "color" is the colour above alone. */
+html[data-nav-ind="fill"] .gg-nav-tab { padding-inline: 6px; border-radius: var(--gg-radius-md); }
+html[data-nav-ind="fill"] .gg-nav-tab[aria-current="page"] { background: var(--gg-a1); color: var(--gg-on-accent); }
+html[data-nav-ind="dot"] .gg-nav-tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gg-a1);
+}
+/* On the top edge of the item: over the pill's border, or on the bar's top rule. */
+html[data-nav-ind="underline"] .gg-nav-tab[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gg-a1);
+}
+/* Talerze: the active icon sits on a 36px plate in the colour of its slot (the centre action is slot 3). */
+.gg-nav-tab[data-pos="1"] { --gg-plate: #D7263D; --gg-plate-ink: #FFFFFF; }
+.gg-nav-tab[data-pos="2"] { --gg-plate: #1F5FBF; --gg-plate-ink: #FFFFFF; }
+.gg-nav-tab[data-pos="4"] { --gg-plate: #2BA84A; --gg-plate-ink: #FFFFFF; }
+.gg-nav-tab[data-pos="5"] { --gg-plate: #F5F5F0; --gg-plate-ink: #111111; }
+html[data-nav-ind="plates"] .gg-nav-icon { margin-bottom: 6px; isolation: isolate; }
+html[data-nav-ind="plates"] .gg-nav-tab[aria-current="page"] .gg-nav-icon { color: var(--gg-plate-ink); }
+html[data-nav-ind="plates"] .gg-nav-tab[aria-current="page"] .gg-nav-icon::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--gg-plate);
+}
+
+/* Segmented tabs (--gg-tabs-style). "pill" is the classic segmented control; .gg-tabs-soft its raised-surface variant. */
+.gg-tabs { background: var(--gg-surface2); border-radius: 0.5rem; padding: 2px; }
+.gg-tabs-soft { border: 1px solid var(--gg-border); border-radius: 0.75rem; }
+.gg-tab { background: transparent; color: var(--gg-text-muted); border: none; border-radius: 0.5rem; }
+.gg-tab:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--gg-a1); color: var(--gg-on-accent); }
+.gg-tabs-soft .gg-tab:is([aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--gg-surface);
+  color: var(--gg-text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+html:is([data-tabs="underline"], [data-tabs="boxed"]) .gg-tabs { background: transparent; border: none; border-radius: 0; padding: 0; }
+/* A sticky tab row still hides the content scrolling under it. */
+html:is([data-tabs="underline"], [data-tabs="boxed"]) .gg-tabs.sticky { background: var(--gg-bg); }
+html[data-tabs="underline"] .gg-tab { border-radius: 0; color: var(--gg-text-sub); box-shadow: inset 0 -2px 0 transparent; }
+html[data-tabs="underline"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]) {
+  background: transparent;
+  color: var(--gg-a2);
+  box-shadow: inset 0 -2px 0 var(--gg-a1);
+}
+html[data-tabs="boxed"] .gg-tabs { gap: 6px; }
+html[data-tabs="boxed"] .gg-tab { border: 1px solid var(--gg-border-med); border-radius: var(--gg-radius-sm); color: var(--gg-text-sub); }
+html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--gg-a1);
+  border-color: var(--gg-a1);
+  color: var(--gg-on-accent);
+  box-shadow: none;
 }
 
 /* Tabular numbers utility for weights, reps, timers */

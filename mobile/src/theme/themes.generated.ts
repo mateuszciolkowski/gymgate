@@ -77,7 +77,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": null,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": null,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "color"
+    },
+    "tabs": "pill"
   },
   "steel": {
     "name": "steel",
@@ -152,7 +170,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": null,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": null,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "color"
+    },
+    "tabs": "pill"
   },
   "ember": {
     "name": "ember",
@@ -227,7 +263,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": null,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": null,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "color"
+    },
+    "tabs": "pill"
   },
   "violet": {
     "name": "violet",
@@ -302,7 +356,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": null,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": null,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "color"
+    },
+    "tabs": "pill"
   },
   "light": {
     "name": "light",
@@ -392,7 +464,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": null,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": null,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "color"
+    },
+    "tabs": "pill"
   },
   "sky": {
     "name": "sky",
@@ -482,7 +572,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": null,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": null,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "color"
+    },
+    "tabs": "pill"
   },
   "blossom": {
     "name": "blossom",
@@ -572,7 +680,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": null,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": null,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "color"
+    },
+    "tabs": "pill"
   },
   "grafit-dark": {
     "name": "grafit-dark",
@@ -647,7 +773,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 2.4,
+      "cap": "square",
+      "join": "miter"
+    },
+    "button": {
+      "radius": 10,
+      "transform": "uppercase",
+      "tracking": 0.04,
+      "font": "display",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "fill"
+    },
+    "tabs": "underline"
   },
   "grafit-light": {
     "name": "grafit-light",
@@ -722,7 +866,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 2.4,
+      "cap": "square",
+      "join": "miter"
+    },
+    "button": {
+      "radius": 10,
+      "transform": "uppercase",
+      "tracking": 0.04,
+      "font": "display",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "fill"
+    },
+    "tabs": "underline"
   },
   "bursztyn-dark": {
     "name": "bursztyn-dark",
@@ -797,7 +959,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 1.75,
+      "cap": "square",
+      "join": "miter"
+    },
+    "button": {
+      "radius": 6,
+      "transform": "uppercase",
+      "tracking": 0.08,
+      "font": "display",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "bar",
+      "indicator": "underline"
+    },
+    "tabs": "boxed"
   },
   "bursztyn-light": {
     "name": "bursztyn-light",
@@ -872,7 +1052,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 1.75,
+      "cap": "square",
+      "join": "miter"
+    },
+    "button": {
+      "radius": 6,
+      "transform": "uppercase",
+      "tracking": 0.08,
+      "font": "display",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "bar",
+      "indicator": "underline"
+    },
+    "tabs": "boxed"
   },
   "lupek-dark": {
     "name": "lupek-dark",
@@ -947,7 +1145,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 2,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": 14,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "dot"
+    },
+    "tabs": "underline"
   },
   "lupek-light": {
     "name": "lupek-light",
@@ -1022,7 +1238,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 2,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": 14,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "dot"
+    },
+    "tabs": "underline"
   },
   "zeszyt-dark": {
     "name": "zeszyt-dark",
@@ -1097,7 +1331,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 1.5,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": 6,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "bar",
+      "indicator": "underline"
+    },
+    "tabs": "underline"
   },
   "zeszyt-light": {
     "name": "zeszyt-light",
@@ -1172,7 +1424,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 1.5,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": 6,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "bar",
+      "indicator": "underline"
+    },
+    "tabs": "underline"
   },
   "beton-dark": {
     "name": "beton-dark",
@@ -1247,7 +1517,34 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 2.75,
+      "cap": "square",
+      "join": "miter"
+    },
+    "button": {
+      "radius": 2,
+      "transform": "uppercase",
+      "tracking": 0.05,
+      "font": "display",
+      "shadow": [
+        {
+          "offsetX": 0,
+          "offsetY": -3,
+          "blurRadius": 0,
+          "spreadRadius": 0,
+          "color": "rgba(0, 0, 0, 0.35)",
+          "inset": true
+        }
+      ],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "bar",
+      "indicator": "fill"
+    },
+    "tabs": "boxed"
   },
   "beton-light": {
     "name": "beton-light",
@@ -1322,7 +1619,34 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 2.75,
+      "cap": "square",
+      "join": "miter"
+    },
+    "button": {
+      "radius": 2,
+      "transform": "uppercase",
+      "tracking": 0.05,
+      "font": "display",
+      "shadow": [
+        {
+          "offsetX": 0,
+          "offsetY": -3,
+          "blurRadius": 0,
+          "spreadRadius": 0,
+          "color": "rgba(0, 0, 0, 0.35)",
+          "inset": true
+        }
+      ],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "bar",
+      "indicator": "fill"
+    },
+    "tabs": "boxed"
   },
   "kontrast-dark": {
     "name": "kontrast-dark",
@@ -1397,7 +1721,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 2.5,
+      "cap": "square",
+      "join": "miter"
+    },
+    "button": {
+      "radius": 10,
+      "transform": "none",
+      "tracking": 0,
+      "font": "display",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "fill"
+    },
+    "tabs": "boxed"
   },
   "kontrast-light": {
     "name": "kontrast-light",
@@ -1488,7 +1830,33 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 2.5,
+      "cap": "square",
+      "join": "miter"
+    },
+    "button": {
+      "radius": 10,
+      "transform": "none",
+      "tracking": 0,
+      "font": "display",
+      "shadow": [
+        {
+          "offsetX": 2,
+          "offsetY": 2,
+          "blurRadius": 0,
+          "spreadRadius": 0,
+          "color": "rgba(0, 0, 0, 1)"
+        }
+      ],
+      "borderWidth": 1.5
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "fill"
+    },
+    "tabs": "boxed"
   },
   "granat-dark": {
     "name": "granat-dark",
@@ -1567,7 +1935,25 @@ export const themes = {
       "#4FE3C1",
       "#FFD34E"
     ],
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 2.25,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": 999,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "dot"
+    },
+    "tabs": "pill"
   },
   "granat-light": {
     "name": "granat-light",
@@ -1646,7 +2032,25 @@ export const themes = {
       "#4FE3C1",
       "#FFD34E"
     ],
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 2.25,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": 999,
+      "transform": "none",
+      "tracking": 0,
+      "font": "body",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "dot"
+    },
+    "tabs": "pill"
   },
   "szwajcar-dark": {
     "name": "szwajcar-dark",
@@ -1721,7 +2125,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 2,
+      "cap": "square",
+      "join": "miter"
+    },
+    "button": {
+      "radius": 0,
+      "transform": "none",
+      "tracking": 0,
+      "font": "display",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "bar",
+      "indicator": "underline"
+    },
+    "tabs": "underline"
   },
   "szwajcar-light": {
     "name": "szwajcar-light",
@@ -1796,7 +2218,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": null
+    "textureDot": null,
+    "icon": {
+      "stroke": 2,
+      "cap": "square",
+      "join": "miter"
+    },
+    "button": {
+      "radius": 0,
+      "transform": "none",
+      "tracking": 0,
+      "font": "display",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "bar",
+      "indicator": "underline"
+    },
+    "tabs": "underline"
   },
   "talerze-dark": {
     "name": "talerze-dark",
@@ -1871,7 +2311,25 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": "rgba(255,255,255,0.05)"
+    "textureDot": "rgba(255,255,255,0.05)",
+    "icon": {
+      "stroke": 2.75,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": 999,
+      "transform": "uppercase",
+      "tracking": 0.04,
+      "font": "display",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "plates"
+    },
+    "tabs": "pill"
   },
   "talerze-light": {
     "name": "talerze-light",
@@ -1946,6 +2404,24 @@ export const themes = {
       }
     ],
     "band": null,
-    "textureDot": "rgba(0,0,0,0.06)"
+    "textureDot": "rgba(0,0,0,0.06)",
+    "icon": {
+      "stroke": 2.75,
+      "cap": "round",
+      "join": "round"
+    },
+    "button": {
+      "radius": 999,
+      "transform": "uppercase",
+      "tracking": 0.04,
+      "font": "display",
+      "shadow": [],
+      "borderWidth": 0
+    },
+    "nav": {
+      "style": "float",
+      "indicator": "plates"
+    },
+    "tabs": "pill"
   }
 } as const satisfies Record<(typeof THEME_NAMES)[number], Theme>;

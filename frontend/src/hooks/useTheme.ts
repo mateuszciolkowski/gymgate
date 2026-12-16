@@ -70,6 +70,22 @@ export function applyBand(el: HTMLElement) {
   for (let i = 0; i < 3; i++) el.style.setProperty(`--gg-band-${i + 1}`, on ? band[i] : "transparent");
 }
 
+/** Keyword tokens (ADR 032) mirrored as `data-*` on the element, because CSS cannot branch on a custom property's value. */
+const KEYWORD_ATTRS = {
+  "--gg-icon-stroke": "iconStroke",
+  "--gg-nav-style": "nav",
+  "--gg-nav-indicator": "navInd",
+  "--gg-tabs-style": "tabs",
+  "--gg-btn-font": "btnFont",
+} as const;
+
+export function applyKeywordAttrs(el: HTMLElement) {
+  const style = getComputedStyle(el);
+  for (const [token, key] of Object.entries(KEYWORD_ATTRS)) {
+    el.dataset[key] = style.getPropertyValue(token).trim();
+  }
+}
+
 function applyThemeClass(theme: Theme) {
   const html = document.documentElement;
   html.classList.remove(...VALID_THEMES, "gg-crazy");
@@ -81,6 +97,7 @@ function applyThemeClass(theme: Theme) {
     else html.style.removeProperty(name);
   }
   applyBand(html);
+  applyKeywordAttrs(html);
   // The phone's status bar takes the background of the theme.
   document
     .querySelector('meta[name="theme-color"]')

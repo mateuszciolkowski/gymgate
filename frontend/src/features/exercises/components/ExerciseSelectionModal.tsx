@@ -89,7 +89,7 @@ export function ExerciseSelectionModal({
               {title}
             </h2>
             <IconButton label="Zamknij" size={32} onClick={handleClose}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M18 6L6 18M6 6l12 12"/>
               </svg>
             </IconButton>
@@ -99,7 +99,7 @@ export function ExerciseSelectionModal({
               fullWidth
               onClick={handleCreate}
               icon={
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--gg-on-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="gg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--gg-on-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="12" y1="4" x2="12" y2="20"/>
                   <line x1="4" y1="12" x2="20" y2="12"/>
                 </svg>

@@ -29,6 +29,10 @@ The owner wanted themes with character, not only other colours (2026-12-16). Aft
 - Each client bundle grows by four font files.
 - **Guardrail:** `npm run gen:themes -- --check` (generated app themes match `index.css`), the theme tests in both clients and the classic-theme defaults in `:root`.
 
+## Addendum 2026-12-16: controls
+
+Each crazy theme also styles the controls with tokens: `--gg-icon-stroke/cap/join` (icon line, same shapes), `--gg-btn-radius/transform/tracking/font/shadow/border-width`, `--gg-nav-style` (float, bar) with `--gg-nav-indicator` (color, fill, dot, underline, plates) and `--gg-tabs-style` (pill, underline, boxed). The `:root` defaults keep the classic themes and "Własny" as they were. The PWA mirrors the keyword tokens as `data-*` attributes on `<html>`; the app reads them from the generated themes. Tests: `useTheme.controls.test.tsx` (PWA), `BottomBar.test.tsx`, `components.test.tsx`, `icons.test.tsx` (app).
+
 <!-- PL -->
 
 # ADR-032 – „Crazy themes”: motywy, które ustawiają też krój, kształt i kafelki, każdy ciemny i jasny
@@ -54,3 +58,7 @@ Właściciel chciał motywów z charakterem, nie tylko innych kolorów (2026-12-
 - Komponenty rysujące karty, kafelki, chipy, przyciski i liczby czytają tokeny kształtu zamiast stałych promieni, krojów i ramek.
 - Paczka każdego klienta rośnie o cztery pliki krojów.
 - **Zabezpieczenie:** `npm run gen:themes -- --check` (wygenerowane motywy aplikacji zgodne z `index.css`), testy motywów w obu klientach i domyślne wartości klasycznych motywów w `:root`.
+
+## Uzupełnienie 2026-12-16: kontrolki
+
+Każdy crazy motyw stylizuje też kontrolki tokenami: `--gg-icon-stroke/cap/join` (linia ikon, te same kształty), `--gg-btn-radius/transform/tracking/font/shadow/border-width`, `--gg-nav-style` (float, bar) z `--gg-nav-indicator` (color, fill, dot, underline, plates) i `--gg-tabs-style` (pill, underline, boxed). Wartości domyślne w `:root` zostawiają klasyczne motywy i „Własny” bez zmian. PWA odbija tokeny-słowa jako atrybuty `data-*` na `<html>`; aplikacja czyta je z wygenerowanych motywów. Testy: `useTheme.controls.test.tsx` (PWA), `BottomBar.test.tsx`, `components.test.tsx`, `icons.test.tsx` (aplikacja).

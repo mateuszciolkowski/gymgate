@@ -1,4 +1,5 @@
 import Svg, { Circle, G, Line, Path, Polyline, Rect } from "react-native-svg";
+import { useOptionalTheme } from "@/theme";
 
 // Paths copied verbatim from the PWA (frontend/src/components/{icons,navigation,ui}), 24x24 grid.
 // `size` and `stroke` are the PWA defaults for each icon.
@@ -334,15 +335,22 @@ interface IconProps {
 
 export function Icon({ name, size, strokeWidth, color }: IconProps) {
   const def: IconDef = defs[name];
+  // A crazy theme restyles every outline icon (stroke, caps, joins); the shape stays (spec: icons keep their shapes).
+  const style = useOptionalTheme()?.icon;
+  const themed = style?.stroke != null && !def.fill ? style : null;
   const px = size ?? def.size;
-  const sw = strokeWidth ?? def.stroke;
+  const sw = themed?.stroke ?? strokeWidth ?? def.stroke;
+  const cap = themed?.cap ?? (def.round ? "round" : undefined);
+  const join = themed?.join ?? (def.round ? "round" : undefined);
+  const pathCap = themed ? undefined : def.round ? undefined : "round";
+  const pathJoin = themed ? undefined : def.round ? undefined : "round";
   return (
     <Svg width={px} height={px} viewBox="0 0 24 24" fill={def.fill ? color : "none"} color={color}>
       <G
         stroke={def.fill ? undefined : color}
         strokeWidth={def.fill ? undefined : sw}
-        strokeLinecap={def.round ? "round" : undefined}
-        strokeLinejoin={def.round ? "round" : undefined}
+        strokeLinecap={cap}
+        strokeLinejoin={join}
       >
         {def.nodes.map((node, i) => {
           switch (node[0]) {
@@ -351,8 +359,8 @@ export function Icon({ name, size, strokeWidth, color }: IconProps) {
                 <Path
                   key={i}
                   {...node[1]}
-                  strokeLinecap={def.round ? undefined : "round"}
-                  strokeLinejoin={def.round ? undefined : "round"}
+                  strokeLinecap={pathCap}
+                  strokeLinejoin={pathJoin}
                 />
               );
             case "line":

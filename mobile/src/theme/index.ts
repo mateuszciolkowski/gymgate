@@ -1,6 +1,7 @@
 export {
   ThemeProvider,
   useTheme,
+  useOptionalTheme,
   DEFAULT_THEME,
   THEME_STORAGE_KEY,
   isThemeName,

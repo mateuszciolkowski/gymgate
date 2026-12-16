@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import { fonts, useTheme } from "@/theme";
+import { displayFontFamily, fonts, toBoxShadow, useTheme } from "@/theme";
 import { Spinner } from "./Spinner";
 
 export interface ButtonProps {
@@ -62,6 +62,23 @@ export function Button({
     ghost: { backgroundColor: "transparent" },
   }[variant];
 
+  // Button style tokens (crazy themes); the classic defaults change nothing.
+  const b = theme.button;
+  const tokenStyle: ViewStyle | null =
+    variant === "ghost"
+      ? null
+      : {
+          ...(b.shadow.length > 0 && { boxShadow: toBoxShadow(b.shadow) }),
+          ...(b.borderWidth > 0 && { borderWidth: b.borderWidth, borderColor: c.text }),
+        };
+  const labelStyle = [
+    styles.label,
+    { color, fontSize: s.fontSize, lineHeight: s.fontSize * 1.5 },
+    b.font === "display" && { fontFamily: displayFontFamily(theme.display, 700) },
+    b.transform !== "none" && { textTransform: b.transform },
+    b.tracking !== 0 && { letterSpacing: b.tracking * s.fontSize },
+  ];
+
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -75,7 +92,7 @@ export function Button({
         styles.base,
         {
           minHeight: s.minHeight,
-          borderRadius: theme.radii[s.radius],
+          borderRadius: b.radius ?? theme.radii[s.radius],
           paddingVertical: s.paddingVertical,
           paddingHorizontal: s.paddingHorizontal,
           alignSelf: fullWidth ? "stretch" : "auto",
@@ -83,18 +100,19 @@ export function Button({
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
         variantStyle,
+        tokenStyle,
         style,
       ]}
     >
       {loading ? (
         <>
           <Spinner color={color} />
-          <Text numberOfLines={1} style={[styles.label, { color, fontSize: s.fontSize, lineHeight: s.fontSize * 1.5 }]}>{loadingText ?? children}</Text>
+          <Text numberOfLines={1} style={labelStyle}>{loadingText ?? children}</Text>
         </>
       ) : (
         <>
           {icon ? <View style={styles.icon}>{icon}</View> : null}
-          <Text numberOfLines={1} style={[styles.label, { color, fontSize: s.fontSize, lineHeight: s.fontSize * 1.5 }]}>{children}</Text>
+          <Text numberOfLines={1} style={labelStyle}>{children}</Text>
         </>
       )}
     </Pressable>

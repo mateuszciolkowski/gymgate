@@ -136,6 +136,11 @@ export function ThemeProvider({
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
+/** The theme outside a provider is null: for leaf components (icons) that also render bare in tests. */
+export function useOptionalTheme(): Theme | null {
+  return useContext(ThemeContext)?.theme ?? null;
+}
+
 export function useTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext);
   if (!ctx) throw new Error("useTheme must be used inside <ThemeProvider>");

@@ -13,6 +13,10 @@
 //  4. The default theme is the `:root, .dark` block; every other theme is a `.<name>` block (hyphens allowed).
 //  5. Shape tokens (ADR 032) default to the bare `:root` block; a theme block overrides them. `--gg-band` becomes three
 //     colours or null, `--gg-texture-dot` a colour or null, px values numbers, font names lose their quotes.
+//  6. Style tokens (icons, buttons, bottom bar, tabs) default to `:root` too. `--gg-icon-stroke: auto` becomes null (each
+//     icon keeps its own width); `--gg-btn-radius` left at its default `var(--gg-radius-md)` becomes null (the button
+//     keeps its per-size radius); `--gg-btn-tracking` stays in em (multiply by the font size); an `inset` shadow gets
+//     `inset: true`.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -64,6 +68,8 @@ const COLOR_TOKENS = {
 
 function parseShadow(css) {
   if (css === "none") return [];
+  // "inset 0 -3px 0 rgba(...)" (only a single inset shadow is used)
+  if (css.startsWith("inset ")) return parseShadow(css.slice(6)).map((s) => ({ ...s, inset: true }));
   // "0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25)"
   const parts = css.split(/,(?![^(]*\))/).map((s) => s.trim());
   return parts.map((p) => {
@@ -121,6 +127,21 @@ function buildTheme(name, raw) {
     })),
     band,
     textureDot: orNull("--gg-texture-dot"),
+    icon: {
+      stroke: get("--gg-icon-stroke") === "auto" ? null : Number(get("--gg-icon-stroke")),
+      cap: get("--gg-icon-cap"),
+      join: get("--gg-icon-join"),
+    },
+    button: {
+      radius: t["--gg-btn-radius"] === "var(--gg-radius-md)" ? null : px("--gg-btn-radius"),
+      transform: get("--gg-btn-transform"),
+      tracking: Number.parseFloat(get("--gg-btn-tracking")),
+      font: get("--gg-btn-font"),
+      shadow: parseShadow(get("--gg-btn-shadow")),
+      borderWidth: px("--gg-btn-border-width"),
+    },
+    nav: { style: get("--gg-nav-style"), indicator: get("--gg-nav-indicator") },
+    tabs: get("--gg-tabs-style"),
   };
 }
 

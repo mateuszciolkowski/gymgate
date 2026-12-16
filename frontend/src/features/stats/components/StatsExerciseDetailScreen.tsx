@@ -179,7 +179,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
         <IconButton label="Wróć" onClick={onBack} title="Wróć">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 18l-6-6 6-6"/>
           </svg>
         </IconButton>
@@ -192,7 +192,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         </div>
         {canEdit && onEdit && (
           <IconButton label="Edytuj ćwiczenie" onClick={() => onEdit(exercise)} title="Edytuj">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
               <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4z"/>
             </svg>
@@ -270,8 +270,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
       <div
         role="tablist"
         aria-label="Sekcje"
-        className="sticky top-0 z-10 flex rounded-lg p-0.5 mb-3"
-        style={{ background: "var(--gg-surface2)" }}
+        className="gg-tabs sticky top-0 z-10 flex mb-3"
       >
         {TABS.map((t, i) => (
           <button
@@ -280,11 +279,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             role="tab"
             aria-selected={tab === i}
             onClick={() => goTo(i)}
-            className="flex-1 min-h-9 px-1 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
-            style={{
-              background: tab === i ? "var(--gg-a1)" : "transparent",
-              color: tab === i ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
-            }}
+            className="gg-tab flex-1 min-h-9 px-1 text-label font-bold cursor-pointer transition-all"
           >
             {t}
           </button>

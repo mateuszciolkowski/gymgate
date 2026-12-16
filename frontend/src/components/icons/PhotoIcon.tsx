@@ -9,7 +9,7 @@ export const PhotoIcon = ({ className = "w-5 h-5" }: IconProps) => (
     viewBox="0 0 24 24"
     strokeWidth={1.5}
     stroke="currentColor"
-    className={className}
+    className={`gg-icon ${className}`}
   >
     <path
       strokeLinecap="round"

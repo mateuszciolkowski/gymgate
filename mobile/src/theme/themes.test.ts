@@ -48,6 +48,10 @@ describe("generated themes", () => {
       expect(t.band).toBeNull();
       expect(t.textureDot).toBeNull();
       for (const tile of t.tiles) expect(tile).toEqual({ bg: t.colors.surface2, fg: t.colors.text, label: t.colors.textSub, own: t.colors.a2 });
+      expect(t.icon).toEqual({ stroke: null, cap: "round", join: "round" });
+      expect(t.button).toEqual({ radius: null, transform: "none", tracking: 0, font: "body", shadow: [], borderWidth: 0 });
+      expect(t.nav).toEqual({ style: "float", indicator: "color" });
+      expect(t.tabs).toBe("pill");
       // Classic display text stays exactly what it was.
       expect(displayFontFamily(t.display, 800)).toBe(pwaBarlow[800]);
     }
@@ -60,6 +64,10 @@ describe("generated themes", () => {
     expect(themes["granat-dark"].band).toEqual(["#FF6FB5", "#4FE3C1", "#FFD34E"]);
     expect(themes["granat-dark"].radii.sm).toBe(999);
     expect(THEME_NAMES.some((n) => themes[n].textureDot !== null)).toBe(true);
+    expect(themes["beton-dark"].button.shadow).toEqual([{ offsetX: 0, offsetY: -3, blurRadius: 0, spreadRadius: 0, color: "rgba(0, 0, 0, 0.35)", inset: true }]);
+    expect(themes["kontrast-light"].button).toMatchObject({ radius: 10, borderWidth: 1.5, font: "display" });
+    expect(themes["lupek-dark"]).toMatchObject({ icon: { stroke: 2, cap: "round" }, nav: { style: "float", indicator: "dot" }, tabs: "underline" });
+    expect(themes["talerze-light"].nav.indicator).toBe("plates");
   });
 
   it("maps every display font to a loaded font asset", () => {

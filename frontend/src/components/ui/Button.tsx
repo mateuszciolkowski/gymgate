@@ -24,15 +24,16 @@ export const Button = memo(function Button({
   children,
   ...props
 }: ButtonProps) {
+  // Radius, case, tracking and font come from the theme's button tokens (.gg-btn in index.css, ADR 032).
   const getPaddingAndFont = () => {
     switch (size) {
       case "sm":
-        return { padding: "9px 16px", fontSize: 13, borderRadius: "var(--gg-radius-md)", minHeight: 38 };
+        return { padding: "9px 16px", fontSize: 13, minHeight: 38 };
       case "lg":
-        return { padding: "15px 22px", fontSize: 15, borderRadius: "var(--gg-radius-lg)", minHeight: 52 };
+        return { padding: "15px 22px", fontSize: 15, minHeight: 52 };
       case "md":
       default:
-        return { padding: "12px 18px", fontSize: 14, borderRadius: "var(--gg-radius-md)", minHeight: 44 };
+        return { padding: "12px 18px", fontSize: 14, minHeight: 44 };
     }
   };
 
@@ -42,7 +43,7 @@ export const Button = memo(function Button({
   return (
     <button
       disabled={disabled || loading}
-      className={`font-bold flex items-center justify-center gap-2 cursor-pointer transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed select-none ${
+      className={`gg-btn gg-btn-${size} font-bold flex items-center justify-center gap-2 cursor-pointer transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed select-none ${
         fullWidth ? "w-full" : ""
       } ${className}`}
       style={{

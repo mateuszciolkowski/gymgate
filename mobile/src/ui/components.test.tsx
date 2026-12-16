@@ -22,6 +22,21 @@ describe("theme shape (ADR 032)", () => {
     await renderThemed(<Button>Zapisz</Button>, "kontrast-light");
     expect(screen.getByRole("button")).toHaveStyle({ borderRadius: themes["kontrast-light"].radii.md });
   });
+  it("styles the button with the crazy theme's button tokens (radius, case, tracking, display font, inset shadow)", async () => {
+    await renderThemed(<Button>Zapisz</Button>, "beton-dark");
+    const b = themes["beton-dark"].button;
+    expect(screen.getByRole("button")).toHaveStyle({ borderRadius: 2 });
+    expect(screen.getByRole("button")).toHaveStyle({ boxShadow: [expect.objectContaining({ offsetY: -3, inset: true })] });
+    expect(screen.getByText("Zapisz")).toHaveStyle({ textTransform: "uppercase", letterSpacing: b.tracking * 14 });
+    expect(screen.getByText("Zapisz")).not.toHaveStyle({ fontFamily: "DMSans_700Bold" });
+  });
+  it("keeps the classic button as it was (per-size radius, no case or tracking change, outline border)", async () => {
+    await renderThemed(<Button size="lg">Zapisz</Button>);
+    expect(screen.getByRole("button")).toHaveStyle({ borderRadius: themes.dark.radii.lg });
+    expect(screen.getByText("Zapisz")).toHaveStyle({ fontFamily: "DMSans_700Bold" });
+    expect(screen.getByText("Zapisz")).not.toHaveStyle({ textTransform: "uppercase" });
+    expect(screen.getByRole("button")).not.toHaveStyle({ borderColor: themes.dark.colors.text });
+  });
   it("draws the dot texture in a textured theme", async () => {
     await renderThemed(<BackgroundTexture />, "talerze-dark");
     expect(screen.getByTestId("background-texture")).toBeTruthy();

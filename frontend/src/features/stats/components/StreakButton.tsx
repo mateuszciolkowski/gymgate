@@ -26,7 +26,7 @@ export function StreakButton({ workouts }: { workouts: StreakWorkout[] }) {
       >
         <span className="flex items-center gap-3">
           <span className="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--gg-tag-bg)", color: "var(--gg-a2)" }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg className="gg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>
             </svg>
           </span>
@@ -39,7 +39,7 @@ export function StreakButton({ workouts }: { workouts: StreakWorkout[] }) {
               {streakHint(streak, weeks[0].goal)}
             </span>
           </span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <polyline points="9 18 15 12 9 6" />
           </svg>
         </span>

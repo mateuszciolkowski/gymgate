@@ -438,23 +438,37 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
 
         <View
           accessibilityRole="tablist"
-          style={[styles.sort, styles.tabs, { backgroundColor: c.surface2 }]}
+          testID={`exercise-tabs-${theme.tabs}`}
+          style={[
+            styles.sort,
+            styles.tabs,
+            theme.tabs === "pill" ? { backgroundColor: c.surface2 } : theme.tabs === "boxed" ? styles.tabsBoxed : styles.tabsUnderline,
+          ]}
         >
-          {TABS.map((t, i) => (
-            <Pressable
-              hitSlop={HIT_SLOP_Y}
-              key={t.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === i }}
-              testID={`exercise-tab-${t.key}`}
-              onPress={() => showTab(i)}
-              style={[styles.sortBtn, styles.metricBtn, tab === i && { backgroundColor: c.a1 }]}
-            >
-              <Text style={[styles.sortText, { color: tab === i ? c.onAccent : c.textMuted }]}>
-                {t.label}
-              </Text>
-            </Pressable>
-          ))}
+          {TABS.map((t, i) => {
+            const on = tab === i;
+            // Tabs style (crazy themes): today's pill, an accent underline, or outlined boxes.
+            const look =
+              theme.tabs === "underline"
+                ? { borderBottomWidth: 2, borderRadius: 0, borderColor: on ? c.a1 : "transparent" }
+                : theme.tabs === "boxed"
+                  ? { borderWidth: 1, borderRadius: theme.radii.sm, borderColor: on ? c.a1 : c.borderMed, backgroundColor: on ? c.a1 : "transparent" }
+                  : on && { backgroundColor: c.a1 };
+            const color = theme.tabs === "underline" ? (on ? c.a2 : c.textSub) : on ? c.onAccent : c.textMuted;
+            return (
+              <Pressable
+                hitSlop={HIT_SLOP_Y}
+                key={t.key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                testID={`exercise-tab-${t.key}`}
+                onPress={() => showTab(i)}
+                style={[styles.sortBtn, styles.metricBtn, look]}
+              >
+                <Text style={[styles.sortText, { color }]}>{t.label}</Text>
+              </Pressable>
+            );
+          })}
         </View>
         <View onLayout={(e) => setPageWidth(e.nativeEvent.layout.width)}>
           <ScrollView
@@ -527,6 +541,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tabs: { marginBottom: 16 },
+  tabsBoxed: { padding: 0, gap: 6 },
+  tabsUnderline: { padding: 0, borderRadius: 0 },
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 20 },
   headerText: { flex: 1, minWidth: 0 },

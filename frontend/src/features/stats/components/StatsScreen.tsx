@@ -53,7 +53,7 @@ export const StatsScreen = memo(function StatsScreen({
       value: overview?.workoutsLastMonth ?? 0,
       sublabel: "treningów",
       icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>
         </svg>
       ),
@@ -64,7 +64,7 @@ export const StatsScreen = memo(function StatsScreen({
       value: overview?.workoutsLastYear ?? 0,
       sublabel: "treningów",
       icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="13" width="4" height="7" rx="1"/>
           <rect x="10" y="8" width="4" height="12" rx="1"/>
           <rect x="17" y="4" width="4" height="16" rx="1"/>
@@ -76,7 +76,7 @@ export const StatsScreen = memo(function StatsScreen({
       value: overview?.totalSets ?? 0,
       sublabel: "wykonanych serii",
       icon: (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="5" width="18" height="2" rx="1"/>
           <rect x="3" y="11" width="18" height="2" rx="1"/>
           <rect x="3" y="17" width="11" height="2" rx="1"/>
@@ -149,29 +149,18 @@ export const StatsScreen = memo(function StatsScreen({
         <div className="text-[13px] font-bold tracking-tight" style={{ color: "var(--gg-text)" }}>
           {showCurrent ? "Aktualne obciążenia" : "Rekordy osobiste (PR)"}
         </div>
-        <div
-          className="flex p-0.5 rounded-xl"
-          style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
-        >
+        <div className="gg-tabs gg-tabs-soft flex">
           <button
             onClick={() => setShowCurrent(false)}
-            className="text-label font-bold px-3 py-1 rounded-lg border-none cursor-pointer transition-all"
-            style={{
-              background: !showCurrent ? "var(--gg-surface)" : "transparent",
-              color: !showCurrent ? "var(--gg-text)" : "var(--gg-text-muted)",
-              boxShadow: !showCurrent ? "0 1px 4px rgba(0,0,0,0.3)" : "none",
-            }}
+            aria-pressed={!showCurrent}
+            className="gg-tab text-label font-bold px-3 py-1 cursor-pointer transition-all"
           >
             Rekordy
           </button>
           <button
             onClick={() => setShowCurrent(true)}
-            className="text-label font-bold px-3 py-1 rounded-lg border-none cursor-pointer transition-all"
-            style={{
-              background: showCurrent ? "var(--gg-surface)" : "transparent",
-              color: showCurrent ? "var(--gg-text)" : "var(--gg-text-muted)",
-              boxShadow: showCurrent ? "0 1px 4px rgba(0,0,0,0.3)" : "none",
-            }}
+            aria-pressed={showCurrent}
+            className="gg-tab text-label font-bold px-3 py-1 cursor-pointer transition-all"
           >
             Aktualne
           </button>
@@ -228,7 +217,7 @@ export const StatsScreen = memo(function StatsScreen({
                     className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors group-hover:bg-[var(--gg-surface3)]"
                     style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="gg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
                   </div>
