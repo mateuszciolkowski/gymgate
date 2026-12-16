@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import type { TextStyle } from "react-native";
 import { THEME_NAMES, themes } from "./themes.generated";
+import { displayFontFamily, type DisplayWeight } from "./typography";
 import type { Theme, ThemeName } from "./types";
 
 /** Same default and storage key as the PWA (`localStorage["theme"]`, default "dark"). */
@@ -17,6 +19,11 @@ interface ThemeContextValue {
   themeName: ThemeName;
   isDark: boolean;
   setTheme: (name: ThemeName) => void;
+  /**
+   * Style of display text (headings, numbers) at a classic weight (`pwaBarlow`): the theme's display font, and for
+   * `title` (screen and card titles) its text transform too.
+   */
+  display: (weight: DisplayWeight, title?: boolean) => TextStyle;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -70,7 +77,11 @@ export function ThemeProvider({
 
   const value = useMemo<ThemeContextValue>(() => {
     const theme: Theme = themes[themeName];
-    return { theme, themeName, isDark: theme.isDark, setTheme };
+    const display = (weight: DisplayWeight, title = false): TextStyle => ({
+      fontFamily: displayFontFamily(theme.display, weight),
+      ...(title && theme.display.transform !== "none" ? { textTransform: theme.display.transform } : null),
+    });
+    return { theme, themeName, isDark: theme.isDark, setTheme, display };
   }, [themeName, setTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

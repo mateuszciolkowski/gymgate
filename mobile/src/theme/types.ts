@@ -38,10 +38,30 @@ export interface ThemeColors {
   error: string;
 }
 
+/** One of the three "Twoje ustawienia treningowe" tiles (--gg-tileN-bg/-fg/-label/-own). */
+export interface ThemeTile {
+  bg: string;
+  fg: string;
+  label: string;
+  /** The "Własne" caption. */
+  own: string;
+}
+
 export interface Theme {
   name: ThemeName;
   isDark: boolean;
   colors: ThemeColors;
   shadow: readonly BoxShadow[];
   shadowElevated: readonly BoxShadow[];
+  /** Shadow of the main cards (ADR 032): none in the classic themes. */
+  cardShadow: readonly BoxShadow[];
+  /** Headings and numbers (ADR 032): CSS font name and weight; "Barlow" is the classic default. */
+  display: { family: string; weight: number; transform: "none" | "uppercase" };
+  radii: { sm: number; md: number; lg: number; tile: number };
+  cardBorderWidth: number;
+  tiles: readonly [ThemeTile, ThemeTile, ThemeTile];
+  /** Three stripe colours drawn along the top of the main cards, or null. */
+  band: readonly [string, string, string] | null;
+  /** Colour of the 1px background dot every 7px, or null. */
+  textureDot: string | null;
 }

@@ -8,7 +8,7 @@ import { Button, Icon, openUrl, PasswordField, TextField, type TextFieldProps } 
 
 /** Centered column of the PWA auth screens: p-5, max-w-sm (384). */
 export function AuthLayout({ subtitle, logoGap, children }: { subtitle: string; logoGap: number; children: ReactNode }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   return (
@@ -29,7 +29,7 @@ export function AuthLayout({ subtitle, logoGap, children }: { subtitle: string; 
           >
             <Icon name="trophy" color={c.onAccent} />
           </View>
-          <Text accessibilityRole="header" style={[styles.brand, { color: c.text }]}>
+          <Text accessibilityRole="header" style={[styles.brand, display(800), { color: c.text }]}>
             GymGate
           </Text>
           <Text style={[styles.subtitle, { color: c.textMuted }]}>{subtitle}</Text>

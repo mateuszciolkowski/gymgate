@@ -29,20 +29,22 @@ const TABS = ["Osiągnięcia", "Trend", "Historia", "Wersje"] as const;
  * One hero tile: label, value, "Własne" under an own value. Tiles stretch to one height in the row.
  * `word` = a word value ("Wielostawowe"): slightly smaller and a wider tile, so it stays on one line.
  */
-function HeroTile({ label, value, own, word }: { label: string; value: string; own?: boolean; word?: boolean }) {
+function HeroTile({ tile, label, value, own, word }: { tile: 1 | 2 | 3; label: string; value: string; own?: boolean; word?: boolean }) {
+  // Theme tile tokens (ADR 032): tile1 = Serie, tile2 = Powtórzenia, tile3 = Rodzaj.
   return (
     <div
-      className={`${word ? "flex-[1.4]" : "flex-1"} min-w-0 rounded-xl px-2.5 py-2 text-center flex flex-col items-center justify-center`}
-      style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
+      data-testid={`hero-tile-${tile}`}
+      className={`${word ? "flex-[1.4]" : "flex-1"} min-w-0 px-2.5 py-2 text-center flex flex-col items-center justify-center`}
+      style={{ background: `var(--gg-tile${tile}-bg)`, border: "1px solid var(--gg-border)", borderRadius: "var(--gg-radius-tile)" }}
     >
-      <p className="m-0 text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>{label}</p>
+      <p className="m-0 text-label font-bold" style={{ color: `var(--gg-tile${tile}-label)` }}>{label}</p>
       <p
         className={`m-0 font-barlow font-bold leading-tight num-tabular whitespace-nowrap ${word ? "text-value" : "text-[20px]"}`}
-        style={{ color: "var(--gg-text)" }}
+        style={{ color: `var(--gg-tile${tile}-fg)` }}
       >
         {value}
       </p>
-      {own && <p className="m-0 text-label font-bold" style={{ color: "var(--gg-a2)" }}>Własne</p>}
+      {own && <p className="m-0 text-label font-bold" style={{ color: `var(--gg-tile${tile}-own)` }}>Własne</p>}
     </div>
   );
 }
@@ -200,8 +202,8 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
 
       {exercise && (
         <div
-          className="rounded-2xl p-3.5 mb-4 flex flex-col gap-3 text-[13px]"
-          style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)", color: "var(--gg-text)" }}
+          className="gg-card gg-band p-3.5 mb-4 flex flex-col gap-3 text-[13px]"
+          style={{ background: "var(--gg-surface)", border: "var(--gg-card-border-width) solid var(--gg-border)", boxShadow: "var(--gg-shadow)", color: "var(--gg-text)" }}
         >
           <div className="flex items-start gap-3">
             {exercise.photos?.length ? (
@@ -239,9 +241,9 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 </span>
               </span>
               <span className="flex gap-2">
-                <HeroTile label="Serie" value={String(target.sets)} own={target.custom} />
-                <HeroTile label="Powtórzenia" value={`${repRange.repMin}–${repRange.repMax}`} own={repRange.custom} />
-                <HeroTile label="Rodzaj" value={repRange.compound ? "Wielostawowe" : "Izolowane"} word />
+                <HeroTile tile={1} label="Serie" value={String(target.sets)} own={target.custom} />
+                <HeroTile tile={2} label="Powtórzenia" value={`${repRange.repMin}–${repRange.repMax}`} own={repRange.custom} />
+                <HeroTile tile={3} label="Rodzaj" value={repRange.compound ? "Wielostawowe" : "Izolowane"} word />
               </span>
             </button>
           )}
@@ -304,10 +306,10 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               {statCards.map((card, i) => (
                 <div
                   key={i}
-                  className={`rounded-2xl p-3.5 transition-all${card.wide ? " col-span-2" : ""}`}
+                  className={`gg-card p-3.5 transition-all${card.wide ? " col-span-2" : ""}`}
                   style={{
                     background: "var(--gg-surface)",
-                    border: "1px solid var(--gg-border)",
+                    border: "var(--gg-card-border-width) solid var(--gg-border)",
                     boxShadow: "var(--gg-shadow)",
                   }}
                 >
@@ -333,8 +335,8 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 <div
                   key={card.id}
                   data-testid={`insight-${card.id}`}
-                  className={`rounded-2xl p-3.5${card.wide ? " col-span-2" : ""}`}
-                  style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
+                  className={`gg-card p-3.5${card.wide ? " col-span-2" : ""}`}
+                  style={{ background: "var(--gg-surface)", border: "var(--gg-card-border-width) solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
                 >
                   <p className="text-label font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
                     {card.label}

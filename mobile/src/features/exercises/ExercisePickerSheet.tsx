@@ -23,7 +23,7 @@ export function ExercisePickerSheet({
   planKey?: string;
   alternativeFor?: string;
 }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const router = useRouter();
   const act = useAction();
@@ -71,7 +71,7 @@ export function ExercisePickerSheet({
         <View style={[styles.top, { borderBottomColor: c.border }]}>
           <View style={[styles.handle, { backgroundColor: c.surface3 }]} />
           <View style={styles.titleRow}>
-            <Text accessibilityRole="header" style={[styles.title, { color: c.text }, altName ? styles.titleAlt : null]}>
+            <Text accessibilityRole="header" style={[styles.title, display(900, true), { color: c.text }, altName ? [styles.titleAlt, display(700)] : null]}>
               {altName ? `Alternatywa dla: ${altName}` : "Wybierz ćwiczenie"}
             </Text>
             <IconButton label="Zamknij" variant="secondary" size={32} testID="picker-close" onPress={close}>

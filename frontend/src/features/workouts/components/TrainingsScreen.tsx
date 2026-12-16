@@ -41,10 +41,10 @@ const WorkoutCard = memo(function WorkoutCard({
   return (
     <button
       onClick={onClick}
-      className="w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] group rounded-2xl p-4 flex items-center justify-between"
+      className="w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] group gg-card p-4 flex items-center justify-between"
       style={{
         background: "var(--gg-surface)",
-        border: "1px solid var(--gg-border)",
+        border: "var(--gg-card-border-width) solid var(--gg-border)",
         boxShadow: "var(--gg-shadow)",
       }}
     >
@@ -182,10 +182,10 @@ export const TrainingsScreen = memo(function TrainingsScreen({
 
       {/* Modern Compact Activity Bar */}
       <div
-        className="rounded-2xl p-3.5 mb-5 flex items-center justify-between"
+        className="gg-card p-3.5 mb-5 flex items-center justify-between"
         style={{
           background: "var(--gg-surface)",
-          border: "1px solid var(--gg-border)",
+          border: "var(--gg-card-border-width) solid var(--gg-border)",
           boxShadow: "var(--gg-shadow)",
         }}
       >

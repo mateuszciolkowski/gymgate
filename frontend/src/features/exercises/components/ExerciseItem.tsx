@@ -27,10 +27,10 @@ export function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemPr
         e.preventDefault();
         onSelect?.(exercise.id);
       }}
-      className="rounded-2xl transition-all duration-150 p-4"
+      className="gg-card gg-band transition-all duration-150 p-4"
       style={{
         background: "var(--gg-surface)",
-        border: "1px solid var(--gg-border)",
+        border: "var(--gg-card-border-width) solid var(--gg-border)",
         boxShadow: "var(--gg-shadow)",
         cursor: "pointer",
       }}

@@ -1,9 +1,28 @@
 import { useState, useEffect } from "react";
 
-export const VALID_THEMES = ["dark", "steel", "ember", "violet", "light", "sky", "blossom"] as const;
+/** "Crazy themes" (ADR 032): each also sets font and shape, and comes as `<base>-dark` and `<base>-light`. */
+export const CRAZY_THEMES = [
+  "grafit-dark", "grafit-light",
+  "bursztyn-dark", "bursztyn-light",
+  "lupek-dark", "lupek-light",
+  "zeszyt-dark", "zeszyt-light",
+  "beton-dark", "beton-light",
+  "kontrast-dark", "kontrast-light",
+  "granat-dark", "granat-light",
+  "szwajcar-dark", "szwajcar-light",
+  "talerze-dark", "talerze-light",
+] as const;
+
+export const VALID_THEMES = ["dark", "steel", "ember", "violet", "light", "sky", "blossom", ...CRAZY_THEMES] as const;
 export type Theme = (typeof VALID_THEMES)[number];
 
 const DARK_THEMES = new Set<Theme>(["dark", "steel", "ember", "violet"]);
+
+export const isCrazyTheme = (t: Theme) => (CRAZY_THEMES as readonly string[]).includes(t);
+export const isDarkTheme = (t: Theme) => DARK_THEMES.has(t) || t.endsWith("-dark");
+
+/** Classes for an element that carries a theme: the theme itself, plus `gg-crazy` that turns on its display font. */
+export const themeClasses = (t: Theme) => (isCrazyTheme(t) ? `${t} gg-crazy` : t);
 
 /** Themes removed from the picker: a device that stored one gets the closest kept theme. */
 const REPLACED_THEMES: Record<string, Theme> = {
@@ -25,10 +44,22 @@ interface UseThemeReturn {
   isDark: boolean;
 }
 
+/**
+ * CSS cannot split a list, so the three colours of --gg-band go into --gg-band-1..3 (transparent without a band),
+ * and `gg-banded` turns on the stripes over `.gg-band` cards (index.css).
+ */
+export function applyBand(el: HTMLElement) {
+  const band = getComputedStyle(el).getPropertyValue("--gg-band").trim().split(/\s+/);
+  const on = band.length === 3;
+  el.classList.toggle("gg-banded", on);
+  for (let i = 0; i < 3; i++) el.style.setProperty(`--gg-band-${i + 1}`, on ? band[i] : "transparent");
+}
+
 function applyThemeClass(theme: Theme) {
   const html = document.documentElement;
-  html.classList.remove(...VALID_THEMES);
-  html.classList.add(theme);
+  html.classList.remove(...VALID_THEMES, "gg-crazy");
+  html.classList.add(...themeClasses(theme).split(" "));
+  applyBand(html);
   // The phone's status bar takes the background of the theme.
   document
     .querySelector('meta[name="theme-color"]')
@@ -50,6 +81,6 @@ export function useTheme(): UseThemeReturn {
   return {
     theme,
     setTheme: setThemeState,
-    isDark: DARK_THEMES.has(theme),
+    isDark: isDarkTheme(theme),
   };
 }

@@ -1,6 +1,8 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import { Alert, Text } from "react-native";
+import { themes } from "@/theme";
+import { BackgroundTexture } from "./BackgroundTexture";
 import { Button } from "./Button";
 import { FormField } from "./FormField";
 import { Switch, mixHex, withAlpha } from "./Switch";
@@ -14,6 +16,21 @@ jest.mock("expo-haptics", () => ({
   ImpactFeedbackStyle: { Light: "light" },
   NotificationFeedbackType: { Success: "success" },
 }));
+
+describe("theme shape (ADR 032)", () => {
+  it("rounds the button with the theme's radius", async () => {
+    await renderThemed(<Button>Zapisz</Button>, "kontrast-light");
+    expect(screen.getByRole("button")).toHaveStyle({ borderRadius: themes["kontrast-light"].radii.md });
+  });
+  it("draws the dot texture in a textured theme", async () => {
+    await renderThemed(<BackgroundTexture />, "talerze-dark");
+    expect(screen.getByTestId("background-texture")).toBeTruthy();
+  });
+  it("draws no texture in a classic theme", async () => {
+    await renderThemed(<BackgroundTexture />);
+    expect(screen.queryByTestId("background-texture")).toBeNull();
+  });
+});
 
 describe("Button", () => {
   it("calls onPress", async () => {

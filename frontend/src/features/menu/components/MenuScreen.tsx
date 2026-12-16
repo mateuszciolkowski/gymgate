@@ -5,7 +5,7 @@ import { useData, CacheResetRefusedError } from "@/contexts/data";
 import { ConfirmModal } from "@/components/ui";
 import { useLogout } from "@/hooks/useLogout";
 import type { Theme } from "@/hooks/useTheme";
-import { THEMES } from "./themeOptions";
+import { themeLabel } from "./themeOptions";
 import { ThemePicker } from "./ThemePicker";
 import { downloadWorkoutsCsv } from "@/utils/workoutsCsv";
 import { SettingsRow } from "./SettingsRow";
@@ -37,7 +37,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
     }
   };
 
-  const currentThemeLabel = THEMES.find((t) => t.id === theme)?.label ?? "Szmaragd";
+  const currentThemeLabel = themeLabel(theme);
 
   const items = [
     {

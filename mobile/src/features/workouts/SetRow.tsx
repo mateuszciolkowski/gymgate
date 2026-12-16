@@ -18,7 +18,7 @@ export function SetRow({
   onSave: (setId: string, data: { weight?: number; repetitions?: number }) => void;
   onDelete: (id: string) => void;
 }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const [editing, setEditing] = useState(false);
 
@@ -56,10 +56,10 @@ export function SetRow({
         style={styles.setValues}
         accessibilityLabel={canEdit ? `Edytuj serię ${set.setNumber}` : undefined}
       >
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, tabularNums, { color: c.text }]}>{formatNumber(set.weight)}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{formatNumber(set.weight)}</Text>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>kg</Text>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setTimes, { color: c.text }]}>×</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, tabularNums, { color: c.text }]}>{set.repetitions}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{set.repetitions}</Text>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>powt.</Text>
       </Pressable>
       {canEdit ? (

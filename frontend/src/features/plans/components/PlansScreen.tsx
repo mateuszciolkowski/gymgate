@@ -71,7 +71,8 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
       style={{
         background: "var(--gg-surface)",
         border: "1.5px solid var(--gg-border-med)",
-        borderRadius: 16,
+        borderRadius: "var(--gg-radius-lg)",
+        boxShadow: "var(--gg-card-shadow)",
         padding: "18px 18px 14px",
         marginBottom: 12,
       }}

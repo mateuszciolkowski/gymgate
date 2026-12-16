@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
+import { fontAssets } from "./fontAssets";
 import { THEME_NAMES, themes } from "./themes.generated";
+import { displayFontFamily, pwaBarlow } from "./typography";
 
 const root = join(__dirname, "../..");
 
@@ -13,8 +15,10 @@ describe("generated themes", () => {
     ).not.toThrow();
   });
 
-  it("contains the 7 PWA themes", () => {
-    expect([...THEME_NAMES].sort()).toEqual(["blossom", "dark", "ember", "light", "sky", "steel", "violet"]);
+  it("contains the 7 classic PWA themes, then the 18 crazy ones (ADR 032)", () => {
+    expect(THEME_NAMES.slice(0, 7)).toEqual(["dark", "steel", "ember", "violet", "light", "sky", "blossom"]);
+    const crazy = ["grafit", "bursztyn", "lupek", "zeszyt", "beton", "kontrast", "granat", "szwajcar", "talerze"];
+    expect(THEME_NAMES.slice(7)).toEqual(crazy.flatMap((n) => [`${n}-dark`, `${n}-light`]));
     expect(Object.keys(themes).sort()).toEqual([...THEME_NAMES].sort());
   });
 
@@ -30,9 +34,40 @@ describe("generated themes", () => {
     }
   });
 
-  it("marks the four dark and three light themes", () => {
+  it("marks the four dark classic themes and every -dark crazy theme as dark", () => {
     const dark = THEME_NAMES.filter((n) => themes[n].isDark);
-    expect(dark).toEqual(["dark", "steel", "ember", "violet"]);
+    expect(dark).toEqual(["dark", "steel", "ember", "violet", ...THEME_NAMES.filter((n) => n.endsWith("-dark"))]);
+  });
+
+  it("keeps the :root shape defaults in the classic themes", () => {
+    for (const name of THEME_NAMES.slice(0, 7)) {
+      const t = themes[name];
+      expect(t.display).toEqual({ family: "Barlow", weight: 700, transform: "none" });
+      expect(t.radii).toEqual({ sm: 8, md: 12, lg: 16, tile: 12 });
+      expect(t.cardBorderWidth).toBe(1);
+      expect(t.band).toBeNull();
+      expect(t.textureDot).toBeNull();
+      for (const tile of t.tiles) expect(tile).toEqual({ bg: t.colors.surface2, fg: t.colors.text, label: t.colors.textSub, own: t.colors.a2 });
+      // Classic display text stays exactly what it was.
+      expect(displayFontFamily(t.display, 800)).toBe(pwaBarlow[800]);
+    }
+  });
+
+  it("carries the crazy shape tokens, a hard shadow, the band and the texture", () => {
+    expect(themes["kontrast-light"].shadow).toEqual([{ offsetX: 3, offsetY: 3, blurRadius: 0, spreadRadius: 0, color: "rgba(0, 0, 0, 1)" }]);
+    expect(themes["kontrast-light"].display).toEqual({ family: "Archivo Black", weight: 400, transform: "none" });
+    expect(themes["kontrast-light"].cardBorderWidth).toBe(1.5);
+    expect(themes["granat-dark"].band).toEqual(["#FF6FB5", "#4FE3C1", "#FFD34E"]);
+    expect(themes["granat-dark"].radii.sm).toBe(999);
+    expect(THEME_NAMES.some((n) => themes[n].textureDot !== null)).toBe(true);
+  });
+
+  it("maps every display font to a loaded font asset", () => {
+    for (const name of THEME_NAMES) {
+      const family = displayFontFamily(themes[name].display, 700);
+      expect(Object.keys(fontAssets)).toContain(family);
+      if (themes[name].display.family !== "Barlow") expect(family).not.toBe(pwaBarlow[700]);
+    }
   });
 
   it("resolves derived CSS values to explicit RN values", () => {

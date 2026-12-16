@@ -18,8 +18,8 @@ import {
   type ExerciseInsights,
   type StrengthMetric,
 } from "@/domain/strengthMetrics";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, typeScale, useTheme } from "@/theme";
-import { Icon, IconButton, useBarClearance } from "@/ui";
+import { cardShape, fonts, pwaBarlow, tabularNums, toBoxShadow, typeScale, useTheme } from "@/theme";
+import { CardBand, Icon, IconButton, useBarClearance } from "@/ui";
 import { EquipmentBadge } from "@/features/exercises/EquipmentBadge";
 import { ExerciseMuscles, ExerciseVersions } from "./ExerciseMuscles";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
@@ -77,7 +77,7 @@ function insightCards(i: ExerciseInsights) {
  * (#304); "Edytuj" for the author or an admin.
  */
 export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
@@ -143,11 +143,12 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             style={[
               styles.card,
               card.wide && styles.cardWide,
-              { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
+              cardShape(theme),
+              { backgroundColor: c.surface, borderColor: c.border },
             ]}
           >
             <Text style={[styles.cardLabel, { color: c.textMuted }]}>{card.label}</Text>
-            <Text style={[styles.cardValue, { color: card.hi ? c.a2 : c.text }, tabularNums]}>
+            <Text style={[styles.cardValue, display(900), { color: card.hi ? c.a2 : c.text }, tabularNums]}>
               {card.value}
             </Text>
           </View>
@@ -166,11 +167,12 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
               style={[
                 styles.card,
                 card.wide && styles.cardWide,
-                { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
+                cardShape(theme),
+                { backgroundColor: c.surface, borderColor: c.border },
               ]}
             >
               <Text style={[styles.cardLabel, { color: c.textMuted }]}>{card.label}</Text>
-              <Text style={[styles.cardValue, { color: c.text }, tabularNums]}>{card.value}</Text>
+              <Text style={[styles.cardValue, display(900), { color: c.text }, tabularNums]}>{card.value}</Text>
             </View>
           ))}
         </View>
@@ -309,7 +311,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
               <Text
                 accessibilityRole="header"
                 numberOfLines={2}
-                style={[styles.title, { color: c.text }]}
+                style={[styles.title, display(700, true), { color: c.text }]}
               >
                 {name ?? "Szczegóły ćwiczenia"}
               </Text>
@@ -332,9 +334,11 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           <View
             style={[
               styles.info,
-              { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
+              cardShape(theme),
+              { backgroundColor: c.surface, borderColor: c.border },
             ]}
           >
+            <CardBand />
             <View style={styles.hero}>
               {exercise.photos?.length ? (
                 <ExercisePhotoButton
@@ -355,7 +359,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                 </View>
               )}
               <View style={styles.heroText}>
-                <Text accessibilityRole="header" style={[styles.heroName, { color: c.text }]}>
+                <Text accessibilityRole="header" style={[styles.heroName, display(700, true), { color: c.text }]}>
                   {exercise.name}
                 </Text>
                 <EquipmentBadge equipment={exercise.equipment} testID="exercise-equipment" />
@@ -398,24 +402,28 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                       own: repRange.custom,
                     },
                     { id: "kind", label: "Rodzaj", value: repRange.compound ? "Wielostawowe" : "Izolowane", own: false },
-                  ].map((t) => (
+                  ].map((t, i) => (
+                    // Theme tile tokens (ADR 032): tiles[0] = Serie, [1] = Powtórzenia, [2] = Rodzaj.
                     <View
                       key={t.id}
                       testID={`exercise-tile-${t.id}`}
-                      style={[styles.tile, { backgroundColor: c.surface2, borderColor: c.border }]}
+                      style={[
+                        styles.tile,
+                        { backgroundColor: theme.tiles[i].bg, borderColor: c.border, borderRadius: theme.radii.tile },
+                      ]}
                     >
-                      <Text numberOfLines={1} style={[styles.tileLabel, { color: c.textSub }]}>
+                      <Text numberOfLines={1} style={[styles.tileLabel, { color: theme.tiles[i].label }]}>
                         {t.label}
                       </Text>
                       <Text
                         numberOfLines={1}
                         adjustsFontSizeToFit
-                        style={[styles.tileValue, t.id === "kind" && styles.tileValueText, { color: c.text }, tabularNums]}
+                        style={[styles.tileValue, display(700), t.id === "kind" && styles.tileValueText, { color: theme.tiles[i].fg }, tabularNums]}
                       >
                         {t.value}
                       </Text>
                       {t.own ? (
-                        <Text numberOfLines={1} style={[styles.tileOwn, { color: c.a2 }]}>
+                        <Text numberOfLines={1} style={[styles.tileOwn, { color: theme.tiles[i].own }]}>
                           Własne
                         </Text>
                       ) : null}
@@ -501,7 +509,7 @@ const styles = StyleSheet.create({
   planHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8 },
   planEdit: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 32 },
   tiles: { flexDirection: "row", alignItems: "stretch", gap: 8 },
-  tile: { flex: 1, minWidth: 0, borderRadius: 12, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 6, alignItems: "center", justifyContent: "center" },
+  tile: { flex: 1, minWidth: 0, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 6, alignItems: "center", justifyContent: "center" },
   tileLabel: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, lineHeight: 16 },
   tileValue: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 25 },
   // Same line height as the numbers so the tiles stay level; smaller so "Wielostawowe" fits.
@@ -523,10 +531,10 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 20 },
   headerText: { flex: 1, minWidth: 0 },
   title: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 25 },
-  info: { borderRadius: 16, borderWidth: 1, padding: 14, gap: 4, marginBottom: 16 },
+  info: { padding: 14, gap: 4, marginBottom: 16 },
   infoText: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 16 },
-  card: { width: "48.5%", flexGrow: 1, borderRadius: 16, borderWidth: 1, padding: 14 },
+  card: { width: "48.5%", flexGrow: 1, padding: 14 },
   cardLabel: {
     fontFamily: fonts.dmSans[700],
     fontSize: 12,

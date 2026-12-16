@@ -4,8 +4,8 @@ import type { getAllStats, ExerciseRow } from "@/db/repositories";
 import { mainPartLabels } from "@/domain/exerciseFilter";
 import { formatNumber } from "@/domain/numberFormat";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { Icon } from "@/ui";
+import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
+import { CardBand, Icon } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { EquipmentBadge } from "./EquipmentBadge";
 
@@ -56,11 +56,12 @@ export const Card = memo(function Card({
   stats?: Stats;
   onSelect?: (id: string) => void;
 }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const own = e.creatorUserId != null && e.creatorUserId !== "1";
   const body = (
     <>
+      <CardBand />
       <View style={styles.cardTop}>
         <View style={styles.nameRow}>
           {own ? (
@@ -69,7 +70,7 @@ export const Card = memo(function Card({
             </View>
           ) : null}
           <View style={styles.nameWrap}>
-            <Text style={[styles.cardName, { color: c.text }]}>{e.name}</Text>
+            <Text style={[styles.cardName, display(700, true), { color: c.text }]}>{e.name}</Text>
             <EquipmentBadge equipment={e.equipment} testID={`exercise-equipment-${e.id}`} />
           </View>
         </View>
@@ -86,7 +87,7 @@ export const Card = memo(function Card({
       </View>
       <View style={styles.tags}>
         {mainPartLabels(e).map((p) => (
-          <Text key={p} style={[styles.tag, { color: c.tagText, backgroundColor: c.tagBg }]}>
+          <Text key={p} style={[styles.tag, { color: c.tagText, backgroundColor: c.tagBg, borderRadius: theme.radii.sm }]}>
             {p}
           </Text>
         ))}
@@ -117,11 +118,8 @@ export const Card = memo(function Card({
   );
   const cardStyle = [
     styles.card,
-    {
-      backgroundColor: c.surface,
-      borderColor: c.border,
-      boxShadow: toBoxShadow(theme.shadow),
-    },
+    cardShape(theme),
+    { backgroundColor: c.surface, borderColor: c.border },
   ];
   return (
     <Pressable
@@ -139,7 +137,7 @@ export const Card = memo(function Card({
 const styles = StyleSheet.create({
   pill: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1 },
   pillText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
-  card: { borderRadius: 16, borderWidth: 1, padding: 16 },
+  card: { padding: 16 },
   cardTop: {
     flexDirection: "row",
     alignItems: "flex-start",

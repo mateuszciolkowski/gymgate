@@ -1,19 +1,49 @@
+import { useState } from "react";
 import { Modal as RNModal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { fonts, pwaBarlow, themes, useTheme, type ThemeName } from "@/theme";
-import { THEME_OPTIONS, type ThemeOption } from "./themeOptions";
+import { displayFontFamily, fonts, pwaBarlow, themes, toBoxShadow, useTheme, type ThemeName } from "@/theme";
+import { HIT_SLOP_Y } from "@/ui/touch";
+import { CRAZY_THEMES, THEME_OPTIONS, type CrazyThemeOption, type ThemeOption } from "./themeOptions";
 
-/** A tiny training screen in that theme's own colours (PWA ThemePreview). */
-function ThemePreview({ id }: { id: ThemeName }) {
-  const p = themes[id].colors;
+/**
+ * A tiny training screen in that theme's own colours (PWA ThemePreview). A crazy theme also shows its shape:
+ * display font, radii, card border, shadow and band (ADR 032).
+ */
+function ThemePreview({ id, crazy = false }: { id: ThemeName; crazy?: boolean }) {
+  const t = themes[id];
+  const p = t.colors;
   return (
     <View style={[styles.preview, { backgroundColor: p.bg }]}>
-      <View style={[styles.bar, styles.half, { backgroundColor: p.text }]} />
-      <View style={[styles.previewCard, { backgroundColor: p.surface, borderColor: p.border }]}>
+      {crazy ? (
+        <Text
+          style={[
+            styles.previewTitle,
+            { color: p.text, fontFamily: displayFontFamily(t.display, 700), textTransform: t.display.transform },
+          ]}
+        >
+          Trening 120
+        </Text>
+      ) : (
+        <View style={[styles.bar, styles.half, { backgroundColor: p.text }]} />
+      )}
+      <View
+        style={[
+          styles.previewCard,
+          { backgroundColor: p.surface, borderColor: p.border },
+          crazy && { borderRadius: t.radii.md, borderWidth: t.cardBorderWidth, boxShadow: toBoxShadow(t.shadow) },
+        ]}
+      >
+        {crazy && t.band ? (
+          <View style={[styles.previewBand, { borderTopLeftRadius: t.radii.md, borderTopRightRadius: t.radii.md }]}>
+            {t.band.map((color, i) => (
+              <View key={i} style={[styles.previewStripe, { backgroundColor: color }]} />
+            ))}
+          </View>
+        ) : null}
         <View style={[styles.line, { width: "40%", backgroundColor: p.textMuted }]} />
         <View style={[styles.bar, { width: "20%", backgroundColor: p.a2 }]} />
       </View>
-      <View style={[styles.previewButton, { backgroundColor: p.btnBg }]}>
+      <View style={[styles.previewButton, { backgroundColor: p.btnBg }, crazy && { borderRadius: t.radii.md }]}>
         <View style={[styles.line, { width: "33%", backgroundColor: p.onAccent }]} />
       </View>
     </View>
@@ -46,9 +76,70 @@ function ThemeCard({ option, active, onPick }: { option: ThemeOption; active: bo
   );
 }
 
+const VARIANTS = [
+  { mode: "dark", label: "Ciemny" },
+  { mode: "light", label: "Jasny" },
+] as const;
+
+/** A crazy theme: the card picks the variant on its "Ciemny | Jasny" switch; the switch picks it at once (PWA CrazyThemeCard). */
+function CrazyThemeCard({
+  option,
+  onPick,
+}: {
+  option: CrazyThemeOption;
+  onPick: (id: ThemeName, close: boolean) => void;
+}) {
+  const { theme, themeName } = useTheme();
+  const c = theme.colors;
+  const activeMode = themeName.startsWith(`${option.base}-`) ? (themeName.endsWith("-dark") ? "dark" : "light") : null;
+  const [mode, setMode] = useState<"dark" | "light">(activeMode ?? option.first);
+  const id = `${option.base}-${mode}` as ThemeName;
+  const active = activeMode !== null;
+  return (
+    <View
+      testID={`crazy-theme-${option.base}`}
+      style={[styles.card, { backgroundColor: c.surface2, borderColor: active ? c.a1 : c.borderMed, borderWidth: active ? 2 : 1 }]}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: active }}
+        accessibilityLabel={`${option.label}, ${option.desc}`}
+        testID={`crazy-theme-pick-${option.base}`}
+        onPress={() => onPick(id, true)}
+        style={({ pressed }) => pressed && styles.pressed}
+      >
+        <ThemePreview id={id} crazy />
+        <View style={styles.crazyText}>
+          <Text style={[styles.label, { color: c.text }]}>{option.label}</Text>
+          <Text style={[styles.desc, { color: c.textMuted }]}>{option.desc}</Text>
+        </View>
+      </Pressable>
+      <View accessibilityLabel={`${option.label}: wariant`} style={[styles.switch, { backgroundColor: c.surface3 }]}>
+        {VARIANTS.map((v) => (
+          <Pressable
+            hitSlop={HIT_SLOP_Y}
+            key={v.mode}
+            accessibilityRole="button"
+            accessibilityState={{ selected: mode === v.mode }}
+            testID={`crazy-theme-${option.base}-${v.mode}`}
+            onPress={() => {
+              setMode(v.mode);
+              onPick(`${option.base}-${v.mode}` as ThemeName, false);
+            }}
+            style={[styles.switchBtn, mode === v.mode && { backgroundColor: c.btnBg }]}
+          >
+            <Text style={[styles.switchText, { color: mode === v.mode ? c.onAccent : c.textSub }]}>{v.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {active ? <View testID="theme-active" /> : null}
+    </View>
+  );
+}
+
 /** Bottom sheet "Wybierz motyw" (PWA ThemePicker): dark and light sections, picking applies and closes. */
 export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const { theme, themeName, setTheme } = useTheme();
+  const { theme, themeName, setTheme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
 
@@ -64,7 +155,7 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
           ]}
         >
           <View style={[styles.handle, { backgroundColor: c.surface3 }]} />
-          <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+          <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
             Wybierz motyw
           </Text>
           <ScrollView showsVerticalScrollIndicator={false}>
@@ -86,6 +177,21 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
                 </View>
               </View>
             ))}
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: c.textSub }]}>Crazy themes</Text>
+              <View style={styles.grid}>
+                {CRAZY_THEMES.map((o) => (
+                  <CrazyThemeCard
+                    key={o.base}
+                    option={o}
+                    onPick={(id, close) => {
+                      setTheme(id);
+                      if (close) onClose();
+                    }}
+                  />
+                ))}
+              </View>
+            </View>
           </ScrollView>
         </View>
       </View>
@@ -111,6 +217,13 @@ const styles = StyleSheet.create({
   previewCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 8, borderWidth: 1, padding: 8 },
   previewButton: { height: 16, borderRadius: 6, alignItems: "center", justifyContent: "center" },
   cardText: { paddingHorizontal: 12, paddingVertical: 10 },
+  crazyText: { paddingHorizontal: 12, paddingTop: 10 },
+  previewTitle: { fontSize: 12, lineHeight: 14 },
+  previewBand: { position: "absolute", top: 0, left: 0, right: 0, overflow: "hidden" },
+  previewStripe: { height: 2 },
+  switch: { flexDirection: "row", gap: 4, margin: 12, marginTop: 8, padding: 2, borderRadius: 8 },
+  switchBtn: { flex: 1, minHeight: 32, borderRadius: 6, alignItems: "center", justifyContent: "center" },
+  switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
   desc: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
 });

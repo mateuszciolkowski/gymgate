@@ -41,7 +41,7 @@ export function deleteMessage(name: string, impact: { workouts: number; plans: n
 
 /** PWA AddExerciseScreen / EditExerciseScreen in one form; editing also deletes (the list has no bin). */
 export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor }: Props) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
@@ -155,7 +155,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
           <Icon name="chevronLeft" size={18} strokeWidth={2} color={c.text} />
         </IconButton>
         <View style={styles.flex}>
-          <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+          <Text accessibilityRole="header" style={[styles.title, display(900, true), { color: c.text }]}>
             {editing ? "Edytuj ćwiczenie" : "Nowe ćwiczenie"}
           </Text>
           <Text style={[styles.subtitle, { color: c.textMuted }]}>

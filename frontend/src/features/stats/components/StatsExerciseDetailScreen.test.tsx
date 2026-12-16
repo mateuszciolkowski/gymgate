@@ -102,6 +102,20 @@ describe("StatsExerciseDetailScreen", () => {
     expect(screen.getByRole("region", { name: "Wersje" }).textContent).toBe("Brak innych wersji i alternatyw.");
   });
 
+  it("hero tiles take the theme's tile tokens: Serie = tile1, Powtórzenia = tile2, Rodzaj = tile3 (ADR 032)", () => {
+    localStorage.removeItem("progression");
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    for (const [n, label] of [[1, "Serie"], [2, "Powtórzenia"], [3, "Rodzaj"]] as const) {
+      const tile = screen.getByTestId(`hero-tile-${n}`);
+      expect(tile.textContent).toContain(label);
+      expect(tile.style.background).toBe(`var(--gg-tile${n}-bg)`);
+      expect(tile.style.borderRadius).toBe("var(--gg-radius-tile)");
+      const [labelEl, value] = tile.querySelectorAll("p");
+      expect((labelEl as HTMLElement).style.color).toBe(`var(--gg-tile${n}-label)`);
+      expect((value as HTMLElement).style.color).toBe(`var(--gg-tile${n}-fg)`);
+    }
+  });
+
   it("shows the exercise's rep range and saves an own one (#137)", () => {
     localStorage.removeItem("progression");
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);

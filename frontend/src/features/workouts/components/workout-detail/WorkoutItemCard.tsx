@@ -126,8 +126,8 @@ export const WorkoutItemCard = memo(
 
     const card = (
       <div
-        className="overflow-hidden rounded-2xl transition-all"
-        style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
+        className="overflow-hidden gg-card gg-band transition-all"
+        style={{ background: "var(--gg-surface)", border: "var(--gg-card-border-width) solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
       >
         <WorkoutItemHeader
           item={item}

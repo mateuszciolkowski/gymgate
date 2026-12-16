@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import { fonts, radius, useTheme } from "@/theme";
+import { fonts, useTheme } from "@/theme";
 import { Spinner } from "./Spinner";
 
 export interface ButtonProps {
@@ -20,9 +20,9 @@ export interface ButtonProps {
 
 // Sizes from frontend/src/components/ui/Button.tsx.
 const sizes = {
-  sm: { paddingVertical: 9, paddingHorizontal: 16, fontSize: 13, borderRadius: radius.md, minHeight: 38 },
-  md: { paddingVertical: 12, paddingHorizontal: 18, fontSize: 14, borderRadius: radius.md, minHeight: 44 },
-  lg: { paddingVertical: 15, paddingHorizontal: 22, fontSize: 15, borderRadius: radius.lg, minHeight: 52 },
+  sm: { paddingVertical: 9, paddingHorizontal: 16, fontSize: 13, radius: "md", minHeight: 38 },
+  md: { paddingVertical: 12, paddingHorizontal: 18, fontSize: 14, radius: "md", minHeight: 44 },
+  lg: { paddingVertical: 15, paddingHorizontal: 22, fontSize: 15, radius: "lg", minHeight: 52 },
 } as const;
 
 const DANGER_BG = "rgba(239,68,68,0.12)";
@@ -75,7 +75,7 @@ export function Button({
         styles.base,
         {
           minHeight: s.minHeight,
-          borderRadius: s.borderRadius,
+          borderRadius: theme.radii[s.radius],
           paddingVertical: s.paddingVertical,
           paddingHorizontal: s.paddingHorizontal,
           alignSelf: fullWidth ? "stretch" : "auto",

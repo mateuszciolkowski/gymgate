@@ -13,7 +13,7 @@ import { loadBodyGender, setProgressionStore } from "./progressionStore";
 import { subscribeToast } from "@/ui/toast";
 import { ACCOUNT_OFFLINE, SettingsScreen } from "./SettingsScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
-import { THEME_OPTIONS } from "./themeOptions";
+import { CRAZY_THEMES, THEME_OPTIONS } from "./themeOptions";
 
 const mockSession = {
   state: { status: "active", user: { id: "u1", firstName: "Jan", lastName: "Kowalski", email: "jan@x.pl" } },
@@ -141,6 +141,29 @@ describe("SettingsScreen", () => {
     for (const t of THEME_OPTIONS) expect(screen.getByTestId(`theme-option-${t.id}`)).toBeOnTheScreen();
     expect(screen.getAllByTestId("theme-active")).toHaveLength(1);
     expect(screen.getByTestId("theme-option-dark").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+  });
+
+  it("shows the 9 crazy themes below the classic ones; the switch picks a variant, the card picks and closes", async () => {
+    await renderThemed(
+      <>
+        <ThemeProbe />
+        <SettingsScreen />
+      </>,
+    );
+    await fireEvent.press(screen.getByTestId("settings-theme"));
+    expect(screen.getByText("Crazy themes")).toBeOnTheScreen();
+    expect(CRAZY_THEMES.map((o) => o.label)).toEqual(["Grafit", "Bursztyn", "Łupek", "Zeszyt", "Beton", "Kontrast", "Granat", "Szwajcar", "Talerze"]);
+    for (const o of CRAZY_THEMES) expect(screen.getByTestId(`crazy-theme-${o.base}`)).toBeOnTheScreen();
+    // The switch applies its variant at once and keeps the sheet open.
+    await fireEvent.press(screen.getByTestId("crazy-theme-granat-light"));
+    expect(screen.getByText("granat-light")).toBeOnTheScreen();
+    expect(screen.getByTestId("theme-sheet")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("theme-active")).toHaveLength(1);
+    // The card picks the variant on its switch (Zeszyt starts light) and closes.
+    await fireEvent.press(screen.getByTestId("crazy-theme-pick-zeszyt"));
+    expect(screen.getByText("zeszyt-light")).toBeOnTheScreen();
+    expect(screen.getByText("Aktualny: Zeszyt")).toBeOnTheScreen();
+    expect(screen.queryByTestId("theme-sheet")).toBeNull();
   });
 
   it("applies the picked theme at once and closes the sheet", async () => {

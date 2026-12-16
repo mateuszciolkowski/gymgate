@@ -11,7 +11,7 @@ export function PartTags({ exercise, children }: { exercise: Parameters<typeof m
   return (
     <div className="flex gap-1.5 flex-wrap items-center">
       {mainParts(exercise).map((p) => (
-        <span key={p} className="text-label font-semibold px-2 py-0.5 rounded-lg" style={{ color: "var(--gg-tag-text)", background: "var(--gg-tag-bg)" }}>
+        <span key={p} className="text-label font-semibold px-2 py-0.5" style={{ color: "var(--gg-tag-text)", background: "var(--gg-tag-bg)", borderRadius: "var(--gg-radius-sm)" }}>
           {bodyPartLabel(p)}
         </span>
       ))}
@@ -32,12 +32,13 @@ function MuscleChips({ label, muscles, main, testId }: { label: string; muscles:
         {muscles.map((m) => (
           <span
             key={m}
-            className="text-[12px] font-semibold px-2 py-0.5 rounded-lg"
-            style={
-              main
+            className="text-[12px] font-semibold px-2 py-0.5"
+            style={{
+              borderRadius: "var(--gg-radius-sm)",
+              ...(main
                 ? { background: "color-mix(in srgb, var(--gg-a1) 15%, transparent)", color: "var(--gg-a2)" }
-                : { background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }
-            }
+                : { background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }),
+            }}
           >
             {muscleLabel(m)}
           </span>

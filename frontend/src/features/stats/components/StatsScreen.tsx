@@ -105,10 +105,10 @@ export const StatsScreen = memo(function StatsScreen({
           <div
             key={i}
             data-testid={`stat-card-${card.label}`}
-            className="rounded-2xl p-3.5 last:col-span-2"
+            className="gg-card p-3.5 last:col-span-2"
             style={{
               background: "var(--gg-surface)",
-              border: "1px solid var(--gg-border)",
+              border: "var(--gg-card-border-width) solid var(--gg-border)",
               boxShadow: "var(--gg-shadow)",
             }}
           >
@@ -203,10 +203,10 @@ export const StatsScreen = memo(function StatsScreen({
               <button
                 key={entry.id}
                 onClick={() => onOpenExerciseDetails(entry.exerciseId)}
-                className="w-full text-left cursor-pointer flex items-center justify-between transition-all duration-150 rounded-2xl p-4 group"
+                className="w-full text-left cursor-pointer flex items-center justify-between transition-all duration-150 gg-card p-4 group"
                 style={{
                   background: "var(--gg-surface)",
-                  border: "1px solid var(--gg-border)",
+                  border: "var(--gg-card-border-width) solid var(--gg-border)",
                   boxShadow: "var(--gg-shadow)",
                   opacity: hasData ? 1 : 0.5,
                 }}

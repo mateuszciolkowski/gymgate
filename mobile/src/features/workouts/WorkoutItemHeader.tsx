@@ -29,7 +29,7 @@ export function WorkoutItemHeader({
   onOpenSwap: () => void;
   onDelete: () => void;
 }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const [moreOpen, setMoreOpen] = useState(false);
   // Progress towards the planned working sets (#304).
@@ -64,7 +64,7 @@ export function WorkoutItemHeader({
           <Text style={[styles.numberChip, { backgroundColor: c.surface2, color: c.textSub }]}>
             #{number}
           </Text>
-          <Text numberOfLines={2} style={[styles.name, { color: c.text }]}>
+          <Text numberOfLines={2} style={[styles.name, display(700, true), { color: c.text }]}>
             {item.exercise.name}
           </Text>
         </View>

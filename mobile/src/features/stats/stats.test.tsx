@@ -6,6 +6,7 @@ import { exercises } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { changeGoal } from "@/domain/weeklyStreak";
+import { themes } from "@/theme";
 import { renderThemed } from "@/ui/testUtils";
 import { StatsExerciseScreen } from "./StatsExerciseScreen";
 import { StatsScreen } from "./StatsScreen";
@@ -279,6 +280,24 @@ describe("StatsExerciseScreen", () => {
     } finally {
       setProgressionStore(null);
     }
+  });
+  it("paints the hero tiles with the theme's tile tokens and draws its band (ADR 032)", async () => {
+    const { db } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />, "talerze-dark");
+    const t = themes["talerze-dark"];
+    (["sets", "reps", "kind"] as const).forEach((id, i) => {
+      expect(screen.getByTestId(`exercise-tile-${id}`)).toHaveStyle({ backgroundColor: t.tiles[i].bg, borderRadius: t.radii.tile });
+      expect(screen.getByText(id === "sets" ? "Serie" : id === "reps" ? "Powtórzenia" : "Rodzaj")).toHaveStyle({ color: t.tiles[i].label });
+    });
+    expect(screen.getByText("3")).toHaveStyle({ color: t.tiles[0].fg });
+    expect(screen.queryByTestId("card-band")).toBeNull(); // Talerze has no band
+  });
+  it("draws the band over the hero card in a banded theme", async () => {
+    const { db } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />, "granat-dark");
+    expect(screen.getByTestId("card-band")).toBeOnTheScreen();
   });
   it("shows the best estimated 1RM tile and switches the chart metric (draft ignored)", async () => {
     const { db, ctx } = world();

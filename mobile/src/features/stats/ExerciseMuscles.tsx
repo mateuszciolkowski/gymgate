@@ -63,7 +63,7 @@ function ExerciseRowLink({ e, first, testID }: { e: ExerciseRow; first: boolean;
         <EquipmentBadge equipment={e.equipment} />
         <View style={styles.tags}>
           {mainPartLabels(e).map((p) => (
-            <Text key={p} style={[styles.tag, { color: c.tagText, backgroundColor: c.tagBg }]}>
+            <Text key={p} style={[styles.tag, { color: c.tagText, backgroundColor: c.tagBg, borderRadius: theme.radii.sm }]}>
               {p}
             </Text>
           ))}
@@ -79,7 +79,7 @@ function ExerciseRowLink({ e, first, testID }: { e: ExerciseRow; first: boolean;
  * "Alternatywy" (other visible exercises on the same main muscles, #304).
  */
 export function ExerciseVersions({ exercise }: { exercise: ExerciseRow | null }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const { userId } = useDb();
   const all = useExercises();
@@ -93,7 +93,7 @@ export function ExerciseVersions({ exercise }: { exercise: ExerciseRow | null })
   const section = (title: string, subtitle: string, list: ExerciseRow[], prefix: string) =>
     list.length > 0 ? (
       <View style={styles.versions}>
-        <Text accessibilityRole="header" style={[styles.heading, { color: c.text }]}>{title}</Text>
+        <Text accessibilityRole="header" style={[styles.heading, display(700), { color: c.text }]}>{title}</Text>
         <Text style={[styles.subtitle, { color: c.textMuted }]}>{subtitle}</Text>
         <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) }]}>
           {list.map((e, i) => (

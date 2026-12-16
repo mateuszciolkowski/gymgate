@@ -39,7 +39,7 @@ import { HIT_SLOP } from "@/ui/touch";
 
 /** PWA PlanFormScreen: create (no `editId`) or edit a plan. The unsaved form lives in `draftStore`. */
 export function PlanFormScreen({ editId }: { editId?: string }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
@@ -123,7 +123,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
             <Text style={[styles.overline, { color: c.textMuted }]}>
               {editing ? "Edycja" : "Nowy plan"}
             </Text>
-            <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+            <Text accessibilityRole="header" style={[styles.title, display(900, true), { color: c.text }]}>
               {editing ? "Edytuj plan" : "Tworzenie planu"}
             </Text>
           </View>
@@ -236,7 +236,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   </View>,
                 )}
                 <View style={styles.flex}>
-                  <Text numberOfLines={1} style={[styles.rowName, { color: c.text }]}>
+                  <Text numberOfLines={1} style={[styles.rowName, display(700, true), { color: c.text }]}>
                     {item.name}
                   </Text>
                   {item.muscleGroups.length > 0 ? (

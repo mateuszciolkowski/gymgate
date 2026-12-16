@@ -33,7 +33,7 @@ export function SetEditor({
   onConfirm,
   onCancel,
 }: SetEditorProps) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const [weight, setWeight] = useState(initialWeight);
   const [reps, setReps] = useState(initialReps);
@@ -99,6 +99,7 @@ export function SetEditor({
 
   const input = [
     styles.input,
+    display(800),
     tabularNums,
     { backgroundColor: c.surface, borderColor: c.borderMed, color: c.text },
   ];

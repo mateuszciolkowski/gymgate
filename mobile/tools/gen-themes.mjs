@@ -10,7 +10,9 @@
 //     { offsetX, offsetY, blurRadius, spreadRadius, color }; `none` becomes an empty array.
 //  3. `backdrop-filter: blur()` has no token: the blur itself is rendered with expo-blur by the
 //     components; `colors.navBg` is the translucent tint placed on top of it.
-//  4. The default theme is the `:root, .dark` block; every other theme is a `.<name>` block.
+//  4. The default theme is the `:root, .dark` block; every other theme is a `.<name>` block (hyphens allowed).
+//  5. Shape tokens (ADR 032) default to the bare `:root` block; a theme block overrides them. `--gg-band` becomes three
+//     colours or null, `--gg-texture-dot` a colour or null, px values numbers, font names lose their quotes.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,8 +21,19 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(root, "../frontend/src/index.css");
 const OUT = join(root, "src/theme/themes.generated.ts");
 
-export const THEME_ORDER = ["dark", "steel", "ember", "violet", "light", "sky", "blossom"];
+const CRAZY = ["grafit", "bursztyn", "lupek", "zeszyt", "beton", "kontrast", "granat", "szwajcar", "talerze"];
+export const THEME_ORDER = [
+  "dark",
+  "steel",
+  "ember",
+  "violet",
+  "light",
+  "sky",
+  "blossom",
+  ...CRAZY.flatMap((n) => [`${n}-dark`, `${n}-light`]),
+];
 const DARK = new Set(["dark", "steel", "ember", "violet"]);
+const isDark = (name) => DARK.has(name) || name.endsWith("-dark");
 
 const COLOR_TOKENS = {
   bg: "--gg-bg",
@@ -71,27 +84,55 @@ function parseShadow(css) {
 
 function buildTheme(name, raw) {
   const t = raw;
-  const colors = {};
-  for (const [key, token] of Object.entries(COLOR_TOKENS)) {
+  const get = (token) => {
     const v = t[token]?.replace(/^var\((--gg-[\w-]+)\)$/, (_, ref) => t[ref]);
     if (v === undefined) throw new Error(`Theme ${name} is missing ${token}`);
-    colors[key] = v;
-  }
+    return v;
+  };
+  const px = (token) => {
+    const v = get(token);
+    if (!/^\d+(\.\d+)?px$/.test(v)) throw new Error(`Theme ${name}: ${token} is not px: ${v}`);
+    return Number.parseFloat(v);
+  };
+  const orNull = (token) => (get(token) === "none" ? null : get(token));
+  const colors = {};
+  for (const [key, token] of Object.entries(COLOR_TOKENS)) colors[key] = get(token);
+  const band = orNull("--gg-band")?.split(/\s+/) ?? null;
+  if (band && band.length !== 3) throw new Error(`Theme ${name}: --gg-band needs three colours`);
   return {
     name,
-    isDark: DARK.has(name),
+    isDark: isDark(name),
     colors,
     shadow: parseShadow(t["--gg-shadow"]),
     shadowElevated: parseShadow(t["--gg-shadow-elevated"]),
+    cardShadow: parseShadow(get("--gg-card-shadow")),
+    display: {
+      family: get("--gg-font-display").replace(/^['"]|['"]$/g, ""),
+      weight: Number(get("--gg-font-display-weight")),
+      transform: get("--gg-display-transform"),
+    },
+    radii: { sm: px("--gg-radius-sm"), md: px("--gg-radius-md"), lg: px("--gg-radius-lg"), tile: px("--gg-radius-tile") },
+    cardBorderWidth: px("--gg-card-border-width"),
+    tiles: [1, 2, 3].map((i) => ({
+      bg: get(`--gg-tile${i}-bg`),
+      fg: get(`--gg-tile${i}-fg`),
+      label: get(`--gg-tile${i}-label`),
+      own: get(`--gg-tile${i}-own`),
+    })),
+    band,
+    textureDot: orNull("--gg-texture-dot"),
   };
 }
 
 export function generate() {
   const css = readFileSync(SRC, "utf8");
+  const decls = (body) => Object.fromEntries([...body.matchAll(/(--gg-[\w-]+):\s*([^;]+);/g)].map((d) => [d[1], d[2].trim()]));
+  const defaults = decls(/\n:root \{\n([^}]*)\}/.exec(css)?.[1] ?? "");
   const motywy = {};
-  for (const m of css.matchAll(/\n(:root, \.dark|\.([a-z]+)) \{\n([^}]*)\}/g)) {
+  for (const m of css.matchAll(/\n(:root, \.dark|\.([a-z]+(?:-[a-z]+)*)) \{\n([^}]*)\}/g)) {
     const name = m[2] ?? "dark";
-    motywy[name] = Object.fromEntries([...m[3].matchAll(/(--gg-[\w-]+):\s*([^;]+);/g)].map((d) => [d[1], d[2].trim()]));
+    if (!m[3].includes("--gg-bg:")) continue; // utility classes such as .screen-enter
+    motywy[name] = { ...defaults, ...decls(m[3]) };
   }
   const names = Object.keys(motywy);
   if (names.length !== THEME_ORDER.length || !THEME_ORDER.every((n) => names.includes(n))) {

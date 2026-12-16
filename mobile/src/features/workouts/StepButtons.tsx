@@ -12,7 +12,7 @@ const MAX_REPEATS = 30;
 
 /** A tap fires once; holding fires again every 100 ms after 400 ms (#207, PWA StepButtons). Any end of the touch stops it. */
 function HoldButton({ label, text, testID, onFire }: { label: string; text: string; testID: string; onFire: () => void }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const stop = () => {
@@ -41,7 +41,7 @@ function HoldButton({ label, text, testID, onFire }: { label: string; text: stri
       onPressOut={stop}
       style={[styles.button, { backgroundColor: c.surface3 }]}
     >
-      <Text style={[styles.text, tabularNums, { color: c.textSub }]}>{text}</Text>
+      <Text style={[styles.text, display(700), tabularNums, { color: c.textSub }]}>{text}</Text>
     </Pressable>
   );
 }

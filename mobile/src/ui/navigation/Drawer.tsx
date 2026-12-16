@@ -52,7 +52,7 @@ export function Drawer({
   onLogout,
   onFeedback,
 }: DrawerProps) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
@@ -154,11 +154,11 @@ export function Drawer({
               style={[styles.profile, { paddingTop: insets.top + 56, borderBottomColor: c.border }]}
             >
               <View style={[styles.avatar, { backgroundColor: c.btnBg }]}>
-                <Text style={[styles.avatarText, { color: c.onAccent }]}>{initials}</Text>
+                <Text style={[styles.avatarText, display(700), { color: c.onAccent }]}>{initials}</Text>
               </View>
               {user ? (
                 <>
-                  <Text numberOfLines={1} style={[styles.name, { color: c.text }]}>
+                  <Text numberOfLines={1} style={[styles.name, display(800), { color: c.text }]}>
                     {user.firstName} {user.lastName}
                   </Text>
                   <Text numberOfLines={1} style={[styles.email, { color: c.textMuted }]}>
@@ -185,7 +185,7 @@ export function Drawer({
                       strokeWidth={1.8}
                       color={active ? c.a2 : c.textMuted}
                     />
-                    <Text style={[styles.itemLabel, { color: active ? c.text : c.textSub }]}>
+                    <Text style={[styles.itemLabel, display(700), { color: active ? c.text : c.textSub }]}>
                       {item.label}
                     </Text>
                   </Pressable>
@@ -199,7 +199,7 @@ export function Drawer({
                   style={[styles.item, { backgroundColor: "transparent" }]}
                 >
                   <Icon name="feedback" size={22} strokeWidth={1.8} color={c.textMuted} />
-                  <Text style={[styles.itemLabel, { color: c.textSub }]}>Zgłoś uwagę</Text>
+                  <Text style={[styles.itemLabel, display(700), { color: c.textSub }]}>Zgłoś uwagę</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -214,7 +214,7 @@ export function Drawer({
                 style={styles.logout}
               >
                 <Icon name="logout" color={c.error} />
-                <Text style={[styles.logoutLabel, { color: c.error }]}>Wyloguj się</Text>
+                <Text style={[styles.logoutLabel, display(700), { color: c.error }]}>Wyloguj się</Text>
               </Pressable>
             </View>
             <Text style={[styles.version, { color: c.textMuted }]}>GymGate v{Constants.expoConfig?.version ?? "1.0.0"}</Text>

@@ -144,7 +144,7 @@ export function ExerciseList({
 
   return (
     <FlashList
-      style={{ backgroundColor: mode === "manage" ? c.bg : c.surface }}
+      style={{ backgroundColor: mode === "manage" ? "transparent" : c.surface }}
       data={list}
       keyExtractor={(row) => row.e.id}
       keyboardShouldPersistTaps="handled"

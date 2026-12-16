@@ -2,6 +2,7 @@ import { Text, Pressable } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import {
   DEFAULT_THEME,
+  resolveTheme,
   THEME_STORAGE_KEY,
   ThemeProvider,
   useTheme,
@@ -63,6 +64,32 @@ describe("ThemeProvider", () => {
       </ThemeProvider>,
     );
     expect(screen.getByTestId("name").props.children).toBe("ember");
+  });
+
+  it("accepts the crazy theme ids (ADR 032)", () => {
+    expect(resolveTheme("granat-light")).toBe("granat-light");
+    expect(resolveTheme("talerze-dark")).toBe("talerze-dark");
+    expect(resolveTheme("granat")).toBe("dark");
+  });
+
+  it("gives display text the theme's font and title transform", async () => {
+    function DisplayProbe() {
+      const { display } = useTheme();
+      return <Text testID="display">{JSON.stringify([display(800), display(800, true)])}</Text>;
+    }
+    const shown = async (theme: string) => {
+      await render(
+        <ThemeProvider storage={fakeStorage({ [THEME_STORAGE_KEY]: theme })}>
+          <DisplayProbe />
+        </ThemeProvider>,
+      );
+      return JSON.parse(screen.getByTestId("display").props.children);
+    };
+    expect(await shown("dark")).toEqual([{ fontFamily: "DMSans_700Bold" }, { fontFamily: "DMSans_700Bold" }]);
+    const grafit = await shown("grafit-dark");
+    expect(grafit[0]).toEqual({ fontFamily: "BarlowCondensed_800ExtraBold" });
+    expect(grafit[1]).toEqual({ fontFamily: "BarlowCondensed_800ExtraBold", textTransform: "uppercase" });
+    expect((await shown("kontrast-light"))[0]).toEqual({ fontFamily: "ArchivoBlack_400Regular" });
   });
 
   it("ignores an invalid stored theme", async () => {

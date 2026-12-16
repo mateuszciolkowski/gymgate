@@ -11,14 +11,14 @@ import { ChangeEmailModal, ChangePasswordModal, EditProfileModal } from "./Accou
 import { DeleteAccountModal } from "./DeleteAccountModal";
 import { Row } from "./SettingsRow";
 import { REFRESH_FAILED, refreshCache, refreshConfirmText, shareWorkoutsCsv } from "./settingsActions";
-import { THEME_OPTIONS } from "./themeOptions";
+import { themeLabel as labelOf } from "./themeOptions";
 import { ThemeSheet } from "./ThemeSheet";
 
 export const ACCOUNT_OFFLINE = "Jesteś offline. Zmiany na koncie wymagają połączenia z internetem.";
 
 /** Settings tab (PWA MenuScreen): profile card, theme, cache refresh, logout, version; plus account deletion (D4). */
 export function SettingsScreen() {
-  const { theme, themeName } = useTheme();
+  const { theme, themeName, display } = useTheme();
   const c = theme.colors;
   const { state, logout, session } = useSession();
   const router = useRouter();
@@ -34,7 +34,7 @@ export function SettingsScreen() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const user = state.user;
   const initials = user ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase() : "?";
-  const themeLabel = THEME_OPTIONS.find((t) => t.id === themeName)?.label ?? "Szmaragd";
+  const themeLabel = labelOf(themeName);
 
   const runRefresh = async (): Promise<void> => {
     const message = await refreshCache(engine).catch(() => refreshCache(null));
@@ -55,10 +55,10 @@ export function SettingsScreen() {
       {user ? (
         <View testID="profile-card" style={[styles.profile, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) }]}>
           <View style={[styles.avatar, { backgroundColor: c.btnBg }]}>
-            <Text style={[styles.avatarText, { color: c.onAccent }]}>{initials}</Text>
+            <Text style={[styles.avatarText, display(800), { color: c.onAccent }]}>{initials}</Text>
           </View>
           <View style={styles.flex}>
-            <Text numberOfLines={1} style={[styles.name, { color: c.text }]}>
+            <Text numberOfLines={1} style={[styles.name, display(700), { color: c.text }]}>
               {user.firstName} {user.lastName}
             </Text>
             <Text numberOfLines={1} style={[styles.email, { color: c.textMuted }]}>
