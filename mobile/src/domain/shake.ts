@@ -13,7 +13,7 @@ export interface ShakeOptions {
   debounceMs: number;
 }
 
-export const SHAKE_OPTIONS: ShakeOptions = { threshold: 2.2, spikeGapMs: 80, windowMs: 700, debounceMs: 1500 };
+export const SHAKE_OPTIONS: ShakeOptions = { threshold: 2.8, spikeGapMs: 80, windowMs: 700, debounceMs: 1500 };
 
 export interface ShakeState {
   lastSpikeAt: number | null;

@@ -12,9 +12,9 @@ const motion = (x: number) => {
   window.dispatchEvent(e);
 };
 const shake = () => {
-  motion(2.6);
+  motion(3);
   now += 150;
-  motion(-2.6);
+  motion(-3);
 };
 
 beforeEach(() => {
