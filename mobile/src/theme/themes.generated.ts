@@ -663,19 +663,19 @@ export const themes = {
       "text": "#14171A",
       "textSub": "#4D545C",
       "textMuted": "#4D545C",
-      "a1": "#B6F23A",
+      "a1": "#4D7C0F",
       "a2": "#3F6B00",
-      "btnBg": "#B6F23A",
-      "btnHover": "#A0D533",
-      "onAccent": "#0E1404",
+      "btnBg": "#4D7C0F",
+      "btnHover": "#3F6A0A",
+      "onAccent": "#FFFFFF",
       "tagBg": "#E3E6EA",
       "tagText": "#4D545C",
       "recordBg": "rgba(110,170,0,0.14)",
       "recordText": "#3F6B00",
       "navBg": "rgba(255, 255, 255, 0.92)",
-      "activeBorder": "#0369A1",
-      "activeGlow": "rgba(3, 105, 161, 0.12)",
-      "activeBg": "rgba(3, 105, 161, 0.08)",
+      "activeBorder": "#38BDF8",
+      "activeGlow": "rgba(56, 189, 248, 0.12)",
+      "activeBg": "rgba(56, 189, 248, 0.08)",
       "error": "#C62828"
     },
     "shadow": [],
@@ -813,19 +813,19 @@ export const themes = {
       "text": "#1A1A1A",
       "textSub": "#5C5548",
       "textMuted": "#5C5548",
-      "a1": "#FFB000",
+      "a1": "#B45309",
       "a2": "#8A5A00",
-      "btnBg": "#FFB000",
-      "btnHover": "#E09B00",
-      "onAccent": "#1A1000",
+      "btnBg": "#B45309",
+      "btnHover": "#9A4708",
+      "onAccent": "#FFFFFF",
       "tagBg": "#F2EADB",
       "tagText": "#5C5548",
       "recordBg": "rgba(255,176,0,0.16)",
       "recordText": "#8A5A00",
       "navBg": "rgba(255, 255, 255, 0.92)",
-      "activeBorder": "#0E7490",
-      "activeGlow": "rgba(14, 116, 144, 0.12)",
-      "activeBg": "rgba(14, 116, 144, 0.08)",
+      "activeBorder": "#5EC8E5",
+      "activeGlow": "rgba(94, 200, 229, 0.12)",
+      "activeBg": "rgba(94, 200, 229, 0.08)",
       "error": "#C62828"
     },
     "shadow": [],
@@ -973,9 +973,9 @@ export const themes = {
       "recordBg": "rgba(47,93,80,0.10)",
       "recordText": "#2F5D50",
       "navBg": "rgba(255, 255, 255, 0.92)",
-      "activeBorder": "#0369A1",
-      "activeGlow": "rgba(3, 105, 161, 0.12)",
-      "activeBg": "rgba(3, 105, 161, 0.08)",
+      "activeBorder": "#F5A524",
+      "activeGlow": "rgba(245, 165, 36, 0.12)",
+      "activeBg": "rgba(245, 165, 36, 0.08)",
       "error": "#C62828"
     },
     "shadow": [],
@@ -1123,9 +1123,9 @@ export const themes = {
       "recordBg": "rgba(31,63,168,0.08)",
       "recordText": "#1F3FA8",
       "navBg": "rgba(252, 250, 245, 0.92)",
-      "activeBorder": "#B3261E",
-      "activeGlow": "rgba(179, 38, 30, 0.12)",
-      "activeBg": "rgba(179, 38, 30, 0.08)",
+      "activeBorder": "#FF7A70",
+      "activeGlow": "rgba(255, 122, 112, 0.12)",
+      "activeBg": "rgba(255, 122, 112, 0.08)",
       "error": "#C62828"
     },
     "shadow": [],
@@ -1237,7 +1237,7 @@ export const themes = {
         "bg": "#FFC400",
         "fg": "#1B1B1B",
         "label": "#1B1B1B",
-        "own": "#FFD24D"
+        "own": "#1B1B1B"
       },
       {
         "bg": "#34363A",
@@ -1263,19 +1263,19 @@ export const themes = {
       "text": "#1B1B1B",
       "textSub": "#45464A",
       "textMuted": "#45464A",
-      "a1": "#FFC400",
+      "a1": "#1B1B1B",
       "a2": "#1B1B1B",
-      "btnBg": "#FFC400",
-      "btnHover": "#E0AC00",
-      "onAccent": "#1B1B1B",
+      "btnBg": "#1B1B1B",
+      "btnHover": "#333333",
+      "onAccent": "#FFC400",
       "tagBg": "#E2E2DE",
       "tagText": "#45464A",
       "recordBg": "#FFC400",
       "recordText": "#1B1B1B",
       "navBg": "rgba(239, 239, 236, 0.92)",
-      "activeBorder": "#0050B0",
-      "activeGlow": "rgba(0, 80, 176, 0.12)",
-      "activeBg": "rgba(0, 80, 176, 0.08)",
+      "activeBorder": "#5AA9FF",
+      "activeGlow": "rgba(90, 169, 255, 0.12)",
+      "activeBg": "rgba(90, 169, 255, 0.08)",
       "error": "#C62828"
     },
     "shadow": [],
@@ -1332,9 +1332,9 @@ export const themes = {
       "surface": "#1C1C1C",
       "surface2": "#121212",
       "surface3": "#252525",
-      "border": "#FFFFFF",
-      "borderMed": "#FFFFFF",
-      "borderStrong": "#FFFFFF",
+      "border": "rgba(255, 255, 255, 0.10)",
+      "borderMed": "rgba(255, 255, 255, 0.24)",
+      "borderStrong": "rgba(255, 255, 255, 0.40)",
       "text": "#FFFFFF",
       "textSub": "#C4C4C4",
       "textMuted": "#C4C4C4",
@@ -1353,15 +1353,7 @@ export const themes = {
       "activeBg": "rgba(140, 155, 255, 0.08)",
       "error": "#F26464"
     },
-    "shadow": [
-      {
-        "offsetX": 3,
-        "offsetY": 3,
-        "blurRadius": 0,
-        "spreadRadius": 0,
-        "color": "rgba(255, 90, 31, 1)"
-      }
-    ],
+    "shadow": [],
     "shadowElevated": [
       {
         "offsetX": 0,
@@ -1371,18 +1363,10 @@ export const themes = {
         "color": "rgba(0, 0, 0, 0.50)"
       }
     ],
-    "cardShadow": [
-      {
-        "offsetX": 3,
-        "offsetY": 3,
-        "blurRadius": 0,
-        "spreadRadius": 0,
-        "color": "rgba(255, 90, 31, 1)"
-      }
-    ],
+    "cardShadow": [],
     "display": {
-      "family": "Archivo Black",
-      "weight": 400,
+      "family": "Inter Tight",
+      "weight": 800,
       "transform": "none"
     },
     "radii": {
@@ -1403,7 +1387,7 @@ export const themes = {
         "bg": "#C6F432",
         "fg": "#000000",
         "label": "#000000",
-        "own": "#FFFFFF"
+        "own": "#000000"
       },
       {
         "bg": "#1C1C1C",
@@ -1423,13 +1407,13 @@ export const themes = {
       "surface": "#FFFFFF",
       "surface2": "#F1EEE7",
       "surface3": "#DEDBD5",
-      "border": "#000000",
+      "border": "rgba(0, 0, 0, 0.14)",
       "borderMed": "#000000",
       "borderStrong": "#000000",
       "text": "#000000",
       "textSub": "#3A3A3A",
       "textMuted": "#3A3A3A",
-      "a1": "#FF5A1F",
+      "a1": "#D9480F",
       "a2": "#000000",
       "btnBg": "#FF5A1F",
       "btnHover": "#E04F1B",
@@ -1439,15 +1423,15 @@ export const themes = {
       "recordBg": "#C6F432",
       "recordText": "#000000",
       "navBg": "rgba(255, 255, 255, 0.92)",
-      "activeBorder": "#2F49F5",
-      "activeGlow": "rgba(47, 73, 245, 0.12)",
-      "activeBg": "rgba(47, 73, 245, 0.08)",
+      "activeBorder": "#8C9BFF",
+      "activeGlow": "rgba(140, 155, 255, 0.12)",
+      "activeBg": "rgba(140, 155, 255, 0.08)",
       "error": "#C62828"
     },
     "shadow": [
       {
-        "offsetX": 3,
-        "offsetY": 3,
+        "offsetX": 2,
+        "offsetY": 2,
         "blurRadius": 0,
         "spreadRadius": 0,
         "color": "rgba(0, 0, 0, 1)"
@@ -1464,16 +1448,16 @@ export const themes = {
     ],
     "cardShadow": [
       {
-        "offsetX": 3,
-        "offsetY": 3,
+        "offsetX": 2,
+        "offsetY": 2,
         "blurRadius": 0,
         "spreadRadius": 0,
         "color": "rgba(0, 0, 0, 1)"
       }
     ],
     "display": {
-      "family": "Archivo Black",
-      "weight": 400,
+      "family": "Inter Tight",
+      "weight": 800,
       "transform": "none"
     },
     "radii": {
@@ -1609,9 +1593,9 @@ export const themes = {
       "recordBg": "rgba(214,60,138,0.10)",
       "recordText": "#B02A6F",
       "navBg": "rgba(255, 255, 255, 0.92)",
-      "activeBorder": "#0F8A72",
-      "activeGlow": "rgba(15, 138, 114, 0.12)",
-      "activeBg": "rgba(15, 138, 114, 0.08)",
+      "activeBorder": "#4FE3C1",
+      "activeGlow": "rgba(79, 227, 193, 0.12)",
+      "activeBg": "rgba(79, 227, 193, 0.08)",
       "error": "#C62828"
     },
     "shadow": [],
@@ -1688,9 +1672,9 @@ export const themes = {
       "recordBg": "#FFFFFF",
       "recordText": "#000000",
       "navBg": "rgba(0, 0, 0, 0.92)",
-      "activeBorder": "#FFFFFF",
-      "activeGlow": "rgba(255, 255, 255, 0.12)",
-      "activeBg": "rgba(255, 255, 255, 0.08)",
+      "activeBorder": "#F5A524",
+      "activeGlow": "rgba(245, 165, 36, 0.12)",
+      "activeBg": "rgba(245, 165, 36, 0.08)",
       "error": "#F26464"
     },
     "shadow": [],
@@ -1763,9 +1747,9 @@ export const themes = {
       "recordBg": "#000000",
       "recordText": "#FFFFFF",
       "navBg": "rgba(255, 255, 255, 0.92)",
-      "activeBorder": "#000000",
-      "activeGlow": "rgba(0, 0, 0, 0.12)",
-      "activeBg": "rgba(0, 0, 0, 0.08)",
+      "activeBorder": "#F5A524",
+      "activeGlow": "rgba(245, 165, 36, 0.12)",
+      "activeBg": "rgba(245, 165, 36, 0.08)",
       "error": "#C62828"
     },
     "shadow": [],
@@ -1913,9 +1897,9 @@ export const themes = {
       "recordBg": "rgba(30,127,58,0.12)",
       "recordText": "#17692F",
       "navBg": "rgba(255, 255, 255, 0.92)",
-      "activeBorder": "#9A7400",
-      "activeGlow": "rgba(154, 116, 0, 0.12)",
-      "activeBg": "rgba(154, 116, 0, 0.08)",
+      "activeBorder": "#F2C230",
+      "activeGlow": "rgba(242, 194, 48, 0.12)",
+      "activeBg": "rgba(242, 194, 48, 0.08)",
       "error": "#C62828"
     },
     "shadow": [],

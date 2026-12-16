@@ -24,8 +24,6 @@ import "@fontsource/ibm-plex-mono/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-ext-600.css";
 import "@fontsource/big-shoulders-display/latin-900";
 import "@fontsource/big-shoulders-display/latin-ext-900";
-import "@fontsource/archivo-black/latin-400.css";
-import "@fontsource/archivo-black/latin-ext-400.css";
 import "@fontsource/inter-tight/latin-800.css";
 import "@fontsource/inter-tight/latin-ext-800.css";
 

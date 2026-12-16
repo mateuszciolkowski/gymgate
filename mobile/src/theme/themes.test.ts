@@ -54,8 +54,8 @@ describe("generated themes", () => {
   });
 
   it("carries the crazy shape tokens, a hard shadow, the band and the texture", () => {
-    expect(themes["kontrast-light"].shadow).toEqual([{ offsetX: 3, offsetY: 3, blurRadius: 0, spreadRadius: 0, color: "rgba(0, 0, 0, 1)" }]);
-    expect(themes["kontrast-light"].display).toEqual({ family: "Archivo Black", weight: 400, transform: "none" });
+    expect(themes["kontrast-light"].shadow).toEqual([{ offsetX: 2, offsetY: 2, blurRadius: 0, spreadRadius: 0, color: "rgba(0, 0, 0, 1)" }]);
+    expect(themes["kontrast-light"].display).toEqual({ family: "Inter Tight", weight: 800, transform: "none" });
     expect(themes["kontrast-light"].cardBorderWidth).toBe(1.5);
     expect(themes["granat-dark"].band).toEqual(["#FF6FB5", "#4FE3C1", "#FFD34E"]);
     expect(themes["granat-dark"].radii.sm).toBe(999);

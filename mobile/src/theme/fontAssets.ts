@@ -1,4 +1,3 @@
-import { ArchivoBlack_400Regular } from "@expo-google-fonts/archivo-black/400Regular";
 import { Barlow_400Regular } from "@expo-google-fonts/barlow/400Regular";
 import { Barlow_500Medium } from "@expo-google-fonts/barlow/500Medium";
 import { Barlow_600SemiBold } from "@expo-google-fonts/barlow/600SemiBold";
@@ -44,6 +43,5 @@ export const fontAssets = {
   ChakraPetch_700Bold,
   IBMPlexMono_600SemiBold,
   BigShouldersDisplay_900Black,
-  ArchivoBlack_400Regular,
   InterTight_800ExtraBold,
 };

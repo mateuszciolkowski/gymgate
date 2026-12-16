@@ -46,7 +46,6 @@ const DISPLAY_FAMILIES: Record<string, Partial<Record<number, string>>> = {
   "Chakra Petch": { 700: "ChakraPetch_700Bold" },
   "IBM Plex Mono": { 600: "IBMPlexMono_600SemiBold" },
   "Big Shoulders Display": { 900: "BigShouldersDisplay_900Black" },
-  "Archivo Black": { 400: "ArchivoBlack_400Regular" },
   "Inter Tight": { 800: "InterTight_800ExtraBold" },
 };
 
