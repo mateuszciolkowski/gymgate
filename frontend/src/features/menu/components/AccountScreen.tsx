@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
-import { Button, FormField, PasswordField, ScreenHeader, TextField } from "@/components/ui";
+import { Button, ConfirmModal, FormField, PasswordField, ScreenHeader, TextField } from "@/components/ui";
 import { PRIVACY_URL, TERMS_URL } from "@/constants";
 import { accountRequest, downloadAccountExport, MIN_PASSWORD_LENGTH } from "@/utils/account";
 
@@ -89,6 +89,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
   const exportData = useAction();
 
   const [deletePassword, setDeletePassword] = useState("");
+  const [askDelete, setAskDelete] = useState(false);
   const removal = useAction();
 
   const saveProfile = (e: FormEvent) => {
@@ -131,7 +132,11 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
 
   const removeAccount = (e: FormEvent) => {
     e.preventDefault();
-    if (!window.confirm("Na pewno usunąć konto i wszystkie dane? Tej operacji nie można cofnąć.")) return;
+    setAskDelete(true);
+  };
+
+  const confirmRemoveAccount = () => {
+    setAskDelete(false);
     void removal.run(async () => {
       await deleteAccount(deletePassword);
       return "";
@@ -221,6 +226,14 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
           <Result {...removal} />
         </form>
       </Section>
+
+      <ConfirmModal
+        title="Usunąć konto?"
+        message={askDelete ? "Na pewno usunąć konto i wszystkie dane? Tej operacji nie można cofnąć." : null}
+        confirmLabel="Usuń konto"
+        onConfirm={confirmRemoveAccount}
+        onClose={() => setAskDelete(false)}
+      />
     </div>
   );
 }

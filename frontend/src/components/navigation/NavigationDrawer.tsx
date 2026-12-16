@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLogout } from "@/hooks/useLogout";
 import { FeedbackModal, useShake } from "@/features/feedback";
 import type { TabType } from "@/types";
 import type { Theme } from "@/hooks/useTheme";
@@ -85,7 +86,8 @@ export const NavigationDrawer = memo(function NavigationDrawer({
   activeTab,
   onNavigate,
 }: NavigationDrawerProps) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const { logout, dialog: logoutDialog } = useLogout();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // Shake opens "Zgłoś uwagę" on devices where the sensor needs no permission (#145).
   useShake(() => setFeedbackOpen(true), !feedbackOpen);
@@ -368,6 +370,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         </div>
       </div>
       <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} screen={activeTab} />
+      {logoutDialog}
     </>
   );
 });
