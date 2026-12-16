@@ -1,7 +1,7 @@
 import { count, eq } from "drizzle-orm";
 import { operationSchema } from "../../sync/wireFixture";
 import { ValidationError } from "../../domain/validation";
-import { outbox, pendingNotes, planItems, plans, workoutItems, workoutSets, workouts } from "../schema";
+import { exercises, outbox, pendingNotes, planItems, plans, workoutItems, workoutSets, workouts } from "../schema";
 import { outboxOps, seedExercise, setupWorld, testCtx } from "../testing";
 import type { Ctx } from "../types";
 import {
@@ -301,6 +301,18 @@ describe("exercises", () => {
     expect(ops[1]).toMatchObject({ type: "exercise.create", primaryMuscleGroups: ["BACK", "GLUTES"] });
     expect(ops[2]).toMatchObject({ type: "exercise.update", muscleGroups: ["GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["GLUTES"] });
     expect(ops[3]).not.toHaveProperty("primaryMuscleGroups");
+    expectWireValid(db);
+  });
+
+  it("detailed muscles (ADR 029): a legacy update clears the stale local ones and never sends them", () => {
+    const { db, ctx } = world();
+    const ex = createExercise(ctx, { name: "Wznosy", muscleGroups: ["SHOULDERS"] });
+    db.update(exercises).set({ muscles: ["SIDE_DELTS"], primaryMuscles: ["SIDE_DELTS"] }).where(eq(exercises.id, ex.id)).run();
+    expect(updateExercise(ctx, ex.id, { name: "Wznosy bokiem" }).muscles).toEqual(["SIDE_DELTS"]);
+    expect(updateExercise(ctx, ex.id, { muscleGroups: ["SHOULDERS", "TRAPS"] }).muscles).toEqual([]);
+    const ops = outboxOps(db);
+    expect(ops.at(-1)).not.toHaveProperty("muscles");
+    expect(ops.at(-1)).not.toHaveProperty("primaryMuscles");
     expectWireValid(db);
   });
 

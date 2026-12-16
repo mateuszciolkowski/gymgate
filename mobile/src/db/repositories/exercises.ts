@@ -38,6 +38,11 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
       name: input.name.trim(),
       muscleGroups: input.muscleGroups,
       primaryMuscleGroups: resolvePrimary(input.muscleGroups, input.primaryMuscleGroups),
+      // Detailed fields come back from the server (ADR 029); until then exerciseMuscles() derives them.
+      muscles: [],
+      primaryMuscles: [],
+      equipment: null,
+      familyId: null,
       description: input.description || null,
       creatorUserId: input.isGlobal ? null : ctx.userId,
       photos: [],
@@ -75,7 +80,8 @@ export function updateExercise(ctx: Ctx, id: string, patch: UpdateExerciseInput)
     }
     const set = {
       ...(patch.name !== undefined && { name: patch.name.trim() }),
-      ...(patch.muscleGroups !== undefined && { muscleGroups: patch.muscleGroups }),
+      // New legacy groups: drop the stale detailed muscles until the server sends the derived ones (ADR 029).
+      ...(patch.muscleGroups !== undefined && { muscleGroups: patch.muscleGroups, muscles: [], primaryMuscles: [] }),
       ...((patch.muscleGroups !== undefined || patch.primaryMuscleGroups !== undefined) && {
         primaryMuscleGroups: resolvePrimary(patch.muscleGroups ?? current.muscleGroups, patch.primaryMuscleGroups, current.primaryMuscleGroups),
       }),
@@ -83,7 +89,8 @@ export function updateExercise(ctx: Ctx, id: string, patch: UpdateExerciseInput)
       updatedAt: at,
     };
     tx.update(exercises).set(set).where(eq(exercises.id, id)).run();
-    const { updatedAt: _u, ...fields } = set;
+    // The cleared detailed fields stay local: the server derives them from the legacy groups.
+    const { updatedAt: _u, muscles: _m, primaryMuscles: _p, ...fields } = set;
     emit(ctx, tx, at, "exercise.update", "exercise", id, { id, ...fields });
     return { ...current, ...set };
   });

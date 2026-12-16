@@ -8,6 +8,10 @@ Purpose: One row is one exercise the user can see: global or their own; the loca
 - `name` — display name.
 - `muscle_groups` — JSON array of muscle group names.
 - `primary_muscle_groups` — JSON array, the primary groups among `muscle_groups` (ADR 017); `[]` until the server sends it, then read through `primaryMuscles()`.
+- `muscles` — JSON array, the detailed muscles (ADR 029); default `[]` until the server sends them, `exerciseMuscles()` then derives them from `muscle_groups`. Cleared locally when the legacy groups change.
+- `primary_muscles` — JSON array, the primary detailed muscles; default `[]`, read through `exercisePrimaryMuscles()`.
+- `equipment` — `FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT` or NULL.
+- `family_id` — exercises with the same value are versions of one movement on other equipment; NULL when none.
 - `description` — optional free text.
 - `creator_user_id` — owner; NULL for a global exercise.
 - `photos` — JSON array `[{ id, photoStage, photoUrl }]`; default `[]`.
@@ -33,6 +37,10 @@ Cel: Jeden wiersz to jedno ćwiczenie widoczne dla użytkownika: globalne albo w
 - `name` — nazwa wyświetlana.
 - `muscle_groups` — tablica JSON z nazwami grup mięśni.
 - `primary_muscle_groups` — tablica JSON, partie wiodące spośród `muscle_groups` (ADR 017); `[]`, dopóki serwer jej nie przyśle, czytana przez `primaryMuscles()`.
+- `muscles` — tablica JSON, szczegółowe mięśnie (ADR 029); domyślnie `[]`, dopóki serwer ich nie przyśle, wtedy `exerciseMuscles()` wylicza je z `muscle_groups`. Czyszczona lokalnie, gdy zmieniają się stare partie.
+- `primary_muscles` — tablica JSON, wiodące mięśnie szczegółowe; domyślnie `[]`, czytane przez `exercisePrimaryMuscles()`.
+- `equipment` — `FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT` albo NULL.
+- `family_id` — ćwiczenia z tą samą wartością to wersje jednego ruchu na innym sprzęcie; NULL, gdy brak.
 - `description` — opcjonalny dowolny opis.
 - `creator_user_id` — właściciel; NULL dla ćwiczenia globalnego.
 - `photos` — tablica JSON `[{ id, photoStage, photoUrl }]`; domyślnie `[]`.

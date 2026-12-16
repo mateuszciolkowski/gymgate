@@ -66,6 +66,12 @@ export const exercises = sqliteTable("exercises", {
   muscleGroups: text("muscle_groups", { mode: "json" }).$type<string[]>().notNull(),
   /** Subset of muscleGroups the exercise mainly trains (ADR 017); empty until the server sends it. */
   primaryMuscleGroups: text("primary_muscle_groups", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  /** Detailed muscles and their primary subset (ADR 029); empty until the server sends them. */
+  muscles: text("muscles", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  primaryMuscles: text("primary_muscles", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  equipment: text("equipment"),
+  /** Same value = versions of one movement on other equipment. */
+  familyId: text("family_id"),
   description: text("description"),
   creatorUserId: text("creator_user_id"),
   photos: text("photos", { mode: "json" })

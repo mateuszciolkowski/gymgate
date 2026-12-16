@@ -78,5 +78,16 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797373368964,
     "hash": "0006_thin_proemial_gods"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `exercises` ADD `muscles` text DEFAULT '[]' NOT NULL;",
+      "ALTER TABLE `exercises` ADD `primary_muscles` text DEFAULT '[]' NOT NULL;",
+      "ALTER TABLE `exercises` ADD `equipment` text;",
+      "ALTER TABLE `exercises` ADD `family_id` text;",
+      "-- An older build may have moved its cursor past exercises whose detailed muscles, equipment and family it dropped (ADR 029): without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797412464199,
+    "hash": "0007_naive_wallow"
   }
 ];

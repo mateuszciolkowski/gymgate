@@ -2,6 +2,7 @@
 // (mobile must not import backend code). Keep in sync with that file; used only by tests.
 import { z } from "zod";
 import { MUSCLE_GROUPS } from "../domain/muscleGroups";
+import { EQUIPMENT, MUSCLES } from "../domain/muscles";
 
 const iso = z.string().datetime({ offset: true });
 const id = z.string().uuid();
@@ -10,7 +11,8 @@ const weight = z
   .transform((v) => Number(v))
   .pipe(z.number().nonnegative().max(9999.99));
 const reps = z.number().int().positive();
-const muscle = z.enum(MUSCLE_GROUPS.map((g) => g.value) as [string, ...string[]]);
+const muscle = z.enum([...new Set([...MUSCLE_GROUPS.map((g) => g.value), ...MUSCLES.map((m) => m.value)])] as [string, ...string[]]);
+const equipment = z.enum(EQUIPMENT.map((e) => e.value) as [string, ...string[]]);
 const base = { opId: z.string(), at: iso };
 const op = <T extends string, S extends z.ZodRawShape>(type: T, shape: S) =>
   z.strictObject({ ...base, type: z.literal(type), ...shape });
@@ -64,6 +66,9 @@ export const operationSchema = z.discriminatedUnion("type", [
     name: z.string().min(1).max(200),
     muscleGroups: z.array(muscle).min(1),
     primaryMuscleGroups: z.array(muscle).optional(),
+    muscles: z.array(muscle).min(1).optional(),
+    primaryMuscles: z.array(muscle).optional(),
+    equipment: equipment.nullable().optional(),
     description: z.string().nullish(),
     isGlobal: z.boolean().optional(),
   }),
@@ -72,6 +77,9 @@ export const operationSchema = z.discriminatedUnion("type", [
     name: z.string().min(1).max(200).optional(),
     muscleGroups: z.array(muscle).min(1).optional(),
     primaryMuscleGroups: z.array(muscle).optional(),
+    muscles: z.array(muscle).min(1).optional(),
+    primaryMuscles: z.array(muscle).optional(),
+    equipment: equipment.nullable().optional(),
     description: z.string().nullable().optional(),
   }),
   op("exercise.delete", { id }),
