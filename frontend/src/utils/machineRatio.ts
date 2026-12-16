@@ -114,7 +114,9 @@ function pickReference(sessions: RatioSession[]): SetupKey | null {
 function ratioFromSamples(samples: number[], sessions: number): SetupRatio {
   if (samples.length === 0) return { factor: null, status: "unknown", samples: 0, sessions };
   const m = median(samples);
-  const kept = samples.length >= SURE_SAMPLES ? samples.filter((s) => Math.abs(s / m - 1) <= OUTLIER_SHARE) : samples;
+  const inRange = samples.filter((s) => Math.abs(s / m - 1) <= OUTLIER_SHARE);
+  // An even count can put the median far from every sample; then nothing is an outlier and all are kept.
+  const kept = samples.length >= SURE_SAMPLES && inRange.length > 0 ? inRange : samples;
   const factor = median(kept);
   const sure = kept.length >= SURE_SAMPLES && kept.every((s) => Math.abs(s / factor - 1) <= SURE_SPREAD);
   return { factor, status: sure ? "sure" : "rough", samples: samples.length, sessions };
@@ -198,10 +200,14 @@ export function machineHint(a: { current: SetupKey; usualRatio: boolean; session
   const ratio = a.ratios.setups[current];
   if (!ratio || ratio.factor === null || a.referenceWeight === null) return { kind: "unknown" };
   const w = a.referenceWeight / ratio.factor;
+  // Rounded to the step's decimals so 22.4 does not come out as 22.400000000000002.
+  const decimals = (String(a.step).split(".")[1] ?? "").length;
+  const steps = (n: number) => Number((n * a.step).toFixed(decimals));
   if (ratio.status === "rough") {
-    return { kind: "rough", min: Math.round((w * (1 - ROUGH_RANGE)) / a.step) * a.step, max: Math.round((w * (1 + ROUGH_RANGE)) / a.step) * a.step };
+    return { kind: "rough", min: steps(Math.round((w * (1 - ROUGH_RANGE)) / a.step)), max: steps(Math.round((w * (1 + ROUGH_RANGE)) / a.step)) };
   }
-  return { kind: "sure", weight: Math.floor(w / a.step) * a.step };
+  // 1e-9: 17.5 / (17.5 / 30) is 29.999999999999996, which must still floor to 30.
+  return { kind: "sure", weight: steps(Math.floor(w / a.step + 1e-9)) };
 }
 
 /** A set far heavier than last time asks at once; far lighter only once 2+ sets are all light (the first may be a warm-up). */
