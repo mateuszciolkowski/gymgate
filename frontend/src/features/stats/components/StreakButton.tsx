@@ -22,8 +22,7 @@ export function StreakButton({ workouts }: { workouts: StreakWorkout[] }) {
         type="button"
         data-testid="stat-card-Seria"
         onClick={() => setOpen(true)}
-        className="w-full rounded-2xl p-4 mb-2.5 text-left cursor-pointer transition-transform active:scale-[0.98]"
-        style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
+        className="gg-card gg-stat gg-look-panel gg-look-shadow w-full rounded-2xl p-4 mb-2.5 text-left cursor-pointer transition-transform active:scale-[0.98]"
       >
         <span className="flex items-center gap-3">
           <span className="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--gg-tag-bg)", color: "var(--gg-a2)" }}>
@@ -33,7 +32,7 @@ export function StreakButton({ workouts }: { workouts: StreakWorkout[] }) {
           </span>
           <span className="flex-1 min-w-0">
             <span className="flex items-baseline gap-1.5">
-              <span className="font-barlow font-black text-[28px] leading-none num-tabular" style={{ color }}>{streak.streak}</span>
+              <span className="gg-stat-value font-barlow font-black text-[28px] leading-none num-tabular" style={{ color }}>{streak.streak}</span>
               <span className="text-[14px] font-bold" style={{ color: "var(--gg-text)" }}>{weeksWord(streak.streak)} z rzędu</span>
             </span>
             <span data-testid="stat-card-hint" className="block text-[12px] mt-1" style={{ color: streak.currentWeekDone ? "var(--gg-a2)" : "var(--gg-text-sub)" }}>

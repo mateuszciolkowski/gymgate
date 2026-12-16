@@ -36,12 +36,7 @@ export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWork
       style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
     >
       <div
-        className="w-full max-w-sm rounded-[16px] p-5"
-        style={{
-          background: "var(--gg-surface)",
-          border: "1.5px solid var(--gg-border)",
-          boxShadow: "0 16px 48px rgba(0,0,0,0.5)",
-        }}
+        className="gg-modal gg-look-dialog w-full max-w-sm rounded-[16px] p-5"
       >
         <div className="flex items-center gap-3 mb-3">
           <div
@@ -54,7 +49,7 @@ export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWork
             </svg>
           </div>
           <div>
-            <p className="text-[14px] font-bold" style={{ color: "var(--gg-text)" }}>Trening się skończył?</p>
+            <p className="gg-modal-title text-[14px] font-bold" style={{ color: "var(--gg-text)" }}>Trening się skończył?</p>
             <p className="text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
               Ostatnia aktywność {timeLabel} temu
             </p>

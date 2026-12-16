@@ -39,11 +39,10 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
   return (
     <SwipeToDelete onDelete={() => onDelete(itemId, set.id)}>
     <div
-      className="flex items-center gap-2 w-full rounded-xl px-3 py-2.5 transition-colors group"
-      style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
+      className="gg-set-row gg-look-row flex items-center gap-2 w-full rounded-xl px-3 py-2.5 transition-colors group"
     >
       <span
-        className="text-[12px] font-bold w-6 shrink-0 text-center num-tabular"
+        className="gg-index text-[12px] font-bold w-6 shrink-0 text-center num-tabular"
         style={{ color: "var(--gg-text-muted)" }}
       >
         #{set.setNumber}
@@ -56,19 +55,19 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
         style={{ color: "var(--gg-text)" }}
         title="Kliknij, aby edytować"
       >
-        <span className="font-barlow font-extrabold text-[18px]">{formatNumber(set.weight)}</span>
-        <span className="text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
+        <span className="gg-set-weight font-barlow font-extrabold text-[18px]">{formatNumber(set.weight)}</span>
+        <span className="gg-set-unit text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
         <span className="text-[14px] px-0.5 font-bold opacity-40">×</span>
-        <span className="font-barlow font-extrabold text-[18px]">{set.repetitions}</span>
-        <span className="text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>powt.</span>
+        <span className="gg-set-reps font-barlow font-extrabold text-[18px]">{set.repetitions}</span>
+        <span className="gg-set-unit text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>powt.</span>
       </div>
 
       {/* Action controls */}
       <div className="flex items-center gap-1 shrink-0">
         <button
           onClick={() => setIsEditing(true)}
-          className="hit-44 w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
-          style={{ background: "var(--gg-surface3)", color: "var(--gg-text-sub)" }}
+          className="gg-icon-btn gg-look-fill3 hit-44 w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
+          style={{ color: "var(--gg-text-sub)" }}
           title="Edytuj serię"
         >
           <svg className="gg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -78,8 +77,8 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
         </button>
         <button
           onClick={() => onDelete(itemId, set.id)}
-          className="hit-44 w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
-          style={{ background: "var(--gg-surface3)", color: "var(--gg-text-muted)" }}
+          className="gg-icon-btn gg-look-fill3 hit-44 w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
+          style={{ color: "var(--gg-text-muted)" }}
           title="Usuń serię"
         >
           <svg className="gg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

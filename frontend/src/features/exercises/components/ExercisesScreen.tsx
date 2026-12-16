@@ -19,7 +19,7 @@ export const ExercisesScreen = memo(function ExercisesScreen({
       <div className="flex items-center justify-between mb-4">
         <div>
           <h1
-            className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
+            className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none"
             style={{ color: "var(--gg-text)" }}
           >
             Ćwiczenia

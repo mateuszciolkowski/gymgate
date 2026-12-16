@@ -42,12 +42,7 @@ const WorkoutCard = memo(function WorkoutCard({
   return (
     <button
       onClick={onClick}
-      className="w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] group gg-card p-4 flex items-center justify-between"
-      style={{
-        background: "var(--gg-surface)",
-        border: "var(--gg-card-border-width) solid var(--gg-border)",
-        boxShadow: "var(--gg-shadow)",
-      }}
+      className="w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] group gg-card gg-look-card p-4 flex items-center justify-between"
     >
       <div className="flex-1 min-w-0 pr-3">
         <div className="flex items-center gap-2 mb-1">
@@ -59,8 +54,8 @@ const WorkoutCard = memo(function WorkoutCard({
           </span>
           {duration && (
             <span
-              className="text-label font-medium px-2 py-0.5 rounded-full whitespace-nowrap num-tabular"
-              style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
+              className="gg-chip gg-look-fill text-label font-medium px-2 py-0.5 rounded-full whitespace-nowrap num-tabular"
+              style={{ color: "var(--gg-text-sub)" }}
             >
               {duration}
             </span>
@@ -92,8 +87,8 @@ const WorkoutCard = memo(function WorkoutCard({
         </div>
 
         <div
-          className="w-8 h-8 rounded-xl flex items-center justify-center transition-colors group-hover:bg-[var(--gg-surface3)]"
-          style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
+          className="gg-icon-btn gg-row-chevron gg-look-fill w-8 h-8 rounded-xl flex items-center justify-center transition-colors group-hover:bg-[var(--gg-surface3)]"
+          style={{ color: "var(--gg-text-muted)" }}
         >
           <ThemedIcon id="chevronRight" size={14}>
             <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -176,7 +171,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
       {/* Top Header */}
       <div className="mb-4">
         <h1
-          className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
+          className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none"
           style={{ color: "var(--gg-text)" }}
         >
           Treningi
@@ -185,19 +180,14 @@ export const TrainingsScreen = memo(function TrainingsScreen({
 
       {/* Modern Compact Activity Bar */}
       <div
-        className="gg-card p-3.5 mb-5 flex items-center justify-between"
-        style={{
-          background: "var(--gg-surface)",
-          border: "var(--gg-card-border-width) solid var(--gg-border)",
-          boxShadow: "var(--gg-shadow)",
-        }}
+        className="gg-card gg-look-card p-3.5 mb-5 flex items-center justify-between"
       >
         <div className="flex items-center gap-4 text-[13px] num-tabular">
-          <div>
+          <div className="gg-stat">
             <span className="text-label font-bold block" style={{ color: "var(--gg-text-muted)" }}>
               Ten rok
             </span>
-            <strong className="font-extrabold text-[16px]" style={{ color: "var(--gg-text)" }}>
+            <strong className="gg-stat-value font-extrabold text-[16px]" style={{ color: "var(--gg-text)" }}>
               {totalWorkouts}
             </strong>{" "}
             <span className="text-label" style={{ color: "var(--gg-text-muted)" }}>treningów</span>
@@ -205,11 +195,11 @@ export const TrainingsScreen = memo(function TrainingsScreen({
 
           <div className="border-l h-7" style={{ borderColor: "var(--gg-border)" }} />
 
-          <div>
+          <div className="gg-stat">
             <span className="text-label font-bold block" style={{ color: "var(--gg-text-muted)" }}>
               Wykonano
             </span>
-            <strong className="font-extrabold text-[16px]" style={{ color: "var(--gg-text)" }}>
+            <strong className="gg-stat-value font-extrabold text-[16px]" style={{ color: "var(--gg-text)" }}>
               {totalSets ?? "–"}
             </strong>{" "}
             <span className="text-label" style={{ color: "var(--gg-text-muted)" }}>serii</span>
@@ -222,7 +212,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-2.5">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span className="text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>
+            <span className="gg-section-label text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>
               Trening w toku
             </span>
           </div>
@@ -232,11 +222,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
               <button
                 key={workout.id}
                 onClick={() => onSelectWorkout(workout.id)}
-                className="w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] rounded-2xl p-4 flex items-center justify-between"
-                style={{
-                  background: "var(--gg-active-bg)",
-                  border: "1px solid var(--gg-active-border)",
-                }}
+                className="gg-card gg-card-active gg-look-active w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] rounded-2xl p-4 flex items-center justify-between"
               >
                 <div className="flex-1 min-w-0 pr-3">
                   <div
@@ -252,7 +238,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
                 </div>
 
                 <div
-                  className="px-3 py-1.5 rounded-xl font-bold text-[12px] flex items-center gap-1.5 shrink-0 shadow-sm"
+                  className="gg-btn-secondary px-3 py-1.5 rounded-xl font-bold text-[12px] flex items-center gap-1.5 shrink-0 shadow-sm"
                   style={{
                     background: "var(--gg-active-border)",
                     color: "#000",
@@ -275,12 +261,12 @@ export const TrainingsScreen = memo(function TrainingsScreen({
       <div>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
+            <span className="gg-section-label text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
               Historia sesji
             </span>
             <span
-              className="text-label font-bold px-2 py-0.5 rounded-lg num-tabular"
-              style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
+              className="gg-chip gg-look-fill text-label font-bold px-2 py-0.5 rounded-lg num-tabular"
+              style={{ color: "var(--gg-text-sub)" }}
             >
               {completedWorkouts.length}
             </span>
@@ -308,7 +294,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
 
         {completedWorkouts.length === 0 ? (
           <div
-            className="rounded-2xl p-8 text-center"
+            className="gg-empty rounded-2xl p-8 text-center"
             style={{ background: "var(--gg-surface)", border: "1px dashed var(--gg-border-med)" }}
           >
             <EmptyState

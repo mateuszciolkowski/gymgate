@@ -126,8 +126,7 @@ export const WorkoutItemCard = memo(
 
     const card = (
       <div
-        className="overflow-hidden gg-card gg-band transition-all"
-        style={{ background: "var(--gg-surface)", border: "var(--gg-card-border-width) solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
+        className={`overflow-hidden gg-card gg-look-card gg-band transition-all${isExpanded ? " gg-card-active" : ""}`}
       >
         <WorkoutItemHeader
           item={item}
@@ -167,18 +166,17 @@ export const WorkoutItemCard = memo(
                   ) : (
                     <div
                       key={clientKey(set)}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2.5"
-                      style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
+                      className="gg-set-row gg-look-row flex items-center gap-2 rounded-xl px-3 py-2.5"
                     >
-                      <span className="text-[12px] num-tabular font-bold w-6 text-center shrink-0" style={{ color: "var(--gg-text-muted)" }}>
+                      <span className="gg-index text-[12px] num-tabular font-bold w-6 text-center shrink-0" style={{ color: "var(--gg-text-muted)" }}>
                         #{set.setNumber}
                       </span>
                       <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
-                        <span className="font-barlow font-extrabold text-[18px]">{formatNumber(set.weight)}</span>
-                        <span className="text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
+                        <span className="gg-set-weight font-barlow font-extrabold text-[18px]">{formatNumber(set.weight)}</span>
+                        <span className="gg-set-unit text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
                         <span className="text-[14px] px-0.5 font-bold opacity-40">×</span>
-                        <span className="font-barlow font-extrabold text-[18px]">{set.repetitions}</span>
-                        <span className="text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>powt.</span>
+                        <span className="gg-set-reps font-barlow font-extrabold text-[18px]">{set.repetitions}</span>
+                        <span className="gg-set-unit text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>powt.</span>
                       </div>
                     </div>
                   );
@@ -211,7 +209,7 @@ export const WorkoutItemCard = memo(
                     else setDraftSet(lastValues());
                   }}
                   disabled={!!draftSet}
-                  className="py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="gg-btn-secondary py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                   style={{
                     background: "var(--gg-surface2)",
                     border: "1px solid var(--gg-border-med)",
@@ -222,12 +220,8 @@ export const WorkoutItemCard = memo(
                 </button>
                 <button
                   onClick={() => setIsEditingNotes((prev) => !prev)}
-                  className="py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98]"
-                  style={{
-                    background: "var(--gg-surface2)",
-                    border: "1px solid var(--gg-border)",
-                    color: "var(--gg-text-sub)",
-                  }}
+                  className="gg-btn-secondary gg-look-row py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98]"
+                  style={{ color: "var(--gg-text-sub)" }}
                 >
                   {isEditingNotes ? "Ukryj notatki" : "Notatki"}
                 </button>

@@ -13,17 +13,12 @@ export function SettingsRow({ icon, label, desc, onClick }: SettingsRowProps) {
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-3.5 w-full text-left rounded-2xl transition-all duration-150 active:scale-[0.99] border-none cursor-pointer"
-      style={{
-        padding: "14px 16px",
-        background: "var(--gg-surface)",
-        border: "1px solid var(--gg-border)",
-        boxShadow: "var(--gg-shadow)",
-      }}
+      className="gg-list-row gg-look-panel gg-look-shadow flex items-center gap-3.5 w-full text-left rounded-2xl transition-all duration-150 active:scale-[0.99] border-none cursor-pointer"
+      style={{ padding: "14px 16px" }}
     >
       <div
-        className="flex items-center justify-center flex-shrink-0 rounded-xl"
-        style={{ width: 38, height: 38, background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
+        className="gg-row-marker gg-look-fill flex items-center justify-center flex-shrink-0 rounded-xl"
+        style={{ width: 38, height: 38, color: "var(--gg-text-sub)" }}
       >
         {icon}
       </div>
@@ -35,8 +30,8 @@ export function SettingsRow({ icon, label, desc, onClick }: SettingsRowProps) {
           {desc}
         </div>
       </div>
-      <ThemedIcon id="chevronRight" size={15} style={{ color: "var(--gg-text-muted)" }}>
-        <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <ThemedIcon id="chevronRight" size={15} className="gg-row-chevron" style={{ color: "var(--gg-text-muted)" }}>
+        <svg className="gg-icon gg-row-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M9 18l6-6-6-6"/>
         </svg>
       </ThemedIcon>

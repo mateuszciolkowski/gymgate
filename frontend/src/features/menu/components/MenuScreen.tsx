@@ -108,7 +108,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       {/* Header */}
       <div className="mb-5">
         <h1
-          className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
+          className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none"
           style={{ color: "var(--gg-text)" }}
         >
           Ustawienia
@@ -118,12 +118,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       {/* Profile card */}
       {user && (
         <div
-          className="flex items-center gap-3.5 rounded-2xl p-4 mb-5"
-          style={{
-            background: "var(--gg-surface)",
-            border: "1px solid var(--gg-border)",
-            boxShadow: "var(--gg-shadow)",
-          }}
+          className="gg-card gg-look-panel gg-look-shadow flex items-center gap-3.5 rounded-2xl p-4 mb-5"
         >
           <div
             className="flex items-center justify-center rounded-xl font-barlow font-extrabold text-[18px] text-[var(--gg-on-accent)] flex-shrink-0"
@@ -155,13 +150,8 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
         {/* Logout */}
         <button
           onClick={() => logout()}
-          className="flex items-center gap-3.5 w-full text-left cursor-pointer rounded-2xl mt-2 transition-all duration-150 active:scale-[0.99] border-none"
-          style={{
-            padding: "14px 16px",
-            background: "var(--gg-surface)",
-            border: "1px solid var(--gg-border)",
-            boxShadow: "var(--gg-shadow)",
-          }}
+          className="gg-list-row gg-look-panel gg-look-shadow flex items-center gap-3.5 w-full text-left cursor-pointer rounded-2xl mt-2 transition-all duration-150 active:scale-[0.99] border-none"
+          style={{ padding: "14px 16px" }}
         >
           <div
             className="flex items-center justify-center flex-shrink-0 rounded-xl"

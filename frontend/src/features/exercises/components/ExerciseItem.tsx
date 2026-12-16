@@ -28,13 +28,8 @@ export function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemPr
         e.preventDefault();
         onSelect?.(exercise.id);
       }}
-      className="gg-card gg-band transition-all duration-150 p-4"
-      style={{
-        background: "var(--gg-surface)",
-        border: "var(--gg-card-border-width) solid var(--gg-border)",
-        boxShadow: "var(--gg-shadow)",
-        cursor: "pointer",
-      }}
+      className="gg-card gg-look-card gg-band transition-all duration-150 p-4"
+      style={{ cursor: "pointer" }}
     >
       <div className="flex justify-between items-start mb-2">
         <div className="flex-1 min-w-0">
@@ -60,7 +55,7 @@ export function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemPr
           <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail size={44} />
           {mode === "select" ? (
             <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--gg-on-accent)]"
+              className="gg-icon-btn w-8 h-8 rounded-lg flex items-center justify-center text-[var(--gg-on-accent)]"
               style={{ background: "var(--gg-btn-bg)" }}
             >
               <ThemedIcon id="plus" size={14}>
@@ -71,8 +66,8 @@ export function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemPr
               </ThemedIcon>
             </div>
           ) : (
-            <ThemedIcon id="chevronRight" size={14} className="self-center" style={{ color: "var(--gg-text-muted)" }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="gg-icon self-center">
+            <ThemedIcon id="chevronRight" size={14} className="gg-row-chevron self-center" style={{ color: "var(--gg-text-muted)" }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="gg-icon gg-row-chevron self-center">
                 <polyline points="9 6 15 12 9 18"/>
               </svg>
             </ThemedIcon>
@@ -91,8 +86,7 @@ export function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemPr
 
       {stats && (
         <div
-          className="flex items-center gap-3 rounded-xl px-3 py-2 mt-2 num-tabular text-[12px]"
-          style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
+          className="gg-record gg-look-row flex items-center gap-3 rounded-xl px-3 py-2 mt-2 num-tabular text-[12px]"
         >
           <span style={{ color: "var(--gg-text-muted)" }}>
             Ostatnio: <strong style={{ color: "var(--gg-text)" }}>{formatNumber(stats.lastWeight)} kg × {stats.lastReps}</strong>

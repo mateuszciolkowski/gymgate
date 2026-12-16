@@ -67,7 +67,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
           type="button"
           aria-expanded={showOptions}
           onClick={() => setShowOptions((v) => !v)}
-          className="self-start min-h-11 -my-2 flex items-center gap-1.5 border-none bg-transparent p-0 text-[13px] font-bold cursor-pointer"
+          className="gg-link self-start min-h-11 -my-2 flex items-center gap-1.5 border-none bg-transparent p-0 text-[13px] font-bold cursor-pointer"
           style={{ color: "var(--gg-text-sub)" }}
         >
           Więcej opcji
@@ -109,12 +109,8 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
                   else el.click();
                 }
               }}
-              className="w-full px-3.5 py-3 rounded-xl text-[14px] flex justify-between items-center cursor-pointer transition-all"
-              style={{
-                background: "var(--gg-surface2)",
-                border: "1px solid var(--gg-border)",
-                color: "var(--gg-text)",
-              }}
+              className="gg-input gg-look-row w-full px-3.5 py-3 rounded-xl text-[14px] flex justify-between items-center cursor-pointer transition-all"
+              style={{ color: "var(--gg-text)" }}
             >
               <span>{formattedDate}</span>
               <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
@@ -140,7 +136,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
               type="button"
               aria-expanded={showOthers}
               onClick={() => setShowOthers((v) => !v)}
-              className="w-full min-h-11 rounded-xl text-[14px] font-semibold cursor-pointer border-none bg-transparent"
+              className="gg-link w-full min-h-11 rounded-xl text-[14px] font-semibold cursor-pointer border-none bg-transparent"
               style={{ color: "var(--gg-a2)" }}
             >
               {showOthers ? "Zwiń pozostałe plany" : `Pozostałe plany (${others.length})`}
@@ -171,16 +167,16 @@ function StartRow({ label, subLabel, detail, favorite, disabled, onClick }: Star
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-left flex items-center gap-2 cursor-pointer transition-transform active:scale-[0.98] disabled:opacity-50"
-      style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: "var(--gg-text)" }}
+      className="gg-list-row gg-look-row w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-left flex items-center gap-2 cursor-pointer transition-transform active:scale-[0.98] disabled:opacity-50"
+      style={{ color: "var(--gg-text)" }}
     >
-      {favorite && <span role="img" aria-label="Ulubiony" style={{ color: "var(--gg-a1)" }}>★</span>}
+      {favorite && <span role="img" aria-label="Ulubiony" className="gg-row-marker" style={{ color: "var(--gg-a1)" }}>★</span>}
       <span className="flex-1 min-w-0 leading-snug">
         <span className="block text-[15px] font-bold">{label}</span>
         {subLabel && <span className="block text-[12px]" style={{ color: "var(--gg-text-muted)" }}>{subLabel}</span>}
       </span>
       {detail && <span className="text-[12px] shrink-0 num-tabular" style={{ color: "var(--gg-text-muted)" }}>{detail}</span>}
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="gg-icon shrink-0" style={{ color: "var(--gg-a2)" }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="gg-icon gg-row-chevron shrink-0" style={{ color: "var(--gg-a2)" }}>
         <polyline points="9 6 15 12 9 18"/>
       </svg>
     </button>

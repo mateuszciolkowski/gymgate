@@ -284,7 +284,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           <p className="text-label font-bold m-0" style={{ color: "var(--gg-text-muted)" }}>
             {isEditing ? "Edycja" : "Nowy plan"}
           </p>
-          <h1 className="font-barlow font-black leading-none m-0 mt-0.5" style={{ fontSize: 28, letterSpacing: "-0.02em", color: "var(--gg-text)" }}>
+          <h1 className="gg-screen-title font-barlow font-black leading-none m-0 mt-0.5" style={{ fontSize: 28, letterSpacing: "-0.02em", color: "var(--gg-text)" }}>
             {isEditing ? "Edytuj plan" : "Tworzenie planu"}
           </h1>
         </div>

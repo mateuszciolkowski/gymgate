@@ -50,8 +50,8 @@ export function WorkoutItemHeader({
       >
         <div className="flex items-start gap-2">
           <span
-            className="text-label num-tabular font-bold px-1.5 py-0.5 rounded-lg shrink-0"
-            style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
+            className="gg-index gg-look-fill text-label num-tabular font-bold px-1.5 py-0.5 rounded-lg shrink-0"
+            style={{ color: "var(--gg-text-sub)" }}
           >
             #{exerciseNumber}
           </span>
@@ -84,8 +84,8 @@ export function WorkoutItemHeader({
                 aria-label="Więcej akcji"
                 onClick={(e) => { e.stopPropagation(); setActionsOpen(true); }}
                 onKeyDown={(e) => e.stopPropagation()}
-                className="hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
-                style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)", minHeight: 32 }}
+                className="gg-icon-btn gg-look-fill hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
+                style={{ color: "var(--gg-text-muted)", minHeight: 32 }}
               >
                 <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <circle cx="5" cy="12" r="2"/>
@@ -95,8 +95,8 @@ export function WorkoutItemHeader({
               </button>
             )}
             <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center"
-              style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
+              className="gg-icon-btn gg-look-fill w-8 h-8 rounded-lg flex items-center justify-center"
+              style={{ color: "var(--gg-text-muted)" }}
             >
               <svg className="gg-icon"
                 width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -115,8 +115,7 @@ export function WorkoutItemHeader({
         {/* Carry-over note directly in header */}
         {noteToDisplay && (
           <div
-            className="mt-2.5 flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg text-label"
-            style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
+            className="gg-banner gg-look-row mt-2.5 flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg text-label"
           >
             <span className="shrink-0 font-bold" style={{ color: "var(--gg-a2)" }}>Uwaga:</span>
             <span className="italic truncate" style={{ color: "var(--gg-text-sub)" }}>

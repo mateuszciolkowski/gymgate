@@ -35,13 +35,13 @@ export function ExercisePhotoButton({ photos, exerciseName, thumbnail = false, s
         }}
         className={
           thumbnail
-            ? "hit-44 p-0 rounded-[10px] cursor-pointer shrink-0 overflow-hidden"
-            : "hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
+            ? "gg-thumb gg-look-thumb hit-44 p-0 rounded-[10px] cursor-pointer shrink-0 overflow-hidden"
+            : "gg-icon-btn gg-look-fill hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
         }
         style={
           thumbnail
-            ? { width: size, height: size, background: "var(--gg-surface2)", border: "1px solid var(--gg-border-med)" }
-            : { background: "var(--gg-surface2)", color: "var(--gg-text-sub)", minHeight: 32 }
+            ? { width: size, height: size }
+            : { color: "var(--gg-text-sub)", minHeight: 32 }
         }
         title="Pokaż zdjęcie"
         aria-label="Pokaż zdjęcie"

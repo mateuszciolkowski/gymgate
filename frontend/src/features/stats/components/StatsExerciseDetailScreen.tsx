@@ -35,7 +35,7 @@ function HeroTile({ tile, label, value, own, word }: { tile: 1 | 2 | 3; label: s
   return (
     <div
       data-testid={`hero-tile-${tile}`}
-      className={`gg-hero-tile ${word ? "gg-hero-tile-word" : ""} min-w-0 px-2.5 py-2 text-center flex flex-col items-center justify-center`}
+      className={`gg-stat gg-hero-tile ${word ? "gg-hero-tile-word" : ""} min-w-0 px-2.5 py-2 text-center flex flex-col items-center justify-center`}
       style={{
         background: `var(--gg-tile${tile}-bg)`,
         border: "1px solid var(--gg-border)",
@@ -46,12 +46,12 @@ function HeroTile({ tile, label, value, own, word }: { tile: 1 | 2 | 3; label: s
     >
       <p className="m-0 text-label font-bold" style={{ color: `var(--gg-tile${tile}-label)` }}>{label}</p>
       <p
-        className={`m-0 font-barlow font-bold leading-tight num-tabular whitespace-nowrap ${word ? "text-value" : "text-[20px]"}`}
+        className={`gg-stat-value m-0 font-barlow font-bold leading-tight num-tabular whitespace-nowrap ${word ? "text-value" : "text-[20px]"}`}
         style={{ color: `var(--gg-tile${tile}-fg)` }}
       >
         {value}
       </p>
-      {own && <p className="m-0 text-label font-bold" style={{ color: `var(--gg-tile${tile}-own)` }}>Własne</p>}
+      {own && <p className="gg-chip m-0 text-label font-bold" style={{ color: `var(--gg-tile${tile}-own)` }}>Własne</p>}
     </div>
   );
 }
@@ -194,7 +194,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         </IconButton>
         <div className="flex-1 min-w-0">
           {!exercise && (
-            <h2 className="font-barlow font-bold text-[20px] leading-tight" style={{ color: "var(--gg-text)" }}>
+            <h2 className="gg-screen-title font-barlow font-bold text-[20px] leading-tight" style={{ color: "var(--gg-text)" }}>
               {exerciseStat?.exercise?.name ?? "Szczegóły ćwiczenia"}
             </h2>
           )}
@@ -213,8 +213,8 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
 
       {exercise && (
         <div
-          className="gg-card gg-band p-3.5 mb-4 flex flex-col gap-3 text-[13px]"
-          style={{ background: "var(--gg-surface)", border: "var(--gg-card-border-width) solid var(--gg-border)", boxShadow: "var(--gg-shadow)", color: "var(--gg-text)" }}
+          className="gg-card gg-look-card gg-band p-3.5 mb-4 flex flex-col gap-3 text-[13px]"
+          style={{ color: "var(--gg-text)" }}
         >
           <div className="flex items-start gap-3">
             {exercise.photos?.length ? (
@@ -222,14 +222,14 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             ) : (
               <div
                 aria-hidden="true"
-                className="w-16 h-16 rounded-[10px] shrink-0 flex items-center justify-center"
-                style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
+                className="gg-thumb gg-look-fill w-16 h-16 rounded-[10px] shrink-0 flex items-center justify-center"
+                style={{ color: "var(--gg-text-muted)" }}
               >
                 <PhotoIcon className="w-6 h-6" />
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <h2 className="font-barlow font-bold text-[22px] leading-tight break-words m-0" style={{ color: "var(--gg-text)" }}>
+              <h2 className="gg-screen-title font-barlow font-bold text-[22px] leading-tight break-words m-0" style={{ color: "var(--gg-text)" }}>
                 {exercise.name}
               </h2>
               <EquipmentBadge equipment={exercise.equipment} />
@@ -245,8 +245,8 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               className="flex flex-col gap-1.5 p-0 border-none bg-transparent cursor-pointer text-left"
             >
               <span className="flex items-center justify-between text-label font-bold">
-                <span style={{ color: "var(--gg-text-sub)" }}>Twoje ustawienia treningowe</span>
-                <span className="inline-flex items-center gap-1" style={{ color: "var(--gg-a2)" }}>
+                <span className="gg-section-label" style={{ color: "var(--gg-text-sub)" }}>Twoje ustawienia treningowe</span>
+                <span className="gg-link inline-flex items-center gap-1" style={{ color: "var(--gg-a2)" }}>
                   <EditIcon className="w-3.5 h-3.5" />
                   Zmień
                 </span>
@@ -312,18 +312,13 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               {statCards.map((card, i) => (
                 <div
                   key={i}
-                  className={`gg-card p-3.5 transition-all${card.wide ? " col-span-2" : ""}`}
-                  style={{
-                    background: "var(--gg-surface)",
-                    border: "var(--gg-card-border-width) solid var(--gg-border)",
-                    boxShadow: "var(--gg-shadow)",
-                  }}
+                  className={`gg-card gg-stat gg-look-card p-3.5 transition-all${card.wide ? " col-span-2" : ""}${card.highlight ? " gg-record" : ""}`}
                 >
                   <p className="text-label font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
                     {card.label}
                   </p>
                   <p
-                    className="font-barlow font-black text-[20px] leading-tight num-tabular"
+                    className="gg-stat-value font-barlow font-black text-[20px] leading-tight num-tabular"
                     style={{ color: card.highlight ? "var(--gg-a2)" : "var(--gg-text)" }}
                   >
                     {card.value}
@@ -341,13 +336,12 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 <div
                   key={card.id}
                   data-testid={`insight-${card.id}`}
-                  className={`gg-card p-3.5${card.wide ? " col-span-2" : ""}`}
-                  style={{ background: "var(--gg-surface)", border: "var(--gg-card-border-width) solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
+                  className={`gg-card gg-stat gg-look-card p-3.5${card.wide ? " col-span-2" : ""}`}
                 >
                   <p className="text-label font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
                     {card.label}
                   </p>
-                  <p className="font-barlow font-black text-[20px] leading-tight num-tabular" style={{ color: "var(--gg-text)" }}>
+                  <p className="gg-stat-value font-barlow font-black text-[20px] leading-tight num-tabular" style={{ color: "var(--gg-text)" }}>
                     {card.value}
                   </p>
                 </div>
@@ -403,19 +397,12 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         </section>
         <section ref={(el) => { sectionRefs.current[2] = el; }} aria-label="Historia" className="min-w-full" style={{ scrollSnapAlign: "start" }}>
           {!hasHistory ? noHistory : (
-            <div
-              className="rounded-2xl overflow-hidden"
-              style={{
-                background: "var(--gg-surface)",
-                border: "1px solid var(--gg-border)",
-                boxShadow: "var(--gg-shadow)",
-              }}
-            >
+            <div className="gg-card gg-look-panel gg-look-shadow rounded-2xl overflow-hidden">
               <div
                 className="flex items-center justify-between px-4 py-3 border-b"
                 style={{ borderColor: "var(--gg-border)" }}
               >
-                <p className="text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
+                <p className="gg-section-label text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
                   Ostatnie sesje
                 </p>
                 <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
@@ -445,7 +432,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 sortedRecentPoints.map((point, i) => (
                   <div
                     key={point.workoutId}
-                    className="flex items-center justify-between px-4 py-3 text-[13px] num-tabular"
+                    className="gg-list-row flex items-center justify-between px-4 py-3 text-[13px] num-tabular"
                     style={{
                       borderTop: i === 0 ? "none" : "1px solid var(--gg-border)",
                     }}

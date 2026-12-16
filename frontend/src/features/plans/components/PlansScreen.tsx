@@ -68,11 +68,8 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
 
   return (
     <div
+      className="gg-card gg-look-plan"
       style={{
-        background: "var(--gg-surface)",
-        border: "1.5px solid var(--gg-border-med)",
-        borderRadius: "var(--gg-radius-lg)",
-        boxShadow: "var(--gg-card-shadow)",
         padding: "18px 18px 14px",
         marginBottom: 12,
       }}
@@ -123,12 +120,8 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
             {muscles.map((m) => (
               <span
                 key={m}
-                className="text-label font-medium px-2 py-0.5 rounded-full"
-                style={{
-                  background: "var(--gg-surface2)",
-                  color: "var(--gg-text-sub)",
-                  border: "1px solid var(--gg-border)",
-                }}
+                className="gg-chip gg-look-row text-label font-medium px-2 py-0.5 rounded-full"
+                style={{ color: "var(--gg-text-sub)" }}
               >
                 {bodyPartLabel(m)}
               </span>
@@ -150,10 +143,10 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
             return (
             <div
               key={item.id}
-              className="flex items-baseline gap-2 py-1"
+              className="gg-list-row flex items-baseline gap-2 py-1"
             >
               <span
-                className="text-label font-bold w-5 text-right flex-shrink-0"
+                className="gg-index text-label font-bold w-5 text-right flex-shrink-0"
                 style={{ color: "var(--gg-text-muted)" }}
               >
                 {index + 1}.
@@ -273,7 +266,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
       {/* Header */}
       <div className="mb-5">
         <h1
-          className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
+          className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none"
           style={{ color: "var(--gg-text)" }}
         >
           Plany
@@ -282,10 +275,9 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
       {/* Star hint */}
       <div
-        className="flex items-center gap-2 rounded-[12px] px-4 py-3 mb-4"
-        style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
+        className="gg-banner gg-look-row flex items-center gap-2 rounded-[12px] px-4 py-3 mb-4"
       >
-        <span style={{ color: "var(--gg-a1)", fontSize: 16, flexShrink: 0 }}>★</span>
+        <span className="gg-row-marker" style={{ color: "var(--gg-a1)", fontSize: 16, flexShrink: 0 }}>★</span>
         <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
           Zaznacz gwiazdkę przy planie, aby móc wybrać go podczas tworzenia treningu
         </p>
@@ -331,7 +323,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
       {/* Search & Sort */}
       <div className="flex gap-2 mb-4">
-        <div className="flex-1 min-w-0 flex items-center gap-2 rounded-[12px] px-3" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", height: 38 }}>
+        <div className="gg-input gg-look-row flex-1 min-w-0 flex items-center gap-2 rounded-[12px] px-3" style={{ height: 38 }}>
           <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)", flexShrink: 0 }}>
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
@@ -377,7 +369,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
       {/* Plan list */}
       {visiblePlans.length === 0 ? (
         <div
-          className="text-center py-12"
+          className="gg-empty text-center py-12"
           style={{ color: "var(--gg-text-muted)" }}
         >
           {activeTab === "favorites" ? (

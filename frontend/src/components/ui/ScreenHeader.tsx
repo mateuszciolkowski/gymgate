@@ -26,11 +26,7 @@ export const ScreenHeader = memo(function ScreenHeader({
         {onBack && (
           <button
             onClick={onBack}
-            className="flex items-center justify-center w-[38px] h-[38px] rounded-[12px] flex-shrink-0"
-            style={{
-              background: "var(--gg-surface2)",
-              border: "1px solid var(--gg-border)",
-            }}
+            className="gg-icon-btn gg-look-row flex items-center justify-center w-[38px] h-[38px] rounded-[12px] flex-shrink-0"
             aria-label="Wróć"
           >
             <ThemedIcon id="chevronLeft" size={18} style={{ color: "var(--gg-text)" }}>
@@ -52,14 +48,14 @@ export const ScreenHeader = memo(function ScreenHeader({
         <div className="flex-1">
           {label && (
             <p
-              className="text-label font-bold mb-1"
+              className="gg-section-label text-label font-bold mb-1"
               style={{ color: "var(--gg-text-muted)" }}
             >
               {label}
             </p>
           )}
           <h1
-            className="font-barlow font-black leading-none"
+            className="gg-screen-title font-barlow font-black leading-none"
             style={{
               fontSize: 36,
               letterSpacing: "-0.03em",

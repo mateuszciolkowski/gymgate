@@ -28,6 +28,16 @@ import "@fontsource/inter-tight/latin-800.css";
 import "@fontsource/inter-tight/latin-ext-800.css";
 
 import "./index.css";
+// Crazy-theme skins: after index.css so their theme-scoped rules win over the base looks.
+import "./styles/skins/grafit.css";
+import "./styles/skins/bursztyn.css";
+import "./styles/skins/lupek.css";
+import "./styles/skins/zeszyt.css";
+import "./styles/skins/beton.css";
+import "./styles/skins/kontrast.css";
+import "./styles/skins/granat.css";
+import "./styles/skins/szwajcar.css";
+import "./styles/skins/talerze.css";
 import App from "./App.tsx";
 import { ErrorBoundary } from "./components/app/ErrorBoundary";
 import { AuthProvider } from "./contexts/AuthContext";

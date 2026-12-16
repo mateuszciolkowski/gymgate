@@ -1607,6 +1607,41 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
   box-shadow: none;
 }
 
+/* ─── SKIN HOOKS ─────────────────────────────────────────
+   Semantic classes (gg-card, gg-chip, gg-set-row, ...) carry no style of their own; the skins in styles/skins/ use
+   them. These base looks replace inline styles with the same values, so a skin rule scoped to its theme class
+   (".grafit-dark .gg-chip", specificity 0,2,0) overrides them without !important. */
+.gg-look-card { background: var(--gg-surface); border: var(--gg-card-border-width) solid var(--gg-border); box-shadow: var(--gg-shadow); }
+.gg-look-panel { background: var(--gg-surface); border: 1px solid var(--gg-border); }
+.gg-look-fill { background: var(--gg-surface2); }
+.gg-look-fill3 { background: var(--gg-surface3); }
+.gg-look-row { background: var(--gg-surface2); border: 1px solid var(--gg-border); }
+.gg-look-active { background: var(--gg-active-bg); border: 1px solid var(--gg-active-border); }
+.gg-look-active-fill { background: var(--gg-active-bg); }
+.gg-look-banner { background: var(--gg-surface); border: 1px solid var(--gg-active-border); }
+.gg-look-shadow { box-shadow: var(--gg-shadow); }
+/* StaleWorkoutDialog panel. */
+.gg-look-dialog { background: var(--gg-surface); border: 1.5px solid var(--gg-border); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5); }
+/* Side menu panel (NavigationDrawer). */
+.gg-look-drawer { background: var(--gg-bg); border-right: 1px solid var(--gg-border-med); }
+/* Plan card (PlansScreen). */
+.gg-look-plan { background: var(--gg-surface); border: 1.5px solid var(--gg-border-med); border-radius: var(--gg-radius-lg); box-shadow: var(--gg-card-shadow); }
+.gg-look-radius-md { border-radius: var(--gg-radius-md); }
+.gg-look-radius-sm { border-radius: var(--gg-radius-sm); }
+.gg-look-tag { color: var(--gg-tag-text); background: var(--gg-tag-bg); border-radius: var(--gg-radius-sm); }
+.gg-look-outline { background: transparent; border: 1px solid var(--gg-border); border-radius: var(--gg-radius-sm); }
+.gg-look-thumb { background: var(--gg-surface2); border: 1px solid var(--gg-border-med); }
+/* TextField: 12px radius, 1.5px border, red when invalid. */
+.gg-look-input { border-radius: var(--gg-radius-md); background: var(--gg-surface2); border: 1.5px solid var(--gg-border); }
+.gg-look-input[aria-invalid="true"] { border-color: var(--gg-error); }
+/* The "secondary" variant of buttonVariantStyle, for IconButton. */
+.gg-look-btn2 {
+  background: var(--gg-surface2);
+  color: var(--gg-text);
+  border: 1px solid var(--gg-border-med, var(--gg-border));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
 /* Tabular numbers utility for weights, reps, timers */
 .num-tabular,
 [data-tabular="true"] {

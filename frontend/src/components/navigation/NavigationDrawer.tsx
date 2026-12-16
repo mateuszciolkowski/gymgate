@@ -241,12 +241,10 @@ export const NavigationDrawer = memo(function NavigationDrawer({
 
       {/* Drawer panel */}
       <div
-        className="absolute top-0 left-0 bottom-0 z-50 flex flex-col"
+        className="gg-drawer gg-look-drawer absolute top-0 left-0 bottom-0 z-50 flex flex-col"
         style={{
           width: "82%",
           maxWidth: DRAWER_WIDTH,
-          background: "var(--gg-bg)",
-          borderRight: "1px solid var(--gg-border-med)",
           transform: drawerTransform,
           transition: isDragging ? "none" : "transform 0.3s",
           boxShadow: (isOpen || isDragging) ? "8px 0 40px rgba(0,0,0,0.45)" : "none",
@@ -310,7 +308,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
               <button
                 key={item.id}
                 onClick={() => handleNavigate(item.id)}
-                className="flex items-center gap-3.5 w-full text-left rounded-xl border-none cursor-pointer transition-all duration-150"
+                className="gg-list-row flex items-center gap-3.5 w-full text-left rounded-xl border-none cursor-pointer transition-all duration-150"
                 style={{
                   padding: "12px 14px",
                   background: isActive ? "var(--gg-surface2)" : "transparent",
@@ -333,7 +331,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
               onClose();
               setFeedbackOpen(true);
             }}
-            className="flex items-center gap-3.5 w-full text-left rounded-xl border-none cursor-pointer transition-all duration-150"
+            className="gg-list-row flex items-center gap-3.5 w-full text-left rounded-xl border-none cursor-pointer transition-all duration-150"
             style={{ padding: "12px 14px", background: "transparent" }}
           >
             <span style={{ color: "var(--gg-text-muted)" }}>
@@ -353,7 +351,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         <div className="px-3 pb-3">
           <button
             onClick={handleLogout}
-            className="flex items-center gap-4 w-full text-left rounded-[12px] border-none cursor-pointer transition-all duration-150"
+            className="gg-list-row flex items-center gap-4 w-full text-left rounded-[12px] border-none cursor-pointer transition-all duration-150"
             style={{ padding: "15px 18px" }}
           >
             <span style={{ color: "var(--gg-error)" }}>

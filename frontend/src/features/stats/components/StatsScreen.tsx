@@ -91,7 +91,7 @@ export const StatsScreen = memo(function StatsScreen({
       {/* Header */}
       <div className="mb-6">
         <h1
-          className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
+          className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none"
           style={{ color: "var(--gg-text)" }}
         >
           Statystyki
@@ -106,12 +106,7 @@ export const StatsScreen = memo(function StatsScreen({
           <div
             key={i}
             data-testid={`stat-card-${card.label}`}
-            className="gg-card p-3.5 last:col-span-2"
-            style={{
-              background: "var(--gg-surface)",
-              border: "var(--gg-card-border-width) solid var(--gg-border)",
-              boxShadow: "var(--gg-shadow)",
-            }}
+            className="gg-card gg-stat gg-look-card p-3.5 last:col-span-2"
           >
             <div className="flex justify-between items-center mb-1.5">
               <span
@@ -121,7 +116,7 @@ export const StatsScreen = memo(function StatsScreen({
                 {card.label}
               </span>
               <div
-                className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0"
+                className="gg-chip w-6 h-6 rounded-lg flex items-center justify-center shrink-0"
                 style={{
                   background: card.highlight ? "var(--gg-tag-bg)" : "var(--gg-surface2)",
                   color: card.highlight ? "var(--gg-a2)" : "var(--gg-text-sub)",
@@ -131,7 +126,7 @@ export const StatsScreen = memo(function StatsScreen({
               </div>
             </div>
             <div
-              className="font-barlow font-black text-[24px] leading-tight num-tabular tracking-tight truncate"
+              className="gg-stat-value font-barlow font-black text-[24px] leading-tight num-tabular tracking-tight truncate"
               style={{ color: "var(--gg-text)" }}
             >
               {card.value}
@@ -147,7 +142,7 @@ export const StatsScreen = memo(function StatsScreen({
 
       {/* Records / Current toggle */}
       <div className="flex items-center justify-between mb-4">
-        <div className="text-[13px] font-bold tracking-tight" style={{ color: "var(--gg-text)" }}>
+        <div className="gg-section-label text-[13px] font-bold tracking-tight" style={{ color: "var(--gg-text)" }}>
           {showCurrent ? "Aktualne obciążenia" : "Rekordy osobiste (PR)"}
         </div>
         <div className="gg-tabs gg-tabs-soft flex">
@@ -172,7 +167,7 @@ export const StatsScreen = memo(function StatsScreen({
       <div className="flex flex-col gap-2.5">
         {sortedStats.length === 0 ? (
           <div
-            className="rounded-2xl text-[13px] text-center py-10 px-4"
+            className="gg-empty rounded-2xl text-[13px] text-center py-10 px-4"
             style={{
               background: "var(--gg-surface)",
               border: "1px dashed var(--gg-border)",
@@ -193,13 +188,8 @@ export const StatsScreen = memo(function StatsScreen({
               <button
                 key={entry.id}
                 onClick={() => onOpenExerciseDetails(entry.exerciseId)}
-                className="w-full text-left cursor-pointer flex items-center justify-between transition-all duration-150 gg-card p-4 group"
-                style={{
-                  background: "var(--gg-surface)",
-                  border: "var(--gg-card-border-width) solid var(--gg-border)",
-                  boxShadow: "var(--gg-shadow)",
-                  opacity: hasData ? 1 : 0.5,
-                }}
+                className="w-full text-left cursor-pointer flex items-center justify-between transition-all duration-150 gg-card gg-look-card p-4 group"
+                style={{ opacity: hasData ? 1 : 0.5 }}
               >
                 <span
                   className="text-[14px] font-semibold flex-1 truncate pr-3"
@@ -209,14 +199,14 @@ export const StatsScreen = memo(function StatsScreen({
                 </span>
                 <div className="flex items-center gap-3 shrink-0">
                   <span
-                    className="font-bold text-[15px] num-tabular"
+                    className={`font-bold text-[15px] num-tabular${showCurrent ? "" : " gg-record"}`}
                     style={{ color: !showCurrent ? "var(--gg-a2)" : "var(--gg-text)" }}
                   >
                     {displayWeight} kg
                   </span>
                   <div
-                    className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors group-hover:bg-[var(--gg-surface3)]"
-                    style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
+                    className="gg-icon-btn gg-row-chevron gg-look-fill w-7 h-7 rounded-lg flex items-center justify-center transition-colors group-hover:bg-[var(--gg-surface3)]"
+                    style={{ color: "var(--gg-text-muted)" }}
                   >
                     <ThemedIcon id="chevronRight" size={12}>
                       <svg className="gg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

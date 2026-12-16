@@ -93,11 +93,7 @@ export function ExerciseList({
       {/* Search */}
       <div className="px-5 pt-4 pb-3" style={{ borderBottom: "1px solid var(--gg-border)" }}>
         <div
-          className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5"
-          style={{
-            background: "var(--gg-surface2)",
-            border: "1px solid var(--gg-border)",
-          }}
+          className="gg-input gg-look-row flex items-center gap-2.5 rounded-xl px-3.5 py-2.5"
         >
           <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
             <circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>
@@ -154,7 +150,7 @@ export function ExerciseList({
             <p className="text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>Ładowanie ćwiczeń...</p>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-12 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
+          <div className="gg-empty text-center py-12 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
             {onlyDone && !searchQuery.trim() && picked.length === 0 && !showOnlyMyExercises
               ? "Nie masz jeszcze wykonanych ćwiczeń."
               : mode === "select" && excludeExerciseIds.length > 0 && !searchQuery.trim() && picked.length === 0
@@ -181,7 +177,7 @@ export function ExerciseList({
 
 function SectionLabel({ children }: { children: string }) {
   return (
-    <h2 className="text-label font-bold mt-1" style={{ color: "var(--gg-text-sub)" }}>
+    <h2 className="gg-section-label text-label font-bold mt-1" style={{ color: "var(--gg-text-sub)" }}>
       {children}
     </h2>
   );
@@ -202,7 +198,7 @@ function FilterPill({ active, pressed, hasPopup, onClick, children }: FilterPill
       aria-pressed={pressed}
       aria-haspopup={hasPopup ? "dialog" : undefined}
       onClick={onClick}
-      className="hit-44 py-2 leading-tight px-3.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors flex items-center gap-1.5"
+      className="gg-chip hit-44 py-2 leading-tight px-3.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors flex items-center gap-1.5"
       style={{
         background: active ? "var(--gg-surface)" : "var(--gg-surface2)",
         color: active ? "var(--gg-a2)" : "var(--gg-text-sub)",

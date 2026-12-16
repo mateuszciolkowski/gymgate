@@ -26,14 +26,11 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
       type={type}
       aria-invalid={isInvalid || undefined}
       aria-describedby={described}
-      className={`w-full outline-none transition-all disabled:opacity-50 ${className}`}
+      className={`gg-input gg-look-input w-full outline-none transition-all disabled:opacity-50 ${className}`}
       style={{
         padding: "13px 14px",
-        borderRadius: "var(--gg-radius-md)",
         fontSize: 14,
         color: "var(--gg-text)",
-        background: "var(--gg-surface2)",
-        border: `1.5px solid ${isInvalid ? "var(--gg-error)" : "var(--gg-border)"}`,
         fontFamily: "'DM Sans', sans-serif",
         boxSizing: "border-box",
         ...style,
