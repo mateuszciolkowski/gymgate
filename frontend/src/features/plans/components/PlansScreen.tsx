@@ -1,4 +1,4 @@
-import { showToast } from "@/utils/toast";
+import { showRetryToast, showToast } from "@/utils/toast";
 import { memo, useMemo, useState } from "react";
 import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
@@ -37,7 +37,7 @@ interface PlanCardProps {
   onEdit?: () => void;
   onStart: () => void | Promise<void>;
   onDelete: () => void;
-  onDuplicate: () => void;
+  onDuplicate: () => Promise<unknown>;
   onFavoriteToggle: () => void;
 }
 
@@ -234,9 +234,11 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   const [showFilters, setShowFilters] = useState(false);
 
   // The plan disappears at once and is deleted when "Cofnij" goes away (ADR 023), like a set in a workout.
-  const { pending, request, undo } = useUndoableSetDelete((planId) => {
-    deletePlan(planId).catch(() => showToast("Nie udało się usunąć planu"));
-  });
+  // Plans are online-only in the PWA (no offline queue), so a failed action offers "Ponów".
+  const removePlan = (planId: string) => {
+    deletePlan(planId).catch(() => showRetryToast("Nie udało się usunąć planu", () => removePlan(planId)));
+  };
+  const { pending, request, undo } = useUndoableSetDelete(removePlan);
   const plans = allPlans.filter((p) => p.id !== pending?.itemId);
 
   const userId = user?.id ?? "";
@@ -413,23 +415,13 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                   // The PWA deletes plans online only: say so now, not after the undo window (the plan would come back).
                   navigator.onLine ? request(plan.id, null) : showToast("Usuwanie planu wymaga internetu.")
                 }
-                onDuplicate={async () => {
-                  try {
-                    await duplicatePlan(plan.id);
-                  } catch {
-                    showToast("Nie udało się zduplikować planu");
-                  }
+                onDuplicate={function duplicate() {
+                  return duplicatePlan(plan.id).catch(() => showRetryToast("Nie udało się zduplikować planu", () => void duplicate()));
                 }}
-                onFavoriteToggle={async () => {
-                  try {
-                    if (plan.isFavorite) {
-                      await unfavoritePlan(plan.id);
-                    } else {
-                      await favoritePlan(plan.id);
-                    }
-                  } catch {
-                    showToast("Nie udało się zmienić ulubionego");
-                  }
+                onFavoriteToggle={function toggle() {
+                  (plan.isFavorite ? unfavoritePlan(plan.id) : favoritePlan(plan.id)).catch(() =>
+                    showRetryToast("Nie udało się zmienić ulubionego", toggle),
+                  );
                 }}
               />
             );
