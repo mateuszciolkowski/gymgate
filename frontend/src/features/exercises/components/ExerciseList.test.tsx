@@ -37,7 +37,8 @@ describe("ExerciseList filters", () => {
     expect(chip.getAttribute("aria-pressed")).toBe("true");
     expect(headings()).toEqual(["Wyciskanie", "Uginanie"]);
     fireEvent.click(screen.getByRole("button", { name: "Partia" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Biceps" }));
+    fireEvent.click(screen.getByRole("button", { name: "Biceps" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wszystkie mięśnie: Biceps" }));
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     expect(headings()).toEqual(["Uginanie"]);
   });
@@ -51,24 +52,37 @@ describe("ExerciseList filters", () => {
     expect(screen.getByText("Nie znaleziono ćwiczeń")).toBeTruthy();
   });
 
-  it("muscles are behind one button; a body part picks all its muscles, a chip one (ADR 029)", () => {
+  it("muscles are behind one button; parts are chips, one part opens its muscles, 'Wszystkie mięśnie' picks the part (ADR 034)", () => {
     render(<ExerciseList mode="select" />);
-    expect(screen.queryByRole("checkbox", { name: "Klatka" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Klatka" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Partia" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Klatka" }));
+    // Compact: only the parts show until one is tapped.
+    expect(screen.queryByRole("button", { name: "Górna klatka" })).toBeNull();
+    const chest = screen.getByRole("button", { name: "Klatka" });
+    fireEvent.click(chest);
+    expect(chest.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wszystkie mięśnie: Klatka" }));
     for (const m of ["Górna klatka", "Klatka (środek)", "Dolna klatka"]) {
       expect(screen.getByRole("button", { name: m }).getAttribute("aria-pressed")).toBe("true");
     }
-    // A part with one muscle has no chips under it.
-    expect(screen.queryByRole("button", { name: "Dwugłowy ramienia (biceps)" })).toBeNull();
+    // One part open at a time.
+    fireEvent.click(screen.getByRole("button", { name: "Biceps" }));
+    expect(screen.queryByRole("button", { name: "Górna klatka" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Ramienny" })).toBeTruthy();
+    expect(chest.getAttribute("aria-expanded")).toBe("false");
+    // A part with one muscle toggles it directly.
+    expect(screen.getByRole("button", { name: "Kark" }).getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     // While filtering only the ranked results show, without "Ostatnio używane" (#304).
     expect(headings()).toEqual(["Rozpiętki", "Wyciskanie"]);
     fireEvent.click(screen.getByRole("button", { name: "Partia: Klatka" }));
+    fireEvent.click(screen.getByRole("button", { name: "Klatka" }));
     fireEvent.click(screen.getByRole("button", { name: "Górna klatka" }));
-    expect(screen.getByRole("checkbox", { name: "Klatka" }).getAttribute("aria-checked")).toBe("mixed");
-    fireEvent.click(screen.getByRole("checkbox", { name: "Biceps" }));
+    expect(screen.getByRole("checkbox", { name: "Wszystkie mięśnie: Klatka" }).getAttribute("aria-checked")).toBe("mixed");
+    // A fine muscle finds an exercise saved with the generic part (legacy expansion, ADR 034).
+    fireEvent.click(screen.getByRole("button", { name: "Biceps" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dwugłowy – głowa krótka" }));
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     expect(screen.getByRole("button", { name: "Mięśnie: 3" })).toBeTruthy();
     expect(screen.getByText("Uginanie")).toBeTruthy();

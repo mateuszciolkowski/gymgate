@@ -24,7 +24,7 @@ describe('resolveMuscleFields (ADR 029)', () => {
     expect(resolveMuscleFields({ muscleGroups: m('BACK', 'BICEPS') })).toEqual({
       muscleGroups: m('BACK', 'BICEPS'),
       primaryMuscleGroups: m('BACK'),
-      muscles: m('LATS', 'MIDDLE_BACK', 'BICEPS'),
+      muscles: m('LATS', 'MIDDLE_BACK', 'BICEPS_LONG', 'BICEPS_SHORT', 'BRACHIALIS'),
       primaryMuscles: m('LATS', 'MIDDLE_BACK'),
     });
   });

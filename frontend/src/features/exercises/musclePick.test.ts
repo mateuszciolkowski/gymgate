@@ -11,9 +11,10 @@ describe("musclePick (ADR 029)", () => {
   it("filter label: none, exactly one part, else a count", () => {
     expect(muscleFilterLabel([])).toBe("Partia");
     expect(muscleFilterLabel(["REAR_DELTS", "FRONT_DELTS", "SIDE_DELTS"])).toBe("Partia: Barki");
-    expect(muscleFilterLabel(["BICEPS"])).toBe("Partia: Biceps");
+    expect(muscleFilterLabel(["BICEPS_LONG", "BICEPS_SHORT", "BRACHIALIS"])).toBe("Partia: Biceps");
+    expect(muscleFilterLabel(["NECK"])).toBe("Partia: Kark");
     expect(muscleFilterLabel(["FRONT_DELTS"])).toBe("Mięśnie: 1");
-    expect(muscleFilterLabel(["BICEPS", "TRICEPS"])).toBe("Mięśnie: 2");
+    expect(muscleFilterLabel(["SOLEUS", "NECK"])).toBe("Mięśnie: 2");
   });
 
   it("family versions: same non-null family, visible, not itself", () => {

@@ -46,8 +46,9 @@ exercises, which only their author sees.
 1. **Browsing.** The user opens the catalogue and sees the global exercises and their own,
    the last used ones
    (up to 8) on top and the rest A-Z. They search by name, muscle or body part and filter by
-   muscles: the "Partia" filter groups the detailed muscles under their body part, and a tap on a
-   body part picks all of its muscles (ADR 029); search and
+   muscles: the "Partia" filter shows the body parts as chips; a tap on a part opens its detailed
+   muscles (one part at a time) with "Wszystkie mięśnie: <part>" picking the whole part, and a part with
+   one muscle toggles it directly (ADR 029, ADR 034); search and
    filter list the exercises with a picked muscle as a main one first, then those where it is
    secondary, each part A-Z (fixture `shared/parity/exerciseSearch.json`); the
    catalogue screen can also show only their own. While a search or a filter is on, "Ostatnio używane" is hidden. The "Wykonywane" chip shows only the exercises the user has done, last done first.
@@ -65,7 +66,7 @@ exercises, which only their author sees.
    the workout and plan processes).
 3. **Adding.** If it is missing, the user adds their own: a name, the equipment if they want, the kind
    ("Wielostawowe", "Izolowane" or "Automatycznie", ADR 030), at least one main muscle ("Główne mięśnie") and any
-   secondary ones ("Pomocnicze mięśnie"), each picked under its body part (ADR 017, ADR 029), a description if they want. Only an administrator can add a global
+   secondary ones ("Pomocnicze mięśnie"), each picked under its body part (ADR 017, ADR 029, ADR 034), a description if they want. Only an administrator can add a global
    exercise.
 4. **Editing.** "Edytuj" on the exercise screen (shown to the author, and to an administrator) opens
    the form. The author can change the name, the equipment, the kind, the muscles (and which are main) and
@@ -221,8 +222,9 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
 
 1. **Przeglądanie.** Użytkownik otwiera katalog i widzi ćwiczenia globalne i swoje, na górze
    ostatnio używane (do 8), reszta od A do Z. Szuka po nazwie, mięśniu albo partii i filtruje po
-   mięśniach: filtr „Partia” grupuje szczegółowe mięśnie pod ich partią, a dotknięcie partii
-   zaznacza wszystkie jej mięśnie (ADR 029); wyszukiwanie i filtr pokazują najpierw ćwiczenia,
+   mięśniach: filtr „Partia” pokazuje partie jako chipy; dotknięcie partii otwiera jej szczegółowe
+   mięśnie (jedna partia naraz), „Wszystkie mięśnie: <partia>” zaznacza całą partię, a partia z jednym
+   mięśniem przełącza go od razu (ADR 029, ADR 034); wyszukiwanie i filtr pokazują najpierw ćwiczenia,
    w których wybrany mięsień jest główny, potem te, w których jest dodatkowy, każdą część od A do Z (fixture `shared/parity/exerciseSearch.json`);
    ekran katalogu może też pokazać tylko jego własne. Przy wyszukiwaniu albo filtrze „Ostatnio używane” są ukryte. Chip „Wykonywane” pokazuje tylko ćwiczenia, które użytkownik wykonał, od ostatnio wykonanego.
    Karty pokazują plakietkę sprzętu pod nazwą i tylko główne partie. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
@@ -238,7 +240,7 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    treningu i planów).
 3. **Dodanie.** Jeśli go brakuje, użytkownik dodaje własne: nazwę, sprzęt jeśli chce, rodzaj
    („Wielostawowe”, „Izolowane” albo „Automatycznie”, ADR 030), co najmniej jeden mięsień główny („Główne mięśnie”)
-   i dowolne pomocnicze („Pomocnicze mięśnie”), każdy wybrany pod swoją partią (ADR 017, ADR 029), opis jeśli chce. Ćwiczenie globalne może dodać tylko administrator.
+   i dowolne pomocnicze („Pomocnicze mięśnie”), każdy wybrany pod swoją partią (ADR 017, ADR 029, ADR 034), opis jeśli chce. Ćwiczenie globalne może dodać tylko administrator.
 4. **Poprawka.** „Edytuj” na ekranie ćwiczenia (widzi je autor i administrator) otwiera
    formularz. Autor może zmienić nazwę, sprzęt, rodzaj, mięśnie (i które są główne) oraz opis swojego
    ćwiczenia. Ćwiczenie

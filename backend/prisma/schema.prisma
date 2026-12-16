@@ -42,6 +42,19 @@ enum MuscleGroup {
   SIDE_DELTS     // Bok barków
   REAR_DELTS     // Tył barków
   GLUTE_MEDIUS   // Pośladek średni
+  // Finer arm and calf muscles (ADR 034); BICEPS, TRICEPS, FOREARMS and CALVES above are legacy only.
+  BICEPS_LONG     // Dwugłowy – głowa długa
+  BICEPS_SHORT    // Dwugłowy – głowa krótka
+  BRACHIALIS      // Ramienny
+  TRICEPS_LONG    // Trójgłowy – głowa długa
+  TRICEPS_LATERAL // Trójgłowy – głowa boczna
+  TRICEPS_MEDIAL  // Trójgłowy – głowa przyśrodkowa
+  BRACHIORADIALIS // Ramienno-promieniowy
+  WRIST_FLEXORS   // Zginacze nadgarstka
+  WRIST_EXTENSORS // Prostowniki nadgarstka
+  GASTROCNEMIUS   // Brzuchaty łydki
+  SOLEUS          // Płaszczkowaty
+  TIBIALIS        // Piszczelowy przedni
 }
 
 /// Equipment an exercise is done on (ADR 029).

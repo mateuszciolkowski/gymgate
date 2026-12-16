@@ -5,7 +5,7 @@
 **Query Parameters:**
 ```typescript
 {
-  muscleGroup?: MuscleGroup  // CHEST, BACK, SHOULDERS, BICEPS, TRICEPS, FOREARMS, ABS, OBLIQUES, LOWER_BACK, QUADS, HAMSTRINGS, GLUTES, CALVES, ADDUCTORS, HIP_FLEXORS, TRAPS, LATS, MIDDLE_BACK, NECK, FULL_BODY
+  muscleGroup?: MuscleGroup  // CHEST, BACK, SHOULDERS, BICEPS, TRICEPS, FOREARMS, ABS, OBLIQUES, LOWER_BACK, QUADS, HAMSTRINGS, GLUTES, CALVES, ADDUCTORS, HIP_FLEXORS, TRAPS, LATS, MIDDLE_BACK, NECK, FULL_BODY (+ the detailed values of ADR 029 and ADR 034, see docs/api/openapi.yaml)
   name?: string
   creatorUserId?: string
 }
