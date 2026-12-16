@@ -47,7 +47,7 @@ export function NumPadProvider({ screen, children }: { screen: string; children:
 }
 
 function NumPad({ target }: { target: PadTarget }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const key = (label: string, value: string) => (
@@ -62,7 +62,7 @@ function NumPad({ target }: { target: PadTarget }) {
       {value === "" ? (
         <Icon name="backspace" color={c.text} />
       ) : (
-        <Text allowFontScaling={false} style={[styles.text, tabularNums, { color: c.text }]}>{value}</Text>
+        <Text allowFontScaling={false} style={[styles.text, display(700), tabularNums, { color: c.text }]}>{value}</Text>
       )}
     </Pressable>
   );

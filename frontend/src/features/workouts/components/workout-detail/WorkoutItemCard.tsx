@@ -4,7 +4,7 @@ import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { SetRowEditable } from "./SetRowEditable";
 import { SetEditor } from "./SetEditor";
 import { SuggestionChips, type DraftValues } from "./SuggestionChips";
-import { adviceText, exerciseRepRange, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/utils/progression";
+import { adviceText, exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/utils/progression";
 import { loadProgressionSettings, loadWeightStep } from "@/utils/progressionStore";
 import { formatNumber } from "@/utils/numberFormat";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
@@ -85,9 +85,11 @@ export const WorkoutItemCard = memo(
     };
 
     const [draftSet, setDraftSet] = useState<DraftValues | null>(item.sets.length === 0 && canEdit ? lastValues : null);
-    const stored = isExpanded && canEdit ? loadProgressionSettings() : null;
-    // The exercise's own rep range (#137) replaces the device-wide one.
-    const progression = stored && { ...stored, ...exerciseRepRange(item.exercise, stored.ranges) };
+    const settings = loadProgressionSettings();
+    const targetSets = exerciseTargetSets(item.exerciseId, settings).sets;
+    const stored = isExpanded && canEdit ? settings : null;
+    // The exercise's own rep range (#137) and set count (#304) replace the device-wide ones.
+    const progression = stored && { ...stored, ...exerciseRepRange(item.exercise, stored.ranges), targetSets };
     const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
     const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
     const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0], nextSetNumber, progression) : null;
@@ -124,12 +126,12 @@ export const WorkoutItemCard = memo(
 
     const card = (
       <div
-        className="overflow-hidden rounded-2xl transition-all"
-        style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
+        className={`overflow-hidden gg-card gg-look-card gg-band transition-all${isExpanded ? " gg-card-active" : ""}`}
       >
         <WorkoutItemHeader
           item={item}
           exerciseNumber={exerciseNumber}
+          targetSets={targetSets}
           isExpanded={isExpanded}
           canEdit={!!canEdit}
           canSwap={canSwap}
@@ -164,18 +166,17 @@ export const WorkoutItemCard = memo(
                   ) : (
                     <div
                       key={clientKey(set)}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2.5"
-                      style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
+                      className="gg-set-row gg-look-row flex items-center gap-2 rounded-xl px-3 py-2.5"
                     >
-                      <span className="text-[12px] num-tabular font-bold w-6 text-center shrink-0" style={{ color: "var(--gg-text-muted)" }}>
+                      <span className="gg-index text-[12px] num-tabular font-bold w-6 text-center shrink-0" style={{ color: "var(--gg-text-muted)" }}>
                         #{set.setNumber}
                       </span>
                       <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
-                        <span className="font-barlow font-extrabold text-[18px]">{formatNumber(set.weight)}</span>
-                        <span className="text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
+                        <span className="gg-set-weight font-barlow font-extrabold text-[18px]">{formatNumber(set.weight)}</span>
+                        <span className="gg-set-unit text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
                         <span className="text-[14px] px-0.5 font-bold opacity-40">×</span>
-                        <span className="font-barlow font-extrabold text-[18px]">{set.repetitions}</span>
-                        <span className="text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>powt.</span>
+                        <span className="gg-set-reps font-barlow font-extrabold text-[18px]">{set.repetitions}</span>
+                        <span className="gg-set-unit text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>powt.</span>
                       </div>
                     </div>
                   );
@@ -208,7 +209,7 @@ export const WorkoutItemCard = memo(
                     else setDraftSet(lastValues());
                   }}
                   disabled={!!draftSet}
-                  className="py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="gg-btn-secondary py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                   style={{
                     background: "var(--gg-surface2)",
                     border: "1px solid var(--gg-border-med)",
@@ -219,12 +220,8 @@ export const WorkoutItemCard = memo(
                 </button>
                 <button
                   onClick={() => setIsEditingNotes((prev) => !prev)}
-                  className="py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98]"
-                  style={{
-                    background: "var(--gg-surface2)",
-                    border: "1px solid var(--gg-border)",
-                    color: "var(--gg-text-sub)",
-                  }}
+                  className="gg-btn-secondary gg-look-row py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98]"
+                  style={{ color: "var(--gg-text-sub)" }}
                 >
                   {isEditingNotes ? "Ukryj notatki" : "Notatki"}
                 </button>

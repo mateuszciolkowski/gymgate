@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SUMMARY_STAT_IDS, SUMMARY_STAT_NAMES, SUMMARY_STATS_COUNT, type SummaryStat, type SummaryStatId } from "@/domain/summaryStats";
 import { loadSummaryStats, saveSummaryStats } from "@/features/settings/progressionStore";
-import { fonts, tabularNums, toBoxShadow, useTheme } from "@/theme";
+import { cardShape, fonts, tabularNums, useTheme } from "@/theme";
 import { Button, Modal } from "@/ui";
 
 /** Summary card on top of Treningi: the 3 stats chosen on this device; a tap opens the picker (PWA SummaryStatsCard). */
@@ -31,7 +31,8 @@ export function SummaryStatsCard({ stats }: { stats: Record<SummaryStatId, Summa
         onPress={() => setPicking(chosen)}
         style={({ pressed }) => [
           styles.card,
-          { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow), transform: [{ scale: pressed ? 0.99 : 1 }] },
+          cardShape(theme),
+          { backgroundColor: c.surface, borderColor: c.border, transform: [{ scale: pressed ? 0.99 : 1 }] },
         ]}
       >
         {chosen.map((id, i) => (

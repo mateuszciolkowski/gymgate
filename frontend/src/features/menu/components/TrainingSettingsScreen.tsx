@@ -16,7 +16,7 @@ import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { SettingsRow } from "./SettingsRow";
 
 const icon = (children: React.ReactNode, color = "currentColor") => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     {children}
   </svg>
 );

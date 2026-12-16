@@ -52,6 +52,11 @@ export interface WorkoutItem {
     muscleGroups: string[];
     /** Primary groups (ADR 017); missing on rows not refreshed yet. */
     primaryMuscleGroups?: string[];
+    /** Detailed muscles and their primary subset (ADR 029); read through exerciseMuscles() / exercisePrimaryMuscles(). */
+    muscles?: string[];
+    primaryMuscles?: string[];
+    equipment?: string | null;
+    familyId?: string | null;
     description?: string | null;
     photos?: Array<{
       id: string;

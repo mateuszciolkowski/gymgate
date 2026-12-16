@@ -25,12 +25,12 @@ export const IconButton = memo(function IconButton({
     <button
       type={type}
       aria-label={label}
-      className={`hit-44 flex items-center justify-center flex-shrink-0 cursor-pointer transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed select-none ${className}`}
+      className={`gg-icon gg-icon-btn gg-look-radius-md${variant === "secondary" ? " gg-look-btn2" : ""} hit-44 flex items-center justify-center flex-shrink-0 cursor-pointer transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed select-none ${className}`}
       style={{
         width: size,
         height: size,
-        borderRadius: "var(--gg-radius-md)",
-        ...buttonVariantStyle(variant),
+        // The secondary look comes from .gg-look-btn2, so a skin can restyle it without !important.
+        ...(variant === "secondary" ? null : buttonVariantStyle(variant)),
         ...style,
       }}
       {...props}

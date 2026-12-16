@@ -1,0 +1,223 @@
+/* Skin of the "lupek" crazy theme: slate and chalk. A smudged chalkboard behind the app, matte cards with a rough
+   chalk outline, section labels underlined with a wavy chalk stroke, chalk-circled numbers, rounded chalk tags,
+   set rows parted by dashed chalk lines, modals and the side menu framed in wood like a school board.
+   Every rule is scoped to .lupek-dark / .lupek-light. */
+
+.lupek-dark {
+  --lp-chalk: rgba(241, 239, 230, 0.42);
+  --lp-chalk-soft: rgba(241, 239, 230, 0.22);
+  --lp-dust: rgba(241, 239, 230, 0.035);
+  --lp-wood: #7A5A3A;
+  --lp-wood-dark: #4E3822;
+  --lp-yellow: #F4E27A;
+  /* Rough chalk outline of a rounded box (stroke clipped to half by the edge). */
+  --lp-outline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='16' ry='16' fill='none' stroke='rgba(241,239,230,0.45)' stroke-width='3.4' stroke-dasharray='22 3 9 2 30 4' stroke-linecap='round'/%3E%3C/svg%3E");
+  --lp-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6'%3E%3Cpath d='M0 3.5 Q 6 0.5 12 3.2 T 24 3' fill='none' stroke='%23F4E27A' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='9 2'/%3E%3C/svg%3E");
+  --lp-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.lupek-light {
+  --lp-chalk: rgba(28, 38, 34, 0.42);
+  --lp-chalk-soft: rgba(28, 38, 34, 0.2);
+  --lp-dust: rgba(47, 93, 80, 0.05);
+  --lp-wood: #C9A77C;
+  --lp-wood-dark: #A07F55;
+  --lp-yellow: #2F5D50;
+  --lp-outline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='16' ry='16' fill='none' stroke='rgba(28,38,34,0.42)' stroke-width='3.4' stroke-dasharray='22 3 9 2 30 4' stroke-linecap='round'/%3E%3C/svg%3E");
+  --lp-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6'%3E%3Cpath d='M0 3.5 Q 6 0.5 12 3.2 T 24 3' fill='none' stroke='%232F5D50' stroke-width='1.6' stroke-linecap='round' stroke-dasharray='9 2'/%3E%3C/svg%3E");
+  --lp-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.2 0 0 0 0 0.17 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* App background: a chalkboard with eraser smudges and chalk dust. */
+.lupek-dark .gg-texture,
+.lupek-light .gg-texture {
+  background-color: var(--gg-bg);
+  background-image:
+    var(--lp-noise),
+    radial-gradient(40% 22% at 18% 12%, var(--lp-dust), transparent 70%),
+    radial-gradient(50% 18% at 85% 46%, var(--lp-dust), transparent 70%),
+    radial-gradient(45% 25% at 30% 82%, var(--lp-dust), transparent 70%);
+  background-size: 180px 180px, auto, auto, auto;
+}
+:is(.lupek-dark, .lupek-light) .gg-tabs.sticky { background: var(--gg-bg); }
+
+/* Screen title: chalk lettering with a wavy underline. */
+:is(.lupek-dark, .lupek-light) .gg-screen-title {
+  padding-bottom: 7px;
+  background: var(--lp-wave) left bottom / 24px 6px repeat-x;
+  background-size: 24px 6px;
+  background-clip: border-box;
+}
+.lupek-dark .gg-screen-title { text-shadow: 0 0 1px rgba(241, 239, 230, 0.6), 0 0 10px rgba(241, 239, 230, 0.08); }
+:is(.lupek-dark, .lupek-light) .gg-screen-title { width: fit-content; max-width: 100%; }
+
+/* Section labels: underlined with a hand-drawn dashed chalk stroke. */
+:is(.lupek-dark, .lupek-light) .gg-section-label {
+  padding-bottom: 4px;
+  background: var(--lp-wave) left bottom / 24px 6px repeat-x;
+  font-size: 13px;
+}
+:is(.lupek-dark, .lupek-light) div.gg-section-label { width: fit-content; }
+
+/* Cards: soft matte slate with a rough chalk outline. */
+:is(.lupek-dark, .lupek-light) :is(.gg-card, .gg-look-plan) {
+  border-radius: 16px;
+  border-color: transparent;
+  background: var(--lp-outline), var(--gg-surface);
+  box-shadow: inset 0 0 28px var(--lp-dust);
+}
+:is(.lupek-dark, .lupek-light) .gg-card-active {
+  border: 2px dashed var(--gg-active-border);
+  background: linear-gradient(var(--gg-active-bg), var(--gg-active-bg)), var(--gg-surface);
+}
+
+/* Index numbers: circled in chalk. */
+:is(.lupek-dark, .lupek-light) .gg-index {
+  border: 1.5px solid var(--lp-yellow);
+  border-radius: 999px 900px 999px 850px;
+  color: var(--lp-yellow) !important;
+  background: transparent;
+  min-width: 24px;
+  height: 24px;
+  line-height: 21px;
+  padding: 0 3px;
+  text-align: center;
+  align-self: center;
+  transform: rotate(-4deg);
+}
+
+/* Chips: rounded tags with a chalk outline. */
+:is(.lupek-dark, .lupek-light) .gg-chip {
+  border-radius: 999px;
+  border: 1.5px solid var(--lp-chalk);
+}
+:is(.lupek-dark, .lupek-light) .gg-chip:is(.gg-look-fill, .gg-look-tag) { background: transparent; }
+
+/* Icon buttons: chalk-circled. */
+:is(.lupek-dark, .lupek-light) .gg-icon-btn {
+  border-radius: 999px !important;
+  background: transparent;
+  border: 1.5px dashed var(--lp-chalk);
+  box-shadow: none;
+}
+:is(.lupek-dark, .lupek-light) .gg-icon-btn:hover { border-style: solid; }
+
+/* Secondary buttons: chalk outlined pills. */
+:is(.lupek-dark, .lupek-light) .gg-btn-secondary {
+  border-radius: 999px;
+  border: 1.5px dashed var(--lp-chalk) !important;
+  background: transparent;
+}
+:is(.lupek-dark, .lupek-light) .gg-btn-secondary.gg-look-active { border-color: var(--gg-active-border) !important; }
+
+/* Set rows: no box, parted by dashed chalk lines; numbers in chalk. */
+:is(.lupek-dark, .lupek-light) .gg-set-row {
+  border: 0;
+  border-bottom: 2px dashed var(--lp-chalk-soft);
+  border-radius: 0;
+  background: transparent;
+}
+:is(.lupek-dark, .lupek-light) :is(.gg-set-weight, .gg-set-reps) { font-size: 21px; }
+.lupek-dark :is(.gg-set-weight, .gg-set-reps, .gg-stat-value, .gg-timer) { text-shadow: 0 0 1px rgba(241, 239, 230, 0.7), 0 0 8px rgba(241, 239, 230, 0.12); }
+
+/* Timer: written in yellow chalk on a framed board. */
+:is(.lupek-dark, .lupek-light) .gg-timer {
+  color: var(--lp-yellow) !important;
+  font-size: 54px;
+  transform: rotate(-1.5deg);
+  transform-origin: left center;
+}
+:is(.lupek-dark, .lupek-light) .gg-timer-card {
+  border: 0;
+  background: var(--lp-noise), var(--lp-outline), var(--gg-surface);
+  background-size: 180px 180px, auto, auto;
+  box-shadow: inset 0 -6px 0 var(--lp-wood), inset 0 0 28px var(--lp-dust);
+}
+
+/* Banners: a chalk box. */
+:is(.lupek-dark, .lupek-light) .gg-banner {
+  border-radius: 14px;
+  border: 2px dashed var(--lp-yellow);
+  background: var(--gg-surface);
+}
+
+:is(.lupek-dark, .lupek-light) .gg-input {
+  border-radius: 14px;
+  border: 1.5px dashed var(--lp-chalk);
+  background: var(--gg-surface);
+}
+:is(.lupek-dark, .lupek-light) .gg-input:focus-within { border-style: solid; border-color: var(--lp-yellow); }
+:is(.lupek-dark, .lupek-light) .gg-thumb { border-radius: 12px; border: 1.5px dashed var(--lp-chalk); }
+:is(.lupek-dark, .lupek-light) .gg-record {
+  border-radius: 14px;
+  border: 2px solid var(--lp-yellow);
+  background: var(--gg-record-bg);
+}
+:is(.lupek-dark, .lupek-light) .gg-empty {
+  border: 2px dashed var(--lp-chalk-soft) !important;
+  border-radius: 18px;
+  background: var(--gg-surface);
+}
+:is(.lupek-dark, .lupek-light) .gg-stat-value { letter-spacing: 0.01em; }
+
+/* Rows: dashed chalk separators; in sheets a chalk arrow at the end. */
+:is(.lupek-dark, .lupek-light) .gg-list-row { box-shadow: none; }
+:is(.lupek-dark, .lupek-light) .gg-list-row.gg-look-row {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px dashed var(--lp-chalk-soft);
+  border-radius: 0;
+}
+:is(.lupek-dark, .lupek-light) .gg-list-row.gg-look-panel { background: var(--lp-outline), var(--gg-surface); border-color: transparent; }
+:is(.lupek-dark, .lupek-light) .gg-row-marker {
+  border-radius: 999px;
+  border: 1.5px solid var(--lp-chalk);
+  background: transparent;
+}
+:is(.lupek-dark, .lupek-light) .gg-row-chevron { color: var(--lp-yellow) !important; }
+:is(.lupek-dark, .lupek-light) .gg-link {
+  color: var(--lp-yellow) !important;
+  text-decoration: underline wavy;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+/* Modals: a small school board in a wooden frame with a chalk tray at the bottom. */
+:is(.lupek-dark, .lupek-light) .gg-modal {
+  border: 7px solid var(--lp-wood);
+  border-bottom-width: 12px;
+  border-radius: 10px;
+  background: var(--lp-noise), var(--gg-surface);
+  background-size: 180px 180px, auto;
+  box-shadow: inset 0 0 0 1px var(--lp-wood-dark), inset 0 0 40px var(--lp-dust), 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+:is(.lupek-dark, .lupek-light) .gg-modal-title {
+  padding-bottom: 6px;
+  background: var(--lp-wave) left bottom / 24px 6px repeat-x;
+}
+.lupek-dark .gg-modal-title { text-shadow: 0 0 1px rgba(241, 239, 230, 0.6); }
+
+/* Side menu: the board with its wooden frame on the right edge. */
+:is(.lupek-dark, .lupek-light) .gg-drawer {
+  background: var(--lp-noise), radial-gradient(60% 30% at 30% 20%, var(--lp-dust), transparent 70%), var(--gg-bg);
+  background-size: 180px 180px, auto, auto;
+  border-right: 8px solid var(--lp-wood);
+  box-shadow: inset -1px 0 0 var(--lp-wood-dark) !important;
+}
+:is(.lupek-dark, .lupek-light) .gg-drawer .gg-list-row { border-radius: 999px; }
+
+/* Bottom bar: matte with a dashed chalk edge. */
+:is(.lupek-dark, .lupek-light) .gg-nav-shell { border: 1.5px dashed var(--lp-chalk); }
+:is(.lupek-dark, .lupek-light) .gg-action-bar { border-radius: 20px; }
+
+/* Inside a banner: "Pomiń" keeps its square slot with a chalk divider; the tag stays on one line. */
+:is(.lupek-dark, .lupek-light) .gg-banner .gg-btn-secondary {
+  border: 0 !important;
+  border-left: 1.5px dashed var(--lp-chalk) !important;
+  border-radius: 0 12px 12px 0;
+}
+:is(.lupek-dark, .lupek-light) .gg-banner .gg-chip { white-space: nowrap; }
+
+/* Light: the amber active colour is too pale for text on white; active labels use a deep amber (at least 4.5:1). */
+.lupek-light :is(.gg-btn-secondary.gg-look-active, .gg-chip.gg-look-active-fill) { color: #8A4B00 !important; }
+/* A record weight inside a row gets room inside its chalk ring. */
+:is(.lupek-dark, .lupek-light) span.gg-record { padding-inline: 6px; }

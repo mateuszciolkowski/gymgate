@@ -1,7 +1,10 @@
 import { Text, Pressable } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { CUSTOM_THEME_STORAGE_KEY, customThemeColors, type CustomThemeSettings } from "@/domain/customTheme";
 import {
+  customThemeFrom,
   DEFAULT_THEME,
+  resolveTheme,
   THEME_STORAGE_KEY,
   ThemeProvider,
   useTheme,
@@ -63,6 +66,59 @@ describe("ThemeProvider", () => {
       </ThemeProvider>,
     );
     expect(screen.getByTestId("name").props.children).toBe("ember");
+  });
+
+  it("accepts the crazy theme ids (ADR 032)", () => {
+    expect(resolveTheme("granat-light")).toBe("granat-light");
+    expect(resolveTheme("talerze-dark")).toBe("talerze-dark");
+    expect(resolveTheme("granat")).toBe("dark");
+  });
+
+  it("accepts the custom theme id (ADR 033)", () => {
+    expect(resolveTheme("custom")).toBe("custom");
+  });
+
+  it("builds the custom theme from its settings on the classic base of the same mode", async () => {
+    const settings: CustomThemeSettings = { mode: "light", accent: "#8B5CF6", tinted: false };
+    const t = customThemeFrom(settings);
+    const derived = customThemeColors(settings);
+    expect(t.isDark).toBe(false);
+    expect(t.shadow).toEqual(themes.light.shadow);
+    expect(Object.keys(t.colors).sort()).toEqual(Object.keys(themes.light.colors).sort());
+    expect(t.colors.bg).toBe(derived.bg);
+    expect(t.colors.borderMed).toBe(derived["border-med"]);
+    expect(t.colors.onAccent).toBe(derived["on-accent"]);
+    expect(t.colors.activeBg).toBe(derived["active-bg"]);
+
+    await render(
+      <ThemeProvider
+        storage={fakeStorage({ [THEME_STORAGE_KEY]: "custom", [CUSTOM_THEME_STORAGE_KEY]: JSON.stringify(settings) })}
+      >
+        <Probe />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId("name").props.children).toBe("custom");
+    expect(screen.getByTestId("bg").props.children).toBe(derived.bg);
+  });
+
+  it("gives display text the theme's font and title transform", async () => {
+    function DisplayProbe() {
+      const { display } = useTheme();
+      return <Text testID="display">{JSON.stringify([display(800), display(800, true)])}</Text>;
+    }
+    const shown = async (theme: string) => {
+      await render(
+        <ThemeProvider storage={fakeStorage({ [THEME_STORAGE_KEY]: theme })}>
+          <DisplayProbe />
+        </ThemeProvider>,
+      );
+      return JSON.parse(screen.getByTestId("display").props.children);
+    };
+    expect(await shown("dark")).toEqual([{ fontFamily: "DMSans_700Bold" }, { fontFamily: "DMSans_700Bold" }]);
+    const grafit = await shown("grafit-dark");
+    expect(grafit[0]).toEqual({ fontFamily: "BarlowCondensed_800ExtraBold" });
+    expect(grafit[1]).toEqual({ fontFamily: "BarlowCondensed_800ExtraBold", textTransform: "uppercase" });
+    expect((await shown("kontrast-light"))[0]).toEqual({ fontFamily: "InterTight_800ExtraBold" });
   });
 
   it("ignores an invalid stored theme", async () => {

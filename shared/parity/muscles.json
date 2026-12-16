@@ -1,0 +1,498 @@
+{
+  "description": "ADR 029. toLegacy(muscles): detailed muscles -> groups old builds read, order kept, no duplicates. fromLegacy(groups): BACK -> lats + middle back, SHOULDERS -> three delts, BICEPS / TRICEPS / FOREARMS / CALVES -> the muscles of that part (ADR 034), the rest unchanged. bodyParts(muscles): body part of each muscle, order of first appearance. exerciseMuscles / exercisePrimaryMuscles: detailed fields (a legacy-only value there expanded with fromLegacy, ADR 034), else derived from the legacy ones; primary kept to the listed muscles, else the first. similarExercises(ex, all, limit): exercises sharing a main muscle, not ex itself nor its family; score = 3*shared main + shared muscles - |difference in main count|, ties by name.",
+  "toLegacy": [
+    {
+      "name": "chest heads collapse",
+      "muscles": [
+        "UPPER_CHEST",
+        "CHEST",
+        "LOWER_CHEST",
+        "TRICEPS"
+      ],
+      "expected": [
+        "CHEST",
+        "TRICEPS"
+      ]
+    },
+    {
+      "name": "delts and glute medius",
+      "muscles": [
+        "SIDE_DELTS",
+        "REAR_DELTS",
+        "GLUTE_MEDIUS",
+        "GLUTES"
+      ],
+      "expected": [
+        "SHOULDERS",
+        "GLUTES"
+      ]
+    },
+    {
+      "name": "back muscles stay",
+      "muscles": [
+        "LATS",
+        "MIDDLE_BACK",
+        "TRAPS",
+        "LOWER_BACK"
+      ],
+      "expected": [
+        "LATS",
+        "MIDDLE_BACK",
+        "TRAPS",
+        "LOWER_BACK"
+      ]
+    },
+    {
+      "name": "arm and calf muscles collapse (ADR 034)",
+      "muscles": [
+        "BICEPS_LONG",
+        "BRACHIALIS",
+        "TRICEPS_LONG",
+        "TRICEPS_LATERAL",
+        "BRACHIORADIALIS",
+        "WRIST_FLEXORS",
+        "GASTROCNEMIUS",
+        "SOLEUS",
+        "TIBIALIS"
+      ],
+      "expected": [
+        "BICEPS",
+        "TRICEPS",
+        "FOREARMS",
+        "CALVES"
+      ]
+    }
+  ],
+  "fromLegacy": [
+    {
+      "name": "generic back and shoulders expand",
+      "groups": [
+        "BACK",
+        "SHOULDERS"
+      ],
+      "expected": [
+        "LATS",
+        "MIDDLE_BACK",
+        "FRONT_DELTS",
+        "SIDE_DELTS",
+        "REAR_DELTS"
+      ]
+    },
+    {
+      "name": "no duplicates",
+      "groups": [
+        "BACK",
+        "LATS",
+        "CHEST"
+      ],
+      "expected": [
+        "LATS",
+        "MIDDLE_BACK",
+        "CHEST"
+      ]
+    },
+    {
+      "name": "generic arm and calf parts expand (ADR 034)",
+      "groups": [
+        "BICEPS",
+        "TRICEPS",
+        "FOREARMS",
+        "CALVES"
+      ],
+      "expected": [
+        "BICEPS_LONG",
+        "BICEPS_SHORT",
+        "BRACHIALIS",
+        "TRICEPS_LONG",
+        "TRICEPS_LATERAL",
+        "TRICEPS_MEDIAL",
+        "BRACHIORADIALIS",
+        "WRIST_FLEXORS",
+        "WRIST_EXTENSORS",
+        "GASTROCNEMIUS",
+        "SOLEUS",
+        "TIBIALIS"
+      ]
+    }
+  ],
+  "bodyParts": [
+    {
+      "name": "deadlift",
+      "muscles": [
+        "LOWER_BACK",
+        "GLUTES",
+        "HAMSTRINGS",
+        "LATS",
+        "QUADS",
+        "FOREARMS"
+      ],
+      "expected": [
+        "BACK",
+        "GLUTES",
+        "LEGS",
+        "FOREARMS"
+      ]
+    },
+    {
+      "name": "front delt is shoulders",
+      "muscles": [
+        "FRONT_DELTS",
+        "UPPER_CHEST"
+      ],
+      "expected": [
+        "SHOULDERS",
+        "CHEST"
+      ]
+    },
+    {
+      "name": "fine arm and calf muscles; a legacy value keeps its part",
+      "muscles": [
+        "BRACHIALIS",
+        "WRIST_EXTENSORS",
+        "TIBIALIS",
+        "BICEPS",
+        "TRICEPS_MEDIAL"
+      ],
+      "expected": [
+        "BICEPS",
+        "FOREARMS",
+        "CALVES",
+        "TRICEPS"
+      ]
+    }
+  ],
+  "exerciseMuscles": [
+    {
+      "name": "detailed fields win",
+      "exercise": {
+        "muscles": [
+          "SIDE_DELTS"
+        ],
+        "primaryMuscles": [
+          "SIDE_DELTS"
+        ],
+        "muscleGroups": [
+          "SHOULDERS"
+        ],
+        "primaryMuscleGroups": [
+          "SHOULDERS"
+        ]
+      },
+      "muscles": [
+        "SIDE_DELTS"
+      ],
+      "primary": [
+        "SIDE_DELTS"
+      ]
+    },
+    {
+      "name": "old row: derived from legacy",
+      "exercise": {
+        "muscleGroups": [
+          "SHOULDERS",
+          "TRICEPS"
+        ],
+        "primaryMuscleGroups": [
+          "SHOULDERS"
+        ]
+      },
+      "muscles": [
+        "FRONT_DELTS",
+        "SIDE_DELTS",
+        "REAR_DELTS",
+        "TRICEPS_LONG",
+        "TRICEPS_LATERAL",
+        "TRICEPS_MEDIAL"
+      ],
+      "primary": [
+        "FRONT_DELTS",
+        "SIDE_DELTS",
+        "REAR_DELTS"
+      ]
+    },
+    {
+      "name": "primary outside the list: first muscle",
+      "exercise": {
+        "muscles": [
+          "LATS",
+          "BICEPS"
+        ],
+        "primaryMuscles": [
+          "QUADS"
+        ],
+        "muscleGroups": [
+          "LATS",
+          "BICEPS"
+        ]
+      },
+      "muscles": [
+        "LATS",
+        "BICEPS_LONG",
+        "BICEPS_SHORT",
+        "BRACHIALIS"
+      ],
+      "primary": [
+        "LATS"
+      ]
+    },
+    {
+      "name": "old row without primary: first legacy group, expanded",
+      "exercise": {
+        "muscleGroups": [
+          "BACK",
+          "BICEPS"
+        ]
+      },
+      "muscles": [
+        "LATS",
+        "MIDDLE_BACK",
+        "BICEPS_LONG",
+        "BICEPS_SHORT",
+        "BRACHIALIS"
+      ],
+      "primary": [
+        "LATS",
+        "MIDDLE_BACK"
+      ]
+    },
+    {
+      "name": "user row with a generic part in the detailed fields: expanded (ADR 034)",
+      "exercise": {
+        "muscles": [
+          "BICEPS",
+          "FOREARMS"
+        ],
+        "primaryMuscles": [
+          "BICEPS"
+        ],
+        "muscleGroups": [
+          "BICEPS",
+          "FOREARMS"
+        ],
+        "primaryMuscleGroups": [
+          "BICEPS"
+        ]
+      },
+      "muscles": [
+        "BICEPS_LONG",
+        "BICEPS_SHORT",
+        "BRACHIALIS",
+        "BRACHIORADIALIS",
+        "WRIST_FLEXORS",
+        "WRIST_EXTENSORS"
+      ],
+      "primary": [
+        "BICEPS_LONG",
+        "BICEPS_SHORT",
+        "BRACHIALIS"
+      ]
+    },
+    {
+      "name": "fine muscles kept as they are",
+      "exercise": {
+        "muscles": [
+          "BRACHIORADIALIS",
+          "BRACHIALIS",
+          "BICEPS_LONG"
+        ],
+        "primaryMuscles": [
+          "BRACHIORADIALIS",
+          "BRACHIALIS"
+        ],
+        "muscleGroups": [
+          "FOREARMS",
+          "BICEPS"
+        ],
+        "primaryMuscleGroups": [
+          "FOREARMS",
+          "BICEPS"
+        ]
+      },
+      "muscles": [
+        "BRACHIORADIALIS",
+        "BRACHIALIS",
+        "BICEPS_LONG"
+      ],
+      "primary": [
+        "BRACHIORADIALIS",
+        "BRACHIALIS"
+      ]
+    }
+  ],
+  "similarExercises": [
+    {
+      "name": "row: family excluded, shared main muscles first, legacy row via fromLegacy",
+      "exercise": "row",
+      "limit": 6,
+      "expected": [
+        "old",
+        "pull",
+        "lat"
+      ]
+    },
+    {
+      "name": "limit",
+      "exercise": "row",
+      "limit": 1,
+      "expected": [
+        "old"
+      ]
+    },
+    {
+      "name": "isolation finds only same main muscle",
+      "exercise": "curl",
+      "limit": 6,
+      "expected": [
+        "hammer"
+      ]
+    },
+    {
+      "name": "no family: other versions count",
+      "exercise": "pull",
+      "limit": 6,
+      "expected": [
+        "lat",
+        "old",
+        "row2",
+        "row"
+      ]
+    },
+    {
+      "name": "fine hammer curl matches a generic curl through legacy expansion",
+      "exercise": "hammer",
+      "limit": 6,
+      "expected": [
+        "curl"
+      ]
+    }
+  ],
+  "similarAll": [
+    {
+      "id": "row",
+      "name": "Wiosłowanie sztangą",
+      "familyId": "fam-row",
+      "muscles": [
+        "LATS",
+        "MIDDLE_BACK",
+        "LOWER_BACK",
+        "REAR_DELTS",
+        "BICEPS"
+      ],
+      "primaryMuscles": [
+        "LATS",
+        "MIDDLE_BACK"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "row2",
+      "name": "Wiosłowanie hantlem",
+      "familyId": "fam-row",
+      "muscles": [
+        "LATS",
+        "MIDDLE_BACK",
+        "REAR_DELTS",
+        "BICEPS"
+      ],
+      "primaryMuscles": [
+        "LATS",
+        "MIDDLE_BACK"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "pull",
+      "name": "Podciąganie nachwytem",
+      "familyId": null,
+      "muscles": [
+        "LATS",
+        "MIDDLE_BACK",
+        "BICEPS"
+      ],
+      "primaryMuscles": [
+        "LATS"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "lat",
+      "name": "Ściąganie drążka",
+      "familyId": null,
+      "muscles": [
+        "LATS",
+        "MIDDLE_BACK",
+        "BICEPS"
+      ],
+      "primaryMuscles": [
+        "LATS"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "face",
+      "name": "Face pulls",
+      "familyId": null,
+      "muscles": [
+        "REAR_DELTS",
+        "MIDDLE_BACK",
+        "TRAPS"
+      ],
+      "primaryMuscles": [
+        "REAR_DELTS"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "shrug",
+      "name": "Szrugsy",
+      "familyId": null,
+      "muscles": [
+        "TRAPS"
+      ],
+      "primaryMuscles": [
+        "TRAPS"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "curl",
+      "name": "Uginanie sztangi",
+      "familyId": null,
+      "muscles": [
+        "BICEPS",
+        "FOREARMS"
+      ],
+      "primaryMuscles": [
+        "BICEPS"
+      ],
+      "muscleGroups": []
+    },
+    {
+      "id": "old",
+      "name": "Stare plecy",
+      "familyId": null,
+      "muscleGroups": [
+        "BACK",
+        "BICEPS"
+      ],
+      "primaryMuscleGroups": [
+        "BACK"
+      ]
+    },
+    {
+      "id": "hammer",
+      "name": "Uginanie młotkowe",
+      "familyId": null,
+      "muscles": [
+        "BRACHIORADIALIS",
+        "BRACHIALIS",
+        "BICEPS_LONG"
+      ],
+      "primaryMuscles": [
+        "BRACHIORADIALIS",
+        "BRACHIALIS"
+      ],
+      "muscleGroups": []
+    }
+  ]
+}

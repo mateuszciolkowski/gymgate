@@ -71,7 +71,7 @@ describe("touch targets (#168)", () => {
 
   it("draft-set and exercise-card buttons have a >= 44 hit area", async () => {
     await renderThemed(card({ ...item, sets: [] }));
-    for (const id of ["draft-confirm", "draft-cancel", "item-delete-1"]) expectTouchable(id);
+    for (const id of ["draft-confirm", "draft-cancel", "item-more-1"]) expectTouchable(id);
   });
 
   it("saved-set buttons have a >= 44 hit area", async () => {

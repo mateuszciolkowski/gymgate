@@ -2,7 +2,7 @@ import { useIsFocused, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
+import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
@@ -16,7 +16,7 @@ const fmtKg = (w: string) => formatNumber(w);
 
 /** Statistics tab (PWA StatsScreen): overview tiles, records / current toggle, list of exercises. */
 export function StatsScreen() {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
@@ -47,11 +47,9 @@ export function StatsScreen() {
       { label: "Ten rok", value: overview.workoutsLastYear, sub: "treningów", icon: "statBars" },
       { label: "Łącznie", value: overview.totalSets, sub: "wykonanych serii", icon: "statLines" },
     ];
-  const shadow = toBoxShadow(theme.shadow);
 
   return (
     <ScrollView
-      style={{ backgroundColor: c.bg }}
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 24, paddingBottom: clearance },
@@ -59,7 +57,7 @@ export function StatsScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+        <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
           Statystyki
         </Text>
       </View>
@@ -73,7 +71,8 @@ export function StatsScreen() {
             testID={`stat-card-${card.label}`}
             style={[
               styles.card,
-              { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
+              cardShape(theme),
+              { backgroundColor: c.surface, borderColor: c.border },
             ]}
           >
             <View style={styles.cardTop}>
@@ -86,7 +85,7 @@ export function StatsScreen() {
             </View>
             <Text
               numberOfLines={1}
-              style={[styles.cardValue, { color: c.text }, tabularNums]}
+              style={[styles.cardValue, display(900), { color: c.text }, tabularNums]}
             >
               {card.value}
             </Text>
@@ -151,10 +150,10 @@ export function StatsScreen() {
                 }
                 style={[
                   styles.row,
+                  cardShape(theme),
                   {
                     backgroundColor: c.surface,
                     borderColor: c.border,
-                    boxShadow: shadow,
                     opacity: hasData ? 1 : 0.5,
                   },
                 ]}

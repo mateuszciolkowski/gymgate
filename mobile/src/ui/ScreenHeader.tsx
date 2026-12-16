@@ -21,7 +21,7 @@ export function ScreenHeader({
   rightSlot,
   onBack,
 }: ScreenHeaderProps) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   return (
     <View style={styles.root}>
@@ -39,7 +39,7 @@ export function ScreenHeader({
         ) : null}
         <View style={styles.flex}>
           {label ? <Text style={[styles.label, { color: c.textMuted }]}>{label}</Text> : null}
-          <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+          <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
             {title}
           </Text>
           {subtitle ? (

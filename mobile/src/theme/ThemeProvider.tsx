@@ -1,6 +1,14 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import type { TextStyle } from "react-native";
+import {
+  CUSTOM_THEME_STORAGE_KEY,
+  customThemeColors,
+  parseCustomTheme,
+  type CustomThemeSettings,
+} from "@/domain/customTheme";
 import { THEME_NAMES, themes } from "./themes.generated";
-import type { Theme, ThemeName } from "./types";
+import { displayFontFamily, type DisplayWeight } from "./typography";
+import type { Theme, ThemeColors, ThemeName } from "./types";
 
 /** Same default and storage key as the PWA (`localStorage["theme"]`, default "dark"). */
 export const DEFAULT_THEME: ThemeName = "dark";
@@ -17,12 +25,36 @@ interface ThemeContextValue {
   themeName: ThemeName;
   isDark: boolean;
   setTheme: (name: ThemeName) => void;
+  /** Settings of the "Własny" theme (ADR 033), kept while another theme is active. */
+  customTheme: CustomThemeSettings;
+  /** Saves the "Własny" settings and switches to that theme. */
+  setCustomTheme: (settings: CustomThemeSettings) => void;
+  /**
+   * Style of display text (headings, numbers) at a classic weight (`pwaBarlow`): the theme's display font, and for
+   * `title` (screen and card titles) its text transform too.
+   */
+  display: (weight: DisplayWeight, title?: boolean) => TextStyle;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function isThemeName(value: unknown): value is ThemeName {
-  return typeof value === "string" && (THEME_NAMES as readonly string[]).includes(value);
+  return value === "custom" || (typeof value === "string" && (THEME_NAMES as readonly string[]).includes(value));
+}
+
+/**
+ * The "Własny" theme (ADR 033): the classic theme of the same mode (shadows, shape) with every colour derived
+ * from the settings; token `border-med` becomes `borderMed` and so on.
+ */
+export function customThemeFrom(settings: CustomThemeSettings): Theme {
+  const base = themes[settings.mode];
+  const colors = Object.fromEntries(
+    Object.entries(customThemeColors(settings)).map(([token, value]) => [
+      token.replace(/-(\w)/g, (_, ch: string) => ch.toUpperCase()),
+      value,
+    ]),
+  ) as unknown as ThemeColors;
+  return { ...base, name: "custom", isDark: settings.mode === "dark", colors };
 }
 
 /** Themes removed from the picker: a device that stored one gets the closest kept theme (PWA resolveTheme). */
@@ -47,6 +79,23 @@ function readStored(storage: ThemeStorage): ThemeName {
   }
 }
 
+function readCustom(storage: ThemeStorage): CustomThemeSettings {
+  try {
+    return parseCustomTheme(storage.getItemSync(CUSTOM_THEME_STORAGE_KEY));
+  } catch {
+    return parseCustomTheme(null);
+  }
+}
+
+/** Persistence is best-effort; the choice still applies for this session. */
+function save(storage: ThemeStorage, key: string, value: string) {
+  try {
+    storage.setItemSync(key, value);
+  } catch {
+    // ignored, see above
+  }
+}
+
 export function ThemeProvider({
   storage,
   children,
@@ -56,24 +105,40 @@ export function ThemeProvider({
 }) {
   const [themeName, setThemeName] = useState<ThemeName>(() => readStored(storage));
 
+  const [customTheme, setCustom] = useState<CustomThemeSettings>(() => readCustom(storage));
+
   const setTheme = useCallback(
     (name: ThemeName) => {
       setThemeName(name);
-      try {
-        storage.setItemSync(THEME_STORAGE_KEY, name);
-      } catch {
-        // persistence is best-effort; the choice still applies for this session
-      }
+      save(storage, THEME_STORAGE_KEY, name);
     },
     [storage],
   );
 
+  const setCustomTheme = useCallback(
+    (settings: CustomThemeSettings) => {
+      setCustom(settings);
+      save(storage, CUSTOM_THEME_STORAGE_KEY, JSON.stringify(settings));
+      setTheme("custom");
+    },
+    [storage, setTheme],
+  );
+
   const value = useMemo<ThemeContextValue>(() => {
-    const theme: Theme = themes[themeName];
-    return { theme, themeName, isDark: theme.isDark, setTheme };
-  }, [themeName, setTheme]);
+    const theme: Theme = themeName === "custom" ? customThemeFrom(customTheme) : themes[themeName];
+    const display = (weight: DisplayWeight, title = false): TextStyle => ({
+      fontFamily: displayFontFamily(theme.display, weight),
+      ...(title && theme.display.transform !== "none" ? { textTransform: theme.display.transform } : null),
+    });
+    return { theme, themeName, isDark: theme.isDark, setTheme, customTheme, setCustomTheme, display };
+  }, [themeName, setTheme, customTheme, setCustomTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+/** The theme outside a provider is null: for leaf components (icons) that also render bare in tests. */
+export function useOptionalTheme(): Theme | null {
+  return useContext(ThemeContext)?.theme ?? null;
 }
 
 export function useTheme(): ThemeContextValue {

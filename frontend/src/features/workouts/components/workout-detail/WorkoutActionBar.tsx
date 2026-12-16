@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { buttonVariantStyle } from "@/components/ui/buttonStyles";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface WorkoutActionBarProps {
   isCompleted: boolean;
@@ -26,12 +28,15 @@ function useFieldFocused() {
 }
 
 const plusIcon = (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <line x1="12" y1="5" x2="12" y2="20" />
-    <line x1="4" y1="12" x2="20" y2="12" />
-  </svg>
+  <ThemedIcon id="plus" size={15}>
+    <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <line x1="12" y1="5" x2="12" y2="20" />
+      <line x1="4" y1="12" x2="20" y2="12" />
+    </svg>
+  </ThemedIcon>
 );
 
+/** The buttons take the theme's button tokens through `.gg-btn` (ADR 032). */
 const secondary = { background: "var(--gg-surface)", border: "1px solid var(--gg-border-med)", color: "var(--gg-text)" };
 
 /**
@@ -46,7 +51,7 @@ export function WorkoutActionBar({ isCompleted, isEditMode, onAddExercise, onCom
     return (
       <button
         onClick={() => onAddExercise()}
-        className="w-full mt-3 py-3 px-3 rounded-xl font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+        className="gg-btn w-full mt-3 py-3 px-3 font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
         style={secondary}
       >
         {plusIcon}
@@ -64,7 +69,7 @@ export function WorkoutActionBar({ isCompleted, isEditMode, onAddExercise, onCom
     >
       <div
         data-testid="workout-action-bar"
-        className="grid grid-cols-2 gap-2 w-full max-w-md rounded-full p-1.5 pointer-events-auto"
+        className="gg-action-bar grid grid-cols-2 gap-2 w-full max-w-md rounded-full p-1.5 pointer-events-auto"
         style={{
           background: "var(--gg-nav-bg)",
           border: "1px solid var(--gg-border-med)",
@@ -74,7 +79,7 @@ export function WorkoutActionBar({ isCompleted, isEditMode, onAddExercise, onCom
       >
         <button
           onClick={() => onAddExercise()}
-          className="min-h-12 px-3 rounded-full font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+          className="gg-btn gg-btn-round min-h-12 px-3 font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
           style={secondary}
         >
           {plusIcon}
@@ -82,10 +87,10 @@ export function WorkoutActionBar({ isCompleted, isEditMode, onAddExercise, onCom
         </button>
         <button
           onClick={onComplete}
-          className="min-h-12 px-3 rounded-full font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98] text-[var(--gg-on-accent)]"
-          style={{ background: "var(--gg-btn-bg)" }}
+          className="gg-btn gg-btn-round min-h-12 px-3 font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+          style={buttonVariantStyle("primary")}
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 12l5 5 9-9" />
           </svg>
           <span>Zakończ trening</span>

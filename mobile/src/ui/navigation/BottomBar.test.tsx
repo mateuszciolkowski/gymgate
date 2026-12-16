@@ -1,5 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
+import { themes } from "@/theme";
 import { renderThemed } from "@/ui/testUtils";
 import { BottomBar } from "./BottomBar";
 
@@ -22,5 +23,37 @@ describe("BottomBar (#248)", () => {
   it("puts the running workout in the centre instead of the plus", async () => {
     await renderThemed(<BottomBar {...props} onAddWorkout={jest.fn()} workoutPill={<Text>01:05</Text>} />);
     expect(texts()).toEqual(["Treningi", "Ćwiczenia", "01:05", "Plany", "Statystyki"]);
+  });
+
+  it("marks the active tab only by colour as a floating pill in a classic theme", async () => {
+    await renderThemed(<BottomBar {...props} onAddWorkout={jest.fn()} />);
+    expect(screen.queryByTestId("bar-flat")).toBeNull();
+    expect(screen.queryByTestId(/^bar-indicator-/)).toBeNull();
+    expect(screen.getByTestId("bar-tab-trainings")).not.toHaveStyle({ backgroundColor: themes.dark.colors.a1 });
+  });
+
+  it("fills the active tab in a `fill` theme", async () => {
+    await renderThemed(<BottomBar {...props} onAddWorkout={jest.fn()} />, "grafit-dark");
+    expect(screen.getByTestId("bar-tab-trainings")).toHaveStyle({ backgroundColor: themes["grafit-dark"].colors.a1 });
+    expect(screen.getByText("Treningi")).toHaveStyle({ color: themes["grafit-dark"].colors.onAccent });
+  });
+
+  it("glues a flat bar to the bottom with an underline in a `bar` + `underline` theme", async () => {
+    await renderThemed(<BottomBar {...props} activeTab="stats" onAddWorkout={jest.fn()} />, "zeszyt-dark");
+    expect(screen.getByTestId("bar-flat")).toHaveStyle({ borderRadius: 0, borderTopWidth: 1 });
+    expect(screen.getAllByTestId("bar-indicator-underline")).toHaveLength(1);
+    // The centre button stays.
+    expect(screen.getByTestId("bar-new-workout")).toBeOnTheScreen();
+  });
+
+  it("puts the active tab on a plate of its slot colour in Talerze", async () => {
+    await renderThemed(<BottomBar {...props} activeTab="stats" onAddWorkout={jest.fn()} />, "talerze-dark");
+    // Statystyki is the fifth slot: the white plate.
+    expect(screen.getByTestId("bar-indicator-plate")).toHaveStyle({ backgroundColor: "#F5F5F0" });
+  });
+
+  it("draws a dot under the active label in a `dot` theme", async () => {
+    await renderThemed(<BottomBar {...props} onAddWorkout={jest.fn()} />, "lupek-dark");
+    expect(screen.getAllByTestId("bar-indicator-dot")).toHaveLength(1);
   });
 });

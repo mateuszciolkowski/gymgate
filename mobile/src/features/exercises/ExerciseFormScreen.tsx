@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
+import { Keyboard, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -13,15 +13,13 @@ import {
   updateExercise,
 } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { MUSCLE_GROUPS } from "@/domain/muscleGroups";
-import { primaryMuscles, resolvePrimary } from "@/domain/primaryMuscles";
+import { exerciseMuscles, exercisePrimaryMuscles, toLegacy } from "@/domain/muscles";
 import { ValidationError } from "@/domain/validation";
 import { addAlternativeToDraft, appendToDraft } from "@/features/plans/draftStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { Button, ConfirmModal, FormField, Icon, IconButton, showToast, Switch, TextField, useBarClearance } from "@/ui";
-import { MuscleRoleSwitch } from "./MuscleRoleSwitch";
-import { GroupSelect } from "./GroupSelect";
+import { ExerciseMusclesFields } from "./ExerciseMusclesFields";
 
 interface Props {
   /** Edit mode: the exercise to edit. */
@@ -43,7 +41,7 @@ export function deleteMessage(name: string, impact: { workouts: number; plans: n
 
 /** PWA AddExerciseScreen / EditExerciseScreen in one form; editing also deletes (the list has no bin). */
 export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor }: Props) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
@@ -56,10 +54,12 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
 
   const [name, setName] = useState(existing?.name ?? "");
-  const [groups, setGroups] = useState<string[]>(
-    existing?.muscleGroups.length ? existing.muscleGroups : [""],
+  const [main, setMain] = useState<string[]>(() => (existing ? exercisePrimaryMuscles(existing) : []));
+  const [secondary, setSecondary] = useState<string[]>(() =>
+    existing ? exerciseMuscles(existing).filter((m) => !exercisePrimaryMuscles(existing).includes(m)) : [],
   );
-  const [primary, setPrimary] = useState<string[]>(() => (existing ? primaryMuscles(existing) : []));
+  const [compound, setCompound] = useState<boolean | null>(existing?.compound ?? null);
+  const [equipment, setEquipment] = useState<string | null>(existing?.equipment ?? null);
   const [description, setDescription] = useState(existing?.description ?? "");
   const [isGlobal, setIsGlobal] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -80,22 +80,26 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
     }
   };
 
-  const setGroup = (i: number, v: string) => setGroups((g) => g.map((x, j) => (j === i ? v : x)));
-  const chosen = groups.filter((g) => g.trim() !== "");
-  const primaryNow = resolvePrimary(chosen, primary);
-  const setRole = (g: string, main: boolean) =>
-    setPrimary(main ? [...primaryNow, g] : primaryNow.filter((x) => x !== g));
+  // A muscle picked as main leaves the secondary block (#304).
+  const pickMain = (next: string[]) => {
+    setMain(next);
+    setSecondary((s) => s.filter((m) => !next.includes(m)));
+  };
 
   const submit = () => {
     Keyboard.dismiss();
-    const valid = groups.filter((g) => g.trim() !== "");
-    if (editing) {
-      if (!name.trim() || valid.length === 0)
-        return setError("Wypełnij nazwę i wybierz przynajmniej jedną grupę mięśniową");
-    } else {
-      if (!name.trim()) return setError("Nazwa ćwiczenia jest wymagana");
-      if (valid.length === 0) return setError("Wybierz przynajmniej jedną grupę mięśniową");
-    }
+    // Servers before ADR 029 read only the legacy groups, so both are sent.
+    const muscles = [...main, ...secondary];
+    const fields = {
+      muscles,
+      primaryMuscles: main,
+      muscleGroups: toLegacy(muscles),
+      primaryMuscleGroups: toLegacy(main),
+      equipment,
+      compound,
+    };
+    if (!name.trim()) return setError(editing ? "Wypełnij nazwę i wybierz przynajmniej jedną grupę mięśniową" : "Nazwa ćwiczenia jest wymagana");
+    if (main.length === 0) return setError("Wybierz co najmniej jeden główny mięsień");
     setBusy(true);
     setError(null);
     try {
@@ -104,8 +108,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
         act((ctx) =>
           updateExercise(ctx, editId, {
             name,
-            muscleGroups: valid,
-            primaryMuscleGroups: resolvePrimary(valid, primary),
+            ...fields,
             description: description.trim() || null,
           }),
         );
@@ -113,8 +116,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
         const created = act((ctx) =>
           createExercise(ctx, {
             name,
-            muscleGroups: valid,
-            primaryMuscleGroups: resolvePrimary(valid, primary),
+            ...fields,
             description: description.trim() || undefined,
             isGlobal: isAdmin ? isGlobal : undefined,
           }),
@@ -153,7 +155,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
           <Icon name="chevronLeft" size={18} strokeWidth={2} color={c.text} />
         </IconButton>
         <View style={styles.flex}>
-          <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+          <Text accessibilityRole="header" style={[styles.title, display(900, true), { color: c.text }]}>
             {editing ? "Edytuj ćwiczenie" : "Nowe ćwiczenie"}
           </Text>
           <Text style={[styles.subtitle, { color: c.textMuted }]}>
@@ -174,59 +176,17 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
         />
       </FormField>
 
-      <FormField label="Grupy mięśniowe">
-        <View style={styles.groups}>
-          {groups.map((g, i) => (
-            <View key={i} style={styles.groupItem}>
-            <View style={styles.groupRow}>
-              <GroupSelect
-                testID={`exercise-group-select-${i}`}
-                value={g}
-                taken={groups}
-                disabled={busy}
-                onChange={(v) => setGroup(i, v)}
-              />
-              {groups.length > 1 ? (
-                <IconButton
-                  label="Usuń grupę"
-                  size={44}
-                  testID={`exercise-group-remove-${i}`}
-                  disabled={busy}
-                  onPress={() => setGroups((x) => x.filter((_, j) => j !== i))}
-                >
-                  <Icon name="bin" size={13} strokeWidth={1.5} color={c.error} />
-                </IconButton>
-              ) : null}
-            </View>
-            {g ? (
-              <MuscleRoleSwitch
-                testID={`exercise-group-role-${i}`}
-                label={MUSCLE_GROUPS.find((mg) => mg.value === g)?.label ?? g}
-                primary={primaryNow.includes(g)}
-                lockMain={primaryNow.length === 1}
-                disabled={busy}
-                onChange={(main) => setRole(g, main)}
-              />
-            ) : null}
-            </View>
-          ))}
-        </View>
-        {chosen.length > 0 ? (
-          <Text style={[styles.hint, { color: c.textMuted }]}>
-            Główna liczy się jako cała seria, dodatkowa jako pół serii.
-          </Text>
-        ) : null}
-        {groups.length < MUSCLE_GROUPS.length ? (
-          <Pressable
-            accessibilityRole="button"
-            testID="exercise-group-add"
-            disabled={busy}
-            onPress={() => setGroups((x) => [...x, ""])}
-          >
-            <Text style={[styles.addGroup, { color: c.a2 }]}>+ Dodaj grupę mięśniową</Text>
-          </Pressable>
-        ) : null}
-      </FormField>
+      <ExerciseMusclesFields
+        main={main}
+        secondary={secondary}
+        equipment={equipment}
+        compound={compound}
+        disabled={busy}
+        onMain={pickMain}
+        onSecondary={setSecondary}
+        onEquipment={setEquipment}
+        onCompound={setCompound}
+      />
 
       <FormField label="Opis" optional>
         <TextField
@@ -300,11 +260,6 @@ const styles = StyleSheet.create({
   subtitle: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
   field: { borderWidth: 1.5, fontSize: 14 },
   textarea: { minHeight: 94 },
-  groups: { gap: 8 },
-  groupItem: { gap: 6 },
-  groupRow: { flexDirection: "row", gap: 8 },
-  hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 17, marginTop: 8 },
-  addGroup: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 19.5, marginTop: 8 },
   switch: { marginBottom: 16 },
   delete: { marginTop: 8 },
   error: {

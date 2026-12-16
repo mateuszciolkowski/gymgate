@@ -261,7 +261,7 @@ describe("PlanFormScreen alternatives (#295)", () => {
     await act(async () => addAlternativeToDraft("new", "e1", { id: "e2", name: "Martwy ciąg" }));
     await act(async () => addAlternativeToDraft("new", "e1", { id: "e2", name: "Martwy ciąg" })); // duplicate
     await act(async () => addAlternativeToDraft("new", "e1", { id: "e1", name: "Wyciskanie" })); // itself
-    expect(screen.getByTestId("plan-alternatives-e1")).toHaveTextContent(/Alternatywy.*Martwy ciąg/);
+    expect(screen.getByTestId("plan-alternatives-e1")).toHaveTextContent(/lubMartwy ciąg/);
     await act(async () => addAlternativeToDraft("new", "e1", { id: "mine", name: "Moje własne" }));
     expect(screen.queryByTestId("plan-alt-add-e1")).toBeNull(); // 2 is the limit
     await act(async () => addAlternativeToDraft("new", "e1", { id: "x", name: "X" }));

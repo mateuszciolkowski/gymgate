@@ -1,5 +1,6 @@
 import { syncStatus } from "@/utils/syncStatus";
 import { IconButton } from "@/components/ui/IconButton";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 /**
  * Sync status chip (#211), same text as the app: "Zsynchronizowano", "N zmian czeka" or "Offline".
@@ -14,11 +15,13 @@ export function SyncStatusChip({ pending, online, onOpenMenu }: { pending: numbe
     <div className="flex items-center justify-end px-4 py-1" style={{ background: "var(--gg-bg)" }}>
       {onOpenMenu && (
         <IconButton label="Otwórz menu" variant="ghost" onClick={onOpenMenu} className="mr-auto" style={{ color: "var(--gg-text)" }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <line x1="4" y1="7" x2="20" y2="7"/>
-            <line x1="4" y1="12" x2="20" y2="12"/>
-            <line x1="4" y1="17" x2="16" y2="17"/>
-          </svg>
+          <ThemedIcon id="menu" size={20}>
+            <svg className="gg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <line x1="4" y1="7" x2="20" y2="7"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="17" x2="16" y2="17"/>
+            </svg>
+          </ThemedIcon>
         </IconButton>
       )}
       <span

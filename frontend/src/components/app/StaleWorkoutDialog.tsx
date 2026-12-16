@@ -36,25 +36,20 @@ export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWork
       style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
     >
       <div
-        className="w-full max-w-sm rounded-[16px] p-5"
-        style={{
-          background: "var(--gg-surface)",
-          border: "1.5px solid var(--gg-border)",
-          boxShadow: "0 16px 48px rgba(0,0,0,0.5)",
-        }}
+        className="gg-modal gg-look-dialog w-full max-w-sm rounded-[16px] p-5"
       >
         <div className="flex items-center gap-3 mb-3">
           <div
             className="flex items-center justify-center rounded-full flex-shrink-0"
             style={{ width: 36, height: 36, background: "var(--gg-active-bg)", border: "1.5px solid var(--gg-active-border)" }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gg-active-border)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gg-active-border)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10"/>
               <polyline points="12 6 12 12 16 14"/>
             </svg>
           </div>
           <div>
-            <p className="text-[14px] font-bold" style={{ color: "var(--gg-text)" }}>Trening się skończył?</p>
+            <p className="gg-modal-title text-[14px] font-bold" style={{ color: "var(--gg-text)" }}>Trening się skończył?</p>
             <p className="text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
               Ostatnia aktywność {timeLabel} temu
             </p>

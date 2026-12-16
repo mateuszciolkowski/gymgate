@@ -28,7 +28,7 @@ export function WorkoutTopBar({
   onToggleEditMode,
   onDelete,
 }: Props) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   return (
     <View style={styles.topBar}>
@@ -44,7 +44,7 @@ export function WorkoutTopBar({
           <Text
             numberOfLines={1}
             accessibilityRole="header"
-            style={[styles.title, { color: c.text }]}
+            style={[styles.title, display(800, true), { color: c.text }]}
           >
             {workoutName || "Trening"}
           </Text>

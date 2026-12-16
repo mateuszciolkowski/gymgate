@@ -22,7 +22,7 @@ export function StarterPlanCard({ plans, onStart, onEmptyWorkout }: StarterPlanC
   const chosen = who ? starterPlan(plans, who) : null;
 
   return (
-    <div className="rounded-2xl p-5 flex flex-col gap-3" style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border-med)" }} data-testid="starter-plan">
+    <div className="gg-card p-5 flex flex-col gap-3" style={{ background: "var(--gg-surface)", border: "var(--gg-card-border-width) solid var(--gg-border-med)", boxShadow: "var(--gg-card-shadow)" }} data-testid="starter-plan">
       <div>
         <h3 className="font-barlow font-extrabold text-[20px] m-0" style={{ color: "var(--gg-text)" }}>
           Zacznij z gotowego planu

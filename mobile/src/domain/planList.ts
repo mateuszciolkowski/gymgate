@@ -1,5 +1,6 @@
 import type { WorkoutPlan } from "./types";
 import { fuzzyMatch } from "./fuzzyMatch";
+import { bodyParts, exercisePrimaryMuscles } from "./muscles";
 
 export type PlanListTab = "favorites" | "mine" | "builtin" | "community";
 export type PlanSort = "az" | "za" | "newest" | "oldest";
@@ -26,9 +27,9 @@ export function visiblePlans(list: WorkoutPlan[], search: string, sort: PlanSort
   return list.filter((p) => fuzzyMatch(p.name, search) || fuzzyMatch(p.shortName ?? "", search)).sort(cmp);
 }
 
-/** Up to three distinct muscle groups of the plan's exercises, in plan order. */
+/** Up to three distinct main body parts of the plan's exercises, in plan order (#304). */
 export function planMuscles(plan: WorkoutPlan): string[] {
-  return [...new Set(plan.items.flatMap((i) => i.exercise.muscleGroups))].slice(0, 3);
+  return [...new Set(plan.items.flatMap((i) => bodyParts(exercisePrimaryMuscles(i.exercise))))].slice(0, 3);
 }
 
 /** "1 ćwiczenie", "2 ćwiczenia", "5 ćwiczeń" (PWA wording: no special case for 12-14 or 22+). */

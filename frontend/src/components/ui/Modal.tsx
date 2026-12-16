@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "./Button";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -109,21 +110,17 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
-        className={`outline-none w-full ${maxWidthClass} rounded-2xl p-5 sm:p-6 shadow-2xl transition-all animate-scaleUp overflow-hidden`}
-        style={{
-          background: "var(--gg-surface)",
-          border: "1px solid var(--gg-border)",
-        }}
+        className={`gg-modal gg-look-panel outline-none w-full ${maxWidthClass} rounded-2xl p-5 sm:p-6 shadow-2xl transition-all animate-scaleUp overflow-hidden`}
       >
         {(title || showCloseButton) && (
           <div className="flex items-center justify-between gap-3 mb-5">
             <div className="min-w-0">
               {typeof title === "string" ? (
-                <h3 id={titleId} className="font-barlow font-bold text-[20px] m-0 truncate" style={{ color: "var(--gg-text)" }}>
+                <h3 id={titleId} className="gg-modal-title font-barlow font-bold text-[20px] m-0 truncate" style={{ color: "var(--gg-text)" }}>
                   {title}
                 </h3>
               ) : (
-                <div id={titleId}>{title}</div>
+                <div id={titleId} className="gg-modal-title">{title}</div>
               )}
               {subtitle && (
                 <p className="text-[12px] m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
@@ -139,14 +136,16 @@ export function Modal({
                   e.stopPropagation();
                   onClose();
                 }}
-                className="hit-44 w-8 h-8 rounded-full border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
-                style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
+                className="gg-icon-btn gg-look-fill hit-44 w-8 h-8 rounded-full border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
+                style={{ color: "var(--gg-text-muted)" }}
                 aria-label="Zamknij"
               >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18"/>
-                  <line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
+                <ThemedIcon id="close" size={15}>
+                  <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </ThemedIcon>
               </button>
             )}
           </div>

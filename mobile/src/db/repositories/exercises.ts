@@ -1,4 +1,5 @@
 import { desc, eq, inArray } from "drizzle-orm";
+import { MUSCLES, toLegacy } from "../../domain/muscles";
 import { resolvePrimary } from "../../domain/primaryMuscles";
 import { validateExercise, ValidationError } from "../../domain/validation";
 import { exercises, pendingNotes, planItems, workoutItems, workoutSets } from "../schema";
@@ -17,9 +18,29 @@ export function getExercise(db: Db, id: string): ExerciseRow | null {
   return db.select().from(exercises).where(eq(exercises.id, id)).get() ?? null;
 }
 
-export interface CreateExerciseInput {
+/** Detailed muscle fields (ADR 029): given muscles win, the legacy groups are derived from them. */
+interface DetailedInput {
+  muscles?: string[];
+  /** Primary muscles among `muscles`; missing = the current ones, else the first muscle. */
+  primaryMuscles?: string[];
+  equipment?: string | null;
+  /** Multi-joint or single-joint (ADR 030); null = derived from muscles. */
+  compound?: boolean | null;
+}
+
+const MUSCLE_VALUES: ReadonlySet<string> = new Set(MUSCLES.map((m) => m.value));
+
+/** The detailed muscles and the legacy groups old builds read, all four from the given muscles. */
+function detailedMuscles(muscles: string[], requested?: string[], current?: string[]) {
+  if (muscles.some((m) => !MUSCLE_VALUES.has(m))) throw new ValidationError("Nieprawidłowa grupa mięśniowa");
+  const primary = resolvePrimary(muscles, requested, current);
+  return { muscles, primaryMuscles: primary, muscleGroups: toLegacy(muscles), primaryMuscleGroups: toLegacy(primary) };
+}
+
+export interface CreateExerciseInput extends DetailedInput {
   name: string;
-  muscleGroups: string[];
+  /** Derived from `muscles` when those are given. */
+  muscleGroups?: string[];
   /** Primary groups among muscleGroups (ADR 017); missing = the first group. */
   primaryMuscleGroups?: string[];
   description?: string | null;
@@ -28,7 +49,9 @@ export interface CreateExerciseInput {
 }
 
 export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRow {
-  validateExercise(input, "create");
+  const detailed = input.muscles !== undefined ? detailedMuscles(input.muscles, input.primaryMuscles) : null;
+  const muscleGroups = detailed?.muscleGroups ?? input.muscleGroups ?? [];
+  validateExercise({ ...input, muscleGroups }, "create");
   const isAdmin = getProfile(ctx.db)?.isAdmin ?? false;
   if (input.isGlobal && !isAdmin) throw new ValidationError("Brak uprawnień do tworzenia globalnych ćwiczeń");
   return act(ctx, (tx, at) => {
@@ -36,8 +59,14 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
     const row: ExerciseRow = {
       id,
       name: input.name.trim(),
-      muscleGroups: input.muscleGroups,
-      primaryMuscleGroups: resolvePrimary(input.muscleGroups, input.primaryMuscleGroups),
+      muscleGroups,
+      primaryMuscleGroups: detailed?.primaryMuscleGroups ?? resolvePrimary(muscleGroups, input.primaryMuscleGroups),
+      // Legacy-only input: the server sends the detailed fields back (ADR 029); until then exerciseMuscles() derives them.
+      muscles: detailed?.muscles ?? [],
+      primaryMuscles: detailed?.primaryMuscles ?? [],
+      equipment: input.equipment ?? null,
+      familyId: null,
+      compound: input.compound ?? null,
       description: input.description || null,
       creatorUserId: input.isGlobal ? null : ctx.userId,
       photos: [],
@@ -50,6 +79,9 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
       name: row.name,
       muscleGroups: row.muscleGroups,
       primaryMuscleGroups: row.primaryMuscleGroups,
+      ...(detailed && { muscles: row.muscles, primaryMuscles: row.primaryMuscles }),
+      ...(input.equipment !== undefined && { equipment: input.equipment }),
+      ...(input.compound !== undefined && { compound: input.compound }),
       ...(row.description && { description: row.description }),
       ...(input.isGlobal && { isGlobal: true }),
     });
@@ -57,7 +89,7 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
   });
 }
 
-export interface UpdateExerciseInput {
+export interface UpdateExerciseInput extends DetailedInput {
   name?: string;
   muscleGroups?: string[];
   primaryMuscleGroups?: string[];
@@ -66,6 +98,7 @@ export interface UpdateExerciseInput {
 
 export function updateExercise(ctx: Ctx, id: string, patch: UpdateExerciseInput): ExerciseRow {
   validateExercise(patch, "update");
+  if (patch.muscles !== undefined) validateExercise({ muscleGroups: toLegacy(patch.muscles) }, "update");
   return act(ctx, (tx, at) => {
     const current = getExercise(tx, id);
     if (!current) throw new NotFoundLocalError("Nie znaleziono ćwiczenia");
@@ -73,18 +106,31 @@ export function updateExercise(ctx: Ctx, id: string, patch: UpdateExerciseInput)
     if (!isAdmin && current.creatorUserId !== ctx.userId) {
       throw new ValidationError("Możesz edytować tylko własne ćwiczenia");
     }
-    const set = {
-      ...(patch.name !== undefined && { name: patch.name.trim() }),
-      ...(patch.muscleGroups !== undefined && { muscleGroups: patch.muscleGroups }),
+    // Legacy groups only: drop the stale detailed muscles until the server sends the derived ones (ADR 029).
+    const legacy = {
+      ...(patch.muscleGroups !== undefined && { muscleGroups: patch.muscleGroups, muscles: [], primaryMuscles: [] }),
       ...((patch.muscleGroups !== undefined || patch.primaryMuscleGroups !== undefined) && {
         primaryMuscleGroups: resolvePrimary(patch.muscleGroups ?? current.muscleGroups, patch.primaryMuscleGroups, current.primaryMuscleGroups),
       }),
+    };
+    const detailed = patch.muscles !== undefined ? detailedMuscles(patch.muscles, patch.primaryMuscles, current.primaryMuscles) : null;
+    const set = {
+      ...(patch.name !== undefined && { name: patch.name.trim() }),
+      ...(detailed ?? legacy),
       ...(patch.description !== undefined && { description: patch.description || null }),
+      ...(patch.equipment !== undefined && { equipment: patch.equipment }),
+      ...(patch.compound !== undefined && { compound: patch.compound }),
       updatedAt: at,
     };
     tx.update(exercises).set(set).where(eq(exercises.id, id)).run();
     const { updatedAt: _u, ...fields } = set;
-    emit(ctx, tx, at, "exercise.update", "exercise", id, { id, ...fields });
+    const wire: Record<string, unknown> = { id, ...fields };
+    // Cleared detailed fields stay local: the server derives them from the legacy groups.
+    if (!detailed) {
+      delete wire.muscles;
+      delete wire.primaryMuscles;
+    }
+    emit(ctx, tx, at, "exercise.update", "exercise", id, wire);
     return { ...current, ...set };
   });
 }

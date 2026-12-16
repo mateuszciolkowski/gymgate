@@ -35,7 +35,14 @@ function hydrate(db: Db, rows: PlanRow[]): WorkoutPlan[] {
           const e = exs.get(id);
           return e ? [{ id, name: e.name }] : [];
         }),
-        exercise: { id: i.exerciseId, name: exs.get(i.exerciseId)?.name ?? "", muscleGroups: exs.get(i.exerciseId)?.muscleGroups ?? [] },
+        exercise: {
+          id: i.exerciseId,
+          name: exs.get(i.exerciseId)?.name ?? "",
+          muscleGroups: exs.get(i.exerciseId)?.muscleGroups ?? [],
+          primaryMuscleGroups: exs.get(i.exerciseId)?.primaryMuscleGroups ?? [],
+          muscles: exs.get(i.exerciseId)?.muscles ?? [],
+          primaryMuscles: exs.get(i.exerciseId)?.primaryMuscles ?? [],
+        },
       })),
   }));
 }

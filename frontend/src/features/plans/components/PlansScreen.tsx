@@ -2,8 +2,9 @@ import { showRetryToast, showToast } from "@/utils/toast";
 import { memo, useMemo, useState } from "react";
 import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
-import type { WorkoutPlan } from "@/types";
-import { MUSCLE_GROUPS } from "@/constants/muscleGroups";
+import type { Exercise, WorkoutPlan } from "@/types";
+import { bodyPartLabel } from "@/utils/muscles";
+import { mainParts } from "@/features/exercises/musclePick";
 import { Button, IconButton } from "@/components/ui";
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
@@ -19,19 +20,16 @@ interface PlansScreenProps {
   onStartWorkout: (plan: WorkoutPlan) => void | Promise<void>;
 }
 
-function muscleLabel(value: string): string {
-  return MUSCLE_GROUPS.find((g) => g.value === value)?.label ?? value;
-}
-
-function getPlanMuscles(plan: WorkoutPlan): string[] {
-  const all = plan.items.flatMap((i) => i.exercise.muscleGroups);
+/** Main body parts of the plan's exercises (the full exercise when known, else the plan row's own groups). */
+function getPlanMuscles(plan: WorkoutPlan, exercisesById: Map<string, Exercise>): string[] {
+  const all = plan.items.flatMap((i) => mainParts(exercisesById.get(i.exerciseId) ?? i.exercise));
   return [...new Set(all)].slice(0, 3);
 }
 
 interface PlanCardProps {
   plan: WorkoutPlan;
-  /** Exercise names by id, for the alternatives line (#295). */
-  exerciseNames: Map<string, string>;
+  /** Exercises by id, for the alternatives line (#295) and the body-part tags. */
+  exercisesById: Map<string, Exercise>;
   isOwner: boolean;
   canEdit: boolean;
   onEdit?: () => void;
@@ -41,8 +39,8 @@ interface PlanCardProps {
   onFavoriteToggle: () => void;
 }
 
-const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit, onEdit, onStart, onDelete, onDuplicate, onFavoriteToggle }: PlanCardProps) {
-  const muscles = getPlanMuscles(plan);
+const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit, onEdit, onStart, onDelete, onDuplicate, onFavoriteToggle }: PlanCardProps) {
+  const muscles = getPlanMuscles(plan, exercisesById);
   const [duplicating, setDuplicating] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -70,10 +68,8 @@ const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit,
 
   return (
     <div
+      className="gg-card gg-look-plan"
       style={{
-        background: "var(--gg-surface)",
-        border: "1.5px solid var(--gg-border-med)",
-        borderRadius: 16,
         padding: "18px 18px 14px",
         marginBottom: 12,
       }}
@@ -98,7 +94,7 @@ const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit,
               {plan.shortName && plan.shortName !== plan.name && <span className="ml-2">• Skrót: {plan.shortName}</span>}
             </p>
           </div>
-          <svg
+          <svg className="gg-icon"
             width="16"
             height="16"
             viewBox="0 0 24 24"
@@ -124,14 +120,10 @@ const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit,
             {muscles.map((m) => (
               <span
                 key={m}
-                className="text-label font-medium px-2 py-0.5 rounded-full"
-                style={{
-                  background: "var(--gg-surface2)",
-                  color: "var(--gg-text-sub)",
-                  border: "1px solid var(--gg-border)",
-                }}
+                className="gg-chip gg-look-row text-label font-medium px-2 py-0.5 rounded-full"
+                style={{ color: "var(--gg-text-sub)" }}
               >
-                {muscleLabel(m)}
+                {bodyPartLabel(m)}
               </span>
             ))}
           </div>
@@ -147,14 +139,14 @@ const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit,
           }}
         >
           {plan.items.map((item, index) => {
-            const alternatives = (item.alternativeExerciseIds ?? []).flatMap((id) => exerciseNames.get(id) ?? []);
+            const alternatives = (item.alternativeExerciseIds ?? []).flatMap((id) => exercisesById.get(id)?.name ?? []);
             return (
             <div
               key={item.id}
-              className="flex items-baseline gap-2 py-1"
+              className="gg-list-row flex items-baseline gap-2 py-1"
             >
               <span
-                className="text-label font-bold w-5 text-right flex-shrink-0"
+                className="gg-index text-label font-bold w-5 text-right flex-shrink-0"
                 style={{ color: "var(--gg-text-muted)" }}
               >
                 {index + 1}.
@@ -211,7 +203,7 @@ const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit,
 
         {canEdit && (
           <IconButton label="Usuń plan" size={38} onClick={onDelete} style={{ color: "var(--gg-error)" }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="3 6 5 6 21 6"/>
               <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
               <path d="M10 11v6M14 11v6"/>
@@ -226,7 +218,7 @@ const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit,
 
 export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onStartWorkout }: PlansScreenProps) {
   const { plans: allPlans, exercises, deletePlan, duplicatePlan, favoritePlan, unfavoritePlan } = useData();
-  const exerciseNames = useMemo(() => new Map(exercises.map((e) => [e.id, e.name])), [exercises]);
+  const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<PlanTab>("favorites");
   const [search, setSearch] = useState("");
@@ -274,7 +266,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
       {/* Header */}
       <div className="mb-5">
         <h1
-          className="font-barlow font-extrabold text-[30px] tracking-tight leading-none"
+          className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none"
           style={{ color: "var(--gg-text)" }}
         >
           Plany
@@ -283,10 +275,9 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
       {/* Star hint */}
       <div
-        className="flex items-center gap-2 rounded-[12px] px-4 py-3 mb-4"
-        style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
+        className="gg-banner gg-look-row flex items-center gap-2 rounded-[12px] px-4 py-3 mb-4"
       >
-        <span style={{ color: "var(--gg-a1)", fontSize: 16, flexShrink: 0 }}>★</span>
+        <span className="gg-row-marker" style={{ color: "var(--gg-a1)", fontSize: 16, flexShrink: 0 }}>★</span>
         <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
           Zaznacz gwiazdkę przy planie, aby móc wybrać go podczas tworzenia treningu
         </p>
@@ -299,7 +290,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         className="mb-4"
         onClick={onCreatePlan}
         icon={
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-on-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-on-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <line x1="12" y1="4" x2="12" y2="20"/>
             <line x1="4" y1="12" x2="20" y2="12"/>
           </svg>
@@ -332,8 +323,8 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
       {/* Search & Sort */}
       <div className="flex gap-2 mb-4">
-        <div className="flex-1 min-w-0 flex items-center gap-2 rounded-[12px] px-3" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", height: 38 }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)", flexShrink: 0 }}>
+        <div className="gg-input gg-look-row flex-1 min-w-0 flex items-center gap-2 rounded-[12px] px-3" style={{ height: 38 }}>
+          <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)", flexShrink: 0 }}>
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
           <input
@@ -353,7 +344,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
           className="flex items-center justify-center rounded-[12px] border-none cursor-pointer gap-1 px-3 text-[12px] font-bold"
           style={{ background: showFilters ? "var(--gg-a1)" : "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: showFilters ? "var(--gg-on-accent)" : "var(--gg-text-sub)", height: 38, flexShrink: 0 }}
         >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="gg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/>
           </svg>
           Sortuj
@@ -378,7 +369,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
       {/* Plan list */}
       {visiblePlans.length === 0 ? (
         <div
-          className="text-center py-12"
+          className="gg-empty text-center py-12"
           style={{ color: "var(--gg-text-muted)" }}
         >
           {activeTab === "favorites" ? (
@@ -406,7 +397,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
               <PlanCard
                 key={plan.id}
                 plan={plan}
-                exerciseNames={exerciseNames}
+                exercisesById={exercisesById}
                 isOwner={isOwner}
                 canEdit={canEdit}
                 onEdit={canEdit ? () => onEditPlan(plan) : undefined}

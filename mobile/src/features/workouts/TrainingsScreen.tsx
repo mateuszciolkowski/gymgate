@@ -13,7 +13,7 @@ import {
 import type { Workout, WorkoutPlan } from "@/domain/types";
 import { createWorkout } from "@/db/repositories";
 import { useAction } from "@/providers";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
+import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { EmptyState, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { useTrainings } from "./queries";
 import { StarterPlanCard } from "./StarterPlanCard";
@@ -31,7 +31,7 @@ const WorkoutCard = memo(function WorkoutCard({
   workout: Workout;
   onPress: (id: string) => void;
 }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const duration = fmtListDuration(workout.durationSeconds);
   return (
@@ -41,17 +41,17 @@ const WorkoutCard = memo(function WorkoutCard({
       onPress={() => onPress(workout.id)}
       style={({ pressed }) => [
         styles.card,
+        cardShape(theme),
         {
           backgroundColor: c.surface,
           borderColor: c.border,
-          boxShadow: toBoxShadow(theme.shadow),
           transform: [{ scale: pressed ? 0.99 : 1 }],
         },
       ]}
     >
       <View style={styles.cardMain}>
         <View style={styles.nameRow}>
-          <Text numberOfLines={1} style={[styles.cardName, { color: c.text }]}>
+          <Text numberOfLines={1} style={[styles.cardName, display(700, true), { color: c.text }]}>
             {workout.workoutName || "Trening"}
           </Text>
           {duration ? (
@@ -82,7 +82,7 @@ const WorkoutCard = memo(function WorkoutCard({
       </View>
       <View style={styles.counts}>
         <View style={styles.countsText}>
-          <Text style={[tabularNums, styles.exCount, { color: c.text }]}>
+          <Text style={[tabularNums, styles.exCount, display(800), { color: c.text }]}>
             {workout.items.length} <Text style={[styles.exUnit, { color: c.textMuted }]}>ćw.</Text>
           </Text>
           <Text style={[styles.setCount, { color: c.textSub }, tabularNums]}>
@@ -98,7 +98,7 @@ const WorkoutCard = memo(function WorkoutCard({
 });
 
 function ActiveCard({ workout, onPress }: { workout: Workout; onPress: (id: string) => void }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const n = workout.items.length;
   return (
@@ -117,7 +117,7 @@ function ActiveCard({ workout, onPress }: { workout: Workout; onPress: (id: stri
       ]}
     >
       <View style={styles.cardMain}>
-        <Text numberOfLines={1} style={[styles.activeName, { color: c.text }]}>
+        <Text numberOfLines={1} style={[styles.activeName, display(700, true), { color: c.text }]}>
           {workout.workoutName || "Aktywny trening"}
         </Text>
         <Text style={[styles.activeMeta, { color: c.textSub }, tabularNums]}>
@@ -134,7 +134,7 @@ function ActiveCard({ workout, onPress }: { workout: Workout; onPress: (id: stri
 
 /** Trainings tab: activity bar, in-progress drafts, history with the sort toggle (PWA TrainingsScreen). */
 export function TrainingsScreen() {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
@@ -165,7 +165,7 @@ export function TrainingsScreen() {
   const header = (
     <View>
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+        <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
           Treningi
         </Text>
       </View>
@@ -220,7 +220,6 @@ export function TrainingsScreen() {
 
   return (
     <FlashList
-      style={{ backgroundColor: c.bg }}
       contentContainerStyle={{
         paddingTop: insets.top + 24,
         paddingHorizontal: 20,

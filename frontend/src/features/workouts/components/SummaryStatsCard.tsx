@@ -24,20 +24,19 @@ export function SummaryStatsCard({ stats }: { stats: Record<SummaryStatId, Summa
         data-testid="summary-stats"
         aria-label="Zmień statystyki"
         onClick={() => setPicking(chosen)}
-        className="w-full text-left cursor-pointer rounded-2xl p-3.5 mb-5 flex items-stretch transition-transform active:scale-[0.99]"
-        style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
+        className="gg-card gg-look-card w-full text-left cursor-pointer p-3.5 mb-5 flex items-stretch transition-transform active:scale-[0.99]"
       >
         {chosen.map((id, i) => (
           <span
             key={id}
             data-testid={`summary-stat-${id}`}
-            className={`flex-1 min-w-0 num-tabular ${i > 0 ? "pl-3 ml-3 border-l" : ""}`}
+            className={`gg-stat flex-1 min-w-0 num-tabular ${i > 0 ? "pl-3 ml-3 border-l" : ""}`}
             style={{ borderColor: "var(--gg-border)" }}
           >
             <span className="text-label font-bold block truncate" style={{ color: "var(--gg-text-muted)" }}>
               {stats[id].label}
             </span>
-            <strong className="font-extrabold text-[16px] block truncate" style={{ color: "var(--gg-text)" }}>
+            <strong className="gg-stat-value font-extrabold text-[16px] block truncate" style={{ color: "var(--gg-text)" }}>
               {stats[id].value}
             </strong>
             <span className="text-label block truncate" style={{ color: "var(--gg-text-muted)" }}>

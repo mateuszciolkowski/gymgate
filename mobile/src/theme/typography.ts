@@ -38,6 +38,26 @@ export const pwaBarlow = {
   900: "DMSans_700Bold",
 } as const;
 
+export type DisplayWeight = keyof typeof pwaBarlow;
+
+/** Crazy-theme display fonts (ADR 032) by CSS name and weight -> expo-font family (fontAssets.ts). */
+const DISPLAY_FAMILIES: Record<string, Partial<Record<number, string>>> = {
+  "Barlow Condensed": fonts.barlowCondensed,
+  "Chakra Petch": { 700: "ChakraPetch_700Bold" },
+  "IBM Plex Mono": { 600: "IBMPlexMono_600SemiBold" },
+  "Big Shoulders Display": { 900: "BigShouldersDisplay_900Black" },
+  "Inter Tight": { 800: "InterTight_800ExtraBold" },
+};
+
+/**
+ * Font family of display text (headings, numbers) in a theme: the classic "Barlow" keeps `pwaBarlow` at the asked
+ * weight; a crazy theme uses its own font at its own weight (like the PWA's --gg-font-display-weight).
+ */
+export function displayFontFamily(display: { family: string; weight: number }, weight: DisplayWeight): string {
+  if (display.family === "Barlow") return pwaBarlow[weight];
+  return DISPLAY_FAMILIES[display.family]?.[display.weight] ?? pwaBarlow[weight];
+}
+
 /** Font sizes most used in the PWA (px == dp). */
 export const fontSizes = [10, 11, 12, 13, 14, 15, 17, 18, 20, 22, 28] as const;
 

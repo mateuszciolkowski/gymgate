@@ -12,7 +12,6 @@ import {
   setPlanFavorite,
 } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { groupLabel } from "@/domain/exerciseFilter";
 import {
   canEditPlan,
   exerciseCountLabel,
@@ -22,9 +21,10 @@ import {
   type PlanListTab,
   type PlanSort,
 } from "@/domain/planList";
+import { bodyPartLabel } from "@/domain/muscles";
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
-import { fonts, pwaBarlow, useTheme } from "@/theme";
+import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { Button, guardWrite, Icon, IconButton, showToast, useBarClearance } from "@/ui";
 import { useActiveWorkout } from "@/features/workouts/queries";
 import { UndoToast } from "@/features/workouts/UndoToast";
@@ -67,14 +67,17 @@ const PlanCard = memo(function PlanCard({
   onDuplicate,
   onFavorite,
 }: CardProps) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const [expanded, setExpanded] = useState(false);
   const muscles = planMuscles(plan);
   return (
     <View
       testID={`plan-${plan.id}`}
-      style={[styles.card, { backgroundColor: c.surface, borderColor: c.borderMed }]}
+      style={[
+        styles.card,
+        { backgroundColor: c.surface, borderColor: c.borderMed, borderRadius: theme.radii.lg, boxShadow: toBoxShadow(theme.cardShadow) },
+      ]}
     >
       <Pressable
         accessibilityRole="button"
@@ -84,7 +87,7 @@ const PlanCard = memo(function PlanCard({
       >
         <View style={styles.cardTop}>
           <View style={styles.flex}>
-            <Text numberOfLines={2} style={[styles.name, { color: c.text }]}>
+            <Text numberOfLines={2} style={[styles.name, display(700, true), { color: c.text }]}>
               {plan.name}
             </Text>
             <Text style={[styles.meta, { color: c.textMuted }]}>
@@ -107,7 +110,7 @@ const PlanCard = memo(function PlanCard({
                   { color: c.textSub, backgroundColor: c.surface2, borderColor: c.border },
                 ]}
               >
-                {groupLabel(m)}
+                {bodyPartLabel(m)}
               </Text>
             ))}
           </View>
@@ -181,7 +184,7 @@ const PlanCard = memo(function PlanCard({
 
 /** Plans tab (PWA PlansScreen): tabs, fuzzy search, sort, cards with edit / delete / duplicate / favorite. */
 export function PlansScreen() {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
@@ -262,7 +265,7 @@ export function PlansScreen() {
   const header = (
     <View style={styles.top}>
       <View style={styles.titleBlock}>
-        <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+        <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
           Plany
         </Text>
       </View>
@@ -363,7 +366,6 @@ export function PlansScreen() {
   return (
     <View style={styles.flex}>
     <FlashList
-      style={{ backgroundColor: c.bg }}
       data={list}
       keyExtractor={(p) => p.id}
       extraData={userId}

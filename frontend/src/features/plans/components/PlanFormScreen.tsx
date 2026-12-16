@@ -20,7 +20,8 @@ import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
 import { ExerciseSelectionModal } from "@/features/exercises";
-import { MUSCLE_GROUPS } from "@/constants/muscleGroups";
+import { mainParts } from "@/features/exercises/musclePick";
+import { bodyPartLabel } from "@/utils/muscles";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { PLAN_FULL, planMuscleLoad } from "@/utils/muscleLoad";
 import { Switch, Button, FormField, IconButton, TextField } from "@/components/ui";
@@ -36,13 +37,12 @@ import {
   type PlanExerciseItem,
 } from "../planDraft";
 import { PlanHistoryModal } from "./PlanHistoryModal";
-
-function muscleLabel(value: string): string {
-  return MUSCLE_GROUPS.find((g) => g.value === value)?.label ?? value;
-}
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface SortableExerciseRowProps {
   item: PlanExerciseItem;
+  /** Main body parts of the exercise ("Nogi", "Pośladki"). */
+  parts: string[];
   /** Resolved alternatives of the exercise (unknown ids already skipped). */
   alternatives: { id: string; name: string }[];
   onRemove: () => void;
@@ -50,7 +50,7 @@ interface SortableExerciseRowProps {
   onRemoveAlternative: (exerciseId: string) => void;
 }
 
-function SortableExerciseRow({ item, alternatives, onRemove, onAddAlternative, onRemoveAlternative }: SortableExerciseRowProps) {
+function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlternative, onRemoveAlternative }: SortableExerciseRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: item.exerciseId });
 
@@ -78,7 +78,7 @@ function SortableExerciseRow({ item, alternatives, onRemove, onAddAlternative, o
         style={{ color: "var(--gg-text-muted)", touchAction: "none" }}
         aria-label="Przeciągnij aby zmienić kolejność"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="9" cy="5" r="1" fill="currentColor"/>
           <circle cx="9" cy="12" r="1" fill="currentColor"/>
           <circle cx="9" cy="19" r="1" fill="currentColor"/>
@@ -96,48 +96,53 @@ function SortableExerciseRow({ item, alternatives, onRemove, onAddAlternative, o
         >
           {item.name}
         </p>
-        {item.muscleGroups.length > 0 && (
+        {parts.length > 0 && (
           <p className="text-label m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
-            {item.muscleGroups.map(muscleLabel).join(", ")}
+            {parts.map(bodyPartLabel).join(", ")}
           </p>
         )}
-        {/* Alternatives (#295): swappable in a workout when the machine is taken. */}
-        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-          {alternatives.length > 0 && (
-            <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>Alternatywy</span>
-          )}
-          {alternatives.map((alt) => (
-            <span
-              key={alt.id}
-              className="inline-flex items-center gap-1 text-label font-medium pl-2 pr-0.5 rounded-full"
-              style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", color: "var(--gg-text-sub)" }}
-            >
-              {alt.name}
-              <button
-                onClick={() => onRemoveAlternative(alt.id)}
-                className="border-none bg-transparent cursor-pointer px-1 text-[13px] leading-none"
-                style={{ color: "var(--gg-text-muted)" }}
-                aria-label={`Usuń alternatywę ${alt.name}`}
+        {/* Alternatives (#295): swappable in a workout when the machine is taken; one row each, "lub <name>". */}
+        {(alternatives.length > 0 || alternatives.length < MAX_PLAN_ALTERNATIVES) && (
+          <div className="mt-2 pt-2 flex flex-col gap-1" style={{ borderTop: "1px dashed var(--gg-border)" }}>
+            {alternatives.length > 0 && (
+              <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
+                Alternatywy ({alternatives.length}/{MAX_PLAN_ALTERNATIVES})
+              </span>
+            )}
+            {alternatives.map((alt) => (
+              <div
+                key={alt.id}
+                className="flex items-center gap-2 rounded-lg pl-2.5 pr-1 min-h-8"
+                style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}
               >
-                ×
+                <span className="text-label font-bold" style={{ color: "var(--gg-a2)" }}>lub</span>
+                <span className="flex-1 min-w-0 truncate text-label font-semibold" style={{ color: "var(--gg-text-sub)" }}>{alt.name}</span>
+                <button
+                  onClick={() => onRemoveAlternative(alt.id)}
+                  className="border-none bg-transparent cursor-pointer px-2 py-1 text-[15px] leading-none"
+                  style={{ color: "var(--gg-text-muted)" }}
+                  aria-label={`Usuń alternatywę ${alt.name}`}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+            {alternatives.length < MAX_PLAN_ALTERNATIVES && (
+              <button
+                onClick={onAddAlternative}
+                className="self-start border-none bg-transparent cursor-pointer py-1 px-0 text-label font-bold"
+                style={{ color: "var(--gg-a2)" }}
+              >
+                + Dodaj alternatywę
               </button>
-            </span>
-          ))}
-          {alternatives.length < MAX_PLAN_ALTERNATIVES && (
-            <button
-              onClick={onAddAlternative}
-              className="border-none bg-transparent cursor-pointer p-0 text-label font-bold"
-              style={{ color: "var(--gg-a2)" }}
-            >
-              + Alternatywa
-            </button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Remove button */}
       <IconButton label="Usuń ćwiczenie z planu" variant="ghost" size={32} onClick={onRemove} style={{ color: "var(--gg-text-muted)" }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"/>
           <line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
@@ -269,15 +274,17 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <IconButton label="Wróć" size={38} onClick={onBack}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 18l-6-6 6-6"/>
-          </svg>
+          <ThemedIcon id="chevronLeft" size={18} style={{ color: "var(--gg-text)" }}>
+            <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </ThemedIcon>
         </IconButton>
         <div>
           <p className="text-label font-bold m-0" style={{ color: "var(--gg-text-muted)" }}>
             {isEditing ? "Edycja" : "Nowy plan"}
           </p>
-          <h1 className="font-barlow font-black leading-none m-0 mt-0.5" style={{ fontSize: 28, letterSpacing: "-0.02em", color: "var(--gg-text)" }}>
+          <h1 className="gg-screen-title font-barlow font-black leading-none m-0 mt-0.5" style={{ fontSize: 28, letterSpacing: "-0.02em", color: "var(--gg-text)" }}>
             {isEditing ? "Edytuj plan" : "Tworzenie planu"}
           </h1>
         </div>
@@ -376,6 +383,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
                 <SortableExerciseRow
                   key={item.exerciseId}
                   item={item}
+                  parts={item.muscleGroups.length > 0 ? mainParts(exercises.find((e) => e.id === item.exerciseId) ?? item) : []}
                   alternatives={resolveAlternatives(item)}
                   onRemove={() => handleRemove(item.exerciseId)}
                   onAddAlternative={() => setAlternativeFor(item.exerciseId)}
@@ -397,7 +405,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
               color: "var(--gg-text-muted)",
             }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <line x1="12" y1="4" x2="12" y2="20"/>
               <line x1="4" y1="12" x2="20" y2="12"/>
             </svg>
@@ -434,6 +442,8 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         <ExerciseSelectionModal
           onClose={() => setAlternativeFor(null)}
           onSelectExercise={handleAddAlternative}
+          familyOf={alternativeFor}
+          title={`Alternatywa dla: ${items.find((i) => i.exerciseId === alternativeFor)?.name ?? ""}`}
           existingExerciseIds={[alternativeFor, ...(items.find((i) => i.exerciseId === alternativeFor)?.alternativeExerciseIds ?? [])]}
         />
       )}

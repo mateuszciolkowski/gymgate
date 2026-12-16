@@ -5,7 +5,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createPlan, getPlan, getProfile, updatePlan } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { groupLabel } from "@/domain/exerciseFilter";
+import { mainPartLabels } from "@/domain/exerciseFilter";
 import { PLAN_FULL, planMuscleLoad } from "@/domain/muscleLoad";
 import { loadBodyGender } from "@/features/settings/progressionStore";
 import { MAX_PLAN_EXERCISES, planDraftError } from "@/domain/planDraft";
@@ -39,7 +39,7 @@ import { HIT_SLOP } from "@/ui/touch";
 
 /** PWA PlanFormScreen: create (no `editId`) or edit a plan. The unsaved form lives in `draftStore`. */
 export function PlanFormScreen({ editId }: { editId?: string }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
@@ -50,6 +50,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
   const plan = useDbQuery(useCallback((db: Db) => (editId ? getPlan(db, editId) : null), [editId]));
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
   const exercises = useExercises();
+  const byId = new Map(exercises.map((e) => [e.id, e]));
   useState(() => ensureDraft(key, () => draftWithAlternatives(plan)));
   const draft = usePlanDraft(key);
   const set = (patch: Partial<typeof draft>) => updateDraft(key, (d) => ({ ...d, ...patch }));
@@ -122,7 +123,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
             <Text style={[styles.overline, { color: c.textMuted }]}>
               {editing ? "Edycja" : "Nowy plan"}
             </Text>
-            <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+            <Text accessibilityRole="header" style={[styles.title, display(900, true), { color: c.text }]}>
               {editing ? "Edytuj plan" : "Tworzenie planu"}
             </Text>
           </View>
@@ -235,12 +236,12 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   </View>,
                 )}
                 <View style={styles.flex}>
-                  <Text numberOfLines={1} style={[styles.rowName, { color: c.text }]}>
+                  <Text numberOfLines={1} style={[styles.rowName, display(700, true), { color: c.text }]}>
                     {item.name}
                   </Text>
                   {item.muscleGroups.length > 0 ? (
                     <Text numberOfLines={1} style={[styles.rowGroups, { color: c.textMuted }]}>
-                      {item.muscleGroups.map(groupLabel).join(", ")}
+                      {mainPartLabels(byId.get(item.exerciseId) ?? item).join(", ")}
                     </Text>
                   ) : null}
                 </View>
@@ -259,15 +260,11 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   <Icon name="close" size={16} strokeWidth={2} color={c.textMuted} />
                 </IconButton>
               </View>
+              {/* One fixed-height line (ReorderList rows have a fixed height): a "lub <name>" chip per alternative. */}
               <View testID={`plan-alternatives-${item.exerciseId}`} style={styles.alts}>
-                {item.alternatives?.length ? (
-                  <Text style={[styles.altLabel, { color: c.textMuted }]}>Alternatywy</Text>
-                ) : null}
                 {(item.alternatives ?? []).map((a) => (
-                  <View
-                    key={a.id}
-                    style={[styles.altChip, { backgroundColor: c.surface2, borderColor: c.border }]}
-                  >
+                  <View key={a.id} style={[styles.altChip, { backgroundColor: c.surface2, borderColor: c.border }]}>
+                    <Text style={[styles.altOr, { color: c.a2 }]}>lub</Text>
                     <Text numberOfLines={1} style={[styles.altName, { color: c.textSub }]}>
                       {a.name}
                     </Text>
@@ -289,7 +286,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                     testID={`plan-alt-add-${item.exerciseId}`}
                     onPress={() => openAlternativePicker(item.exerciseId)}
                   >
-                    <Text style={[styles.altAdd, { color: c.textMuted }]}>+ Alternatywa</Text>
+                    <Text style={[styles.altAdd, { color: c.a2 }]}>+ Alternatywa</Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -383,7 +380,7 @@ const styles = StyleSheet.create({
     paddingRight: 8,
     overflow: "hidden",
   },
-  altLabel: { fontFamily: fonts.dmSans[700], fontSize: 12 },
+  altOr: { fontFamily: fonts.dmSans[700], fontSize: 12 },
   altChip: {
     flexShrink: 1,
     flexDirection: "row",
@@ -395,7 +392,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   altName: { flexShrink: 1, fontFamily: fonts.dmSans[500], fontSize: 12 },
-  altAdd: { fontFamily: fonts.dmSans[500], fontSize: 12 },
+  altAdd: { fontFamily: fonts.dmSans[700], fontSize: 12 },
   row: {
     height: 62,
     flexDirection: "row",

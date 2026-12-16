@@ -15,14 +15,17 @@ describe("shared controls (#174)", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("Button variants differ and use the radius tokens", () => {
+  it("Button variants differ and take the theme's button tokens (ADR 032)", () => {
     const { rerender } = render(<Button variant="primary">A</Button>);
-    const primary = screen.getByRole("button").style.color;
-    expect(screen.getByRole("button").style.borderRadius).toBe("var(--gg-radius-md)");
+    const b = () => screen.getByRole("button");
+    const primary = b().style.color;
+    expect(b().className).toContain("gg-btn gg-btn-md");
+    expect(b().style.boxShadow).toBe("var(--gg-btn-shadow)");
+    expect(b().style.border).toContain("var(--gg-btn-border-width)");
     rerender(<Button variant="danger">A</Button>);
-    expect(screen.getByRole("button").style.color).not.toBe(primary);
+    expect(b().style.color).not.toBe(primary);
     rerender(<Button size="lg">A</Button>);
-    expect(screen.getByRole("button").style.borderRadius).toBe("var(--gg-radius-lg)");
+    expect(b().className).toContain("gg-btn-lg");
   });
 
   it("IconButton has an accessible name, the 44px hit area class and fires onClick", () => {

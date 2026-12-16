@@ -1,13 +1,14 @@
 import { memo, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { draftDefaults, type DraftValues } from "@/domain/draftSet";
-import { adviceText, exerciseRepRange, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/domain/progression";
+import { adviceText, exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/domain/progression";
 import { loadProgressionSettings, loadWeightStep } from "@/features/settings/progressionStore";
 import { SuggestionChips } from "./SuggestionChips";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem } from "@/domain/types";
-import { fonts, toBoxShadow, useTheme } from "@/theme";
+import { cardShape, fonts, useTheme } from "@/theme";
+import { CardBand } from "@/ui";
 import { SetEditor } from "./SetEditor";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { SwipeToDelete } from "./SwipeToDelete";
@@ -73,8 +74,12 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
   const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats });
   const stored = isExpanded && canEdit ? loadProgressionSettings() : null;
-  // The exercise's own rep range (#137) replaces the device-wide one.
-  const progression = stored && { ...stored, ...exerciseRepRange(item.exercise, stored.ranges) };
+  // The exercise's own rep range (#137) replaces the device-wide one; its planned sets (#304) cap the extra-set advice.
+  const progression = stored && {
+    ...stored,
+    ...exerciseRepRange(item.exercise, stored.ranges),
+    targetSets: exerciseTargetSets(item.exercise.id, stored).sets,
+  };
   const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
   const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
   const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0]!, nextSetNumber, progression) : null;
@@ -111,7 +116,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     <View
       style={[
         styles.card,
-        { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) },
+        cardShape(theme),
+        { backgroundColor: c.surface, borderColor: c.border },
       ]}
       testID={`item-card-${number}`}
     >
@@ -125,6 +131,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         onOpenSwap={() => setSwapOpen(true)}
         onDelete={() => onDeleteItem(item.id)}
       />
+      <CardBand />
 
       {isExpanded ? (
         <View style={[styles.body, { borderTopColor: c.border }]}>
@@ -227,7 +234,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 });
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, borderWidth: 1, overflow: "hidden" },
+  card: { overflow: "hidden" },
   body: { borderTopWidth: 1, paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4 },
   empty: {
     fontFamily: fonts.dmSans[400],

@@ -149,10 +149,10 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.getByDisplayValue("60")).toBeTruthy();
   });
 
-  it("follows the exercise's default range: an exercise without muscles is single-joint, 10–15 (#137)", () => {
+  it("follows the exercise's default range: an exercise without muscles is single-joint, 8–12 (#137)", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, repMin: 8, repMax: 12, countedSets: "heaviest" }));
-    renderCard([{ setNumber: 1, weight: "60", repetitions: 12 }]);
-    expect(screen.getByRole("button", { name: /Sugerowane.*60 kg × 13/ })).toBeTruthy();
+    renderCard([{ setNumber: 1, weight: "60", repetitions: 10 }]);
+    expect(screen.getByRole("button", { name: /Sugerowane.*60 kg × 11/ })).toBeTruthy();
   });
 
   it("shows no chips without a previous session", () => {
@@ -251,5 +251,95 @@ describe("WorkoutItemCard photo button", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pokaż zdjęcie" }));
     expect(onToggleExpand).not.toHaveBeenCalled();
     expect(screen.getByAltText("Pozycja startowa")).toBeTruthy();
+  });
+
+  it("header: the name on its own row, main body parts as tags (#304)", () => {
+    const exercise = { id: "bss", name: "Przysiad bułgarski na maszynie Smitha", muscleGroups: ["QUADS", "GLUTES"], muscles: ["QUADS", "GLUTES", "ADDUCTORS"], primaryMuscles: ["QUADS", "GLUTES"] };
+    render(
+      <WorkoutItemCard
+        item={makeItem({ exercise: exercise as WorkoutItem["exercise"] })}
+        exerciseNumber={2}
+        isCompleted={false}
+        isExpanded={false}
+        onToggleExpand={noop}
+        onUpdateSet={noop}
+        onDeleteSet={noop}
+        onAddSet={noop}
+        onDeleteExercise={noop}
+        onUpdateExerciseNotes={vi.fn()}
+      />,
+    );
+    const name = screen.getByRole("heading", { name: exercise.name });
+    expect(name.className).not.toContain("truncate");
+    expect(name.parentElement?.textContent).toBe(`#2${exercise.name}`);
+    expect(name.parentElement?.nextElementSibling?.textContent).toContain("NogiPośladki· 0/3 serie");
+  });
+
+  const set = (n: number) => ({ id: `s${n}`, itemId: "item-1", setNumber: n, weight: "60", repetitions: 8, createdAt: "", updatedAt: "" });
+  const renderHeader = (sets: number, isCompleted = false) =>
+    render(
+      <WorkoutItemCard
+        item={makeItem({ sets: Array.from({ length: sets }, (_, i) => set(i + 1)) })}
+        exerciseNumber={1}
+        isCompleted={isCompleted}
+        isExpanded={false}
+        onToggleExpand={noop}
+        onUpdateSet={noop}
+        onDeleteSet={noop}
+        onAddSet={noop}
+        onDeleteExercise={noop}
+        onUpdateExerciseNotes={vi.fn()}
+      />,
+    );
+
+  it("header: sets done out of the planned ones, accent and a check once reached (#304)", () => {
+    renderHeader(1);
+    const progress = screen.getByTestId("workout-item-sets-item-1");
+    expect(progress.textContent).toBe("· 1/3 serie");
+    expect(progress.style.color).toBe("var(--gg-text-muted)");
+    cleanup();
+    localStorage.setItem("progression", JSON.stringify({ defaultSets: 2 }));
+    renderHeader(2, true);
+    expect(screen.getByTestId("workout-item-sets-item-1").textContent).toBe("· ✓ 2/2 serie");
+    expect(screen.getByTestId("workout-item-sets-item-1").style.color).toBe("var(--gg-a2)");
+    localStorage.clear();
+  });
+});
+
+describe("WorkoutItemCard extra-set advice follows the planned sets (#304)", () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  const four = [1, 2, 3, 4].map((setNumber) => ({ setNumber, weight: "60", repetitions: 10 }));
+  const renderAdvice = () =>
+    render(
+      <WorkoutItemCard
+        item={makeItem({ sets: [] })}
+        exerciseNumber={1}
+        isCompleted={false}
+        isExpanded={true}
+        previousSets={four}
+        history={{ sessions: [four, four, four], weeklySets: 4, daysSinceLast: 7, daysSinceLastWorkout: 7 }}
+        onToggleExpand={noop}
+        onUpdateSet={noop}
+        onDeleteSet={noop}
+        onAddSet={noop}
+        onDeleteExercise={noop}
+        onUpdateExerciseNotes={vi.fn()}
+      />,
+    );
+
+  it("default 3 sets: 4 logged sets get a rep, not a 5th set", () => {
+    localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
+    renderAdvice();
+    expect(screen.getByText("Dołóż 1 powtórzenie")).toBeTruthy();
+  });
+
+  it("own 4 sets: a 5th set is suggested", () => {
+    localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } }, sets: { bench: 4 } }));
+    renderAdvice();
+    expect(screen.getByText("Dołóż 1 serię")).toBeTruthy();
   });
 });

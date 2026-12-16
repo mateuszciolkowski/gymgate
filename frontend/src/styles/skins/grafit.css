@@ -1,0 +1,286 @@
+/* Skin of the "grafit" crazy theme: a technical drawing. Hairline frames with lime corner crop marks, a drafting
+   grid behind the app, monospace uppercase labels, lime index tags, huge condensed numbers and set rows drawn as
+   table rows with dotted leaders. Every rule is scoped to .grafit-dark / .grafit-light. */
+
+.grafit-dark,
+.grafit-light {
+  --gf-ink: var(--gg-a1);
+  --gf-line: color-mix(in srgb, var(--gg-text) 26%, transparent);
+  --gf-hair: color-mix(in srgb, var(--gg-text) 16%, transparent);
+  --gf-grid: color-mix(in srgb, var(--gg-text) 5%, transparent);
+  --gf-grid-major: color-mix(in srgb, var(--gg-text) 9%, transparent);
+  --gf-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Four L-shaped crop marks in the corners of a frame (layers of a background). */
+  --gf-ticks:
+    linear-gradient(var(--gf-tick, var(--gf-ink)), var(--gf-tick, var(--gf-ink))) left top / 12px 2px no-repeat,
+    linear-gradient(var(--gf-tick, var(--gf-ink)), var(--gf-tick, var(--gf-ink))) left top / 2px 12px no-repeat,
+    linear-gradient(var(--gf-tick, var(--gf-ink)), var(--gf-tick, var(--gf-ink))) right top / 12px 2px no-repeat,
+    linear-gradient(var(--gf-tick, var(--gf-ink)), var(--gf-tick, var(--gf-ink))) right top / 2px 12px no-repeat,
+    linear-gradient(var(--gf-tick, var(--gf-ink)), var(--gf-tick, var(--gf-ink))) left bottom / 12px 2px no-repeat,
+    linear-gradient(var(--gf-tick, var(--gf-ink)), var(--gf-tick, var(--gf-ink))) left bottom / 2px 12px no-repeat,
+    linear-gradient(var(--gf-tick, var(--gf-ink)), var(--gf-tick, var(--gf-ink))) right bottom / 12px 2px no-repeat,
+    linear-gradient(var(--gf-tick, var(--gf-ink)), var(--gf-tick, var(--gf-ink))) right bottom / 2px 12px no-repeat;
+  --gg-btn-radius: 3px;
+}
+
+/* App background: drafting paper, a fine 8px grid with a major line every 40px. */
+.grafit-dark .gg-texture,
+.grafit-light .gg-texture {
+  background-color: var(--gg-bg);
+  background-image:
+    linear-gradient(var(--gf-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--gf-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--gf-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--gf-grid) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+}
+/* Sticky tab rows keep a solid strip under them. */
+:is(.grafit-dark, .grafit-light) .gg-tabs.sticky { background: var(--gg-bg); }
+
+/* Screen title: condensed, with a lime dimension line under it. */
+:is(.grafit-dark, .grafit-light) .gg-screen-title {
+  letter-spacing: 0.01em;
+  padding-bottom: 6px;
+  background: linear-gradient(var(--gf-ink), var(--gf-ink)) left bottom / 44px 3px no-repeat,
+    linear-gradient(var(--gf-line), var(--gf-line)) 48px calc(100% - 1px) / 28px 1px no-repeat;
+}
+
+/* Section labels: monospace, uppercase, letter-spaced, with a "//" in lime. */
+:is(.grafit-dark, .grafit-light) .gg-section-label {
+  font-family: var(--gf-mono);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+:is(.grafit-dark, .grafit-light) .gg-section-label::before {
+  content: "//" / "";
+  color: var(--gf-ink);
+  margin-right: 6px;
+  letter-spacing: 0;
+}
+
+/* Cards, panels, plan cards: hairline frame, square corners, lime crop marks. */
+:is(.grafit-dark, .grafit-light) :is(.gg-card, .gg-look-plan) {
+  border-radius: 2px;
+  border: 1px solid var(--gf-hair);
+  box-shadow: none;
+  background: var(--gf-ticks), var(--gg-surface);
+}
+/* Active: the "Trening w toku" card and an open exercise; sky-blue marks and a solid blue frame. */
+:is(.grafit-dark, .grafit-light) .gg-card-active {
+  --gf-tick: var(--gg-active-border);
+  border: 1px solid var(--gg-active-border);
+  background: var(--gf-ticks), linear-gradient(var(--gg-active-bg), var(--gg-active-bg)), var(--gg-surface);
+}
+
+/* Index tags ("#1", "1."): lime label plates in monospace. */
+:is(.grafit-dark, .grafit-light) .gg-index {
+  font-family: var(--gf-mono);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--gg-on-accent) !important;
+  background: var(--gf-ink);
+  border-radius: 1px;
+  padding: 1px 4px;
+  line-height: 16px;
+  align-self: center;
+}
+
+/* Chips: rectangular outlined tags in small uppercase monospace. */
+:is(.grafit-dark, .grafit-light) .gg-chip {
+  border-radius: 1px;
+  border: 1px solid var(--gf-line);
+  font-family: var(--gf-mono);
+  font-weight: 600;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+:is(.grafit-dark, .grafit-light) .gg-chip.gg-look-fill,
+:is(.grafit-dark, .grafit-light) .gg-chip.gg-look-tag { background: transparent; }
+
+/* Icon buttons: square outlined boxes. */
+:is(.grafit-dark, .grafit-light) .gg-icon-btn {
+  border-radius: 2px !important;
+  background: transparent;
+  border: 1px solid var(--gf-line);
+  box-shadow: none;
+}
+:is(.grafit-dark, .grafit-light) .gg-icon-btn:hover { border-color: var(--gf-ink); }
+
+/* Secondary buttons: outlined, monospace uppercase. */
+:is(.grafit-dark, .grafit-light) .gg-btn-secondary {
+  border-radius: 2px;
+  border: 1px solid var(--gf-line) !important;
+  font-family: var(--gf-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+:is(.grafit-dark, .grafit-light) .gg-btn-secondary.gg-look-fill { background: transparent; }
+:is(.grafit-dark, .grafit-light) .gg-btn-secondary.gg-look-active { border-color: var(--gg-active-border) !important; }
+
+/* Set rows: table rows. Hairline bottom rule, weight and reps joined by a dotted leader. */
+:is(.grafit-dark, .grafit-light) .gg-set-row {
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--gf-hair);
+  padding-left: 2px;
+  padding-right: 2px;
+}
+:is(.grafit-dark, .grafit-light) .gg-set-row > div.flex-1 {
+  justify-content: flex-start;
+  background: radial-gradient(circle, var(--gf-line) 1px, transparent 1.3px) left 58% / 6px 6px repeat-x;
+}
+:is(.grafit-dark, .grafit-light) .gg-card-active { --gf-row-bg: color-mix(in srgb, var(--gg-active-border) 8%, var(--gg-surface)); }
+:is(.grafit-dark, .grafit-light) .gg-set-row > div.flex-1 > span {
+  background: var(--gf-row-bg, var(--gg-surface));
+  padding-inline: 3px;
+}
+:is(.grafit-dark, .grafit-light) .gg-set-row .gg-set-reps { margin-left: auto; }
+:is(.grafit-dark, .grafit-light) :is(.gg-set-weight, .gg-set-reps) {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
+}
+:is(.grafit-dark, .grafit-light) .gg-set-unit {
+  font-family: var(--gf-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Timer: huge condensed digits on a framed card with a dimension rule above them. */
+:is(.grafit-dark, .grafit-light) .gg-timer {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 800;
+  font-size: 64px;
+  letter-spacing: 0.01em;
+  line-height: 0.9;
+}
+:is(.grafit-dark, .grafit-light) .gg-timer-card {
+  background:
+    var(--gf-ticks),
+    repeating-linear-gradient(90deg, var(--gf-line) 0 1px, transparent 1px 8px) left 10px top 0 / calc(100% - 20px) 5px no-repeat,
+    var(--gg-surface);
+}
+
+/* Stat values: big condensed numbers. */
+:is(.grafit-dark, .grafit-light) .gg-stat-value {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+:is(.grafit-dark, .grafit-light) strong.gg-stat-value { font-size: 22px; }
+
+/* Banners: hatched lime edge on the left. */
+:is(.grafit-dark, .grafit-light) .gg-banner {
+  border-radius: 2px;
+  border: 1px dashed var(--gf-line);
+  background:
+    repeating-linear-gradient(-45deg, var(--gf-ink) 0 2px, transparent 2px 5px) left top / 6px 100% no-repeat,
+    var(--gg-surface);
+  padding-left: 16px;
+}
+
+/* Inputs and search boxes: square, hairline, lime focus rule. */
+:is(.grafit-dark, .grafit-light) .gg-input {
+  border-radius: 2px;
+  border: 1px solid var(--gf-hair);
+  background: var(--gg-surface);
+}
+:is(.grafit-dark, .grafit-light) .gg-input:focus-within { border-color: var(--gf-ink); box-shadow: inset 0 -2px 0 var(--gf-ink); }
+
+/* Photos and records. */
+:is(.grafit-dark, .grafit-light) .gg-thumb { border-radius: 2px; border: 1px solid var(--gf-line); }
+:is(.grafit-dark, .grafit-light) .gg-record {
+  border-radius: 2px;
+  border: 1px dashed var(--gf-ink);
+  background: var(--gg-record-bg);
+}
+
+/* Empty states: a dashed frame with crop marks. */
+:is(.grafit-dark, .grafit-light) .gg-empty {
+  border-radius: 2px;
+  border: 1px dashed var(--gf-line) !important;
+  background: transparent;
+}
+:is(.grafit-dark, .grafit-light) .gg-empty .gg-empty { border: 0 !important; }
+
+/* Rows in lists, menus and sheets: hairline-ruled. */
+:is(.grafit-dark, .grafit-light) .gg-list-row {
+  border-radius: 2px;
+  box-shadow: none;
+}
+:is(.grafit-dark, .grafit-light) .gg-list-row.gg-look-row { background: var(--gg-surface); border: 1px solid var(--gf-hair); }
+:is(.grafit-dark, .grafit-light) .gg-row-marker { border-radius: 2px; }
+:is(.grafit-dark, .grafit-light) .gg-row-chevron { color: var(--gf-ink) !important; }
+
+/* Modals and sheets: a drawing sheet with a title block. Rows are numbered like callouts 01, 02 ... */
+:is(.grafit-dark, .grafit-light) .gg-modal {
+  border-radius: 3px;
+  border: 1px solid var(--gf-line);
+  background:
+    var(--gf-ticks),
+    linear-gradient(var(--gf-grid) 1px, transparent 1px) 0 0 / 8px 8px,
+    linear-gradient(90deg, var(--gf-grid) 1px, transparent 1px) 0 0 / 8px 8px,
+    var(--gg-surface);
+  counter-reset: gf-row;
+}
+:is(.grafit-dark, .grafit-light) .gg-modal-title {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+:is(.grafit-dark, .grafit-light) .gg-modal-title::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin-top: 4px;
+  background: var(--gf-ink);
+}
+:is(.grafit-dark, .grafit-light) :is(.gg-modal, .gg-drawer) .gg-list-row::before {
+  counter-increment: gf-row;
+  content: counter(gf-row, decimal-leading-zero) / "";
+  font-family: var(--gf-mono);
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--gf-ink);
+  flex-shrink: 0;
+  min-width: 18px;
+}
+:is(.grafit-dark, .grafit-light) .gg-link {
+  font-family: var(--gf-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11.5px;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+
+/* Side menu: a ruler along the right edge; numbered nav rows. */
+:is(.grafit-dark, .grafit-light) .gg-drawer {
+  counter-reset: gf-row;
+  background:
+    repeating-linear-gradient(var(--gf-ink) 0 1px, transparent 1px 40px) right top / 14px 100% no-repeat,
+    repeating-linear-gradient(var(--gf-line) 0 1px, transparent 1px 8px) right top / 7px 100% no-repeat,
+    var(--gg-bg);
+  border-right: 1px solid var(--gf-line);
+}
+:is(.grafit-dark, .grafit-light) .gg-drawer .gg-list-row { border-radius: 2px; }
+
+/* Bottom bar and tabs: square corners. */
+:is(.grafit-dark, .grafit-light) .gg-nav-shell { border-radius: 4px; border-color: var(--gf-line); }
+:is(.grafit-dark, .grafit-light) .gg-nav-tab { border-radius: 2px !important; }
+:is(.grafit-dark, .grafit-light) .gg-tab { font-family: var(--gf-mono); text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
+:is(.grafit-dark, .grafit-light) .gg-action-bar { border-radius: 4px; }
+
+/* The "Kolejne z planu" tag stays on one line. */
+:is(.grafit-dark, .grafit-light) .gg-banner .gg-chip { white-space: nowrap; letter-spacing: 0.02em; }
+/* Light: the sky-blue active colour is too pale for text on white; active labels use a deep sky ink (5.9:1). */
+.grafit-light :is(.gg-btn-secondary.gg-look-active, .gg-chip.gg-look-active-fill) { color: #0369A1 !important; }

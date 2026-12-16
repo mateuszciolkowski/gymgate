@@ -18,8 +18,8 @@ const STAGE_LABELS: Record<string, string> = {
   END: "Pozycja końcowa",
 };
 
-/** Photo button and modal; `thumbnail` shows the first photo itself as the button (workout card, exercise details, #297). */
-export function ExercisePhotoButton({ photos, exerciseName, thumbnail = false }: { photos?: ExercisePhoto[]; exerciseName: string; thumbnail?: boolean }) {
+/** Photo button and modal; `thumbnail` shows the first photo itself as the button, `size` px square (workout card, exercise details, #297). */
+export function ExercisePhotoButton({ photos, exerciseName, thumbnail = false, size = 40 }: { photos?: ExercisePhoto[]; exerciseName: string; thumbnail?: boolean; size?: number }) {
   const [isOpen, setIsOpen] = useState(false);
 
   if (!photos || photos.length === 0) return null;
@@ -35,13 +35,13 @@ export function ExercisePhotoButton({ photos, exerciseName, thumbnail = false }:
         }}
         className={
           thumbnail
-            ? "hit-44 w-10 h-10 p-0 rounded-[10px] cursor-pointer shrink-0 overflow-hidden"
-            : "hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
+            ? "gg-thumb gg-look-thumb hit-44 p-0 rounded-[10px] cursor-pointer shrink-0 overflow-hidden"
+            : "gg-icon-btn gg-look-fill hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
         }
         style={
           thumbnail
-            ? { background: "var(--gg-surface2)", border: "1px solid var(--gg-border-med)" }
-            : { background: "var(--gg-surface2)", color: "var(--gg-text-sub)", minHeight: 32 }
+            ? { width: size, height: size }
+            : { color: "var(--gg-text-sub)", minHeight: 32 }
         }
         title="Pokaż zdjęcie"
         aria-label="Pokaż zdjęcie"
