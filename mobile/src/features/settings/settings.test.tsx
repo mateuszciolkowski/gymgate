@@ -1,8 +1,10 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Alert, Linking, Text } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { CUSTOM_ACCENTS, CUSTOM_THEME_STORAGE_KEY, customThemeColors, parseCustomTheme } from "@/domain/customTheme";
 import { HttpError, NetworkError, ReauthRequiredError } from "@/api/errors";
 import { PendingChangesError } from "@/session";
-import { useTheme } from "@/theme";
+import { ThemeProvider, useTheme } from "@/theme";
 import { renderThemed } from "@/ui/testUtils";
 import { MuscleMapToggle } from "@/ui";
 import { seedExercise, setupWorld } from "@/db/testing";
@@ -164,6 +166,48 @@ describe("SettingsScreen", () => {
     expect(screen.getByText("zeszyt-light")).toBeOnTheScreen();
     expect(screen.getByText("Aktualny: Zeszyt")).toBeOnTheScreen();
     expect(screen.queryByTestId("theme-sheet")).toBeNull();
+  });
+
+  it("shows the Własny section; the editor saves its settings and applies the custom theme (ADR 033)", async () => {
+    const data: Record<string, string> = {};
+    const storage = { getItemSync: (k: string) => data[k] ?? null, setItemSync: (k: string, v: string) => void (data[k] = v) };
+    function BgProbe() {
+      const { theme } = useTheme();
+      return <Text testID="bg">{theme.colors.bg}</Text>;
+    }
+    await render(
+      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
+        <ThemeProvider storage={storage}>
+          <ThemeProbe />
+          <BgProbe />
+          <SettingsScreen />
+        </ThemeProvider>
+      </SafeAreaProvider>,
+    );
+    await fireEvent.press(screen.getByTestId("settings-theme"));
+    expect(screen.getByText("Własny")).toBeOnTheScreen();
+    expect(screen.getByTestId("custom-theme")).toBeOnTheScreen();
+    expect(screen.getAllByRole("radio")).toHaveLength(CUSTOM_ACCENTS.length);
+
+    // A swatch selects the custom theme and saves the settings; the sheet stays open.
+    await fireEvent.press(screen.getByLabelText("Fiolet"));
+    expect(screen.getByText("custom")).toBeOnTheScreen();
+    expect(parseCustomTheme(data[CUSTOM_THEME_STORAGE_KEY])).toEqual({ mode: "dark", accent: "#8B5CF6", tinted: true });
+    expect(data.theme).toBe("custom");
+    expect(screen.getByLabelText("Fiolet").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    expect(screen.getByTestId("bg").props.children).toBe(customThemeColors(parseCustomTheme(data[CUSTOM_THEME_STORAGE_KEY])).bg);
+
+    await fireEvent.press(screen.getByTestId("custom-theme-light"));
+    expect(parseCustomTheme(data[CUSTOM_THEME_STORAGE_KEY]).mode).toBe("light");
+    await fireEvent.press(screen.getByTestId("custom-theme-tinted"));
+    expect(parseCustomTheme(data[CUSTOM_THEME_STORAGE_KEY])).toEqual({ mode: "light", accent: "#8B5CF6", tinted: false });
+    expect(screen.getByTestId("bg").props.children).toBe(customThemeColors({ mode: "light", accent: "#8B5CF6", tinted: false }).bg);
+    expect(screen.getByTestId("theme-sheet")).toBeOnTheScreen();
+
+    // The preview applies and closes; the settings row names the theme.
+    await fireEvent.press(screen.getByTestId("custom-theme-pick"));
+    expect(screen.queryByTestId("theme-sheet")).toBeNull();
+    expect(screen.getByText("Aktualny: Własny")).toBeOnTheScreen();
   });
 
   it("applies the picked theme at once and closes the sheet", async () => {

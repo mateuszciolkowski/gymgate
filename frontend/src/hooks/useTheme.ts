@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { CUSTOM_THEME_STORAGE_KEY, customThemeColors, parseCustomTheme, type CustomThemeSettings } from "@/utils/customTheme";
 
 /** "Crazy themes" (ADR 032): each also sets font and shape, and comes as `<base>-dark` and `<base>-light`. */
 export const CRAZY_THEMES = [
@@ -13,13 +14,27 @@ export const CRAZY_THEMES = [
   "talerze-dark", "talerze-light",
 ] as const;
 
-export const VALID_THEMES = ["dark", "steel", "ember", "violet", "light", "sky", "blossom", ...CRAZY_THEMES] as const;
+export const VALID_THEMES = ["dark", "steel", "ember", "violet", "light", "sky", "blossom", "custom", ...CRAZY_THEMES] as const;
 export type Theme = (typeof VALID_THEMES)[number];
 
 const DARK_THEMES = new Set<Theme>(["dark", "steel", "ember", "violet"]);
 
 export const isCrazyTheme = (t: Theme) => (CRAZY_THEMES as readonly string[]).includes(t);
-export const isDarkTheme = (t: Theme) => DARK_THEMES.has(t) || t.endsWith("-dark");
+export const isDarkTheme = (t: Theme) =>
+  t === "custom" ? loadCustomTheme().mode === "dark" : DARK_THEMES.has(t) || t.endsWith("-dark");
+
+/** "Własny" theme (ADR 033): its settings live on the device next to the theme id. */
+export const loadCustomTheme = () => parseCustomTheme(localStorage.getItem(CUSTOM_THEME_STORAGE_KEY));
+
+/** The derived colours as `--gg-*` custom properties, for an inline style. */
+export const customThemeVars = (s: CustomThemeSettings): Record<string, string> =>
+  Object.fromEntries(Object.entries(customThemeColors(s)).map(([k, v]) => [`--gg-${k}`, v]));
+
+/** Stores the settings and applies the custom theme at once (the theme id may already be `custom`). */
+export function saveCustomTheme(s: CustomThemeSettings) {
+  localStorage.setItem(CUSTOM_THEME_STORAGE_KEY, JSON.stringify(s));
+  applyThemeClass("custom");
+}
 
 /** Classes for an element that carries a theme: the theme itself, plus `gg-crazy` that turns on its display font. */
 export const themeClasses = (t: Theme) => (isCrazyTheme(t) ? `${t} gg-crazy` : t);
@@ -58,7 +73,13 @@ export function applyBand(el: HTMLElement) {
 function applyThemeClass(theme: Theme) {
   const html = document.documentElement;
   html.classList.remove(...VALID_THEMES, "gg-crazy");
-  html.classList.add(...themeClasses(theme).split(" "));
+  // The custom theme takes shadows and shape from the classic theme of its mode, and its colours inline.
+  const custom = theme === "custom" ? loadCustomTheme() : null;
+  html.classList.add(...(custom ? [custom.mode] : themeClasses(theme).split(" ")));
+  for (const [name, value] of Object.entries(customThemeVars(custom ?? parseCustomTheme(null)))) {
+    if (custom) html.style.setProperty(name, value);
+    else html.style.removeProperty(name);
+  }
   applyBand(html);
   // The phone's status bar takes the background of the theme.
   document

@@ -1,7 +1,20 @@
 import { useState } from "react";
 import { Modal as RNModal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { displayFontFamily, fonts, pwaBarlow, themes, toBoxShadow, useTheme, type ThemeName } from "@/theme";
+import { CUSTOM_ACCENTS } from "@/domain/customTheme";
+import {
+  customThemeFrom,
+  displayFontFamily,
+  fonts,
+  pwaBarlow,
+  themes,
+  toBoxShadow,
+  useTheme,
+  type GeneratedThemeName,
+  type Theme,
+  type ThemeName,
+} from "@/theme";
+import { Switch } from "@/ui/Switch";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { CRAZY_THEMES, THEME_OPTIONS, type CrazyThemeOption, type ThemeOption } from "./themeOptions";
 
@@ -9,8 +22,7 @@ import { CRAZY_THEMES, THEME_OPTIONS, type CrazyThemeOption, type ThemeOption } 
  * A tiny training screen in that theme's own colours (PWA ThemePreview). A crazy theme also shows its shape:
  * display font, radii, card border, shadow and band (ADR 032).
  */
-function ThemePreview({ id, crazy = false }: { id: ThemeName; crazy?: boolean }) {
-  const t = themes[id];
+function ThemePreview({ t, crazy = false }: { t: Theme; crazy?: boolean }) {
   const p = t.colors;
   return (
     <View style={[styles.preview, { backgroundColor: p.bg }]}>
@@ -66,7 +78,7 @@ function ThemeCard({ option, active, onPick }: { option: ThemeOption; active: bo
         pressed && styles.pressed,
       ]}
     >
-      <ThemePreview id={option.id} />
+      <ThemePreview t={themes[option.id]} />
       <View style={styles.cardText}>
         <Text style={[styles.label, { color: c.text }]}>{option.label}</Text>
         <Text style={[styles.desc, { color: c.textMuted }]}>{option.desc}</Text>
@@ -93,7 +105,7 @@ function CrazyThemeCard({
   const c = theme.colors;
   const activeMode = themeName.startsWith(`${option.base}-`) ? (themeName.endsWith("-dark") ? "dark" : "light") : null;
   const [mode, setMode] = useState<"dark" | "light">(activeMode ?? option.first);
-  const id = `${option.base}-${mode}` as ThemeName;
+  const id = `${option.base}-${mode}` as GeneratedThemeName;
   const active = activeMode !== null;
   return (
     <View
@@ -108,7 +120,7 @@ function CrazyThemeCard({
         onPress={() => onPick(id, true)}
         style={({ pressed }) => pressed && styles.pressed}
       >
-        <ThemePreview id={id} crazy />
+        <ThemePreview t={themes[id]} crazy />
         <View style={styles.crazyText}>
           <Text style={[styles.label, { color: c.text }]}>{option.label}</Text>
           <Text style={[styles.desc, { color: c.textMuted }]}>{option.desc}</Text>
@@ -131,6 +143,79 @@ function CrazyThemeCard({
             <Text style={[styles.switchText, { color: mode === v.mode ? c.onAccent : c.textSub }]}>{v.label}</Text>
           </Pressable>
         ))}
+      </View>
+      {active ? <View testID="theme-active" /> : null}
+    </View>
+  );
+}
+
+/**
+ * The "Własny" theme (ADR 033): a preview in the derived colours and the editor under it, always shown. Any change
+ * saves the settings and applies the theme at once; tapping the preview applies it and closes (PWA CustomThemeCard).
+ */
+function CustomThemeCard({ onPicked }: { onPicked: () => void }) {
+  const { theme, themeName, customTheme, setCustomTheme } = useTheme();
+  const c = theme.colors;
+  const active = themeName === "custom";
+  const change = (patch: Partial<typeof customTheme>) => setCustomTheme({ ...customTheme, ...patch });
+  return (
+    <View
+      testID="custom-theme"
+      style={[styles.customCard, { backgroundColor: c.surface2, borderColor: active ? c.a1 : c.borderMed, borderWidth: active ? 2 : 1 }]}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: active }}
+        accessibilityLabel="Własny, Twoje kolory"
+        testID="custom-theme-pick"
+        onPress={() => {
+          setCustomTheme(customTheme);
+          onPicked();
+        }}
+        style={({ pressed }) => pressed && styles.pressed}
+      >
+        <ThemePreview t={customThemeFrom(customTheme)} />
+      </Pressable>
+      <View accessibilityLabel="Własny: wariant" style={[styles.switch, { backgroundColor: c.surface3 }]}>
+        {VARIANTS.map((v) => (
+          <Pressable
+            hitSlop={HIT_SLOP_Y}
+            key={v.mode}
+            accessibilityRole="button"
+            accessibilityState={{ selected: customTheme.mode === v.mode }}
+            testID={`custom-theme-${v.mode}`}
+            onPress={() => change({ mode: v.mode })}
+            style={[styles.switchBtn, customTheme.mode === v.mode && { backgroundColor: c.btnBg }]}
+          >
+            <Text style={[styles.switchText, { color: customTheme.mode === v.mode ? c.onAccent : c.textSub }]}>{v.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={styles.swatches}>
+        {CUSTOM_ACCENTS.map((a) => {
+          const selected = customTheme.accent === a.hex;
+          return (
+            <Pressable
+              key={a.hex}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              accessibilityLabel={a.label}
+              testID={`custom-accent-${a.hex}`}
+              onPress={() => change({ accent: a.hex })}
+              style={[styles.swatchHit, selected && { borderColor: c.text }]}
+            >
+              <View style={[styles.swatch, { backgroundColor: a.hex }]} />
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={styles.customSwitch}>
+        <Switch
+          testID="custom-theme-tinted"
+          label="Tło w kolorze akcentu"
+          checked={customTheme.tinted}
+          onChange={(tinted) => change({ tinted })}
+        />
       </View>
       {active ? <View testID="theme-active" /> : null}
     </View>
@@ -178,6 +263,10 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
               </View>
             ))}
             <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: c.textSub }]}>Własny</Text>
+              <CustomThemeCard onPicked={onClose} />
+            </View>
+            <View style={styles.section}>
               <Text style={[styles.sectionTitle, { color: c.textSub }]}>Crazy themes</Text>
               <View style={styles.grid}>
                 {CRAZY_THEMES.map((o) => (
@@ -209,6 +298,11 @@ const styles = StyleSheet.create({
   sectionTitle: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 10 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   card: { width: "47%", flexGrow: 1, borderRadius: 16, overflow: "hidden" },
+  customCard: { borderRadius: 16, overflow: "hidden" },
+  swatches: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 4, paddingHorizontal: 8 },
+  swatchHit: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: "transparent", alignItems: "center", justifyContent: "center" },
+  swatch: { width: 30, height: 30, borderRadius: 15 },
+  customSwitch: { paddingHorizontal: 12, paddingBottom: 12, paddingTop: 4 },
   pressed: { transform: [{ scale: 0.98 }] },
   preview: { gap: 6, padding: 10 },
   half: { width: "50%" },

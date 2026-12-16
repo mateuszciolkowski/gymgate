@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { CUSTOM_ACCENTS, CUSTOM_THEME_STORAGE_KEY } from "@/utils/customTheme";
 import { ThemePicker } from "./ThemePicker";
+import { themeLabel } from "./themeOptions";
 
 afterEach(cleanup);
 
@@ -48,5 +50,52 @@ describe("ThemePicker crazy themes (ADR 032)", () => {
     expect(card.style.outline).toContain("var(--gg-a1)");
     expect(within(card).getByRole("button", { name: "Jasny" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByTestId("crazy-theme-granat").style.outline).toBe("none");
+  });
+});
+
+describe("ThemePicker custom theme (ADR 033)", () => {
+  afterEach(() => localStorage.clear());
+  const stored = () => JSON.parse(localStorage.getItem(CUSTOM_THEME_STORAGE_KEY)!);
+
+  it("sits between the light themes and the crazy themes, with the editor shown", () => {
+    open();
+    const headings = screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent);
+    expect(headings).toEqual(["Ciemne", "Jasne", "Własny", "Crazy themes"]);
+    const card = screen.getByTestId("custom-theme");
+    for (const a of CUSTOM_ACCENTS) expect(within(card).getByRole("button", { name: a.label })).toBeTruthy();
+    expect(within(card).getByRole("switch", { name: "Tło w kolorze akcentu" })).toBeTruthy();
+  });
+
+  it("a swatch stores the accent and selects the custom theme without closing", () => {
+    const { setTheme, onClose } = open();
+    const swatch = within(screen.getByTestId("custom-theme")).getByRole("button", { name: "Fiolet" });
+    fireEvent.click(swatch);
+    expect(stored()).toMatchObject({ accent: "#8B5CF6" });
+    expect(setTheme).toHaveBeenLastCalledWith("custom");
+    expect(onClose).not.toHaveBeenCalled();
+    expect(swatch.getAttribute("aria-pressed")).toBe("true");
+    expect(document.documentElement.style.getPropertyValue("--gg-a1")).not.toBe("");
+  });
+
+  it("the mode switch and the tinted toggle store their settings", () => {
+    const { setTheme } = open();
+    const card = screen.getByTestId("custom-theme");
+    fireEvent.click(within(card).getByRole("button", { name: "Jasny" }));
+    expect(stored()).toMatchObject({ mode: "light" });
+    const tinted = within(card).getByRole("switch", { name: "Tło w kolorze akcentu" });
+    expect(tinted.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(tinted);
+    expect(stored()).toMatchObject({ mode: "light", tinted: false });
+    expect(tinted.getAttribute("aria-checked")).toBe("false");
+    expect(setTheme).toHaveBeenCalledTimes(2);
+    expect(setTheme).toHaveBeenLastCalledWith("custom");
+  });
+
+  it("the preview picks the custom theme and closes; the menu calls it 'Własny'", () => {
+    const { setTheme, onClose } = open();
+    fireEvent.click(within(screen.getByTestId("custom-theme")).getByText("Twój kolor akcentu"));
+    expect(setTheme).toHaveBeenLastCalledWith("custom");
+    expect(onClose).toHaveBeenCalled();
+    expect(themeLabel("custom")).toBe("Własny");
   });
 });

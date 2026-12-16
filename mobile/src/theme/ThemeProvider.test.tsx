@@ -1,6 +1,8 @@
 import { Text, Pressable } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { CUSTOM_THEME_STORAGE_KEY, customThemeColors, type CustomThemeSettings } from "@/domain/customTheme";
 import {
+  customThemeFrom,
   DEFAULT_THEME,
   resolveTheme,
   THEME_STORAGE_KEY,
@@ -70,6 +72,33 @@ describe("ThemeProvider", () => {
     expect(resolveTheme("granat-light")).toBe("granat-light");
     expect(resolveTheme("talerze-dark")).toBe("talerze-dark");
     expect(resolveTheme("granat")).toBe("dark");
+  });
+
+  it("accepts the custom theme id (ADR 033)", () => {
+    expect(resolveTheme("custom")).toBe("custom");
+  });
+
+  it("builds the custom theme from its settings on the classic base of the same mode", async () => {
+    const settings: CustomThemeSettings = { mode: "light", accent: "#8B5CF6", tinted: false };
+    const t = customThemeFrom(settings);
+    const derived = customThemeColors(settings);
+    expect(t.isDark).toBe(false);
+    expect(t.shadow).toEqual(themes.light.shadow);
+    expect(Object.keys(t.colors).sort()).toEqual(Object.keys(themes.light.colors).sort());
+    expect(t.colors.bg).toBe(derived.bg);
+    expect(t.colors.borderMed).toBe(derived["border-med"]);
+    expect(t.colors.onAccent).toBe(derived["on-accent"]);
+    expect(t.colors.activeBg).toBe(derived["active-bg"]);
+
+    await render(
+      <ThemeProvider
+        storage={fakeStorage({ [THEME_STORAGE_KEY]: "custom", [CUSTOM_THEME_STORAGE_KEY]: JSON.stringify(settings) })}
+      >
+        <Probe />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId("name").props.children).toBe("custom");
+    expect(screen.getByTestId("bg").props.children).toBe(derived.bg);
   });
 
   it("gives display text the theme's font and title transform", async () => {

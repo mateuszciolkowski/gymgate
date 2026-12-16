@@ -1,8 +1,8 @@
-import type { ThemeName } from "@/theme";
+import type { GeneratedThemeName, ThemeName } from "@/theme";
 
 /** Polish labels of the selectable themes, as in the PWA themeOptions; the colours come from the generated themes. */
 export interface ThemeOption {
-  id: ThemeName;
+  id: GeneratedThemeName;
   label: string;
   desc: string;
   isDark: boolean;
@@ -39,8 +39,9 @@ export const CRAZY_THEMES: readonly CrazyThemeOption[] = [
   { base: "talerze", label: "Talerze", desc: "Kolory talerzy olimpijskich", first: "dark" },
 ];
 
-/** The picker's name of a theme, classic or crazy. */
+/** The picker's name of a theme: classic, "Własny" (ADR 033) or crazy. */
 export const themeLabel = (id: ThemeName): string =>
+  (id === "custom" ? "Własny" : null) ??
   THEME_OPTIONS.find((t) => t.id === id)?.label ??
   CRAZY_THEMES.find((c) => id.startsWith(`${c.base}-`))?.label ??
   "Szmaragd";

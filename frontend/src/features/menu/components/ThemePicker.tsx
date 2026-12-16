@@ -1,17 +1,18 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { applyBand, isCrazyTheme, themeClasses, type Theme } from "@/hooks/useTheme";
+import { applyBand, customThemeVars, isCrazyTheme, loadCustomTheme, saveCustomTheme, themeClasses, type Theme } from "@/hooks/useTheme";
+import { CUSTOM_ACCENTS, type CustomThemeSettings } from "@/utils/customTheme";
 import { CRAZY_THEMES, THEMES, type CrazyThemeOption, type ThemeOption } from "./themeOptions";
 
 /** A tiny training screen. The theme class on the wrapper gives it that theme's own tokens. */
-function ThemePreview({ id }: { id: Theme }) {
+function ThemePreview({ id, style }: { id: Theme; style?: CSSProperties }) {
   // A crazy theme also shows its shape: display font, radii, card border, shadow, band and texture (ADR 032).
   const crazy = isCrazyTheme(id);
   return (
     <div
       ref={crazy ? (el) => { if (el) applyBand(el); } : undefined}
       className={`${themeClasses(id)}${crazy ? " gg-texture" : ""} flex flex-col gap-1.5 p-2.5`}
-      style={{ background: "var(--gg-bg)" }}
+      style={{ ...style, background: "var(--gg-bg)" }}
       aria-hidden="true"
     >
       {crazy ? (
@@ -120,6 +121,96 @@ function CrazyThemeCard({ option, theme, onPick }: { option: CrazyThemeOption; t
   );
 }
 
+/** "Własny" (ADR 033): a preview in the derived colours and the editor; any change applies and stores it at once. */
+function CustomThemeCard({ theme, onPick }: { theme: Theme; onPick: (close: boolean) => void }) {
+  const [settings, setSettings] = useState(loadCustomTheme);
+  const active = theme === "custom";
+  const change = (patch: Partial<CustomThemeSettings>) => {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    saveCustomTheme(next);
+    onPick(false);
+  };
+  return (
+    <div
+      data-testid="custom-theme"
+      className="rounded-2xl overflow-hidden"
+      style={{
+        background: "var(--gg-surface2)",
+        border: "1px solid var(--gg-border-med)",
+        outline: active ? "2px solid var(--gg-a1)" : "none",
+        outlineOffset: 2,
+      }}
+    >
+      <button
+        onClick={() => {
+          saveCustomTheme(settings);
+          onPick(true);
+        }}
+        aria-pressed={active}
+        className="w-full p-0 text-left border-none bg-transparent cursor-pointer block transition-transform active:scale-[0.98]"
+      >
+        <ThemePreview id="custom" style={customThemeVars(settings) as CSSProperties} />
+        <div className="px-3 pt-2.5">
+          <div className="text-[14px] font-bold" style={{ color: "var(--gg-text)" }}>Własny</div>
+          <div className="text-[12px]" style={{ color: "var(--gg-text-muted)" }}>Twój kolor akcentu</div>
+        </div>
+      </button>
+      <div role="group" aria-label="Własny: wariant" className="flex gap-1 m-3 mt-2 p-0.5 rounded-lg" style={{ background: "var(--gg-surface3)" }}>
+        {VARIANTS.map((v) => (
+          <button
+            key={v.mode}
+            aria-pressed={settings.mode === v.mode}
+            onClick={() => change({ mode: v.mode })}
+            className="flex-1 min-h-8 text-label font-bold border-none cursor-pointer rounded-md"
+            style={
+              settings.mode === v.mode
+                ? { background: "var(--gg-btn-bg)", color: "var(--gg-on-accent)" }
+                : { background: "transparent", color: "var(--gg-text-sub)" }
+            }
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
+      <div role="group" aria-label="Kolor akcentu" className="flex flex-wrap justify-center px-2">
+        {CUSTOM_ACCENTS.map((a) => (
+          <button
+            key={a.hex}
+            aria-label={a.label}
+            aria-pressed={settings.accent === a.hex}
+            onClick={() => change({ accent: a.hex })}
+            className="w-11 h-11 flex items-center justify-center border-none bg-transparent cursor-pointer p-0"
+          >
+            <span
+              className="w-7 h-7 rounded-full block"
+              style={{
+                background: a.hex,
+                outline: settings.accent === a.hex ? "2px solid var(--gg-text)" : "none",
+                outlineOffset: 2,
+              }}
+            />
+          </button>
+        ))}
+      </div>
+      <button
+        role="switch"
+        aria-checked={settings.tinted}
+        onClick={() => change({ tinted: !settings.tinted })}
+        className="w-full flex items-center justify-between gap-3 px-3 py-3 border-none bg-transparent cursor-pointer text-left"
+      >
+        <span className="text-[13px] font-bold" style={{ color: "var(--gg-text)" }}>Tło w kolorze akcentu</span>
+        <span
+          className="shrink-0 w-10 h-6 rounded-full p-0.5 flex transition-colors"
+          style={{ background: settings.tinted ? "var(--gg-btn-bg)" : "var(--gg-surface3)", justifyContent: settings.tinted ? "flex-end" : "flex-start" }}
+        >
+          <span className="w-5 h-5 rounded-full block" style={{ background: settings.tinted ? "var(--gg-on-accent)" : "var(--gg-text-muted)" }} />
+        </span>
+      </button>
+    </div>
+  );
+}
+
 export function ThemePicker({ theme, setTheme, onClose }: { theme: Theme; setTheme: (t: Theme) => void; onClose: () => void }) {
   // In a portal above the bottom bar, so the last themes are not hidden under it.
   return createPortal(
@@ -164,6 +255,18 @@ export function ThemePicker({ theme, setTheme, onClose }: { theme: Theme; setThe
             </div>
           </section>
         ))}
+        <section className="mb-5">
+          <h4 className="text-[12px] font-bold mb-2.5" style={{ color: "var(--gg-text-sub)" }}>Własny</h4>
+          <div className="grid grid-cols-1 gap-3">
+            <CustomThemeCard
+              theme={theme}
+              onPick={(close) => {
+                setTheme("custom");
+                if (close) onClose();
+              }}
+            />
+          </div>
+        </section>
         <section>
           <h4 className="text-[12px] font-bold mb-2.5" style={{ color: "var(--gg-text-sub)" }}>Crazy themes</h4>
           <div className="grid grid-cols-2 gap-3">

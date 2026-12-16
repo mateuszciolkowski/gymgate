@@ -41,4 +41,5 @@ export const CRAZY_THEMES: CrazyThemeOption[] = [
 
 /** The picker's name of a theme, classic or crazy. */
 export const themeLabel = (id: Theme) =>
+  (id === "custom" ? "Własny" : undefined) ??
   THEMES.find((t) => t.id === id)?.label ?? CRAZY_THEMES.find((c) => id.startsWith(`${c.base}-`))?.label ?? "Szmaragd";

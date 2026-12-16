@@ -33,6 +33,7 @@ import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
 import { resolveTheme } from "@/hooks/useTheme";
+import { customThemeColors, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
 // Vite bundles the JSON at test time (the app tsconfig has no Node types).
@@ -322,5 +323,15 @@ describe("shared parity fixtures", () => {
     const f = fixture("startPlans");
     const { favorites, others } = startPlans(f.plans as { id: string; creatorUserId: string | null; isFavorite: boolean }[], f.userId);
     expect({ favorites: favorites.map((p) => p.id), others: others.map((p) => p.id) }).toEqual(f.expected);
+  });
+});
+
+describe("customTheme (ADR 033)", () => {
+  const f = fixture("customTheme");
+  it("parses the stored settings", () => {
+    for (const c of f.parse) expect(parseCustomTheme(c.raw)).toEqual(c.expected);
+  });
+  it("derives every colour token", () => {
+    for (const c of f.colors) expect([c.settings, customThemeColors(c.settings)]).toEqual([c.settings, c.expected]);
   });
 });

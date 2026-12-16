@@ -1,6 +1,9 @@
 import type { THEME_NAMES } from "./themes.generated";
 
-export type ThemeName = (typeof THEME_NAMES)[number];
+/** A theme from the generated set (frontend/src/index.css). */
+export type GeneratedThemeName = (typeof THEME_NAMES)[number];
+/** `custom` is the "Własny" theme (ADR 033), built at run time from the user's palette. */
+export type ThemeName = GeneratedThemeName | "custom";
 
 export interface BoxShadow {
   offsetX: number;
