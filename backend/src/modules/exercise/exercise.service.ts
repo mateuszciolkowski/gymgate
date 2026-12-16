@@ -1,6 +1,8 @@
 import { NotFoundError, ForbiddenError, ConflictError } from "../../common/errors.js";
 import { isGlobalCreatorId } from "../../config/constants.js";
 import { ExerciseRepository } from "./exercise.repository.js";
+import { exerciseMuscles, exercisePrimaryMuscles, fromLegacy, toLegacy } from "./muscles.js";
+import type { MuscleGroup } from "@prisma/client";
 import type {
   CreateExerciseDto,
   UpdateExerciseDto,
@@ -15,6 +17,44 @@ import type { WriteStamp } from "../workout/workout.repository.js";
 export function resolvePrimaryMuscleGroups<G extends string>(groups: G[], requested?: G[], current?: G[]): G[] {
   const kept = [...new Set(requested ?? current ?? [])].filter((g) => groups.includes(g));
   return kept.length > 0 ? kept : groups.slice(0, 1);
+}
+
+type MuscleFields = {
+  muscleGroups: MuscleGroup[];
+  primaryMuscleGroups: MuscleGroup[];
+  muscles: MuscleGroup[];
+  primaryMuscles: MuscleGroup[];
+};
+type MuscleInput = { [K in keyof MuscleFields]?: MuscleFields[K] | undefined };
+
+const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x)) && b.every((x) => a.includes(x));
+
+/**
+ * The four muscle fields of a write (ADR 029). Detailed fields sent: legacy ones derived from them. Legacy only (old
+ * build): detailed ones from fromLegacy, unless the legacy list is the one already stored (a form resending it).
+ * Undefined when the write touches no muscle field.
+ */
+export function resolveMuscleFields(input: MuscleInput, current?: MuscleFields): MuscleFields | undefined {
+  if (input.muscles !== undefined || input.primaryMuscles !== undefined) {
+    const muscles = input.muscles ?? current?.muscles ?? [];
+    const primaryMuscles = resolvePrimaryMuscleGroups(muscles, input.primaryMuscles, current?.primaryMuscles);
+    return {
+      muscles,
+      primaryMuscles,
+      muscleGroups: toLegacy(muscles) as MuscleGroup[],
+      primaryMuscleGroups: toLegacy(primaryMuscles) as MuscleGroup[],
+    };
+  }
+  if (input.muscleGroups === undefined && input.primaryMuscleGroups === undefined) return undefined;
+  const muscleGroups = input.muscleGroups ?? current?.muscleGroups ?? [];
+  const primaryMuscleGroups = resolvePrimaryMuscleGroups(muscleGroups, input.primaryMuscleGroups, current?.primaryMuscleGroups);
+  const keepMuscles = current !== undefined && sameSet(muscleGroups, current.muscleGroups);
+  const muscles = (keepMuscles ? exerciseMuscles(current) : fromLegacy(muscleGroups)) as MuscleGroup[];
+  const keepPrimary = keepMuscles && sameSet(primaryMuscleGroups, current.primaryMuscleGroups);
+  const primaryMuscles = (
+    keepPrimary ? exercisePrimaryMuscles(current) : resolvePrimaryMuscleGroups(muscles, fromLegacy(primaryMuscleGroups) as MuscleGroup[])
+  ) as MuscleGroup[];
+  return { muscleGroups, primaryMuscleGroups, muscles, primaryMuscles };
 }
 
 export class ExerciseService {
@@ -46,7 +86,7 @@ export class ExerciseService {
     data: CreateExerciseDto & { userId?: string; isGlobal?: boolean },
     stamp?: WriteStamp,
   ) {
-    const input = { ...data, primaryMuscleGroups: resolvePrimaryMuscleGroups(data.muscleGroups, data.primaryMuscleGroups) };
+    const input = { ...data, ...resolveMuscleFields(data) };
     return stamp ? this.repository.create(input, stamp) : this.repository.create(input);
   }
 
@@ -63,17 +103,7 @@ export class ExerciseService {
       throw new ForbiddenError("Możesz edytować tylko własne ćwiczenia");
     }
 
-    const input =
-      data.muscleGroups !== undefined || data.primaryMuscleGroups !== undefined
-        ? {
-            ...data,
-            primaryMuscleGroups: resolvePrimaryMuscleGroups(
-              data.muscleGroups ?? exercise.muscleGroups,
-              data.primaryMuscleGroups,
-              exercise.primaryMuscleGroups,
-            ),
-          }
-        : data;
+    const input = { ...data, ...resolveMuscleFields(data, exercise) };
     return stamp ? this.repository.update(id, input, stamp) : this.repository.update(id, input);
   }
 

@@ -231,6 +231,25 @@ describe("POST /api/sync/push", () => {
       expect((await find(b)).primaryMuscleGroups).toEqual(["GLUTES"]);
     });
 
+    it("exercise: szczegółowe mięśnie, sprzęt i stare pola wyliczone z nich (ADR 029)", async () => {
+      const a = uuid();
+      const b = uuid();
+      await pushOk(user, [
+        op("exercise.create", {
+          id: a, name: "Wznosy bokiem", muscleGroups: ["SHOULDERS"], muscles: ["SIDE_DELTS", "TRAPS"], primaryMuscles: ["SIDE_DELTS"], equipment: "CABLE",
+        }),
+        op("exercise.create", { id: b, name: "Stary klient barki", muscleGroups: ["SHOULDERS"] }),
+      ]);
+      const find = async (id: string) => (await get(user, "/api/exercises")).body.data.find((e: { id: string }) => e.id === id);
+      expect(await find(a)).toMatchObject({
+        muscles: ["SIDE_DELTS", "TRAPS"], primaryMuscles: ["SIDE_DELTS"], muscleGroups: ["SHOULDERS", "TRAPS"], primaryMuscleGroups: ["SHOULDERS"], equipment: "CABLE", familyId: null,
+      });
+      expect((await find(b)).muscles).toEqual(["FRONT_DELTS", "SIDE_DELTS", "REAR_DELTS"]);
+
+      await pushOk(user, [op("exercise.update", { id: a, name: "Wznosy bokiem linką", muscleGroups: ["SHOULDERS", "TRAPS"] }, iso(1000))]);
+      expect((await find(a)).muscles).toEqual(["SIDE_DELTS", "TRAPS"]);
+    });
+
     it("usunięcie ćwiczenia kasuje kaskadowo historię treningów (jak stary endpoint)", async () => {
       const exId = uuid();
       const { id: workoutId, create } = workoutOps();

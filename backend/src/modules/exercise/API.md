@@ -51,6 +51,9 @@
   name: string                    // min 1, max 200
   muscleGroups: MuscleGroup[]    // min 1 element
   primaryMuscleGroups?: MuscleGroup[]  // subset of muscleGroups; default: the first group (ADR 017)
+  muscles?: MuscleGroup[]        // detailed muscles (ADR 029); when sent, muscleGroups / primaryMuscleGroups are derived from them
+  primaryMuscles?: MuscleGroup[] // subset of muscles
+  equipment?: Equipment | null   // FREE_WEIGHT, MACHINE, PLATE_LOADED, CABLE, BODYWEIGHT
   description?: string
   photos?: Array<{
     photoStage: PhotoStage       // START, MIDDLE, END
@@ -90,6 +93,9 @@
   name?: string                   // min 1, max 200
   muscleGroups?: MuscleGroup[]   // min 1 element
   primaryMuscleGroups?: MuscleGroup[]  // subset; without it a new muscleGroups keeps the primary groups still listed, else the first
+  muscles?: MuscleGroup[]        // ADR 029; legacy-only writes set muscles = fromLegacy(muscleGroups) unless the stored groups are resent
+  primaryMuscles?: MuscleGroup[]
+  equipment?: Equipment | null
   description?: string
 }
 ```
@@ -141,6 +147,10 @@
   name: string
   muscleGroups: MuscleGroup[]
   primaryMuscleGroups: MuscleGroup[]   // primary groups; the rest of muscleGroups are secondary
+  muscles: MuscleGroup[]               // detailed muscles (ADR 029); the legacy fields above are derived from them
+  primaryMuscles: MuscleGroup[]
+  equipment: Equipment | null
+  familyId: string | null              // same value = versions of one movement
   description: string | null
   creatorUserId: string
   createdAt: string

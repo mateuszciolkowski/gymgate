@@ -38,8 +38,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 026 | [The Server Merges the Weekly Goal by Week and Keeps Later Weeks](026-weekly-goal-keeps-later-weeks.md) |
 | 027 | [No Progression After 10 Days Without Training; the Extra Set Can Be Switched Off](027-progression-rest-days-and-extra-set-switch.md) |
 | 028 | [Each Exercise Has Its Own Rep Range, by Default from Its Kind](028-rep-range-per-exercise.md) |
+| 029 | [Exercises Carry Equipment, a Family and Detailed Muscles; the Body Part Is Derived](029-exercise-equipment-families-detailed-muscles.md) |
 
-Next free number: 029
+Next free number: 030
 
 ---
 
@@ -85,5 +86,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 026 | [Serwer scala cel tygodniowy po tygodniach i zachowuje późniejsze tygodnie](026-weekly-goal-keeps-later-weeks.md) |
 | 027 | [Bez progresji po 10 dniach bez treningu; dodatkową serię można wyłączyć](027-progression-rest-days-and-extra-set-switch.md) |
 | 028 | [Każde ćwiczenie ma własny zakres powtórzeń, domyślnie według rodzaju](028-rep-range-per-exercise.md) |
+| 029 | [Ćwiczenie ma sprzęt, rodzinę i szczegółowe mięśnie; partia jest wyliczana](029-exercise-equipment-families-detailed-muscles.md) |
 
-Następny wolny numer: 029
+Następny wolny numer: 030

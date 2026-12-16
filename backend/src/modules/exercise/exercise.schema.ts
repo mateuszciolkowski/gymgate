@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { MuscleGroup, PhotoStage } from '@prisma/client';
+import { Equipment, MuscleGroup, PhotoStage } from '@prisma/client';
 
 export const muscleGroupSchema = z.nativeEnum(MuscleGroup);
+export const equipmentSchema = z.nativeEnum(Equipment);
 export const photoStageSchema = z.nativeEnum(PhotoStage);
 
 export const exercisePhotoSchema = z.object({
@@ -15,6 +16,10 @@ export const createExerciseSchema = z.object({
     muscleGroups: z.array(muscleGroupSchema).min(1, 'Wybierz co najmniej jedną partię mięśni'),
     // Subset of muscleGroups (ADR 017); missing = the first group.
     primaryMuscleGroups: z.array(muscleGroupSchema).optional(),
+    // Detailed muscles (ADR 029); when sent, the server derives muscleGroups / primaryMuscleGroups from them.
+    muscles: z.array(muscleGroupSchema).min(1).optional(),
+    primaryMuscles: z.array(muscleGroupSchema).optional(),
+    equipment: equipmentSchema.nullable().optional(),
     description: z.string().optional(),
     photos: z.array(exercisePhotoSchema).optional(),
     isGlobal: z.boolean().optional(),
@@ -29,6 +34,9 @@ export const updateExerciseSchema = z.object({
     name: z.string().min(1).max(200).optional(),
     muscleGroups: z.array(muscleGroupSchema).min(1).optional(),
     primaryMuscleGroups: z.array(muscleGroupSchema).optional(),
+    muscles: z.array(muscleGroupSchema).min(1).optional(),
+    primaryMuscles: z.array(muscleGroupSchema).optional(),
+    equipment: equipmentSchema.nullable().optional(),
     description: z.string().optional(),
   }),
 });

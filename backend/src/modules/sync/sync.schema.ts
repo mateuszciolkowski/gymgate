@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MuscleGroup } from "@prisma/client";
+import { Equipment, MuscleGroup } from "@prisma/client";
 import { weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
 import { alternativesSchema } from "../plan/plan.schema.js";
@@ -90,6 +90,10 @@ export const operationSchema = z.discriminatedUnion("type", [
     name: z.string().min(1, "Nazwa jest wymagana").max(200),
     muscleGroups: z.array(z.nativeEnum(MuscleGroup)).min(1, "Wybierz co najmniej jedną partię mięśni"),
     primaryMuscleGroups: z.array(z.nativeEnum(MuscleGroup)).optional(),
+    // ADR 029: detailed muscles win over the legacy groups when sent.
+    muscles: z.array(z.nativeEnum(MuscleGroup)).min(1).optional(),
+    primaryMuscles: z.array(z.nativeEnum(MuscleGroup)).optional(),
+    equipment: z.nativeEnum(Equipment).nullable().optional(),
     description: z.string().nullish(),
     isGlobal: z.boolean().optional(),
   }),
@@ -98,6 +102,9 @@ export const operationSchema = z.discriminatedUnion("type", [
     name: z.string().min(1).max(200).optional(),
     muscleGroups: z.array(z.nativeEnum(MuscleGroup)).min(1).optional(),
     primaryMuscleGroups: z.array(z.nativeEnum(MuscleGroup)).optional(),
+    muscles: z.array(z.nativeEnum(MuscleGroup)).min(1).optional(),
+    primaryMuscles: z.array(z.nativeEnum(MuscleGroup)).optional(),
+    equipment: z.nativeEnum(Equipment).nullable().optional(),
     description: z.string().nullable().optional(),
   }),
   op("exercise.delete", { id }),

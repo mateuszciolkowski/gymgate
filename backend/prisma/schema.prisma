@@ -35,6 +35,22 @@ enum MuscleGroup {
   MIDDLE_BACK    // Środkowa część pleców
   NECK           // Kark
   FULL_BODY      // Całe ciało
+  // Detailed muscles (ADR 029); BACK and SHOULDERS above are legacy only.
+  UPPER_CHEST    // Górna klatka
+  LOWER_CHEST    // Dolna klatka
+  FRONT_DELTS    // Przód barków
+  SIDE_DELTS     // Bok barków
+  REAR_DELTS     // Tył barków
+  GLUTE_MEDIUS   // Pośladek średni
+}
+
+/// Equipment an exercise is done on (ADR 029).
+enum Equipment {
+  FREE_WEIGHT   // Wolny ciężar
+  MACHINE       // Maszyna na stos
+  PLATE_LOADED  // Maszyna na talerze, Smith, suwnica
+  CABLE         // Wyciąg
+  BODYWEIGHT    // Masa ciała
 }
 
 enum PhotoStage {
@@ -54,6 +70,12 @@ model Exercise {
   muscleGroups    MuscleGroup[]
   /// Subset of muscleGroups the exercise mainly trains; the rest are secondary (ADR 017).
   primaryMuscleGroups MuscleGroup[] @default([])
+  /// Detailed muscles (ADR 029); muscleGroups / primaryMuscleGroups are derived from these for old builds.
+  muscles         MuscleGroup[] @default([])
+  primaryMuscles  MuscleGroup[] @default([])
+  equipment       Equipment?
+  /// Exercises sharing this value are versions of one movement on other equipment (ADR 029).
+  familyId        String?
   description     String?
   creatorUserId   String?
   createdAt       DateTime      @default(now())
@@ -67,6 +89,7 @@ model Exercise {
   planItems    WorkoutPlanItem[]
 
   @@index([creatorUserId])
+  @@index([familyId])
   @@map("exercises")
 }
 

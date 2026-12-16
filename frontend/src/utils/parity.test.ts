@@ -24,6 +24,7 @@ import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleL
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
+import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
 import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
@@ -157,6 +158,15 @@ describe("shared parity fixtures", () => {
     const f = fixture("primaryMuscles");
     for (const c of f.primaryMuscles) expect([c.name, primaryMuscles(c.exercise)]).toEqual([c.name, c.expected]);
     for (const c of f.resolvePrimary) expect([c.name, resolvePrimary(c.groups, c.requested, c.current)]).toEqual([c.name, c.expected]);
+  });
+
+  it("muscles", () => {
+    const f = fixture("muscles");
+    for (const c of f.toLegacy) expect([c.name, toLegacy(c.muscles)]).toEqual([c.name, c.expected]);
+    for (const c of f.fromLegacy) expect([c.name, fromLegacy(c.groups)]).toEqual([c.name, c.expected]);
+    for (const c of f.bodyParts) expect([c.name, bodyParts(c.muscles)]).toEqual([c.name, c.expected]);
+    for (const c of f.exerciseMuscles)
+      expect([c.name, exerciseMuscles(c.exercise), exercisePrimaryMuscles(c.exercise)]).toEqual([c.name, c.muscles, c.primary]);
   });
 
   it("starterPlans", () => {
