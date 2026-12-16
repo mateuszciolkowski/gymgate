@@ -52,8 +52,17 @@
   --gg-nav-style: float;
   --gg-nav-indicator: color;
   --gg-tabs-style: pill;
+  --gg-icon-set: default;
+  --gg-tile-aspect: auto;
+  --gg-tile-ring: none;
 
 }
+
+/* "Twoje ustawienia treningowe" tiles: the word tile is wider, except when the theme makes them round plates. */
+.gg-hero-tile { flex: 1 1 0; }
+.gg-hero-tile-word { flex: 1.4 1 0; }
+.talerze-dark .gg-hero-tile, .talerze-light .gg-hero-tile { flex: 1 1 0; border: 0 !important; }
+.talerze-dark .gg-hero-tile-word .text-value, .talerze-light .gg-hero-tile-word .text-value { font-size: 13px; }
 
 /* ─── SZMARAGD (default, dark emerald) ─── */
 :root, .dark {
@@ -328,6 +337,7 @@
   --gg-nav-style: float;
   --gg-nav-indicator: fill;
   --gg-tabs-style: underline;
+  --gg-icon-set: default;
 }
 
 /* Grafit (jasny) */
@@ -390,6 +400,7 @@
   --gg-nav-style: float;
   --gg-nav-indicator: fill;
   --gg-tabs-style: underline;
+  --gg-icon-set: default;
 }
 
 /* Bursztyn (ciemny) */
@@ -452,6 +463,7 @@
   --gg-nav-style: bar;
   --gg-nav-indicator: underline;
   --gg-tabs-style: boxed;
+  --gg-icon-set: pixel;
 }
 
 /* Bursztyn (jasny) */
@@ -514,6 +526,7 @@
   --gg-nav-style: bar;
   --gg-nav-indicator: underline;
   --gg-tabs-style: boxed;
+  --gg-icon-set: pixel;
 }
 
 /* Łupek (ciemny) */
@@ -576,6 +589,7 @@
   --gg-nav-style: float;
   --gg-nav-indicator: dot;
   --gg-tabs-style: underline;
+  --gg-icon-set: duotone;
 }
 
 /* Łupek (jasny) */
@@ -638,6 +652,7 @@
   --gg-nav-style: float;
   --gg-nav-indicator: dot;
   --gg-tabs-style: underline;
+  --gg-icon-set: duotone;
 }
 
 /* Zeszyt (ciemny) */
@@ -700,6 +715,7 @@
   --gg-nav-style: bar;
   --gg-nav-indicator: underline;
   --gg-tabs-style: underline;
+  --gg-icon-set: sketch;
 }
 
 /* Zeszyt (jasny) */
@@ -762,6 +778,7 @@
   --gg-nav-style: bar;
   --gg-nav-indicator: underline;
   --gg-tabs-style: underline;
+  --gg-icon-set: sketch;
 }
 
 /* Beton (ciemny) */
@@ -825,6 +842,7 @@
   --gg-nav-style: bar;
   --gg-nav-indicator: fill;
   --gg-tabs-style: boxed;
+  --gg-icon-set: solid;
 }
 
 /* Beton (jasny) */
@@ -888,6 +906,7 @@
   --gg-nav-style: bar;
   --gg-nav-indicator: fill;
   --gg-tabs-style: boxed;
+  --gg-icon-set: solid;
 }
 
 /* Kontrast (ciemny) */
@@ -951,6 +970,7 @@
   --gg-nav-style: float;
   --gg-nav-indicator: fill;
   --gg-tabs-style: boxed;
+  --gg-icon-set: solid;
 }
 
 /* Kontrast (jasny) */
@@ -1014,6 +1034,7 @@
   --gg-nav-style: float;
   --gg-nav-indicator: fill;
   --gg-tabs-style: boxed;
+  --gg-icon-set: solid;
 }
 
 /* Granat (ciemny) */
@@ -1076,6 +1097,7 @@
   --gg-nav-style: float;
   --gg-nav-indicator: dot;
   --gg-tabs-style: pill;
+  --gg-icon-set: duotone;
 }
 
 /* Granat (jasny) */
@@ -1138,6 +1160,7 @@
   --gg-nav-style: float;
   --gg-nav-indicator: dot;
   --gg-tabs-style: pill;
+  --gg-icon-set: duotone;
 }
 
 /* Szwajcar (ciemny) */
@@ -1200,6 +1223,7 @@
   --gg-nav-style: bar;
   --gg-nav-indicator: underline;
   --gg-tabs-style: underline;
+  --gg-icon-set: geometric;
 }
 
 /* Szwajcar (jasny) */
@@ -1262,6 +1286,7 @@
   --gg-nav-style: bar;
   --gg-nav-indicator: underline;
   --gg-tabs-style: underline;
+  --gg-icon-set: geometric;
 }
 
 /* Talerze (ciemny) */
@@ -1295,10 +1320,10 @@
   --gg-font-display: 'Barlow Condensed';
   --gg-font-display-weight: 800;
   --gg-display-transform: uppercase;
-  --gg-radius-sm: 6px;
+  --gg-radius-sm: 999px;
   --gg-radius-md: 999px;
-  --gg-radius-lg: 16px;
-  --gg-radius-tile: 18px;
+  --gg-radius-lg: 26px;
+  --gg-radius-tile: 999px;
   --gg-card-border-width: 1px;
   --gg-card-shadow: var(--gg-shadow);
   --gg-tile1-bg: #D7263D;
@@ -1327,6 +1352,9 @@
   --gg-nav-style: float;
   --gg-nav-indicator: plates;
   --gg-tabs-style: pill;
+  --gg-icon-set: solid;
+  --gg-tile-aspect: 1;
+  --gg-tile-ring: inset 0 0 0 5px rgba(0, 0, 0, 0.22);
 }
 
 /* Talerze (jasny) */
@@ -1360,10 +1388,10 @@
   --gg-font-display: 'Barlow Condensed';
   --gg-font-display-weight: 800;
   --gg-display-transform: uppercase;
-  --gg-radius-sm: 6px;
+  --gg-radius-sm: 999px;
   --gg-radius-md: 999px;
-  --gg-radius-lg: 16px;
-  --gg-radius-tile: 18px;
+  --gg-radius-lg: 26px;
+  --gg-radius-tile: 999px;
   --gg-card-border-width: 1px;
   --gg-card-shadow: var(--gg-shadow);
   --gg-tile1-bg: #D7263D;
@@ -1392,6 +1420,9 @@
   --gg-nav-style: float;
   --gg-nav-indicator: plates;
   --gg-tabs-style: pill;
+  --gg-icon-set: solid;
+  --gg-tile-aspect: 1;
+  --gg-tile-ring: inset 0 0 0 5px rgba(0, 0, 0, 0.22);
 }
 
 /* ─── SCROLLBAR HIDE ─────────────────────────────────────── */
@@ -1465,9 +1496,10 @@ body,
    CSS cannot branch on a custom property's value, so the keyword tokens are mirrored as data-* on <html>
    (applyKeywordAttrs in useTheme.ts). The defaults in :root keep the classic themes and "Własny" as they were. */
 
-/* App icons (.gg-icon; never charts, the body map or photos) take the theme's stroke; "auto" keeps each icon's own. */
-html[data-icon-stroke]:not([data-icon-stroke="auto"]) :is(svg.gg-icon, .gg-icon svg),
-html[data-icon-stroke]:not([data-icon-stroke="auto"]) :is(svg.gg-icon, .gg-icon svg) * {
+/* App icons (.gg-icon; never charts, the body map or photos) take the theme's stroke; "auto" keeps each icon's own.
+   An icon from the theme's icon set (.gg-iconset, ThemedIcon) carries its own stroke and is left alone. */
+html[data-icon-stroke]:not([data-icon-stroke="auto"]) :is(svg.gg-icon, .gg-icon svg:not(.gg-iconset)),
+html[data-icon-stroke]:not([data-icon-stroke="auto"]) :is(svg.gg-icon, .gg-icon svg:not(.gg-iconset)) * {
   stroke-width: var(--gg-icon-stroke);
   stroke-linecap: var(--gg-icon-cap);
   stroke-linejoin: var(--gg-icon-join);

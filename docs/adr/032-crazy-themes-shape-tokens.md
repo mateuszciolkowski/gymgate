@@ -33,6 +33,8 @@ The owner wanted themes with character, not only other colours (2026-12-16). Aft
 
 Each crazy theme also styles the controls with tokens: `--gg-icon-stroke/cap/join` (icon line, same shapes), `--gg-btn-radius/transform/tracking/font/shadow/border-width`, `--gg-nav-style` (float, bar) with `--gg-nav-indicator` (color, fill, dot, underline, plates) and `--gg-tabs-style` (pill, underline, boxed). The `:root` defaults keep the classic themes and "Własny" as they were. The PWA mirrors the keyword tokens as `data-*` attributes on `<html>`; the app reads them from the generated themes. Tests: `useTheme.controls.test.tsx` (PWA), `BottomBar.test.tsx`, `components.test.tsx`, `icons.test.tsx` (app).
 
+Icon sets: `--gg-icon-set` (default, pixel, sketch, solid, duotone, geometric) picks a drawing of the same ten icons (bottom bar, menu, plus, edit, back, forward, close) from one shared file, `shared/icons/iconSets.json`; the app copies it into `src/ui/iconSets.generated.ts` with `gen:themes`. The theme picker previews show each theme's four bottom-bar icons. Talerze draws its three tiles as round plates (`--gg-tile-aspect: 1`, `--gg-tile-ring`).
+
 <!-- PL -->
 
 # ADR-032 – „Crazy themes”: motywy, które ustawiają też krój, kształt i kafelki, każdy ciemny i jasny
@@ -62,3 +64,5 @@ Właściciel chciał motywów z charakterem, nie tylko innych kolorów (2026-12-
 ## Uzupełnienie 2026-12-16: kontrolki
 
 Każdy crazy motyw stylizuje też kontrolki tokenami: `--gg-icon-stroke/cap/join` (linia ikon, te same kształty), `--gg-btn-radius/transform/tracking/font/shadow/border-width`, `--gg-nav-style` (float, bar) z `--gg-nav-indicator` (color, fill, dot, underline, plates) i `--gg-tabs-style` (pill, underline, boxed). Wartości domyślne w `:root` zostawiają klasyczne motywy i „Własny” bez zmian. PWA odbija tokeny-słowa jako atrybuty `data-*` na `<html>`; aplikacja czyta je z wygenerowanych motywów. Testy: `useTheme.controls.test.tsx` (PWA), `BottomBar.test.tsx`, `components.test.tsx`, `icons.test.tsx` (aplikacja).
+
+Zestawy ikon: `--gg-icon-set` (default, pixel, sketch, solid, duotone, geometric) wybiera rysunek tych samych dziesięciu ikon (dolny pasek, menu, plus, edycja, wstecz, dalej, zamknij) z jednego wspólnego pliku, `shared/icons/iconSets.json`; aplikacja kopiuje go do `src/ui/iconSets.generated.ts` przez `gen:themes`. Podglądy w wyborze motywu pokazują cztery ikony dolnego paska każdego motywu. Talerze rysuje trzy kafelki jako okrągłe talerze (`--gg-tile-aspect: 1`, `--gg-tile-ring`).

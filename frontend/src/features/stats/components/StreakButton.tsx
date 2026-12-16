@@ -4,6 +4,7 @@ import { weeksWord } from "@/utils/plural";
 import { goalHistory } from "@/utils/progressionStore";
 import { streakHint, weeklyHistory, weeklyStreak, type StreakWorkout } from "@/utils/weeklyStreak";
 import { WeekSegments, WeeksTimelineModal } from "./WeeksTimelineModal";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 /** Wide streak button at the top of the statistics; opens the timeline of weeks. */
 export function StreakButton({ workouts }: { workouts: StreakWorkout[] }) {
@@ -39,9 +40,11 @@ export function StreakButton({ workouts }: { workouts: StreakWorkout[] }) {
               {streakHint(streak, weeks[0].goal)}
             </span>
           </span>
-          <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
+          <ThemedIcon id="chevronRight" size={16} style={{ color: "var(--gg-text-muted)" }}>
+            <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </ThemedIcon>
         </span>
         <WeekSegments week={weeks[0]} className="mt-3" />
       </button>

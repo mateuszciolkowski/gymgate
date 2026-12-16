@@ -6,6 +6,7 @@ import { WorkoutFormModal } from "./WorkoutFormModal";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { startWorkoutFromPlan } from "@/features/plans";
 import type { Workout, WorkoutPlan } from "@/types";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface TrainingsScreenProps {
   onSelectWorkout: (workoutId: string) => void;
@@ -94,9 +95,11 @@ const WorkoutCard = memo(function WorkoutCard({
           className="w-8 h-8 rounded-xl flex items-center justify-center transition-colors group-hover:bg-[var(--gg-surface3)]"
           style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
         >
-          <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
+          <ThemedIcon id="chevronRight" size={14}>
+            <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </ThemedIcon>
         </div>
       </div>
     </button>
@@ -256,9 +259,11 @@ export const TrainingsScreen = memo(function TrainingsScreen({
                   }}
                 >
                   <span>Wróć</span>
-                  <svg className="gg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="9 18 15 12 9 6"/>
-                  </svg>
+                  <ThemedIcon id="chevronRight" size={12}>
+                    <svg className="gg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                  </ThemedIcon>
                 </div>
               </button>
             ))}

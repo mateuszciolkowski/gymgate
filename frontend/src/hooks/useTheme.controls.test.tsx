@@ -60,14 +60,21 @@ describe("theme controls (ADR 032)", () => {
     expect(c.stroke).toBe("");
   });
 
-  it("a crazy theme mirrors its keywords and restyles the button and the icons", () => {
+  it("a crazy theme mirrors its keywords and restyles the button; its icon set keeps its own stroke", () => {
     withTheme("bursztyn-dark");
-    expect({ ...html.dataset }).toMatchObject({ iconStroke: "1.75", nav: "bar", navInd: "underline", tabs: "boxed", btnFont: "display" });
+    expect({ ...html.dataset }).toMatchObject({ iconStroke: "1.75", nav: "bar", navInd: "underline", tabs: "boxed", btnFont: "display", iconSet: "pixel" });
     const c = renderControls();
     expect(c.transform).toBe("uppercase");
     expect(c.radius).toBe("6px");
+    expect(c.stroke).toBe("");
+  });
+
+  it("a crazy theme on the default icon set restyles the icons' stroke", () => {
+    withTheme("grafit-dark");
+    expect(html.dataset.iconSet).toBe("default");
+    const c = renderControls();
     expect(c.cap).toBe("square");
-    expect(c.stroke).toBe("1.75");
+    expect(c.stroke).toBe("2.4");
   });
 
   it("switching back to a classic theme or to Własny clears the crazy keywords", () => {
@@ -77,7 +84,7 @@ describe("theme controls (ADR 032)", () => {
     expect(html.dataset.navInd).toBe("color");
     localStorage.setItem(CUSTOM_THEME_STORAGE_KEY, JSON.stringify({ mode: "light", accent: "#8B5CF6", tinted: false }));
     act(() => result.current.setTheme("custom"));
-    expect({ ...html.dataset }).toMatchObject({ iconStroke: "auto", nav: "float", tabs: "pill" });
+    expect({ ...html.dataset }).toMatchObject({ iconStroke: "auto", nav: "float", tabs: "pill", iconSet: "default" });
   });
 
   it("every nav tab carries its slot for the Talerze plates, the centre action being 3", () => {

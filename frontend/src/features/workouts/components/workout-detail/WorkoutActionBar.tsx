@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { buttonVariantStyle } from "@/components/ui/buttonStyles";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface WorkoutActionBarProps {
   isCompleted: boolean;
@@ -27,10 +28,12 @@ function useFieldFocused() {
 }
 
 const plusIcon = (
-  <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <line x1="12" y1="5" x2="12" y2="20" />
-    <line x1="4" y1="12" x2="20" y2="12" />
-  </svg>
+  <ThemedIcon id="plus" size={15}>
+    <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <line x1="12" y1="5" x2="12" y2="20" />
+      <line x1="4" y1="12" x2="20" y2="12" />
+    </svg>
+  </ThemedIcon>
 );
 
 /** The buttons take the theme's button tokens through `.gg-btn` (ADR 032). */

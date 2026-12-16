@@ -291,6 +291,10 @@ describe("StatsExerciseScreen", () => {
       expect(screen.getByText(id === "sets" ? "Serie" : id === "reps" ? "Powtórzenia" : "Rodzaj")).toHaveStyle({ color: t.tiles[i].label });
     });
     expect(screen.getByText("3")).toHaveStyle({ color: t.tiles[0].fg });
+    // Talerze tiles are round plates with an inner rim.
+    expect(screen.getByTestId("exercise-tile-sets")).toHaveStyle({ aspectRatio: 1, borderWidth: 0 });
+    expect(t.tileShape.disc).toBe(true);
+    expect(themes.dark.tileShape).toEqual({ disc: false, ring: [] });
     expect(screen.queryByTestId("card-band")).toBeNull(); // Talerze has no band
   });
   it("draws the band over the hero card in a banded theme", async () => {

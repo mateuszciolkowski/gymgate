@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext"
 import { Switch, Button, FormField, IconButton, TextField } from "@/components/ui"
 import { musclePayload } from "../musclePick"
 import { ExerciseMuscleFields } from "./ExerciseMuscleFields"
+import { ThemedIcon } from "@/components/icons/ThemedIcon"
 
 interface AddExerciseScreenProps {
   isAdmin?: boolean;
@@ -76,9 +77,11 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <IconButton label="Wróć" size={38} onClick={onBack}>
-          <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 18l-6-6 6-6"/>
-          </svg>
+          <ThemedIcon id="chevronLeft" size={18} style={{ color: "var(--gg-text)" }}>
+            <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </ThemedIcon>
         </IconButton>
         <div>
           <h2

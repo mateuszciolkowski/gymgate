@@ -1,5 +1,7 @@
-import { memo, useCallback, useEffect, useState, type ReactElement } from "react";
+import { cloneElement, memo, useCallback, useEffect, useState, type ReactElement, type SVGProps } from "react";
 import type { TabType } from "@/types";
+import { ThemedIcon, type IconId } from "@/components/icons/ThemedIcon";
+import type { IconSet } from "@/hooks/useTheme";
 
 interface BottomNavigationProps {
   activeTab: TabType;
@@ -10,10 +12,14 @@ interface BottomNavigationProps {
   workoutStartedAt?: string | null;
 }
 
-/** Tab icons; the theme may restyle their stroke (.gg-icon) and the active marker (--gg-nav-indicator, index.css). */
-const navTabs: { id: TabType; label: string; icon: (active: boolean) => ReactElement }[] = [
+/**
+ * Tab icons; the theme may restyle their stroke (.gg-icon), swap them for its icon set (ThemedIcon) and restyle the
+ * active marker (--gg-nav-indicator, index.css).
+ */
+const navTabs: { id: TabType; iconId: IconId; label: string; icon: (active: boolean) => ReactElement }[] = [
   {
     id: "trainings",
+    iconId: "home",
     label: "Treningi",
     icon: (active) => (
       <svg className="gg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.3 : 1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -24,6 +30,7 @@ const navTabs: { id: TabType; label: string; icon: (active: boolean) => ReactEle
   },
   {
     id: "exercises",
+    iconId: "workouts",
     label: "Ćwiczenia",
     icon: (active) => (
       <svg className="gg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.3 : 1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -37,6 +44,7 @@ const navTabs: { id: TabType; label: string; icon: (active: boolean) => ReactEle
   },
   {
     id: "plans",
+    iconId: "plans",
     label: "Plany",
     icon: (active) => (
       <svg className="gg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.3 : 1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -49,6 +57,7 @@ const navTabs: { id: TabType; label: string; icon: (active: boolean) => ReactEle
   },
   {
     id: "stats",
+    iconId: "stats",
     label: "Statystyki",
     icon: (active) => (
       <svg className="gg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.3 : 1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -59,6 +68,16 @@ const navTabs: { id: TabType; label: string; icon: (active: boolean) => ReactEle
     ),
   },
 ];
+
+/** A tab's icon in the current theme's set, or in `set` (theme previews). */
+export function NavTabIcon({ index, active = false, size = 20, set }: { index: number; active?: boolean; size?: number; set?: IconSet }) {
+  const tab = navTabs[index];
+  return (
+    <ThemedIcon id={tab.iconId} size={size} set={set}>
+      {cloneElement(tab.icon(active) as ReactElement<SVGProps<SVGSVGElement>>, { width: size, height: size })}
+    </ThemedIcon>
+  );
+}
 
 const labelClass = "text-label leading-[14px] font-medium whitespace-nowrap";
 /** A quarter of the centre action sticks out above the bar (#265); its caption stays in line with the others. */
@@ -135,7 +154,7 @@ export const BottomNavigation = memo(function BottomNavigation({
         data-pos={i < 2 ? i + 1 : i + 2}
         aria-current={isActive ? "page" : undefined}
       >
-        <span className="gg-nav-icon relative flex">{tab.icon(isActive)}</span>
+        <span className="gg-nav-icon relative flex"><NavTabIcon index={i} active={isActive} /></span>
         <span className={labelClass}>{tab.label}</span>
       </button>
     );
@@ -161,10 +180,12 @@ export const BottomNavigation = memo(function BottomNavigation({
               className="flex items-center justify-center w-11 h-11 shrink-0 rounded-full text-[var(--gg-on-accent)]"
               style={{ background: "var(--gg-btn-bg)", boxShadow: "0 2px 10px rgba(0,0,0,0.3)" }}
             >
-              <svg className="gg-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
+              <ThemedIcon id="plus" size={24}>
+                <svg className="gg-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+              </ThemedIcon>
             </span>
             <span className={labelClass} style={{ color: "var(--gg-text)" }}>Trenuj</span>
           </button>

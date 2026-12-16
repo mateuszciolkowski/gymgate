@@ -17,6 +17,7 @@ import { formatNumber } from "@/utils/numberFormat";
 import { exerciseRepRange, exerciseTargetSets } from "@/utils/progression";
 import { loadProgressionSettings, saveExerciseRange, saveExerciseSets } from "@/utils/progressionStore";
 import { RepRangeModal } from "@/features/menu/components/RepRangeModal";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
@@ -34,8 +35,14 @@ function HeroTile({ tile, label, value, own, word }: { tile: 1 | 2 | 3; label: s
   return (
     <div
       data-testid={`hero-tile-${tile}`}
-      className={`${word ? "flex-[1.4]" : "flex-1"} min-w-0 px-2.5 py-2 text-center flex flex-col items-center justify-center`}
-      style={{ background: `var(--gg-tile${tile}-bg)`, border: "1px solid var(--gg-border)", borderRadius: "var(--gg-radius-tile)" }}
+      className={`gg-hero-tile ${word ? "gg-hero-tile-word" : ""} min-w-0 px-2.5 py-2 text-center flex flex-col items-center justify-center`}
+      style={{
+        background: `var(--gg-tile${tile}-bg)`,
+        border: "1px solid var(--gg-border)",
+        borderRadius: "var(--gg-radius-tile)",
+        aspectRatio: "var(--gg-tile-aspect)",
+        boxShadow: "var(--gg-tile-ring)",
+      }}
     >
       <p className="m-0 text-label font-bold" style={{ color: `var(--gg-tile${tile}-label)` }}>{label}</p>
       <p
@@ -179,9 +186,11 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
         <IconButton label="Wróć" onClick={onBack} title="Wróć">
-          <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 18l-6-6 6-6"/>
-          </svg>
+          <ThemedIcon id="chevronLeft" size={18}>
+            <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </ThemedIcon>
         </IconButton>
         <div className="flex-1 min-w-0">
           {!exercise && (
@@ -192,10 +201,12 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         </div>
         {canEdit && onEdit && (
           <IconButton label="Edytuj ćwiczenie" onClick={() => onEdit(exercise)} title="Edytuj">
-            <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4z"/>
-            </svg>
+            <ThemedIcon id="edit" size={15}>
+              <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4z"/>
+              </svg>
+            </ThemedIcon>
           </IconButton>
         )}
       </div>

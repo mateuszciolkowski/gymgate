@@ -37,6 +37,7 @@ import {
   type PlanExerciseItem,
 } from "../planDraft";
 import { PlanHistoryModal } from "./PlanHistoryModal";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface SortableExerciseRowProps {
   item: PlanExerciseItem;
@@ -273,9 +274,11 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <IconButton label="Wróć" size={38} onClick={onBack}>
-          <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 18l-6-6 6-6"/>
-          </svg>
+          <ThemedIcon id="chevronLeft" size={18} style={{ color: "var(--gg-text)" }}>
+            <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </ThemedIcon>
         </IconButton>
         <div>
           <p className="text-label font-bold m-0" style={{ color: "var(--gg-text-muted)" }}>

@@ -1,8 +1,10 @@
 import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { applyBand, customThemeVars, isCrazyTheme, loadCustomTheme, saveCustomTheme, themeClasses, type Theme } from "@/hooks/useTheme";
+import { applyBand, customThemeVars, iconSetFor, isCrazyTheme, loadCustomTheme, saveCustomTheme, themeClasses, type Theme } from "@/hooks/useTheme";
 import { CUSTOM_ACCENTS, hexToHsv, hsvToHex, type CustomThemeSettings } from "@/utils/customTheme";
 import { CRAZY_THEMES, THEMES, type CrazyThemeOption, type ThemeOption } from "./themeOptions";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
+import { NavTabIcon } from "@/components/navigation/BottomNavigation";
 
 /** A tiny training screen. The theme class on the wrapper gives it that theme's own tokens. */
 function ThemePreview({ id, style }: { id: Theme; style?: CSSProperties }) {
@@ -38,6 +40,14 @@ function ThemePreview({ id, style }: { id: Theme; style?: CSSProperties }) {
         style={{ background: "var(--gg-btn-bg)", ...(crazy && { borderRadius: "var(--gg-radius-md)" }) }}
       >
         <div className="h-1 w-1/3 rounded-full" style={{ background: "var(--gg-on-accent)" }} />
+      </div>
+      {/* The theme's tab bar icons, the first one active. */}
+      <div data-testid="theme-preview-icons" className="flex justify-around pt-0.5">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className="flex" style={{ color: i === 0 ? "var(--gg-a2)" : "var(--gg-text-muted)" }}>
+            <NavTabIcon index={i} active={i === 0} size={16} set={iconSetFor(id)} />
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -386,9 +396,11 @@ export function ThemePicker({ theme, setTheme, onClose }: { theme: Theme; setThe
               className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full border-none cursor-pointer"
               style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
+              <ThemedIcon id="close" size={18}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </ThemedIcon>
             </button>
           </div>
         </div>

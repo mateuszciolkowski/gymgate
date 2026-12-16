@@ -4,6 +4,7 @@ import type { Workout } from "@/types/workout";
 import { MusclesCard } from "./MusclesCard";
 import { StreakButton } from "./StreakButton";
 import { formatNumber } from "@/utils/numberFormat";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface StatsScreenProps {
   onOpenExerciseDetails: (exerciseId: string) => void;
@@ -217,9 +218,11 @@ export const StatsScreen = memo(function StatsScreen({
                     className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors group-hover:bg-[var(--gg-surface3)]"
                     style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
                   >
-                    <svg className="gg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
+                    <ThemedIcon id="chevronRight" size={12}>
+                      <svg className="gg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="9 18 15 12 9 6" />
+                      </svg>
+                    </ThemedIcon>
                   </div>
                 </div>
               </button>

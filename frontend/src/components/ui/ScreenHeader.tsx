@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface ScreenHeaderProps {
   title: string;
@@ -32,18 +33,20 @@ export const ScreenHeader = memo(function ScreenHeader({
             }}
             aria-label="Wróć"
           >
-            <svg className="gg-icon"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="var(--gg-text)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
+            <ThemedIcon id="chevronLeft" size={18} style={{ color: "var(--gg-text)" }}>
+              <svg className="gg-icon"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="var(--gg-text)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </ThemedIcon>
           </button>
         )}
         <div className="flex-1">

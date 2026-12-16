@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 export interface SettingsRowProps {
   icon: ReactNode;
@@ -34,9 +35,11 @@ export function SettingsRow({ icon, label, desc, onClick }: SettingsRowProps) {
           {desc}
         </div>
       </div>
-      <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 18l6-6-6-6"/>
-      </svg>
+      <ThemedIcon id="chevronRight" size={15} style={{ color: "var(--gg-text-muted)" }}>
+        <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </ThemedIcon>
     </button>
   );
 }

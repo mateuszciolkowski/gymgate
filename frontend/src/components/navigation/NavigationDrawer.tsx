@@ -5,6 +5,7 @@ import { useLogout } from "@/hooks/useLogout";
 import { FeedbackModal, useShake } from "@/features/feedback";
 import type { TabType } from "@/types";
 import type { Theme } from "@/hooks/useTheme";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 const DRAWER_WIDTH = 330;
 const OPEN_THRESHOLD = DRAWER_WIDTH * 0.35;
@@ -265,10 +266,12 @@ export const NavigationDrawer = memo(function NavigationDrawer({
           className="absolute top-4 right-4"
           style={{ borderRadius: "var(--gg-radius-full)", color: "var(--gg-text-muted)" }}
         >
-          <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
+          <ThemedIcon id="close" size={16}>
+            <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </ThemedIcon>
         </IconButton>
 
         {/* User profile */}

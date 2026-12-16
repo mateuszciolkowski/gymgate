@@ -3,6 +3,7 @@ import { formatNumber } from "@/utils/numberFormat";
 import { EquipmentBadge } from "./EquipmentBadge";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { PartTags } from "./ExerciseMusclesInfo";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface ExerciseItemProps {
   exercise: Exercise;
@@ -62,15 +63,19 @@ export function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemPr
               className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--gg-on-accent)]"
               style={{ background: "var(--gg-btn-bg)" }}
             >
-              <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
+              <ThemedIcon id="plus" size={14}>
+                <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+              </ThemedIcon>
             </div>
           ) : (
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="gg-icon self-center">
-              <polyline points="9 6 15 12 9 18"/>
-            </svg>
+            <ThemedIcon id="chevronRight" size={14} className="self-center" style={{ color: "var(--gg-text-muted)" }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="gg-icon self-center">
+                <polyline points="9 6 15 12 9 18"/>
+              </svg>
+            </ThemedIcon>
           )}
         </div>
       </div>

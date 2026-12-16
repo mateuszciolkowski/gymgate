@@ -410,6 +410,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                       style={[
                         styles.tile,
                         { backgroundColor: theme.tiles[i].bg, borderColor: c.border, borderRadius: theme.radii.tile },
+                        theme.tileShape.disc && { aspectRatio: 1, borderWidth: 0, boxShadow: toBoxShadow(theme.tileShape.ring) },
                       ]}
                     >
                       <Text numberOfLines={1} style={[styles.tileLabel, { color: theme.tiles[i].label }]}>
@@ -418,7 +419,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                       <Text
                         numberOfLines={1}
                         adjustsFontSizeToFit
-                        style={[styles.tileValue, display(700), t.id === "kind" && styles.tileValueText, { color: theme.tiles[i].fg }, tabularNums]}
+                        style={[styles.tileValue, display(700), t.id === "kind" && styles.tileValueText, t.id === "kind" && theme.tileShape.disc && styles.tileValueDisc, { color: theme.tiles[i].fg }, tabularNums]}
                       >
                         {t.value}
                       </Text>
@@ -528,6 +529,8 @@ const styles = StyleSheet.create({
   tileValue: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 25 },
   // Same line height as the numbers so the tiles stay level; smaller so "Wielostawowe" fits.
   tileValueText: { fontSize: typeScale.value },
+  // A word inside a round plate: smaller so it fits the circle.
+  tileValueDisc: { fontSize: 13, lineHeight: 25 },
   tileOwn: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 15 },
   hero: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   heroText: { flex: 1, minWidth: 0, gap: 4 },

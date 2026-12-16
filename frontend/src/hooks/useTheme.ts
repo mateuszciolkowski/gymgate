@@ -36,6 +36,23 @@ export function saveCustomTheme(s: CustomThemeSettings) {
   applyThemeClass("custom");
 }
 
+/** Icon sets of the crazy themes (`--gg-icon-set`; drawings in `shared/icons/iconSets.json`, ThemedIcon). */
+export type IconSet = "default" | "pixel" | "sketch" | "solid" | "duotone" | "geometric";
+
+/** `--gg-icon-set` per crazy theme base; index.css holds the same values (ThemedIcon.test keeps them in sync). */
+const SET_BY_BASE: Record<string, IconSet> = {
+  bursztyn: "pixel",
+  zeszyt: "sketch",
+  beton: "solid",
+  kontrast: "solid",
+  talerze: "solid",
+  lupek: "duotone",
+  granat: "duotone",
+  szwajcar: "geometric",
+};
+/** The icon set of a theme, for previews of a theme that is not the current one. */
+export const iconSetFor = (theme: Theme): IconSet => (theme.includes("-") ? SET_BY_BASE[theme.split("-")[0]] : undefined) ?? "default";
+
 /** Classes for an element that carries a theme: the theme itself, plus `gg-crazy` that turns on its display font. */
 export const themeClasses = (t: Theme) => (isCrazyTheme(t) ? `${t} gg-crazy` : t);
 
@@ -77,6 +94,7 @@ const KEYWORD_ATTRS = {
   "--gg-nav-indicator": "navInd",
   "--gg-tabs-style": "tabs",
   "--gg-btn-font": "btnFont",
+  "--gg-icon-set": "iconSet",
 } as const;
 
 export function applyKeywordAttrs(el: HTMLElement) {

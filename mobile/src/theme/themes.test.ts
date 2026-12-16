@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fontAssets } from "./fontAssets";
 import { THEME_NAMES, themes } from "./themes.generated";
 import { displayFontFamily, pwaBarlow } from "./typography";
+import type { GeneratedThemeName } from "./types";
 
 const root = join(__dirname, "../..");
 
@@ -52,6 +53,7 @@ describe("generated themes", () => {
       expect(t.button).toEqual({ radius: null, transform: "none", tracking: 0, font: "body", shadow: [], borderWidth: 0 });
       expect(t.nav).toEqual({ style: "float", indicator: "color" });
       expect(t.tabs).toBe("pill");
+      expect(t.iconSet).toBe("default");
       // Classic display text stays exactly what it was.
       expect(displayFontFamily(t.display, 800)).toBe(pwaBarlow[800]);
     }
@@ -68,6 +70,7 @@ describe("generated themes", () => {
     expect(themes["kontrast-light"].button).toMatchObject({ radius: 10, borderWidth: 1.5, font: "display" });
     expect(themes["lupek-dark"]).toMatchObject({ icon: { stroke: 2, cap: "round" }, nav: { style: "float", indicator: "dot" }, tabs: "underline" });
     expect(themes["talerze-light"].nav.indicator).toBe("plates");
+    expect(["grafit", "bursztyn", "zeszyt", "beton", "lupek", "szwajcar"].map((n) => themes[`${n}-dark` as GeneratedThemeName].iconSet)).toEqual(["default", "pixel", "sketch", "solid", "duotone", "geometric"]);
   });
 
   it("maps every display font to a loaded font asset", () => {

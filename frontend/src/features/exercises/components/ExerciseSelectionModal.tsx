@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { Button, IconButton } from "@/components/ui";
 import { ExerciseList } from "./ExerciseList";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface ExerciseSelectionModalProps {
   onClose: () => void;
@@ -89,9 +90,11 @@ export function ExerciseSelectionModal({
               {title}
             </h2>
             <IconButton label="Zamknij" size={32} onClick={handleClose}>
-              <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 6L6 18M6 6l12 12"/>
-              </svg>
+              <ThemedIcon id="close" size={15} style={{ color: "var(--gg-text)" }}>
+                <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+              </ThemedIcon>
             </IconButton>
           </div>
           {onCreateNewExercise && (

@@ -56,6 +56,10 @@ export const themes = {
       "tile": 12
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#1C2522",
@@ -95,7 +99,8 @@ export const themes = {
       "style": "float",
       "indicator": "color"
     },
-    "tabs": "pill"
+    "tabs": "pill",
+    "iconSet": "default"
   },
   "steel": {
     "name": "steel",
@@ -149,6 +154,10 @@ export const themes = {
       "tile": 12
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#1B2435",
@@ -188,7 +197,8 @@ export const themes = {
       "style": "float",
       "indicator": "color"
     },
-    "tabs": "pill"
+    "tabs": "pill",
+    "iconSet": "default"
   },
   "ember": {
     "name": "ember",
@@ -242,6 +252,10 @@ export const themes = {
       "tile": 12
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#23201E",
@@ -281,7 +295,8 @@ export const themes = {
       "style": "float",
       "indicator": "color"
     },
-    "tabs": "pill"
+    "tabs": "pill",
+    "iconSet": "default"
   },
   "violet": {
     "name": "violet",
@@ -335,6 +350,10 @@ export const themes = {
       "tile": 12
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#271D27",
@@ -374,7 +393,8 @@ export const themes = {
       "style": "float",
       "indicator": "color"
     },
-    "tabs": "pill"
+    "tabs": "pill",
+    "iconSet": "default"
   },
   "light": {
     "name": "light",
@@ -443,6 +463,10 @@ export const themes = {
       "tile": 12
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#EAEFEC",
@@ -482,7 +506,8 @@ export const themes = {
       "style": "float",
       "indicator": "color"
     },
-    "tabs": "pill"
+    "tabs": "pill",
+    "iconSet": "default"
   },
   "sky": {
     "name": "sky",
@@ -551,6 +576,10 @@ export const themes = {
       "tile": 12
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#E8EDF5",
@@ -590,7 +619,8 @@ export const themes = {
       "style": "float",
       "indicator": "color"
     },
-    "tabs": "pill"
+    "tabs": "pill",
+    "iconSet": "default"
   },
   "blossom": {
     "name": "blossom",
@@ -659,6 +689,10 @@ export const themes = {
       "tile": 12
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#F7E8ED",
@@ -698,7 +732,8 @@ export const themes = {
       "style": "float",
       "indicator": "color"
     },
-    "tabs": "pill"
+    "tabs": "pill",
+    "iconSet": "default"
   },
   "grafit-dark": {
     "name": "grafit-dark",
@@ -752,6 +787,10 @@ export const themes = {
       "tile": 10
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#202327",
@@ -791,7 +830,8 @@ export const themes = {
       "style": "float",
       "indicator": "fill"
     },
-    "tabs": "underline"
+    "tabs": "underline",
+    "iconSet": "default"
   },
   "grafit-light": {
     "name": "grafit-light",
@@ -845,6 +885,10 @@ export const themes = {
       "tile": 10
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#E3E6EA",
@@ -884,7 +928,8 @@ export const themes = {
       "style": "float",
       "indicator": "fill"
     },
-    "tabs": "underline"
+    "tabs": "underline",
+    "iconSet": "default"
   },
   "bursztyn-dark": {
     "name": "bursztyn-dark",
@@ -938,6 +983,10 @@ export const themes = {
       "tile": 8
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#1D1D1D",
@@ -977,7 +1026,8 @@ export const themes = {
       "style": "bar",
       "indicator": "underline"
     },
-    "tabs": "boxed"
+    "tabs": "boxed",
+    "iconSet": "pixel"
   },
   "bursztyn-light": {
     "name": "bursztyn-light",
@@ -1031,6 +1081,10 @@ export const themes = {
       "tile": 8
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#F2EADB",
@@ -1070,7 +1124,8 @@ export const themes = {
       "style": "bar",
       "indicator": "underline"
     },
-    "tabs": "boxed"
+    "tabs": "boxed",
+    "iconSet": "pixel"
   },
   "lupek-dark": {
     "name": "lupek-dark",
@@ -1124,6 +1179,10 @@ export const themes = {
       "tile": 12
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#2B3934",
@@ -1163,7 +1222,8 @@ export const themes = {
       "style": "float",
       "indicator": "dot"
     },
-    "tabs": "underline"
+    "tabs": "underline",
+    "iconSet": "duotone"
   },
   "lupek-light": {
     "name": "lupek-light",
@@ -1217,6 +1277,10 @@ export const themes = {
       "tile": 12
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#E2EAE5",
@@ -1256,7 +1320,8 @@ export const themes = {
       "style": "float",
       "indicator": "dot"
     },
-    "tabs": "underline"
+    "tabs": "underline",
+    "iconSet": "duotone"
   },
   "zeszyt-dark": {
     "name": "zeszyt-dark",
@@ -1310,6 +1375,10 @@ export const themes = {
       "tile": 8
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#232A3D",
@@ -1349,7 +1418,8 @@ export const themes = {
       "style": "bar",
       "indicator": "underline"
     },
-    "tabs": "underline"
+    "tabs": "underline",
+    "iconSet": "sketch"
   },
   "zeszyt-light": {
     "name": "zeszyt-light",
@@ -1403,6 +1473,10 @@ export const themes = {
       "tile": 8
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#EFE8DA",
@@ -1442,7 +1516,8 @@ export const themes = {
       "style": "bar",
       "indicator": "underline"
     },
-    "tabs": "underline"
+    "tabs": "underline",
+    "iconSet": "sketch"
   },
   "beton-dark": {
     "name": "beton-dark",
@@ -1496,6 +1571,10 @@ export const themes = {
       "tile": 4
     },
     "cardBorderWidth": 1.5,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#34363A",
@@ -1544,7 +1623,8 @@ export const themes = {
       "style": "bar",
       "indicator": "fill"
     },
-    "tabs": "boxed"
+    "tabs": "boxed",
+    "iconSet": "solid"
   },
   "beton-light": {
     "name": "beton-light",
@@ -1598,6 +1678,10 @@ export const themes = {
       "tile": 4
     },
     "cardBorderWidth": 1.5,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#E2E2DE",
@@ -1646,7 +1730,8 @@ export const themes = {
       "style": "bar",
       "indicator": "fill"
     },
-    "tabs": "boxed"
+    "tabs": "boxed",
+    "iconSet": "solid"
   },
   "kontrast-dark": {
     "name": "kontrast-dark",
@@ -1700,6 +1785,10 @@ export const themes = {
       "tile": 8
     },
     "cardBorderWidth": 1.5,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#1C1C1C",
@@ -1739,7 +1828,8 @@ export const themes = {
       "style": "float",
       "indicator": "fill"
     },
-    "tabs": "boxed"
+    "tabs": "boxed",
+    "iconSet": "solid"
   },
   "kontrast-light": {
     "name": "kontrast-light",
@@ -1809,6 +1899,10 @@ export const themes = {
       "tile": 8
     },
     "cardBorderWidth": 1.5,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#FFFFFF",
@@ -1856,7 +1950,8 @@ export const themes = {
       "style": "float",
       "indicator": "fill"
     },
-    "tabs": "boxed"
+    "tabs": "boxed",
+    "iconSet": "solid"
   },
   "granat-dark": {
     "name": "granat-dark",
@@ -1910,6 +2005,10 @@ export const themes = {
       "tile": 12
     },
     "cardBorderWidth": 0,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#262F72",
@@ -1953,7 +2052,8 @@ export const themes = {
       "style": "float",
       "indicator": "dot"
     },
-    "tabs": "pill"
+    "tabs": "pill",
+    "iconSet": "duotone"
   },
   "granat-light": {
     "name": "granat-light",
@@ -2007,6 +2107,10 @@ export const themes = {
       "tile": 12
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#E9E8F6",
@@ -2050,7 +2154,8 @@ export const themes = {
       "style": "float",
       "indicator": "dot"
     },
-    "tabs": "pill"
+    "tabs": "pill",
+    "iconSet": "duotone"
   },
   "szwajcar-dark": {
     "name": "szwajcar-dark",
@@ -2104,6 +2209,10 @@ export const themes = {
       "tile": 0
     },
     "cardBorderWidth": 0,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#000000",
@@ -2143,7 +2252,8 @@ export const themes = {
       "style": "bar",
       "indicator": "underline"
     },
-    "tabs": "underline"
+    "tabs": "underline",
+    "iconSet": "geometric"
   },
   "szwajcar-light": {
     "name": "szwajcar-light",
@@ -2197,6 +2307,10 @@ export const themes = {
       "tile": 0
     },
     "cardBorderWidth": 0,
+    "tileShape": {
+      "disc": false,
+      "ring": []
+    },
     "tiles": [
       {
         "bg": "#FFFFFF",
@@ -2236,7 +2350,8 @@ export const themes = {
       "style": "bar",
       "indicator": "underline"
     },
-    "tabs": "underline"
+    "tabs": "underline",
+    "iconSet": "geometric"
   },
   "talerze-dark": {
     "name": "talerze-dark",
@@ -2284,12 +2399,25 @@ export const themes = {
       "transform": "uppercase"
     },
     "radii": {
-      "sm": 6,
+      "sm": 999,
       "md": 999,
-      "lg": 16,
-      "tile": 18
+      "lg": 26,
+      "tile": 999
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": true,
+      "ring": [
+        {
+          "offsetX": 0,
+          "offsetY": 0,
+          "blurRadius": 0,
+          "spreadRadius": 5,
+          "color": "rgba(0, 0, 0, 0.22)",
+          "inset": true
+        }
+      ]
+    },
     "tiles": [
       {
         "bg": "#D7263D",
@@ -2329,7 +2457,8 @@ export const themes = {
       "style": "float",
       "indicator": "plates"
     },
-    "tabs": "pill"
+    "tabs": "pill",
+    "iconSet": "solid"
   },
   "talerze-light": {
     "name": "talerze-light",
@@ -2377,12 +2506,25 @@ export const themes = {
       "transform": "uppercase"
     },
     "radii": {
-      "sm": 6,
+      "sm": 999,
       "md": 999,
-      "lg": 16,
-      "tile": 18
+      "lg": 26,
+      "tile": 999
     },
     "cardBorderWidth": 1,
+    "tileShape": {
+      "disc": true,
+      "ring": [
+        {
+          "offsetX": 0,
+          "offsetY": 0,
+          "blurRadius": 0,
+          "spreadRadius": 5,
+          "color": "rgba(0, 0, 0, 0.22)",
+          "inset": true
+        }
+      ]
+    },
     "tiles": [
       {
         "bg": "#D7263D",
@@ -2422,6 +2564,7 @@ export const themes = {
       "style": "float",
       "indicator": "plates"
     },
-    "tabs": "pill"
+    "tabs": "pill",
+    "iconSet": "solid"
   }
 } as const satisfies Record<(typeof THEME_NAMES)[number], Theme>;

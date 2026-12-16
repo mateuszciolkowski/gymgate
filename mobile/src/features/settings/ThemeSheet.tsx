@@ -14,6 +14,8 @@ import {
   type Theme,
   type ThemeName,
 } from "@/theme";
+import { Icon } from "@/ui/icons";
+import { BAR_TABS } from "@/ui/navigation/tabs";
 import { Switch } from "@/ui/Switch";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { ColorPalette } from "./ColorPalette";
@@ -58,6 +60,12 @@ function ThemePreview({ t, crazy = false }: { t: Theme; crazy?: boolean }) {
       </View>
       <View style={[styles.previewButton, { backgroundColor: p.btnBg }, crazy && { borderRadius: t.radii.md }]}>
         <View style={[styles.line, { width: "33%", backgroundColor: p.onAccent }]} />
+      </View>
+      {/* The theme's bottom-bar icons, the first one active. */}
+      <View testID="theme-preview-icons" style={styles.previewIcons}>
+        {BAR_TABS.map((tab, i) => (
+          <Icon key={tab.id} name={tab.icon} size={16} color={i === 0 ? p.a1 : p.textSub} theme={t} />
+        ))}
       </View>
     </View>
   );
@@ -358,6 +366,7 @@ const styles = StyleSheet.create({
   bar: { height: 6, borderRadius: 999 },
   line: { height: 4, borderRadius: 999 },
   previewCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 8, borderWidth: 1, padding: 8 },
+  previewIcons: { flexDirection: "row", justifyContent: "space-around", paddingTop: 2 },
   previewButton: { height: 16, borderRadius: 6, alignItems: "center", justifyContent: "center" },
   cardText: { paddingHorizontal: 12, paddingVertical: 10 },
   crazyText: { paddingHorizontal: 12, paddingTop: 10 },

@@ -156,6 +156,10 @@ describe("SettingsScreen", () => {
     expect(screen.getByText("Crazy themes")).toBeOnTheScreen();
     expect(CRAZY_THEMES.map((o) => o.label)).toEqual(["Grafit", "Bursztyn", "Łupek", "Zeszyt", "Beton", "Kontrast", "Granat", "Szwajcar", "Talerze"]);
     for (const o of CRAZY_THEMES) expect(screen.getByTestId(`crazy-theme-${o.base}`)).toBeOnTheScreen();
+    // Every preview (Własny, 7 classic, 9 crazy) shows its theme's four nav icons.
+    const rows = screen.getAllByTestId("theme-preview-icons");
+    expect(rows).toHaveLength(1 + THEME_OPTIONS.length + CRAZY_THEMES.length);
+    for (const row of rows) expect(row.children).toHaveLength(4);
     // The switch applies its variant at once and keeps the sheet open.
     await fireEvent.press(screen.getByTestId("crazy-theme-granat-light"));
     expect(screen.getByText("granat-light")).toBeOnTheScreen();

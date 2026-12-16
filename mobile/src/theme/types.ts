@@ -64,6 +64,8 @@ export interface Theme {
   display: { family: string; weight: number; transform: "none" | "uppercase" };
   radii: { sm: number; md: number; lg: number; tile: number };
   cardBorderWidth: number;
+  /** Talerze: the three tiles are round plates (--gg-tile-aspect: 1) with an inner rim (--gg-tile-ring). */
+  tileShape: { disc: boolean; ring: readonly BoxShadow[] };
   tiles: readonly [ThemeTile, ThemeTile, ThemeTile];
   /** Three stripe colours drawn along the top of the main cards, or null. */
   band: readonly [string, string, string] | null;
@@ -87,4 +89,6 @@ export interface Theme {
   nav: { style: "float" | "bar"; indicator: "color" | "fill" | "dot" | "underline" | "plates" };
   /** Segmented tabs: today's pill control, an accent underline, or outlined boxes. */
   tabs: "pill" | "underline" | "boxed";
+  /** Drawing style of the nav and UI icons (shared/icons/iconSets.json); `default` keeps the app's own icons. */
+  iconSet: "default" | "pixel" | "sketch" | "solid" | "duotone" | "geometric";
 }
