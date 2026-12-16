@@ -8,8 +8,8 @@ import type { Workout } from "@/domain/types";
 import { useDb, useDbQuery } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { initialPullDone } from "@/sync";
-import { deviceGoals, loadWeightStep } from "@/features/settings/progressionStore";
-import { machineContext, type ItemMachineView } from "./machineContext";
+import { deviceGoals } from "@/features/settings/progressionStore";
+import { readMachineContext, type ItemMachineView } from "./machineContext";
 
 /** Trainings tab: every workout (newest first), the weekly goals for the summary card and the built-in plans for the empty list (#209). */
 export function useTrainings(active = true) {
@@ -66,9 +66,7 @@ export function useWorkoutScreen(id: string) {
   const workoutDate = w?.status === "DRAFT" ? w.workoutDate : null;
   const { previous, history, machineViews } = useMemo(() => {
     const all = listWorkouts(db);
-    const gymNames = Object.fromEntries(gyms.map((g) => [g.id, g.name]));
-    if (w?.gymId && w.gymName && !gymNames[w.gymId]) gymNames[w.gymId] = w.gymName;
-    const m = w ? machineContext({ workout: w, workouts: all, machines, gymNames, defaultGymId, step: loadWeightStep(), now: new Date().toISOString() }) : null;
+    const m = w ? readMachineContext(db, w, all) : null;
     return {
       previous: computePreviousSets(all, id, m?.setupOf, m?.currentSetupOf),
       history: workoutDate ? exerciseHistory(all, { id, workoutDate }, m?.setupOf, m?.currentSetupOf) : null,

@@ -8,11 +8,14 @@ export function ExerciseInsights({
   number,
   stats,
   lastSetsSummary,
+  lastFromStats = true,
   adviceCopy,
 }: {
   number: number;
   stats?: ExerciseStatsResult;
   lastSetsSummary?: string;
+  /** False on a machine without own previous sessions: "Ostatnio" from the all-machine stats would mislead (#304). */
+  lastFromStats?: boolean;
   adviceCopy: { title: string; text: string } | null;
 }) {
   const { theme } = useTheme();
@@ -21,12 +24,14 @@ export function ExerciseInsights({
     <>
       {stats ? (
         <View style={styles.summary}>
-          <Text style={[styles.summaryLine, tabularNums, { color: c.textMuted }]}>
-            Ostatnio:{" "}
-            <Text style={[styles.summaryValue, { color: c.textSub }]}>
-              {lastSetsSummary ?? `${formatNumber(stats.lastWeight)} kg × ${stats.lastReps}`}
+          {lastSetsSummary || lastFromStats ? (
+            <Text style={[styles.summaryLine, tabularNums, { color: c.textMuted }]}>
+              Ostatnio:{" "}
+              <Text style={[styles.summaryValue, { color: c.textSub }]}>
+                {lastSetsSummary ?? `${formatNumber(stats.lastWeight)} kg × ${stats.lastReps}`}
+              </Text>
             </Text>
-          </Text>
+          ) : null}
           <Text style={[styles.summaryLine, tabularNums, { color: c.textMuted }]}>
             Rekord:{" "}
             <Text style={[styles.summaryValue, { color: c.a2 }]}>

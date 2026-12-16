@@ -1,13 +1,16 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import { useState } from "react";
 import { Text } from "react-native";
-import { addItem, createGym, createMachine, createWorkout, requireItem } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, getActiveWorkout, getStatsMap, requireItem } from "@/db/repositories";
+import { exercises } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { buildGuide, readPrevious } from "@/features/liveActivity/useLiveActivity";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import type { Workout, WorkoutItem } from "@/domain/types";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
-import { machineContext, type ItemMachineView } from "./machineContext";
+import { machineContext, statsForDefaults, type ItemMachineView } from "./machineContext";
 import { MachineSheet } from "./MachineSheet";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
@@ -195,5 +198,41 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
     await fireEvent.press(screen.getByTestId("save-set"));
     expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+  });
+
+  const allMachineStats = { lastWeight: "80", lastReps: 8, maxWeight: "90", maxWeightReps: 5 } as never;
+
+  it("on a machine without own previous sets the all-machine stats pre-fill nothing and give no 'Ostatnio'", async () => {
+    await renderThemed(<WorkoutItemCard {...card({ autoDraft: true, previousSets: [], stats: allMachineStats, machine: baseView({ setup: "m:gate" }) })} />);
+    expect(screen.getByTestId("draft-weight").props.value).toBe("0");
+    expect(screen.queryByText(/Ostatnio/)).toBeNull();
+    expect(screen.getByText(/Rekord/)).toBeOnTheScreen();
+  });
+
+  it("a sure hint pre-fills its weight with the usual reps instead", async () => {
+    const view = baseView({ setup: "m:gate", hint: { kind: "sure", weight: 40 }, referenceWeight: 80, referenceLabel: "Standardowa · Dom" });
+    await renderThemed(<WorkoutItemCard {...card({ autoDraft: true, previousSets: [], stats: allMachineStats, machine: view })} />);
+    expect(screen.getByTestId("draft-weight").props.value).toBe("40");
+    expect(screen.getByTestId("draft-reps").props.value).toBe("8");
+    expect(statsForDefaults(allMachineStats, [{}], view)).toBe(allMachineStats);
+  });
+
+  it("Live Activity proposes a set from the item's own machine only", () => {
+    const { ctx, db } = mockWorld;
+    const e = "00000000-0000-4000-8000-0000000000e1";
+    seedExercise(db, e, "Wyciąg");
+    db.update(exercises).set({ equipment: "CABLE" }).where(eq(exercises.id, e)).run();
+    const gym = createGym(ctx, { name: "Dom" });
+    const m = createMachine(ctx, { gymId: gym.id, name: "Brama" });
+    const before = createWorkout(ctx, { gymId: gym.id, workoutDate: day(3) });
+    addSet(ctx, addItem(ctx, before.id, e).id, { weight: "80", repetitions: 8 });
+    completeWorkout(ctx, before.id, 600);
+    const now = createWorkout(ctx, { gymId: gym.id });
+    addItem(ctx, now.id, e, { gymMachineId: m.id, usualRatio: false });
+    const w = getActiveWorkout(db)!;
+    const { previous, machines } = readPrevious(db, w);
+    expect(previous?.previousSetsByExerciseId.get(e)).toBeUndefined();
+    expect(getStatsMap(db).get(e)).toMatchObject({ lastWeight: "80" });
+    expect(buildGuide(w, null, previous, getStatsMap(db), machines).proposal).toMatchObject({ weight: "0", repetitions: 1 });
   });
 });

@@ -12,7 +12,10 @@ import {
   type RatioResult,
   type SetupKey,
 } from "@/domain/machineRatio";
+import { getProfile, listGyms, listMachines } from "@/db/repositories";
+import type { Db } from "@/db/types";
 import type { Workout } from "@/domain/types";
+import { loadWeightStep } from "@/features/settings/progressionStore";
 
 /** One row of "Na której maszynie?": the standard machine of the gym or one of the user's machines there. */
 export interface MachineChoice {
@@ -127,4 +130,28 @@ export function machineContext(a: {
     });
   }
   return { setupOf, currentSetupOf, items };
+}
+
+/** `machineContext` of a workout with the machines, gym names and default gym read from the database (screen, Live Activity). */
+export function readMachineContext(db: Db, workout: Workout, workouts: Workout[]) {
+  const gymNames = Object.fromEntries(listGyms(db).map((g) => [g.id, g.name]));
+  if (workout.gymId && workout.gymName && !gymNames[workout.gymId]) gymNames[workout.gymId] = workout.gymName;
+  return machineContext({
+    workout,
+    workouts,
+    machines: listMachines(db),
+    gymNames,
+    defaultGymId: getProfile(db)?.defaultGymId ?? null,
+    step: loadWeightStep(),
+    now: new Date().toISOString(),
+  });
+}
+
+/**
+ * Stats mix every machine: for an item on a setup without own previous sets they are not used for "Ostatnio" or the
+ * pre-filled set. A "sure" hint gives the weight instead (reps stay); otherwise there is nothing (undefined).
+ */
+export function statsForDefaults<S extends { lastWeight: string; lastReps: number }>(stats: S | undefined, previousSets: unknown[] | undefined, view: ItemMachineView | undefined): S | undefined {
+  if (!view || previousSets?.length) return stats;
+  return view.hint?.kind === "sure" && stats ? { ...stats, lastWeight: String(view.hint.weight) } : undefined;
 }

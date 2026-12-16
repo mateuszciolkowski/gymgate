@@ -19,7 +19,7 @@ import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseInsights } from "./ExerciseInsights";
 import { ExerciseNotes } from "./ExerciseNotes";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
-import type { ItemMachineView } from "./machineContext";
+import { statsForDefaults, type ItemMachineView } from "./machineContext";
 import { MachineHint } from "./MachineHint";
 import { MachineSheet } from "./MachineSheet";
 import { WeightJumpSheet } from "./WeightJumpSheet";
@@ -97,7 +97,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.sets.length]);
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
-  const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats });
+  // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight.
+  const defaultStats = statsForDefaults(stats, previousSets, machine);
+  const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats: defaultStats });
   const stored = isExpanded && canEdit ? loadProgressionSettings() : null;
   // The exercise's own rep range (#137) replaces the device-wide one; its planned sets (#304) cap the extra-set advice.
   const progression = stored && {
@@ -111,7 +113,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 
   // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
   const addSetNow = (v: DraftValues) => onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps) });
-  const hasLastValues = item.sets.length > 0 || !!previousSets?.some((p) => p.setNumber === 1) || !!stats;
+  const hasLastValues = item.sets.length > 0 || !!previousSets?.some((p) => p.setNumber === 1) || !!defaultStats;
   // With the editor open a chip fills it; otherwise it saves the set, and shows only when the assistant wants more.
   const chips =
     (draft || suggestion) && canEdit && previousSets?.length ? (
@@ -162,7 +164,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 
       {isExpanded ? (
         <View style={[styles.body, { borderTopColor: c.border }]}>
-          <ExerciseInsights number={number} stats={stats} lastSetsSummary={lastSetsSummary} adviceCopy={adviceCopy} />
+          <ExerciseInsights number={number} stats={stats} lastSetsSummary={lastSetsSummary} lastFromStats={defaultStats === stats} adviceCopy={adviceCopy} />
           {machine?.hint && canEdit && item.sets.length === 0 && !hintOff ? (
             <MachineHint
               number={number}
