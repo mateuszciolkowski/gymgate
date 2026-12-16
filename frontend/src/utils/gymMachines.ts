@@ -82,6 +82,8 @@ export async function addGymMachine(input: { gymId: string; name: string }): Pro
 
 export async function renameGymMachine(id: string, rawName: string): Promise<void> {
   const name = machineName(rawName);
+  // A machine added offline may still wait in the queue; the server would answer 404 without it.
+  await sendQueuedGymMachine(id).catch(() => {});
   const current = await localStore.get<GymMachine>("gymMachines", id);
   await sendOrQueue("update", "PATCH", `${ENDPOINT}/${id}`, { name });
   if (current) await localStore.put("gymMachines", { ...current, name });
@@ -90,6 +92,8 @@ export async function renameGymMachine(id: string, rawName: string): Promise<voi
 
 /** Removes a machine like the server does: its workout items stay and lose the link, here in the cached workouts too. */
 export async function deleteGymMachine(id: string): Promise<void> {
+  // Send a queued create first, or it would bring the deleted machine back with the next sync.
+  await sendQueuedGymMachine(id).catch(() => {});
   try {
     await sendOrQueue("delete", "DELETE", `${ENDPOINT}/${id}`);
   } catch (error) {

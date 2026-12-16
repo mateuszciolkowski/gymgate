@@ -76,6 +76,38 @@ describe("gym machines (#304)", () => {
     expect(syncManager.queueOperation).not.toHaveBeenCalled();
   });
 
+  it("an offline-made machine is sent before its delete online, so a refresh does not bring it back", async () => {
+    vi.spyOn(localStore, "delete").mockResolvedValue();
+    vi.spyOn(localStore, "getAll").mockResolvedValue([]);
+    const created = { id: "m-new", gymId: "g1", name: "Nowa" };
+    let queue = [{ entity: "gymMachine", method: "POST", endpoint: "/api/gym-machines", data: created }] as never[];
+    vi.spyOn(localStore, "getPendingSyncOperations").mockImplementation(async () => queue);
+    const calls: string[] = [];
+    request.mockImplementation(async (url: string, method: string) => {
+      calls.push(`${method} ${url}`);
+      return (method === "GET" ? [] : undefined) as never;
+    });
+    vi.spyOn(syncManager, "syncNow").mockImplementation(async () => {
+      for (const op of queue as Array<{ method: string; endpoint: string; data?: object }>) await apiRequest(op.endpoint, op.method as never, op.data);
+      queue = [];
+    });
+    await deleteGymMachine("m-new");
+    expect(calls).toEqual(["POST /api/gym-machines", expect.stringMatching(/^DELETE .*\/api\/gym-machines\/m-new$/)]);
+    expect(await refreshGymMachines()).toBe(true);
+    expect(localStore.replaceAll).toHaveBeenCalledWith("gymMachines", []);
+  });
+
+  it("an offline-made machine is sent before its rename online", async () => {
+    vi.spyOn(localStore, "get").mockResolvedValue(machine("m-new", "Stara"));
+    vi.spyOn(localStore, "getPendingSyncOperations").mockResolvedValue([
+      { entity: "gymMachine", method: "POST", endpoint: "/api/gym-machines", data: { id: "m-new" } } as never,
+    ]);
+    const sync = vi.spyOn(syncManager, "syncNow").mockResolvedValue(undefined as never);
+    request.mockResolvedValue(undefined as never);
+    await renameGymMachine("m-new", "Nowa");
+    expect(sync.mock.invocationCallOrder[0]).toBeLessThan(request.mock.invocationCallOrder[0]);
+  });
+
   it("a refresh replays the queue: queued creates kept once, renames applied, deletes dropped", async () => {
     request.mockResolvedValue([machine("a"), machine("b"), machine("c")]);
     const op = (method: string, endpoint: string, data?: object, entity = "gymMachine") => ({ entity, method, endpoint, data }) as never;
