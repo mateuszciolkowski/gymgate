@@ -13,6 +13,7 @@ A schema change and its doc change land in the same commit. The doc guard asks f
 | [`exercise_photos`](exercise_photos.md) | photos of an exercise by stage of the movement |
 | [`workouts`](workouts.md) | training sessions |
 | [`gyms`](gyms.md) | gyms a workout can be linked to |
+| [`gym_machines`](gym_machines.md) | a user's own machines in a gym |
 | [`workout_plans`](workout_plans.md) | workout plans |
 | [`workout_plan_versions`](workout_plan_versions.md) | read-only history of a plan |
 | [`workout_plan_items`](workout_plan_items.md) | exercises of a plan, in order |
@@ -55,6 +56,7 @@ Zmiana schematu i zmiana dokumentacji trafiają do tego samego commita. Doc guar
 | [`exercise_photos`](exercise_photos.md) | zdjęcia ćwiczenia według fazy ruchu |
 | [`workouts`](workouts.md) | sesje treningowe |
 | [`gyms`](gyms.md) | siłownie, z którymi można powiązać trening |
+| [`gym_machines`](gym_machines.md) | własne maszyny użytkownika na siłowni |
 | [`workout_plans`](workout_plans.md) | plany treningowe |
 | [`workout_plan_versions`](workout_plan_versions.md) | historia planu tylko do odczytu |
 | [`workout_plan_items`](workout_plan_items.md) | ćwiczenia planu, w kolejności |
