@@ -1,21 +1,194 @@
 {
   "description": "ADR 029. toLegacy(muscles): detailed muscles -> groups old builds read, order kept, no duplicates. fromLegacy(groups): BACK -> lats + middle back, SHOULDERS -> three delts, the rest unchanged. bodyParts(muscles): body part of each muscle, order of first appearance. exerciseMuscles / exercisePrimaryMuscles: detailed fields, else derived from the legacy ones; primary kept to the listed muscles, else the first.",
   "toLegacy": [
-    { "name": "chest heads collapse", "muscles": ["UPPER_CHEST", "CHEST", "LOWER_CHEST", "TRICEPS"], "expected": ["CHEST", "TRICEPS"] },
-    { "name": "delts and glute medius", "muscles": ["SIDE_DELTS", "REAR_DELTS", "GLUTE_MEDIUS", "GLUTES"], "expected": ["SHOULDERS", "GLUTES"] },
-    { "name": "back muscles stay", "muscles": ["LATS", "MIDDLE_BACK", "TRAPS", "LOWER_BACK"], "expected": ["LATS", "MIDDLE_BACK", "TRAPS", "LOWER_BACK"] }
+    {
+      "name": "chest heads collapse",
+      "muscles": [
+        "UPPER_CHEST",
+        "CHEST",
+        "LOWER_CHEST",
+        "TRICEPS"
+      ],
+      "expected": [
+        "CHEST",
+        "TRICEPS"
+      ]
+    },
+    {
+      "name": "delts and glute medius",
+      "muscles": [
+        "SIDE_DELTS",
+        "REAR_DELTS",
+        "GLUTE_MEDIUS",
+        "GLUTES"
+      ],
+      "expected": [
+        "SHOULDERS",
+        "GLUTES"
+      ]
+    },
+    {
+      "name": "back muscles stay",
+      "muscles": [
+        "LATS",
+        "MIDDLE_BACK",
+        "TRAPS",
+        "LOWER_BACK"
+      ],
+      "expected": [
+        "LATS",
+        "MIDDLE_BACK",
+        "TRAPS",
+        "LOWER_BACK"
+      ]
+    }
   ],
   "fromLegacy": [
-    { "name": "generic back and shoulders expand", "groups": ["BACK", "SHOULDERS"], "expected": ["LATS", "MIDDLE_BACK", "FRONT_DELTS", "SIDE_DELTS", "REAR_DELTS"] },
-    { "name": "no duplicates", "groups": ["BACK", "LATS", "CHEST"], "expected": ["LATS", "MIDDLE_BACK", "CHEST"] }
+    {
+      "name": "generic back and shoulders expand",
+      "groups": [
+        "BACK",
+        "SHOULDERS"
+      ],
+      "expected": [
+        "LATS",
+        "MIDDLE_BACK",
+        "FRONT_DELTS",
+        "SIDE_DELTS",
+        "REAR_DELTS"
+      ]
+    },
+    {
+      "name": "no duplicates",
+      "groups": [
+        "BACK",
+        "LATS",
+        "CHEST"
+      ],
+      "expected": [
+        "LATS",
+        "MIDDLE_BACK",
+        "CHEST"
+      ]
+    }
   ],
   "bodyParts": [
-    { "name": "deadlift", "muscles": ["LOWER_BACK", "GLUTES", "HAMSTRINGS", "LATS", "QUADS", "FOREARMS"], "expected": ["BACK", "GLUTES", "LEGS", "FOREARMS"] },
-    { "name": "front delt is shoulders", "muscles": ["FRONT_DELTS", "UPPER_CHEST"], "expected": ["SHOULDERS", "CHEST"] }
+    {
+      "name": "deadlift",
+      "muscles": [
+        "LOWER_BACK",
+        "GLUTES",
+        "HAMSTRINGS",
+        "LATS",
+        "QUADS",
+        "FOREARMS"
+      ],
+      "expected": [
+        "BACK",
+        "GLUTES",
+        "LEGS",
+        "FOREARMS"
+      ]
+    },
+    {
+      "name": "front delt is shoulders",
+      "muscles": [
+        "FRONT_DELTS",
+        "UPPER_CHEST"
+      ],
+      "expected": [
+        "SHOULDERS",
+        "CHEST"
+      ]
+    }
   ],
   "exerciseMuscles": [
-    { "name": "detailed fields win", "exercise": { "muscles": ["SIDE_DELTS"], "primaryMuscles": ["SIDE_DELTS"], "muscleGroups": ["SHOULDERS"], "primaryMuscleGroups": ["SHOULDERS"] }, "muscles": ["SIDE_DELTS"], "primary": ["SIDE_DELTS"] },
-    { "name": "old row: derived from legacy", "exercise": { "muscleGroups": ["SHOULDERS", "TRICEPS"], "primaryMuscleGroups": ["SHOULDERS"] }, "muscles": ["FRONT_DELTS", "SIDE_DELTS", "REAR_DELTS", "TRICEPS"], "primary": ["FRONT_DELTS", "SIDE_DELTS", "REAR_DELTS"] },
-    { "name": "primary outside the list: first muscle", "exercise": { "muscles": ["LATS", "BICEPS"], "primaryMuscles": ["QUADS"], "muscleGroups": ["LATS", "BICEPS"] }, "muscles": ["LATS", "BICEPS"], "primary": ["LATS"] }
+    {
+      "name": "detailed fields win",
+      "exercise": {
+        "muscles": [
+          "SIDE_DELTS"
+        ],
+        "primaryMuscles": [
+          "SIDE_DELTS"
+        ],
+        "muscleGroups": [
+          "SHOULDERS"
+        ],
+        "primaryMuscleGroups": [
+          "SHOULDERS"
+        ]
+      },
+      "muscles": [
+        "SIDE_DELTS"
+      ],
+      "primary": [
+        "SIDE_DELTS"
+      ]
+    },
+    {
+      "name": "old row: derived from legacy",
+      "exercise": {
+        "muscleGroups": [
+          "SHOULDERS",
+          "TRICEPS"
+        ],
+        "primaryMuscleGroups": [
+          "SHOULDERS"
+        ]
+      },
+      "muscles": [
+        "FRONT_DELTS",
+        "SIDE_DELTS",
+        "REAR_DELTS",
+        "TRICEPS"
+      ],
+      "primary": [
+        "FRONT_DELTS",
+        "SIDE_DELTS",
+        "REAR_DELTS"
+      ]
+    },
+    {
+      "name": "primary outside the list: first muscle",
+      "exercise": {
+        "muscles": [
+          "LATS",
+          "BICEPS"
+        ],
+        "primaryMuscles": [
+          "QUADS"
+        ],
+        "muscleGroups": [
+          "LATS",
+          "BICEPS"
+        ]
+      },
+      "muscles": [
+        "LATS",
+        "BICEPS"
+      ],
+      "primary": [
+        "LATS"
+      ]
+    },
+    {
+      "name": "old row without primary: first legacy group, expanded",
+      "exercise": {
+        "muscleGroups": [
+          "BACK",
+          "BICEPS"
+        ]
+      },
+      "muscles": [
+        "LATS",
+        "MIDDLE_BACK",
+        "BICEPS"
+      ],
+      "primary": [
+        "LATS",
+        "MIDDLE_BACK"
+      ]
+    }
   ]
 }

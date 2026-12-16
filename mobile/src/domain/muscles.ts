@@ -104,7 +104,11 @@ export function exercisePrimaryMuscles(e: {
   primaryMuscleGroups?: readonly string[] | null;
 }): string[] {
   const all = exerciseMuscles(e);
-  const wanted = e.muscles && e.muscles.length > 0 ? (e.primaryMuscles ?? []) : fromLegacy(e.primaryMuscleGroups ?? []);
+  const legacyPrimary = (e.primaryMuscleGroups ?? []).filter((g) => e.muscleGroups.includes(g));
+  const wanted =
+    e.muscles && e.muscles.length > 0
+      ? (e.primaryMuscles ?? [])
+      : fromLegacy(legacyPrimary.length > 0 ? legacyPrimary : e.muscleGroups.slice(0, 1));
   const kept = uniq([...wanted]).filter((m) => all.includes(m));
   return kept.length > 0 ? kept : all.slice(0, 1);
 }

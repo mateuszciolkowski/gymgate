@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
-import { exerciseMatchesQuery, exerciseRank, RECENT_LIMIT, splitRecent } from "./exerciseSearch";
+import { exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, RECENT_LIMIT, splitRecent } from "./exerciseSearch";
 import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { parseSetInput } from "./setValidation";
@@ -65,10 +65,11 @@ describe("shared parity fixtures", () => {
     }
     // The list's filter and sort (ExerciseList.tsx).
     for (const c of fixture("exerciseSearch").ranking) {
-      type Ex = { name: string; muscleGroups: string[]; primaryMuscleGroups?: string[] };
+      type Ex = { name: string; muscleGroups: string[]; primaryMuscleGroups?: string[]; muscles?: string[]; primaryMuscles?: string[] };
+      const picked: string[] = c.muscles ?? [];
       const listed = (c.exercises as Ex[])
-        .filter((ex) => (!c.group || ex.muscleGroups.includes(c.group)) && exerciseMatchesQuery(ex, c.query))
-        .sort((a, b) => exerciseRank(a, c.query, c.group) - exerciseRank(b, c.query, c.group) || a.name.localeCompare(b.name, "pl"));
+        .filter((ex) => exerciseHasMuscle(ex, picked) && exerciseMatchesQuery(ex, c.query))
+        .sort((a, b) => exerciseRank(a, c.query, picked) - exerciseRank(b, c.query, picked) || a.name.localeCompare(b.name, "pl"));
       expect([c.name, listed.map((ex) => ex.name)]).toEqual([c.name, c.expected]);
     }
   });
