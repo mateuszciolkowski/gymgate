@@ -119,7 +119,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   afterEach(() => setProgressionStore(null));
   const twelves = [{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }];
 
-  const after = (...sessions: (typeof twelves)[]) => ({ previousSets: sessions[0], history: { sessions, weeklySets: 12, daysSinceLast: 7 } });
+  const after = (...sessions: (typeof twelves)[]) => ({ previousSets: sessions[0], history: { sessions, weeklySets: 12, daysSinceLast: 7, daysSinceLastWorkout: 7 } });
 
   const enable = (extra = {}) => {
     const data = new Map([["progression", JSON.stringify({ enabled: true, ...extra })]]);

@@ -11,18 +11,19 @@ describe("progression settings (#125)", () => {
     expect(loadProgressionSettings()).toEqual(DEFAULT_PROGRESSION);
     const data = new Map<string, string>();
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
-    saveProgressionSettings({ enabled: true, repMin: 5, repMax: 8, countedSets: "all" });
-    expect(loadProgressionSettings()).toEqual({ enabled: true, repMin: 5, repMax: 8, countedSets: "all" });
+    saveProgressionSettings({ enabled: true, repMin: 5, repMax: 8, countedSets: "all", extraSets: false });
+    expect(loadProgressionSettings()).toEqual({ enabled: true, repMin: 5, repMax: 8, countedSets: "all", extraSets: false });
   });
 
-  it("modal saves the range and the counted sets", async () => {
+  it("modal saves the range, the counted sets and the extra-set switch (#294)", async () => {
     const onSave = jest.fn();
     await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={jest.fn()} />);
     await fireEvent.changeText(screen.getByTestId("progression-min"), "5");
     await fireEvent.changeText(screen.getByTestId("progression-max"), "8");
     await fireEvent.press(screen.getByTestId("progression-counted-all"));
+    await fireEvent.press(screen.getByTestId("progression-extra-sets"));
     await fireEvent.press(screen.getByTestId("progression-save"));
-    expect(onSave).toHaveBeenCalledWith({ repMin: 5, repMax: 8, countedSets: "all" });
+    expect(onSave).toHaveBeenCalledWith({ repMin: 5, repMax: 8, countedSets: "all", extraSets: false });
   });
 
   it("modal refuses a range whose bottom is above the top", async () => {

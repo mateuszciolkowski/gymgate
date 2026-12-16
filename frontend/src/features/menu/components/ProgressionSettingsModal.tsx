@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Button, Modal } from "@/components/ui";
+import { Button, Modal, Switch } from "@/components/ui";
 import { isValidProgressionSettings, MAX_REPS_SETTING, type CountedSets, type ProgressionRange } from "@/utils/progression";
 
 interface ProgressionSettingsModalProps {
@@ -24,11 +24,12 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
   const [repMin, setRepMin] = useState(String(initial.repMin));
   const [repMax, setRepMax] = useState(String(initial.repMax));
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
+  const [extraSets, setExtraSets] = useState(initial.extraSets);
   const [error, setError] = useState<string | null>(null);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const next = { repMin: Number(repMin), repMax: Number(repMax), countedSets };
+    const next = { repMin: Number(repMin), repMax: Number(repMax), countedSets, extraSets };
     if (!isValidProgressionSettings(next)) {
       setError(`Podaj zakres od 1 do ${MAX_REPS_SETTING}, dolna granica nie większa niż górna`);
       return;
@@ -40,11 +41,11 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
     <Modal
       isOpen
       onClose={onClose}
-      dirty={repMin !== String(initial.repMin) || repMax !== String(initial.repMax) || countedSets !== initial.countedSets}
+      dirty={repMin !== String(initial.repMin) || repMax !== String(initial.repMax) || countedSets !== initial.countedSets || extraSets !== initial.extraSets}
       title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom" maxWidth="md">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-          Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Poza tym trzymaj ten sam poziom.
+          Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Po co najmniej 10 dniach bez treningu nic nie dokładaj. Poza tym trzymaj ten sam poziom.
         </p>
         <div className="flex items-end gap-3">
           <label className="flex-1 flex flex-col gap-1.5 text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
@@ -81,6 +82,12 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
             „Największy ciężar” pomija lżejsze serie, np. rozgrzewkę.
           </span>
         </div>
+        <Switch
+          checked={extraSets}
+          onChange={setExtraSets}
+          label="Proponuj dodatkową serię"
+          description="Gdy wynik stoi w miejscu. Wyłączone: tylko ciężar i powtórzenia."
+        />
         {error && (
           <p role="alert" className="text-[13px]" style={{ color: "var(--gg-error)" }}>
             {error}

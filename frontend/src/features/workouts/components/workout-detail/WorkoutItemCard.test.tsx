@@ -107,7 +107,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
         isCompleted={false}
         isExpanded={true}
         previousSets={previousSets}
-        history={sessions.length > 0 ? { sessions, weeklySets: 12, daysSinceLast: 7 } : undefined}
+        history={sessions.length > 0 ? { sessions, weeklySets: 12, daysSinceLast: 7, daysSinceLastWorkout: 7 } : undefined}
         onToggleExpand={noop}
         onUpdateSet={noop}
         onDeleteSet={noop}
@@ -169,7 +169,7 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
     const card = (expanded: boolean) => (
       <WorkoutItemCard
         item={makeItem({ sets })} exerciseNumber={1} isCompleted={false} isExpanded={expanded} previousSets={previousSets}
-        history={{ sessions: [twelves, twelves], weeklySets: 12, daysSinceLast: 7 }}
+        history={{ sessions: [twelves, twelves], weeklySets: 12, daysSinceLast: 7, daysSinceLastWorkout: 7 }}
         onToggleExpand={noop} onUpdateSet={noop} onDeleteSet={noop} onAddSet={onAddSet} onDeleteExercise={noop} onUpdateExerciseNotes={vi.fn()}
       />
     );

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { isValidProgressionSettings, MAX_REPS_SETTING, type CountedSets, type ProgressionRange } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
-import { Button, FormField, Modal, TextField } from "@/ui";
+import { Button, FormField, Modal, Switch, TextField } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
 const COUNTED: Array<{ value: CountedSets; label: string }> = [
@@ -25,10 +25,11 @@ export function ProgressionSettingsModal({
   const [repMin, setRepMin] = useState(String(initial.repMin));
   const [repMax, setRepMax] = useState(String(initial.repMax));
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
+  const [extraSets, setExtraSets] = useState(initial.extraSets);
   const [error, setError] = useState("");
 
   const save = () => {
-    const next = { repMin: Number(repMin), repMax: Number(repMax), countedSets };
+    const next = { repMin: Number(repMin), repMax: Number(repMax), countedSets, extraSets };
     if (!isValidProgressionSettings(next)) {
       setError(`Podaj zakres od 1 do ${MAX_REPS_SETTING}, dolna granica nie większa niż górna`);
       return;
@@ -40,10 +41,10 @@ export function ProgressionSettingsModal({
     <Modal
       isOpen
       onClose={onClose}
-      dirty={repMin !== String(initial.repMin) || repMax !== String(initial.repMax) || countedSets !== initial.countedSets}
+      dirty={repMin !== String(initial.repMin) || repMax !== String(initial.repMax) || countedSets !== initial.countedSets || extraSets !== initial.extraSets}
       title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom">
       <Text style={[styles.text, { color: c.textSub }]}>
-        Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Poza tym trzymaj ten sam poziom.
+        Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Po co najmniej 10 dniach bez treningu nic nie dokładaj. Poza tym trzymaj ten sam poziom.
       </Text>
       <View style={styles.range}>
         <View style={styles.flex}>
@@ -73,6 +74,15 @@ export function ProgressionSettingsModal({
         ))}
       </View>
       <Text style={[styles.hint, { color: c.textMuted }]}>„Największy ciężar” pomija lżejsze serie, np. rozgrzewkę.</Text>
+      <View style={styles.extra}>
+        <Switch
+          testID="progression-extra-sets"
+          checked={extraSets}
+          onChange={setExtraSets}
+          label="Proponuj dodatkową serię"
+          description="Gdy wynik stoi w miejscu. Wyłączone: tylko ciężar i powtórzenia."
+        />
+      </View>
       {error ? (
         <Text accessibilityRole="alert" testID="progression-error" style={[styles.error, { color: c.error }]}>
           {error}
@@ -99,6 +109,7 @@ const styles = StyleSheet.create({
   switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8 },
   switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   hint: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5, marginTop: 6 },
+  extra: { marginTop: 16 },
   error: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19.5, marginTop: 12 },
   buttons: { flexDirection: "row", gap: 10, marginTop: 16 },
 });
