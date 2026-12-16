@@ -19,7 +19,7 @@ import { ValidationError } from "@/domain/validation";
 import { addAlternativeToDraft, appendToDraft } from "@/features/plans/draftStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, ConfirmModal, FormField, Icon, showToast, Switch, TextField, useBarClearance } from "@/ui";
+import { Button, ConfirmModal, FormField, Icon, IconButton, showToast, Switch, TextField, useBarClearance } from "@/ui";
 import { MuscleRoleSwitch } from "./MuscleRoleSwitch";
 import { GroupSelect } from "./GroupSelect";
 
@@ -149,16 +149,9 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Pressable
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Wróć"
-          testID="exercise-form-back"
-          onPress={back}
-          style={[styles.back, { backgroundColor: c.surface2, borderColor: c.border }]}
-        >
+        <IconButton label="Wróć" size={38} testID="exercise-form-back" onPress={back}>
           <Icon name="chevronLeft" size={18} strokeWidth={2} color={c.text} />
-        </Pressable>
+        </IconButton>
         <View style={styles.flex}>
           <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
             {editing ? "Edytuj ćwiczenie" : "Nowe ćwiczenie"}
@@ -194,16 +187,15 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
                 onChange={(v) => setGroup(i, v)}
               />
               {groups.length > 1 ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Usuń grupę"
+                <IconButton
+                  label="Usuń grupę"
+                  size={44}
                   testID={`exercise-group-remove-${i}`}
                   disabled={busy}
                   onPress={() => setGroups((x) => x.filter((_, j) => j !== i))}
-                  style={[styles.remove, { backgroundColor: c.surface, borderColor: c.borderMed }]}
                 >
                   <Icon name="bin" size={13} strokeWidth={1.5} color={c.error} />
-                </Pressable>
+                </IconButton>
               ) : null}
             </View>
             {g ? (
@@ -304,14 +296,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 24 },
   flex: { flex: 1 },
-  back: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   title: { fontFamily: pwaBarlow[900], fontSize: 28, lineHeight: 28, letterSpacing: -0.56 },
   subtitle: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
   field: { borderWidth: 1.5, fontSize: 14 },
@@ -319,13 +303,6 @@ const styles = StyleSheet.create({
   groups: { gap: 8 },
   groupItem: { gap: 6 },
   groupRow: { flexDirection: "row", gap: 8 },
-  remove: {
-    width: 44,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 17, marginTop: 8 },
   addGroup: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 19.5, marginTop: 8 },
   switch: { marginBottom: 16 },

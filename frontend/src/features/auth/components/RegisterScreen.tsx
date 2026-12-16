@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AuthField } from "./AuthLayout";
+import { AuthField, AuthSubmit } from "./AuthLayout";
 import { PRIVACY_URL, TERMS_URL, TERMS_VERSION } from "@/constants";
 
 interface RegisterScreenProps {
@@ -124,17 +124,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
             </span>
           </label>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full font-bold text-[14px] text-[var(--gg-on-accent)] rounded-xl border-none cursor-pointer disabled:opacity-50 mt-2 transition-transform active:scale-[0.98]"
-            style={{
-              padding: "14px",
-              background: "var(--gg-btn-bg)",
-            }}
-          >
-            {loading ? "Tworzenie konta..." : "Zarejestruj się"}
-          </button>
+          <AuthSubmit disabled={loading}>{loading ? "Tworzenie konta..." : "Zarejestruj się"}</AuthSubmit>
         </form>
 
         <p className="text-center text-[13px] mt-6" style={{ color: "var(--gg-text-muted)" }}>

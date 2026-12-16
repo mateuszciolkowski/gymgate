@@ -4,7 +4,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { PRIVACY_URL, TERMS_URL } from "@/api/config";
-import { Icon, openUrl, PasswordField, Spinner, TextField, type TextFieldProps } from "@/ui";
+import { Button, Icon, openUrl, PasswordField, TextField, type TextFieldProps } from "@/ui";
 
 /** Centered column of the PWA auth screens: p-5, max-w-sm (384). */
 export function AuthLayout({ subtitle, logoGap, children }: { subtitle: string; logoGap: number; children: ReactNode }) {
@@ -67,22 +67,10 @@ export function AuthField({ label, error, secureTextEntry, ...input }: TextField
 
 /** Solid submit button of the auth screens (`var(--gg-btn-bg)`). */
 export function SubmitButton({ label, loading, onPress, testID }: { label: string; loading: boolean; onPress: () => void; testID: string }) {
-  const { theme } = useTheme();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled: loading, busy: loading }}
-      testID={testID}
-      disabled={loading}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.submit,
-        { backgroundColor: theme.colors.btnBg, opacity: loading ? 0.5 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
-      ]}
-    >
-      {loading ? <Spinner color={theme.colors.onAccent} /> : null}
-      <Text style={[styles.submitLabel, { color: theme.colors.onAccent }]}>{label}</Text>
-    </Pressable>
+    <Button testID={testID} loading={loading} fullWidth onPress={onPress} style={styles.submit}>
+      {label}
+    </Button>
   );
 }
 
@@ -171,8 +159,7 @@ const styles = StyleSheet.create({
   field: { gap: 6 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   fieldError: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18 },
-  submit: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, padding: 14, borderRadius: 12, marginTop: 8 },
-  submitLabel: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
+  submit: { marginTop: 8 },
   footer: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center", marginTop: 24 },
   footerLink: { fontFamily: fonts.dmSans[700] },
 });

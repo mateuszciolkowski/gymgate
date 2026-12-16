@@ -7,7 +7,7 @@ import { fmtListDate, plural } from "@/domain/formatters";
 import { recentPoints } from "@/domain/stats";
 import { exerciseInsights, type ExerciseInsights, type StrengthMetric } from "@/domain/strengthMetrics";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { Icon, useBarClearance } from "@/ui";
+import { Icon, IconButton, useBarClearance } from "@/ui";
 import { groupLabel } from "@/domain/exerciseFilter";
 import { primaryMuscles } from "@/domain/primaryMuscles";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
@@ -88,16 +88,9 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Pressable
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Wróć"
-          testID="stats-back"
-          onPress={() => router.back()}
-          style={[styles.back, { backgroundColor: c.surface2 }]}
-        >
+        <IconButton label="Wróć" testID="stats-back" onPress={() => router.back()}>
           <Icon name="chevronLeft" size={18} strokeWidth={2} color={c.text} />
-        </Pressable>
+        </IconButton>
         <View style={styles.headerText}>
           <Text
             accessibilityRole="header"
@@ -109,16 +102,13 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
         </View>
         {exercise ? <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail /> : null}
         {canEdit ? (
-          <Pressable
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Edytuj ćwiczenie"
+          <IconButton
+            label="Edytuj ćwiczenie"
             testID="exercise-open-edit"
             onPress={() => router.push({ pathname: "/exercise-edit", params: { id: exerciseId } })}
-            style={[styles.back, { backgroundColor: c.surface2 }]}
           >
             <Icon name="pencil" size={15} strokeWidth={1.8} color={c.text} />
-          </Pressable>
+          </IconButton>
         ) : null}
       </View>
 
@@ -304,7 +294,6 @@ const styles = StyleSheet.create({
   flex1: { flex: 1 },
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 20 },
-  back: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   headerText: { flex: 1, minWidth: 0 },
   overline: {
     fontFamily: fonts.dmSans[700],

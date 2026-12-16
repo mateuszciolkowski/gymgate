@@ -244,10 +244,10 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                     </Text>
                   ) : null}
                 </View>
-                <Pressable
-                  hitSlop={HIT_SLOP}
-                  accessibilityRole="button"
-                  accessibilityLabel="Usuń ćwiczenie z planu"
+                <IconButton
+                  label="Usuń ćwiczenie z planu"
+                  variant="ghost"
+                  size={32}
                   testID={`plan-row-remove-${item.exerciseId}`}
                   onPress={() =>
                     updateDraft(key, (d) => ({
@@ -255,10 +255,9 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                       items: d.items.filter((i) => i.exerciseId !== item.exerciseId),
                     }))
                   }
-                  style={styles.remove}
                 >
                   <Icon name="close" size={16} strokeWidth={2} color={c.textMuted} />
-                </Pressable>
+                </IconButton>
               </View>
               <View testID={`plan-alternatives-${item.exerciseId}`} style={styles.alts}>
                 {item.alternatives?.length ? (
@@ -409,7 +408,6 @@ const styles = StyleSheet.create({
   grip: { width: 28, height: 44, alignItems: "center", justifyContent: "center" },
   rowName: { fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 18 },
   rowGroups: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
-  remove: { padding: 8 },
   add: {
     flexDirection: "row",
     alignItems: "center",

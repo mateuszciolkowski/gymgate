@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { IconButton } from "@/components/ui/IconButton";
 import { useLogout } from "@/hooks/useLogout";
 import { FeedbackModal, useShake } from "@/features/feedback";
 import type { TabType } from "@/types";
@@ -257,17 +258,18 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         inert={hidden}
       >
         {/* Close button */}
-        <button
+        <IconButton
+          label="Zamknij menu"
+          size={40}
           onClick={onClose}
-          className="absolute top-4 right-4 flex items-center justify-center w-10 h-10 rounded-full border-none cursor-pointer"
-          style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
-          aria-label="Zamknij menu"
+          className="absolute top-4 right-4"
+          style={{ borderRadius: "var(--gg-radius-full)", color: "var(--gg-text-muted)" }}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"/>
             <line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
-        </button>
+        </IconButton>
 
         {/* User profile */}
         <div className="px-6 pt-14 pb-6 border-b" style={{ borderColor: "var(--gg-border)" }}>

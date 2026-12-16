@@ -370,7 +370,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## AA. Wspólne przyciski, pola i promienie (#174)
 
-- [~] AA1 Te same 4 warianty `Button` (primary, secondary, ghost, danger), `IconButton` z polem dotyku 44x44, jedno `TextField` i 4 tokeny promienia (8/12/16/999) w obu klientach — PWA: `components/ui/{Button,IconButton,TextField}.tsx`, `--gg-radius-*` w `index.css`; apka: `ui/{Button,IconButton,FormField}.tsx`, `theme/radius.ts`; testy `sharedControls.test.tsx` w obu; migracja surowych `<button>`/`Pressable` trwa stopniowo, na urządzeniu niesprawdzone
+- [~] AA1 Te same 4 warianty `Button` (primary, secondary, ghost, danger), `IconButton` z polem dotyku 44x44, jedno `TextField` i 4 tokeny promienia (8/12/16/999) w obu klientach — PWA: `components/ui/{Button,IconButton,TextField}.tsx`, `--gg-radius-*` w `index.css`; apka: `ui/{Button,IconButton,FormField}.tsx`, `theme/radius.ts`; testy `sharedControls.test.tsx` w obu; przeniesione na wspólne kontrolki w obu klientach: przyciski ikon (wstecz i edycja w ćwiczeniu i statystykach ćwiczenia, górny pasek treningu, usuwanie grupy mięśniowej i ćwiczenia z planu, menu i zamknięcie szuflady), „Nowe ćwiczenie”, „Stwórz nowy plan”, przyciski logowania/rejestracji, okno porzuconego treningu, pole nazwy ćwiczenia w PWA (`TextField`, etykieta powiązana z polem); zostają kontrolki specjalne (przełączniki segmentowe, chipy, wiersze list, pasek zakładek, wykres, klawiatura, przesuwanie) i linki tekstowe; na urządzeniu niesprawdzone
 
 ## AB. Szukanie, komunikaty błędów i walidacja serii (#191, #193)
 

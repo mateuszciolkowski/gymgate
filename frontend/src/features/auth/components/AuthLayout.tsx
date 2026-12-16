@@ -1,5 +1,5 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { PasswordToggle } from "@/components/ui";
+import { Button, PasswordToggle } from "@/components/ui";
 
 // Shared pieces of the forgot-password, reset-password and confirm-email
 // screens; same look as LoginScreen and RegisterScreen.
@@ -96,14 +96,9 @@ export function AuthField({ label, ...input }: { label: string } & InputHTMLAttr
 
 export function AuthSubmit({ disabled, children }: { disabled?: boolean; children: ReactNode }) {
   return (
-    <button
-      type="submit"
-      disabled={disabled}
-      className="w-full font-bold text-[14px] text-[var(--gg-on-accent)] rounded-xl border-none cursor-pointer disabled:opacity-50 mt-2 transition-transform active:scale-[0.98]"
-      style={{ padding: "14px", background: "var(--gg-btn-bg)" }}
-    >
+    <Button type="submit" disabled={disabled} fullWidth className="mt-2">
       {children}
-    </button>
+    </Button>
   );
 }
 

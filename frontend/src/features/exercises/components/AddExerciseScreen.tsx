@@ -1,7 +1,7 @@
 import { memo, useState } from 'react'
 import { MUSCLE_GROUPS } from "@/constants"
 import { useAuth } from "@/contexts/AuthContext"
-import { Switch, Button, FormField } from "@/components/ui"
+import { Switch, Button, FormField, IconButton, TextField } from "@/components/ui"
 import { PRIMARY_HINT, resolvePrimary } from "@/utils/primaryMuscles"
 import { MuscleRoleSwitch } from "./MuscleRoleSwitch"
 
@@ -14,7 +14,7 @@ interface AddExerciseScreenProps {
 const fieldStyle: React.CSSProperties = {
   width: "100%",
   padding: "13px 14px",
-  borderRadius: 12,
+  borderRadius: "var(--gg-radius-md)",
   fontSize: 14,
   color: "var(--gg-text)",
   background: "var(--gg-surface)",
@@ -94,16 +94,11 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
     <div className="px-5 pt-5 screen-enter">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <button
-          onClick={onBack}
-          className="flex items-center justify-center w-[38px] h-[38px] rounded-[12px] flex-shrink-0 cursor-pointer"
-          style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
-          aria-label="Wróć"
-        >
+        <IconButton label="Wróć" size={38} onClick={onBack}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 18l-6-6 6-6"/>
           </svg>
-        </button>
+        </IconButton>
         <div>
           <h2
             className="font-barlow font-black"
@@ -119,8 +114,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <FormField label="Nazwa ćwiczenia" className="mb-0">
-          <input
-            type="text"
+          <TextField
             value={name}
             onChange={e => setName(e.target.value)}
             placeholder="np. Wyciskanie sztangi"
@@ -152,18 +146,17 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
                   ))}
                 </select>
                 {selectedGroups.length > 1 && (
-                  <button
-                    type="button"
+                  <IconButton
+                    label="Usuń grupę"
+                    size={44}
                     onClick={() => removeMuscleGroup(i)}
                     disabled={isSubmitting}
-                    className="flex items-center justify-center w-11 rounded-[12px] cursor-pointer flex-shrink-0"
-                    style={{ background: "var(--gg-surface)", border: "1.5px solid var(--gg-border)" }}
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--gg-error)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="3 6 5 6 21 6"/>
                       <path d="M19 6l-1 14H6L5 6"/>
                     </svg>
-                  </button>
+                  </IconButton>
                 )}
                 </div>
                 {group && (

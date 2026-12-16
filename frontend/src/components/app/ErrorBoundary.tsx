@@ -1,5 +1,6 @@
 import { Component } from "react";
 import type { ErrorInfo, ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Root error boundary: a render error shows a message with a reload button
@@ -34,14 +35,9 @@ export class ErrorBoundary extends Component<
           Wystąpił nieoczekiwany błąd aplikacji. Twoje dane zapisane na
           urządzeniu są bezpieczne — odśwież aplikację, aby kontynuować.
         </p>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="rounded-xl px-5 py-3 text-[14px] font-bold text-[var(--gg-on-accent)] border-none cursor-pointer"
-          style={{ background: "var(--gg-btn-bg)" }}
-        >
+        <Button type="button" onClick={() => window.location.reload()}>
           Odśwież aplikację
-        </button>
+        </Button>
       </div>
     );
   }

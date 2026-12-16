@@ -9,8 +9,9 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { fonts, pwaBarlow, useTheme } from "@/theme";
+import { fonts, pwaBarlow, radius, useTheme } from "@/theme";
 import { Icon } from "../icons";
+import { IconButton } from "../IconButton";
 import {
   DRAG_START_SLOP,
   EDGE_ZONE_WIDTH,
@@ -139,16 +140,15 @@ export function Drawer({
               panelStyle,
             ]}
           >
-            <Pressable
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Zamknij menu"
+            <IconButton
+              label="Zamknij menu"
+              size={40}
               testID="drawer-close"
               onPress={onClose}
-              style={[styles.closeButton, { top: insets.top + 16, backgroundColor: c.surface2 }]}
+              style={[styles.closeButton, { top: insets.top + 16 }]}
             >
               <Icon name="close" color={c.textMuted} />
-            </Pressable>
+            </IconButton>
 
             <View
               style={[styles.profile, { paddingTop: insets.top + 56, borderBottomColor: c.border }]}
@@ -230,16 +230,7 @@ const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFill, zIndex: 40 },
   backdrop: { backgroundColor: "rgba(0,0,0,0.6)" },
   panel: { position: "absolute", top: 0, left: 0, bottom: 0, borderRightWidth: 1 },
-  closeButton: {
-    position: "absolute",
-    right: 16,
-    width: 40,
-    height: 40,
-    borderRadius: 999,
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 1,
-  },
+  closeButton: { position: "absolute", right: 16, borderRadius: radius.full, zIndex: 1 },
   profile: { paddingHorizontal: 24, paddingBottom: 24, borderBottomWidth: 1 },
   avatar: {
     width: 48,

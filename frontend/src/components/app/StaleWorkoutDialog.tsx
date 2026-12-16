@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Button } from "@/components/ui";
 import type { Workout } from "@/types";
 import { computeWorkoutLastActivity } from "@/utils/workoutTimer";
 
@@ -65,20 +66,12 @@ export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWork
           </p>
         )}
         <div className="flex gap-2 mt-4">
-          <button
-            onClick={onDismiss}
-            className="flex-1 py-2.5 rounded-xl text-[13px] font-bold cursor-pointer"
-            style={{ background: "var(--gg-surface2)", border: "1.5px solid var(--gg-border)", color: "var(--gg-text-sub)" }}
-          >
+          <Button variant="secondary" size="sm" className="flex-1" onClick={onDismiss}>
             Kontynuuj
-          </button>
-          <button
-            onClick={onComplete}
-            className="flex-1 py-2.5 rounded-xl text-[13px] font-bold cursor-pointer text-[var(--gg-on-accent)] border-none"
-            style={{ background: "var(--gg-btn-bg)" }}
-          >
+          </Button>
+          <Button size="sm" className="flex-1" onClick={onComplete}>
             Zakończ trening
-          </button>
+          </Button>
         </div>
       </div>
     </div>
