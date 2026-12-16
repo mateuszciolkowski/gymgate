@@ -87,6 +87,17 @@ components:
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
+    GymMachine:
+      type: object
+      description: A named variant of equipment at a gym, owned by one user (#304).
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        gymId: { type: string, format: uuid }
+        name: { type: string, maxLength: 40 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
     ExercisePhoto:
       type: object
       description: Wherever an exercise returns `photos`, they are ordered by photoStage — START, MIDDLE, END.
@@ -920,6 +931,84 @@ paths:
         "204": { description: Usunięto }
         "403": { description: Siłownię wspólną usuwa tylko admin }
         "404": { description: Nie znaleziono }
+
+  # ── GYM MACHINES ─────────────────────────────────────────────────────────
+
+  /api/gym-machines:
+    get:
+      tags: [Gym machines]
+      summary: Maszyny użytkownika
+      responses:
+        "200":
+          description: Lista maszyn
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: array, items: { $ref: "#/components/schemas/GymMachine" } }
+    post:
+      tags: [Gym machines]
+      summary: Dodaj maszynę
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [gymId, name]
+              properties:
+                id: { type: string, format: uuid, description: "Id nadane przez klienta; powtórka zwraca tę samą maszynę" }
+                gymId: { type: string, format: uuid }
+                name: { type: string, minLength: 1, maxLength: 40 }
+      responses:
+        "201":
+          description: Dodana maszyna
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/GymMachine" }
+        "403": { description: Id należy do innego użytkownika }
+        "404": { description: Nie znaleziono siłowni }
+
+  /api/gym-machines/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      tags: [Gym machines]
+      summary: Zmień nazwę maszyny
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 1, maxLength: 40 }
+      responses:
+        "200":
+          description: Zaktualizowana maszyna
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/GymMachine" }
+        "404": { description: Nie znaleziono maszyny }
+    delete:
+      tags: [Gym machines]
+      summary: Usuń maszynę
+      responses:
+        "204": { description: Usunięto }
+        "404": { description: Nie znaleziono maszyny }
 
   # ── WORKOUTS ──────────────────────────────────────────────────────────────
 
