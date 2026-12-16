@@ -1,15 +1,16 @@
 import { SwipeToDelete } from "./SwipeToDelete";
 import { useState, useEffect, memo } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
-import { MUSCLE_GROUPS } from "@/constants";
 import { SetRowEditable } from "./SetRowEditable";
 import { SetEditor } from "./SetEditor";
 import { SuggestionChips, type DraftValues } from "./SuggestionChips";
 import { adviceText, exerciseRepRange, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/utils/progression";
 import { loadProgressionSettings, loadWeightStep } from "@/utils/progressionStore";
-import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 import { formatNumber } from "@/utils/numberFormat";
-import { Modal } from "@/components/ui";
+import { WorkoutItemHeader } from "./WorkoutItemHeader";
+import { ExerciseInsights } from "./ExerciseInsights";
+import { ExerciseNotes } from "./ExerciseNotes";
+import { ExerciseSwapModal } from "./ExerciseSwapModal";
 
 interface PreviousSetData {
   setNumber: number;
@@ -124,140 +125,24 @@ export const WorkoutItemCard = memo(
     const card = (
       <div
         className="overflow-hidden rounded-2xl transition-all"
-        style={{
-          background: "var(--gg-surface)",
-          border: "1px solid var(--gg-border)",
-          boxShadow: "var(--gg-shadow)",
-        }}
+        style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
       >
-        {/* Exercise header */}
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => onToggleExpand(clientKey(item))}
-          onKeyDown={(e) => e.key === "Enter" && onToggleExpand(clientKey(item))}
-          className="w-full text-left cursor-pointer transition-colors p-4 flex justify-between items-start"
-        >
-          <div className="flex-1 min-w-0 pr-2">
-            <div className="flex items-center gap-2">
-              <span
-                className="text-label num-tabular font-bold px-1.5 py-0.5 rounded-lg"
-                style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
-              >
-                #{exerciseNumber}
-              </span>
-              <h3
-                className="font-barlow font-bold text-[15px] truncate"
-                style={{ color: "var(--gg-text)" }}
-              >
-                {item.exercise.name}
-              </h3>
-            </div>
-
-            <div className="flex items-center gap-1.5 flex-wrap mt-2">
-              {item.exercise.muscleGroups.map((group) => {
-                const mg = MUSCLE_GROUPS.find((m) => m.value === group);
-                return (
-                  <span
-                    key={group}
-                    className="text-label font-semibold px-2 py-0.5 rounded-lg"
-                    style={{
-                      color: "var(--gg-tag-text)",
-                      background: "var(--gg-tag-bg)",
-                    }}
-                  >
-                    {mg?.label || group}
-                  </span>
-                );
-              })}
-              <span className="text-label font-medium ml-1" style={{ color: "var(--gg-text-muted)" }}>
-                · {item.sets.length} {item.sets.length === 1 ? "seria" : "serie"}
-              </span>
-            </div>
-
-            {/* Carry-over note directly in header */}
-            {noteToDisplay && (
-              <div
-                className="mt-2.5 flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg text-label"
-                style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
-              >
-                <span className="shrink-0 font-bold" style={{ color: "var(--gg-a2)" }}>Uwaga:</span>
-                <span className="italic truncate" style={{ color: "var(--gg-text-sub)" }}>
-                  "{noteToDisplay}"
-                </span>
-              </div>
-            )}
-
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail />
-            {canSwap && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setIsSwapOpen(true); }}
-                className="hit-44 h-8 px-2.5 rounded-lg border-none cursor-pointer text-[12px] font-bold transition-colors"
-                style={{ background: "var(--gg-surface2)", color: "var(--gg-a2)", minHeight: 32 }}
-              >
-                Zamień
-              </button>
-            )}
-            {canEdit && (
-              <button
-                onClick={(e) => { e.stopPropagation(); onDeleteExercise(item.id); }}
-                className="hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
-                style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)", minHeight: 32 }}
-                title="Usuń ćwiczenie"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="3 6 5 6 21 6"/>
-                  <path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2"/>
-                </svg>
-              </button>
-            )}
-            <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center"
-              style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
-            >
-              <svg
-                width="14" height="14" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                style={{
-                  transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
-                  transition: "transform 0.15s ease",
-                }}
-              >
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-            </div>
-          </div>
-        </div>
+        <WorkoutItemHeader
+          item={item}
+          exerciseNumber={exerciseNumber}
+          isExpanded={isExpanded}
+          canEdit={!!canEdit}
+          canSwap={canSwap}
+          noteToDisplay={noteToDisplay}
+          onToggle={() => onToggleExpand(clientKey(item))}
+          onOpenSwap={() => setIsSwapOpen(true)}
+          onDelete={() => onDeleteExercise(item.id)}
+        />
 
         {isExpanded && (
           <div className="px-4 pb-4 pt-1 border-t" style={{ borderColor: "var(--gg-border)" }}>
-            {/* Summary lines */}
-            {stats && (
-              <div className="mb-3 mt-2 px-1 text-label num-tabular" style={{ color: "var(--gg-text-muted)" }}>
-                <div className="flex flex-wrap items-baseline gap-x-1.5">
-                  <span>Ostatnio:</span>
-                  <strong className="font-semibold" style={{ color: "var(--gg-text-sub)" }}>
-                    {lastSetsSummary ?? `${formatNumber(stats.lastWeight)} kg × ${stats.lastReps}`}
-                  </strong>
-                </div>
-                <div className="flex flex-wrap items-baseline gap-x-1.5 mt-0.5">
-                  <span>Rekord:</span>
-                  <strong className="font-semibold" style={{ color: "var(--gg-a2)" }}>
-                    {formatNumber(stats.maxWeight)} kg × {stats.maxWeightReps}
-                  </strong>
-                </div>
-              </div>
-            )}
+            <ExerciseInsights stats={stats} lastSetsSummary={lastSetsSummary} adviceCopy={adviceCopy} />
 
-            {adviceCopy && (
-              <div className="mb-3 px-3 py-2 rounded-xl" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-a1)" }}>
-                <p className="m-0 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>{adviceCopy.title}</p>
-                <p className="m-0 mt-0.5 text-[12px]" style={{ color: "var(--gg-text-sub)" }}>{adviceCopy.text}</p>
-              </div>
-            )}
 
             {/* Sets list */}
             {item.sets.length === 0 && !draftSet ? (
@@ -346,98 +231,23 @@ export const WorkoutItemCard = memo(
               </div>
             )}
 
-            {/* Notes editor */}
-            {isEditingNotes && (
-              <div
-                className="mt-3 rounded-2xl p-3.5 transition-all"
-                style={{
-                  background: "var(--gg-surface2)",
-                  border: "1.5px solid var(--gg-a1)",
-                  boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
-                }}
-              >
-                <div className="flex items-center gap-1.5 mb-2">
-                  <span className="text-[12px] font-bold" style={{ color: "var(--gg-text)" }}>
-                    Notatka do ćwiczenia
-                  </span>
-                </div>
-
-                <textarea
-                  value={editNotesValue}
-                  onChange={(e) => setEditNotesValue(e.target.value)}
-                  rows={2}
-                  placeholder="Wpisz notatkę..."
-                  autoFocus
-                  className="w-full p-2.5 rounded-xl text-[13px] outline-none transition-colors"
-                  style={{
-                    color: "var(--gg-text)",
-                    background: "var(--gg-surface)",
-                    border: "1px solid var(--gg-border-med)",
-                    resize: "none",
-                    fontFamily: "inherit",
-                  }}
-                />
-
-                <div className="flex gap-2 mt-2.5">
-                  <button
-                    onClick={() => { setEditNotesValue(item.notes ?? ""); setIsEditingNotes(false); }}
-                    className="py-2 px-3 rounded-xl text-[12px] font-bold cursor-pointer border-none transition-colors"
-                    style={{ background: "var(--gg-surface3)", color: "var(--gg-text-muted)" }}
-                  >
-                    Anuluj
-                  </button>
-                  <button
-                    onClick={handleSaveExerciseNotes}
-                    className="flex-1 py-2 px-3 rounded-xl text-[12px] font-bold cursor-pointer border-none text-[var(--gg-on-accent)] transition-transform active:scale-95 shadow-sm"
-                    style={{ background: "var(--gg-btn-bg)" }}
-                  >
-                    Zapisz notatkę
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Displayed notes */}
-            {displayedNotes && !isEditingNotes && (
-              <div
-                onClick={() => canEdit && setIsEditingNotes(true)}
-                className={`mt-2.5 rounded-xl text-[12px] p-3 flex items-start gap-2 ${canEdit ? "cursor-pointer" : ""}`}
-                style={{
-                  background: "var(--gg-surface2)",
-                  border: "1px solid var(--gg-border)",
-                }}
-                title={canEdit ? "Kliknij, aby edytować notatkę" : undefined}
-              >
-                <div className="flex-1 min-w-0">
-                  <span className="font-bold block mb-0.5 text-label" style={{ color: "var(--gg-text-muted)" }}>
-                    Notatka:
-                  </span>
-                  <p className="m-0 font-medium leading-relaxed" style={{ color: "var(--gg-text)" }}>
-                    {displayedNotes}
-                  </p>
-                </div>
-              </div>
-            )}
+            <ExerciseNotes
+              notes={displayedNotes}
+              canEdit={!!canEdit}
+              editing={isEditingNotes}
+              value={editNotesValue}
+              onChangeValue={setEditNotesValue}
+              onStartEdit={() => setIsEditingNotes(true)}
+              onCancel={() => { setEditNotesValue(item.notes ?? ""); setIsEditingNotes(false); }}
+              onSave={handleSaveExerciseNotes}
+            />
           </div>
         )}
       </div>
     );
     // Outside the card: portal events still bubble through the React tree, and the header would toggle.
     const swapModal = canSwap && (
-      <Modal isOpen={isSwapOpen} onClose={() => setIsSwapOpen(false)} title="Zamień ćwiczenie" maxWidth="sm">
-        <div className="flex flex-col gap-2">
-          {swapOptions!.map((option) => (
-            <button
-              key={option.id}
-              onClick={() => { setIsSwapOpen(false); onSwap!(item.id, option.id); }}
-              className="w-full px-3.5 py-3 rounded-xl text-left text-[14px] font-semibold cursor-pointer"
-              style={{ color: "var(--gg-text)", background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
-            >
-              {option.name}
-            </button>
-          ))}
-        </div>
-      </Modal>
+      <ExerciseSwapModal isOpen={isSwapOpen} options={swapOptions!} onClose={() => setIsSwapOpen(false)} onPick={(exerciseId) => onSwap!(item.id, exerciseId)} />
     );
     // A collapsed card swipes as a whole; an expanded one only lets its sets swipe (the wrapper stays, so the card keeps its state).
     return (

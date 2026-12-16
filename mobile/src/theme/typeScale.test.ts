@@ -9,6 +9,11 @@ const FILES = [
   "WorkoutScreen.tsx",
   "SetEditor.tsx",
   "WorkoutItemCard.tsx",
+  "WorkoutItemHeader.tsx",
+  "SetRow.tsx",
+  "ExerciseInsights.tsx",
+  "ExerciseNotes.tsx",
+  "WorkoutOverview.tsx",
   "WorkoutTimerCard.tsx",
   "WorkoutSummaryCard.tsx",
   "WorkoutSummaryModal.tsx",
@@ -40,7 +45,7 @@ describe("type scale (#200)", () => {
   });
 
   it("caps font scaling at 1.3 in the set editor and set rows", () => {
-    for (const file of ["SetEditor.tsx", "WorkoutItemCard.tsx"]) {
+    for (const file of ["SetEditor.tsx", "SetRow.tsx"]) {
       expect(readFileSync(join(dir, file), "utf8")).toContain(
         "maxFontSizeMultiplier={MAX_FONT_SCALE}",
       );
