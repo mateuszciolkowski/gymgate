@@ -14,9 +14,16 @@ import { REFRESH_FAILED, refreshCache, refreshConfirmText, shareWorkoutsCsv } fr
 import { themeLabel as labelOf } from "./themeOptions";
 import { ThemeSheet } from "./ThemeSheet";
 
+/** App version and native build ("1.0.0 (build 12)"); updates come from a new store build, so there is no update check (D-87). */
+export const versionText = (): string => {
+  const version = Constants.expoConfig?.version ?? "1.0.0";
+  const build = Constants.platform?.ios?.buildNumber ?? Constants.platform?.android?.versionCode;
+  return build ? `Wersja ${version} (build ${build})` : `Wersja ${version}`;
+};
+
 export const ACCOUNT_OFFLINE = "Jesteś offline. Zmiany na koncie wymagają połączenia z internetem.";
 
-/** Settings tab (PWA MenuScreen): profile card, theme, cache refresh, logout, version; plus account deletion (D4). */
+/** Settings tab (PWA MenuScreen): profile card, theme, Synchronizacja (version, cache refresh), logout, version; plus account deletion (D4). */
 export function SettingsScreen() {
   const { theme, themeName, display } = useTheme();
   const c = theme.colors;
@@ -72,7 +79,13 @@ export function SettingsScreen() {
         <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Motyw kolorystyczny" desc={`Aktualny: ${themeLabel}`} onPress={() => setThemeOpen(true)} />
         <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Sugestie progresu, cel tygodniowy, krok ciężaru" onPress={() => router.push("/training-settings")} />
         <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Eksportuj treningi (CSV)" desc="Zakończone treningi, seria po serii, do Excela" onPress={() => void exportCsv()} />
-        <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Wyczyść dane lokalne i pobierz od nowa" onPress={() => void refresh()} />
+        <View style={[styles.list, styles.gap]}>
+          <Text accessibilityRole="header" style={[styles.section, { color: c.textMuted }]}>
+            Synchronizacja
+          </Text>
+          <Row testID="settings-version" chevron={false} icon={<Icon name="settings" color={c.textSub} />} label="Wersja aplikacji" desc={versionText()} />
+          <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Wyczyść dane lokalne i pobierz od nowa" onPress={() => void refresh()} />
+        </View>
         <View style={[styles.list, styles.gap]}>
           {offline ? (
             <Text testID="account-offline" style={[styles.note, { color: c.textMuted }]}>

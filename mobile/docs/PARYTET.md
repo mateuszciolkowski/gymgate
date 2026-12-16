@@ -257,6 +257,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] L12 Profil, hasło i e-mail tylko online: offline wiersze wyłączone z komunikatem (D-82) — test komponentu
 - [~] L13 „Regulamin” i „Polityka prywatności” otwierane w przeglądarce systemowej (`WEB_URL`) — test komponentu; adresy to statyczne pliki `.html` bez query (test `legalUrls`), PWA: service worker i Vercel zawsze serwują je jako pliki (#156)
 - [o] L14 Eksport danych: tylko w PWA; „Pobierz moje dane” otwiera PWA w przeglądarce (D-81) — test komponentu
+- [~] L15 Sekcja „Synchronizacja” (16 grudnia): „Odśwież dane lokalne” bez zmian zachowania, obok wersja (PWA: „Wersja 1.0.0 (abc1234) · 16.12.2026”, aplikacja: „Wersja 1.0.0 (build N)”) — testy w obu klientach
+- [o] L16 „Sprawdź aktualizację” i „Zainstaluj nową wersję” tylko w PWA (sprawdza service workera także po powrocie z tła i co 30 min); aplikacja aktualizuje się nowym wydaniem ze sklepu (D-87) — testy PWA
 
 ## M. Banery i stan synchronizacji (8.4)
 

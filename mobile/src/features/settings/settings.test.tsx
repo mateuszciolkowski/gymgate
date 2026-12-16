@@ -13,7 +13,7 @@ import { shareWorkoutsCsv, DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH
 import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "./AccountModals";
 import { loadBodyGender, setProgressionStore } from "./progressionStore";
 import { subscribeToast } from "@/ui/toast";
-import { ACCOUNT_OFFLINE, SettingsScreen } from "./SettingsScreen";
+import { ACCOUNT_OFFLINE, SettingsScreen, versionText } from "./SettingsScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
 import { CRAZY_THEMES, THEME_OPTIONS } from "./themeOptions";
 
@@ -78,6 +78,15 @@ describe("SettingsScreen", () => {
     expect(screen.getByText("Aktualny: Szmaragd")).toBeOnTheScreen();
     expect(screen.getByText("Wyloguj się")).toBeOnTheScreen();
     expect(screen.getByText(/^GymGate v\d+\.\d+\.\d+$/)).toBeOnTheScreen();
+  });
+
+  it("groups the version and the local refresh under „Synchronizacja”, without an update check", async () => {
+    await renderThemed(<SettingsScreen />);
+    expect(screen.getByRole("header", { name: "Synchronizacja" })).toBeOnTheScreen();
+    expect(screen.getByTestId("settings-version")).toHaveTextContent(/Wersja aplikacji\s*Wersja \d+\.\d+\.\d+/);
+    expect(screen.getByTestId("settings-refresh")).toHaveTextContent(/Odśwież dane lokalne/);
+    expect(screen.queryByText("Sprawdź aktualizację")).toBeNull();
+    expect(versionText()).toMatch(/^Wersja \d+\.\d+\.\d+( \(build \S+\))?$/);
   });
 
   it("groups the training preferences under one Trening row that opens its screen", async () => {
