@@ -66,6 +66,18 @@ describe("machine context (#304)", () => {
     expect(context(bench, []).items.size).toBe(0);
   });
 
+  it("a machine known only from another exercise of the workout does not show the chip of a one-setup exercise", () => {
+    const away = { id: "gate", gymId: "away", name: "Brama szeroka" };
+    const pull = (id: string, over: Partial<WorkoutItem> = {}) => cableItem(id, { exerciseId: "e2", exercise: { id: "e2", name: "Ściąganie", muscleGroups: ["BACK"], equipment: "CABLE" }, ...over });
+    const pullHistory = [10, 30, 50, 70, 90, 110].map((n, i) => workout(`p${i}`, day(n + 100), pull(`p${i}`, i % 2 ? { gymMachineId: "gate", sets: [set(20)] } : { sets: [set(40)] })));
+    const ownHistory = [workout("a", day(7), cableItem("a", { sets: [set(40)] }))];
+    const open = workout("now", NOW, cableItem("i1"), { status: "DRAFT", items: [cableItem("i1"), pull("i2")] });
+    const ctx = machineContext({ workout: open, workouts: [...pullHistory, ...ownHistory, open], machines: [away], gymNames: { home: "Dom" }, defaultGymId: "home", step: 2.5, now: NOW });
+    const view = ctx.items.get("i1")!;
+    expect(view.ratios.setups["m:gate"]).toMatchObject({ status: "rough", sessions: 0 });
+    expect(view.showChip).toBe(false);
+  });
+
   it("on the reference after the standard history, the hint of a 'sure' machine rounds down to the step", () => {
     const history = [...learned, workout("last", day(5), cableItem("last", { sets: [set(45, 10)] }))];
     const view = context(cableItem("i1", { gymMachineId: "gate" }), history).items.get("i1")!;
@@ -154,6 +166,12 @@ describe("machine UI in the workout (#304)", () => {
     expect(requireItem(db, item.id).gymMachineId).not.toBe(m.id);
     expect(requireItem(db, item.id).gymMachineId).not.toBeNull();
   }, 15000);
+
+  it("without a gym the sheet says how to add a machine instead of hiding it", async () => {
+    await renderThemed(<MachineSheet isOpen onClose={jest.fn()} itemId="i1" view={baseView({ gymId: null })} />);
+    expect(screen.getByText("Wybierz siłownię treningu, żeby dodać maszynę.")).toBeOnTheScreen();
+    expect(screen.queryByTestId("machine-add")).toBeNull();
+  });
 
   it("asks before deleting a machine", async () => {
     await renderThemed(<MachineSheet isOpen onClose={jest.fn()} itemId="i1" view={baseView()} />);

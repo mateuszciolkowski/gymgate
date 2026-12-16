@@ -36,7 +36,7 @@ export interface ItemMachineView {
   usualRatio: boolean;
   /** "<machine> · <gym>" of the current setup. */
   label: string;
-  /** Chip under the name: the gym has machines, the exercise has 2+ setups, or the item is off the reference. */
+  /** Chip under the name: the gym has machines, the exercise has sessions on 2+ setups (priors from other exercises do not count), or the item is off the reference. */
   showChip: boolean;
   choices: MachineChoice[];
   /** Gym new machines are added to; null when the workout has no gym and there is no home gym. */
@@ -120,7 +120,7 @@ export function machineContext(a: {
       gymMachineId: setup.startsWith("m:") ? setup.slice(2) : null,
       usualRatio,
       label: label(setup),
-      showChip: choices.length > 1 || Object.keys(r.setups).length >= 2 || (r.reference !== null && setup !== r.reference),
+      showChip: choices.length > 1 || Object.values(r.setups).filter((s) => s.sessions > 0).length >= 2 || (r.reference !== null && setup !== r.reference),
       choices,
       gymId,
       canUsual: usualRatio || (r.reference !== null && setup !== r.reference),

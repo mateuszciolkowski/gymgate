@@ -37,7 +37,7 @@ export function MachineRow({ label, selected = false, badge, testId, onClick, ch
 export function AddMachine({ gymId, testIdPrefix, onAdded }: { gymId: string | null; testIdPrefix: string; onAdded: (id: string) => void }) {
   const [name, setName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  if (!gymId) return null;
+  if (!gymId) return <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>Wybierz siłownię treningu, żeby dodać maszynę.</p>;
   if (name === null) {
     return (
       <Button variant="ghost" fullWidth data-testid={`${testIdPrefix}-add`} onClick={() => setName("")}>

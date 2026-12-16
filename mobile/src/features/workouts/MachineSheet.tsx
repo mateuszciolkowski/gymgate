@@ -34,7 +34,7 @@ export function AddMachine({ gymId, testIDPrefix, onAdded }: { gymId: string | n
   const { theme } = useTheme();
   const [name, setName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  if (!gymId) return null;
+  if (!gymId) return <Text style={[styles.confirmText, { color: theme.colors.textSub }]}>Wybierz siłownię treningu, żeby dodać maszynę.</Text>;
   if (name === null) {
     return (
       <Button fullWidth variant="ghost" testID={`${testIDPrefix}-add`} onPress={() => setName("")}>
