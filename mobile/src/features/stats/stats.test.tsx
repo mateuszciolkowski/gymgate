@@ -245,6 +245,24 @@ describe("StatsExerciseScreen", () => {
     await fireEvent.press(screen.getByTestId("stats-back"));
     expect(mockRouter.back).toHaveBeenCalled();
   });
+  it("shows the exercise's rep range and saves an own one (#137)", async () => {
+    const { db } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    const data = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent(/Zakres powtórzeń: 10–15 \(izolowane\)/);
+      await fireEvent.press(screen.getByTestId("exercise-rep-range"));
+      await fireEvent.changeText(screen.getByTestId("rep-range-min"), "8");
+      await fireEvent.changeText(screen.getByTestId("rep-range-max"), "12");
+      await fireEvent.press(screen.getByTestId("rep-range-save"));
+      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent(/8–12 \(własny\)/);
+      expect(JSON.parse(data.get("progression") ?? "{}").ranges).toEqual({ [BENCH]: { repMin: 8, repMax: 12 } });
+    } finally {
+      setProgressionStore(null);
+    }
+  });
   it("shows the best estimated 1RM tile and switches the chart metric (draft ignored)", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");

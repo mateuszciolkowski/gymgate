@@ -16,6 +16,9 @@ import { useExerciseHistory } from "./queries";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/domain/numberFormat";
 import { HIT_SLOP_Y } from "@/ui/touch";
+import { exerciseRepRange } from "@/domain/progression";
+import { loadProgressionSettings, saveExerciseRange } from "@/features/settings/progressionStore";
+import { RepRangeModal } from "@/features/settings/RepRangeModal";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
@@ -60,6 +63,9 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
   const chartPoints = useMemo(() => filterByRange(series[metric], range.key, range.now), [series, metric, range]);
   const [order, setOrder] = useState<"desc" | "asc">("desc");
+  const [ranges, setRanges] = useState(() => loadProgressionSettings().ranges);
+  const [editRange, setEditRange] = useState(false);
+  const repRange = exercise ? exerciseRepRange(exercise, ranges) : null;
   const recent = recentPoints(points, order);
   const shadow = toBoxShadow(theme.shadow);
   const insights = useMemo(() => insightCards(exerciseInsights(series.e1rm, new Date())), [series]);
@@ -131,7 +137,34 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           {exercise.description ? (
             <Text style={[styles.infoText, styles.infoDescription, { color: c.textSub }]}>{exercise.description}</Text>
           ) : null}
+          {repRange ? (
+            <Pressable
+              testID="exercise-rep-range"
+              accessibilityRole="button"
+              accessibilityLabel={`Zakres powtórzeń ${repRange.repMin}–${repRange.repMax}, zmień`}
+              onPress={() => setEditRange(true)}
+              style={styles.rangeRow}
+            >
+              <Text style={[styles.infoText, styles.flex1, { color: c.text }]}>
+                <Text style={{ color: c.textMuted }}>Zakres powtórzeń: </Text>
+                {repRange.repMin}–{repRange.repMax} {repRange.custom ? "(własny)" : `(${repRange.compound ? "złożone" : "izolowane"})`}
+              </Text>
+              <Text style={[styles.infoText, styles.rangeEdit, { color: c.a2 }]}>Zmień</Text>
+            </Pressable>
+          ) : null}
         </View>
+      ) : null}
+      {editRange && exercise && repRange ? (
+        <RepRangeModal
+          initial={repRange}
+          fallback={exerciseRepRange(exercise, {})}
+          onClose={() => setEditRange(false)}
+          onSave={(next) => {
+            saveExerciseRange(exercise.id, next);
+            setRanges(loadProgressionSettings().ranges);
+            setEditRange(false);
+          }}
+        />
       ) : null}
 
       {hasHistory ? (
@@ -266,6 +299,9 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
 }
 
 const styles = StyleSheet.create({
+  rangeRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, marginTop: 4 },
+  rangeEdit: { fontFamily: fonts.dmSans[700] },
+  flex1: { flex: 1 },
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 20 },
   back: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" },

@@ -37,8 +37,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 025 | [The Weekly Goal Lives on the Account and the Server Merges It by Week](025-weekly-goal-merged-by-week.md) (superseded by 026) |
 | 026 | [The Server Merges the Weekly Goal by Week and Keeps Later Weeks](026-weekly-goal-keeps-later-weeks.md) |
 | 027 | [No Progression After 10 Days Without Training; the Extra Set Can Be Switched Off](027-progression-rest-days-and-extra-set-switch.md) |
+| 028 | [Each Exercise Has Its Own Rep Range, by Default from Its Kind](028-rep-range-per-exercise.md) |
 
-Next free number: 028
+Next free number: 029
 
 ---
 
@@ -83,5 +84,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 025 | [Cel tygodniowy jest na koncie, a serwer scala go po tygodniach](025-weekly-goal-merged-by-week.md) (zastąpiony przez 026) |
 | 026 | [Serwer scala cel tygodniowy po tygodniach i zachowuje późniejsze tygodnie](026-weekly-goal-keeps-later-weeks.md) |
 | 027 | [Bez progresji po 10 dniach bez treningu; dodatkową serię można wyłączyć](027-progression-rest-days-and-extra-set-switch.md) |
+| 028 | [Każde ćwiczenie ma własny zakres powtórzeń, domyślnie według rodzaju](028-rep-range-per-exercise.md) |
 
-Następny wolny numer: 028
+Następny wolny numer: 029

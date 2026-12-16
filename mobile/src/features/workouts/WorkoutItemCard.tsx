@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { draftDefaults, type DraftValues } from "@/domain/draftSet";
-import { adviceText, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/domain/progression";
+import { adviceText, exerciseRepRange, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/domain/progression";
 import { loadProgressionSettings, loadWeightStep } from "@/features/settings/progressionStore";
 import { SuggestionChips } from "./SuggestionChips";
 import { setsWord } from "@/domain/formatters";
@@ -153,7 +153,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const [notesValue, setNotesValue] = useState(item.notes ?? "");
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
   const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats });
-  const progression = isExpanded && canEdit ? loadProgressionSettings() : null;
+  const stored = isExpanded && canEdit ? loadProgressionSettings() : null;
+  // The exercise's own rep range (#137) replaces the device-wide one.
+  const progression = stored && { ...stored, ...exerciseRepRange(item.exercise, stored.ranges) };
   const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
   const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
   const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0]!, nextSetNumber, progression) : null;

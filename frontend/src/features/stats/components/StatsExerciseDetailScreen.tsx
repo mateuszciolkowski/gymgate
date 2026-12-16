@@ -10,6 +10,9 @@ import { plural } from "@/utils/plural";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/utils/numberFormat";
+import { exerciseRepRange } from "@/utils/progression";
+import { loadProgressionSettings, saveExerciseRange } from "@/utils/progressionStore";
+import { RepRangeModal } from "@/features/menu/components/RepRangeModal";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
@@ -62,6 +65,9 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
   const [metric, setMetric] = useState<StrengthMetric>("weight");
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
+  const [ranges, setRanges] = useState(() => loadProgressionSettings().ranges);
+  const [editRange, setEditRange] = useState(false);
+  const repRange = exercise ? exerciseRepRange(exercise, ranges) : null;
 
   const exerciseStat = useMemo(() => getExerciseStat(stats, exerciseId), [stats, exerciseId]);
 
@@ -158,7 +164,34 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             <p data-testid="exercise-secondary-groups"><span style={{ color: "var(--gg-text-muted)" }}>Dodatkowe: </span>{secondary.map(groupLabel).join(", ")}</p>
           )}
           {exercise.description && <p className="mt-1" style={{ color: "var(--gg-text-sub)" }}>{exercise.description}</p>}
+          {repRange && (
+            <button
+              type="button"
+              data-testid="exercise-rep-range"
+              onClick={() => setEditRange(true)}
+              className="mt-1 -mx-1 px-1 min-h-11 flex items-center justify-between gap-2 rounded-lg border-none bg-transparent cursor-pointer text-left text-[13px]"
+              style={{ color: "var(--gg-text)" }}
+            >
+              <span>
+                <span style={{ color: "var(--gg-text-muted)" }}>Zakres powtórzeń: </span>
+                {repRange.repMin}–{repRange.repMax} {repRange.custom ? "(własny)" : `(${repRange.compound ? "złożone" : "izolowane"})`}
+              </span>
+              <span className="font-bold" style={{ color: "var(--gg-a2)" }}>Zmień</span>
+            </button>
+          )}
         </div>
+      )}
+      {editRange && exercise && repRange && (
+        <RepRangeModal
+          initial={repRange}
+          fallback={exerciseRepRange(exercise, {})}
+          onClose={() => setEditRange(false)}
+          onSave={(next) => {
+            saveExerciseRange(exercise.id, next);
+            setRanges(loadProgressionSettings().ranges);
+            setEditRange(false);
+          }}
+        />
       )}
 
       {!hasHistory ? (

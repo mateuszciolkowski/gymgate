@@ -19,9 +19,16 @@ export interface ProgressionRange {
   extraSets: boolean;
 }
 
+export interface RepRange {
+  repMin: number;
+  repMax: number;
+}
+
 export interface ProgressionSettings extends ProgressionRange {
   /** The "Sugerowane" chip is shown only when the user switched suggestions on in the menu; off by default (#138). */
   enabled: boolean;
+  /** Rep ranges the user set for single exercises (#137), by exercise id; the rest use the default of their kind. */
+  ranges: Record<string, RepRange>;
 }
 
 export interface SuggestedSet {
@@ -35,7 +42,7 @@ interface LoggedSet {
   repetitions: number;
 }
 
-export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true };
+export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true, ranges: {} };
 export const MAX_REPS_SETTING = 50;
 /** Device-level key (localStorage in the PWA, expo-sqlite/kv-store in the app), like the theme. */
 export const PROGRESSION_STORAGE_KEY = "progression";
@@ -54,6 +61,20 @@ export function isValidProgressionSettings(s: ProgressionRange): boolean {
   );
 }
 
+export const isValidRepRange = (r: RepRange): boolean =>
+  Number.isInteger(r.repMin) && Number.isInteger(r.repMax) && r.repMin >= 1 && r.repMax >= r.repMin && r.repMax <= MAX_REPS_SETTING;
+
+/** Only valid entries survive: a broken one falls back to the exercise's default. */
+function parseRanges(raw: unknown): Record<string, RepRange> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const ranges: Record<string, RepRange> = {};
+  for (const [id, r] of Object.entries(raw as Record<string, Partial<RepRange> | null>)) {
+    const range = { repMin: Number(r?.repMin), repMax: Number(r?.repMax) };
+    if (isValidRepRange(range)) ranges[id] = range;
+  }
+  return ranges;
+}
+
 /** Stored JSON → settings; anything missing or invalid falls back to the defaults. */
 export function parseProgressionSettings(raw: string | null): ProgressionSettings {
   if (!raw) return DEFAULT_PROGRESSION;
@@ -61,11 +82,32 @@ export function parseProgressionSettings(raw: string | null): ProgressionSetting
     const parsed = { ...DEFAULT_PROGRESSION, ...(JSON.parse(raw) as Partial<ProgressionSettings>) };
     const enabled = parsed.enabled === true;
     const extraSets = parsed.extraSets !== false;
-    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, enabled, extraSets };
-    return { ...parsed, enabled, extraSets };
+    const ranges = parseRanges(parsed.ranges);
+    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, enabled, extraSets, ranges };
+    return { ...parsed, enabled, extraSets, ranges };
   } catch {
     return DEFAULT_PROGRESSION;
   }
+}
+
+/** Default rep ranges by exercise kind (#137): multi-joint 6–10, single-joint 10–15. */
+export const COMPOUND_RANGE: RepRange = { repMin: 6, repMax: 10 };
+export const ISOLATION_RANGE: RepRange = { repMin: 10, repMax: 15 };
+/** Muscles that only help (grip, neck, core stabilisers): they do not make an exercise multi-joint. */
+const HELPER_MUSCLES = new Set(["FOREARMS", "NECK", "HIP_FLEXORS", "OBLIQUES", "ADDUCTORS"]);
+
+/** Multi-joint when it works two or more main muscle groups (curl = biceps + forearms stays single-joint). */
+export const isCompound = (muscleGroups: readonly string[]): boolean =>
+  muscleGroups.filter((m) => !HELPER_MUSCLES.has(m)).length >= 2;
+
+/** The range the assistant uses for one exercise: the user's own, else the default of its kind. */
+export function exerciseRepRange(
+  exercise: { id: string; muscleGroups: readonly string[] },
+  ranges: Record<string, RepRange>,
+): RepRange & { compound: boolean; custom: boolean } {
+  const compound = isCompound(exercise.muscleGroups);
+  const own = ranges[exercise.id];
+  return { ...(own ?? (compound ? COMPOUND_RANGE : ISOLATION_RANGE)), compound, custom: own !== undefined };
 }
 
 /** Weekly sets per muscle below which a stalled exercise gets one more set (ACSM 2026: hypertrophy from about 10). */

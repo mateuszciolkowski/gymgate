@@ -322,6 +322,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] R1 Przy szkicu serii przyciski „Jak ostatnio” / „Sugerowane” wypełniają szkic; ukryte bez poprzedniej sesji — testy karty ćwiczenia w obu klientach
 - [x] R2 Reguła podwójnej progresji (krok 2,5 kg, masa ciała +1 powt., bez obniżania) — fixture `progression.json` w obu runnerach
 - [x] R3 Ustawienia „Sugestie progresu” (zakres powtórzeń, liczone serie) zapisane na urządzeniu — testy modala i zapisu w obu klientach
+- [x] R3a Zakres powtórzeń każdego ćwiczenia (#137, ADR 028): domyślnie złożone 6–10, izolowane 10–15, własny w szczegółach ćwiczenia — fixture `progression.json` (`repRange`), testy modala i ekranu ćwiczenia w obu klientach
 - [x] R4 Sugestie progresu domyślnie wyłączone (#138, ADR 012): przełącznik „Sugestie progresu” w menu/ustawieniach, wpis „Ustawienia sugestii” tylko po włączeniu; po wyłączeniu zostaje „Jak ostatnio”, znika „Sugerowane” — testy karty ćwiczenia, ekranu menu/ustawień i fixture `progression.json` w obu klientach
 
 ## S. Podsumowanie po treningu (#154)
