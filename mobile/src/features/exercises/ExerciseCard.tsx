@@ -74,7 +74,7 @@ export const Card = memo(function Card({
           </View>
         </View>
         <View style={styles.actions}>
-          <ExercisePhotoButton photos={e.photos} exerciseName={e.name} />
+          <ExercisePhotoButton photos={e.photos} exerciseName={e.name} thumbnail size={44} />
           {mode === "select" ? (
             <View style={[styles.action, { backgroundColor: c.btnBg }]}>
               <Icon name="plusLines" size={14} color={c.onAccent} />

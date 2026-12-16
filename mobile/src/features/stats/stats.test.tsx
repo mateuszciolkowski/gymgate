@@ -252,7 +252,7 @@ describe("StatsExerciseScreen", () => {
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
-      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent("Izolowane · 8–12 powt.(domyślny)Zmień");
+      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent("Izolowane · 3 serie × 8–12 powt.(domyślny)Zmień");
       expect(screen.getByTestId("exercise-rep-range").props.accessibilityLabel).toMatch(/^Zakres powtórzeń 8–12/);
       // "Zmień" is an outlined pill button with a pencil, at least 36 tall (#304).
       expect(screen.getByTestId("exercise-rep-range-edit")).toHaveTextContent("Zmień");
@@ -260,9 +260,16 @@ describe("StatsExerciseScreen", () => {
       await fireEvent.press(screen.getByTestId("exercise-rep-range"));
       await fireEvent.changeText(screen.getByTestId("rep-range-min"), "10");
       await fireEvent.changeText(screen.getByTestId("rep-range-max"), "15");
+      await fireEvent.press(screen.getByTestId("rep-range-sets-4"));
       await fireEvent.press(screen.getByTestId("rep-range-save"));
-      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent("Izolowane · 10–15 powt.Własny zakres(domyślnie 8–12)Zmień");
-      expect(JSON.parse(data.get("progression") ?? "{}").ranges).toEqual({ [BENCH]: { repMin: 10, repMax: 15 } });
+      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent("Izolowane · 4 serie × 10–15 powt.Własne(domyślnie 3 × 8–12)Zmień");
+      const stored = JSON.parse(data.get("progression") ?? "{}");
+      expect(stored.ranges).toEqual({ [BENCH]: { repMin: 10, repMax: 15 } });
+      expect(stored.sets).toEqual({ [BENCH]: 4 });
+      // "Domyślny" resets both.
+      await fireEvent.press(screen.getByTestId("exercise-rep-range"));
+      await fireEvent.press(screen.getByTestId("rep-range-default"));
+      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent("Izolowane · 3 serie × 8–12 powt.(domyślny)Zmień");
     } finally {
       setProgressionStore(null);
     }

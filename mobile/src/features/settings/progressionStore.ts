@@ -34,6 +34,15 @@ export function saveExerciseRange(exerciseId: string, range: RepRange | null): v
   saveProgressionSettings({ ...settings, ranges });
 }
 
+/** Sets or clears (null, or the user's default) one exercise's own number of working sets (#304). */
+export function saveExerciseSets(exerciseId: string, n: number | null): void {
+  const settings = loadProgressionSettings();
+  const sets = { ...settings.sets };
+  if (n !== null && n !== settings.defaultSets) sets[exerciseId] = n;
+  else delete sets[exerciseId];
+  saveProgressionSettings({ ...settings, sets });
+}
+
 export const countedSetsLabel = (counted: ProgressionSettings["countedSets"]) =>
   counted === "heaviest" ? "serie z największym ciężarem" : "wszystkie serie";
 

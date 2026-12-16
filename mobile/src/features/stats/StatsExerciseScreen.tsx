@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/domain/chartScale";
-import { fmtListDate, plural } from "@/domain/formatters";
+import { fmtListDate, plural, setsWord } from "@/domain/formatters";
 import { recentPoints } from "@/domain/stats";
 import {
   exerciseInsights,
@@ -28,8 +28,8 @@ import { useExerciseHistory } from "./queries";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/domain/numberFormat";
 import { HIT_SLOP_Y } from "@/ui/touch";
-import { exerciseRepRange } from "@/domain/progression";
-import { loadProgressionSettings, saveExerciseRange } from "@/features/settings/progressionStore";
+import { exerciseRepRange, exerciseTargetSets } from "@/domain/progression";
+import { loadProgressionSettings, saveExerciseRange, saveExerciseSets } from "@/features/settings/progressionStore";
 import { RepRangeModal } from "@/features/settings/RepRangeModal";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
@@ -97,9 +97,11 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     [series, metric, range],
   );
   const [order, setOrder] = useState<"desc" | "asc">("desc");
-  const [ranges, setRanges] = useState(() => loadProgressionSettings().ranges);
+  const [progression, setProgression] = useState(loadProgressionSettings);
   const [editRange, setEditRange] = useState(false);
-  const repRange = exercise ? exerciseRepRange(exercise, ranges) : null;
+  const repRange = exercise ? exerciseRepRange(exercise, progression.ranges) : null;
+  // Planned working sets (#304): shown with the range and edited in the same window.
+  const targetSets = exercise ? exerciseTargetSets(exercise.id, progression) : null;
   const recent = recentPoints(points, order);
   const shadow = toBoxShadow(theme.shadow);
   const { width: windowWidth } = useWindowDimensions();
@@ -358,28 +360,28 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                   {exercise.name}
                 </Text>
                 <EquipmentBadge equipment={exercise.equipment} testID="exercise-equipment" />
-                {repRange && defaultRange ? (
+                {repRange && defaultRange && targetSets ? (
                   <Pressable
                     testID="exercise-rep-range"
                     hitSlop={HIT_SLOP_Y}
                     accessibilityRole="button"
-                    accessibilityLabel={`Zakres powtórzeń ${repRange.repMin}–${repRange.repMax}, zmień`}
+                    accessibilityLabel={`Zakres powtórzeń ${repRange.repMin}–${repRange.repMax}, ${targetSets.sets} ${setsWord(targetSets.sets)}, zmień`}
                     onPress={() => setEditRange(true)}
                     style={styles.rangeRow}
                   >
                     <Text style={[styles.infoText, { color: c.textMuted }]}>
-                      {repRange.compound ? "Wielostawowe" : "Izolowane"} · {repRange.repMin}–
-                      {repRange.repMax} powt.
+                      {repRange.compound ? "Wielostawowe" : "Izolowane"} · {targetSets.sets}{" "}
+                      {setsWord(targetSets.sets)} × {repRange.repMin}–{repRange.repMax} powt.
                     </Text>
-                    {repRange.custom ? (
+                    {repRange.custom || targetSets.custom ? (
                       <>
                         <Text
                           style={[styles.ownPill, { backgroundColor: c.a1, color: c.onAccent }]}
                         >
-                          Własny zakres
+                          Własne
                         </Text>
                         <Text style={[styles.infoText, { color: c.textMuted }]}>
-                          (domyślnie {defaultRange.repMin}–{defaultRange.repMax})
+                          (domyślnie {progression.defaultSets} × {defaultRange.repMin}–{defaultRange.repMax})
                         </Text>
                       </>
                     ) : (
@@ -455,14 +457,17 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           </ScrollView>
         </View>
       </ScrollView>
-      {editRange && exercise && repRange ? (
+      {editRange && exercise && repRange && targetSets ? (
         <RepRangeModal
           initial={repRange}
           fallback={exerciseRepRange(exercise, {})}
+          initialSets={targetSets.sets}
+          defaultSets={progression.defaultSets}
           onClose={() => setEditRange(false)}
-          onSave={(next) => {
+          onSave={(next, sets) => {
             saveExerciseRange(exercise.id, next);
-            setRanges(loadProgressionSettings().ranges);
+            saveExerciseSets(exercise.id, sets);
+            setProgression(loadProgressionSettings());
             setEditRange(false);
           }}
         />

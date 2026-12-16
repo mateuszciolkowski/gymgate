@@ -1,7 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import { DEFAULT_PROGRESSION } from "@/domain/progression";
 import { renderThemed } from "@/ui/testUtils";
-import { loadProgressionSettings, saveExerciseRange, saveProgressionSettings, setProgressionStore } from "./progressionStore";
+import { loadProgressionSettings, saveExerciseRange, saveExerciseSets, saveProgressionSettings, setProgressionStore } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { RepRangeModal } from "./RepRangeModal";
 
@@ -16,7 +16,7 @@ describe("progression settings (#125)", () => {
   it("defaults without a store, and round-trips through the device store", () => {
     expect(loadProgressionSettings()).toEqual(DEFAULT_PROGRESSION);
     memoryStore();
-    const saved = { enabled: true, repMin: 5, repMax: 8, countedSets: "all" as const, extraSets: false, ranges: { a: { repMin: 3, repMax: 5 } } };
+    const saved = { enabled: true, repMin: 5, repMax: 8, countedSets: "all" as const, extraSets: false, ranges: { a: { repMin: 3, repMax: 5 } }, defaultSets: 4, sets: { a: 2 } };
     saveProgressionSettings(saved);
     expect(loadProgressionSettings()).toEqual(saved);
   });
@@ -29,6 +29,17 @@ describe("progression settings (#125)", () => {
     expect(loadProgressionSettings().ranges).toEqual({});
   });
 
+  it("sets and clears one exercise's own number of sets; the default count is no own entry (#304)", () => {
+    memoryStore();
+    saveExerciseSets("a", 4);
+    expect(loadProgressionSettings().sets).toEqual({ a: 4 });
+    saveExerciseSets("a", 3);
+    expect(loadProgressionSettings().sets).toEqual({});
+    saveExerciseSets("a", 5);
+    saveExerciseSets("a", null);
+    expect(loadProgressionSettings().sets).toEqual({});
+  });
+
   it("modal saves the counted sets and the extra-set switch, keeping the stored range (#294, #137)", async () => {
     const onSave = jest.fn();
     await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={jest.fn()} />);
@@ -36,7 +47,18 @@ describe("progression settings (#125)", () => {
     await fireEvent.press(screen.getByTestId("progression-counted-all"));
     await fireEvent.press(screen.getByTestId("progression-extra-sets"));
     await fireEvent.press(screen.getByTestId("progression-save"));
-    expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", extraSets: false });
+    expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", extraSets: false, defaultSets: 3 });
+  });
+
+  it("modal saves the default number of sets; a stored count outside the chips shows selected (#304)", async () => {
+    const onSave = jest.fn();
+    await renderThemed(<ProgressionSettingsModal initial={{ ...DEFAULT_PROGRESSION, defaultSets: 7 }} onSave={onSave} onClose={jest.fn()} />);
+    expect(screen.getByText("Domyślna liczba serii")).toBeOnTheScreen();
+    expect(screen.getByText("Możesz to zmienić przy każdym ćwiczeniu.")).toBeOnTheScreen();
+    expect(screen.getByTestId("progression-sets-7").props.accessibilityState).toEqual({ selected: true });
+    await fireEvent.press(screen.getByTestId("progression-sets-4"));
+    await fireEvent.press(screen.getByTestId("progression-save"));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ defaultSets: 4 }));
   });
 });
 
@@ -45,28 +67,40 @@ describe("RepRangeModal (#137)", () => {
 
   it("saves an own range", async () => {
     const onSave = jest.fn();
-    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} onSave={onSave} onClose={jest.fn()} />);
-    expect(screen.getByText(/Domyślnie: 6–8 powt\./)).toBeTruthy();
+    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} onSave={onSave} onClose={jest.fn()} />);
+    expect(screen.getByText(/Domyślnie: 3 × 6–8 powt\./)).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("rep-range-min"), "4");
     await fireEvent.changeText(screen.getByTestId("rep-range-max"), "6");
     await fireEvent.press(screen.getByTestId("rep-range-save"));
-    expect(onSave).toHaveBeenCalledWith({ repMin: 4, repMax: 6 });
+    expect(onSave).toHaveBeenCalledWith({ repMin: 4, repMax: 6 }, null);
+  });
+
+  it("saves own sets; the default count saves none (#304)", async () => {
+    const onSave = jest.fn();
+    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} onSave={onSave} onClose={jest.fn()} />);
+    expect(screen.getByTestId("rep-range-sets")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("rep-range-sets-4"));
+    await fireEvent.press(screen.getByTestId("rep-range-save"));
+    expect(onSave).toHaveBeenLastCalledWith(null, 4);
+    await fireEvent.press(screen.getByTestId("rep-range-sets-3"));
+    await fireEvent.press(screen.getByTestId("rep-range-save"));
+    expect(onSave).toHaveBeenLastCalledWith(null, null);
   });
 
   it("the default range, typed or by the button, clears the own one", async () => {
     const onSave = jest.fn();
-    await renderThemed(<RepRangeModal initial={{ repMin: 4, repMax: 6 }} fallback={fallback} onSave={onSave} onClose={jest.fn()} />);
+    await renderThemed(<RepRangeModal initial={{ repMin: 4, repMax: 6 }} fallback={fallback} initialSets={5} defaultSets={3} onSave={onSave} onClose={jest.fn()} />);
     await fireEvent.press(screen.getByTestId("rep-range-default"));
-    expect(onSave).toHaveBeenLastCalledWith(null);
+    expect(onSave).toHaveBeenLastCalledWith(null, null);
     await fireEvent.changeText(screen.getByTestId("rep-range-min"), "6");
     await fireEvent.changeText(screen.getByTestId("rep-range-max"), "8");
     await fireEvent.press(screen.getByTestId("rep-range-save"));
-    expect(onSave).toHaveBeenLastCalledWith(null);
+    expect(onSave).toHaveBeenLastCalledWith(null, 5);
   });
 
   it("shows the error under the field and does not save a reversed range", async () => {
     const onSave = jest.fn();
-    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} onSave={onSave} onClose={jest.fn()} />);
+    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} onSave={onSave} onClose={jest.fn()} />);
     await fireEvent.changeText(screen.getByTestId("rep-range-min"), "12");
     await fireEvent.press(screen.getByTestId("rep-range-save"));
     expect(screen.getByText(/dolna granica nie większa niż górna/)).toBeTruthy();

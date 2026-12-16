@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { CountedSets, ProgressionRange } from "@/domain/progression";
+import type { CountedSets, ProgressionRange, ProgressionSettings } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
 import { Button, Modal, Switch } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -9,30 +9,36 @@ const COUNTED: Array<{ value: CountedSets; label: string }> = [
   { value: "heaviest", label: "Największy ciężar" },
   { value: "all", label: "Wszystkie serie" },
 ];
+const SET_CHOICES = [2, 3, 4, 5];
 
-/** "Ustawienia sugestii" (PWA ProgressionSettingsModal): which sets count and the extra set (ADR 020). */
+type Settings = ProgressionRange & Pick<ProgressionSettings, "defaultSets">;
+
+/** "Ustawienia sugestii" (PWA ProgressionSettingsModal): which sets count, the extra set (ADR 020) and the usual number of sets (#304). */
 export function ProgressionSettingsModal({
   initial,
   onSave,
   onClose,
 }: {
-  initial: ProgressionRange;
-  onSave: (settings: ProgressionRange) => void;
+  initial: Settings;
+  onSave: (settings: Settings) => void;
   onClose: () => void;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
   const [extraSets, setExtraSets] = useState(initial.extraSets);
+  const [defaultSets, setDefaultSets] = useState(initial.defaultSets);
+  // A stored count outside the chips (set elsewhere) still shows as selected.
+  const setChoices = SET_CHOICES.includes(initial.defaultSets) ? SET_CHOICES : [...SET_CHOICES, initial.defaultSets].sort((a, b) => a - b);
 
   // The range is per exercise now (#137); the stored device-wide one is kept as it was.
-  const save = () => onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, extraSets });
+  const save = () => onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, extraSets, defaultSets });
 
   return (
     <Modal
       isOpen
       onClose={onClose}
-      dirty={countedSets !== initial.countedSets || extraSets !== initial.extraSets}
+      dirty={countedSets !== initial.countedSets || extraSets !== initial.extraSets || defaultSets !== initial.defaultSets}
       title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom">
       <Text style={[styles.text, { color: c.textSub }]}>
         Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Po co najmniej 10 dniach bez treningu nic nie dokładaj. Poza tym trzymaj ten sam poziom.
@@ -40,6 +46,22 @@ export function ProgressionSettingsModal({
       <Text style={[styles.text, { color: c.textSub }]}>
         Zakres powtórzeń ma każde ćwiczenie osobno: wolny ciężar i maszyny na talerze 6–8, maszyny na stosie i wyciąg 8–12, masa ciała: wielostawowe 6–8, pozostałe 8–12. Zmienisz go w szczegółach ćwiczenia.
       </Text>
+      <Text style={[styles.label, { color: c.textMuted }]}>Domyślna liczba serii</Text>
+      <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
+        {setChoices.map((n) => (
+          <Pressable hitSlop={HIT_SLOP_Y}
+            key={n}
+            accessibilityRole="button"
+            accessibilityState={{ selected: defaultSets === n }}
+            testID={`progression-sets-${n}`}
+            onPress={() => setDefaultSets(n)}
+            style={[styles.switchBtn, defaultSets === n && { backgroundColor: c.a1 }]}
+          >
+            <Text style={[styles.switchText, { color: defaultSets === n ? c.onAccent : c.textMuted }]}>{n}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={[styles.hint, styles.section, { color: c.textMuted }]}>Możesz to zmienić przy każdym ćwiczeniu.</Text>
       <Text style={[styles.label, { color: c.textMuted }]}>Liczone serie</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
         {COUNTED.map((o) => (
@@ -86,5 +108,6 @@ const styles = StyleSheet.create({
   switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 6 },
   extra: { marginTop: 16 },
+  section: { marginBottom: 16 },
   buttons: { flexDirection: "row", gap: 10, marginTop: 16 },
 });

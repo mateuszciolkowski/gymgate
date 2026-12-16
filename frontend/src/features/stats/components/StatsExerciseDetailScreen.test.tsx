@@ -105,13 +105,29 @@ describe("StatsExerciseDetailScreen", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     const row = screen.getByTestId("exercise-rep-range");
     expect(row.getAttribute("title")).toBe("Zakres powtórzeń");
-    expect(row.textContent).toBe("Wielostawowe · 6–8 powt.(domyślny)Zmień");
+    expect(row.textContent).toBe("Wielostawowe · 3 serie × 6–8 powt.(domyślny)Zmień");
     fireEvent.click(row);
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "4" } });
     fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "6" } });
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
-    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Wielostawowe · 4–6 powt.Własny zakres(domyślnie 6–8)Zmień");
+    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Wielostawowe · 3 serie × 4–6 powt.Własne(domyślnie 3 × 6–8)Zmień");
     expect(JSON.parse(localStorage.getItem("progression") ?? "{}").ranges).toEqual({ ex1: { repMin: 4, repMax: 6 } });
+    localStorage.removeItem("progression");
+  });
+
+  it("saves an own number of sets; 'Domyślny' clears range and sets (#304)", () => {
+    localStorage.removeItem("progression");
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    fireEvent.click(screen.getByTestId("exercise-rep-range"));
+    fireEvent.click(screen.getByLabelText("Więcej serii"));
+    fireEvent.click(screen.getByLabelText("Więcej serii"));
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
+    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Wielostawowe · 5 serii × 6–8 powt.Własne(domyślnie 3 × 6–8)Zmień");
+    expect(JSON.parse(localStorage.getItem("progression") ?? "{}").sets).toEqual({ ex1: 5 });
+    fireEvent.click(screen.getByTestId("exercise-rep-range"));
+    fireEvent.click(screen.getByRole("button", { name: "Domyślny" }));
+    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Wielostawowe · 3 serie × 6–8 powt.(domyślny)Zmień");
+    expect(JSON.parse(localStorage.getItem("progression") ?? "{}").sets).toEqual({});
     localStorage.removeItem("progression");
   });
 

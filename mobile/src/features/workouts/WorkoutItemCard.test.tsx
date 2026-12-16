@@ -172,6 +172,28 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/60 kg × 11/);
   });
 
+  it("the exercise's own number of sets lets one more set be suggested (#304)", async () => {
+    const fours = [1, 2, 3, 4].map((n) => ({ setNumber: n, weight: "60", repetitions: 10 }));
+    const history = { sessions: [fours, fours, fours], weeklySets: 4, daysSinceLast: 7, daysSinceLastWorkout: 7 };
+    enable();
+    const { unmount } = await renderThemed(<WorkoutItemCard {...props({ previousSets: fours, history })} />);
+    expect(screen.getByTestId("item-advice-1")).toHaveTextContent(/Dołóż 1 powtórzenie/);
+    await unmount();
+    enable({ sets: { e1: 4 } });
+    await renderThemed(<WorkoutItemCard {...props({ previousSets: fours, history })} />);
+    expect(screen.getByTestId("item-advice-1")).toHaveTextContent(/Dołóż 1 serię.*Zrób 5 serii zamiast 4/);
+  });
+
+  it("header shows progress towards the planned sets and marks it done (#304)", async () => {
+    const set = (n: number) => ({ id: `s${n}`, itemId: "i1", setNumber: n, weight: "60", repetitions: 8, createdAt: "", updatedAt: "" });
+    const { unmount } = await renderThemed(<WorkoutItemCard {...props({ item: { ...item, sets: [set(1)] }, autoDraft: false })} />);
+    expect(screen.getByTestId("item-sets-progress-1")).toHaveTextContent("· 1/3 serie");
+    await unmount();
+    enable({ sets: { e1: 2 } });
+    await renderThemed(<WorkoutItemCard {...props({ item: { ...item, sets: [set(1), set(2)] }, canEdit: false })} />);
+    expect(screen.getByTestId("item-sets-progress-1")).toHaveTextContent("· ✓ 2/2 serie");
+  });
+
   it("shows no chips without a previous session", async () => {
     await renderThemed(<WorkoutItemCard {...props({ previousSets: [] })} />);
     expect(screen.queryByTestId("suggestion-suggested")).toBeNull();

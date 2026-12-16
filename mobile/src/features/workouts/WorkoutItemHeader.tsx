@@ -2,7 +2,9 @@ import { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { setsWord } from "@/domain/formatters";
 import { mainPartLabels } from "@/domain/exerciseFilter";
+import { exerciseTargetSets } from "@/domain/progression";
 import type { WorkoutItem } from "@/domain/types";
+import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { fonts, typeScale, pwaBarlow, useTheme } from "@/theme";
 import { Button, Icon, Modal } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
@@ -30,6 +32,10 @@ export function WorkoutItemHeader({
   const { theme } = useTheme();
   const c = theme.colors;
   const [moreOpen, setMoreOpen] = useState(false);
+  // Progress towards the planned working sets (#304).
+  const done = item.sets.length;
+  const target = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
+  const reached = done >= target;
   const run = (action: () => void) => () => {
     setMoreOpen(false);
     action();
@@ -69,8 +75,8 @@ export function WorkoutItemHeader({
                 {p}
               </Text>
             ))}
-            <Text style={[styles.count, { color: c.textMuted }]}>
-              · {item.sets.length} {setsWord(item.sets.length)}
+            <Text testID={`item-sets-progress-${number}`} style={[styles.count, { color: reached ? c.a2 : c.textMuted }]}>
+              · {reached ? "✓ " : ""}{done}/{target} {setsWord(target)}
             </Text>
           </View>
           <View style={styles.headerButtons}>

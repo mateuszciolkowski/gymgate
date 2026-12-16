@@ -9,13 +9,13 @@ import { EditIcon, PhotoIcon } from "@/components/icons";
 import { similarExercises } from "@/utils/muscles";
 import type { Exercise, ExerciseStats } from "@/types";
 import { bestE1RM, exerciseInsights, localExerciseStats, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
-import { plural } from "@/utils/plural";
+import { plural, setsWord } from "@/utils/plural";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
 import { IconButton } from "@/components/ui";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/utils/numberFormat";
-import { exerciseRepRange } from "@/utils/progression";
-import { loadProgressionSettings, saveExerciseRange } from "@/utils/progressionStore";
+import { exerciseRepRange, exerciseTargetSets } from "@/utils/progression";
+import { loadProgressionSettings, saveExerciseRange, saveExerciseSets } from "@/utils/progressionStore";
 import { RepRangeModal } from "@/features/menu/components/RepRangeModal";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
@@ -25,14 +25,14 @@ const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
 
 const TABS = ["Osiągnięcia", "Trend", "Historia", "Wersje"] as const;
 
-/** Marks a rep range the user set for the exercise. */
+/** Marks a rep range or set count the user set for the exercise. */
 function OwnRangePill() {
   return (
     <span
       className="text-label font-bold px-1.5 py-0.5 rounded-full"
       style={{ background: "color-mix(in srgb, var(--gg-a1) 15%, transparent)", color: "var(--gg-a2)" }}
     >
-      Własny zakres
+      Własne
     </span>
   );
 }
@@ -107,10 +107,11 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
   const [metric, setMetric] = useState<StrengthMetric>("weight");
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
-  const [ranges, setRanges] = useState(() => loadProgressionSettings().ranges);
+  const [progression, setProgression] = useState(loadProgressionSettings);
   const [editRange, setEditRange] = useState(false);
-  const repRange = exercise ? exerciseRepRange(exercise, ranges) : null;
+  const repRange = exercise ? exerciseRepRange(exercise, progression.ranges) : null;
   const defaultRange = exercise ? exerciseRepRange(exercise, {}) : null;
+  const target = exerciseTargetSets(exerciseId, progression);
 
   const exerciseStat = useMemo(() => getExerciseStat(stats, exerciseId), [stats, exerciseId]);
 
@@ -218,11 +219,13 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                   className="mt-1 -mx-1 px-1 min-h-11 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-lg border-none bg-transparent cursor-pointer text-left text-[13px]"
                   style={{ color: "var(--gg-text-muted)" }}
                 >
-                  <span>{repRange.compound ? "Wielostawowe" : "Izolowane"} · {repRange.repMin}–{repRange.repMax} powt.</span>
-                  {repRange.custom ? (
+                  <span>
+                    {repRange.compound ? "Wielostawowe" : "Izolowane"} · {target.sets} {setsWord(target.sets)} × {repRange.repMin}–{repRange.repMax} powt.
+                  </span>
+                  {repRange.custom || target.custom ? (
                     <>
                       <OwnRangePill />
-                      <span>(domyślnie {defaultRange!.repMin}–{defaultRange!.repMax})</span>
+                      <span>(domyślnie {progression.defaultSets} × {defaultRange!.repMin}–{defaultRange!.repMax})</span>
                     </>
                   ) : (
                     <span>(domyślny)</span>
@@ -246,10 +249,13 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         <RepRangeModal
           initial={repRange}
           fallback={defaultRange!}
+          initialSets={target.sets}
+          fallbackSets={progression.defaultSets}
           onClose={() => setEditRange(false)}
-          onSave={(next) => {
+          onSave={(next, sets) => {
             saveExerciseRange(exercise.id, next);
-            setRanges(loadProgressionSettings().ranges);
+            saveExerciseSets(exercise.id, sets);
+            setProgression(loadProgressionSettings());
             setEditRange(false);
           }}
         />

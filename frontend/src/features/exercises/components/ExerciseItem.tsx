@@ -56,7 +56,7 @@ export function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemPr
         <EquipmentBadge equipment={exercise.equipment} />
         </div>
         <div className="flex gap-1.5 shrink-0 ml-2">
-          <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} />
+          <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail size={44} />
           {mode === "select" ? (
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--gg-on-accent)]"

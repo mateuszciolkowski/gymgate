@@ -40,8 +40,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 028 | [Each Exercise Has Its Own Rep Range, by Default from Its Kind](028-rep-range-per-exercise.md) (partly superseded by 030) |
 | 029 | [Exercises Carry Equipment, a Family and Detailed Muscles; the Body Part Is Derived](029-exercise-equipment-families-detailed-muscles.md) |
 | 030 | [Default Rep Range by Equipment, Then by the Stored Kind; Alternatives Are Similar Exercises](030-rep-range-by-equipment-and-similar-exercises.md) |
+| 031 | [Planned Sets: a User Default and an Own Count per Exercise, on the Device](031-planned-sets-per-user-and-exercise.md) |
 
-Next free number: 031
+Next free number: 032
 
 ---
 
@@ -89,5 +90,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 028 | [Każde ćwiczenie ma własny zakres powtórzeń, domyślnie według rodzaju](028-rep-range-per-exercise.md) (częściowo zastąpione przez 030) |
 | 029 | [Ćwiczenie ma sprzęt, rodzinę i szczegółowe mięśnie; partia jest wyliczana](029-exercise-equipment-families-detailed-muscles.md) |
 | 030 | [Domyślny zakres według sprzętu, potem według zapisanego rodzaju; alternatywy to podobne ćwiczenia](030-rep-range-by-equipment-and-similar-exercises.md) |
+| 031 | [Planowane serie: domyślna liczba użytkownika i własna dla ćwiczenia, na urządzeniu](031-planned-sets-per-user-and-exercise.md) |
 
-Następny wolny numer: 031
+Następny wolny numer: 032

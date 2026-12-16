@@ -3,10 +3,13 @@ import type { WorkoutItem } from "@/types";
 import { Button, Modal } from "@/components/ui";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 import { PartTags } from "@/features/exercises/components/ExerciseMusclesInfo";
+import { setsWord } from "@/utils/plural";
 
 interface WorkoutItemHeaderProps {
   item: WorkoutItem;
   exerciseNumber: number;
+  /** Planned working sets (#304): the header shows "1/3 serie". */
+  targetSets: number;
   isExpanded: boolean;
   canEdit: boolean;
   canSwap: boolean;
@@ -21,6 +24,7 @@ interface WorkoutItemHeaderProps {
 export function WorkoutItemHeader({
   item,
   exerciseNumber,
+  targetSets,
   isExpanded,
   canEdit,
   canSwap,
@@ -30,6 +34,7 @@ export function WorkoutItemHeader({
   onDelete,
 }: WorkoutItemHeaderProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
+  const done = item.sets.length >= targetSets;
   const runAction = (action: () => void) => () => {
     setActionsOpen(false);
     action();
@@ -61,8 +66,12 @@ export function WorkoutItemHeader({
         <div className="flex items-center justify-between gap-2 mt-2">
           <div className="flex-1 min-w-0">
             <PartTags exercise={item.exercise}>
-              <span className="text-label font-medium ml-1" style={{ color: "var(--gg-text-muted)" }}>
-                · {item.sets.length} {item.sets.length === 1 ? "seria" : "serie"}
+              <span
+                data-testid={`workout-item-sets-${item.id}`}
+                className={`text-label ml-1 ${done ? "font-bold" : "font-medium"}`}
+                style={{ color: done ? "var(--gg-a2)" : "var(--gg-text-muted)" }}
+              >
+                · {done && "✓ "}{item.sets.length}/{targetSets} {setsWord(targetSets)}
               </span>
             </PartTags>
           </div>

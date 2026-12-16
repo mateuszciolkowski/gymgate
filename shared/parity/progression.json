@@ -987,6 +987,140 @@
         "weight": "60",
         "sets": 3
       }
+    },
+    {
+      "name": "user plans 4 sets (#304): a fifth one is allowed",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 4,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 4,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 4,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ]
+        ],
+        "weeklySets": 6,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "set",
+        "weight": "60",
+        "sets": 5
+      },
+      "targetSets": 4
+    },
+    {
+      "name": "user plans 1 set (#304): two sets already, one rep more",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 9
+            }
+          ]
+        ],
+        "weeklySets": 6,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 2
+      },
+      "targetSets": 1
     }
   ],
   "suggestedSet": [
@@ -1338,7 +1472,9 @@
         "repMax": 12,
         "countedSets": "heaviest",
         "extraSets": true,
-        "ranges": {}
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
       }
     },
     {
@@ -1349,7 +1485,9 @@
         "repMax": 8,
         "countedSets": "heaviest",
         "extraSets": true,
-        "ranges": {}
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
       }
     },
     {
@@ -1360,7 +1498,9 @@
         "repMax": 12,
         "countedSets": "heaviest",
         "extraSets": true,
-        "ranges": {}
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
       }
     },
     {
@@ -1371,7 +1511,9 @@
         "repMax": 12,
         "countedSets": "all",
         "extraSets": true,
-        "ranges": {}
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
       }
     },
     {
@@ -1382,7 +1524,9 @@
         "repMax": 10,
         "countedSets": "heaviest",
         "extraSets": true,
-        "ranges": {}
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
       }
     },
     {
@@ -1393,7 +1537,9 @@
         "repMax": 12,
         "countedSets": "heaviest",
         "extraSets": true,
-        "ranges": {}
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
       }
     },
     {
@@ -1404,7 +1550,9 @@
         "repMax": 12,
         "countedSets": "heaviest",
         "extraSets": false,
-        "ranges": {}
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
       }
     },
     {
@@ -1420,7 +1568,9 @@
             "repMin": 5,
             "repMax": 8
           }
-        }
+        },
+        "defaultSets": 3,
+        "sets": {}
       }
     },
     {
@@ -1431,7 +1581,38 @@
         "repMax": 12,
         "countedSets": "heaviest",
         "extraSets": true,
-        "ranges": {}
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
+      }
+    },
+    {
+      "raw": "{\"defaultSets\": 4, \"sets\": {\"a\": 2, \"b\": 0, \"c\": \"x\", \"d\": 11, \"e\": 5}}",
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 4,
+        "sets": {
+          "a": 2,
+          "e": 5
+        }
+      }
+    },
+    {
+      "raw": "{\"defaultSets\": 0}",
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
       }
     }
   ],
@@ -1686,6 +1867,48 @@
         "repMax": 12,
         "compound": false,
         "custom": false
+      }
+    }
+  ],
+  "targetSets": [
+    {
+      "name": "default 3",
+      "exerciseId": "a",
+      "settings": {
+        "defaultSets": 3,
+        "sets": {}
+      },
+      "expected": {
+        "sets": 3,
+        "custom": false
+      }
+    },
+    {
+      "name": "user default 4",
+      "exerciseId": "a",
+      "settings": {
+        "defaultSets": 4,
+        "sets": {
+          "b": 2
+        }
+      },
+      "expected": {
+        "sets": 4,
+        "custom": false
+      }
+    },
+    {
+      "name": "own count wins",
+      "exerciseId": "b",
+      "settings": {
+        "defaultSets": 4,
+        "sets": {
+          "b": 2
+        }
+      },
+      "expected": {
+        "sets": 2,
+        "custom": true
       }
     }
   ]

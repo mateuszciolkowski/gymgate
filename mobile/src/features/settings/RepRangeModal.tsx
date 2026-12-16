@@ -1,28 +1,39 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { isValidRepRange, MAX_REPS_SETTING, type RepRange } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
 import { Button, FormField, Modal, TextField } from "@/ui";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
-/** "Zakres powtórzeń" of one exercise (#137; PWA RepRangeModal): the assistant suggests within it. */
+const SET_CHOICES = [1, 2, 3, 4, 5, 6];
+
+/** "Zakres powtórzeń" and planned sets of one exercise (#137, #304; PWA RepRangeModal): the assistant suggests within them. */
 export function RepRangeModal({
   initial,
   fallback,
+  initialSets,
+  defaultSets,
   onSave,
   onClose,
 }: {
   initial: RepRange;
   /** Default of the exercise's kind; "Domyślny" goes back to it. */
   fallback: RepRange;
+  /** Planned working sets of the exercise now, and the user's default (#304). */
+  initialSets: number;
+  defaultSets: number;
   /** null = use the default again. */
-  onSave: (range: RepRange | null) => void;
+  onSave: (range: RepRange | null, sets: number | null) => void;
   onClose: () => void;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
   const [repMin, setRepMin] = useState(String(initial.repMin));
   const [repMax, setRepMax] = useState(String(initial.repMax));
+  const [sets, setSets] = useState(initialSets);
   const [error, setError] = useState("");
+  // An own count above the chips (1–10 is valid) still shows as selected.
+  const setChoices = SET_CHOICES.includes(initialSets) ? SET_CHOICES : [...SET_CHOICES, initialSets];
 
   const save = () => {
     const next = { repMin: Number(repMin), repMax: Number(repMax) };
@@ -30,20 +41,35 @@ export function RepRangeModal({
       setError(`Podaj zakres od 1 do ${MAX_REPS_SETTING}, dolna granica nie większa niż górna`);
       return;
     }
-    onSave(next.repMin === fallback.repMin && next.repMax === fallback.repMax ? null : next);
+    onSave(next.repMin === fallback.repMin && next.repMax === fallback.repMax ? null : next, sets === defaultSets ? null : sets);
   };
 
   return (
     <Modal
       isOpen
       onClose={onClose}
-      dirty={repMin !== String(initial.repMin) || repMax !== String(initial.repMax)}
+      dirty={repMin !== String(initial.repMin) || repMax !== String(initial.repMax) || sets !== initialSets}
       title="Zakres powtórzeń"
       subtitle="W nim asystent podpowiada ciężar i powtórzenia"
     >
       <Text style={[styles.text, { color: c.textSub }]}>
-        Domyślnie: {fallback.repMin}–{fallback.repMax} powt.
+        Domyślnie: {defaultSets} × {fallback.repMin}–{fallback.repMax} powt.
       </Text>
+      <Text style={[styles.label, { color: c.textMuted }]}>Liczba serii</Text>
+      <View testID="rep-range-sets" style={[styles.switch, { backgroundColor: c.surface2 }]}>
+        {setChoices.map((n) => (
+          <Pressable hitSlop={HIT_SLOP_Y}
+            key={n}
+            accessibilityRole="button"
+            accessibilityState={{ selected: sets === n }}
+            testID={`rep-range-sets-${n}`}
+            onPress={() => setSets(n)}
+            style={[styles.switchBtn, sets === n && { backgroundColor: c.a1 }]}
+          >
+            <Text style={[styles.switchText, { color: sets === n ? c.onAccent : c.textMuted }]}>{n}</Text>
+          </Pressable>
+        ))}
+      </View>
       <View style={styles.range}>
         <View style={styles.flex}>
           <FormField label="Od (powt.)" error={error || undefined}>
@@ -57,7 +83,7 @@ export function RepRangeModal({
         </View>
       </View>
       <View style={styles.buttons}>
-        <Button variant="secondary" onPress={() => onSave(null)} testID="rep-range-default" style={styles.flex}>
+        <Button variant="secondary" onPress={() => onSave(null, null)} testID="rep-range-default" style={styles.flex}>
           Domyślny
         </Button>
         <Button onPress={save} testID="rep-range-save" style={styles.flex}>
@@ -71,6 +97,10 @@ export function RepRangeModal({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   text: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, marginBottom: 16 },
+  label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 6 },
+  switch: { flexDirection: "row", padding: 2, borderRadius: 8, marginBottom: 16 },
+  switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8 },
+  switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   range: { flexDirection: "row", gap: 12 },
   buttons: { flexDirection: "row", gap: 10, marginTop: 16 },
 });
