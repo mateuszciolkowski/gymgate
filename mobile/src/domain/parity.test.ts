@@ -34,7 +34,7 @@ import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
-import { customThemeColors, parseCustomTheme } from "./customTheme";
+import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 
  
@@ -335,5 +335,12 @@ describe("customTheme (ADR 033)", () => {
   });
   it("derives every colour token", () => {
     for (const c of f.colors) expect([c.settings, customThemeColors(c.settings)]).toEqual([c.settings, c.expected]);
+  });
+  it("converts picker positions to colours and back", () => {
+    for (const c of f.hsvToHex) expect(hsvToHex(c.h, c.s, c.v)).toBe(c.expected);
+    for (const c of f.hexToHsv) {
+      const { h, s, v } = hexToHsv(c.hex);
+      expect({ h: Math.round(h * 100) / 100, s: Math.round(s * 1e4) / 1e4, v: Math.round(v * 1e4) / 1e4 }).toEqual(c.expected);
+    }
   });
 });

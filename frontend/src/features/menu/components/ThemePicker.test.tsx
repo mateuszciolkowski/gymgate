@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { CUSTOM_ACCENTS, CUSTOM_THEME_STORAGE_KEY } from "@/utils/customTheme";
+import { cleanup, createEvent, fireEvent, render, screen, within } from "@testing-library/react";
+import { CUSTOM_ACCENTS, CUSTOM_THEME_STORAGE_KEY, hexToHsv, hsvToHex } from "@/utils/customTheme";
 import { ThemePicker } from "./ThemePicker";
 import { themeLabel } from "./themeOptions";
 
@@ -57,13 +57,64 @@ describe("ThemePicker custom theme (ADR 033)", () => {
   afterEach(() => localStorage.clear());
   const stored = () => JSON.parse(localStorage.getItem(CUSTOM_THEME_STORAGE_KEY)!);
 
-  it("sits between the light themes and the crazy themes, with the editor shown", () => {
+  it("is the first item, above the dark, light and crazy themes, with the editor shown", () => {
     open();
     const headings = screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent);
-    expect(headings).toEqual(["Ciemne", "Jasne", "Własny", "Crazy themes"]);
+    expect(headings).toEqual(["Ciemne", "Jasne", "Crazy themes"]);
     const card = screen.getByTestId("custom-theme");
+    expect(card.compareDocumentPosition(screen.getByText("Ciemne")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     for (const a of CUSTOM_ACCENTS) expect(within(card).getByRole("button", { name: a.label })).toBeTruthy();
+    expect(within(card).getByRole("slider", { name: "Paleta kolorów" })).toBeTruthy();
+    expect(within(card).getByRole("slider", { name: "Odcień" })).toBeTruthy();
     expect(within(card).getByRole("switch", { name: "Tło w kolorze akcentu" })).toBeTruthy();
+  });
+
+  it("the hex field applies a valid hex in upper case and ignores an invalid one", () => {
+    const { setTheme } = open();
+    const field = screen.getByLabelText("Kod koloru") as HTMLInputElement;
+    fireEvent.change(field, { target: { value: "#12ab3" } });
+    expect(localStorage.getItem(CUSTOM_THEME_STORAGE_KEY)).toBeNull();
+    expect(setTheme).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: "#12ab3g" } });
+    expect(localStorage.getItem(CUSTOM_THEME_STORAGE_KEY)).toBeNull();
+    fireEvent.change(field, { target: { value: "#12ab3f" } });
+    expect(stored()).toMatchObject({ accent: "#12AB3F" });
+    expect(setTheme).toHaveBeenLastCalledWith("custom");
+    expect(field.value).toBe("#12AB3F");
+  });
+
+  /** A 200×100 box at (0, 0), so a pointer at (x, y) is at fractions x/200 and y/100. */
+  const sized = (el: HTMLElement) => {
+    el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100, right: 200, bottom: 100, x: 0, y: 0, toJSON: () => ({}) });
+    return el;
+  };
+  /** jsdom has no PointerEvent, so the position is set on the event by hand. */
+  const tap = (el: HTMLElement, clientX: number, clientY: number) => {
+    const down = createEvent.pointerDown(el, { pointerId: 1 });
+    Object.defineProperties(down, { clientX: { value: clientX }, clientY: { value: clientY } });
+    fireEvent(el, down);
+    fireEvent.pointerUp(el, { pointerId: 1 });
+  };
+
+  it("a tap on the hue strip and on the palette stores the colour from hsvToHex", () => {
+    const { setTheme } = open(); // default accent #14BF88
+    const { s, v } = hexToHsv("#14BF88");
+    const strip = sized(screen.getByRole("slider", { name: "Odcień" }));
+    tap(strip, 100, 50);
+    expect(stored().accent).toBe(hsvToHex(100 / 200 * 359.9, s, v));
+    expect(setTheme).toHaveBeenLastCalledWith("custom");
+    const square = sized(screen.getByRole("slider", { name: "Paleta kolorów" }));
+    tap(square, 150, 20);
+    expect(stored().accent).toBe(hsvToHex(100 / 200 * 359.9, 0.75, 0.8));
+  });
+
+  it("the sheet is bounded by the visible screen and its content scrolls", () => {
+    open();
+    const sheet = screen.getByTestId("theme-sheet");
+    expect(sheet.style.maxHeight).toContain("100dvh");
+    expect(sheet.style.maxHeight).toContain("safe-area-inset-top");
+    expect(screen.getByTestId("theme-sheet-scroll").className).toContain("overflow-y-auto");
+    expect(within(sheet).getByRole("button", { name: "Zamknij" })).toBeTruthy();
   });
 
   it("a swatch stores the accent and selects the custom theme without closing", () => {

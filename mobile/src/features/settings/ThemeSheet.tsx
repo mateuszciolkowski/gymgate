@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Modal as RNModal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { KeyboardAvoidingView, Modal as RNModal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { CUSTOM_ACCENTS } from "@/domain/customTheme";
 import {
   customThemeFrom,
@@ -16,6 +16,7 @@ import {
 } from "@/theme";
 import { Switch } from "@/ui/Switch";
 import { HIT_SLOP_Y } from "@/ui/touch";
+import { ColorPalette } from "./ColorPalette";
 import { CRAZY_THEMES, THEME_OPTIONS, type CrazyThemeOption, type ThemeOption } from "./themeOptions";
 
 /**
@@ -149,19 +150,34 @@ function CrazyThemeCard({
   );
 }
 
+const HEX_INPUT = /^#?([0-9A-Fa-f]{6})$/;
+
 /**
- * The "Własny" theme (ADR 033): a preview in the derived colours and the editor under it, always shown. Any change
- * saves the settings and applies the theme at once; tapping the preview applies it and closes (PWA CustomThemeCard).
+ * The "Własny" theme (ADR 033), first among the classic themes: a preview in the derived colours and the editor
+ * under it, always shown — free colour palette, hex field, quick presets, mode and tint. Any change saves the
+ * settings and applies the theme at once; tapping the preview applies it and closes (PWA CustomThemeCard).
  */
-function CustomThemeCard({ onPicked }: { onPicked: () => void }) {
+function CustomThemeCard({ onPicked, onDragging }: { onPicked: () => void; onDragging: (dragging: boolean) => void }) {
   const { theme, themeName, customTheme, setCustomTheme } = useTheme();
   const c = theme.colors;
   const active = themeName === "custom";
   const change = (patch: Partial<typeof customTheme>) => setCustomTheme({ ...customTheme, ...patch });
+  // The hex field keeps what is being typed and follows the stored accent when it changes elsewhere.
+  const [hex, setHex] = useState(customTheme.accent);
+  const [shownAccent, setShownAccent] = useState(customTheme.accent);
+  if (shownAccent !== customTheme.accent) {
+    setShownAccent(customTheme.accent);
+    setHex(customTheme.accent);
+  }
+  const typeHex = (text: string) => {
+    setHex(text);
+    const m = HEX_INPUT.exec(text.trim());
+    if (m) change({ accent: `#${m[1]!.toUpperCase()}` });
+  };
   return (
     <View
       testID="custom-theme"
-      style={[styles.customCard, { backgroundColor: c.surface2, borderColor: active ? c.a1 : c.borderMed, borderWidth: active ? 2 : 1 }]}
+      style={[styles.customCard, { backgroundColor: c.surface2, borderColor: active ? customTheme.accent : c.borderMed }]}
     >
       <Pressable
         accessibilityRole="button"
@@ -175,22 +191,27 @@ function CustomThemeCard({ onPicked }: { onPicked: () => void }) {
         style={({ pressed }) => pressed && styles.pressed}
       >
         <ThemePreview t={customThemeFrom(customTheme)} />
+        <View style={styles.crazyText}>
+          <Text style={[styles.label, { color: c.text }]}>Własny</Text>
+          <Text style={[styles.desc, { color: c.textMuted }]}>Dowolny kolor akcentu</Text>
+        </View>
       </Pressable>
-      <View accessibilityLabel="Własny: wariant" style={[styles.switch, { backgroundColor: c.surface3 }]}>
-        {VARIANTS.map((v) => (
-          <Pressable
-            hitSlop={HIT_SLOP_Y}
-            key={v.mode}
-            accessibilityRole="button"
-            accessibilityState={{ selected: customTheme.mode === v.mode }}
-            testID={`custom-theme-${v.mode}`}
-            onPress={() => change({ mode: v.mode })}
-            style={[styles.switchBtn, customTheme.mode === v.mode && { backgroundColor: c.btnBg }]}
-          >
-            <Text style={[styles.switchText, { color: customTheme.mode === v.mode ? c.onAccent : c.textSub }]}>{v.label}</Text>
-          </Pressable>
-        ))}
+      <ColorPalette accent={customTheme.accent} onChange={(accent) => change({ accent })} onDragging={onDragging} />
+      <View style={styles.hexRow}>
+        <View testID="custom-accent-current" style={[styles.currentSwatch, { backgroundColor: customTheme.accent, borderColor: c.borderMed }]} />
+        <TextInput
+          testID="custom-accent-hex"
+          accessibilityLabel="Kod koloru"
+          value={hex}
+          onChangeText={typeHex}
+          onEndEditing={() => setHex(customTheme.accent)}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          maxLength={7}
+          style={[styles.hexInput, { color: c.text, backgroundColor: c.surface3, borderColor: c.borderMed }]}
+        />
       </View>
+      <Text style={[styles.quickTitle, { color: c.textSub }]}>Szybki wybór</Text>
       <View style={styles.swatches}>
         {CUSTOM_ACCENTS.map((a) => {
           const selected = customTheme.accent === a.hex;
@@ -209,6 +230,21 @@ function CustomThemeCard({ onPicked }: { onPicked: () => void }) {
           );
         })}
       </View>
+      <View accessibilityLabel="Własny: wariant" style={[styles.switch, { backgroundColor: c.surface3 }]}>
+        {VARIANTS.map((v) => (
+          <Pressable
+            hitSlop={HIT_SLOP_Y}
+            key={v.mode}
+            accessibilityRole="button"
+            accessibilityState={{ selected: customTheme.mode === v.mode }}
+            testID={`custom-theme-${v.mode}`}
+            onPress={() => change({ mode: v.mode })}
+            style={[styles.switchBtn, customTheme.mode === v.mode && { backgroundColor: c.btnBg }]}
+          >
+            <Text style={[styles.switchText, { color: customTheme.mode === v.mode ? c.onAccent : c.textSub }]}>{v.label}</Text>
+          </Pressable>
+        ))}
+      </View>
       <View style={styles.customSwitch}>
         <Switch
           testID="custom-theme-tinted"
@@ -222,28 +258,39 @@ function CustomThemeCard({ onPicked }: { onPicked: () => void }) {
   );
 }
 
-/** Bottom sheet "Wybierz motyw" (PWA ThemePicker): dark and light sections, picking applies and closes. */
+/**
+ * Bottom sheet "Wybierz motyw" (PWA ThemePicker): "Własny", dark, light and crazy sections; picking applies and
+ * closes. It stays inside the screen: at most the window minus the top inset and a gap, the list scrolls inside.
+ */
 export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { theme, themeName, setTheme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  // The modal covers the status bar (statusBarTranslucent), and screens under StatusFrame get a zero top inset.
+  const top = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0);
+  const [dragging, setDragging] = useState(false);
 
   return (
     <RNModal visible={isOpen} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <View style={styles.fill}>
+      {/* The hex field must stay above the iOS keyboard (as in ui/Modal). */}
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.fill}>
         <Pressable accessible={false} style={styles.backdrop} onPress={onClose} />
         <View
           testID="theme-sheet"
           style={[
             styles.sheet,
-            { backgroundColor: c.surface, borderColor: c.borderMed, paddingBottom: Math.max(insets.bottom, 28), boxShadow: [{ offsetX: 0, offsetY: -8, blurRadius: 40, color: "rgba(0,0,0,0.5)" }] },
+            { backgroundColor: c.surface, borderColor: c.borderMed, maxHeight: height - top - SHEET_GAP, paddingBottom: Math.max(insets.bottom, 28), paddingLeft: 20 + insets.left, paddingRight: 20 + insets.right, boxShadow: [{ offsetX: 0, offsetY: -8, blurRadius: 40, color: "rgba(0,0,0,0.5)" }] },
           ]}
         >
           <View style={[styles.handle, { backgroundColor: c.surface3 }]} />
           <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
             Wybierz motyw
           </Text>
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView testID="theme-sheet-scroll" showsVerticalScrollIndicator={false} scrollEnabled={!dragging} keyboardShouldPersistTaps="handled">
+            <View style={styles.section}>
+              <CustomThemeCard onPicked={onClose} onDragging={setDragging} />
+            </View>
             {[true, false].map((isDark) => (
               <View key={String(isDark)} style={styles.section}>
                 <Text style={[styles.sectionTitle, { color: c.textSub }]}>{isDark ? "Ciemne" : "Jasne"}</Text>
@@ -263,10 +310,6 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
               </View>
             ))}
             <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: c.textSub }]}>Własny</Text>
-              <CustomThemeCard onPicked={onClose} />
-            </View>
-            <View style={styles.section}>
               <Text style={[styles.sectionTitle, { color: c.textSub }]}>Crazy themes</Text>
               <View style={styles.grid}>
                 {CRAZY_THEMES.map((o) => (
@@ -283,22 +326,28 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
             </View>
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </RNModal>
   );
 }
 
+const SHEET_GAP = 16;
+
 const styles = StyleSheet.create({
   fill: { flex: 1, justifyContent: "flex-end" },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.65)" },
-  sheet: { maxHeight: "88%", width: "100%", maxWidth: 672, alignSelf: "center", borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, paddingTop: 24, paddingHorizontal: 20 },
+  sheet: { flexShrink: 1, width: "100%", maxWidth: 672, alignSelf: "center", borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, paddingTop: 24 },
   handle: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, marginBottom: 20 },
   title: { fontFamily: pwaBarlow[800], fontSize: 20, lineHeight: 30, marginBottom: 16 },
   section: { marginBottom: 20 },
   sectionTitle: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 10 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   card: { width: "47%", flexGrow: 1, borderRadius: 16, overflow: "hidden" },
-  customCard: { borderRadius: 16, overflow: "hidden" },
+  customCard: { borderRadius: 16, overflow: "hidden", borderWidth: 2 },
+  hexRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingTop: 14 },
+  currentSwatch: { width: 44, height: 44, borderRadius: 12, borderWidth: 1 },
+  hexInput: { flex: 1, minHeight: 44, borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, fontFamily: fonts.dmSans[700], fontSize: 15 },
+  quickTitle: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 4 },
   swatches: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 4, paddingHorizontal: 8 },
   swatchHit: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: "transparent", alignItems: "center", justifyContent: "center" },
   swatch: { width: 30, height: 30, borderRadius: 15 },

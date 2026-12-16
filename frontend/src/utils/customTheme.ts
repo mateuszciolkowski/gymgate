@@ -138,3 +138,19 @@ export function customThemeColors({ mode, accent, tinted }: CustomThemeSettings)
     error: dark ? "#F26464" : "#C62828",
   };
 }
+
+/** Colour picker maths: hue 0–360, saturation and value 0–1 (the square of the palette and its hue strip). */
+export function hsvToHex(h: number, s: number, v: number): string {
+  const f = (n: number) => {
+    const k = (n + ((((h % 360) + 360) % 360) / 60)) % 6;
+    return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+  };
+  return toHex([f(5) * 255, f(3) * 255, f(1) * 255]);
+}
+
+export function hexToHsv(hex: string): { h: number; s: number; v: number } {
+  const [r, g, b] = toRgb(hex).map((x) => x / 255);
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  const h = d === 0 ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: h * 60, s: max === 0 ? 0 : d / max, v: max };
+}

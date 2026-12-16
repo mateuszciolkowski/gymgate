@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { Alert, Linking, Text } from "react-native";
+import { Alert, Dimensions, Linking, StyleSheet, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { CUSTOM_ACCENTS, CUSTOM_THEME_STORAGE_KEY, customThemeColors, parseCustomTheme } from "@/domain/customTheme";
+import { CUSTOM_ACCENTS, CUSTOM_THEME_STORAGE_KEY, customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "@/domain/customTheme";
 import { HttpError, NetworkError, ReauthRequiredError } from "@/api/errors";
 import { PendingChangesError } from "@/session";
 import { ThemeProvider, useTheme } from "@/theme";
@@ -168,15 +168,15 @@ describe("SettingsScreen", () => {
     expect(screen.queryByTestId("theme-sheet")).toBeNull();
   });
 
-  it("shows the Własny section; the editor saves its settings and applies the custom theme (ADR 033)", async () => {
+  function BgProbe() {
+    const { theme } = useTheme();
+    return <Text testID="bg">{theme.colors.bg}</Text>;
+  }
+  async function openWithStorage(top = 0) {
     const data: Record<string, string> = {};
     const storage = { getItemSync: (k: string) => data[k] ?? null, setItemSync: (k: string, v: string) => void (data[k] = v) };
-    function BgProbe() {
-      const { theme } = useTheme();
-      return <Text testID="bg">{theme.colors.bg}</Text>;
-    }
     await render(
-      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
+      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 800 }, insets: { top, left: 0, right: 0, bottom: 0 } }}>
         <ThemeProvider storage={storage}>
           <ThemeProbe />
           <BgProbe />
@@ -185,6 +185,52 @@ describe("SettingsScreen", () => {
       </SafeAreaProvider>,
     );
     await fireEvent.press(screen.getByTestId("settings-theme"));
+    return { stored: () => parseCustomTheme(data[CUSTOM_THEME_STORAGE_KEY] ?? null), data };
+  }
+
+  it("puts the Własny card first, above Ciemne, Jasne and Crazy themes", async () => {
+    await openWithStorage();
+    const texts = screen.getAllByText(/^(Własny|Ciemne|Jasne|Crazy themes)$/).map((n) => n.props.children);
+    expect(texts).toEqual(["Własny", "Ciemne", "Jasne", "Crazy themes"]);
+  });
+
+  it("keeps the sheet inside the screen: max height is the window minus the top inset and a gap", async () => {
+    await openWithStorage(47);
+    const style = StyleSheet.flatten(screen.getByTestId("theme-sheet").props.style);
+    expect(style.maxHeight).toBe(Dimensions.get("window").height - 47 - 16);
+    expect(style.flexShrink).toBe(1);
+  });
+
+  it("the hex field applies a valid colour and ignores an invalid one", async () => {
+    const { stored, data } = await openWithStorage();
+    const field = screen.getByLabelText("Kod koloru");
+    await fireEvent.changeText(field, "#12ab");
+    await fireEvent.changeText(field, "#12abzz");
+    expect(data[CUSTOM_THEME_STORAGE_KEY]).toBeUndefined();
+    await fireEvent.changeText(field, "12ab9f");
+    expect(stored().accent).toBe("#12AB9F");
+    expect(data.theme).toBe("custom");
+  });
+
+  it("a tap on the hue strip or the palette stores the colour computed with hsvToHex", async () => {
+    const { stored } = await openWithStorage();
+    const tap = async (label: string, w: number, h: number, x: number, y: number) => {
+      const area = screen.getByLabelText(label);
+      await fireEvent(area, "layout", { nativeEvent: { layout: { x: 0, y: 0, width: w, height: h } } });
+      const nativeEvent = { pageX: 100 + x, pageY: 200 + y, locationX: x, locationY: y };
+      await fireEvent(area, "responderGrant", { nativeEvent });
+      await fireEvent(area, "responderRelease", { nativeEvent });
+    };
+    const start = hexToHsv(stored().accent);
+    await tap("Odcień", 300, 28, 150, 14);
+    expect(stored().accent).toBe(hsvToHex(180, start.s, start.v));
+    await tap("Paleta kolorów", 300, 160, 75, 40);
+    expect(stored().accent).toBe(hsvToHex(180, 0.25, 0.75));
+    expect(screen.getByTestId("theme-sheet")).toBeOnTheScreen();
+  });
+
+  it("shows the Własny card; the editor saves its settings and applies the custom theme (ADR 033)", async () => {
+    const { data } = await openWithStorage();
     expect(screen.getByText("Własny")).toBeOnTheScreen();
     expect(screen.getByTestId("custom-theme")).toBeOnTheScreen();
     expect(screen.getAllByRole("radio")).toHaveLength(CUSTOM_ACCENTS.length);
