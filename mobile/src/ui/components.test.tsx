@@ -5,7 +5,7 @@ import { Button } from "./Button";
 import { FormField } from "./FormField";
 import { Switch, mixHex, withAlpha } from "./Switch";
 import { Modal } from "./Modal";
-import { confirmAlert, showAlert } from "./alerts";
+import { confirmAlert } from "./alerts";
 import { renderThemed } from "./testUtils";
 
 jest.mock("expo-haptics", () => ({
@@ -87,11 +87,6 @@ describe("Switch", () => {
 
 describe("alerts", () => {
   afterEach(() => jest.restoreAllMocks());
-  it("showAlert uses the native alert with the message", () => {
-    const spy = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
-    showAlert("Błąd tworzenia treningu");
-    expect(spy).toHaveBeenCalledWith("", "Błąd tworzenia treningu");
-  });
   it("confirmAlert resolves with the pressed button", async () => {
     const spy = jest.spyOn(Alert, "alert").mockImplementation((_t, _m, buttons) => {
       buttons?.[1]?.onPress?.();

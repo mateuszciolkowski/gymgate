@@ -1,12 +1,16 @@
-import { showToast } from "@/utils/toast";
+import { showRetryToast, showToast } from "@/utils/toast";
 import { memo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, CacheResetRefusedError } from "@/contexts/data";
+import { ConfirmModal } from "@/components/ui";
+import { useLogout } from "@/hooks/useLogout";
 import type { Theme } from "@/hooks/useTheme";
 import { THEMES } from "./themeOptions";
 import { ThemePicker } from "./ThemePicker";
 import { downloadWorkoutsCsv } from "@/utils/workoutsCsv";
 import { SettingsRow } from "./SettingsRow";
+
+const REFRESH_CONFIRM = "Pobrać świeże dane z serwera i zaktualizować lokalną bazę?";
 
 interface MenuScreenProps {
   theme: Theme;
@@ -16,9 +20,22 @@ interface MenuScreenProps {
 }
 
 export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAccount, onOpenTraining }: MenuScreenProps) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const { logout, dialog: logoutDialog } = useLogout();
   const { resetLocalCache, workouts } = useData();
   const [showThemePicker, setShowThemePicker] = useState(false);
+  const [askRefresh, setAskRefresh] = useState(false);
+
+  const refreshLocalData = async () => {
+    try {
+      await resetLocalCache();
+      showToast("Pomyślnie zsynchronizowano dane z serwerem.");
+    } catch (error) {
+      // resetLocalCache refuses (offline / unsynced changes) with a user-facing message; anything else may pass on retry.
+      if (error instanceof CacheResetRefusedError) showToast(error.message);
+      else showRetryToast("Nie udało się zresetować lokalnych danych.", () => void refreshLocalData());
+    }
+  };
 
   const currentThemeLabel = THEMES.find((t) => t.id === theme)?.label ?? "Szmaragd";
 
@@ -78,25 +95,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       ),
       label: "Odśwież dane lokalne",
       desc: "Wyczyść dane lokalne i pobierz od nowa",
-      onClick: async () => {
-        const confirmed = confirm(
-          "Pobrać świeże dane z serwera i zaktualizować lokalną bazę?",
-        );
-        if (!confirmed) return;
-
-        try {
-          await resetLocalCache();
-          showToast("Pomyślnie zsynchronizowano dane z serwerem.");
-        } catch (error) {
-          // resetLocalCache refuses (offline / unsynced changes) with a
-          // user-facing message.
-          showToast(
-            error instanceof CacheResetRefusedError
-              ? error.message
-              : "Nie udało się zresetować lokalnych danych.",
-          );
-        }
-      },
+      onClick: () => setAskRefresh(true),
     },
   ];
 
@@ -189,6 +188,18 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       {showThemePicker && (
         <ThemePicker theme={theme} setTheme={setTheme} onClose={() => setShowThemePicker(false)} />
       )}
+
+      <ConfirmModal
+        title="Odśwież dane lokalne"
+        message={askRefresh ? REFRESH_CONFIRM : null}
+        confirmLabel="Odśwież"
+        onConfirm={() => {
+          setAskRefresh(false);
+          void refreshLocalData();
+        }}
+        onClose={() => setAskRefresh(false)}
+      />
+      {logoutDialog}
     </div>
   );
 });

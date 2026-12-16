@@ -2,11 +2,6 @@ import { Alert, Linking } from "react-native";
 import { NotFoundLocalError } from "@/db/repositories/common";
 import { showToast } from "./toast";
 
-/** Native replacement for the PWA `alert(message)`. */
-export function showAlert(message: string, title?: string): void {
-  Alert.alert(title ?? "", message);
-}
-
 /** Opens a web page in the system browser. */
 export function openUrl(url: string): void {
   Linking.openURL(url).catch(() => showToast("Nie udało się otworzyć przeglądarki."));
@@ -25,8 +20,7 @@ export function guardWrite<T>(run: () => T): T | undefined {
   } catch (error) {
     const gone = error instanceof NotFoundLocalError;
     if (!gone) console.warn("write failed:", error);
-    if (gone) showAlert(DELETED_ELSEWHERE);
-    else showToast(WRITE_FAILED);
+    showToast(gone ? DELETED_ELSEWHERE : WRITE_FAILED);
     return undefined;
   }
 }

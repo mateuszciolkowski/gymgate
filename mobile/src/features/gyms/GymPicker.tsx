@@ -7,7 +7,7 @@ import { nearestGyms, type Position } from "@/domain/gymNear";
 import { gymAddress, searchGyms } from "@/domain/gymSearch";
 import { useAction, useDbQuery, useSync } from "@/providers";
 import { fonts, useTheme } from "@/theme";
-import { Button, Modal, openUrl, Switch, TextField } from "@/ui";
+import { Button, FormField, Modal, openUrl, Switch, TextField } from "@/ui";
 import { GymMap } from "./GymMap";
 
 const LOCATE_TIMEOUT_MS = 10_000;
@@ -150,6 +150,7 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
   const [street, setStreet] = useState("");
   const [city, setCity] = useState("");
   const [isGlobal, setIsGlobal] = useState(false);
+  // Shown under the name field, which is what a save rejects (WCAG 3.3.1, #208, same as the PWA).
   const [error, setError] = useState<string | null>(null);
 
   const save = () => {
@@ -163,7 +164,20 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
 
   return (
     <View style={[styles.box, styles.form, { backgroundColor: c.surface2, borderColor: c.borderMed }]}>
-      <TextField testID="gym-name" accessibilityLabel="Nazwa siłowni" value={name} onChangeText={setName} maxLength={200} placeholder="Nazwa siłowni" />
+      <FormField error={error} style={styles.field}>
+        <TextField
+          testID="gym-name"
+          accessibilityLabel="Nazwa siłowni"
+          invalid={Boolean(error)}
+          value={name}
+          onChangeText={(next) => {
+            setName(next);
+            setError(null);
+          }}
+          maxLength={200}
+          placeholder="Nazwa siłowni"
+        />
+      </FormField>
       <TextField testID="gym-street" accessibilityLabel="Ulica i numer" value={street} onChangeText={setStreet} maxLength={200} placeholder="Ulica i numer (opcjonalnie)" />
       <TextField testID="gym-city" accessibilityLabel="Miasto" value={city} onChangeText={setCity} maxLength={100} placeholder="Miasto (opcjonalnie)" />
       {isAdmin ? (
@@ -171,7 +185,6 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
       ) : (
         <Text style={[styles.source, { color: c.textMuted }]}>Tę siłownię widzisz tylko Ty.</Text>
       )}
-      {error ? <Text style={[styles.address, { color: c.text }]}>{error}</Text> : null}
       <View style={styles.buttons}>
         <Button variant="secondary" testID="gym-add-cancel" onPress={onCancel} style={styles.flex}>
           Wróć
@@ -202,4 +215,5 @@ const styles = StyleSheet.create({
   form: { padding: 12, gap: 8 },
   buttons: { flexDirection: "row", gap: 8 },
   flex: { flex: 1 },
+  field: { marginBottom: 0 },
 });

@@ -186,14 +186,14 @@ describe("AuthContext.logout", () => {
     const { result } = await renderLoggedIn();
     await localStore.addPendingSync(pendingOp);
     await localStore.addPendingSync(pendingOp);
-    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const confirmUnsynced = vi.fn(async () => false);
 
     await act(async () => {
-      await result.current.logout();
+      await result.current.logout({ confirmUnsynced });
     });
 
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
-    expect(confirmSpy.mock.calls[0][0]).toContain("(2)");
+    expect(confirmUnsynced).toHaveBeenCalledTimes(1);
+    expect(confirmUnsynced).toHaveBeenCalledWith(2);
     expect(result.current.user?.id).toBe("u1");
     expect(localStorage.getItem(TOKEN_KEY)).toBe("tok");
     expect((await localStore.getPendingSyncOperations()).length).toBe(2);
@@ -204,38 +204,38 @@ describe("AuthContext.logout", () => {
     const { result } = await renderLoggedIn();
     await localStore.setMetadata("pendingFeedback", [{ id: "f1", body: {}, createdAt: "", attempts: 0 }]);
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
-    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const confirmUnsynced = vi.fn(async () => false);
 
     await act(async () => {
-      await result.current.logout();
+      await result.current.logout({ confirmUnsynced });
     });
 
-    expect(confirmSpy.mock.calls[0][0]).toContain("(1)");
+    expect(confirmUnsynced).toHaveBeenCalledWith(1);
     expect(await localStore.getMetadata("pendingFeedback")).toHaveLength(1);
   });
 
   it("online, queued feedback is sent before the wipe, so logout does not ask", async () => {
     const { result } = await renderLoggedIn();
     await localStore.setMetadata("pendingFeedback", [{ id: "f1", body: { type: "BUG" }, createdAt: "", attempts: 0 }]);
-    const confirmSpy = vi.spyOn(window, "confirm");
+    const confirmUnsynced = vi.fn(async () => false);
 
     await act(async () => {
-      await result.current.logout();
+      await result.current.logout({ confirmUnsynced });
     });
 
-    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(confirmUnsynced).not.toHaveBeenCalled();
     expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/feedback"))).toBe(true);
   });
 
   it("logs out without asking when nothing is pending", async () => {
     const { result } = await renderLoggedIn();
-    const confirmSpy = vi.spyOn(window, "confirm");
+    const confirmUnsynced = vi.fn(async () => false);
 
     await act(async () => {
-      await result.current.logout();
+      await result.current.logout({ confirmUnsynced });
     });
 
-    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(confirmUnsynced).not.toHaveBeenCalled();
     expect(result.current.user).toBeNull();
   });
 });
@@ -277,7 +277,6 @@ describe("AuthContext account self-service", () => {
     const { result } = await renderWithApi({ "DELETE /account": () => ok(null) });
     await localStore.put("workouts", { id: "w1" });
     await localStore.addPendingSync(pendingOp);
-    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
 
     await act(async () => {
       await result.current.deleteAccount("secret1");
@@ -285,7 +284,6 @@ describe("AuthContext account self-service", () => {
 
     const request = calls().find(([, init]) => init?.method === "DELETE")!;
     expect(JSON.parse(request[1]?.body as string)).toEqual({ password: "secret1" });
-    expect(confirmSpy).not.toHaveBeenCalled();
     expect(syncManager.shutdown).toHaveBeenCalledTimes(1);
     expect(result.current.user).toBeNull();
     expect(localStorage.getItem(TOKEN_KEY)).toBeNull();

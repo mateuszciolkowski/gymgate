@@ -6,11 +6,11 @@ import { logoutWithPrompt } from "@/features/auth/logout";
 import { useDb, useSession, useSync } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { PRIVACY_URL, TERMS_URL, WEB_URL } from "@/api/config";
-import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showToast } from "@/ui";
+import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showRetryToast, showToast } from "@/ui";
 import { ChangeEmailModal, ChangePasswordModal, EditProfileModal } from "./AccountModals";
 import { DeleteAccountModal } from "./DeleteAccountModal";
 import { Row } from "./SettingsRow";
-import { refreshCache, refreshConfirmText, shareWorkoutsCsv } from "./settingsActions";
+import { REFRESH_FAILED, refreshCache, refreshConfirmText, shareWorkoutsCsv } from "./settingsActions";
 import { THEME_OPTIONS } from "./themeOptions";
 import { ThemeSheet } from "./ThemeSheet";
 
@@ -23,7 +23,9 @@ export function SettingsScreen() {
   const { state, logout, session } = useSession();
   const router = useRouter();
   const { db } = useDb();
-  const exportCsv = () => shareWorkoutsCsv(db, (c) => Share.share(c)).catch(() => showToast("Nie udało się wyeksportować treningów"));
+  // Export, refresh and logout do not go through the outbox, so a failure offers "Ponów" (#208).
+  const exportCsv = (): Promise<void> =>
+    shareWorkoutsCsv(db, (c) => Share.share(c)).catch(() => showRetryToast("Nie udało się wyeksportować treningów", () => void exportCsv()));
   const { engine, state: sync, offline } = useSync();
   /** Online-only account dialogs (straight to the server, never through the outbox). */
   const [account, setAccount] = useState<"profile" | "password" | "email" | null>(null);
@@ -34,11 +36,17 @@ export function SettingsScreen() {
   const initials = user ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase() : "?";
   const themeLabel = THEME_OPTIONS.find((t) => t.id === themeName)?.label ?? "Szmaragd";
 
+  const runRefresh = async (): Promise<void> => {
+    const message = await refreshCache(engine).catch(() => refreshCache(null));
+    if (message === REFRESH_FAILED) showRetryToast(message, () => void runRefresh());
+    else showToast(message);
+  };
   const refresh = async () => {
     if (!(await confirmAlert(refreshConfirmText(sync.pending)))) return;
-    showToast(await refreshCache(engine).catch(() => refreshCache(null)));
+    await runRefresh();
   };
-  const onLogout = () => logoutWithPrompt(logout, chooseLogout).catch(() => showToast("Nie udało się wylogować"));
+  const onLogout = (): Promise<void> =>
+    logoutWithPrompt(logout, chooseLogout).catch(() => showRetryToast("Nie udało się wylogować", () => void onLogout()));
 
   return (
     <ScreenContainer>

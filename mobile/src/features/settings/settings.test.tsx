@@ -168,11 +168,27 @@ describe("SettingsScreen", () => {
     const unsubscribe = subscribeToast(toast);
     await renderThemed(<SettingsScreen />);
     await fireEvent.press(screen.getByTestId("settings-refresh"));
-    await waitFor(() => expect(toast).toHaveBeenCalledWith(REFRESH_OK));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith({ message: REFRESH_OK, action: undefined }));
     unsubscribe();
     expect(alert).toHaveBeenCalledTimes(1);
     expect(alert.mock.calls[0]?.[1]).toMatch(/Niewysłane zmiany \(2\)/);
     expect(e.resync).toHaveBeenCalledTimes(1);
+  });
+
+  it("a failed refresh offers „Ponów”, which runs it again without asking (#208)", async () => {
+    const e = engine("offline", "x");
+    mockSync.engine = e;
+    mockSync.state = { pending: 0 };
+    const alert = jest.spyOn(Alert, "alert").mockImplementation((_t, _m, buttons) => buttons?.[1]?.onPress?.());
+    const toast = jest.fn();
+    const unsubscribe = subscribeToast(toast);
+    await renderThemed(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId("settings-refresh"));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith({ message: REFRESH_FAILED, action: expect.objectContaining({ label: "Ponów" }) }));
+    await toast.mock.calls[0]?.[0].action.onPress();
+    await waitFor(() => expect(e.resync).toHaveBeenCalledTimes(2));
+    unsubscribe();
+    expect(alert).toHaveBeenCalledTimes(1);
   });
 
   it("does nothing when the refresh confirmation is cancelled", async () => {

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import "fake-indexeddb/auto";
 import React from "react";
 import { renderHook, waitFor, act } from "@testing-library/react";
+import { subscribeToast } from "@/utils/toast";
 
 // --- Mock collaborators -----------------------------------------------------
 vi.mock("../utils/syncManager", async () => {
@@ -884,18 +885,18 @@ describe("DataContext item-level 404 (item deleted in the other client)", () => 
 
   const expectReconciledNotPurged = async (
     result: { current: ReturnType<typeof useData> },
-    alertSpy: ReturnType<typeof vi.fn>,
+    messageSpy: ReturnType<typeof vi.fn>,
   ) => {
     const workout = result.current.workouts.find((w) => w.id === "w1");
     expect(workout).toBeTruthy();
     expect(workout?.items).toEqual([]);
     expect((await localStore.getAll("workouts")).length).toBe(1);
-    expect(alertSpy).not.toHaveBeenCalled();
+    expect(messageSpy).not.toHaveBeenCalled();
   };
 
   it("updateWorkoutItem 404 reconciles the workout instead of purging it", async () => {
-    const alertSpy = vi.fn();
-    vi.stubGlobal("alert", alertSpy);
+    const messageSpy = vi.fn();
+    subscribeToast(messageSpy);
     installItemGone();
     const { result } = await renderWithLocalItem();
 
@@ -903,13 +904,13 @@ describe("DataContext item-level 404 (item deleted in the other client)", () => 
       await result.current.updateWorkoutItem("w1", "i1", { notes: "x" });
     });
 
-    await expectReconciledNotPurged(result, alertSpy);
+    await expectReconciledNotPurged(result, messageSpy);
     vi.unstubAllGlobals();
   });
 
   it("removeExerciseFromWorkout 404 reconciles the workout instead of purging it", async () => {
-    const alertSpy = vi.fn();
-    vi.stubGlobal("alert", alertSpy);
+    const messageSpy = vi.fn();
+    subscribeToast(messageSpy);
     installItemGone();
     const { result } = await renderWithLocalItem();
 
@@ -917,13 +918,13 @@ describe("DataContext item-level 404 (item deleted in the other client)", () => 
       await result.current.removeExerciseFromWorkout("w1", "i1");
     });
 
-    await expectReconciledNotPurged(result, alertSpy);
+    await expectReconciledNotPurged(result, messageSpy);
     vi.unstubAllGlobals();
   });
 
   it("addExerciseToWorkout 404 drops the optimistic item and keeps the workout", async () => {
-    const alertSpy = vi.fn();
-    vi.stubGlobal("alert", alertSpy);
+    const messageSpy = vi.fn();
+    subscribeToast(messageSpy);
     installItemGone();
     const { result } = await renderWithLocalItem();
 
@@ -931,7 +932,7 @@ describe("DataContext item-level 404 (item deleted in the other client)", () => 
       await result.current.addExerciseToWorkout("w1", "e1");
     });
 
-    await expectReconciledNotPurged(result, alertSpy);
+    await expectReconciledNotPurged(result, messageSpy);
     vi.unstubAllGlobals();
   });
 });

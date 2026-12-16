@@ -19,10 +19,14 @@ jest.mock("./GymMap", () => {
 });
 
 let mockWorld: { db: Db; ctx: Ctx };
+let mockActionError: Error | null = null;
 jest.mock("@/providers", () => ({
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.db),
   useSync: () => ({ offline: !mockOnline }),
-  useAction: () => (fn: (ctx: Ctx) => unknown) => fn(mockWorld.ctx),
+  useAction: () => (fn: (ctx: Ctx) => unknown) => {
+    if (mockActionError) throw mockActionError;
+    return fn(mockWorld.ctx);
+  },
 }));
 
 const none = { gymId: null, gymName: "" };
@@ -59,6 +63,19 @@ describe("GymField (#249)", () => {
     await fireEvent.press(screen.getByTestId("gym-add-save"));
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ gymName: "Garaż" }));
     expect(outboxOps(mockWorld.db)).toMatchObject([{ type: "gym.create", name: "Garaż" }]);
+  });
+
+  it("shows a rejected save under the name field and clears it on typing (#208)", async () => {
+    mockActionError = new Error("Podaj nazwę siłowni");
+    await renderThemed(<GymField testID="gym" value={none} onChange={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId("gym"));
+    await fireEvent.press(screen.getByTestId("gym-add"));
+    await fireEvent.changeText(screen.getByTestId("gym-name"), "Nowa");
+    await fireEvent.press(screen.getByTestId("gym-add-save"));
+    mockActionError = null;
+    expect(screen.getByText("Podaj nazwę siłowni")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("gym-name"), "Nowa 2");
+    expect(screen.queryByText("Podaj nazwę siłowni")).toBeNull();
   });
 
   it("an admin can make the new gym visible to everyone", async () => {

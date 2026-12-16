@@ -37,8 +37,11 @@ interface AuthContextType {
     firstName: string;
     termsVersion?: string;
   }) => Promise<void>;
-  /** `skipUnsyncedPrompt`: log out without asking about unsynced changes (account deleted). */
-  logout: (options?: { skipUnsyncedPrompt?: boolean }) => Promise<void>;
+  /**
+   * `skipUnsyncedPrompt`: log out without asking about unsynced changes (account deleted).
+   * `confirmUnsynced`: asks before unsynced changes are wiped (useLogout's dialog); without it such a logout is refused.
+   */
+  logout: (options?: { skipUnsyncedPrompt?: boolean; confirmUnsynced?: (pending: number) => Promise<boolean> }) => Promise<void>;
   /** Re-reads the user from the server (after a profile or e-mail change). */
   refreshUser: () => Promise<void>;
   /** Changes the password; this session continues on the token the server returns. */
@@ -211,21 +214,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(user);
   };
 
-  const logout = async (options?: { skipUnsyncedPrompt?: boolean }) => {
+  const logout: AuthContextType["logout"] = async (options) => {
     // Queued reports live in this account's local store, which logout wipes: send them first, count what is left.
     if (navigator.onLine) await flushQueuedFeedback().catch(() => 0);
     const pending = options?.skipUnsyncedPrompt
       ? 0
       : (await localStore.getPendingSyncOperations().catch(() => [])).length +
         (await queuedFeedbackCount().catch(() => 0));
-    if (
-      pending > 0 &&
-      !window.confirm(
-        `Masz niezsynchronizowane zmiany (${pending}). Wylogowanie usunie je bezpowrotnie z tego urządzenia. Wylogować mimo to?`,
-      )
-    ) {
-      return;
-    }
+    if (pending > 0 && !(await options?.confirmUnsynced?.(pending))) return;
 
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);

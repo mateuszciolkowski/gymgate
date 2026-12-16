@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Modal, ScreenHeader, Switch } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { GymPicker } from "@/features/gyms/GymPicker";
-import { accountRequest } from "@/utils/account";
+import { accountRequest, isRetryable } from "@/utils/account";
 import { sendQueuedGym, useGyms } from "@/utils/gyms";
-import { showToast } from "@/utils/toast";
+import { showRetryToast, showToast } from "@/utils/toast";
 import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
 import { workoutsWord } from "@/utils/plural";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
@@ -40,7 +40,9 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
       await refreshUser();
       setChoice(null);
     } catch (error) {
-      showToast(error instanceof Error ? error.message : failed);
+      const message = error instanceof Error ? error.message : failed;
+      if (isRetryable(error)) showRetryToast(message, () => void saveOnAccount(change, failed));
+      else showToast(message);
     }
   };
 
