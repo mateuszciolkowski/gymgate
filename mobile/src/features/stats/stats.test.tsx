@@ -252,12 +252,13 @@ describe("StatsExerciseScreen", () => {
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
-      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent(/Zakres powtórzeń: 8–12 \(izolowane\)/);
+      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent("Izolowane · 8–12 powt.(domyślny)Zmień");
+      expect(screen.getByTestId("exercise-rep-range").props.accessibilityLabel).toMatch(/^Zakres powtórzeń 8–12/);
       await fireEvent.press(screen.getByTestId("exercise-rep-range"));
       await fireEvent.changeText(screen.getByTestId("rep-range-min"), "10");
       await fireEvent.changeText(screen.getByTestId("rep-range-max"), "15");
       await fireEvent.press(screen.getByTestId("rep-range-save"));
-      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent(/10–15 \(własny\)/);
+      expect(screen.getByTestId("exercise-rep-range")).toHaveTextContent("Izolowane · 10–15 powt.Własny zakres(domyślnie 8–12)Zmień");
       expect(JSON.parse(data.get("progression") ?? "{}").ranges).toEqual({ [BENCH]: { repMin: 10, repMax: 15 } });
     } finally {
       setProgressionStore(null);
@@ -326,13 +327,14 @@ describe("StatsExerciseScreen", () => {
     seedExercise(db, "own", "Martwy ciąg", ctx.userId);
     db.update(exercises).set({ muscleGroups: ["BACK", "GLUTES"], primaryMuscleGroups: ["BACK"], description: "Plecy proste" }).where(eq(exercises.id, "own")).run();
     await renderThemed(<StatsExerciseScreen exerciseId="own" />);
-    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne: Plecy");
-    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze: Pośladki");
+    // Legacy groups: BACK reads as its detailed muscles.
+    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("GłówneNajszerszy grzbietuRównoległoboczne (środek pleców)");
+    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("PomocniczePośladek wielki");
     expect(screen.getByText("Plecy proste")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("exercise-open-edit"));
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/exercise-edit", params: { id: "own" } });
   });
-  it("muscles: body parts by default, detailed muscles behind 'Szczegóły'; equipment badge (#304)", async () => {
+  it("hero card: detailed main and secondary muscles shown directly, no 'Szczegóły' toggle; equipment badge (#304)", async () => {
     const { db } = world();
     seedExercise(db, "ohp", "Wyciskanie nad głowę");
     db.update(exercises)
@@ -340,14 +342,55 @@ describe("StatsExerciseScreen", () => {
       .where(eq(exercises.id, "ohp"))
       .run();
     await renderThemed(<StatsExerciseScreen exerciseId="ohp" />);
+    expect(screen.getByRole("header", { name: "Wyciskanie nad głowę" })).toBeOnTheScreen();
     expect(screen.getByTestId("exercise-equipment")).toHaveTextContent("Wolny ciężar");
-    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne: Barki");
-    // Side delts are secondary, but Barki is already a main part.
-    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze: Klatka, Triceps");
-    expect(screen.queryByTestId("exercise-muscles-SHOULDERS")).toBeNull();
-    await fireEvent.press(screen.getByTestId("exercise-muscles-toggle"));
-    expect(screen.getByTestId("exercise-muscles-SHOULDERS")).toHaveTextContent("Barki: Przód barków (główny), Bok barków");
-    expect(screen.getByTestId("exercise-muscles-toggle")).toHaveTextContent("Mniej");
+    expect(screen.getByTestId("exercise-photo-placeholder")).toBeOnTheScreen();
+    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("GłównePrzód barków");
+    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("PomocniczeBok barkówGórna klatkaTrójgłowy ramienia (triceps)");
+    expect(screen.queryByTestId("exercise-muscles-toggle")).toBeNull();
+    expect(screen.queryByText("Szczegóły")).toBeNull();
+  });
+  it("sections: 'Osiągnięcia' by default, a tab tap or a swipe switches the page (#304)", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    day(ctx, "2026-03-01", BENCH, [[60, 5]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+    const selected = () =>
+      ["records", "trend", "history", "versions"].filter((k) => screen.getByTestId(`exercise-tab-${k}`).props.accessibilityState.selected);
+    expect(selected()).toEqual(["records"]);
+    expect(within(screen.getByTestId("exercise-page-records")).getByText("Maks. ciężar")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("exercise-page-trend")).getByTestId("insight-change4w")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("exercise-page-history")).getAllByTestId("stats-session")).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId("exercise-tab-history"));
+    expect(selected()).toEqual(["history"]);
+    const width = screen.getByTestId("exercise-page-records").props.style.width as number;
+    await fireEvent(screen.getByTestId("exercise-pager"), "momentumScrollEnd", { nativeEvent: { contentOffset: { x: width, y: 0 } } });
+    expect(selected()).toEqual(["trend"]);
+  });
+  it("'Wersje': alternatives on the same main muscles open that exercise (#304)", async () => {
+    const { db } = world();
+    seedExercise(db, "squat", "Przysiad");
+    seedExercise(db, "lunge", "Wykroki");
+    seedExercise(db, "bench", "Wyciskanie");
+    db.update(exercises).set({ muscleGroups: ["QUADS", "GLUTES"], muscles: ["QUADS", "GLUTES"], primaryMuscles: ["QUADS"] }).where(eq(exercises.id, "squat")).run();
+    db.update(exercises).set({ muscleGroups: ["QUADS", "GLUTES"], muscles: ["QUADS", "GLUTE_MEDIUS"], primaryMuscles: ["QUADS", "GLUTE_MEDIUS"], equipment: "FREE_WEIGHT" }).where(eq(exercises.id, "lunge")).run();
+    await renderThemed(<StatsExerciseScreen exerciseId="squat" />);
+    const page = within(screen.getByTestId("exercise-page-versions"));
+    expect(page.getByText("Alternatywy")).toBeOnTheScreen();
+    expect(page.getByText("Inne ćwiczenia na te same mięśnie")).toBeOnTheScreen();
+    expect(page.getByTestId("exercise-alternative-lunge")).toHaveTextContent("WykrokiWolny ciężarNogiPośladki");
+    expect(page.queryByTestId("exercise-alternative-bench")).toBeNull();
+    expect(page.queryByText("Inne wersje")).toBeNull();
+    await fireEvent.press(page.getByTestId("exercise-alternative-lunge"));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/stats-exercise", params: { id: "lunge" } });
+  });
+  it("'Wersje' says so when there are no versions and no alternatives (#304)", async () => {
+    const { db } = world();
+    seedExercise(db, "neck", "Kark");
+    seedExercise(db, "bench", "Wyciskanie");
+    db.update(exercises).set({ muscleGroups: ["NECK"], muscles: ["NECK"], primaryMuscles: ["NECK"] }).where(eq(exercises.id, "neck")).run();
+    await renderThemed(<StatsExerciseScreen exerciseId="neck" />);
+    expect(within(screen.getByTestId("exercise-page-versions")).getByText("Brak innych wersji i alternatyw.")).toBeOnTheScreen();
   });
   it("'Inne wersje' lists the visible exercises of the same family and opens them; hidden without any", async () => {
     const { db } = world();
@@ -359,7 +402,8 @@ describe("StatsExerciseScreen", () => {
     db.update(exercises).set({ equipment: "MACHINE" }).where(eq(exercises.id, "machine")).run();
     await renderThemed(<StatsExerciseScreen exerciseId="bar" />);
     expect(screen.getByText("Inne wersje")).toBeOnTheScreen();
-    expect(screen.getByTestId("exercise-version-machine")).toHaveTextContent("Wyciskanie na maszynieMaszyna");
+    expect(screen.getByTestId("exercise-version-machine")).toHaveTextContent("Wyciskanie na maszynieMaszynaKlatka");
+    expect(screen.getByText("Ten sam ruch na innym sprzęcie")).toBeOnTheScreen();
     expect(screen.queryByTestId("exercise-version-foreign")).toBeNull();
     expect(screen.queryByTestId("exercise-version-bar")).toBeNull();
     await fireEvent.press(screen.getByTestId("exercise-version-machine"));

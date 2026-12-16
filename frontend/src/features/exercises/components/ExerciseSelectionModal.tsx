@@ -9,6 +9,8 @@ interface ExerciseSelectionModalProps {
   onCreateNewExercise?: () => void;
   /** Picking an alternative for this exercise: its other versions first (#304). */
   familyOf?: string;
+  /** Heading; "Wybierz ćwiczenie" by default. */
+  title?: string;
 }
 
 export function ExerciseSelectionModal({
@@ -17,6 +19,7 @@ export function ExerciseSelectionModal({
   existingExerciseIds,
   onCreateNewExercise,
   familyOf,
+  title = "Wybierz ćwiczenie",
 }: ExerciseSelectionModalProps) {
   useEffect(() => {
     const scrollY = window.scrollY;
@@ -67,7 +70,7 @@ export function ExerciseSelectionModal({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="Wybierz ćwiczenie"
+        aria-label={title}
       >
         {/* Handle */}
         <div className="flex-shrink-0 flex flex-col px-5 pt-5 pb-3"
@@ -82,7 +85,7 @@ export function ExerciseSelectionModal({
               className="font-barlow font-black"
               style={{ fontSize: 24, color: "var(--gg-text)" }}
             >
-              Wybierz ćwiczenie
+              {title}
             </h2>
             <IconButton label="Zamknij" size={32} onClick={handleClose}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -13,9 +13,9 @@ export function muscleFilterLabel(picked: readonly string[]): string {
   return part ? `Partia: ${part.label}` : `Mięśnie: ${picked.length}`;
 }
 
-/** A body part tap: all of its muscles off when all are picked, else all on; result in MUSCLES order. */
-export function togglePart(picked: readonly string[], part: string): string[] {
-  const muscles = musclesOfPart(part);
+/** A body part tap: all of its (offered) muscles off when all are picked, else all on; result in MUSCLES order. */
+export function togglePart(picked: readonly string[], part: string, exclude: readonly string[] = []): string[] {
+  const muscles = musclesOfPart(part).filter((m) => !exclude.includes(m));
   const all = muscles.every((m) => picked.includes(m));
   return inMuscleOrder(all ? picked.filter((m) => !muscles.includes(m)) : [...picked, ...muscles]);
 }
@@ -34,6 +34,7 @@ export function MusclePickerModal({
   isOpen,
   title,
   picked,
+  exclude = [],
   testID,
   onChange,
   onClose,
@@ -41,6 +42,8 @@ export function MusclePickerModal({
   isOpen: boolean;
   title: string;
   picked: readonly string[];
+  /** Muscles not offered (the form's secondary picker leaves out the main ones, #304). */
+  exclude?: readonly string[];
   testID: string;
   onChange: (picked: string[]) => void;
   onClose: () => void;
@@ -51,7 +54,8 @@ export function MusclePickerModal({
     <Modal isOpen={isOpen} onClose={onClose} title={title}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.parts} keyboardShouldPersistTaps="handled">
         {BODY_PARTS.map((p) => {
-          const muscles = musclesOfPart(p.value);
+          const muscles = musclesOfPart(p.value).filter((m) => !exclude.includes(m));
+          if (muscles.length === 0) return null;
           const count = muscles.filter((m) => picked.includes(m)).length;
           const all = count === muscles.length;
           const some = count > 0 && !all;
@@ -61,7 +65,7 @@ export function MusclePickerModal({
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: all ? true : some ? "mixed" : false }}
                 testID={`${testID}-part-${p.value}`}
-                onPress={() => onChange(togglePart(picked, p.value))}
+                onPress={() => onChange(togglePart(picked, p.value, exclude))}
                 style={styles.partRow}
               >
                 <View style={[styles.box, { borderColor: c.borderMed, backgroundColor: all ? c.btnBg : some ? c.surface2 : c.surface }]}>

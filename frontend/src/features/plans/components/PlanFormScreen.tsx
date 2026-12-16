@@ -20,7 +20,8 @@ import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
 import { ExerciseSelectionModal } from "@/features/exercises";
-import { MUSCLE_GROUPS } from "@/constants/muscleGroups";
+import { mainParts } from "@/features/exercises/musclePick";
+import { bodyPartLabel } from "@/utils/muscles";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { PLAN_FULL, planMuscleLoad } from "@/utils/muscleLoad";
 import { Switch, Button, FormField, IconButton, TextField } from "@/components/ui";
@@ -37,12 +38,10 @@ import {
 } from "../planDraft";
 import { PlanHistoryModal } from "./PlanHistoryModal";
 
-function muscleLabel(value: string): string {
-  return MUSCLE_GROUPS.find((g) => g.value === value)?.label ?? value;
-}
-
 interface SortableExerciseRowProps {
   item: PlanExerciseItem;
+  /** Main body parts of the exercise ("Nogi", "Pośladki"). */
+  parts: string[];
   /** Resolved alternatives of the exercise (unknown ids already skipped). */
   alternatives: { id: string; name: string }[];
   onRemove: () => void;
@@ -50,7 +49,7 @@ interface SortableExerciseRowProps {
   onRemoveAlternative: (exerciseId: string) => void;
 }
 
-function SortableExerciseRow({ item, alternatives, onRemove, onAddAlternative, onRemoveAlternative }: SortableExerciseRowProps) {
+function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlternative, onRemoveAlternative }: SortableExerciseRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: item.exerciseId });
 
@@ -96,9 +95,9 @@ function SortableExerciseRow({ item, alternatives, onRemove, onAddAlternative, o
         >
           {item.name}
         </p>
-        {item.muscleGroups.length > 0 && (
+        {parts.length > 0 && (
           <p className="text-label m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
-            {item.muscleGroups.map(muscleLabel).join(", ")}
+            {parts.map(bodyPartLabel).join(", ")}
           </p>
         )}
         {/* Alternatives (#295): swappable in a workout when the machine is taken. */}
@@ -376,6 +375,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
                 <SortableExerciseRow
                   key={item.exerciseId}
                   item={item}
+                  parts={item.muscleGroups.length > 0 ? mainParts(exercises.find((e) => e.id === item.exerciseId) ?? item) : []}
                   alternatives={resolveAlternatives(item)}
                   onRemove={() => handleRemove(item.exerciseId)}
                   onAddAlternative={() => setAlternativeFor(item.exerciseId)}
@@ -435,6 +435,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           onClose={() => setAlternativeFor(null)}
           onSelectExercise={handleAddAlternative}
           familyOf={alternativeFor}
+          title={`Alternatywa dla: ${items.find((i) => i.exerciseId === alternativeFor)?.name ?? ""}`}
           existingExerciseIds={[alternativeFor, ...(items.find((i) => i.exerciseId === alternativeFor)?.alternativeExerciseIds ?? [])]}
         />
       )}

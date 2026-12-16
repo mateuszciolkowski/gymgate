@@ -1578,6 +1578,115 @@
         "compound": true,
         "custom": false
       }
+    },
+    {
+      "name": "free weight isolation (lateral raise): 6–8 by equipment",
+      "exercise": {
+        "id": "lat",
+        "muscleGroups": [
+          "SHOULDERS"
+        ],
+        "equipment": "FREE_WEIGHT"
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 6,
+        "repMax": 8,
+        "compound": false,
+        "custom": false
+      }
+    },
+    {
+      "name": "plate-loaded counts as free weight: 6–8",
+      "exercise": {
+        "id": "tbar",
+        "muscleGroups": [
+          "BACK",
+          "BICEPS"
+        ],
+        "equipment": "PLATE_LOADED",
+        "compound": true
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 6,
+        "repMax": 8,
+        "compound": true,
+        "custom": false
+      }
+    },
+    {
+      "name": "stack machine multi-joint (chest press): 8–12 by equipment",
+      "exercise": {
+        "id": "cp",
+        "muscleGroups": [
+          "CHEST",
+          "TRICEPS"
+        ],
+        "equipment": "MACHINE"
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 8,
+        "repMax": 12,
+        "compound": true,
+        "custom": false
+      }
+    },
+    {
+      "name": "cable: 8–12",
+      "exercise": {
+        "id": "face",
+        "muscleGroups": [
+          "SHOULDERS",
+          "BACK"
+        ],
+        "equipment": "CABLE"
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 8,
+        "repMax": 12,
+        "compound": true,
+        "custom": false
+      }
+    },
+    {
+      "name": "bodyweight multi-joint (pull-up): 6–8",
+      "exercise": {
+        "id": "pu",
+        "muscleGroups": [
+          "BACK",
+          "BICEPS"
+        ],
+        "equipment": "BODYWEIGHT",
+        "compound": true
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 6,
+        "repMax": 8,
+        "compound": true,
+        "custom": false
+      }
+    },
+    {
+      "name": "bodyweight single-joint (leg raise): 8–12",
+      "exercise": {
+        "id": "lr",
+        "muscleGroups": [
+          "ABS",
+          "HIP_FLEXORS"
+        ],
+        "equipment": "BODYWEIGHT"
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 8,
+        "repMax": 12,
+        "compound": false,
+        "custom": false
+      }
     }
   ]
 }

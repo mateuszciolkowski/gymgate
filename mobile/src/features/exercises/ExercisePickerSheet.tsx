@@ -38,6 +38,8 @@ export function ExercisePickerSheet({
     return new Set([alternativeFor, ...(item?.alternatives ?? []).map((a) => a.id)]);
   }, [planKey, alternativeFor, workout]);
 
+  const altName = planKey && alternativeFor ? all.find((e) => e.id === alternativeFor)?.name : undefined;
+
   const close = () =>
     router.canGoBack() ? router.back() : router.replace(planKey ? "/plans" : "/trainings");
   const select = (exerciseId: string) => {
@@ -69,8 +71,8 @@ export function ExercisePickerSheet({
         <View style={[styles.top, { borderBottomColor: c.border }]}>
           <View style={[styles.handle, { backgroundColor: c.surface3 }]} />
           <View style={styles.titleRow}>
-            <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
-              Wybierz ćwiczenie
+            <Text accessibilityRole="header" style={[styles.title, { color: c.text }, altName ? styles.titleAlt : null]}>
+              {altName ? `Alternatywa dla: ${altName}` : "Wybierz ćwiczenie"}
             </Text>
             <IconButton label="Zamknij" variant="secondary" size={32} testID="picker-close" onPress={close}>
               <Icon name="close" size={15} strokeWidth={2} color={c.text} />
@@ -115,5 +117,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 12,
   },
-  title: { fontFamily: pwaBarlow[900], fontSize: 24, lineHeight: 32 },
+  title: { flexShrink: 1, fontFamily: pwaBarlow[900], fontSize: 24, lineHeight: 32 },
+  titleAlt: { fontSize: 20, lineHeight: 26 },
 });

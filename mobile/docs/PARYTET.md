@@ -384,6 +384,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [x] AB6 Szukanie i filtr po szczegółowych mięśniach (#304, ADR 029): zapytanie pasuje do mięśnia i jego partii, filtr „Partia” grupuje mięśnie pod partią, dotknięcie partii zaznacza wszystkie jej mięśnie — fixture `exerciseSearch.json` i `muscles.json`, testy `MusclePickerModal` / `musclePick` w obu klientach
 - [x] AB7 Sprzęt i rodziny ćwiczeń (#304): plakietka sprzętu na liście i ekranie ćwiczenia, „Inne wersje” na ekranie ćwiczenia i na początku wyboru alternatyw w planie, formularz z wyborem sprzętu i mięśni (zapis szczegółowych mięśni + starych partii) — testy listy, ekranu ćwiczenia, formularza i repozytorium w obu klientach
+- [x] AB8 Zakres powtórzeń według sprzętu (#304, ADR 030): wolny ciężar i talerze 6–8, stos i wyciąg 8–12, masa ciała wielostawowe 6–8, reszta 8–12; rodzaj ruchu (`compound`) w formularzu; „Własny zakres” na ekranie ćwiczenia (`shared/parity/progression.json`)
+- [x] AB9 Ekran ćwiczenia (#304): górna karta (zdjęcie, nazwa, plakietka, rodzaj i zakres, mięśnie główne i pomocnicze), zakładki Osiągnięcia / Trend / Historia / Wersje przesuwane w bok, „Alternatywy” z `similarExercises` (`shared/parity/muscles.json`), także w wyborze alternatywy w planie („Alternatywa dla: …”)
+- [x] AB10 Karty: plakietka sprzętu pod nazwą, tagi tylko głównych partii (lista, plany, karta ćwiczenia w treningu z nazwą na całą szerokość); bez „Ostatnio używanych” przy wyszukiwaniu i filtrze
 
 ## AC. Ekran pierwszego pobierania danych (#195, #192)
 

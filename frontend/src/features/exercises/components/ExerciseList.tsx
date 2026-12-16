@@ -3,6 +3,7 @@ import { useData } from "@/contexts/data";
 import type { Exercise } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, splitRecent } from "@/utils/exerciseSearch";
+import { similarExercises } from "@/utils/muscles";
 import { familyVersions, muscleFilterLabel, visibleTo } from "../musclePick";
 import { ExerciseItem } from "./ExerciseItem";
 import { MusclePickerModal } from "./MusclePickerModal";
@@ -11,7 +12,7 @@ interface ExerciseListProps {
   mode: "select" | "manage";
   onSelectExercise?: (exerciseId: string) => void;
   excludeExerciseIds?: string[];
-  /** Picking an alternative for this exercise: its other versions (same family) come first (#304). */
+  /** Picking an alternative for this exercise: its other versions (same family), then similar exercises come first (#304). */
   familyOf?: string;
 }
 
@@ -55,17 +56,24 @@ export function ExerciseList({
   }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, mode, picked]);
 
   const statsById = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s])), [allStats]);
-  // Search results stay one list, primary matches first.
-  const versions = useMemo(() => {
-    const ids = new Set(familyVersions(allExercises, allExercises.find((e) => e.id === familyOf), user?.id).map((e) => e.id));
-    return filtered.filter((e) => ids.has(e.id));
+  // For an alternative: other versions, then exercises on the same main muscles, each within the current results.
+  const { versions, similar } = useMemo(() => {
+    const of = allExercises.find((e) => e.id === familyOf);
+    const versionIds = new Set(familyVersions(allExercises, of, user?.id).map((e) => e.id));
+    const visible = allExercises.filter((e) => visibleTo(e, user?.id));
+    const similarIds = new Set(of ? similarExercises(of, visible).map((e) => e.id) : []);
+    return {
+      versions: filtered.filter((e) => versionIds.has(e.id)),
+      similar: filtered.filter((e) => similarIds.has(e.id) && !versionIds.has(e.id)),
+    };
   }, [allExercises, familyOf, user?.id, filtered]);
+  // While searching or filtering by muscle only the ranked results show, without "Ostatnio używane".
   const { recent, rest } = useMemo(() => {
-    const others = filtered.filter((e) => !versions.includes(e));
-    return searchQuery.trim()
+    const others = filtered.filter((e) => !versions.includes(e) && !similar.includes(e));
+    return searchQuery.trim() || picked.length > 0
       ? { recent: [], rest: others }
       : splitRecent(others, new Map(allStats.map((s) => [s.exerciseId, s.lastWorkoutDate])));
-  }, [filtered, versions, allStats, searchQuery]);
+  }, [filtered, versions, similar, allStats, searchQuery, picked]);
 
   const renderItem = (exercise: Exercise) => (
     <ExerciseItem
@@ -149,7 +157,9 @@ export function ExerciseList({
           <>
             {versions.length > 0 && <SectionLabel>Inne wersje</SectionLabel>}
             {versions.map(renderItem)}
-            {versions.length > 0 && recent.length === 0 && rest.length > 0 && <SectionLabel>Pozostałe</SectionLabel>}
+            {similar.length > 0 && <SectionLabel>Alternatywy</SectionLabel>}
+            {similar.map(renderItem)}
+            {versions.length + similar.length > 0 && recent.length === 0 && rest.length > 0 && <SectionLabel>Pozostałe</SectionLabel>}
             {recent.length > 0 && <SectionLabel>Ostatnio używane</SectionLabel>}
             {recent.map(renderItem)}
             {recent.length > 0 && rest.length > 0 && <SectionLabel>Pozostałe</SectionLabel>}

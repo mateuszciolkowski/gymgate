@@ -1,101 +1,141 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { ExerciseRow } from "@/db/repositories";
-import { filterExercises } from "@/domain/exerciseFilter";
-import { bodyPartLabel, bodyParts, bodyPartOf, exerciseMuscles, exercisePrimaryMuscles, muscleLabel } from "@/domain/muscles";
+import { filterExercises, mainPartLabels } from "@/domain/exerciseFilter";
+import { exerciseMuscles, exercisePrimaryMuscles, muscleLabel, similarExercises } from "@/domain/muscles";
 import { EquipmentBadge } from "@/features/exercises/EquipmentBadge";
 import { useExercises } from "@/features/workouts/queries";
 import { useDb } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { Icon } from "@/ui";
-import { HIT_SLOP_Y } from "@/ui/touch";
 
-/** Body parts for a beginner, the detailed muscles behind "Szczegóły" (ADR 029, #304). */
+/** "Główne" (accent chips) and "Pomocnicze" (neutral chips) detailed muscles of the exercise card (ADR 029, #304). */
 export function ExerciseMuscles({ exercise }: { exercise: ExerciseRow }) {
   const { theme } = useTheme();
   const c = theme.colors;
-  const [details, setDetails] = useState(false);
-  const all = exerciseMuscles(exercise);
   const main = exercisePrimaryMuscles(exercise);
-  const mainParts = bodyParts(main);
-  const secondaryParts = bodyParts(all.filter((m) => !main.includes(m))).filter((p) => !mainParts.includes(p));
-  const line = [styles.text, { color: c.text }];
-  return (
-    <View>
-      <Text testID="exercise-main-groups" style={line}>
-        <Text style={{ color: c.textMuted }}>Główne: </Text>
-        {mainParts.map(bodyPartLabel).join(", ")}
-      </Text>
-      {secondaryParts.length > 0 ? (
-        <Text testID="exercise-secondary-groups" style={line}>
-          <Text style={{ color: c.textMuted }}>Pomocnicze: </Text>
-          {secondaryParts.map(bodyPartLabel).join(", ")}
+  const secondary = exerciseMuscles(exercise).filter((m) => !main.includes(m));
+  const row = (testID: string, label: string, muscles: string[], accent: boolean) => (
+    <View testID={testID} style={styles.chipRow}>
+      <Text style={[styles.rowLabel, { color: c.textMuted }]}>{label}</Text>
+      {muscles.map((m) => (
+        <Text
+          key={m}
+          style={[
+            styles.chip,
+            accent
+              ? { color: c.recordText, backgroundColor: c.recordBg, borderColor: c.a1 }
+              : { color: c.textSub, backgroundColor: c.surface2, borderColor: c.border },
+          ]}
+        >
+          {muscleLabel(m)}
         </Text>
-      ) : null}
-      {details
-        ? bodyParts(all).map((p) => (
-            <Text key={p} testID={`exercise-muscles-${p}`} style={[line, styles.detail]}>
-              <Text style={{ color: c.textMuted }}>{bodyPartLabel(p)}: </Text>
-              {all
-                .filter((m) => bodyPartOf(m) === p)
-                .map((m) => (main.includes(m) ? `${muscleLabel(m)} (główny)` : muscleLabel(m)))
-                .join(", ")}
-            </Text>
-          ))
-        : null}
-      <Pressable hitSlop={HIT_SLOP_Y} accessibilityRole="button" testID="exercise-muscles-toggle" onPress={() => setDetails((d) => !d)}>
-        <Text style={[styles.text, styles.toggle, { color: c.a2 }]}>{details ? "Mniej" : "Szczegóły"}</Text>
-      </Pressable>
+      ))}
+    </View>
+  );
+  return (
+    <View style={styles.muscles}>
+      {row("exercise-main-groups", "Główne", main, true)}
+      {secondary.length > 0 ? row("exercise-secondary-groups", "Pomocnicze", secondary, false) : null}
     </View>
   );
 }
 
-/** "Inne wersje": visible exercises of the same family (same movement, other equipment); nothing when there are none. */
-export function ExerciseVersions({ exercise }: { exercise: ExerciseRow }) {
+/** One tappable exercise row: name, equipment badge under it, main body parts; opens that exercise. */
+function ExerciseRowLink({ e, first, testID }: { e: ExerciseRow; first: boolean; testID: string }) {
   const { theme } = useTheme();
   const c = theme.colors;
   const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={e.name}
+      testID={testID}
+      onPress={() => router.push({ pathname: "/stats-exercise", params: { id: e.id } })}
+      style={[styles.row, !first && { borderTopWidth: 1, borderTopColor: c.border }]}
+    >
+      <View style={styles.name}>
+        <Text style={[styles.text, { color: c.text }]}>{e.name}</Text>
+        <EquipmentBadge equipment={e.equipment} />
+        <View style={styles.tags}>
+          {mainPartLabels(e).map((p) => (
+            <Text key={p} style={[styles.tag, { color: c.tagText, backgroundColor: c.tagBg }]}>
+              {p}
+            </Text>
+          ))}
+        </View>
+      </View>
+      <Icon name="chevronRight" size={14} strokeWidth={2.5} color={c.textMuted} />
+    </Pressable>
+  );
+}
+
+/**
+ * "Wersje" page: "Inne wersje" (visible exercises of the same family: same movement, other equipment) and
+ * "Alternatywy" (other visible exercises on the same main muscles, #304).
+ */
+export function ExerciseVersions({ exercise }: { exercise: ExerciseRow | null }) {
+  const { theme } = useTheme();
+  const c = theme.colors;
   const { userId } = useDb();
   const all = useExercises();
-  const familyId = exercise.familyId;
-  const versions = familyId
-    ? filterExercises(all, { userId, query: "" }).filter((e) => e.familyId === familyId && e.id !== exercise.id)
-    : [];
-  if (versions.length === 0) return null;
-  return (
-    <View style={styles.versions}>
-      <Text accessibilityRole="header" style={[styles.heading, { color: c.text }]}>Inne wersje</Text>
-      <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) }]}>
-        {versions.map((e, i) => (
-          <Pressable
-            key={e.id}
-            accessibilityRole="button"
-            accessibilityLabel={e.name}
-            testID={`exercise-version-${e.id}`}
-            onPress={() => router.push({ pathname: "/stats-exercise", params: { id: e.id } })}
-            style={[styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}
-          >
-            <View style={styles.name}>
-              <Text style={[styles.text, styles.shrink, { color: c.text }]}>{e.name}</Text>
-              <EquipmentBadge equipment={e.equipment} />
-            </View>
-            <Icon name="chevronRight" size={14} strokeWidth={2.5} color={c.textMuted} />
-          </Pressable>
-        ))}
+  const visible = filterExercises(all, { userId, query: "" });
+  const familyId = exercise?.familyId;
+  const versions = familyId ? visible.filter((e) => e.familyId === familyId && e.id !== exercise.id) : [];
+  const alternatives = exercise ? similarExercises(exercise, visible) : [];
+  if (versions.length + alternatives.length === 0) {
+    return <Text style={[styles.text, styles.none, { color: c.textMuted }]}>Brak innych wersji i alternatyw.</Text>;
+  }
+  const section = (title: string, subtitle: string, list: ExerciseRow[], prefix: string) =>
+    list.length > 0 ? (
+      <View style={styles.versions}>
+        <Text accessibilityRole="header" style={[styles.heading, { color: c.text }]}>{title}</Text>
+        <Text style={[styles.subtitle, { color: c.textMuted }]}>{subtitle}</Text>
+        <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) }]}>
+          {list.map((e, i) => (
+            <ExerciseRowLink key={e.id} e={e} first={i === 0} testID={`${prefix}-${e.id}`} />
+          ))}
+        </View>
       </View>
+    ) : null;
+  return (
+    <View>
+      {section("Inne wersje", "Ten sam ruch na innym sprzęcie", versions, "exercise-version")}
+      {section("Alternatywy", "Inne ćwiczenia na te same mięśnie", alternatives, "exercise-alternative")}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  muscles: { gap: 8, marginTop: 12 },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
+  rowLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginRight: 2 },
+  chip: {
+    fontFamily: fonts.dmSans[600],
+    fontSize: 12,
+    lineHeight: 18,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
   text: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19 },
-  detail: { marginTop: 2 },
-  toggle: { fontFamily: fonts.dmSans[700], marginTop: 4 },
+  none: { textAlign: "center", paddingVertical: 24 },
   versions: { marginBottom: 16 },
-  heading: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 24, marginBottom: 8 },
+  heading: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 24 },
+  subtitle: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginBottom: 8 },
   card: { borderRadius: 16, borderWidth: 1, overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48, paddingHorizontal: 14, paddingVertical: 10 },
-  name: { flex: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 6, rowGap: 2 },
-  shrink: { flexShrink: 1 },
+  name: { flex: 1, gap: 4 },
+  tags: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  tag: {
+    fontFamily: fonts.dmSans[600],
+    fontSize: 12,
+    lineHeight: 18,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+    overflow: "hidden",
+  },
 });

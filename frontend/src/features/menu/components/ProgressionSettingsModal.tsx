@@ -35,7 +35,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
           Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Po co najmniej 10 dniach bez treningu nic nie dokładaj. Poza tym trzymaj ten sam poziom.
         </p>
         <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-          Zakres powtórzeń ma każde ćwiczenie osobno: wielostawowe 6–8, izolowane 8–12. Zmienisz go w szczegółach ćwiczenia.
+          Zakres powtórzeń ma każde ćwiczenie osobno: wolny ciężar i maszyny na talerze 6–8, maszyny na stosie i wyciąg 8–12, masa ciała: wielostawowe 6–8, pozostałe 8–12. Zmienisz go w szczegółach ćwiczenia.
         </p>
         <div className="flex flex-col gap-1.5">
           <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>

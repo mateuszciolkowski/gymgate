@@ -1,8 +1,8 @@
 import type { Exercise, ExerciseStats } from "@/types";
-import { MUSCLE_GROUPS } from "@/constants";
 import { formatNumber } from "@/utils/numberFormat";
 import { EquipmentBadge } from "./EquipmentBadge";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
+import { PartTags } from "./ExerciseMusclesInfo";
 
 interface ExerciseItemProps {
   exercise: Exercise;
@@ -36,8 +36,9 @@ export function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemPr
       }}
     >
       <div className="flex justify-between items-start mb-2">
+        <div className="flex-1 min-w-0">
         <h3
-          className="font-barlow font-bold text-[15px] flex-1 leading-snug"
+          className="font-barlow font-bold text-[15px] leading-snug"
           style={{ color: "var(--gg-text)" }}
         >
           {creatorId != null && creatorId !== "1" && (
@@ -51,8 +52,9 @@ export function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemPr
             </svg>
           )}
           {exercise.name}
-          <EquipmentBadge equipment={exercise.equipment} />
         </h3>
+        <EquipmentBadge equipment={exercise.equipment} />
+        </div>
         <div className="flex gap-1.5 shrink-0 ml-2">
           <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} />
           {mode === "select" ? (
@@ -73,21 +75,8 @@ export function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemPr
         </div>
       </div>
 
-      {/* Muscle tags */}
-      <div className="flex gap-1.5 flex-wrap mb-2">
-        {exercise.muscleGroups.map((mg) => {
-          const group = MUSCLE_GROUPS.find((g) => g.value === mg);
-          return (
-            <span
-              key={mg}
-              className="text-label font-semibold px-2 py-0.5 rounded-lg"
-              style={{ color: "var(--gg-tag-text)", background: "var(--gg-tag-bg)" }}
-            >
-              {group?.label || mg}
-            </span>
-          );
-        })}
-      </div>
+      {/* Main body parts */}
+      <div className="mb-2"><PartTags exercise={exercise} /></div>
 
       {exercise.description && (
         <p className="text-[12px] mb-2 line-clamp-2 leading-relaxed" style={{ color: "var(--gg-text-muted)" }}>

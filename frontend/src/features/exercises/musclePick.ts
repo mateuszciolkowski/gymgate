@@ -1,4 +1,4 @@
-import { BODY_PARTS, musclesOfPart, toLegacy } from "@/utils/muscles";
+import { BODY_PARTS, bodyParts, exercisePrimaryMuscles, musclesOfPart, toLegacy } from "@/utils/muscles";
 import { resolvePrimary } from "@/utils/primaryMuscles";
 
 /** A body part in the muscle picker: all of its muscles picked, some or none (ADR 029). */
@@ -41,6 +41,9 @@ export function familyVersions<T extends Owned>(all: readonly T[], exercise: Own
   if (!family) return [];
   return all.filter((e) => e.familyId === family && e.id !== exercise.id && visibleTo(e, userId));
 }
+
+/** Body parts of an exercise's main muscles: the tags on cards ("Nogi", "Pośladki"). */
+export const mainParts = (ex: Parameters<typeof exercisePrimaryMuscles>[0]): string[] => bodyParts(exercisePrimaryMuscles(ex));
 
 /** What the exercise form saves: the detailed fields and the legacy ones servers before ADR 029 need. */
 export function musclePayload(muscles: string[], primary: readonly string[], equipment: string | null) {

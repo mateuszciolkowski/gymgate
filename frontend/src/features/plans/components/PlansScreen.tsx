@@ -2,8 +2,9 @@ import { showRetryToast, showToast } from "@/utils/toast";
 import { memo, useMemo, useState } from "react";
 import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
-import type { WorkoutPlan } from "@/types";
-import { MUSCLE_GROUPS } from "@/constants/muscleGroups";
+import type { Exercise, WorkoutPlan } from "@/types";
+import { bodyPartLabel } from "@/utils/muscles";
+import { mainParts } from "@/features/exercises/musclePick";
 import { Button, IconButton } from "@/components/ui";
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
@@ -19,19 +20,16 @@ interface PlansScreenProps {
   onStartWorkout: (plan: WorkoutPlan) => void | Promise<void>;
 }
 
-function muscleLabel(value: string): string {
-  return MUSCLE_GROUPS.find((g) => g.value === value)?.label ?? value;
-}
-
-function getPlanMuscles(plan: WorkoutPlan): string[] {
-  const all = plan.items.flatMap((i) => i.exercise.muscleGroups);
+/** Main body parts of the plan's exercises (the full exercise when known, else the plan row's own groups). */
+function getPlanMuscles(plan: WorkoutPlan, exercisesById: Map<string, Exercise>): string[] {
+  const all = plan.items.flatMap((i) => mainParts(exercisesById.get(i.exerciseId) ?? i.exercise));
   return [...new Set(all)].slice(0, 3);
 }
 
 interface PlanCardProps {
   plan: WorkoutPlan;
-  /** Exercise names by id, for the alternatives line (#295). */
-  exerciseNames: Map<string, string>;
+  /** Exercises by id, for the alternatives line (#295) and the body-part tags. */
+  exercisesById: Map<string, Exercise>;
   isOwner: boolean;
   canEdit: boolean;
   onEdit?: () => void;
@@ -41,8 +39,8 @@ interface PlanCardProps {
   onFavoriteToggle: () => void;
 }
 
-const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit, onEdit, onStart, onDelete, onDuplicate, onFavoriteToggle }: PlanCardProps) {
-  const muscles = getPlanMuscles(plan);
+const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit, onEdit, onStart, onDelete, onDuplicate, onFavoriteToggle }: PlanCardProps) {
+  const muscles = getPlanMuscles(plan, exercisesById);
   const [duplicating, setDuplicating] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -131,7 +129,7 @@ const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit,
                   border: "1px solid var(--gg-border)",
                 }}
               >
-                {muscleLabel(m)}
+                {bodyPartLabel(m)}
               </span>
             ))}
           </div>
@@ -147,7 +145,7 @@ const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit,
           }}
         >
           {plan.items.map((item, index) => {
-            const alternatives = (item.alternativeExerciseIds ?? []).flatMap((id) => exerciseNames.get(id) ?? []);
+            const alternatives = (item.alternativeExerciseIds ?? []).flatMap((id) => exercisesById.get(id)?.name ?? []);
             return (
             <div
               key={item.id}
@@ -226,7 +224,7 @@ const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit,
 
 export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onStartWorkout }: PlansScreenProps) {
   const { plans: allPlans, exercises, deletePlan, duplicatePlan, favoritePlan, unfavoritePlan } = useData();
-  const exerciseNames = useMemo(() => new Map(exercises.map((e) => [e.id, e.name])), [exercises]);
+  const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<PlanTab>("favorites");
   const [search, setSearch] = useState("");
@@ -406,7 +404,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
               <PlanCard
                 key={plan.id}
                 plan={plan}
-                exerciseNames={exerciseNames}
+                exercisesById={exercisesById}
                 isOwner={isOwner}
                 canEdit={canEdit}
                 onEdit={canEdit ? () => onEditPlan(plan) : undefined}

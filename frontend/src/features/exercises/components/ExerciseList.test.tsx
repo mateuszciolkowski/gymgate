@@ -41,7 +41,8 @@ describe("ExerciseList filters", () => {
     expect(screen.queryByRole("button", { name: "Dwugłowy ramienia (biceps)" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(headings()).toEqual(["Ostatnio używane", "Wyciskanie", "Pozostałe", "Rozpiętki"]);
+    // While filtering only the ranked results show, without "Ostatnio używane" (#304).
+    expect(headings()).toEqual(["Rozpiętki", "Wyciskanie"]);
     fireEvent.click(screen.getByRole("button", { name: "Partia: Klatka" }));
     fireEvent.click(screen.getByRole("button", { name: "Górna klatka" }));
     expect(screen.getByRole("checkbox", { name: "Klatka" }).getAttribute("aria-checked")).toBe("mixed");
@@ -55,13 +56,22 @@ describe("ExerciseList filters", () => {
     expect(screen.getByRole("button", { name: "Partia" })).toBeTruthy();
   });
 
-  it("shows the equipment badge next to the name", () => {
-    extra.push({ ...ex("press", "Wyciskanie na maszynie", ["CHEST"]), equipment: "MACHINE" });
+  it("shows the equipment under the name and the main body parts as tags (#304)", () => {
+    extra.push({ ...ex("press", "Hip thrust", ["GLUTES", "HAMSTRINGS"]), muscles: ["GLUTES", "HAMSTRINGS"], primaryMuscles: ["GLUTES"], equipment: "MACHINE" });
     render(<ExerciseList mode="manage" />);
-    expect(screen.getByRole("heading", { name: "Wyciskanie na maszynie Maszyna" })).toBeTruthy();
+    const card = screen.getByRole("button", { name: "Hip thrust" });
+    expect(screen.getByRole("heading", { name: "Hip thrust" })).toBeTruthy();
+    expect(card.textContent).toContain("Hip thrustMaszynaPośladki");
+    expect(card.textContent).not.toContain("Nogi");
   });
 
-  it("picking an alternative lists the exercise's other versions first (#304)", () => {
+  it("search hides 'Ostatnio używane' and shows only the ranked results (#304)", () => {
+    render(<ExerciseList mode="select" />);
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "i" } });
+    expect(headings()).toEqual(["Rozpiętki", "Uginanie", "Wyciskanie"]);
+  });
+
+  it("picking an alternative lists the other versions, then exercises on the same main muscles (#304)", () => {
     extra.push(
       { ...ex("press", "Wyciskanie na maszynie", ["CHEST"]), familyId: "bench-press", equipment: "MACHINE" },
       { ...ex("bench2", "Wyciskanie hantli", ["CHEST"]), familyId: "bench-press" },
@@ -70,7 +80,7 @@ describe("ExerciseList filters", () => {
     const bench = { ...ex("base", "Wyciskanie sztangi", ["CHEST"]), familyId: "bench-press" };
     extra.push(bench);
     render(<ExerciseList mode="select" familyOf="base" excludeExerciseIds={["base"]} />);
-    expect(headings().slice(0, 4)).toEqual(["Inne wersje", "Wyciskanie hantli", "Wyciskanie na maszynieMaszyna", "Ostatnio używane"]);
+    expect(headings()).toEqual(["Inne wersje", "Wyciskanie hantli", "Wyciskanie na maszynie", "Alternatywy", "Rozpiętki", "Wyciskanie", "Ostatnio używane", "Uginanie"]);
     expect(screen.queryByText("Cudze wyciskanie")).toBeNull();
     expect(headings().filter((h) => h === "Wyciskanie hantli")).toHaveLength(1);
   });

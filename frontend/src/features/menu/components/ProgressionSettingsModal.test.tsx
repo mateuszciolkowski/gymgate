@@ -23,7 +23,7 @@ describe("RepRangeModal (#137)", () => {
   it("saves an own range", () => {
     const onSave = vi.fn();
     render(<RepRangeModal initial={fallback} fallback={fallback} onSave={onSave} onClose={() => {}} />);
-    expect(screen.getByText(/Domyślnie ćwiczenie wielostawowe: 6–8 powt\./)).toBeTruthy();
+    expect(screen.getByText(/Domyślnie: 6–8 powt\./)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "4" } });
     fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "6" } });
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));

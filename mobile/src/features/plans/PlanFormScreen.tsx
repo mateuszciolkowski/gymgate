@@ -5,7 +5,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createPlan, getPlan, getProfile, updatePlan } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { groupLabel } from "@/domain/exerciseFilter";
+import { mainPartLabels } from "@/domain/exerciseFilter";
 import { PLAN_FULL, planMuscleLoad } from "@/domain/muscleLoad";
 import { loadBodyGender } from "@/features/settings/progressionStore";
 import { MAX_PLAN_EXERCISES, planDraftError } from "@/domain/planDraft";
@@ -50,6 +50,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
   const plan = useDbQuery(useCallback((db: Db) => (editId ? getPlan(db, editId) : null), [editId]));
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
   const exercises = useExercises();
+  const byId = new Map(exercises.map((e) => [e.id, e]));
   useState(() => ensureDraft(key, () => draftWithAlternatives(plan)));
   const draft = usePlanDraft(key);
   const set = (patch: Partial<typeof draft>) => updateDraft(key, (d) => ({ ...d, ...patch }));
@@ -240,7 +241,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   </Text>
                   {item.muscleGroups.length > 0 ? (
                     <Text numberOfLines={1} style={[styles.rowGroups, { color: c.textMuted }]}>
-                      {item.muscleGroups.map(groupLabel).join(", ")}
+                      {mainPartLabels(byId.get(item.exerciseId) ?? item).join(", ")}
                     </Text>
                   ) : null}
                 </View>

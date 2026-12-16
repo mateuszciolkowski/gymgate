@@ -13,7 +13,7 @@ export function RepRangeModal({
 }: {
   initial: RepRange;
   /** Default of the exercise's kind; "Domyślny" goes back to it. */
-  fallback: RepRange & { compound: boolean };
+  fallback: RepRange;
   /** null = use the default again. */
   onSave: (range: RepRange | null) => void;
   onClose: () => void;
@@ -42,7 +42,7 @@ export function RepRangeModal({
       subtitle="W nim asystent podpowiada ciężar i powtórzenia"
     >
       <Text style={[styles.text, { color: c.textSub }]}>
-        Domyślnie {fallback.compound ? "ćwiczenie wielostawowe" : "ćwiczenie izolowane"}: {fallback.repMin}–{fallback.repMax} powt.
+        Domyślnie: {fallback.repMin}–{fallback.repMax} powt.
       </Text>
       <View style={styles.range}>
         <View style={styles.flex}>

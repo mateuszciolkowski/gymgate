@@ -13,7 +13,7 @@ interface EditExerciseScreenProps {
   onDelete?: () => Promise<void>
   /** Workouts and plans on the device that the delete takes the exercise out of; shown in the confirm. */
   deleteImpact?: { workouts: number; plans: number }
-  onUpdate: (id: string, data: { name?: string; muscleGroups?: string[]; primaryMuscleGroups?: string[]; muscles?: string[]; primaryMuscles?: string[]; equipment?: string | null; description?: string }) => Promise<void>
+  onUpdate: (id: string, data: { name?: string; muscleGroups?: string[]; primaryMuscleGroups?: string[]; muscles?: string[]; primaryMuscles?: string[]; equipment?: string | null; compound?: boolean | null; description?: string }) => Promise<void>
 }
 
 const fieldStyle: React.CSSProperties = {
@@ -38,8 +38,9 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
 }: EditExerciseScreenProps) {
   const [name, setName] = useState(exercise.name)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [muscles, setMuscles] = useState<string[]>(() => exerciseMuscles(exercise))
-  const [primary, setPrimary] = useState<string[]>(() => exercisePrimaryMuscles(exercise))
+  const [main, setMain] = useState<string[]>(() => exercisePrimaryMuscles(exercise))
+  const [secondary, setSecondary] = useState<string[]>(() => { const primary = exercisePrimaryMuscles(exercise); return exerciseMuscles(exercise).filter((m) => !primary.includes(m)) })
+  const [compound, setCompound] = useState<boolean | null>(exercise.compound ?? null)
   const [equipment, setEquipment] = useState<string | null>(exercise.equipment ?? null)
   const [description, setDescription] = useState(exercise.description || '')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -47,8 +48,12 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || muscles.length === 0) {
-      setError('Wypełnij nazwę i wybierz przynajmniej jedną grupę mięśniową')
+    if (!name.trim()) {
+      setError('Nazwa ćwiczenia jest wymagana')
+      return
+    }
+    if (main.length === 0) {
+      setError('Wybierz co najmniej jeden główny mięsień')
       return
     }
     try {
@@ -56,7 +61,8 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
       setError(null)
       await onUpdate(exercise.id, {
         name: name.trim(),
-        ...musclePayload(muscles, primary, equipment),
+        ...musclePayload([...main, ...secondary], main, equipment),
+        compound,
         // "" clears the description on the server (as the app does, D-23)
         description: description.trim()
       })
@@ -103,10 +109,12 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
         <ExerciseMuscleFields
           equipment={equipment}
           onEquipment={setEquipment}
-          muscles={muscles}
-          onMuscles={setMuscles}
-          primary={primary}
-          onPrimary={setPrimary}
+          compound={compound}
+          onCompound={setCompound}
+          main={main}
+          onMain={setMain}
+          secondary={secondary}
+          onSecondary={setSecondary}
           disabled={isSubmitting}
         />
 

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getAllStats } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { filterExercises, splitRecent } from "@/domain/exerciseFilter";
+import { similarExercises } from "@/domain/muscles";
 import { useExercises } from "@/features/workouts/queries";
 import { useDb, useDbQuery } from "@/providers";
 import { fonts, useTheme } from "@/theme";
@@ -22,7 +23,7 @@ interface Props {
   onSelect?: (id: string) => void;
   /** Bottom padding under the last card (floating bar, safe area). */
   bottomPadding?: number;
-  /** Picking alternatives of this exercise: its other versions (same family) go first (#304). */
+  /** Picking alternatives of this exercise: its other versions (same family), then exercises on the same main muscles (#304). */
   familyOf?: string;
 }
 
@@ -53,17 +54,24 @@ export function ExerciseList({
 
   const list = useMemo(() => {
     const listed = filterExercises(all, { userId, query, muscles: picked, onlyMine, excludeIds });
-    const familyId = familyOf ? all.find((e) => e.id === familyOf)?.familyId : null;
-    const family = familyId ? listed.filter((e) => e.familyId === familyId && e.id !== familyOf) : [];
-    const filtered = listed.filter((e) => !family.includes(e));
-    // Search results stay one list, best read A-Z.
-    const { recent, rest } = query.trim()
-      ? { recent: [], rest: filtered }
-      : splitRecent(filtered, new Map([...stats].map(([id, s]) => [id, s.lastWorkoutDate])));
+    const target = familyOf ? all.find((e) => e.id === familyOf) : undefined;
+    const family = target?.familyId ? listed.filter((e) => e.familyId === target.familyId && e.id !== familyOf) : [];
+    // Picking alternatives: exercises on the same main muscles come right after the other versions (#304).
+    const similar = target ? similarExercises(target, listed.filter((e) => !family.includes(e))) : [];
+    const filtered = listed.filter((e) => !family.includes(e) && !similar.includes(e));
+    // While searching or filtering only the ranked results show, without the last used ones (#304).
+    const { recent, rest } =
+      query.trim() || picked.length > 0
+        ? { recent: [], rest: filtered }
+        : splitRecent(filtered, new Map([...stats].map(([id, s]) => [id, s.lastWorkoutDate])));
     return [
       ...family.map((e, i) => ({ e, section: i === 0 ? "Inne wersje" : undefined })),
+      ...similar.map((e, i) => ({ e, section: i === 0 ? "Alternatywy" : undefined })),
       ...recent.map((e, i) => ({ e, section: i === 0 ? "Ostatnio używane" : undefined })),
-      ...rest.map((e, i) => ({ e, section: i === 0 && recent.length + family.length > 0 ? "Pozostałe" : undefined })),
+      ...rest.map((e, i) => ({
+        e,
+        section: i === 0 && recent.length + family.length + similar.length > 0 ? "Pozostałe" : undefined,
+      })),
     ];
   }, [all, userId, query, picked, onlyMine, excludeIds, stats, familyOf]);
   const select = useCallback(

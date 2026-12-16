@@ -39,7 +39,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 027 | [No Progression After 10 Days Without Training; the Extra Set Can Be Switched Off](027-progression-rest-days-and-extra-set-switch.md) |
 | 028 | [Each Exercise Has Its Own Rep Range, by Default from Its Kind](028-rep-range-per-exercise.md) (partly superseded by 030) |
 | 029 | [Exercises Carry Equipment, a Family and Detailed Muscles; the Body Part Is Derived](029-exercise-equipment-families-detailed-muscles.md) |
-| 030 | [The Exercise Stores Its Kind; Defaults 6–8 and 8–12; Alternatives Are Similar Exercises](030-stored-exercise-kind-and-similar-exercises.md) |
+| 030 | [Default Rep Range by Equipment, Then by the Stored Kind; Alternatives Are Similar Exercises](030-rep-range-by-equipment-and-similar-exercises.md) |
 
 Next free number: 031
 
@@ -88,6 +88,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 027 | [Bez progresji po 10 dniach bez treningu; dodatkową serię można wyłączyć](027-progression-rest-days-and-extra-set-switch.md) |
 | 028 | [Każde ćwiczenie ma własny zakres powtórzeń, domyślnie według rodzaju](028-rep-range-per-exercise.md) (częściowo zastąpione przez 030) |
 | 029 | [Ćwiczenie ma sprzęt, rodzinę i szczegółowe mięśnie; partia jest wyliczana](029-exercise-equipment-families-detailed-muscles.md) |
-| 030 | [Ćwiczenie zapisuje swój rodzaj; domyślnie 6–8 i 8–12; alternatywy to podobne ćwiczenia](030-stored-exercise-kind-and-similar-exercises.md) |
+| 030 | [Domyślny zakres według sprzętu, potem według zapisanego rodzaju; alternatywy to podobne ćwiczenia](030-rep-range-by-equipment-and-similar-exercises.md) |
 
 Następny wolny numer: 031

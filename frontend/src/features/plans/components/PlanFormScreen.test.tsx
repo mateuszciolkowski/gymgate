@@ -16,8 +16,9 @@ vi.mock("@/contexts/data", () => ({ useData: () => data }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { isAdmin: false } }) }));
 // The real modal pulls in the whole exercise list; its "create new" button and one pick are enough here.
 vi.mock("@/features/exercises", () => ({
-  ExerciseSelectionModal: ({ onCreateNewExercise, onSelectExercise }: { onCreateNewExercise?: () => void; onSelectExercise: (id: string) => void }) => (
+  ExerciseSelectionModal: ({ onCreateNewExercise, onSelectExercise, title }: { onCreateNewExercise?: () => void; onSelectExercise: (id: string) => void; title?: string }) => (
     <>
+      {title && <h2>{title}</h2>}
       <button onClick={onCreateNewExercise}>Dodaj nowe ćwiczenie</button>
       <button onClick={() => onSelectExercise("dbpress")}>Wybierz hantle</button>
     </>
@@ -48,6 +49,7 @@ describe("PlanFormScreen draft handling", () => {
     render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
     expect(screen.getByDisplayValue("Moj plan")).toBeTruthy();
     expect(screen.getByText("Wyciskanie")).toBeTruthy();
+    expect(screen.getByText("Klatka")).toBeTruthy(); // main body part of the row (#304)
   });
 
   it("hands the current unsaved form state to onCreateNewExercise", () => {
@@ -68,6 +70,7 @@ describe("PlanFormScreen alternatives (#295)", () => {
   it("adds an alternative, removes it, and always sends the alternatives map", async () => {
     render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
     fireEvent.click(screen.getByText("+ Alternatywa"));
+    expect(screen.getByRole("heading", { name: "Alternatywa dla: Wyciskanie" })).toBeTruthy();
     fireEvent.click(screen.getByText("Wybierz hantle"));
     expect(screen.getByText("Alternatywy")).toBeTruthy();
     expect(screen.getByText("Wyciskanie hantli")).toBeTruthy();

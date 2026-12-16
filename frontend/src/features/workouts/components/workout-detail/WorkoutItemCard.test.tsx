@@ -252,4 +252,26 @@ describe("WorkoutItemCard photo button", () => {
     expect(onToggleExpand).not.toHaveBeenCalled();
     expect(screen.getByAltText("Pozycja startowa")).toBeTruthy();
   });
+
+  it("header: the name on its own row, main body parts as tags (#304)", () => {
+    const exercise = { id: "bss", name: "Przysiad bułgarski na maszynie Smitha", muscleGroups: ["QUADS", "GLUTES"], muscles: ["QUADS", "GLUTES", "ADDUCTORS"], primaryMuscles: ["QUADS", "GLUTES"] };
+    render(
+      <WorkoutItemCard
+        item={makeItem({ exercise: exercise as WorkoutItem["exercise"] })}
+        exerciseNumber={2}
+        isCompleted={false}
+        isExpanded={false}
+        onToggleExpand={noop}
+        onUpdateSet={noop}
+        onDeleteSet={noop}
+        onAddSet={noop}
+        onDeleteExercise={noop}
+        onUpdateExerciseNotes={vi.fn()}
+      />,
+    );
+    const name = screen.getByRole("heading", { name: exercise.name });
+    expect(name.className).not.toContain("truncate");
+    expect(name.parentElement?.textContent).toBe(`#2${exercise.name}`);
+    expect(name.parentElement?.nextElementSibling?.textContent).toContain("NogiPośladki· 0 serie");
+  });
 });

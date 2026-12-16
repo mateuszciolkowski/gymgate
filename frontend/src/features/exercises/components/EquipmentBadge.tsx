@@ -1,13 +1,15 @@
+import { DumbbellIcon } from "@/components/icons";
 import { equipmentLabel } from "@/utils/muscles";
 
-/** Small pill with the exercise's equipment next to its name (ADR 029); nothing when not set. */
+/** Outlined line with the exercise's equipment, under its name (ADR 029); nothing when not set. */
 export function EquipmentBadge({ equipment }: { equipment?: string | null }) {
   if (!equipment) return null;
   return (
     <span
-      className="inline-block align-middle text-[12px] font-semibold px-2 py-0.5 rounded-lg ml-1.5 whitespace-nowrap"
-      style={{ color: "var(--gg-text-muted)", background: "var(--gg-surface2)", fontFamily: "'DM Sans', sans-serif" }}
+      className="flex w-fit items-center gap-1 mt-1 text-[12px] font-semibold px-2 py-0.5 rounded-lg whitespace-nowrap"
+      style={{ color: "var(--gg-text-muted)", background: "transparent", border: "1px solid var(--gg-border)", fontFamily: "'DM Sans', sans-serif" }}
     >
+      <DumbbellIcon className="w-3.5 h-3.5 shrink-0" />
       {equipmentLabel(equipment)}
     </span>
   );

@@ -7,7 +7,7 @@ import { ExerciseMuscleFields } from "./ExerciseMuscleFields"
 interface AddExerciseScreenProps {
   isAdmin?: boolean;
   onBack: () => void;
-  onAddExercise: (exercise: { name: string; muscleGroups: string[]; primaryMuscleGroups?: string[]; muscles?: string[]; primaryMuscles?: string[]; equipment?: string | null; description?: string; isGlobal?: boolean }) => Promise<void>;
+  onAddExercise: (exercise: { name: string; muscleGroups: string[]; primaryMuscleGroups?: string[]; muscles?: string[]; primaryMuscles?: string[]; equipment?: string | null; compound?: boolean | null; description?: string; isGlobal?: boolean }) => Promise<void>;
 }
 
 const fieldStyle: React.CSSProperties = {
@@ -31,8 +31,9 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
   const { user } = useAuth()
   const isAdmin = propIsAdmin ?? !!user?.isAdmin
   const [name, setName] = useState('')
-  const [muscles, setMuscles] = useState<string[]>([])
-  const [primary, setPrimary] = useState<string[]>([])
+  const [main, setMain] = useState<string[]>([])
+  const [secondary, setSecondary] = useState<string[]>([])
+  const [compound, setCompound] = useState<boolean | null>(null)
   const [equipment, setEquipment] = useState<string | null>(null)
   const [description, setDescription] = useState('')
   const [isGlobal, setIsGlobal] = useState(false)
@@ -47,8 +48,8 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
       return
     }
 
-    if (muscles.length === 0) {
-      setError('Wybierz przynajmniej jedną grupę mięśniową')
+    if (main.length === 0) {
+      setError('Wybierz co najmniej jeden główny mięsień')
       return
     }
 
@@ -57,7 +58,8 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
       setError(null)
       await onAddExercise({
         name: name.trim(),
-        ...musclePayload(muscles, primary, equipment),
+        ...musclePayload([...main, ...secondary], main, equipment),
+        compound,
         description: description.trim() || undefined,
         isGlobal: isAdmin ? isGlobal : undefined,
       })
@@ -105,10 +107,12 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
         <ExerciseMuscleFields
           equipment={equipment}
           onEquipment={setEquipment}
-          muscles={muscles}
-          onMuscles={setMuscles}
-          primary={primary}
-          onPrimary={setPrimary}
+          compound={compound}
+          onCompound={setCompound}
+          main={main}
+          onMain={setMain}
+          secondary={secondary}
+          onSecondary={setSecondary}
           disabled={isSubmitting}
         />
 

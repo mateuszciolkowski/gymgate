@@ -14,7 +14,6 @@ import {
 } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { exerciseMuscles, exercisePrimaryMuscles, toLegacy } from "@/domain/muscles";
-import { resolvePrimary } from "@/domain/primaryMuscles";
 import { ValidationError } from "@/domain/validation";
 import { addAlternativeToDraft, appendToDraft } from "@/features/plans/draftStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
@@ -55,8 +54,11 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
 
   const [name, setName] = useState(existing?.name ?? "");
-  const [muscles, setMuscles] = useState<string[]>(() => (existing ? exerciseMuscles(existing) : []));
-  const [primary, setPrimary] = useState<string[]>(() => (existing ? exercisePrimaryMuscles(existing) : []));
+  const [main, setMain] = useState<string[]>(() => (existing ? exercisePrimaryMuscles(existing) : []));
+  const [secondary, setSecondary] = useState<string[]>(() =>
+    existing ? exerciseMuscles(existing).filter((m) => !exercisePrimaryMuscles(existing).includes(m)) : [],
+  );
+  const [compound, setCompound] = useState<boolean | null>(existing?.compound ?? null);
   const [equipment, setEquipment] = useState<string | null>(existing?.equipment ?? null);
   const [description, setDescription] = useState(existing?.description ?? "");
   const [isGlobal, setIsGlobal] = useState(false);
@@ -78,27 +80,26 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
     }
   };
 
-  const primaryNow = resolvePrimary(muscles, primary);
-  const setRole = (m: string, main: boolean) =>
-    setPrimary(main ? [...primaryNow, m] : primaryNow.filter((x) => x !== m));
+  // A muscle picked as main leaves the secondary block (#304).
+  const pickMain = (next: string[]) => {
+    setMain(next);
+    setSecondary((s) => s.filter((m) => !next.includes(m)));
+  };
 
   const submit = () => {
     Keyboard.dismiss();
     // Servers before ADR 029 read only the legacy groups, so both are sent.
+    const muscles = [...main, ...secondary];
     const fields = {
       muscles,
-      primaryMuscles: primaryNow,
+      primaryMuscles: main,
       muscleGroups: toLegacy(muscles),
-      primaryMuscleGroups: toLegacy(primaryNow),
+      primaryMuscleGroups: toLegacy(main),
       equipment,
+      compound,
     };
-    if (editing) {
-      if (!name.trim() || muscles.length === 0)
-        return setError("Wypełnij nazwę i wybierz przynajmniej jedną grupę mięśniową");
-    } else {
-      if (!name.trim()) return setError("Nazwa ćwiczenia jest wymagana");
-      if (muscles.length === 0) return setError("Wybierz przynajmniej jedną grupę mięśniową");
-    }
+    if (!name.trim()) return setError(editing ? "Wypełnij nazwę i wybierz przynajmniej jedną grupę mięśniową" : "Nazwa ćwiczenia jest wymagana");
+    if (main.length === 0) return setError("Wybierz co najmniej jeden główny mięsień");
     setBusy(true);
     setError(null);
     try {
@@ -176,13 +177,15 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
       </FormField>
 
       <ExerciseMusclesFields
-        muscles={muscles}
-        primary={primaryNow}
+        main={main}
+        secondary={secondary}
         equipment={equipment}
+        compound={compound}
         disabled={busy}
-        onMuscles={setMuscles}
-        onRole={setRole}
+        onMain={pickMain}
+        onSecondary={setSecondary}
         onEquipment={setEquipment}
+        onCompound={setCompound}
       />
 
       <FormField label="Opis" optional>

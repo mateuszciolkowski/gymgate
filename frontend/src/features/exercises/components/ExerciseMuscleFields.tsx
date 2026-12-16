@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { FilterChip } from "@/components/ui";
-import { EQUIPMENT, bodyPartLabel, bodyPartOf, muscleLabel } from "@/utils/muscles";
-import { PRIMARY_HINT, resolvePrimary } from "@/utils/primaryMuscles";
+import { EQUIPMENT, muscleLabel, toLegacy } from "@/utils/muscles";
+import { exerciseRepRange } from "@/utils/progression";
 import { MusclePickerModal } from "./MusclePickerModal";
-import { MuscleRoleSwitch } from "./MuscleRoleSwitch";
 
 interface ExerciseMuscleFieldsProps {
   equipment: string | null;
   onEquipment: (equipment: string | null) => void;
-  muscles: string[];
-  onMuscles: (muscles: string[]) => void;
-  primary: string[];
-  onPrimary: (primary: string[]) => void;
+  /** Multi-joint, single-joint, or null = derived from the muscles (ADR 030). */
+  compound: boolean | null;
+  onCompound: (compound: boolean | null) => void;
+  main: string[];
+  onMain: (main: string[]) => void;
+  secondary: string[];
+  onSecondary: (secondary: string[]) => void;
   disabled?: boolean;
 }
 
@@ -19,12 +21,66 @@ const Label = ({ children }: { children: string }) => (
   <p className="text-[12px] font-bold mb-2 m-0" style={{ color: "var(--gg-text-sub)" }}>{children}</p>
 );
 
-/** "Sprzęt" and the detailed muscles with their role, shared by the add and edit forms (ADR 029). */
-export function ExerciseMuscleFields({ equipment, onEquipment, muscles, onMuscles, primary, onPrimary, disabled }: ExerciseMuscleFieldsProps) {
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const primaryNow = resolvePrimary(muscles, primary);
-  const setRole = (m: string, main: boolean) => onPrimary(main ? [...primaryNow, m] : primaryNow.filter((x) => x !== m));
+const KINDS = [
+  { value: true, label: "Wielostawowe" },
+  { value: false, label: "Izolowane" },
+  { value: null, label: "Automatycznie" },
+];
+
+interface MuscleBlockProps {
+  label: string;
+  muscles: string[];
+  onChange: (muscles: string[]) => void;
+  onAdd: () => void;
+  disabled?: boolean;
+}
+
+/** Picked muscles as removable chips and a "+ Dodaj" chip that opens the picker. */
+function MuscleBlock({ label, muscles, onChange, onAdd, disabled }: MuscleBlockProps) {
+  return (
+    <div role="group" aria-label={label}>
+      <Label>{label}</Label>
+      <div className="flex flex-wrap gap-2">
+        {muscles.map((m) => (
+          <button
+            key={m}
+            type="button"
+            disabled={disabled}
+            aria-label={`Usuń: ${muscleLabel(m)}`}
+            onClick={() => onChange(muscles.filter((x) => x !== m))}
+            className="min-h-9 px-3 rounded-full border-none cursor-pointer text-[14px] font-medium flex items-center gap-1.5"
+            style={{ background: "var(--gg-btn-bg)", color: "var(--gg-on-accent)" }}
+          >
+            {muscleLabel(m)}
+            <span aria-hidden="true">×</span>
+          </button>
+        ))}
+        <button
+          type="button"
+          disabled={disabled}
+          aria-haspopup="dialog"
+          aria-label={`Dodaj: ${label}`}
+          onClick={onAdd}
+          className="min-h-9 px-3 rounded-full cursor-pointer text-[14px] font-semibold bg-transparent"
+          style={{ border: "1px dashed var(--gg-border-med, var(--gg-border))", color: "var(--gg-a2)" }}
+        >
+          + Dodaj
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** "Sprzęt", "Rodzaj ruchu" and the main / helper muscles, shared by the add and edit forms (ADR 029, ADR 030). */
+export function ExerciseMuscleFields({ equipment, onEquipment, compound, onCompound, main, onMain, secondary, onSecondary, disabled }: ExerciseMuscleFieldsProps) {
+  const [picking, setPicking] = useState<"main" | "secondary" | null>(null);
   const options = [...EQUIPMENT, { value: null, label: "Nie podano" }];
+  const range = exerciseRepRange({ id: "", muscleGroups: toLegacy([...main, ...secondary]), compound, equipment }, {});
+  // A muscle picked as main leaves the helpers.
+  const setMain = (next: string[]) => {
+    onMain(next);
+    onSecondary(secondary.filter((m) => !next.includes(m)));
+  };
 
   return (
     <>
@@ -37,38 +93,46 @@ export function ExerciseMuscleFields({ equipment, onEquipment, muscles, onMuscle
         </div>
       </div>
 
-      <div role="group" aria-label="Mięśnie">
-        <Label>Mięśnie</Label>
-        <div className="flex flex-col gap-3">
-          {muscles.map((m) => (
-            <div key={m} className="flex flex-col gap-1.5">
-              <p className="m-0 text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>
-                {muscleLabel(m)}
-                <span className="font-normal text-[12px]" style={{ color: "var(--gg-text-muted)" }}> · {bodyPartLabel(bodyPartOf(m))}</span>
-              </p>
-              <MuscleRoleSwitch
-                label={muscleLabel(m)}
-                primary={primaryNow.includes(m)}
-                lockMain={primaryNow.length === 1}
+      <div role="group" aria-label="Rodzaj ruchu">
+        <Label>Rodzaj ruchu</Label>
+        <div className="flex gap-1 p-1 rounded-[12px]" style={{ background: "var(--gg-surface2)" }}>
+          {KINDS.map((k) => {
+            const on = compound === k.value;
+            return (
+              <button
+                key={k.label}
+                type="button"
+                aria-pressed={on}
                 disabled={disabled}
-                onChange={(main) => setRole(m, main)}
-              />
-            </div>
-          ))}
+                onClick={() => onCompound(k.value)}
+                className="flex-1 min-h-9 rounded-[10px] text-[13px] font-semibold cursor-pointer border-none"
+                style={{
+                  background: on ? "var(--gg-surface)" : "transparent",
+                  color: on ? "var(--gg-text)" : "var(--gg-text-muted)",
+                  boxShadow: on ? "var(--gg-shadow)" : "none",
+                }}
+              >
+                {k.label}
+              </button>
+            );
+          })}
         </div>
-        {muscles.length > 0 && <p className="mt-2 text-[12px]" style={{ color: "var(--gg-text-sub)" }}>{PRIMARY_HINT}</p>}
-        <button
-          type="button"
-          onClick={() => setPickerOpen(true)}
-          disabled={disabled}
-          aria-haspopup="dialog"
-          className="mt-2 min-h-11 text-[13px] font-semibold border-none bg-transparent cursor-pointer p-0"
-          style={{ color: "var(--gg-a2)" }}
-        >
-          {muscles.length > 0 ? "Zmień mięśnie" : "+ Wybierz mięśnie"}
-        </button>
+        <p data-testid="exercise-kind-hint" className="mt-1.5 m-0 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
+          Domyślny zakres: {range.repMin}–{range.repMax}
+        </p>
       </div>
-      <MusclePickerModal isOpen={pickerOpen} onClose={() => setPickerOpen(false)} picked={muscles} onChange={onMuscles} title="Mięśnie" />
+
+      <MuscleBlock label="Główne mięśnie" muscles={main} onChange={setMain} onAdd={() => setPicking("main")} disabled={disabled} />
+      <MuscleBlock label="Pomocnicze mięśnie" muscles={secondary} onChange={onSecondary} onAdd={() => setPicking("secondary")} disabled={disabled} />
+
+      <MusclePickerModal
+        isOpen={picking !== null}
+        onClose={() => setPicking(null)}
+        title={picking === "secondary" ? "Pomocnicze mięśnie" : "Główne mięśnie"}
+        picked={picking === "secondary" ? secondary : main}
+        locked={picking === "secondary" ? main : []}
+        onChange={picking === "secondary" ? onSecondary : setMain}
+      />
     </>
   );
 }

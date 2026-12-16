@@ -7,7 +7,7 @@ date: 2026-12-16
 
 # ADR-028 – Each Exercise Has Its Own Rep Range, by Default from Its Kind
 
-Partly superseded by [ADR 030](030-stored-exercise-kind-and-similar-exercises.md).
+Partly superseded by [ADR 030](030-rep-range-by-equipment-and-similar-exercises.md).
 
 ## Context
 
@@ -37,7 +37,7 @@ Owner feedback #137, answered 2026-12-12: every exercise shows its default rep r
 
 # ADR-028 – Każde ćwiczenie ma własny zakres powtórzeń, domyślnie według rodzaju
 
-Częściowo zastąpione przez [ADR 030](030-stored-exercise-kind-and-similar-exercises.md).
+Częściowo zastąpione przez [ADR 030](030-rep-range-by-equipment-and-similar-exercises.md).
 
 ## Kontekst
 

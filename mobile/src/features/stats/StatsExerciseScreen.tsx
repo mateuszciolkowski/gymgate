@@ -1,11 +1,23 @@
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useMemo, useRef, useState } from "react";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type ScrollViewInstance,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/domain/chartScale";
 import { fmtListDate, plural } from "@/domain/formatters";
 import { recentPoints } from "@/domain/stats";
-import { exerciseInsights, type ExerciseInsights, type StrengthMetric } from "@/domain/strengthMetrics";
+import {
+  exerciseInsights,
+  type ExerciseInsights,
+  type StrengthMetric,
+} from "@/domain/strengthMetrics";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Icon, IconButton, useBarClearance } from "@/ui";
 import { EquipmentBadge } from "@/features/exercises/EquipmentBadge";
@@ -25,6 +37,14 @@ const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "e1rm", button: "1RM", label: "Szac. 1RM w czasie" },
 ];
 
+/** Swipeable sections under the exercise card (#304). */
+const TABS = [
+  { key: "records", label: "Osiągnięcia" },
+  { key: "trend", label: "Trend" },
+  { key: "history", label: "Historia" },
+  { key: "versions", label: "Wersje" },
+] as const;
+
 const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
 const daysAgo = (d: number) => (d === 0 ? "dziś" : d === 1 ? "wczoraj" : `${d} dni temu`);
 
@@ -36,16 +56,25 @@ function insightCards(i: ExerciseInsights) {
     {
       id: "since-record",
       label: "Od rekordu",
-      value: i.sessionsSinceRecord === null ? "—" : `${i.sessionsSinceRecord} ${plural(i.sessionsSinceRecord, "sesja", "sesje", "sesji")}`,
+      value:
+        i.sessionsSinceRecord === null
+          ? "—"
+          : `${i.sessionsSinceRecord} ${plural(i.sessionsSinceRecord, "sesja", "sesje", "sesji")}`,
     },
     { id: "per-week", label: "Częstość", value: `${formatNumber(i.perWeek4w)}× / tydz.` },
-    { id: "last", label: "Ostatni raz", value: i.daysSinceLast === null ? "—" : daysAgo(i.daysSinceLast), wide: true },
+    {
+      id: "last",
+      label: "Ostatni raz",
+      value: i.daysSinceLast === null ? "—" : daysAgo(i.daysSinceLast),
+      wide: true,
+    },
   ];
 }
 
 /**
- * Exercise screen (PWA StatsExerciseDetailScreen), opened from Ćwiczenia and Statystyki: muscle groups by role,
- * description, then five tiles, trend tiles, progress chart, last sessions; "Edytuj" for the author or an admin.
+ * Exercise screen (PWA StatsExerciseDetailScreen), opened from Ćwiczenia and Statystyki: a card with photo, name, equipment,
+ * rep range, main/secondary muscles and description, then swipeable sections "Osiągnięcia" | "Trend" | "Historia" | "Wersje"
+ * (#304); "Edytuj" for the author or an admin.
  */
 export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const { theme } = useTheme();
@@ -53,19 +82,37 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { stat, exercise, name, isAdmin, points, summaries, series, e1rm } = useExerciseHistory(exerciseId);
+  const { stat, exercise, name, isAdmin, points, summaries, series, e1rm } =
+    useExerciseHistory(exerciseId);
   const { userId } = useDb();
   const canEdit = !!exercise && (isAdmin || exercise.creatorUserId === userId);
   const hasHistory = series.weight.length > 0;
   const [metric, setMetric] = useState<StrengthMetric>("weight");
-  const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
-  const chartPoints = useMemo(() => filterByRange(series[metric], range.key, range.now), [series, metric, range]);
+  const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({
+    key: "ALL",
+    now: Date.now(),
+  }));
+  const chartPoints = useMemo(
+    () => filterByRange(series[metric], range.key, range.now),
+    [series, metric, range],
+  );
   const [order, setOrder] = useState<"desc" | "asc">("desc");
   const [ranges, setRanges] = useState(() => loadProgressionSettings().ranges);
   const [editRange, setEditRange] = useState(false);
   const repRange = exercise ? exerciseRepRange(exercise, ranges) : null;
   const recent = recentPoints(points, order);
   const shadow = toBoxShadow(theme.shadow);
+  const { width: windowWidth } = useWindowDimensions();
+  // Measured on layout; until then the content width (screen minus padding, capped like `content`).
+  const [pageWidth, setPageWidth] = useState(() => Math.min(windowWidth, 672) - 40);
+  const [tab, setTab] = useState(0);
+  const pager = useRef<ScrollViewInstance>(null);
+  // The pager takes the active page's height, so a short page leaves no empty space under it.
+  const [pageHeights, setPageHeights] = useState<number[]>([]);
+  const showTab = (i: number) => {
+    setTab(i);
+    pager.current?.scrollTo({ x: i * pageWidth, animated: true });
+  };
   const insights = useMemo(() => insightCards(exerciseInsights(series.e1rm, new Date())), [series]);
 
   const cards = [
@@ -73,83 +120,20 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     { label: "Szac. 1RM", value: `${formatNumber(e1rm)} kg` },
     { label: "Powt. przy PR", value: String(stat?.maxWeightReps ?? 0) },
     { label: "Sesje", value: String(stat?.totalWorkouts ?? 0) },
-    { label: "Ostatnio", value: `${formatNumber(stat?.lastWeight ?? 0)} kg × ${stat?.lastReps ?? 0}`, wide: true },
+    {
+      label: "Ostatnio",
+      value: `${formatNumber(stat?.lastWeight ?? 0)} kg × ${stat?.lastReps ?? 0}`,
+      wide: true,
+    },
   ];
 
-  return (
-    <ScrollView
-      style={{ backgroundColor: c.bg }}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + 24, paddingBottom: clearance },
-      ]}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.header}>
-        <IconButton label="Wróć" testID="stats-back" onPress={() => router.back()}>
-          <Icon name="chevronLeft" size={18} strokeWidth={2} color={c.text} />
-        </IconButton>
-        <View style={styles.headerText}>
-          <Text
-            accessibilityRole="header"
-            numberOfLines={2}
-            style={[styles.title, { color: c.text }]}
-          >
-            {name ?? "Szczegóły ćwiczenia"}
-          </Text>
-          <EquipmentBadge equipment={exercise?.equipment} testID="exercise-equipment" />
-        </View>
-        {exercise ? <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail /> : null}
-        {canEdit ? (
-          <IconButton
-            label="Edytuj ćwiczenie"
-            testID="exercise-open-edit"
-            onPress={() => router.push({ pathname: "/exercise-edit", params: { id: exerciseId } })}
-          >
-            <Icon name="pencil" size={15} strokeWidth={1.8} color={c.text} />
-          </IconButton>
-        ) : null}
-      </View>
-
-      {exercise ? (
-        <View style={[styles.info, { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow }]}>
-          <ExerciseMuscles exercise={exercise} />
-          {exercise.description ? (
-            <Text style={[styles.infoText, styles.infoDescription, { color: c.textSub }]}>{exercise.description}</Text>
-          ) : null}
-          {repRange ? (
-            <Pressable
-              testID="exercise-rep-range"
-              accessibilityRole="button"
-              accessibilityLabel={`Zakres powtórzeń ${repRange.repMin}–${repRange.repMax}, zmień`}
-              onPress={() => setEditRange(true)}
-              style={styles.rangeRow}
-            >
-              <Text style={[styles.infoText, styles.flex1, { color: c.text }]}>
-                <Text style={{ color: c.textMuted }}>Zakres powtórzeń: </Text>
-                {repRange.repMin}–{repRange.repMax} {repRange.custom ? "(własny)" : `(${repRange.compound ? "wielostawowe" : "izolowane"})`}
-              </Text>
-              <Text style={[styles.infoText, styles.rangeEdit, { color: c.a2 }]}>Zmień</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
-      {exercise ? <ExerciseVersions exercise={exercise} /> : null}
-      {editRange && exercise && repRange ? (
-        <RepRangeModal
-          initial={repRange}
-          fallback={exerciseRepRange(exercise, {})}
-          onClose={() => setEditRange(false)}
-          onSave={(next) => {
-            saveExerciseRange(exercise.id, next);
-            setRanges(loadProgressionSettings().ranges);
-            setEditRange(false);
-          }}
-        />
-      ) : null}
-
-      {hasHistory ? (
-      <>
+  const noHistory = (testID?: string) => (
+    <Text testID={testID} style={[styles.none, { color: c.textMuted }]}>
+      Brak treningów z tym ćwiczeniem.
+    </Text>
+  );
+  const pages = [
+    hasHistory ? (
       <View style={styles.grid}>
         {cards.map((card) => (
           <View
@@ -167,62 +151,87 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           </View>
         ))}
       </View>
+    ) : (
+      noHistory("exercise-no-history")
+    ),
+    hasHistory ? (
+      <>
+        <View style={styles.grid}>
+          {insights.map((card) => (
+            <View
+              key={card.id}
+              testID={`insight-${card.id}`}
+              style={[
+                styles.card,
+                card.wide && styles.cardWide,
+                { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
+              ]}
+            >
+              <Text style={[styles.cardLabel, { color: c.textMuted }]}>{card.label}</Text>
+              <Text style={[styles.cardValue, { color: c.text }, tabularNums]}>{card.value}</Text>
+            </View>
+          ))}
+        </View>
 
-      <Text style={[styles.overline, styles.sectionLabel, { color: c.textMuted }]}>Trend</Text>
-      <View style={styles.grid}>
-        {insights.map((card) => (
-          <View
-            key={card.id}
-            testID={`insight-${card.id}`}
-            style={[
-              styles.card,
-              card.wide && styles.cardWide,
-              { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
-            ]}
-          >
-            <Text style={[styles.cardLabel, { color: c.textMuted }]}>{card.label}</Text>
-            <Text style={[styles.cardValue, { color: c.text }, tabularNums]}>{card.value}</Text>
+        <View style={styles.chart}>
+          <View style={[styles.sort, styles.metricSwitch, { backgroundColor: c.surface2 }]}>
+            {METRICS.map((m) => (
+              <Pressable
+                hitSlop={HIT_SLOP_Y}
+                key={m.key}
+                accessibilityRole="button"
+                accessibilityState={{ selected: metric === m.key }}
+                testID={`stats-metric-${m.key}`}
+                onPress={() => setMetric(m.key)}
+                style={[
+                  styles.sortBtn,
+                  styles.metricBtn,
+                  metric === m.key && { backgroundColor: c.a1 },
+                ]}
+              >
+                <Text
+                  style={[styles.sortText, { color: metric === m.key ? c.onAccent : c.textMuted }]}
+                >
+                  {m.button}
+                </Text>
+              </Pressable>
+            ))}
           </View>
-        ))}
-      </View>
-
-      <View style={styles.chart}>
-        <View style={[styles.sort, styles.metricSwitch, { backgroundColor: c.surface2 }]}>
-          {METRICS.map((m) => (
-            <Pressable hitSlop={HIT_SLOP_Y}
-              key={m.key}
-              accessibilityRole="button"
-              accessibilityState={{ selected: metric === m.key }}
-              testID={`stats-metric-${m.key}`}
-              onPress={() => setMetric(m.key)}
-              style={[styles.sortBtn, styles.metricBtn, metric === m.key && { backgroundColor: c.a1 }]}
-            >
-              <Text style={[styles.sortText, { color: metric === m.key ? c.onAccent : c.textMuted }]}>{m.button}</Text>
-            </Pressable>
-          ))}
+          <View style={[styles.sort, styles.metricSwitch, { backgroundColor: c.surface2 }]}>
+            {CHART_RANGES.map((r) => (
+              <Pressable
+                hitSlop={HIT_SLOP_Y}
+                key={r.key}
+                accessibilityRole="button"
+                accessibilityState={{ selected: range.key === r.key }}
+                testID={`stats-range-${r.key}`}
+                onPress={() => setRange({ key: r.key, now: Date.now() })}
+                style={[
+                  styles.sortBtn,
+                  styles.metricBtn,
+                  range.key === r.key && { backgroundColor: c.surface },
+                ]}
+              >
+                <Text
+                  style={[styles.sortText, { color: range.key === r.key ? c.a2 : c.textMuted }]}
+                >
+                  {r.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <StatsProgressChart
+            points={chartPoints}
+            label={METRICS.find((m) => m.key === metric)!.label}
+            height={180}
+            emptyText={series[metric].length > 0 ? "Brak sesji w wybranym okresie" : undefined}
+          />
         </View>
-        <View style={[styles.sort, styles.metricSwitch, { backgroundColor: c.surface2 }]}>
-          {CHART_RANGES.map((r) => (
-            <Pressable hitSlop={HIT_SLOP_Y}
-              key={r.key}
-              accessibilityRole="button"
-              accessibilityState={{ selected: range.key === r.key }}
-              testID={`stats-range-${r.key}`}
-              onPress={() => setRange({ key: r.key, now: Date.now() })}
-              style={[styles.sortBtn, styles.metricBtn, range.key === r.key && { backgroundColor: c.surface }]}
-            >
-              <Text style={[styles.sortText, { color: range.key === r.key ? c.a2 : c.textMuted }]}>{r.label}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <StatsProgressChart
-          points={chartPoints}
-          label={METRICS.find((m) => m.key === metric)!.label}
-          height={180}
-          emptyText={series[metric].length > 0 ? "Brak sesji w wybranym okresie" : undefined}
-        />
-      </View>
-
+      </>
+    ) : (
+      noHistory()
+    ),
+    hasHistory ? (
       <View
         style={[
           styles.table,
@@ -233,7 +242,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           <Text style={[styles.tableTitle, { color: c.textMuted }]}>Ostatnie sesje</Text>
           <View style={[styles.sort, { backgroundColor: c.surface2 }]}>
             {(["desc", "asc"] as const).map((dir) => (
-              <Pressable hitSlop={HIT_SLOP_Y}
+              <Pressable
+                hitSlop={HIT_SLOP_Y}
                 key={dir}
                 accessibilityRole="button"
                 accessibilityState={{ selected: order === dir }}
@@ -241,7 +251,9 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                 onPress={() => setOrder(dir)}
                 style={[styles.sortBtn, order === dir && { backgroundColor: c.a1 }]}
               >
-                <Text style={[styles.sortText, { color: order === dir ? c.onAccent : c.textMuted }]}>
+                <Text
+                  style={[styles.sortText, { color: order === dir ? c.onAccent : c.textMuted }]}
+                >
                   {dir === "desc" ? "Najnowsze" : "Najstarsze"}
                 </Text>
               </Pressable>
@@ -263,37 +275,230 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                 {fmtListDate(p.workoutDate)}
               </Text>
               <Text style={[styles.sessionSets, { color: c.text }, tabularNums]}>
-                {summaries.get(p.workoutId) ?? `${formatNumber(p.maxSetWeight)} kg × ${p.repetitionsAtMaxSet}`}
+                {summaries.get(p.workoutId) ??
+                  `${formatNumber(p.maxSetWeight)} kg × ${p.repetitionsAtMaxSet}`}
               </Text>
             </View>
           ))
         )}
       </View>
-      </>
-      ) : (
-        <Text testID="exercise-no-history" style={[styles.none, { color: c.textMuted }]}>
-          Brak treningów z tym ćwiczeniem.
-        </Text>
-      )}
-    </ScrollView>
+    ) : (
+      noHistory()
+    ),
+    <ExerciseVersions key="versions" exercise={exercise} />,
+  ];
+  const defaultRange = exercise ? exerciseRepRange(exercise, {}) : null;
+
+  return (
+    <>
+      <ScrollView
+        style={{ backgroundColor: c.bg }}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + 24, paddingBottom: clearance },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <IconButton label="Wróć" testID="stats-back" onPress={() => router.back()}>
+            <Icon name="chevronLeft" size={18} strokeWidth={2} color={c.text} />
+          </IconButton>
+          <View style={styles.headerText}>
+            {exercise ? null : (
+              <Text
+                accessibilityRole="header"
+                numberOfLines={2}
+                style={[styles.title, { color: c.text }]}
+              >
+                {name ?? "Szczegóły ćwiczenia"}
+              </Text>
+            )}
+          </View>
+          {canEdit ? (
+            <IconButton
+              label="Edytuj ćwiczenie"
+              testID="exercise-open-edit"
+              onPress={() =>
+                router.push({ pathname: "/exercise-edit", params: { id: exerciseId } })
+              }
+            >
+              <Icon name="pencil" size={15} strokeWidth={1.8} color={c.text} />
+            </IconButton>
+          ) : null}
+        </View>
+
+        {exercise ? (
+          <View
+            style={[
+              styles.info,
+              { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
+            ]}
+          >
+            <View style={styles.hero}>
+              {exercise.photos?.length ? (
+                <ExercisePhotoButton
+                  photos={exercise.photos}
+                  exerciseName={exercise.name}
+                  thumbnail
+                  size={64}
+                />
+              ) : (
+                <View
+                  testID="exercise-photo-placeholder"
+                  style={[
+                    styles.photoPlaceholder,
+                    { backgroundColor: c.surface2, borderColor: c.border },
+                  ]}
+                >
+                  <Icon name="photo" size={22} color={c.textMuted} />
+                </View>
+              )}
+              <View style={styles.heroText}>
+                <Text accessibilityRole="header" style={[styles.heroName, { color: c.text }]}>
+                  {exercise.name}
+                </Text>
+                <EquipmentBadge equipment={exercise.equipment} testID="exercise-equipment" />
+                {repRange && defaultRange ? (
+                  <Pressable
+                    testID="exercise-rep-range"
+                    accessibilityRole="button"
+                    accessibilityLabel={`Zakres powtórzeń ${repRange.repMin}–${repRange.repMax}, zmień`}
+                    onPress={() => setEditRange(true)}
+                    style={styles.rangeRow}
+                  >
+                    <Text style={[styles.infoText, { color: c.textMuted }]}>
+                      {repRange.compound ? "Wielostawowe" : "Izolowane"} · {repRange.repMin}–
+                      {repRange.repMax} powt.
+                    </Text>
+                    {repRange.custom ? (
+                      <>
+                        <Text
+                          style={[styles.ownPill, { backgroundColor: c.a1, color: c.onAccent }]}
+                        >
+                          Własny zakres
+                        </Text>
+                        <Text style={[styles.infoText, { color: c.textMuted }]}>
+                          (domyślnie {defaultRange.repMin}–{defaultRange.repMax})
+                        </Text>
+                      </>
+                    ) : (
+                      <Text style={[styles.infoText, { color: c.textMuted }]}>(domyślny)</Text>
+                    )}
+                    <Text style={[styles.infoText, styles.rangeEdit, { color: c.a2 }]}>Zmień</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            </View>
+            <ExerciseMuscles exercise={exercise} />
+            {exercise.description ? (
+              <Text style={[styles.infoText, styles.infoDescription, { color: c.textMuted }]}>
+                {exercise.description}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+
+        <View
+          accessibilityRole="tablist"
+          style={[styles.sort, styles.tabs, { backgroundColor: c.surface2 }]}
+        >
+          {TABS.map((t, i) => (
+            <Pressable
+              hitSlop={HIT_SLOP_Y}
+              key={t.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: tab === i }}
+              testID={`exercise-tab-${t.key}`}
+              onPress={() => showTab(i)}
+              style={[styles.sortBtn, styles.metricBtn, tab === i && { backgroundColor: c.a1 }]}
+            >
+              <Text style={[styles.sortText, { color: tab === i ? c.onAccent : c.textMuted }]}>
+                {t.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <View onLayout={(e) => setPageWidth(e.nativeEvent.layout.width)}>
+          <ScrollView
+            ref={pager}
+            testID="exercise-pager"
+            horizontal
+            pagingEnabled
+            nestedScrollEnabled
+            style={pageHeights[tab] ? { height: pageHeights[tab] } : undefined}
+            contentContainerStyle={{ alignItems: "flex-start" }}
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={(e) =>
+              setTab(Math.round(e.nativeEvent.contentOffset.x / pageWidth))
+            }
+          >
+            {pages.map((page, i) => (
+              <View
+                key={TABS[i]!.key}
+                testID={`exercise-page-${TABS[i]!.key}`}
+                style={{ width: pageWidth }}
+                onLayout={(e) => {
+                  const h = e.nativeEvent.layout.height;
+                  setPageHeights((prev) => (prev[i] === h ? prev : Object.assign([...prev], { [i]: h })));
+                }}
+              >
+                {page}
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+      </ScrollView>
+      {editRange && exercise && repRange ? (
+        <RepRangeModal
+          initial={repRange}
+          fallback={exerciseRepRange(exercise, {})}
+          onClose={() => setEditRange(false)}
+          onSave={(next) => {
+            saveExerciseRange(exercise.id, next);
+            setRanges(loadProgressionSettings().ranges);
+            setEditRange(false);
+          }}
+        />
+      ) : null}
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  rangeRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, marginTop: 4 },
+  rangeRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: 6,
+    rowGap: 2,
+    minHeight: 44,
+  },
+  ownPill: {
+    fontFamily: fonts.dmSans[700],
+    fontSize: 11,
+    lineHeight: 16,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
+    borderRadius: 999,
+    overflow: "hidden",
+  },
+  hero: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  heroText: { flex: 1, minWidth: 0, gap: 4 },
+  heroName: { fontFamily: pwaBarlow[700], fontSize: 22, lineHeight: 27 },
+  photoPlaceholder: {
+    width: 64,
+    height: 64,
+    borderRadius: 16,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tabs: { marginBottom: 16 },
   rangeEdit: { fontFamily: fonts.dmSans[700] },
-  flex1: { flex: 1 },
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 20 },
   headerText: { flex: 1, minWidth: 0 },
-  overline: {
-    fontFamily: fonts.dmSans[700],
-    fontSize: 12,
-    lineHeight: 18,
-    marginBottom: 2,
-  },
   title: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 25 },
-  sectionLabel: { marginBottom: 8 },
   info: { borderRadius: 16, borderWidth: 1, padding: 14, gap: 4, marginBottom: 16 },
   infoText: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19 },
   infoDescription: { marginTop: 4 },

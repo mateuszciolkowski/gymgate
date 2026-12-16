@@ -48,6 +48,11 @@ export interface WorkoutItem {
     muscleGroups: string[];
     /** Primary groups (ADR 017); missing on rows not refreshed yet. */
     primaryMuscleGroups?: string[];
+    /** Detailed muscles (ADR 029) and the stored kind (ADR 030); missing on rows not refreshed yet. */
+    muscles?: string[];
+    primaryMuscles?: string[];
+    compound?: boolean | null;
+    equipment?: string | null;
     description?: string | null;
     photos?: Array<{
       id: string;
@@ -132,6 +137,10 @@ export interface WorkoutPlanItem {
     id: string;
     name: string;
     muscleGroups: string[];
+    /** For the main body parts on the plan card (#304); missing on server plan rows. */
+    primaryMuscleGroups?: string[];
+    muscles?: string[];
+    primaryMuscles?: string[];
   };
 }
 

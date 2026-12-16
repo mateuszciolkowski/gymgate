@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { getAllStats, ExerciseRow } from "@/db/repositories";
-import { groupLabel } from "@/domain/exerciseFilter";
+import { mainPartLabels } from "@/domain/exerciseFilter";
 import { formatNumber } from "@/domain/numberFormat";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
@@ -85,9 +85,9 @@ export const Card = memo(function Card({
         </View>
       </View>
       <View style={styles.tags}>
-        {e.muscleGroups.map((g) => (
-          <Text key={g} style={[styles.tag, { color: c.tagText, backgroundColor: c.tagBg }]}>
-            {groupLabel(g)}
+        {mainPartLabels(e).map((p) => (
+          <Text key={p} style={[styles.tag, { color: c.tagText, backgroundColor: c.tagBg }]}>
+            {p}
           </Text>
         ))}
       </View>
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   },
   nameRow: { flex: 1, flexDirection: "row", alignItems: "flex-start" },
   ownIcon: { marginRight: 6, marginTop: 4 },
-  nameWrap: { flex: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 6, rowGap: 2 },
+  nameWrap: { flex: 1, gap: 4 },
   cardName: { flexShrink: 1, fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 22 },
   actions: { flexDirection: "row", gap: 6, marginLeft: 8 },
   action: {

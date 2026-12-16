@@ -1,6 +1,6 @@
 import { fuzzyMatch } from "./fuzzyMatch";
 import { MUSCLE_GROUPS } from "./muscleGroups";
-import { bodyPartLabel, bodyPartOf, exerciseMuscles, exercisePrimaryMuscles, muscleLabel } from "./muscles";
+import { bodyPartLabel, bodyPartOf, bodyParts, exerciseMuscles, exercisePrimaryMuscles, muscleLabel } from "./muscles";
 
 export interface FilterableExercise {
   id: string;
@@ -23,6 +23,10 @@ export interface ExerciseFilter {
 }
 
 export const groupLabel = (group: string) => MUSCLE_GROUPS.find((m) => m.value === group)?.label ?? group;
+
+/** Labels of the body parts an exercise mainly works ("Nogi", "Pośladki"): the tags on exercise cards (#304). */
+export const mainPartLabels = (e: Parameters<typeof exercisePrimaryMuscles>[0]): string[] =>
+  bodyParts(exercisePrimaryMuscles(e)).map(bodyPartLabel);
 
 /** The query matches a detailed muscle by enum value, Polish label or its body part's label (ADR 029). */
 const muscleMatches = (m: string, q: string) => fuzzyMatch(m, q) || fuzzyMatch(muscleLabel(m), q) || fuzzyMatch(bodyPartLabel(bodyPartOf(m)), q);

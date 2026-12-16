@@ -90,9 +90,12 @@ export function parseProgressionSettings(raw: string | null): ProgressionSetting
   }
 }
 
-/** Default rep ranges by exercise kind (#137): multi-joint 6–8, single-joint 8–12 (ADR 030). */
+/** Default rep ranges (ADR 030): heavy 6–8 (free weight, plate-loaded, multi-joint bodyweight), light 8–12 (machine, cable, the rest). */
 export const COMPOUND_RANGE: RepRange = { repMin: 6, repMax: 8 };
 export const ISOLATION_RANGE: RepRange = { repMin: 8, repMax: 12 };
+/** Equipment that decides the default range by itself; bodyweight and unset equipment follow the exercise kind. */
+const HEAVY_EQUIPMENT = new Set(["FREE_WEIGHT", "PLATE_LOADED"]);
+const LIGHT_EQUIPMENT = new Set(["MACHINE", "CABLE"]);
 /** Muscles that only help (grip, neck, core stabilisers): they do not make an exercise multi-joint. */
 const HELPER_MUSCLES = new Set(["FOREARMS", "NECK", "HIP_FLEXORS", "OBLIQUES", "ADDUCTORS"]);
 
@@ -100,14 +103,16 @@ const HELPER_MUSCLES = new Set(["FOREARMS", "NECK", "HIP_FLEXORS", "OBLIQUES", "
 export const isCompound = (muscleGroups: readonly string[]): boolean =>
   muscleGroups.filter((m) => !HELPER_MUSCLES.has(m)).length >= 2;
 
-/** The range the assistant uses for one exercise: the user's own, else the default of its kind (stored, else derived). */
+/** The range the assistant uses for one exercise: the user's own, else the default by equipment, then by kind (stored, else derived). */
 export function exerciseRepRange(
-  exercise: { id: string; muscleGroups: readonly string[]; compound?: boolean | null },
+  exercise: { id: string; muscleGroups: readonly string[]; compound?: boolean | null; equipment?: string | null },
   ranges: Record<string, RepRange>,
 ): RepRange & { compound: boolean; custom: boolean } {
   const compound = exercise.compound ?? isCompound(exercise.muscleGroups);
+  const equipment = exercise.equipment ?? "";
+  const heavy = HEAVY_EQUIPMENT.has(equipment) || (!LIGHT_EQUIPMENT.has(equipment) && compound);
   const own = ranges[exercise.id];
-  return { ...(own ?? (compound ? COMPOUND_RANGE : ISOLATION_RANGE)), compound, custom: own !== undefined };
+  return { ...(own ?? (heavy ? COMPOUND_RANGE : ISOLATION_RANGE)), compound, custom: own !== undefined };
 }
 
 /** Weekly sets per muscle below which a stalled exercise gets one more set (ACSM 2026: hypertrophy from about 10). */

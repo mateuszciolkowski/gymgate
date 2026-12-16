@@ -1,33 +1,83 @@
 import { useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
-import { bodyPartLabel, bodyParts, EQUIPMENT, muscleLabel } from "@/domain/muscles";
-import { fonts, useTheme } from "@/theme";
+import { EQUIPMENT, muscleLabel, toLegacy } from "@/domain/muscles";
+import { exerciseRepRange } from "@/domain/progression";
+import { fonts, toBoxShadow, useTheme } from "@/theme";
 import { FilterChip, FormField, Icon } from "@/ui";
 import { MusclePickerModal } from "./MusclePickerModal";
-import { MuscleRoleSwitch } from "./MuscleRoleSwitch";
 
-/** "Sprzęt" chips and the detailed muscles with their roles in the exercise form (ADR 029, #304). */
+const KINDS: Array<{ value: boolean | null; label: string; id: string }> = [
+  { value: true, label: "Wielostawowe", id: "true" },
+  { value: false, label: "Izolowane", id: "false" },
+  { value: null, label: "Automatycznie", id: "auto" },
+];
+
+/** "Sprzęt" chips, "Rodzaj ruchu" and the "Główne" / "Pomocnicze" muscle blocks of the exercise form (ADR 029/030, #304). */
 export function ExerciseMusclesFields({
-  muscles,
-  primary,
+  main,
+  secondary,
   equipment,
+  compound,
   disabled,
-  onMuscles,
-  onRole,
+  onMain,
+  onSecondary,
   onEquipment,
+  onCompound,
 }: {
-  muscles: string[];
-  /** Resolved primary muscles (at least one while any muscle is picked). */
-  primary: string[];
+  main: string[];
+  secondary: string[];
   equipment: string | null;
+  compound: boolean | null;
   disabled: boolean;
-  onMuscles: (muscles: string[]) => void;
-  onRole: (muscle: string, main: boolean) => void;
+  onMain: (muscles: string[]) => void;
+  onSecondary: (muscles: string[]) => void;
   onEquipment: (equipment: string | null) => void;
+  onCompound: (compound: boolean | null) => void;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
-  const [open, setOpen] = useState(false);
+  const [picking, setPicking] = useState<"main" | "secondary" | null>(null);
+  const range = exerciseRepRange({ id: "", muscleGroups: toLegacy([...main, ...secondary]), compound, equipment }, {});
+
+  const block = (role: "main" | "secondary", label: string, muscles: string[], onChange: (m: string[]) => void) => (
+    <FormField label={label}>
+      <View style={styles.chips}>
+        {muscles.map((m) => (
+          <Pressable
+            key={m}
+            accessibilityRole="button"
+            accessibilityLabel={`Usuń: ${muscleLabel(m)}`}
+            testID={`exercise-${role}-remove-${m}`}
+            disabled={disabled}
+            onPress={() => onChange(muscles.filter((x) => x !== m))}
+            style={[
+              styles.chip,
+              role === "main"
+                ? { backgroundColor: c.recordBg, borderColor: c.a1 }
+                : { backgroundColor: c.surface2, borderColor: c.border },
+            ]}
+          >
+            <Text style={[styles.chipText, { color: role === "main" ? c.recordText : c.textSub }]}>{muscleLabel(m)}</Text>
+            <Icon name="close" size={11} color={c.textMuted} />
+          </Pressable>
+        ))}
+        <Pressable
+          accessibilityRole="button"
+          testID={`exercise-${role}-add`}
+          disabled={disabled}
+          onPress={() => {
+            // Blur first, otherwise iOS gives the focus back to the previous field when the modal closes.
+            Keyboard.dismiss();
+            setPicking(role);
+          }}
+          style={[styles.chip, styles.add, { borderColor: c.borderMed }]}
+        >
+          <Text style={[styles.chipText, { color: c.a2 }]}>+ Dodaj</Text>
+        </Pressable>
+      </View>
+    </FormField>
+  );
+
   return (
     <>
       <FormField label="Sprzęt">
@@ -44,49 +94,40 @@ export function ExerciseMusclesFields({
         </View>
       </FormField>
 
-      <FormField label="Grupy mięśniowe">
-        <Pressable
-          accessibilityRole="button"
-          testID="exercise-muscles"
-          disabled={disabled}
-          onPress={() => {
-            // Blur first, otherwise iOS gives the focus back to the previous field when the modal closes.
-            Keyboard.dismiss();
-            setOpen(true);
-          }}
-          style={[styles.field, { backgroundColor: c.surface, borderColor: c.borderMed, opacity: disabled ? 0.5 : 1 }]}
-        >
-          <Text style={[styles.text, { color: c.text }]}>
-            {muscles.length > 0 ? bodyParts(muscles).map(bodyPartLabel).join(", ") : "-- Wybierz mięśnie --"}
-          </Text>
-          <Icon name="chevronDown" size={14} color={c.text} />
-        </Pressable>
-        <View style={styles.roles}>
-          {muscles.map((m) => (
-            <View key={m} style={styles.role}>
-              <Text style={[styles.muscle, { color: c.text }]}>{muscleLabel(m)}</Text>
-              <MuscleRoleSwitch
-                testID={`exercise-muscle-role-${m}`}
-                label={muscleLabel(m)}
-                primary={primary.includes(m)}
-                lockMain={primary.length === 1}
+      <FormField label="Rodzaj ruchu">
+        <View accessibilityRole="radiogroup" style={[styles.segment, { backgroundColor: c.surface2 }]}>
+          {KINDS.map((k) => {
+            const on = compound === k.value;
+            return (
+              <Pressable
+                key={k.id}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                testID={`exercise-compound-${k.id}`}
                 disabled={disabled}
-                onChange={(main) => onRole(m, main)}
-              />
-            </View>
-          ))}
+                onPress={() => onCompound(k.value)}
+                style={[styles.option, on && { backgroundColor: c.surface, boxShadow: toBoxShadow(theme.shadow) }]}
+              >
+                <Text style={[styles.optionText, { color: on ? c.text : c.textMuted }]}>{k.label}</Text>
+              </Pressable>
+            );
+          })}
         </View>
-        {muscles.length > 0 ? (
-          <Text style={[styles.hint, { color: c.textMuted }]}>Główna liczy się jako cała seria, dodatkowa jako pół serii.</Text>
-        ) : null}
+        <Text testID="exercise-compound-hint" style={[styles.hint, { color: c.textMuted }]}>
+          Domyślny zakres: {range.repMin}–{range.repMax}
+        </Text>
       </FormField>
+
+      {block("main", "Główne mięśnie", main, onMain)}
+      {block("secondary", "Pomocnicze mięśnie", secondary, onSecondary)}
       <MusclePickerModal
-        isOpen={open}
-        title="Grupy mięśniowe"
-        picked={muscles}
-        testID="exercise-muscles"
-        onChange={onMuscles}
-        onClose={() => setOpen(false)}
+        isOpen={picking !== null}
+        title={picking === "main" ? "Główne mięśnie" : "Pomocnicze mięśnie"}
+        picked={picking === "main" ? main : secondary}
+        exclude={picking === "secondary" ? main : undefined}
+        testID={`exercise-${picking ?? "main"}`}
+        onChange={picking === "main" ? onMain : onSecondary}
+        onClose={() => setPicking(null)}
       />
     </>
   );
@@ -94,20 +135,19 @@ export function ExerciseMusclesFields({
 
 const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  field: {
-    minHeight: 50,
-    paddingHorizontal: 15,
-    paddingVertical: 13,
-    borderRadius: 12,
-    borderWidth: 1.5,
+  chip: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
+    gap: 6,
+    minHeight: 32,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    borderWidth: 1,
   },
-  text: { flex: 1, fontFamily: fonts.dmSans[400], fontSize: 14 },
-  roles: { gap: 10, marginTop: 10 },
-  role: { gap: 6 },
-  muscle: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 19.5 },
+  add: { borderStyle: "dashed" },
+  chipText: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18 },
+  segment: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 12 },
+  option: { flex: 1, minHeight: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  optionText: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18 },
   hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 17, marginTop: 8 },
 });

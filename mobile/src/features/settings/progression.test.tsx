@@ -46,7 +46,7 @@ describe("RepRangeModal (#137)", () => {
   it("saves an own range", async () => {
     const onSave = jest.fn();
     await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} onSave={onSave} onClose={jest.fn()} />);
-    expect(screen.getByText(/Domyślnie ćwiczenie wielostawowe: 6–8 powt\./)).toBeTruthy();
+    expect(screen.getByText(/Domyślnie: 6–8 powt\./)).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("rep-range-min"), "4");
     await fireEvent.changeText(screen.getByTestId("rep-range-max"), "6");
     await fireEvent.press(screen.getByTestId("rep-range-save"));
