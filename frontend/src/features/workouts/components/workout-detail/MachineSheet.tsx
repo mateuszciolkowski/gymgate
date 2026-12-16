@@ -22,7 +22,7 @@ export function MachineRow({ label, selected = false, badge, testId, onClick, ch
       >
         <span className="flex-1 min-w-0 break-words">{label}</span>
         {badge && (
-          <span className="text-[11px] font-bold rounded-lg px-1.5 py-px" style={{ color: "var(--gg-a2)", border: "1px solid var(--gg-a1)" }}>
+          <span className="text-[12px] font-bold rounded-lg px-1.5 py-px" style={{ color: "var(--gg-a2)", border: "1px solid var(--gg-a1)" }}>
             {badge}
           </span>
         )}

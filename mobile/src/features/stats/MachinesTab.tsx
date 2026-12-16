@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 1,
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 16,
     marginBottom: 2,
   },

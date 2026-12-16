@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48, paddingHorizontal: 14, paddingVertical: 10 },
   rowText: { flex: 1, fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
   rowActions: { flexDirection: "row", gap: 2 },
-  badge: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 15, borderWidth: 1, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 },
+  badge: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16, borderWidth: 1, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 },
   inline: { gap: 8 },
   inlineField: { minHeight: 44 },
   error: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 16 },

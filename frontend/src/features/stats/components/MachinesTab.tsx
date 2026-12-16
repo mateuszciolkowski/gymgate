@@ -20,7 +20,7 @@ export function MachinesTab({ machines, summaries }: { machines: NonNullable<Ret
           <h3 className="m-0 font-barlow font-bold text-[17px] leading-tight" style={{ color: "var(--gg-text)" }}>{m.label}</h3>
           <span
             data-testid={`machine-badge-${m.key}`}
-            className="gg-chip self-start rounded-full border px-2 text-[11px] font-bold leading-4"
+            className="gg-chip self-start rounded-full border px-2 text-[12px] font-bold leading-4"
             style={
               m.status === "reference"
                 ? { color: "var(--gg-on-accent)", background: "var(--gg-a1)", borderColor: "var(--gg-a1)" }
