@@ -22,6 +22,10 @@ const exercises = [
 ];
 const auth = { user: { id: "u1", isAdmin: false } };
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
+// Gyms and machines of the "Maszyny" tests (#304); empty elsewhere.
+const machineWorld: { gyms: Array<{ id: string; name: string }>; machines: Array<{ id: string; gymId: string; name: string }> } = { gyms: [], machines: [] };
+vi.mock("@/utils/gyms", () => ({ useGyms: () => machineWorld.gyms }));
+vi.mock("@/utils/gymMachines", () => ({ useGymMachines: () => machineWorld.machines }));
 vi.mock("@/contexts/data", () => ({
   useData: () => ({ workouts, exercises }),
   useStatsData: () => ({
@@ -284,5 +288,71 @@ describe("StatsExerciseDetailScreen", () => {
         expect(screen.queryByTestId("chart-scrub")).toBeNull();
       });
     });
+  });
+});
+
+describe("StatsExerciseDetailScreen machines (#304)", () => {
+  const cable = { id: "cable", name: "Wyciąg", muscleGroups: ["BACK"], equipment: "CABLE", photos: [] };
+  const onMachine = (id: string, date: string, gymMachineId: string | null, weight: number) => ({
+    id,
+    status: "COMPLETED",
+    gymId: "home",
+    workoutDate: `${date}T12:00:00.000Z`,
+    createdAt: `${date}T12:00:00.000Z`,
+    items: [{ exerciseId: "cable", orderInWorkout: 1, gymMachineId, sets: [set(String(weight), 10, 1)] }],
+  });
+  const original = { workouts: [...workouts], exercises: [...exercises] };
+  const use = (rows: ReturnType<typeof onMachine>[]) => {
+    workouts.splice(0, workouts.length, ...(rows as never[]));
+    exercises.splice(0, exercises.length, cable as never);
+    machineWorld.gyms = [{ id: "home", name: "Dom" }];
+    machineWorld.machines = [
+      { id: "gate", gymId: "home", name: "Brama szeroka" },
+      { id: "narrow", gymId: "home", name: "Brama wąska" },
+    ];
+  };
+  afterEach(() => {
+    workouts.splice(0, workouts.length, ...original.workouts);
+    exercises.splice(0, exercises.length, ...original.exercises);
+    machineWorld.gyms = [];
+    machineWorld.machines = [];
+  });
+
+  it("one machine: no 'Maszyny' tab and the Trend as before", () => {
+    use([onMachine("a", "2026-03-01", null, 40), onMachine("b", "2026-03-08", null, 42.5)]);
+    render(<StatsExerciseDetailScreen exerciseId="cable" onBack={() => {}} />);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Osiągnięcia", "Trend", "Historia", "Wersje"]);
+    expect(screen.queryByTestId("trend-skipped")).toBeNull();
+  });
+
+  it("cards per machine with their status, and the Trend converted to the usual machine", () => {
+    // Standard 30 kg (4 sessions, the usual one); the gate 15 kg next to it 3 times: factor 2, known; the narrow gate
+    // far from any standard session: no ratio yet.
+    use([
+      ...["2026-03-01", "2026-03-22", "2026-04-12", "2026-05-10"].map((d, i) => onMachine(`s${i}`, d, null, 30)),
+      ...["2026-03-11", "2026-04-01", "2026-05-20"].map((d, i) => onMachine(`g${i}`, d, "gate", 15)),
+      onMachine("n", "2026-01-01", "narrow", 30),
+    ]);
+    render(<StatsExerciseDetailScreen exerciseId="cable" onBack={() => {}} />);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Osiągnięcia", "Trend", "Historia", "Wersje", "Maszyny"]);
+    const page = screen.getByRole("region", { name: "Maszyny" });
+    expect(Array.from(page.querySelectorAll("[data-testid^='machine-card-']")).map((c) => c.getAttribute("data-testid"))).toEqual([
+      "machine-card-g:home",
+      "machine-card-m:gate",
+      "machine-card-m:narrow",
+    ]);
+    expect(screen.getByTestId("machine-badge-g:home").textContent).toBe("Twoja zwykła");
+    expect(screen.getByTestId("machine-badge-m:gate").textContent).toBe("Przełożenie znane");
+    expect(screen.getByTestId("machine-badge-m:narrow").textContent).toBe("Przełożenie jeszcze nieznane");
+    expect(screen.getByTestId("machine-card-m:gate").textContent).toBe(
+      "Brama szeroka · DomPrzełożenie znane≈ 2,0× względem Standardowa · DomTreningi: 3Ostatnio: 15 kg × 10Najlepszy szacowany 1RM: 20 kg30 kg na Standardowa · Dom ≈ 15 kg tutaj",
+    );
+    expect(screen.getByTestId("machine-card-m:narrow").textContent).not.toContain("tutaj");
+    expect(screen.getByTestId("machine-card-g:home").textContent).not.toContain("względem");
+    expect(page.textContent).toContain("Apka uczy się przełożenia z Twoich treningów");
+
+    // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is left out and named.
+    expect(screen.getByTestId("chart-latest").textContent).toContain("30 kg");
+    expect(screen.getByTestId("trend-skipped").textContent).toBe("1 treningów na maszynach bez znanego przełożenia — patrz Maszyny");
   });
 });

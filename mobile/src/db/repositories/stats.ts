@@ -42,6 +42,7 @@ export function loadCompletedForStats(db: Db): StatsWorkoutRow[] {
     status: w.status,
     workoutDate: w.workoutDate,
     createdAt: w.createdAt,
+    gymId: w.gymId,
     items: (itemsByWorkout.get(w.id) ?? []).map((i) => ({ ...i, sets: setsByItem.get(i.id) ?? [] })),
   }));
 }

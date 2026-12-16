@@ -1,6 +1,6 @@
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
-import { addItem, addSet, completeWorkout, createWorkout, setWeeklyGoals } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setWeeklyGoals } from "@/db/repositories";
 import { eq } from "drizzle-orm";
 import { exercises } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
@@ -521,5 +521,66 @@ describe("StatsExerciseScreen", () => {
     expect(readout()).toBe("8 mar 2026 · 60 kg");
     await act(async () => mockPan.config.onFinalize());
     expect(screen.queryByTestId("chart-scrub")).toBeNull();
+  });
+});
+
+describe("StatsExerciseScreen machines (#304)", () => {
+  const CABLE = "cable";
+  function onMachine(ctx: Ctx, date: string, gymId: string, gymMachineId: string | null, weight: number) {
+    const w = createWorkout(ctx, { workoutDate: `${date}T12:00:00.000Z`, gymId });
+    const item = addItem(ctx, w.id, CABLE, { gymMachineId, usualRatio: false });
+    addSet(ctx, item.id, { weight, repetitions: 10 });
+    completeWorkout(ctx, w.id, 100);
+  }
+  function cableWorld() {
+    const w = world();
+    seedExercise(w.db, CABLE, "Wyciąg");
+    w.db.update(exercises).set({ equipment: "CABLE" }).where(eq(exercises.id, CABLE)).run();
+    const gym = createGym(w.ctx, { name: "Dom" });
+    return { ...w, gym };
+  }
+
+  it("one machine: no 'Maszyny' tab and the Trend as before", async () => {
+    const { ctx, gym } = cableWorld();
+    onMachine(ctx, "2026-03-01", gym.id, null, 40);
+    onMachine(ctx, "2026-03-08", gym.id, null, 42.5);
+    await renderThemed(<StatsExerciseScreen exerciseId={CABLE} />);
+    expect(screen.getByTestId("exercise-tab-versions")).toBeOnTheScreen();
+    expect(screen.queryByTestId("exercise-tab-machines")).toBeNull();
+    expect(screen.queryByTestId("trend-skipped")).toBeNull();
+  });
+
+  it("cards per machine with their status, and the Trend converted to the usual machine", async () => {
+    const { ctx, gym } = cableWorld();
+    const gate = createMachine(ctx, { gymId: gym.id, name: "Brama szeroka" });
+    const narrow = createMachine(ctx, { gymId: gym.id, name: "Brama wąska" });
+    // Standard 30 kg (4 sessions, the usual one); the gate 15 kg next to it 3 times: factor 2, known.
+    for (const d of ["2026-03-01", "2026-03-22", "2026-04-12", "2026-05-10"]) onMachine(ctx, d, gym.id, null, 30);
+    for (const d of ["2026-03-11", "2026-04-01", "2026-05-20"]) onMachine(ctx, d, gym.id, gate.id, 15);
+    // Far from any standard session: no ratio yet.
+    onMachine(ctx, "2026-01-01", gym.id, narrow.id, 30);
+    await renderThemed(<StatsExerciseScreen exerciseId={CABLE} />);
+
+    const page = within(screen.getByTestId("exercise-page-machines"));
+    expect(screen.getByTestId("exercise-tab-machines")).toHaveTextContent("Maszyny");
+    const cards = page.getAllByTestId(/^machine-card-/).map((c) => c.props.testID);
+    expect(cards).toEqual([`machine-card-g:${gym.id}`, `machine-card-m:${gate.id}`, `machine-card-m:${narrow.id}`]);
+    expect(page.getByTestId(`machine-badge-g:${gym.id}`)).toHaveTextContent("Twoja zwykła");
+    expect(page.getByTestId(`machine-badge-m:${gate.id}`)).toHaveTextContent("Przełożenie znane");
+    expect(page.getByTestId(`machine-badge-m:${narrow.id}`)).toHaveTextContent("Przełożenie jeszcze nieznane");
+    const gateCard = within(page.getByTestId(`machine-card-m:${gate.id}`));
+    expect(gateCard.getByText("Brama szeroka · Dom")).toBeOnTheScreen();
+    expect(gateCard.getByText("≈ 2,0× względem Standardowa · Dom")).toBeOnTheScreen();
+    expect(gateCard.getByText("Treningi: 3")).toBeOnTheScreen();
+    expect(gateCard.getByText("Ostatnio: 15 kg × 10")).toBeOnTheScreen();
+    expect(gateCard.getByText("Najlepszy szacowany 1RM: 20 kg")).toBeOnTheScreen();
+    expect(gateCard.getByText("30 kg na Standardowa · Dom ≈ 15 kg tutaj")).toBeOnTheScreen();
+    expect(within(page.getByTestId(`machine-card-m:${narrow.id}`)).queryByText(/tutaj/)).toBeNull();
+    expect(within(page.getByTestId(`machine-card-g:${gym.id}`)).queryByText(/względem/)).toBeNull();
+    expect(page.getByText(/Apka uczy się przełożenia z Twoich treningów/)).toBeOnTheScreen();
+
+    // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is left out and named.
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("30 kg");
+    expect(screen.getByTestId("trend-skipped")).toHaveTextContent("1 treningów na maszynach bez znanego przełożenia — patrz Maszyny");
   });
 });

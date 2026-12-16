@@ -18,6 +18,12 @@ import { exerciseRepRange, exerciseTargetSets } from "@/utils/progression";
 import { loadProgressionSettings, saveExerciseRange, saveExerciseSets } from "@/utils/progressionStore";
 import { RepRangeModal } from "@/features/menu/components/RepRangeModal";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
+import { exerciseMachines } from "@/features/workouts/components/workout-detail/machineContext";
+import { useGymMachines } from "@/utils/gymMachines";
+import { useGyms } from "@/utils/gyms";
+import { convertSeries } from "@/utils/machineRatio";
+import { loadWeightStep } from "@/utils/progressionStore";
+import { MachinesTab } from "./MachinesTab";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
@@ -25,6 +31,8 @@ const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
 ];
 
 const TABS = ["Osiągnięcia", "Trend", "Historia", "Wersje"] as const;
+/** Only for a machine-type exercise done on 2+ machines (#304). */
+const MACHINES_TAB = "Maszyny";
 
 /**
  * One hero tile: label, value, "Własne" under an own value. Tiles stretch to one height in the row.
@@ -149,7 +157,29 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     return map;
   }, [workouts, exerciseId]);
 
-  const allChartPoints = useMemo(() => sessionSeries(workouts, exerciseId, metric), [workouts, exerciseId, metric]);
+  const gymMachines = useGymMachines();
+  const gyms = useGyms();
+  const defaultGymId = user?.defaultGymId ?? null;
+  const machines = useMemo(() => {
+    const equipment = new Map(exercises.map((e) => [e.id, e.equipment]));
+    return exerciseMachines({
+      exerciseId,
+      equipmentOf: (id) => equipment.get(id),
+      workouts,
+      machines: gymMachines,
+      gymNames: Object.fromEntries(gyms.map((g) => [g.id, g.name])),
+      defaultGymId,
+      step: loadWeightStep(),
+      now: new Date().toISOString(),
+    });
+  }, [exerciseId, exercises, workouts, gymMachines, gyms, defaultGymId]);
+  const tabs = machines ? [...TABS, MACHINES_TAB] : TABS;
+  // Trend chart (#304): every point converted to the usual machine; points on an unknown machine are left out.
+  const trend = useMemo(() => {
+    const points = sessionSeries(workouts, exerciseId, metric);
+    return machines ? convertSeries(points, machines.sessions, machines.ratios) : { points, skipped: 0 };
+  }, [workouts, exerciseId, metric, machines]);
+  const allChartPoints = trend.points;
   const chartPoints = useMemo(() => filterByRange(allChartPoints, range.key, range.now), [allChartPoints, range]);
   const e1rm = useMemo(() => bestE1RM(workouts, exerciseId), [workouts, exerciseId]);
   const insights = useMemo(
@@ -283,7 +313,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         aria-label="Sekcje"
         className="gg-tabs sticky top-0 z-10 flex mb-3"
       >
-        {TABS.map((t, i) => (
+        {tabs.map((t, i) => (
           <button
             key={t}
             type="button"
@@ -391,6 +421,11 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 ySuffix=" kg"
                 emptyText={allChartPoints.length > 0 ? "Brak sesji w wybranym okresie" : undefined}
               />
+              {trend.skipped > 0 && (
+                <p data-testid="trend-skipped" className="m-0 mt-2 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>
+                  {trend.skipped} treningów na maszynach bez znanego przełożenia — patrz Maszyny
+                </p>
+              )}
             </div>
           </>
           )}
@@ -456,6 +491,11 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             <p className="text-[13px] text-center py-6" style={{ color: "var(--gg-text-muted)" }}>Brak innych wersji i alternatyw.</p>
           )}
         </section>
+        {machines && (
+          <section ref={(el) => { sectionRefs.current[4] = el; }} aria-label="Maszyny" className="min-w-full" style={{ scrollSnapAlign: "start" }}>
+            <MachinesTab machines={machines} summaries={setHistoryByWorkoutId} />
+          </section>
+        )}
       </div>
     </div>
   );

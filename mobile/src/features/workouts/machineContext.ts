@@ -9,6 +9,7 @@ import {
   setupKey,
   withMachinePriors,
   type MachineHint,
+  type RatioStatus,
   type RatioResult,
   type SetupKey,
 } from "@/domain/machineRatio";
@@ -53,6 +54,13 @@ export interface ItemMachineView {
   ratios: RatioResult;
 }
 
+/** "<machine> · <gym>" of a setup: "Brama szeroka · Dom", "Standardowa · Dom"; without a gym name only the machine. */
+export function setupLabel(key: SetupKey, machines: ReadonlyArray<{ id: string; gymId: string; name: string }>, gymNames: Record<string, string>): string {
+  const withGym = (name: string, id: string | null) => (id && gymNames[id] ? `${name} · ${gymNames[id]}` : name);
+  const machine = key.startsWith("m:") ? machines.find((m) => `m:${m.id}` === key) : undefined;
+  return machine ? withGym(machine.name, machine.gymId) : withGym("Standardowa", key.slice(2) === "none" ? null : key.slice(2));
+}
+
 type ItemLike = { exerciseId: string; gymMachineId?: string | null; usualRatio?: boolean };
 
 const DAY = 86_400_000;
@@ -88,15 +96,10 @@ export function machineContext(a: {
     return item ? setupOf(a.workout, item) : "all";
   };
 
-  const gymName = (id: string | null | undefined) => (id ? (a.gymNames[id] ?? "") : "");
-  const withGym = (name: string, id: string | null | undefined) => (gymName(id) ? `${name} · ${gymName(id)}` : name);
-  const label = (key: SetupKey) => {
-    const machine = key.startsWith("m:") ? a.machines.find((m) => `m:${m.id}` === key) : undefined;
-    return machine ? withGym(machine.name, machine.gymId) : withGym("Standardowa", key.slice(2) === "none" ? null : key.slice(2));
-  };
+  const label = (key: SetupKey) => setupLabel(key, a.machines, a.gymNames);
   const choices: MachineChoice[] = [
-    { key: `g:${gymId ?? "none"}`, gymMachineId: null, label: withGym("Standardowa", gymId), name: null },
-    ...a.machines.filter((m) => m.gymId === gymId).map((m) => ({ key: `m:${m.id}`, gymMachineId: m.id, label: withGym(m.name, m.gymId), name: m.name })),
+    { key: `g:${gymId ?? "none"}`, gymMachineId: null, label: label(`g:${gymId ?? "none"}`), name: null },
+    ...a.machines.filter((m) => m.gymId === gymId).map((m) => ({ key: `m:${m.id}`, gymMachineId: m.id, label: label(`m:${m.id}`), name: m.name })),
   ];
 
   const nowMs = new Date(a.now).getTime();
@@ -154,4 +157,85 @@ export function readMachineContext(db: Db, workout: Workout, workouts: Workout[]
 export function statsForDefaults<S extends { lastWeight: string; lastReps: number }>(stats: S | undefined, previousSets: unknown[] | undefined, view: ItemMachineView | undefined): S | undefined {
   if (!view || previousSets?.length) return stats;
   return view.hint?.kind === "sure" && stats ? { ...stats, lastWeight: String(view.hint.weight) } : undefined;
+}
+
+/** One card of the exercise's "Maszyny" tab (#304). */
+export interface MachineCard {
+  key: SetupKey;
+  /** "<machine> · <gym>". */
+  label: string;
+  status: RatioStatus;
+  /** Converts a value here to the reference; null when unknown. */
+  factor: number | null;
+  /** Completed sessions of the exercise on this setup. */
+  sessions: number;
+  /** Workout of the newest session here ("Ostatnio"). */
+  lastWorkoutId: string;
+  /** Best estimated 1RM here. */
+  best: number;
+  /** Non-reference with a factor: the reference's last top weight and its equivalent here, rounded to the step. */
+  equivalence: { reference: number; here: number } | null;
+}
+
+type StatsWorkout = Parameters<typeof ratioSessions>[0][number];
+
+/**
+ * The exercise's machines (Task 9): null unless it is a machine-type exercise whose completed sessions span 2+ setups.
+ * Priors come from every other machine-type exercise with a session on one of this exercise's named machines. Cards:
+ * the reference first, then by sessions. `sessions`/`ratios` convert the Trend (convertSeries).
+ */
+export function exerciseMachines(a: {
+  exerciseId: string;
+  equipmentOf: (exerciseId: string) => string | null | undefined;
+  workouts: StatsWorkout[];
+  machines: ReadonlyArray<{ id: string; gymId: string; name: string }>;
+  gymNames: Record<string, string>;
+  defaultGymId: string | null;
+  step: number;
+  now: string;
+}) {
+  if (!isMachineExercise(a.equipmentOf(a.exerciseId))) return null;
+  const machineGym = Object.fromEntries(a.machines.map((m) => [m.id, m.gymId]));
+  const home = homeGymId(a.defaultGymId, a.workouts);
+  const sessions = ratioSessions(a.workouts, a.exerciseId, home, machineGym);
+  const own = machineRatios(sessions, a.now);
+  if (new Set(sessions.map((s) => effectiveSetup(s.setup, s.usualRatio, own))).size < 2) return null;
+
+  const machineKeys = new Set(sessions.map((s) => s.setup).filter((k) => k.startsWith("m:")));
+  const others = new Set(
+    a.workouts
+      .filter((w) => w.status === "COMPLETED")
+      .flatMap((w) => w.items)
+      .filter((i) => i.exerciseId !== a.exerciseId && i.gymMachineId && machineKeys.has(`m:${i.gymMachineId}`) && isMachineExercise(a.equipmentOf(i.exerciseId)))
+      .map((i) => i.exerciseId),
+  );
+  const byExercise: Record<string, RatioResult> = { [a.exerciseId]: own };
+  for (const id of others) byExercise[id] = machineRatios(ratioSessions(a.workouts, id, home, machineGym), a.now);
+  const ratios = withMachinePriors(byExercise)[a.exerciseId]!;
+  const reference = ratios.reference!;
+
+  const newestRef = [...sessions].reverse().find((s) => effectiveSetup(s.setup, s.usualRatio, ratios) === reference);
+  const topWeight = newestRef
+    ? Math.max(...a.workouts.filter((w) => w.id === newestRef.workoutId).flatMap((w) => w.items).filter((i) => i.exerciseId === a.exerciseId).flatMap((i) => i.sets.map((s) => Number(s.weight))))
+    : null;
+  const decimals = (String(a.step).split(".")[1] ?? "").length;
+  const keys = [...new Set(sessions.map((s) => s.setup))];
+  const cards: MachineCard[] = keys.map((key) => {
+    const here = sessions.filter((s) => s.setup === key);
+    const ratio = ratios.setups[key];
+    const factor = key === reference ? 1 : (ratio?.factor ?? null);
+    const convertible = key !== reference && ratio?.status !== "usual" && factor !== null && topWeight !== null;
+    return {
+      key,
+      label: setupLabel(key, a.machines, a.gymNames),
+      status: key === reference ? "reference" : (ratio?.status ?? "unknown"),
+      factor,
+      sessions: here.length,
+      lastWorkoutId: here[here.length - 1]!.workoutId,
+      best: Math.max(0, ...here.map((s) => s.value)),
+      equivalence: convertible ? { reference: topWeight, here: Number((Math.round(topWeight / factor / a.step) * a.step).toFixed(decimals)) } : null,
+    };
+  });
+  cards.sort((x, y) => Number(y.key === reference) - Number(x.key === reference) || y.sessions - x.sessions);
+  return { sessions, ratios, cards, referenceLabel: setupLabel(reference, a.machines, a.gymNames) };
 }

@@ -18,6 +18,9 @@ export interface StatsItemRow {
   exerciseId: string;
   notes?: string | null;
   orderInWorkout?: number;
+  /** Machine of the item (#304, Maszyny and the converted Trend). */
+  gymMachineId?: string | null;
+  usualRatio?: boolean;
   sets: StatsSetRow[];
 }
 
@@ -26,6 +29,7 @@ export interface StatsWorkoutRow {
   status: "DRAFT" | "COMPLETED";
   workoutDate: string;
   createdAt: string;
+  gymId?: string | null;
   items: StatsItemRow[];
 }
 
