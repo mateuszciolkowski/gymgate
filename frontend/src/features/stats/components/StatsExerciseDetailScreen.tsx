@@ -1,24 +1,51 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, useStatsData } from "@/contexts/data";
-import { MUSCLE_GROUPS } from "@/constants";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
+import { EquipmentBadge } from "@/features/exercises/components/EquipmentBadge";
+import { ExerciseLinks, ExerciseMuscles } from "@/features/exercises/components/ExerciseMusclesInfo";
+import { familyVersions, visibleTo } from "@/features/exercises/musclePick";
+import { EditIcon, PhotoIcon } from "@/components/icons";
+import { similarExercises } from "@/utils/muscles";
 import type { Exercise, ExerciseStats } from "@/types";
-import { primaryMuscles } from "@/utils/primaryMuscles";
 import { bestE1RM, exerciseInsights, localExerciseStats, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
 import { plural } from "@/utils/plural";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
 import { IconButton } from "@/components/ui";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/utils/numberFormat";
-import { exerciseRepRange } from "@/utils/progression";
-import { loadProgressionSettings, saveExerciseRange } from "@/utils/progressionStore";
+import { exerciseRepRange, exerciseTargetSets } from "@/utils/progression";
+import { loadProgressionSettings, saveExerciseRange, saveExerciseSets } from "@/utils/progressionStore";
 import { RepRangeModal } from "@/features/menu/components/RepRangeModal";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
   { key: "e1rm", button: "1RM", label: "Szac. 1RM w czasie" },
 ];
+
+const TABS = ["Osiągnięcia", "Trend", "Historia", "Wersje"] as const;
+
+/**
+ * One hero tile: label, value, "Własne" under an own value. Tiles stretch to one height in the row.
+ * `word` = a word value ("Wielostawowe"): slightly smaller and a wider tile, so it stays on one line.
+ */
+function HeroTile({ label, value, own, word }: { label: string; value: string; own?: boolean; word?: boolean }) {
+  return (
+    <div
+      className={`${word ? "flex-[1.4]" : "flex-1"} min-w-0 rounded-xl px-2.5 py-2 text-center flex flex-col items-center justify-center`}
+      style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}
+    >
+      <p className="m-0 text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>{label}</p>
+      <p
+        className={`m-0 font-barlow font-bold leading-tight num-tabular whitespace-nowrap ${word ? "text-value" : "text-[20px]"}`}
+        style={{ color: "var(--gg-text)" }}
+      >
+        {value}
+      </p>
+      {own && <p className="m-0 text-label font-bold" style={{ color: "var(--gg-a2)" }}>Własne</p>}
+    </div>
+  );
+}
 
 const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
 const daysAgo = (d: number) => (d === 0 ? "dziś" : d === 1 ? "wczoraj" : `${d} dni temu`);
@@ -43,9 +70,9 @@ interface StatsExerciseDetailScreenProps {
   onBack: () => void;
   /** Shown to the author, and to an admin (same rule as before on the list). */
   onEdit?: (exercise: Exercise) => void;
+  /** Opens another exercise ("Inne wersje") the way the list does. */
+  onOpenExercise?: (exerciseId: string) => void;
 }
-
-const groupLabel = (g: string) => MUSCLE_GROUPS.find((m) => m.value === g)?.label ?? g;
 
 const getExerciseStat = (stats: ExerciseStats[], exerciseId: string) =>
   stats.find((entry) => entry.exerciseId === exerciseId) ?? null;
@@ -54,6 +81,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   exerciseId,
   onBack,
   onEdit,
+  onOpenExercise,
 }: StatsExerciseDetailScreenProps) {
   const { stats } = useStatsData();
   const { workouts, exercises } = useData();
@@ -61,14 +89,39 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const exercise = exercises.find((e) => e.id === exerciseId) ?? null;
   const creatorId = exercise?.creator?.id ?? exercise?.creatorUserId;
   const canEdit = !!exercise && !!user && (user.isAdmin || (creatorId != null && creatorId === user.id));
-  const main = exercise ? primaryMuscles(exercise) : [];
-  const secondary = exercise ? exercise.muscleGroups.filter((g) => !main.includes(g)) : [];
+  const versions = useMemo(() => familyVersions(exercises, exercise ?? undefined, user?.id), [exercises, exercise, user?.id]);
+  const alternatives = useMemo(
+    () => (exercise ? similarExercises(exercise, exercises.filter((e) => visibleTo(e, user?.id))) : []),
+    [exercises, exercise, user?.id],
+  );
+  const [tab, setTab] = useState(0);
+  const pagesRef = useRef<HTMLDivElement>(null);
+  // The pager takes the active page's height, so a short page leaves no empty space under it.
+  const sectionRefs = useRef<Array<HTMLElement | null>>([]);
+  const [pageHeight, setPageHeight] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    const el = sectionRefs.current[tab];
+    if (!el) return;
+    const measure = () => setPageHeight(el.offsetHeight || undefined);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [tab]);
+  const goTo = (i: number) => {
+    setTab(i);
+    const el = pagesRef.current;
+    el?.scrollTo?.({ left: i * el.clientWidth, behavior: "smooth" });
+  };
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
   const [metric, setMetric] = useState<StrengthMetric>("weight");
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
-  const [ranges, setRanges] = useState(() => loadProgressionSettings().ranges);
+  const [progression, setProgression] = useState(loadProgressionSettings);
   const [editRange, setEditRange] = useState(false);
-  const repRange = exercise ? exerciseRepRange(exercise, ranges) : null;
+  const repRange = exercise ? exerciseRepRange(exercise, progression.ranges) : null;
+  const defaultRange = exercise ? exerciseRepRange(exercise, {}) : null;
+  const target = exerciseTargetSets(exerciseId, progression);
 
   const exerciseStat = useMemo(() => getExerciseStat(stats, exerciseId), [stats, exerciseId]);
 
@@ -113,6 +166,12 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     { label: "Ostatnio", value: `${formatNumber(local?.lastWeight ?? 0)} kg × ${local?.lastReps ?? 0}`, wide: true },
   ];
 
+  const noHistory = (
+    <p data-testid="exercise-no-history" className="text-[13px] text-center py-6" style={{ color: "var(--gg-text-muted)" }}>
+      Brak treningów z tym ćwiczeniem.
+    </p>
+  );
+
   return (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       {/* Header */}
@@ -123,14 +182,12 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
           </svg>
         </IconButton>
         <div className="flex-1 min-w-0">
-          <h2
-            className="font-barlow font-bold text-[20px] leading-tight"
-            style={{ color: "var(--gg-text)" }}
-          >
-            {exercise?.name ?? exerciseStat?.exercise?.name ?? "Szczegóły ćwiczenia"}
-          </h2>
+          {!exercise && (
+            <h2 className="font-barlow font-bold text-[20px] leading-tight" style={{ color: "var(--gg-text)" }}>
+              {exerciseStat?.exercise?.name ?? "Szczegóły ćwiczenia"}
+            </h2>
+          )}
         </div>
-        {exercise && <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail />}
         {canEdit && onEdit && (
           <IconButton label="Edytuj ćwiczenie" onClick={() => onEdit(exercise)} title="Edytuj">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -143,203 +200,268 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
 
       {exercise && (
         <div
-          className="rounded-2xl p-3.5 mb-4 flex flex-col gap-1 text-[13px]"
+          className="rounded-2xl p-3.5 mb-4 flex flex-col gap-3 text-[13px]"
           style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)", color: "var(--gg-text)" }}
         >
-          <p data-testid="exercise-main-groups"><span style={{ color: "var(--gg-text-muted)" }}>Główne: </span>{main.map(groupLabel).join(", ")}</p>
-          {secondary.length > 0 && (
-            <p data-testid="exercise-secondary-groups"><span style={{ color: "var(--gg-text-muted)" }}>Dodatkowe: </span>{secondary.map(groupLabel).join(", ")}</p>
-          )}
-          {exercise.description && <p className="mt-1" style={{ color: "var(--gg-text-sub)" }}>{exercise.description}</p>}
+          <div className="flex items-start gap-3">
+            {exercise.photos?.length ? (
+              <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail size={64} />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="w-16 h-16 rounded-[10px] shrink-0 flex items-center justify-center"
+                style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
+              >
+                <PhotoIcon className="w-6 h-6" />
+              </div>
+            )}
+            <div className="flex-1 min-w-0">
+              <h2 className="font-barlow font-bold text-[22px] leading-tight break-words m-0" style={{ color: "var(--gg-text)" }}>
+                {exercise.name}
+              </h2>
+              <EquipmentBadge equipment={exercise.equipment} />
+              {exercise.description && <p className="m-0 mt-1" style={{ color: "var(--gg-text-muted)" }}>{exercise.description}</p>}
+            </div>
+          </div>
           {repRange && (
             <button
               type="button"
               data-testid="exercise-rep-range"
+              aria-label={`Serie i powtórzenia: ${target.sets} × ${repRange.repMin}–${repRange.repMax}, zmień`}
               onClick={() => setEditRange(true)}
-              className="mt-1 -mx-1 px-1 min-h-11 flex items-center justify-between gap-2 rounded-lg border-none bg-transparent cursor-pointer text-left text-[13px]"
-              style={{ color: "var(--gg-text)" }}
+              className="flex flex-col gap-1.5 p-0 border-none bg-transparent cursor-pointer text-left"
             >
-              <span>
-                <span style={{ color: "var(--gg-text-muted)" }}>Zakres powtórzeń: </span>
-                {repRange.repMin}–{repRange.repMax} {repRange.custom ? "(własny)" : `(${repRange.compound ? "złożone" : "izolowane"})`}
+              <span className="flex items-center justify-between text-label font-bold">
+                <span style={{ color: "var(--gg-text-sub)" }}>Twoje ustawienia treningowe</span>
+                <span className="inline-flex items-center gap-1" style={{ color: "var(--gg-a2)" }}>
+                  <EditIcon className="w-3.5 h-3.5" />
+                  Zmień
+                </span>
               </span>
-              <span className="font-bold" style={{ color: "var(--gg-a2)" }}>Zmień</span>
+              <span className="flex gap-2">
+                <HeroTile label="Serie" value={String(target.sets)} own={target.custom} />
+                <HeroTile label="Powtórzenia" value={`${repRange.repMin}–${repRange.repMax}`} own={repRange.custom} />
+                <HeroTile label="Rodzaj" value={repRange.compound ? "Wielostawowe" : "Izolowane"} word />
+              </span>
             </button>
           )}
+          <ExerciseMuscles exercise={exercise} />
         </div>
       )}
       {editRange && exercise && repRange && (
         <RepRangeModal
           initial={repRange}
-          fallback={exerciseRepRange(exercise, {})}
+          fallback={defaultRange!}
+          initialSets={target.sets}
+          fallbackSets={progression.defaultSets}
           onClose={() => setEditRange(false)}
-          onSave={(next) => {
+          onSave={(next, sets) => {
             saveExerciseRange(exercise.id, next);
-            setRanges(loadProgressionSettings().ranges);
+            saveExerciseSets(exercise.id, sets);
+            setProgression(loadProgressionSettings());
             setEditRange(false);
           }}
         />
       )}
 
-      {!hasHistory ? (
-        <p data-testid="exercise-no-history" className="text-[13px] text-center py-6" style={{ color: "var(--gg-text-muted)" }}>
-          Brak treningów z tym ćwiczeniem.
-        </p>
-      ) : (
-      <>
-
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 gap-2.5 mb-4">
-        {statCards.map((card, i) => (
-          <div
-            key={i}
-            className={`rounded-2xl p-3.5 transition-all${card.wide ? " col-span-2" : ""}`}
+      {/* Sections: tabs and pages swiped sideways (CSS scroll-snap) */}
+      <div
+        role="tablist"
+        aria-label="Sekcje"
+        className="sticky top-0 z-10 flex rounded-lg p-0.5 mb-3"
+        style={{ background: "var(--gg-surface2)" }}
+      >
+        {TABS.map((t, i) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={tab === i}
+            onClick={() => goTo(i)}
+            className="flex-1 min-h-9 px-1 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
             style={{
-              background: "var(--gg-surface)",
-              border: "1px solid var(--gg-border)",
-              boxShadow: "var(--gg-shadow)",
+              background: tab === i ? "var(--gg-a1)" : "transparent",
+              color: tab === i ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
             }}
           >
-            <p className="text-label font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
-              {card.label}
-            </p>
-            <p
-              className="font-barlow font-black text-[20px] leading-tight num-tabular"
-              style={{ color: card.highlight ? "var(--gg-a2)" : "var(--gg-text)" }}
-            >
-              {card.value}
-            </p>
-          </div>
+            {t}
+          </button>
         ))}
       </div>
-
-      {/* Trend */}
-      <p className="text-label font-bold mb-2" style={{ color: "var(--gg-text-muted)" }}>
-        Trend
-      </p>
-      <div className="grid grid-cols-2 gap-2.5 mb-4">
-        {insights.map((card) => (
-          <div
-            key={card.id}
-            data-testid={`insight-${card.id}`}
-            className={`rounded-2xl p-3.5${card.wide ? " col-span-2" : ""}`}
-            style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
-          >
-            <p className="text-label font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
-              {card.label}
-            </p>
-            <p className="font-barlow font-black text-[20px] leading-tight num-tabular" style={{ color: "var(--gg-text)" }}>
-              {card.value}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      {/* Chart */}
-      <div className="mb-4">
-        <div className="flex rounded-lg overflow-hidden p-0.5 mb-2" style={{ background: "var(--gg-surface2)" }}>
-          {METRICS.map((m) => (
-            <button
-              key={m.key}
-              type="button"
-              aria-pressed={metric === m.key}
-              onClick={() => setMetric(m.key)}
-              className="flex-1 px-2.5 py-1.5 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
-              style={{
-                background: metric === m.key ? "var(--gg-a1)" : "transparent",
-                color: metric === m.key ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
-              }}
-            >
-              {m.button}
-            </button>
-          ))}
-        </div>
-        <div className="flex rounded-lg overflow-hidden p-0.5 mb-2" style={{ background: "var(--gg-surface2)" }}>
-          {CHART_RANGES.map((r) => (
-            <button
-              key={r.key}
-              type="button"
-              aria-pressed={range.key === r.key}
-              onClick={() => setRange({ key: r.key, now: Date.now() })}
-              className="flex-1 px-2 py-1 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
-              style={{
-                background: range.key === r.key ? "var(--gg-surface)" : "transparent",
-                color: range.key === r.key ? "var(--gg-a2)" : "var(--gg-text-muted)",
-              }}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-        <StatsProgressChart
-          points={chartPoints}
-          label={METRICS.find((m) => m.key === metric)!.label}
-          height={180}
-          ySuffix=" kg"
-          emptyText={allChartPoints.length > 0 ? "Brak sesji w wybranym okresie" : undefined}
-        />
-      </div>
-
-      {/* History table */}
       <div
-        className="rounded-2xl mb-6 overflow-hidden"
-        style={{
-          background: "var(--gg-surface)",
-          border: "1px solid var(--gg-border)",
-          boxShadow: "var(--gg-shadow)",
+        ref={pagesRef}
+        data-testid="exercise-pages"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          if (el.clientWidth > 0) setTab(Math.round(el.scrollLeft / el.clientWidth));
         }}
+        className="flex items-start overflow-x-auto overflow-y-hidden scrollbar-hide"
+        style={{ scrollSnapType: "x mandatory", height: pageHeight }}
       >
-        <div
-          className="flex items-center justify-between px-4 py-3 border-b"
-          style={{ borderColor: "var(--gg-border)" }}
-        >
-          <p className="text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
-            Ostatnie sesje
-          </p>
-          <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
-            {(["desc", "asc"] as const).map((dir) => (
-              <button
-                key={dir}
-                type="button"
-                aria-pressed={dateSort === dir}
-                onClick={() => setDateSort(dir)}
-                className="px-2.5 py-1 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
-                style={{
-                  background: dateSort === dir ? "var(--gg-a1)" : "transparent",
-                  color: dateSort === dir ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
-                }}
-              >
-                {dir === "desc" ? "Najnowsze" : "Najstarsze"}
-              </button>
-            ))}
-          </div>
-        </div>
+        <section ref={(el) => { sectionRefs.current[0] = el; }} aria-label="Osiągnięcia" className="min-w-full" style={{ scrollSnapAlign: "start" }}>
+          {!hasHistory ? noHistory : (
+            <div className="grid grid-cols-2 gap-2.5 mb-4">
+              {statCards.map((card, i) => (
+                <div
+                  key={i}
+                  className={`rounded-2xl p-3.5 transition-all${card.wide ? " col-span-2" : ""}`}
+                  style={{
+                    background: "var(--gg-surface)",
+                    border: "1px solid var(--gg-border)",
+                    boxShadow: "var(--gg-shadow)",
+                  }}
+                >
+                  <p className="text-label font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
+                    {card.label}
+                  </p>
+                  <p
+                    className="font-barlow font-black text-[20px] leading-tight num-tabular"
+                    style={{ color: card.highlight ? "var(--gg-a2)" : "var(--gg-text)" }}
+                  >
+                    {card.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+        <section ref={(el) => { sectionRefs.current[1] = el; }} aria-label="Trend" className="min-w-full" style={{ scrollSnapAlign: "start" }}>
+          {!hasHistory ? noHistory : (
+          <>
+            <div className="grid grid-cols-2 gap-2.5 mb-4">
+              {insights.map((card) => (
+                <div
+                  key={card.id}
+                  data-testid={`insight-${card.id}`}
+                  className={`rounded-2xl p-3.5${card.wide ? " col-span-2" : ""}`}
+                  style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
+                >
+                  <p className="text-label font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
+                    {card.label}
+                  </p>
+                  <p className="font-barlow font-black text-[20px] leading-tight num-tabular" style={{ color: "var(--gg-text)" }}>
+                    {card.value}
+                  </p>
+                </div>
+              ))}
+            </div>
 
-        {sortedRecentPoints.length === 0 ? (
-          <p className="text-[13px] text-center py-6" style={{ color: "var(--gg-text-muted)" }}>
-            Brak historii dla tego ćwiczenia.
-          </p>
-        ) : (
-          sortedRecentPoints.map((point, i) => (
+            {/* Chart */}
+            <div className="mb-4">
+              <div className="flex rounded-lg overflow-hidden p-0.5 mb-2" style={{ background: "var(--gg-surface2)" }}>
+                {METRICS.map((m) => (
+                  <button
+                    key={m.key}
+                    type="button"
+                    aria-pressed={metric === m.key}
+                    onClick={() => setMetric(m.key)}
+                    className="flex-1 px-2.5 py-1.5 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
+                    style={{
+                      background: metric === m.key ? "var(--gg-a1)" : "transparent",
+                      color: metric === m.key ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
+                    }}
+                  >
+                    {m.button}
+                  </button>
+                ))}
+              </div>
+              <div className="flex rounded-lg overflow-hidden p-0.5 mb-2" style={{ background: "var(--gg-surface2)" }}>
+                {CHART_RANGES.map((r) => (
+                  <button
+                    key={r.key}
+                    type="button"
+                    aria-pressed={range.key === r.key}
+                    onClick={() => setRange({ key: r.key, now: Date.now() })}
+                    className="flex-1 px-2 py-1 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
+                    style={{
+                      background: range.key === r.key ? "var(--gg-surface)" : "transparent",
+                      color: range.key === r.key ? "var(--gg-a2)" : "var(--gg-text-muted)",
+                    }}
+                  >
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+              <StatsProgressChart
+                points={chartPoints}
+                label={METRICS.find((m) => m.key === metric)!.label}
+                height={180}
+                ySuffix=" kg"
+                emptyText={allChartPoints.length > 0 ? "Brak sesji w wybranym okresie" : undefined}
+              />
+            </div>
+          </>
+          )}
+        </section>
+        <section ref={(el) => { sectionRefs.current[2] = el; }} aria-label="Historia" className="min-w-full" style={{ scrollSnapAlign: "start" }}>
+          {!hasHistory ? noHistory : (
             <div
-              key={point.workoutId}
-              className="flex items-center justify-between px-4 py-3 text-[13px] num-tabular"
+              className="rounded-2xl overflow-hidden"
               style={{
-                borderTop: i === 0 ? "none" : "1px solid var(--gg-border)",
+                background: "var(--gg-surface)",
+                border: "1px solid var(--gg-border)",
+                boxShadow: "var(--gg-shadow)",
               }}
             >
-              <span className="text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>
-                {new Date(point.workoutDate).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" })}
-              </span>
-              <span className="font-bold" style={{ color: "var(--gg-text)" }}>
-                {setHistoryByWorkoutId.get(point.workoutId)}
-              </span>
+              <div
+                className="flex items-center justify-between px-4 py-3 border-b"
+                style={{ borderColor: "var(--gg-border)" }}
+              >
+                <p className="text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
+                  Ostatnie sesje
+                </p>
+                <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
+                  {(["desc", "asc"] as const).map((dir) => (
+                    <button
+                      key={dir}
+                      type="button"
+                      aria-pressed={dateSort === dir}
+                      onClick={() => setDateSort(dir)}
+                      className="px-2.5 py-1 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
+                      style={{
+                        background: dateSort === dir ? "var(--gg-a1)" : "transparent",
+                        color: dateSort === dir ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
+                      }}
+                    >
+                      {dir === "desc" ? "Najnowsze" : "Najstarsze"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {sortedRecentPoints.length === 0 ? (
+                <p className="text-[13px] text-center py-6" style={{ color: "var(--gg-text-muted)" }}>
+                  Brak historii dla tego ćwiczenia.
+                </p>
+              ) : (
+                sortedRecentPoints.map((point, i) => (
+                  <div
+                    key={point.workoutId}
+                    className="flex items-center justify-between px-4 py-3 text-[13px] num-tabular"
+                    style={{
+                      borderTop: i === 0 ? "none" : "1px solid var(--gg-border)",
+                    }}
+                  >
+                    <span className="text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>
+                      {new Date(point.workoutDate).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" })}
+                    </span>
+                    <span className="font-bold" style={{ color: "var(--gg-text)" }}>
+                      {setHistoryByWorkoutId.get(point.workoutId)}
+                    </span>
+                  </div>
+                ))
+              )}
             </div>
-          ))
-        )}
+          )}
+        </section>
+        <section ref={(el) => { sectionRefs.current[3] = el; }} aria-label="Wersje" className="min-w-full" style={{ scrollSnapAlign: "start" }}>
+          <ExerciseLinks title="Inne wersje" subtitle="Ten sam ruch na innym sprzęcie" exercises={versions} onOpen={onOpenExercise} />
+          <ExerciseLinks title="Alternatywy" subtitle="Inne ćwiczenia na te same mięśnie" exercises={alternatives} onOpen={onOpenExercise} />
+          {versions.length + alternatives.length === 0 && (
+            <p className="text-[13px] text-center py-6" style={{ color: "var(--gg-text-muted)" }}>Brak innych wersji i alternatyw.</p>
+          )}
+        </section>
       </div>
-      </>
-      )}
     </div>
   );
 });

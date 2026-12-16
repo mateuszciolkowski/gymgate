@@ -382,6 +382,16 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [ ] AB4 Krok 0,5 kg ciężaru obowiązuje tylko w apce — decyzja produktowa otwarta, OQ-4 (`TODO(OQ-4)`)
 - [x] AB5 Ciężar zapisanej serii z przecinkiem dziesiętnym (`formatNumber`) w `WorkoutItemCard` i `SetRowEditable` (PWA) oraz `WorkoutItemCard` (apka)
 
+- [x] AB6 Szukanie i filtr po szczegółowych mięśniach (#304, ADR 029): zapytanie pasuje do mięśnia i jego partii, filtr „Partia” grupuje mięśnie pod partią, dotknięcie partii zaznacza wszystkie jej mięśnie — fixture `exerciseSearch.json` i `muscles.json`, testy `MusclePickerModal` / `musclePick` w obu klientach
+- [x] AB7 Sprzęt i rodziny ćwiczeń (#304): plakietka sprzętu na liście i ekranie ćwiczenia, „Inne wersje” na ekranie ćwiczenia i na początku wyboru alternatyw w planie, formularz z wyborem sprzętu i mięśni (zapis szczegółowych mięśni + starych partii) — testy listy, ekranu ćwiczenia, formularza i repozytorium w obu klientach
+- [x] AB8 Zakres powtórzeń według sprzętu (#304, ADR 030): wolny ciężar i talerze 6–8, stos i wyciąg 8–12, masa ciała wielostawowe 6–8, reszta 8–12; rodzaj ruchu (`compound`) w formularzu; „Własny zakres” na ekranie ćwiczenia (`shared/parity/progression.json`)
+- [x] AB9 Ekran ćwiczenia (#304): górna karta (zdjęcie, nazwa, plakietka, rodzaj i zakres, mięśnie główne i pomocnicze), zakładki Osiągnięcia / Trend / Historia / Wersje przesuwane w bok, „Alternatywy” z `similarExercises` (`shared/parity/muscles.json`), także w wyborze alternatywy w planie („Alternatywa dla: …”)
+- [x] AB10 Karty: plakietka sprzętu pod nazwą, tagi tylko głównych partii (lista, plany, karta ćwiczenia w treningu z nazwą na całą szerokość); bez „Ostatnio używanych” przy wyszukiwaniu i filtrze
+- [x] AB11 Filtr „Wykonywane” na liście ćwiczeń i w wyborze (#304): tylko wykonane, od ostatnio wykonanego, łączy się z „Partią”, wyszukiwaniem i „Moimi własnymi” (`doneExercises`, `shared/parity/recentExercises.json`); „Zmień” zakres jako przycisk z obrysem
+- [x] AB12 Karta ćwiczenia w treningu (#304): „Zamień na alternatywę” i „Usuń ćwiczenie” w menu „⋯”; alternatywy w edycji planu jako „lub <ćwiczenie>” (PWA wiersze, apka jedna linia — wiersze ReorderList mają stałą wysokość)
+- [x] AB13 Planowana liczba serii (#304, ADR 031): „Domyślna liczba serii” 2/3/4/5 w ustawieniach sugestii, własna dla ćwiczenia w oknie „Zmień” (PWA stepper −/+, apka chipy 1–6), „3 serie × 6–8 powt.” na ekranie ćwiczenia, „1/3 serie” / „✓ 3/3 serie” na karcie w treningu; asystent proponuje serię najwyżej do planu+1; miniaturka zdjęcia na karcie ćwiczenia w katalogu
+- [x] AB14 Dokładniejsze mięśnie ramion i łydek i krótszy wybór partii (#304, ADR 034): głowy bicepsa i tricepsa, ramienny, ramienno-promieniowy, zginacze/prostowniki nadgarstka, brzuchaty, płaszczkowaty, piszczelowy; ogólne BICEPS/TRICEPS/FOREARMS/CALVES tylko dla starych wersji i rozwijane przy odczycie; partie jako chipy, jedna otwarta naraz, „Wszystkie mięśnie: <partia>” — fixture `muscles.json`, testy wyboru w obu klientach
+
 ## AC. Ekran pierwszego pobierania danych (#195, #192)
 
 - [~] AC1 Po nieudanym pierwszym pobraniu ekran „Pobieranie danych...” pokazuje „Spróbuj ponownie” (synchronizacja od razu) i „Wyloguj się” (to samo wylogowanie z pytaniem o niewysłane zmiany co w menu) — tylko apka: PWA nie ma tego ekranu; test `DownloadScreen.test.tsx`; na urządzeniu niesprawdzone

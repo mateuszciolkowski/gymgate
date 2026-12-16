@@ -45,8 +45,10 @@ does the same things in the PWA and in the app.
    their own) — the copy is private and is called "<name> (kopia)", then "(kopia 2)" and so on —
    or creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
    to 50 different exercises in the order they will be done. Each exercise can get up to two
-   alternatives („Alternatywy”), to do instead when, say, the machine is taken (#295); in a
-   workout from the plan the exercise card then offers „Zamień”. Under the exercises, „Partie
+   alternatives („Alternatywy”), to do instead when, say, the machine is taken (#295); the picker lists the exercise's other
+   versions (the same movement on other equipment, ADR 029) first, under „Inne wersje”, then other
+   exercises for the same main muscles under „Alternatywy” (ADR 030), titled „Alternatywa dla: …”; in a
+   workout from the plan the exercise card then offers „Zamień na alternatywę” in its „⋯” menu. Under the exercises, „Partie
    mięśni” shows the body with the muscle groups the plan loads (#151).
 3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
    administrator. A change can rename the plan, change its short name, the exercises and their
@@ -228,8 +230,10 @@ robi to samo w PWA i w aplikacji.
    kopia jest prywatna i nazywa się „<nazwa> (kopia)”, potem „(kopia 2)” i tak dalej — albo
    tworzy plan od zera: nazwa od 3 do 100 znaków, opcjonalny skrót i od 1 do 50 różnych ćwiczeń
    w kolejności wykonywania. Każde ćwiczenie może dostać do dwóch alternatyw („Alternatywy”),
-   do zrobienia zamiast niego, np. gdy maszyna jest zajęta (#295); w treningu z planu karta
-   ćwiczenia ma wtedy „Zamień”. Pod ćwiczeniami
+   do zrobienia zamiast niego, np. gdy maszyna jest zajęta (#295); wybór pokazuje najpierw inne
+   wersje ćwiczenia (ten sam ruch na innym sprzęcie, ADR 029) pod „Inne wersje”, potem inne ćwiczenia
+   na te same mięśnie główne pod „Alternatywy” (ADR 030), z tytułem „Alternatywa dla: …”; w treningu z planu karta
+   ćwiczenia ma wtedy w menu „⋯” „Zamień na alternatywę”. Pod ćwiczeniami
    przycisk „Partie mięśni” pokazuje sylwetkę z partiami, które plan obciąża (#151).
 3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
    może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności albo upublicznienia (tylko gdy każde

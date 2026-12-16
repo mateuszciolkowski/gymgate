@@ -12,7 +12,6 @@ import {
   setPlanFavorite,
 } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { groupLabel } from "@/domain/exerciseFilter";
 import {
   canEditPlan,
   exerciseCountLabel,
@@ -22,6 +21,7 @@ import {
   type PlanListTab,
   type PlanSort,
 } from "@/domain/planList";
+import { bodyPartLabel } from "@/domain/muscles";
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
@@ -107,7 +107,7 @@ const PlanCard = memo(function PlanCard({
                   { color: c.textSub, backgroundColor: c.surface2, borderColor: c.border },
                 ]}
               >
-                {groupLabel(m)}
+                {bodyPartLabel(m)}
               </Text>
             ))}
           </View>

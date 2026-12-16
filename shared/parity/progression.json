@@ -1,20 +1,47 @@
 {
-  "settings": {"repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": true},
+  "settings": {
+    "repMin": 8,
+    "repMax": 12,
+    "countedSets": "heaviest",
+    "extraSets": true
+  },
   "step": 2.5,
   "advice": [
-    {"name": "no previous session", "history": {"sessions": [], "weeklySets": 12, "daysSinceLast": 7, "daysSinceLastWorkout": 7}, "expected": null},
+    {
+      "name": "no previous session",
+      "history": {
+        "sessions": [],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": null
+    },
     {
       "name": "top of the range once: hold",
       "history": {
         "sessions": [
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 12},
-            {"setNumber": 2, "weight": "60", "repetitions": 12},
-            {"setNumber": 3, "weight": "60", "repetitions": 12}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 12
+            }
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
       "expected": null
     },
@@ -23,47 +50,121 @@
       "history": {
         "sessions": [
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 12},
-            {"setNumber": 2, "weight": "60", "repetitions": 12},
-            {"setNumber": 3, "weight": "60", "repetitions": 12}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 12
+            }
           ],
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 12},
-            {"setNumber": 2, "weight": "60", "repetitions": 12},
-            {"setNumber": 3, "weight": "60", "repetitions": 12}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 12
+            }
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
-      "expected": {"kind": "weight", "weight": "62.5", "reps": 8, "sets": 3}
+      "expected": {
+        "kind": "weight",
+        "weight": "62.5",
+        "reps": 8,
+        "sets": 3
+      }
     },
     {
       "name": "one rep above the range in every set: more weight at once",
       "history": {
-        "sessions": [[{"setNumber": 1, "weight": "60", "repetitions": 13}, {"setNumber": 2, "weight": "60", "repetitions": 13}]],
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 13
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 13
+            }
+          ]
+        ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
-      "expected": {"kind": "weight", "weight": "62.5", "reps": 8, "sets": 2}
+      "expected": {
+        "kind": "weight",
+        "weight": "62.5",
+        "reps": 8,
+        "sets": 2
+      }
     },
     {
       "name": "top reached, but one set short last time: hold while improving",
       "history": {
         "sessions": [
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 12},
-            {"setNumber": 2, "weight": "60", "repetitions": 12},
-            {"setNumber": 3, "weight": "60", "repetitions": 12}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 12
+            }
           ],
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 12},
-            {"setNumber": 2, "weight": "60", "repetitions": 10},
-            {"setNumber": 3, "weight": "60", "repetitions": 10}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            }
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
       "expected": null
     },
@@ -71,20 +172,62 @@
       "name": "warm-up sets do not block the increase",
       "history": {
         "sessions": [
-          [{"setNumber": 1, "weight": "40", "repetitions": 8}, {"setNumber": 2, "weight": "70", "repetitions": 12}],
-          [{"setNumber": 1, "weight": "40", "repetitions": 8}, {"setNumber": 2, "weight": "70", "repetitions": 12}]
+          [
+            {
+              "setNumber": 1,
+              "weight": "40",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "70",
+              "repetitions": 12
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "40",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "70",
+              "repetitions": 12
+            }
+          ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
-      "expected": {"kind": "weight", "weight": "72.5", "reps": 8, "sets": 1}
+      "expected": {
+        "kind": "weight",
+        "weight": "72.5",
+        "reps": 8,
+        "sets": 1
+      }
     },
     {
       "name": "all sets counted: a warm-up blocks the increase",
       "history": {
-        "sessions": [[{"setNumber": 1, "weight": "40", "repetitions": 8}, {"setNumber": 2, "weight": "70", "repetitions": 13}]],
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "40",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "70",
+              "repetitions": 13
+            }
+          ]
+        ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
       "expected": null,
       "countedSets": "all"
@@ -93,34 +236,108 @@
       "name": "light weight: the step is too big, one rep more first",
       "history": {
         "sessions": [
-          [{"setNumber": 1, "weight": "10", "repetitions": 12}, {"setNumber": 2, "weight": "10", "repetitions": 12}],
-          [{"setNumber": 1, "weight": "10", "repetitions": 12}, {"setNumber": 2, "weight": "10", "repetitions": 12}]
+          [
+            {
+              "setNumber": 1,
+              "weight": "10",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "10",
+              "repetitions": 12
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "10",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "10",
+              "repetitions": 12
+            }
+          ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
-      "expected": {"kind": "reps", "weight": "10", "sets": 2}
+      "expected": {
+        "kind": "reps",
+        "weight": "10",
+        "sets": 2
+      }
     },
     {
       "name": "light weight: enough reps for the step",
       "history": {
-        "sessions": [[{"setNumber": 1, "weight": "10", "repetitions": 18}, {"setNumber": 2, "weight": "10", "repetitions": 18}]],
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "10",
+              "repetitions": 18
+            },
+            {
+              "setNumber": 2,
+              "weight": "10",
+              "repetitions": 18
+            }
+          ]
+        ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
-      "expected": {"kind": "weight", "weight": "12.5", "reps": 8, "sets": 2}
+      "expected": {
+        "kind": "weight",
+        "weight": "12.5",
+        "reps": 8,
+        "sets": 2
+      }
     },
     {
       "name": "smaller step from the settings",
       "history": {
         "sessions": [
-          [{"setNumber": 1, "weight": "10", "repetitions": 12}, {"setNumber": 2, "weight": "10", "repetitions": 12}],
-          [{"setNumber": 1, "weight": "10", "repetitions": 12}, {"setNumber": 2, "weight": "10", "repetitions": 12}]
+          [
+            {
+              "setNumber": 1,
+              "weight": "10",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "10",
+              "repetitions": 12
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "10",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "10",
+              "repetitions": 12
+            }
+          ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
-      "expected": {"kind": "weight", "weight": "11", "reps": 8, "sets": 2},
+      "expected": {
+        "kind": "weight",
+        "weight": "11",
+        "reps": 8,
+        "sets": 2
+      },
       "step": 1
     },
     {
@@ -128,18 +345,43 @@
       "history": {
         "sessions": [
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 10},
-            {"setNumber": 2, "weight": "60", "repetitions": 10},
-            {"setNumber": 3, "weight": "60", "repetitions": 10}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            }
           ],
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 9},
-            {"setNumber": 2, "weight": "60", "repetitions": 9},
-            {"setNumber": 3, "weight": "60", "repetitions": 9}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 9
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 9
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 9
+            }
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
       "expected": null
     },
@@ -148,18 +390,43 @@
       "history": {
         "sessions": [
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 8},
-            {"setNumber": 2, "weight": "60", "repetitions": 8},
-            {"setNumber": 3, "weight": "60", "repetitions": 8}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 8
+            }
           ],
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 10},
-            {"setNumber": 2, "weight": "60", "repetitions": 10},
-            {"setNumber": 3, "weight": "60", "repetitions": 10}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            }
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
       "expected": null
     },
@@ -168,18 +435,43 @@
       "history": {
         "sessions": [
           [
-            {"setNumber": 1, "weight": "62.5", "repetitions": 8},
-            {"setNumber": 2, "weight": "62.5", "repetitions": 8},
-            {"setNumber": 3, "weight": "62.5", "repetitions": 8}
+            {
+              "setNumber": 1,
+              "weight": "62.5",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "62.5",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 3,
+              "weight": "62.5",
+              "repetitions": 8
+            }
           ],
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 12},
-            {"setNumber": 2, "weight": "60", "repetitions": 12},
-            {"setNumber": 3, "weight": "60", "repetitions": 12}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 12
+            }
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
       "expected": null
     },
@@ -188,105 +480,326 @@
       "history": {
         "sessions": [
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 10},
-            {"setNumber": 2, "weight": "60", "repetitions": 10},
-            {"setNumber": 3, "weight": "60", "repetitions": 9}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 9
+            }
           ],
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 10},
-            {"setNumber": 2, "weight": "60", "repetitions": 10},
-            {"setNumber": 3, "weight": "60", "repetitions": 10}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            }
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
-      "expected": {"kind": "reps", "weight": "60", "sets": 3}
+      "expected": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 3
+      }
     },
     {
       "name": "three level sessions, few weekly sets: one set more",
       "history": {
         "sessions": [
-          [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}],
-          [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}],
-          [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 9}]
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 9
+            }
+          ]
         ],
         "weeklySets": 6,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
-      "expected": {"kind": "set", "weight": "60", "sets": 3}
+      "expected": {
+        "kind": "set",
+        "weight": "60",
+        "sets": 3
+      }
     },
     {
       "name": "three level sessions, enough weekly sets: one rep more",
       "history": {
         "sessions": [
-          [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}],
-          [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}],
-          [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 9}]
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 9
+            }
+          ]
         ],
         "weeklySets": 10,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
-      "expected": {"kind": "reps", "weight": "60", "sets": 2}
+      "expected": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 2
+      }
     },
     {
       "name": "four working sets already: one rep more, not a fifth set",
       "history": {
         "sessions": [
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 10},
-            {"setNumber": 2, "weight": "60", "repetitions": 10},
-            {"setNumber": 3, "weight": "60", "repetitions": 10},
-            {"setNumber": 4, "weight": "60", "repetitions": 10}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 4,
+              "weight": "60",
+              "repetitions": 10
+            }
           ],
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 10},
-            {"setNumber": 2, "weight": "60", "repetitions": 10},
-            {"setNumber": 3, "weight": "60", "repetitions": 10},
-            {"setNumber": 4, "weight": "60", "repetitions": 10}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 4,
+              "weight": "60",
+              "repetitions": 10
+            }
           ],
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 10},
-            {"setNumber": 2, "weight": "60", "repetitions": 10},
-            {"setNumber": 3, "weight": "60", "repetitions": 10},
-            {"setNumber": 4, "weight": "60", "repetitions": 10}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 4,
+              "weight": "60",
+              "repetitions": 10
+            }
           ]
         ],
         "weeklySets": 6,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
-      "expected": {"kind": "reps", "weight": "60", "sets": 4}
+      "expected": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 4
+      }
     },
     {
       "name": "unknown muscle: no advice on sets",
       "history": {
         "sessions": [
-          [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}],
-          [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}],
-          [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}]
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ]
         ],
         "weeklySets": null,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
-      "expected": {"kind": "reps", "weight": "60", "sets": 2}
+      "expected": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 2
+      }
     },
     {
       "name": "long break: hold",
       "history": {
         "sessions": [
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 12},
-            {"setNumber": 2, "weight": "60", "repetitions": 12},
-            {"setNumber": 3, "weight": "60", "repetitions": 12}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 12
+            }
           ],
           [
-            {"setNumber": 1, "weight": "60", "repetitions": 12},
-            {"setNumber": 2, "weight": "60", "repetitions": 12},
-            {"setNumber": 3, "weight": "60", "repetitions": 12}
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 12
+            }
           ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 29, "daysSinceLastWorkout": 29
+        "daysSinceLast": 29,
+        "daysSinceLastWorkout": 29
       },
       "expected": null
     },
@@ -294,71 +807,499 @@
       "name": "bodyweight never gets weight",
       "history": {
         "sessions": [
-          [{"setNumber": 1, "weight": "0", "repetitions": 15}, {"setNumber": 2, "weight": "0", "repetitions": 15}],
-          [{"setNumber": 1, "weight": "0", "repetitions": 15}, {"setNumber": 2, "weight": "0", "repetitions": 14}]
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 15
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 15
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 15
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 14
+            }
+          ]
         ],
         "weeklySets": 12,
-        "daysSinceLast": 7, "daysSinceLastWorkout": 7
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
       },
-      "expected": {"kind": "reps", "weight": "0", "sets": 2}
+      "expected": {
+        "kind": "reps",
+        "weight": "0",
+        "sets": 2
+      }
     },
-    {"name": "extra sets switched off: one rep instead of a set (#294)", "history": {"sessions": [[{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}], [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}], [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 9}]], "weeklySets": 6, "daysSinceLast": 7, "daysSinceLastWorkout": 7}, "expected": {"kind": "reps", "weight": "60", "sets": 2}, "extraSets": false},
-    {"name": "10 days without any workout: hold (#294)", "history": {"sessions": [[{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}, {"setNumber": 3, "weight": "60", "repetitions": 9}], [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}, {"setNumber": 3, "weight": "60", "repetitions": 10}]], "weeklySets": 12, "daysSinceLast": 10, "daysSinceLastWorkout": 10}, "expected": null},
-    {"name": "9 days without any workout: advice stays (#294)", "history": {"sessions": [[{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}, {"setNumber": 3, "weight": "60", "repetitions": 9}], [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}, {"setNumber": 3, "weight": "60", "repetitions": 10}]], "weeklySets": 12, "daysSinceLast": 9, "daysSinceLastWorkout": 9}, "expected": {"kind": "reps", "weight": "60", "sets": 3}}
+    {
+      "name": "extra sets switched off: one rep instead of a set (#294)",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 9
+            }
+          ]
+        ],
+        "weeklySets": 6,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 2
+      },
+      "extraSets": false
+    },
+    {
+      "name": "10 days without any workout: hold (#294)",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 9
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 10,
+        "daysSinceLastWorkout": 10
+      },
+      "expected": null
+    },
+    {
+      "name": "9 days without any workout: advice stays (#294)",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 9
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 9,
+        "daysSinceLastWorkout": 9
+      },
+      "expected": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 3
+      }
+    },
+    {
+      "name": "user plans 4 sets (#304): a fifth one is allowed",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 4,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 4,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 4,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ]
+        ],
+        "weeklySets": 6,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "set",
+        "weight": "60",
+        "sets": 5
+      },
+      "targetSets": 4
+    },
+    {
+      "name": "user plans 1 set (#304): two sets already, one rep more",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 9
+            }
+          ]
+        ],
+        "weeklySets": 6,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 2
+      },
+      "targetSets": 1
+    }
   ],
   "suggestedSet": [
     {
       "name": "weight: the new weight and the bottom of the range",
-      "advice": {"kind": "weight", "weight": "62.5", "reps": 8, "sets": 2},
+      "advice": {
+        "kind": "weight",
+        "weight": "62.5",
+        "reps": 8,
+        "sets": 2
+      },
       "last": [
-        {"setNumber": 1, "weight": "60", "repetitions": 12},
-        {"setNumber": 2, "weight": "60", "repetitions": 12},
-        {"setNumber": 3, "weight": "60", "repetitions": 12}
+        {
+          "setNumber": 1,
+          "weight": "60",
+          "repetitions": 12
+        },
+        {
+          "setNumber": 2,
+          "weight": "60",
+          "repetitions": 12
+        },
+        {
+          "setNumber": 3,
+          "weight": "60",
+          "repetitions": 12
+        }
       ],
       "setNumber": 3,
-      "expected": {"weight": "62.5", "reps": 8}
+      "expected": {
+        "weight": "62.5",
+        "reps": 8
+      }
     },
     {
       "name": "reps: one more than the same set last time",
-      "advice": {"kind": "reps", "weight": "60", "sets": 2},
-      "last": [{"setNumber": 1, "weight": "60", "repetitions": 12}, {"setNumber": 2, "weight": "60", "repetitions": 10}],
+      "advice": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 2
+      },
+      "last": [
+        {
+          "setNumber": 1,
+          "weight": "60",
+          "repetitions": 12
+        },
+        {
+          "setNumber": 2,
+          "weight": "60",
+          "repetitions": 10
+        }
+      ],
       "setNumber": 2,
-      "expected": {"weight": "60", "reps": 11}
+      "expected": {
+        "weight": "60",
+        "reps": 11
+      }
     },
     {
       "name": "reps: a set at the top stays there while another is below",
-      "advice": {"kind": "reps", "weight": "60", "sets": 2},
-      "last": [{"setNumber": 1, "weight": "60", "repetitions": 12}, {"setNumber": 2, "weight": "60", "repetitions": 10}],
+      "advice": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 2
+      },
+      "last": [
+        {
+          "setNumber": 1,
+          "weight": "60",
+          "repetitions": 12
+        },
+        {
+          "setNumber": 2,
+          "weight": "60",
+          "repetitions": 10
+        }
+      ],
       "setNumber": 1,
-      "expected": {"weight": "60", "reps": 12}
+      "expected": {
+        "weight": "60",
+        "reps": 12
+      }
     },
     {
       "name": "reps: every set at the top goes above it",
-      "advice": {"kind": "reps", "weight": "10", "sets": 2},
-      "last": [{"setNumber": 1, "weight": "10", "repetitions": 12}, {"setNumber": 2, "weight": "10", "repetitions": 12}],
+      "advice": {
+        "kind": "reps",
+        "weight": "10",
+        "sets": 2
+      },
+      "last": [
+        {
+          "setNumber": 1,
+          "weight": "10",
+          "repetitions": 12
+        },
+        {
+          "setNumber": 2,
+          "weight": "10",
+          "repetitions": 12
+        }
+      ],
       "setNumber": 1,
-      "expected": {"weight": "10", "reps": 13}
+      "expected": {
+        "weight": "10",
+        "reps": 13
+      }
     },
     {
       "name": "set: values stay as last time",
-      "advice": {"kind": "set", "weight": "60", "sets": 3},
-      "last": [{"setNumber": 1, "weight": "60", "repetitions": 12}, {"setNumber": 2, "weight": "60", "repetitions": 10}],
+      "advice": {
+        "kind": "set",
+        "weight": "60",
+        "sets": 3
+      },
+      "last": [
+        {
+          "setNumber": 1,
+          "weight": "60",
+          "repetitions": 12
+        },
+        {
+          "setNumber": 2,
+          "weight": "60",
+          "repetitions": 10
+        }
+      ],
       "setNumber": 1,
       "expected": null
     }
   ],
   "history": {
-    "current": {"id": "now", "workoutDate": "2026-03-20T10:00:00.000Z"},
+    "current": {
+      "id": "now",
+      "workoutDate": "2026-03-20T10:00:00.000Z"
+    },
     "workouts": [
       {
         "id": "now",
         "workoutDate": "2026-03-20T10:00:00.000Z",
-        "items": [{"exerciseId": "a", "exercise": {"muscleGroups": ["CHEST"]}, "sets": [{"setNumber": 1, "weight": "99", "repetitions": 9}]}]
+        "items": [
+          {
+            "exerciseId": "a",
+            "exercise": {
+              "muscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "99",
+                "repetitions": 9
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "later",
         "workoutDate": "2026-03-25T10:00:00.000Z",
-        "items": [{"exerciseId": "a", "exercise": {"muscleGroups": ["CHEST"]}, "sets": [{"setNumber": 1, "weight": "98", "repetitions": 9}]}]
+        "items": [
+          {
+            "exerciseId": "a",
+            "exercise": {
+              "muscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "98",
+                "repetitions": 9
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "w3",
@@ -366,16 +1307,55 @@
         "items": [
           {
             "exerciseId": "a",
-            "exercise": {"muscleGroups": ["CHEST", "TRICEPS"], "primaryMuscleGroups": ["CHEST"]},
-            "sets": [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}]
+            "exercise": {
+              "muscleGroups": [
+                "CHEST",
+                "TRICEPS"
+              ],
+              "primaryMuscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "60",
+                "repetitions": 10
+              },
+              {
+                "setNumber": 2,
+                "weight": "60",
+                "repetitions": 10
+              }
+            ]
           },
           {
             "exerciseId": "b",
-            "exercise": {"muscleGroups": ["TRICEPS", "CHEST"], "primaryMuscleGroups": ["TRICEPS"]},
+            "exercise": {
+              "muscleGroups": [
+                "TRICEPS",
+                "CHEST"
+              ],
+              "primaryMuscleGroups": [
+                "TRICEPS"
+              ]
+            },
             "sets": [
-              {"setNumber": 1, "weight": "30", "repetitions": 10},
-              {"setNumber": 2, "weight": "30", "repetitions": 10},
-              {"setNumber": 3, "weight": "30", "repetitions": 10}
+              {
+                "setNumber": 1,
+                "weight": "30",
+                "repetitions": 10
+              },
+              {
+                "setNumber": 2,
+                "weight": "30",
+                "repetitions": 10
+              },
+              {
+                "setNumber": 3,
+                "weight": "30",
+                "repetitions": 10
+              }
             ]
           }
         ]
@@ -383,54 +1363,553 @@
       {
         "id": "w2",
         "workoutDate": "2026-03-12T10:00:00.000Z",
-        "items": [{"exerciseId": "a", "exercise": {"muscleGroups": ["CHEST"]}, "sets": [{"setNumber": 1, "weight": "57.5", "repetitions": 10}]}]
+        "items": [
+          {
+            "exerciseId": "a",
+            "exercise": {
+              "muscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "57.5",
+                "repetitions": 10
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "w1",
         "workoutDate": "2026-03-11T10:00:00.000Z",
-        "items": [{"exerciseId": "a", "exercise": {"muscleGroups": ["CHEST"]}, "sets": [{"setNumber": 1, "weight": "55", "repetitions": 10}]}]
+        "items": [
+          {
+            "exerciseId": "a",
+            "exercise": {
+              "muscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "55",
+                "repetitions": 10
+              }
+            ]
+          }
+        ]
       }
     ],
     "expected": {
       "a": {
         "sessions": [
-          [{"setNumber": 1, "weight": "60", "repetitions": 10}, {"setNumber": 2, "weight": "60", "repetitions": 10}],
-          [{"setNumber": 1, "weight": "57.5", "repetitions": 10}],
-          [{"setNumber": 1, "weight": "55", "repetitions": 10}]
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "57.5",
+              "repetitions": 10
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "55",
+              "repetitions": 10
+            }
+          ]
         ],
         "weeklySets": 4.5,
-        "daysSinceLast": 2, "daysSinceLastWorkout": 2
+        "daysSinceLast": 2,
+        "daysSinceLastWorkout": 2
       },
       "b": {
         "sessions": [
           [
-            {"setNumber": 1, "weight": "30", "repetitions": 10},
-            {"setNumber": 2, "weight": "30", "repetitions": 10},
-            {"setNumber": 3, "weight": "30", "repetitions": 10}
+            {
+              "setNumber": 1,
+              "weight": "30",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "30",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "30",
+              "repetitions": 10
+            }
           ]
         ],
         "weeklySets": 4,
-        "daysSinceLast": 2, "daysSinceLastWorkout": 2
+        "daysSinceLast": 2,
+        "daysSinceLastWorkout": 2
       }
     }
   },
   "parse": [
-    {"raw": null, "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": true, "ranges": {}}},
-    {"raw": "{\"repMin\":5,\"repMax\":8}", "expected": {"enabled": false, "repMin": 5, "repMax": 8, "countedSets": "heaviest", "extraSets": true, "ranges": {}}},
-    {"raw": "{\"repMin\":10,\"repMax\":6}", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": true, "ranges": {}}},
-    {"raw": "{\"countedSets\":\"all\"}", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "all", "extraSets": true, "ranges": {}}},
-    {"raw": "{\"enabled\":true,\"repMin\":6,\"repMax\":10}", "expected": {"enabled": true, "repMin": 6, "repMax": 10, "countedSets": "heaviest", "extraSets": true, "ranges": {}}},
-    {"raw": "{\"enabled\":\"yes\"}", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": true, "ranges": {}}},
-    {"raw": "{\"extraSets\":false}", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": false, "ranges": {}}},
-    {"raw": "{\"ranges\":{\"a\":{\"repMin\":5,\"repMax\":8},\"b\":{\"repMin\":9,\"repMax\":4},\"c\":null}}", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": true, "ranges": {"a": {"repMin": 5, "repMax": 8}}}},
-    {"raw": "not json", "expected": {"enabled": false, "repMin": 8, "repMax": 12, "countedSets": "heaviest", "extraSets": true, "ranges": {}}}
+    {
+      "raw": null,
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
+      }
+    },
+    {
+      "raw": "{\"repMin\":5,\"repMax\":8}",
+      "expected": {
+        "enabled": false,
+        "repMin": 5,
+        "repMax": 8,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
+      }
+    },
+    {
+      "raw": "{\"repMin\":10,\"repMax\":6}",
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
+      }
+    },
+    {
+      "raw": "{\"countedSets\":\"all\"}",
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "all",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
+      }
+    },
+    {
+      "raw": "{\"enabled\":true,\"repMin\":6,\"repMax\":10}",
+      "expected": {
+        "enabled": true,
+        "repMin": 6,
+        "repMax": 10,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
+      }
+    },
+    {
+      "raw": "{\"enabled\":\"yes\"}",
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
+      }
+    },
+    {
+      "raw": "{\"extraSets\":false}",
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "heaviest",
+        "extraSets": false,
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
+      }
+    },
+    {
+      "raw": "{\"ranges\":{\"a\":{\"repMin\":5,\"repMax\":8},\"b\":{\"repMin\":9,\"repMax\":4},\"c\":null}}",
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {
+          "a": {
+            "repMin": 5,
+            "repMax": 8
+          }
+        },
+        "defaultSets": 3,
+        "sets": {}
+      }
+    },
+    {
+      "raw": "not json",
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
+      }
+    },
+    {
+      "raw": "{\"defaultSets\": 4, \"sets\": {\"a\": 2, \"b\": 0, \"c\": \"x\", \"d\": 11, \"e\": 5}}",
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 4,
+        "sets": {
+          "a": 2,
+          "e": 5
+        }
+      }
+    },
+    {
+      "raw": "{\"defaultSets\": 0}",
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {}
+      }
+    }
   ],
   "repRange": [
-    {"name": "bench press: multi-joint 6–10", "exercise": {"id": "bench", "muscleGroups": ["CHEST", "TRICEPS", "SHOULDERS"]}, "ranges": {}, "expected": {"repMin": 6, "repMax": 10, "compound": true, "custom": false}},
-    {"name": "curl with forearms: single-joint 10–15", "exercise": {"id": "curl", "muscleGroups": ["BICEPS", "FOREARMS"]}, "ranges": {}, "expected": {"repMin": 10, "repMax": 15, "compound": false, "custom": false}},
-    {"name": "plank (abs + obliques): single-joint", "exercise": {"id": "plank", "muscleGroups": ["ABS", "OBLIQUES"]}, "ranges": {}, "expected": {"repMin": 10, "repMax": 15, "compound": false, "custom": false}},
-    {"name": "hip abduction (glutes + adductors): single-joint", "exercise": {"id": "abd", "muscleGroups": ["GLUTES", "ADDUCTORS"]}, "ranges": {}, "expected": {"repMin": 10, "repMax": 15, "compound": false, "custom": false}},
-    {"name": "overhead press: multi-joint", "exercise": {"id": "ohp", "muscleGroups": ["SHOULDERS", "TRICEPS"]}, "ranges": {}, "expected": {"repMin": 6, "repMax": 10, "compound": true, "custom": false}},
-    {"name": "own range wins", "exercise": {"id": "curl", "muscleGroups": ["BICEPS", "FOREARMS"]}, "ranges": {"curl": {"repMin": 8, "repMax": 12}}, "expected": {"repMin": 8, "repMax": 12, "compound": false, "custom": true}}
+    {
+      "name": "bench press: multi-joint 6–8",
+      "exercise": {
+        "id": "bench",
+        "muscleGroups": [
+          "CHEST",
+          "TRICEPS",
+          "SHOULDERS"
+        ]
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 6,
+        "repMax": 8,
+        "compound": true,
+        "custom": false
+      }
+    },
+    {
+      "name": "curl with forearms: single-joint 8–12",
+      "exercise": {
+        "id": "curl",
+        "muscleGroups": [
+          "BICEPS",
+          "FOREARMS"
+        ]
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 8,
+        "repMax": 12,
+        "compound": false,
+        "custom": false
+      }
+    },
+    {
+      "name": "plank (abs + obliques): single-joint",
+      "exercise": {
+        "id": "plank",
+        "muscleGroups": [
+          "ABS",
+          "OBLIQUES"
+        ]
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 8,
+        "repMax": 12,
+        "compound": false,
+        "custom": false
+      }
+    },
+    {
+      "name": "hip abduction (glutes + adductors): single-joint",
+      "exercise": {
+        "id": "abd",
+        "muscleGroups": [
+          "GLUTES",
+          "ADDUCTORS"
+        ]
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 8,
+        "repMax": 12,
+        "compound": false,
+        "custom": false
+      }
+    },
+    {
+      "name": "overhead press: multi-joint",
+      "exercise": {
+        "id": "ohp",
+        "muscleGroups": [
+          "SHOULDERS",
+          "TRICEPS"
+        ]
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 6,
+        "repMax": 8,
+        "compound": true,
+        "custom": false
+      }
+    },
+    {
+      "name": "own range wins",
+      "exercise": {
+        "id": "curl",
+        "muscleGroups": [
+          "BICEPS",
+          "FOREARMS"
+        ]
+      },
+      "ranges": {
+        "curl": {
+          "repMin": 8,
+          "repMax": 12
+        }
+      },
+      "expected": {
+        "repMin": 8,
+        "repMax": 12,
+        "compound": false,
+        "custom": true
+      }
+    },
+    {
+      "name": "stored kind wins: face pulls marked single-joint",
+      "exercise": {
+        "id": "face",
+        "muscleGroups": [
+          "SHOULDERS",
+          "BACK"
+        ],
+        "compound": false
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 8,
+        "repMax": 12,
+        "compound": false,
+        "custom": false
+      }
+    },
+    {
+      "name": "stored kind wins: dips marked multi-joint",
+      "exercise": {
+        "id": "dip",
+        "muscleGroups": [
+          "TRICEPS"
+        ],
+        "compound": true
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 6,
+        "repMax": 8,
+        "compound": true,
+        "custom": false
+      }
+    },
+    {
+      "name": "free weight isolation (lateral raise): 6–8 by equipment",
+      "exercise": {
+        "id": "lat",
+        "muscleGroups": [
+          "SHOULDERS"
+        ],
+        "equipment": "FREE_WEIGHT"
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 6,
+        "repMax": 8,
+        "compound": false,
+        "custom": false
+      }
+    },
+    {
+      "name": "plate-loaded counts as free weight: 6–8",
+      "exercise": {
+        "id": "tbar",
+        "muscleGroups": [
+          "BACK",
+          "BICEPS"
+        ],
+        "equipment": "PLATE_LOADED",
+        "compound": true
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 6,
+        "repMax": 8,
+        "compound": true,
+        "custom": false
+      }
+    },
+    {
+      "name": "stack machine multi-joint (chest press): 8–12 by equipment",
+      "exercise": {
+        "id": "cp",
+        "muscleGroups": [
+          "CHEST",
+          "TRICEPS"
+        ],
+        "equipment": "MACHINE"
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 8,
+        "repMax": 12,
+        "compound": true,
+        "custom": false
+      }
+    },
+    {
+      "name": "cable: 8–12",
+      "exercise": {
+        "id": "face",
+        "muscleGroups": [
+          "SHOULDERS",
+          "BACK"
+        ],
+        "equipment": "CABLE"
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 8,
+        "repMax": 12,
+        "compound": true,
+        "custom": false
+      }
+    },
+    {
+      "name": "bodyweight multi-joint (pull-up): 6–8",
+      "exercise": {
+        "id": "pu",
+        "muscleGroups": [
+          "BACK",
+          "BICEPS"
+        ],
+        "equipment": "BODYWEIGHT",
+        "compound": true
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 6,
+        "repMax": 8,
+        "compound": true,
+        "custom": false
+      }
+    },
+    {
+      "name": "bodyweight single-joint (leg raise): 8–12",
+      "exercise": {
+        "id": "lr",
+        "muscleGroups": [
+          "ABS",
+          "HIP_FLEXORS"
+        ],
+        "equipment": "BODYWEIGHT"
+      },
+      "ranges": {},
+      "expected": {
+        "repMin": 8,
+        "repMax": 12,
+        "compound": false,
+        "custom": false
+      }
+    }
+  ],
+  "targetSets": [
+    {
+      "name": "default 3",
+      "exerciseId": "a",
+      "settings": {
+        "defaultSets": 3,
+        "sets": {}
+      },
+      "expected": {
+        "sets": 3,
+        "custom": false
+      }
+    },
+    {
+      "name": "user default 4",
+      "exerciseId": "a",
+      "settings": {
+        "defaultSets": 4,
+        "sets": {
+          "b": 2
+        }
+      },
+      "expected": {
+        "sets": 4,
+        "custom": false
+      }
+    },
+    {
+      "name": "own count wins",
+      "exerciseId": "b",
+      "settings": {
+        "defaultSets": 4,
+        "sets": {
+          "b": 2
+        }
+      },
+      "expected": {
+        "sets": 2,
+        "custom": true
+      }
+    }
   ]
 }

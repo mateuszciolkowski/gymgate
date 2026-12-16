@@ -4,7 +4,7 @@ import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { SetRowEditable } from "./SetRowEditable";
 import { SetEditor } from "./SetEditor";
 import { SuggestionChips, type DraftValues } from "./SuggestionChips";
-import { adviceText, exerciseRepRange, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/utils/progression";
+import { adviceText, exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/utils/progression";
 import { loadProgressionSettings, loadWeightStep } from "@/utils/progressionStore";
 import { formatNumber } from "@/utils/numberFormat";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
@@ -85,9 +85,11 @@ export const WorkoutItemCard = memo(
     };
 
     const [draftSet, setDraftSet] = useState<DraftValues | null>(item.sets.length === 0 && canEdit ? lastValues : null);
-    const stored = isExpanded && canEdit ? loadProgressionSettings() : null;
-    // The exercise's own rep range (#137) replaces the device-wide one.
-    const progression = stored && { ...stored, ...exerciseRepRange(item.exercise, stored.ranges) };
+    const settings = loadProgressionSettings();
+    const targetSets = exerciseTargetSets(item.exerciseId, settings).sets;
+    const stored = isExpanded && canEdit ? settings : null;
+    // The exercise's own rep range (#137) and set count (#304) replace the device-wide ones.
+    const progression = stored && { ...stored, ...exerciseRepRange(item.exercise, stored.ranges), targetSets };
     const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
     const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
     const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0], nextSetNumber, progression) : null;
@@ -130,6 +132,7 @@ export const WorkoutItemCard = memo(
         <WorkoutItemHeader
           item={item}
           exerciseNumber={exerciseNumber}
+          targetSets={targetSets}
           isExpanded={isExpanded}
           canEdit={!!canEdit}
           canSwap={canSwap}

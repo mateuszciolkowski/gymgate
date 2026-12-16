@@ -25,10 +25,13 @@ export function ExercisePhotoButton({
   photos,
   exerciseName,
   thumbnail = false,
+  size = 40,
 }: {
   photos?: Photos;
   exerciseName: string;
   thumbnail?: boolean;
+  /** Side of the thumbnail. */
+  size?: number;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -43,7 +46,7 @@ export function ExercisePhotoButton({
         accessibilityLabel="Pokaż zdjęcie"
         testID="item-photo"
         onPress={() => setOpen(true)}
-        style={[thumbnail ? [styles.thumbnail, { borderColor: c.borderMed }] : styles.button, { backgroundColor: c.surface2 }]}
+        style={[thumbnail ? [styles.thumbnail, { width: size, height: size, borderRadius: size / 4, borderColor: c.borderMed }] : styles.button, { backgroundColor: c.surface2 }]}
       >
         {thumbnail ? (
           <Image
@@ -88,7 +91,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  thumbnail: { width: 40, height: 40, borderRadius: 10, borderWidth: 1, overflow: "hidden" },
+  thumbnail: { borderWidth: 1, overflow: "hidden" },
   thumbnailImage: { width: "100%", height: "100%" },
   list: { gap: 12 },
   stage: {

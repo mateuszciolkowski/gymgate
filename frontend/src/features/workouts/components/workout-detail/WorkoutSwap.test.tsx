@@ -67,7 +67,8 @@ describe("WorkoutItemCard 'Zamień' (#295)", () => {
 
   it("swaps to the chosen exercise without toggling the card", () => {
     const { onToggleExpand, onSwap } = renderCard();
-    fireEvent.click(screen.getByText("Zamień"));
+    fireEvent.click(screen.getByTestId("workout-item-more-item-1"));
+    fireEvent.click(screen.getByText("Zamień na alternatywę"));
     expect(screen.getByText("Zamień ćwiczenie")).toBeTruthy();
     fireEvent.click(screen.getByText("Wyciskanie hantli"));
     expect(onSwap).toHaveBeenCalledExactlyOnceWith("item-1", "dbpress");
@@ -76,13 +77,16 @@ describe("WorkoutItemCard 'Zamień' (#295)", () => {
 
   it("is hidden for a completed workout, an item with sets, or no options", () => {
     renderCard({ isCompleted: true });
-    expect(screen.queryByText("Zamień")).toBeNull();
+    expect(screen.queryByLabelText("Więcej akcji")).toBeNull(); // no edit, no swap: no "⋯" at all
+    expect(screen.queryByText("Zamień na alternatywę")).toBeNull();
     cleanup();
     renderCard({ item: { ...item, sets: [{ id: "s1", itemId: "item-1", setNumber: 1, weight: "60", repetitions: 8, createdAt: "", updatedAt: "" }] } });
-    expect(screen.queryByText("Zamień")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Więcej akcji"));
+    expect(screen.queryByText("Zamień na alternatywę")).toBeNull();
     cleanup();
     renderCard({ swapOptions: undefined });
-    expect(screen.queryByText("Zamień")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Więcej akcji"));
+    expect(screen.queryByText("Zamień na alternatywę")).toBeNull();
   });
 });
 
@@ -104,5 +108,32 @@ describe("handleSwapExercise (#295)", () => {
     await act(() => result.current.handleSwapExercise("item-1", "dbpress"));
     expect(deleteExercise).toHaveBeenCalledExactlyOnceWith("item-1");
     expect(addExercise).toHaveBeenCalledExactlyOnceWith({ exerciseId: "dbpress" });
+  });
+});
+
+describe("WorkoutItemHeader '⋯' sheet (#304)", () => {
+  afterEach(cleanup);
+
+  it("keeps swap and delete off the header and runs both from the sheet without toggling the card", () => {
+    const onDeleteExercise = vi.fn();
+    const { onToggleExpand, onSwap } = renderCard({ onDeleteExercise });
+    expect(screen.queryByText("Zamień")).toBeNull();
+    expect(screen.queryByTitle("Usuń ćwiczenie")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("workout-item-more-item-1"));
+    expect(screen.getByRole("dialog", { name: "Wyciskanie" })).toBeTruthy();
+    fireEvent.click(screen.getByTestId("workout-item-delete-item-1"));
+    expect(onDeleteExercise).toHaveBeenCalledExactlyOnceWith("item-1");
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(screen.getByLabelText("Więcej akcji"));
+    fireEvent.click(screen.getByTestId("workout-item-swap-item-1"));
+    fireEvent.click(screen.getByText("Wyciskanie hantli"));
+    expect(onSwap).toHaveBeenCalledExactlyOnceWith("item-1", "dbpress");
+
+    fireEvent.click(screen.getByLabelText("Więcej akcji"));
+    fireEvent.click(screen.getByText("Anuluj"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onToggleExpand).not.toHaveBeenCalled();
   });
 });

@@ -32,7 +32,15 @@ components:
           CHEST, BACK, SHOULDERS, BICEPS, TRICEPS, FOREARMS, ABS, OBLIQUES,
           LOWER_BACK, QUADS, HAMSTRINGS, GLUTES, CALVES, ADDUCTORS,
           HIP_FLEXORS, TRAPS, LATS, MIDDLE_BACK, NECK, FULL_BODY,
+          UPPER_CHEST, LOWER_CHEST, FRONT_DELTS, SIDE_DELTS, REAR_DELTS, GLUTE_MEDIUS,
+          BICEPS_LONG, BICEPS_SHORT, BRACHIALIS, TRICEPS_LONG, TRICEPS_LATERAL, TRICEPS_MEDIAL,
+          BRACHIORADIALIS, WRIST_FLEXORS, WRIST_EXTENSORS, GASTROCNEMIUS, SOLEUS, TIBIALIS,
         ]
+
+    Equipment:
+      type: string
+      description: Equipment of an exercise (ADR 029).
+      enum: [FREE_WEIGHT, MACHINE, PLATE_LOADED, CABLE, BODYWEIGHT]
 
     PhotoStage:
       type: string
@@ -101,6 +109,25 @@ components:
           type: array
           description: Subset of muscleGroups the exercise mainly trains; the rest are secondary (ADR 017).
           items: { $ref: "#/components/schemas/MuscleGroup" }
+        muscles:
+          type: array
+          description: Detailed muscles (ADR 029); muscleGroups / primaryMuscleGroups are derived from them. Empty only on rows not migrated yet.
+          items: { $ref: "#/components/schemas/MuscleGroup" }
+        primaryMuscles:
+          type: array
+          description: Subset of muscles the exercise mainly trains (ADR 029).
+          items: { $ref: "#/components/schemas/MuscleGroup" }
+        equipment:
+          allOf: [{ $ref: "#/components/schemas/Equipment" }]
+          nullable: true
+        familyId:
+          type: string
+          nullable: true
+          description: Exercises with the same value are versions of one movement on other equipment (ADR 029).
+        compound:
+          type: boolean
+          nullable: true
+          description: Multi-joint (true) or single-joint (false), sets the default rep range (ADR 030); null = derived from the muscles.
         description: { type: string, nullable: true }
         creatorUserId: { type: string, format: uuid, nullable: true }
         createdAt: { type: string, format: date-time }
@@ -706,6 +733,22 @@ paths:
                   type: array
                   description: Subset of muscleGroups; missing or outside the list falls back to the first group (ADR 017).
                   items: { $ref: "#/components/schemas/MuscleGroup" }
+                muscles:
+                  type: array
+                  description: Detailed muscles (ADR 029); when sent, the server derives muscleGroups / primaryMuscleGroups from them.
+                  items: { $ref: "#/components/schemas/MuscleGroup" }
+                  minItems: 1
+                primaryMuscles:
+                  type: array
+                  description: Subset of muscles; missing or outside the list falls back as for primaryMuscleGroups.
+                  items: { $ref: "#/components/schemas/MuscleGroup" }
+                equipment:
+                  allOf: [{ $ref: "#/components/schemas/Equipment" }]
+                  nullable: true
+                compound:
+                  type: boolean
+                  nullable: true
+                  description: Multi-joint or single-joint (ADR 030); null = derived from the muscles.
                 description: { type: string }
       responses:
         "201":
@@ -755,6 +798,22 @@ paths:
                   type: array
                   description: Subset of muscleGroups; when muscleGroups changes without it, the primary groups still listed are kept, else the first group (ADR 017).
                   items: { $ref: "#/components/schemas/MuscleGroup" }
+                muscles:
+                  type: array
+                  description: Detailed muscles (ADR 029); when sent, the server derives muscleGroups / primaryMuscleGroups from them.
+                  items: { $ref: "#/components/schemas/MuscleGroup" }
+                  minItems: 1
+                primaryMuscles:
+                  type: array
+                  description: Subset of muscles; missing or outside the list falls back as for primaryMuscleGroups.
+                  items: { $ref: "#/components/schemas/MuscleGroup" }
+                equipment:
+                  allOf: [{ $ref: "#/components/schemas/Equipment" }]
+                  nullable: true
+                compound:
+                  type: boolean
+                  nullable: true
+                  description: Multi-joint or single-joint (ADR 030); null = derived from the muscles.
                 description: { type: string }
       responses:
         "200":

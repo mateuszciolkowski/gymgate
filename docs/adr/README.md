@@ -37,9 +37,13 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 025 | [The Weekly Goal Lives on the Account and the Server Merges It by Week](025-weekly-goal-merged-by-week.md) (superseded by 026) |
 | 026 | [The Server Merges the Weekly Goal by Week and Keeps Later Weeks](026-weekly-goal-keeps-later-weeks.md) |
 | 027 | [No Progression After 10 Days Without Training; the Extra Set Can Be Switched Off](027-progression-rest-days-and-extra-set-switch.md) |
-| 028 | [Each Exercise Has Its Own Rep Range, by Default from Its Kind](028-rep-range-per-exercise.md) |
+| 028 | [Each Exercise Has Its Own Rep Range, by Default from Its Kind](028-rep-range-per-exercise.md) (partly superseded by 030) |
+| 029 | [Exercises Carry Equipment, a Family and Detailed Muscles; the Body Part Is Derived](029-exercise-equipment-families-detailed-muscles.md) |
+| 030 | [Default Rep Range by Equipment, Then by the Stored Kind; Alternatives Are Similar Exercises](030-rep-range-by-equipment-and-similar-exercises.md) |
+| 031 | [Planned Sets: a User Default and an Own Count per Exercise, on the Device](031-planned-sets-per-user-and-exercise.md) |
+| 034 | [Finer Arm and Calf Muscles; the Muscle Picker Opens One Body Part at a Time](034-finer-arm-and-calf-muscles.md) |
 
-Next free number: 029
+Next free number: 035 (032 and 033 are taken on the `feat/crazy-themes` branch)
 
 ---
 
@@ -84,6 +88,10 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 025 | [Cel tygodniowy jest na koncie, a serwer scala go po tygodniach](025-weekly-goal-merged-by-week.md) (zastąpiony przez 026) |
 | 026 | [Serwer scala cel tygodniowy po tygodniach i zachowuje późniejsze tygodnie](026-weekly-goal-keeps-later-weeks.md) |
 | 027 | [Bez progresji po 10 dniach bez treningu; dodatkową serię można wyłączyć](027-progression-rest-days-and-extra-set-switch.md) |
-| 028 | [Każde ćwiczenie ma własny zakres powtórzeń, domyślnie według rodzaju](028-rep-range-per-exercise.md) |
+| 028 | [Każde ćwiczenie ma własny zakres powtórzeń, domyślnie według rodzaju](028-rep-range-per-exercise.md) (częściowo zastąpione przez 030) |
+| 029 | [Ćwiczenie ma sprzęt, rodzinę i szczegółowe mięśnie; partia jest wyliczana](029-exercise-equipment-families-detailed-muscles.md) |
+| 030 | [Domyślny zakres według sprzętu, potem według zapisanego rodzaju; alternatywy to podobne ćwiczenia](030-rep-range-by-equipment-and-similar-exercises.md) |
+| 031 | [Planowane serie: domyślna liczba użytkownika i własna dla ćwiczenia, na urządzeniu](031-planned-sets-per-user-and-exercise.md) |
+| 034 | [Dokładniejsze mięśnie ramion i łydek; wybór mięśni otwiera jedną partię naraz](034-finer-arm-and-calf-muscles.md) |
 
-Następny wolny numer: 029
+Następny wolny numer: 035 (032 i 033 są zajęte na gałęzi `feat/crazy-themes`)

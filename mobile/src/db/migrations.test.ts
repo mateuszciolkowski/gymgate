@@ -68,6 +68,18 @@ describe("migrations", () => {
     expect(db.all(sql`SELECT alternative_exercise_ids AS a FROM plan_items`)).toEqual([{ a: "[]" }]);
   });
 
+  it("the detailed muscles migration defaults the columns and clears the cursor (#304)", () => {
+    const db = drizzle(new Database(":memory:"));
+    for (const m of migrations.slice(0, 7)) for (const s of m.sql) db.run(sql.raw(s));
+    db.run(sql`INSERT INTO sync_state (id, cursor, initial_pull_at) VALUES (1, 'c9', 't')`);
+    db.run(sql`INSERT INTO exercises (id, name, muscle_groups, created_at, updated_at) VALUES ('e1','x','["CHEST"]','t','t')`);
+    for (const s of migrations[7]!.sql) db.run(sql.raw(s));
+    expect(db.all(sql`SELECT cursor FROM sync_state`)).toEqual([{ cursor: null }]);
+    expect(db.all(sql`SELECT muscles, primary_muscles AS p, equipment, family_id AS f FROM exercises`)).toEqual([
+      { muscles: "[]", p: "[]", equipment: null, f: null },
+    ]);
+  });
+
   it("upgrades a database of the build on main (0000-0001): rows kept, new columns defaulted", () => {
     const db = drizzle(new Database(":memory:"), { schema });
     applyMigrations(db, migrations.slice(0, 2)); // what main ships, recorded in __drizzle_migrations like on a phone

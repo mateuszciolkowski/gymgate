@@ -23,6 +23,10 @@ export function useExerciseActions(store: DataStore) {
       name: string;
       muscleGroups: string[];
       primaryMuscleGroups?: string[];
+      muscles?: string[];
+      primaryMuscles?: string[];
+      equipment?: string | null;
+      compound?: boolean | null;
       description?: string;
       isGlobal?: boolean;
     }) => {
@@ -54,6 +58,10 @@ export function useExerciseActions(store: DataStore) {
           name: data.name,
           muscleGroups: data.muscleGroups,
           primaryMuscleGroups: data.primaryMuscleGroups,
+          muscles: data.muscles,
+          primaryMuscles: data.primaryMuscles,
+          equipment: data.equipment ?? null,
+          compound: data.compound ?? null,
           description: data.description || undefined,
           photos: [],
           creator: {

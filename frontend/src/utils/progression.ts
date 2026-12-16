@@ -17,6 +17,8 @@ export interface ProgressionRange {
   countedSets: CountedSets;
   /** Whether a stalled exercise may get one more set (#294); off leaves only weight and reps. */
   extraSets: boolean;
+  /** Planned working sets of the exercise (#304); the extra-set advice stops one above it. Missing = `DEFAULT_SETS`. */
+  targetSets?: number;
 }
 
 export interface RepRange {
@@ -29,6 +31,10 @@ export interface ProgressionSettings extends ProgressionRange {
   enabled: boolean;
   /** Rep ranges the user set for single exercises (#137), by exercise id; the rest use the default of their kind. */
   ranges: Record<string, RepRange>;
+  /** The user's usual number of working sets (#304), 1–`MAX_SETS_SETTING`. */
+  defaultSets: number;
+  /** Set counts the user set for single exercises (#304), by exercise id; the rest use `defaultSets`. */
+  sets: Record<string, number>;
 }
 
 export interface SuggestedSet {
@@ -42,7 +48,9 @@ interface LoggedSet {
   repetitions: number;
 }
 
-export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true, ranges: {} };
+export const DEFAULT_SETS = 3;
+export const MAX_SETS_SETTING = 10;
+export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true, ranges: {}, defaultSets: DEFAULT_SETS, sets: {} };
 export const MAX_REPS_SETTING = 50;
 /** Device-level key (localStorage in the PWA, expo-sqlite/kv-store in the app), like the theme. */
 export const PROGRESSION_STORAGE_KEY = "progression";
@@ -75,6 +83,14 @@ function parseRanges(raw: unknown): Record<string, RepRange> {
   return ranges;
 }
 
+export const isValidSetCount = (n: number): boolean => Number.isInteger(n) && n >= 1 && n <= MAX_SETS_SETTING;
+
+/** Only valid set counts survive (#304). */
+function parseSets(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return Object.fromEntries(Object.entries(raw as Record<string, unknown>).filter(([, n]) => isValidSetCount(Number(n))).map(([id, n]) => [id, Number(n)]));
+}
+
 /** Stored JSON → settings; anything missing or invalid falls back to the defaults. */
 export function parseProgressionSettings(raw: string | null): ProgressionSettings {
   if (!raw) return DEFAULT_PROGRESSION;
@@ -83,16 +99,21 @@ export function parseProgressionSettings(raw: string | null): ProgressionSetting
     const enabled = parsed.enabled === true;
     const extraSets = parsed.extraSets !== false;
     const ranges = parseRanges(parsed.ranges);
-    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, enabled, extraSets, ranges };
-    return { ...parsed, enabled, extraSets, ranges };
+    const defaultSets = isValidSetCount(Number(parsed.defaultSets)) ? Number(parsed.defaultSets) : DEFAULT_SETS;
+    const sets = parseSets(parsed.sets);
+    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, enabled, extraSets, ranges, defaultSets, sets };
+    return { ...parsed, enabled, extraSets, ranges, defaultSets, sets };
   } catch {
     return DEFAULT_PROGRESSION;
   }
 }
 
-/** Default rep ranges by exercise kind (#137): multi-joint 6–10, single-joint 10–15. */
-export const COMPOUND_RANGE: RepRange = { repMin: 6, repMax: 10 };
-export const ISOLATION_RANGE: RepRange = { repMin: 10, repMax: 15 };
+/** Default rep ranges (ADR 030): heavy 6–8 (free weight, plate-loaded, multi-joint bodyweight), light 8–12 (machine, cable, the rest). */
+export const COMPOUND_RANGE: RepRange = { repMin: 6, repMax: 8 };
+export const ISOLATION_RANGE: RepRange = { repMin: 8, repMax: 12 };
+/** Equipment that decides the default range by itself; bodyweight and unset equipment follow the exercise kind. */
+const HEAVY_EQUIPMENT = new Set(["FREE_WEIGHT", "PLATE_LOADED"]);
+const LIGHT_EQUIPMENT = new Set(["MACHINE", "CABLE"]);
 /** Muscles that only help (grip, neck, core stabilisers): they do not make an exercise multi-joint. */
 const HELPER_MUSCLES = new Set(["FOREARMS", "NECK", "HIP_FLEXORS", "OBLIQUES", "ADDUCTORS"]);
 
@@ -100,19 +121,26 @@ const HELPER_MUSCLES = new Set(["FOREARMS", "NECK", "HIP_FLEXORS", "OBLIQUES", "
 export const isCompound = (muscleGroups: readonly string[]): boolean =>
   muscleGroups.filter((m) => !HELPER_MUSCLES.has(m)).length >= 2;
 
-/** The range the assistant uses for one exercise: the user's own, else the default of its kind. */
+/** The range the assistant uses for one exercise: the user's own, else the default by equipment, then by kind (stored, else derived). */
 export function exerciseRepRange(
-  exercise: { id: string; muscleGroups: readonly string[] },
+  exercise: { id: string; muscleGroups: readonly string[]; compound?: boolean | null; equipment?: string | null },
   ranges: Record<string, RepRange>,
 ): RepRange & { compound: boolean; custom: boolean } {
-  const compound = isCompound(exercise.muscleGroups);
+  const compound = exercise.compound ?? isCompound(exercise.muscleGroups);
+  const equipment = exercise.equipment ?? "";
+  const heavy = HEAVY_EQUIPMENT.has(equipment) || (!LIGHT_EQUIPMENT.has(equipment) && compound);
   const own = ranges[exercise.id];
-  return { ...(own ?? (compound ? COMPOUND_RANGE : ISOLATION_RANGE)), compound, custom: own !== undefined };
+  return { ...(own ?? (heavy ? COMPOUND_RANGE : ISOLATION_RANGE)), compound, custom: own !== undefined };
+}
+
+/** Planned working sets of one exercise (#304): the user's own count, else their default. */
+export function exerciseTargetSets(exerciseId: string, settings: Pick<ProgressionSettings, "defaultSets" | "sets">): { sets: number; custom: boolean } {
+  const own = settings.sets[exerciseId];
+  return { sets: own ?? settings.defaultSets, custom: own !== undefined };
 }
 
 /** Weekly sets per muscle below which a stalled exercise gets one more set (ACSM 2026: hypertrophy from about 10). */
 export const WEEKLY_SETS_TARGET = 10;
-const MAX_WORKING_SETS = 4;
 /** After a longer break the last results say little about today. */
 const MAX_BREAK_DAYS = 28;
 /** After this many days without any workout strength may have dropped: hold the level (#294). */
@@ -201,7 +229,7 @@ function workingSets(sets: LoggedSet[], counted: CountedSets): LoggedSet[] {
  * exercise or `MAX_REST_DAYS` without any workout, no data).
  * 1. weight: every working set at `repMax` in two sessions running, or above it in the last one, and the estimated
  *    1RM (Epley) still gives `repMin` reps after the step;
- * 2. one set (when `extraSets` is on): three level sessions, few weekly sets for the muscle and fewer than four working sets;
+ * 2. one set (when `extraSets` is on): three level sessions, few weekly sets for the muscle and at most `targetSets` working sets;
  * 3. one rep: two level sessions.
  */
 export function progressionAdvice(history: ExerciseHistory | undefined, settings: ProgressionRange, step: number): ProgressionAdvice | null {
@@ -229,7 +257,7 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
   const level = (a: typeof last, b: typeof last | undefined) =>
     b !== undefined && a.top === b.top && Math.abs(a.totalReps - b.totalReps) <= REPS_NOISE;
   if (!level(last, previous)) return null;
-  if (settings.extraSets && level(previous, older) && history.weeklySets !== null && history.weeklySets < WEEKLY_SETS_TARGET && last.count < MAX_WORKING_SETS) {
+  if (settings.extraSets && level(previous, older) && history.weeklySets !== null && history.weeklySets < WEEKLY_SETS_TARGET && last.count <= (settings.targetSets ?? DEFAULT_SETS)) {
     return { kind: "set", weight, sets: last.count + 1 };
   }
   return { kind: "reps", weight, sets: last.count };
@@ -258,7 +286,7 @@ export function adviceText(advice: ProgressionAdvice, weeklySets: number | null)
   if (advice.kind === "set") {
     return {
       title: "Dołóż 1 serię",
-      text: `Wynik stoi od trzech treningów. Zrób ${advice.sets} serie zamiast ${advice.sets - 1}. Serie na tę partię w tygodniu: ${formatNumber(weeklySets ?? 0)}, cel to ok. ${WEEKLY_SETS_TARGET}.`,
+      text: `Wynik stoi od trzech treningów. Zrób ${advice.sets} ${advice.sets >= 5 ? "serii" : "serie"} zamiast ${advice.sets - 1}. Serie na tę partię w tygodniu: ${formatNumber(weeklySets ?? 0)}, cel to ok. ${WEEKLY_SETS_TARGET}.`,
     };
   }
   const stay = Number(advice.weight) > 0 ? `Zostań przy ${kg} i zrób` : "Zrób";

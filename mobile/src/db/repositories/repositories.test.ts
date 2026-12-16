@@ -1,7 +1,7 @@
 import { count, eq } from "drizzle-orm";
 import { operationSchema } from "../../sync/wireFixture";
 import { ValidationError } from "../../domain/validation";
-import { outbox, pendingNotes, planItems, plans, workoutItems, workoutSets, workouts } from "../schema";
+import { exercises, outbox, pendingNotes, planItems, plans, workoutItems, workoutSets, workouts } from "../schema";
 import { outboxOps, seedExercise, setupWorld, testCtx } from "../testing";
 import type { Ctx } from "../types";
 import {
@@ -301,6 +301,42 @@ describe("exercises", () => {
     expect(ops[1]).toMatchObject({ type: "exercise.create", primaryMuscleGroups: ["BACK", "GLUTES"] });
     expect(ops[2]).toMatchObject({ type: "exercise.update", muscleGroups: ["GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["GLUTES"] });
     expect(ops[3]).not.toHaveProperty("primaryMuscleGroups");
+    expectWireValid(db);
+  });
+
+  it("detailed muscles (ADR 029): a legacy update clears the stale local ones and never sends them", () => {
+    const { db, ctx } = world();
+    const ex = createExercise(ctx, { name: "Wznosy", muscleGroups: ["SHOULDERS"] });
+    db.update(exercises).set({ muscles: ["SIDE_DELTS"], primaryMuscles: ["SIDE_DELTS"] }).where(eq(exercises.id, ex.id)).run();
+    expect(updateExercise(ctx, ex.id, { name: "Wznosy bokiem" }).muscles).toEqual(["SIDE_DELTS"]);
+    expect(updateExercise(ctx, ex.id, { muscleGroups: ["SHOULDERS", "TRAPS"] }).muscles).toEqual([]);
+    const ops = outboxOps(db);
+    expect(ops.at(-1)).not.toHaveProperty("muscles");
+    expect(ops.at(-1)).not.toHaveProperty("primaryMuscles");
+    expectWireValid(db);
+  });
+
+  it("detailed muscles (ADR 029): stored with the derived legacy groups and sent with the equipment", () => {
+    const { db, ctx } = world();
+    const ex = createExercise(ctx, { name: "Wyciskanie skos", muscles: ["UPPER_CHEST", "FRONT_DELTS", "TRICEPS_LATERAL"], primaryMuscles: ["UPPER_CHEST"], equipment: "FREE_WEIGHT" });
+    expect(ex).toMatchObject({
+      muscles: ["UPPER_CHEST", "FRONT_DELTS", "TRICEPS_LATERAL"],
+      primaryMuscles: ["UPPER_CHEST"],
+      muscleGroups: ["CHEST", "SHOULDERS", "TRICEPS"],
+      primaryMuscleGroups: ["CHEST"],
+      equipment: "FREE_WEIGHT",
+    });
+    const updated = updateExercise(ctx, ex.id, { muscles: ["SIDE_DELTS", "TRAPS"], equipment: null });
+    // The old primary muscle is gone, so the first one becomes primary.
+    expect(updated).toMatchObject({ muscles: ["SIDE_DELTS", "TRAPS"], primaryMuscles: ["SIDE_DELTS"], muscleGroups: ["SHOULDERS", "TRAPS"], primaryMuscleGroups: ["SHOULDERS"], equipment: null });
+    const [create, update] = outboxOps(db);
+    expect(create).toMatchObject({ muscles: ["UPPER_CHEST", "FRONT_DELTS", "TRICEPS_LATERAL"], primaryMuscles: ["UPPER_CHEST"], muscleGroups: ["CHEST", "SHOULDERS", "TRICEPS"], equipment: "FREE_WEIGHT" });
+    expect(update).toMatchObject({ muscles: ["SIDE_DELTS", "TRAPS"], primaryMuscles: ["SIDE_DELTS"], muscleGroups: ["SHOULDERS", "TRAPS"], primaryMuscleGroups: ["SHOULDERS"], equipment: null });
+    expect(() => createExercise(ctx, { name: "X", muscles: [] })).toThrow("Wybierz przynajmniej jedną grupę mięśniową");
+    expect(() => createExercise(ctx, { name: "X", muscles: ["SHOULDERS"] })).toThrow("Nieprawidłowa grupa mięśniowa");
+    // Generic arm and calf parts are legacy only too (ADR 034).
+    expect(() => createExercise(ctx, { name: "X", muscles: ["TRICEPS"] })).toThrow("Nieprawidłowa grupa mięśniowa");
+    expect(() => updateExercise(ctx, ex.id, { muscles: [] })).toThrow("Wybierz przynajmniej jedną grupę mięśniową");
     expectWireValid(db);
   });
 

@@ -6,7 +6,7 @@ import { readFileSync } from "fs";
 import { resolveTheme } from "@/theme/ThemeProvider";
 import { join } from "path";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
-import { filterExercises, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
+import { filterExercises, doneExercises, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
 import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { validateSet } from "./validation";
@@ -19,13 +19,14 @@ import { sortPhotosByStage } from "./photoOrder";
 import { polishServerMessage } from "./serverMessages";
 import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
-import { exerciseHistory, exerciseRepRange, parseProgressionSettings, progressionAdvice, suggestedSet } from "./progression";
+import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgressionSettings, progressionAdvice, suggestedSet } from "./progression";
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
+import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
 import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
@@ -59,12 +60,12 @@ describe("shared parity fixtures", () => {
 
   it("exerciseSearch", () => {
     for (const c of fixture("exerciseSearch").cases) {
-      const ex = { id: "1", name: c.name, muscleGroups: c.muscleGroups };
+      const ex = { id: "1", name: c.name, muscleGroups: c.muscleGroups, muscles: c.muscles };
       expect([c.name, c.query, filterExercises([ex], { userId: "u", query: c.query }).length === 1]).toEqual([c.name, c.query, c.expected]);
     }
     for (const c of fixture("exerciseSearch").ranking) {
       const all = c.exercises.map((ex: object, i: number) => ({ ...ex, id: String(i) }));
-      const listed = filterExercises(all, { userId: "u", query: c.query, group: c.group });
+      const listed = filterExercises(all, { userId: "u", query: c.query, muscles: c.muscles });
       expect([c.name, listed.map((ex: { name: string }) => ex.name)]).toEqual([c.name, c.expected]);
     }
   });
@@ -76,6 +77,8 @@ describe("shared parity fixtures", () => {
       const { recent, rest } = splitRecent(c.ids.map((id: string) => ({ id })), new Map(Object.entries<string>(c.stats)));
       expect([c.name, recent.map((e) => (e as { id: string }).id), rest.map((e) => (e as { id: string }).id)]).toEqual([c.name, c.recent, c.rest]);
     }
+    for (const c of f.done)
+      expect([c.name, doneExercises(c.ids.map((id: string) => ({ id })), new Map(Object.entries<string>(c.stats))).map((e) => (e as { id: string }).id)]).toEqual([c.name, c.expected]);
   });
 
   it("setValidation", () => {
@@ -162,6 +165,19 @@ describe("shared parity fixtures", () => {
     for (const c of f.resolvePrimary) expect([c.name, resolvePrimary(c.groups, c.requested, c.current)]).toEqual([c.name, c.expected]);
   });
 
+  it("muscles", () => {
+    const f = fixture("muscles");
+    for (const c of f.toLegacy) expect([c.name, toLegacy(c.muscles)]).toEqual([c.name, c.expected]);
+    for (const c of f.fromLegacy) expect([c.name, fromLegacy(c.groups)]).toEqual([c.name, c.expected]);
+    for (const c of f.bodyParts) expect([c.name, bodyParts(c.muscles)]).toEqual([c.name, c.expected]);
+    for (const c of f.exerciseMuscles)
+      expect([c.name, exerciseMuscles(c.exercise), exercisePrimaryMuscles(c.exercise)]).toEqual([c.name, c.muscles, c.primary]);
+    for (const c of f.similarExercises) {
+      const ex = f.similarAll.find((e: { id: string }) => e.id === c.exercise);
+      expect([c.name, similarExercises(ex, f.similarAll, c.limit).map((e: { id: string }) => e.id)]).toEqual([c.name, c.expected]);
+    }
+  });
+
   it("starterPlans", () => {
     const f = fixture("starterPlans");
     for (const c of f.cases) expect([c.name, starterPlan(c.plans ?? f.plans, c.who)?.id ?? null]).toEqual([c.name, c.expected]);
@@ -205,12 +221,13 @@ describe("shared parity fixtures", () => {
   it("progression", () => {
     const f = fixture("progression");
     for (const c of f.advice) {
-      const settings = { ...f.settings, countedSets: c.countedSets ?? f.settings.countedSets, extraSets: c.extraSets ?? f.settings.extraSets };
+      const settings = { ...f.settings, countedSets: c.countedSets ?? f.settings.countedSets, extraSets: c.extraSets ?? f.settings.extraSets, ...(c.targetSets !== undefined && { targetSets: c.targetSets }) };
       expect([c.name, progressionAdvice(c.history, settings, c.step ?? f.step)]).toEqual([c.name, c.expected]);
     }
     for (const c of f.suggestedSet) expect([c.name, suggestedSet(c.advice, c.last, c.setNumber, f.settings)]).toEqual([c.name, c.expected]);
     expect(Object.fromEntries(exerciseHistory(f.history.workouts, f.history.current))).toEqual(f.history.expected);
     for (const c of f.parse) expect([c.raw, parseProgressionSettings(c.raw)]).toEqual([c.raw, c.expected]);
+    for (const c of f.targetSets) expect([c.name, exerciseTargetSets(c.exerciseId, c.settings)]).toEqual([c.name, c.expected]);
     for (const c of f.repRange) expect([c.name, exerciseRepRange(c.exercise, c.ranges)]).toEqual([c.name, c.expected]);
   });
 

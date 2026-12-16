@@ -7,6 +7,10 @@ interface ExerciseSelectionModalProps {
   onSelectExercise: (exerciseId: string) => void;
   existingExerciseIds: string[];
   onCreateNewExercise?: () => void;
+  /** Picking an alternative for this exercise: its other versions first (#304). */
+  familyOf?: string;
+  /** Heading; "Wybierz ćwiczenie" by default. */
+  title?: string;
 }
 
 export function ExerciseSelectionModal({
@@ -14,6 +18,8 @@ export function ExerciseSelectionModal({
   onSelectExercise,
   existingExerciseIds,
   onCreateNewExercise,
+  familyOf,
+  title = "Wybierz ćwiczenie",
 }: ExerciseSelectionModalProps) {
   useEffect(() => {
     const scrollY = window.scrollY;
@@ -64,7 +70,7 @@ export function ExerciseSelectionModal({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="Wybierz ćwiczenie"
+        aria-label={title}
       >
         {/* Handle */}
         <div className="flex-shrink-0 flex flex-col px-5 pt-5 pb-3"
@@ -75,11 +81,12 @@ export function ExerciseSelectionModal({
             style={{ width: 40, height: 4, borderRadius: 2, background: "var(--gg-surface3)" }}
           />
           <div className="flex items-center justify-between mb-3">
+            {/* "Alternatywa dla: <long name>" gets a section-heading size so it fits in about two lines. */}
             <h2
-              className="font-barlow font-black"
-              style={{ fontSize: 24, color: "var(--gg-text)" }}
+              className="font-barlow font-black min-w-0 leading-tight"
+              style={{ fontSize: familyOf ? 18 : 24, color: "var(--gg-text)" }}
             >
-              Wybierz ćwiczenie
+              {title}
             </h2>
             <IconButton label="Zamknij" size={32} onClick={handleClose}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -108,6 +115,7 @@ export function ExerciseSelectionModal({
             mode="select"
             onSelectExercise={handleSelect}
             excludeExerciseIds={existingExerciseIds}
+            familyOf={familyOf}
           />
         </div>
       </div>

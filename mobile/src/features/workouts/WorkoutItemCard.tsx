@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { draftDefaults, type DraftValues } from "@/domain/draftSet";
-import { adviceText, exerciseRepRange, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/domain/progression";
+import { adviceText, exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/domain/progression";
 import { loadProgressionSettings, loadWeightStep } from "@/features/settings/progressionStore";
 import { SuggestionChips } from "./SuggestionChips";
 import type { PreviousSetData } from "@/domain/previousSets";
@@ -73,8 +73,12 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
   const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats });
   const stored = isExpanded && canEdit ? loadProgressionSettings() : null;
-  // The exercise's own rep range (#137) replaces the device-wide one.
-  const progression = stored && { ...stored, ...exerciseRepRange(item.exercise, stored.ranges) };
+  // The exercise's own rep range (#137) replaces the device-wide one; its planned sets (#304) cap the extra-set advice.
+  const progression = stored && {
+    ...stored,
+    ...exerciseRepRange(item.exercise, stored.ranges),
+    targetSets: exerciseTargetSets(item.exercise.id, stored).sets,
+  };
   const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
   const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
   const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0]!, nextSetNumber, progression) : null;

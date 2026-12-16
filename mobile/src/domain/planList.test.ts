@@ -44,8 +44,9 @@ describe("visiblePlans", () => {
   });
 });
 
-it("planMuscles: distinct, at most three", () => {
-  expect(planMuscles(plan("1", "x", {}, [["CHEST", "BACK"], ["CHEST", "ABS"], ["NECK"]]))).toEqual(["CHEST", "BACK", "ABS"]);
+it("planMuscles: distinct main body parts, at most three (#304)", () => {
+  // Legacy rows: the first group is the main one; BACK and LATS both map to the BACK part.
+  expect(planMuscles(plan("1", "x", {}, [["BACK", "CHEST"], ["LATS", "ABS"], ["QUADS"], ["NECK"], ["ABS"]]))).toEqual(["BACK", "LEGS", "NECK"]);
 });
 
 it("exerciseCountLabel", () => {
