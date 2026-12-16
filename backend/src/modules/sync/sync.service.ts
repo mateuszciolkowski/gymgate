@@ -9,6 +9,8 @@ import { ExerciseService } from "../exercise/exercise.service.js";
 import { PlanService, canModify } from "../plan/plan.service.js";
 import * as gymService from "../gym/gym.service.js";
 import { findById as findGymHead } from "../gym/gym.repository.js";
+import * as gymMachineService from "../gym-machine/gymMachine.service.js";
+import { findById as findGymMachineHead } from "../gym-machine/gymMachine.repository.js";
 import type { UpdateWorkoutDto } from "../workout/workout.schema.js";
 import * as repo from "./sync.repository.js";
 import { saveWeeklyGoals } from "../user/weeklyGoals.js";
@@ -205,7 +207,12 @@ const itemHandlers = {
     await workoutService.addExerciseToWorkout(
       op.workoutId,
       c.userId,
-      { exerciseId: op.exerciseId, orderInWorkout: op.orderInWorkout },
+      {
+        exerciseId: op.exerciseId,
+        orderInWorkout: op.orderInWorkout,
+        ...(op.gymMachineId !== undefined && { gymMachineId: op.gymMachineId }),
+        ...(op.usualRatio !== undefined && { usualRatio: op.usualRatio }),
+      },
       { id: op.id, createdAt: c.at, updatedAt: c.at },
     );
     return "applied";
@@ -217,7 +224,16 @@ const itemHandlers = {
     if (head.workout.userId !== c.userId) throw new ForbiddenError("Brak uprawnień");
     if (isSuperseded(c.at, head.updatedAt)) return "superseded";
     // Pending-note sync and stats rebuild (completed workout) happen inside the service.
-    await workoutService.updateWorkoutItem(op.id, c.userId, { notes: op.notes } as never, wo(c.at));
+    await workoutService.updateWorkoutItem(
+      op.id,
+      c.userId,
+      {
+        ...(op.notes !== undefined && { notes: op.notes }),
+        ...(op.gymMachineId !== undefined && { gymMachineId: op.gymMachineId }),
+        ...(op.usualRatio !== undefined && { usualRatio: op.usualRatio }),
+      } as never,
+      wo(c.at),
+    );
     return "applied";
   },
 
@@ -435,6 +451,26 @@ const gymHandlers = {
   },
 };
 
+const gymMachineHandlers = {
+  "gymMachine.create": async (op: OpOf<"gymMachine.create">, c: Ctx): Promise<Outcome> => {
+    await gymMachineService.createMachine(op, c.userId, { createdAt: c.at, updatedAt: c.at });
+    return "applied";
+  },
+
+  "gymMachine.update": async (op: OpOf<"gymMachine.update">, c: Ctx): Promise<Outcome> => {
+    const head = await findGymMachineHead(op.id);
+    if (head?.userId === c.userId && isSuperseded(c.at, head.updatedAt)) return "superseded";
+    await gymMachineService.updateMachine(op.id, op, c.userId, wo(c.at)); // missing / foreign: not found
+    return "applied";
+  },
+
+  "gymMachine.delete": async (op: OpOf<"gymMachine.delete">, c: Ctx): Promise<Outcome> => {
+    if (!(await findGymMachineHead(op.id))) return "applied"; // deleting a missing record succeeds
+    await gymMachineService.deleteMachine(op.id, c.userId);
+    return "applied";
+  },
+};
+
 const profileHandlers = {
   // Last write wins: `users.updatedAt` also moves with the active workout, so it cannot order this change.
   "profile.setDefaultGym": async (op: OpOf<"profile.setDefaultGym">, c: Ctx): Promise<Outcome> => {
@@ -458,6 +494,7 @@ const handlers: Handlers = {
   ...exerciseHandlers,
   ...planHandlers,
   ...gymHandlers,
+  ...gymMachineHandlers,
   ...profileHandlers,
 };
 

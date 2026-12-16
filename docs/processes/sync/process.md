@@ -130,7 +130,11 @@ Per-operation results (`data.results[]`, always HTTP 200):
 Examples of the representative operation: `workout.create` with `startedAt` older than 30 days
 is `rejected` with `stale_start` (`Czas startu treningu jest starszy niż 30 dni`); a
 `workout.create` for an id that already exists for the same user is `applied` (idempotent
-create) even under a new `opId`. `gym.create|update|delete` follow the exercise rules, and
+create) even under a new `opId`. `gym.create|update|delete` follow the exercise rules;
+`gymMachine.create|update|delete` work on the user's own machines only (another user's machine is
+`not_found`, #304). `item.add` and `item.update` may carry `gymMachineId` and `usualRatio`: another
+user's or a missing machine is stored as no machine, the item is still saved, and `item.update`
+changes only the fields it carries. And
 `profile.setDefaultGym` sets the default gym (the last write wins) and `profile.setWeeklyGoals`
 the weekly goals, merged into the stored ones by week under the user-row lock (ADR 026).
 
@@ -138,7 +142,8 @@ the weekly goals, merged into the stored ones by week under the user-row lock (A
 
 The migration `add_sync_changes` puts the trigger function `gg_sync_log_change` on workouts,
 items, sets, exercises, exercise photos, plans, plan items, favourite plans, pending notes and
-users. Every insert, update and delete writes one `sync_changes` row: the entity, its id, the
+users; the migration `add_gym_machines` adds `gg_sync_log_gym_machine` on gym machines (scoped
+to their owner). Every insert, update and delete writes one `sync_changes` row: the entity, its id, the
 transaction id and the user it concerns (null for global records). The log only says that a
 record changed; it holds no data. This is how a PWA write reaches the app without any code in
 the PWA paths.
@@ -149,7 +154,7 @@ Query: nothing (snapshot, page 1), `snapshotToken` (next snapshot page) or `curs
 (incremental). Every response has `cursor`, `hasMore`, `resyncRequired`, `upserts`, `deletes`
 and `serverTime`; snapshot pages also have `snapshotToken`.
 
-- **Snapshot**: page 1 carries the visible exercises, gyms, plans, pending notes, the `profile` and the
+- **Snapshot**: page 1 carries the visible exercises, gyms, the user's own gym machines, plans, pending notes, the `profile` and the
   first 200 workouts with their items and sets; while more workouts remain, `hasMore` is true and
   `snapshotToken` asks for the next page, which carries only workouts, items and sets. The
   `cursor` is taken before anything is read and is the same on every page; changes made while
@@ -332,7 +337,11 @@ Wyniki operacji (`data.results[]`, zawsze HTTP 200):
 Przykłady dla operacji reprezentatywnej: `workout.create` ze `startedAt` starszym niż 30 dni jest
 `rejected` z `stale_start` (`Czas startu treningu jest starszy niż 30 dni`); `workout.create` dla
 id, które już istnieje u tego samego użytkownika, jest `applied` (idempotentne tworzenie) nawet
-pod nowym `opId`. `gym.create|update|delete` działają według zasad ćwiczeń, a
+pod nowym `opId`. `gym.create|update|delete` działają według zasad ćwiczeń;
+`gymMachine.create|update|delete` działają tylko na własnych maszynach użytkownika (cudza maszyna to
+`not_found`, #304). `item.add` i `item.update` mogą nieść `gymMachineId` i `usualRatio`: cudza albo
+nieistniejąca maszyna zapisuje się jako brak maszyny, pozycja i tak się zapisuje, a `item.update`
+zmienia tylko pola, które niesie. A
 `profile.setDefaultGym` ustawia siłownię domyślną (wygrywa ostatni zapis), a `profile.setWeeklyGoals`
 cele tygodniowe, scalane z zapisanymi po tygodniach pod blokadą wiersza użytkownika (ADR 026).
 
@@ -340,7 +349,8 @@ cele tygodniowe, scalane z zapisanymi po tygodniach pod blokadą wiersza użytko
 
 Migracja `add_sync_changes` zakłada funkcję wyzwalacza `gg_sync_log_change` na treningach,
 pozycjach, seriach, ćwiczeniach, zdjęciach ćwiczeń, planach, pozycjach planów, ulubionych planach,
-notatkach oczekujących i użytkownikach. Każdy insert, update i delete zapisuje jeden wiersz
+notatkach oczekujących i użytkownikach; migracja `add_gym_machines` dokłada
+`gg_sync_log_gym_machine` na maszynach (zakres: ich właściciel). Każdy insert, update i delete zapisuje jeden wiersz
 `sync_changes`: encję, jej id, id transakcji i użytkownika, którego dotyczy (null dla rekordów
 globalnych). Dziennik mówi tylko, że rekord się zmienił; nie trzyma danych. Tak zapis w PWA
 dociera do aplikacji bez żadnego kodu w ścieżkach PWA.
@@ -351,7 +361,7 @@ Zapytanie: nic (pełna kopia, strona 1), `snapshotToken` (następna strona kopii
 (przyrostowo). Każda odpowiedź ma `cursor`, `hasMore`, `resyncRequired`, `upserts`, `deletes` i
 `serverTime`; strony pełnej kopii mają też `snapshotToken`.
 
-- **Pełna kopia**: strona 1 niesie widoczne ćwiczenia, siłownie, plany, notatki oczekujące, `profile` i
+- **Pełna kopia**: strona 1 niesie widoczne ćwiczenia, siłownie, własne maszyny użytkownika, plany, notatki oczekujące, `profile` i
   pierwsze 200 treningów z pozycjami i seriami; dopóki zostały treningi, `hasMore` jest true, a
   `snapshotToken` prosi o następną stronę, która niesie tylko treningi, pozycje i serie. `cursor`
   jest brany, zanim cokolwiek zostanie przeczytane, i jest taki sam na każdej stronie; zmiany

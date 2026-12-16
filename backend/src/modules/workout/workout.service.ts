@@ -13,6 +13,7 @@ import type { WriteStamp } from "./workout.repository.js";
 import { Prisma } from "@prisma/client";
 import { PlanService } from "../plan/plan.service.js";
 import { gymRelation, resolveGymLink } from "../gym/gym.service.js";
+import { ownMachineId } from "../gym-machine/gymMachine.service.js";
 import {
   BadRequestError,
   ForbiddenError,
@@ -163,6 +164,22 @@ export const deleteWorkout = async (id: string, userId: string) => {
   return deletedWorkout;
 };
 
+/**
+ * Machine fields to write on an item: only those sent; another user's or a missing machine becomes null
+ * (the item is still saved). Undefined when neither field was sent.
+ */
+const itemMachineData = async (
+  userId: string,
+  data: Pick<AddExerciseToWorkoutDto, "gymMachineId" | "usualRatio">,
+): Promise<workoutRepo.ItemMachineData | undefined> => {
+  const gymMachineId = await ownMachineId(userId, data.gymMachineId);
+  if (gymMachineId === undefined && data.usualRatio === undefined) return undefined;
+  return {
+    ...(gymMachineId !== undefined && { gymMachineId }),
+    ...(data.usualRatio !== undefined && { usualRatio: data.usualRatio }),
+  };
+};
+
 export const addExerciseToWorkout = async (
   workoutId: string,
   userId: string,
@@ -185,6 +202,8 @@ export const addExerciseToWorkout = async (
     orderInWorkout = maxOrder + 1;
   }
 
+  const machine = await itemMachineData(userId, data);
+
   let item;
   try {
     const args = [
@@ -195,10 +214,12 @@ export const addExerciseToWorkout = async (
       data.notes,
       data.clientId,
     ] as const;
-    // The stamp argument is passed only when given, so PWA calls are unchanged.
-    item = stamp
-      ? await workoutRepo.addExerciseToWorkoutWithPendingNote(...args, stamp)
-      : await workoutRepo.addExerciseToWorkoutWithPendingNote(...args);
+    // The stamp / machine arguments are passed only when given, so older calls are unchanged.
+    item = machine
+      ? await workoutRepo.addExerciseToWorkoutWithPendingNote(...args, stamp, machine)
+      : stamp
+        ? await workoutRepo.addExerciseToWorkoutWithPendingNote(...args, stamp)
+        : await workoutRepo.addExerciseToWorkoutWithPendingNote(...args);
   } catch (error) {
     if (data.clientId && isUniqueConstraintViolation(error)) {
       const existing = await workoutRepo.findWorkoutItemByClientId(
@@ -237,6 +258,7 @@ export const updateWorkoutItem = async (
   if (data.orderInWorkout !== undefined)
     updateData.orderInWorkout = data.orderInWorkout;
   if (data.notes !== undefined) updateData.notes = data.notes ?? null;
+  Object.assign(updateData, await itemMachineData(userId, data));
   if (stamp?.updatedAt !== undefined) updateData.updatedAt = stamp.updatedAt;
   const updatedItem = await workoutRepo.updateWorkoutItem(itemId, updateData);
 

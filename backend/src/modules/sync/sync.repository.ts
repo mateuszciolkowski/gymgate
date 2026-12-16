@@ -43,7 +43,7 @@ export const findPlanHead = (id: string) =>
 export const updateUser = (id: string, data: Prisma.UserUpdateInput) =>
   db().user.update({ where: { id }, data, select: { id: true } });
 
-export const CURRENT_ENTITIES = ["workout", "item", "set", "exercise", "plan", "gym", "profile"] as const;
+export const CURRENT_ENTITIES = ["workout", "item", "set", "exercise", "plan", "gym", "gymMachine", "profile"] as const;
 export type CurrentEntity = (typeof CURRENT_ENTITIES)[number];
 
 /** Current server state of a record as the user may see it; null when absent or not visible. */
@@ -71,6 +71,8 @@ export const findCurrent = async (
       });
     case "gym":
       return (await findVisibleGyms(userId, [id]))[0] ?? null;
+    case "gymMachine":
+      return db().gymMachine.findFirst({ where: { id, userId } });
     case "profile":
       return id === userId ? findProfile(userId) : null;
   }

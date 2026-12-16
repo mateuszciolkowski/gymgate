@@ -9,7 +9,7 @@ export const SNAPSHOT_WORKOUTS_PER_PAGE = 200;
 /** Journal / processed-operation retention; a cursor issued earlier needs a full resync. */
 export const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 
-type Entity = "workout" | "workoutItem" | "workoutSet" | "exercise" | "plan" | "pendingNote" | "gym";
+type Entity = "workout" | "workoutItem" | "workoutSet" | "exercise" | "plan" | "pendingNote" | "gym" | "gymMachine";
 
 export interface Upserts {
   workouts: unknown[];
@@ -19,6 +19,7 @@ export interface Upserts {
   plans: unknown[];
   pendingNotes: unknown[];
   gyms: unknown[];
+  gymMachines: unknown[];
   profile: unknown | null;
 }
 
@@ -77,6 +78,7 @@ const emptyUpserts = (): Upserts => ({
   plans: [],
   pendingNotes: [],
   gyms: [],
+  gymMachines: [],
   profile: null,
 });
 
@@ -103,18 +105,20 @@ const snapshot = async (userId: string, token: string | undefined, now: Date): P
   const upserts = emptyUpserts();
   if (!token) {
     // Small, bounded collections go out on the first page.
-    const [exercises, plans, favorites, notes, gyms, profile] = await Promise.all([
+    const [exercises, plans, favorites, notes, gyms, gymMachines, profile] = await Promise.all([
       repo.findExercises(userId),
       repo.findPlans(userId),
       repo.findFavoritePlanIds(userId),
       repo.findPendingNotes(userId),
       findGyms(userId),
+      repo.findGymMachines(userId),
       repo.findProfile(userId),
     ]);
     upserts.exercises = exercises;
     upserts.plans = withFavorite(plans, favorites);
     upserts.pendingNotes = notes;
     upserts.gyms = gyms;
+    upserts.gymMachines = gymMachines;
     upserts.profile = profile;
   }
 
@@ -213,6 +217,12 @@ const incremental = async (userId: string, cursor: string, now: Date): Promise<P
     const rows = await findGyms(userId, gIds);
     upserts.gyms = rows;
     deletes.push(...missing("gym", gIds, ids(rows)));
+  }
+  const mIds = idsOf("gymMachine");
+  if (mIds.length) {
+    const rows = await repo.findGymMachines(userId, mIds);
+    upserts.gymMachines = rows;
+    deletes.push(...missing("gymMachine", mIds, ids(rows)));
   }
   if (wanted.has("profile")) upserts.profile = await repo.findProfile(userId);
 

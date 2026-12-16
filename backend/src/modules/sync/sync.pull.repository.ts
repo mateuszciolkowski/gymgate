@@ -66,8 +66,10 @@ const workoutSelect = {
 
 const itemSelect = {
   id: true, workoutId: true, exerciseId: true, orderInWorkout: true, notes: true, previousNote: true,
-  createdAt: true, updatedAt: true,
+  gymMachineId: true, usualRatio: true, createdAt: true, updatedAt: true,
 } as const;
+
+const gymMachineSelect = { id: true, gymId: true, name: true, createdAt: true, updatedAt: true } as const;
 
 const setSelect = {
   id: true, itemId: true, setNumber: true, weight: true, repetitions: true, createdAt: true, updatedAt: true,
@@ -129,6 +131,14 @@ export const findPendingNotes = (userId: string, exerciseIds?: string[]) =>
     where: { userId, ...(exerciseIds ? { exerciseId: { in: exerciseIds } } : {}) },
     select: { exerciseId: true, note: true, updatedAt: true },
     orderBy: { exerciseId: "asc" },
+  });
+
+/** Own machines only: a machine is private to its user (#304). */
+export const findGymMachines = (userId: string, ids?: string[]) =>
+  db().gymMachine.findMany({
+    where: { userId, ...(ids ? { id: { in: ids } } : {}) },
+    select: gymMachineSelect,
+    orderBy: { id: "asc" },
   });
 
 export const findProfile = (userId: string) =>

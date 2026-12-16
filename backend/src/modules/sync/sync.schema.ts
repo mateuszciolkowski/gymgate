@@ -3,6 +3,8 @@ import { Equipment, MuscleGroup } from "@prisma/client";
 import { weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
 import { alternativesSchema } from "../plan/plan.schema.js";
+import { gymMachineFields } from "../gym-machine/gymMachine.schema.js";
+import { itemMachineFields } from "../workout/workout.schema.js";
 
 /** Max operations per push request (PLAN 5.3). */
 export const MAX_PUSH_OPS = 100;
@@ -79,8 +81,9 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("workout.complete", { id, durationSeconds: int4.nonnegative() }),
   op("workout.delete", { id }),
   op("workout.skipPlanExercise", { id, exerciseId: id }),
-  op("item.add", { id, workoutId: id, exerciseId: id, orderInWorkout: int4.positive() }),
-  op("item.update", { id, notes: z.string().nullable() }),
+  op("item.add", { id, workoutId: id, exerciseId: id, orderInWorkout: int4.positive(), ...itemMachineFields }),
+  // Only the fields sent change (#304: older builds always send notes, newer may send only the machine).
+  op("item.update", { id, notes: z.string().nullable().optional(), ...itemMachineFields }),
   op("item.delete", { id }),
   op("set.add", { id, itemId: id, setNumber: int4.positive(), weight, repetitions: reps }),
   op("set.update", { id, weight: weight.optional(), repetitions: reps.optional() }),
@@ -145,6 +148,9 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("gym.create", { id, ...gymFields, isGlobal: z.boolean().optional() }),
   op("gym.update", { id, ...gymPatchFields }),
   op("gym.delete", { id }),
+  op("gymMachine.create", { id, gymId: id, ...gymMachineFields }),
+  op("gymMachine.update", { id, ...gymMachineFields }),
+  op("gymMachine.delete", { id }),
   // `id` = the account itself, so a rejection can return the current profile.
   op("profile.setDefaultGym", { id, gymId: id.nullable() }),
   op("profile.setWeeklyGoals", { id, weeklyGoals }),

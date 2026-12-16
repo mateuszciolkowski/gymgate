@@ -697,6 +697,75 @@ describe("POST /api/sync/push", () => {
     });
   });
 
+  describe("maszyny na siłowni (#304)", () => {
+    const setup = async () => {
+      const exercise = await createTestExercise(null);
+      const gymId = (await prisma.gym.create({ data: { name: "Wspólna" } })).id;
+      const w = workoutOps();
+      await pushOk(user, [w.create]);
+      return { exercise, gymId, workoutId: w.id };
+    };
+
+    it("gymMachine.create i item.add w jednej paczce łączą pozycję z maszyną", async () => {
+      const { exercise, gymId, workoutId } = await setup();
+      const machineId = uuid();
+      const itemId = uuid();
+      const results = await pushOk(user, [
+        op("gymMachine.create", { id: machineId, gymId, name: " Brama wąska " }),
+        op("item.add", { id: itemId, workoutId, exerciseId: exercise.id, orderInWorkout: 1, gymMachineId: machineId, usualRatio: true }),
+      ]);
+      expect(statuses(results)).toEqual(["applied", "applied"]);
+      expect(await prisma.gymMachine.findUniqueOrThrow({ where: { id: machineId } })).toMatchObject({ userId: user.id, gymId, name: "Brama wąska" });
+      expect(await prisma.workoutItem.findUniqueOrThrow({ where: { id: itemId } })).toMatchObject({ gymMachineId: machineId, usualRatio: true });
+    });
+
+    it("item.add z cudzą maszyną zapisuje pozycję bez maszyny", async () => {
+      const { exercise, gymId, workoutId } = await setup();
+      const foreign = await prisma.gymMachine.create({ data: { userId: other.id, gymId, name: "Cudza" } });
+      const itemId = uuid();
+      const results = await pushOk(user, [
+        op("item.add", { id: itemId, workoutId, exerciseId: exercise.id, orderInWorkout: 1, gymMachineId: foreign.id }),
+      ]);
+      expect(statuses(results)).toEqual(["applied"]);
+      expect((await prisma.workoutItem.findUniqueOrThrow({ where: { id: itemId } })).gymMachineId).toBeNull();
+    });
+
+    it("item.update bez nowych pól nie zmienia maszyny ani usualRatio; z nimi zmienia", async () => {
+      const { exercise, gymId, workoutId } = await setup();
+      const machine = await prisma.gymMachine.create({ data: { userId: user.id, gymId, name: "Brama" } });
+      const itemId = uuid();
+      await pushOk(user, [
+        op("item.add", { id: itemId, workoutId, exerciseId: exercise.id, orderInWorkout: 1, gymMachineId: machine.id, usualRatio: true }, iso(-5000)),
+      ]);
+      expect(statuses(await pushOk(user, [op("item.update", { id: itemId, notes: "ok" }, iso(-4000))]))).toEqual(["applied"]);
+      expect(await prisma.workoutItem.findUniqueOrThrow({ where: { id: itemId } })).toMatchObject({ notes: "ok", gymMachineId: machine.id, usualRatio: true });
+
+      expect(statuses(await pushOk(user, [op("item.update", { id: itemId, gymMachineId: null, usualRatio: false }, iso(-3000))]))).toEqual(["applied"]);
+      expect(await prisma.workoutItem.findUniqueOrThrow({ where: { id: itemId } })).toMatchObject({ notes: "ok", gymMachineId: null, usualRatio: false });
+
+      // Last write wins: an older change is superseded.
+      expect(statuses(await pushOk(user, [op("item.update", { id: itemId, usualRatio: true }, iso(-10_000))]))).toEqual(["superseded"]);
+    });
+
+    it("gymMachine.update i gymMachine.delete: własna zmienia się, cudza nie", async () => {
+      const { gymId } = await setup();
+      const mine = await prisma.gymMachine.create({ data: { userId: user.id, gymId, name: "Stara" } });
+      const foreign = await prisma.gymMachine.create({ data: { userId: other.id, gymId, name: "Cudza" } });
+      const results = await pushOk(user, [
+        op("gymMachine.update", { id: mine.id, name: "Nowa" }, iso()),
+        op("gymMachine.update", { id: foreign.id, name: "X" }),
+        op("gymMachine.delete", { id: foreign.id }),
+      ]);
+      expect(statuses(results)).toEqual(["applied", "rejected", "rejected"]);
+      expect(results[1]!.current).toBeNull();
+      expect((await prisma.gymMachine.findUniqueOrThrow({ where: { id: mine.id } })).name).toBe("Nowa");
+      expect((await prisma.gymMachine.findUniqueOrThrow({ where: { id: foreign.id } })).name).toBe("Cudza");
+
+      expect(statuses(await pushOk(user, [op("gymMachine.delete", { id: mine.id }), op("gymMachine.delete", { id: mine.id })]))).toEqual(["applied", "applied"]);
+      expect(await prisma.gymMachine.count({ where: { id: mine.id } })).toBe(0);
+    });
+  });
+
   describe("współbieżność", () => {
     it("równoległe paczki jednego konta nie gubią zapisów ani nie zakleszczają się", async () => {
       const exercise = await createTestExercise(null);
