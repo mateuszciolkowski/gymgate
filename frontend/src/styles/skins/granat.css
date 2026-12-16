@@ -1,1 +1,339 @@
-/* Skin of the "granat" crazy theme (written in Phase 2). Every rule is scoped to .granat-dark / .granat-light. */
+/* Skin of the "granat" crazy theme (written in Phase 2). Every rule is scoped to .granat-dark / .granat-light.
+   Retro sport / synthwave: italic jersey type, pink-mint-yellow tricolour stripes, gradient outlines on pills,
+   a neon timer over a sunset horizon, gradient index badges. Background: a synthwave horizon grid at the bottom. */
+
+.granat-dark, .granat-light {
+  --gn-pink: #FF6FB5;
+  --gn-mint: #4FE3C1;
+  --gn-yellow: #FFD34E;
+  --gn-badge-ink: #2A0518;
+  --gn-grad: linear-gradient(90deg, var(--gn-pink), var(--gn-yellow));
+  --gn-ring: linear-gradient(120deg, var(--gn-pink), var(--gn-mint) 55%, var(--gn-yellow));
+  --gn-stripes: linear-gradient(var(--gn-pink) 0 33.3%, var(--gn-mint) 33.3% 66.6%, var(--gn-yellow) 66.6%);
+  --gn-title: linear-gradient(90deg, #FF8CC4, #FFD34E);
+  --gn-weight: #FF8CC4;
+  --gn-reps: #4FE3C1;
+  --gn-glow: 0 0 18px rgba(255, 111, 181, 0.75), 0 0 2px rgba(255, 246, 233, 0.9), 3px 3px 0 #4FE3C1;
+  --gn-sky: rgba(255, 111, 181, 0.14);
+}
+.granat-light {
+  --gn-title: linear-gradient(90deg, #B02A6F, #3B2A9A);
+  --gn-weight: #B02A6F;
+  --gn-reps: #141940;
+  --gn-glow: 3px 3px 0 rgba(79, 227, 193, 0.9);
+  --gn-sky: rgba(255, 111, 181, 0.12);
+}
+
+/* ── Background: sunset glow and a perspective grid running to the horizon ── */
+.granat-dark body, .granat-light body {
+  background-color: var(--gg-bg);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 220' preserveAspectRatio='none'%3E%3Cg stroke='%23FF6FB5' stroke-opacity='.16' stroke-width='1' fill='none'%3E%3Cpath d='M0 20H400M0 34H400M0 52H400M0 76H400M0 108H400M0 150H400M0 206H400'/%3E%3Cpath d='M200 0L200 220M200 0L130 220M200 0L270 220M200 0L60 220M200 0L340 220M200 0L-10 220M200 0L410 220M200 0L-80 220M200 0L480 220M200 0L-150 220M200 0L550 220'/%3E%3C/g%3E%3Cpath d='M0 1H400' stroke='%234FE3C1' stroke-opacity='.35' stroke-width='2'/%3E%3C/svg%3E"),
+    linear-gradient(to top, var(--gn-sky), transparent 38%);
+  background-position: bottom center, bottom center;
+  background-size: 100% 30vh, 100% 100%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* ── Screen title: italic jersey type in a pink-to-yellow gradient, tricolour stripes underneath ── */
+.granat-dark .gg-screen-title, .granat-light .gg-screen-title {
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  background: var(--gn-title);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-right: 4px;
+}
+.granat-dark h1.gg-screen-title:not(.truncate)::after,
+.granat-light h1.gg-screen-title:not(.truncate)::after {
+  content: "";
+  display: block;
+  width: 96px;
+  height: 9px;
+  margin-top: 8px;
+  transform: skewX(-20deg);
+  background: var(--gn-stripes);
+  pointer-events: none;
+}
+
+/* ── Section labels: three slanted stripes in front, italic caps ── */
+.granat-dark .gg-section-label, .granat-light .gg-section-label {
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.granat-dark :not(.rounded-full) + .gg-section-label::before, .granat-light :not(.rounded-full) + .gg-section-label::before,
+.granat-dark .gg-section-label:first-child::before, .granat-light .gg-section-label:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 9px;
+  margin-right: 7px;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, var(--gn-pink) 0 4px, transparent 4px 6px, var(--gn-mint) 6px 10px, transparent 10px 12px, var(--gn-yellow) 12px);
+}
+
+/* ── Cards: 20px radius, a soft top light ── */
+.granat-dark .gg-card, .granat-light .gg-card { border-radius: 20px; }
+.granat-dark .gg-look-card, .granat-dark .gg-card.gg-look-panel {
+  background: linear-gradient(180deg, #212A66, var(--gg-surface) 60%);
+  border: 1px solid rgba(255, 246, 233, 0.08);
+}
+.granat-light .gg-look-card, .granat-light .gg-card.gg-look-panel {
+  background: linear-gradient(180deg, #FFFFFF, #FBFAFF);
+  border: 1px solid var(--gg-border);
+  box-shadow: 0 2px 0 #E2E0F2;
+}
+.granat-dark .gg-look-plan, .granat-light .gg-look-plan { border-radius: 20px; }
+/* Active card: a tricolour gradient outline. */
+.granat-dark .gg-card-active, .granat-light .gg-card-active {
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(var(--gg-surface), var(--gg-surface)) padding-box,
+    var(--gn-ring) border-box !important;
+  box-shadow: 0 0 22px rgba(255, 111, 181, 0.22);
+}
+.granat-light .gg-card-active { box-shadow: 0 4px 16px rgba(192, 48, 122, 0.14); }
+
+/* ── Index: gradient badge ── */
+.granat-dark .gg-index, .granat-light .gg-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--gn-grad);
+  color: var(--gn-badge-ink) !important;
+  font-family: var(--gg-font-display), sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1;
+}
+.granat-dark .gg-set-row .gg-index, .granat-light .gg-set-row .gg-index { width: auto; }
+
+/* ── Chips: pills with a gradient outline ── */
+.granat-dark .gg-chip:is(.gg-look-fill, .gg-look-tag, .gg-look-outline, .gg-look-row),
+.granat-light .gg-chip:is(.gg-look-fill, .gg-look-tag, .gg-look-outline, .gg-look-row) {
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--gg-surface2), var(--gg-surface2)) padding-box,
+    linear-gradient(90deg, var(--gn-pink), var(--gn-mint)) border-box;
+}
+.granat-light .gg-chip:is(.gg-look-fill, .gg-look-tag, .gg-look-outline, .gg-look-row) {
+  background:
+    linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+    linear-gradient(90deg, var(--gn-pink), var(--gn-mint)) border-box;
+}
+
+/* ── Icon buttons: round, with a gradient ring ── */
+.granat-dark .gg-icon-btn, .granat-light .gg-icon-btn {
+  border-radius: 999px !important;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--gg-surface2), var(--gg-surface2)) padding-box,
+    var(--gn-ring) border-box;
+  box-shadow: none;
+}
+.granat-light .gg-icon-btn {
+  background:
+    linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+    var(--gn-ring) border-box;
+}
+
+/* ── Buttons: italic caps ── */
+.granat-dark .gg-btn, .granat-light .gg-btn {
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.granat-dark .gg-action-bar .gg-btn, .granat-light .gg-action-bar .gg-btn { letter-spacing: 0; white-space: nowrap; }
+.granat-dark .gg-btn-secondary, .granat-light .gg-btn-secondary {
+  border-radius: 999px !important;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+/* "Plan 1/6": mint gradient outline. */
+.granat-dark .gg-btn-secondary.gg-look-active, .granat-light .gg-btn-secondary.gg-look-active {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--gg-surface), var(--gg-surface)) padding-box,
+    linear-gradient(90deg, var(--gn-mint), var(--gn-yellow)) border-box;
+}
+.granat-light .gg-btn-secondary.gg-look-active { color: #0B6B55 !important; }
+.granat-dark .gg-action-bar, .granat-light .gg-action-bar {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(var(--gg-surface), var(--gg-surface)) padding-box,
+    var(--gn-ring) border-box !important;
+}
+
+/* ── Timer: neon numbers over a sunset ── */
+.granat-dark .gg-timer-card, .granat-light .gg-timer-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cg stroke='%23FF6FB5' stroke-opacity='.35' fill='none'%3E%3Cpath d='M0 8H400M0 18H400M0 32H400M0 52H400'/%3E%3Cpath d='M200 0L200 60M200 0L120 60M200 0L280 60M200 0L30 60M200 0L370 60M200 0L-70 60M200 0L470 60'/%3E%3C/g%3E%3C/svg%3E") bottom / 100% 34% no-repeat,
+    radial-gradient(ellipse 60% 70% at 78% 105%, rgba(255, 211, 78, 0.28), transparent 70%),
+    linear-gradient(180deg, var(--gg-surface) 30%, #3A2068) !important;
+  border: 1px solid rgba(255, 111, 181, 0.35) !important;
+}
+.granat-light .gg-timer-card {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cg stroke='%23C0307A' stroke-opacity='.25' fill='none'%3E%3Cpath d='M0 8H400M0 18H400M0 32H400M0 52H400'/%3E%3Cpath d='M200 0L200 60M200 0L120 60M200 0L280 60M200 0L30 60M200 0L370 60M200 0L-70 60M200 0L470 60'/%3E%3C/g%3E%3C/svg%3E") bottom / 100% 34% no-repeat,
+    linear-gradient(180deg, #FFFFFF 35%, #FFE3F1) !important;
+  border: 1px solid rgba(192, 48, 122, 0.3) !important;
+}
+.granat-dark .gg-timer, .granat-light .gg-timer {
+  font-size: 52px;
+  font-style: italic;
+  letter-spacing: 0.01em;
+  text-shadow: var(--gn-glow);
+}
+.granat-dark .gg-timer { color: #FFF6E9 !important; }
+.granat-light .gg-timer { color: #141940 !important; }
+
+/* ── Banner: gradient-outlined pill, the label a gradient pill ── */
+.granat-dark .gg-banner, .granat-light .gg-banner {
+  border-radius: 999px;
+}
+.granat-dark .gg-banner.gg-look-banner, .granat-light .gg-banner.gg-look-banner {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--gg-surface), var(--gg-surface)) padding-box,
+    var(--gn-ring) border-box;
+}
+.granat-dark .gg-banner .gg-chip, .granat-light .gg-banner .gg-chip {
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--gn-grad);
+  color: var(--gn-badge-ink) !important;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+}
+.granat-dark .gg-banner .gg-btn-secondary, .granat-light .gg-banner .gg-btn-secondary {
+  border-radius: 0 999px 999px 0 !important;
+  background: transparent !important;
+}
+
+/* ── Set rows: pills, pink weight and mint reps in italic ── */
+.granat-dark .gg-set-row, .granat-light .gg-set-row {
+  border-radius: 999px;
+  padding-left: 8px;
+}
+.granat-dark .gg-set-weight, .granat-light .gg-set-weight,
+.granat-dark .gg-set-reps, .granat-light .gg-set-reps {
+  font-style: italic;
+  font-size: 21px;
+}
+.granat-dark .gg-set-weight, .granat-light .gg-set-weight { color: var(--gn-weight); }
+.granat-dark .gg-set-reps, .granat-light .gg-set-reps { color: var(--gn-reps); }
+.granat-dark .gg-set-unit, .granat-light .gg-set-unit { font-style: italic; text-transform: uppercase; }
+
+/* ── Inputs, records, thumbnails, empty states ── */
+.granat-dark .gg-input, .granat-light .gg-input { border-radius: 999px; }
+.granat-dark .gg-record, .granat-light .gg-record { border-radius: 999px; }
+.granat-dark .gg-record.gg-look-row, .granat-light .gg-record.gg-look-row { border-left: 4px solid var(--gn-pink); }
+.granat-dark .gg-thumb, .granat-light .gg-thumb { border-radius: 14px !important; overflow: hidden; }
+.granat-dark .gg-empty, .granat-light .gg-empty { border-radius: 20px; }
+
+/* ── Stats: italic numbers ── */
+.granat-dark .gg-stat-value, .granat-light .gg-stat-value { font-style: italic; }
+.granat-dark .gg-card.gg-stat .gg-chip, .granat-light .gg-card.gg-stat .gg-chip { border-radius: 999px; }
+
+/* ── Rows: pills with a slanted tricolour tag ── */
+.granat-dark .gg-list-row.gg-look-row, .granat-light .gg-list-row.gg-look-row { border-radius: 999px; padding-left: 14px; }
+.granat-dark .gg-list-row.gg-look-row:not(:has(.gg-row-marker))::before,
+.granat-light .gg-list-row.gg-look-row:not(:has(.gg-row-marker))::before {
+  content: "";
+  flex-shrink: 0;
+  width: 18px;
+  height: 14px;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, var(--gn-pink) 0 4px, transparent 4px 7px, var(--gn-mint) 7px 11px, transparent 11px 14px, var(--gn-yellow) 14px);
+  pointer-events: none;
+}
+.granat-dark .gg-row-marker, .granat-light .gg-row-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--gn-grad);
+  color: var(--gn-badge-ink) !important;
+  font-size: 12px;
+}
+.granat-dark .gg-row-marker.gg-look-fill, .granat-light .gg-row-marker.gg-look-fill { color: inherit; }
+.granat-dark .gg-list-row .gg-row-chevron:not(.gg-icon-btn), .granat-light .gg-list-row .gg-row-chevron:not(.gg-icon-btn) {
+  color: var(--gg-a1) !important;
+}
+
+/* ── Modals: tricolour stripes along the top, italic gradient title ── */
+.granat-dark .gg-modal, .granat-light .gg-modal {
+  border-radius: 24px;
+  padding-top: 30px;
+  background:
+    linear-gradient(var(--gn-pink), var(--gn-pink)) 0 0 / 100% 4px no-repeat,
+    linear-gradient(var(--gn-mint), var(--gn-mint)) 0 4px / 100% 4px no-repeat,
+    linear-gradient(var(--gn-yellow), var(--gn-yellow)) 0 8px / 100% 4px no-repeat,
+    linear-gradient(180deg, #232C6B, var(--gg-surface) 140px);
+  border: 1px solid rgba(255, 111, 181, 0.35);
+}
+.granat-light .gg-modal {
+  background:
+    linear-gradient(var(--gn-pink), var(--gn-pink)) 0 0 / 100% 4px no-repeat,
+    linear-gradient(var(--gn-mint), var(--gn-mint)) 0 4px / 100% 4px no-repeat,
+    linear-gradient(var(--gn-yellow), var(--gn-yellow)) 0 8px / 100% 4px no-repeat,
+    linear-gradient(180deg, #FFF3F9, #FFFFFF 140px);
+}
+.granat-dark h3.gg-modal-title, .granat-light h3.gg-modal-title {
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: 24px;
+  background: var(--gn-title);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-right: 4px;
+}
+.granat-dark .gg-link, .granat-light .gg-link { font-style: italic; text-transform: uppercase; letter-spacing: 0.05em; }
+.granat-dark .gg-link.w-full, .granat-light .gg-link.w-full {
+  border: 1.5px dashed var(--gg-a1) !important;
+  border-radius: 999px;
+}
+
+/* ── Side menu: sunset header, tricolour stripes down the edge ── */
+.granat-dark .gg-drawer, .granat-light .gg-drawer {
+  border-right: none;
+  background:
+    linear-gradient(90deg, transparent calc(100% - 12px), var(--gn-pink) calc(100% - 12px) calc(100% - 8px), var(--gn-mint) calc(100% - 8px) calc(100% - 4px), var(--gn-yellow) calc(100% - 4px)),
+    radial-gradient(ellipse 90% 180px at 30% 0, rgba(255, 111, 181, 0.28), transparent 75%),
+    var(--gg-bg);
+}
+.granat-dark .gg-drawer .gg-list-row, .granat-light .gg-drawer .gg-list-row {
+  border-radius: 999px !important;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ── Tabs, nav ── */
+.granat-dark .gg-tab, .granat-light .gg-tab { font-style: italic; text-transform: uppercase; letter-spacing: 0.01em; border-radius: 999px; }
+.granat-dark .gg-tabs, .granat-light .gg-tabs { border-radius: 999px; }
+.granat-dark .gg-nav-shell, .granat-light .gg-nav-shell {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--gg-surface), var(--gg-surface)) padding-box,
+    var(--gn-ring) border-box;
+}
