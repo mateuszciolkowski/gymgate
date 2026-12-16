@@ -344,8 +344,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   overline: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
-    lineHeight: 16.5,
+    fontSize: 12,
+    lineHeight: 18,
   },
   title: {
     fontFamily: pwaBarlow[900],
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     paddingRight: 8,
     overflow: "hidden",
   },
-  altLabel: { fontFamily: fonts.dmSans[700], fontSize: 11 },
+  altLabel: { fontFamily: fonts.dmSans[700], fontSize: 12 },
   altChip: {
     flexShrink: 1,
     flexDirection: "row",
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
-  altName: { flexShrink: 1, fontFamily: fonts.dmSans[500], fontSize: 11 },
+  altName: { flexShrink: 1, fontFamily: fonts.dmSans[500], fontSize: 12 },
   altAdd: { fontFamily: fonts.dmSans[500], fontSize: 12 },
   row: {
     height: 62,
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   },
   grip: { width: 28, height: 44, alignItems: "center", justifyContent: "center" },
   rowName: { fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 18 },
-  rowGroups: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5, marginTop: 2 },
+  rowGroups: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
   remove: { padding: 8 },
   add: {
     flexDirection: "row",

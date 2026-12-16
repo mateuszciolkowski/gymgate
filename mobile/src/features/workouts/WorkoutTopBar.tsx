@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { fmtDate } from "@/domain/formatters";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { Icon } from "@/ui";

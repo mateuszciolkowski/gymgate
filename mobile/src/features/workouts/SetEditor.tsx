@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, TextInput, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { validateSet, ValidationError } from "@/domain/validation";
 import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
 import { Button } from "@/ui";

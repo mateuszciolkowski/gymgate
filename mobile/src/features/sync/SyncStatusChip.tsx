@@ -30,5 +30,5 @@ export function SyncStatusChip({ pending, online }: { pending: number; online: b
 const styles = StyleSheet.create({
   chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999 },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  text: { fontFamily: fonts.dmSans[600], fontSize: 11, lineHeight: 16.5 },
+  text: { fontFamily: fonts.dmSans[600], fontSize: 12, lineHeight: 18 },
 });

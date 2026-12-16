@@ -59,7 +59,7 @@ export function ExercisePhotoButton({ photos, exerciseName, thumbnail = false }:
             {sorted.map((photo) => (
               <div key={photo.id}>
                 {photos.length > 1 && (
-                  <p className="text-[11px] font-semibold mb-1.5" style={{ color: "var(--gg-text-muted)" }}>
+                  <p className="text-label font-semibold mb-1.5" style={{ color: "var(--gg-text-muted)" }}>
                     {STAGE_LABELS[photo.photoStage] ?? photo.photoStage}
                   </p>
                 )}

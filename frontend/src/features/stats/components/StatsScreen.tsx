@@ -114,7 +114,7 @@ export const StatsScreen = memo(function StatsScreen({
           >
             <div className="flex justify-between items-center mb-1.5">
               <span
-                className="text-[10px] font-bold truncate pr-1"
+                className="text-label font-bold truncate pr-1"
                 style={{ color: "var(--gg-text-muted)" }}
               >
                 {card.label}
@@ -135,7 +135,7 @@ export const StatsScreen = memo(function StatsScreen({
             >
               {card.value}
             </div>
-            <div className="text-[10px] font-medium mt-0.5 truncate" style={{ color: "var(--gg-text-muted)" }}>
+            <div className="text-label font-medium mt-0.5 truncate" style={{ color: "var(--gg-text-muted)" }}>
               {card.sublabel}
             </div>
           </div>
@@ -155,7 +155,7 @@ export const StatsScreen = memo(function StatsScreen({
         >
           <button
             onClick={() => setShowCurrent(false)}
-            className="text-[11px] font-bold px-3 py-1 rounded-lg border-none cursor-pointer transition-all"
+            className="text-label font-bold px-3 py-1 rounded-lg border-none cursor-pointer transition-all"
             style={{
               background: !showCurrent ? "var(--gg-surface)" : "transparent",
               color: !showCurrent ? "var(--gg-text)" : "var(--gg-text-muted)",
@@ -166,7 +166,7 @@ export const StatsScreen = memo(function StatsScreen({
           </button>
           <button
             onClick={() => setShowCurrent(true)}
-            className="text-[11px] font-bold px-3 py-1 rounded-lg border-none cursor-pointer transition-all"
+            className="text-label font-bold px-3 py-1 rounded-lg border-none cursor-pointer transition-all"
             style={{
               background: showCurrent ? "var(--gg-surface)" : "transparent",
               color: showCurrent ? "var(--gg-text)" : "var(--gg-text-muted)",

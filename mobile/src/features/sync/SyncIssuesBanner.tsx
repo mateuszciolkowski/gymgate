@@ -65,9 +65,9 @@ export function SyncIssuesBanner({ issues, online, onHide }: { issues: SyncIssue
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1 },
   main: { flex: 1, minWidth: 0 },
-  head: { fontFamily: fonts.dmSans[600], fontSize: 11, lineHeight: 16.5 },
-  line: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5 },
+  head: { fontFamily: fonts.dmSans[600], fontSize: 12, lineHeight: 18 },
+  line: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   actions: { flexDirection: "row", gap: 12, marginTop: 2 },
-  action: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
-  close: { fontFamily: fonts.dmSans[500], fontSize: 11, lineHeight: 16.5 },
+  action: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
+  close: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18 },
 });

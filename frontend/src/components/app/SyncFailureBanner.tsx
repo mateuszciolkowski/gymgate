@@ -39,12 +39,12 @@ export function SyncFailureBanner({ operations, onRetry, onDismiss, isOnline }: 
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold" style={{ color: "var(--gg-active-border)" }}>
+          <p className="text-label font-semibold" style={{ color: "var(--gg-active-border)" }}>
             Nie udało się zsynchronizować zmian:
           </p>
           <ul className="mt-0.5">
             {unique.map((desc) => (
-              <li key={desc} className="text-[11px]" style={{ color: "var(--gg-text-sub)" }}>
+              <li key={desc} className="text-label" style={{ color: "var(--gg-text-sub)" }}>
                 · {desc}
               </li>
             ))}
@@ -55,7 +55,7 @@ export function SyncFailureBanner({ operations, onRetry, onDismiss, isOnline }: 
             onClick={onRetry}
             disabled={!isOnline}
             title={isOnline ? undefined : "Dostępne po powrocie online"}
-            className="hit-44 text-[11px] font-bold border-none bg-transparent"
+            className="hit-44 text-label font-bold border-none bg-transparent"
             style={{
               color: "var(--gg-active-border)",
               opacity: isOnline ? 1 : 0.4,
@@ -66,7 +66,7 @@ export function SyncFailureBanner({ operations, onRetry, onDismiss, isOnline }: 
           </button>
           <button
             onClick={onDismiss}
-            className="hit-44 text-[11px] font-medium border-none bg-transparent cursor-pointer"
+            className="hit-44 text-label font-medium border-none bg-transparent cursor-pointer"
             style={{ color: "var(--gg-text-muted)" }}
           >
             Zamknij

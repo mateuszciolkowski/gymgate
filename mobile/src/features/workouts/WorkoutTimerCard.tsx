@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { fmtTimer } from "@/domain/formatters";
 import type { Workout } from "@/domain/types";
 import { fonts, typeScale, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";

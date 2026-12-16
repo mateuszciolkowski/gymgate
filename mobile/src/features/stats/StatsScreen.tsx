@@ -197,8 +197,8 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
     flexShrink: 1,
     paddingRight: 4,
     fontFamily: fonts.dmSans[700],
-    fontSize: 10,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 18,
   },
   iconBox: {
     width: 24,
@@ -208,7 +208,7 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
     justifyContent: "center",
   },
   cardValue: { fontFamily: pwaBarlow[900], fontSize: 24, lineHeight: 30, letterSpacing: -0.6 },
-  cardSub: { fontFamily: fonts.dmSans[500], fontSize: 10, lineHeight: 15, marginTop: 2 },
+  cardSub: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18, marginTop: 2 },
   toggleRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -224,7 +224,7 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
   },
   toggle: { flexDirection: "row", padding: 2, borderRadius: 12, borderWidth: 1 },
   toggleBtn: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8 },
-  toggleText: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
+  toggleText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   list: { gap: 10 },
   row: {
     flexDirection: "row",

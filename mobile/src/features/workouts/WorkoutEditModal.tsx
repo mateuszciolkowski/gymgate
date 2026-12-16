@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { durationBetween, fmtTotal, hhmm, initialTimes, movedWorkoutDate } from "@/domain/workoutEdit";
 import type { Workout } from "@/domain/types";
 import { fonts, tabularNums, useTheme } from "@/theme";
@@ -114,10 +115,10 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 0 },
   input: { minHeight: 46, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14 },
   times: { borderTopWidth: 1, paddingTop: 12, marginBottom: 4 },
-  sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, marginBottom: 8 },
+  sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 8 },
   timeRow: { flexDirection: "row", gap: 12 },
   timeCol: { flex: 1, minWidth: 0 },
-  timeLabel: { fontFamily: fonts.dmSans[500], fontSize: 10, lineHeight: 15, marginBottom: 4 },
+  timeLabel: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18, marginBottom: 4 },
   total: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginTop: 8 },
   grow: { flex: 1 },
   buttons: { flexDirection: "row", gap: 10, marginTop: 12, paddingTop: 12, borderTopWidth: 1 },

@@ -71,7 +71,7 @@ export const PlanChecklistModal = memo(function PlanChecklistModal({
               </span>
               {LABEL[r.state] && (
                 <span
-                  className="text-[11px] font-bold"
+                  className="text-label font-bold"
                   style={{ color: highlight ? "var(--gg-active-border)" : "var(--gg-text-muted)" }}
                 >
                   {LABEL[r.state]}

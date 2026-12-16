@@ -37,7 +37,7 @@ export const FormField = memo(function FormField({
       {children}
 
       {hint && !error && (
-        <p id={ids.hintId} className="text-[11px] m-0 mt-1.5 leading-snug" style={{ color: "var(--gg-text-muted)" }}>
+        <p id={ids.hintId} className="text-label m-0 mt-1.5 leading-snug" style={{ color: "var(--gg-text-muted)" }}>
           {hint}
         </p>
       )}

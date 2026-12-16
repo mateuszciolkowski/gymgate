@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { fonts, useTheme } from "@/theme";
 
 /** Bottom toast with a "Cofnij" button, full width (#261, PWA UndoToast). `bottom` is the clearance above the tab bar. */

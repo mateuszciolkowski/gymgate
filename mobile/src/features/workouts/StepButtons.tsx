@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { formatNumber } from "@/domain/numberFormat";
 import { pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
 import { HIT_SLOP_Y } from "@/ui/touch";

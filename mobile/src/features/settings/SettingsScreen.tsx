@@ -126,6 +126,6 @@ const styles = StyleSheet.create({
   list: { gap: 10 },
   gap: { marginTop: 8 },
   note: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
-  section: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
+  section: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   footer: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 32 },
 });
