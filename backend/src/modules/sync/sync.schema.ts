@@ -2,6 +2,7 @@ import { z } from "zod";
 import { MuscleGroup } from "@prisma/client";
 import { weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
+import { alternativesSchema } from "../plan/plan.schema.js";
 
 /** Max operations per push request (PLAN 5.3). */
 export const MAX_PUSH_OPS = 100;
@@ -110,6 +111,7 @@ export const operationSchema = z.discriminatedUnion("type", [
       .min(1, "Dodaj co najmniej jedno ćwiczenie")
       .max(50, "Plan może zawierać co najwyżej 50 ćwiczeń")
       .refine((ids) => new Set(ids).size === ids.length, "Ćwiczenia w planie nie mogą się powtarzać"),
+    alternatives: alternativesSchema.optional(),
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
   }),
@@ -123,6 +125,7 @@ export const operationSchema = z.discriminatedUnion("type", [
       .max(50)
       .refine((ids) => new Set(ids).size === ids.length, "Ćwiczenia w planie nie mogą się powtarzać")
       .optional(),
+    alternatives: alternativesSchema.optional(),
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
   }),

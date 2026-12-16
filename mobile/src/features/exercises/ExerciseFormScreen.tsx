@@ -16,7 +16,7 @@ import type { Db } from "@/db/types";
 import { MUSCLE_GROUPS } from "@/domain/muscleGroups";
 import { primaryMuscles, resolvePrimary } from "@/domain/primaryMuscles";
 import { ValidationError } from "@/domain/validation";
-import { appendToDraft } from "@/features/plans/draftStore";
+import { addAlternativeToDraft, appendToDraft } from "@/features/plans/draftStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { Button, ConfirmModal, FormField, Icon, showToast, Switch, TextField, useBarClearance } from "@/ui";
@@ -30,6 +30,8 @@ interface Props {
   workoutId?: string;
   /** Create mode, opened from the plan form picker: the new exercise is also added to that plan draft. */
   planKey?: string;
+  /** With `planKey`: the new exercise becomes an alternative of this plan exercise (#295). */
+  alternativeFor?: string;
 }
 
 /** PWA confirm text plus what the cascade takes with it (D-10). */
@@ -40,7 +42,7 @@ export function deleteMessage(name: string, impact: { workouts: number; plans: n
 }
 
 /** PWA AddExerciseScreen / EditExerciseScreen in one form; editing also deletes (the list has no bin). */
-export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
+export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
@@ -118,7 +120,8 @@ export function ExerciseFormScreen({ editId, workoutId, planKey }: Props) {
           }),
         );
         if (workoutId) act((ctx) => addItem(ctx, workoutId, created.id));
-        if (planKey) appendToDraft(planKey, created);
+        if (planKey && alternativeFor) addAlternativeToDraft(planKey, alternativeFor, created);
+        else if (planKey) appendToDraft(planKey, created);
       }
       back();
     } catch (e) {

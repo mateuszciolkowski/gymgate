@@ -40,7 +40,8 @@ export interface WirePlan {
   isFavorite?: boolean;
   createdAt: string;
   updatedAt: string;
-  items: Array<{ id: string; exerciseId: string; orderInPlan: number }>;
+  /** alternativeExerciseIds: absent from servers older than #295; the column default then stays. */
+  items: Array<{ id: string; exerciseId: string; orderInPlan: number; alternativeExerciseIds?: string[] }>;
 }
 export interface WirePendingNote {
   exerciseId: string;

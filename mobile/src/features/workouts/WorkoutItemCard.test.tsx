@@ -1,8 +1,9 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import type { WorkoutItem } from "@/domain/types";
+import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { renderThemed } from "@/ui/testUtils";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { WorkoutItemCard } from "./WorkoutItemCard";
+import { swapChoices, WorkoutExerciseList } from "./WorkoutExerciseList";
 
 // Swiping a set is covered in swipeDeleteSets.test.tsx; here the rows are plain views.
 jest.mock("react-native-gesture-handler", () => ({ GestureDetector: ({ children }: { children: unknown }) => children, usePanGesture: () => ({}) }));
@@ -186,5 +187,76 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     await fireEvent.press(screen.getByLabelText("Pokaż zdjęcie"));
     expect(p.onToggle).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Pozycja startowa")).toBeOnTheScreen();
+  });
+});
+
+describe("'Zamień' (#295)", () => {
+  const plan = {
+    id: "p1", name: "Plan", creatorUserId: "u1", isPublic: false, isFavorite: false, createdAt: "", updatedAt: "",
+    items: [
+      { id: "pi1", planId: "p1", exerciseId: "e1", orderInPlan: 0, alternativeExerciseIds: ["e2", "gone"], alternatives: [{ id: "e2", name: "Hantle" }], exercise: { id: "e1", name: "Wyciskanie", muscleGroups: [] } },
+      { id: "pi2", planId: "p1", exerciseId: "e9", orderInPlan: 1, alternatives: [], exercise: { id: "e9", name: "Bez zamiennika", muscleGroups: [] } },
+    ],
+  } as WorkoutPlan;
+  const set = { id: "s1", itemId: "i1", setNumber: 1, weight: "60", repetitions: 8, createdAt: "", updatedAt: "" };
+
+  it("the choices are the rest of the plan slot, from the plan exercise or from an alternative", () => {
+    expect(swapChoices(plan, "e1")).toEqual([{ id: "e2", name: "Hantle" }]);
+    expect(swapChoices(plan, "e2")).toEqual([{ id: "e1", name: "Wyciskanie" }]);
+    expect(swapChoices(plan, "e9")).toEqual([]);
+    expect(swapChoices(plan, "other")).toEqual([]);
+    expect(swapChoices(null, "e1")).toEqual([]);
+  });
+
+  const list = (over: { items?: WorkoutItem[]; swapPlan?: WorkoutPlan | null }) => {
+    const onSwap = jest.fn();
+    const onToggle = jest.fn();
+    const ui = (
+      <WorkoutExerciseList
+        items={over.items ?? [item]}
+        isCompleted={false}
+        canEdit
+        expanded={null}
+        fresh={null}
+        stats={new Map()}
+        latestSetsByExerciseId={new Map()}
+        previousSetsByExerciseId={new Map()}
+        historyByExerciseId={null}
+        swapPlan={over.swapPlan}
+        onSwap={onSwap}
+        onToggle={onToggle}
+        onAddSet={jest.fn()}
+        onUpdateSet={jest.fn()}
+        onDeleteSet={jest.fn()}
+        onDeleteItem={jest.fn()}
+        onUpdateNotes={jest.fn()}
+      />
+    );
+    return { ui, onSwap, onToggle };
+  };
+
+  it("shows only with a plan, no saved sets and a slot with alternatives", async () => {
+    for (const over of [
+      { swapPlan: null }, // no plan, or the workout is completed (the screen passes null)
+      { swapPlan: plan, items: [{ ...item, sets: [set] }] },
+      { swapPlan: plan, items: [{ ...item, exerciseId: "e9", exercise: { id: "e9", name: "Bez zamiennika", muscleGroups: [] } }] },
+    ]) {
+      const { unmount } = await renderThemed(list(over).ui);
+      expect(screen.queryByTestId("item-swap-1")).toBeNull();
+      await unmount();
+    }
+    await renderThemed(list({ swapPlan: plan, items: [{ ...item, exerciseId: "e2", exercise: { id: "e2", name: "Hantle", muscleGroups: [] } }] }).ui);
+    expect(screen.getByTestId("item-swap-1")).toHaveTextContent("Zamień");
+  });
+
+  it("opens 'Zamień ćwiczenie' without toggling the card and swaps to the chosen exercise", async () => {
+    const l = list({ swapPlan: plan });
+    await renderThemed(l.ui);
+    await fireEvent.press(screen.getByTestId("item-swap-1"));
+    expect(l.onToggle).not.toHaveBeenCalled();
+    expect(screen.getByText("Zamień ćwiczenie")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("item-swap-choice-e2"));
+    expect(l.onSwap).toHaveBeenCalledWith("i1", "e2");
+    expect(screen.queryByText("Zamień ćwiczenie")).toBeNull();
   });
 });

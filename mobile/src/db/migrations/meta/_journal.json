@@ -43,6 +43,13 @@
       "when": 1797174938822,
       "tag": "0005_red_mikhail_rasputin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797373368964,
+      "tag": "0006_thin_proemial_gods",
+      "breakpoints": true
     }
   ]
 }

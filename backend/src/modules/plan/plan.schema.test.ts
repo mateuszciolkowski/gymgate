@@ -84,4 +84,28 @@ describe("plan.schema", () => {
       expect(getPlanSchema.safeParse({ params: { id: "x" } }).success).toBe(false);
     });
   });
+
+  describe("alternatives (#295)", () => {
+    const UUID_C = "33333333-3333-4333-8333-333333333333";
+    const UUID_D = "44444444-4444-4444-8444-444444444444";
+    it("accepts up to two alternatives per plan exercise", () => {
+      const res = createPlanSchema.safeParse({ body: { name: "Push Day", exerciseIds: [UUID_A], alternatives: { [UUID_A]: [UUID_B, UUID_C] } } });
+      expect(res.success).toBe(true);
+    });
+    it("rejects a third alternative, a repeat, itself and a key outside the plan", () => {
+      const bad = [
+        { [UUID_A]: [UUID_B, UUID_C, UUID_D] },
+        { [UUID_A]: [UUID_B, UUID_B] },
+        { [UUID_A]: [UUID_A] },
+        { [UUID_B]: [UUID_C] },
+      ];
+      for (const alternatives of bad) {
+        expect(createPlanSchema.safeParse({ body: { name: "Push Day", exerciseIds: [UUID_A], alternatives } }).success).toBe(false);
+      }
+    });
+    it("update accepts alternatives without exerciseIds", () => {
+      const res = updatePlanSchema.safeParse({ params: { id: UUID_A }, body: { alternatives: { [UUID_B]: [UUID_C] } } });
+      expect(res.success).toBe(true);
+    });
+  });
 });

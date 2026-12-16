@@ -6,6 +6,8 @@ export interface PlanExerciseItem {
   exerciseId: string;
   name: string;
   muscleGroups: string[];
+  /** Up to 2 exercises to do instead (#295); kept by the plan form (features/plans/draftStore), not by these helpers. */
+  alternatives?: Array<{ id: string; name: string }>;
 }
 
 /** Unsaved state of the plan form — kept above the form so it survives leaving the screen. */

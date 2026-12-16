@@ -216,6 +216,9 @@ model WorkoutPlanItem {
   planId      String
   exerciseId  String
   orderInPlan Int
+  // Up to two exercises to do instead, e.g. when the machine is taken (#295). Not foreign keys:
+  // an id of a deleted exercise stays here and the clients skip it.
+  alternativeExerciseIds String[] @default([])
 
   plan     WorkoutPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
   exercise Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Cascade)

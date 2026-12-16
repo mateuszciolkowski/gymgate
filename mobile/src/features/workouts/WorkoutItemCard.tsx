@@ -10,7 +10,7 @@ import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem, WorkoutSet } from "@/domain/types";
 import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { Icon } from "@/ui";
+import { Button, Icon, Modal } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { SetEditor } from "./SetEditor";
 import { formatNumber } from "@/domain/numberFormat";
@@ -37,6 +37,9 @@ export interface ItemCardProps {
   /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
   onDeleteItem: (itemId: string) => void;
   onUpdateNotes: (itemId: string, notes: string) => void;
+  /** Other choices of the item's plan slot (#295); "Zamień" shows when there are any. */
+  swapChoices?: Array<{ id: string; name: string }>;
+  onSwap?: (itemId: string, exerciseId: string) => void;
 }
 
 function SetRow({
@@ -138,12 +141,15 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   onDeleteSet,
   onDeleteItem,
   onUpdateNotes,
+  swapChoices,
+  onSwap,
 }: ItemCardProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   const [draft, setDraft] = useState<DraftValues | null>(null);
   const [wasExpanded, setWasExpanded] = useState(false);
   const [editingNotes, setEditingNotes] = useState(false);
+  const [swapOpen, setSwapOpen] = useState(false);
   const [notesValue, setNotesValue] = useState(item.notes ?? "");
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
   const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats });
@@ -226,6 +232,18 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         </View>
         <View style={styles.headerButtons}>
           <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail />
+          {swapChoices?.length && onSwap ? (
+            <Pressable
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Zamień ćwiczenie"
+              testID={`item-swap-${number}`}
+              onPress={() => setSwapOpen(true)}
+              style={[styles.swap, { backgroundColor: c.surface2 }]}
+            >
+              <Text style={[styles.swapText, { color: c.textSub }]}>Zamień</Text>
+            </Pressable>
+          ) : null}
           {canEdit ? (
             <Pressable
               hitSlop={8}
@@ -391,6 +409,26 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
           ) : null}
         </View>
       ) : null}
+      {swapChoices?.length && onSwap ? (
+        <Modal isOpen={swapOpen} onClose={() => setSwapOpen(false)} title="Zamień ćwiczenie">
+          <View style={styles.swapList}>
+            {swapChoices.map((choice) => (
+              <Button
+                key={choice.id}
+                variant="secondary"
+                fullWidth
+                testID={`item-swap-choice-${choice.id}`}
+                onPress={() => {
+                  setSwapOpen(false);
+                  onSwap(item.id, choice.id);
+                }}
+              >
+                {choice.name}
+              </Button>
+            ))}
+          </View>
+        </Modal>
+      ) : null}
     </View>
   );
   // A collapsed card swipes as a whole; an expanded one only lets its sets swipe (the wrapper stays, so the card keeps its state).
@@ -429,6 +467,9 @@ const styles = StyleSheet.create({
   },
   count: { fontFamily: fonts.dmSans[500], fontSize: typeScale.label, lineHeight: 16.5, marginLeft: 4 },
   headerButtons: { flexDirection: "row", alignItems: "center", gap: 8 },
+  swap: { height: 32, borderRadius: 8, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
+  swapText: { fontFamily: fonts.dmSans[600], fontSize: 12 },
+  swapList: { gap: 8 },
   headerButton: {
     width: 32,
     height: 32,

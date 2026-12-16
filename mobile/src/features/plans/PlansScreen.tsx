@@ -119,7 +119,14 @@ const PlanCard = memo(function PlanCard({
           {plan.items.map((item, i) => (
             <View key={item.id} style={styles.itemRow}>
               <Text style={[styles.itemNo, { color: c.textMuted }]}>{i + 1}.</Text>
-              <Text style={[styles.itemName, { color: c.textSub }]}>{item.exercise.name}</Text>
+              <View style={styles.itemBody}>
+                <Text style={[styles.itemName, { color: c.textSub }]}>{item.exercise.name}</Text>
+                {item.alternatives?.length ? (
+                  <Text testID={`plan-item-alts-${item.id}`} style={[styles.itemAlts, { color: c.textMuted }]}>
+                    Zamiennie: {item.alternatives.map((a) => a.name).join(", ")}
+                  </Text>
+                ) : null}
+              </View>
             </View>
           ))}
         </View>
@@ -482,7 +489,9 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
   items: { borderTopWidth: 1, marginTop: 8, marginBottom: 12, paddingTop: 10 },
   itemRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
   itemNo: { width: 20, textAlign: "right", fontFamily: fonts.dmSans[700], fontSize: 11 },
-  itemName: { flex: 1, fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
+  itemBody: { flex: 1 },
+  itemName: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
+  itemAlts: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5 },
   start: { marginTop: 8 },
   actions: { flexDirection: "row", gap: 8, marginTop: 8 },
   wide: { flex: 1, minWidth: 0 },

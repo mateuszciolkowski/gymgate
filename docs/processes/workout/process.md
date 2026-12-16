@@ -62,7 +62,9 @@ first and sends its changes when it is online.
 2. **The plan.** A workout from a plan starts empty. The client suggests the next exercise of
    the plan (in plan order, without the ones already added or skipped). You do it or skip it;
    a skipped exercise is remembered on the workout. When nothing is left, the plan is done. You
-   can always add any other exercise from the catalogue as well.
+   can always add any other exercise from the catalogue as well. When the plan gives an exercise
+   alternatives, its card offers „Zamień” while it has no sets: the exercise is removed and the
+   chosen one added (#295).
 3. **Exercises and sets.** You add an exercise from the catalogue; it starts without sets. You
    add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) on digits shown at
    the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). "+ Dodaj serię"
@@ -164,7 +166,10 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 ### Plan guidance
 
 - The suggestion is the first plan exercise, in `orderInPlan`, that is neither in the workout
-  nor in `skippedPlanExerciseIds`. The plan is read live, not copied.
+  nor in `skippedPlanExerciseIds`. One of its `alternativeExerciseIds` in the workout counts as
+  the exercise itself (#295). The plan is read live, not copied.
+- „Zamień” is an ordinary delete of the item and add of the chosen exercise (`item.delete` and
+  `item.add` in the app, the item routes in the PWA); no new endpoint.
 - Skipping adds the exercise to `skippedPlanExerciseIds`; skipping it again changes nothing.
 - Refusals: `400 Trening nie jest powiązany z planem` (no plan), `400 Ćwiczenie nie należy do planu tego treningu`.
 
@@ -279,7 +284,8 @@ na telefonie i wysyła zmiany, gdy ma sieć.
 2. **Plan.** Trening z planu zaczyna się pusty. Klient podpowiada kolejne ćwiczenie planu
    (w kolejności planu, bez już dodanych i pominiętych). Robisz je albo pomijasz; pominięte
    ćwiczenie trening zapamiętuje. Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
-   dodać dowolne inne ćwiczenie z katalogu.
+   dodać dowolne inne ćwiczenie z katalogu. Gdy plan daje ćwiczeniu alternatywy, jego karta ma
+   „Zamień”, dopóki nie ma serii: ćwiczenie znika, a wybrane zostaje dodane (#295).
 3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
    z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je na cyfrach
    na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). „+ Dodaj serię”
@@ -382,7 +388,10 @@ brakujący 404.
 ### Prowadzenie planem
 
 - Podpowiedź to pierwsze ćwiczenie planu, w `orderInPlan`, którego nie ma ani w treningu, ani
-  w `skippedPlanExerciseIds`. Plan jest czytany na żywo, nie kopiowany.
+  w `skippedPlanExerciseIds`. Jedna z jego `alternativeExerciseIds` w treningu liczy się jak samo
+  ćwiczenie (#295). Plan jest czytany na żywo, nie kopiowany.
+- „Zamień” to zwykłe usunięcie pozycji i dodanie wybranego ćwiczenia (`item.delete` i `item.add`
+  w aplikacji, trasy pozycji w PWA); bez nowego endpointu.
 - Pominięcie dodaje ćwiczenie do `skippedPlanExerciseIds`; ponowne pominięcie niczego nie zmienia.
 - Odmowy: `400 Trening nie jest powiązany z planem` (brak planu), `400 Ćwiczenie nie należy do planu tego treningu`.
 

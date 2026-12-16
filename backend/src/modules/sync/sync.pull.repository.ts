@@ -80,7 +80,7 @@ const exerciseSelect = {
 
 const planSelect = {
   id: true, name: true, shortName: true, creatorUserId: true, isPublic: true, createdAt: true, updatedAt: true,
-  items: { select: { id: true, exerciseId: true, orderInPlan: true }, orderBy: { orderInPlan: "asc" } },
+  items: { select: { id: true, exerciseId: true, orderInPlan: true, alternativeExerciseIds: true }, orderBy: { orderInPlan: "asc" } },
 } as const;
 
 // Visibility rules (same as the existing endpoints).

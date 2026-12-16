@@ -8,6 +8,7 @@ Purpose: One row places one exercise in a plan; the local copy of the server tab
 - `plan_id` — the plan (`plans.id`).
 - `exercise_id` — the exercise (`exercises.id`).
 - `order_in_plan` — position of the exercise in the plan.
+- `alternative_exercise_ids` — JSON text array of up to 2 exercise ids to do instead (#295), default `[]`; may keep ids of deleted exercises, readers skip ids they cannot resolve.
 
 ## Invariants
 
@@ -28,6 +29,7 @@ Cel: Jeden wiersz umieszcza jedno ćwiczenie w planie; lokalna kopia serwerowej 
 - `plan_id` — plan (`plans.id`).
 - `exercise_id` — ćwiczenie (`exercises.id`).
 - `order_in_plan` — pozycja ćwiczenia w planie.
+- `alternative_exercise_ids` — tablica JSON (tekst) z maksymalnie 2 id ćwiczeń do wykonania zamiennie (#295), domyślnie `[]`; może zawierać id usuniętych ćwiczeń, odczyt pomija id, których nie da się rozwiązać.
 
 ## Niezmienniki
 

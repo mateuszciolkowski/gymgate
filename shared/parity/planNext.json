@@ -11,7 +11,11 @@
    },
    {
     "exerciseId": "b",
-    "orderInPlan": 2
+    "orderInPlan": 2,
+    "alternativeExerciseIds": [
+     "b2",
+     "b3"
+    ]
    },
    {
     "exerciseId": "d",
@@ -76,6 +80,25 @@
    "skipped": [],
    "expectedNext": "a",
    "expectedRemaining": 4
+  },
+  {
+   "added": [
+    "a",
+    "b3"
+   ],
+   "skipped": [],
+   "expectedNext": "c",
+   "expectedRemaining": 2
+  },
+  {
+   "added": [
+    "b2"
+   ],
+   "skipped": [
+    "a"
+   ],
+   "expectedNext": "c",
+   "expectedRemaining": 2
   }
  ],
  "noPlan": {

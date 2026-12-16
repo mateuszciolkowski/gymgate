@@ -4,6 +4,7 @@ import { act, type Ctx, type Db } from "../types";
 import { emit, NotFoundLocalError } from "./common";
 import { syncPendingNote, takePendingNote } from "./notes";
 import { requireWorkout } from "./workouts";
+import { ValidationError } from "../../domain/validation";
 
 type ItemRow = typeof workoutItems.$inferSelect;
 
@@ -12,25 +13,59 @@ type ItemRow = typeof workoutItems.$inferSelect;
  * pending_notes into `previous_note` in the same transaction (server addExerciseToWorkoutWithPendingNote).
  */
 export function addItem(ctx: Ctx, workoutId: string, exerciseId: string): ItemRow {
+  return act(ctx, (tx, at) => insertItem(ctx, tx, at, workoutId, exerciseId));
+}
+
+function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId: string): ItemRow {
+  requireWorkout(tx, workoutId);
+  if (!tx.select({ id: exercises.id }).from(exercises).where(eq(exercises.id, exerciseId)).get()) {
+    throw new NotFoundLocalError("Nie znaleziono ćwiczenia");
+  }
+  const maxOrder =
+    tx
+      .select({ m: max(workoutItems.orderInWorkout) })
+      .from(workoutItems)
+      .where(eq(workoutItems.workoutId, workoutId))
+      .get()?.m ?? 0;
+  const row: ItemRow = {
+    id: ctx.newId(),
+    workoutId,
+    exerciseId,
+    orderInWorkout: maxOrder + 1,
+    notes: null,
+    previousNote: takePendingNote(tx, exerciseId),
+    createdAt: at,
+    updatedAt: at,
+  };
+  tx.insert(workoutItems).values(row).run();
+  emit(ctx, tx, at, "item.add", "item", row.id, {
+    id: row.id,
+    workoutId,
+    exerciseId,
+    orderInWorkout: row.orderInWorkout,
+  });
+  return row;
+}
+
+/**
+ * "Zamień" (#295): an exercise without sets becomes another choice of its plan slot. One transaction: `item.delete`
+ * of the current item, then `item.add` of the chosen exercise at the end of the workout.
+ */
+export function swapItem(ctx: Ctx, itemId: string, exerciseId: string): ItemRow {
   return act(ctx, (tx, at) => {
-    requireWorkout(tx, workoutId);
-    if (!tx.select({ id: exercises.id }).from(exercises).where(eq(exercises.id, exerciseId)).get()) {
-      throw new NotFoundLocalError("Nie znaleziono ćwiczenia");
+    const item = requireItem(tx, itemId);
+    if (
+      tx
+        .select({ id: workoutSets.id })
+        .from(workoutSets)
+        .where(eq(workoutSets.itemId, itemId))
+        .get()
+    ) {
+      throw new ValidationError("Nie można zamienić ćwiczenia z zapisanymi seriami");
     }
-    const maxOrder = tx.select({ m: max(workoutItems.orderInWorkout) }).from(workoutItems).where(eq(workoutItems.workoutId, workoutId)).get()?.m ?? 0;
-    const row: ItemRow = {
-      id: ctx.newId(),
-      workoutId,
-      exerciseId,
-      orderInWorkout: maxOrder + 1,
-      notes: null,
-      previousNote: takePendingNote(tx, exerciseId),
-      createdAt: at,
-      updatedAt: at,
-    };
-    tx.insert(workoutItems).values(row).run();
-    emit(ctx, tx, at, "item.add", "item", row.id, { id: row.id, workoutId, exerciseId, orderInWorkout: row.orderInWorkout });
-    return row;
+    deleteItemRows(tx, itemId);
+    emit(ctx, tx, at, "item.delete", "item", itemId, { id: itemId });
+    return insertItem(ctx, tx, at, item.workoutId, exerciseId);
   });
 }
 

@@ -6,7 +6,7 @@ import { createPlan, createWorkout, getActiveWorkout, getPlan, listAllPlans } fr
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
-import { clearDraft, getDraft, appendToDraft } from "./draftStore";
+import { addAlternativeToDraft, clearDraft, getDraft, appendToDraft } from "./draftStore";
 import { HISTORY_UNAVAILABLE_TEXT, loadPlanHistory, type KvStore } from "./planHistoryData";
 import { PlanFormScreen } from "./PlanFormScreen";
 import { PlansScreen } from "./PlansScreen";
@@ -156,6 +156,16 @@ describe("PlansScreen", () => {
     await fireEvent.press(screen.getAllByText("Alfa")[0]!);
     expect(screen.getByText("Martwy ciąg")).toBeOnTheScreen();
   });
+
+  it("lists an exercise's known alternatives under it (#295)", async () => {
+    const { ctx } = world();
+    const plan = createPlan(ctx, { name: "Alfa", exerciseIds: ["e1"], alternatives: { e1: ["e2", "mine"] }, isPublic: false });
+    ctx.db.update(planItems).set({ alternativeExerciseIds: ["e2", "gone", "mine"] }).run(); // a deleted exercise is skipped
+    await renderThemed(<PlansScreen />);
+    await fireEvent.press(screen.getByTestId("plans-tab-mine"));
+    await fireEvent.press(screen.getAllByText("Alfa")[0]!);
+    expect(screen.getByTestId(`plan-item-alts-${plan.items[0]!.id}`)).toHaveTextContent("Zamiennie: Martwy ciąg, Moje własne");
+  });
 });
 
 describe("PlanFormScreen", () => {
@@ -230,13 +240,49 @@ describe("PlanFormScreen", () => {
     const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
     const first = await renderThemed(<PlanFormScreen editId={plan.id} />);
     await fireEvent.changeText(screen.getByTestId("plan-name"), "Plan B");
-    first.unmount();
+    await first.unmount();
     await renderThemed(<PlanFormScreen editId={plan.id} />);
     expect(screen.getByTestId("plan-name").props.value).toBe("Plan B");
     expect(screen.getByTestId("plan-history-open")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("plan-submit"));
     expect(getPlan(db, plan.id)?.name).toBe("Plan B");
     expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", name: "Plan B" });
+  });
+});
+
+describe("PlanFormScreen alternatives (#295)", () => {
+  it("adds up to 2 through the picker, never the exercise itself or twice, removes them and saves the map", async () => {
+    const { db } = world();
+    await renderThemed(<PlanFormScreen />);
+    await fireEvent.changeText(screen.getByTestId("plan-name"), "Nogi");
+    await act(async () => appendToDraft("new", { id: "e1", name: "Wyciskanie", muscleGroups: [] }));
+    await fireEvent.press(screen.getByTestId("plan-alt-add-e1"));
+    expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: "/exercise-picker", params: { planKey: "new", alternativeFor: "e1" } });
+    await act(async () => addAlternativeToDraft("new", "e1", { id: "e2", name: "Martwy ciąg" }));
+    await act(async () => addAlternativeToDraft("new", "e1", { id: "e2", name: "Martwy ciąg" })); // duplicate
+    await act(async () => addAlternativeToDraft("new", "e1", { id: "e1", name: "Wyciskanie" })); // itself
+    expect(screen.getByTestId("plan-alternatives-e1")).toHaveTextContent(/Alternatywy.*Martwy ciąg/);
+    await act(async () => addAlternativeToDraft("new", "e1", { id: "mine", name: "Moje własne" }));
+    expect(screen.queryByTestId("plan-alt-add-e1")).toBeNull(); // 2 is the limit
+    await act(async () => addAlternativeToDraft("new", "e1", { id: "x", name: "X" }));
+    expect(getDraft("new")?.items[0]?.alternatives?.map((a) => a.id)).toEqual(["e2", "mine"]);
+    await fireEvent.press(screen.getByTestId("plan-alt-remove-e1-e2"));
+    expect(screen.getByTestId("plan-alt-add-e1")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    const plan = listAllPlans(db)[0]!;
+    expect(plan.items[0]?.alternativeExerciseIds).toEqual(["mine"]);
+    expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.create", alternatives: { e1: ["mine"] } });
+  });
+
+  it("an edited plan starts with its alternatives and sends the full map; removing the exercise drops them", async () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1", "e2"], alternatives: { e1: ["mine"] }, isPublic: false });
+    await renderThemed(<PlanFormScreen editId={plan.id} />);
+    expect(screen.getByTestId("plan-alternatives-e1")).toHaveTextContent(/Moje własne/);
+    await fireEvent.press(screen.getByTestId("plan-row-remove-e1"));
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    expect(getPlan(db, plan.id)?.items.map((i) => [i.exerciseId, i.alternativeExerciseIds])).toEqual([["e2", []]]);
+    expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", exerciseIds: ["e2"], alternatives: { e2: [] } });
   });
 });
 

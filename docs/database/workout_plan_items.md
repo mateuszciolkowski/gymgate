@@ -8,6 +8,7 @@ Purpose: One row places one exercise in a plan. Written together with the plan, 
 - `planId` — the plan (`workout_plans.id`).
 - `exerciseId` — the exercise (`exercises.id`).
 - `orderInPlan` — position of the exercise in the plan.
+- `alternativeExerciseIds` — up to two exercises to do instead, e.g. when the machine is taken (#295). Plain ids, not foreign keys: an id of a deleted exercise stays and the clients skip it. Empty by default.
 
 ## Invariants
 
@@ -30,6 +31,7 @@ Cel: Jeden wiersz umieszcza jedno ćwiczenie w planie. Zapisywany razem z planem
 - `planId` — plan (`workout_plans.id`).
 - `exerciseId` — ćwiczenie (`exercises.id`).
 - `orderInPlan` — pozycja ćwiczenia w planie.
+- `alternativeExerciseIds` — do dwóch ćwiczeń zamiennych, np. gdy maszyna jest zajęta (#295). Zwykłe id, nie klucze obce: id usuniętego ćwiczenia zostaje, a klienci je pomijają. Domyślnie puste.
 
 ## Niezmienniki
 

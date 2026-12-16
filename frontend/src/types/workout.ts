@@ -131,6 +131,8 @@ export interface WorkoutPlanItem {
   planId: string;
   exerciseId: string;
   orderInPlan: number;
+  /** Up to 2 exercises that may replace this one in a workout (#295); ids of deleted exercises may remain. */
+  alternativeExerciseIds?: string[];
   exercise: {
     id: string;
     name: string;

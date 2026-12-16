@@ -2,6 +2,6 @@ import { useLocalSearchParams } from "expo-router";
 import { ExercisePickerSheet } from "@/features/exercises";
 
 export default function ExercisePicker() {
-  const { workoutId, planKey } = useLocalSearchParams<{ workoutId?: string; planKey?: string }>();
-  return <ExercisePickerSheet workoutId={workoutId} planKey={planKey} />;
+  const { workoutId, planKey, alternativeFor } = useLocalSearchParams<{ workoutId?: string; planKey?: string; alternativeFor?: string }>();
+  return <ExercisePickerSheet workoutId={workoutId} planKey={planKey} alternativeFor={alternativeFor} />;
 }

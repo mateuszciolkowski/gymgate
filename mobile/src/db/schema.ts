@@ -94,6 +94,8 @@ export const planItems = sqliteTable(
     planId: text("plan_id").notNull(),
     exerciseId: text("exercise_id").notNull(),
     orderInPlan: integer("order_in_plan").notNull(),
+    /** Up to 2 exercises to do instead (#295); ids of deleted exercises may stay, readers skip them. */
+    alternativeExerciseIds: text("alternative_exercise_ids", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
   },
   (t) => [uniqueIndex("plan_items_plan_exercise_uq").on(t.planId, t.exerciseId)],
 );

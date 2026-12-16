@@ -12,6 +12,7 @@ import {
   deleteWorkout,
   listWorkouts,
   skipPlanExercise,
+  swapItem,
   updateItemNotes,
   updateSet,
   updateWorkout,
@@ -250,6 +251,8 @@ export function WorkoutScreen({ id }: { id: string }) {
         latestSetsByExerciseId={previous.latestSetsByExerciseId}
         previousSetsByExerciseId={previous.previousSetsByExerciseId}
         historyByExerciseId={history}
+        swapPlan={isCompleted ? null : plan}
+        onSwap={(itemId, exerciseId) => guardWrite(() => act((ctx) => swapItem(ctx, itemId, exerciseId)))}
         onToggle={(itemId) => {
           setFresh(null);
           setExpanded((cur) => (cur === itemId ? null : itemId));

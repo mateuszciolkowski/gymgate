@@ -1,5 +1,5 @@
 import { showToast } from "@/utils/toast";
-import { memo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
@@ -30,6 +30,8 @@ function getPlanMuscles(plan: WorkoutPlan): string[] {
 
 interface PlanCardProps {
   plan: WorkoutPlan;
+  /** Exercise names by id, for the alternatives line (#295). */
+  exerciseNames: Map<string, string>;
   isOwner: boolean;
   canEdit: boolean;
   onEdit?: () => void;
@@ -39,7 +41,7 @@ interface PlanCardProps {
   onFavoriteToggle: () => void;
 }
 
-const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStart, onDelete, onDuplicate, onFavoriteToggle }: PlanCardProps) {
+const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit, onEdit, onStart, onDelete, onDuplicate, onFavoriteToggle }: PlanCardProps) {
   const muscles = getPlanMuscles(plan);
   const [duplicating, setDuplicating] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -144,10 +146,12 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
             paddingTop: 10,
           }}
         >
-          {plan.items.map((item, index) => (
+          {plan.items.map((item, index) => {
+            const alternatives = (item.alternativeExerciseIds ?? []).flatMap((id) => exerciseNames.get(id) ?? []);
+            return (
             <div
               key={item.id}
-              className="flex items-center gap-2 py-1"
+              className="flex items-baseline gap-2 py-1"
             >
               <span
                 className="text-[11px] font-bold w-5 text-right flex-shrink-0"
@@ -155,11 +159,19 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
               >
                 {index + 1}.
               </span>
-              <span className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-                {item.exercise.name}
-              </span>
+              <div className="min-w-0">
+                <span className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
+                  {item.exercise.name}
+                </span>
+                {alternatives.length > 0 && (
+                  <p className="text-[11px] m-0" style={{ color: "var(--gg-text-muted)" }}>
+                    Zamiennie: {alternatives.join(", ")}
+                  </p>
+                )}
+              </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -213,7 +225,8 @@ const PlanCard = memo(function PlanCard({ plan, isOwner, canEdit, onEdit, onStar
 });
 
 export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onStartWorkout }: PlansScreenProps) {
-  const { plans: allPlans, deletePlan, duplicatePlan, favoritePlan, unfavoritePlan } = useData();
+  const { plans: allPlans, exercises, deletePlan, duplicatePlan, favoritePlan, unfavoritePlan } = useData();
+  const exerciseNames = useMemo(() => new Map(exercises.map((e) => [e.id, e.name])), [exercises]);
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<PlanTab>("favorites");
   const [search, setSearch] = useState("");
@@ -391,6 +404,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
               <PlanCard
                 key={plan.id}
                 plan={plan}
+                exerciseNames={exerciseNames}
                 isOwner={isOwner}
                 canEdit={canEdit}
                 onEdit={canEdit ? () => onEditPlan(plan) : undefined}

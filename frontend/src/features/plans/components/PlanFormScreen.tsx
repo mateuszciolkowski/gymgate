@@ -24,7 +24,17 @@ import { MUSCLE_GROUPS } from "@/constants/muscleGroups";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { PLAN_FULL, planMuscleLoad } from "@/utils/muscleLoad";
 import { Switch, Button, FormField, IconButton, TextField } from "@/components/ui";
-import { MAX_PLAN_EXERCISES, draftFromPlan, planDraftError, type PlanDraft, type PlanExerciseItem } from "../planDraft";
+import {
+  MAX_PLAN_ALTERNATIVES,
+  MAX_PLAN_EXERCISES,
+  addAlternative,
+  alternativesPayload,
+  draftFromPlan,
+  planDraftError,
+  removeAlternative,
+  type PlanDraft,
+  type PlanExerciseItem,
+} from "../planDraft";
 import { PlanHistoryModal } from "./PlanHistoryModal";
 
 function muscleLabel(value: string): string {
@@ -33,10 +43,14 @@ function muscleLabel(value: string): string {
 
 interface SortableExerciseRowProps {
   item: PlanExerciseItem;
+  /** Resolved alternatives of the exercise (unknown ids already skipped). */
+  alternatives: { id: string; name: string }[];
   onRemove: () => void;
+  onAddAlternative: () => void;
+  onRemoveAlternative: (exerciseId: string) => void;
 }
 
-function SortableExerciseRow({ item, onRemove }: SortableExerciseRowProps) {
+function SortableExerciseRow({ item, alternatives, onRemove, onAddAlternative, onRemoveAlternative }: SortableExerciseRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: item.exerciseId });
 
@@ -87,6 +101,38 @@ function SortableExerciseRow({ item, onRemove }: SortableExerciseRowProps) {
             {item.muscleGroups.map(muscleLabel).join(", ")}
           </p>
         )}
+        {/* Alternatives (#295): swappable in a workout when the machine is taken. */}
+        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+          {alternatives.length > 0 && (
+            <span className="text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>Alternatywy</span>
+          )}
+          {alternatives.map((alt) => (
+            <span
+              key={alt.id}
+              className="inline-flex items-center gap-1 text-[11px] font-medium pl-2 pr-0.5 rounded-full"
+              style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", color: "var(--gg-text-sub)" }}
+            >
+              {alt.name}
+              <button
+                onClick={() => onRemoveAlternative(alt.id)}
+                className="border-none bg-transparent cursor-pointer px-1 text-[13px] leading-none"
+                style={{ color: "var(--gg-text-muted)" }}
+                aria-label={`Usuń alternatywę ${alt.name}`}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+          {alternatives.length < MAX_PLAN_ALTERNATIVES && (
+            <button
+              onClick={onAddAlternative}
+              className="border-none bg-transparent cursor-pointer p-0 text-[11px] font-bold"
+              style={{ color: "var(--gg-a2)" }}
+            >
+              + Alternatywa
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Remove button */}
@@ -134,6 +180,8 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const [isGlobal, setIsGlobal] = useState(initial.isGlobal);
   const [items, setItems] = useState<PlanExerciseItem[]>(initial.items);
   const [showExerciseModal, setShowExerciseModal] = useState(false);
+  /** The plan exercise whose alternative is being picked; null = picker closed. */
+  const [alternativeFor, setAlternativeFor] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -167,6 +215,17 @@ export const PlanFormScreen = memo(function PlanFormScreen({
     setItems((prev) => prev.filter((i) => i.exerciseId !== exerciseId));
   }, []);
 
+  const handleAddAlternative = useCallback((alternativeId: string) => {
+    if (alternativeFor) setItems((prev) => addAlternative(prev, alternativeFor, alternativeId));
+    setAlternativeFor(null);
+  }, [alternativeFor]);
+
+  const resolveAlternatives = (item: PlanExerciseItem) =>
+    (item.alternativeExerciseIds ?? []).flatMap((id) => {
+      const ex = exercises.find((e) => e.id === id);
+      return ex ? [{ id, name: ex.name }] : [];
+    });
+
   const validate = (): string | null =>
     planDraftError({ name, isPublic, isGlobal, items }, (id) => {
       const ex = exercises.find((e) => e.id === id);
@@ -188,6 +247,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         name: name.trim(),
         shortName: shortName.trim() || null,
         exerciseIds: items.map((i) => i.exerciseId),
+        alternatives: alternativesPayload(items, (id) => exercises.some((e) => e.id === id)),
         isPublic: isGlobal ? true : isPublic,
         isGlobal: isAdmin ? isGlobal : undefined,
       };
@@ -321,7 +381,10 @@ export const PlanFormScreen = memo(function PlanFormScreen({
                 <SortableExerciseRow
                   key={item.exerciseId}
                   item={item}
+                  alternatives={resolveAlternatives(item)}
                   onRemove={() => handleRemove(item.exerciseId)}
+                  onAddAlternative={() => setAlternativeFor(item.exerciseId)}
+                  onRemoveAlternative={(id) => setItems((prev) => removeAlternative(prev, item.exerciseId, id))}
                 />
               ))}
             </SortableContext>
@@ -370,6 +433,14 @@ export const PlanFormScreen = memo(function PlanFormScreen({
 
       {showHistory && editingPlan && (
         <PlanHistoryModal planId={editingPlan.id} onClose={() => setShowHistory(false)} />
+      )}
+
+      {alternativeFor && (
+        <ExerciseSelectionModal
+          onClose={() => setAlternativeFor(null)}
+          onSelectExercise={handleAddAlternative}
+          existingExerciseIds={[alternativeFor, ...(items.find((i) => i.exerciseId === alternativeFor)?.alternativeExerciseIds ?? [])]}
+        />
       )}
 
       {showExerciseModal && (

@@ -58,6 +58,16 @@ describe("migrations", () => {
     expect(db.all(sql`SELECT op_id AS id FROM outbox`)).toEqual([{ id: "o1" }]);
   });
 
+  it("the plan alternatives migration defaults the column and clears the cursor (#295)", () => {
+    const db = drizzle(new Database(":memory:"));
+    for (const m of migrations.slice(0, 6)) for (const s of m.sql) db.run(sql.raw(s));
+    db.run(sql`INSERT INTO sync_state (id, cursor, initial_pull_at) VALUES (1, 'c9', 't')`);
+    db.run(sql`INSERT INTO plan_items (id, plan_id, exercise_id, order_in_plan) VALUES ('pi1','p1','e1',0)`);
+    for (const s of migrations[6]!.sql) db.run(sql.raw(s));
+    expect(db.all(sql`SELECT cursor FROM sync_state`)).toEqual([{ cursor: null }]);
+    expect(db.all(sql`SELECT alternative_exercise_ids AS a FROM plan_items`)).toEqual([{ a: "[]" }]);
+  });
+
   it("upgrades a database of the build on main (0000-0001): rows kept, new columns defaulted", () => {
     const db = drizzle(new Database(":memory:"), { schema });
     applyMigrations(db, migrations.slice(0, 2)); // what main ships, recorded in __drizzle_migrations like on a phone

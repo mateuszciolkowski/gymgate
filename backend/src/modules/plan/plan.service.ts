@@ -1,5 +1,5 @@
 import { PlanRepository } from "./plan.repository.js";
-import type { CreatePlanDto, UpdatePlanDto, PlanTab } from "./plan.schema.js";
+import { alternativesIssue, type CreatePlanDto, type UpdatePlanDto, type PlanTab } from "./plan.schema.js";
 import {
   BadRequestError,
   ConflictError,
@@ -59,7 +59,10 @@ export class PlanService {
     const creatorUserId = data.isGlobal && isAdmin ? null : userId;
     const isPublic = data.isGlobal ? true : data.isPublic;
 
+    const issue = alternativesIssue(data.alternatives, data.exerciseIds);
+    if (issue) throw new BadRequestError(issue);
     await this.assertExercisesExistAndPublic(data.exerciseIds, isPublic);
+    await this.assertAlternativesExistAndPublic(data.alternatives, isPublic);
     await this.assertNameAvailable(creatorUserId, data.name);
 
     const input = {
@@ -68,6 +71,7 @@ export class PlanService {
       creatorUserId,
       isPublic,
       exerciseIds: data.exerciseIds,
+      alternatives: data.alternatives,
     };
     return this.runCreateWithUniqueGuard(() =>
       stamp ? this.repository.create(input, stamp) : this.repository.create(input),
@@ -100,10 +104,18 @@ export class PlanService {
 
     const nextIsPublic = data.isGlobal ? true : (data.isPublic ?? plan.isPublic);
 
+    const issue = alternativesIssue(data.alternatives, data.exerciseIds ?? plan.items.map((i) => i.exerciseId));
+    if (issue) throw new BadRequestError(issue);
     if (data.exerciseIds) {
       await this.assertExercisesExistAndPublic(data.exerciseIds, nextIsPublic);
     } else if (nextIsPublic) {
       await this.assertExercisesArePublic(plan.items.map((i) => i.exerciseId));
+    }
+    if (data.alternatives) {
+      await this.assertAlternativesExistAndPublic(data.alternatives, nextIsPublic);
+    } else if (nextIsPublic) {
+      const kept = plan.items.flatMap((i) => i.alternativeExerciseIds);
+      if (kept.length > 0) await this.assertExercisesArePublic([...new Set(kept)]);
     }
 
     if (data.name && data.name !== plan.name) {
@@ -114,6 +126,7 @@ export class PlanService {
     if (data.name !== undefined) updateData.name = data.name;
     if (data.shortName !== undefined) updateData.shortName = data.shortName;
     if (data.exerciseIds !== undefined) updateData.exerciseIds = data.exerciseIds;
+    if (data.alternatives !== undefined) updateData.alternatives = data.alternatives;
     if (data.isPublic !== undefined) updateData.isPublic = data.isPublic;
     if (data.isGlobal !== undefined) {
       updateData.creatorUserId = data.isGlobal && isAdmin ? null : userId;
@@ -179,6 +192,7 @@ export class PlanService {
       exerciseIds: source.items
         .sort((a, b) => a.orderInPlan - b.orderInPlan)
         .map((i) => i.exerciseId),
+      alternatives: Object.fromEntries(source.items.map((i) => [i.exerciseId, i.alternativeExerciseIds])),
     };
     return this.runCreateWithUniqueGuard(() =>
       stamp ? this.repository.create(input, stamp) : this.repository.create(input),
@@ -193,6 +207,12 @@ export class PlanService {
   async unfavoritePlan(id: string, userId: string) {
     await this.getPlanById(id, userId);
     await this.repository.removeFavorite(userId, id);
+  }
+
+  /** Alternatives follow the plan's own rule: they exist, and are public when the plan is (#295). */
+  private async assertAlternativesExistAndPublic(alternatives: Record<string, string[]> | undefined, requirePublic: boolean) {
+    const ids = [...new Set(Object.values(alternatives ?? {}).flat())];
+    if (ids.length > 0) await this.assertExercisesExistAndPublic(ids, requirePublic);
   }
 
   private async assertExercisesExistAndPublic(exerciseIds: string[], requirePublic: boolean) {
