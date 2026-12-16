@@ -293,20 +293,20 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
       </div>
 
       {/* CTA */}
-      <button
+      <Button
+        size="lg"
+        fullWidth
+        className="mb-4"
         onClick={onCreatePlan}
-        className="w-full flex items-center justify-center gap-2 font-bold text-[15px] text-[var(--gg-on-accent)] rounded-[16px] border-none cursor-pointer mb-4"
-        style={{
-          padding: 15,
-          background: "var(--gg-btn-bg)",
-        }}
+        icon={
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-on-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="12" y1="4" x2="12" y2="20"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+          </svg>
+        }
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-on-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <line x1="12" y1="4" x2="12" y2="20"/>
-          <line x1="4" y1="12" x2="20" y2="12"/>
-        </svg>
         Stwórz nowy plan
-      </button>
+      </Button>
 
       {/* Tabs */}
       <div

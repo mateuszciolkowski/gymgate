@@ -8,6 +8,7 @@ import { primaryMuscles } from "@/utils/primaryMuscles";
 import { bestE1RM, exerciseInsights, localExerciseStats, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
 import { plural } from "@/utils/plural";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
+import { IconButton } from "@/components/ui";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/utils/numberFormat";
 import { exerciseRepRange } from "@/utils/progression";
@@ -116,18 +117,11 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
-        <button
-          type="button"
-          onClick={onBack}
-          className="hit-44 flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0 cursor-pointer border-none transition-colors"
-          style={{ background: "var(--gg-surface2)", color: "var(--gg-text)" }}
-          aria-label="Wróć"
-          title="Wróć"
-        >
+        <IconButton label="Wróć" onClick={onBack} title="Wróć">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 18l-6-6 6-6"/>
           </svg>
-        </button>
+        </IconButton>
         <div className="flex-1 min-w-0">
           <h2
             className="font-barlow font-bold text-[20px] leading-tight"
@@ -138,19 +132,12 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         </div>
         {exercise && <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail />}
         {canEdit && onEdit && (
-          <button
-            type="button"
-            onClick={() => onEdit(exercise)}
-            className="hit-44 flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0 cursor-pointer border-none"
-            style={{ background: "var(--gg-surface2)", color: "var(--gg-text)" }}
-            aria-label="Edytuj ćwiczenie"
-            title="Edytuj"
-          >
+          <IconButton label="Edytuj ćwiczenie" onClick={() => onEdit(exercise)} title="Edytuj">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
               <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4z"/>
             </svg>
-          </button>
+          </IconButton>
         )}
       </div>
 

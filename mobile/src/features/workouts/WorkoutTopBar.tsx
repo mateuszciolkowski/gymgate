@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { fmtDate } from "@/domain/formatters";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Icon } from "@/ui";
+import { Icon, IconButton } from "@/ui";
 
 interface Props {
   workoutName: string | null | undefined;
@@ -33,16 +33,13 @@ export function WorkoutTopBar({
   return (
     <View style={styles.topBar}>
       <View style={styles.topLeft}>
-        <Pressable
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Wróć"
+        <IconButton
+          label="Wróć"
           testID="workout-back"
           onPress={onBack}
-          style={[styles.iconButton, { backgroundColor: c.surface2 }]}
         >
           <Icon name="chevronLeft" size={18} strokeWidth={2.5} color={c.textSub} />
-        </Pressable>
+        </IconButton>
         <View style={styles.titles}>
           <Text
             numberOfLines={1}
@@ -58,21 +55,16 @@ export function WorkoutTopBar({
       </View>
       <View style={styles.topRight}>
         {isCompleted ? (
-          <Pressable
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Edytuj szczegóły treningu"
+          <IconButton
+            label="Edytuj szczegóły treningu"
             testID="workout-details"
             onPress={() => onOpenDetails()}
-            style={[styles.iconButton, { backgroundColor: c.surface2 }]}
           >
             <Icon name="calendar" size={15} color={c.textSub} />
-          </Pressable>
+          </IconButton>
         ) : null}
-        <Pressable
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={
+        <IconButton
+          label={
             isCompleted
               ? editMode
                 ? "Zakończ edycję ćwiczeń"
@@ -81,7 +73,7 @@ export function WorkoutTopBar({
           }
           testID="workout-edit"
           onPress={() => (isCompleted ? onToggleEditMode() : onOpenDetails())}
-          style={[styles.iconButton, { backgroundColor: editMode ? c.a1 : c.surface2 }]}
+          variant={editMode ? "primary" : "secondary"}
         >
           <Icon
             name={isCompleted && editMode ? "check" : "pencil"}
@@ -89,17 +81,14 @@ export function WorkoutTopBar({
             strokeWidth={isCompleted && editMode ? 2.5 : 2}
             color={editMode ? c.onAccent : c.textSub}
           />
-        </Pressable>
-        <Pressable
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Usuń trening"
+        </IconButton>
+        <IconButton
+          label="Usuń trening"
           testID="workout-delete"
           onPress={onDelete}
-          style={[styles.iconButton, { backgroundColor: c.surface2 }]}
         >
           <Icon name="bin" color={c.textMuted} />
-        </Pressable>
+        </IconButton>
       </View>
     </View>
   );
@@ -115,13 +104,6 @@ const styles = StyleSheet.create({
   },
   topLeft: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10, minWidth: 0 },
   titles: { flex: 1, minWidth: 0 },
-  iconButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   title: { fontFamily: pwaBarlow[800], fontSize: 20, lineHeight: 28, letterSpacing: -0.5 },
   date: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18 },
   topRight: { flexDirection: "row", alignItems: "center", gap: 6 },

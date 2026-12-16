@@ -136,17 +136,12 @@ function SortableExerciseRow({ item, alternatives, onRemove, onAddAlternative, o
       </div>
 
       {/* Remove button */}
-      <button
-        onClick={onRemove}
-        className="hit-44 flex items-center justify-center border-none bg-transparent cursor-pointer p-1 flex-shrink-0 rounded-lg"
-        style={{ color: "var(--gg-text-muted)" }}
-        aria-label="Usuń ćwiczenie z planu"
-      >
+      <IconButton label="Usuń ćwiczenie z planu" variant="ghost" size={32} onClick={onRemove} style={{ color: "var(--gg-text-muted)" }}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"/>
           <line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
-      </button>
+      </IconButton>
     </div>
   );
 }
