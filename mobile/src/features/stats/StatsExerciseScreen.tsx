@@ -101,7 +101,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             {name ?? "Szczegóły ćwiczenia"}
           </Text>
         </View>
-        {exercise ? <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} /> : null}
+        {exercise ? <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail /> : null}
         {canEdit ? (
           <Pressable
             hitSlop={8}

@@ -18,11 +18,12 @@ const STAGE_LABELS: Record<string, string> = {
   END: "Pozycja końcowa",
 };
 
-/** Photo button and modal; `labeled` is the big "Pokaż zdjęcie" button of a workout's exercise card. */
-export function ExercisePhotoButton({ photos, exerciseName, labeled = false }: { photos?: ExercisePhoto[]; exerciseName: string; labeled?: boolean }) {
+/** Photo button and modal; `thumbnail` shows the first photo itself as the button (workout card, exercise details, #297). */
+export function ExercisePhotoButton({ photos, exerciseName, thumbnail = false }: { photos?: ExercisePhoto[]; exerciseName: string; thumbnail?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
 
   if (!photos || photos.length === 0) return null;
+  const sorted = sortPhotosByStage(photos);
 
   return (
     <>
@@ -33,25 +34,29 @@ export function ExercisePhotoButton({ photos, exerciseName, labeled = false }: {
           setIsOpen(true);
         }}
         className={
-          labeled
-            ? "min-h-10 px-3.5 rounded-xl cursor-pointer inline-flex items-center gap-2 text-[13px] font-semibold transition-colors"
+          thumbnail
+            ? "hit-44 w-10 h-10 p-0 rounded-[10px] cursor-pointer shrink-0 overflow-hidden"
             : "hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center shrink-0 transition-colors"
         }
         style={
-          labeled
-            ? { background: "var(--gg-surface2)", color: "var(--gg-text)", border: "1px solid var(--gg-border-med)" }
+          thumbnail
+            ? { background: "var(--gg-surface2)", border: "1px solid var(--gg-border-med)" }
             : { background: "var(--gg-surface2)", color: "var(--gg-text-sub)", minHeight: 32 }
         }
         title="Pokaż zdjęcie"
+        aria-label="Pokaż zdjęcie"
       >
-        <PhotoIcon className={labeled ? "w-4 h-4 shrink-0" : "w-[13px] h-[13px] shrink-0"} />
-        {labeled && "Pokaż zdjęcie"}
+        {thumbnail ? (
+          <img src={resolvePhotoUrl(sorted[0].photoUrl, API_BASE)} crossOrigin="anonymous" alt="" className="w-full h-full object-cover block" />
+        ) : (
+          <PhotoIcon className="w-[13px] h-[13px] shrink-0" />
+        )}
       </button>
 
       {createPortal(
         <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title={exerciseName} maxWidth="md">
           <div className="flex flex-col gap-3">
-            {sortPhotosByStage(photos).map((photo) => (
+            {sorted.map((photo) => (
               <div key={photo.id}>
                 {photos.length > 1 && (
                   <p className="text-[11px] font-semibold mb-1.5" style={{ color: "var(--gg-text-muted)" }}>

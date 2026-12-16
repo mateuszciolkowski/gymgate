@@ -230,7 +230,7 @@ describe("WorkoutItemCard set weight display (#193)", () => {
 describe("WorkoutItemCard photo button", () => {
   afterEach(cleanup);
 
-  it("shows a labeled 'Pokaż zdjęcie' button that opens the photo without toggling the card", () => {
+  it("shows the photo thumbnail that opens the photo without toggling the card (#297)", () => {
     const onToggleExpand = vi.fn();
     const photos = [{ id: "p1", photoStage: "START", photoUrl: "/photos/p1.jpg" }];
     render(

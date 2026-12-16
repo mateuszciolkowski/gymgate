@@ -176,14 +176,10 @@ export const WorkoutItemCard = memo(
               </div>
             )}
 
-            {item.exercise.photos && item.exercise.photos.length > 0 && (
-              <div className="mt-2.5">
-                <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} labeled />
-              </div>
-            )}
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail />
             {canEdit && (
               <button
                 onClick={(e) => { e.stopPropagation(); onDeleteExercise(item.id); }}
