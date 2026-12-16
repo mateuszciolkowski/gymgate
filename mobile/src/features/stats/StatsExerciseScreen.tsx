@@ -119,7 +119,11 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     setTab(i);
     pager.current?.scrollTo({ x: i * pageWidth, animated: true });
   };
-  const insights = useMemo(() => insightCards(exerciseInsights(series.e1rm, new Date())), [series]);
+  // Converted like the chart (#304); "Ostatni raz" counts every session, also one on a machine without a ratio.
+  const insights = useMemo(() => {
+    const now = new Date();
+    return insightCards({ ...exerciseInsights(trend.e1rm, now), daysSinceLast: exerciseInsights(series.e1rm, now).daysSinceLast });
+  }, [series, trend]);
 
   const cards = [
     { label: "Maks. ciężar", value: `${formatNumber(stat?.maxWeight ?? 0)} kg`, hi: true },
@@ -236,7 +240,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           />
           {skipped > 0 ? (
             <Text testID="trend-skipped" style={[styles.note, { color: c.textMuted }]}>
-              {skipped} treningów na maszynach bez znanego przełożenia — patrz Maszyny
+              {skipped} {plural(skipped, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia — patrz Maszyny
             </Text>
           ) : null}
         </View>

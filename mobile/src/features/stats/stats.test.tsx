@@ -526,9 +526,9 @@ describe("StatsExerciseScreen", () => {
 
 describe("StatsExerciseScreen machines (#304)", () => {
   const CABLE = "cable";
-  function onMachine(ctx: Ctx, date: string, gymId: string, gymMachineId: string | null, weight: number) {
+  function onMachine(ctx: Ctx, date: string, gymId: string, gymMachineId: string | null, weight: number, usualRatio = false) {
     const w = createWorkout(ctx, { workoutDate: `${date}T12:00:00.000Z`, gymId });
-    const item = addItem(ctx, w.id, CABLE, { gymMachineId, usualRatio: false });
+    const item = addItem(ctx, w.id, CABLE, { gymMachineId, usualRatio });
     addSet(ctx, item.id, { weight, repetitions: 10 });
     completeWorkout(ctx, w.id, 100);
   }
@@ -548,6 +548,16 @@ describe("StatsExerciseScreen machines (#304)", () => {
     expect(screen.getByTestId("exercise-tab-versions")).toBeOnTheScreen();
     expect(screen.queryByTestId("exercise-tab-machines")).toBeNull();
     expect(screen.queryByTestId("trend-skipped")).toBeNull();
+  });
+
+  it("every session 'same as usual': no 'Maszyny' tab and no crash", async () => {
+    const { ctx, gym } = cableWorld();
+    const gate = createMachine(ctx, { gymId: gym.id, name: "Brama szeroka" });
+    onMachine(ctx, "2026-03-01", gym.id, null, 40, true);
+    onMachine(ctx, "2026-03-08", gym.id, gate.id, 40, true);
+    await renderThemed(<StatsExerciseScreen exerciseId={CABLE} />);
+    expect(screen.getByTestId("exercise-tab-versions")).toBeOnTheScreen();
+    expect(screen.queryByTestId("exercise-tab-machines")).toBeNull();
   });
 
   it("cards per machine with their status, and the Trend converted to the usual machine", async () => {
@@ -581,6 +591,8 @@ describe("StatsExerciseScreen machines (#304)", () => {
 
     // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is left out and named.
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("30 kg");
-    expect(screen.getByTestId("trend-skipped")).toHaveTextContent("1 treningów na maszynach bez znanego przełożenia — patrz Maszyny");
+    expect(screen.getByTestId("trend-skipped")).toHaveTextContent("1 trening na maszynach bez znanego przełożenia — patrz Maszyny");
+    // Tiles follow the converted line: the record is the first standard session, not the unknown machine's.
+    expect(screen.getByTestId("insight-since-record")).toHaveTextContent("Od rekordu6 sesji");
   });
 });

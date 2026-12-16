@@ -180,12 +180,15 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     return machines ? convertSeries(points, machines.sessions, machines.ratios) : { points, skipped: 0 };
   }, [workouts, exerciseId, metric, machines]);
   const allChartPoints = trend.points;
+  // Converted like the chart (#304); "Ostatni raz" counts every session, also one on a machine without a ratio.
+  const insights = useMemo(() => {
+    const now = new Date();
+    const raw = sessionSeries(workouts, exerciseId, "e1rm");
+    const converted = machines ? convertSeries(raw, machines.sessions, machines.ratios).points : raw;
+    return insightCards({ ...exerciseInsights(converted, now), daysSinceLast: exerciseInsights(raw, now).daysSinceLast });
+  }, [workouts, exerciseId, machines]);
   const chartPoints = useMemo(() => filterByRange(allChartPoints, range.key, range.now), [allChartPoints, range]);
   const e1rm = useMemo(() => bestE1RM(workouts, exerciseId), [workouts, exerciseId]);
-  const insights = useMemo(
-    () => insightCards(exerciseInsights(sessionSeries(workouts, exerciseId, "e1rm"), new Date())),
-    [workouts, exerciseId],
-  );
 
   // Last 8 sessions from the workouts kept on the device (works offline; sessionSeries is oldest first).
   const sessions = useMemo(() => sessionSeries(workouts, exerciseId, "weight"), [workouts, exerciseId]);
@@ -423,7 +426,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               />
               {trend.skipped > 0 && (
                 <p data-testid="trend-skipped" className="m-0 mt-2 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>
-                  {trend.skipped} treningów na maszynach bez znanego przełożenia — patrz Maszyny
+                  {trend.skipped} {plural(trend.skipped, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia — patrz Maszyny
                 </p>
               )}
             </div>

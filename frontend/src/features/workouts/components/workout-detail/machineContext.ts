@@ -192,6 +192,8 @@ export function exerciseMachines(a: {
   const home = homeGymId(a.defaultGymId, a.workouts);
   const sessions = ratioSessions(a.workouts, a.exerciseId, home, machineGym);
   const own = machineRatios(sessions, a.now);
+  // Every session "same as usual": nothing to compare against, one line as it is.
+  if (own.reference === null) return null;
   if (new Set(sessions.map((s) => effectiveSetup(s.setup, s.usualRatio, own))).size < 2) return null;
 
   const machineKeys = new Set(sessions.map((s) => s.setup).filter((k) => k.startsWith("m:")));
@@ -205,7 +207,7 @@ export function exerciseMachines(a: {
   const byExercise: Record<string, RatioResult> = { [a.exerciseId]: own };
   for (const id of others) byExercise[id] = machineRatios(ratioSessions(a.workouts, id, home, machineGym), a.now);
   const ratios = withMachinePriors(byExercise)[a.exerciseId]!;
-  const reference = ratios.reference!;
+  const reference = own.reference;
 
   const newestRef = [...sessions].reverse().find((s) => effectiveSetup(s.setup, s.usualRatio, ratios) === reference);
   const topWeight = newestRef

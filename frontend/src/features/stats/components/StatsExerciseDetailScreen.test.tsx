@@ -293,13 +293,13 @@ describe("StatsExerciseDetailScreen", () => {
 
 describe("StatsExerciseDetailScreen machines (#304)", () => {
   const cable = { id: "cable", name: "Wyciąg", muscleGroups: ["BACK"], equipment: "CABLE", photos: [] };
-  const onMachine = (id: string, date: string, gymMachineId: string | null, weight: number) => ({
+  const onMachine = (id: string, date: string, gymMachineId: string | null, weight: number, usualRatio = false) => ({
     id,
     status: "COMPLETED",
     gymId: "home",
     workoutDate: `${date}T12:00:00.000Z`,
     createdAt: `${date}T12:00:00.000Z`,
-    items: [{ exerciseId: "cable", orderInWorkout: 1, gymMachineId, sets: [set(String(weight), 10, 1)] }],
+    items: [{ exerciseId: "cable", orderInWorkout: 1, gymMachineId, usualRatio, sets: [set(String(weight), 10, 1)] }],
   });
   const original = { workouts: [...workouts], exercises: [...exercises] };
   const use = (rows: ReturnType<typeof onMachine>[]) => {
@@ -323,6 +323,12 @@ describe("StatsExerciseDetailScreen machines (#304)", () => {
     render(<StatsExerciseDetailScreen exerciseId="cable" onBack={() => {}} />);
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Osiągnięcia", "Trend", "Historia", "Wersje"]);
     expect(screen.queryByTestId("trend-skipped")).toBeNull();
+  });
+
+  it("every session 'same as usual': no 'Maszyny' tab and no crash", () => {
+    use([onMachine("a", "2026-03-01", null, 40, true), onMachine("b", "2026-03-08", "gate", 40, true)]);
+    render(<StatsExerciseDetailScreen exerciseId="cable" onBack={() => {}} />);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Osiągnięcia", "Trend", "Historia", "Wersje"]);
   });
 
   it("cards per machine with their status, and the Trend converted to the usual machine", () => {
@@ -353,6 +359,8 @@ describe("StatsExerciseDetailScreen machines (#304)", () => {
 
     // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is left out and named.
     expect(screen.getByTestId("chart-latest").textContent).toContain("30 kg");
-    expect(screen.getByTestId("trend-skipped").textContent).toBe("1 treningów na maszynach bez znanego przełożenia — patrz Maszyny");
+    expect(screen.getByTestId("trend-skipped").textContent).toBe("1 trening na maszynach bez znanego przełożenia — patrz Maszyny");
+    // Tiles follow the converted line: the record is the first standard session, not the unknown machine's.
+    expect(screen.getByTestId("insight-since-record").textContent).toContain("6 sesji");
   });
 });
