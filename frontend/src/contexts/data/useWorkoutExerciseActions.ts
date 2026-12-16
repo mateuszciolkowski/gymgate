@@ -3,7 +3,8 @@ import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { API_BASE } from "@/config/api";
 import type { WorkoutItem } from "@/types";
-import { sendQueuedGymMachine } from "@/utils/gymMachines";
+import { machineGymMap, sendQueuedGymMachine, type GymMachine } from "@/utils/gymMachines";
+import { homeGymId, isMachineExercise, lastSetupFor } from "@/utils/machineRatio";
 import { WorkoutNotFoundError } from "./types";
 import type { DataStore } from "./useDataStore";
 
@@ -19,6 +20,7 @@ export interface ItemMachine {
  */
 export function useWorkoutExerciseActions(store: DataStore) {
   const {
+    user,
     workoutsRef,
     exercisesRef,
     idMappingRef,
@@ -32,8 +34,26 @@ export function useWorkoutExerciseActions(store: DataStore) {
     refreshWorkout,
   } = store;
 
+  /**
+   * The machine a new item of a machine-type exercise starts on (#304): the one of the newest item of the exercise at
+   * the workout's gym (lastSetupFor), as the app's insertItem. Undefined for the standard machine, so the request keeps
+   * its old shape.
+   */
+  const lastMachineFor = useCallback(
+    async (workoutId: string, exerciseId: string, equipment: string | null | undefined): Promise<ItemMachine | undefined> => {
+      if (!isMachineExercise(equipment)) return undefined;
+      const machines = await localStore.getAll<GymMachine>("gymMachines").catch(() => []);
+      const all = workoutsRef.current;
+      const home = homeGymId(user?.defaultGymId ?? null, all);
+      const gymKey = all.find((w) => w.id === workoutId)?.gymId ?? home;
+      const last = lastSetupFor(all, exerciseId, gymKey, workoutId, machineGymMap(machines), home);
+      return last.gymMachineId !== null || last.usualRatio ? last : undefined;
+    },
+    [user?.defaultGymId, workoutsRef],
+  );
+
   const addExerciseToWorkout = useCallback(
-    async (workoutId: string, exerciseId: string, machine?: ItemMachine) => {
+    async (workoutId: string, exerciseId: string, given?: ItemMachine) => {
       const realWorkoutId = getRealId(workoutId);
       const shouldRefreshStats =
         workoutsRef.current.find((workout) => workout.id === workoutId)?.status ===
@@ -43,6 +63,8 @@ export function useWorkoutExerciseActions(store: DataStore) {
       // Read the exercise from the ref (not from state, to avoid creating a dependency)
       const exercise = exercisesRef.current.find((e) => e.id === exerciseId);
       if (!exercise) throw new Error("Nie znaleziono ćwiczenia");
+      // Without a given machine every create path (add, plan, swap) starts on the one last used here (#304).
+      const machine = given ?? (await lastMachineFor(workoutId, exerciseId, exercise.equipment));
 
       // Optimistic update - add to the UI immediately, with no sets (the first set is a draftSet in the UI)
       const newItem = {
@@ -61,6 +83,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
           muscleGroups: exercise.muscleGroups,
           description: exercise.description,
           photos: exercise.photos,
+          equipment: exercise.equipment,
         },
         sets: [],
         ...machine,
@@ -176,6 +199,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
       idMappingRef,
       invalidateProgressionCache,
       isOfflineError,
+      lastMachineFor,
       mustQueue,
       queueSyncOperation,
       refreshStatsData,

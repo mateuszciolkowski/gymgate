@@ -1,0 +1,150 @@
+import {
+  effectiveSetup,
+  homeGymId,
+  isMachineExercise,
+  machineHint,
+  machineRatios,
+  OWN_HISTORY_DAYS,
+  ratioSessions,
+  setupKey,
+  withMachinePriors,
+  type MachineHint,
+  type RatioResult,
+  type SetupKey,
+} from "@/utils/machineRatio";
+import type { Workout } from "@/types";
+import { useData } from "@/contexts/data";
+import type { ItemMachine } from "@/contexts/data/useWorkoutExerciseActions";
+import { showToast } from "@/utils/toast";
+
+export const WRITE_FAILED = "Nie udało się zapisać zmian";
+
+/** Stores the item's machine; the store rolls back on a server error, this only tells the user. */
+export function useSetItemMachine(itemId: string) {
+  const { setItemMachine } = useData();
+  return (machine: ItemMachine) => void setItemMachine(itemId, machine).catch(() => showToast(WRITE_FAILED));
+}
+
+/** One row of "Na której maszynie?": the standard machine of the gym or one of the user's machines there. */
+export interface MachineChoice {
+  key: SetupKey;
+  gymMachineId: string | null;
+  /** "Standardowa · Dom", "Brama szeroka · Dom". */
+  label: string;
+  /** The machine's own name (rename); null for the standard one. */
+  name: string | null;
+}
+
+/** What the workout shows about the machine of one item of a machine-type exercise (#304); same as the app's machineContext.ts. */
+export interface ItemMachineView {
+  /** Raw setup of the item (a deleted machine counts as standard). */
+  setup: SetupKey;
+  gymMachineId: string | null;
+  usualRatio: boolean;
+  /** "<machine> · <gym>" of the current setup. */
+  label: string;
+  /** Chip under the name: the gym has machines, the exercise has 2+ setups, or the item is off the reference. */
+  showChip: boolean;
+  choices: MachineChoice[];
+  /** Gym new machines are added to; null when the workout has no gym and there is no home gym. */
+  gymId: string | null;
+  /** "Takie samo przełożenie jak zwykle" makes sense: off the reference, or already on. */
+  canUsual: boolean;
+  hint: MachineHint | null;
+  /** Top weight of the newest completed session on the reference, and that setup's label (hint "sure"). */
+  referenceWeight: number | null;
+  referenceLabel: string;
+  /** Best estimated 1RM of the newest completed session on the item's setup within 28 days (weightJump). */
+  lastBest: number | null;
+  /** Best estimated 1RM of the newest completed session on the reference (bestMatchingSetup). */
+  referenceLevel: number | null;
+  ratios: RatioResult;
+}
+
+type ItemLike = { exerciseId: string; gymMachineId?: string | null; usualRatio?: boolean };
+
+const DAY = 86_400_000;
+
+/**
+ * Machines, ratios and hints of the open workout (decisions of Task 8): ratios of every machine-type exercise of the
+ * workout with priors shared between them; `setupOf`/`currentSetupOf` restrict "Ostatnio" and the assistant to the
+ * item's setup (other exercises: one setup "all").
+ */
+export function machineContext(a: {
+  workout: Workout;
+  workouts: Workout[];
+  machines: ReadonlyArray<{ id: string; gymId: string; name: string }>;
+  gymNames: Record<string, string>;
+  defaultGymId: string | null;
+  step: number;
+  now: string;
+}) {
+  const machineGym = Object.fromEntries(a.machines.map((m) => [m.id, m.gymId]));
+  const home = homeGymId(a.defaultGymId, a.workouts);
+  const gymId = a.workout.gymId ?? home;
+  const machineItems = a.workout.items.filter((i) => isMachineExercise(i.exercise.equipment));
+  const exerciseIds = [...new Set(machineItems.map((i) => i.exerciseId))];
+  const sessions = Object.fromEntries(exerciseIds.map((id) => [id, ratioSessions(a.workouts, id, home, machineGym)]));
+  const ratios = withMachinePriors(Object.fromEntries(exerciseIds.map((id) => [id, machineRatios(sessions[id]!, a.now)])));
+
+  const setupOf = (w: { gymId?: string | null }, item: ItemLike): SetupKey => {
+    const r = ratios[item.exerciseId];
+    return r ? effectiveSetup(setupKey(item, w.gymId, home, machineGym), item.usualRatio === true, r) : "all";
+  };
+  const currentSetupOf = (exerciseId: string): SetupKey => {
+    const item = machineItems.find((i) => i.exerciseId === exerciseId);
+    return item ? setupOf(a.workout, item) : "all";
+  };
+
+  const gymName = (id: string | null | undefined) => (id ? (a.gymNames[id] ?? "") : "");
+  const withGym = (name: string, id: string | null | undefined) => (gymName(id) ? `${name} · ${gymName(id)}` : name);
+  const label = (key: SetupKey) => {
+    const machine = key.startsWith("m:") ? a.machines.find((m) => `m:${m.id}` === key) : undefined;
+    return machine ? withGym(machine.name, machine.gymId) : withGym("Standardowa", key.slice(2) === "none" ? null : key.slice(2));
+  };
+  const choices: MachineChoice[] = [
+    { key: `g:${gymId ?? "none"}`, gymMachineId: null, label: withGym("Standardowa", gymId), name: null },
+    ...a.machines.filter((m) => m.gymId === gymId).map((m) => ({ key: `m:${m.id}`, gymMachineId: m.id, label: withGym(m.name, m.gymId), name: m.name })),
+  ];
+
+  const nowMs = new Date(a.now).getTime();
+  const items = new Map<string, ItemMachineView>();
+  for (const item of machineItems) {
+    const r = ratios[item.exerciseId]!;
+    const own = sessions[item.exerciseId]!.filter((s) => s.workoutId !== a.workout.id);
+    const setup = setupKey(item, a.workout.gymId, home, machineGym);
+    const usualRatio = item.usualRatio === true;
+    const newestOn = (key: SetupKey | null) => [...own].reverse().find((s) => effectiveSetup(s.setup, s.usualRatio, r) === key);
+    const ref = newestOn(r.reference);
+    const last = newestOn(effectiveSetup(setup, usualRatio, r));
+    const referenceWeight = ref
+      ? Math.max(...(a.workouts.find((w) => w.id === ref.workoutId)?.items ?? []).filter((i) => i.exerciseId === item.exerciseId).flatMap((i) => i.sets.map((s) => Number(s.weight))))
+      : null;
+    items.set(item.id, {
+      setup,
+      gymMachineId: setup.startsWith("m:") ? setup.slice(2) : null,
+      usualRatio,
+      label: label(setup),
+      showChip: choices.length > 1 || Object.keys(r.setups).length >= 2 || (r.reference !== null && setup !== r.reference),
+      choices,
+      gymId,
+      canUsual: usualRatio || (r.reference !== null && setup !== r.reference),
+      hint: machineHint({ current: setup, usualRatio, sessions: sessions[item.exerciseId]!, ratios: r, referenceWeight, step: a.step, now: a.now }),
+      referenceWeight,
+      referenceLabel: r.reference ? label(r.reference) : "",
+      lastBest: last && nowMs - new Date(last.date).getTime() <= OWN_HISTORY_DAYS * DAY ? last.value : null,
+      referenceLevel: ref?.value ?? null,
+      ratios: r,
+    });
+  }
+  return { setupOf, currentSetupOf, items };
+}
+
+/**
+ * Stats mix every machine: for an item on a setup without own previous sets they are not used for "Ostatnio" or the
+ * pre-filled set. A "sure" hint gives the weight instead (reps stay); otherwise there is nothing (undefined).
+ */
+export function statsForDefaults<S extends { lastWeight: string; lastReps: number }>(stats: S | undefined, previousSets: unknown[] | undefined, view: ItemMachineView | undefined): S | undefined {
+  if (!view || previousSets?.length) return stats;
+  return view.hint?.kind === "sure" && stats ? { ...stats, lastWeight: String(view.hint.weight) } : undefined;
+}

@@ -18,9 +18,13 @@ interface WorkoutItemHeaderProps {
   onToggle: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
+  /** "Brama szeroka · Dom" under the name (#304); null hides the chip. */
+  machineChip?: string | null;
+  /** Machine-type exercise that can be edited: the chip and "Zmień maszynę" open the machine sheet. */
+  onOpenMachine?: () => void;
 }
 
-/** The exercise card's clickable header: number and full-width name; then main-part tags and sets left, photo, "⋯" (swap/delete sheet) and chevron right; carry-over note. */
+/** The exercise card's clickable header: number and full-width name, machine chip (#304); then main-part tags and sets left, photo, "⋯" (swap/delete sheet) and chevron right; carry-over note. */
 export function WorkoutItemHeader({
   item,
   exerciseNumber,
@@ -32,6 +36,8 @@ export function WorkoutItemHeader({
   onToggle,
   onOpenSwap,
   onDelete,
+  machineChip,
+  onOpenMachine,
 }: WorkoutItemHeaderProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
   const done = item.sets.length >= targetSets;
@@ -62,6 +68,19 @@ export function WorkoutItemHeader({
             {item.exercise.name}
           </h3>
         </div>
+        {machineChip && (
+          <button
+            type="button"
+            disabled={!onOpenMachine}
+            data-testid={`workout-item-machine-chip-${item.id}`}
+            onClick={(e) => { e.stopPropagation(); onOpenMachine?.(); }}
+            onKeyDown={(e) => e.stopPropagation()}
+            className="gg-look-row mt-1.5 max-w-full truncate text-label font-semibold px-2 py-0.5 rounded-lg cursor-pointer disabled:cursor-default"
+            style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: "var(--gg-text-sub)" }}
+          >
+            {machineChip}
+          </button>
+        )}
 
         <div className="flex items-center justify-between gap-2 mt-2">
           <div className="flex-1 min-w-0">
@@ -131,6 +150,11 @@ export function WorkoutItemHeader({
           {canSwap && (
             <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-swap-${item.id}`} onClick={runAction(onOpenSwap)}>
               Zamień na alternatywę
+            </Button>
+          )}
+          {onOpenMachine && (
+            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-machine-${item.id}`} onClick={runAction(onOpenMachine)}>
+              Zmień maszynę
             </Button>
           )}
           {canEdit && (

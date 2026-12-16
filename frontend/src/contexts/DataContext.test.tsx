@@ -589,6 +589,40 @@ describe("DataContext.addExerciseToWorkout", () => {
     expect(result.current.workouts[0].items[0]).toMatchObject({ notes: "wąsko", gymMachineId: null, usualRatio: true });
     expect((await localStore.get<{ items: object[] }>("workouts", "w1"))?.items[0]).toMatchObject({ notes: "wąsko", gymMachineId: null, usualRatio: true });
   });
+
+  it("a machine-type exercise starts on the machine last used for it at the workout's gym (#304)", async () => {
+    const cable = { ...exercise, equipment: "CABLE" };
+    const day = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+    const past = (id: string, date: string, gymMachineId: string | null) => ({
+      ...workout,
+      id,
+      status: "COMPLETED",
+      gymId: "g1",
+      workoutDate: date,
+      items: [{ id: `i-${id}`, workoutId: id, exerciseId: "e1", orderInWorkout: 1, gymMachineId, usualRatio: false, exercise: cable, sets: [], createdAt: date, updatedAt: date }],
+    });
+    const current = { ...workout, gymId: "g1" };
+    const all = [past("old", day(9), null), past("last", day(2), "m1"), current];
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      const u = String(url);
+      const method = (opts as RequestInit | undefined)?.method ?? "GET";
+      if (method === "POST" && u.endsWith("/api/workouts/w1/exercises")) return Promise.resolve(makeRes(201, { data: { id: "item-real", sets: [] } }));
+      if (u.endsWith("/api/workouts/active")) return Promise.resolve(makeRes(200, { data: { activeWorkoutId: "w1" } }));
+      if (u.endsWith("/api/workouts/w1")) return Promise.resolve(makeRes(200, { data: current }));
+      if (u.endsWith("/api/workouts")) return Promise.resolve(makeRes(200, { data: all }));
+      if (u.includes("/api/exercises")) return Promise.resolve(makeRes(200, { data: [cable] }));
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(3));
+    await localStore.put("gymMachines", { id: "m1", gymId: "g1", name: "Brama szeroka" });
+    await act(async () => {
+      await result.current.addExerciseToWorkout("w1", "e1");
+    });
+    const post = mockedFetch.mock.calls.find(([url, opts]) => String(url).endsWith("/api/workouts/w1/exercises") && (opts as RequestInit | undefined)?.method === "POST");
+    expect(JSON.parse((post?.[1] as RequestInit).body as string)).toEqual({ exerciseId: "e1", clientId: expect.stringMatching(/^temp_item_/), gymMachineId: "m1", usualRatio: false });
+  });
 });
 
 // --- Reliability fixes ------------------------------------------------------

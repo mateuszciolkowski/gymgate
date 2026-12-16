@@ -1,16 +1,22 @@
 import { SwipeToDelete } from "./SwipeToDelete";
-import { useState, useEffect, memo } from "react";
+import { useState, useEffect, useRef, memo } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { SetRowEditable } from "./SetRowEditable";
 import { SetEditor } from "./SetEditor";
 import { SuggestionChips, type DraftValues } from "./SuggestionChips";
 import { adviceText, exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/utils/progression";
-import { loadProgressionSettings, loadWeightStep } from "@/utils/progressionStore";
+import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, saveDeviceFlag } from "@/utils/progressionStore";
+import { weightJump } from "@/utils/machineRatio";
+import { estimate1RM } from "@/utils/strengthMetrics";
 import { formatNumber } from "@/utils/numberFormat";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseInsights } from "./ExerciseInsights";
 import { ExerciseNotes } from "./ExerciseNotes";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
+import { statsForDefaults, type ItemMachineView } from "./machineContext";
+import { MachineHint } from "./MachineHint";
+import { MachineSheet } from "./MachineSheet";
+import { WeightJumpSheet } from "./WeightJumpSheet";
 
 interface PreviousSetData {
   setNumber: number;
@@ -34,6 +40,8 @@ interface WorkoutItemCardProps {
   swapOptions?: { id: string; name: string }[];
   /** "Zamień": replace the item with another exercise. */
   onSwap?: (itemId: string, exerciseId: string) => void;
+  /** Machine-type exercises only (#304): chip, "Zmień maszynę", weight hint and the "Zmieniłeś maszynę?" question. */
+  machine?: ItemMachineView;
   /** Receives `clientKey(item)`, which survives the temp-to-server id swap. */
   onToggleExpand: (key: string) => void;
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
@@ -58,6 +66,7 @@ export const WorkoutItemCard = memo(
     history,
     swapOptions,
     onSwap,
+    machine,
     onToggleExpand,
     onUpdateSet,
     onDeleteSet,
@@ -73,15 +82,36 @@ export const WorkoutItemCard = memo(
     // Only before the first set: once sets are logged the exercise was done (#295).
     const canSwap = !isCompleted && item.sets.length === 0 && !!onSwap && !!swapOptions?.length;
 
+    // Device flags per item; clientKey survives the temp-to-server id swap.
+    const flagKey = (name: string) => `${name}:${clientKey(item)}`;
+    const [isMachineOpen, setIsMachineOpen] = useState(false);
+    const [isJumpOpen, setIsJumpOpen] = useState(false);
+    const [hintOff, setHintOff] = useState(() => loadDeviceFlag(flagKey("machineHintOff")));
+    const loggedSets = item.sets.map((s) => ({ weight: Number(s.weight), reps: s.repetitions }));
+    // After a newly saved set far from the last session on this machine: ask once per item whether the machine changed.
+    const setCount = useRef(item.sets.length);
+    useEffect(() => {
+      const added = item.sets.length > setCount.current;
+      setCount.current = item.sets.length;
+      if (!added || !canEdit || !machine || loadDeviceFlag(flagKey("machineAsked"))) return;
+      if (weightJump(loggedSets, machine.lastBest)) {
+        saveDeviceFlag(flagKey("machineAsked"));
+        setIsJumpOpen(true);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [item.sets.length]);
+
     const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
     const matchingPreviousForDraft = previousSets?.find((ps) => ps.setNumber === nextSetNumber);
 
+    // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight (#304).
+    const defaultStats = statsForDefaults(stats, previousSets, machine);
     // "Jak ostatnio": the last set of this exercise here; else the same-numbered set of the previous session; else the stats.
     const lastValues = (): DraftValues => {
       const lastSet = item.sets[item.sets.length - 1];
       if (lastSet) return { weight: String(Math.max(Number(lastSet.weight), 0)), reps: String(lastSet.repetitions) };
       if (matchingPreviousForDraft) return { weight: matchingPreviousForDraft.weight, reps: String(matchingPreviousForDraft.repetitions) };
-      return { weight: String(stats?.lastWeight ?? 0), reps: String(stats?.lastReps ?? 1) };
+      return { weight: String(defaultStats?.lastWeight ?? 0), reps: String(defaultStats?.lastReps ?? 1) };
     };
 
     const [draftSet, setDraftSet] = useState<DraftValues | null>(item.sets.length === 0 && canEdit ? lastValues : null);
@@ -96,7 +126,7 @@ export const WorkoutItemCard = memo(
 
     // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
     const addSetNow = (v: DraftValues) => onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps), setNumber: nextSetNumber });
-    const hasLastValues = item.sets.length > 0 || !!matchingPreviousForDraft || !!stats;
+    const hasLastValues = item.sets.length > 0 || !!matchingPreviousForDraft || !!defaultStats;
 
     const noteToDisplay = item.previousNote ?? lastExerciseNote;
 
@@ -139,11 +169,24 @@ export const WorkoutItemCard = memo(
           onToggle={() => onToggleExpand(clientKey(item))}
           onOpenSwap={() => setIsSwapOpen(true)}
           onDelete={() => onDeleteExercise(item.id)}
+          machineChip={machine?.showChip ? `${machine.label}${machine.usualRatio ? " · jak zwykle" : ""}` : null}
+          onOpenMachine={machine && canEdit ? () => setIsMachineOpen(true) : undefined}
         />
 
         {isExpanded && (
           <div className="px-4 pb-4 pt-1 border-t" style={{ borderColor: "var(--gg-border)" }}>
-            <ExerciseInsights stats={stats} lastSetsSummary={lastSetsSummary} adviceCopy={adviceCopy} />
+            <ExerciseInsights stats={stats} lastSetsSummary={lastSetsSummary} lastFromStats={defaultStats === stats} adviceCopy={adviceCopy} />
+            {machine?.hint && canEdit && item.sets.length === 0 && !hintOff && (
+              <MachineHint
+                itemId={item.id}
+                view={{ ...machine, hint: machine.hint }}
+                onFill={(weight) => setDraftSet({ ...(draftSet ?? lastValues()), weight: String(weight) })}
+                onDismiss={() => {
+                  saveDeviceFlag(flagKey("machineHintOff"));
+                  setHintOff(true);
+                }}
+              />
+            )}
 
 
             {/* Sets list */}
@@ -251,6 +294,18 @@ export const WorkoutItemCard = memo(
       <>
         {canEdit ? <SwipeToDelete disabled={isExpanded} onDelete={() => onDeleteExercise(item.id)}>{card}</SwipeToDelete> : card}
         {swapModal}
+        {machine && (
+          <>
+            <MachineSheet isOpen={isMachineOpen} onClose={() => setIsMachineOpen(false)} itemId={item.id} view={machine} />
+            <WeightJumpSheet
+              isOpen={isJumpOpen}
+              onClose={() => setIsJumpOpen(false)}
+              itemId={item.id}
+              view={machine}
+              currentValue={Math.max(0, ...loggedSets.map((s) => estimate1RM(s.weight, s.reps)))}
+            />
+          </>
+        )}
       </>
     );
   },
@@ -286,6 +341,7 @@ export const WorkoutItemCard = memo(
     if ((prevProps.lastExerciseNote ?? null) !== (nextProps.lastExerciseNote ?? null)) return false;
     if (prevProps.previousSets !== nextProps.previousSets) return false;
     if (prevProps.history !== nextProps.history) return false;
+    if (prevProps.machine !== nextProps.machine) return false;
     if (prevProps.onSwap !== nextProps.onSwap) return false;
     const swapIds = (p: WorkoutItemCardProps) => (p.swapOptions ?? []).map((o) => `${o.id}:${o.name}`).join("|");
     if (swapIds(prevProps) !== swapIds(nextProps)) return false;
