@@ -45,13 +45,15 @@ describe("NewWorkoutSheet", () => {
     expect(getActiveWorkout(mockWorld.ctx.db)).toMatchObject({ workoutPlanId: null, workoutName: "Moja nazwa" });
   });
 
-  it("shows favourites; the other plans come after 'Pozostałe plany'", async () => {
+  it("shows favourites; the other plans unfold under 'Pozostałe plany' and fold back from the top (#287)", async () => {
     const other = createPlan(mockWorld.ctx, { name: "Nogi", exerciseIds: ["e1"], isPublic: false }).id;
     await renderThemed(<NewWorkoutSheet />);
     expect(screen.queryByTestId(`plan-option-${other}`)).toBeNull();
     await fireEvent.press(screen.getByTestId("plans-show-others"));
     expect(screen.getByTestId(`plan-option-${other}`)).toBeOnTheScreen();
-    expect(screen.queryByTestId("plans-show-others")).toBeNull();
+    expect(screen.getByTestId("plans-show-others")).toHaveTextContent("Zwiń pozostałe plany");
+    await fireEvent.press(screen.getByTestId("plans-show-others"));
+    expect(screen.queryByTestId(`plan-option-${other}`)).toBeNull();
   });
 
   it("without favourites the plans still wait under 'Pozostałe plany'", async () => {

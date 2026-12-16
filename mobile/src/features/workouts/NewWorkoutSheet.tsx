@@ -28,7 +28,6 @@ export function NewWorkoutSheet() {
   const plans = usePlansForNewWorkout(userId);
   const { favorites, others } = useMemo(() => startPlans(plans, userId), [plans, userId]);
   const [showOthers, setShowOthers] = useState(false);
-  const shownPlans = showOthers ? [...favorites, ...others] : favorites;
   const today = new Date();
   const [name, setName] = useState("");
   const defaultGym = useDbQuery(getDefaultGym);
@@ -122,14 +121,20 @@ export function NewWorkoutSheet() {
 
             <View style={styles.rows}>
               <StartRow testID="workout-submit" label="Pusty trening" disabled={busy} onPress={() => start()} />
-              {shownPlans.map((p) => (
+              {favorites.map((p) => (
                 <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
               ))}
-              {shownPlans.length < favorites.length + others.length ? (
-                <Pressable accessibilityRole="button" testID="plans-show-others" hitSlop={HIT_SLOP} onPress={() => setShowOthers(true)} style={styles.others}>
-                  <Text style={[styles.othersText, { color: c.a2 }]}>Pozostałe plany ({others.length})</Text>
+              {/* Above the other plans, so they fold back from the same place (#287). */}
+              {others.length > 0 ? (
+                <Pressable accessibilityRole="button" accessibilityState={{ expanded: showOthers }} testID="plans-show-others" hitSlop={HIT_SLOP} onPress={() => setShowOthers((v) => !v)} style={styles.others}>
+                  <Text style={[styles.othersText, { color: c.a2 }]}>{showOthers ? "Zwiń pozostałe plany" : `Pozostałe plany (${others.length})`}</Text>
                 </Pressable>
               ) : null}
+              {showOthers
+                ? others.map((p) => (
+                    <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
+                  ))
+                : null}
             </View>
           </ScrollView>
         </View>

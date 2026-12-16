@@ -32,7 +32,6 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
   const { plans } = useData();
   const { favorites, others } = useMemo(() => startPlans(plans, user?.id), [plans, user?.id]);
   const [showOthers, setShowOthers] = useState(false);
-  const shownPlans = showOthers ? [...favorites, ...others] : favorites;
 
   /** One tap starts the workout (#166), with the plan or empty; the options are used when filled in. */
   const start = async (plan?: WorkoutPlan) => {
@@ -128,19 +127,25 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
 
         <div className="flex flex-col gap-2">
           <StartRow label="Pusty trening" disabled={isSubmitting} onClick={() => void start()} />
-          {shownPlans.map((plan) => (
+          {favorites.map((plan) => (
             <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
           ))}
-          {shownPlans.length < favorites.length + others.length && (
+          {/* Above the other plans, so they fold back from the same place (#287). */}
+          {others.length > 0 && (
             <button
               type="button"
-              onClick={() => setShowOthers(true)}
+              aria-expanded={showOthers}
+              onClick={() => setShowOthers((v) => !v)}
               className="w-full min-h-11 rounded-xl text-[14px] font-semibold cursor-pointer border-none bg-transparent"
               style={{ color: "var(--gg-a2)" }}
             >
-              Pozostałe plany ({others.length})
+              {showOthers ? "Zwiń pozostałe plany" : `Pozostałe plany (${others.length})`}
             </button>
           )}
+          {showOthers &&
+            others.map((plan) => (
+              <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
+            ))}
         </div>
       </div>
     </Modal>
