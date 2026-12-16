@@ -38,11 +38,13 @@ describe("EditExerciseScreen", () => {
     expect(screen.queryByRole("button", { name: "Główna" })).toBeNull();
     // Main picker: the glutes become main, so they leave the helpers.
     fireEvent.click(screen.getByRole("button", { name: "Dodaj: Główne mięśnie" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pośladki" }));
     fireEvent.click(screen.getByRole("button", { name: "Pośladek wielki" }));
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     expect(block("Pomocnicze mięśnie")).toBe("Pomocnicze mięśnieDwugłowy uda (tył uda)×+ Dodaj");
     // Helper picker: the main muscles are shown but cannot be picked.
     fireEvent.click(screen.getByRole("button", { name: "Dodaj: Pomocnicze mięśnie" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pośladki" }));
     expect((screen.getByRole("button", { name: "Pośladek wielki" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     fireEvent.click(screen.getByRole("button", { name: "Usuń: Najszerszy grzbietu" }));
@@ -103,8 +105,9 @@ describe("EditExerciseScreen muscles and equipment (ADR 029)", () => {
     expect(screen.getByRole("button", { name: "Wolny ciężar" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Maszyna" }));
     fireEvent.click(screen.getByRole("button", { name: "Dodaj: Pomocnicze mięśnie" }));
-    // A body part picks all of its muscles.
-    fireEvent.click(screen.getByRole("checkbox", { name: "Plecy" }));
+    // "Wszystkie mięśnie" picks all of a body part's muscles.
+    fireEvent.click(screen.getByRole("button", { name: "Plecy" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wszystkie mięśnie: Plecy" }));
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onUpdate).toHaveBeenCalled());
@@ -127,10 +130,11 @@ describe("EditExerciseScreen muscles and equipment (ADR 029)", () => {
     expect(await screen.findByText("Wybierz co najmniej jeden główny mięsień")).toBeTruthy();
     expect(onUpdate).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Dodaj: Główne mięśnie" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Biceps" }));
+    fireEvent.click(screen.getByRole("button", { name: "Biceps" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ramienny" }));
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onUpdate).toHaveBeenCalled());
-    expect(onUpdate.mock.calls[0][1]).toMatchObject({ muscles: ["BICEPS"], primaryMuscles: ["BICEPS"], equipment: null, muscleGroups: ["BICEPS"] });
+    expect(onUpdate.mock.calls[0][1]).toMatchObject({ muscles: ["BRACHIALIS"], primaryMuscles: ["BRACHIALIS"], equipment: null, muscleGroups: ["BICEPS"] });
   });
 });

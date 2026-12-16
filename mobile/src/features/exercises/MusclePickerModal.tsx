@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BODY_PARTS, MUSCLES, muscleLabel, musclesOfPart } from "@/domain/muscles";
 import { fonts, useTheme } from "@/theme";
-import { Button, FilterChip, Icon, Modal } from "@/ui";
+import { Button, FilterChip, Modal } from "@/ui";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
 /** Filter button text: nothing, one whole body part, or a muscle count (#304). */
 export function muscleFilterLabel(picked: readonly string[]): string {
@@ -27,7 +29,8 @@ export function toggleMuscle(picked: readonly string[], muscle: string): string[
 const inMuscleOrder = (picked: readonly string[]) => MUSCLES.map((m) => m.value as string).filter((m) => picked.includes(m));
 
 /**
- * Body parts with their detailed muscles (ADR 029): a part toggles all its muscles, a chip one muscle.
+ * Body parts as chips; tapping a part shows its detailed muscles (one part open at a time) with
+ * "Wszystkie mięśnie: <part>" picking the whole part (ADR 029, ADR 034). A part with one muscle toggles it directly.
  * One picker for the list filter and the exercise form.
  */
 export function MusclePickerModal({
@@ -50,52 +53,75 @@ export function MusclePickerModal({
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
+  const [open, setOpen] = useState<string | null>(null);
+  const close = () => {
+    setOpen(null);
+    onClose();
+  };
+  const offered = (part: string) => musclesOfPart(part).filter((m) => !exclude.includes(m));
+  const openPart = BODY_PARTS.find((p) => p.value === open && offered(p.value).length > 0);
+  const openMuscles = openPart ? offered(openPart.value) : [];
+  const openCount = openMuscles.filter((m) => picked.includes(m)).length;
+  const openAll = openCount === openMuscles.length;
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.parts} keyboardShouldPersistTaps="handled">
-        {BODY_PARTS.map((p) => {
-          const muscles = musclesOfPart(p.value).filter((m) => !exclude.includes(m));
-          if (muscles.length === 0) return null;
-          const count = muscles.filter((m) => picked.includes(m)).length;
-          const all = count === muscles.length;
-          const some = count > 0 && !all;
-          return (
-            <View key={p.value} style={styles.part}>
+    <Modal isOpen={isOpen} onClose={close} title={title}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <View style={styles.chips}>
+          {BODY_PARTS.map((p) => {
+            const muscles = offered(p.value);
+            if (muscles.length === 0) return null;
+            const single = musclesOfPart(p.value).length === 1;
+            const count = muscles.filter((m) => picked.includes(m)).length;
+            const active = count > 0;
+            return (
               <Pressable
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: all ? true : some ? "mixed" : false }}
+                key={p.value}
+                hitSlop={HIT_SLOP_Y}
+                accessibilityRole="button"
+                accessibilityState={single ? { selected: active } : { expanded: open === p.value, selected: active }}
                 testID={`${testID}-part-${p.value}`}
-                onPress={() => onChange(togglePart(picked, p.value, exclude))}
-                style={styles.partRow}
+                onPress={() => (single ? onChange(togglePart(picked, p.value, exclude)) : setOpen(open === p.value ? null : p.value))}
+                style={[
+                  styles.chip,
+                  { backgroundColor: active ? c.btnBg : c.surface2, borderColor: open === p.value ? c.text : "transparent" },
+                ]}
               >
-                <View style={[styles.box, { borderColor: c.borderMed, backgroundColor: all ? c.btnBg : some ? c.surface2 : c.surface }]}>
-                  {all ? <Icon name="check" size={14} strokeWidth={3} color={c.onAccent} /> : null}
-                  {some ? <View style={[styles.dash, { backgroundColor: c.a2 }]} /> : null}
-                </View>
-                <Text style={[styles.partText, { color: count > 0 ? c.a2 : c.text }]}>{p.label}</Text>
+                <Text style={[styles.chipText, { color: active ? c.onAccent : c.textSub }]}>
+                  {!single && active ? `${p.label} · ${count}` : p.label}
+                </Text>
               </Pressable>
-              {muscles.length > 1 ? (
-                <View style={styles.chips}>
-                  {muscles.map((m) => (
-                    <FilterChip
-                      key={m}
-                      testID={`${testID}-muscle-${m}`}
-                      label={muscleLabel(m)}
-                      isActive={picked.includes(m)}
-                      onPress={() => onChange(toggleMuscle(picked, m))}
-                    />
-                  ))}
-                </View>
-              ) : null}
-            </View>
-          );
-        })}
+            );
+          })}
+        </View>
+        {openPart ? (
+          <View style={[styles.chips, styles.open, { borderTopColor: c.border }]}>
+            <Pressable
+              hitSlop={HIT_SLOP_Y}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: openAll ? true : openCount > 0 ? "mixed" : false }}
+              testID={`${testID}-all-${openPart.value}`}
+              onPress={() => onChange(togglePart(picked, openPart.value, exclude))}
+              style={[styles.chip, { backgroundColor: openAll ? c.btnBg : c.surface2, borderColor: "transparent" }]}
+            >
+              <Text style={[styles.chipText, { color: openAll ? c.onAccent : c.textSub }]}>{`Wszystkie mięśnie: ${openPart.label}`}</Text>
+            </Pressable>
+            {openMuscles.map((m) => (
+              <FilterChip
+                key={m}
+                testID={`${testID}-muscle-${m}`}
+                label={muscleLabel(m)}
+                isActive={picked.includes(m)}
+                onPress={() => onChange(toggleMuscle(picked, m))}
+              />
+            ))}
+          </View>
+        ) : null}
       </ScrollView>
       <View style={styles.footer}>
         <Button testID={`${testID}-clear`} variant="secondary" style={styles.flex} onPress={() => onChange([])}>
           Wyczyść
         </Button>
-        <Button testID={`${testID}-done`} style={styles.flex} onPress={onClose}>
+        <Button testID={`${testID}-done`} style={styles.flex} onPress={close}>
           Gotowe
         </Button>
       </View>
@@ -105,13 +131,11 @@ export function MusclePickerModal({
 
 const styles = StyleSheet.create({
   scroll: { flexShrink: 1 },
-  parts: { gap: 14 },
-  part: { gap: 8 },
-  partRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 36 },
-  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
-  dash: { width: 10, height: 2.5, borderRadius: 2 },
-  partText: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingLeft: 32 },
+  body: { gap: 12 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  open: { paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1.5 },
+  chipText: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 21 },
   footer: { flexDirection: "row", gap: 10, marginTop: 16 },
   flex: { flex: 1 },
 });
