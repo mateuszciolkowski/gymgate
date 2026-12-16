@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { fonts, useTheme } from "@/theme";
 import { Icon } from "@/ui";
 
@@ -40,7 +41,7 @@ export function PlanBanner({ nextName, onAdd, onSkip }: Props) {
 const styles = StyleSheet.create({
   banner: { flexDirection: "row", borderRadius: 12, borderWidth: 1, overflow: "hidden", marginBottom: 12 },
   add: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10, padding: 14 },
-  badge: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
+  badge: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
   name: { flexShrink: 1, fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
   skip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, borderLeftWidth: 1 },
   skipText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },

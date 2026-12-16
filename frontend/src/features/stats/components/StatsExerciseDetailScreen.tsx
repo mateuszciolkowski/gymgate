@@ -213,7 +213,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               boxShadow: "var(--gg-shadow)",
             }}
           >
-            <p className="text-[10px] font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
+            <p className="text-label font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
               {card.label}
             </p>
             <p
@@ -227,7 +227,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
       </div>
 
       {/* Trend */}
-      <p className="text-[11px] font-bold mb-2" style={{ color: "var(--gg-text-muted)" }}>
+      <p className="text-label font-bold mb-2" style={{ color: "var(--gg-text-muted)" }}>
         Trend
       </p>
       <div className="grid grid-cols-2 gap-2.5 mb-4">
@@ -238,7 +238,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             className={`rounded-2xl p-3.5${card.wide ? " col-span-2" : ""}`}
             style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}
           >
-            <p className="text-[10px] font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
+            <p className="text-label font-bold mb-1" style={{ color: "var(--gg-text-muted)" }}>
               {card.label}
             </p>
             <p className="font-barlow font-black text-[20px] leading-tight num-tabular" style={{ color: "var(--gg-text)" }}>
@@ -257,7 +257,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               type="button"
               aria-pressed={metric === m.key}
               onClick={() => setMetric(m.key)}
-              className="flex-1 px-2.5 py-1.5 text-[11px] font-bold border-none cursor-pointer rounded-lg transition-all"
+              className="flex-1 px-2.5 py-1.5 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
               style={{
                 background: metric === m.key ? "var(--gg-a1)" : "transparent",
                 color: metric === m.key ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
@@ -274,7 +274,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               type="button"
               aria-pressed={range.key === r.key}
               onClick={() => setRange({ key: r.key, now: Date.now() })}
-              className="flex-1 px-2 py-1 text-[11px] font-bold border-none cursor-pointer rounded-lg transition-all"
+              className="flex-1 px-2 py-1 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
               style={{
                 background: range.key === r.key ? "var(--gg-surface)" : "transparent",
                 color: range.key === r.key ? "var(--gg-a2)" : "var(--gg-text-muted)",
@@ -316,7 +316,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 type="button"
                 aria-pressed={dateSort === dir}
                 onClick={() => setDateSort(dir)}
-                className="px-2.5 py-1 text-[11px] font-bold border-none cursor-pointer rounded-lg transition-all"
+                className="px-2.5 py-1 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
                 style={{
                   background: dateSort === dir ? "var(--gg-a1)" : "transparent",
                   color: dateSort === dir ? "var(--gg-on-accent)" : "var(--gg-text-muted)",

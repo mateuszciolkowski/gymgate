@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   switch: { flexDirection: "row", padding: 2, borderRadius: 8, marginBottom: 16 },
   switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8 },
   switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
-  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, marginBottom: 6 },
+  label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 6 },
   input: { minHeight: 114, padding: 14, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21 },
   note: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 12 },
   error: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19.5, marginTop: 12 },

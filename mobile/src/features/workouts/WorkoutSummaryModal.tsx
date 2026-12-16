@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { fmtDuration, setsWord } from "@/domain/formatters";
 import { summaryCheer, type WorkoutSummary } from "@/domain/workoutSummary";
 import { loadBodyGender } from "@/features/settings/progressionStore";

@@ -176,7 +176,7 @@ export function ExerciseList({
 
 function SectionLabel({ children }: { children: string }) {
   return (
-    <h2 className="text-[11px] font-bold mt-1" style={{ color: "var(--gg-text-sub)" }}>
+    <h2 className="text-label font-bold mt-1" style={{ color: "var(--gg-text-sub)" }}>
       {children}
     </h2>
   );
@@ -284,7 +284,7 @@ function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemProps) {
           return (
             <span
               key={mg}
-              className="text-[10px] font-semibold px-2 py-0.5 rounded-lg"
+              className="text-label font-semibold px-2 py-0.5 rounded-lg"
               style={{ color: "var(--gg-tag-text)", background: "var(--gg-tag-bg)" }}
             >
               {group?.label || mg}

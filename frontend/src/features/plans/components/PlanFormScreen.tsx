@@ -97,19 +97,19 @@ function SortableExerciseRow({ item, alternatives, onRemove, onAddAlternative, o
           {item.name}
         </p>
         {item.muscleGroups.length > 0 && (
-          <p className="text-[11px] m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
+          <p className="text-label m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
             {item.muscleGroups.map(muscleLabel).join(", ")}
           </p>
         )}
         {/* Alternatives (#295): swappable in a workout when the machine is taken. */}
         <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
           {alternatives.length > 0 && (
-            <span className="text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>Alternatywy</span>
+            <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>Alternatywy</span>
           )}
           {alternatives.map((alt) => (
             <span
               key={alt.id}
-              className="inline-flex items-center gap-1 text-[11px] font-medium pl-2 pr-0.5 rounded-full"
+              className="inline-flex items-center gap-1 text-label font-medium pl-2 pr-0.5 rounded-full"
               style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", color: "var(--gg-text-sub)" }}
             >
               {alt.name}
@@ -126,7 +126,7 @@ function SortableExerciseRow({ item, alternatives, onRemove, onAddAlternative, o
           {alternatives.length < MAX_PLAN_ALTERNATIVES && (
             <button
               onClick={onAddAlternative}
-              className="border-none bg-transparent cursor-pointer p-0 text-[11px] font-bold"
+              className="border-none bg-transparent cursor-pointer p-0 text-label font-bold"
               style={{ color: "var(--gg-a2)" }}
             >
               + Alternatywa
@@ -279,7 +279,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           </svg>
         </IconButton>
         <div>
-          <p className="text-[11px] font-bold m-0" style={{ color: "var(--gg-text-muted)" }}>
+          <p className="text-label font-bold m-0" style={{ color: "var(--gg-text-muted)" }}>
             {isEditing ? "Edycja" : "Nowy plan"}
           </p>
           <h1 className="font-barlow font-black leading-none m-0 mt-0.5" style={{ fontSize: 28, letterSpacing: "-0.02em", color: "var(--gg-text)" }}>

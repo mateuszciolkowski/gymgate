@@ -38,7 +38,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
           Zakres powtórzeń ma każde ćwiczenie osobno: złożone 6–10, izolowane 10–15. Zmienisz go w szczegółach ćwiczenia.
         </p>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
+          <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
             Liczone serie
           </span>
           <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
@@ -58,7 +58,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
               </button>
             ))}
           </div>
-          <span className="text-[11px]" style={{ color: "var(--gg-text-muted)" }}>
+          <span className="text-label" style={{ color: "var(--gg-text-muted)" }}>
             „Największy ciężar” pomija lżejsze serie, np. rozgrzewkę.
           </span>
         </div>

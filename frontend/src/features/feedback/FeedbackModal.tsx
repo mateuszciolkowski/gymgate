@@ -78,7 +78,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
             ))}
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="feedback-message" className="text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
+            <label htmlFor="feedback-message" className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
               Treść
             </label>
             <textarea

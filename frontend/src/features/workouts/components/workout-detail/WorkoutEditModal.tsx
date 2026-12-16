@@ -191,12 +191,12 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
         {/* Time range (only for completed workouts) */}
         {isCompleted && (
           <div className="pt-3 border-t" style={{ borderColor: "var(--gg-border)" }}>
-            <label className="block text-[11px] font-bold mb-2" style={{ color: "var(--gg-text-muted)" }}>
+            <label className="block text-label font-bold mb-2" style={{ color: "var(--gg-text-muted)" }}>
               Czas trwania sesji
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
               <div className="min-w-0">
-                <label className="block text-[10px] font-medium mb-1" style={{ color: "var(--gg-text-muted)" }}>Rozpoczęcie</label>
+                <label className="block text-label font-medium mb-1" style={{ color: "var(--gg-text-muted)" }}>Rozpoczęcie</label>
                 <input
                   type="time"
                   value={startTime}
@@ -205,7 +205,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
                 />
               </div>
               <div className="min-w-0">
-                <label className="block text-[10px] font-medium mb-1" style={{ color: "var(--gg-text-muted)" }}>Zakończenie</label>
+                <label className="block text-label font-medium mb-1" style={{ color: "var(--gg-text-muted)" }}>Zakończenie</label>
                 <input
                   type="time"
                   value={endTime}

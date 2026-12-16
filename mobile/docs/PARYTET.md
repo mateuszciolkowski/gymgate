@@ -407,9 +407,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## AG. Skala typograficzna i kontrast (#200)
 
-- [x] AG1 Ścieżka treningu (ekran treningu, wiersze i edytor serii, karta ćwiczenia, karty minutnika i podsumowania, modal podsumowania) nie ma tekstu mniejszego niż 12 px: tokeny `typeScale` (label 12, body 14, value 16) w apce i `--text-label/body/value` w PWA; testy `typeScale.test.ts` (apka) i `typeScale.test.ts` (PWA) skanują źródła
-- [x] AG2 Motyw „sand”: `--gg-text-sub` / `textSub` `#6F5629` daje co najmniej 4,5:1 na tle, powierzchni i powierzchni 2 (było 4,41:1); zmiana w `tokeny-motywow.json` i `index.css`, `themes.generated.ts` zregenerowany; testy kontrastu w obu klientach
-- [o] AG3 `maxFontSizeMultiplier` 1,3 na `Text`/`TextInput` w edytorze i wierszach serii — tylko apka: PWA skaluje się przez przybliżanie strony (AE1); test `typeScale.test.ts` (apka)
+- [x] AG1 Żaden tekst w obu klientach nie jest mniejszy niż 12 px (etykiety, podpowiedzi, plakietki, nagłówki sekcji, paski synchronizacji; wcześniej tylko ścieżka treningu): tokeny `typeScale` (label 12, body 14, value 16) w apce i `--text-label/body/value` (`text-label`) w PWA, te same elementy mają ten sam rozmiar; w apce `lineHeight` przeskalowane proporcjonalnie (1,5x → 18); testy `typeScale.test.ts` (apka, cały `src/` i `app/`) i `typeScale.test.ts` (PWA, cały `src/`) skanują źródła
+- [x] AG2 Kontrast: `textSub` i `textMuted` każdego z 7 motywów mają co najmniej 4,5:1 na tle, powierzchni i powierzchni 2 (motyw „sand” z 4,41:1 już nie istnieje); test kontrastu na `themes.generated.ts` (generowany z `index.css`, więc obejmuje oba klienty) w `typeScale.test.ts` (apka)
+- [o] AG3 `maxFontSizeMultiplier` 1,3 na tekstach ekranu treningu — tylko apka: `ScaledText` (`ui/ScaledText.tsx`, React 19 nie ma `defaultProps`) w 17 plikach ścieżki treningu, w `WorkoutItemCard` i polach `SetEditor` atrybut na elemencie; PWA skaluje się przez przybliżanie strony (AE1); test `typeScale.test.ts` (apka)
 
 
 ## AH. Trend w statystykach ćwiczenia (decyzja właściciela 2026-12-11)

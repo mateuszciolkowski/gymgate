@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import type { DraftValues } from "@/domain/draftSet";
 import type { SuggestedSet } from "@/domain/progression";
 import { fonts, typeScale, pwaBarlow, tabularNums, useTheme } from "@/theme";

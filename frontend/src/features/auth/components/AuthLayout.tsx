@@ -63,7 +63,7 @@ export function AuthField({ label, ...input }: { label: string } & InputHTMLAttr
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={id}
-        className="text-[11px] font-bold"
+        className="text-label font-bold"
         style={{ color: "var(--gg-text-muted)" }}
       >
         {label}

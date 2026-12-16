@@ -45,6 +45,6 @@ const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginBottom: 16 },
   toggle: { flexDirection: "row", padding: 2, borderRadius: 12, borderWidth: 1 },
   toggleBtn: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8 },
-  toggleText: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
+  toggleText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   empty: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center", paddingVertical: 24 },
 });

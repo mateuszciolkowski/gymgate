@@ -80,11 +80,11 @@ export function ProgressionSettingsModal({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   text: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, marginBottom: 16 },
-  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, marginBottom: 6 },
+  label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 6 },
   switch: { flexDirection: "row", padding: 2, borderRadius: 8 },
   switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8 },
   switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
-  hint: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5, marginTop: 6 },
+  hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 6 },
   extra: { marginTop: 16 },
   buttons: { flexDirection: "row", gap: 10, marginTop: 16 },
 });

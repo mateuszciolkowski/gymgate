@@ -124,7 +124,7 @@ const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit,
             {muscles.map((m) => (
               <span
                 key={m}
-                className="text-[11px] font-medium px-2 py-0.5 rounded-full"
+                className="text-label font-medium px-2 py-0.5 rounded-full"
                 style={{
                   background: "var(--gg-surface2)",
                   color: "var(--gg-text-sub)",
@@ -154,7 +154,7 @@ const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit,
               className="flex items-baseline gap-2 py-1"
             >
               <span
-                className="text-[11px] font-bold w-5 text-right flex-shrink-0"
+                className="text-label font-bold w-5 text-right flex-shrink-0"
                 style={{ color: "var(--gg-text-muted)" }}
               >
                 {index + 1}.
@@ -164,7 +164,7 @@ const PlanCard = memo(function PlanCard({ plan, exerciseNames, isOwner, canEdit,
                   {item.exercise.name}
                 </span>
                 {alternatives.length > 0 && (
-                  <p className="text-[11px] m-0" style={{ color: "var(--gg-text-muted)" }}>
+                  <p className="text-label m-0" style={{ color: "var(--gg-text-muted)" }}>
                     Zamiennie: {alternatives.join(", ")}
                   </p>
                 )}

@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseHistory } from "@/domain/progression";
 import type { ExerciseStatsResult } from "@/domain/stats";

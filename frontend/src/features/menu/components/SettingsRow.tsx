@@ -30,7 +30,7 @@ export function SettingsRow({ icon, label, desc, onClick }: SettingsRowProps) {
         <div className="text-[14px] font-bold truncate" style={{ color: "var(--gg-text)" }}>
           {label}
         </div>
-        <div className="text-[11px] mt-0.5 truncate" style={{ color: "var(--gg-text-muted)" }}>
+        <div className="text-label mt-0.5 truncate" style={{ color: "var(--gg-text-muted)" }}>
           {desc}
         </div>
       </div>

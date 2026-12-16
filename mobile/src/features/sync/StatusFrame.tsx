@@ -87,6 +87,6 @@ const styles = StyleSheet.create({
   chipRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 4 },
   flex: { flex: 1 },
   menu: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  text: { flex: 1, fontFamily: fonts.dmSans[600], fontSize: 11, lineHeight: 16.5 },
-  action: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
+  text: { flex: 1, fontFamily: fonts.dmSans[600], fontSize: 12, lineHeight: 18 },
+  action: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
 });

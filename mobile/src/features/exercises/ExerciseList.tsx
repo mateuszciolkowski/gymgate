@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
   pillText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
   groupsScroll: { flexGrow: 0 },
   groups: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, marginTop: 4, marginBottom: 10 },
+  sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginTop: 4, marginBottom: 10 },
   none: {
     fontFamily: fonts.dmSans[400],
     fontSize: 13,
@@ -334,8 +334,8 @@ const styles = StyleSheet.create({
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 },
   tag: {
     fontFamily: fonts.dmSans[600],
-    fontSize: 10,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 18,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,

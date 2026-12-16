@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   banner: { borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 16, backgroundColor: "rgba(239,68,68,0.08)", borderWidth: 1, borderColor: "rgba(239,68,68,0.25)" },
   bannerText: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
   field: { gap: 6 },
-  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
+  label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   fieldError: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18 },
   submit: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, padding: 14, borderRadius: 12, marginTop: 8 },
   submitLabel: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },

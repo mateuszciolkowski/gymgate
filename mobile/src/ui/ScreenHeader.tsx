@@ -72,8 +72,8 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
-    lineHeight: 16.5,
+    fontSize: 12,
+    lineHeight: 18,
     marginBottom: 4,
   },
   title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },

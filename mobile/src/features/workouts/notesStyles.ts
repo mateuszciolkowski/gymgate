@@ -5,8 +5,8 @@ import { fonts } from "@/theme";
 export const notesStyles = StyleSheet.create({
   notesLabel: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 10,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 18,
     marginBottom: 4,
   },
   notesText: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 21 },

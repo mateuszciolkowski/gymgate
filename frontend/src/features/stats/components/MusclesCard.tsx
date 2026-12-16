@@ -19,7 +19,7 @@ export function MusclesCard({ workouts }: { workouts: Workout[] }) {
               type="button"
               aria-pressed={i === index}
               onClick={() => setIndex(i)}
-              className="text-[11px] font-bold px-3 py-1 rounded-lg border-none cursor-pointer transition-all"
+              className="text-label font-bold px-3 py-1 rounded-lg border-none cursor-pointer transition-all"
               style={{
                 background: i === index ? "var(--gg-surface)" : "transparent",
                 color: i === index ? "var(--gg-text)" : "var(--gg-text-muted)",

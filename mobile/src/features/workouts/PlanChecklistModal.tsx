@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { planChecklist, type PlanItemState } from "@/domain/planNext";
 import { fonts, useTheme } from "@/theme";
 import { Icon, Modal } from "@/ui";
@@ -127,7 +128,7 @@ const styles = StyleSheet.create({
   strike: { textDecorationLine: "line-through" },
   state: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
+    fontSize: 12,
   },
   mark: {
     width: 24,

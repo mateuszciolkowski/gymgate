@@ -105,7 +105,7 @@ export const Switch = memo(function Switch({
             </span>
             {badge && (
               <span
-                className="text-[10px] font-extrabold px-1.5 py-0.5 rounded tracking-wider flex-shrink-0"
+                className="text-label font-extrabold px-1.5 py-0.5 rounded tracking-wider flex-shrink-0"
                 style={{
                   background: variant === "admin" ? "var(--gg-a2)" : "var(--gg-a1)",
                   color: "#000",

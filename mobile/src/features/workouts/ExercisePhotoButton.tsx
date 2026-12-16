@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Image } from "expo-image";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { API_BASE } from "@/api/config";
 import { resolvePhotoUrl } from "@/domain/photoCache";
 import { sortPhotosByStage } from "@/domain/photoOrder";
@@ -92,8 +93,8 @@ const styles = StyleSheet.create({
   list: { gap: 12 },
   stage: {
     fontFamily: fonts.dmSans[600],
-    fontSize: 11,
-    lineHeight: 16.5,
+    fontSize: 12,
+    lineHeight: 18,
     marginBottom: 6,
   },
   image: { width: "100%", aspectRatio: 4 / 3, borderRadius: 12, borderWidth: 1 },

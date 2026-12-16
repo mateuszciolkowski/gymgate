@@ -147,8 +147,8 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21, flexShrink: 1 },
   badge: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 10,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 18,
     color: "#000000",
     paddingHorizontal: 6,
     paddingVertical: 2,

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
 import { Icon } from "@/ui";

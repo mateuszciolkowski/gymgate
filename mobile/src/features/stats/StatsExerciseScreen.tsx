@@ -308,8 +308,8 @@ const styles = StyleSheet.create({
   headerText: { flex: 1, minWidth: 0 },
   overline: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
-    lineHeight: 16.5,
+    fontSize: 12,
+    lineHeight: 18,
     marginBottom: 2,
   },
   title: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 25 },
@@ -321,8 +321,8 @@ const styles = StyleSheet.create({
   card: { width: "48.5%", flexGrow: 1, borderRadius: 16, borderWidth: 1, padding: 14 },
   cardLabel: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 10,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 18,
     marginBottom: 4,
   },
   cardValue: { fontFamily: pwaBarlow[900], fontSize: 20, lineHeight: 25 },
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   },
   sort: { flexDirection: "row", padding: 2, borderRadius: 8 },
   sortBtn: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  sortText: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
+  sortText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   none: {
     fontFamily: fonts.dmSans[400],
     fontSize: 13,

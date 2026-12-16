@@ -30,7 +30,7 @@ export function SyncStatusChip({ pending, online, onOpenMenu }: { pending: numbe
         role="status"
         aria-live="polite"
         data-testid="sync-status-chip"
-        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-label font-semibold"
         style={{ background: synced ? "transparent" : "var(--gg-active-bg)", color }}
       >
         <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: synced ? "var(--gg-a1)" : color }} />
