@@ -5,6 +5,7 @@ import type { ExerciseHistory } from "@/domain/progression";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { fonts, useTheme } from "@/theme";
+import type { ItemMachineView } from "./machineContext";
 import { WorkoutItemCard, type ItemCardProps } from "./WorkoutItemCard";
 
 export type SwapChoice = { id: string; name: string };
@@ -30,6 +31,8 @@ interface Props {
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, PreviousSetData[]>;
   historyByExerciseId: Map<string, ExerciseHistory> | null;
+  /** Machine of each machine-type item (#304). */
+  machineByItemId?: Map<string, ItemMachineView>;
   /** The workout's plan while it is in progress: cards without sets offer "Zamień" (#295). */
   swapPlan?: WorkoutPlan | null;
   onSwap?: ItemCardProps["onSwap"];
@@ -52,6 +55,7 @@ export function WorkoutExerciseList({
   latestSetsByExerciseId,
   previousSetsByExerciseId,
   historyByExerciseId,
+  machineByItemId,
   swapPlan,
   onSwap,
   onToggle,
@@ -87,6 +91,7 @@ export function WorkoutExerciseList({
             lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
             previousSets={previousSetsByExerciseId.get(item.exerciseId)}
             history={historyByExerciseId?.get(item.exerciseId)}
+            machine={machineByItemId?.get(item.id)}
             swapChoices={swapPlan && item.sets.length === 0 ? swapChoices(swapPlan, item.exerciseId) : undefined}
             onSwap={onSwap}
             onToggle={onToggle}

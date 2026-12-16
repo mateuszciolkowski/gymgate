@@ -169,8 +169,12 @@ export type ProgressionAdvice =
 interface HistoryWorkout {
   id: string;
   workoutDate: string;
+  /** Read only by `setupOf` (#304). */
+  gymId?: string | null;
   items: Array<{
     exerciseId: string;
+    gymMachineId?: string | null;
+    usualRatio?: boolean;
     exercise: { muscleGroups: readonly string[]; primaryMuscleGroups?: readonly string[] | null };
     sets: LoggedSet[];
   }>;

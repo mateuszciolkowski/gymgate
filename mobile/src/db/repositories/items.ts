@@ -1,7 +1,10 @@
 import { eq, max } from "drizzle-orm";
-import { workoutItems, workoutSets, exercises } from "../schema";
+import { workoutItems, workoutSets, exercises, workouts } from "../schema";
 import { act, type Ctx, type Db } from "../types";
+import { homeGymId, isMachineExercise, lastSetupFor } from "../../domain/machineRatio";
 import { emit, NotFoundLocalError } from "./common";
+import { machineGymMap } from "./gymMachines";
+import { getProfile } from "./profile";
 import { syncPendingNote, takePendingNote } from "./notes";
 import { requireWorkout } from "./workouts";
 import { ValidationError } from "../../domain/validation";
@@ -15,6 +18,26 @@ export interface ItemMachine {
 }
 
 /**
+ * The machine a new item of a machine-type exercise starts on (#304): the one of the newest item of the exercise at
+ * the workout's gym (lastSetupFor). Undefined for the standard machine, so the item.add op keeps its old shape.
+ */
+function lastMachineFor(tx: Db, workoutId: string, exerciseId: string): ItemMachine | undefined {
+  const exercise = tx.select({ equipment: exercises.equipment }).from(exercises).where(eq(exercises.id, exerciseId)).get();
+  if (!isMachineExercise(exercise?.equipment)) return undefined;
+  const all = tx.select({ id: workouts.id, gymId: workouts.gymId, workoutDate: workouts.workoutDate }).from(workouts).all();
+  const items = tx
+    .select({ workoutId: workoutItems.workoutId, gymMachineId: workoutItems.gymMachineId, usualRatio: workoutItems.usualRatio })
+    .from(workoutItems)
+    .where(eq(workoutItems.exerciseId, exerciseId))
+    .all();
+  const home = homeGymId(getProfile(tx)?.defaultGymId ?? null, all);
+  const history = all.map((w) => ({ ...w, status: "", items: items.filter((i) => i.workoutId === w.id).map((i) => ({ ...i, exerciseId, sets: [] })) }));
+  const gymKey = all.find((w) => w.id === workoutId)?.gymId ?? home;
+  const last = lastSetupFor(history, exerciseId, gymKey, workoutId, machineGymMap(tx), home);
+  return last.gymMachineId !== null || last.usualRatio ? last : undefined;
+}
+
+/**
  * Adds an exercise with NO sets (the first set is a UI draft). The carry-over note moves from
  * pending_notes into `previous_note` in the same transaction (server addExerciseToWorkoutWithPendingNote).
  */
@@ -22,11 +45,13 @@ export function addItem(ctx: Ctx, workoutId: string, exerciseId: string, machine
   return act(ctx, (tx, at) => insertItem(ctx, tx, at, workoutId, exerciseId, machine));
 }
 
-function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId: string, machine?: ItemMachine): ItemRow {
+/** Without `machine` the item starts on the machine last used for the exercise at this gym (every create path). */
+function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId: string, given?: ItemMachine): ItemRow {
   requireWorkout(tx, workoutId);
   if (!tx.select({ id: exercises.id }).from(exercises).where(eq(exercises.id, exerciseId)).get()) {
     throw new NotFoundLocalError("Nie znaleziono ćwiczenia");
   }
+  const machine = given ?? lastMachineFor(tx, workoutId, exerciseId);
   const maxOrder =
     tx
       .select({ m: max(workoutItems.orderInWorkout) })

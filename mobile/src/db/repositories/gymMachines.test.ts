@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { gymMachines, workoutItems } from "../schema";
+import { exercises, gymMachines, workoutItems } from "../schema";
 import { outboxOps, seedExercise, setupWorld } from "../testing";
 import { operationSchema } from "../../sync/wireFixture";
 import { applyPull, currentToPull, deleteLocal } from "../../sync/apply";
@@ -106,5 +106,27 @@ describe("gym machines (#304)", () => {
     expect(describeIssue({ type: "gymMachine.update", entity: "gymMachine" })).toBe("Aktualizacja maszyny");
     const issue = { id: 1, opId: "o", type: "gymMachine.update", entity: "gymMachine", entityId: "a", payload: "{}", code: "not_found", error: "x", current: null, status: "open" as const, createdAt: stamp };
     expect(groupIssues([issue])[0]).toMatchObject({ subject: "gymMachine", message: "Maszyna została usunięta na innym urządzeniu; 1 niewysłana zmiana pominięto" });
+  });
+
+  it("a new item of a machine exercise starts on the machine last used at this gym; other exercises and gyms do not", () => {
+    const { db, ctx } = setupWorld();
+    const cable = "00000000-0000-4000-8000-0000000000e1";
+    const bench = "00000000-0000-4000-8000-0000000000e2";
+    seedExercise(db, cable, "Wyciąg");
+    seedExercise(db, bench, "Wyciskanie");
+    db.update(exercises).set({ equipment: "CABLE" }).where(eq(exercises.id, cable)).run();
+    const home = createGym(ctx, { name: "Dom" });
+    const other = createGym(ctx, { name: "Inna" });
+    const m = createMachine(ctx, { gymId: home.id, name: "Brama" });
+    const before = createWorkout(ctx, { gymId: home.id, workoutDate: "2026-01-01T10:00:00.000Z" });
+    addItem(ctx, before.id, cable, { gymMachineId: m.id, usualRatio: true });
+    addItem(ctx, before.id, bench, { gymMachineId: m.id, usualRatio: false });
+
+    const now = createWorkout(ctx, { gymId: home.id, workoutDate: "2026-01-08T10:00:00.000Z" });
+    expect(addItem(ctx, now.id, cable)).toMatchObject({ gymMachineId: m.id, usualRatio: true });
+    expect(addItem(ctx, now.id, bench)).toMatchObject({ gymMachineId: null, usualRatio: false });
+    const elsewhere = createWorkout(ctx, { gymId: other.id, workoutDate: "2026-01-09T10:00:00.000Z" });
+    expect(addItem(ctx, elsewhere.id, cable)).toMatchObject({ gymMachineId: null, usualRatio: false });
+    expect(outboxOps(db).filter((o) => o.type === "item.add").at(-1)).not.toHaveProperty("gymMachineId");
   });
 });
