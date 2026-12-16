@@ -71,7 +71,7 @@ export const PlanChecklistModal = memo(function PlanChecklistModal({
               </span>
               {LABEL[r.state] && (
                 <span
-                  className="text-[11px] font-bold"
+                  className="text-label font-bold"
                   style={{ color: highlight ? "var(--gg-active-border)" : "var(--gg-text-muted)" }}
                 >
                   {LABEL[r.state]}
@@ -85,7 +85,7 @@ export const PlanChecklistModal = memo(function PlanChecklistModal({
                   color: added ? "var(--gg-on-accent)" : "var(--gg-text-sub)",
                 }}
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="gg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   {added ? <path d="M20 6L9 17l-5-5" /> : <path d="M12 5v14M5 12h14" />}
                 </svg>
               </span>

@@ -113,6 +113,15 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
     }
   }, [isOpen, initialData]);
 
+  const initialTime = (seconds: number) =>
+    initialData.createdAt ? new Date(new Date(initialData.createdAt).getTime() + seconds * 1000).toTimeString().slice(0, 5) : null;
+  const dirty =
+    workoutName !== (initialData.workoutName ?? "") ||
+    gym.gymId !== (initialData.gymId ?? null) ||
+    gym.gymName !== (initialData.gymName ?? "") ||
+    workoutDate !== (initialData.workoutDate ? localDayString(new Date(initialData.workoutDate)) : "") ||
+    (isCompleted && (startTime !== (initialTime(0) ?? "12:00") || endTime !== (initialTime(initialData.durationSeconds ?? 0) ?? "13:00")));
+
   const editedDurationSeconds = isCompleted ? calculateDurationSeconds(startTime, endTime) : null;
 
   const handleSave = async (e: React.FormEvent) => {
@@ -149,6 +158,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      dirty={!saving && dirty}
       title="Szczegóły treningu"
       subtitle={isCompleted ? "Zakończony trening" : "Aktywny trening"}
       maxWidth="md"
@@ -181,12 +191,12 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
         {/* Time range (only for completed workouts) */}
         {isCompleted && (
           <div className="pt-3 border-t" style={{ borderColor: "var(--gg-border)" }}>
-            <label className="block text-[11px] font-bold mb-2" style={{ color: "var(--gg-text-muted)" }}>
+            <label className="block text-label font-bold mb-2" style={{ color: "var(--gg-text-muted)" }}>
               Czas trwania sesji
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
               <div className="min-w-0">
-                <label className="block text-[10px] font-medium mb-1" style={{ color: "var(--gg-text-muted)" }}>Rozpoczęcie</label>
+                <label className="block text-label font-medium mb-1" style={{ color: "var(--gg-text-muted)" }}>Rozpoczęcie</label>
                 <input
                   type="time"
                   value={startTime}
@@ -195,7 +205,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
                 />
               </div>
               <div className="min-w-0">
-                <label className="block text-[10px] font-medium mb-1" style={{ color: "var(--gg-text-muted)" }}>Zakończenie</label>
+                <label className="block text-label font-medium mb-1" style={{ color: "var(--gg-text-muted)" }}>Zakończenie</label>
                 <input
                   type="time"
                   value={endTime}

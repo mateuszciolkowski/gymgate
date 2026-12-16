@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState, type ButtonHTMLAttributes, type KeyboardEvent } from "react";
-import { Button, Modal, Switch, TextField } from "@/components/ui";
+import { Button, FormField, Modal, Switch, TextField } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { addGym, recentGymIds, useGyms, type Gym, type GymChoice } from "@/utils/gyms";
@@ -167,6 +167,8 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
   const [city, setCity] = useState("");
   const [isGlobal, setIsGlobal] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Shown under the name field, which is what the server rejects (WCAG 3.3.1, #208).
+  const [error, setError] = useState<string | null>(null);
 
   const save = async () => {
     setSaving(true);
@@ -179,7 +181,7 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
       });
       onAdded({ gymId: gym.id, gymName: gym.name });
     } catch (error) {
-      showToast(error instanceof Error ? error.message : "Nie udało się dodać siłowni");
+      setError(error instanceof Error ? error.message : "Nie udało się dodać siłowni");
       setSaving(false);
     }
   };
@@ -187,7 +189,20 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
   const field = { background: "var(--gg-surface)" };
   return (
     <div className="mt-1.5 rounded-xl p-3 flex flex-col gap-2" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border-med)" }}>
-      <TextField value={name} onChange={(e) => setName(e.target.value)} onKeyDown={keepInForm} maxLength={200} placeholder="Nazwa siłowni" aria-label="Nazwa siłowni" style={field} />
+      <FormField error={error} className="">
+        <TextField
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            setError(null);
+          }}
+          onKeyDown={keepInForm}
+          maxLength={200}
+          placeholder="Nazwa siłowni"
+          aria-label="Nazwa siłowni"
+          style={field}
+        />
+      </FormField>
       <TextField value={street} onChange={(e) => setStreet(e.target.value)} onKeyDown={keepInForm} maxLength={200} placeholder="Ulica i numer (opcjonalnie)" aria-label="Ulica i numer" style={field} />
       <TextField value={city} onChange={(e) => setCity(e.target.value)} onKeyDown={keepInForm} maxLength={100} placeholder="Miasto (opcjonalnie)" aria-label="Miasto" style={field} />
       {isAdmin ? (

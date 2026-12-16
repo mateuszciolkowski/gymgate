@@ -31,8 +31,9 @@ export function buttonVariantStyle(variant: ButtonVariant, loading = false): CSS
       return {
         background: loading ? "var(--gg-surface3)" : "var(--gg-btn-bg)",
         color: "var(--gg-on-accent)",
-        border: "none",
-        boxShadow: "none",
+        // Theme button tokens (ADR 032): 0px / none by default, so the classic themes keep a flat button.
+        border: "var(--gg-btn-border-width) solid var(--gg-text)",
+        boxShadow: "var(--gg-btn-shadow)",
       };
   }
 }

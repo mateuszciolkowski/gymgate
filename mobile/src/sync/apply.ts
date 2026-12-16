@@ -42,7 +42,11 @@ export function upsertPlan(tx: Db, p: WirePlan): void {
   const { items, isFavorite, ...rest } = p;
   upsert(tx, plans, { ...rest, ...(isFavorite !== undefined && { isFavorite }) });
   tx.delete(planItems).where(eq(planItems.planId, p.id)).run();
-  for (const i of items) tx.insert(planItems).values({ id: i.id, planId: p.id, exerciseId: i.exerciseId, orderInPlan: i.orderInPlan }).run();
+  for (const i of items) {
+    tx.insert(planItems)
+      .values({ id: i.id, planId: p.id, exerciseId: i.exerciseId, orderInPlan: i.orderInPlan, alternativeExerciseIds: i.alternativeExerciseIds ?? [] })
+      .run();
+  }
 }
 
 export interface ApplyOptions {
@@ -167,7 +171,12 @@ export function currentToPull(entity: OutboxEntity, current: object): PullData["
   if (entity === "exercise") return { ...empty, exercises: [pickCols(exercises, c) as PullData["upserts"]["exercises"][number]] };
   if (entity === "gym") return { ...empty, gyms: [pickCols(gyms, c) as NonNullable<PullData["upserts"]["gyms"]>[number]] };
   if (entity === "profile") return { ...empty, profile: pickCols(profile, c) as unknown as PullData["upserts"]["profile"] };
-  const items = (c.items ?? []).map((i) => ({ id: String(i.id), exerciseId: String(i.exerciseId), orderInPlan: Number(i.orderInPlan) }));
+  const items = (c.items ?? []).map((i) => ({
+    id: String(i.id),
+    exerciseId: String(i.exerciseId),
+    orderInPlan: Number(i.orderInPlan),
+    alternativeExerciseIds: Array.isArray(i.alternativeExerciseIds) ? i.alternativeExerciseIds.map(String) : [],
+  }));
   return { ...empty, plans: [{ ...(pickCols(plans, c) as Omit<WirePlan, "items">), items }] };
 }
 

@@ -11,7 +11,7 @@ import { FeedbackModal, useShake } from "@/features/feedback";
 import { StatusFrame } from "@/features/sync/StatusFrame";
 import { useDbOptional, useSession } from "@/providers";
 import { useTheme } from "@/theme";
-import { chooseLogout, showAlert } from "@/ui";
+import { chooseLogout, showRetryToast } from "@/ui";
 import { NavShell } from "@/ui/navigation/NavShell";
 
 // expo-router: a crashing screen of the signed-in app shows a retry state; session and providers above stay mounted.
@@ -43,7 +43,8 @@ function Shell() {
   // Shake opens "Zgłoś uwagę" with the current screen as context (#145); not while the form is already open.
   useShake(() => setFeedbackScreen((segments[1] === "(tabs)" ? segments[2] : segments[1]) ?? ""), feedbackScreen === null);
   const user = state.user ? { firstName: state.user.firstName, lastName: state.user.lastName, email: state.user.email } : null;
-  const onLogout = () => logoutWithPrompt(logout, chooseLogout).catch(() => showAlert("Nie udało się wylogować"));
+  const onLogout = (): Promise<void> =>
+    logoutWithPrompt(logout, chooseLogout).catch(() => showRetryToast("Nie udało się wylogować", () => void onLogout()));
   return (
     <NumPadProvider screen={pathname}>
     <NavShell

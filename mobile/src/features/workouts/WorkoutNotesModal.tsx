@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Keyboard, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, StyleSheet, TextInput, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { fonts, useTheme } from "@/theme";
 import { Button, Modal, showToast } from "@/ui";
 
@@ -32,7 +33,7 @@ export function WorkoutNotesModal({ isOpen, initialNotes, onClose, onSave }: Pro
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Notatki do treningu" subtitle="Sesja treningowa">
+    <Modal isOpen={isOpen} onClose={onClose} dirty={notes !== (initialNotes ?? "")} title="Notatki do treningu" subtitle="Sesja treningowa">
       <Text style={[styles.label, { color: c.textMuted }]}>Treść notatki</Text>
       <TextInput
         testID="workout-notes-input"
@@ -59,7 +60,7 @@ export function WorkoutNotesModal({ isOpen, initialNotes, onClose, onSave }: Pro
 }
 
 const styles = StyleSheet.create({
-  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, marginBottom: 6 },
+  label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 6 },
   input: { minHeight: 114, padding: 14, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21 },
   grow: { flex: 1 },
   buttons: { flexDirection: "row", gap: 10, marginTop: 16, paddingTop: 12, borderTopWidth: 1 },

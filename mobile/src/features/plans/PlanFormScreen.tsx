@@ -5,23 +5,41 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createPlan, getPlan, getProfile, updatePlan } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { groupLabel } from "@/domain/exerciseFilter";
+import { mainPartLabels } from "@/domain/exerciseFilter";
 import { PLAN_FULL, planMuscleLoad } from "@/domain/muscleLoad";
 import { loadBodyGender } from "@/features/settings/progressionStore";
-import { MAX_PLAN_EXERCISES, draftFromPlan, planDraftError } from "@/domain/planDraft";
+import { MAX_PLAN_EXERCISES, planDraftError } from "@/domain/planDraft";
 import { ValidationError } from "@/domain/validation";
 import { useExercises } from "@/features/workouts/queries";
 import { useAction, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, FormField, Icon, IconButton, MuscleMapToggle, Switch, TextField, useBarClearance } from "@/ui";
-import { clearDraft, ensureDraft, updateDraft, usePlanDraft } from "./draftStore";
+import {
+  Button,
+  FormField,
+  Icon,
+  IconButton,
+  MuscleMapToggle,
+  Switch,
+  TextField,
+  useBarClearance,
+} from "@/ui";
+import {
+  MAX_ALTERNATIVES,
+  clearDraft,
+  draftAlternatives,
+  draftWithAlternatives,
+  ensureDraft,
+  removeAlternativeFromDraft,
+  updateDraft,
+  usePlanDraft,
+} from "./draftStore";
 import { PlanHistoryModal } from "./PlanHistoryModal";
 import { ReorderList, ROW_HEIGHT, moveItem } from "./ReorderList";
 import { HIT_SLOP } from "@/ui/touch";
 
 /** PWA PlanFormScreen: create (no `editId`) or edit a plan. The unsaved form lives in `draftStore`. */
 export function PlanFormScreen({ editId }: { editId?: string }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
@@ -32,7 +50,8 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
   const plan = useDbQuery(useCallback((db: Db) => (editId ? getPlan(db, editId) : null), [editId]));
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
   const exercises = useExercises();
-  useState(() => ensureDraft(key, () => draftFromPlan(plan)));
+  const byId = new Map(exercises.map((e) => [e.id, e]));
+  useState(() => ensureDraft(key, () => draftWithAlternatives(plan)));
   const draft = usePlanDraft(key);
   const set = (patch: Partial<typeof draft>) => updateDraft(key, (d) => ({ ...d, ...patch }));
   const [busy, setBusy] = useState(false);
@@ -58,6 +77,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
         name: draft.name.trim(),
         shortName: draft.shortName.trim() || null,
         exerciseIds: draft.items.map((i) => i.exerciseId),
+        alternatives: draftAlternatives(draft),
         isPublic: draft.isGlobal ? true : draft.isPublic,
       };
       if (plan) {
@@ -77,13 +97,15 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
   };
 
   const openPicker = () => router.push({ pathname: "/exercise-picker", params: { planKey: key } });
+  const openAlternativePicker = (alternativeFor: string) =>
+    router.push({ pathname: "/exercise-picker", params: { planKey: key, alternativeFor } });
   const move = (from: number, to: number) =>
     updateDraft(key, (d) => ({ ...d, items: moveItem(d.items, from, to) }));
 
   return (
     <>
       <KeyboardAwareScrollView
-      bottomOffset={120} // keeps the submit button under the focused field in view
+        bottomOffset={120} // keeps the submit button under the focused field in view
         style={{ backgroundColor: c.bg }}
         contentContainerStyle={[
           styles.content,
@@ -101,7 +123,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
             <Text style={[styles.overline, { color: c.textMuted }]}>
               {editing ? "Edycja" : "Nowy plan"}
             </Text>
-            <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+            <Text accessibilityRole="header" style={[styles.title, display(900, true), { color: c.text }]}>
               {editing ? "Edytuj plan" : "Tworzenie planu"}
             </Text>
           </View>
@@ -190,52 +212,84 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           keyOf={(i) => i.exerciseId}
           onMove={move}
           renderRow={(item, index, handle) => (
-            <View
-              testID={`plan-row-${item.exerciseId}`}
-              accessible={false}
-              accessibilityActions={[
-                { name: "decrement", label: "Przesuń wyżej" },
-                { name: "increment", label: "Przesuń niżej" },
-              ]}
-              onAccessibilityAction={(e) =>
-                move(index, index + (e.nativeEvent.actionName === "decrement" ? -1 : 1))
-              }
-              style={[styles.row, { backgroundColor: c.surface2, borderColor: c.border }]}
-            >
-              {handle(
-                <View
-                  accessible
-                  accessibilityLabel="Przeciągnij aby zmienić kolejność"
-                  testID={`plan-row-handle-${item.exerciseId}`}
-                  style={styles.grip}
-                >
-                  <Icon name="grip" color={c.textMuted} />
-                </View>,
-              )}
-              <View style={styles.flex}>
-                <Text numberOfLines={1} style={[styles.rowName, { color: c.text }]}>
-                  {item.name}
-                </Text>
-                {item.muscleGroups.length > 0 ? (
-                  <Text numberOfLines={1} style={[styles.rowGroups, { color: c.textMuted }]}>
-                    {item.muscleGroups.map(groupLabel).join(", ")}
+            <View style={styles.slot}>
+              <View
+                testID={`plan-row-${item.exerciseId}`}
+                accessible={false}
+                accessibilityActions={[
+                  { name: "decrement", label: "Przesuń wyżej" },
+                  { name: "increment", label: "Przesuń niżej" },
+                ]}
+                onAccessibilityAction={(e) =>
+                  move(index, index + (e.nativeEvent.actionName === "decrement" ? -1 : 1))
+                }
+                style={[styles.row, { backgroundColor: c.surface2, borderColor: c.border }]}
+              >
+                {handle(
+                  <View
+                    accessible
+                    accessibilityLabel="Przeciągnij aby zmienić kolejność"
+                    testID={`plan-row-handle-${item.exerciseId}`}
+                    style={styles.grip}
+                  >
+                    <Icon name="grip" color={c.textMuted} />
+                  </View>,
+                )}
+                <View style={styles.flex}>
+                  <Text numberOfLines={1} style={[styles.rowName, display(700, true), { color: c.text }]}>
+                    {item.name}
                   </Text>
+                  {item.muscleGroups.length > 0 ? (
+                    <Text numberOfLines={1} style={[styles.rowGroups, { color: c.textMuted }]}>
+                      {mainPartLabels(byId.get(item.exerciseId) ?? item).join(", ")}
+                    </Text>
+                  ) : null}
+                </View>
+                <IconButton
+                  label="Usuń ćwiczenie z planu"
+                  variant="ghost"
+                  size={32}
+                  testID={`plan-row-remove-${item.exerciseId}`}
+                  onPress={() =>
+                    updateDraft(key, (d) => ({
+                      ...d,
+                      items: d.items.filter((i) => i.exerciseId !== item.exerciseId),
+                    }))
+                  }
+                >
+                  <Icon name="close" size={16} strokeWidth={2} color={c.textMuted} />
+                </IconButton>
+              </View>
+              {/* One fixed-height line (ReorderList rows have a fixed height): a "lub <name>" chip per alternative. */}
+              <View testID={`plan-alternatives-${item.exerciseId}`} style={styles.alts}>
+                {(item.alternatives ?? []).map((a) => (
+                  <View key={a.id} style={[styles.altChip, { backgroundColor: c.surface2, borderColor: c.border }]}>
+                    <Text style={[styles.altOr, { color: c.a2 }]}>lub</Text>
+                    <Text numberOfLines={1} style={[styles.altName, { color: c.textSub }]}>
+                      {a.name}
+                    </Text>
+                    <Pressable
+                      hitSlop={HIT_SLOP}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Usuń alternatywę ${a.name}`}
+                      testID={`plan-alt-remove-${item.exerciseId}-${a.id}`}
+                      onPress={() => removeAlternativeFromDraft(key, item.exerciseId, a.id)}
+                    >
+                      <Icon name="close" size={12} strokeWidth={2} color={c.textMuted} />
+                    </Pressable>
+                  </View>
+                ))}
+                {(item.alternatives?.length ?? 0) < MAX_ALTERNATIVES ? (
+                  <Pressable
+                    hitSlop={HIT_SLOP}
+                    accessibilityRole="button"
+                    testID={`plan-alt-add-${item.exerciseId}`}
+                    onPress={() => openAlternativePicker(item.exerciseId)}
+                  >
+                    <Text style={[styles.altAdd, { color: c.a2 }]}>+ Alternatywa</Text>
+                  </Pressable>
                 ) : null}
               </View>
-              <Pressable hitSlop={HIT_SLOP}
-                accessibilityRole="button"
-                accessibilityLabel="Usuń ćwiczenie z planu"
-                testID={`plan-row-remove-${item.exerciseId}`}
-                onPress={() =>
-                  updateDraft(key, (d) => ({
-                    ...d,
-                    items: d.items.filter((i) => i.exerciseId !== item.exerciseId),
-                  }))
-                }
-                style={styles.remove}
-              >
-                <Icon name="close" size={16} strokeWidth={2} color={c.textMuted} />
-              </Pressable>
             </View>
           )}
         />
@@ -253,7 +307,12 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
         ) : null}
 
         <View style={styles.muscles}>
-          <MuscleMapToggle load={planMuscleLoad(draft.items, exercises)} full={PLAN_FULL} hint="Ćwiczenia na partię; poboczna liczy się jako pół." gender={loadBodyGender()} />
+          <MuscleMapToggle
+            load={planMuscleLoad(draft.items, exercises)}
+            full={PLAN_FULL}
+            hint="Ćwiczenia na partię; poboczna liczy się jako pół."
+            gender={loadBodyGender()}
+          />
         </View>
 
         <Button
@@ -281,8 +340,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   overline: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
-    lineHeight: 16.5,
+    fontSize: 12,
+    lineHeight: 18,
   },
   title: {
     fontFamily: pwaBarlow[900],
@@ -311,8 +370,31 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   count: { fontFamily: fonts.dmSans[400], textTransform: "none" },
+  slot: { height: ROW_HEIGHT - 8 },
+  alts: {
+    height: 34,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingLeft: 54,
+    paddingRight: 8,
+    overflow: "hidden",
+  },
+  altOr: { fontFamily: fonts.dmSans[700], fontSize: 12 },
+  altChip: {
+    flexShrink: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  altName: { flexShrink: 1, fontFamily: fonts.dmSans[500], fontSize: 12 },
+  altAdd: { fontFamily: fonts.dmSans[700], fontSize: 12 },
   row: {
-    height: ROW_HEIGHT - 8,
+    height: 62,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
@@ -322,8 +404,7 @@ const styles = StyleSheet.create({
   },
   grip: { width: 28, height: 44, alignItems: "center", justifyContent: "center" },
   rowName: { fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 18 },
-  rowGroups: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5, marginTop: 2 },
-  remove: { padding: 8 },
+  rowGroups: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
   add: {
     flexDirection: "row",
     alignItems: "center",

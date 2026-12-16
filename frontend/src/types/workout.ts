@@ -52,6 +52,11 @@ export interface WorkoutItem {
     muscleGroups: string[];
     /** Primary groups (ADR 017); missing on rows not refreshed yet. */
     primaryMuscleGroups?: string[];
+    /** Detailed muscles and their primary subset (ADR 029); read through exerciseMuscles() / exercisePrimaryMuscles(). */
+    muscles?: string[];
+    primaryMuscles?: string[];
+    equipment?: string | null;
+    familyId?: string | null;
     description?: string | null;
     photos?: Array<{
       id: string;
@@ -131,6 +136,8 @@ export interface WorkoutPlanItem {
   planId: string;
   exerciseId: string;
   orderInPlan: number;
+  /** Up to 2 exercises that may replace this one in a workout (#295); ids of deleted exercises may remain. */
+  alternativeExerciseIds?: string[];
   exercise: {
     id: string;
     name: string;

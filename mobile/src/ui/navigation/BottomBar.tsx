@@ -44,10 +44,18 @@ export function BottomBar({
   const { theme, isDark } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
-  const renderTab = (tab: (typeof BAR_TABS)[number]) => {
+  const { style: navStyle, indicator } = theme.nav;
+  const flat = navStyle === "bar";
+  const renderTab = (tab: (typeof BAR_TABS)[number], index: number) => {
     const active = activeTab === tab.id;
     // The glass is lighter than the theme background, so the muted colour would be hard to read on it.
-    const color = active ? c.a2 : hasGlass ? c.text : c.textMuted;
+    let color = active ? c.a2 : hasGlass ? c.text : c.textMuted;
+    let iconColor = color;
+    const mark = active ? indicator : "color";
+    if (mark === "fill") color = iconColor = c.onAccent;
+    // Plates: the bar's five slots (centre button = 3) take the plate colours in order.
+    const plate = mark === "plates" ? PLATES[index < 2 ? index : index + 1] : null;
+    if (plate) iconColor = plate.fg;
     return (
       <Pressable
         key={tab.id}
@@ -56,10 +64,21 @@ export function BottomBar({
         accessibilityState={{ selected: active }}
         testID={`bar-tab-${tab.id}`}
         onPress={() => onTabPress(tab.id)}
-        style={({ pressed }) => [barStyles.item, { transform: [{ scale: pressed ? 0.95 : 1 }] }]}
+        style={({ pressed }) => [
+          barStyles.item,
+          mark === "fill" && [styles.fill, { backgroundColor: c.a1, borderRadius: theme.radii.sm }],
+          { transform: [{ scale: pressed ? 0.95 : 1 }] },
+        ]}
       >
-        <Icon name={tab.icon} size={20} strokeWidth={active ? 2.3 : 1.8} color={color} />
+        {mark === "underline" ? (
+          <View testID="bar-indicator-underline" style={[styles.underline, { top: flat ? -6 : 0, backgroundColor: c.a1 }]} />
+        ) : null}
+        <View>
+          {plate ? <View testID="bar-indicator-plate" style={[styles.plate, { backgroundColor: plate.bg }]} /> : null}
+          <Icon name={tab.icon} size={20} strokeWidth={active ? 2.3 : 1.8} color={iconColor} />
+        </View>
         <BarLabel color={color}>{tab.label}</BarLabel>
+        {mark === "dot" ? <View testID="bar-indicator-dot" style={[styles.dot, { backgroundColor: c.a1 }]} /> : null}
       </Pressable>
     );
   };
@@ -67,20 +86,27 @@ export function BottomBar({
     <View
       pointerEvents="box-none"
       accessibilityRole="tablist"
-      style={[styles.outer, { paddingBottom: Math.max(16, insets.bottom) }]}
+      style={[styles.outer, flat ? styles.outerFlat : { paddingBottom: Math.max(16, insets.bottom) }]}
     >
-      <View style={[styles.shadow, { boxShadow: toBoxShadow(theme.shadowElevated) }]}>
-        <View style={[styles.bar, { borderColor: hasGlass ? "transparent" : c.borderMed }]}>
+      <View style={flat ? styles.shadowFlat : [styles.shadow, { boxShadow: toBoxShadow(theme.shadowElevated) }]}>
+        <View
+          testID={flat ? "bar-flat" : undefined}
+          style={
+            flat
+              ? [styles.bar, styles.barFlat, { borderTopColor: c.borderMed, paddingBottom: 5 + insets.bottom }]
+              : [styles.bar, { borderColor: hasGlass ? "transparent" : c.borderMed }]
+          }
+        >
           {/* Only the background is clipped to the pill; the centre button sticks out above it (#265). */}
           {hasGlass ? (
-            <GlassView testID="bar-glass" colorScheme={isDark ? "dark" : "light"} style={[StyleSheet.absoluteFill, styles.background]} />
+            <GlassView testID="bar-glass" colorScheme={isDark ? "dark" : "light"} style={[StyleSheet.absoluteFill, styles.background, flat && styles.square]} />
           ) : (
-            <View style={[StyleSheet.absoluteFill, styles.background]}>
+            <View style={[StyleSheet.absoluteFill, styles.background, flat && styles.square]}>
               <BlurView intensity={40} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
               <View style={[StyleSheet.absoluteFill, { backgroundColor: c.navBg }]} />
             </View>
           )}
-          <View style={styles.side}>{BAR_TABS.slice(0, 2).map(renderTab)}</View>
+          <View style={styles.side}>{BAR_TABS.slice(0, 2).map((t, i) => renderTab(t, i))}</View>
           {workoutPill ?? (
             <Pressable
               accessibilityRole="button"
@@ -95,12 +121,21 @@ export function BottomBar({
               <BarLabel color={c.text}>Trenuj</BarLabel>
             </Pressable>
           )}
-          <View style={styles.side}>{BAR_TABS.slice(2).map(renderTab)}</View>
+          <View style={styles.side}>{BAR_TABS.slice(2).map((t, i) => renderTab(t, i + 2))}</View>
         </View>
       </View>
     </View>
   );
 }
+
+/** Plate colours (Talerze theme, nav indicator `plates`) by bar slot: red, blue, yellow, green, white. */
+const PLATES = [
+  { bg: "#D7263D", fg: "#FFFFFF" },
+  { bg: "#1F5FBF", fg: "#FFFFFF" },
+  { bg: "#F2C230", fg: "#111111" },
+  { bg: "#2BA84A", fg: "#FFFFFF" },
+  { bg: "#F5F5F0", fg: "#111111" },
+] as const;
 
 /** Shared with the running-workout pill, which takes the centre slot. */
 export const barStyles = StyleSheet.create({
@@ -119,7 +154,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     zIndex: 30,
   },
+  // Nav style `bar` (crazy themes): full width, glued to the bottom, a top rule instead of the pill outline.
+  outerFlat: { paddingHorizontal: 0, paddingBottom: 0 },
   shadow: { width: "100%", maxWidth: 448, borderRadius: 999 },
+  shadowFlat: { width: "100%" },
+  barFlat: { borderRadius: 0, borderWidth: 0, borderTopWidth: 1 },
+  square: { borderRadius: 0 },
+  fill: { paddingHorizontal: 8 },
+  dot: { width: 5, height: 5, borderRadius: 2.5 },
+  underline: { position: "absolute", left: 0, right: 0, height: 2 },
+  plate: { position: "absolute", width: 36, height: 36, borderRadius: 18, top: -8, left: -8 },
   bar: {
     flexDirection: "row",
     alignItems: "center",

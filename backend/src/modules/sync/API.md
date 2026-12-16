@@ -8,7 +8,7 @@ Auth: Bearer JWT. Limits: 100 operations per request, 60 requests/min per user (
 
 Request: `{ deviceId: string, ops: Op[] }`. Each op is flat: `{ opId, type, at, ...fields }` (`at` = ISO time of the change on the device; the server clamps future values to its own time).
 
-Types and fields (see `sync.schema.ts`): `workout.create` (`id, workoutDate, workoutName?, gymName?, gymId?, workoutPlanId?, startedAt`), `workout.update`, `workout.complete`, `workout.delete`, `workout.skipPlanExercise`, `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`, `plan.create|update|delete|duplicate|favorite|unfavorite`, `gym.create|update|delete`, `profile.setDefaultGym` (`id` = the account, `gymId` or null), `profile.setWeeklyGoals` (`id` = the account, `weeklyGoals` = `[{ week, goal }]`, the whole list, merged by week on the server, ADR 026).
+Types and fields (see `sync.schema.ts`): `workout.create` (`id, workoutDate, workoutName?, gymName?, gymId?, workoutPlanId?, startedAt`), `workout.update`, `workout.complete`, `workout.delete`, `workout.skipPlanExercise`, `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete` (create/update take optional `muscles`, `primaryMuscles`, `equipment`, ADR 029, and `compound`, ADR 030), `plan.create|update|delete|duplicate|favorite|unfavorite` (create/update take optional `alternatives`, as `POST/PUT /api/plans`), `gym.create|update|delete`, `profile.setDefaultGym` (`id` = the account, `gymId` or null), `profile.setWeeklyGoals` (`id` = the account, `weeklyGoals` = `[{ week, goal }]`, the whole list, merged by week on the server, ADR 026).
 
 `gymId` in `workout.create|update` links a gym the user can see; another one is dropped and the workout is still applied (ADR 018).
 
@@ -60,8 +60,8 @@ Row shapes (all dates ISO strings, `weight` a decimal string):
 | workout | id, userId, workoutDate, status, workoutName, gymName, gymId, location, workoutNotes, durationSeconds, workoutPlanId, skippedPlanExerciseIds, createdAt, updatedAt |
 | workoutItem | id, workoutId, exerciseId, orderInWorkout, notes, previousNote, createdAt, updatedAt |
 | workoutSet | id, itemId, setNumber, weight, repetitions, createdAt, updatedAt |
-| exercise | id, name, muscleGroups, primaryMuscleGroups, description, creatorUserId, createdAt, updatedAt, photos `[{ id, photoStage, photoUrl }]` |
-| plan | id, name, shortName, creatorUserId, isPublic, isFavorite, createdAt, updatedAt, items `[{ id, exerciseId, orderInPlan }]` |
+| exercise | id, name, muscleGroups, primaryMuscleGroups, muscles, primaryMuscles, equipment, familyId, compound, description, creatorUserId, createdAt, updatedAt, photos `[{ id, photoStage, photoUrl }]` |
+| plan | id, name, shortName, creatorUserId, isPublic, isFavorite, createdAt, updatedAt, items `[{ id, exerciseId, orderInPlan, alternativeExerciseIds }]` |
 | pendingNote | exerciseId (the id of the note), note, updatedAt |
 | profile | id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals (never the password) |
 | gym | id, name, street, city, latitude, longitude, creatorUserId, createdAt, updatedAt |

@@ -43,7 +43,7 @@ const { props, stub, data } = vi.hoisted(() => {
 });
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", isAdmin: false } }) }));
-vi.mock("@/utils/toast", () => ({ showToast: vi.fn() }));
+vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
 vi.mock("@/components", () => ({
   MainLayout: ({ children, bottomBar }: { children: ReactNode; bottomBar: ReactNode }) => (
     <>

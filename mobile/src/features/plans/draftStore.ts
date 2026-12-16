@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { EMPTY_PLAN_DRAFT, appendExercise, type PlanDraft } from "@/domain/planDraft";
-import type { Exercise } from "@/domain/types";
+import { EMPTY_PLAN_DRAFT, appendExercise, draftFromPlan, type PlanDraft } from "@/domain/planDraft";
+import type { Exercise, WorkoutPlan } from "@/domain/types";
 
 /**
  * The unsaved plan form (PWA: `planDraft` state in AuthenticatedApp). Lives outside the screen so it survives the trip to
@@ -39,3 +39,38 @@ export function ensureDraft(key: string, initial: () => PlanDraft): void {
 export function appendToDraft(key: string, exercise: Pick<Exercise, "id" | "name" | "muscleGroups">): void {
   updateDraft(key, (d) => appendExercise(d, exercise));
 }
+
+export const MAX_ALTERNATIVES = 2;
+
+/** `draftFromPlan` plus each exercise's known alternatives (#295). */
+export function draftWithAlternatives(plan: WorkoutPlan | null | undefined): PlanDraft {
+  const draft = draftFromPlan(plan);
+  const byExercise = new Map(plan?.items.map((i) => [i.exerciseId, i.alternatives ?? []]));
+  return { ...draft, items: draft.items.map((i) => ({ ...i, alternatives: byExercise.get(i.exerciseId) ?? [] })) };
+}
+
+/** Adds `alternative` to the plan exercise `exerciseId`: never the exercise itself, no duplicates, at most 2. */
+export function addAlternativeToDraft(key: string, exerciseId: string, alternative: Pick<Exercise, "id" | "name">): void {
+  updateDraft(key, (d) => ({
+    ...d,
+    items: d.items.map((i) => {
+      const alts = i.alternatives ?? [];
+      if (i.exerciseId !== exerciseId || alternative.id === exerciseId) return i;
+      if (alts.length >= MAX_ALTERNATIVES || alts.some((a) => a.id === alternative.id)) return i;
+      return { ...i, alternatives: [...alts, { id: alternative.id, name: alternative.name }] };
+    }),
+  }));
+}
+
+export function removeAlternativeFromDraft(key: string, exerciseId: string, alternativeId: string): void {
+  updateDraft(key, (d) => ({
+    ...d,
+    items: d.items.map((i) =>
+      i.exerciseId === exerciseId ? { ...i, alternatives: (i.alternatives ?? []).filter((a) => a.id !== alternativeId) } : i,
+    ),
+  }));
+}
+
+/** The full `alternatives` map of the draft (every exercise, empty lists clear), as plan.create / plan.update take it. */
+export const draftAlternatives = (draft: PlanDraft): Record<string, string[]> =>
+  Object.fromEntries(draft.items.map((i) => [i.exerciseId, (i.alternatives ?? []).map((a) => a.id)]));

@@ -32,7 +32,6 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
   const { plans } = useData();
   const { favorites, others } = useMemo(() => startPlans(plans, user?.id), [plans, user?.id]);
   const [showOthers, setShowOthers] = useState(false);
-  const shownPlans = showOthers ? [...favorites, ...others] : favorites;
 
   /** One tap starts the workout (#166), with the plan or empty; the options are used when filled in. */
   const start = async (plan?: WorkoutPlan) => {
@@ -58,17 +57,21 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
   });
 
   return (
-    <Modal isOpen onClose={onClose} title="Nowy trening" subtitle="Dotknij, żeby zacząć">
+    <Modal
+      isOpen
+      onClose={onClose}
+      dirty={!isSubmitting && (workoutName.trim() !== "" || pickedGym !== null || workoutDate !== today)}
+      title="Nowy trening" subtitle="Dotknij, żeby zacząć">
       <div className="flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: "calc(100dvh - 180px)" }}>
         <button
           type="button"
           aria-expanded={showOptions}
           onClick={() => setShowOptions((v) => !v)}
-          className="self-start min-h-11 -my-2 flex items-center gap-1.5 border-none bg-transparent p-0 text-[13px] font-bold cursor-pointer"
+          className="gg-link self-start min-h-11 -my-2 flex items-center gap-1.5 border-none bg-transparent p-0 text-[13px] font-bold cursor-pointer"
           style={{ color: "var(--gg-text-sub)" }}
         >
           Więcej opcji
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: showOptions ? "rotate(180deg)" : undefined, transition: "transform 0.15s ease" }}>
+          <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: showOptions ? "rotate(180deg)" : undefined, transition: "transform 0.15s ease" }}>
             <polyline points="6 9 12 15 18 9"/>
           </svg>
         </button>
@@ -86,7 +89,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
           <GymField value={gym} onChange={setPickedGym} />
 
           <div>
-            <label className="block text-[11px] font-bold mb-1.5" style={{ color: "var(--gg-text-sub)" }}>
+            <label className="block text-label font-bold mb-1.5" style={{ color: "var(--gg-text-sub)" }}>
               Data treningu
             </label>
             <input
@@ -106,15 +109,11 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
                   else el.click();
                 }
               }}
-              className="w-full px-3.5 py-3 rounded-xl text-[14px] flex justify-between items-center cursor-pointer transition-all"
-              style={{
-                background: "var(--gg-surface2)",
-                border: "1px solid var(--gg-border)",
-                color: "var(--gg-text)",
-              }}
+              className="gg-input gg-look-row w-full px-3.5 py-3 rounded-xl text-[14px] flex justify-between items-center cursor-pointer transition-all"
+              style={{ color: "var(--gg-text)" }}
             >
               <span>{formattedDate}</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
+              <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
                 <rect x="3" y="4" width="18" height="18" rx="2"/>
                 <line x1="16" y1="2" x2="16" y2="6"/>
                 <line x1="8" y1="2" x2="8" y2="6"/>
@@ -128,19 +127,25 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
 
         <div className="flex flex-col gap-2">
           <StartRow label="Pusty trening" disabled={isSubmitting} onClick={() => void start()} />
-          {shownPlans.map((plan) => (
+          {favorites.map((plan) => (
             <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
           ))}
-          {shownPlans.length < favorites.length + others.length && (
+          {/* Above the other plans, so they fold back from the same place (#287). */}
+          {others.length > 0 && (
             <button
               type="button"
-              onClick={() => setShowOthers(true)}
-              className="w-full min-h-11 rounded-xl text-[14px] font-semibold cursor-pointer border-none bg-transparent"
+              aria-expanded={showOthers}
+              onClick={() => setShowOthers((v) => !v)}
+              className="gg-link w-full min-h-11 rounded-xl text-[14px] font-semibold cursor-pointer border-none bg-transparent"
               style={{ color: "var(--gg-a2)" }}
             >
-              Pozostałe plany ({others.length})
+              {showOthers ? "Zwiń pozostałe plany" : `Pozostałe plany (${others.length})`}
             </button>
           )}
+          {showOthers &&
+            others.map((plan) => (
+              <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
+            ))}
         </div>
       </div>
     </Modal>
@@ -162,16 +167,16 @@ function StartRow({ label, subLabel, detail, favorite, disabled, onClick }: Star
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-left flex items-center gap-2 cursor-pointer transition-transform active:scale-[0.98] disabled:opacity-50"
-      style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: "var(--gg-text)" }}
+      className="gg-list-row gg-look-row w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-left flex items-center gap-2 cursor-pointer transition-transform active:scale-[0.98] disabled:opacity-50"
+      style={{ color: "var(--gg-text)" }}
     >
-      {favorite && <span role="img" aria-label="Ulubiony" style={{ color: "var(--gg-a1)" }}>★</span>}
+      {favorite && <span role="img" aria-label="Ulubiony" className="gg-row-marker" style={{ color: "var(--gg-a1)" }}>★</span>}
       <span className="flex-1 min-w-0 leading-snug">
         <span className="block text-[15px] font-bold">{label}</span>
         {subLabel && <span className="block text-[12px]" style={{ color: "var(--gg-text-muted)" }}>{subLabel}</span>}
       </span>
       {detail && <span className="text-[12px] shrink-0 num-tabular" style={{ color: "var(--gg-text-muted)" }}>{detail}</span>}
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0" style={{ color: "var(--gg-a2)" }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="gg-icon gg-row-chevron shrink-0" style={{ color: "var(--gg-a2)" }}>
         <polyline points="9 6 15 12 9 18"/>
       </svg>
     </button>

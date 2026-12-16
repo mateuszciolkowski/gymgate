@@ -29,15 +29,23 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 017 | [Exercises Name Their Primary Muscle Groups Next to the Full List](017-primary-muscle-groups.md) |
 | 018 | [Gyms Live in the Database, Come from OpenStreetMap and Keep `gymName` in Step](018-gyms-list-and-workout-link.md) |
 | 019 | [The Gym Map Uses MapLibre with OpenFreeMap Tiles, and the Position Stays on the Device](019-gym-map-maplibre-openfreemap.md) |
-| 020 | [The Progression Assistant Speaks Only When More Is Recommended](020-progression-assistant-only-when-more.md) |
+| 020 | [The Progression Assistant Speaks Only When More Is Recommended](020-progression-assistant-only-when-more.md) (partly superseded by 027) |
 | 021 | [Each Week Is Judged by the Goal It Had](021-weekly-goal-per-week.md) |
 | 022 | [The Weekly Goal Lives on the Account](022-weekly-goal-on-account.md) (superseded by 025) |
 | 023 | [Deleting Is Undone, Not Confirmed, Except for a Whole Workout](023-undo-instead-of-confirmation.md) |
 | 024 | [A Plan Keeps Two Names: the Short One for Training, the Full One for Choosing](024-two-plan-names.md) |
 | 025 | [The Weekly Goal Lives on the Account and the Server Merges It by Week](025-weekly-goal-merged-by-week.md) (superseded by 026) |
 | 026 | [The Server Merges the Weekly Goal by Week and Keeps Later Weeks](026-weekly-goal-keeps-later-weeks.md) |
+| 027 | [No Progression After 10 Days Without Training; the Extra Set Can Be Switched Off](027-progression-rest-days-and-extra-set-switch.md) |
+| 028 | [Each Exercise Has Its Own Rep Range, by Default from Its Kind](028-rep-range-per-exercise.md) (partly superseded by 030) |
+| 029 | [Exercises Carry Equipment, a Family and Detailed Muscles; the Body Part Is Derived](029-exercise-equipment-families-detailed-muscles.md) |
+| 030 | [Default Rep Range by Equipment, Then by the Stored Kind; Alternatives Are Similar Exercises](030-rep-range-by-equipment-and-similar-exercises.md) |
+| 031 | [Planned Sets: a User Default and an Own Count per Exercise, on the Device](031-planned-sets-per-user-and-exercise.md) |
+| 032 | ["Crazy Themes": Themes That Also Set Font, Shape and Tiles, Each Dark and Light](032-crazy-themes-shape-tokens.md) |
+| 033 | ["Własny" Theme: Colours Derived From a Chosen Accent](033-custom-theme-from-palette.md) |
+| 034 | [Finer Arm and Calf Muscles; the Muscle Picker Opens One Body Part at a Time](034-finer-arm-and-calf-muscles.md) |
 
-Next free number: 027
+Next free number: 035
 
 ---
 
@@ -74,12 +82,20 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 017 | [Ćwiczenie wskazuje partie wiodące obok pełnej listy partii](017-primary-muscle-groups.md) |
 | 018 | [Siłownie są w bazie, pochodzą z OpenStreetMap i pilnują zgodności z `gymName`](018-gyms-list-and-workout-link.md) |
 | 019 | [Mapa siłowni używa MapLibre z kafelkami OpenFreeMap, a położenie zostaje na urządzeniu](019-gym-map-maplibre-openfreemap.md) |
-| 020 | [Asystent progresu odzywa się tylko wtedy, gdy zaleca więcej](020-progression-assistant-only-when-more.md) |
+| 020 | [Asystent progresu odzywa się tylko wtedy, gdy zaleca więcej](020-progression-assistant-only-when-more.md) (częściowo zastąpiony przez 027) |
 | 021 | [Każdy tydzień ocenia cel, który wtedy obowiązywał](021-weekly-goal-per-week.md) |
 | 022 | [Cel tygodniowy jest zapisany na koncie](022-weekly-goal-on-account.md) (zastąpiony przez 025) |
 | 023 | [Usunięcie można cofnąć zamiast potwierdzać, poza całym treningiem](023-undo-instead-of-confirmation.md) |
 | 024 | [Plan ma dwie nazwy: skrót na trening, pełną do wybierania](024-two-plan-names.md) |
 | 025 | [Cel tygodniowy jest na koncie, a serwer scala go po tygodniach](025-weekly-goal-merged-by-week.md) (zastąpiony przez 026) |
 | 026 | [Serwer scala cel tygodniowy po tygodniach i zachowuje późniejsze tygodnie](026-weekly-goal-keeps-later-weeks.md) |
+| 027 | [Bez progresji po 10 dniach bez treningu; dodatkową serię można wyłączyć](027-progression-rest-days-and-extra-set-switch.md) |
+| 028 | [Każde ćwiczenie ma własny zakres powtórzeń, domyślnie według rodzaju](028-rep-range-per-exercise.md) (częściowo zastąpione przez 030) |
+| 029 | [Ćwiczenie ma sprzęt, rodzinę i szczegółowe mięśnie; partia jest wyliczana](029-exercise-equipment-families-detailed-muscles.md) |
+| 030 | [Domyślny zakres według sprzętu, potem według zapisanego rodzaju; alternatywy to podobne ćwiczenia](030-rep-range-by-equipment-and-similar-exercises.md) |
+| 031 | [Planowane serie: domyślna liczba użytkownika i własna dla ćwiczenia, na urządzeniu](031-planned-sets-per-user-and-exercise.md) |
+| 032 | [„Crazy themes”: motywy, które ustawiają też krój, kształt i kafelki, każdy ciemny i jasny](032-crazy-themes-shape-tokens.md) |
+| 033 | [Motyw „Własny”: kolory liczone z wybranego akcentu](033-custom-theme-from-palette.md) |
+| 034 | [Dokładniejsze mięśnie ramion i łydek; wybór mięśni otwiera jedną partię naraz](034-finer-arm-and-calf-muscles.md) |
 
-Następny wolny numer: 027
+Następny wolny numer: 035

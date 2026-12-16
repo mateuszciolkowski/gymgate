@@ -16,13 +16,13 @@ export function UpdateBanner() {
         borderBottom: "1px solid var(--gg-active-border)",
       }}
     >
-      <p className="text-[11px] font-semibold" style={{ color: "var(--gg-active-border)" }}>
+      <p className="text-label font-semibold" style={{ color: "var(--gg-active-border)" }}>
         Dostępna nowa wersja aplikacji
       </p>
       <button
         type="button"
         onClick={() => void applyPwaUpdate()}
-        className="hit-44 text-[11px] font-bold underline"
+        className="hit-44 text-label font-bold underline"
         style={{ color: "var(--gg-active-border)" }}
       >
         Odśwież

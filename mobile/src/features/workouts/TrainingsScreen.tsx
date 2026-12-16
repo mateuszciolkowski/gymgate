@@ -13,10 +13,12 @@ import {
 import type { Workout, WorkoutPlan } from "@/domain/types";
 import { createWorkout } from "@/db/repositories";
 import { useAction } from "@/providers";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
+import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { EmptyState, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { useTrainings } from "./queries";
 import { StarterPlanCard } from "./StarterPlanCard";
+import { SummaryStatsCard } from "./SummaryStatsCard";
+import { summaryStats } from "@/domain/summaryStats";
 import { HIT_SLOP } from "@/ui/touch";
 import { planLabel } from "@/domain/workoutDates";
 
@@ -29,7 +31,7 @@ const WorkoutCard = memo(function WorkoutCard({
   workout: Workout;
   onPress: (id: string) => void;
 }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const duration = fmtListDuration(workout.durationSeconds);
   return (
@@ -39,17 +41,17 @@ const WorkoutCard = memo(function WorkoutCard({
       onPress={() => onPress(workout.id)}
       style={({ pressed }) => [
         styles.card,
+        cardShape(theme),
         {
           backgroundColor: c.surface,
           borderColor: c.border,
-          boxShadow: toBoxShadow(theme.shadow),
           transform: [{ scale: pressed ? 0.99 : 1 }],
         },
       ]}
     >
       <View style={styles.cardMain}>
         <View style={styles.nameRow}>
-          <Text numberOfLines={1} style={[styles.cardName, { color: c.text }]}>
+          <Text numberOfLines={1} style={[styles.cardName, display(700, true), { color: c.text }]}>
             {workout.workoutName || "Trening"}
           </Text>
           {duration ? (
@@ -80,7 +82,7 @@ const WorkoutCard = memo(function WorkoutCard({
       </View>
       <View style={styles.counts}>
         <View style={styles.countsText}>
-          <Text style={[tabularNums, styles.exCount, { color: c.text }]}>
+          <Text style={[tabularNums, styles.exCount, display(800), { color: c.text }]}>
             {workout.items.length} <Text style={[styles.exUnit, { color: c.textMuted }]}>ćw.</Text>
           </Text>
           <Text style={[styles.setCount, { color: c.textSub }, tabularNums]}>
@@ -96,7 +98,7 @@ const WorkoutCard = memo(function WorkoutCard({
 });
 
 function ActiveCard({ workout, onPress }: { workout: Workout; onPress: (id: string) => void }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const n = workout.items.length;
   return (
@@ -115,7 +117,7 @@ function ActiveCard({ workout, onPress }: { workout: Workout; onPress: (id: stri
       ]}
     >
       <View style={styles.cardMain}>
-        <Text numberOfLines={1} style={[styles.activeName, { color: c.text }]}>
+        <Text numberOfLines={1} style={[styles.activeName, display(700, true), { color: c.text }]}>
           {workout.workoutName || "Aktywny trening"}
         </Text>
         <Text style={[styles.activeMeta, { color: c.textSub }, tabularNums]}>
@@ -132,12 +134,13 @@ function ActiveCard({ workout, onPress }: { workout: Workout; onPress: (id: stri
 
 /** Trainings tab: activity bar, in-progress drafts, history with the sort toggle (PWA TrainingsScreen). */
 export function TrainingsScreen() {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { workouts, overview, builtinPlans } = useTrainings(useIsFocused());
+  const { workouts, goals, builtinPlans } = useTrainings(useIsFocused());
+  const stats = useMemo(() => summaryStats(workouts, new Date(), { goals }), [workouts, goals]);
   const act = useAction();
   const [desc, setDesc] = useState(true);
 
@@ -162,43 +165,12 @@ export function TrainingsScreen() {
   const header = (
     <View>
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+        <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
           Treningi
         </Text>
       </View>
 
-      <View
-        style={[
-          styles.activity,
-          {
-            backgroundColor: c.surface,
-            borderColor: c.border,
-            boxShadow: toBoxShadow(theme.shadow),
-          },
-        ]}
-      >
-        <View style={styles.metrics}>
-          <View>
-            <Text style={[styles.metricLabel, { color: c.textMuted }]}>Ten rok</Text>
-            <Text style={[styles.metricLine, tabularNums]}>
-              <Text testID="activity-workouts" style={[styles.metricValue, { color: c.text }]}>
-                {overview.workoutsLastYear}
-              </Text>
-              <Text style={[styles.metricUnit, { color: c.textMuted }]}> treningów</Text>
-            </Text>
-          </View>
-          <View style={[styles.divider, { backgroundColor: c.border }]} />
-          <View>
-            <Text style={[styles.metricLabel, { color: c.textMuted }]}>Wykonano</Text>
-            <Text style={[styles.metricLine, tabularNums]}>
-              <Text testID="activity-sets" style={[styles.metricValue, { color: c.text }]}>
-                {overview.totalSets}
-              </Text>
-              <Text style={[styles.metricUnit, { color: c.textMuted }]}> serii</Text>
-            </Text>
-          </View>
-        </View>
-      </View>
+      <SummaryStatsCard stats={stats} />
 
       {workouts.length === 0 ? (
         <StarterPlanCard plans={builtinPlans} onStart={startPlan} onEmptyWorkout={() => router.push("/workout-new")} />
@@ -248,7 +220,6 @@ export function TrainingsScreen() {
 
   return (
     <FlashList
-      style={{ backgroundColor: c.bg }}
       contentContainerStyle={{
         paddingTop: insets.top + 24,
         paddingHorizontal: 20,
@@ -278,29 +249,10 @@ export function TrainingsScreen() {
 const styles = StyleSheet.create({
   header: { marginBottom: 16 },
 title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },
-  activity: {
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 14,
-    marginBottom: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  metrics: { flexDirection: "row", alignItems: "center", gap: 16 },
-  metricLabel: {
-    fontFamily: fonts.dmSans[700],
-    fontSize: 10,
-    lineHeight: 15,
-  },
-  metricLine: { fontSize: 13, lineHeight: 24 },
-  metricValue: { fontFamily: fonts.dmSans[700], fontSize: 16 },
-  metricUnit: { fontFamily: fonts.dmSans[400], fontSize: 11 },
-  divider: { width: 1, height: 28 },
   tag: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 10,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 18,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
@@ -310,8 +262,8 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
   draftsHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
   draftsLabel: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
-    lineHeight: 16.5,
+    fontSize: 12,
+    lineHeight: 18,
   },
   list: { gap: 10 },
   historyHeader: {
@@ -323,13 +275,13 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
   historyTitle: { flexDirection: "row", alignItems: "center", gap: 8 },
   historyLabel: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
-    lineHeight: 16.5,
+    fontSize: 12,
+    lineHeight: 18,
   },
   count: {
     fontFamily: fonts.dmSans[700],
-    fontSize: 11,
-    lineHeight: 16.5,
+    fontSize: 12,
+    lineHeight: 18,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
@@ -342,7 +294,7 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
-  sortLabel: { fontFamily: fonts.dmSans[600], fontSize: 11, lineHeight: 16.5 },
+  sortLabel: { fontFamily: fonts.dmSans[600], fontSize: 12, lineHeight: 18 },
   empty: { borderRadius: 16, borderWidth: 1, borderStyle: "dashed", padding: 32 },
   card: {
     borderRadius: 16,
@@ -363,8 +315,8 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
   },
   duration: {
     fontFamily: fonts.dmSans[500],
-    fontSize: 11,
-    lineHeight: 16.5,
+    fontSize: 12,
+    lineHeight: 18,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 999,
@@ -376,8 +328,8 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
   counts: { flexDirection: "row", alignItems: "center", gap: 12, flexShrink: 0 },
   countsText: { alignItems: "flex-end" },
   exCount: { fontFamily: pwaBarlow[800], fontSize: 15, lineHeight: 22.5 },
-  exUnit: { fontFamily: fonts.dmSans[400], fontSize: 11 },
-  setCount: { fontFamily: fonts.dmSans[500], fontSize: 11, lineHeight: 16.5 },
+  exUnit: { fontFamily: fonts.dmSans[400], fontSize: 12 },
+  setCount: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18 },
   chevron: {
     width: 32,
     height: 32,

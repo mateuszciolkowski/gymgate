@@ -1,7 +1,7 @@
 import { count, eq } from "drizzle-orm";
 import { operationSchema } from "../../sync/wireFixture";
 import { ValidationError } from "../../domain/validation";
-import { outbox, pendingNotes, planItems, plans, workoutItems, workoutSets, workouts } from "../schema";
+import { exercises, outbox, pendingNotes, planItems, plans, workoutItems, workoutSets, workouts } from "../schema";
 import { outboxOps, seedExercise, setupWorld, testCtx } from "../testing";
 import type { Ctx } from "../types";
 import {
@@ -28,6 +28,7 @@ import {
   listWorkouts,
   setPlanFavorite,
   skipPlanExercise,
+  swapItem,
   updateExercise,
   updateItemNotes,
   updatePlan,
@@ -212,6 +213,27 @@ describe("items, sets and pending notes", () => {
     expectWireValid(db);
   });
 
+  it("swapItem replaces an item without sets in one transaction: item.delete then item.add at the end (#295)", () => {
+    const { db, ctx } = world();
+    const w = createWorkout(ctx, {});
+    const first = addItem(ctx, w.id, EX_A);
+    addItem(ctx, w.id, EX_PRIVATE);
+    const before = outboxOps(db).length;
+    const swapped = swapItem(ctx, first.id, EX_B);
+    expect(getWorkout(db, w.id)?.items.map((i) => [i.exerciseId, i.orderInWorkout])).toEqual([[EX_PRIVATE, 2], [EX_B, 3]]);
+    const ops = outboxOps(db).slice(before);
+    expect(ops).toMatchObject([
+      { type: "item.delete", id: first.id },
+      { type: "item.add", id: swapped.id, workoutId: w.id, exerciseId: EX_B },
+    ]);
+    expect(ops[0]?.at).toBe(ops[1]?.at);
+    addSet(ctx, swapped.id, { weight: 1, repetitions: 1 });
+    expect(() => swapItem(ctx, swapped.id, EX_A)).toThrow("Nie można zamienić ćwiczenia z zapisanymi seriami");
+    expect(() => swapItem(ctx, "nope", EX_A)).toThrow();
+    expect(getWorkout(db, w.id)?.items).toHaveLength(2);
+    expectWireValid(db);
+  });
+
   it("addSet numbers sets max + 1, normalizes the weight, validates", () => {
     const { db, ctx } = world();
     const w = createWorkout(ctx, {});
@@ -279,6 +301,42 @@ describe("exercises", () => {
     expect(ops[1]).toMatchObject({ type: "exercise.create", primaryMuscleGroups: ["BACK", "GLUTES"] });
     expect(ops[2]).toMatchObject({ type: "exercise.update", muscleGroups: ["GLUTES", "HAMSTRINGS"], primaryMuscleGroups: ["GLUTES"] });
     expect(ops[3]).not.toHaveProperty("primaryMuscleGroups");
+    expectWireValid(db);
+  });
+
+  it("detailed muscles (ADR 029): a legacy update clears the stale local ones and never sends them", () => {
+    const { db, ctx } = world();
+    const ex = createExercise(ctx, { name: "Wznosy", muscleGroups: ["SHOULDERS"] });
+    db.update(exercises).set({ muscles: ["SIDE_DELTS"], primaryMuscles: ["SIDE_DELTS"] }).where(eq(exercises.id, ex.id)).run();
+    expect(updateExercise(ctx, ex.id, { name: "Wznosy bokiem" }).muscles).toEqual(["SIDE_DELTS"]);
+    expect(updateExercise(ctx, ex.id, { muscleGroups: ["SHOULDERS", "TRAPS"] }).muscles).toEqual([]);
+    const ops = outboxOps(db);
+    expect(ops.at(-1)).not.toHaveProperty("muscles");
+    expect(ops.at(-1)).not.toHaveProperty("primaryMuscles");
+    expectWireValid(db);
+  });
+
+  it("detailed muscles (ADR 029): stored with the derived legacy groups and sent with the equipment", () => {
+    const { db, ctx } = world();
+    const ex = createExercise(ctx, { name: "Wyciskanie skos", muscles: ["UPPER_CHEST", "FRONT_DELTS", "TRICEPS_LATERAL"], primaryMuscles: ["UPPER_CHEST"], equipment: "FREE_WEIGHT" });
+    expect(ex).toMatchObject({
+      muscles: ["UPPER_CHEST", "FRONT_DELTS", "TRICEPS_LATERAL"],
+      primaryMuscles: ["UPPER_CHEST"],
+      muscleGroups: ["CHEST", "SHOULDERS", "TRICEPS"],
+      primaryMuscleGroups: ["CHEST"],
+      equipment: "FREE_WEIGHT",
+    });
+    const updated = updateExercise(ctx, ex.id, { muscles: ["SIDE_DELTS", "TRAPS"], equipment: null });
+    // The old primary muscle is gone, so the first one becomes primary.
+    expect(updated).toMatchObject({ muscles: ["SIDE_DELTS", "TRAPS"], primaryMuscles: ["SIDE_DELTS"], muscleGroups: ["SHOULDERS", "TRAPS"], primaryMuscleGroups: ["SHOULDERS"], equipment: null });
+    const [create, update] = outboxOps(db);
+    expect(create).toMatchObject({ muscles: ["UPPER_CHEST", "FRONT_DELTS", "TRICEPS_LATERAL"], primaryMuscles: ["UPPER_CHEST"], muscleGroups: ["CHEST", "SHOULDERS", "TRICEPS"], equipment: "FREE_WEIGHT" });
+    expect(update).toMatchObject({ muscles: ["SIDE_DELTS", "TRAPS"], primaryMuscles: ["SIDE_DELTS"], muscleGroups: ["SHOULDERS", "TRAPS"], primaryMuscleGroups: ["SHOULDERS"], equipment: null });
+    expect(() => createExercise(ctx, { name: "X", muscles: [] })).toThrow("Wybierz przynajmniej jedną grupę mięśniową");
+    expect(() => createExercise(ctx, { name: "X", muscles: ["SHOULDERS"] })).toThrow("Nieprawidłowa grupa mięśniowa");
+    // Generic arm and calf parts are legacy only too (ADR 034).
+    expect(() => createExercise(ctx, { name: "X", muscles: ["TRICEPS"] })).toThrow("Nieprawidłowa grupa mięśniowa");
+    expect(() => updateExercise(ctx, ex.id, { muscles: [] })).toThrow("Wybierz przynajmniej jedną grupę mięśniową");
     expectWireValid(db);
   });
 
@@ -373,6 +431,61 @@ describe("plans", () => {
     expect(c1.items.map((i) => i.exerciseId)).toEqual([EX_B, EX_A]);
     expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.duplicate", id: c2.id, sourceId: p.id, name: "Plan A (kopia 2)" });
     expectWireValid(db);
+  });
+
+  describe("alternatives (#295)", () => {
+    const EX_C = "aaaaaaaa-0000-4000-8000-000000000004";
+    const altWorld = () => {
+      const w = world();
+      seedExercise(w.db, EX_C, "Leg press", null);
+      return w;
+    };
+
+    it("create stores them, reads their names and sends them in plan.create", () => {
+      const { db, ctx } = altWorld();
+      const p = createPlan(ctx, { name: "Plan A", exerciseIds: [EX_A, EX_B], alternatives: { [EX_B]: [EX_C, EX_A] }, isPublic: false });
+      expect(p.items.map((i) => [i.exerciseId, i.alternativeExerciseIds, i.alternatives?.map((a) => a.name)])).toEqual([
+        [EX_A, [], []],
+        [EX_B, [EX_C, EX_A], ["Leg press", "Bench"]],
+      ]);
+      expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.create", alternatives: { [EX_B]: [EX_C, EX_A] } });
+      expectWireValid(db);
+    });
+
+    it("create rejects what the server rejects", () => {
+      const { ctx } = altWorld();
+      const base = { name: "Plan A", exerciseIds: [EX_A, EX_B], isPublic: false };
+      expect(() => createPlan(ctx, { ...base, alternatives: { [EX_C]: [EX_A] } })).toThrow("Alternatywa dotyczy ćwiczenia spoza planu");
+      expect(() => createPlan(ctx, { ...base, alternatives: { [EX_A]: [EX_A] } })).toThrow("Ćwiczenie nie może być swoją alternatywą");
+      expect(() => createPlan(ctx, { ...base, alternatives: { [EX_A]: [EX_B, EX_C, EX_PRIVATE] } })).toThrow("co najwyżej 2");
+      expect(() => createPlan(ctx, { ...base, alternatives: { [EX_A]: [EX_C, EX_C] } })).toThrow("nie mogą się powtarzać");
+      expect(() => createPlan(ctx, { ...base, alternatives: { [EX_A]: ["nope"] } })).toThrow("Nie znaleziono ćwiczeń: nope");
+      expect(() => createPlan(ctx, { ...base, isPublic: true, alternatives: { [EX_A]: [EX_PRIVATE] } })).toThrow("Cannot make plan public");
+    });
+
+    it("update with the full map replaces them; without it exercises that stay keep theirs", () => {
+      const { db, ctx } = altWorld();
+      const p = createPlan(ctx, { name: "Plan A", exerciseIds: [EX_A, EX_B], alternatives: { [EX_A]: [EX_C], [EX_B]: [EX_C] }, isPublic: false });
+      updatePlan(ctx, p.id, { exerciseIds: [EX_B] });
+      expect(getPlan(db, p.id)?.items.map((i) => [i.exerciseId, i.alternativeExerciseIds])).toEqual([[EX_B, [EX_C]]]);
+      expect(outboxOps(db).at(-1)).not.toHaveProperty("alternatives");
+      updatePlan(ctx, p.id, { exerciseIds: [EX_B, EX_A], alternatives: { [EX_B]: [], [EX_A]: [EX_PRIVATE] } });
+      expect(getPlan(db, p.id)?.items.map((i) => [i.exerciseId, i.alternativeExerciseIds])).toEqual([[EX_B, []], [EX_A, [EX_PRIVATE]]]);
+      updatePlan(ctx, p.id, { alternatives: { [EX_B]: [EX_C], [EX_A]: [] } });
+      expect(getPlan(db, p.id)?.items.map((i) => [i.exerciseId, i.alternativeExerciseIds])).toEqual([[EX_B, [EX_C]], [EX_A, []]]);
+      expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", alternatives: { [EX_B]: [EX_C], [EX_A]: [] } });
+      expectWireValid(db);
+    });
+
+    it("duplicate copies them; ids of deleted exercises stay stored but are not read as alternatives", () => {
+      const { db, ctx } = altWorld();
+      const p = createPlan(ctx, { name: "Plan A", exerciseIds: [EX_A], alternatives: { [EX_A]: [EX_PRIVATE, EX_C] }, isPublic: false });
+      deleteExercise(ctx, EX_PRIVATE);
+      const copy = duplicatePlan(ctx, p.id);
+      expect(copy.items[0]?.alternativeExerciseIds).toEqual([EX_PRIVATE, EX_C]);
+      expect(copy.items[0]?.alternatives).toEqual([{ id: EX_C, name: "Leg press" }]);
+      expectWireValid(db);
+    });
   });
 
   it("favorite / unfavorite queue ops only on change; tabs and picker list the right plans", () => {

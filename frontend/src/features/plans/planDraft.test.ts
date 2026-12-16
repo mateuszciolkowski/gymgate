@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_PLAN_DRAFT,
   MAX_PLAN_EXERCISES,
+  addAlternative,
+  alternativesPayload,
   appendExercise,
   draftFromPlan,
+  removeAlternative,
   type PlanDraft,
 } from "./planDraft";
 import type { WorkoutPlan } from "@/types";
@@ -76,5 +79,38 @@ describe("appendExercise", () => {
       })),
     };
     expect(appendExercise(full, bench)).toBe(full);
+  });
+});
+
+describe("plan alternatives (#295)", () => {
+  const items = [
+    { exerciseId: "bench", name: "Wyciskanie", muscleGroups: [] },
+    { exerciseId: "squat", name: "Przysiad", muscleGroups: [], alternativeExerciseIds: ["legpress"] },
+  ];
+
+  it("draftFromPlan keeps the plan's alternatives", () => {
+    const plan = makePlan();
+    plan.items[0].alternativeExerciseIds = ["legpress"];
+    expect(draftFromPlan(plan).items.find((i) => i.exerciseId === "squat")?.alternativeExerciseIds).toEqual(["legpress"]);
+  });
+
+  it("adds up to 2, never the exercise itself or a duplicate", () => {
+    let next = addAlternative(items, "bench", "bench");
+    expect(next[0].alternativeExerciseIds).toBeUndefined();
+    next = addAlternative(next, "bench", "dbpress");
+    next = addAlternative(next, "bench", "dbpress");
+    next = addAlternative(next, "bench", "machine");
+    next = addAlternative(next, "bench", "pushup");
+    expect(next[0].alternativeExerciseIds).toEqual(["dbpress", "machine"]);
+    expect(next[1]).toBe(items[1]);
+  });
+
+  it("removes one alternative", () => {
+    expect(removeAlternative(items, "squat", "legpress")[1].alternativeExerciseIds).toEqual([]);
+  });
+
+  it("payload lists every plan exercise and drops unknown ids", () => {
+    const withGone = addAlternative(items, "squat", "deleted");
+    expect(alternativesPayload(withGone, (id) => id !== "deleted")).toEqual({ bench: [], squat: ["legpress"] });
   });
 });

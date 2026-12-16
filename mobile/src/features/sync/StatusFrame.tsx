@@ -10,6 +10,7 @@ import { SyncIssuesBanner } from "./SyncIssuesBanner";
 import { SyncStatusChip } from "./SyncStatusChip";
 import { HIT_SLOP } from "@/ui/touch";
 import { Icon } from "@/ui/icons";
+import { IconButton } from "@/ui/IconButton";
 import { NavContext } from "@/ui/navigation/NavContext";
 
 export const OFFLINE_TEXT = "Brak połączenia z internetem — pracujesz offline";
@@ -58,16 +59,9 @@ export function StatusFrame({ children }: { children: ReactNode }) {
           ) : null}
         <View style={[styles.chipRow, { backgroundColor: c.bg }]}>
           {nav?.onTabScreen ? (
-            <Pressable
-              hitSlop={4}
-              accessibilityRole="button"
-              accessibilityLabel="Otwórz menu"
-              testID="top-menu"
-              onPress={nav.openDrawer}
-              style={({ pressed }) => [styles.menu, { backgroundColor: "transparent", transform: [{ scale: pressed ? 0.95 : 1 }] }]}
-            >
+            <IconButton label="Otwórz menu" variant="ghost" size={40} testID="top-menu" onPress={nav.openDrawer}>
               <Icon name="menuLines" size={20} color={c.text} />
-            </Pressable>
+            </IconButton>
           ) : null}
           <View style={styles.flex} />
           <SyncStatusChip pending={state.pending} online={!offline} />
@@ -86,7 +80,6 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   chipRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 4 },
   flex: { flex: 1 },
-  menu: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  text: { flex: 1, fontFamily: fonts.dmSans[600], fontSize: 11, lineHeight: 16.5 },
-  action: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
+  text: { flex: 1, fontFamily: fonts.dmSans[600], fontSize: 12, lineHeight: 18 },
+  action: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
 });

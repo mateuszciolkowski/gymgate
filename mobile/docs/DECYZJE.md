@@ -264,3 +264,23 @@ Format: numer, data, decyzja, powód, skutek.
 **D-58 (2026-12-13) Trwający trening nie pokazuje sylwetki.** Decyzja właściciela: przycisk „Partie mięśni” jest w zakończonym treningu, w podsumowaniu, w statystykach i w kreatorze planu, ale nie w trakcie treningu. Zmienia D-57 tylko dla trwającego treningu.
 
 **D-59 (2026-12-13) Siedem motywów i czystszy wygląd w obu klientach.** Decyzja właściciela: zostają cztery ciemne (Szmaragd, Kobalt, Żar, Malina) i trzy jasne (Mięta, Błękit, Róż), męskie, kobiece i neutralne; usunięty motyw na urządzeniu przechodzi na najbliższy. Apka generuje motywy wprost z `frontend/src/index.css`, więc kolory nie mogą się rozjechać.
+
+## Zdjęcie ćwiczenia w karcie (#297)
+
+**D-61 (2026-12-15) Miniatura zdjęcia zamiast przycisku „Pokaż zdjęcie”.** Właściciel uznał duży napis w karcie trwającego treningu za nietrafiony. W obu klientach karta ćwiczenia i szczegóły ćwiczenia w Statystykach pokazują małą (40 px) miniaturę pierwszego zdjęcia obok przycisków w nagłówku; dotknięcie otwiera podgląd jak wcześniej. Lista ćwiczeń zostaje przy ikonie.
+
+## Niezapisane zmiany przy zamykaniu (#291)
+
+**D-60 (2026-12-15) Pytanie tylko przy tapnięciu poza oknem.** Okno z wpisanymi danymi (notatki, szczegóły treningu, nowy trening, ustawienia sugestii, zgłoszenie, formularze konta) po tapnięciu w tło, Esc albo „wstecz” na Androidzie pyta „Wyjść bez zapisywania?”. Przycisk ✕ i przyciski samego okna zamykają bez pytania, bo to świadomy wybór. Zgłoszenie uwagi w PWA nie pyta, bo zachowuje szkic po zamknięciu; apka go nie zachowuje, więc pyta. Apka używa systemowego okna (`confirmDiscard`), PWA okna w stylu aplikacji.
+
+## Alternatywy w planie (#295)
+
+**D-62 (2026-12-15) Do dwóch alternatyw na ćwiczenie planu, „Zamień” na karcie.** Decyzja właściciela. Plan zapisuje alternatywy w `workout_plan_items.alternativeExerciseIds` (addytywnie; `PUT` bez `alternatives` zostawia je ćwiczeniom, które zostają, więc starsze wersje apki ich nie kasują). W trwającym treningu z planu karta ćwiczenia bez serii ma „Zamień”: pozycja jest usuwana, a wybrane ćwiczenie dodawane na koniec treningu (zwykłe `item.delete` + `item.add`, bez nowego endpointu), bez „Cofnij”. Alternatywa w treningu zalicza ćwiczenie planu w „Kolejne z planu” (`isPlanItemAdded`, fixture `planNext.json`). Apka przy migracji 0006 czyści kursor synchronizacji raz, żeby pobrać alternatywy planów pobranych wcześniej. PWA nie pokazuje w „Zamień” ćwiczeń, które już są w treningu; apka je pokazuje — drobna różnica do wyrównania, jeśli przeszkadza.
+
+## Błędy bez blokujących okienek, „Ponów” (#208)
+
+**D-85 (2026-12-16) Okienko zostaje tylko przy pytaniu, na które trzeba odpowiedzieć.** Błąd bez decyzji to toast; toast akcji tylko online (PWA: usuwanie, duplikowanie i ulubione planów, cel i siłownia domyślna na koncie, odświeżenie danych; apka: eksport CSV, odświeżenie danych, wylogowanie) ma przycisk „Ponów” i stoi 8 s zamiast 4 s. Zapisy idące przez kolejkę offline (PWA) albo outbox (apka) nie mają „Ponów”, bo ponawiają się same. „Usunięte na innym urządzeniu” też jest już toastem w obu klientach (dotąd okienko), więc ścieżka treningu nie ma żadnego blokującego okienka. Okienkami zostają: wylogowanie z niewysłanymi zmianami, usunięcie konta, odświeżenie danych lokalnych, porzucenie wpisanych danych, przełączenie konta przy logowaniu i usunięcie treningu; PWA pokazuje je w `ConfirmModal` zamiast `window.confirm`, apka w systemowym `Alert`. Błąd zapisu nowej siłowni stoi pod polem nazwy w obu klientach (WCAG 3.3.1).
+
+## Crazy themes: wygląd całych ekranów (ADR 032)
+
+**D-86 (2026-12-16) Wygląd całych ekranów crazy motywów jest na razie tylko w PWA.** W obu klientach crazy motywy mają kolory, kroje, kształty, kafelki, zestawy ikon, przyciski, dolny pasek i zakładki. W PWA każdy motyw dodatkowo przestylizowuje całe ekrany, okna i menu (`frontend/src/styles/skins/`). Właściciel zatrzymał dalsze prace („to, co jest, już nie rób więcej”); rozpoczęte przeniesienie do aplikacji leży na gałęzi `wip/app-skins`. Dokończenie w aplikacji to osobne zadanie.

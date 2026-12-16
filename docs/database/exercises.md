@@ -7,7 +7,12 @@ Purpose: One row is one exercise: a global one from the built-in catalogue, or o
 - `id` — primary key (UUID).
 - `name` — display name, in Polish.
 - `muscleGroups` — array of `MuscleGroup` values: the muscles the exercise trains.
-- `primaryMuscleGroups` — subset of `muscleGroups` the exercise mainly trains (default empty array); the rest are secondary. The service keeps it non-empty; the migration set the first group for existing rows (ADR 017).
+- `primaryMuscleGroups` — subset of `muscleGroups` the exercise mainly trains (default empty array); the rest are secondary. The service keeps it non-empty; the migration set the first group for existing rows (ADR 017). Derived from `primaryMuscles` since ADR 029.
+- `muscles` — detailed muscles (`MuscleGroup`, 32 values without `BACK`, `SHOULDERS`, `BICEPS`, `TRICEPS`, `FOREARMS` and `CALVES`, ADR 029, ADR 034; user rows may still hold `BICEPS` / `TRICEPS` / `FOREARMS` / `CALVES`, read as the muscles of that part); `muscleGroups` is derived from it for old builds. A write with legacy groups only fills it from them.
+- `primaryMuscles` — subset of `muscles` the exercise mainly trains; `primaryMuscleGroups` is derived from it.
+- `equipment` — `Equipment` (`FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT`) or NULL when not set.
+- `familyId` — optional text; exercises with the same value are versions of one movement on other equipment. Set by the admin as data.
+- `compound` — boolean or NULL: multi-joint (`true`) or single-joint (`false`), sets the default rep range (ADR 030); NULL = derived from the muscles.
 - `description` — optional free text.
 - `creatorUserId` — owner (`users.id`); NULL or the legacy id `"1"` means a global exercise, visible to everyone.
 - `createdAt` — when the row was created.
@@ -17,7 +22,7 @@ Purpose: One row is one exercise: a global one from the built-in catalogue, or o
 
 - Deleting the owner deletes their exercises (`onDelete: Cascade`).
 - Deleting an exercise deletes its rows in `exercise_photos`, `workout_items`, `exercise_user_stats`, `exercise_pending_notes` and `workout_plan_items` (foreign keys).
-- Index on `creatorUserId`.
+- Indexes on `creatorUserId` and `familyId`.
 - Every insert, update and delete is written to `sync_changes` by a trigger.
 
 ---
@@ -33,7 +38,12 @@ Cel: Jeden wiersz to jedno ćwiczenie: globalne z wbudowanego katalogu albo utwo
 - `id` — klucz główny (UUID).
 - `name` — nazwa wyświetlana, po polsku.
 - `muscleGroups` — tablica wartości `MuscleGroup`: mięśnie, które ćwiczenie angażuje.
-- `primaryMuscleGroups` — podzbiór `muscleGroups`, który ćwiczenie głównie trenuje (domyślnie pusta tablica); reszta to partie poboczne. Serwis pilnuje, żeby nie była pusta; migracja wpisała pierwszą partię istniejącym wierszom (ADR 017).
+- `primaryMuscleGroups` — podzbiór `muscleGroups`, który ćwiczenie głównie trenuje (domyślnie pusta tablica); reszta to partie poboczne. Serwis pilnuje, żeby nie była pusta; migracja wpisała pierwszą partię istniejącym wierszom (ADR 017). Od ADR 029 wyliczana z `primaryMuscles`.
+- `muscles` — szczegółowe mięśnie (`MuscleGroup`, 32 wartości bez `BACK`, `SHOULDERS`, `BICEPS`, `TRICEPS`, `FOREARMS` i `CALVES`, ADR 029, ADR 034; wiersze użytkowników mogą jeszcze mieć `BICEPS` / `TRICEPS` / `FOREARMS` / `CALVES`, czytane jako mięśnie tej partii); `muscleGroups` jest z niej wyliczana dla starych wersji. Zapis tylko ze starymi partiami wypełnia ją z nich.
+- `primaryMuscles` — podzbiór `muscles`, który ćwiczenie głównie trenuje; z niego wyliczana jest `primaryMuscleGroups`.
+- `equipment` — `Equipment` (`FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT`) albo NULL, gdy nieustawiony.
+- `familyId` — opcjonalny tekst; ćwiczenia z tą samą wartością to wersje jednego ruchu na innym sprzęcie. Ustawia admin jako dane.
+- `compound` — boolean albo NULL: ćwiczenie wielostawowe (`true`) albo izolowane (`false`), ustala domyślny zakres powtórzeń (ADR 030); NULL = wyliczane z mięśni.
 - `description` — opcjonalny dowolny opis.
 - `creatorUserId` — właściciel (`users.id`); NULL albo historyczne id `"1"` oznacza ćwiczenie globalne, widoczne dla wszystkich.
 - `createdAt` — kiedy wiersz został utworzony.
@@ -43,5 +53,5 @@ Cel: Jeden wiersz to jedno ćwiczenie: globalne z wbudowanego katalogu albo utwo
 
 - Usunięcie właściciela usuwa jego ćwiczenia (`onDelete: Cascade`).
 - Usunięcie ćwiczenia usuwa jego wiersze w `exercise_photos`, `workout_items`, `exercise_user_stats`, `exercise_pending_notes` i `workout_plan_items` (klucze obce).
-- Indeks na `creatorUserId`.
+- Indeksy na `creatorUserId` i `familyId`.
 - Każde dodanie, zmianę i usunięcie wyzwalacz zapisuje do `sync_changes`.

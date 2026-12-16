@@ -9,7 +9,7 @@ import { GymField } from "@/features/gyms/GymField";
 import type { GymChoice } from "@/features/gyms/GymPicker";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
-import { Icon, showToast, TextField } from "@/ui";
+import { confirmDiscard, Icon, showToast, TextField } from "@/ui";
 import type { WorkoutPlan } from "@/domain/types";
 import { HIT_SLOP } from "@/ui/touch";
 import { nextWorkoutName, planLabel, startPlans, workoutDateIso } from "./newWorkout";
@@ -19,7 +19,7 @@ const longDate = (d: Date) => d.toLocaleDateString("pl-PL", { day: "numeric", mo
 
 /** Bottom sheet "Nowy trening": creates the workout locally and opens it. */
 export function NewWorkoutSheet() {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -28,7 +28,6 @@ export function NewWorkoutSheet() {
   const plans = usePlansForNewWorkout(userId);
   const { favorites, others } = useMemo(() => startPlans(plans, userId), [plans, userId]);
   const [showOthers, setShowOthers] = useState(false);
-  const shownPlans = showOthers ? [...favorites, ...others] : favorites;
   const today = new Date();
   const [name, setName] = useState("");
   const defaultGym = useDbQuery(getDefaultGym);
@@ -40,6 +39,10 @@ export function NewWorkoutSheet() {
   const [busy, setBusy] = useState(false);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace("/trainings"));
+  const startDay = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const dirty = !busy && (name.trim() !== "" || pickedGym !== null || day.getTime() !== startDay);
+  /** A tap outside asks first when the options were filled in (#291). */
+  const dismiss = () => (dirty ? void confirmDiscard().then((leave) => leave && close()) : close());
 
   const openDate = () => {
     if (Platform.OS === "android") {
@@ -74,7 +77,7 @@ export function NewWorkoutSheet() {
 
   return (
     <View style={styles.root}>
-      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel="Zamknij" />
+      <Pressable style={styles.backdrop} onPress={dismiss} accessibilityLabel="Zamknij" />
       <KeyboardAvoidingView behavior="padding" style={styles.avoid} pointerEvents="box-none">
         <View
           style={[
@@ -83,7 +86,7 @@ export function NewWorkoutSheet() {
           ]}
         >
           <View style={[styles.handle, { backgroundColor: c.surface3 }]} />
-          <Text style={[styles.title, { color: c.text }]}>Nowy trening</Text>
+          <Text style={[styles.title, display(800, true), { color: c.text }]}>Nowy trening</Text>
           <Text style={[styles.subtitle, { color: c.textMuted }]}>Dotknij, żeby zacząć</Text>
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={styles.form} contentContainerStyle={styles.formContent}>
@@ -122,14 +125,20 @@ export function NewWorkoutSheet() {
 
             <View style={styles.rows}>
               <StartRow testID="workout-submit" label="Pusty trening" disabled={busy} onPress={() => start()} />
-              {shownPlans.map((p) => (
+              {favorites.map((p) => (
                 <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
               ))}
-              {shownPlans.length < favorites.length + others.length ? (
-                <Pressable accessibilityRole="button" testID="plans-show-others" hitSlop={HIT_SLOP} onPress={() => setShowOthers(true)} style={styles.others}>
-                  <Text style={[styles.othersText, { color: c.a2 }]}>Pozostałe plany ({others.length})</Text>
+              {/* Above the other plans, so they fold back from the same place (#287). */}
+              {others.length > 0 ? (
+                <Pressable accessibilityRole="button" accessibilityState={{ expanded: showOthers }} testID="plans-show-others" hitSlop={HIT_SLOP} onPress={() => setShowOthers((v) => !v)} style={styles.others}>
+                  <Text style={[styles.othersText, { color: c.a2 }]}>{showOthers ? "Zwiń pozostałe plany" : `Pozostałe plany (${others.length})`}</Text>
                 </Pressable>
               ) : null}
+              {showOthers
+                ? others.map((p) => (
+                    <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
+                  ))
+                : null}
             </View>
           </ScrollView>
         </View>
@@ -197,8 +206,8 @@ const styles = StyleSheet.create({
   subtitle: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19.5, marginBottom: 20 },
   form: { flexGrow: 0 },
   formContent: { gap: 16 },
-  label: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5, marginBottom: 6 },
-  optional: { fontFamily: fonts.dmSans[400], fontSize: 10, textTransform: "none", opacity: 0.6 },
+  label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 6 },
+  optional: { fontFamily: fonts.dmSans[400], fontSize: 12, textTransform: "none", opacity: 0.6 },
   input: { minHeight: 46, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14 },
   picker: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   pickerText: { fontFamily: fonts.dmSans[400], fontSize: 14 },

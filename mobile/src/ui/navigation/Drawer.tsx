@@ -9,8 +9,9 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { fonts, pwaBarlow, useTheme } from "@/theme";
+import { fonts, pwaBarlow, radius, useTheme } from "@/theme";
 import { Icon } from "../icons";
+import { IconButton } from "../IconButton";
 import {
   DRAG_START_SLOP,
   EDGE_ZONE_WIDTH,
@@ -51,7 +52,7 @@ export function Drawer({
   onLogout,
   onFeedback,
 }: DrawerProps) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
@@ -139,26 +140,25 @@ export function Drawer({
               panelStyle,
             ]}
           >
-            <Pressable
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Zamknij menu"
+            <IconButton
+              label="Zamknij menu"
+              size={40}
               testID="drawer-close"
               onPress={onClose}
-              style={[styles.closeButton, { top: insets.top + 16, backgroundColor: c.surface2 }]}
+              style={[styles.closeButton, { top: insets.top + 16 }]}
             >
               <Icon name="close" color={c.textMuted} />
-            </Pressable>
+            </IconButton>
 
             <View
               style={[styles.profile, { paddingTop: insets.top + 56, borderBottomColor: c.border }]}
             >
               <View style={[styles.avatar, { backgroundColor: c.btnBg }]}>
-                <Text style={[styles.avatarText, { color: c.onAccent }]}>{initials}</Text>
+                <Text style={[styles.avatarText, display(700), { color: c.onAccent }]}>{initials}</Text>
               </View>
               {user ? (
                 <>
-                  <Text numberOfLines={1} style={[styles.name, { color: c.text }]}>
+                  <Text numberOfLines={1} style={[styles.name, display(800), { color: c.text }]}>
                     {user.firstName} {user.lastName}
                   </Text>
                   <Text numberOfLines={1} style={[styles.email, { color: c.textMuted }]}>
@@ -185,7 +185,7 @@ export function Drawer({
                       strokeWidth={1.8}
                       color={active ? c.a2 : c.textMuted}
                     />
-                    <Text style={[styles.itemLabel, { color: active ? c.text : c.textSub }]}>
+                    <Text style={[styles.itemLabel, display(700), { color: active ? c.text : c.textSub }]}>
                       {item.label}
                     </Text>
                   </Pressable>
@@ -199,7 +199,7 @@ export function Drawer({
                   style={[styles.item, { backgroundColor: "transparent" }]}
                 >
                   <Icon name="feedback" size={22} strokeWidth={1.8} color={c.textMuted} />
-                  <Text style={[styles.itemLabel, { color: c.textSub }]}>Zgłoś uwagę</Text>
+                  <Text style={[styles.itemLabel, display(700), { color: c.textSub }]}>Zgłoś uwagę</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -214,7 +214,7 @@ export function Drawer({
                 style={styles.logout}
               >
                 <Icon name="logout" color={c.error} />
-                <Text style={[styles.logoutLabel, { color: c.error }]}>Wyloguj się</Text>
+                <Text style={[styles.logoutLabel, display(700), { color: c.error }]}>Wyloguj się</Text>
               </Pressable>
             </View>
             <Text style={[styles.version, { color: c.textMuted }]}>GymGate v{Constants.expoConfig?.version ?? "1.0.0"}</Text>
@@ -230,16 +230,7 @@ const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFill, zIndex: 40 },
   backdrop: { backgroundColor: "rgba(0,0,0,0.6)" },
   panel: { position: "absolute", top: 0, left: 0, bottom: 0, borderRightWidth: 1 },
-  closeButton: {
-    position: "absolute",
-    right: 16,
-    width: 40,
-    height: 40,
-    borderRadius: 999,
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 1,
-  },
+  closeButton: { position: "absolute", right: 16, borderRadius: radius.full, zIndex: 1 },
   profile: { paddingHorizontal: 24, paddingBottom: 24, borderBottomWidth: 1 },
   avatar: {
     width: 48,

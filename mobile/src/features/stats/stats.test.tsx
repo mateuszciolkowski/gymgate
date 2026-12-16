@@ -6,6 +6,7 @@ import { exercises } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { changeGoal } from "@/domain/weeklyStreak";
+import { themes } from "@/theme";
 import { renderThemed } from "@/ui/testUtils";
 import { StatsExerciseScreen } from "./StatsExerciseScreen";
 import { StatsScreen } from "./StatsScreen";
@@ -245,6 +246,63 @@ describe("StatsExerciseScreen", () => {
     await fireEvent.press(screen.getByTestId("stats-back"));
     expect(mockRouter.back).toHaveBeenCalled();
   });
+  it("shows the exercise's rep range and saves an own one (#137)", async () => {
+    const { db } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    const data = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+      // "Twoje ustawienia treningowe · Zmień" over three tiles in one button (#304); no caption while the values are the defaults.
+      expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie3", { exact: true });
+      expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia8–12", { exact: true });
+      expect(screen.getByTestId("exercise-tile-kind")).toHaveTextContent("RodzajIzolowane", { exact: true });
+      expect(screen.getByTestId("exercise-rep-range").props.accessibilityLabel).toBe("Serie i powtórzenia: 3 × 8–12, zmień");
+      expect(screen.getByTestId("exercise-rep-range-edit")).toHaveTextContent("Zmień", { exact: true });
+      expect(screen.getByText("Twoje ustawienia treningowe")).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId("exercise-rep-range"));
+      await fireEvent.changeText(screen.getByTestId("rep-range-min"), "10");
+      await fireEvent.changeText(screen.getByTestId("rep-range-max"), "15");
+      await fireEvent.press(screen.getByTestId("rep-range-sets-4"));
+      await fireEvent.press(screen.getByTestId("rep-range-save"));
+      expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie4Własne", { exact: true });
+      expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia10–15Własne", { exact: true });
+      expect(screen.getByTestId("exercise-tile-kind")).toHaveTextContent("RodzajIzolowane", { exact: true });
+      const stored = JSON.parse(data.get("progression") ?? "{}");
+      expect(stored.ranges).toEqual({ [BENCH]: { repMin: 10, repMax: 15 } });
+      expect(stored.sets).toEqual({ [BENCH]: 4 });
+      // "Domyślny" resets both; "Zmień" opens the same window.
+      await fireEvent.press(screen.getByTestId("exercise-rep-range-edit"));
+      expect(screen.getByText("Serie i powtórzenia")).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId("rep-range-default"));
+      expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie3", { exact: true });
+      expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia8–12", { exact: true });
+    } finally {
+      setProgressionStore(null);
+    }
+  });
+  it("paints the hero tiles with the theme's tile tokens and draws its band (ADR 032)", async () => {
+    const { db } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />, "talerze-dark");
+    const t = themes["talerze-dark"];
+    (["sets", "reps", "kind"] as const).forEach((id, i) => {
+      expect(screen.getByTestId(`exercise-tile-${id}`)).toHaveStyle({ backgroundColor: t.tiles[i].bg, borderRadius: t.radii.tile });
+      expect(screen.getByText(id === "sets" ? "Serie" : id === "reps" ? "Powtórzenia" : "Rodzaj")).toHaveStyle({ color: t.tiles[i].label });
+    });
+    expect(screen.getByText("3")).toHaveStyle({ color: t.tiles[0].fg });
+    // Talerze tiles are round plates with an inner rim.
+    expect(screen.getByTestId("exercise-tile-sets")).toHaveStyle({ aspectRatio: 1, borderWidth: 0 });
+    expect(t.tileShape.disc).toBe(true);
+    expect(themes.dark.tileShape).toEqual({ disc: false, ring: [] });
+    expect(screen.queryByTestId("card-band")).toBeNull(); // Talerze has no band
+  });
+  it("draws the band over the hero card in a banded theme", async () => {
+    const { db } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />, "granat-dark");
+    expect(screen.getByTestId("card-band")).toBeOnTheScreen();
+  });
   it("shows the best estimated 1RM tile and switches the chart metric (draft ignored)", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");
@@ -308,11 +366,96 @@ describe("StatsExerciseScreen", () => {
     seedExercise(db, "own", "Martwy ciąg", ctx.userId);
     db.update(exercises).set({ muscleGroups: ["BACK", "GLUTES"], primaryMuscleGroups: ["BACK"], description: "Plecy proste" }).where(eq(exercises.id, "own")).run();
     await renderThemed(<StatsExerciseScreen exerciseId="own" />);
-    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne: Plecy");
-    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Dodatkowe: Pośladki");
-    expect(screen.getByText("Plecy proste")).toBeOnTheScreen();
+    // Legacy groups: BACK reads as its detailed muscles.
+    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne · PlecyNajszerszy grzbietuRównoległoboczne (środek pleców)");
+    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze · PośladkiPośladek wielki");
+    // Description sits under the equipment badge in the name column (#304).
+    expect(screen.getByTestId("exercise-description")).toHaveTextContent("Plecy proste");
     await fireEvent.press(screen.getByTestId("exercise-open-edit"));
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/exercise-edit", params: { id: "own" } });
+  });
+  it("hero card: detailed main and secondary muscles shown directly, no 'Szczegóły' toggle; equipment badge (#304)", async () => {
+    const { db } = world();
+    seedExercise(db, "ohp", "Wyciskanie nad głowę");
+    db.update(exercises)
+      .set({ muscleGroups: ["SHOULDERS", "CHEST", "TRICEPS"], muscles: ["FRONT_DELTS", "SIDE_DELTS", "UPPER_CHEST", "TRICEPS"], primaryMuscles: ["FRONT_DELTS"], equipment: "FREE_WEIGHT" })
+      .where(eq(exercises.id, "ohp"))
+      .run();
+    await renderThemed(<StatsExerciseScreen exerciseId="ohp" />);
+    expect(screen.getByRole("header", { name: "Wyciskanie nad głowę" })).toBeOnTheScreen();
+    expect(screen.getByTestId("exercise-equipment")).toHaveTextContent("Wolny ciężar");
+    expect(screen.getByTestId("exercise-photo-placeholder")).toBeOnTheScreen();
+    expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne · BarkiPrzód barków");
+    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze · Barki, Klatka, TricepsBok barkówGórna klatkaTrójgłowy – głowa długaTrójgłowy – głowa bocznaTrójgłowy – głowa przyśrodkowa");
+    expect(screen.queryByTestId("exercise-muscles-toggle")).toBeNull();
+    expect(screen.queryByText("Szczegóły")).toBeNull();
+  });
+  it("sections: 'Osiągnięcia' by default, a tab tap or a swipe switches the page (#304)", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Wyciskanie");
+    day(ctx, "2026-03-01", BENCH, [[60, 5]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+    const selected = () =>
+      ["records", "trend", "history", "versions"].filter((k) => screen.getByTestId(`exercise-tab-${k}`).props.accessibilityState.selected);
+    expect(selected()).toEqual(["records"]);
+    expect(within(screen.getByTestId("exercise-page-records")).getByText("Maks. ciężar")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("exercise-page-trend")).getByTestId("insight-change4w")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("exercise-page-history")).getAllByTestId("stats-session")).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId("exercise-tab-history"));
+    expect(selected()).toEqual(["history"]);
+    const width = screen.getByTestId("exercise-page-records").props.style.width as number;
+    await fireEvent(screen.getByTestId("exercise-pager"), "momentumScrollEnd", { nativeEvent: { contentOffset: { x: width, y: 0 } } });
+    expect(selected()).toEqual(["trend"]);
+  });
+  it("'Wersje': alternatives on the same main muscles open that exercise (#304)", async () => {
+    const { db } = world();
+    seedExercise(db, "squat", "Przysiad");
+    seedExercise(db, "lunge", "Wykroki");
+    seedExercise(db, "bench", "Wyciskanie");
+    db.update(exercises).set({ muscleGroups: ["QUADS", "GLUTES"], muscles: ["QUADS", "GLUTES"], primaryMuscles: ["QUADS"] }).where(eq(exercises.id, "squat")).run();
+    db.update(exercises).set({ muscleGroups: ["QUADS", "GLUTES"], muscles: ["QUADS", "GLUTE_MEDIUS"], primaryMuscles: ["QUADS", "GLUTE_MEDIUS"], equipment: "FREE_WEIGHT" }).where(eq(exercises.id, "lunge")).run();
+    await renderThemed(<StatsExerciseScreen exerciseId="squat" />);
+    const page = within(screen.getByTestId("exercise-page-versions"));
+    expect(page.getByText("Alternatywy")).toBeOnTheScreen();
+    expect(page.getByText("Inne ćwiczenia na te same mięśnie")).toBeOnTheScreen();
+    expect(page.getByTestId("exercise-alternative-lunge")).toHaveTextContent("WykrokiWolny ciężarNogiPośladki");
+    expect(page.queryByTestId("exercise-alternative-bench")).toBeNull();
+    expect(page.queryByText("Inne wersje")).toBeNull();
+    await fireEvent.press(page.getByTestId("exercise-alternative-lunge"));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/stats-exercise", params: { id: "lunge" } });
+  });
+  it("'Wersje' says so when there are no versions and no alternatives (#304)", async () => {
+    const { db } = world();
+    seedExercise(db, "neck", "Kark");
+    seedExercise(db, "bench", "Wyciskanie");
+    db.update(exercises).set({ muscleGroups: ["NECK"], muscles: ["NECK"], primaryMuscles: ["NECK"] }).where(eq(exercises.id, "neck")).run();
+    await renderThemed(<StatsExerciseScreen exerciseId="neck" />);
+    expect(within(screen.getByTestId("exercise-page-versions")).getByText("Brak innych wersji i alternatyw.")).toBeOnTheScreen();
+  });
+  it("'Inne wersje' lists the visible exercises of the same family and opens them; hidden without any", async () => {
+    const { db } = world();
+    seedExercise(db, "bar", "Wyciskanie sztangi");
+    seedExercise(db, "machine", "Wyciskanie na maszynie");
+    seedExercise(db, "foreign", "Cudza wersja", "other");
+    seedExercise(db, "solo", "Samotne");
+    for (const id of ["bar", "machine", "foreign"]) db.update(exercises).set({ familyId: "press" }).where(eq(exercises.id, id)).run();
+    db.update(exercises).set({ equipment: "MACHINE" }).where(eq(exercises.id, "machine")).run();
+    await renderThemed(<StatsExerciseScreen exerciseId="bar" />);
+    expect(screen.getByText("Inne wersje")).toBeOnTheScreen();
+    expect(screen.getByTestId("exercise-version-machine")).toHaveTextContent("Wyciskanie na maszynieMaszynaKlatka");
+    expect(screen.getByText("Ten sam ruch na innym sprzęcie")).toBeOnTheScreen();
+    expect(screen.queryByTestId("exercise-version-foreign")).toBeNull();
+    expect(screen.queryByTestId("exercise-version-bar")).toBeNull();
+    await fireEvent.press(screen.getByTestId("exercise-version-machine"));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/stats-exercise", params: { id: "machine" } });
+  });
+  it("no 'Inne wersje' without another version", async () => {
+    const { db } = world();
+    seedExercise(db, "solo", "Samotne");
+    seedExercise(db, "other", "Inne");
+    db.update(exercises).set({ familyId: "x" }).where(eq(exercises.id, "solo")).run();
+    await renderThemed(<StatsExerciseScreen exerciseId="solo" />);
+    expect(screen.queryByText("Inne wersje")).toBeNull();
   });
   it("no 'Edytuj' on a built-in exercise for a regular user", async () => {
     const { db } = world();

@@ -322,6 +322,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] R1 Przy szkicu serii przyciski „Jak ostatnio” / „Sugerowane” wypełniają szkic; ukryte bez poprzedniej sesji — testy karty ćwiczenia w obu klientach
 - [x] R2 Reguła podwójnej progresji (krok 2,5 kg, masa ciała +1 powt., bez obniżania) — fixture `progression.json` w obu runnerach
 - [x] R3 Ustawienia „Sugestie progresu” (zakres powtórzeń, liczone serie) zapisane na urządzeniu — testy modala i zapisu w obu klientach
+- [x] R3a Zakres powtórzeń każdego ćwiczenia (#137, ADR 028): domyślnie złożone 6–10, izolowane 10–15, własny w szczegółach ćwiczenia — fixture `progression.json` (`repRange`), testy modala i ekranu ćwiczenia w obu klientach
 - [x] R4 Sugestie progresu domyślnie wyłączone (#138, ADR 012): przełącznik „Sugestie progresu” w menu/ustawieniach, wpis „Ustawienia sugestii” tylko po włączeniu; po wyłączeniu zostaje „Jak ostatnio”, znika „Sugerowane” — testy karty ćwiczenia, ekranu menu/ustawień i fixture `progression.json` w obu klientach
 
 ## S. Podsumowanie po treningu (#154)
@@ -334,7 +335,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] T1 Potrząśnięcie telefonem otwiera formularz „Zgłoś uwagę” (typ „Błąd”, ekran = bieżąca zakładka); nie otwiera się, gdy formularz jest już otwarty ani przy otwartej klawiaturze — apka: `expo-sensors`, test hooka; na urządzeniu niesprawdzone, wymaga nowego buildu deweloperskiego
 - [~] T2 PWA: to samo tylko tam, gdzie `devicemotion` nie wymaga zgody (Android Chrome); iOS i desktop bez reakcji (D-35) — test hooka w PWA
-- [x] T3 Wykrywanie potrząśnięcia (dwa piki > 2,2 g w 700 ms, przerwa 1,5 s) — fixture `shake.json` w obu runnerach
+- [x] T3 Wykrywanie potrząśnięcia (dwa piki > 2,8 g w 700 ms, #292, przerwa 1,5 s) — fixture `shake.json` w obu runnerach
 
 ## U. Wykres: podgląd wartości palcem (#152)
 
@@ -369,7 +370,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## AA. Wspólne przyciski, pola i promienie (#174)
 
-- [~] AA1 Te same 4 warianty `Button` (primary, secondary, ghost, danger), `IconButton` z polem dotyku 44x44, jedno `TextField` i 4 tokeny promienia (8/12/16/999) w obu klientach — PWA: `components/ui/{Button,IconButton,TextField}.tsx`, `--gg-radius-*` w `index.css`; apka: `ui/{Button,IconButton,FormField}.tsx`, `theme/radius.ts`; testy `sharedControls.test.tsx` w obu; migracja surowych `<button>`/`Pressable` trwa stopniowo, na urządzeniu niesprawdzone
+- [~] AA1 Te same 4 warianty `Button` (primary, secondary, ghost, danger), `IconButton` z polem dotyku 44x44, jedno `TextField` i 4 tokeny promienia (8/12/16/999) w obu klientach — PWA: `components/ui/{Button,IconButton,TextField}.tsx`, `--gg-radius-*` w `index.css`; apka: `ui/{Button,IconButton,FormField}.tsx`, `theme/radius.ts`; testy `sharedControls.test.tsx` w obu; przeniesione na wspólne kontrolki w obu klientach: przyciski ikon (wstecz i edycja w ćwiczeniu i statystykach ćwiczenia, górny pasek treningu, usuwanie grupy mięśniowej i ćwiczenia z planu, menu i zamknięcie szuflady), „Nowe ćwiczenie”, „Stwórz nowy plan”, przyciski logowania/rejestracji, okno porzuconego treningu, pole nazwy ćwiczenia w PWA (`TextField`, etykieta powiązana z polem); zostają kontrolki specjalne (przełączniki segmentowe, chipy, wiersze list, pasek zakładek, wykres, klawiatura, przesuwanie) i linki tekstowe; na urządzeniu niesprawdzone
 
 ## AB. Szukanie, komunikaty błędów i walidacja serii (#191, #193)
 
@@ -377,9 +378,26 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] AB2 PWA pokazuje powód odrzucenia z serwera (`serverErrorText`: `details[0].message`) przy tworzeniu/edycji ćwiczenia, edycji treningu i logowaniu/rejestracji; apka od początku (`features/auth/messages.ts`)
 - [x] AB3 Wspólna walidacja serii: ciężar 0..9999,99, powtórzenia całkowite 1..10000 — PWA `utils/setValidation.ts` (DraftSetRow, SetRowEditable); apka `domain/validation.ts`; fixture `setValidation.json` w obu runnerach
 - [x] AB4 Przyciski −/+ pod ciężarem i powtórzeniami w edytorze serii (#207): krok ciężaru z Ustawień („Krok ciężaru” 1 / 2,5 / 5 kg, domyślnie 2,5, na urządzeniu), powtórzenia o 1; przytrzymanie powtarza co 100 ms po 400 ms; pole dalej edytowalne — PWA `StepButtons` w `DraftSetRow`/`SetRowEditable`, apka `StepButtons` w `SetEditor`; fixture `setStep.json` w obu runnerach + `StepButtons.test.tsx` (PWA), `SetEditor.test.tsx` (apka); przytrzymanie na urządzeniu niesprawdzone
-- [x] AB5 Błędy bez blokujących okienek (#208): `showToast` + `ToastHost` (pasek nad dolną nawigacją, znika po 4 s, ogłaszany czytnikom) zamiast `alert()`/`showAlert` w treningu, planach, ćwiczeniach, odświeżaniu danych i wylogowaniu; okienko zostaje tylko dla „usunięte na innym urządzeniu” (PWA `useWorkoutActions`, apka `guardWrite`) — `ToastHost.test.tsx` (PWA), `toast.test.tsx`, `errorHandling.test.tsx`, `settings.test.tsx` (apka); bez przycisku „Ponów”
+- [x] AB5 Błędy bez blokujących okienek (#208): `showToast` + `ToastHost` (pasek nad dolną nawigacją, znika po 4 s, ogłaszany czytnikom) zamiast `alert()`/`showAlert` w treningu, planach, ćwiczeniach, odświeżaniu danych i wylogowaniu; „usunięte na innym urządzeniu” też jako toast; akcje tylko online mają w toaście „Ponów” (D-85), pytania w PWA w `ConfirmModal` zamiast `confirm()`, błąd nowej siłowni pod polem nazwy — `ToastHost.test.tsx`, `MenuScreen.test.tsx`, `GymPicker.test.tsx` (PWA), `toast.test.tsx`, `errorHandling.test.tsx`, `settings.test.tsx`, `gyms.test.tsx` (apka)
 - [ ] AB4 Krok 0,5 kg ciężaru obowiązuje tylko w apce — decyzja produktowa otwarta, OQ-4 (`TODO(OQ-4)`)
 - [x] AB5 Ciężar zapisanej serii z przecinkiem dziesiętnym (`formatNumber`) w `WorkoutItemCard` i `SetRowEditable` (PWA) oraz `WorkoutItemCard` (apka)
+
+- [x] AB6 Szukanie i filtr po szczegółowych mięśniach (#304, ADR 029): zapytanie pasuje do mięśnia i jego partii, filtr „Partia” grupuje mięśnie pod partią, dotknięcie partii zaznacza wszystkie jej mięśnie — fixture `exerciseSearch.json` i `muscles.json`, testy `MusclePickerModal` / `musclePick` w obu klientach
+- [x] AB7 Sprzęt i rodziny ćwiczeń (#304): plakietka sprzętu na liście i ekranie ćwiczenia, „Inne wersje” na ekranie ćwiczenia i na początku wyboru alternatyw w planie, formularz z wyborem sprzętu i mięśni (zapis szczegółowych mięśni + starych partii) — testy listy, ekranu ćwiczenia, formularza i repozytorium w obu klientach
+- [x] AB8 Zakres powtórzeń według sprzętu (#304, ADR 030): wolny ciężar i talerze 6–8, stos i wyciąg 8–12, masa ciała wielostawowe 6–8, reszta 8–12; rodzaj ruchu (`compound`) w formularzu; „Własny zakres” na ekranie ćwiczenia (`shared/parity/progression.json`)
+- [x] AB9 Ekran ćwiczenia (#304): górna karta (zdjęcie, nazwa, plakietka, rodzaj i zakres, mięśnie główne i pomocnicze), zakładki Osiągnięcia / Trend / Historia / Wersje przesuwane w bok, „Alternatywy” z `similarExercises` (`shared/parity/muscles.json`), także w wyborze alternatywy w planie („Alternatywa dla: …”)
+- [x] AB10 Karty: plakietka sprzętu pod nazwą, tagi tylko głównych partii (lista, plany, karta ćwiczenia w treningu z nazwą na całą szerokość); bez „Ostatnio używanych” przy wyszukiwaniu i filtrze
+- [x] AB11 Filtr „Wykonywane” na liście ćwiczeń i w wyborze (#304): tylko wykonane, od ostatnio wykonanego, łączy się z „Partią”, wyszukiwaniem i „Moimi własnymi” (`doneExercises`, `shared/parity/recentExercises.json`); „Zmień” zakres jako przycisk z obrysem
+- [x] AB12 Karta ćwiczenia w treningu (#304): „Zamień na alternatywę” i „Usuń ćwiczenie” w menu „⋯”; alternatywy w edycji planu jako „lub <ćwiczenie>” (PWA wiersze, apka jedna linia — wiersze ReorderList mają stałą wysokość)
+- [x] AB13 Planowana liczba serii (#304, ADR 031): „Domyślna liczba serii” 2/3/4/5 w ustawieniach sugestii, własna dla ćwiczenia w oknie „Zmień” (PWA stepper −/+, apka chipy 1–6), „3 serie × 6–8 powt.” na ekranie ćwiczenia, „1/3 serie” / „✓ 3/3 serie” na karcie w treningu; asystent proponuje serię najwyżej do planu+1; miniaturka zdjęcia na karcie ćwiczenia w katalogu
+- [x] AB14 Dokładniejsze mięśnie ramion i łydek i krótszy wybór partii (#304, ADR 034): głowy bicepsa i tricepsa, ramienny, ramienno-promieniowy, zginacze/prostowniki nadgarstka, brzuchaty, płaszczkowaty, piszczelowy; ogólne BICEPS/TRICEPS/FOREARMS/CALVES tylko dla starych wersji i rozwijane przy odczycie; partie jako chipy, jedna otwarta naraz, „Wszystkie mięśnie: <partia>” — fixture `muscles.json`, testy wyboru w obu klientach
+- [x] AB15 „Crazy themes” (ADR 032): dziewięć motywów (Grafit, Bursztyn, Łupek, Zeszyt, Beton, Kontrast, Granat, Szwajcar, Talerze), każdy ciemny i jasny (`<nazwa>-dark`/`-light`), pod klasycznymi z przełącznikiem „Ciemny | Jasny” na karcie; motyw ustawia też krój nagłówków i liczb, zaokrąglenia, ramkę i cień kart, kolory kafli „Twoje ustawienia treningowe”, trzy paski nad kartą (Granat) i kropkowane tło
+- [x] AB16 Motyw „Własny” (ADR 033): ciemny lub jasny, 12 kolorów akcentu, przełącznik „Tło w kolorze akcentu”; wszystkie kolory liczone z akcentu (`customThemeColors`, PWA `utils/customTheme.ts`, apka `domain/customTheme.ts`, fixture `shared/parity/customTheme.json`), czytelne z założenia (4,5:1); cienie i kształt z klasycznego motywu tego trybu; sekcja „Własny” między „Jasne” a „Crazy themes”, zmiana od razu włącza i zapisuje motyw (PWA `localStorage` `customTheme`, kolory jako `--gg-*` na `<html>`)
+- [x] AB17 Crazy themes stylizują kontrolki (ADR 032, uzupełnienie): grubość i zakończenia linii ikon, przyciski (zaokrąglenie, wielkie litery, krój, cień, ramka), dolny pasek (pływający lub płaski; wskaźnik: wypełnienie, kropka, kreska, talerze na pozycjach 1/2/4/5) i zakładki ekranu ćwiczenia (pigułki, podkreślenie, ramki); klasyczne motywy i „Własny” bez zmian
+- [x] AB18 „Własny” motyw: dowolny kolor (ADR 033, uzupełnienie) — karta „Własny” jako pierwsza w części klasycznej (nad „Ciemne”/„Jasne”, pełna szerokość, obwódka w kolorze akcentu, gdy aktywny); paleta: kwadrat nasycenia/jasności i tęczowy pasek odcienia z uchwytami (przeciąganie i dotknięcie, podgląd na żywo, zapis po puszczeniu; arkusz nie przewija się w trakcie), pole „Kod koloru” (#RRGGBB), „Szybki wybór” 12 kolorów, „Ciemny | Jasny” i „Tło w kolorze akcentu”; arkusz „Wybierz motyw” mieści się w ekranie (maks. wysokość = okno minus górny margines bezpieczny, treść przewija się w środku, nagłówek zawsze widoczny)
+- [x] AB19 Zestawy ikon motywów: każdy crazy motyw rysuje ikony po swojemu (`--gg-icon-set` / `theme.iconSet`: Bursztyn piksele, Zeszyt szkic, Beton/Kontrast/Talerze pełne, Łupek/Granat duotone z akcentem, Szwajcar geometryczne; klasyczne, „Własny” i Grafit domyślne) — dolny pasek, menu, plus, edycja, strzałki wstecz/dalej i zamknij; rysunki ze wspólnego `shared/icons/iconSets.json` (apka: kopia `src/ui/iconSets.generated.ts` z `npm run gen:themes`); własna grubość linii zestawu (nadpisanie grubości z AB16 tylko dla domyślnych ikon); poniżej 16 px bez bladego tła duotone; każdy podgląd w „Wybierz motyw” (Własny, klasyczne, crazy) pokazuje 4 ikony paska w kolorach motywu
+- [x] AB20 Talerze: trzy kafelki „Twoje ustawienia treningowe” to okrągłe talerze z obręczą (`--gg-tile-aspect`, `--gg-tile-ring`; apka `theme.tileShape`), karty mocniej zaokrąglone, chipy jako pastylki
+- [ ] AB21 Crazy themes: wygląd całych ekranów, okien i menu (`frontend/src/styles/skins/<motyw>.css`) — w aplikacji jeszcze nie ma (D-86, zaczęte na gałęzi `wip/app-skins`)
 
 ## AC. Ekran pierwszego pobierania danych (#195, #192)
 
@@ -406,9 +424,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## AG. Skala typograficzna i kontrast (#200)
 
-- [x] AG1 Ścieżka treningu (ekran treningu, wiersze i edytor serii, karta ćwiczenia, karty minutnika i podsumowania, modal podsumowania) nie ma tekstu mniejszego niż 12 px: tokeny `typeScale` (label 12, body 14, value 16) w apce i `--text-label/body/value` w PWA; testy `typeScale.test.ts` (apka) i `typeScale.test.ts` (PWA) skanują źródła
-- [x] AG2 Motyw „sand”: `--gg-text-sub` / `textSub` `#6F5629` daje co najmniej 4,5:1 na tle, powierzchni i powierzchni 2 (było 4,41:1); zmiana w `tokeny-motywow.json` i `index.css`, `themes.generated.ts` zregenerowany; testy kontrastu w obu klientach
-- [o] AG3 `maxFontSizeMultiplier` 1,3 na `Text`/`TextInput` w edytorze i wierszach serii — tylko apka: PWA skaluje się przez przybliżanie strony (AE1); test `typeScale.test.ts` (apka)
+- [x] AG1 Żaden tekst w obu klientach nie jest mniejszy niż 12 px (etykiety, podpowiedzi, plakietki, nagłówki sekcji, paski synchronizacji; wcześniej tylko ścieżka treningu): tokeny `typeScale` (label 12, body 14, value 16) w apce i `--text-label/body/value` (`text-label`) w PWA, te same elementy mają ten sam rozmiar; w apce `lineHeight` przeskalowane proporcjonalnie (1,5x → 18); testy `typeScale.test.ts` (apka, cały `src/` i `app/`) i `typeScale.test.ts` (PWA, cały `src/`) skanują źródła
+- [x] AG2 Kontrast: `textSub` i `textMuted` każdego z 7 motywów mają co najmniej 4,5:1 na tle, powierzchni i powierzchni 2 (motyw „sand” z 4,41:1 już nie istnieje); test kontrastu na `themes.generated.ts` (generowany z `index.css`, więc obejmuje oba klienty) w `typeScale.test.ts` (apka)
+- [o] AG3 `maxFontSizeMultiplier` 1,3 na tekstach ekranu treningu — tylko apka: `ScaledText` (`ui/ScaledText.tsx`, React 19 nie ma `defaultProps`) w 17 plikach ścieżki treningu, w `WorkoutItemCard` i polach `SetEditor` atrybut na elemencie; PWA skaluje się przez przybliżanie strony (AE1); test `typeScale.test.ts` (apka)
 
 
 ## AH. Trend w statystykach ćwiczenia (decyzja właściciela 2026-12-11)
@@ -576,3 +594,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] BN5 PWA: zmiana partii ćwiczenia (także offline) od razu zmienia sylwetkę w statystykach i treningach (aplikacja czyta bieżące ćwiczenie) — test PWA
 - [~] BN6 PWA: siłownia dodana offline i wybrana zaraz po powrocie sieci nie znika z treningu ani z siłowni domyślnej (kolejka idzie pierwsza) — test PWA
 - [x] BN7 Serwer scala cele tygodniowe po tygodniach (ADR 025): starsza kopia w jednym kliencie nie kasuje celu z minionego tygodnia ustawionego w drugim — test jednostkowy i integracyjny
+
+## BO. Karta podsumowania na „Treningi” do wyboru (16 grudnia)
+
+- [~] BO1 Karta nad listą treningów pokazuje 3 statystyki wybrane na urządzeniu (domyślnie „Ten tydzień”, „Seria”, „Ten rok”; zastępuje pasek z C2/C3); dotknięcie otwiera „Wybierz statystyki” z 8 opcjami i podglądem wartości, wybór dokładnie 3 w kolejności dotknięć, „Gotowe” przy 3; liczone lokalnie z treningów (fixture `summaryStats.json`) — testy w obu klientach, Chrome

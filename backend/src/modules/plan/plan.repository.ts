@@ -94,6 +94,7 @@ export class PlanRepository {
     creatorUserId: string | null;
     isPublic: boolean;
     exerciseIds: string[];
+    alternatives?: Record<string, string[]> | undefined;
   }, stamp?: WriteStamp) {
     const plan = await runInTx(async (tx) => {
       const created = await tx.workoutPlan.create({
@@ -109,6 +110,7 @@ export class PlanRepository {
             create: data.exerciseIds.map((exerciseId, index) => ({
               exerciseId,
               orderInPlan: index,
+              alternativeExerciseIds: data.alternatives?.[exerciseId] ?? [],
             })),
           },
         },
@@ -130,6 +132,7 @@ export class PlanRepository {
       creatorUserId?: string | null | undefined;
       isPublic?: boolean | undefined;
       exerciseIds?: string[] | undefined;
+      alternatives?: Record<string, string[]> | undefined;
     },
     userId: string,
     stamp?: WriteStamp,
@@ -137,6 +140,10 @@ export class PlanRepository {
     const plan = await runInTx(async (tx) => {
       const before = await tx.workoutPlan.findUniqueOrThrow({ where: { id }, include: itemsInclude });
 
+      // Without `alternatives` an exercise that stays keeps its own (older clients do not send them).
+      const kept = new Map(before.items.map((i) => [i.exerciseId, i.alternativeExerciseIds]));
+      const alternativesOf = (exerciseId: string) =>
+        data.alternatives ? (data.alternatives[exerciseId] ?? []) : (kept.get(exerciseId) ?? []);
       if (data.exerciseIds) {
         await tx.workoutPlanItem.deleteMany({ where: { planId: id } });
         await tx.workoutPlanItem.createMany({
@@ -144,8 +151,16 @@ export class PlanRepository {
             planId: id,
             exerciseId,
             orderInPlan: index,
+            alternativeExerciseIds: alternativesOf(exerciseId),
           })),
         });
+      } else if (data.alternatives) {
+        for (const item of before.items) {
+          await tx.workoutPlanItem.update({
+            where: { id: item.id },
+            data: { alternativeExerciseIds: alternativesOf(item.exerciseId) },
+          });
+        }
       }
 
       const updated = await tx.workoutPlan.update({

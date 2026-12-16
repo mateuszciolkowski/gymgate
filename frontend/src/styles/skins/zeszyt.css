@@ -1,0 +1,439 @@
+/* Skin of the "zeszyt" crazy theme (written in Phase 2). Every rule is scoped to .zeszyt-dark / .zeszyt-light.
+   A school notebook drawn in ink: squared paper behind everything, cards are ruled pages with a red margin and a
+   hand-drawn (wobbly, double-stroked) frame, numbers are circled by hand, chips are highlighter strokes, the plan
+   banner is a yellow sticky note, modals are notebook pages with punched holes. Ornaments are masks painted with
+   an ink colour, so one SVG serves both variants; all of them are pseudo-elements with pointer-events: none. */
+
+.zeszyt-dark,
+.zeszyt-light {
+  --zz-hand: "Bradley Hand", "Segoe Print", "Chalkboard SE", "Comic Sans MS", cursive;
+  /* Wobbly double-stroked rectangle; the strokes keep their width at any box size. */
+  --zz-frame: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'><g fill='none' stroke='black' stroke-linecap='round'><path vector-effect='non-scaling-stroke' stroke-width='1.8' d='M4 5 C90 2 210 7 396 3 C398 50 394 150 397 196 C300 199 120 194 3 197 C5 140 2 60 4 5'/><path vector-effect='non-scaling-stroke' stroke-width='0.9' d='M9 3 C140 6 260 1 393 8 C395 80 399 130 394 193 C250 196 150 199 7 194 C3 120 7 70 7 2'/></g></svg>");
+  /* Single wobbly rectangle (small controls). */
+  --zz-box: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path vector-effect='non-scaling-stroke' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M6 7 C30 3 70 9 95 5 C97 30 92 70 96 94 C70 97 30 92 5 95 C8 70 3 30 7 4'/></svg>");
+  /* A loop drawn around a number: it overshoots where it closes. */
+  --zz-circle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' preserveAspectRatio='none'><path vector-effect='non-scaling-stroke' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' d='M29 6 C17 1 3 8 4 21 C5 33 17 38 27 35 C37 31 38 15 31 9 C27 5 19 4 12 8'/></svg>");
+  /* Wavy pen underline. */
+  --zz-wave: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path vector-effect='non-scaling-stroke' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' d='M2 6 C20 1 35 9 55 5 S90 1 110 6 S150 9 170 4 S192 4 198 6'/></svg>");
+  /* Two quick strokes under a title, the second shorter. */
+  --zz-double: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'><g fill='none' stroke='black' stroke-linecap='round'><path vector-effect='non-scaling-stroke' stroke-width='2.4' d='M2 4 C60 2 140 6 198 3'/><path vector-effect='non-scaling-stroke' stroke-width='1.6' d='M10 11 C70 8 120 12 170 9'/></g></svg>");
+  /* A pencil line, slightly uneven. */
+  --zz-line: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'><path vector-effect='non-scaling-stroke' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round' d='M1 3 C40 1 80 5 120 2 S180 4 199 3'/></svg>");
+  /* A drawn arrow, for option rows. */
+  --zz-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 16'><g fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M2 9 C9 7 15 9 25 8'/><path d='M19 3 C21 5 23 7 25.5 8 C23 9.5 21 11.5 19.5 14'/></g></svg>");
+}
+
+.zeszyt-light {
+  --zz-ink: #2B3A67;
+  --zz-red: #B83227;
+  --zz-rule: rgba(31, 63, 168, 0.14);
+  --zz-grid: rgba(31, 63, 168, 0.075);
+  --zz-margin: rgba(214, 64, 52, 0.55);
+  --zz-hl: rgba(255, 212, 0, 0.6);
+  --zz-hl-2: rgba(120, 220, 140, 0.55);
+  --zz-note: #FFE97A;
+  --zz-note-ink: #26304A;
+  --zz-hole: #E2DACA;
+}
+.zeszyt-dark {
+  --zz-ink: #A9BCF0;
+  --zz-red: #FF8F85;
+  --zz-rule: rgba(157, 183, 255, 0.11);
+  --zz-grid: rgba(157, 183, 255, 0.055);
+  --zz-margin: rgba(255, 122, 112, 0.5);
+  --zz-hl: rgba(255, 212, 0, 0.16);
+  --zz-hl-2: rgba(120, 220, 140, 0.15);
+  --zz-note: #F2D45C;
+  --zz-note-ink: #1D2436;
+  --zz-hole: #0E111A;
+}
+
+/* ── Paper: squared notebook paper behind the app ─────────────────────── */
+:is(.zeszyt-dark, .zeszyt-light) :is(body, .gg-texture) {
+  background-image:
+    linear-gradient(var(--zz-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--zz-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* ── Cards: a ruled page with a red margin and an inked, wobbly frame ──── */
+:is(.zeszyt-dark, .zeszyt-light) .gg-card {
+  position: relative;
+  border-color: transparent;
+  border-radius: 3px;
+  box-shadow: none;
+  background:
+    linear-gradient(90deg, transparent 9px, var(--zz-margin) 9px 10.5px, transparent 10.5px 12.5px, var(--zz-margin) 12.5px 13.5px, transparent 13.5px),
+    repeating-linear-gradient(transparent 0 25px, var(--zz-rule) 25px 26px),
+    var(--gg-surface);
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background: var(--zz-ink);
+  -webkit-mask: var(--zz-frame) 0 0 / 100% 100% no-repeat;
+  mask: var(--zz-frame) 0 0 / 100% 100% no-repeat;
+}
+/* Active card: framed in red pen, with a thick stroke of red down the margin. */
+:is(.zeszyt-dark, .zeszyt-light) .gg-card-active {
+  background:
+    linear-gradient(90deg, transparent 8px, var(--zz-red) 8px 11px, transparent 11px),
+    repeating-linear-gradient(transparent 0 25px, var(--zz-rule) 25px 26px),
+    var(--gg-surface);
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-card-active::after { background: var(--zz-red); }
+
+/* Timer card: an index card, red rule on top and blue lines below. */
+:is(.zeszyt-dark, .zeszyt-light) .gg-timer-card {
+  background:
+    linear-gradient(transparent 9px, var(--zz-margin) 9px 11px, transparent 11px),
+    repeating-linear-gradient(transparent 0 25px, var(--zz-rule) 25px 26px),
+    var(--gg-surface);
+  rotate: -0.4deg;
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
+/* Screen title: typed, then underlined twice by hand. */
+:is(.zeszyt-dark, .zeszyt-light) .gg-screen-title {
+  padding-bottom: 9px;
+  position: relative;
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-screen-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(100%, 11ch);
+  height: 9px;
+  pointer-events: none;
+  background: var(--zz-red);
+  -webkit-mask: var(--zz-double) 0 0 / 100% 100% no-repeat;
+  mask: var(--zz-double) 0 0 / 100% 100% no-repeat;
+}
+/* Section labels: handwritten in red pen with a wavy underline. */
+:is(.zeszyt-dark, .zeszyt-light) .gg-section-label {
+  --gg-text-muted: var(--zz-red);
+  --gg-text-sub: var(--zz-red);
+  color: var(--zz-red);
+  font-family: var(--zz-hand);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  padding-bottom: 5px;
+  position: relative;
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-section-label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(100%, 9em);
+  height: 5px;
+  pointer-events: none;
+  background: var(--zz-red);
+  opacity: 0.8;
+  -webkit-mask: var(--zz-wave) 0 0 / 100% 100% no-repeat;
+  mask: var(--zz-wave) 0 0 / 100% 100% no-repeat;
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-modal-title {
+  padding-bottom: 6px;
+  position: relative;
+  overflow: visible;
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-modal-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: min(100%, 12ch);
+  height: 8px;
+  pointer-events: none;
+  background: var(--zz-red);
+  -webkit-mask: var(--zz-double) 0 0 / 100% 100% no-repeat;
+  mask: var(--zz-double) 0 0 / 100% 100% no-repeat;
+}
+/* Links: handwritten, wavy pen underline. */
+:is(.zeszyt-dark, .zeszyt-light) .gg-link {
+  font-family: var(--zz-hand);
+  font-size: 16px;
+  text-decoration: underline wavy var(--zz-red) 1.5px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 4px;
+}
+
+/* ── Numbers: typed digits, circled by hand ────────────────────────────── */
+:is(.zeszyt-dark, .zeszyt-light) .gg-index {
+  position: relative;
+  background: transparent;
+  font-family: var(--zz-hand);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--zz-red) !important; /* inline colour (text-sub) */
+  min-width: 30px;
+  text-align: center;
+  padding: 2px 4px;
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-index::after {
+  content: "";
+  position: absolute;
+  inset: -4px -3px;
+  pointer-events: none;
+  background: var(--zz-red);
+  -webkit-mask: var(--zz-circle) 0 0 / 100% 100% no-repeat;
+  mask: var(--zz-circle) 0 0 / 100% 100% no-repeat;
+}
+:is(.zeszyt-dark, .zeszyt-light) :is(.gg-timer, .gg-stat-value, .gg-set-weight, .gg-set-reps) {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-weight: 600;
+}
+/* The timer: typed big, with a wavy underline in pen. */
+:is(.zeszyt-dark, .zeszyt-light) .gg-timer {
+  letter-spacing: -0.02em;
+  padding-bottom: 8px;
+  position: relative;
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-timer::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 4px;
+  bottom: -2px;
+  height: 8px;
+  pointer-events: none;
+  background: var(--zz-red);
+  -webkit-mask: var(--zz-wave) 0 0 / 100% 100% no-repeat;
+  mask: var(--zz-wave) 0 0 / 100% 100% no-repeat;
+}
+
+/* ── Chips: a highlighter stroke, a bit uneven at the ends ─────────────── */
+:is(.zeszyt-dark, .zeszyt-light) .gg-chip {
+  border-color: transparent;
+  border-radius: 2px 8px 3px 9px;
+  background:
+    linear-gradient(100deg, transparent 0 3px, var(--zz-hl) 6px calc(100% - 6px), transparent calc(100% - 3px));
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-chip:not([style*="background"]) {
+  --gg-text-sub: var(--gg-text);
+  --gg-text-muted: var(--gg-text);
+  --gg-tag-text: var(--gg-text);
+  color: var(--gg-text);
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-chip:nth-of-type(2n) {
+  background: linear-gradient(100deg, transparent 0 3px, var(--zz-hl-2) 6px calc(100% - 6px), transparent calc(100% - 3px));
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-record {
+  background: linear-gradient(100deg, transparent 0 4px, var(--zz-hl) 8px calc(100% - 8px), transparent calc(100% - 4px));
+  border-color: transparent;
+}
+
+/* ── Sticky note: the plan banner and inline notes ─────────────────────── */
+:is(.zeszyt-dark, .zeszyt-light) .gg-banner {
+  --gg-text: var(--zz-note-ink);
+  --gg-text-sub: #3C4560;
+  --gg-text-muted: #3C4560;
+  --gg-a2: #1F3FA8;
+  --gg-active-border: #A3261C;
+  --gg-active-bg: transparent;
+  --zz-red: #A3261C;
+  --zz-hl: rgba(255, 255, 255, 0.55);
+  background: var(--zz-note);
+  border: none;
+  border-radius: 2px;
+  color: var(--zz-note-ink);
+  rotate: -0.8deg;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 2px 6px 10px -4px rgba(0, 0, 0, 0.35);
+  position: relative;
+  overflow: visible;
+}
+/* A strip of tape holding the note. */
+:is(.zeszyt-dark, .zeszyt-light) .gg-banner::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: calc(50% - 28px);
+  width: 56px;
+  height: 14px;
+  rotate: 3deg;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-banner .gg-btn-secondary {
+  background: transparent !important; /* inline surface2 */
+  border-left: 1.5px dashed rgba(38, 48, 74, 0.45) !important; /* inline border */
+  color: var(--zz-note-ink);
+}
+
+/* ── Set rows: written on the lines ────────────────────────────────────── */
+:is(.zeszyt-dark, .zeszyt-light) .gg-set-row {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  position: relative;
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-set-row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 4px;
+  pointer-events: none;
+  background: var(--zz-ink);
+  opacity: 0.55;
+  -webkit-mask: var(--zz-line) 0 0 / 100% 100% no-repeat;
+  mask: var(--zz-line) 0 0 / 100% 100% no-repeat;
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-set-row .opacity-40 { font-family: var(--zz-hand); opacity: 0.7; }
+:is(.zeszyt-dark, .zeszyt-light) .gg-set-unit { font-family: var(--zz-hand); font-size: 13px; }
+
+/* ── Controls: inked boxes ─────────────────────────────────────────────── */
+:is(.zeszyt-dark, .zeszyt-light) :is(.gg-icon-btn, .gg-btn-secondary, .gg-input) {
+  position: relative;
+  border-color: transparent;
+  box-shadow: none;
+}
+:is(.zeszyt-dark, .zeszyt-light) :is(.gg-icon-btn, .gg-btn-secondary):not(.gg-look-active) {
+  background: var(--gg-surface);
+}
+:is(.zeszyt-dark, .zeszyt-light) :is(.gg-icon-btn, .gg-btn-secondary, .gg-input)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--zz-ink);
+  opacity: 0.85;
+  -webkit-mask: var(--zz-box) 0 0 / 100% 100% no-repeat;
+  mask: var(--zz-box) 0 0 / 100% 100% no-repeat;
+}
+/* "Plan 2/6": red pen. */
+:is(.zeszyt-dark, .zeszyt-light) .gg-btn-secondary.gg-look-active {
+  background: var(--gg-surface);
+  color: var(--zz-red) !important; /* inline active-border */
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-btn-secondary.gg-look-active::after { background: var(--zz-red); }
+:is(.zeszyt-dark, .zeszyt-light) .gg-btn-secondary[style*="surface2"] {
+  background: var(--gg-surface) !important; /* inline surface2 */
+  border-color: transparent !important; /* inline border-med */
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-input { background-color: var(--gg-surface); }
+/* Buttons: same inked frame over their fill. */
+:is(.zeszyt-dark, .zeszyt-light) .gg-btn { position: relative; }
+:is(.zeszyt-dark, .zeszyt-light) .gg-btn::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  background: var(--zz-ink);
+  -webkit-mask: var(--zz-box) 0 0 / 100% 100% no-repeat;
+  mask: var(--zz-box) 0 0 / 100% 100% no-repeat;
+}
+
+/* ── Photos: taped-in snapshots ────────────────────────────────────────── */
+:is(.zeszyt-dark, .zeszyt-light) .gg-thumb {
+  border: 3px solid #FFFFFF;
+  border-radius: 1px;
+  box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.3);
+  rotate: -3deg;
+}
+
+/* ── Lists and option rows: lines on the page, a drawn arrow ───────────── */
+:is(.zeszyt-dark, .zeszyt-light) .gg-list-row {
+  position: relative;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-list-row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  pointer-events: none;
+  background: var(--zz-ink);
+  opacity: 0.5;
+  -webkit-mask: var(--zz-line) 0 0 / 100% 100% no-repeat;
+  mask: var(--zz-line) 0 0 / 100% 100% no-repeat;
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-list-row .gg-row-chevron { color: var(--zz-red) !important; } /* inline muted */
+:is(.zeszyt-dark, .zeszyt-light) .gg-modal .gg-list-row .gg-row-chevron { visibility: hidden; }
+:is(.zeszyt-dark, .zeszyt-light) .gg-modal .gg-list-row { padding-right: 38px; }
+:is(.zeszyt-dark, .zeszyt-light) .gg-modal .gg-list-row::before {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: calc(50% - 8px);
+  width: 26px;
+  height: 16px;
+  pointer-events: none;
+  background: var(--zz-red);
+  -webkit-mask: var(--zz-arrow) center / contain no-repeat;
+  mask: var(--zz-arrow) center / contain no-repeat;
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-row-marker { color: var(--zz-red) !important; } /* inline a1 */
+
+/* ── Modal: a notebook page torn out, punched holes along the top ──────── */
+:is(.zeszyt-dark, .zeszyt-light) .gg-modal {
+  border: none;
+  border-radius: 3px;
+  padding-top: 34px;
+  background:
+    radial-gradient(circle at 50% 11px, var(--zz-hole) 0 5px, transparent 5.5px) 0 0 / 34px 24px repeat-x,
+    linear-gradient(90deg, transparent 12px, var(--zz-margin) 12px 13.5px, transparent 13.5px),
+    repeating-linear-gradient(transparent 0 25px, var(--zz-rule) 25px 26px),
+    var(--gg-surface);
+  background-position: 6px 0, 0 0, 0 4px, 0 0;
+}
+
+/* ── Drawer: the inside cover, ruled, with holes down the spine ────────── */
+:is(.zeszyt-dark, .zeszyt-light) .gg-drawer {
+  border-right: none;
+  background:
+    radial-gradient(circle at 100% 50%, var(--zz-hole) 0 5px, transparent 5.5px) right -2px top 0 / 16px 30px repeat-y,
+    linear-gradient(90deg, transparent 30px, var(--zz-margin) 30px 31.5px, transparent 31.5px),
+    repeating-linear-gradient(transparent 0 37px, var(--zz-rule) 37px 38px),
+    var(--gg-surface);
+}
+
+/* ── Empty states: a pencil-drawn box ──────────────────────────────────── */
+:is(.zeszyt-dark, .zeszyt-light) .gg-empty {
+  position: relative;
+  border-color: transparent;
+  border-style: solid;
+  background: transparent;
+}
+:is(.zeszyt-dark, .zeszyt-light) .gg-empty::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--zz-ink);
+  opacity: 0.5;
+  -webkit-mask: var(--zz-frame) 0 0 / 100% 100% no-repeat;
+  mask: var(--zz-frame) 0 0 / 100% 100% no-repeat;
+}
+
+/* ── Tab bar and tabs: a pen line on top, a scribble under the current one ─ */
+:is(.zeszyt-dark, .zeszyt-light) .gg-nav-shell {
+  border-top-color: transparent;
+  background-image: linear-gradient(var(--zz-margin), var(--zz-margin));
+  background-size: 100% 1.5px;
+  background-repeat: no-repeat;
+}
+html:is(.zeszyt-dark, .zeszyt-light) .gg-nav-tab[aria-current="page"]::before {
+  height: 6px;
+  top: -7px;
+  background: var(--zz-red);
+  -webkit-mask: var(--zz-wave) 0 0 / 100% 100% no-repeat;
+  mask: var(--zz-wave) 0 0 / 100% 100% no-repeat;
+}
+html:is(.zeszyt-dark, .zeszyt-light) .gg-tab:is([aria-selected="true"], [aria-pressed="true"]) {
+  box-shadow: none;
+  background: linear-gradient(100deg, transparent 0 3px, var(--zz-hl) 6px calc(100% - 6px), transparent calc(100% - 3px));
+  color: var(--gg-text);
+}

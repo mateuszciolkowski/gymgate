@@ -1,10 +1,13 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
-import { Alert } from "react-native";
+import { Alert, Text } from "react-native";
+import { themes } from "@/theme";
+import { BackgroundTexture } from "./BackgroundTexture";
 import { Button } from "./Button";
 import { FormField } from "./FormField";
 import { Switch, mixHex, withAlpha } from "./Switch";
-import { confirmAlert, showAlert } from "./alerts";
+import { Modal } from "./Modal";
+import { confirmAlert } from "./alerts";
 import { renderThemed } from "./testUtils";
 
 jest.mock("expo-haptics", () => ({
@@ -13,6 +16,36 @@ jest.mock("expo-haptics", () => ({
   ImpactFeedbackStyle: { Light: "light" },
   NotificationFeedbackType: { Success: "success" },
 }));
+
+describe("theme shape (ADR 032)", () => {
+  it("rounds the button with the theme's radius", async () => {
+    await renderThemed(<Button>Zapisz</Button>, "kontrast-light");
+    expect(screen.getByRole("button")).toHaveStyle({ borderRadius: themes["kontrast-light"].radii.md });
+  });
+  it("styles the button with the crazy theme's button tokens (radius, case, tracking, display font, inset shadow)", async () => {
+    await renderThemed(<Button>Zapisz</Button>, "beton-dark");
+    const b = themes["beton-dark"].button;
+    expect(screen.getByRole("button")).toHaveStyle({ borderRadius: 2 });
+    expect(screen.getByRole("button")).toHaveStyle({ boxShadow: [expect.objectContaining({ offsetY: -3, inset: true })] });
+    expect(screen.getByText("Zapisz")).toHaveStyle({ textTransform: "uppercase", letterSpacing: b.tracking * 14 });
+    expect(screen.getByText("Zapisz")).not.toHaveStyle({ fontFamily: "DMSans_700Bold" });
+  });
+  it("keeps the classic button as it was (per-size radius, no case or tracking change, outline border)", async () => {
+    await renderThemed(<Button size="lg">Zapisz</Button>);
+    expect(screen.getByRole("button")).toHaveStyle({ borderRadius: themes.dark.radii.lg });
+    expect(screen.getByText("Zapisz")).toHaveStyle({ fontFamily: "DMSans_700Bold" });
+    expect(screen.getByText("Zapisz")).not.toHaveStyle({ textTransform: "uppercase" });
+    expect(screen.getByRole("button")).not.toHaveStyle({ borderColor: themes.dark.colors.text });
+  });
+  it("draws the dot texture in a textured theme", async () => {
+    await renderThemed(<BackgroundTexture />, "talerze-dark");
+    expect(screen.getByTestId("background-texture")).toBeTruthy();
+  });
+  it("draws no texture in a classic theme", async () => {
+    await renderThemed(<BackgroundTexture />);
+    expect(screen.queryByTestId("background-texture")).toBeNull();
+  });
+});
 
 describe("Button", () => {
   it("calls onPress", async () => {
@@ -86,11 +119,6 @@ describe("Switch", () => {
 
 describe("alerts", () => {
   afterEach(() => jest.restoreAllMocks());
-  it("showAlert uses the native alert with the message", () => {
-    const spy = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
-    showAlert("Błąd tworzenia treningu");
-    expect(spy).toHaveBeenCalledWith("", "Błąd tworzenia treningu");
-  });
   it("confirmAlert resolves with the pressed button", async () => {
     const spy = jest.spyOn(Alert, "alert").mockImplementation((_t, _m, buttons) => {
       buttons?.[1]?.onPress?.();
@@ -100,5 +128,33 @@ describe("alerts", () => {
       buttons?.[0]?.onPress?.();
     });
     await expect(confirmAlert("Na pewno?")).resolves.toBe(false);
+  });
+});
+
+describe("Modal with unsaved input (#291)", () => {
+  afterEach(() => jest.restoreAllMocks());
+  const pressBackdrop = () => fireEvent.press(screen.getByTestId("modal-backdrop"));
+
+  it("closes at once on a backdrop tap when nothing was typed", async () => {
+    const alert = jest.spyOn(Alert, "alert");
+    const onClose = jest.fn();
+    await renderThemed(<Modal isOpen onClose={onClose} title="Notatki"><Text>treść</Text></Modal>);
+    pressBackdrop();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it("asks first when dirty: Zostań keeps it open, Wyjdź closes", async () => {
+    let choice = 0;
+    jest.spyOn(Alert, "alert").mockImplementation((_t, _m, buttons) => buttons?.[choice]?.onPress?.());
+    const onClose = jest.fn();
+    await renderThemed(<Modal isOpen onClose={onClose} dirty title="Notatki"><Text>treść</Text></Modal>);
+    pressBackdrop();
+    await Promise.resolve();
+    expect(onClose).not.toHaveBeenCalled();
+    choice = 1;
+    pressBackdrop();
+    await Promise.resolve();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

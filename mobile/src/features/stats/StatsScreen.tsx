@@ -2,7 +2,7 @@ import { useIsFocused, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
+import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
@@ -16,7 +16,7 @@ const fmtKg = (w: string) => formatNumber(w);
 
 /** Statistics tab (PWA StatsScreen): overview tiles, records / current toggle, list of exercises. */
 export function StatsScreen() {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
@@ -47,11 +47,9 @@ export function StatsScreen() {
       { label: "Ten rok", value: overview.workoutsLastYear, sub: "treningów", icon: "statBars" },
       { label: "Łącznie", value: overview.totalSets, sub: "wykonanych serii", icon: "statLines" },
     ];
-  const shadow = toBoxShadow(theme.shadow);
 
   return (
     <ScrollView
-      style={{ backgroundColor: c.bg }}
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 24, paddingBottom: clearance },
@@ -59,7 +57,7 @@ export function StatsScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
+        <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
           Statystyki
         </Text>
       </View>
@@ -73,7 +71,8 @@ export function StatsScreen() {
             testID={`stat-card-${card.label}`}
             style={[
               styles.card,
-              { backgroundColor: c.surface, borderColor: c.border, boxShadow: shadow },
+              cardShape(theme),
+              { backgroundColor: c.surface, borderColor: c.border },
             ]}
           >
             <View style={styles.cardTop}>
@@ -86,7 +85,7 @@ export function StatsScreen() {
             </View>
             <Text
               numberOfLines={1}
-              style={[styles.cardValue, { color: c.text }, tabularNums]}
+              style={[styles.cardValue, display(900), { color: c.text }, tabularNums]}
             >
               {card.value}
             </Text>
@@ -151,10 +150,10 @@ export function StatsScreen() {
                 }
                 style={[
                   styles.row,
+                  cardShape(theme),
                   {
                     backgroundColor: c.surface,
                     borderColor: c.border,
-                    boxShadow: shadow,
                     opacity: hasData ? 1 : 0.5,
                   },
                 ]}
@@ -197,8 +196,8 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
     flexShrink: 1,
     paddingRight: 4,
     fontFamily: fonts.dmSans[700],
-    fontSize: 10,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 18,
   },
   iconBox: {
     width: 24,
@@ -208,7 +207,7 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
     justifyContent: "center",
   },
   cardValue: { fontFamily: pwaBarlow[900], fontSize: 24, lineHeight: 30, letterSpacing: -0.6 },
-  cardSub: { fontFamily: fonts.dmSans[500], fontSize: 10, lineHeight: 15, marginTop: 2 },
+  cardSub: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18, marginTop: 2 },
   toggleRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -224,7 +223,7 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
   },
   toggle: { flexDirection: "row", padding: 2, borderRadius: 12, borderWidth: 1 },
   toggleBtn: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8 },
-  toggleText: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16.5 },
+  toggleText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   list: { gap: 10 },
   row: {
     flexDirection: "row",

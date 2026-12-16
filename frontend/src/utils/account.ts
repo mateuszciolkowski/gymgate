@@ -44,6 +44,10 @@ export class ApiResponseError extends Error {
   }
 }
 
+/** A failure that the same request may get past (no connection, server error): the toast offers "Ponów" (#208). */
+export const isRetryable = (error: unknown): boolean =>
+  error instanceof OfflineError || (error instanceof ApiResponseError && error.status >= 500);
+
 /**
  * Calls an `/api/auth` endpoint and returns `data`, or throws an Error whose
  * message is ready to show (the API's Polish text when there is one).

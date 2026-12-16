@@ -5,6 +5,7 @@ import { serverErrorText } from "@/utils/serverMessages";
 import { API_BASE } from "@/config/api";
 import type { Workout } from "@/types";
 import { sendQueuedGym, type Gym } from "@/utils/gyms";
+import { showToast } from "@/utils/toast";
 import { WorkoutNotFoundError } from "./types";
 import type { DataStore } from "./useDataStore";
 
@@ -163,7 +164,7 @@ export function useWorkoutActions(store: DataStore) {
 
         if (response.status === 404) {
           await purgeLocalWorkout(realWorkoutId);
-          alert("Ten trening nie istnieje już na serwerze — został usunięty z urządzenia.");
+          showToast("Ten trening nie istnieje już na serwerze — został usunięty z urządzenia.");
           throw new WorkoutNotFoundError(`Workout ${realWorkoutId} no longer exists`);
         }
 

@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { fmtTimer } from "@/domain/formatters";
 import type { Workout } from "@/domain/types";
 import { fonts, typeScale, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
@@ -17,7 +18,7 @@ interface Props {
 
 /** Active (DRAFT) workout header: timer, gym, notes button, plan progress and the notes card (PWA WorkoutTimerCard). */
 export function WorkoutTimerCard({ workout, planProgress, onOpenNotes, onOpenPlanChecklist }: Props) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   return (
     <>
@@ -33,7 +34,7 @@ export function WorkoutTimerCard({ workout, planProgress, onOpenNotes, onOpenPla
       >
         <View style={styles.timerLeft}>
           <Text style={[styles.timerLabel, { color: c.textMuted }]}>Czas trwania</Text>
-          <Text testID="workout-timer" style={[styles.timer, tabularNums, { color: c.text }]}>
+          <Text testID="workout-timer" style={[styles.timer, display(900), tabularNums, { color: c.text }]}>
             <WorkoutTimerText workout={workout.status === "DRAFT" ? workout : null} />
           </Text>
           {workout.gymName ? (

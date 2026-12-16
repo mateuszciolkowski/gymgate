@@ -54,4 +54,29 @@ describe("Modal (#175)", () => {
     expect(document.activeElement).toBe(trigger);
     cleanup();
   });
+
+  it("asks before a backdrop click or Escape drops unsaved input (#291)", () => {
+    const onClose = vi.fn();
+    render(
+      <Modal isOpen onClose={onClose} dirty title="Notatki">
+        <input aria-label="pole" />
+      </Modal>,
+    );
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Zostań" }));
+    expect(screen.queryByText("Niezapisane zmiany")).toBeNull();
+    fireEvent.click(document.querySelector(".fixed.inset-0")!);
+    fireEvent.click(screen.getByRole("button", { name: "Wyjdź" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    cleanup();
+  });
+
+  it("closes at once on a backdrop click when nothing was typed", () => {
+    const onClose = vi.fn();
+    render(<Modal isOpen onClose={onClose} title="Notatki">treść</Modal>);
+    fireEvent.click(document.querySelector(".fixed.inset-0")!);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    cleanup();
+  });
 });

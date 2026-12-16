@@ -91,12 +91,12 @@ export function PlanHistoryModal({ planId, onClose }: PlanHistoryModalProps) {
                 <span className="font-barlow font-bold text-[15px]" style={{ color: "var(--gg-text)" }}>
                   Wersja {ver.version}
                   {i === 0 && (
-                    <span className="ml-2 text-[10px] font-bold" style={{ color: "var(--gg-a1)" }}>
+                    <span className="ml-2 text-label font-bold" style={{ color: "var(--gg-a1)" }}>
                       Aktualna
                     </span>
                   )}
                 </span>
-                <span className="text-[11px] num-tabular shrink-0" style={{ color: "var(--gg-text-muted)" }}>
+                <span className="text-label num-tabular shrink-0" style={{ color: "var(--gg-text-muted)" }}>
                   {formatDate(ver.createdAt)} {isOpen ? "▴" : "▾"}
                 </span>
               </button>

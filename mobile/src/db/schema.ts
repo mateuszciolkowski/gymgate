@@ -66,6 +66,13 @@ export const exercises = sqliteTable("exercises", {
   muscleGroups: text("muscle_groups", { mode: "json" }).$type<string[]>().notNull(),
   /** Subset of muscleGroups the exercise mainly trains (ADR 017); empty until the server sends it. */
   primaryMuscleGroups: text("primary_muscle_groups", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  /** Detailed muscles and their primary subset (ADR 029); empty until the server sends them. */
+  muscles: text("muscles", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  primaryMuscles: text("primary_muscles", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  equipment: text("equipment"),
+  /** Same value = versions of one movement on other equipment. */
+  familyId: text("family_id"),
+  compound: integer("compound", { mode: "boolean" }),
   description: text("description"),
   creatorUserId: text("creator_user_id"),
   photos: text("photos", { mode: "json" })
@@ -94,6 +101,8 @@ export const planItems = sqliteTable(
     planId: text("plan_id").notNull(),
     exerciseId: text("exercise_id").notNull(),
     orderInPlan: integer("order_in_plan").notNull(),
+    /** Up to 2 exercises to do instead (#295); ids of deleted exercises may stay, readers skip them. */
+    alternativeExerciseIds: text("alternative_exercise_ids", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
   },
   (t) => [uniqueIndex("plan_items_plan_exercise_uq").on(t.planId, t.exerciseId)],
 );

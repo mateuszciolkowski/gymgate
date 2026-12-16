@@ -130,6 +130,7 @@
                   "pm.test(\"plan należy do użytkownika i jest prywatny\", () => { pm.expect(p.creatorUserId).to.eql(pm.collectionVariables.get(\"user_id\")); pm.expect(p.isPublic).to.eql(false); pm.expect(p.isFavorite).to.eql(false); });",
                   "pm.test(\"nazwa i skrót zapisane\", () => { pm.expect(p.name).to.eql(\"Plan E2E od zera\"); pm.expect(p.shortName).to.eql(\"E2E\"); });",
                   "pm.test(\"ćwiczenia w podanej kolejności\", () => pm.expect(p.items.map((i) => i.exerciseId)).to.eql([pm.collectionVariables.get(\"ex1\"), pm.collectionVariables.get(\"ex2\")]));",
+                  "pm.test(\"alternatywa zapisana przy pierwszym ćwiczeniu (#295)\", () => { pm.expect(p.items.find((i) => i.exerciseId === pm.collectionVariables.get(\"ex1\")).alternativeExerciseIds).to.eql([pm.collectionVariables.get(\"ex3\")]); pm.expect(p.items.find((i) => i.exerciseId === pm.collectionVariables.get(\"ex2\")).alternativeExerciseIds).to.eql([]); });",
                   "pm.collectionVariables.set(\"plan_id\", p.id);"
                 ]
               }
@@ -154,7 +155,7 @@
             "url": "{{base_url}}/api/plans",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Plan E2E od zera\",\n  \"shortName\": \"E2E\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{ex2}}\"]\n}"
+              "raw": "{\n  \"name\": \"Plan E2E od zera\",\n  \"shortName\": \"E2E\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{ex2}}\"],\n  \"alternatives\": { \"{{ex1}}\": [\"{{ex3}}\"] }\n}"
             }
           }
         },
@@ -199,7 +200,8 @@
                   "const p = pm.response.json().data;",
                   "pm.test(\"nowa nazwa\", () => pm.expect(p.name).to.eql(\"Plan E2E po zmianie\"));",
                   "pm.test(\"nowa kolejność i dodane ćwiczenie\", () => pm.expect(p.items.map((i) => i.exerciseId)).to.eql([pm.collectionVariables.get(\"ex3\"), pm.collectionVariables.get(\"ex1\"), pm.collectionVariables.get(\"ex2\")]));",
-                  "pm.test(\"skrót bez zmian\", () => pm.expect(p.shortName).to.eql(\"E2E\"));"
+                  "pm.test(\"skrót bez zmian\", () => pm.expect(p.shortName).to.eql(\"E2E\"));",
+                  "pm.test(\"zmiana bez alternatyw zostawia alternatywę ćwiczenia, które zostało (#295)\", () => pm.expect(p.items.find((i) => i.exerciseId === pm.collectionVariables.get(\"ex1\")).alternativeExerciseIds).to.eql([pm.collectionVariables.get(\"ex3\")]));"
                 ]
               }
             }
@@ -1257,6 +1259,44 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Plan z powtórką\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{ex1}}\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.create] Ćwiczenie jako własna alternatywa → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"błąd: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));",
+                  "pm.test(\"szczegół walidacji: Ćwiczenie nie może być swoją alternatywą\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Ćwiczenie nie może być swoją alternatywą\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan E2E alternatywa\",\n  \"exerciseIds\": [\"{{ex1}}\"],\n  \"alternatives\": { \"{{ex1}}\": [\"{{ex1}}\"] }\n}"
             }
           }
         },

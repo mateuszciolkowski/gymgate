@@ -1,5 +1,5 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { PasswordToggle } from "@/components/ui";
+import { Button, PasswordToggle } from "@/components/ui";
 
 // Shared pieces of the forgot-password, reset-password and confirm-email
 // screens; same look as LoginScreen and RegisterScreen.
@@ -16,7 +16,7 @@ export function AuthLayout({ subtitle, children }: { subtitle: string; children:
             className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 text-[var(--gg-on-accent)]"
             style={{ background: "var(--gg-btn-bg)", boxShadow: "0 4px 16px rgba(0,0,0,0.3)" }}
           >
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="gg-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M6 9H4a2 2 0 000 4h2M18 9h2a2 2 0 010 4h-2M6 9V4h12v5M6 9a6 6 0 0012 0M12 15v4M9 19h6"/>
             </svg>
           </div>
@@ -63,7 +63,7 @@ export function AuthField({ label, ...input }: { label: string } & InputHTMLAttr
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={id}
-        className="text-[11px] font-bold"
+        className="text-label font-bold"
         style={{ color: "var(--gg-text-muted)" }}
       >
         {label}
@@ -96,14 +96,9 @@ export function AuthField({ label, ...input }: { label: string } & InputHTMLAttr
 
 export function AuthSubmit({ disabled, children }: { disabled?: boolean; children: ReactNode }) {
   return (
-    <button
-      type="submit"
-      disabled={disabled}
-      className="w-full font-bold text-[14px] text-[var(--gg-on-accent)] rounded-xl border-none cursor-pointer disabled:opacity-50 mt-2 transition-transform active:scale-[0.98]"
-      style={{ padding: "14px", background: "var(--gg-btn-bg)" }}
-    >
+    <Button type="submit" disabled={disabled} fullWidth className="mt-2">
       {children}
-    </button>
+    </Button>
   );
 }
 

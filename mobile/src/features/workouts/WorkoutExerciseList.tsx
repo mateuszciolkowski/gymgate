@@ -1,10 +1,23 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseHistory } from "@/domain/progression";
 import type { ExerciseStatsResult } from "@/domain/stats";
-import type { WorkoutItem } from "@/domain/types";
+import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { fonts, useTheme } from "@/theme";
 import { WorkoutItemCard, type ItemCardProps } from "./WorkoutItemCard";
+
+export type SwapChoice = { id: string; name: string };
+
+/**
+ * The other choices of the plan slot `exerciseId` belongs to (#295): the plan exercise and its known alternatives,
+ * minus `exerciseId` itself. Empty when it is in no slot with alternatives.
+ */
+export function swapChoices(plan: WorkoutPlan | null | undefined, exerciseId: string): SwapChoice[] {
+  const slot = plan?.items.find((i) => i.exerciseId === exerciseId || (i.alternatives ?? []).some((a) => a.id === exerciseId));
+  if (!slot?.alternatives?.length) return [];
+  return [{ id: slot.exerciseId, name: slot.exercise.name }, ...slot.alternatives].filter((c) => c.id !== exerciseId);
+}
 
 interface Props {
   /** Items sorted by `orderInWorkout`, with a pending-delete set already hidden. */
@@ -17,6 +30,9 @@ interface Props {
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, PreviousSetData[]>;
   historyByExerciseId: Map<string, ExerciseHistory> | null;
+  /** The workout's plan while it is in progress: cards without sets offer "Zamień" (#295). */
+  swapPlan?: WorkoutPlan | null;
+  onSwap?: ItemCardProps["onSwap"];
   onToggle: ItemCardProps["onToggle"];
   onAddSet: ItemCardProps["onAddSet"];
   onUpdateSet: ItemCardProps["onUpdateSet"];
@@ -36,6 +52,8 @@ export function WorkoutExerciseList({
   latestSetsByExerciseId,
   previousSetsByExerciseId,
   historyByExerciseId,
+  swapPlan,
+  onSwap,
   onToggle,
   onAddSet,
   onUpdateSet,
@@ -69,6 +87,8 @@ export function WorkoutExerciseList({
             lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
             previousSets={previousSetsByExerciseId.get(item.exerciseId)}
             history={historyByExerciseId?.get(item.exerciseId)}
+            swapChoices={swapPlan && item.sets.length === 0 ? swapChoices(swapPlan, item.exerciseId) : undefined}
+            onSwap={onSwap}
             onToggle={onToggle}
             onAddSet={onAddSet}
             onUpdateSet={onUpdateSet}

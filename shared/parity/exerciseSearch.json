@@ -1,45 +1,289 @@
 {
-  "_comment": "Exercise search box: the query matches the name, a muscle group enum value or its Polish label (D-18). ranking: the listed exercises, A-Z, but those found by a primary group (or by name) before those found only by a secondary group, for the query and for the group filter alike.",
+  "_comment": "Exercise search box: the query matches the name, a detailed muscle's enum value or Polish label, or its body part's label (D-18, ADR 029); rows without detailed muscles use fromLegacy(muscleGroups). ranking: the listed exercises, A-Z, but those found by a primary muscle (or by name) before those found only by a secondary one, for the query and for the muscle filter alike. The muscle filter ('muscles', a set of detailed muscles; tapping a body part selects all of its muscles) lists an exercise that has any of them.",
   "cases": [
-    { "name": "Podciąganie", "muscleGroups": ["BACK", "BICEPS"], "query": "plecy", "expected": true },
-    { "name": "Wyciskanie", "muscleGroups": ["CHEST"], "query": "klatka", "expected": true },
-    { "name": "Wyciskanie", "muscleGroups": ["CHEST"], "query": "chest", "expected": true },
-    { "name": "Przysiad", "muscleGroups": ["QUADS", "GLUTES"], "query": "posladki", "expected": true },
-    { "name": "Wyciskanie", "muscleGroups": ["CHEST"], "query": "plecy", "expected": false },
-    { "name": "Wyciskanie", "muscleGroups": ["CHEST"], "query": "", "expected": true }
+    {
+      "name": "Podciąganie",
+      "muscleGroups": [
+        "BACK",
+        "BICEPS"
+      ],
+      "query": "plecy",
+      "expected": true
+    },
+    {
+      "name": "Wyciskanie",
+      "muscleGroups": [
+        "CHEST"
+      ],
+      "query": "klatka",
+      "expected": true
+    },
+    {
+      "name": "Wyciskanie",
+      "muscleGroups": [
+        "CHEST"
+      ],
+      "query": "chest",
+      "expected": true
+    },
+    {
+      "name": "Przysiad",
+      "muscleGroups": [
+        "QUADS",
+        "GLUTES"
+      ],
+      "query": "posladki",
+      "expected": true
+    },
+    {
+      "name": "Wyciskanie",
+      "muscleGroups": [
+        "CHEST"
+      ],
+      "query": "plecy",
+      "expected": false
+    },
+    {
+      "name": "Wyciskanie",
+      "muscleGroups": [
+        "CHEST"
+      ],
+      "query": "",
+      "expected": true
+    },
+    {
+      "name": "Wznosy bokiem",
+      "muscleGroups": [
+        "SHOULDERS"
+      ],
+      "muscles": [
+        "SIDE_DELTS"
+      ],
+      "query": "bok barkow",
+      "expected": true
+    },
+    {
+      "name": "Wznosy bokiem",
+      "muscleGroups": [
+        "SHOULDERS"
+      ],
+      "muscles": [
+        "SIDE_DELTS"
+      ],
+      "query": "barki",
+      "expected": true
+    },
+    {
+      "name": "Wznosy bokiem",
+      "muscleGroups": [
+        "SHOULDERS"
+      ],
+      "muscles": [
+        "SIDE_DELTS"
+      ],
+      "query": "przod barkow",
+      "expected": false
+    },
+    {
+      "name": "Martwy ciąg",
+      "muscleGroups": [
+        "LOWER_BACK",
+        "HAMSTRINGS"
+      ],
+      "muscles": [
+        "LOWER_BACK",
+        "HAMSTRINGS"
+      ],
+      "query": "tyl uda",
+      "expected": true
+    }
   ],
   "ranking": [
     {
       "name": "query: primary group first, then secondary, A-Z inside",
       "query": "triceps",
       "exercises": [
-        { "name": "Dipy", "muscleGroups": ["CHEST", "TRICEPS"], "primaryMuscleGroups": ["CHEST"] },
-        { "name": "Wyciskanie francuskie", "muscleGroups": ["TRICEPS"], "primaryMuscleGroups": ["TRICEPS"] },
-        { "name": "Pompki diamentowe", "muscleGroups": ["TRICEPS", "CHEST"], "primaryMuscleGroups": ["TRICEPS"] },
-        { "name": "Arnoldki", "muscleGroups": ["SHOULDERS", "TRICEPS"], "primaryMuscleGroups": ["SHOULDERS"] }
+        {
+          "name": "Dipy",
+          "muscleGroups": [
+            "CHEST",
+            "TRICEPS"
+          ],
+          "primaryMuscleGroups": [
+            "CHEST"
+          ]
+        },
+        {
+          "name": "Wyciskanie francuskie",
+          "muscleGroups": [
+            "TRICEPS"
+          ],
+          "primaryMuscleGroups": [
+            "TRICEPS"
+          ]
+        },
+        {
+          "name": "Pompki diamentowe",
+          "muscleGroups": [
+            "TRICEPS",
+            "CHEST"
+          ],
+          "primaryMuscleGroups": [
+            "TRICEPS"
+          ]
+        },
+        {
+          "name": "Arnoldki",
+          "muscleGroups": [
+            "SHOULDERS",
+            "TRICEPS"
+          ],
+          "primaryMuscleGroups": [
+            "SHOULDERS"
+          ]
+        }
       ],
-      "expected": ["Pompki diamentowe", "Wyciskanie francuskie", "Arnoldki", "Dipy"]
+      "expected": [
+        "Pompki diamentowe",
+        "Wyciskanie francuskie",
+        "Arnoldki",
+        "Dipy"
+      ]
     },
     {
-      "name": "group filter: primary first",
+      "name": "body part filter (whole chest): primary first",
       "query": "",
-      "group": "CHEST",
       "exercises": [
-        { "name": "Dipy", "muscleGroups": ["TRICEPS", "CHEST"], "primaryMuscleGroups": ["TRICEPS"] },
-        { "name": "Wyciskanie", "muscleGroups": ["CHEST", "TRICEPS"], "primaryMuscleGroups": ["CHEST"] },
-        { "name": "Arnoldki", "muscleGroups": ["SHOULDERS"] }
+        {
+          "name": "Dipy",
+          "muscleGroups": [
+            "TRICEPS",
+            "CHEST"
+          ],
+          "primaryMuscleGroups": [
+            "TRICEPS"
+          ]
+        },
+        {
+          "name": "Wyciskanie",
+          "muscleGroups": [
+            "CHEST",
+            "TRICEPS"
+          ],
+          "primaryMuscleGroups": [
+            "CHEST"
+          ]
+        },
+        {
+          "name": "Arnoldki",
+          "muscleGroups": [
+            "SHOULDERS"
+          ]
+        }
       ],
-      "expected": ["Wyciskanie", "Dipy"]
+      "expected": [
+        "Wyciskanie",
+        "Dipy"
+      ],
+      "muscles": [
+        "UPPER_CHEST",
+        "CHEST",
+        "LOWER_CHEST"
+      ]
     },
     {
       "name": "name match counts as primary; old row without the field: first group is primary",
       "query": "klatka",
       "exercises": [
-        { "name": "Pompki", "muscleGroups": ["TRICEPS", "CHEST"] },
-        { "name": "Rozpiętki klatka", "muscleGroups": ["SHOULDERS"], "primaryMuscleGroups": ["SHOULDERS"] },
-        { "name": "Wyciskanie", "muscleGroups": ["CHEST"] }
+        {
+          "name": "Pompki",
+          "muscleGroups": [
+            "TRICEPS",
+            "CHEST"
+          ]
+        },
+        {
+          "name": "Rozpiętki klatka",
+          "muscleGroups": [
+            "SHOULDERS"
+          ],
+          "primaryMuscleGroups": [
+            "SHOULDERS"
+          ]
+        },
+        {
+          "name": "Wyciskanie",
+          "muscleGroups": [
+            "CHEST"
+          ]
+        }
       ],
-      "expected": ["Rozpiętki klatka", "Wyciskanie", "Pompki"]
+      "expected": [
+        "Rozpiętki klatka",
+        "Wyciskanie",
+        "Pompki"
+      ]
+    },
+    {
+      "name": "single muscle filter: only exercises with that muscle, primary first",
+      "query": "",
+      "muscles": [
+        "SIDE_DELTS"
+      ],
+      "exercises": [
+        {
+          "name": "Wyciskanie nad głowę",
+          "muscleGroups": [
+            "SHOULDERS",
+            "TRICEPS"
+          ],
+          "muscles": [
+            "FRONT_DELTS",
+            "SIDE_DELTS",
+            "TRICEPS"
+          ],
+          "primaryMuscles": [
+            "FRONT_DELTS"
+          ]
+        },
+        {
+          "name": "Wznosy bokiem",
+          "muscleGroups": [
+            "SHOULDERS"
+          ],
+          "muscles": [
+            "SIDE_DELTS"
+          ],
+          "primaryMuscles": [
+            "SIDE_DELTS"
+          ]
+        },
+        {
+          "name": "Face pull",
+          "muscleGroups": [
+            "SHOULDERS",
+            "MIDDLE_BACK"
+          ],
+          "muscles": [
+            "REAR_DELTS",
+            "MIDDLE_BACK"
+          ],
+          "primaryMuscles": [
+            "REAR_DELTS"
+          ]
+        },
+        {
+          "name": "Arnoldki (stary wiersz)",
+          "muscleGroups": [
+            "SHOULDERS"
+          ]
+        }
+      ],
+      "expected": [
+        "Arnoldki (stary wiersz)",
+        "Wznosy bokiem",
+        "Wyciskanie nad głowę"
+      ]
     }
   ]
 }

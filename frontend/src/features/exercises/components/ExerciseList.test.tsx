@@ -4,36 +4,121 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ExerciseList } from "./ExerciseList";
 
 const ex = (id: string, name: string, muscleGroups: string[], creator?: { id: string }) => ({ id, name, muscleGroups, photos: [], creator });
+// Extra rows a single test adds (family versions, #304); emptied after each test.
+const extra = vi.hoisted(() => [] as Array<Record<string, unknown>>);
 const used = (exerciseId: string, lastWorkoutDate: string) => ({ exerciseId, lastWorkoutDate, lastWeight: "50", lastReps: 8, maxWeight: "60", maxWeightReps: 5 });
 vi.mock("@/contexts/data", () => ({
   useData: () => ({
-    exercises: [ex("bench", "Wyciskanie", ["CHEST"]), ex("curl", "Uginanie", ["BICEPS"], { id: "me" }), { ...ex("fly", "Rozpiętki", ["CHEST"]), photos: [{ id: "p1", photoStage: "START", photoUrl: "fly.jpg" }] }],
+    exercises: [ex("bench", "Wyciskanie", ["CHEST"]), ex("curl", "Uginanie", ["BICEPS"], { id: "me" }), { ...ex("fly", "Rozpiętki", ["CHEST"]), photos: [{ id: "p1", photoStage: "START", photoUrl: "fly.jpg" }] }, ...extra],
     stats: [used("curl", "2026-12-01T10:00:00.000Z"), used("bench", "2026-12-05T10:00:00.000Z")],
     isLoading: false,
   }),
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "me" } }) }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  extra.length = 0;
+});
 const headings = () => screen.getAllByRole("heading").map((h) => h.textContent);
 
 describe("ExerciseList filters", () => {
-  it("last used on top, the rest A-Z; no sorting and no 'Wykonywane' (#170)", () => {
+  it("last used on top, the rest A-Z; no sorting (#170)", () => {
     render(<ExerciseList mode="select" />);
     expect(headings()).toEqual(["Ostatnio używane", "Wyciskanie", "Uginanie", "Pozostałe", "Rozpiętki"]);
-    for (const gone of ["A → Z", "Wykonywane", "Moje własne", "Ze zdjęciem"]) expect(screen.queryByText(gone)).toBeNull();
+    for (const gone of ["A → Z", "Moje własne", "Ze zdjęciem"]) expect(screen.queryByText(gone)).toBeNull();
   });
 
-  it("muscle groups are behind one button; picking one filters and names it", () => {
+  it("'Wykonywane' shows only done exercises, last done first, combined with a part (#304)", () => {
+    extra.push(ex("row", "Wiosłowanie", ["BACK"]));
     render(<ExerciseList mode="select" />);
-    expect(screen.queryByRole("button", { name: "Klatka piersiowa" })).toBeNull();
+    const chip = screen.getByRole("button", { name: "Wykonywane" });
+    fireEvent.click(chip);
+    expect(chip.getAttribute("aria-pressed")).toBe("true");
+    expect(headings()).toEqual(["Wyciskanie", "Uginanie"]);
     fireEvent.click(screen.getByRole("button", { name: "Partia" }));
-    fireEvent.click(screen.getByRole("button", { name: "Klatka piersiowa" }));
+    fireEvent.click(screen.getByRole("button", { name: "Biceps" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wszystkie mięśnie: Biceps" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+    expect(headings()).toEqual(["Uginanie"]);
+  });
+
+  it("'Wykonywane' with 'Moje własne'; empty state when nothing done (#304)", () => {
+    render(<ExerciseList mode="manage" />);
+    fireEvent.click(screen.getByRole("button", { name: "Moje własne" }));
+    fireEvent.click(screen.getByRole("button", { name: "Wykonywane" }));
+    expect(headings()).toEqual(["Uginanie"]);
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "zzz" } });
+    expect(screen.getByText("Nie znaleziono ćwiczeń")).toBeTruthy();
+  });
+
+  it("muscles are behind one button; parts are chips, one part opens its muscles, 'Wszystkie mięśnie' picks the part (ADR 034)", () => {
+    render(<ExerciseList mode="select" />);
+    expect(screen.queryByRole("button", { name: "Klatka" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Partia" }));
+    // Compact: only the parts show until one is tapped.
+    expect(screen.queryByRole("button", { name: "Górna klatka" })).toBeNull();
+    const chest = screen.getByRole("button", { name: "Klatka" });
+    fireEvent.click(chest);
+    expect(chest.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wszystkie mięśnie: Klatka" }));
+    for (const m of ["Górna klatka", "Klatka (środek)", "Dolna klatka"]) {
+      expect(screen.getByRole("button", { name: m }).getAttribute("aria-pressed")).toBe("true");
+    }
+    // One part open at a time.
+    fireEvent.click(screen.getByRole("button", { name: "Biceps" }));
+    expect(screen.queryByRole("button", { name: "Górna klatka" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Ramienny" })).toBeTruthy();
+    expect(chest.getAttribute("aria-expanded")).toBe("false");
+    // A part with one muscle toggles it directly.
+    expect(screen.getByRole("button", { name: "Kark" }).getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(headings()).toEqual(["Ostatnio używane", "Wyciskanie", "Pozostałe", "Rozpiętki"]);
-    fireEvent.click(screen.getByRole("button", { name: "Partia: Klatka piersiowa" }));
-    fireEvent.click(screen.getByRole("button", { name: "Wszystkie" }));
+    // While filtering only the ranked results show, without "Ostatnio używane" (#304).
+    expect(headings()).toEqual(["Rozpiętki", "Wyciskanie"]);
+    fireEvent.click(screen.getByRole("button", { name: "Partia: Klatka" }));
+    fireEvent.click(screen.getByRole("button", { name: "Klatka" }));
+    fireEvent.click(screen.getByRole("button", { name: "Górna klatka" }));
+    expect(screen.getByRole("checkbox", { name: "Wszystkie mięśnie: Klatka" }).getAttribute("aria-checked")).toBe("mixed");
+    // A fine muscle finds an exercise saved with the generic part (legacy expansion, ADR 034).
+    fireEvent.click(screen.getByRole("button", { name: "Biceps" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dwugłowy – głowa krótka" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+    expect(screen.getByRole("button", { name: "Mięśnie: 3" })).toBeTruthy();
     expect(screen.getByText("Uginanie")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mięśnie: 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Wyczyść" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+    expect(screen.getByRole("button", { name: "Partia" })).toBeTruthy();
+  });
+
+  it("shows the equipment under the name and the main body parts as tags (#304)", () => {
+    extra.push({ ...ex("press", "Hip thrust", ["GLUTES", "HAMSTRINGS"]), muscles: ["GLUTES", "HAMSTRINGS"], primaryMuscles: ["GLUTES"], equipment: "MACHINE" });
+    render(<ExerciseList mode="manage" />);
+    const card = screen.getByRole("button", { name: "Hip thrust" });
+    expect(screen.getByRole("heading", { name: "Hip thrust" })).toBeTruthy();
+    expect(card.textContent).toContain("Hip thrustMaszynaPośladki");
+    expect(card.textContent).not.toContain("Nogi");
+  });
+
+  it("search hides 'Ostatnio używane' and shows only the ranked results (#304)", () => {
+    render(<ExerciseList mode="select" />);
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "i" } });
+    expect(headings()).toEqual(["Rozpiętki", "Uginanie", "Wyciskanie"]);
+  });
+
+  it("picking an alternative lists the other versions, then exercises on the same main muscles (#304)", () => {
+    extra.push(
+      { ...ex("press", "Wyciskanie na maszynie", ["CHEST"]), familyId: "bench-press", equipment: "MACHINE" },
+      { ...ex("bench2", "Wyciskanie hantli", ["CHEST"]), familyId: "bench-press" },
+      { ...ex("own", "Cudze wyciskanie", ["CHEST"], { id: "other-user" }), familyId: "bench-press" },
+    );
+    const bench = { ...ex("base", "Wyciskanie sztangi", ["CHEST"]), familyId: "bench-press" };
+    extra.push(bench);
+    render(<ExerciseList mode="select" familyOf="base" excludeExerciseIds={["base"]} />);
+    expect(headings()).toEqual(["Inne wersje", "Wyciskanie hantli", "Wyciskanie na maszynie", "Alternatywy", "Rozpiętki", "Wyciskanie", "Ostatnio używane", "Uginanie"]);
+    expect(screen.queryByText("Cudze wyciskanie")).toBeNull();
+    expect(headings().filter((h) => h === "Wyciskanie hantli")).toHaveLength(1);
   });
 
   it("says 'all added' only when no filter empties the list", () => {

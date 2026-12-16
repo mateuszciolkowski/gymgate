@@ -18,6 +18,9 @@ interface WorkoutExerciseListProps {
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, CardProps["previousSets"]>;
   historyByExerciseId: Map<string, ExerciseHistory> | null;
+  /** Plan swap choices per exercise id (#295); empty without a plan. */
+  swapOptionsByExerciseId?: Map<string, NonNullable<CardProps["swapOptions"]>>;
+  onSwapExercise?: CardProps["onSwap"];
   onToggleExpand: CardProps["onToggleExpand"];
   onUpdateSet: CardProps["onUpdateSet"];
   onDeleteSet: CardProps["onDeleteSet"];
@@ -37,6 +40,8 @@ export function WorkoutExerciseList({
   latestSetsByExerciseId,
   previousSetsByExerciseId,
   historyByExerciseId,
+  swapOptionsByExerciseId,
+  onSwapExercise,
   onToggleExpand,
   onUpdateSet,
   onDeleteSet,
@@ -74,6 +79,8 @@ export function WorkoutExerciseList({
             lastExerciseNote={item.previousNote ?? undefined}
             previousSets={previousSetsByExerciseId.get(item.exerciseId)}
             history={historyByExerciseId?.get(item.exerciseId)}
+            swapOptions={swapOptionsByExerciseId?.get(item.exerciseId)}
+            onSwap={onSwapExercise}
             onToggleExpand={onToggleExpand}
             onUpdateSet={onUpdateSet}
             onDeleteSet={onDeleteSet}

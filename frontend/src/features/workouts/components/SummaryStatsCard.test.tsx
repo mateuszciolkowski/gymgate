@@ -1,0 +1,47 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { SUMMARY_STATS_STORAGE_KEY, summaryStats } from "@/utils/summaryStats";
+import { SummaryStatsCard } from "./SummaryStatsCard";
+
+const stats = summaryStats(
+  [{ id: "a", status: "COMPLETED", workoutDate: "2026-12-15T10:00:00Z", createdAt: "2026-12-15T10:00:00Z", durationSeconds: 3600, items: [] }],
+  new Date("2026-12-16T10:00:00Z"),
+  { goals: [{ week: 0, goal: 3 }], timeZone: "Europe/Warsaw" },
+);
+const slots = () => screen.getAllByTestId(/^summary-stat-/).map((el) => el.dataset.testid);
+const option = (label: string) => within(screen.getByRole("dialog")).getByText(label).closest("button") as HTMLButtonElement;
+
+describe("SummaryStatsCard", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("shows the default three stats with their values", () => {
+    render(<SummaryStatsCard stats={stats} />);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-workoutsThisYear"]);
+    expect(screen.getByTestId("summary-stat-weekThisGoal").textContent).toBe("Ten tydzień1/3treningi");
+  });
+
+  it("picks exactly 3 in tap order, saves them on the device", () => {
+    render(<SummaryStatsCard stats={stats} />);
+    fireEvent.click(screen.getByTestId("summary-stats"));
+    const done = screen.getByText("Gotowe").closest("button") as HTMLButtonElement;
+    for (const label of ["Treningi w tym tygodniu", "Seria tygodni", "Treningi w tym roku"]) fireEvent.click(option(label));
+    expect(done.disabled).toBe(true);
+    expect(option("Czas w tym miesiącu").textContent).toContain("1h 0m");
+    fireEvent.click(option("Ostatni trening"));
+    fireEvent.click(option("Czas w tym miesiącu"));
+    fireEvent.click(option("Treningi w tym roku"));
+    expect(option("Seria tygodni").disabled).toBe(true);
+    expect(done.disabled).toBe(false);
+    fireEvent.click(done);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(slots()).toEqual(["summary-stat-lastWorkout", "summary-stat-timeThisMonth", "summary-stat-workoutsThisYear"]);
+    expect(JSON.parse(localStorage.getItem(SUMMARY_STATS_STORAGE_KEY) ?? "")).toEqual(["lastWorkout", "timeThisMonth", "workoutsThisYear"]);
+  });
+
+  it("reads the stored choice", () => {
+    localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["recordsThisMonth", "volumeThisMonth", "setsThisYear"]));
+    render(<SummaryStatsCard stats={stats} />);
+    expect(slots()).toEqual(["summary-stat-recordsThisMonth", "summary-stat-volumeThisMonth", "summary-stat-setsThisYear"]);
+  });
+});

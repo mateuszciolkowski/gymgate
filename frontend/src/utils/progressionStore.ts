@@ -1,7 +1,8 @@
 import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "./muscleLoad";
-import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings } from "./progression";
+import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings, type RepRange } from "./progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
+import { parseSummaryStats, SUMMARY_STATS_STORAGE_KEY, type SummaryStatId } from "./summaryStats";
 
 /** Progression settings live on the device, like the theme (ADR 011). */
 export function loadProgressionSettings(): ProgressionSettings {
@@ -12,10 +13,28 @@ export function saveProgressionSettings(settings: ProgressionSettings): void {
   localStorage.setItem(PROGRESSION_STORAGE_KEY, JSON.stringify(settings));
 }
 
+/** Sets or clears (null) one exercise's own rep range (#137). */
+export function saveExerciseRange(exerciseId: string, range: RepRange | null): void {
+  const settings = loadProgressionSettings();
+  const ranges = { ...settings.ranges };
+  if (range) ranges[exerciseId] = range;
+  else delete ranges[exerciseId];
+  saveProgressionSettings({ ...settings, ranges });
+}
+
+/** Sets or clears (null, or the user's default) one exercise's own number of working sets (#304). */
+export function saveExerciseSets(exerciseId: string, n: number | null): void {
+  const settings = loadProgressionSettings();
+  const sets = { ...settings.sets };
+  if (n !== null && n !== settings.defaultSets) sets[exerciseId] = n;
+  else delete sets[exerciseId];
+  saveProgressionSettings({ ...settings, sets });
+}
+
 export const countedSetsLabel = (counted: ProgressionSettings["countedSets"]) =>
   counted === "heaviest" ? "serie z największym ciężarem" : "wszystkie serie";
 
-export const progressionSummary = (s: ProgressionSettings) => `Zakres ${s.repMin}–${s.repMax} powt. · ${countedSetsLabel(s.countedSets)}`;
+export const progressionSummary = (s: ProgressionSettings) => `Zakres wg ćwiczenia · ${countedSetsLabel(s.countedSets)}`;
 
 /** Goals over time kept on this device before they moved to the account (ADR 022); null when none was set here. */
 export function deviceGoals(): GoalPeriod[] | null {
@@ -44,4 +63,11 @@ export const loadBodyGender = (): BodyGender => parseBodyGender(localStorage.get
 
 export function saveBodyGender(gender: BodyGender): void {
   localStorage.setItem(BODY_GENDER_STORAGE_KEY, gender);
+}
+
+/** The 3 stats of the Treningi summary card, on the device. */
+export const loadSummaryStats = (): SummaryStatId[] => parseSummaryStats(localStorage.getItem(SUMMARY_STATS_STORAGE_KEY));
+
+export function saveSummaryStats(ids: SummaryStatId[]): void {
+  localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(ids));
 }

@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -7,11 +7,19 @@ const dir = join(root, "features/workouts/components/workout-detail");
 // Workout path (#200): workout screen, set rows, exercise card, timer/summary cards, summary modal.
 const FILES = readdirSync(dir)
   .filter((f) =>
-    /^(Workout(Detail|Summary|Timer|Item).*|SetRowEditable|SetEditor|SuggestionChips)\.tsx$/.test(
+    /^(Workout(Detail|Summary|Timer|Item).*|SetRowEditable|SetEditor|SuggestionChips|Exercise(Notes|Insights|SwapModal))\.tsx$/.test(
       f,
     ),
   )
   .filter((f) => !f.includes(".test."));
+
+function sourceFiles(d: string): string[] {
+  return readdirSync(d).flatMap((n) => {
+    const p = join(d, n);
+    if (statSync(p).isDirectory()) return sourceFiles(p);
+    return /\.tsx?$/.test(n) && !/\.test\./.test(n) ? [p] : [];
+  });
+}
 
 describe("type scale (#200)", () => {
   it("finds the workout-path files", () => {
@@ -29,6 +37,17 @@ describe("type scale (#200)", () => {
       expect(sizes.filter((s) => s < 12)).toEqual([]);
     },
   );
+
+  it("no text in src/ is set below 12px", () => {
+    const offenders = sourceFiles(root).flatMap((f) =>
+      [
+        ...readFileSync(f, "utf8").matchAll(/text-\[(\d+(?:\.\d+)?)px\]|fontSize:\s*"?(\d+(?:\.\d+)?)/g),
+      ]
+        .filter((m) => Number(m[1] ?? m[2]) < 12)
+        .map((m) => `${f}: ${m[0]}`),
+    );
+    expect(offenders).toEqual([]);
+  });
 
   it("defines the scale tokens", () => {
     const css = readFileSync(join(root, "index.css"), "utf8");

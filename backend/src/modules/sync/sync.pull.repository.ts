@@ -74,13 +74,13 @@ const setSelect = {
 } as const;
 
 const exerciseSelect = {
-  id: true, name: true, muscleGroups: true, primaryMuscleGroups: true, description: true, creatorUserId: true, createdAt: true, updatedAt: true,
+  id: true, name: true, muscleGroups: true, primaryMuscleGroups: true, muscles: true, primaryMuscles: true, equipment: true, familyId: true, compound: true, description: true, creatorUserId: true, createdAt: true, updatedAt: true,
   photos: { select: { id: true, photoStage: true, photoUrl: true }, orderBy: { photoStage: "asc" } },
 } as const;
 
 const planSelect = {
   id: true, name: true, shortName: true, creatorUserId: true, isPublic: true, createdAt: true, updatedAt: true,
-  items: { select: { id: true, exerciseId: true, orderInPlan: true }, orderBy: { orderInPlan: "asc" } },
+  items: { select: { id: true, exerciseId: true, orderInPlan: true, alternativeExerciseIds: true }, orderBy: { orderInPlan: "asc" } },
 } as const;
 
 // Visibility rules (same as the existing endpoints).

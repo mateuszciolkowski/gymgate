@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import type { DraftValues } from "@/domain/draftSet";
 import type { SuggestedSet } from "@/domain/progression";
 import { fonts, typeScale, pwaBarlow, tabularNums, useTheme } from "@/theme";
@@ -25,7 +26,7 @@ export function SuggestionChips({
   showSuggested: boolean;
   onPick: (values: DraftValues) => void;
 }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const next = suggested && { weight: suggested.weight, reps: String(suggested.reps) };
   if (showSuggested && (!next || same(next, last))) return null;
@@ -50,7 +51,7 @@ export function SuggestionChips({
             ]}
           >
             <Text style={[styles.title, { color: o.key === "suggested" ? c.a2 : c.textMuted }]}>{o.title}</Text>
-            <Text style={[styles.value, tabularNums, { color: c.text }]}>{label(o.values)}</Text>
+            <Text style={[styles.value, display(800), tabularNums, { color: c.text }]}>{label(o.values)}</Text>
           </Pressable>
         );
       })}

@@ -30,7 +30,7 @@ const formatDate = (iso: string) =>
 
 /** "Historia planu": versions newest first with what changed; tapping a version lists its exercises (PWA PlanHistoryModal). */
 export function PlanHistoryModal({ planId, onClose }: { planId: string; onClose: () => void }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const { session } = useSession();
   const { userId } = useDb();
@@ -68,7 +68,7 @@ export function PlanHistoryModal({ planId, onClose }: { planId: string; onClose:
           return (
             <View key={ver.version} style={[styles.card, { backgroundColor: c.surface2, borderColor: c.border }]}>
               <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} testID={`plan-version-${ver.version}`} onPress={() => setExpanded(open ? null : ver.version)} style={styles.head}>
-                <Text style={[styles.version, { color: c.text }]}>
+                <Text style={[styles.version, display(700), { color: c.text }]}>
                   Wersja {ver.version}
                   {i === 0 ? <Text style={[styles.current, { color: c.a1 }]}>{"  "}AKTUALNA</Text> : null}
                 </Text>
@@ -112,8 +112,8 @@ const styles = StyleSheet.create({
   card: { borderRadius: 12, borderWidth: 1, padding: 14, marginBottom: 10 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   version: { fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 22 },
-  current: { fontFamily: fonts.dmSans[700], fontSize: 10 },
-  date: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 16.5 },
+  current: { fontFamily: fonts.dmSans[700], fontSize: 12 },
+  date: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   changes: { marginTop: 8, gap: 4 },
   changeRow: { flexDirection: "row", gap: 8 },
   sign: { width: 12, textAlign: "center", fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },

@@ -35,7 +35,7 @@ export function WeeksTimelineModal({ weeks, onClose }: { weeks: WeekSummary[]; o
                   }}
                 >
                   {done ? (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-9"/></svg>
+                    <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-9"/></svg>
                   ) : week.count}
                 </span>
                 {!last && <span className="w-0.5 flex-1" style={{ background: "var(--gg-border-med)" }} />}

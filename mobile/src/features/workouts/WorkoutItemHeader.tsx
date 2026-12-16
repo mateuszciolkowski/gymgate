@@ -1,0 +1,235 @@
+import { useRef, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { setsWord } from "@/domain/formatters";
+import { mainPartLabels } from "@/domain/exerciseFilter";
+import { exerciseTargetSets } from "@/domain/progression";
+import type { WorkoutItem } from "@/domain/types";
+import { loadProgressionSettings } from "@/features/settings/progressionStore";
+import { fonts, typeScale, pwaBarlow, useTheme } from "@/theme";
+import { Button, Icon, Modal } from "@/ui";
+import { ExercisePhotoButton } from "./ExercisePhotoButton";
+
+/** The exercise card's tappable header: number, name, muscle tags, carry-over note, photo, "⋯" (sheet with swap and delete) and chevron. */
+export function WorkoutItemHeader({
+  item,
+  number,
+  isExpanded,
+  canEdit,
+  canSwap,
+  onToggle,
+  onOpenSwap,
+  onDelete,
+}: {
+  item: WorkoutItem;
+  number: number;
+  isExpanded: boolean;
+  canEdit: boolean;
+  canSwap: boolean;
+  onToggle: () => void;
+  onOpenSwap: () => void;
+  onDelete: () => void;
+}) {
+  const { theme, display } = useTheme();
+  const c = theme.colors;
+  const [moreOpen, setMoreOpen] = useState(false);
+  // Progress towards the planned working sets (#304).
+  const done = item.sets.length;
+  const target = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
+  const reached = done >= target;
+  const run = (action: () => void) => () => {
+    setMoreOpen(false);
+    action();
+  };
+  // The swap window opens only once this one is gone (iOS cannot present it during the fade-out); at the latest after 400 ms.
+  const pendingSwap = useRef<(() => void) | null>(null);
+  const flushSwap = () => {
+    const open = pendingSwap.current;
+    pendingSwap.current = null;
+    open?.();
+  };
+  const swapAfterClose = () => {
+    pendingSwap.current = onOpenSwap;
+    setMoreOpen(false);
+    setTimeout(flushSwap, 400);
+  };
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        testID={`item-header-${number}`}
+        onPress={onToggle}
+        style={styles.header}
+      >
+        <View style={styles.nameRow}>
+          <Text style={[styles.numberChip, { backgroundColor: c.surface2, color: c.textSub }]}>
+            #{number}
+          </Text>
+          <Text numberOfLines={2} style={[styles.name, display(700, true), { color: c.text }]}>
+            {item.exercise.name}
+          </Text>
+        </View>
+        <View style={styles.row2}>
+          <View style={styles.tags}>
+            {mainPartLabels(item.exercise).map((p) => (
+              <Text key={p} style={[styles.tag, { color: c.tagText, backgroundColor: c.tagBg }]}>
+                {p}
+              </Text>
+            ))}
+            <Text testID={`item-sets-progress-${number}`} style={[styles.count, { color: reached ? c.a2 : c.textMuted }]}>
+              · {reached ? "✓ " : ""}{done}/{target} {setsWord(target)}
+            </Text>
+          </View>
+          <View style={styles.headerButtons}>
+            <ExercisePhotoButton
+              photos={item.exercise.photos}
+              exerciseName={item.exercise.name}
+              thumbnail
+              size={32}
+            />
+            {canSwap || canEdit ? (
+              <Pressable
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Więcej akcji"
+                testID={`item-more-${number}`}
+                onPress={() => setMoreOpen(true)}
+                style={[styles.headerButton, { backgroundColor: c.surface2 }]}
+              >
+                <Icon name="more" color={c.textMuted} />
+              </Pressable>
+            ) : null}
+            <View style={[styles.headerButton, { backgroundColor: c.surface2 }]}>
+              <View style={{ transform: [{ rotate: isExpanded ? "180deg" : "0deg" }] }}>
+                <Icon name="chevronDown" color={c.textMuted} />
+              </View>
+            </View>
+          </View>
+        </View>
+        {item.previousNote ? (
+          <View
+            style={[styles.carry, { backgroundColor: c.surface2, borderColor: c.border }]}
+            testID={`item-previous-note-${number}`}
+          >
+            <Text style={[styles.carryLabel, { color: c.a2 }]}>Uwaga:</Text>
+            <Text numberOfLines={1} style={[styles.carryText, { color: c.textSub }]}>
+              {`"${item.previousNote}"`}
+            </Text>
+          </View>
+        ) : null}
+      </Pressable>
+      <Modal
+        isOpen={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        title={item.exercise.name}
+        maxWidth="sm"
+        onDismiss={flushSwap}
+      >
+        <View style={styles.actions}>
+          {canSwap ? (
+            <Button
+              fullWidth
+              size="lg"
+              variant="secondary"
+              testID={`item-swap-${number}`}
+              onPress={swapAfterClose}
+            >
+              Zamień na alternatywę
+            </Button>
+          ) : null}
+          {canEdit ? (
+            <Button
+              fullWidth
+              size="lg"
+              variant="danger"
+              testID={`item-delete-${number}`}
+              onPress={run(onDelete)}
+            >
+              Usuń ćwiczenie
+            </Button>
+          ) : null}
+          <Button
+            fullWidth
+            size="lg"
+            variant="ghost"
+            testID={`item-more-cancel-${number}`}
+            onPress={() => setMoreOpen(false)}
+          >
+            Anuluj
+          </Button>
+        </View>
+      </Modal>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { padding: 16 },
+  nameRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  row2: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    marginTop: 8,
+  },
+  numberChip: {
+    fontFamily: fonts.dmSans[700],
+    fontVariant: ["tabular-nums"],
+    fontSize: typeScale.label,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    overflow: "hidden",
+  },
+  name: { flexShrink: 1, fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 22.5 },
+  tags: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 6,
+  },
+  tag: {
+    fontFamily: fonts.dmSans[600],
+    fontSize: typeScale.label,
+    lineHeight: 15,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+    overflow: "hidden",
+  },
+  count: {
+    fontFamily: fonts.dmSans[500],
+    fontSize: typeScale.label,
+    lineHeight: 16.5,
+    marginLeft: 4,
+  },
+  carry: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 6,
+    marginTop: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  carryLabel: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, lineHeight: 16.5 },
+  carryText: {
+    flex: 1,
+    fontFamily: fonts.dmSans[400],
+    fontStyle: "italic",
+    fontSize: typeScale.label,
+    lineHeight: 16.5,
+  },
+  headerButtons: { flexDirection: "row", alignItems: "center", gap: 6 },
+  actions: { gap: 10 },
+  headerButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

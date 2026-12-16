@@ -26,7 +26,7 @@ function makeTx(opts: { before?: ReturnType<typeof planRow>; after: ReturnType<t
       findUniqueOrThrow: vi.fn().mockResolvedValue(opts.before),
       update: vi.fn().mockResolvedValue(opts.after),
     },
-    workoutPlanItem: { deleteMany: vi.fn(), createMany: vi.fn() },
+    workoutPlanItem: { deleteMany: vi.fn(), createMany: vi.fn(), update: vi.fn() },
     workoutPlanVersion: {
       create: vi.fn(),
       createMany: vi.fn(),
@@ -80,5 +80,40 @@ describe("PlanRepository version writes", () => {
     await repo.update("p1", {}, "u1");
 
     expect(tx.workoutPlanVersion.createMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("PlanRepository alternatives (#295)", () => {
+  const repo = new PlanRepository();
+  beforeEach(() => vi.clearAllMocks());
+  const withAlternatives = () => {
+    const row = planRow(["a", "b"]);
+    return { ...row, items: row.items.map((i, n) => ({ ...i, id: `i${n}`, alternativeExerciseIds: i.exerciseId === "a" ? ["x"] : [] })) };
+  };
+
+  it("an update without alternatives keeps those of the exercises that stay (older app builds)", async () => {
+    const tx = makeTx({ before: withAlternatives() as never, after: planRow(["b", "a", "c"]) });
+    transactionMock.mockImplementation(async (cb: (t: unknown) => unknown) => cb(tx));
+
+    await repo.update("p1", { exerciseIds: ["b", "a", "c"] }, "u1");
+
+    expect(tx.workoutPlanItem.createMany).toHaveBeenCalledWith({
+      data: [
+        { planId: "p1", exerciseId: "b", orderInPlan: 0, alternativeExerciseIds: [] },
+        { planId: "p1", exerciseId: "a", orderInPlan: 1, alternativeExerciseIds: ["x"] },
+        { planId: "p1", exerciseId: "c", orderInPlan: 2, alternativeExerciseIds: [] },
+      ],
+    });
+  });
+
+  it("alternatives alone rewrite each item's list in place", async () => {
+    const tx = makeTx({ before: withAlternatives() as never, after: planRow(["a", "b"]) });
+    transactionMock.mockImplementation(async (cb: (t: unknown) => unknown) => cb(tx));
+
+    await repo.update("p1", { alternatives: { b: ["y", "z"] } }, "u1");
+
+    expect(tx.workoutPlanItem.deleteMany).not.toHaveBeenCalled();
+    expect(tx.workoutPlanItem.update).toHaveBeenCalledWith({ where: { id: "i0" }, data: { alternativeExerciseIds: [] } });
+    expect(tx.workoutPlanItem.update).toHaveBeenCalledWith({ where: { id: "i1" }, data: { alternativeExerciseIds: ["y", "z"] } });
   });
 });

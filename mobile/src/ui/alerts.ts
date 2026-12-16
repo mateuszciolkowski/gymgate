@@ -2,11 +2,6 @@ import { Alert, Linking } from "react-native";
 import { NotFoundLocalError } from "@/db/repositories/common";
 import { showToast } from "./toast";
 
-/** Native replacement for the PWA `alert(message)`. */
-export function showAlert(message: string, title?: string): void {
-  Alert.alert(title ?? "", message);
-}
-
 /** Opens a web page in the system browser. */
 export function openUrl(url: string): void {
   Linking.openURL(url).catch(() => showToast("Nie udało się otworzyć przeglądarki."));
@@ -25,8 +20,7 @@ export function guardWrite<T>(run: () => T): T | undefined {
   } catch (error) {
     const gone = error instanceof NotFoundLocalError;
     if (!gone) console.warn("write failed:", error);
-    if (gone) showAlert(DELETED_ELSEWHERE);
-    else showToast(WRITE_FAILED);
+    showToast(gone ? DELETED_ELSEWHERE : WRITE_FAILED);
     return undefined;
   }
 }
@@ -40,6 +34,24 @@ export function confirmAlert(message: string, confirmLabel = "OK", cancelLabel =
       [
         { text: cancelLabel, style: "cancel", onPress: () => resolve(false) },
         { text: confirmLabel, onPress: () => resolve(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    );
+  });
+}
+
+export const DISCARD_TITLE = "Niezapisane zmiany";
+export const DISCARD_MESSAGE = "Wyjść bez zapisywania? Wpisane dane przepadną.";
+
+/** Asked before a tap outside a form drops what was typed (#291); resolves true on "Wyjdź". */
+export function confirmDiscard(): Promise<boolean> {
+  return new Promise((resolve) => {
+    Alert.alert(
+      DISCARD_TITLE,
+      DISCARD_MESSAGE,
+      [
+        { text: "Zostań", style: "cancel", onPress: () => resolve(false) },
+        { text: "Wyjdź", style: "destructive", onPress: () => resolve(true) },
       ],
       { cancelable: true, onDismiss: () => resolve(false) },
     );

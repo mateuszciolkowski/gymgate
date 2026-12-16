@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   optional: { fontFamily: fonts.dmSans[400], textTransform: "none" },
-  hint: { fontFamily: fonts.dmSans[400], fontSize: 11, lineHeight: 13.75, marginTop: 6 },
+  hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 15, marginTop: 6 },
   error: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18, marginTop: 6 },
   input: {
     minHeight: 50,

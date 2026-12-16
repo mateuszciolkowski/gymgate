@@ -35,6 +35,35 @@ enum MuscleGroup {
   MIDDLE_BACK    // Środkowa część pleców
   NECK           // Kark
   FULL_BODY      // Całe ciało
+  // Detailed muscles (ADR 029); BACK and SHOULDERS above are legacy only.
+  UPPER_CHEST    // Górna klatka
+  LOWER_CHEST    // Dolna klatka
+  FRONT_DELTS    // Przód barków
+  SIDE_DELTS     // Bok barków
+  REAR_DELTS     // Tył barków
+  GLUTE_MEDIUS   // Pośladek średni
+  // Finer arm and calf muscles (ADR 034); BICEPS, TRICEPS, FOREARMS and CALVES above are legacy only.
+  BICEPS_LONG     // Dwugłowy – głowa długa
+  BICEPS_SHORT    // Dwugłowy – głowa krótka
+  BRACHIALIS      // Ramienny
+  TRICEPS_LONG    // Trójgłowy – głowa długa
+  TRICEPS_LATERAL // Trójgłowy – głowa boczna
+  TRICEPS_MEDIAL  // Trójgłowy – głowa przyśrodkowa
+  BRACHIORADIALIS // Ramienno-promieniowy
+  WRIST_FLEXORS   // Zginacze nadgarstka
+  WRIST_EXTENSORS // Prostowniki nadgarstka
+  GASTROCNEMIUS   // Brzuchaty łydki
+  SOLEUS          // Płaszczkowaty
+  TIBIALIS        // Piszczelowy przedni
+}
+
+/// Equipment an exercise is done on (ADR 029).
+enum Equipment {
+  FREE_WEIGHT   // Wolny ciężar
+  MACHINE       // Maszyna na stos
+  PLATE_LOADED  // Maszyna na talerze, Smith, suwnica
+  CABLE         // Wyciąg
+  BODYWEIGHT    // Masa ciała
 }
 
 enum PhotoStage {
@@ -54,6 +83,14 @@ model Exercise {
   muscleGroups    MuscleGroup[]
   /// Subset of muscleGroups the exercise mainly trains; the rest are secondary (ADR 017).
   primaryMuscleGroups MuscleGroup[] @default([])
+  /// Detailed muscles (ADR 029); muscleGroups / primaryMuscleGroups are derived from these for old builds.
+  muscles         MuscleGroup[] @default([])
+  primaryMuscles  MuscleGroup[] @default([])
+  equipment       Equipment?
+  /// Exercises sharing this value are versions of one movement on other equipment (ADR 029).
+  familyId        String?
+  /// Multi-joint (true) or single-joint (false); null = derived from muscles (ADR 030)
+  compound        Boolean?
   description     String?
   creatorUserId   String?
   createdAt       DateTime      @default(now())
@@ -67,6 +104,7 @@ model Exercise {
   planItems    WorkoutPlanItem[]
 
   @@index([creatorUserId])
+  @@index([familyId])
   @@map("exercises")
 }
 
@@ -216,6 +254,9 @@ model WorkoutPlanItem {
   planId      String
   exerciseId  String
   orderInPlan Int
+  // Up to two exercises to do instead, e.g. when the machine is taken (#295). Not foreign keys:
+  // an id of a deleted exercise stays here and the clients skip it.
+  alternativeExerciseIds String[] @default([])
 
   plan     WorkoutPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
   exercise Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Cascade)

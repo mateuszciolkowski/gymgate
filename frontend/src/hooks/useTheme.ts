@@ -1,9 +1,60 @@
 import { useState, useEffect } from "react";
+import { CUSTOM_THEME_STORAGE_KEY, customThemeColors, parseCustomTheme, type CustomThemeSettings } from "@/utils/customTheme";
 
-export const VALID_THEMES = ["dark", "steel", "ember", "violet", "light", "sky", "blossom"] as const;
+/** "Crazy themes" (ADR 032): each also sets font and shape, and comes as `<base>-dark` and `<base>-light`. */
+export const CRAZY_THEMES = [
+  "grafit-dark", "grafit-light",
+  "bursztyn-dark", "bursztyn-light",
+  "lupek-dark", "lupek-light",
+  "zeszyt-dark", "zeszyt-light",
+  "beton-dark", "beton-light",
+  "kontrast-dark", "kontrast-light",
+  "granat-dark", "granat-light",
+  "szwajcar-dark", "szwajcar-light",
+  "talerze-dark", "talerze-light",
+] as const;
+
+export const VALID_THEMES = ["dark", "steel", "ember", "violet", "light", "sky", "blossom", "custom", ...CRAZY_THEMES] as const;
 export type Theme = (typeof VALID_THEMES)[number];
 
 const DARK_THEMES = new Set<Theme>(["dark", "steel", "ember", "violet"]);
+
+export const isCrazyTheme = (t: Theme) => (CRAZY_THEMES as readonly string[]).includes(t);
+export const isDarkTheme = (t: Theme) =>
+  t === "custom" ? loadCustomTheme().mode === "dark" : DARK_THEMES.has(t) || t.endsWith("-dark");
+
+/** "Własny" theme (ADR 033): its settings live on the device next to the theme id. */
+export const loadCustomTheme = () => parseCustomTheme(localStorage.getItem(CUSTOM_THEME_STORAGE_KEY));
+
+/** The derived colours as `--gg-*` custom properties, for an inline style. */
+export const customThemeVars = (s: CustomThemeSettings): Record<string, string> =>
+  Object.fromEntries(Object.entries(customThemeColors(s)).map(([k, v]) => [`--gg-${k}`, v]));
+
+/** Stores the settings and applies the custom theme at once (the theme id may already be `custom`). */
+export function saveCustomTheme(s: CustomThemeSettings) {
+  localStorage.setItem(CUSTOM_THEME_STORAGE_KEY, JSON.stringify(s));
+  applyThemeClass("custom");
+}
+
+/** Icon sets of the crazy themes (`--gg-icon-set`; drawings in `shared/icons/iconSets.json`, ThemedIcon). */
+export type IconSet = "default" | "pixel" | "sketch" | "solid" | "duotone" | "geometric";
+
+/** `--gg-icon-set` per crazy theme base; index.css holds the same values (ThemedIcon.test keeps them in sync). */
+const SET_BY_BASE: Record<string, IconSet> = {
+  bursztyn: "pixel",
+  zeszyt: "sketch",
+  beton: "solid",
+  kontrast: "solid",
+  talerze: "solid",
+  lupek: "duotone",
+  granat: "duotone",
+  szwajcar: "geometric",
+};
+/** The icon set of a theme, for previews of a theme that is not the current one. */
+export const iconSetFor = (theme: Theme): IconSet => (theme.includes("-") ? SET_BY_BASE[theme.split("-")[0]] : undefined) ?? "default";
+
+/** Classes for an element that carries a theme: the theme itself, plus `gg-crazy` that turns on its display font. */
+export const themeClasses = (t: Theme) => (isCrazyTheme(t) ? `${t} gg-crazy` : t);
 
 /** Themes removed from the picker: a device that stored one gets the closest kept theme. */
 const REPLACED_THEMES: Record<string, Theme> = {
@@ -25,10 +76,46 @@ interface UseThemeReturn {
   isDark: boolean;
 }
 
+/**
+ * CSS cannot split a list, so the three colours of --gg-band go into --gg-band-1..3 (transparent without a band),
+ * and `gg-banded` turns on the stripes over `.gg-band` cards (index.css).
+ */
+export function applyBand(el: HTMLElement) {
+  const band = getComputedStyle(el).getPropertyValue("--gg-band").trim().split(/\s+/);
+  const on = band.length === 3;
+  el.classList.toggle("gg-banded", on);
+  for (let i = 0; i < 3; i++) el.style.setProperty(`--gg-band-${i + 1}`, on ? band[i] : "transparent");
+}
+
+/** Keyword tokens (ADR 032) mirrored as `data-*` on the element, because CSS cannot branch on a custom property's value. */
+const KEYWORD_ATTRS = {
+  "--gg-icon-stroke": "iconStroke",
+  "--gg-nav-style": "nav",
+  "--gg-nav-indicator": "navInd",
+  "--gg-tabs-style": "tabs",
+  "--gg-btn-font": "btnFont",
+  "--gg-icon-set": "iconSet",
+} as const;
+
+export function applyKeywordAttrs(el: HTMLElement) {
+  const style = getComputedStyle(el);
+  for (const [token, key] of Object.entries(KEYWORD_ATTRS)) {
+    el.dataset[key] = style.getPropertyValue(token).trim();
+  }
+}
+
 function applyThemeClass(theme: Theme) {
   const html = document.documentElement;
-  html.classList.remove(...VALID_THEMES);
-  html.classList.add(theme);
+  html.classList.remove(...VALID_THEMES, "gg-crazy");
+  // The custom theme takes shadows and shape from the classic theme of its mode, and its colours inline.
+  const custom = theme === "custom" ? loadCustomTheme() : null;
+  html.classList.add(...(custom ? [custom.mode] : themeClasses(theme).split(" ")));
+  for (const [name, value] of Object.entries(customThemeVars(custom ?? parseCustomTheme(null)))) {
+    if (custom) html.style.setProperty(name, value);
+    else html.style.removeProperty(name);
+  }
+  applyBand(html);
+  applyKeywordAttrs(html);
   // The phone's status bar takes the background of the theme.
   document
     .querySelector('meta[name="theme-color"]')
@@ -50,6 +137,6 @@ export function useTheme(): UseThemeReturn {
   return {
     theme,
     setTheme: setThemeState,
-    isDark: DARK_THEMES.has(theme),
+    isDark: isDarkTheme(theme),
   };
 }

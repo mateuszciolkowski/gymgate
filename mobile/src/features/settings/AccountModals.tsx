@@ -23,6 +23,8 @@ interface FormProps {
   /** Shown instead of the form after success. */
   doneText: string;
   onClose: () => void;
+  /** Something typed: a tap outside asks before closing (#291). */
+  dirty: boolean;
   children: (busy: boolean) => ReactNode;
 }
 
@@ -30,7 +32,7 @@ interface FormProps {
  * Dialog of an online-only account action: these calls go straight to the server (never through the outbox). The
  * server's own error text is shown as is; a wrong password (403) keeps the dialog open and the session untouched.
  */
-function AccountForm({ title, subtitle, submitLabel, testID, validate, run, doneText, onClose, children }: FormProps) {
+function AccountForm({ title, subtitle, submitLabel, testID, validate, run, doneText, onClose, dirty, children }: FormProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   const [busy, setBusy] = useState(false);
@@ -53,7 +55,7 @@ function AccountForm({ title, subtitle, submitLabel, testID, validate, run, done
   };
 
   return (
-    <Modal isOpen onClose={() => !busy && onClose()} title={title} subtitle={subtitle}>
+    <Modal isOpen onClose={() => !busy && onClose()} dirty={dirty && !done} title={title} subtitle={subtitle}>
       {done ? (
         <View style={styles.form}>
           <Text testID={`${testID}-done`} style={[styles.text, { color: c.textSub }]}>
@@ -98,6 +100,7 @@ export function EditProfileModal({ user, session, onClose }: Close & { user: Ses
       testID="profile"
       doneText={PROFILE_SAVED_TEXT}
       validate={() => (firstName.trim().length < 2 ? SHORT_FIRST_NAME : lastName.trim().length === 1 ? SHORT_LAST_NAME : undefined)}
+      dirty={firstName !== user.firstName || lastName !== user.lastName || phone !== (user.phone ?? "")}
       run={() => session.updateProfile({ firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() || null })}
       onClose={onClose}
     >
@@ -130,6 +133,7 @@ export function ChangePasswordModal({ session, onClose }: Close & { session: Pic
       testID="password"
       validate={() => (!current ? "Wpisz obecne hasło." : (passwordError(next) ?? (next !== confirm ? PASSWORD_MISMATCH : undefined)))}
       run={() => session.changePassword(current, next)}
+      dirty={current !== "" || next !== "" || confirm !== ""}
       doneText={PASSWORD_CHANGED_TEXT}
       onClose={onClose}
     >
@@ -161,6 +165,7 @@ export function ChangeEmailModal({ session, onClose }: Close & { session: Pick<S
       testID="email"
       validate={() => emailError(email) ?? (!password ? "Wpisz hasło, aby potwierdzić." : undefined)}
       run={() => session.changeEmail(password, email.trim())}
+      dirty={email !== "" || password !== ""}
       doneText={emailChangeSentText(email.trim())}
       onClose={onClose}
     >

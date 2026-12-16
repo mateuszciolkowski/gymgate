@@ -60,25 +60,21 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
         </div>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4">
-          <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
+          <div className="gg-tabs flex overflow-hidden">
             {FEEDBACK_TYPES.map((t) => (
               <button
                 key={t.value}
                 type="button"
                 aria-pressed={type === t.value}
                 onClick={() => setType(t.value)}
-                className="hit-44 flex-1 px-2.5 py-1.5 text-[12px] font-bold border-none cursor-pointer rounded-lg transition-all"
-                style={{
-                  background: type === t.value ? "var(--gg-a1)" : "transparent",
-                  color: type === t.value ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
-                }}
+                className="gg-tab hit-44 flex-1 px-2.5 py-1.5 text-[12px] font-bold cursor-pointer transition-all"
               >
                 {t.label}
               </button>
             ))}
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="feedback-message" className="text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
+            <label htmlFor="feedback-message" className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
               Treść
             </label>
             <textarea

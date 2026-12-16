@@ -1,8 +1,9 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import type { WorkoutItem } from "@/domain/types";
+import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { renderThemed } from "@/ui/testUtils";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { WorkoutItemCard } from "./WorkoutItemCard";
+import { swapChoices, WorkoutExerciseList } from "./WorkoutExerciseList";
 
 // Swiping a set is covered in swipeDeleteSets.test.tsx; here the rows are plain views.
 jest.mock("react-native-gesture-handler", () => ({ GestureDetector: ({ children }: { children: unknown }) => children, usePanGesture: () => ({}) }));
@@ -119,10 +120,11 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   afterEach(() => setProgressionStore(null));
   const twelves = [{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }];
 
-  const after = (...sessions: (typeof twelves)[]) => ({ previousSets: sessions[0], history: { sessions, weeklySets: 12, daysSinceLast: 7 } });
+  const after = (...sessions: (typeof twelves)[]) => ({ previousSets: sessions[0], history: { sessions, weeklySets: 12, daysSinceLast: 7, daysSinceLastWorkout: 7 } });
 
   const enable = (extra = {}) => {
-    const data = new Map([["progression", JSON.stringify({ enabled: true, ...extra })]]);
+    // The exercise's own range 8–12 (#137), so the cases below keep their numbers.
+    const data = new Map([["progression", JSON.stringify({ enabled: true, ranges: { e1: { repMin: 8, repMax: 12 } }, ...extra })]]);
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
   };
 
@@ -163,10 +165,33 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.queryByTestId("draft-weight")).toBeNull();
   });
 
-  it("follows the rep range stored on the device", async () => {
-    enable({ repMin: 10, repMax: 15, countedSets: "heaviest" });
-    await renderThemed(<WorkoutItemCard {...props(after(twelves.slice(0, 1), twelves.slice(0, 1)))} />);
-    expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/60 kg × 13/);
+  it("follows the exercise's default range: chest only is single-joint, 8–12 (#137)", async () => {
+    enable({ ranges: {} });
+    const tens = [{ setNumber: 1, weight: "60", repetitions: 10 }];
+    await renderThemed(<WorkoutItemCard {...props(after(tens, tens))} />);
+    expect(screen.getByTestId("suggestion-suggested")).toHaveTextContent(/60 kg × 11/);
+  });
+
+  it("the exercise's own number of sets lets one more set be suggested (#304)", async () => {
+    const fours = [1, 2, 3, 4].map((n) => ({ setNumber: n, weight: "60", repetitions: 10 }));
+    const history = { sessions: [fours, fours, fours], weeklySets: 4, daysSinceLast: 7, daysSinceLastWorkout: 7 };
+    enable();
+    const { unmount } = await renderThemed(<WorkoutItemCard {...props({ previousSets: fours, history })} />);
+    expect(screen.getByTestId("item-advice-1")).toHaveTextContent(/Dołóż 1 powtórzenie/);
+    await unmount();
+    enable({ sets: { e1: 4 } });
+    await renderThemed(<WorkoutItemCard {...props({ previousSets: fours, history })} />);
+    expect(screen.getByTestId("item-advice-1")).toHaveTextContent(/Dołóż 1 serię.*Zrób 5 serii zamiast 4/);
+  });
+
+  it("header shows progress towards the planned sets and marks it done (#304)", async () => {
+    const set = (n: number) => ({ id: `s${n}`, itemId: "i1", setNumber: n, weight: "60", repetitions: 8, createdAt: "", updatedAt: "" });
+    const { unmount } = await renderThemed(<WorkoutItemCard {...props({ item: { ...item, sets: [set(1)] }, autoDraft: false })} />);
+    expect(screen.getByTestId("item-sets-progress-1")).toHaveTextContent("· 1/3 serie");
+    await unmount();
+    enable({ sets: { e1: 2 } });
+    await renderThemed(<WorkoutItemCard {...props({ item: { ...item, sets: [set(1), set(2)] }, canEdit: false })} />);
+    expect(screen.getByTestId("item-sets-progress-1")).toHaveTextContent("· ✓ 2/2 serie");
   });
 
   it("shows no chips without a previous session", async () => {
@@ -179,12 +204,116 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     await renderThemed(<WorkoutItemCard {...props({ item: withSet, autoDraft: false })} />);
     expect(screen.getByText("62,5")).toBeOnTheScreen();
   });
-  it("shows a labeled 'Pokaż zdjęcie' button that opens the photo without toggling the card", async () => {
+  it("shows the photo thumbnail that opens the photo without toggling the card (#297)", async () => {
     const photos = [{ id: "p1", photoStage: "START", photoUrl: "/photos/p1.jpg" }];
     const p = props({ isExpanded: false, item: { ...item, exercise: { ...item.exercise, photos } } as WorkoutItem });
     await renderThemed(<WorkoutItemCard {...p} />);
-    await fireEvent.press(screen.getByText("Pokaż zdjęcie"));
+    await fireEvent.press(screen.getByLabelText("Pokaż zdjęcie"));
     expect(p.onToggle).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Pozycja startowa")).toBeOnTheScreen();
+  });
+});
+
+describe("'⋯' more actions (#304)", () => {
+  it("keeps swap and delete off the header and runs both from the sheet without toggling the card", async () => {
+    const p = props({ isExpanded: false });
+    const { unmount } = await renderThemed(<WorkoutItemCard {...p} />);
+    expect(screen.queryByText("Zamień")).toBeNull();
+    expect(screen.queryByTestId("item-delete-1")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Więcej akcji"));
+    expect(p.onToggle).not.toHaveBeenCalled();
+    expect(screen.getByText("Anuluj")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("item-delete-1"));
+    expect(p.onDeleteItem).toHaveBeenCalledWith("i1");
+    expect(screen.queryByTestId("item-delete-1")).toBeNull();
+    await unmount();
+
+    const plan = { id: "p1", name: "Plan", creatorUserId: "u1", isPublic: false, isFavorite: false, createdAt: "", updatedAt: "", items: [{ id: "pi1", planId: "p1", exerciseId: "e1", orderInPlan: 0, alternatives: [{ id: "e2", name: "Hantle" }], exercise: item.exercise }] } as WorkoutPlan;
+    await renderThemed(
+      <WorkoutExerciseList items={[item]} isCompleted={false} canEdit expanded={null} fresh={null} stats={new Map()} latestSetsByExerciseId={new Map()} previousSetsByExerciseId={new Map()} historyByExerciseId={null} swapPlan={plan} onSwap={jest.fn()} onToggle={jest.fn()} onAddSet={jest.fn()} onUpdateSet={jest.fn()} onDeleteSet={jest.fn()} onDeleteItem={jest.fn()} onUpdateNotes={jest.fn()} />
+    );
+    await fireEvent.press(screen.getByTestId("item-more-1"));
+    await fireEvent.press(screen.getByTestId("item-swap-1"));
+    // Opens once the '⋯' window is gone (iOS fade-out).
+    expect(await screen.findByText("Zamień ćwiczenie")).toBeOnTheScreen();
+  });
+
+  it("shows no '⋯' when nothing can be done", async () => {
+    await renderThemed(<WorkoutItemCard {...props({ canEdit: false })} />);
+    expect(screen.queryByTestId("item-more-1")).toBeNull();
+  });
+});
+
+describe("'Zamień' (#295)", () => {
+  const plan = {
+    id: "p1", name: "Plan", creatorUserId: "u1", isPublic: false, isFavorite: false, createdAt: "", updatedAt: "",
+    items: [
+      { id: "pi1", planId: "p1", exerciseId: "e1", orderInPlan: 0, alternativeExerciseIds: ["e2", "gone"], alternatives: [{ id: "e2", name: "Hantle" }], exercise: { id: "e1", name: "Wyciskanie", muscleGroups: [] } },
+      { id: "pi2", planId: "p1", exerciseId: "e9", orderInPlan: 1, alternatives: [], exercise: { id: "e9", name: "Bez zamiennika", muscleGroups: [] } },
+    ],
+  } as WorkoutPlan;
+  const set = { id: "s1", itemId: "i1", setNumber: 1, weight: "60", repetitions: 8, createdAt: "", updatedAt: "" };
+
+  it("the choices are the rest of the plan slot, from the plan exercise or from an alternative", () => {
+    expect(swapChoices(plan, "e1")).toEqual([{ id: "e2", name: "Hantle" }]);
+    expect(swapChoices(plan, "e2")).toEqual([{ id: "e1", name: "Wyciskanie" }]);
+    expect(swapChoices(plan, "e9")).toEqual([]);
+    expect(swapChoices(plan, "other")).toEqual([]);
+    expect(swapChoices(null, "e1")).toEqual([]);
+  });
+
+  const list = (over: { items?: WorkoutItem[]; swapPlan?: WorkoutPlan | null }) => {
+    const onSwap = jest.fn();
+    const onToggle = jest.fn();
+    const ui = (
+      <WorkoutExerciseList
+        items={over.items ?? [item]}
+        isCompleted={false}
+        canEdit
+        expanded={null}
+        fresh={null}
+        stats={new Map()}
+        latestSetsByExerciseId={new Map()}
+        previousSetsByExerciseId={new Map()}
+        historyByExerciseId={null}
+        swapPlan={over.swapPlan}
+        onSwap={onSwap}
+        onToggle={onToggle}
+        onAddSet={jest.fn()}
+        onUpdateSet={jest.fn()}
+        onDeleteSet={jest.fn()}
+        onDeleteItem={jest.fn()}
+        onUpdateNotes={jest.fn()}
+      />
+    );
+    return { ui, onSwap, onToggle };
+  };
+
+  it("shows only with a plan, no saved sets and a slot with alternatives", async () => {
+    for (const over of [
+      { swapPlan: null }, // no plan, or the workout is completed (the screen passes null)
+      { swapPlan: plan, items: [{ ...item, sets: [set] }] },
+      { swapPlan: plan, items: [{ ...item, exerciseId: "e9", exercise: { id: "e9", name: "Bez zamiennika", muscleGroups: [] } }] },
+    ]) {
+      const { unmount } = await renderThemed(list(over).ui);
+      await fireEvent.press(screen.getByTestId("item-more-1"));
+      expect(screen.queryByTestId("item-swap-1")).toBeNull();
+      await unmount();
+    }
+    await renderThemed(list({ swapPlan: plan, items: [{ ...item, exerciseId: "e2", exercise: { id: "e2", name: "Hantle", muscleGroups: [] } }] }).ui);
+    await fireEvent.press(screen.getByTestId("item-more-1"));
+    expect(screen.getByTestId("item-swap-1")).toHaveTextContent("Zamień na alternatywę");
+  });
+
+  it("opens 'Zamień ćwiczenie' without toggling the card and swaps to the chosen exercise", async () => {
+    const l = list({ swapPlan: plan });
+    await renderThemed(l.ui);
+    await fireEvent.press(screen.getByTestId("item-more-1"));
+    await fireEvent.press(screen.getByTestId("item-swap-1"));
+    expect(l.onToggle).not.toHaveBeenCalled();
+    expect(await screen.findByText("Zamień ćwiczenie")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("item-swap-choice-e2"));
+    expect(l.onSwap).toHaveBeenCalledWith("i1", "e2");
+    expect(screen.queryByText("Zamień ćwiczenie")).toBeNull();
   });
 });

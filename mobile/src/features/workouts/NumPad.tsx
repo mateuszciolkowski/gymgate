@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, View } from "react-native";
+import { ScaledText as Text } from "@/ui/ScaledText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
 import { Icon } from "@/ui";
@@ -46,7 +47,7 @@ export function NumPadProvider({ screen, children }: { screen: string; children:
 }
 
 function NumPad({ target }: { target: PadTarget }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const key = (label: string, value: string) => (
@@ -61,7 +62,7 @@ function NumPad({ target }: { target: PadTarget }) {
       {value === "" ? (
         <Icon name="backspace" color={c.text} />
       ) : (
-        <Text allowFontScaling={false} style={[styles.text, tabularNums, { color: c.text }]}>{value}</Text>
+        <Text allowFontScaling={false} style={[styles.text, display(700), tabularNums, { color: c.text }]}>{value}</Text>
       )}
     </Pressable>
   );

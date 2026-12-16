@@ -1,0 +1,297 @@
+/* Skin of the "szwajcar" crazy theme (written in Phase 2). Every rule is scoped to .szwajcar-dark / .szwajcar-light.
+   International Typographic Style: zero radius, no card fills, thick rules above blocks (ink, red for the active one),
+   big red index numbers, huge tabular figures, left-aligned caps labels with a red square, numbered sheet rows.
+   Background: a faint six-column grid. */
+
+.szwajcar-dark, .szwajcar-light {
+  --sz-red: var(--gg-a1);
+  --sz-ink: var(--gg-text);
+  --sz-hair: var(--gg-border-strong);
+  --sz-col: rgba(255, 255, 255, 0.045);
+}
+.szwajcar-light { --sz-col: rgba(0, 0, 0, 0.05); }
+
+/* ── Background: six columns, a hairline each ── */
+.szwajcar-dark body, .szwajcar-light body {
+  background-image: linear-gradient(90deg, var(--sz-col) 1px, transparent 1px);
+  background-size: calc(100% / 6) 100%;
+  background-position: 20px 0;
+}
+
+/* ── Zero radius everywhere it is themed ── */
+:is(.szwajcar-dark, .szwajcar-light) :is(.gg-card, .gg-chip, .gg-icon-btn, .gg-btn-secondary, .gg-banner, .gg-set-row,
+  .gg-input, .gg-thumb, .gg-list-row, .gg-modal, .gg-drawer, .gg-record, .gg-empty, .gg-index, .gg-look-plan, .gg-row-marker, .gg-tab, .gg-tabs) {
+  border-radius: 0 !important;
+}
+
+/* ── Screen title: big, tight, a red square full stop ── */
+.szwajcar-dark h1.gg-screen-title.text-\[30px\], .szwajcar-light h1.gg-screen-title.text-\[30px\] {
+  font-size: 36px;
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+.szwajcar-dark .gg-screen-title::after, .szwajcar-light .gg-screen-title::after {
+  content: "";
+  display: inline-block;
+  width: 0.22em;
+  height: 0.22em;
+  margin-left: 0.08em;
+  background: var(--sz-red);
+  pointer-events: none;
+}
+
+/* ── Section labels: caps, tracked, red square bullet ── */
+.szwajcar-dark .gg-section-label, .szwajcar-light .gg-section-label {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--sz-ink) !important;
+}
+.szwajcar-dark :not(.rounded-full) + .gg-section-label::before, .szwajcar-light :not(.rounded-full) + .gg-section-label::before,
+.szwajcar-dark .gg-section-label:first-child::before, .szwajcar-light .gg-section-label:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  vertical-align: 0;
+  background: var(--sz-red);
+}
+.szwajcar-dark .rounded-full.bg-amber-400, .szwajcar-light .rounded-full.bg-amber-400 { border-radius: 0; background: var(--sz-red); }
+
+/* ── Cards: no fill, a thick ink rule on top, a hairline at the bottom ── */
+.szwajcar-dark .gg-card, .szwajcar-light .gg-card,
+.szwajcar-dark .gg-look-plan, .szwajcar-light .gg-look-plan {
+  background: var(--gg-bg);
+  border: none;
+  border-top: 3px solid var(--sz-ink);
+  border-bottom: 1px solid var(--sz-hair);
+  box-shadow: none;
+}
+.szwajcar-dark .gg-card-active, .szwajcar-light .gg-card-active {
+  background: var(--gg-bg) !important;
+  border: none !important;
+  border-top: 8px solid var(--sz-red) !important;
+  border-bottom: 1px solid var(--sz-hair) !important;
+  box-shadow: none !important;
+}
+
+/* ── Index numbers: big red figures, no box ── */
+.szwajcar-dark .gg-index, .szwajcar-light .gg-index {
+  background: none !important;
+  padding: 0;
+  color: var(--sz-red) !important;
+  font-family: var(--gg-font-display), sans-serif;
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.szwajcar-dark .gg-set-row .gg-index, .szwajcar-light .gg-set-row .gg-index { font-size: 20px; width: 34px; text-align: left; }
+.szwajcar-dark .gg-look-plan .gg-index, .szwajcar-light .gg-look-plan .gg-index { font-size: 15px; }
+
+/* ── Chips: plain text with a red square bullet ── */
+.szwajcar-dark .gg-chip:is(.gg-look-fill, .gg-look-tag, .gg-look-outline, .gg-look-row),
+.szwajcar-light .gg-chip:is(.gg-look-fill, .gg-look-tag, .gg-look-outline, .gg-look-row) {
+  background: transparent;
+  border: none;
+  padding-left: 0;
+  padding-right: 4px;
+  font-weight: 700;
+  color: var(--sz-ink);
+}
+.szwajcar-dark .gg-chip:is(.gg-look-fill, .gg-look-tag, .gg-look-outline, .gg-look-row)::before,
+.szwajcar-light .gg-chip:is(.gg-look-fill, .gg-look-tag, .gg-look-outline, .gg-look-row)::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  vertical-align: 1px;
+  background: var(--sz-red);
+}
+/* Stat icon squares stay squares. */
+.szwajcar-dark .gg-card.gg-stat .gg-chip::before, .szwajcar-light .gg-card.gg-stat .gg-chip::before { content: none; }
+
+/* ── Icon buttons: outlined squares ── */
+.szwajcar-dark .gg-icon-btn, .szwajcar-light .gg-icon-btn {
+  background: transparent;
+  border: 1.5px solid var(--sz-ink);
+  box-shadow: none;
+}
+
+/* ── Secondary buttons: ink outline, caps ── */
+.szwajcar-dark .gg-btn-secondary, .szwajcar-light .gg-btn-secondary {
+  background: transparent !important;
+  border: 1.5px solid var(--sz-ink) !important;
+  box-shadow: none !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sz-ink) !important;
+}
+/* "Plan 1/6": solid red block. */
+.szwajcar-dark .gg-btn-secondary.gg-look-active, .szwajcar-light .gg-btn-secondary.gg-look-active {
+  background: var(--sz-red) !important;
+  border-color: var(--sz-red) !important;
+  color: var(--gg-on-accent) !important;
+}
+/* "Wróć" in the active card. */
+.szwajcar-dark .gg-card-active.gg-look-active .gg-btn-secondary, .szwajcar-light .gg-card-active.gg-look-active .gg-btn-secondary {
+  background: var(--sz-red) !important;
+  border-color: var(--sz-red) !important;
+  color: var(--gg-on-accent) !important;
+}
+.szwajcar-dark .gg-btn, .szwajcar-light .gg-btn { text-transform: uppercase; letter-spacing: 0.06em; }
+/* A button beside a big screen title keeps its case, so the two still fit on one line. */
+.szwajcar-dark :has(> div > h1.gg-screen-title) > .gg-btn, .szwajcar-light :has(> div > h1.gg-screen-title) > .gg-btn {
+  text-transform: none; letter-spacing: 0; white-space: nowrap;
+}
+.szwajcar-dark .gg-action-bar .gg-btn, .szwajcar-light .gg-action-bar .gg-btn { letter-spacing: 0.02em; white-space: nowrap; }
+.szwajcar-dark .gg-action-bar, .szwajcar-light .gg-action-bar {
+  border-radius: 0 !important;
+  border: none !important;
+  border-top: 3px solid var(--sz-ink) !important;
+  background: var(--gg-bg) !important;
+  box-shadow: none !important;
+}
+
+/* ── Timer: huge figures under a red rule ── */
+.szwajcar-dark .gg-timer-card, .szwajcar-light .gg-timer-card {
+  border-top: 8px solid var(--sz-red);
+  padding-left: 0;
+  padding-right: 0;
+}
+.szwajcar-dark .gg-timer, .szwajcar-light .gg-timer {
+  font-size: 78px;
+  letter-spacing: -0.05em;
+  line-height: 0.85;
+  color: var(--sz-ink) !important;
+}
+
+/* ── Banners: a red rule on the left, no fill ── */
+.szwajcar-dark .gg-banner, .szwajcar-light .gg-banner {
+  background: var(--gg-bg);
+  border: none;
+  border-left: 6px solid var(--sz-red);
+  border-bottom: 1px solid var(--sz-hair);
+}
+.szwajcar-dark .gg-banner .gg-chip, .szwajcar-light .gg-banner .gg-chip {
+  background: var(--sz-red) !important;
+  color: var(--gg-on-accent) !important;
+  padding: 3px 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.szwajcar-dark .gg-banner .gg-chip::before, .szwajcar-light .gg-banner .gg-chip::before { content: none; }
+.szwajcar-dark .gg-banner .gg-btn-secondary, .szwajcar-light .gg-banner .gg-btn-secondary { border: none !important; border-left: 1px solid var(--sz-hair) !important; }
+
+/* ── Set rows: table rows ── */
+.szwajcar-dark .gg-set-row, .szwajcar-light .gg-set-row {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--sz-hair);
+  padding-left: 0;
+}
+.szwajcar-dark .gg-set-row > div:has(.gg-set-weight), .szwajcar-light .gg-set-row > div:has(.gg-set-weight) { justify-content: flex-start; }
+.szwajcar-dark .gg-set-weight, .szwajcar-light .gg-set-weight,
+.szwajcar-dark .gg-set-reps, .szwajcar-light .gg-set-reps {
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.szwajcar-dark .gg-set-unit, .szwajcar-light .gg-set-unit { text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px; font-weight: 700; }
+
+/* ── Inputs: an underline ── */
+.szwajcar-dark .gg-input, .szwajcar-light .gg-input {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--sz-ink);
+}
+.szwajcar-dark .gg-input[aria-invalid="true"], .szwajcar-light .gg-input[aria-invalid="true"] { border-bottom-color: var(--gg-error); }
+
+/* ── Stats: huge figures ── */
+.szwajcar-dark .gg-stat-value, .szwajcar-light .gg-stat-value { letter-spacing: -0.04em; }
+.szwajcar-dark .gg-card.gg-stat .gg-stat-value.text-\[24px\], .szwajcar-light .gg-card.gg-stat .gg-stat-value.text-\[24px\] { font-size: 40px; line-height: 1; }
+.szwajcar-dark .gg-card.gg-stat .gg-stat-value.text-\[28px\], .szwajcar-light .gg-card.gg-stat .gg-stat-value.text-\[28px\] { font-size: 44px; }
+.szwajcar-dark .gg-record.gg-look-row, .szwajcar-light .gg-record.gg-look-row {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--sz-hair);
+  padding-left: 0;
+}
+.szwajcar-dark .gg-thumb, .szwajcar-light .gg-thumb { border: 1.5px solid var(--sz-ink); }
+.szwajcar-dark .gg-empty, .szwajcar-light .gg-empty { background: transparent; border: none; border-top: 3px solid var(--sz-ink); }
+
+/* ── Rows: numbered 01, 02 … with a rule above ── */
+.szwajcar-dark .flex-col:has(> .gg-list-row), .szwajcar-light .flex-col:has(> .gg-list-row) { counter-reset: sz-row; }
+.szwajcar-dark .gg-list-row.gg-look-row, .szwajcar-light .gg-list-row.gg-look-row {
+  background: transparent;
+  border: none;
+  border-top: 2px solid var(--sz-ink);
+  padding-left: 0;
+}
+.szwajcar-dark .gg-list-row.gg-look-row::before, .szwajcar-light .gg-list-row.gg-look-row::before {
+  counter-increment: sz-row;
+  content: counter(sz-row, decimal-leading-zero);
+  flex-shrink: 0;
+  width: 34px;
+  color: var(--sz-red);
+  font-family: var(--gg-font-display), sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  pointer-events: none;
+}
+.szwajcar-dark .gg-list-row .gg-row-marker, .szwajcar-light .gg-list-row .gg-row-marker { color: var(--sz-red) !important; }
+.szwajcar-dark .gg-list-row .gg-row-chevron, .szwajcar-light .gg-list-row .gg-row-chevron { color: var(--sz-ink) !important; }
+
+/* ── Modals: a red bar on top, square, title huge ── */
+.szwajcar-dark .gg-modal, .szwajcar-light .gg-modal {
+  background: var(--gg-bg);
+  border: none;
+  border-top: 10px solid var(--sz-red);
+  box-shadow: 0 0 0 1px var(--sz-hair), 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.szwajcar-dark h3.gg-modal-title, .szwajcar-light h3.gg-modal-title {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.szwajcar-dark .gg-link, .szwajcar-light .gg-link {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--sz-ink) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--sz-red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* ── Side menu: square, a thick rule on the edge, numbered rows ── */
+.szwajcar-dark .gg-drawer, .szwajcar-light .gg-drawer {
+  border-right: 6px solid var(--sz-red);
+}
+.szwajcar-dark .gg-drawer, .szwajcar-light .gg-drawer { counter-reset: sz-nav; }
+.szwajcar-dark .gg-drawer nav .gg-list-row, .szwajcar-light .gg-drawer nav .gg-list-row {
+  border-top: 1px solid var(--sz-hair) !important;
+}
+.szwajcar-dark .gg-drawer nav .gg-list-row::before, .szwajcar-light .gg-drawer nav .gg-list-row::before {
+  counter-increment: sz-nav;
+  content: counter(sz-nav, decimal-leading-zero);
+  width: 22px;
+  color: var(--sz-red);
+  font-weight: 800;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* ── Tabs ── */
+.szwajcar-dark .gg-tab, .szwajcar-light .gg-tab { text-transform: uppercase; letter-spacing: 0.06em; }
+.szwajcar-dark .gg-tabs-soft, .szwajcar-light .gg-tabs-soft { border: 1.5px solid var(--sz-ink); background: transparent; }

@@ -29,8 +29,9 @@ export type WireWorkout = Omit<typeof workouts.$inferSelect, "gymId"> & { gymId?
 export type WireGym = typeof gyms.$inferSelect;
 export type WireItem = typeof workoutItems.$inferSelect;
 export type WireSet = typeof workoutSets.$inferSelect;
-// primaryMuscleGroups: absent from servers older than ADR 017; the column default then stays.
-export type WireExercise = Omit<typeof exercises.$inferSelect, "primaryMuscleGroups"> & { primaryMuscleGroups?: string[] };
+// Absent from older servers (primaryMuscleGroups before ADR 017, muscles, equipment and family before ADR 029, compound before ADR 030); the column default then stays.
+type Optional = "primaryMuscleGroups" | "muscles" | "primaryMuscles" | "equipment" | "familyId" | "compound";
+export type WireExercise = Omit<typeof exercises.$inferSelect, Optional> & Partial<Pick<typeof exercises.$inferSelect, Optional>>;
 export interface WirePlan {
   id: string;
   name: string;
@@ -40,7 +41,8 @@ export interface WirePlan {
   isFavorite?: boolean;
   createdAt: string;
   updatedAt: string;
-  items: Array<{ id: string; exerciseId: string; orderInPlan: number }>;
+  /** alternativeExerciseIds: absent from servers older than #295; the column default then stays. */
+  items: Array<{ id: string; exerciseId: string; orderInPlan: number; alternativeExerciseIds?: string[] }>;
 }
 export interface WirePendingNote {
   exerciseId: string;

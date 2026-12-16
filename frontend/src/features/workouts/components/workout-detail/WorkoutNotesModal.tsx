@@ -41,13 +41,14 @@ export const WorkoutNotesModal = memo(function WorkoutNotesModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      dirty={notes !== (initialNotes ?? "")}
       title="Notatki do treningu"
       subtitle="Sesja treningowa"
       maxWidth="md"
     >
       <form onSubmit={handleSave} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <label className="text-[11px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
+          <label className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
             Treść notatki
           </label>
           <textarea

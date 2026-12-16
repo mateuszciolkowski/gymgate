@@ -7,6 +7,8 @@ date: 2026-12-13
 
 # ADR-020 – The Progression Assistant Speaks Only When More Is Recommended
 
+Partly superseded by [ADR 027](027-progression-rest-days-and-extra-set-switch.md).
+
 ## Context
 
 The rule of ADR 011 suggested one more rep after almost every session, so the assistant was always on screen. The owner asked for a rule based on reliable studies that says when to add weight, how many sets to do and when to hold, and for an assistant that is visible only when this workout should have more. The evidence is in `docs/research/progression-suggestions.md`.
@@ -45,6 +47,8 @@ The assistant looks at up to three previous sessions of the exercise and returns
 <!-- PL -->
 
 # ADR-020 – Asystent progresu odzywa się tylko wtedy, gdy zaleca więcej
+
+Częściowo zastąpiony przez [ADR 027](027-progression-rest-days-and-extra-set-switch.md).
 
 ## Kontekst
 

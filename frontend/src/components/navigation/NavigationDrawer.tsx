@@ -1,8 +1,11 @@
 import { memo, useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { IconButton } from "@/components/ui/IconButton";
+import { useLogout } from "@/hooks/useLogout";
 import { FeedbackModal, useShake } from "@/features/feedback";
 import type { TabType } from "@/types";
 import type { Theme } from "@/hooks/useTheme";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 const DRAWER_WIDTH = 330;
 const OPEN_THRESHOLD = DRAWER_WIDTH * 0.35;
@@ -14,7 +17,7 @@ const drawerItems: { id: TabType; label: string; icon: ReactElement }[] = [
     id: "trainings",
     label: "Historia treningów",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="gg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
         <polyline points="9 22 9 12 15 12 15 22"/>
       </svg>
@@ -24,7 +27,7 @@ const drawerItems: { id: TabType; label: string; icon: ReactElement }[] = [
     id: "exercises",
     label: "Ćwiczenia",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="gg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <line x1="8.5" y1="12" x2="15.5" y2="12"/>
         <line x1="5" y1="8.5" x2="5" y2="15.5"/>
         <line x1="7.5" y1="7" x2="7.5" y2="17"/>
@@ -37,7 +40,7 @@ const drawerItems: { id: TabType; label: string; icon: ReactElement }[] = [
     id: "stats",
     label: "Statystyki",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="gg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="13" width="4" height="7" rx="1"/>
         <rect x="10" y="8" width="4" height="12" rx="1"/>
         <rect x="17" y="4" width="4" height="16" rx="1"/>
@@ -48,7 +51,7 @@ const drawerItems: { id: TabType; label: string; icon: ReactElement }[] = [
     id: "plans",
     label: "Plany treningowe",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="gg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
         <rect x="9" y="3" width="6" height="4" rx="1"/>
         <line x1="9" y1="12" x2="15" y2="12"/>
@@ -60,7 +63,7 @@ const drawerItems: { id: TabType; label: string; icon: ReactElement }[] = [
     id: "menu",
     label: "Ustawienia",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg className="gg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="3"/>
         <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
       </svg>
@@ -85,7 +88,8 @@ export const NavigationDrawer = memo(function NavigationDrawer({
   activeTab,
   onNavigate,
 }: NavigationDrawerProps) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const { logout, dialog: logoutDialog } = useLogout();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // Shake opens "Zgłoś uwagę" on devices where the sensor needs no permission (#145).
   useShake(() => setFeedbackOpen(true), !feedbackOpen);
@@ -237,12 +241,10 @@ export const NavigationDrawer = memo(function NavigationDrawer({
 
       {/* Drawer panel */}
       <div
-        className="absolute top-0 left-0 bottom-0 z-50 flex flex-col"
+        className="gg-drawer gg-look-drawer absolute top-0 left-0 bottom-0 z-50 flex flex-col"
         style={{
           width: "82%",
           maxWidth: DRAWER_WIDTH,
-          background: "var(--gg-bg)",
-          borderRight: "1px solid var(--gg-border-med)",
           transform: drawerTransform,
           transition: isDragging ? "none" : "transform 0.3s",
           boxShadow: (isOpen || isDragging) ? "8px 0 40px rgba(0,0,0,0.45)" : "none",
@@ -255,17 +257,20 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         inert={hidden}
       >
         {/* Close button */}
-        <button
+        <IconButton
+          label="Zamknij menu"
+          size={40}
           onClick={onClose}
-          className="absolute top-4 right-4 flex items-center justify-center w-10 h-10 rounded-full border-none cursor-pointer"
-          style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }}
-          aria-label="Zamknij menu"
+          className="absolute top-4 right-4"
+          style={{ borderRadius: "var(--gg-radius-full)", color: "var(--gg-text-muted)" }}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
+          <ThemedIcon id="close" size={16}>
+            <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </ThemedIcon>
+        </IconButton>
 
         {/* User profile */}
         <div className="px-6 pt-14 pb-6 border-b" style={{ borderColor: "var(--gg-border)" }}>
@@ -303,7 +308,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
               <button
                 key={item.id}
                 onClick={() => handleNavigate(item.id)}
-                className="flex items-center gap-3.5 w-full text-left rounded-xl border-none cursor-pointer transition-all duration-150"
+                className="gg-list-row flex items-center gap-3.5 w-full text-left rounded-xl border-none cursor-pointer transition-all duration-150"
                 style={{
                   padding: "12px 14px",
                   background: isActive ? "var(--gg-surface2)" : "transparent",
@@ -326,11 +331,11 @@ export const NavigationDrawer = memo(function NavigationDrawer({
               onClose();
               setFeedbackOpen(true);
             }}
-            className="flex items-center gap-3.5 w-full text-left rounded-xl border-none cursor-pointer transition-all duration-150"
+            className="gg-list-row flex items-center gap-3.5 w-full text-left rounded-xl border-none cursor-pointer transition-all duration-150"
             style={{ padding: "12px 14px", background: "transparent" }}
           >
             <span style={{ color: "var(--gg-text-muted)" }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="gg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
               </svg>
             </span>
@@ -346,11 +351,11 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         <div className="px-3 pb-3">
           <button
             onClick={handleLogout}
-            className="flex items-center gap-4 w-full text-left rounded-[12px] border-none cursor-pointer transition-all duration-150"
+            className="gg-list-row flex items-center gap-4 w-full text-left rounded-[12px] border-none cursor-pointer transition-all duration-150"
             style={{ padding: "15px 18px" }}
           >
             <span style={{ color: "var(--gg-error)" }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="gg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
                 <polyline points="16 17 21 12 16 7"/>
                 <line x1="21" y1="12" x2="9" y2="12"/>
@@ -368,6 +373,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         </div>
       </div>
       <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} screen={activeTab} />
+      {logoutDialog}
     </>
   );
 });

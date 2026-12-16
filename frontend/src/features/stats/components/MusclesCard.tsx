@@ -12,19 +12,14 @@ export function MusclesCard({ workouts }: { workouts: Workout[] }) {
   return (
     <MusclesToggle>
       <div className="flex justify-center mb-4">
-        <div className="flex p-0.5 rounded-xl" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}>
+        <div className="gg-tabs gg-tabs-soft flex">
           {MUSCLE_PERIODS.map((p, i) => (
             <button
               key={p.days}
               type="button"
               aria-pressed={i === index}
               onClick={() => setIndex(i)}
-              className="text-[11px] font-bold px-3 py-1 rounded-lg border-none cursor-pointer transition-all"
-              style={{
-                background: i === index ? "var(--gg-surface)" : "transparent",
-                color: i === index ? "var(--gg-text)" : "var(--gg-text-muted)",
-                boxShadow: i === index ? "0 1px 4px rgba(0,0,0,0.3)" : "none",
-              }}
+              className="gg-tab text-label font-bold px-3 py-1 cursor-pointer transition-all"
             >
               {p.label}
             </button>

@@ -216,7 +216,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
   ySuffix?: string;
   emptyText?: string;
 }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
   const [expanded, setExpanded] = useState(false);
   if (points.length === 0) {
@@ -242,7 +242,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
         <Text style={[styles.label, { color: c.textMuted }]}>{label}</Text>
         <Text
           testID="chart-latest"
-          style={[styles.latest, { color: c.a2 }, tabularNums]}
+          style={[styles.latest, display(800), { color: c.a2 }, tabularNums]}
         >{`${formatNumber(latest, 1)}${ySuffix}`}</Text>
       </View>
       <Pressable

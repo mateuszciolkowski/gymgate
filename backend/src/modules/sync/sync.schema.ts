@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { MuscleGroup } from "@prisma/client";
+import { Equipment, MuscleGroup } from "@prisma/client";
 import { weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
+import { alternativesSchema } from "../plan/plan.schema.js";
 
 /** Max operations per push request (PLAN 5.3). */
 export const MAX_PUSH_OPS = 100;
@@ -89,6 +90,11 @@ export const operationSchema = z.discriminatedUnion("type", [
     name: z.string().min(1, "Nazwa jest wymagana").max(200),
     muscleGroups: z.array(z.nativeEnum(MuscleGroup)).min(1, "Wybierz co najmniej jedną partię mięśni"),
     primaryMuscleGroups: z.array(z.nativeEnum(MuscleGroup)).optional(),
+    // ADR 029: detailed muscles win over the legacy groups when sent.
+    muscles: z.array(z.nativeEnum(MuscleGroup)).min(1).optional(),
+    primaryMuscles: z.array(z.nativeEnum(MuscleGroup)).optional(),
+    equipment: z.nativeEnum(Equipment).nullable().optional(),
+    compound: z.boolean().nullable().optional(),
     description: z.string().nullish(),
     isGlobal: z.boolean().optional(),
   }),
@@ -97,6 +103,10 @@ export const operationSchema = z.discriminatedUnion("type", [
     name: z.string().min(1).max(200).optional(),
     muscleGroups: z.array(z.nativeEnum(MuscleGroup)).min(1).optional(),
     primaryMuscleGroups: z.array(z.nativeEnum(MuscleGroup)).optional(),
+    muscles: z.array(z.nativeEnum(MuscleGroup)).min(1).optional(),
+    primaryMuscles: z.array(z.nativeEnum(MuscleGroup)).optional(),
+    equipment: z.nativeEnum(Equipment).nullable().optional(),
+    compound: z.boolean().nullable().optional(),
     description: z.string().nullable().optional(),
   }),
   op("exercise.delete", { id }),
@@ -110,6 +120,7 @@ export const operationSchema = z.discriminatedUnion("type", [
       .min(1, "Dodaj co najmniej jedno ćwiczenie")
       .max(50, "Plan może zawierać co najwyżej 50 ćwiczeń")
       .refine((ids) => new Set(ids).size === ids.length, "Ćwiczenia w planie nie mogą się powtarzać"),
+    alternatives: alternativesSchema.optional(),
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
   }),
@@ -123,6 +134,7 @@ export const operationSchema = z.discriminatedUnion("type", [
       .max(50)
       .refine((ids) => new Set(ids).size === ids.length, "Ćwiczenia w planie nie mogą się powtarzać")
       .optional(),
+    alternatives: alternativesSchema.optional(),
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
   }),
