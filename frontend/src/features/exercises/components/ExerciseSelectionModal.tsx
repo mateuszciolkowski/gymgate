@@ -81,9 +81,10 @@ export function ExerciseSelectionModal({
             style={{ width: 40, height: 4, borderRadius: 2, background: "var(--gg-surface3)" }}
           />
           <div className="flex items-center justify-between mb-3">
+            {/* "Alternatywa dla: <long name>" gets a section-heading size so it fits in about two lines. */}
             <h2
-              className="font-barlow font-black"
-              style={{ fontSize: 24, color: "var(--gg-text)" }}
+              className="font-barlow font-black min-w-0 leading-tight"
+              style={{ fontSize: familyOf ? 18 : 24, color: "var(--gg-text)" }}
             >
               {title}
             </h2>

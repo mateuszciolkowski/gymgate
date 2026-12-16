@@ -388,6 +388,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] AB9 Ekran ćwiczenia (#304): górna karta (zdjęcie, nazwa, plakietka, rodzaj i zakres, mięśnie główne i pomocnicze), zakładki Osiągnięcia / Trend / Historia / Wersje przesuwane w bok, „Alternatywy” z `similarExercises` (`shared/parity/muscles.json`), także w wyborze alternatywy w planie („Alternatywa dla: …”)
 - [x] AB10 Karty: plakietka sprzętu pod nazwą, tagi tylko głównych partii (lista, plany, karta ćwiczenia w treningu z nazwą na całą szerokość); bez „Ostatnio używanych” przy wyszukiwaniu i filtrze
 - [x] AB11 Filtr „Wykonywane” na liście ćwiczeń i w wyborze (#304): tylko wykonane, od ostatnio wykonanego, łączy się z „Partią”, wyszukiwaniem i „Moimi własnymi” (`doneExercises`, `shared/parity/recentExercises.json`); „Zmień” zakres jako przycisk z obrysem
+- [x] AB12 Karta ćwiczenia w treningu (#304): „Zamień na alternatywę” i „Usuń ćwiczenie” w menu „⋯”; alternatywy w edycji planu jako „lub <ćwiczenie>” (PWA wiersze, apka jedna linia — wiersze ReorderList mają stałą wysokość)
 
 ## AC. Ekran pierwszego pobierania danych (#195, #192)
 

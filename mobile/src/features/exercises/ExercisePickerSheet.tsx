@@ -118,5 +118,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   title: { flexShrink: 1, fontFamily: pwaBarlow[900], fontSize: 24, lineHeight: 32 },
-  titleAlt: { fontSize: 20, lineHeight: 26 },
+  // "Alternatywa dla: <long name>" at section-heading size, so it fits in about two lines.
+  titleAlt: { fontFamily: pwaBarlow[700], fontSize: 18, lineHeight: 23 },
 });

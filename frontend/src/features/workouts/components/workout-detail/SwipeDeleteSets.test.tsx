@@ -132,7 +132,8 @@ describe("swipe right to delete a set (#146)", () => {
     expect(setRows()).toHaveLength(2);
     unmount();
     render(<ExerciseHarness commit={commit} />);
-    fireEvent.click(screen.getByTitle("Usuń ćwiczenie"));
+    fireEvent.click(screen.getByLabelText("Więcej akcji"));
+    fireEvent.click(screen.getByTestId("workout-item-delete-item-1"));
     expect(screen.queryByText("Wyciskanie")).toBeNull();
     expect(commit).not.toHaveBeenCalled();
     act(() => void vi.advanceTimersByTime(UNDO_DELAY_MS));

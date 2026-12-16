@@ -23,6 +23,8 @@ export interface ModalProps {
   showCloseButton?: boolean;
   /** Unsaved input: a backdrop tap or Android back asks before closing (#291). The close button and the dialog's own buttons do not. */
   dirty?: boolean;
+  /** Runs once the window is gone (after its fade-out), e.g. to open the next window: iOS cannot show one while another fades. */
+  onDismiss?: () => void;
 }
 
 const MAX_WIDTH = { sm: 384, md: 448, lg: 512, xl: 576 } as const;
@@ -37,6 +39,7 @@ export function Modal({
   maxWidth = "md",
   showCloseButton = true,
   dirty = false,
+  onDismiss,
 }: ModalProps) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -50,6 +53,7 @@ export function Modal({
       transparent
       animationType="fade"
       onRequestClose={dismiss}
+      onDismiss={onDismiss}
       statusBarTranslucent
     >
       <KeyboardAvoidingView

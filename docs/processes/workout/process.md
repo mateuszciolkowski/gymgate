@@ -65,8 +65,8 @@ first and sends its changes when it is online.
    the plan (in plan order, without the ones already added or skipped). You do it or skip it;
    a skipped exercise is remembered on the workout. When nothing is left, the plan is done. You
    can always add any other exercise from the catalogue as well. When the plan gives an exercise
-   alternatives, its card offers „Zamień” while it has no sets: the exercise is removed and the
-   chosen one added (#295).
+   alternatives, its card's „⋯” menu offers „Zamień na alternatywę” while it has no sets: the exercise
+   is removed and the chosen one added (#295). The same menu holds „Usuń ćwiczenie” (#304).
 3. **Exercises and sets.** You add an exercise from the catalogue; it starts without sets. You
    add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) on digits shown at
    the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). "+ Dodaj serię"
@@ -286,8 +286,8 @@ na telefonie i wysyła zmiany, gdy ma sieć.
 2. **Plan.** Trening z planu zaczyna się pusty. Klient podpowiada kolejne ćwiczenie planu
    (w kolejności planu, bez już dodanych i pominiętych). Robisz je albo pomijasz; pominięte
    ćwiczenie trening zapamiętuje. Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
-   dodać dowolne inne ćwiczenie z katalogu. Gdy plan daje ćwiczeniu alternatywy, jego karta ma
-   „Zamień”, dopóki nie ma serii: ćwiczenie znika, a wybrane zostaje dodane (#295).
+   dodać dowolne inne ćwiczenie z katalogu. Gdy plan daje ćwiczeniu alternatywy, menu „⋯” jego karty ma
+   „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane zostaje dodane (#295). To samo menu ma „Usuń ćwiczenie” (#304).
 3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
    z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je na cyfrach
    na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). „+ Dodaj serię”
