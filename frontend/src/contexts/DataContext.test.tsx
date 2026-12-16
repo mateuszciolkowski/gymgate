@@ -551,6 +551,44 @@ describe("DataContext.addExerciseToWorkout", () => {
     expect(result.current.workouts[0].items).toEqual([]);
     expect(mockedFetch.mock.calls.some(([url, opts]) => String(url).endsWith("/api/workouts/items/item-real") && (opts as RequestInit | undefined)?.method === "DELETE")).toBe(true);
   });
+
+  it("adds an item on a machine and changes the machine later, keeping the note (#304)", async () => {
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      const u = String(url);
+      const method = (opts as RequestInit | undefined)?.method ?? "GET";
+      if (method === "POST" && u.endsWith("/api/workouts/w1/exercises")) {
+        return Promise.resolve(makeRes(201, { data: { id: "item-real", sets: [] } }));
+      }
+      if (method === "PATCH") return Promise.resolve(makeRes(200, { data: {} }));
+      if (u.endsWith("/api/workouts/active")) return Promise.resolve(makeRes(200, { data: { activeWorkoutId: "w1" } }));
+      if (u.endsWith("/api/workouts/w1")) return Promise.resolve(makeRes(200, { data: workout }));
+      if (u.endsWith("/api/workouts")) return Promise.resolve(makeRes(200, { data: [workout] }));
+      if (u.includes("/api/exercises")) return Promise.resolve(makeRes(200, { data: [exercise] }));
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    await act(async () => {
+      await result.current.addExerciseToWorkout("w1", "e1", { gymMachineId: "m1", usualRatio: false });
+    });
+    const body = (method: string, suffix: string) => {
+      const call = mockedFetch.mock.calls.find(([url, opts]) => String(url).endsWith(suffix) && (opts as RequestInit | undefined)?.method === method);
+      return JSON.parse((call?.[1] as RequestInit).body as string);
+    };
+    expect(body("POST", "/api/workouts/w1/exercises")).toEqual({ exerciseId: "e1", clientId: expect.stringMatching(/^temp_item_/), gymMachineId: "m1", usualRatio: false });
+    await waitFor(() => expect(result.current.workouts[0].items[0]).toMatchObject({ id: "item-real", gymMachineId: "m1", usualRatio: false }));
+
+    await act(async () => {
+      await result.current.updateWorkoutItem("w1", "item-real", { notes: "wąsko" });
+      await result.current.setItemMachine("item-real", { gymMachineId: null, usualRatio: true });
+    });
+    expect(body("PATCH", "/api/workouts/items/item-real")).toEqual({ notes: "wąsko" });
+    const patches = mockedFetch.mock.calls.filter(([url, opts]) => String(url).endsWith("/api/workouts/items/item-real") && (opts as RequestInit | undefined)?.method === "PATCH");
+    expect(JSON.parse((patches[1][1] as RequestInit).body as string)).toEqual({ gymMachineId: null, usualRatio: true });
+    expect(result.current.workouts[0].items[0]).toMatchObject({ notes: "wąsko", gymMachineId: null, usualRatio: true });
+    expect((await localStore.get<{ items: object[] }>("workouts", "w1"))?.items[0]).toMatchObject({ notes: "wąsko", gymMachineId: null, usualRatio: true });
+  });
 });
 
 // --- Reliability fixes ------------------------------------------------------

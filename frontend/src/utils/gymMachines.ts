@@ -1,0 +1,135 @@
+import { useEffect, useState } from "react";
+import { API_BASE } from "@/config/api";
+import { apiRequest, ApiResponseError, OfflineError } from "./account";
+import { sendQueuedGym } from "./gyms";
+import { localStore, type SyncOperation } from "./localStore";
+import { syncManager } from "./syncManager";
+
+/** A named machine of one gym, private to the user (#304): "Brama wąska", "Brama szeroka". Kept in IndexedDB. */
+export interface GymMachine {
+  id: string;
+  userId?: string;
+  gymId: string;
+  name: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+const ENDPOINT = "/api/gym-machines";
+const URL = `${API_BASE}${ENDPOINT}`;
+const changed = new EventTarget();
+const notify = () => changed.dispatchEvent(new Event("change"));
+
+/** Trimmed, 1-40 chars (backend gymMachine.schema.ts, app repositories/gymMachines.ts). */
+function machineName(raw: string): string {
+  const name = raw.trim();
+  if (!name) throw new Error("Nazwa jest wymagana");
+  if (name.length > 40) throw new Error("Nazwa może mieć najwyżej 40 znaków");
+  return name;
+}
+
+/** Calls the API; offline it queues the same request under entity "gymMachine" and resolves to null. */
+async function sendOrQueue<T>(type: SyncOperation["type"], method: "POST" | "PATCH" | "DELETE", endpoint: string, data?: object): Promise<T | null> {
+  try {
+    return await apiRequest<T>(`${API_BASE}${endpoint}`, method, data);
+  } catch (error) {
+    if (!(error instanceof OfflineError)) throw error;
+    await syncManager.queueOperation({ type, entity: "gymMachine", endpoint, method, data });
+    return null;
+  }
+}
+
+/** Machine id -> its gym id (input of utils/machineRatio.ts). */
+export function machineGymMap(machines: ReadonlyArray<GymMachine>): Record<string, string> {
+  return Object.fromEntries(machines.map((m) => [m.id, m.gymId]));
+}
+
+/**
+ * Replaces the local list with the server's, then replays the changes still waiting in the queue (creates, renames,
+ * deletes) so a refresh never undoes them. Returns whether it got the list.
+ */
+export async function refreshGymMachines(): Promise<boolean> {
+  if (!navigator.onLine) return false;
+  try {
+    const rows = new Map((await apiRequest<GymMachine[]>(URL, "GET")).map((m) => [m.id, m]));
+    for (const op of await localStore.getPendingSyncOperations()) {
+      if (op.entity !== "gymMachine") continue;
+      const id = op.method === "POST" ? (op.data as GymMachine).id : op.endpoint.split("/").pop()!;
+      const row = rows.get(id);
+      if (op.method === "POST" && !row) rows.set(id, op.data as GymMachine);
+      if (op.method === "PATCH" && row) rows.set(id, { ...row, ...(op.data as { name: string }) });
+      if (op.method === "DELETE") rows.delete(id);
+    }
+    await localStore.replaceAll("gymMachines", [...rows.values()]);
+    notify();
+    return true;
+  } catch (error) {
+    console.error("[GymMachines] Failed to refresh:", error);
+    return false;
+  }
+}
+
+/** Adds a machine; the id is made here, so a retry never creates a second one and it can be used at once offline. */
+export async function addGymMachine(input: { gymId: string; name: string }): Promise<GymMachine> {
+  const data = { id: crypto.randomUUID(), gymId: input.gymId, name: machineName(input.name) };
+  // The gym may itself still wait in the queue; the server would refuse the machine without it.
+  await sendQueuedGym(data.gymId).catch(() => {});
+  const machine = (await sendOrQueue<GymMachine>("create", "POST", ENDPOINT, data)) ?? data;
+  await localStore.put("gymMachines", machine);
+  notify();
+  return machine;
+}
+
+export async function renameGymMachine(id: string, rawName: string): Promise<void> {
+  const name = machineName(rawName);
+  const current = await localStore.get<GymMachine>("gymMachines", id);
+  await sendOrQueue("update", "PATCH", `${ENDPOINT}/${id}`, { name });
+  if (current) await localStore.put("gymMachines", { ...current, name });
+  notify();
+}
+
+/** Removes a machine like the server does: its workout items stay and lose the link, here in the cached workouts too. */
+export async function deleteGymMachine(id: string): Promise<void> {
+  try {
+    await sendOrQueue("delete", "DELETE", `${ENDPOINT}/${id}`);
+  } catch (error) {
+    if (!(error instanceof ApiResponseError && error.status === 404)) throw error;
+  }
+  await localStore.delete("gymMachines", id);
+  type CachedWorkout = { id: string; items?: Array<{ gymMachineId?: string | null }> };
+  for (const workout of await localStore.getAll<CachedWorkout>("workouts")) {
+    if (!workout.items?.some((i) => i.gymMachineId === id)) continue;
+    const items = workout.items.map((i) => (i.gymMachineId === id ? { ...i, gymMachineId: null } : i));
+    await localStore.put("workouts", { ...workout, items });
+  }
+  notify();
+}
+
+/**
+ * Before a direct REST call that links `gymMachineId` to an item: a machine added offline may still wait in the queue
+ * right after the network comes back, and the server would then store no machine. Sending the queue first keeps it.
+ */
+export async function sendQueuedGymMachine(gymMachineId: string | null | undefined): Promise<void> {
+  if (!gymMachineId || !navigator.onLine) return;
+  const ops = await localStore.getPendingSyncOperations();
+  if (ops.some((op) => op.entity === "gymMachine" && (op.data as { id?: string } | undefined)?.id === gymMachineId)) await syncManager.syncNow();
+}
+
+export function useGymMachines(): GymMachine[] {
+  const [machines, setMachines] = useState<GymMachine[]>([]);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      void localStore
+        .getAll<GymMachine>("gymMachines")
+        .then((rows) => alive && setMachines(rows))
+        .catch((error) => console.error("[GymMachines] Failed to load:", error));
+    load();
+    changed.addEventListener("change", load);
+    return () => {
+      alive = false;
+      changed.removeEventListener("change", load);
+    };
+  }, []);
+  return machines;
+}

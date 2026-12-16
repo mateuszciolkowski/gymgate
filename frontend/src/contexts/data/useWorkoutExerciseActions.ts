@@ -3,11 +3,18 @@ import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { API_BASE } from "@/config/api";
 import type { WorkoutItem } from "@/types";
+import { sendQueuedGymMachine } from "@/utils/gymMachines";
 import { WorkoutNotFoundError } from "./types";
 import type { DataStore } from "./useDataStore";
 
+/** The machine an item was done on and whether it is "the same ratio as usual" (#304). */
+export interface ItemMachine {
+  gymMachineId: string | null;
+  usualRatio: boolean;
+}
+
 /**
- * Exercise actions of a workout (add, remove, notes) - optimistic UI + IndexedDB
+ * Exercise actions of a workout (add, remove, notes, machine) - optimistic UI + IndexedDB
  * updates and an offline sync queue.
  */
 export function useWorkoutExerciseActions(store: DataStore) {
@@ -26,7 +33,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
   } = store;
 
   const addExerciseToWorkout = useCallback(
-    async (workoutId: string, exerciseId: string) => {
+    async (workoutId: string, exerciseId: string, machine?: ItemMachine) => {
       const realWorkoutId = getRealId(workoutId);
       const shouldRefreshStats =
         workoutsRef.current.find((workout) => workout.id === workoutId)?.status ===
@@ -56,6 +63,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
           photos: exercise.photos,
         },
         sets: [],
+        ...machine,
       };
 
       const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
@@ -72,6 +80,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
       const syncPayload = {
         exerciseId,
         clientTempItemId: tempItemId,
+        ...machine,
       };
 
       const rollbackOptimisticItem = async () => {
@@ -97,12 +106,13 @@ export function useWorkoutExerciseActions(store: DataStore) {
       }
 
       try {
+        await sendQueuedGymMachine(machine?.gymMachineId).catch(() => {});
         const response = await authFetch(
           `${API_BASE}/api/workouts/${realWorkoutId}/exercises`,
           {
             method: "POST",
             headers: getAuthHeaders(),
-            body: JSON.stringify({ exerciseId, clientId: tempItemId }),
+            body: JSON.stringify({ exerciseId, clientId: tempItemId, ...machine }),
           },
         );
         if (response.status === 404) {
@@ -287,7 +297,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
   );
 
   const updateWorkoutItem = useCallback(
-    async (workoutId: string, itemId: string, data: { notes?: string | null }) => {
+    async (workoutId: string, itemId: string, data: { notes?: string | null } | ItemMachine) => {
       const realWorkoutId = getRealId(workoutId);
       const originalWorkout = workoutsRef.current.find((w) => w.id === workoutId);
       const originalItem = originalWorkout?.items.find((i) => i.id === itemId);
@@ -298,7 +308,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
           if (item.id !== itemId) return item;
           return {
             ...item,
-            notes: data.notes ?? null,
+            ...data,
             updatedAt: new Date().toISOString(),
           };
         }),
@@ -325,6 +335,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
       }
 
       try {
+        if ("gymMachineId" in data) await sendQueuedGymMachine(data.gymMachineId).catch(() => {});
         const response = await authFetch(`${API_BASE}/api/workouts/items/${realItemId}`, {
           method: "PATCH",
           headers: getAuthHeaders(),
@@ -371,8 +382,18 @@ export function useWorkoutExerciseActions(store: DataStore) {
     [applyWorkoutUpdate, getRealId, isOfflineError, mustQueue, queueSyncOperation, refreshWorkout, workoutsRef],
   );
 
+  /** Changes the machine of an item wherever it is; a PATCH of just these fields leaves the rest unchanged. */
+  const setItemMachine = useCallback(
+    async (itemId: string, machine: ItemMachine) => {
+      const workout = workoutsRef.current.find((w) => w.items.some((i) => i.id === itemId));
+      if (!workout) return;
+      await updateWorkoutItem(workout.id, itemId, machine);
+    },
+    [updateWorkoutItem, workoutsRef],
+  );
+
   return useMemo(
-    () => ({ addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem }),
-    [addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem],
+    () => ({ addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem, setItemMachine }),
+    [addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem, setItemMachine],
   );
 }
