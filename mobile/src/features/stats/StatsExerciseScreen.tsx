@@ -303,7 +303,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
       noHistory()
     ),
     <ExerciseVersions key="versions" exercise={exercise} />,
-    ...(machines ? [<MachinesTab key="machines" machines={machines} summaries={summaries} />] : []),
+    ...(machines ? [<MachinesTab key="machines" machines={machines} />] : []),
   ];
 
   return (

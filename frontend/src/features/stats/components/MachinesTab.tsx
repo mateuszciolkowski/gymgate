@@ -11,7 +11,7 @@ const BADGE: Record<RatioStatus, string> = {
 };
 
 /** Exercise tab "Maszyny" (#304): one card per machine the exercise was done on (app MachinesTab). */
-export function MachinesTab({ machines, summaries }: { machines: NonNullable<ReturnType<typeof exerciseMachines>>; summaries: Map<string, string> }) {
+export function MachinesTab({ machines }: { machines: NonNullable<ReturnType<typeof exerciseMachines>> }) {
   const ref = machines.referenceLabel;
   return (
     <div className="flex flex-col gap-2.5 mb-6">
@@ -33,7 +33,7 @@ export function MachinesTab({ machines, summaries }: { machines: NonNullable<Ret
             <p className="m-0" style={{ color: "var(--gg-text)" }}>≈ {m.factor.toFixed(1).replace(".", ",")}× względem {ref}</p>
           )}
           <p className="m-0">Treningi: {m.sessions}</p>
-          <p className="m-0">Ostatnio: {summaries.get(m.lastWorkoutId) ?? "—"}</p>
+          <p className="m-0">Ostatnio: {m.last}</p>
           <p className="m-0">Najlepszy szacowany 1RM: {formatNumber(m.best)} kg</p>
           {m.equivalence && (
             <p className="m-0 font-bold" style={{ color: "var(--gg-a2)" }}>

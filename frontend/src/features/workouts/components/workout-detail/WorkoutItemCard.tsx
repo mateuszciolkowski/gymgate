@@ -89,17 +89,19 @@ export const WorkoutItemCard = memo(
     const [hintOff, setHintOff] = useState(() => loadDeviceFlag(flagKey("machineHintOff")));
     const loggedSets = item.sets.map((s) => ({ weight: Number(s.weight), reps: s.repetitions }));
     // After a newly saved set far from the last session on this machine: ask once per item whether the machine changed.
-    const setCount = useRef(item.sets.length);
+    // A set counts as new only by an id never seen here: an undone delete brings back a known set.
+    const setKeys = item.sets.map(clientKey);
+    const seenSets = useRef(new Set(setKeys));
     useEffect(() => {
-      const added = item.sets.length > setCount.current;
-      setCount.current = item.sets.length;
+      const added = setKeys.some((k) => !seenSets.current.has(k));
+      setKeys.forEach((k) => seenSets.current.add(k));
       if (!added || !canEdit || !machine || loadDeviceFlag(flagKey("machineAsked"))) return;
       if (weightJump(loggedSets, machine.lastBest)) {
         saveDeviceFlag(flagKey("machineAsked"));
         setIsJumpOpen(true);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [item.sets.length]);
+    }, [setKeys.join()]);
 
     const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
     const matchingPreviousForDraft = previousSets?.find((ps) => ps.setNumber === nextSetNumber);

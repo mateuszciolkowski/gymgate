@@ -13,7 +13,7 @@ const BADGE: Record<RatioStatus, string> = {
 };
 
 /** Exercise tab "Maszyny" (#304): one card per machine the exercise was done on (PWA MachinesTab). */
-export function MachinesTab({ machines, summaries }: { machines: NonNullable<ReturnType<typeof exerciseMachines>>; summaries: Map<string, string> }) {
+export function MachinesTab({ machines }: { machines: NonNullable<ReturnType<typeof exerciseMachines>> }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const ref = machines.referenceLabel;
@@ -34,7 +34,7 @@ export function MachinesTab({ machines, summaries }: { machines: NonNullable<Ret
             </Text>
           ) : null}
           <Text style={[styles.line, { color: c.textSub }, tabularNums]}>Treningi: {m.sessions}</Text>
-          <Text style={[styles.line, { color: c.textSub }, tabularNums]}>Ostatnio: {summaries.get(m.lastWorkoutId) ?? "—"}</Text>
+          <Text style={[styles.line, { color: c.textSub }, tabularNums]}>Ostatnio: {m.last}</Text>
           <Text style={[styles.line, { color: c.textSub }, tabularNums]}>Najlepszy szacowany 1RM: {formatNumber(m.best)} kg</Text>
           {m.equivalence ? (
             <Text style={[styles.line, styles.strong, { color: c.a2 }, tabularNums]}>

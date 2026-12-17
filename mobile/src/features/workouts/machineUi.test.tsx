@@ -1,7 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import { useState } from "react";
 import { Text } from "react-native";
-import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, getActiveWorkout, getStatsMap, requireItem } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, getActiveWorkout, getStatsMap, renameMachine, requireItem, setDefaultGym } from "@/db/repositories";
 import { exercises } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { buildGuide, readPrevious } from "@/features/liveActivity/useLiveActivity";
@@ -10,7 +10,7 @@ import type { Ctx, Db } from "@/db/types";
 import type { Workout, WorkoutItem } from "@/domain/types";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
-import { machineContext, statsForDefaults, type ItemMachineView } from "./machineContext";
+import { exerciseMachines, machineContext, machineKeyOf, statsForDefaults, type ItemMachineView } from "./machineContext";
 import { MachineSheet } from "./MachineSheet";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
@@ -84,6 +84,19 @@ describe("machine context (#304)", () => {
     expect(view.ratios.setups["m:gate"]?.status).toBe("sure");
     expect(view.hint).toEqual({ kind: "sure", weight: 22.5 });
     expect(view.referenceWeight).toBe(45);
+  });
+
+  it("the exercise twice in one workout on two machines: each card and the reference weight read only their own items", () => {
+    const mix = workout("mix", day(5), cableItem("m1", { gymMachineId: "gate", sets: [set(50, 1)] }), {
+      items: [cableItem("m1", { gymMachineId: "gate", sets: [set(50, 1)] }), cableItem("m2", { orderInWorkout: 2, sets: [set(45)] })],
+    });
+    const history = [...learned, mix];
+    const machines = exerciseMachines({ exerciseId: "e1", equipmentOf: () => "CABLE", workouts: history, machines: [gate], gymNames: { home: "Dom" }, defaultGymId: "home", step: 2.5, now: NOW })!;
+    const card = (key: string) => machines.cards.find((c) => c.key === key)!;
+    expect(card("g:home").last).toBe("45 kg × 10");
+    expect(card("m:gate").last).toBe("50 kg × 1");
+    expect(card("m:gate").equivalence).toEqual({ reference: 45, here: 22.5 });
+    expect(context(cableItem("i1", { gymMachineId: "gate" }), history).items.get("i1")!.referenceWeight).toBe(45);
   });
 });
 
@@ -218,6 +231,38 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
   });
 
+  /** Shows the item with each list of sets in turn; "next-sets" moves on, as database writes would. */
+  async function renderSteps(lastBest: number, steps: ReturnType<typeof set>[][]) {
+    const p = card({ machine: baseView({ lastBest }) });
+    function Harness() {
+      const [i, setI] = useState(0);
+      return (
+        <>
+          <Text testID="next-sets" onPress={() => setI((n) => n + 1)} />
+          <WorkoutItemCard {...p} item={cableItem("i1", { sets: steps[i]! })} />
+        </>
+      );
+    }
+    await renderThemed(<Harness />);
+  }
+
+  it("undoing a set delete brings the set back without asking", async () => {
+    const heavy = [set(40), { ...set(80), id: "s2" }];
+    await renderSteps(50, [heavy, [heavy[0]!], heavy]);
+    await fireEvent.press(screen.getByTestId("next-sets"));
+    await fireEvent.press(screen.getByTestId("next-sets"));
+    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+  });
+
+  it("far lighter asks only after the second light set", async () => {
+    const light = set(30);
+    await renderSteps(100, [[], [light], [light, { ...light, id: "s2" }]]);
+    await fireEvent.press(screen.getByTestId("next-sets"));
+    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+    await fireEvent.press(screen.getByTestId("next-sets"));
+    expect(screen.getByText("Zmieniłeś maszynę?")).toBeOnTheScreen();
+  });
+
   const allMachineStats = { lastWeight: "80", lastReps: 8, maxWeight: "90", maxWeightReps: 5 } as never;
 
   it("on a machine without own previous sets the all-machine stats pre-fill nothing and give no 'Ostatnio'", async () => {
@@ -252,5 +297,17 @@ describe("machine UI in the workout (#304)", () => {
     expect(previous?.previousSetsByExerciseId.get(e)).toBeUndefined();
     expect(getStatsMap(db).get(e)).toMatchObject({ lastWeight: "80" });
     expect(buildGuide(w, null, previous, getStatsMap(db), machines).proposal).toMatchObject({ weight: "0", repetitions: 1 });
+  });
+
+  it("the machine key (screen and Live Activity re-read) changes on a rename and a new default gym", () => {
+    const { ctx, db } = mockWorld;
+    const gym = createGym(ctx, { name: "Dom" });
+    const m = createMachine(ctx, { gymId: gym.id, name: "Brama" });
+    const keys = [machineKeyOf(db, null)];
+    renameMachine(ctx, m.id, "Brama wąska");
+    keys.push(machineKeyOf(db, null));
+    setDefaultGym(ctx, gym.id);
+    keys.push(machineKeyOf(db, null));
+    expect(new Set(keys).size).toBe(3);
   });
 });

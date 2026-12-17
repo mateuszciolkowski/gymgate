@@ -581,7 +581,8 @@ describe("DataContext.addExerciseToWorkout", () => {
 
     await act(async () => {
       await result.current.updateWorkoutItem("w1", "item-real", { notes: "wąsko" });
-      await result.current.setItemMachine("item-real", { gymMachineId: null, usualRatio: true });
+      // A wider object (a machine view) still sends and stores only the two machine fields.
+      await result.current.setItemMachine("item-real", { gymMachineId: null, usualRatio: true, notes: "z widoku" } as never);
     });
     expect(body("PATCH", "/api/workouts/items/item-real")).toEqual({ notes: "wąsko" });
     const patches = mockedFetch.mock.calls.filter(([url, opts]) => String(url).endsWith("/api/workouts/items/item-real") && (opts as RequestInit | undefined)?.method === "PATCH");
@@ -622,6 +623,36 @@ describe("DataContext.addExerciseToWorkout", () => {
     });
     const post = mockedFetch.mock.calls.find(([url, opts]) => String(url).endsWith("/api/workouts/w1/exercises") && (opts as RequestInit | undefined)?.method === "POST");
     expect(JSON.parse((post?.[1] as RequestInit).body as string)).toEqual({ exerciseId: "e1", clientId: expect.stringMatching(/^temp_item_/), gymMachineId: "m1", usualRatio: false });
+  });
+
+  it("on a fresh device the machines are fetched before the new item picks its machine (#304)", async () => {
+    const cable = { ...exercise, equipment: "CABLE" };
+    const date = new Date(Date.now() - 2 * 86_400_000).toISOString();
+    const last = { ...workout, id: "last", status: "COMPLETED", gymId: "g1", workoutDate: date, items: [{ id: "i-last", workoutId: "last", exerciseId: "e1", orderInWorkout: 1, gymMachineId: "m1", usualRatio: false, exercise: cable, sets: [], createdAt: date, updatedAt: date }] };
+    const current = { ...workout, gymId: "g1" };
+    // The first machines request (on start) is still empty, as before the first refresh lands.
+    let machineCalls = 0;
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      const u = String(url);
+      const method = (opts as RequestInit | undefined)?.method ?? "GET";
+      if (method === "POST" && u.endsWith("/api/workouts/w1/exercises")) return Promise.resolve(makeRes(201, { data: { id: "item-real", sets: [] } }));
+      if (u.endsWith("/api/gym-machines")) return Promise.resolve(makeRes(200, { success: true, data: machineCalls++ ? [{ id: "m1", gymId: "g1", name: "Brama szeroka" }] : [] }));
+      if (u.endsWith("/api/workouts/active")) return Promise.resolve(makeRes(200, { data: { activeWorkoutId: "w1" } }));
+      if (u.endsWith("/api/workouts/w1")) return Promise.resolve(makeRes(200, { data: current }));
+      if (u.endsWith("/api/workouts")) return Promise.resolve(makeRes(200, { data: [last, current] }));
+      if (u.includes("/api/exercises")) return Promise.resolve(makeRes(200, { data: [cable] }));
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(2));
+    await waitFor(() => expect(machineCalls).toBe(1));
+    expect(await localStore.getAll("gymMachines")).toEqual([]);
+    await act(async () => {
+      await result.current.addExerciseToWorkout("w1", "e1");
+    });
+    const post = mockedFetch.mock.calls.find(([url, opts]) => String(url).endsWith("/api/workouts/w1/exercises") && (opts as RequestInit | undefined)?.method === "POST");
+    expect(JSON.parse((post?.[1] as RequestInit).body as string)).toMatchObject({ gymMachineId: "m1", usualRatio: false });
   });
 });
 

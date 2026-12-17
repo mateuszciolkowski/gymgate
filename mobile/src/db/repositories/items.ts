@@ -24,14 +24,14 @@ export interface ItemMachine {
 function lastMachineFor(tx: Db, workoutId: string, exerciseId: string): ItemMachine | undefined {
   const exercise = tx.select({ equipment: exercises.equipment }).from(exercises).where(eq(exercises.id, exerciseId)).get();
   if (!isMachineExercise(exercise?.equipment)) return undefined;
-  const all = tx.select({ id: workouts.id, gymId: workouts.gymId, workoutDate: workouts.workoutDate }).from(workouts).all();
+  const all = tx.select({ id: workouts.id, status: workouts.status, gymId: workouts.gymId, workoutDate: workouts.workoutDate }).from(workouts).all();
   const items = tx
     .select({ workoutId: workoutItems.workoutId, gymMachineId: workoutItems.gymMachineId, usualRatio: workoutItems.usualRatio })
     .from(workoutItems)
     .where(eq(workoutItems.exerciseId, exerciseId))
     .all();
   const home = homeGymId(getProfile(tx)?.defaultGymId ?? null, all);
-  const history = all.map((w) => ({ ...w, status: "", items: items.filter((i) => i.workoutId === w.id).map((i) => ({ ...i, exerciseId, sets: [] })) }));
+  const history = all.map((w) => ({ ...w, items: items.filter((i) => i.workoutId === w.id).map((i) => ({ ...i, exerciseId, sets: [] })) }));
   const gymKey = all.find((w) => w.id === workoutId)?.gymId ?? home;
   const last = lastSetupFor(history, exerciseId, gymKey, workoutId, machineGymMap(tx), home);
   return last.gymMachineId !== null || last.usualRatio ? last : undefined;
@@ -117,7 +117,7 @@ export function updateItemNotes(ctx: Ctx, itemId: string, notes: string | null):
 export function setItemMachine(ctx: Ctx, itemId: string, machine: ItemMachine): void {
   act(ctx, (tx, at) => {
     requireItem(tx, itemId);
-    tx.update(workoutItems).set({ ...machine, updatedAt: at }).where(eq(workoutItems.id, itemId)).run();
+    tx.update(workoutItems).set({ gymMachineId: machine.gymMachineId, usualRatio: machine.usualRatio, updatedAt: at }).where(eq(workoutItems.id, itemId)).run();
     emit(ctx, tx, at, "item.update", "item", itemId, { id: itemId, gymMachineId: machine.gymMachineId, usualRatio: machine.usualRatio });
   });
 }

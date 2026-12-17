@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { completedStatsKey, getActiveWorkout, getProfile, getPlan, listGyms, listMachines, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
+import { completedStatsKey, getActiveWorkout, getProfile, getPlan, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { computePreviousSets } from "@/domain/previousSets";
 import { exerciseHistory } from "@/domain/progression";
@@ -9,7 +9,7 @@ import { useDb, useDbQuery } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { initialPullDone } from "@/sync";
 import { deviceGoals } from "@/features/settings/progressionStore";
-import { readMachineContext, type ItemMachineView } from "./machineContext";
+import { machineKeyOf, readMachineContext, type ItemMachineView } from "./machineContext";
 
 /** Trainings tab: every workout (newest first), the weekly goals for the summary card and the built-in plans for the empty list (#209). */
 export function useTrainings(active = true) {
@@ -49,20 +49,17 @@ export function useWorkoutScreen(id: string) {
       return {
         workout,
         plan: workout?.workoutPlanId ? getPlan(db, workout.workoutPlanId) : null,
-        machines: listMachines(db),
-        gyms: listGyms(db),
-        defaultGymId: getProfile(db)?.defaultGymId ?? null,
+        machineKey: machineKeyOf(db, workout?.gymId),
       };
     },
     [id],
   );
-  const { machines, gyms, defaultGymId, ...data } = useDbQuery(read);
+  const { machineKey, ...data } = useDbQuery(read);
   const stats = useAllStats();
   // Previous sessions only change when this workout's exercises (or their machines) do: not re-hydrating the whole history on every set.
   const { db } = useDb();
   const w = data.workout;
   const exerciseKey = w?.items.map((i) => `${i.id}:${i.exerciseId}:${i.gymMachineId ?? ""}:${i.usualRatio ? 1 : 0}`).join(",") ?? "";
-  const machineKey = [w?.gymId, defaultGymId, ...machines.map((m) => `${m.id}:${m.gymId}:${m.name}`), ...gyms.map((g) => `${g.id}:${g.name}`)].join(",");
   const workoutDate = w?.status === "DRAFT" ? w.workoutDate : null;
   const { previous, history, machineViews } = useMemo(() => {
     const all = listWorkouts(db);

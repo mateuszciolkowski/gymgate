@@ -65,7 +65,7 @@ Documents:
 - Sync protocol: `backend/src/modules/sync/API.md`, `mobile/docs/PLAN.md` section 5.
 - PWA offline queue: `docs/modules/offline-sync.md`, `frontend/docs/OFFLINE.md`.
 - Runtimes: `mobile/` needs Node 24 (Expo SDK 58); `backend/` and `frontend/` use Node 20.
-- After any API logic change, update the module's `backend/src/modules/<module>/API.md`, `docs/api/openapi.yaml`, and `other/GymGate_API.postman_collection.json` if the request/response contract or the test flow changed. Mention the updates in the PR description.
+- After any API logic change, update the module's `backend/src/modules/<module>/API.md`, `docs/api/openapi.yaml`, and `backend/postman/GymGate_API_Explorer.postman_collection.json` if the request/response contract or the test flow changed. Mention the updates in the PR description.
 
 ---
 
@@ -133,4 +133,4 @@ Dokumenty:
 - Protokół synchronizacji: `backend/src/modules/sync/API.md`, `mobile/docs/PLAN.md`, sekcja 5.
 - Kolejka offline PWA: `docs/modules/offline-sync.md`, `frontend/docs/OFFLINE.md`.
 - Środowiska uruchomieniowe: `mobile/` wymaga Node 24 (Expo SDK 58); `backend/` i `frontend/` używają Node 20.
-- Po każdej zmianie logiki API zaktualizuj `backend/src/modules/<module>/API.md` danego modułu, `docs/api/openapi.yaml` oraz `other/GymGate_API.postman_collection.json`, jeśli zmienił się kontrakt żądania/odpowiedzi lub przebieg testów. Wspomnij o tych aktualizacjach w opisie PR.
+- Po każdej zmianie logiki API zaktualizuj `backend/src/modules/<module>/API.md` danego modułu, `docs/api/openapi.yaml` oraz `backend/postman/GymGate_API_Explorer.postman_collection.json`, jeśli zmienił się kontrakt żądania/odpowiedzi lub przebieg testów. Wspomnij o tych aktualizacjach w opisie PR.

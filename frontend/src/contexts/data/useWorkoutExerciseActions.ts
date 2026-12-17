@@ -3,10 +3,13 @@ import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { API_BASE } from "@/config/api";
 import type { WorkoutItem } from "@/types";
-import { machineGymMap, sendQueuedGymMachine, type GymMachine } from "@/utils/gymMachines";
+import { machineGymMap, refreshGymMachines, sendQueuedGymMachine, type GymMachine } from "@/utils/gymMachines";
 import { homeGymId, isMachineExercise, lastSetupFor } from "@/utils/machineRatio";
 import { WorkoutNotFoundError } from "./types";
 import type { DataStore } from "./useDataStore";
+
+/** How long a new item waits for the first machines refresh on a fresh device before it starts on standard. */
+const MACHINES_WAIT_MS = 3000;
 
 /** The machine an item was done on and whether it is "the same ratio as usual" (#304). */
 export interface ItemMachine {
@@ -42,8 +45,13 @@ export function useWorkoutExerciseActions(store: DataStore) {
   const lastMachineFor = useCallback(
     async (workoutId: string, exerciseId: string, equipment: string | null | undefined): Promise<ItemMachine | undefined> => {
       if (!isMachineExercise(equipment)) return undefined;
-      const machines = await localStore.getAll<GymMachine>("gymMachines").catch(() => []);
       const all = workoutsRef.current;
+      let machines = await localStore.getAll<GymMachine>("gymMachines").catch(() => []);
+      // A fresh device has no machines until the first refresh lands: wait for it (bounded) when this exercise used one.
+      if (machines.length === 0 && navigator.onLine && all.some((w) => w.items.some((i) => i.exerciseId === exerciseId && i.gymMachineId))) {
+        await Promise.race([refreshGymMachines().catch(() => false), new Promise((resolve) => setTimeout(resolve, MACHINES_WAIT_MS))]);
+        machines = await localStore.getAll<GymMachine>("gymMachines").catch(() => []);
+      }
       const home = homeGymId(user?.defaultGymId ?? null, all);
       const gymKey = all.find((w) => w.id === workoutId)?.gymId ?? home;
       const last = lastSetupFor(all, exerciseId, gymKey, workoutId, machineGymMap(machines), home);
@@ -411,7 +419,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
     async (itemId: string, machine: ItemMachine) => {
       const workout = workoutsRef.current.find((w) => w.items.some((i) => i.id === itemId));
       if (!workout) return;
-      await updateWorkoutItem(workout.id, itemId, machine);
+      await updateWorkoutItem(workout.id, itemId, { gymMachineId: machine.gymMachineId, usualRatio: machine.usualRatio });
     },
     [updateWorkoutItem, workoutsRef],
   );

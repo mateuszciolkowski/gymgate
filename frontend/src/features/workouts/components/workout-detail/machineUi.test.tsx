@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ExerciseStats, Workout, WorkoutItem } from "@/types/workout";
-import { machineContext, type ItemMachineView } from "./machineContext";
+import { exerciseMachines, machineContext, type ItemMachineView } from "./machineContext";
 import { MachineSheet } from "./MachineSheet";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
@@ -82,6 +82,19 @@ describe("machine context (#304)", () => {
     expect(view.ratios.setups["m:gate"]?.status).toBe("sure");
     expect(view.hint).toEqual({ kind: "sure", weight: 22.5 });
     expect(view.referenceWeight).toBe(45);
+  });
+
+  it("the exercise twice in one workout on two machines: each card and the reference weight read only their own items", () => {
+    const mix = workout("mix", day(5), cableItem("m1", { gymMachineId: "gate", sets: [set(50, 1)] }), {
+      items: [cableItem("m1", { gymMachineId: "gate", sets: [set(50, 1)] }), cableItem("m2", { orderInWorkout: 2, sets: [set(45)] })],
+    });
+    const history = [...learned, mix];
+    const machines = exerciseMachines({ exerciseId: "e1", equipmentOf: () => "CABLE", workouts: history, machines: [gate], gymNames: { home: "Dom" }, defaultGymId: "home", step: 2.5, now: NOW })!;
+    const card = (key: string) => machines.cards.find((c) => c.key === key)!;
+    expect(card("g:home").last).toBe("45 kg × 10");
+    expect(card("m:gate").last).toBe("50 kg × 1");
+    expect(card("m:gate").equivalence).toEqual({ reference: 45, here: 22.5 });
+    expect(context(cableItem("i1", { gymMachineId: "gate" }), history).items.get("i1")!.referenceWeight).toBe(45);
   });
 });
 
@@ -229,5 +242,23 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
     act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(80, 10), set(85, 10, 2)] }) })));
     expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+  });
+
+  it("undoing a set delete brings the set back without asking", () => {
+    const machine = baseView({ lastBest: 50 });
+    const heavy = cableItem("i1", { sets: [set(40, 10), set(80, 10, 2)] });
+    const { rerender } = render(card({ machine, item: heavy }));
+    act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(40, 10)] }) })));
+    act(() => rerender(card({ machine, item: heavy })));
+    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+  });
+
+  it("far lighter asks only after the second light set", () => {
+    const machine = baseView({ lastBest: 100 });
+    const { rerender } = render(card({ machine }));
+    act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(30, 10)] }) })));
+    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+    act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(30, 10), set(30, 10, 2)] }) })));
+    expect(screen.getByText("Zmieniłeś maszynę?")).toBeTruthy();
   });
 });
