@@ -66,7 +66,7 @@ exercises, which only their author sees.
    "Maszyny": one card per machine ("<machine> · <gym>") with how sure its ratio is, the ratio to the
    usual machine, sessions, last sets, best estimated 1RM and "40 kg na <usual> ≈ <x> kg tutaj"; its
    "Trend" chart is then converted to the usual machine, and sessions on a machine without a ratio yet
-   are left out with a note.
+   are shown unconverted as hollow dots off the line, with a note (ADR 037).
 2. **Picking.** If the exercise is there, the user picks it into a workout or a plan (those are
    the workout and plan processes).
 3. **Adding.** If it is missing, the user adds their own: a name, the equipment if they want, the kind
@@ -245,7 +245,7 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    „Maszyny”: kartę na maszynę („<maszyna> · <siłownia>”) z pewnością przełożenia, przełożeniem do
    zwykłej maszyny, liczbą treningów, ostatnimi seriami, najlepszym szacowanym 1RM i „40 kg na <zwykła> ≈ <x> kg tutaj”;
    wykres „Trend” jest wtedy przeliczony na zwykłą maszynę, a treningi na maszynie bez znanego jeszcze
-   przełożenia są pominięte z notką.
+   przełożenia są pokazane bez przeliczenia jako puste kropki poza linią, z notką (ADR 037).
 2. **Wybór.** Jeśli ćwiczenie jest, użytkownik wybiera je do treningu albo planu (to procesy
    treningu i planów).
 3. **Dodanie.** Jeśli go brakuje, użytkownik dodaje własne: nazwę, sprzęt jeśli chce, rodzaj

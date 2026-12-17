@@ -392,7 +392,7 @@ describe("machineRatio (#304)", () => {
   it("converts a series to the reference", () => {
     const c = f.convert;
     const out = convertSeries(c.points, c.sessions, c.ratios);
-    expect({ points: out.points.map((p) => ({ ...p, value: round4(p.value) })), skipped: out.skipped }).toEqual(c.expected);
+    expect({ points: out.points.map((p) => ({ ...p, value: round4(p.value) })), unknown: out.unknown, skipped: out.skipped }).toEqual(c.expected);
   });
   it("hints a weight on another machine", () => {
     for (const c of f.hint.cases) {

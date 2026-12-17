@@ -56,8 +56,13 @@ export function useExerciseHistory(exerciseId: string) {
           step: loadWeightStep(),
           now: new Date().toISOString(),
         });
-        // Trend chart (#304): every point converted to the usual machine; points on an unknown machine are left out.
-        const convert = (points: typeof series.weight) => (machines ? convertSeries(points, machines.sessions, machines.ratios) : { points, skipped: 0 });
+        // Trend chart (#304): every point converted to the usual machine; points on an unknown machine stay unconverted
+        // and are drawn apart, named after their machine (ADR 037).
+        const label = (key: string) => machines?.cards.find((c) => c.key === key)?.label ?? key;
+        const convert = (points: typeof series.weight) => {
+          const out = machines ? convertSeries(points, machines.sessions, machines.ratios) : { points, unknown: [], skipped: 0 };
+          return { ...out, unknown: out.unknown.map((p) => ({ ...p, label: label(p.setup) })) };
+        };
         const trend = { weight: convert(series.weight), e1rm: convert(series.e1rm), volume: convert(series.volume) };
         return {
           stat,
@@ -67,6 +72,7 @@ export function useExerciseHistory(exerciseId: string) {
           points: progression(rows, exerciseId),
           series,
           trend: { weight: trend.weight.points, e1rm: trend.e1rm.points, volume: trend.volume.points },
+          unknown: { weight: trend.weight.unknown, e1rm: trend.e1rm.unknown, volume: trend.volume.unknown },
           skipped: trend.weight.skipped,
           machines,
           summaries: setSummaries(rows, exerciseId),

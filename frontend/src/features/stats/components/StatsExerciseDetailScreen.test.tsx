@@ -357,9 +357,19 @@ describe("StatsExerciseDetailScreen machines (#304)", () => {
     expect(screen.getByTestId("machine-card-g:home").textContent).not.toContain("względem");
     expect(page.textContent).toContain("Apka uczy się przełożenia z Twoich treningów");
 
-    // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is left out and named.
+    // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is shown unconverted as a hollow dot (ADR 037).
     expect(screen.getByTestId("chart-latest").textContent).toContain("30 kg");
-    expect(screen.getByTestId("trend-skipped").textContent).toBe("1 trening na maszynach bez znanego przełożenia — patrz Maszyny");
+    expect(screen.getAllByTestId("chart-unknown-point")).toHaveLength(1);
+    expect(screen.getByTestId("trend-unknown").textContent).toBe(
+      "Puste kropki: 1 trening na maszynach bez znanego przełożenia, bez przeliczenia — patrz Maszyny.",
+    );
+    expect(screen.queryByTestId("trend-skipped")).toBeNull();
+    // Hovering it (the oldest point, at the left edge) names the machine.
+    const svg = screen.getByRole("img", { name: "Ciężar podnoszony w czasie" });
+    svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 300, height: 180, right: 300, bottom: 180, x: 0, y: 0, toJSON: () => ({}) });
+    fireEvent.pointerMove(svg, { pointerId: 1, pointerType: "mouse", clientX: 54 });
+    expect(screen.getByTestId("chart-scrub-readout").textContent).toBe("1 sty 2026 · 30 kg");
+    expect(screen.getByTestId("chart-scrub-unknown").textContent).toBe("Brama wąska · Dom · przelicznik nieznany");
     // Tiles follow the converted line: the record is the first standard session, not the unknown machine's.
     expect(screen.getByTestId("insight-since-record").textContent).toContain("6 sesji");
   });

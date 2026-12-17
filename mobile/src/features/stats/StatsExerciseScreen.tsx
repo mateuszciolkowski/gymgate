@@ -85,7 +85,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { stat, exercise, name, isAdmin, points, summaries, series, trend, skipped, machines, e1rm } =
+  const { stat, exercise, name, isAdmin, points, summaries, series, trend, unknown, skipped, machines, e1rm } =
     useExerciseHistory(exerciseId);
   const tabs = machines ? [...TABS, MACHINES_TAB] : TABS;
   const { userId } = useDb();
@@ -99,6 +99,10 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const chartPoints = useMemo(
     () => filterByRange(trend[metric], range.key, range.now),
     [trend, metric, range],
+  );
+  const chartUnknown = useMemo(
+    () => filterByRange(unknown[metric], range.key, range.now),
+    [unknown, metric, range],
   );
   const [order, setOrder] = useState<"desc" | "asc">("desc");
   const [progression, setProgression] = useState(loadProgressionSettings);
@@ -234,10 +238,16 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           </View>
           <StatsProgressChart
             points={chartPoints}
+            unknown={chartUnknown}
             label={METRICS.find((m) => m.key === metric)!.label}
             height={180}
-            emptyText={trend[metric].length > 0 ? "Brak sesji w wybranym okresie" : undefined}
+            emptyText={trend[metric].length + unknown[metric].length > 0 ? "Brak sesji w wybranym okresie" : undefined}
           />
+          {unknown.weight.length > 0 ? (
+            <Text testID="trend-unknown" style={[styles.note, { color: c.textMuted }]}>
+              Puste kropki: {unknown.weight.length} {plural(unknown.weight.length, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia, bez przeliczenia — patrz Maszyny.
+            </Text>
+          ) : null}
           {skipped > 0 ? (
             <Text testID="trend-skipped" style={[styles.note, { color: c.textMuted }]}>
               {skipped} {plural(skipped, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia — patrz Maszyny
