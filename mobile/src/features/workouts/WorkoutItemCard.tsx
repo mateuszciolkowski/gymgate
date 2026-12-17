@@ -85,17 +85,19 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const [hintOff, setHintOff] = useState(() => loadDeviceFlag(`machineHintOff:${item.id}`));
   const loggedSets = item.sets.map((s) => ({ weight: Number(s.weight), reps: s.repetitions }));
   // After a newly saved set far from the last session on this machine: ask once per item whether the machine changed.
-  const setCount = useRef(item.sets.length);
+  // A set counts as new only by an id never seen here: an undone delete brings back a known set.
+  const setIds = item.sets.map((s) => s.id);
+  const seenSets = useRef(new Set(setIds));
   useEffect(() => {
-    const added = item.sets.length > setCount.current;
-    setCount.current = item.sets.length;
+    const added = setIds.some((id) => !seenSets.current.has(id));
+    setIds.forEach((id) => seenSets.current.add(id));
     if (!added || !canEdit || !machine || loadDeviceFlag(`machineAsked:${item.id}`)) return;
     if (weightJump(loggedSets, machine.lastBest)) {
       saveDeviceFlag(`machineAsked:${item.id}`);
       setJumpOpen(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item.sets.length]);
+  }, [setIds.join()]);
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
   // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight.
   const defaultStats = statsForDefaults(stats, previousSets, machine);

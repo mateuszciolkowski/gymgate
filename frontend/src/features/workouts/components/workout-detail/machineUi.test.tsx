@@ -243,4 +243,22 @@ describe("machine UI in the workout (#304)", () => {
     act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(80, 10), set(85, 10, 2)] }) })));
     expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
   });
+
+  it("undoing a set delete brings the set back without asking", () => {
+    const machine = baseView({ lastBest: 50 });
+    const heavy = cableItem("i1", { sets: [set(40, 10), set(80, 10, 2)] });
+    const { rerender } = render(card({ machine, item: heavy }));
+    act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(40, 10)] }) })));
+    act(() => rerender(card({ machine, item: heavy })));
+    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+  });
+
+  it("far lighter asks only after the second light set", () => {
+    const machine = baseView({ lastBest: 100 });
+    const { rerender } = render(card({ machine }));
+    act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(30, 10)] }) })));
+    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+    act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(30, 10), set(30, 10, 2)] }) })));
+    expect(screen.getByText("Zmieniłeś maszynę?")).toBeTruthy();
+  });
 });

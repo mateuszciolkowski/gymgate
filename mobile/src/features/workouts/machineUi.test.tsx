@@ -231,6 +231,38 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
   });
 
+  /** Shows the item with each list of sets in turn; "next-sets" moves on, as database writes would. */
+  async function renderSteps(lastBest: number, steps: ReturnType<typeof set>[][]) {
+    const p = card({ machine: baseView({ lastBest }) });
+    function Harness() {
+      const [i, setI] = useState(0);
+      return (
+        <>
+          <Text testID="next-sets" onPress={() => setI((n) => n + 1)} />
+          <WorkoutItemCard {...p} item={cableItem("i1", { sets: steps[i]! })} />
+        </>
+      );
+    }
+    await renderThemed(<Harness />);
+  }
+
+  it("undoing a set delete brings the set back without asking", async () => {
+    const heavy = [set(40), { ...set(80), id: "s2" }];
+    await renderSteps(50, [heavy, [heavy[0]!], heavy]);
+    await fireEvent.press(screen.getByTestId("next-sets"));
+    await fireEvent.press(screen.getByTestId("next-sets"));
+    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+  });
+
+  it("far lighter asks only after the second light set", async () => {
+    const light = set(30);
+    await renderSteps(100, [[], [light], [light, { ...light, id: "s2" }]]);
+    await fireEvent.press(screen.getByTestId("next-sets"));
+    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+    await fireEvent.press(screen.getByTestId("next-sets"));
+    expect(screen.getByText("Zmieniłeś maszynę?")).toBeOnTheScreen();
+  });
+
   const allMachineStats = { lastWeight: "80", lastReps: 8, maxWeight: "90", maxWeightReps: 5 } as never;
 
   it("on a machine without own previous sets the all-machine stats pre-fill nothing and give no 'Ostatnio'", async () => {
