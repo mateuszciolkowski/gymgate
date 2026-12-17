@@ -117,7 +117,7 @@ export function updateItemNotes(ctx: Ctx, itemId: string, notes: string | null):
 export function setItemMachine(ctx: Ctx, itemId: string, machine: ItemMachine): void {
   act(ctx, (tx, at) => {
     requireItem(tx, itemId);
-    tx.update(workoutItems).set({ ...machine, updatedAt: at }).where(eq(workoutItems.id, itemId)).run();
+    tx.update(workoutItems).set({ gymMachineId: machine.gymMachineId, usualRatio: machine.usualRatio, updatedAt: at }).where(eq(workoutItems.id, itemId)).run();
     emit(ctx, tx, at, "item.update", "item", itemId, { id: itemId, gymMachineId: machine.gymMachineId, usualRatio: machine.usualRatio });
   });
 }

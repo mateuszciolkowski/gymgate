@@ -581,7 +581,8 @@ describe("DataContext.addExerciseToWorkout", () => {
 
     await act(async () => {
       await result.current.updateWorkoutItem("w1", "item-real", { notes: "wąsko" });
-      await result.current.setItemMachine("item-real", { gymMachineId: null, usualRatio: true });
+      // A wider object (a machine view) still sends and stores only the two machine fields.
+      await result.current.setItemMachine("item-real", { gymMachineId: null, usualRatio: true, notes: "z widoku" } as never);
     });
     expect(body("PATCH", "/api/workouts/items/item-real")).toEqual({ notes: "wąsko" });
     const patches = mockedFetch.mock.calls.filter(([url, opts]) => String(url).endsWith("/api/workouts/items/item-real") && (opts as RequestInit | undefined)?.method === "PATCH");

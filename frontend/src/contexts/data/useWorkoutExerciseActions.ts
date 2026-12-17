@@ -411,7 +411,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
     async (itemId: string, machine: ItemMachine) => {
       const workout = workoutsRef.current.find((w) => w.items.some((i) => i.id === itemId));
       if (!workout) return;
-      await updateWorkoutItem(workout.id, itemId, machine);
+      await updateWorkoutItem(workout.id, itemId, { gymMachineId: machine.gymMachineId, usualRatio: machine.usualRatio });
     },
     [updateWorkoutItem, workoutsRef],
   );

@@ -48,8 +48,9 @@ describe("gym machines (#304)", () => {
     expect(plain).toMatchObject({ gymMachineId: null, usualRatio: false });
     const item = addItem(ctx, w.id, "00000000-0000-4000-8000-0000000000e1", { gymMachineId: m.id, usualRatio: false });
     expect(requireItem(db, item.id)).toMatchObject({ gymMachineId: m.id, usualRatio: false });
-    setItemMachine(ctx, plain.id, { gymMachineId: null, usualRatio: true });
-    expect(requireItem(db, plain.id)).toMatchObject({ gymMachineId: null, usualRatio: true });
+    // A caller passing a wider object (a machine view) writes only the two machine fields.
+    setItemMachine(ctx, plain.id, { gymMachineId: null, usualRatio: true, notes: "z widoku" } as never);
+    expect(requireItem(db, plain.id)).toMatchObject({ gymMachineId: null, usualRatio: true, notes: null });
 
     const ops = outboxOps(db);
     const adds = ops.filter((o) => o.type === "item.add");
