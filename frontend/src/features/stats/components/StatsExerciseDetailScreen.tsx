@@ -496,7 +496,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         </section>
         {machines && (
           <section ref={(el) => { sectionRefs.current[4] = el; }} aria-label="Maszyny" className="min-w-full" style={{ scrollSnapAlign: "start" }}>
-            <MachinesTab machines={machines} summaries={setHistoryByWorkoutId} />
+            <MachinesTab machines={machines} />
           </section>
         )}
       </div>

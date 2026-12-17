@@ -10,7 +10,7 @@ import type { Ctx, Db } from "@/db/types";
 import type { Workout, WorkoutItem } from "@/domain/types";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
-import { machineContext, statsForDefaults, type ItemMachineView } from "./machineContext";
+import { exerciseMachines, machineContext, statsForDefaults, type ItemMachineView } from "./machineContext";
 import { MachineSheet } from "./MachineSheet";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
@@ -84,6 +84,19 @@ describe("machine context (#304)", () => {
     expect(view.ratios.setups["m:gate"]?.status).toBe("sure");
     expect(view.hint).toEqual({ kind: "sure", weight: 22.5 });
     expect(view.referenceWeight).toBe(45);
+  });
+
+  it("the exercise twice in one workout on two machines: each card and the reference weight read only their own items", () => {
+    const mix = workout("mix", day(5), cableItem("m1", { gymMachineId: "gate", sets: [set(50, 1)] }), {
+      items: [cableItem("m1", { gymMachineId: "gate", sets: [set(50, 1)] }), cableItem("m2", { orderInWorkout: 2, sets: [set(45)] })],
+    });
+    const history = [...learned, mix];
+    const machines = exerciseMachines({ exerciseId: "e1", equipmentOf: () => "CABLE", workouts: history, machines: [gate], gymNames: { home: "Dom" }, defaultGymId: "home", step: 2.5, now: NOW })!;
+    const card = (key: string) => machines.cards.find((c) => c.key === key)!;
+    expect(card("g:home").last).toBe("45 kg × 10");
+    expect(card("m:gate").last).toBe("50 kg × 1");
+    expect(card("m:gate").equivalence).toEqual({ reference: 45, here: 22.5 });
+    expect(context(cableItem("i1", { gymMachineId: "gate" }), history).items.get("i1")!.referenceWeight).toBe(45);
   });
 });
 

@@ -13,6 +13,7 @@ import {
   type RatioResult,
   type SetupKey,
 } from "@/domain/machineRatio";
+import { formatNumber } from "@/domain/numberFormat";
 import { getProfile, listGyms, listMachines } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import type { Workout } from "@/domain/types";
@@ -112,8 +113,10 @@ export function machineContext(a: {
     const newestOn = (key: SetupKey | null) => [...own].reverse().find((s) => effectiveSetup(s.setup, s.usualRatio, r) === key);
     const ref = newestOn(r.reference);
     const last = newestOn(effectiveSetup(setup, usualRatio, r));
-    const referenceWeight = ref
-      ? Math.max(...(a.workouts.find((w) => w.id === ref.workoutId)?.items ?? []).filter((i) => i.exerciseId === item.exerciseId).flatMap((i) => i.sets.map((s) => Number(s.weight))))
+    const refWorkout = ref && a.workouts.find((w) => w.id === ref.workoutId);
+    // The exercise can be in that workout twice, on another machine too: only the items on the reference count.
+    const referenceWeight = refWorkout
+      ? Math.max(...refWorkout.items.filter((i) => i.exerciseId === item.exerciseId && setupOf(refWorkout, i) === r.reference).flatMap((i) => i.sets.map((s) => Number(s.weight))))
       : null;
     items.set(item.id, {
       setup,
@@ -169,8 +172,8 @@ export interface MachineCard {
   factor: number | null;
   /** Completed sessions of the exercise on this setup. */
   sessions: number;
-  /** Workout of the newest session here ("Ostatnio"). */
-  lastWorkoutId: string;
+  /** Sets of the newest session here, only the items on this setup ("Ostatnio"): "15 kg × 10, 17,5 kg × 8". */
+  last: string;
   /** Best estimated 1RM here. */
   best: number;
   /** Non-reference with a factor: the reference's last top weight and its equivalent here, rounded to the step. */
@@ -216,10 +219,17 @@ export function exerciseMachines(a: {
   const ratios = withMachinePriors(byExercise)[a.exerciseId]!;
   const reference = own.reference;
 
+  // The exercise can be in one workout twice on two setups: a card reads only the items on its own setup.
+  const itemsOn = (workoutId: string, matches: (w: StatsWorkout, i: StatsWorkout["items"][number]) => boolean) => {
+    const w = a.workouts.find((x) => x.id === workoutId);
+    if (!w) return [];
+    const items = w.items.filter((i) => i.exerciseId === a.exerciseId && i.sets.length > 0 && matches(w, i));
+    return items.sort((x, y) => (x.orderInWorkout ?? 0) - (y.orderInWorkout ?? 0)).flatMap((i) => [...i.sets].sort((x, y) => (x.setNumber ?? 0) - (y.setNumber ?? 0)));
+  };
+  const rawKey = (w: StatsWorkout, i: StatsWorkout["items"][number]) => setupKey(i, w.gymId, home, machineGym);
   const newestRef = [...sessions].reverse().find((s) => effectiveSetup(s.setup, s.usualRatio, ratios) === reference);
-  const topWeight = newestRef
-    ? Math.max(...a.workouts.filter((w) => w.id === newestRef.workoutId).flatMap((w) => w.items).filter((i) => i.exerciseId === a.exerciseId).flatMap((i) => i.sets.map((s) => Number(s.weight))))
-    : null;
+  const refSets = newestRef ? itemsOn(newestRef.workoutId, (w, i) => effectiveSetup(rawKey(w, i), i.usualRatio === true, ratios) === reference) : [];
+  const topWeight = refSets.length > 0 ? Math.max(...refSets.map((s) => Number(s.weight))) : null;
   const decimals = (String(a.step).split(".")[1] ?? "").length;
   const keys = [...new Set(sessions.map((s) => s.setup))];
   const cards: MachineCard[] = keys.map((key) => {
@@ -233,7 +243,9 @@ export function exerciseMachines(a: {
       status: key === reference ? "reference" : (ratio?.status ?? "unknown"),
       factor,
       sessions: here.length,
-      lastWorkoutId: here[here.length - 1]!.workoutId,
+      last: itemsOn(here[here.length - 1]!.workoutId, (w, i) => rawKey(w, i) === key)
+        .map((s) => `${formatNumber(s.weight)} kg × ${s.repetitions}`)
+        .join(", "),
       best: Math.max(0, ...here.map((s) => s.value)),
       equivalence: convertible ? { reference: topWeight, here: Number((Math.round(topWeight / factor / a.step) * a.step).toFixed(decimals)) } : null,
     };

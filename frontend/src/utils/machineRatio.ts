@@ -46,7 +46,8 @@ interface WorkoutLike {
     exerciseId: string;
     gymMachineId?: string | null;
     usualRatio?: boolean;
-    sets: Array<{ weight: string | number; repetitions: number }>;
+    orderInWorkout?: number;
+    sets: Array<{ weight: string | number; repetitions: number; setNumber?: number }>;
   }>;
 }
 
@@ -62,11 +63,11 @@ const median = (xs: number[]) => {
 const MACHINE_EQUIPMENT = ["MACHINE", "PLATE_LOADED", "CABLE"];
 export const isMachineExercise = (equipment: string | null | undefined): boolean => MACHINE_EQUIPMENT.includes(equipment ?? "");
 
-/** The default gym, else the gym with most workouts (first in list order on a tie), else null. */
-export function homeGymId(defaultGymId: string | null, workouts: { gymId?: string | null }[]): string | null {
+/** The default gym, else the gym with most completed workouts (first in list order on a tie), else null. */
+export function homeGymId(defaultGymId: string | null, workouts: { gymId?: string | null; status: string }[]): string | null {
   if (defaultGymId) return defaultGymId;
   const counts = new Map<string, number>();
-  for (const w of workouts) if (w.gymId) counts.set(w.gymId, (counts.get(w.gymId) ?? 0) + 1);
+  for (const w of workouts) if (w.gymId && w.status === "COMPLETED") counts.set(w.gymId, (counts.get(w.gymId) ?? 0) + 1);
   let best: string | null = null;
   for (const [gym, n] of counts) if (best === null || n > counts.get(best)!) best = gym;
   return best;
@@ -179,12 +180,15 @@ function factorOf(key: SetupKey, ratios: RatioResult): number | null {
   return key === ratios.reference ? 1 : (ratios.setups[key]?.factor ?? null);
 }
 
-/** Converts each point to the reference setup; points without a session or on an unknown setup are dropped. */
+/**
+ * Converts each point to the reference setup. Dropped: points without a session, on an unknown setup, or whose
+ * workout has the exercise on 2+ different effective setups (one factor cannot convert their mixed value).
+ */
 export function convertSeries<P extends { workoutId: string; value: number }>(points: P[], sessions: RatioSession[], ratios: RatioResult): { points: P[]; skipped: number } {
   const out: P[] = [];
   for (const p of points) {
-    const s = sessions.find((x) => x.workoutId === p.workoutId);
-    const factor = s ? factorOf(effectiveSetup(s.setup, s.usualRatio, ratios), ratios) : null;
+    const setups = new Set(sessions.filter((x) => x.workoutId === p.workoutId).map((s) => effectiveSetup(s.setup, s.usualRatio, ratios)));
+    const factor = setups.size === 1 ? factorOf([...setups][0]!, ratios) : null;
     if (factor !== null) out.push({ ...p, value: p.value * factor });
   }
   return { points: out, skipped: points.length - out.length };
