@@ -35,7 +35,7 @@ Status: existing code — run `/mc-groundkeeper:audit`; reports land in docs/aud
 - Dev and prod share one database (the owner's real data). Before any migration, database reset, destructive seed or bulk data change, back it up: the `backup-guard` hook does it by itself before such commands and before merging a PR with a migration (`backend/backups/shared_backup_*.sql`, URL in the gitignored `backend/.env.backup`); elsewhere run `npm run --prefix backend backup:sql` and check the new file.
 - A change to a file under `code:` of `docs/processes/*/process.md` updates that process (description, diagrams, collection) in the same change; skill `processes`.
 - Logic that exists in both clients gets a fixture in `shared/parity/*.json`: change the fixture first, then make both suites pass.
-- After an API change, update the module's `API.md` and `docs/api/openapi.yaml`, and `other/GymGate_API.postman_collection.json` when the contract or the test flow changed.
+- After an API change, update the module's `API.md` and `docs/api/openapi.yaml`, and `backend/postman/GymGate_API_Explorer.postman_collection.json` when the contract or the test flow changed.
 - Comments and identifiers are English; user-facing strings are Polish and are not translated.
 - Product principles are in `PRODUCT.md`; read it before a user-facing change.
 - Docs written with the agent layer (`docs/areas/`, `docs/adr/` from 006, `docs/lessons/`, `docs/database/`, `docs/open-questions.md`) are bilingual: English first, then the same content in Polish below `<!-- PL -->`; change both halves in the same commit (`make docs-check`).
