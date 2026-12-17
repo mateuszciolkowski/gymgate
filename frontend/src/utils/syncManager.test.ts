@@ -627,4 +627,22 @@ describe("syncManager", () => {
     expect(mockedStore.setLastSync).not.toHaveBeenCalled();
     await pass;
   });
+
+  it("a syncNow() during a pass resolves only once that pass has sent the queue", async () => {
+    mockedStore.getPendingSyncOperations.mockResolvedValue([baseOp()]);
+    let answer: (r: unknown) => void = () => {};
+    mockedFetch.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+
+    const first = syncManager.syncNow();
+    await vi.waitFor(() => expect(mockedFetch).toHaveBeenCalledTimes(1));
+    let secondDone = false;
+    const second = syncManager.syncNow().then(() => (secondDone = true));
+    await Promise.resolve();
+    expect(secondDone).toBe(false);
+
+    answer(makeRes(201, { data: { id: "set-real" } }));
+    await second;
+    expect(mockedStore.removePendingSync).toHaveBeenCalledWith("op-1");
+    await first;
+  });
 });
