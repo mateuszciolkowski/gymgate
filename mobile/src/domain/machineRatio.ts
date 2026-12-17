@@ -15,6 +15,8 @@ export const JUMP_HEAVIER = 1.3;
 export const JUMP_LIGHTER = 0.7;
 export const ROUGH_RANGE = 0.1;
 export const MATCH_SHARE = 0.15;
+/** Float slack for threshold checks: 1.1 / 1 - 1 is 0.10000000000000009, and an exact 10 % must still count. */
+const EPS = 1e-9;
 
 export type SetupKey = string;
 export type RatioStatus = "reference" | "usual" | "sure" | "rough" | "unknown";
@@ -115,11 +117,11 @@ function pickReference(sessions: RatioSession[]): SetupKey | null {
 function ratioFromSamples(samples: number[], sessions: number): SetupRatio {
   if (samples.length === 0) return { factor: null, status: "unknown", samples: 0, sessions };
   const m = median(samples);
-  const inRange = samples.filter((s) => Math.abs(s / m - 1) <= OUTLIER_SHARE);
+  const inRange = samples.filter((s) => Math.abs(s / m - 1) <= OUTLIER_SHARE + EPS);
   // An even count can put the median far from every sample; then nothing is an outlier and all are kept.
   const kept = samples.length >= SURE_SAMPLES && inRange.length > 0 ? inRange : samples;
   const factor = median(kept);
-  const sure = kept.length >= SURE_SAMPLES && kept.every((s) => Math.abs(s / factor - 1) <= SURE_SPREAD);
+  const sure = kept.length >= SURE_SAMPLES && kept.every((s) => Math.abs(s / factor - 1) <= SURE_SPREAD + EPS);
   return { factor, status: sure ? "sure" : "rough", samples: samples.length, sessions };
 }
 
@@ -218,8 +220,8 @@ export function machineHint(a: { current: SetupKey; usualRatio: boolean; session
 export function weightJump(setsSoFar: { weight: number; reps: number }[], lastBest: number | null): "heavier" | "lighter" | null {
   if (lastBest === null || setsSoFar.length === 0) return null;
   const e1rms = setsSoFar.map((s) => estimate1RM(s.weight, s.reps));
-  if (e1rms.some((e) => e > JUMP_HEAVIER * lastBest)) return "heavier";
-  if (setsSoFar.length >= 2 && Math.max(...e1rms) < JUMP_LIGHTER * lastBest) return "lighter";
+  if (e1rms.some((e) => e > JUMP_HEAVIER * lastBest + EPS)) return "heavier";
+  if (setsSoFar.length >= 2 && Math.max(...e1rms) < JUMP_LIGHTER * lastBest - EPS) return "lighter";
   return null;
 }
 
@@ -233,7 +235,7 @@ export function bestMatchingSetup(currentValue: number, referenceLevel: number, 
     const diff = factor === null ? Infinity : Math.abs((currentValue * factor) / referenceLevel - 1);
     if (diff < bestDiff) [best, bestDiff] = [key, diff];
   }
-  return bestDiff <= MATCH_SHARE ? best : null;
+  return bestDiff <= MATCH_SHARE + EPS ? best : null;
 }
 
 /** The machine (and "same as usual") of the newest item of the exercise at this gym, any status, current workout excluded. */

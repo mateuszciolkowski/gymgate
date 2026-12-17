@@ -307,6 +307,26 @@
       }
     },
     {
+      "name": "exactly 10 % above the factor is still sure (samples 1, 1, 1.1; 1.1 / 1 - 1 is 0.10000000000000009 in floats)",
+      "now": "2026-06-30T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 55 },
+        { "workoutId": "r2", "date": "2026-06-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 55 },
+        { "workoutId": "r3", "date": "2026-06-03T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 55 },
+        { "workoutId": "r4", "date": "2026-06-04T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 55 },
+        { "workoutId": "x1", "date": "2026-06-06T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 55 },
+        { "workoutId": "x2", "date": "2026-06-07T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 55 },
+        { "workoutId": "x3", "date": "2026-06-08T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 50 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 4 },
+          "m:x": { "factor": 1, "status": "sure", "samples": 3, "sessions": 3 }
+        }
+      }
+    },
+    {
       "name": "fewer than 3 samples never drop outliers: 2 samples 40 % apart -> mean, rough",
       "now": "2026-06-30T12:00:00.000Z",
       "sessions": [
@@ -445,7 +465,8 @@
       { "name": "exact fit", "currentValue": 50, "referenceLevel": 100, "candidates": ["g:home", "m:w", "m:n", "m:u"], "expected": "m:w" },
       { "name": "closest wins", "currentValue": 120, "referenceLevel": 100, "candidates": ["g:home", "m:w", "m:n", "m:u"], "expected": "m:n" },
       { "name": "nothing within 15 %", "currentValue": 300, "referenceLevel": 100, "candidates": ["g:home", "m:w", "m:n", "m:u"], "expected": null },
-      { "name": "15 % is in", "currentValue": 115, "referenceLevel": 100, "candidates": ["g:home"], "expected": "g:home" }
+      { "name": "15 % is in", "currentValue": 115, "referenceLevel": 100, "candidates": ["g:home"], "expected": "g:home" },
+      { "name": "15 % below is in (|0.85 - 1| is 0.15000000000000002 in floats)", "currentValue": 85, "referenceLevel": 100, "candidates": ["g:home"], "expected": "g:home" }
     ]
   },
   "lastSetup": {
