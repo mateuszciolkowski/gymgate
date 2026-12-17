@@ -437,7 +437,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               )}
               {trend.skipped > 0 && (
                 <p data-testid="trend-skipped" className="m-0 mt-2 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>
-                  {trend.skipped} {plural(trend.skipped, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia — patrz Maszyny
+                  {trend.skipped} {plural(trend.skipped, "trening", "treningi", "treningów")} pominięto: ćwiczenie na kilku maszynach w jednym treningu.
                 </p>
               )}
             </div>

@@ -250,7 +250,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           ) : null}
           {skipped > 0 ? (
             <Text testID="trend-skipped" style={[styles.note, { color: c.textMuted }]}>
-              {skipped} {plural(skipped, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia — patrz Maszyny
+              {skipped} {plural(skipped, "trening", "treningi", "treningów")} pominięto: ćwiczenie na kilku maszynach w jednym treningu.
             </Text>
           ) : null}
         </View>
