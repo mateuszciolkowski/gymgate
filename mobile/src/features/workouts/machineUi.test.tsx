@@ -1,7 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import { useState } from "react";
 import { Text } from "react-native";
-import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, getActiveWorkout, getStatsMap, requireItem } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, getActiveWorkout, getStatsMap, renameMachine, requireItem, setDefaultGym } from "@/db/repositories";
 import { exercises } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { buildGuide, readPrevious } from "@/features/liveActivity/useLiveActivity";
@@ -10,7 +10,7 @@ import type { Ctx, Db } from "@/db/types";
 import type { Workout, WorkoutItem } from "@/domain/types";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
-import { exerciseMachines, machineContext, statsForDefaults, type ItemMachineView } from "./machineContext";
+import { exerciseMachines, machineContext, machineKeyOf, statsForDefaults, type ItemMachineView } from "./machineContext";
 import { MachineSheet } from "./MachineSheet";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
@@ -297,5 +297,17 @@ describe("machine UI in the workout (#304)", () => {
     expect(previous?.previousSetsByExerciseId.get(e)).toBeUndefined();
     expect(getStatsMap(db).get(e)).toMatchObject({ lastWeight: "80" });
     expect(buildGuide(w, null, previous, getStatsMap(db), machines).proposal).toMatchObject({ weight: "0", repetitions: 1 });
+  });
+
+  it("the machine key (screen and Live Activity re-read) changes on a rename and a new default gym", () => {
+    const { ctx, db } = mockWorld;
+    const gym = createGym(ctx, { name: "Dom" });
+    const m = createMachine(ctx, { gymId: gym.id, name: "Brama" });
+    const keys = [machineKeyOf(db, null)];
+    renameMachine(ctx, m.id, "Brama wąska");
+    keys.push(machineKeyOf(db, null));
+    setDefaultGym(ctx, gym.id);
+    keys.push(machineKeyOf(db, null));
+    expect(new Set(keys).size).toBe(3);
   });
 });

@@ -6,7 +6,7 @@ import type { Workout } from "@/domain/types";
 import { computePreviousSets } from "@/domain/previousSets";
 import type { Db } from "@/db/types";
 import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
-import { readMachineContext, statsForDefaults, type ItemMachineView } from "@/features/workouts/machineContext";
+import { machineKeyOf, readMachineContext, statsForDefaults, type ItemMachineView } from "@/features/workouts/machineContext";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
@@ -81,10 +81,13 @@ export function useLiveActivity(): void {
   // Previous sessions only change with this workout's exercises and their machines (same rule as the workout screen).
   const exerciseKey = workout?.items.map((i) => `${i.id}:${i.exerciseId}:${i.gymMachineId ?? ""}:${i.usualRatio ? 1 : 0}`).join(",") ?? "";
   const workoutId = workout?.id ?? null;
+  // A machine renamed or the default gym changed mid-workout changes the setups and labels too.
+  const gymId = workout?.gymId ?? null;
+  const machineKey = useDbQuery(useCallback((d: Db) => machineKeyOf(d, gymId), [gymId]));
   const read = useMemo(
     () => (workout ? readPrevious(db, workout) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [db, workoutId, exerciseKey],
+    [db, workoutId, exerciseKey, machineKey],
   );
   const guide = useMemo(() => (workout && read ? buildGuide(workout, plan, read.previous, stats, read.machines) : null), [workout, plan, read, stats]);
   const next = useMemo(
