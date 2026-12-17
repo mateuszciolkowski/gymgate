@@ -589,9 +589,19 @@ describe("StatsExerciseScreen machines (#304)", () => {
     expect(within(page.getByTestId(`machine-card-g:${gym.id}`)).queryByText(/względem/)).toBeNull();
     expect(page.getByText(/Apka uczy się przełożenia z Twoich treningów/)).toBeOnTheScreen();
 
-    // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is left out and named.
+    // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is shown unconverted as a hollow dot (ADR 037).
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("30 kg");
-    expect(screen.getByTestId("trend-skipped")).toHaveTextContent("1 trening na maszynach bez znanego przełożenia — patrz Maszyny");
+    expect(screen.getAllByTestId("chart-unknown-point")).toHaveLength(1);
+    expect(screen.getByTestId("trend-unknown")).toHaveTextContent(
+      "Puste kropki: 1 trening na maszynach bez znanego przełożenia, bez przeliczenia — patrz Maszyny.",
+    );
+    expect(screen.queryByTestId("trend-skipped")).toBeNull();
+    // Scrubbing onto it (the oldest point, at the left edge) names the machine.
+    await fireEvent(screen.getByTestId("chart-scrub-area"), "layout", { nativeEvent: { layout: { width: 300, height: 180 } } });
+    await act(async () => mockPan.config.onActivate({ x: 54 }));
+    expect(readout()).toBe("1 sty 2026 · 30 kg");
+    const unknownLine = screen.getByTestId("chart-scrub-unknown").children[0] as unknown as { props: { content: string } };
+    expect(unknownLine.props.content).toBe("Brama wąska · Dom · przelicznik nieznany");
     // Tiles follow the converted line: the record is the first standard session, not the unknown machine's.
     expect(screen.getByTestId("insight-since-record")).toHaveTextContent("Od rekordu6 sesji");
   });

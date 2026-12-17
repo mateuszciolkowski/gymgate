@@ -183,17 +183,26 @@ function factorOf(key: SetupKey, ratios: RatioResult): number | null {
 }
 
 /**
- * Converts each point to the reference setup. Dropped: points without a session, on an unknown setup, or whose
- * workout has the exercise on 2+ different effective setups (one factor cannot convert their mixed value).
+ * Converts each point to the reference setup. A point on one setup with an unknown factor goes to `unknown` as it is,
+ * with its setup (ADR 037). Dropped (`skipped`): points without a session, or whose workout has the exercise on 2+
+ * different effective setups (one factor cannot convert their mixed value).
  */
-export function convertSeries<P extends { workoutId: string; value: number }>(points: P[], sessions: RatioSession[], ratios: RatioResult): { points: P[]; skipped: number } {
+export function convertSeries<P extends { workoutId: string; value: number }>(
+  points: P[],
+  sessions: RatioSession[],
+  ratios: RatioResult,
+): { points: P[]; unknown: (P & { setup: SetupKey })[]; skipped: number } {
   const out: P[] = [];
+  const unknown: (P & { setup: SetupKey })[] = [];
   for (const p of points) {
     const setups = new Set(sessions.filter((x) => x.workoutId === p.workoutId).map((s) => effectiveSetup(s.setup, s.usualRatio, ratios)));
-    const factor = setups.size === 1 ? factorOf([...setups][0]!, ratios) : null;
-    if (factor !== null) out.push({ ...p, value: p.value * factor });
+    if (setups.size !== 1) continue;
+    const setup = [...setups][0]!;
+    const factor = factorOf(setup, ratios);
+    if (factor === null) unknown.push({ ...p, setup });
+    else out.push({ ...p, value: p.value * factor });
   }
-  return { points: out, skipped: points.length - out.length };
+  return { points: out, unknown, skipped: points.length - out.length - unknown.length };
 }
 
 export function machineHint(a: { current: SetupKey; usualRatio: boolean; sessions: RatioSession[]; ratios: RatioResult; referenceWeight: number | null; step: number; now: string }): MachineHint | null {

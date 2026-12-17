@@ -44,10 +44,11 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 032 | ["Crazy Themes": Themes That Also Set Font, Shape and Tiles, Each Dark and Light](032-crazy-themes-shape-tokens.md) |
 | 033 | ["Własny" Theme: Colours Derived From a Chosen Accent](033-custom-theme-from-palette.md) |
 | 034 | [Finer Arm and Calf Muscles; the Muscle Picker Opens One Body Part at a Time](034-finer-arm-and-calf-muscles.md) |
-| 035 | [Gym Machines: the Ratio Between Machines Is Computed on the Device; Only the Machine Choice Is Stored](035-gym-machines-ratio-on-device.md) (partly superseded by 036) |
+| 035 | [Gym Machines: the Ratio Between Machines Is Computed on the Device; Only the Machine Choice Is Stored](035-gym-machines-ratio-on-device.md) (partly superseded by 036, 037) |
 | 036 | [Home Gym Counts Completed Workouts; Ratio Thresholds with Float Tolerance](036-home-gym-completed-workouts-ratio-float-tolerance.md) |
+| 037 | [Trend Shows Workouts on a Setup with an Unknown Ratio, Unconverted and Marked](037-trend-shows-unknown-ratio-points-unconverted.md) |
 
-Next free number: 037
+Next free number: 038
 
 ---
 
@@ -99,7 +100,8 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 032 | [„Crazy themes”: motywy, które ustawiają też krój, kształt i kafelki, każdy ciemny i jasny](032-crazy-themes-shape-tokens.md) |
 | 033 | [Motyw „Własny”: kolory liczone z wybranego akcentu](033-custom-theme-from-palette.md) |
 | 034 | [Dokładniejsze mięśnie ramion i łydek; wybór mięśni otwiera jedną partię naraz](034-finer-arm-and-calf-muscles.md) |
-| 035 | [Maszyny na siłowni: przełożenie liczone na urządzeniu, zapisywany tylko wybór maszyny](035-gym-machines-ratio-on-device.md) (częściowo zastąpiony przez 036) |
+| 035 | [Maszyny na siłowni: przełożenie liczone na urządzeniu, zapisywany tylko wybór maszyny](035-gym-machines-ratio-on-device.md) (częściowo zastąpiony przez 036, 037) |
 | 036 | [Siłownia główna liczy zakończone treningi; progi przełożenia z tolerancją na liczby zmiennoprzecinkowe](036-home-gym-completed-workouts-ratio-float-tolerance.md) |
+| 037 | [Trend pokazuje treningi na ustawieniu o nieznanym przełożeniu, bez przeliczenia i oznaczone](037-trend-shows-unknown-ratio-points-unconverted.md) |
 
-Następny wolny numer: 037
+Następny wolny numer: 038

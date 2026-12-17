@@ -5,7 +5,7 @@
     "now is an ISO string from the caller; 'within N days' is inclusive, |delta| <= N x 86_400_000 ms. Factors are not rounded inside the module (the runners compare them rounded to 4 decimals); only hint weights are rounded, to step.",
     "ratios: reference = most non-usual sessions in the last 90 days (tie: latest session, then smaller key), none in 90 days -> over all sessions, none -> null. Usual sessions then count as the reference. A key with only usual sessions gets {factor 1, status 'usual', sessions = its usual sessions}; the reference's sessions include the usual ones. samples counts all samples (before dropping outliers). 3+ samples: samples more than 25 % off the median are dropped (when that drops all of them, all are kept: factor = median, rough); 'sure' needs 3+ kept samples, so the outlier case uses 3 good samples + 1 outlier.",
     "priors: an 'm:' key with 0 samples, or missing from an exercise that has a reference, gets the median factor of the same key in the other exercises (status sure|rough there, read from the input, never from other priors), status 'rough'; samples and sessions stay as they were (0 when added).",
-    "convert: a point takes every session with its workoutId; it is dropped and counted in skipped when it has no session, when those sessions sit on 2+ different effective setups (usual = reference; the exercise twice in one workout on two machines), or when the setup is 'unknown'.",
+    "convert: a point takes every session with its workoutId; it is dropped and counted in skipped when it has no session, or when those sessions sit on 2+ different effective setups (usual = reference; the exercise twice in one workout on two machines). A point on one setup whose factor is unknown goes to unknown unconverted, with its setup key (ADR 037).",
     "hint: null when the item is 'usual', when the effective setup is the reference, when it has an own session within 28 days before now, or when no other setup has sessions. sure: floor(referenceWeight / factor / step + 1e-9) * step; hint weights (sure and rough) are rounded to the decimals of step to remove float tails. Note: the brief's worked example says 22.5 for 40 kg, factor 50/28, step 2.5, but 40 / 1.7857 = 22.4 rounds DOWN to 20 (spec: 'rounded down to the weight step'), so 20 is expected here.",
     "jump: e1RM per set (estimate1RM); any set > 1.3 x lastBest -> heavier; 2+ sets and best < 0.7 x lastBest -> lighter. match: smallest |value x factor / level - 1|, only when <= 0.15; first candidate wins a tie; unknown factors are skipped.",
     "lastSetup: newest workout first (workoutDate), any status, excluding excludeWorkoutId; an item's gym = gym of its machine when known, else workout gymId ?? home; a deleted machine id returns gymMachineId null."
@@ -423,7 +423,10 @@
         { "workoutId": "w5", "workoutDate": "2026-06-05T12:00:00.000Z", "value": 90 },
         { "workoutId": "w8", "workoutDate": "2026-06-08T12:00:00.000Z", "value": 100 }
       ],
-      "skipped": 3
+      "unknown": [
+        { "workoutId": "w4", "workoutDate": "2026-06-04T12:00:00.000Z", "value": 70, "setup": "m:u" }
+      ],
+      "skipped": 2
     }
   },
   "hint": {

@@ -174,10 +174,14 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     });
   }, [exerciseId, exercises, workouts, gymMachines, gyms, defaultGymId]);
   const tabs = machines ? [...TABS, MACHINES_TAB] : TABS;
-  // Trend chart (#304): every point converted to the usual machine; points on an unknown machine are left out.
+  // Trend chart (#304): every point converted to the usual machine; points on an unknown machine stay unconverted
+  // and are drawn apart, named after their machine (ADR 037).
   const trend = useMemo(() => {
     const points = sessionSeries(workouts, exerciseId, metric);
-    return machines ? convertSeries(points, machines.sessions, machines.ratios) : { points, skipped: 0 };
+    if (!machines) return { points, unknown: [], skipped: 0 };
+    const out = convertSeries(points, machines.sessions, machines.ratios);
+    const label = (key: string) => machines.cards.find((c) => c.key === key)?.label ?? key;
+    return { ...out, unknown: out.unknown.map((p) => ({ ...p, label: label(p.setup) })) };
   }, [workouts, exerciseId, metric, machines]);
   const allChartPoints = trend.points;
   // Converted like the chart (#304); "Ostatni raz" counts every session, also one on a machine without a ratio.
@@ -188,6 +192,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     return insightCards({ ...exerciseInsights(converted, now), daysSinceLast: exerciseInsights(raw, now).daysSinceLast });
   }, [workouts, exerciseId, machines]);
   const chartPoints = useMemo(() => filterByRange(allChartPoints, range.key, range.now), [allChartPoints, range]);
+  const chartUnknown = useMemo(() => filterByRange(trend.unknown, range.key, range.now), [trend, range]);
   const e1rm = useMemo(() => bestE1RM(workouts, exerciseId), [workouts, exerciseId]);
 
   // Last 8 sessions from the workouts kept on the device (works offline; sessionSeries is oldest first).
@@ -419,14 +424,20 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               </div>
               <StatsProgressChart
                 points={chartPoints}
+                unknown={chartUnknown}
                 label={METRICS.find((m) => m.key === metric)!.label}
                 height={180}
                 ySuffix=" kg"
-                emptyText={allChartPoints.length > 0 ? "Brak sesji w wybranym okresie" : undefined}
+                emptyText={allChartPoints.length + trend.unknown.length > 0 ? "Brak sesji w wybranym okresie" : undefined}
               />
+              {trend.unknown.length > 0 && (
+                <p data-testid="trend-unknown" className="m-0 mt-2 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>
+                  Puste kropki: {trend.unknown.length} {plural(trend.unknown.length, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia, bez przeliczenia — patrz Maszyny.
+                </p>
+              )}
               {trend.skipped > 0 && (
                 <p data-testid="trend-skipped" className="m-0 mt-2 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>
-                  {trend.skipped} {plural(trend.skipped, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia — patrz Maszyny
+                  {trend.skipped} {plural(trend.skipped, "trening", "treningi", "treningów")} pominięto: ćwiczenie na kilku maszynach w jednym treningu.
                 </p>
               )}
             </div>
