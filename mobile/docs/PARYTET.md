@@ -600,3 +600,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## BO. Karta podsumowania na „Treningi” do wyboru (16 grudnia)
 
 - [~] BO1 Karta nad listą treningów pokazuje 3 statystyki wybrane na urządzeniu (domyślnie „Ten tydzień”, „Seria”, „Ten rok”; zastępuje pasek z C2/C3); dotknięcie otwiera „Wybierz statystyki” z 8 opcjami i podglądem wartości, wybór dokładnie 3 w kolejności dotknięć, „Gotowe” przy 3; liczone lokalnie z treningów (fixture `summaryStats.json`) — testy w obu klientach, Chrome
+
+## BP. Maszyny na siłowni i przełożenie (16 grudnia)
+
+- [~] BP1 Własne maszyny w siłowni („Brama wąska”), „Zmień maszynę” w ćwiczeniu treningu, domyślna maszyna z ostatniej sesji, pytanie „Zmieniłeś maszynę?” po nietypowym ciężarze, podpowiedź ciężaru na nowej maszynie, „Takie samo przełożenie jak zwykle”, karta „Maszyny” w ćwiczeniu i Trend przeliczony na zwykłą maszynę; „Ostatnio” i progres tylko z tego samego ustawienia (ADR 035) — fixture `machineRatio.json`, `previousSets.json`, `progression.json` w obu klientach

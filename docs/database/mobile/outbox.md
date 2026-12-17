@@ -8,7 +8,7 @@ Purpose: One row is one local change waiting to be pushed to the server. Written
 - `op_id` — operation id; the server's idempotency key.
 - `type` — operation type (protocol: `backend/src/modules/sync/API.md`).
 - `payload` — the full flat wire operation `{ opId, type, at, ...fields }` as JSON.
-- `entity` — `workout`, `item`, `set`, `exercise` or `plan`.
+- `entity` — `workout`, `item`, `set`, `exercise`, `plan`, `gym`, `gymMachine` or `profile`.
 - `entity_id` — id of the record the operation concerns.
 - `created_at` — when the operation was queued; ISO-8601 UTC text.
 - `attempts` — number of push attempts; default 0.
@@ -35,7 +35,7 @@ Cel: Jeden wiersz to jedna lokalna zmiana czekająca na wysłanie do serwera. Za
 - `op_id` — id operacji; klucz idempotencji po stronie serwera.
 - `type` — typ operacji (protokół: `backend/src/modules/sync/API.md`).
 - `payload` — pełna płaska operacja w formacie przesyłu `{ opId, type, at, ...fields }` jako JSON.
-- `entity` — `workout`, `item`, `set`, `exercise` albo `plan`.
+- `entity` — `workout`, `item`, `set`, `exercise`, `plan`, `gym`, `gymMachine` albo `profile`.
 - `entity_id` — id rekordu, którego dotyczy operacja.
 - `created_at` — kiedy operacja trafiła do kolejki; tekst ISO-8601 UTC.
 - `attempts` — liczba prób wysyłki; domyślnie 0.

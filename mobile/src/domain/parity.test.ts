@@ -37,6 +37,7 @@ import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans
 import { parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
+import { bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HEAVIER, JUMP_LIGHTER, lastSetupFor, machineHint, machineRatios, OUTLIER_SHARE, OWN_HISTORY_DAYS, RATIO_WINDOW_DAYS, ratioSessions, REFERENCE_RECENT_DAYS, ROUGH_RANGE, setupKey, SURE_SAMPLES, SURE_SPREAD, weightJump, withMachinePriors, type RatioResult } from "./machineRatio";
 
  
 const fixture = (name: string): any => JSON.parse(readFileSync(join(__dirname, "../../../shared/parity", `${name}.json`), "utf8"));
@@ -194,6 +195,11 @@ describe("shared parity fixtures", () => {
     const r = computePreviousSets(f.workouts, f.excludeWorkoutId);
     expect(Object.fromEntries(r.previousSetsByExerciseId)).toEqual(f.expected.previous);
     expect([...r.latestSetsByExerciseId.keys()].sort()).toEqual(f.expected.latestKeys);
+    for (const c of f.setupCases) {
+      const s = computePreviousSets(c.workouts, c.excludeWorkoutId, (_w, i) => (i as unknown as { setup: string }).setup, (id) => c.currentSetups[id]);
+      expect([c.name, Object.fromEntries(s.previousSetsByExerciseId)]).toEqual([c.name, c.expected.previous]);
+      expect([c.name, [...s.latestSetsByExerciseId.keys()].sort()]).toEqual([c.name, c.expected.latestKeys]);
+    }
   });
 
   it("exerciseInsights", () => {
@@ -228,6 +234,11 @@ describe("shared parity fixtures", () => {
     }
     for (const c of f.suggestedSet) expect([c.name, suggestedSet(c.advice, c.last, c.setNumber, f.settings)]).toEqual([c.name, c.expected]);
     expect(Object.fromEntries(exerciseHistory(f.history.workouts, f.history.current))).toEqual(f.history.expected);
+    const hs = f.historySetups;
+    for (const c of hs.cases) {
+      const h = exerciseHistory(hs.workouts, hs.current, (_w, i) => (i as unknown as { setup: string }).setup, (id: string) => c.currentSetups[id]);
+      expect([c.name, Object.fromEntries(h)]).toEqual([c.name, c.expected]);
+    }
     for (const c of f.parse) expect([c.raw, parseProgressionSettings(c.raw)]).toEqual([c.raw, c.expected]);
     for (const c of f.targetSets) expect([c.name, exerciseTargetSets(c.exerciseId, c.settings)]).toEqual([c.name, c.expected]);
     for (const c of f.repRange) expect([c.name, exerciseRepRange(c.exercise, c.ranges)]).toEqual([c.name, c.expected]);
@@ -353,5 +364,50 @@ describe("customTheme (ADR 033)", () => {
       const { h, s, v } = hexToHsv(c.hex);
       expect({ h: Math.round(h * 100) / 100, s: Math.round(s * 1e4) / 1e4, v: Math.round(v * 1e4) / 1e4 }).toEqual(c.expected);
     }
+  });
+});
+
+describe("machineRatio (#304)", () => {
+  const f = fixture("machineRatio");
+  const round4 = (x: number | null) => (x === null ? null : Math.round(x * 1e4) / 1e4);
+  const rounded = (r: RatioResult) => ({
+    reference: r.reference,
+    setups: Object.fromEntries(Object.entries(r.setups).map(([k, s]) => [k, { ...s, factor: round4(s.factor) }])),
+  });
+  it("exports the constants", () => {
+    expect({ RATIO_WINDOW_DAYS, REFERENCE_RECENT_DAYS, OUTLIER_SHARE, SURE_SPREAD, SURE_SAMPLES, OWN_HISTORY_DAYS, JUMP_HEAVIER, JUMP_LIGHTER, ROUGH_RANGE }).toEqual(f.constants);
+    for (const c of f.machineExercise) expect([c.equipment, isMachineExercise(c.equipment)]).toEqual([c.equipment, c.expected]);
+  });
+  it("picks the home gym and the setup key", () => {
+    for (const c of f.homeGym) expect([c.name, homeGymId(c.defaultGymId, c.workouts)]).toEqual([c.name, c.expected]);
+    for (const c of f.setupKey) expect([c.name, setupKey(c.item, c.workoutGymId, c.home, c.machineGym)]).toEqual([c.name, c.expected]);
+  });
+  it("builds sessions and ratios", () => {
+    const s = f.sessions;
+    expect(ratioSessions(s.workouts, s.exerciseId, s.home, s.machineGym)).toEqual(s.expected);
+    for (const c of f.ratios) expect([c.name, rounded(machineRatios(c.sessions, c.now))]).toEqual([c.name, c.expected]);
+  });
+  it("fills machine priors from other exercises", () => {
+    const out = withMachinePriors(f.priors.input);
+    expect(Object.fromEntries(Object.entries(out).map(([k, r]) => [k, rounded(r)]))).toEqual(f.priors.expected);
+  });
+  it("converts a series to the reference", () => {
+    const c = f.convert;
+    const out = convertSeries(c.points, c.sessions, c.ratios);
+    expect({ points: out.points.map((p) => ({ ...p, value: round4(p.value) })), skipped: out.skipped }).toEqual(c.expected);
+  });
+  it("hints a weight on another machine", () => {
+    for (const c of f.hint.cases) {
+      const hint = machineHint({ current: c.current, usualRatio: c.usualRatio, sessions: c.sessions ?? f.hint.sessions, ratios: f.hint.ratios, referenceWeight: c.referenceWeight, step: c.step, now: c.now });
+      expect([c.name, hint]).toEqual([c.name, c.expected]);
+    }
+  });
+  it("asks about a weight jump and matches a setup", () => {
+    for (const c of f.jump) expect([c.name, weightJump(c.sets, c.lastBest)]).toEqual([c.name, c.expected]);
+    for (const c of f.match.cases) expect([c.name, bestMatchingSetup(c.currentValue, c.referenceLevel, f.match.ratios, c.candidates)]).toEqual([c.name, c.expected]);
+  });
+  it("reads the last setup at a gym", () => {
+    const l = f.lastSetup;
+    for (const c of l.cases) expect([c.name, lastSetupFor(l.workouts, l.exerciseId, c.gymKey, c.excludeWorkoutId, l.machineGym, l.home)]).toEqual([c.name, c.expected]);
   });
 });

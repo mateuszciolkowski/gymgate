@@ -9,6 +9,7 @@ import type {
   WorkoutPlanVersion,
 } from "@/types";
 import type { Exercise } from "@/types";
+import type { ItemMachine } from "./useWorkoutExerciseActions";
 
 export class WorkoutNotFoundError extends Error {
   constructor(message = "Workout not found") {
@@ -73,6 +74,7 @@ export interface DataContextType {
   addExerciseToWorkout: (
     workoutId: string,
     exerciseId: string,
+    machine?: ItemMachine,
   ) => Promise<void>;
   removeExerciseFromWorkout: (
     workoutId: string,
@@ -81,8 +83,10 @@ export interface DataContextType {
   updateWorkoutItem: (
     workoutId: string,
     itemId: string,
-    data: { notes?: string | null },
+    data: { notes?: string | null } | ItemMachine,
   ) => Promise<void>;
+  /** The machine of an item and "the same ratio as usual" (#304). */
+  setItemMachine: (itemId: string, machine: ItemMachine) => Promise<void>;
   addSet: (
     workoutId: string,
     itemId: string,

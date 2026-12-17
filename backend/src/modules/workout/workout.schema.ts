@@ -7,6 +7,12 @@ const weight = z.number().nonnegative().max(9999.99);
 const reps = z.number().int().positive().max(10_000);
 const order = z.number().int().positive().max(INT4_MAX);
 
+/** Gym machine link of a workout item (#304); shared by REST and sync push. */
+export const itemMachineFields = {
+  gymMachineId: z.string().uuid().nullable().optional(),
+  usualRatio: z.boolean().optional(),
+};
+
 const createWorkoutBody = z.object({
   workoutDate: z.string().datetime().optional(),
   workoutName: z.string().optional(),
@@ -49,6 +55,7 @@ const addExerciseToWorkoutBody = z.object({
   // ID wygenerowany po stronie klienta (offline-sync) — używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi.
   clientId: z.string().max(64).optional(),
+  ...itemMachineFields,
 });
 
 export const addExerciseToWorkoutSchema = z.object({
@@ -61,6 +68,7 @@ export const addExerciseToWorkoutSchema = z.object({
 const updateWorkoutItemBody = z.object({
   orderInWorkout: order.optional(),
   notes: z.string().optional(),
+  ...itemMachineFields,
 });
 
 export const updateWorkoutItemSchema = z.object({

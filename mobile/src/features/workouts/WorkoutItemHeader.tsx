@@ -9,7 +9,10 @@ import { fonts, typeScale, pwaBarlow, useTheme } from "@/theme";
 import { Button, Icon, Modal } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 
-/** The exercise card's tappable header: number, name, muscle tags, carry-over note, photo, "⋯" (sheet with swap and delete) and chevron. */
+/**
+ * The exercise card's tappable header: number, name, machine chip (#304), muscle tags, carry-over note, photo, "⋯"
+ * (sheet with swap, machine and delete) and chevron.
+ */
 export function WorkoutItemHeader({
   item,
   number,
@@ -19,6 +22,8 @@ export function WorkoutItemHeader({
   onToggle,
   onOpenSwap,
   onDelete,
+  machineChip,
+  onOpenMachine,
 }: {
   item: WorkoutItem;
   number: number;
@@ -28,6 +33,10 @@ export function WorkoutItemHeader({
   onToggle: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
+  /** "Brama szeroka · Dom"; null hides the chip. */
+  machineChip?: string | null;
+  /** Machine-type exercise that can be edited: the chip and "Zmień maszynę" open the machine sheet. */
+  onOpenMachine?: () => void;
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -40,17 +49,17 @@ export function WorkoutItemHeader({
     setMoreOpen(false);
     action();
   };
-  // The swap window opens only once this one is gone (iOS cannot present it during the fade-out); at the latest after 400 ms.
-  const pendingSwap = useRef<(() => void) | null>(null);
-  const flushSwap = () => {
-    const open = pendingSwap.current;
-    pendingSwap.current = null;
+  // The next window (swap, machine) opens only once this one is gone (iOS cannot present it during the fade-out); at the latest after 400 ms.
+  const pendingOpen = useRef<(() => void) | null>(null);
+  const flushOpen = () => {
+    const open = pendingOpen.current;
+    pendingOpen.current = null;
     open?.();
   };
-  const swapAfterClose = () => {
-    pendingSwap.current = onOpenSwap;
+  const openAfterClose = (open: () => void) => {
+    pendingOpen.current = open;
     setMoreOpen(false);
-    setTimeout(flushSwap, 400);
+    setTimeout(flushOpen, 400);
   };
   return (
     <>
@@ -68,6 +77,20 @@ export function WorkoutItemHeader({
             {item.exercise.name}
           </Text>
         </View>
+        {machineChip ? (
+          <Pressable
+            accessibilityRole="button"
+            disabled={!onOpenMachine}
+            testID={`item-machine-chip-${number}`}
+            onPress={onOpenMachine}
+            hitSlop={6}
+            style={[styles.machineChip, { backgroundColor: c.surface2, borderColor: c.border }]}
+          >
+            <Text numberOfLines={1} style={[styles.machineChipText, { color: c.textSub }]}>
+              {machineChip}
+            </Text>
+          </Pressable>
+        ) : null}
         <View style={styles.row2}>
           <View style={styles.tags}>
             {mainPartLabels(item.exercise).map((p) => (
@@ -122,7 +145,7 @@ export function WorkoutItemHeader({
         onClose={() => setMoreOpen(false)}
         title={item.exercise.name}
         maxWidth="sm"
-        onDismiss={flushSwap}
+        onDismiss={flushOpen}
       >
         <View style={styles.actions}>
           {canSwap ? (
@@ -131,9 +154,20 @@ export function WorkoutItemHeader({
               size="lg"
               variant="secondary"
               testID={`item-swap-${number}`}
-              onPress={swapAfterClose}
+              onPress={() => openAfterClose(onOpenSwap)}
             >
               Zamień na alternatywę
+            </Button>
+          ) : null}
+          {onOpenMachine ? (
+            <Button
+              fullWidth
+              size="lg"
+              variant="secondary"
+              testID={`item-machine-${number}`}
+              onPress={() => openAfterClose(onOpenMachine)}
+            >
+              Zmień maszynę
             </Button>
           ) : null}
           {canEdit ? (
@@ -165,6 +199,8 @@ export function WorkoutItemHeader({
 const styles = StyleSheet.create({
   header: { padding: 16 },
   nameRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  machineChip: { alignSelf: "flex-start", maxWidth: "100%", marginTop: 6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, borderWidth: 1 },
+  machineChipText: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5 },
   row2: {
     flexDirection: "row",
     alignItems: "center",

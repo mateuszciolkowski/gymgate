@@ -484,6 +484,117 @@
       ]
     },
     {
+      "name": "Gym Machines",
+      "item": [
+        {
+          "name": "GET /gym-machines",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-machines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-machines"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /gym-machines",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-machines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-machines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gymId\": \"{{gymId}}\",\n  \"name\": \"Brama wąska\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /gym-machines/{{gymMachineId}}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-machines/{{gymMachineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-machines",
+                "{{gymMachineId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Brama szeroka\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /gym-machines/{{gymMachineId}}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-machines/{{gymMachineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-machines",
+                "{{gymMachineId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Plans",
       "item": [
         {
@@ -622,7 +733,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"exerciseId\": \"{{exerciseId}}\",\n  \"orderInWorkout\": 1,\n  \"notes\": \"Notatka do ćwiczenia\"\n}"
+              "raw": "{\n  \"exerciseId\": \"{{exerciseId}}\",\n  \"orderInWorkout\": 1,\n  \"notes\": \"Notatka do ćwiczenia\",\n  \"gymMachineId\": \"{{gymMachineId}}\",\n  \"usualRatio\": false\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises",
@@ -641,7 +752,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"orderInWorkout\": 1,\n  \"notes\": \"Zaktualizowane notatki\"\n}"
+              "raw": "{\n  \"orderInWorkout\": 1,\n  \"notes\": \"Zaktualizowane notatki\",\n  \"gymMachineId\": \"{{gymMachineId}}\",\n  \"usualRatio\": true\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/workouts/items/{{workoutItemId}}",

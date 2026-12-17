@@ -6,6 +6,7 @@ import type { Workout } from "@/domain/types";
 import { computePreviousSets } from "@/domain/previousSets";
 import type { Db } from "@/db/types";
 import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
+import { readMachineContext, statsForDefaults, type ItemMachineView } from "@/features/workouts/machineContext";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
@@ -28,8 +29,16 @@ function iosApi(): ActivityApi {
 
 type Plan = ReturnType<typeof getPlan>;
 type Previous = ReturnType<typeof computePreviousSets> | null;
+type Machines = Map<string, ItemMachineView>;
 
-function buildGuide(workout: Workout, plan: Plan, previous: Previous, stats: Map<string, { lastWeight: string; lastReps: number }>) {
+/** Previous sets on each item's own machine setup and the machine views (#304), as on the workout screen. */
+export function readPrevious(db: Db, workout: Workout): { previous: Previous; machines: Machines } {
+  const all = listWorkouts(db);
+  const m = readMachineContext(db, workout, all);
+  return { previous: computePreviousSets(all, workout.id, m.setupOf, m.currentSetupOf), machines: m.items };
+}
+
+export function buildGuide(workout: Workout, plan: Plan, previous: Previous, stats: Map<string, { lastWeight: string; lastReps: number }>, machines: Machines) {
   const added = workout.items.map((i) => i.exerciseId);
   const skipped = workout.skippedPlanExerciseIds ?? [];
   const n = nextFromPlan(plan, added, skipped);
@@ -38,7 +47,8 @@ function buildGuide(workout: Workout, plan: Plan, previous: Previous, stats: Map
     proposal: proposedSet(
       workout,
       (id) => previous?.previousSetsByExerciseId.get(id),
-      (id) => stats.get(id),
+      // The first item of the exercise decides its setup, as `currentSetupOf`.
+      (id) => statsForDefaults(stats.get(id), previous?.previousSetsByExerciseId.get(id), machines.get(workout.items.find((i) => i.exerciseId === id)?.id ?? "")),
     ),
     nextExerciseId: n?.exerciseId ?? null,
     nextName: (n && plan?.items.find((i) => i.exerciseId === n.exerciseId)?.exercise.name) || null,
@@ -52,7 +62,8 @@ function readActivity(db: Db, accent: string): ActivityProps | null {
   if (!w) return null;
   const plan = w.workoutPlanId ? getPlan(db, w.workoutPlanId) : null;
   const stats = getStatsMap(db);
-  return workoutToActivity(w, getClockOffset(db), accent, undefined, buildGuide(w, plan, computePreviousSets(listWorkouts(db), w.id), stats));
+  const { previous, machines } = readPrevious(db, w);
+  return workoutToActivity(w, getClockOffset(db), accent, undefined, buildGuide(w, plan, previous, stats, machines));
 }
 
 /**
@@ -67,15 +78,15 @@ export function useLiveActivity(): void {
   const planId = workout?.workoutPlanId ?? null;
   const plan = useDbQuery(useCallback((d: Db) => (planId ? getPlan(d, planId) : null), [planId]));
   const stats = useAllStats();
-  // Previous sessions only change with this workout's exercises (same rule as the workout screen).
-  const exerciseKey = workout?.items.map((i) => i.exerciseId).join(",") ?? "";
+  // Previous sessions only change with this workout's exercises and their machines (same rule as the workout screen).
+  const exerciseKey = workout?.items.map((i) => `${i.id}:${i.exerciseId}:${i.gymMachineId ?? ""}:${i.usualRatio ? 1 : 0}`).join(",") ?? "";
   const workoutId = workout?.id ?? null;
-  const previous = useMemo(
-    () => (workoutId ? computePreviousSets(listWorkouts(db), workoutId) : null),
+  const read = useMemo(
+    () => (workout ? readPrevious(db, workout) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [db, workoutId, exerciseKey],
   );
-  const guide = useMemo(() => (workout ? buildGuide(workout, plan, previous, stats) : null), [workout, plan, previous, stats]);
+  const guide = useMemo(() => (workout && read ? buildGuide(workout, plan, read.previous, stats, read.machines) : null), [workout, plan, read, stats]);
   const next = useMemo(
     () => workoutToActivity(workout, getClockOffset(db), theme.colors.a1, undefined, guide ?? {}),
     [workout, db, theme.colors.a1, guide],

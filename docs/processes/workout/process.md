@@ -183,6 +183,15 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   `details`. Without `setNumber` (PWA) it gets the next number; the app sends its own.
 - Every change of `notes` sets the pending note of the exercise (trimmed; an empty note clears
   it). Finishing does the same for every exercise of the workout.
+- An item may carry the gym machine it was done on (`gymMachineId`) and `usualRatio` (#304), on
+  add and on update. Only the user's own machine is linked; another user's or a missing one is
+  stored as no machine and the item is still saved. A change that does not carry these fields
+  leaves them as they are. Deleting the machine leaves the item without a machine.
+- A new item of a machine-type exercise (MACHINE, PLATE_LOADED, CABLE) starts on the machine,
+  and with the `usualRatio`, of the newest item of that exercise at the workout's gym (a workout
+  without a gym counts as the default gym), on every create path: adding, the plan, "Zamień". In
+  the workout the user changes it with the chip or "⋯" → "Zmień maszynę"; after a set far off the
+  last session on that machine the client asks once per item "Zmieniłeś maszynę?".
 - Refusals: `404 Trening nie znaleziony`, `404 Pozycja treningowa nie znaleziona`,
   `404 Nie znaleziono serii`; another user's workout `403 Brak uprawnień do tego treningu`,
   another user's exercise or set `403 Brak uprawnień`. The app gets the same as a rejected
@@ -405,6 +414,15 @@ brakujący 404.
   `details`. Bez `setNumber` (PWA) dostaje kolejny numer; aplikacja wysyła własny.
 - Każda zmiana `notes` ustawia odłożoną notatkę ćwiczenia (przyciętą; pusta notatka ją czyści).
   Zakończenie robi to samo dla każdego ćwiczenia treningu.
+- Pozycja może nieść maszynę, na której ją zrobiono (`gymMachineId`), i `usualRatio` (#304),
+  przy dodaniu i przy zmianie. Wiązana jest tylko własna maszyna użytkownika; cudza albo
+  nieistniejąca zapisuje się jako brak maszyny, a pozycja i tak się zapisuje. Zmiana bez tych pól
+  zostawia je bez zmian. Usunięcie maszyny zostawia pozycję bez maszyny.
+- Nowa pozycja ćwiczenia maszynowego (MACHINE, PLATE_LOADED, CABLE) zaczyna na maszynie, razem
+  z `usualRatio`, najnowszej pozycji tego ćwiczenia na siłowni treningu (trening bez siłowni
+  liczy się jako domyślna siłownia), na każdej ścieżce tworzenia: dodanie, plan, „Zamień”. Na
+  treningu użytkownik zmienia ją chipem albo „⋯” → „Zmień maszynę”; po serii mocno innej niż
+  ostatnia sesja na tej maszynie klient pyta raz na pozycję „Zmieniłeś maszynę?”.
 - Odmowy: `404 Trening nie znaleziony`, `404 Pozycja treningowa nie znaleziona`,
   `404 Nie znaleziono serii`; cudzy trening `403 Brak uprawnień do tego treningu`,
   cudze ćwiczenie albo seria `403 Brak uprawnień`. Aplikacja dostaje to samo jako odrzuconą

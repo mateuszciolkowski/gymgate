@@ -151,6 +151,7 @@ model User {
   authTokens     AuthToken[]
   activeWorkout  Workout?               @relation("ActiveWorkout", fields: [activeWorkoutId], references: [id], onDelete: SetNull)
   gyms           Gym[]                  @relation("GymCreator")
+  gymMachines    GymMachine[]
   defaultGym     Gym?                   @relation("DefaultGym", fields: [defaultGymId], references: [id], onDelete: SetNull)
 
   @@map("users")
@@ -206,9 +207,28 @@ model Gym {
   creator      User?     @relation("GymCreator", fields: [creatorUserId], references: [id], onDelete: Cascade)
   workouts     Workout[]
   defaultUsers User[]    @relation("DefaultGym")
+  machines     GymMachine[]
 
   @@index([creatorUserId])
   @@map("gyms")
+}
+
+/// A user's own machine in a gym ("Brama szeroka"); ratios between machines are computed on the devices (ADR 035).
+model GymMachine {
+  id        String   @id @default(uuid())
+  userId    String
+  gymId     String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gym   Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  items WorkoutItem[]
+
+  @@index([userId])
+  @@index([gymId])
+  @@map("gym_machines")
 }
 
 model WorkoutPlan {
@@ -277,13 +297,19 @@ model WorkoutItem {
   clientId       String?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
+  // Machine variant used for this exercise in this workout (#304); null = unspecified.
+  gymMachineId   String?
+  // The user confirmed "same ratio as usual" for this item.
+  usualRatio     Boolean     @default(false)
 
-  workout  Workout      @relation(fields: [workoutId], references: [id], onDelete: Cascade)
-  exercise Exercise     @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
-  sets     WorkoutSet[]
+  workout    Workout      @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise   Exercise     @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  gymMachine GymMachine?  @relation(fields: [gymMachineId], references: [id], onDelete: SetNull)
+  sets       WorkoutSet[]
 
   @@unique([workoutId, clientId])
   @@index([exerciseId])
+  @@index([gymMachineId])
   @@map("workout_items")
 }
 

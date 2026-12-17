@@ -16,7 +16,7 @@ Purpose: One row is one gym the user can pick: visible to everyone or added by t
 
 ## Invariants
 
-- Deleting a gym clears `workouts.gym_id` and `profile.default_gym_id`; `workouts.gym_name` stays: application code.
+- Deleting a gym clears `workouts.gym_id` and `profile.default_gym_id` and deletes its `gym_machines`; `workouts.gym_name` stays: application code.
 - The migration that adds the table also clears the sync cursor, so the first sync after the update takes a full snapshot with every gym. Unsent changes stay in `outbox`.
 
 ---
@@ -41,5 +41,5 @@ Cel: Jeden wiersz to jedna siłownia do wyboru: widoczna dla wszystkich albo dod
 
 ## Niezmienniki
 
-- Usunięcie siłowni czyści `workouts.gym_id` i `profile.default_gym_id`; `workouts.gym_name` zostaje: kod aplikacji.
+- Usunięcie siłowni czyści `workouts.gym_id` i `profile.default_gym_id` oraz usuwa jej `gym_machines`; `workouts.gym_name` zostaje: kod aplikacji.
 - Migracja dodająca tabelę czyści też kursor synchronizacji, więc pierwsza synchronizacja po aktualizacji pobiera pełną kopię ze wszystkimi siłowniami. Niewysłane zmiany zostają w `outbox`.

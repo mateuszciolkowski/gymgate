@@ -1,4 +1,5 @@
 export * from "./exercises";
+export * from "./gymMachines";
 export * from "./gyms";
 export * from "./items";
 export * from "./notes";

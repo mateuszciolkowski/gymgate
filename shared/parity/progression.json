@@ -1911,5 +1911,162 @@
         "custom": true
       }
     }
-  ]
+  ],
+  "historySetups": {
+    "_doc": "Cases with callbacks: JSON holds no functions, so every workout item carries `setup` = its EFFECTIVE setup key (an item on the usual machine states the usual setup's key, e.g. \"home\", even when it was logged at another gym) and `currentSetups` maps exerciseId -> the setup key of the current workout. The runners build setupOf = (w, item) => item.setup and currentSetupOf = id => currentSetups[id]; only items with setup === currentSetups[id] count.",
+    "current": {
+      "id": "now",
+      "workoutDate": "2026-03-20T10:00:00.000Z"
+    },
+    "workouts": [
+      {
+        "id": "now",
+        "workoutDate": "2026-03-20T10:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "a",
+            "setup": "B",
+            "exercise": {
+              "muscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "99",
+                "repetitions": 9
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w3",
+        "workoutDate": "2026-03-18T10:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "a",
+            "setup": "B",
+            "exercise": {
+              "muscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "80",
+                "repetitions": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "workoutDate": "2026-03-12T10:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "a",
+            "setup": "A",
+            "exercise": {
+              "muscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "60",
+                "repetitions": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w1",
+        "workoutDate": "2026-03-11T10:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "a",
+            "setup": "A",
+            "exercise": {
+              "muscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "55",
+                "repetitions": 10
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "name": "current on B: only the B session",
+        "currentSetups": {
+          "a": "B"
+        },
+        "expected": {
+          "a": {
+            "sessions": [
+              [
+                {
+                  "setNumber": 1,
+                  "weight": "80",
+                  "repetitions": 10
+                }
+              ]
+            ],
+            "weeklySets": 2,
+            "daysSinceLast": 2,
+            "daysSinceLastWorkout": 2
+          }
+        }
+      },
+      {
+        "name": "current on A: only the A sessions",
+        "currentSetups": {
+          "a": "A"
+        },
+        "expected": {
+          "a": {
+            "sessions": [
+              [
+                {
+                  "setNumber": 1,
+                  "weight": "60",
+                  "repetitions": 10
+                }
+              ],
+              [
+                {
+                  "setNumber": 1,
+                  "weight": "55",
+                  "repetitions": 10
+                }
+              ]
+            ],
+            "weeklySets": 2,
+            "daysSinceLast": 8,
+            "daysSinceLastWorkout": 2
+          }
+        }
+      },
+      {
+        "name": "current on a setup never used: no history",
+        "currentSetups": {
+          "a": "C"
+        },
+        "expected": {}
+      }
+    ]
+  }
 }

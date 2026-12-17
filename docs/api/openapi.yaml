@@ -87,6 +87,17 @@ components:
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
+    GymMachine:
+      type: object
+      description: A named variant of equipment at a gym, owned by one user (#304).
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        gymId: { type: string, format: uuid }
+        name: { type: string, maxLength: 40 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
     ExercisePhoto:
       type: object
       description: Wherever an exercise returns `photos`, they are ordered by photoStage — START, MIDDLE, END.
@@ -164,6 +175,8 @@ components:
         orderInWorkout: { type: integer }
         notes: { type: string, nullable: true }
         previousNote: { type: string, nullable: true }
+        gymMachineId: { type: string, format: uuid, nullable: true, description: "Własna maszyna użytkownika (#304)" }
+        usualRatio: { type: boolean, description: "Takie samo przełożenie jak zwykle (#304)" }
         exercise: { $ref: "#/components/schemas/Exercise" }
         sets:
           type: array
@@ -271,6 +284,7 @@ components:
         przyszłość do własnego czasu). Typy i pola: `workout.create|update|complete|delete|skipPlanExercise`,
         `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`,
         `plan.create|update|delete|duplicate|favorite|unfavorite` (create/update przyjmują opcjonalne `alternatives`), `gym.create|update|delete`,
+        `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId` i `usualRatio`,
         `profile.setDefaultGym`, `profile.setWeeklyGoals` (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
       additionalProperties: true
@@ -300,6 +314,7 @@ components:
         plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds }]` i `isFavorite`" }
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
         gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
+        gymMachines: { type: array, items: { type: object }, description: "Własne maszyny: id, gymId, name, createdAt, updatedAt (#304)" }
         profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals" }
 
     SyncPullResponse:
@@ -315,7 +330,7 @@ components:
           items:
             type: object
             properties:
-              entity: { type: string, enum: [workout, workoutItem, workoutSet, exercise, plan, pendingNote, gym] }
+              entity: { type: string, enum: [workout, workoutItem, workoutSet, exercise, plan, pendingNote, gym, gymMachine] }
               id: { type: string }
         serverTime: { type: string, format: date-time }
 
@@ -921,6 +936,84 @@ paths:
         "403": { description: Siłownię wspólną usuwa tylko admin }
         "404": { description: Nie znaleziono }
 
+  # ── GYM MACHINES ─────────────────────────────────────────────────────────
+
+  /api/gym-machines:
+    get:
+      tags: [Gym machines]
+      summary: Maszyny użytkownika
+      responses:
+        "200":
+          description: Lista maszyn
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: array, items: { $ref: "#/components/schemas/GymMachine" } }
+    post:
+      tags: [Gym machines]
+      summary: Dodaj maszynę
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [gymId, name]
+              properties:
+                id: { type: string, format: uuid, description: "Id nadane przez klienta; powtórka zwraca tę samą maszynę" }
+                gymId: { type: string, format: uuid }
+                name: { type: string, minLength: 1, maxLength: 40 }
+      responses:
+        "201":
+          description: Dodana maszyna
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/GymMachine" }
+        "403": { description: Id należy do innego użytkownika }
+        "404": { description: Nie znaleziono siłowni }
+
+  /api/gym-machines/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      tags: [Gym machines]
+      summary: Zmień nazwę maszyny
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 1, maxLength: 40 }
+      responses:
+        "200":
+          description: Zaktualizowana maszyna
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/GymMachine" }
+        "404": { description: Nie znaleziono maszyny }
+    delete:
+      tags: [Gym machines]
+      summary: Usuń maszynę
+      responses:
+        "204": { description: Usunięto }
+        "404": { description: Nie znaleziono maszyny }
+
   # ── WORKOUTS ──────────────────────────────────────────────────────────────
 
   /api/workouts:
@@ -1165,6 +1258,12 @@ paths:
                     Opcjonalny ID wygenerowany po stronie klienta (offline-sync).
                     Dedupe po (workoutId, clientId) — retry po timeout/utracie
                     odpowiedzi zwraca istniejący item zamiast tworzyć duplikat.
+                gymMachineId:
+                  type: string
+                  format: uuid
+                  nullable: true
+                  description: Własna maszyna użytkownika (#304); cudza albo nieistniejąca zapisuje się jako null.
+                usualRatio: { type: boolean }
       responses:
         "201":
           description: WorkoutItem z pierwszą serią
@@ -1193,6 +1292,12 @@ paths:
               properties:
                 orderInWorkout: { type: integer }
                 notes: { type: string, nullable: true }
+                gymMachineId:
+                  type: string
+                  format: uuid
+                  nullable: true
+                  description: Jak przy dodaniu; pole niewysłane zostaje bez zmian (#304).
+                usualRatio: { type: boolean }
       responses:
         "200":
           description: Zaktualizowany item

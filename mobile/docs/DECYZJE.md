@@ -288,3 +288,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Synchronizacja i aktualizacje (16 grudnia)
 
 **D-87 (2026-12-16) „Sprawdź aktualizację” tylko w PWA.** Właściciel nie dostał paska „Dostępna nowa wersja aplikacji” po wdrożeniu: przeglądarka sprawdza nowego service workera tylko przy pełnym wczytaniu strony, a PWA wznowiona z tła (iOS) się nie przeładowuje. PWA sprawdza więc sama po powrocie z tła i co 30 min, a w Ustawieniach ma sekcję „Synchronizacja” z „Sprawdź aktualizację” (wersja z numerem commita i datą budowania; nowa wersja włącza się dopiero po dotknięciu, nigdy w trakcie treningu) i „Odśwież dane lokalne”. Aplikacja nie ma `expo-updates`: nową wersję daje tylko nowe wydanie ze sklepu, więc jej sekcja „Synchronizacja” ma wersję z numerem buildu i „Odśwież dane lokalne”, bez sprawdzania aktualizacji.
+
+## Maszyny na siłowni (16 grudnia)
+
+**D-88 (2026-12-16) Live Activity w apce używa tej samej maszyny co ćwiczenie.** Maszyny i przełożenie (ADR 035) działają tak samo w obu klientach; jedyna różnica to Live Activity na iOS, której nie ma w PWA: podpowiada następne ćwiczenie (ciężar i powtórzenia) z sesji na tym samym ustawieniu (siłownia + maszyna), bez wracania do statystyk wszystkich maszyn.

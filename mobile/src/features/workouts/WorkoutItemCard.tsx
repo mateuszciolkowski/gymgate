@@ -1,8 +1,10 @@
-import { memo, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { draftDefaults, type DraftValues } from "@/domain/draftSet";
 import { adviceText, exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/domain/progression";
-import { loadProgressionSettings, loadWeightStep } from "@/features/settings/progressionStore";
+import { weightJump } from "@/domain/machineRatio";
+import { estimate1RM } from "@/domain/strengthMetrics";
+import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, saveDeviceFlag } from "@/features/settings/progressionStore";
 import { SuggestionChips } from "./SuggestionChips";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
@@ -17,6 +19,10 @@ import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseInsights } from "./ExerciseInsights";
 import { ExerciseNotes } from "./ExerciseNotes";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
+import { statsForDefaults, type ItemMachineView } from "./machineContext";
+import { MachineHint } from "./MachineHint";
+import { MachineSheet } from "./MachineSheet";
+import { WeightJumpSheet } from "./WeightJumpSheet";
 
 
 export interface ItemCardProps {
@@ -42,6 +48,8 @@ export interface ItemCardProps {
   /** Other choices of the item's plan slot (#295); "Zamień" shows when there are any. */
   swapChoices?: Array<{ id: string; name: string }>;
   onSwap?: (itemId: string, exerciseId: string) => void;
+  /** Machine-type exercises only (#304): chip, "Zmień maszynę", weight hint and the "Zmieniłeś maszynę?" question. */
+  machine?: ItemMachineView;
 }
 
 
@@ -63,6 +71,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   onUpdateNotes,
   swapChoices,
   onSwap,
+  machine,
 }: ItemCardProps) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -71,8 +80,26 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const [editingNotes, setEditingNotes] = useState(false);
   const [swapOpen, setSwapOpen] = useState(false);
   const [notesValue, setNotesValue] = useState(item.notes ?? "");
+  const [machineOpen, setMachineOpen] = useState(false);
+  const [jumpOpen, setJumpOpen] = useState(false);
+  const [hintOff, setHintOff] = useState(() => loadDeviceFlag(`machineHintOff:${item.id}`));
+  const loggedSets = item.sets.map((s) => ({ weight: Number(s.weight), reps: s.repetitions }));
+  // After a newly saved set far from the last session on this machine: ask once per item whether the machine changed.
+  const setCount = useRef(item.sets.length);
+  useEffect(() => {
+    const added = item.sets.length > setCount.current;
+    setCount.current = item.sets.length;
+    if (!added || !canEdit || !machine || loadDeviceFlag(`machineAsked:${item.id}`)) return;
+    if (weightJump(loggedSets, machine.lastBest)) {
+      saveDeviceFlag(`machineAsked:${item.id}`);
+      setJumpOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.sets.length]);
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
-  const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats });
+  // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight.
+  const defaultStats = statsForDefaults(stats, previousSets, machine);
+  const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats: defaultStats });
   const stored = isExpanded && canEdit ? loadProgressionSettings() : null;
   // The exercise's own rep range (#137) replaces the device-wide one; its planned sets (#304) cap the extra-set advice.
   const progression = stored && {
@@ -86,7 +113,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 
   // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
   const addSetNow = (v: DraftValues) => onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps) });
-  const hasLastValues = item.sets.length > 0 || !!previousSets?.some((p) => p.setNumber === 1) || !!stats;
+  const hasLastValues = item.sets.length > 0 || !!previousSets?.some((p) => p.setNumber === 1) || !!defaultStats;
   // With the editor open a chip fills it; otherwise it saves the set, and shows only when the assistant wants more.
   const chips =
     (draft || suggestion) && canEdit && previousSets?.length ? (
@@ -130,12 +157,26 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         onToggle={() => onToggle(item.id)}
         onOpenSwap={() => setSwapOpen(true)}
         onDelete={() => onDeleteItem(item.id)}
+        machineChip={machine?.showChip ? `${machine.label}${machine.usualRatio ? " · jak zwykle" : ""}` : null}
+        onOpenMachine={machine && canEdit ? () => setMachineOpen(true) : undefined}
       />
       <CardBand />
 
       {isExpanded ? (
         <View style={[styles.body, { borderTopColor: c.border }]}>
-          <ExerciseInsights number={number} stats={stats} lastSetsSummary={lastSetsSummary} adviceCopy={adviceCopy} />
+          <ExerciseInsights number={number} stats={stats} lastSetsSummary={lastSetsSummary} lastFromStats={defaultStats === stats} adviceCopy={adviceCopy} />
+          {machine?.hint && canEdit && item.sets.length === 0 && !hintOff ? (
+            <MachineHint
+              number={number}
+              itemId={item.id}
+              view={{ ...machine, hint: machine.hint }}
+              onFill={(weight) => setDraft({ ...(draft ?? defaults()), weight: String(weight) })}
+              onDismiss={() => {
+                saveDeviceFlag(`machineHintOff:${item.id}`);
+                setHintOff(true);
+              }}
+            />
+          ) : null}
 
           {item.sets.length === 0 && !draft ? (
             <View style={styles.sets}>
@@ -218,6 +259,18 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
             onSave={saveNotes}
           />
         </View>
+      ) : null}
+      {machine ? (
+        <>
+          <MachineSheet isOpen={machineOpen} onClose={() => setMachineOpen(false)} itemId={item.id} view={machine} />
+          <WeightJumpSheet
+            isOpen={jumpOpen}
+            onClose={() => setJumpOpen(false)}
+            itemId={item.id}
+            view={machine}
+            currentValue={Math.max(0, ...loggedSets.map((s) => estimate1RM(s.weight, s.reps)))}
+          />
+        </>
       ) : null}
       {canSwap ? (
         <ExerciseSwapModal

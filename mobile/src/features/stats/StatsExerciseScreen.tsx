@@ -24,6 +24,7 @@ import { EquipmentBadge } from "@/features/exercises/EquipmentBadge";
 import { ExerciseMuscles, ExerciseVersions } from "./ExerciseMuscles";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { useDb } from "@/providers";
+import { MachinesTab } from "./MachinesTab";
 import { useExerciseHistory } from "./queries";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/domain/numberFormat";
@@ -44,6 +45,8 @@ const TABS = [
   { key: "history", label: "Historia" },
   { key: "versions", label: "Wersje" },
 ] as const;
+/** Only for a machine-type exercise done on 2+ machines (#304). */
+const MACHINES_TAB = { key: "machines", label: "Maszyny" } as const;
 
 const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
 const daysAgo = (d: number) => (d === 0 ? "dziś" : d === 1 ? "wczoraj" : `${d} dni temu`);
@@ -74,7 +77,7 @@ function insightCards(i: ExerciseInsights) {
 /**
  * Exercise screen (PWA StatsExerciseDetailScreen), opened from Ćwiczenia and Statystyki: a card with photo, name, equipment,
  * description, "Twoje ustawienia treningowe" with "Zmień" over tiles "Serie" / "Powtórzenia" / "Rodzaj" (both open the edit window), main/secondary muscles, then swipeable sections "Osiągnięcia" | "Trend" | "Historia" | "Wersje"
- * (#304); "Edytuj" for the author or an admin.
+ * (+ "Maszyny" for a machine-type exercise done on 2+ machines; Trend then converted to the usual machine) (#304); "Edytuj" for the author or an admin.
  */
 export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const { theme, display } = useTheme();
@@ -82,8 +85,9 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { stat, exercise, name, isAdmin, points, summaries, series, e1rm } =
+  const { stat, exercise, name, isAdmin, points, summaries, series, trend, skipped, machines, e1rm } =
     useExerciseHistory(exerciseId);
+  const tabs = machines ? [...TABS, MACHINES_TAB] : TABS;
   const { userId } = useDb();
   const canEdit = !!exercise && (isAdmin || exercise.creatorUserId === userId);
   const hasHistory = series.weight.length > 0;
@@ -93,8 +97,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     now: Date.now(),
   }));
   const chartPoints = useMemo(
-    () => filterByRange(series[metric], range.key, range.now),
-    [series, metric, range],
+    () => filterByRange(trend[metric], range.key, range.now),
+    [trend, metric, range],
   );
   const [order, setOrder] = useState<"desc" | "asc">("desc");
   const [progression, setProgression] = useState(loadProgressionSettings);
@@ -115,7 +119,11 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     setTab(i);
     pager.current?.scrollTo({ x: i * pageWidth, animated: true });
   };
-  const insights = useMemo(() => insightCards(exerciseInsights(series.e1rm, new Date())), [series]);
+  // Converted like the chart (#304); "Ostatni raz" counts every session, also one on a machine without a ratio.
+  const insights = useMemo(() => {
+    const now = new Date();
+    return insightCards({ ...exerciseInsights(trend.e1rm, now), daysSinceLast: exerciseInsights(series.e1rm, now).daysSinceLast });
+  }, [series, trend]);
 
   const cards = [
     { label: "Maks. ciężar", value: `${formatNumber(stat?.maxWeight ?? 0)} kg`, hi: true },
@@ -228,8 +236,13 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             points={chartPoints}
             label={METRICS.find((m) => m.key === metric)!.label}
             height={180}
-            emptyText={series[metric].length > 0 ? "Brak sesji w wybranym okresie" : undefined}
+            emptyText={trend[metric].length > 0 ? "Brak sesji w wybranym okresie" : undefined}
           />
+          {skipped > 0 ? (
+            <Text testID="trend-skipped" style={[styles.note, { color: c.textMuted }]}>
+              {skipped} {plural(skipped, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia — patrz Maszyny
+            </Text>
+          ) : null}
         </View>
       </>
     ) : (
@@ -290,6 +303,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
       noHistory()
     ),
     <ExerciseVersions key="versions" exercise={exercise} />,
+    ...(machines ? [<MachinesTab key="machines" machines={machines} summaries={summaries} />] : []),
   ];
 
   return (
@@ -446,7 +460,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             theme.tabs === "pill" ? { backgroundColor: c.surface2 } : theme.tabs === "boxed" ? styles.tabsBoxed : styles.tabsUnderline,
           ]}
         >
-          {TABS.map((t, i) => {
+          {tabs.map((t, i) => {
             const on = tab === i;
             // Tabs style (crazy themes): today's pill, an accent underline, or outlined boxes.
             const look =
@@ -487,8 +501,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           >
             {pages.map((page, i) => (
               <View
-                key={TABS[i]!.key}
-                testID={`exercise-page-${TABS[i]!.key}`}
+                key={tabs[i]!.key}
+                testID={`exercise-page-${tabs[i]!.key}`}
                 style={{ width: pageWidth }}
                 onLayout={(e) => {
                   const h = e.nativeEvent.layout.height;
@@ -563,6 +577,7 @@ const styles = StyleSheet.create({
   cardValue: { fontFamily: pwaBarlow[900], fontSize: 20, lineHeight: 25 },
   cardWide: { width: "100%" },
   chart: { marginBottom: 16 },
+  note: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 8 },
   metricSwitch: { marginBottom: 8 },
   metricBtn: { flex: 1, alignItems: "center", paddingVertical: 6 },
   table: { borderRadius: 16, borderWidth: 1, marginBottom: 24, overflow: "hidden" },

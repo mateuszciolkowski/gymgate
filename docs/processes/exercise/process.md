@@ -62,6 +62,11 @@ exercises, which only their author sees.
    counted from the workouts on the device, so they show offline too (never done shows
    "Brak treningów z tym ćwiczeniem."), and "Wersje": "Inne wersje" (the same movement on other
    equipment, ADR 029) and "Alternatywy" (other exercises for the same main muscles, ADR 030).
+   A machine-type exercise (machine, plate-loaded, cable) done on 2+ machines (#304) also gets
+   "Maszyny": one card per machine ("<machine> · <gym>") with how sure its ratio is, the ratio to the
+   usual machine, sessions, last sets, best estimated 1RM and "40 kg na <usual> ≈ <x> kg tutaj"; its
+   "Trend" chart is then converted to the usual machine, and sessions on a machine without a ratio yet
+   are left out with a note.
 2. **Picking.** If the exercise is there, the user picks it into a workout or a plan (those are
    the workout and plan processes).
 3. **Adding.** If it is missing, the user adds their own: a name, the equipment if they want, the kind
@@ -236,6 +241,11 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    „Trend” (trend i wykres), „Historia” (ostatnie sesje), liczone z treningów na urządzeniu, więc działają
    też bez sieci (nierobione pokazuje „Brak treningów z tym ćwiczeniem.”), oraz „Wersje”: „Inne wersje”
    (ten sam ruch na innym sprzęcie, ADR 029) i „Alternatywy” (inne ćwiczenia na te same mięśnie główne, ADR 030).
+   Ćwiczenie maszynowe (maszyna, maszyna na talerze, wyciąg) robione na 2+ maszynach (#304) ma też
+   „Maszyny”: kartę na maszynę („<maszyna> · <siłownia>”) z pewnością przełożenia, przełożeniem do
+   zwykłej maszyny, liczbą treningów, ostatnimi seriami, najlepszym szacowanym 1RM i „40 kg na <zwykła> ≈ <x> kg tutaj”;
+   wykres „Trend” jest wtedy przeliczony na zwykłą maszynę, a treningi na maszynie bez znanego jeszcze
+   przełożenia są pominięte z notką.
 2. **Wybór.** Jeśli ćwiczenie jest, użytkownik wybiera je do treningu albo planu (to procesy
    treningu i planów).
 3. **Dodanie.** Jeśli go brakuje, użytkownik dodaje własne: nazwę, sprzęt jeśli chce, rodzaj

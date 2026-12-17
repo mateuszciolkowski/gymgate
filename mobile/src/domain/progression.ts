@@ -1,3 +1,4 @@
+import type { SetupKey } from "./machineRatio";
 import { formatNumber } from "./numberFormat";
 import { primaryMuscles } from "./primaryMuscles";
 
@@ -168,15 +169,24 @@ export type ProgressionAdvice =
 interface HistoryWorkout {
   id: string;
   workoutDate: string;
+  /** Read only by `setupOf` (#304). */
+  gymId?: string | null;
   items: Array<{
     exerciseId: string;
+    gymMachineId?: string | null;
+    usualRatio?: boolean;
     exercise: { muscleGroups: readonly string[]; primaryMuscleGroups?: readonly string[] | null };
     sets: LoggedSet[];
   }>;
 }
 
-/** What the assistant needs to know about each exercise done before `current`. */
-export function exerciseHistory(workouts: HistoryWorkout[], current: { id: string; workoutDate: string }): Map<string, ExerciseHistory> {
+/** What the assistant needs to know about each exercise done before `current`; with both setup callbacks only sessions on the current machine setup count (#304). */
+export function exerciseHistory(
+  workouts: HistoryWorkout[],
+  current: { id: string; workoutDate: string },
+  setupOf?: (workout: HistoryWorkout, item: HistoryWorkout["items"][number]) => SetupKey,
+  currentSetupOf?: (exerciseId: string) => SetupKey,
+): Map<string, ExerciseHistory> {
   const now = Date.parse(current.workoutDate);
   const past = workouts
     .filter((w) => w.id !== current.id && Date.parse(w.workoutDate) <= now)
@@ -196,6 +206,7 @@ export function exerciseHistory(workouts: HistoryWorkout[], current: { id: strin
   for (const w of past) {
     for (const item of w.items) {
       if (item.sets.length === 0) continue;
+      if (setupOf && currentSetupOf && setupOf(w, item) !== currentSetupOf(item.exerciseId)) continue;
       const sets = [...item.sets]
         .sort((a, b) => a.setNumber - b.setNumber)
         .map(({ setNumber, weight, repetitions }) => ({ setNumber, weight, repetitions }));

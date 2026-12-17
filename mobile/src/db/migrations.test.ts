@@ -19,6 +19,7 @@ describe("migrations", () => {
         "__drizzle_migrations",
         "exercises",
         "feedback_queue",
+        "gym_machines",
         "gyms",
         "outbox",
         "pending_notes",
@@ -78,6 +79,17 @@ describe("migrations", () => {
     expect(db.all(sql`SELECT muscles, primary_muscles AS p, equipment, family_id AS f FROM exercises`)).toEqual([
       { muscles: "[]", p: "[]", equipment: null, f: null },
     ]);
+  });
+
+  it("the gym machines migration adds the table and item columns and clears the cursor (#304)", () => {
+    const db = drizzle(new Database(":memory:"));
+    for (const m of migrations.slice(0, 8)) for (const s of m.sql) db.run(sql.raw(s));
+    db.run(sql`INSERT INTO sync_state (id, cursor, initial_pull_at) VALUES (1, 'c9', 't')`);
+    db.run(sql`INSERT INTO workout_items (id, workout_id, exercise_id, order_in_workout, created_at, updated_at) VALUES ('i1','w1','e1',1,'t','t')`);
+    for (const s of migrations[8]!.sql) db.run(sql.raw(s));
+    expect(db.all(sql`SELECT cursor FROM sync_state`)).toEqual([{ cursor: null }]);
+    expect(db.all(sql`SELECT gym_machine_id AS m, usual_ratio AS u FROM workout_items`)).toEqual([{ m: null, u: 0 }]);
+    expect(db.all(sql`SELECT count(*) AS n FROM gym_machines`)).toEqual([{ n: 0 }]);
   });
 
   it("upgrades a database of the build on main (0000-0001): rows kept, new columns defaulted", () => {

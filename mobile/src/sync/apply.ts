@@ -3,11 +3,12 @@ import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
 import type { PullData, WireWorkout, WirePlan } from "../api/contract";
 import { deleteExerciseRows } from "../db/repositories/exercises";
 import { deleteGymRows } from "../db/repositories/gyms";
+import { deleteMachineRows } from "../db/repositories/gymMachines";
 import { deleteItemRows } from "../db/repositories/items";
 import { deletePlanRows } from "../db/repositories/plans";
 import { saveProfile } from "../db/repositories/profile";
 import { deleteWorkoutRows } from "../db/repositories/workouts";
-import { exercises, gyms, outbox, pendingNotes, planItems, plans, profile, syncState, workoutItems, workoutSets, workouts } from "../db/schema";
+import { exercises, gymMachines, gyms, outbox, pendingNotes, planItems, plans, profile, syncState, workoutItems, workoutSets, workouts } from "../db/schema";
 import type { Db } from "../db/types";
 import type { OutboxEntity } from "./outbox";
 
@@ -65,6 +66,7 @@ export function applyPull(tx: Db, data: PullData, opts: ApplyOptions = {}): void
   for (const e of u.exercises) if (free("exercise", e.id)) upsert(tx, exercises, e);
   for (const p of u.plans) if (free("plan", p.id)) upsertPlan(tx, p);
   for (const g of u.gyms ?? []) if (free("gym", g.id)) upsert(tx, gyms, g);
+  for (const m of u.gymMachines ?? []) if (free("gymMachine", m.id)) upsert(tx, gymMachines, m);
   for (const w of u.workouts) {
     opts.seen?.workout.add(w.id);
     if (free("workout", w.id)) upsert(tx, workouts, w);
@@ -101,6 +103,7 @@ export function applyPull(tx: Db, data: PullData, opts: ApplyOptions = {}): void
     else if (d.entity === "exercise") deleteExerciseRows(tx, d.id);
     else if (d.entity === "plan") deletePlanRows(tx, d.id);
     else if (d.entity === "gym") deleteGymRows(tx, d.id);
+    else if (d.entity === "gymMachine") deleteMachineRows(tx, d.id);
     else if (d.entity === "pendingNote" && outboxEmpty) tx.delete(pendingNotes).where(eq(pendingNotes.exerciseId, d.id)).run();
   }
 
@@ -114,6 +117,10 @@ export function applyPull(tx: Db, data: PullData, opts: ApplyOptions = {}): void
     if (u.gyms) {
       const seenGyms = new Set(u.gyms.map((g) => g.id));
       for (const r of tx.select({ id: gyms.id }).from(gyms).all()) if (!keep("gym", r.id, seenGyms)) deleteGymRows(tx, r.id);
+    }
+    if (u.gymMachines) {
+      const seenMachines = new Set(u.gymMachines.map((m) => m.id));
+      for (const r of tx.select({ id: gymMachines.id }).from(gymMachines).all()) if (!keep("gymMachine", r.id, seenMachines)) deleteMachineRows(tx, r.id);
     }
     if (outboxEmpty) {
       const ids = u.pendingNotes.map((n) => n.exerciseId);
@@ -170,6 +177,7 @@ export function currentToPull(entity: OutboxEntity, current: object): PullData["
   if (entity === "set") return { ...empty, workoutSets: sets([c]) };
   if (entity === "exercise") return { ...empty, exercises: [pickCols(exercises, c) as PullData["upserts"]["exercises"][number]] };
   if (entity === "gym") return { ...empty, gyms: [pickCols(gyms, c) as NonNullable<PullData["upserts"]["gyms"]>[number]] };
+  if (entity === "gymMachine") return { ...empty, gymMachines: [pickCols(gymMachines, c) as NonNullable<PullData["upserts"]["gymMachines"]>[number]] };
   if (entity === "profile") return { ...empty, profile: pickCols(profile, c) as unknown as PullData["upserts"]["profile"] };
   const items = (c.items ?? []).map((i) => ({
     id: String(i.id),
@@ -187,6 +195,7 @@ export function deleteLocal(tx: Db, entity: OutboxEntity, id: string): void {
   else if (entity === "set") tx.delete(workoutSets).where(eq(workoutSets.id, id)).run();
   else if (entity === "exercise") deleteExerciseRows(tx, id);
   else if (entity === "gym") deleteGymRows(tx, id);
+  else if (entity === "gymMachine") deleteMachineRows(tx, id);
   else if (entity === "plan") deletePlanRows(tx, id);
 }
 

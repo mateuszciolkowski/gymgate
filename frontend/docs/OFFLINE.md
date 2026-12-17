@@ -12,7 +12,7 @@ Data added by the user offline **is never overwritten** by server data until it 
 
 ### 1. `localStore.ts` — IndexedDB
 
-Wrapper around IndexedDB with 6 stores:
+Wrapper around IndexedDB (`DB_VERSION` 4) with 9 stores:
 
 | Store | Key | Contents |
 |---|---|---|
@@ -20,10 +20,13 @@ Wrapper around IndexedDB with 6 stores:
 | `exercises` | `id` | Exercise objects |
 | `stats` | `id` | ExerciseUserStats per exercise |
 | `activeWorkout` | `"current"` | Active workout ID |
+| `plans` | `id` | Workout plans |
+| `gyms` | `id` | Gyms (#249, `utils/gyms.ts`) |
+| `gymMachines` | `id` | The user's gym machines (#304, `utils/gymMachines.ts`) |
 | `pendingSync` | `id` | Queue of operations to send (SyncOperation[]) |
 | `metadata` | `key` | Last sync, statsOverview, progression cache |
 
-`SyncOperation` stores: type (`create/update/delete`), entity (`workout/workoutItem/set/exercise`), endpoint, HTTP method, data, timestamp, and retry count.
+`SyncOperation` stores: type (`create/update/delete`), entity (`workout/workoutItem/set/exercise/plan/gym/gymMachine`), endpoint, HTTP method, data, timestamp, and retry count.
 
 ---
 

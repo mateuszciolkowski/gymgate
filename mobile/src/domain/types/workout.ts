@@ -40,6 +40,10 @@ export interface WorkoutItem {
   orderInWorkout: number;
   notes?: string | null;
   previousNote?: string | null;
+  /** Named machine of the set (#304); null or missing = the standard machine of the gym. */
+  gymMachineId?: string | null;
+  /** "Takie samo przełożenie jak zwykle" (#304): the machine counts as the reference setup. */
+  usualRatio?: boolean;
   createdAt: string;
   updatedAt: string;
   exercise: {

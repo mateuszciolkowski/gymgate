@@ -39,6 +39,10 @@ export const workoutItems = sqliteTable(
     orderInWorkout: integer("order_in_workout").notNull(),
     notes: text("notes"),
     previousNote: text("previous_note"),
+    /** The user's machine the exercise was done on (#304); null = the standard one of the workout's gym. */
+    gymMachineId: text("gym_machine_id"),
+    /** "Takie samo przełożenie jak zwykle": the user said this machine weighs like the reference (#304). */
+    usualRatio: integer("usual_ratio", { mode: "boolean" }).notNull().default(false),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },
@@ -131,6 +135,15 @@ export const gyms = sqliteTable("gyms", {
   updatedAt: text("updated_at").notNull(),
 });
 
+/** The user's own named machines inside a gym (#304), e.g. "Brama wąska". */
+export const gymMachines = sqliteTable("gym_machines", {
+  id: text("id").primaryKey(),
+  gymId: text("gym_id").notNull(),
+  name: text("name").notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
 /** One row: the signed-in user (id = user id). */
 export const profile = sqliteTable("profile", {
   id: text("id").primaryKey(),
@@ -156,7 +169,7 @@ export const outbox = sqliteTable(
     type: text("type").notNull(),
     /** Full flat wire operation `{ opId, type, at, ...fields }` as JSON. */
     payload: text("payload").notNull(),
-    entity: text("entity", { enum: ["workout", "item", "set", "exercise", "plan", "gym", "profile"] }).notNull(),
+    entity: text("entity", { enum: ["workout", "item", "set", "exercise", "plan", "gym", "gymMachine", "profile"] }).notNull(),
     entityId: text("entity_id").notNull(),
     createdAt: text("created_at").notNull(),
     attempts: integer("attempts").notNull().default(0),

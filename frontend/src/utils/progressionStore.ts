@@ -71,3 +71,10 @@ export const loadSummaryStats = (): SummaryStatId[] => parseSummaryStats(localSt
 export function saveSummaryStats(ids: SummaryStatId[]): void {
   localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(ids));
 }
+
+/** A one-off answer kept on the device, e.g. `machineAsked:<item>` (#304). */
+export const loadDeviceFlag = (key: string): boolean => localStorage.getItem(key) === "1";
+
+export function saveDeviceFlag(key: string): void {
+  localStorage.setItem(key, "1");
+}
