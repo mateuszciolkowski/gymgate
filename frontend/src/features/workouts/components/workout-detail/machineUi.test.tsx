@@ -71,6 +71,19 @@ describe("machine context (#304)", () => {
     expect(view.showChip).toBe(false);
   });
 
+  it("newSetup: only the first session on a setup while another one has history (#332)", () => {
+    const history = [workout("a", day(7), cableItem("a", { sets: [set(40)] }))];
+    expect(context(cableItem("i1", { gymMachineId: "gate" }), history).items.get("i1")!.newSetup).toBe(true);
+    expect(context(cableItem("i1"), history).items.get("i1")!.newSetup).toBe(false);
+    // same as usual counts as the reference setup
+    expect(context(cableItem("i1", { gymMachineId: "gate", usualRatio: true }), history).items.get("i1")!.newSetup).toBe(false);
+    // no history at all: nothing to compare with
+    expect(context(cableItem("i1", { gymMachineId: "gate" }), []).items.get("i1")!.newSetup).toBe(false);
+    // the second session on the machine is no longer new
+    const both = [...history, workout("b", day(3), cableItem("b", { gymMachineId: "gate", sets: [set(20)] }))];
+    expect(context(cableItem("i1", { gymMachineId: "gate" }), both).items.get("i1")!.newSetup).toBe(false);
+  });
+
   it("a deleted machine counts as the standard one", () => {
     const view = context(cableItem("i1", { gymMachineId: "gone" }), []).items.get("i1")!;
     expect(view).toMatchObject({ setup: "g:home", gymMachineId: null, label: "Standardowa · Dom" });
@@ -122,6 +135,7 @@ describe("machine UI in the workout (#304)", () => {
     referenceLabel: "",
     lastBest: null,
     referenceLevel: null,
+    newSetup: false,
     ratios: { reference: "g:home", setups: { "g:home": { factor: 1, status: "reference", samples: 0, sessions: 3 } } },
     ...over,
   });
@@ -154,24 +168,63 @@ describe("machine UI in the workout (#304)", () => {
     />
   );
 
-  it("shows no chip when the view says so, and 'Zmień maszynę' only for a machine-type exercise", () => {
+  it("the menu offers 'Wybierz maszynę' with the current machine only for a machine-type exercise", () => {
     const { unmount } = render(card());
     fireEvent.click(screen.getByTestId("workout-item-more-i1"));
-    expect(screen.queryByText("Zmień maszynę")).toBeNull();
+    expect(screen.queryByText("Wybierz maszynę")).toBeNull();
     unmount();
     render(card({ machine: baseView({ showChip: false }) }));
     expect(screen.queryByTestId("workout-item-machine-chip-i1")).toBeNull();
     fireEvent.click(screen.getByTestId("workout-item-more-i1"));
-    fireEvent.click(screen.getByText("Zmień maszynę"));
+    expect(screen.getByText("Standardowa · Dom")).toBeTruthy();
+    fireEvent.click(screen.getByText("Wybierz maszynę"));
     expect(screen.getByText("Na której maszynie?")).toBeTruthy();
   });
 
-  it("the chip names the machine and its gym, plus 'jak zwykle', and opens the sheet", () => {
-    render(card({ machine: baseView({ label: "Brama szeroka · Dom", usualRatio: true }) }));
+  it("the standard machine has no chip on the card (#332); a named one or 'jak zwykle' shows a label that is no button", () => {
+    const { unmount } = render(card({ machine: baseView() }));
+    expect(screen.queryByTestId("workout-item-machine-chip-i1")).toBeNull();
+    unmount();
+    render(card({ machine: baseView({ label: "Brama szeroka · Dom", gymMachineId: "gate", usualRatio: true }) }));
     const chip = screen.getByTestId("workout-item-machine-chip-i1");
     expect(chip.textContent).toBe("Brama szeroka · Dom · jak zwykle");
     fireEvent.click(chip);
-    expect(screen.getByText("Na której maszynie?")).toBeTruthy();
+    expect(screen.queryByText("Na której maszynie?")).toBeNull();
+  });
+
+  it("'Dodaj notatkę' / 'Edytuj notatkę' live in the menu, open a collapsed card and save through the same handler (#334)", () => {
+    const onToggleExpand = vi.fn();
+    const onUpdateExerciseNotes = vi.fn(() => Promise.resolve());
+    const { unmount } = render(card({ isExpanded: false, onToggleExpand, onUpdateExerciseNotes }));
+    fireEvent.click(screen.getByTestId("workout-item-more-i1"));
+    fireEvent.click(screen.getByText("Dodaj notatkę"));
+    expect(onToggleExpand).toHaveBeenCalledTimes(1);
+    unmount();
+
+    render(card({ item: cableItem("i1", { notes: "stara" }), onUpdateExerciseNotes }));
+    expect(screen.queryByText("Notatki")).toBeNull();
+    fireEvent.click(screen.getByTestId("workout-item-more-i1"));
+    fireEvent.click(screen.getByText("Edytuj notatkę"));
+    const input = screen.getByPlaceholderText("Wpisz notatkę...") as HTMLTextAreaElement;
+    expect(input.value).toBe("stara");
+    fireEvent.change(input, { target: { value: "  nowa " } });
+    fireEvent.click(screen.getByText("Zapisz notatkę"));
+    expect(onUpdateExerciseNotes).toHaveBeenCalledWith("i1", "nowa");
+  });
+
+  it("a completed workout has no note entry in the menu", () => {
+    render(card({ isCompleted: true, item: cableItem("i1", { notes: "x" }) }));
+    expect(screen.queryByTestId("workout-item-more-i1")).toBeNull();
+    expect(screen.getByText("x")).toBeTruthy();
+  });
+
+  it("the first logged set of a first session on a new machine is the 'Punkt wyjścia' (#332)", () => {
+    const withSets = cableItem("i1", { sets: [set(30, 10, 1), set(35, 8, 2)] });
+    const { unmount } = render(card({ item: withSets, machine: baseView({ newSetup: true }) }));
+    expect(screen.getAllByText("Punkt wyjścia")).toHaveLength(1);
+    unmount();
+    render(card({ item: withSets, machine: baseView() }));
+    expect(screen.queryByText("Punkt wyjścia")).toBeNull();
   });
 
   it("picking a machine in the sheet stores it on the item; a new one is added and picked", async () => {

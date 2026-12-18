@@ -11,7 +11,7 @@ import { ExercisePhotoButton } from "./ExercisePhotoButton";
 
 /**
  * The exercise card's tappable header: number, name, machine chip (#304), muscle tags, carry-over note, photo, "⋯"
- * (sheet with swap, machine and delete) and chevron.
+ * (sheet with note, machine, swap and delete; #334) and chevron.
  */
 export function WorkoutItemHeader({
   item,
@@ -24,6 +24,9 @@ export function WorkoutItemHeader({
   onDelete,
   machineChip,
   onOpenMachine,
+  machineLabel,
+  hasNote = false,
+  onEditNote,
 }: {
   item: WorkoutItem;
   number: number;
@@ -33,10 +36,16 @@ export function WorkoutItemHeader({
   onToggle: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
-  /** "Brama szeroka · Dom"; null hides the chip. */
+  /** "Brama szeroka · Dom", only for a non-standard machine; plain text, the action is in the menu (#332). */
   machineChip?: string | null;
-  /** Machine-type exercise that can be edited: the chip and "Zmień maszynę" open the machine sheet. */
+  /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
   onOpenMachine?: () => void;
+  /** Current machine shown under "Wybierz maszynę", e.g. "Standardowa · FitFabric". */
+  machineLabel?: string;
+  /** The exercise already has a note: the menu says "Edytuj notatkę", else "Dodaj notatkę" (#334). */
+  hasNote?: boolean;
+  /** Opens the note editor (expanding the card); undefined hides the menu entry. */
+  onEditNote?: () => void;
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -78,18 +87,11 @@ export function WorkoutItemHeader({
           </Text>
         </View>
         {machineChip ? (
-          <Pressable
-            accessibilityRole="button"
-            disabled={!onOpenMachine}
-            testID={`item-machine-chip-${number}`}
-            onPress={onOpenMachine}
-            hitSlop={6}
-            style={[styles.machineChip, { backgroundColor: c.surface2, borderColor: c.border }]}
-          >
+          <View testID={`item-machine-chip-${number}`} style={[styles.machineChip, { backgroundColor: c.surface2, borderColor: c.border }]}>
             <Text numberOfLines={1} style={[styles.machineChipText, { color: c.textSub }]}>
               {machineChip}
             </Text>
-          </Pressable>
+          </View>
         ) : null}
         <View style={styles.row2}>
           <View style={styles.tags}>
@@ -148,15 +150,15 @@ export function WorkoutItemHeader({
         onDismiss={flushOpen}
       >
         <View style={styles.actions}>
-          {canSwap ? (
+          {canEdit && onEditNote ? (
             <Button
               fullWidth
               size="lg"
               variant="secondary"
-              testID={`item-swap-${number}`}
-              onPress={() => openAfterClose(onOpenSwap)}
+              testID={`item-note-${number}`}
+              onPress={run(onEditNote)}
             >
-              Zamień na alternatywę
+              {hasNote ? "Edytuj notatkę" : "Dodaj notatkę"}
             </Button>
           ) : null}
           {onOpenMachine ? (
@@ -167,7 +169,18 @@ export function WorkoutItemHeader({
               testID={`item-machine-${number}`}
               onPress={() => openAfterClose(onOpenMachine)}
             >
-              Zmień maszynę
+              {machineLabel ? `Wybierz maszynę\n${machineLabel}` : "Wybierz maszynę"}
+            </Button>
+          ) : null}
+          {canSwap ? (
+            <Button
+              fullWidth
+              size="lg"
+              variant="secondary"
+              testID={`item-swap-${number}`}
+              onPress={() => openAfterClose(onOpenSwap)}
+            >
+              Zamień na alternatywę
             </Button>
           ) : null}
           {canEdit ? (

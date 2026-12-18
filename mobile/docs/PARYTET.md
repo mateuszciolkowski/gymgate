@@ -649,3 +649,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] BY2 Strona „Osiągnięcia” ćwiczenia: sekcja „Na siłowniach” z kartą na siłownię (i na nazwaną maszynę przy ćwiczeniu maszynowym) z ostatnią i najlepszą serią, także przy jednej siłowni; seria bez ciężaru to „N powt.” (#351)
 - [x] BY3 Zakładka Ćwiczenia: wpis „Ciężary na siłowniach” na dole listy otwiera ekran z wyborem siłowni i ćwiczeniami tam robionymi (ostatnia i najlepsza seria, wiersz na maszynę); w apce czyta lokalną bazę, więc działa offline (#335) — fixture `gymResults.json`, testy w obu klientach
 
+## BZ. Menu ćwiczenia w treningu (18 grudnia)
+
+- [x] BZ1 Menu „…” przy ćwiczeniu w treningu zbiera „Dodaj notatkę” / „Edytuj notatkę” (zwinięta karta rozwija się i otwiera edytor), „Wybierz maszynę” z nazwą bieżącej maszyny pod spodem (ćwiczenia maszynowe), „Zamień na alternatywę” i „Usuń ćwiczenie”; przycisk „Notatki” pod seriami i klikalny chip maszyny usunięte (#334) — testy `machineUi.test.tsx` i `WorkoutItemCard.test.tsx` w obu klientach
+- [x] BZ2 Chip maszyny pod nazwą ćwiczenia jest tylko podpisem i tylko dla nazwanej maszyny albo „jak zwykle”; maszyna standardowa („Standardowa · FitFabric”) nie zajmuje miejsca na karcie, widać ją w menu (#332) — te same testy
+- [x] BZ3 Pierwszy trening na nowym ustawieniu (maszyna lub siłownia bez własnej historii, a ćwiczenie ma historię na innym): pierwsza zapisana seria ma znacznik „Punkt wyjścia”; to tylko wyświetlanie, odniesienie przy kolejnym treningu wynika już z historii liczonej per ustawienie (ADR 035 pkt 7), bez nowych danych (#332) — `newSetup` w `machineContext`, testy w obu klientach

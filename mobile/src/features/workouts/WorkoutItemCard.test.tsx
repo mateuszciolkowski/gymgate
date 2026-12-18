@@ -92,12 +92,14 @@ describe("WorkoutItemCard", () => {
   it("saves the exercise note trimmed and clears it when empty", async () => {
     const p = props({ item: { ...item, notes: "stara", sets: [{ id: "s1", itemId: "i1", setNumber: 1, weight: "60", repetitions: 8, createdAt: item.createdAt, updatedAt: item.updatedAt }] } });
     await renderThemed(<WorkoutItemCard {...p} />);
-    await fireEvent.press(screen.getByText("Notatki"));
+    await fireEvent.press(screen.getByTestId("item-more-1"));
+    await fireEvent.press(screen.getByText("Edytuj notatkę"));
     expect(screen.getByTestId("item-notes-input-1").props.value).toBe("stara");
     await fireEvent.changeText(screen.getByTestId("item-notes-input-1"), "  nowa  ");
     await fireEvent.press(screen.getByText("Zapisz notatkę"));
     expect(p.onUpdateNotes).toHaveBeenLastCalledWith("i1", "nowa");
-    await fireEvent.press(screen.getByText("Notatki"));
+    await fireEvent.press(screen.getByTestId("item-more-1"));
+    await fireEvent.press(screen.getByText("Edytuj notatkę"));
     await fireEvent.changeText(screen.getByTestId("item-notes-input-1"), "   ");
     await fireEvent.press(screen.getByText("Zapisz notatkę"));
     expect(p.onUpdateNotes).toHaveBeenLastCalledWith("i1", "");
@@ -105,16 +107,30 @@ describe("WorkoutItemCard", () => {
   it("cancel keeps the stored note", async () => {
     const p = props({ item: { ...item, notes: "stara" } });
     await renderThemed(<WorkoutItemCard {...p} />);
-    await fireEvent.press(screen.getByText("Notatki"));
+    await fireEvent.press(screen.getByTestId("item-more-1"));
+    await fireEvent.press(screen.getByText("Edytuj notatkę"));
     await fireEvent.changeText(screen.getByTestId("item-notes-input-1"), "zmiana");
     await fireEvent.press(screen.getByTestId("item-notes-cancel-1"));
     expect(p.onUpdateNotes).not.toHaveBeenCalled();
     expect(screen.getByText("stara")).toBeOnTheScreen();
   });
-  it("read-only card shows the note but no notes button", async () => {
+  it("read-only card shows the note but no way to edit it", async () => {
     await renderThemed(<WorkoutItemCard {...props({ canEdit: false, item: { ...item, notes: "tylko odczyt" } })} />);
     expect(screen.getByText("tylko odczyt")).toBeOnTheScreen();
     expect(screen.queryByText("Notatki")).toBeNull();
+    expect(screen.queryByTestId("item-more-1")).toBeNull();
+  });
+  it("the note lives in the menu: 'Dodaj notatkę' without a note, no separate button, a collapsed card opens first (#334)", async () => {
+    const p = props({ isExpanded: false });
+    await renderThemed(<WorkoutItemCard {...p} />);
+    await fireEvent.press(screen.getByTestId("item-more-1"));
+    await fireEvent.press(screen.getByText("Dodaj notatkę"));
+    expect(p.onToggle).toHaveBeenCalledWith("i1");
+  });
+  it("an expanded card has no 'Notatki' button any more", async () => {
+    await renderThemed(<WorkoutItemCard {...props()} />);
+    expect(screen.queryByText("Notatki")).toBeNull();
+    expect(screen.queryByTestId("item-notes-toggle-1")).toBeNull();
   });
 });
 

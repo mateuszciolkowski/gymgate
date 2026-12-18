@@ -52,6 +52,11 @@ export interface ItemMachineView {
   lastBest: number | null;
   /** Best estimated 1RM of the newest completed session on the reference (bestMatchingSetup). */
   referenceLevel: number | null;
+  /**
+   * First session on this setup while the exercise has history on another one (#332): the first logged set is the
+   * "Punkt wyjścia". Display only: history is per setup (ADR 035 rule 7), so that set is already the reference next time.
+   */
+  newSetup: boolean;
   ratios: RatioResult;
 }
 
@@ -132,6 +137,7 @@ export function machineContext(a: {
       referenceLabel: r.reference ? label(r.reference) : "",
       lastBest: last && nowMs - new Date(last.date).getTime() <= OWN_HISTORY_DAYS * DAY ? last.value : null,
       referenceLevel: ref?.value ?? null,
+      newSetup: !last && !!ref,
       ratios: r,
     });
   }

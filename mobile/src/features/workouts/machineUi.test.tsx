@@ -20,7 +20,7 @@ jest.mock("@/providers", () => ({ useAction: () => (fn: (ctx: Ctx) => unknown) =
 
 const NOW = "2026-03-01T10:00:00.000Z";
 const day = (n: number) => new Date(Date.parse(NOW) - n * 86_400_000).toISOString();
-const set = (weight: number, reps = 10) => ({ id: `s${weight}${reps}`, itemId: "x", setNumber: 1, weight: String(weight), repetitions: reps, createdAt: NOW, updatedAt: NOW });
+const set = (weight: number, reps = 10, setNumber = 1) => ({ id: `s${weight}${reps}${setNumber}`, itemId: "x", setNumber, weight: String(weight), repetitions: reps, createdAt: NOW, updatedAt: NOW });
 const cableItem = (id: string, over: Partial<WorkoutItem> = {}): WorkoutItem => ({
   id,
   workoutId: "w",
@@ -56,6 +56,19 @@ describe("machine context (#304)", () => {
     const history = [workout("a", day(7), cableItem("a", { sets: [set(40)] })), workout("b", day(3), cableItem("b", { sets: [set(42)] }))];
     const view = context(cableItem("i1"), history, []).items.get("i1")!;
     expect(view).toMatchObject({ showChip: false, hint: null, label: "Standardowa · Dom", lastBest: expect.any(Number) });
+  });
+
+  it("newSetup: only the first session on a setup while another one has history (#332)", () => {
+    const history = [workout("a", day(7), cableItem("a", { sets: [set(40)] }))];
+    expect(context(cableItem("i1", { gymMachineId: "gate" }), history).items.get("i1")!.newSetup).toBe(true);
+    expect(context(cableItem("i1"), history).items.get("i1")!.newSetup).toBe(false);
+    // same as usual counts as the reference setup
+    expect(context(cableItem("i1", { gymMachineId: "gate", usualRatio: true }), history).items.get("i1")!.newSetup).toBe(false);
+    // no history at all: nothing to compare with
+    expect(context(cableItem("i1", { gymMachineId: "gate" }), []).items.get("i1")!.newSetup).toBe(false);
+    // the second session on the machine is no longer new
+    const both = [...history, workout("b", day(3), cableItem("b", { gymMachineId: "gate", sets: [set(20)] }))];
+    expect(context(cableItem("i1", { gymMachineId: "gate" }), both).items.get("i1")!.newSetup).toBe(false);
   });
 
   it("the chip shows once the gym has machines; a free-weight exercise has no view at all", () => {
@@ -126,6 +139,7 @@ describe("machine UI in the workout (#304)", () => {
     referenceLabel: "",
     lastBest: null,
     referenceLevel: null,
+    newSetup: false,
     ratios: { reference: "g:home", setups: { "g:home": { factor: 1, status: "reference", samples: 0, sessions: 3 } } },
     ...over,
   });
@@ -143,20 +157,32 @@ describe("machine UI in the workout (#304)", () => {
     ...over,
   });
 
-  it("shows no chip when the view says so, and 'Zmień maszynę' only for a machine-type exercise", async () => {
+  it("the menu offers 'Wybierz maszynę' with the current machine only for a machine-type exercise", async () => {
     const { unmount } = await renderThemed(<WorkoutItemCard {...card()} />);
     await fireEvent.press(screen.getByTestId("item-more-1"));
-    expect(screen.queryByText("Zmień maszynę")).toBeNull();
+    expect(screen.queryByText(/Wybierz maszynę/)).toBeNull();
     await unmount();
     await renderThemed(<WorkoutItemCard {...card({ machine: baseView({ showChip: false }) })} />);
     expect(screen.queryByTestId("item-machine-chip-1")).toBeNull();
     await fireEvent.press(screen.getByTestId("item-more-1"));
-    expect(screen.getByText("Zmień maszynę")).toBeOnTheScreen();
+    expect(screen.getByTestId("item-machine-1")).toHaveTextContent("Wybierz maszynę Standardowa · Dom");
   });
 
-  it("the chip names the machine and its gym, plus 'jak zwykle'", async () => {
-    await renderThemed(<WorkoutItemCard {...card({ machine: baseView({ label: "Brama szeroka · Dom", usualRatio: true }) })} />);
+  it("the standard machine has no chip (#332); a named one or 'jak zwykle' shows a label that is no button", async () => {
+    const { unmount } = await renderThemed(<WorkoutItemCard {...card({ machine: baseView() })} />);
+    expect(screen.queryByTestId("item-machine-chip-1")).toBeNull();
+    await unmount();
+    await renderThemed(<WorkoutItemCard {...card({ machine: baseView({ label: "Brama szeroka · Dom", gymMachineId: "gate", usualRatio: true }) })} />);
     expect(screen.getByTestId("item-machine-chip-1")).toHaveTextContent("Brama szeroka · Dom · jak zwykle");
+  });
+
+  it("the first logged set of a first session on a new machine is the 'Punkt wyjścia' (#332)", async () => {
+    const withSets = cableItem("i1", { sets: [set(30, 10, 1), set(35, 8, 2)] });
+    const { unmount } = await renderThemed(<WorkoutItemCard {...card({ item: withSets, machine: baseView({ newSetup: true }) })} />);
+    expect(screen.getAllByText("Punkt wyjścia")).toHaveLength(1);
+    await unmount();
+    await renderThemed(<WorkoutItemCard {...card({ item: withSets, machine: baseView() })} />);
+    expect(screen.queryByText("Punkt wyjścia")).toBeNull();
   });
 
   it("picking a machine in the sheet stores it on the item; a new one is added and picked", async () => {
