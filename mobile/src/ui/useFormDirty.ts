@@ -1,4 +1,4 @@
-import { useRef, useState, type MutableRefObject } from "react";
+import { useLayoutEffect, useRef, useState, type MutableRefObject } from "react";
 import { isFormDirty } from "@/domain/formDirty";
 
 /**
@@ -14,10 +14,14 @@ export function useFormDirty(
   // After a save the values saved become the starting point, so a form that stays open is clean again.
   const [saved, setSaved] = useState<{ values: unknown } | null>(null);
   const latest = useRef(current);
-  latest.current = current;
+  useLayoutEffect(() => {
+    latest.current = current;
+  });
   const isDirty = isFormDirty(saved ? saved.values : initial, current);
   const dirtyRef = useRef(isDirty);
-  dirtyRef.current = isDirty;
+  useLayoutEffect(() => {
+    dirtyRef.current = isDirty;
+  }, [isDirty]);
   return {
     isDirty,
     dirtyRef,
