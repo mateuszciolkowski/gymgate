@@ -9,7 +9,6 @@ const AUTH_URL = `${API_BASE}/api/auth`;
 const TOKEN_KEY = "gymgate_token";
 const RENEWED_AT_KEY = "gymgate_token_renewed_at";
 
-export const MIN_PASSWORD_LENGTH = 6;
 export const RENEW_INTERVAL_MS = 24 * 60 * 60 * 1000;
 export const INVALID_LINK_MESSAGE = "Link jest nieprawidłowy lub wygasł";
 // The backend refuses e-mail tokens shorter than this with a generic validation error.

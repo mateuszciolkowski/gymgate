@@ -20,8 +20,8 @@ describe("LoginScreen", () => {
     await fireEvent.changeText(screen.getByTestId("login-password"), "123");
     await fireEvent.press(screen.getByTestId("login-submit"));
     expect(screen.getByText("Nieprawidłowy email")).toBeOnTheScreen();
-    expect(screen.getByText("Hasło musi mieć minimum 6 znaków")).toBeOnTheScreen();
-    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Hasło musi/)).toBeNull(); // login accepts old short passwords (#344)
+    expect(onSubmit).toHaveBeenCalledTimes(0); // the email is still invalid
   });
   it("submits trimmed credentials and shows the thrown message in the banner", async () => {
     const onSubmit = jest.fn().mockRejectedValue(new Error("Nieprawidłowy email lub hasło"));
@@ -81,7 +81,7 @@ describe("RegisterScreen", () => {
   const fill = async () => {
     await fireEvent.changeText(screen.getByTestId("register-firstName"), "Jan");
     await fireEvent.changeText(screen.getByTestId("register-email"), "jan@x.pl");
-    await fireEvent.changeText(screen.getByTestId("register-password"), "secret1");
+    await fireEvent.changeText(screen.getByTestId("register-password"), "secret12");
     await fireEvent.press(screen.getByTestId("register-terms"));
   };
   it("blocks submit until the terms are accepted, then sends the terms version", async () => {
@@ -116,7 +116,7 @@ describe("RegisterScreen", () => {
     await fill();
     await fireEvent.press(screen.getByTestId("register-submit"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
-    expect(onSubmit).toHaveBeenCalledWith({ email: "jan@x.pl", password: "secret1", firstName: "Jan", termsVersion: "1.0" });
+    expect(onSubmit).toHaveBeenCalledWith({ email: "jan@x.pl", password: "secret12", firstName: "Jan", termsVersion: "1.0" });
   });
   it("shows the generic message for a non-Error rejection", async () => {
     await renderThemed(<RegisterScreen onSubmit={() => Promise.reject("x")} onSwitchToLogin={jest.fn()} />);

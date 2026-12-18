@@ -4,7 +4,8 @@ import { useData } from "@/contexts/data";
 import { Button, ConfirmModal, FormField, PasswordField, ScreenHeader, TextField } from "@/components/ui";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { PRIVACY_URL, TERMS_URL } from "@/constants";
-import { accountRequest, downloadAccountExport, MIN_PASSWORD_LENGTH } from "@/utils/account";
+import { accountRequest, downloadAccountExport } from "@/utils/account";
+import { MIN_PASSWORD_LENGTH, newPasswordError, PASSWORD_PLACEHOLDER } from "@/utils/newPassword";
 
 function Field({ label, optional, type, ...input }: { label: string; optional?: boolean } & InputHTMLAttributes<HTMLInputElement>) {
   const isEmail = type === "email";
@@ -116,7 +117,8 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
   const savePassword = (e: FormEvent) => {
     e.preventDefault();
     if (newPassword !== repeatPassword) return password.fail("Hasła nie są identyczne");
-    if (newPassword.length < MIN_PASSWORD_LENGTH) return password.fail("Hasło musi mieć minimum 6 znaków");
+    const weak = newPasswordError(newPassword);
+    if (weak) return password.fail(weak);
     void password.run(async () => {
       await changePassword(currentPassword, newPassword);
       setCurrentPassword("");
@@ -178,7 +180,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
       <Section title="Zmiana hasła">
         <form onSubmit={savePassword}>
           <Field label="Obecne hasło" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
-          <Field label="Nowe hasło" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={MIN_PASSWORD_LENGTH} placeholder="Min. 6 znaków" />
+          <Field label="Nowe hasło" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={MIN_PASSWORD_LENGTH} placeholder={PASSWORD_PLACEHOLDER} />
           <Field label="Powtórz nowe hasło" type="password" autoComplete="new-password" value={repeatPassword} onChange={(e) => setRepeatPassword(e.target.value)} required minLength={MIN_PASSWORD_LENGTH} />
           <Button type="submit" fullWidth disabled={!isOnline || !passwordDirty} loading={password.loading}>Zmień hasło</Button>
           <Result {...password} />

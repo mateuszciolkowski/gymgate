@@ -53,7 +53,7 @@ e-mail address, data export); Polish: [pl](diagrams/pl/overview.svg),
 in both clients, the browser (PWA) and the phone app; an account has no status of its own, only
 sessions that start and end.
 
-1. **Sign up.** You give your first name, e-mail and a password (at least 6 characters)
+1. **Sign up.** You give your first name, e-mail and a password (at least 8 characters, with a letter and a digit)
    and accept the terms. A last name and a phone can be added later in the profile (#171). You are signed in at once and get a
    welcome mail. An e-mail that already has an account is refused.
 2. **Sign in.** E-mail and password, in either client. Capital letters in the e-mail do not
@@ -127,7 +127,8 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
 ### Sign up and sign in
 
 - Fields: `email` (a valid address, at most 254 characters, stored lower-case), `password` (at
-  least 6 characters: "Hasło musi mieć minimum 6 znaków"; at most 72 bytes, because bcrypt reads
+  least 8 characters: "Hasło musi mieć co najmniej 8 znaków", with at least one letter and one digit:
+  "Hasło musi zawierać literę i cyfrę" (#344; the same rule for reset and change, login keeps accepting old passwords); at most 72 bytes, because bcrypt reads
   no more: "Hasło jest za długie (maksymalnie 72 bajty)"), `firstName` (at least
   2 characters), optional `lastName` (empty or at least 2 characters, stored as an empty text
   when missing), `phone` and `termsVersion` (stored with `termsAcceptedAt`). The app
@@ -274,7 +275,7 @@ eksport danych); po angielsku: [en](diagrams/en/overview.svg),
 w obu klientach, w przeglądarce (PWA) i w aplikacji na telefonie; konto nie ma własnego statusu,
 tylko sesje, które się zaczynają i kończą.
 
-1. **Rejestracja.** Podajesz imię, e-mail i hasło (co najmniej 6 znaków) oraz akceptujesz
+1. **Rejestracja.** Podajesz imię, e-mail i hasło (co najmniej 8 znaków, w tym litera i cyfra) oraz akceptujesz
    regulamin. Nazwisko i telefon można dodać później w profilu (#171). Od razu jesteś zalogowany i dostajesz mail powitalny.
    E-mail, który ma już konto, zostaje odrzucony.
 2. **Logowanie.** E-mail i hasło, w dowolnym kliencie. Wielkie litery w e-mailu nie mają
@@ -347,7 +348,7 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
 ### Rejestracja i logowanie
 
 - Pola: `email` (poprawny adres, najwyżej 254 znaki, zapisywany małymi literami), `password`
-  (co najmniej 6 znaków: „Hasło musi mieć minimum 6 znaków”; najwyżej 72 bajty, bo bcrypt więcej
+  (co najmniej 8 znaków: „Hasło musi mieć co najmniej 8 znaków”, w tym litera i cyfra: „Hasło musi zawierać literę i cyfrę” (#344; ta sama reguła przy resecie i zmianie, logowanie nadal przyjmuje stare hasła); najwyżej 72 bajty, bo bcrypt więcej
   nie czyta: „Hasło jest za długie (maksymalnie 72 bajty)”), `firstName` (co
   najmniej 2 znaki), opcjonalne `lastName` (puste albo co najmniej 2 znaki, bez niego zapisany
   jest pusty tekst), `phone` i `termsVersion` (zapisywane z `termsAcceptedAt`).

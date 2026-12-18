@@ -18,7 +18,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] A8 Przejście logowanie ↔ rejestracja — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [~] A9 Rejestracja: układ, sześć pól, placeholdery, stan „Tworzenie konta...” — układ: zrzut vs wzorzec; „Tworzenie konta...” niewidziane
 - [x] A10 Rejestracja: „Hasła nie są identyczne” — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
-- [x] A11 Rejestracja: „Hasło musi mieć minimum 6 znaków” — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
+- [x] A11 Rejestracja: hasło min. 8 znaków, litera i cyfra („Hasło musi mieć co najmniej 8 znaków”, „Hasło musi zawierać literę i cyfrę”, #344; wcześniej min. 6) — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] A12 Rejestracja: imię i nazwisko minimum 2 znaki (teksty serwera, walidacja lokalna) — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] A13 Rejestracja: „Nieprawidłowy email” — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] A14 Rejestracja: „Użytkownik z tym emailem już istnieje” — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
@@ -632,3 +632,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] BV1 Przycisk zapisu jest wyszarzony, dopóki formularz nie różni się od stanu początkowego (wpisanie, wybór, przestawienie); po cofnięciu zmian znów jest nieaktywny. Porównanie (spacje na brzegach i puste pola się nie liczą) jest w `shared/parity/formDirty.json`, wspólny wzorzec to hook `useFormDirty` w obu klientach: formularze ćwiczenia, planu, profilu, hasła, e-maila, wagi ciała, treningu (szczegóły i notatki), serii i powtórzeń, ustawień sugestii, uwag; PWA dodatkowo zmiana nazwy i dodanie maszyny.
 - [x] BV2 Wyjście z formularza pełnoekranowego (ćwiczenie, plan) z niezapisanymi danymi pyta „Niezapisane zmiany” („Zostań” / „Wyjdź”): w apce przy każdym sposobie cofnięcia (`useLeaveGuard`, `usePreventRemove`), w PWA przy „Wróć”, „Anuluj”, zmianie zakładki lub szuflady (`useLeaveGuard`) oraz przy zamknięciu karty przeglądarki; okna dialogowe pytają od #291. Bez zmian wychodzi się bez pytania; po zapisie też.
 - [x] BV3 Logowanie i rejestracja bez zmian (zapis nie ma sensu bez wypełnienia, a pola wypełnia menedżer haseł).
+
+## BW. Nowe hasło: min. 8 znaków, litera i cyfra (#344)
+
+- [x] BW1 Rejestracja, reset hasła (strona w PWA, link z maila) i zmiana hasła wymagają co najmniej 8 znaków z literą i cyfrą; logowanie i usunięcie konta przyjmują istniejące hasła. Ta sama reguła i teksty: `shared/parity/newPassword.json` (PWA `utils/newPassword.ts`, apka `domain/newPassword.ts`, backend `auth.schema.ts`); placeholder „Min. 8 znaków, litera i cyfra”. Starsze wersje apki sprawdzają lokalnie tylko 6 znaków, ale pokazują komunikat serwera z `details` (400), więc słabe hasło dostaje czytelny błąd.

@@ -10,6 +10,7 @@ import { fuzzyMatch } from "./fuzzyMatch";
 import { parseSetInput } from "./setValidation";
 import { formatNumber } from "./numberFormat";
 import { isFormDirty } from "./formDirty";
+import { newPasswordError } from "./newPassword";
 import { nextFromPlan, planChecklist, remainingFromPlan } from "./planChecklist";
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "@/features/plans/planDraft";
 import { diffVersions } from "@/features/plans/planHistory";
@@ -288,6 +289,10 @@ describe("shared parity fixtures", () => {
       const urls = photoUrlsToCache({ plans: c.plans, activeExerciseIds: c.activeExerciseIds, exercises: f.exercises }, f.apiBase);
       expect([c.name, urls]).toEqual([c.name, c.expected]);
     }
+  });
+  it("newPassword", () => {
+    const f = fixture("newPassword");
+    for (const c of f.cases) expect([c.name, newPasswordError(c.value)]).toEqual([c.name, c.expected]);
   });
   it("formDirty", () => {
     for (const c of fixture("formDirty").cases) expect([c.name, isFormDirty(c.initial, c.current)]).toEqual([c.name, c.expected]);

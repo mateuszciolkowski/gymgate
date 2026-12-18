@@ -4,7 +4,7 @@ All responses use `{ success, data }` / `{ success: false, error }`. Error messa
 
 ## PWA endpoints
 
-- `POST /api/auth/register` `{ email, password (min 6), firstName (min 2), lastName? (empty or min 2, stored as `""` when missing, #171), phone?, termsVersion? }` -> `201 { user, token }` (JWT, 90 days, renewable). `409` when the e-mail exists (compared case-insensitively; stored lower-case). `termsVersion` records the accepted terms (`user.termsVersion`, `user.termsAcceptedAt`). Password: min 6 characters, max 72 bytes.
+- `POST /api/auth/register` `{ email, password (min 8, a letter and a digit), firstName (min 2), lastName? (empty or min 2, stored as `""` when missing, #171), phone?, termsVersion? }` -> `201 { user, token }` (JWT, 90 days, renewable). `409` when the e-mail exists (compared case-insensitively; stored lower-case). `termsVersion` records the accepted terms (`user.termsVersion`, `user.termsAcceptedAt`). Password: min 8 characters with at least one letter and one digit (the same rule for reset-password and change-password; login and account deletion accept existing passwords), max 72 bytes. Wrong password: `400` with `Hasło musi mieć co najmniej 8 znaków` or `Hasło musi zawierać literę i cyfrę`.
 - `POST /api/auth/login` `{ email, password }` -> `{ user, token }`. `401 "Nieprawidłowy email lub hasło"`.
 - `GET /api/auth/me` (Bearer) -> user without password.
 - `POST /api/auth/renew` (Bearer) -> `{ token }`: a fresh 90-day token for a still-valid session. The PWA calls it when online so an active user is never logged out by expiry.

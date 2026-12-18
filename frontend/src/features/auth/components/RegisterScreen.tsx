@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AuthField, AuthSubmit } from "./AuthLayout";
+import { MIN_PASSWORD_LENGTH, newPasswordError, PASSWORD_PLACEHOLDER } from "@/utils/newPassword";
 import { PRIVACY_URL, TERMS_URL, TERMS_VERSION } from "@/constants";
 
 interface RegisterScreenProps {
@@ -24,8 +25,9 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
     e.preventDefault();
     setError("");
 
-    if (password.length < 6) {
-      setError("Hasło musi mieć minimum 6 znaków");
+    const weak = newPasswordError(password);
+    if (weak) {
+      setError(weak);
       return;
     }
     if (!termsAccepted) {
@@ -86,7 +88,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <AuthField label="Imię" type="text" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required disabled={loading} placeholder="Jan" />
           <AuthField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={loading} placeholder="twoj@email.com" />
-          <AuthField label="Hasło" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} disabled={loading} placeholder="Min. 6 znaków" />
+          <AuthField label="Hasło" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={MIN_PASSWORD_LENGTH} disabled={loading} placeholder={PASSWORD_PLACEHOLDER} />
 
           <label className="flex items-center gap-2.5 min-h-11 text-[13px] leading-[19.5px] cursor-pointer" style={{ color: "var(--gg-text-sub)" }}>
             {/* Same look as the app's terms checkbox (mobile AuthParts): 22px rounded box, green when checked. */}
