@@ -30,15 +30,16 @@ describe("ProgressionSettingsModal (#125)", () => {
 describe("ProgressionSettingsModal descriptions (#331)", () => {
   it("describes each setting and updates the text when the value changes", () => {
     render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={vi.fn()} onClose={() => {}} />);
-    expect(screen.getByTestId("desc-countedSets").textContent).toContain("rozgrzewka jest pomijana");
+    expect(screen.getByTestId("desc-countedSets").textContent).toContain("rozgrzewka nie blokuje podwyżki");
+    expect(screen.getByText(/^Np\. rozgrzewka 40 kg × 5/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Wszystkie serie" }));
-    expect(screen.getByTestId("desc-countedSets").textContent).toContain("ciężar zostaje 60 kg");
-    expect(screen.getByTestId("desc-defaultSets").textContent).toContain("najwyżej do 4");
+    expect(screen.getByTestId("desc-countedSets").textContent).toContain("Liczą się wszystkie serie");
+    expect(screen.getByTestId("desc-defaultSets").textContent).toContain("najwyżej 4");
     fireEvent.click(screen.getByTestId("default-sets-5"));
-    expect(screen.getByTestId("desc-defaultSets").textContent).toContain("najwyżej do 6");
+    expect(screen.getByTestId("desc-defaultSets").textContent).toContain("najwyżej 6");
     expect(screen.getByText(/podpowie 1 serię więcej/)).toBeTruthy();
     fireEvent.click(screen.getByRole("switch"));
-    expect(screen.getByText(/zamiast dodatkowej serii/)).toBeTruthy();
+    expect(screen.getByText(/zamiast serii/)).toBeTruthy();
   });
 });
 

@@ -311,35 +311,65 @@ export function adviceText(advice: ProgressionAdvice, weeklySets: number | null)
 
 export type ProgressionSettingKey = "enabled" | "countedSets" | "defaultSets" | "extraSets" | "useBodyWeight";
 
+export interface SettingDescription {
+  /** One short sentence: what the app does at this value. */
+  summary: string;
+  /** Optional numeric example, starts with "Np.". */
+  example?: string;
+}
+
 /**
- * Polish description of what the assistant does with one setting at the chosen value, with a numeric example (#331).
+ * Polish description of what the assistant does with one setting at the chosen value (#331): a one-sentence summary and an optional example.
  * Mirrors the rules in `progressionAdvice`; the app has the same function, both checked by `shared/parity/progression.json`.
  */
 export function progressionSettingDescription(
   key: ProgressionSettingKey,
   settings: Pick<ProgressionSettings, "enabled" | "countedSets" | "defaultSets" | "extraSets" | "useBodyWeight">,
-): string {
+): SettingDescription {
   switch (key) {
     case "enabled":
       return settings.enabled
-        ? "Aplikacja podpowie, co dołożyć, tylko gdy wynik na to pozwala. Gdy wynik stoi albo był gorszy, nic nie podpowiada."
-        : "Aplikacja nic nie podpowiada. Przy ćwiczeniu zobaczysz tylko wyniki z poprzedniego treningu.";
+        ? { summary: "Aplikacja podpowie ciężar, serię lub powtórzenie, gdy wynik na to pozwala." }
+        : { summary: "Aplikacja nic nie podpowiada, przy ćwiczeniu widzisz tylko poprzedni trening." };
     case "countedSets":
       return settings.countedSets === "heaviest"
-        ? "O podwyżce decydują tylko serie z największym ciężarem. Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (górna granica 8): rozgrzewka jest pomijana, więc dostaniesz propozycję 62,5 kg."
-        : "O podwyżce decydują wszystkie serie. Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (górna granica 8): rozgrzewka nie doszła do górnej granicy, więc ciężar zostaje 60 kg.";
+        ? {
+            summary: "Liczą się tylko najcięższe serie, rozgrzewka nie blokuje podwyżki.",
+            example: "Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (zakres 6–8) dwa razy z rzędu: propozycja 62,5 kg.",
+          }
+        : {
+            summary: "Liczą się wszystkie serie, także rozgrzewka.",
+            example: "Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (zakres 6–8): ciężar zostaje 60 kg.",
+          };
     case "defaultSets": {
       const n = settings.defaultSets;
-      const text = `Planujesz ${n} ${n >= 5 ? "serii" : "serie"} w ćwiczeniu. Dodatkowa seria jest proponowana najwyżej do ${n + 1}. Np. przy ${n} seriach możesz dostać propozycję ${n + 1}, a przy ${n + 1} już nie.`;
-      return settings.extraSets ? text : `${text} Dodatkowa seria jest wyłączona, więc teraz nic to nie zmienia.`;
+      const planned = `Planujesz ${n} ${n >= 5 ? "serii" : "serie"}`;
+      return settings.extraSets
+        ? {
+            summary: `${planned}, dodatkowa seria ma najwyżej ${n + 1}.`,
+            example: `Np. przy ${n} seriach możesz dostać propozycję ${n + 1}, przy ${n + 1} już nie.`,
+          }
+        : { summary: `${planned}. Dodatkowa seria jest wyłączona, więc to nic nie zmienia.` };
     }
     case "extraSets":
       return settings.extraSets
-        ? "Gdy wynik stoi od trzech treningów, a partia ma mniej niż 10 serii w tygodniu, aplikacja podpowie 1 serię więcej. Np. 4 serie zamiast 3."
-        : "Aplikacja podpowie tylko ciężar albo powtórzenie. Np. gdy wynik stoi, dostaniesz 1 powtórzenie więcej zamiast dodatkowej serii.";
+        ? {
+            summary: "Gdy wynik stoi, a na partię jest mało serii w tygodniu, podpowie 1 serię więcej.",
+            example: "Np. 4 serie zamiast 3.",
+          }
+        : {
+            summary: "Aplikacja podpowie tylko ciężar albo powtórzenie.",
+            example: "Np. gdy wynik stoi: 1 powtórzenie więcej zamiast serii.",
+          };
     case "useBodyWeight":
       return settings.useBodyWeight
-        ? "Przy ćwiczeniach z masą ciała do ciężaru wlicza się Twoja waga. Np. 80 kg wagi i 10 kg dodatku liczy się jak 90 kg, a dodatek można zaproponować już od 0 kg."
-        : "Przy ćwiczeniach z masą ciała liczy się tylko dodany ciężar. Np. 10 kg dodatku to 10 kg, a bez dodatku dostaniesz tylko propozycję powtórzeń.";
+        ? {
+            summary: "Przy ćwiczeniach z masą ciała do ciężaru wlicza się Twoja waga.",
+            example: "Np. 80 kg wagi i 10 kg dodatku to 90 kg, dodatek można zaproponować już od 0 kg.",
+          }
+        : {
+            summary: "Przy ćwiczeniach z masą ciała liczy się tylko dodany ciężar.",
+            example: "Np. 10 kg dodatku to 10 kg, bez dodatku są tylko propozycje powtórzeń.",
+          };
   }
 }

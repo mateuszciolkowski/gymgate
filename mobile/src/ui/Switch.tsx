@@ -15,6 +15,8 @@ export interface SwitchProps {
   disabled?: boolean;
   label?: string;
   description?: string;
+  /** Smaller, muted line under the description (e.g. a numeric example). */
+  example?: string;
   badge?: string;
   variant?: "accent" | "admin" | "default";
   icon?: ReactNode;
@@ -42,6 +44,7 @@ export function Switch({
   disabled = false,
   label,
   description,
+  example,
   badge,
   variant = "accent",
   icon,
@@ -115,6 +118,9 @@ export function Switch({
           {description ? (
             <Text style={[styles.desc, { color: c.textMuted }]}>{description}</Text>
           ) : null}
+          {example ? (
+            <Text style={[styles.example, { color: c.textMuted }]}>{example}</Text>
+          ) : null}
         </View>
       </View>
       {track}
@@ -155,5 +161,6 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     overflow: "hidden",
   },
+  example: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 16, marginTop: 2, opacity: 0.8 },
   desc: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 16.5, marginTop: 2 },
 });
