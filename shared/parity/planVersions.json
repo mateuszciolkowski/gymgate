@@ -1,0 +1,36 @@
+{
+  "description": "groupPlanVersions(plans): groups plans that are versions of one plan (#338). A version is a name ending in ' - vN'; the group key is the name without it plus the creator. The newest version (highest N) heads the group at the place where it stands in the input; the other versions come in 'older', highest first. A plan without a version suffix is a group of its own. Expected: [headId, [olderIds]] per group.",
+  "plans": [
+    { "id": "m-a-1", "name": "FBW Mężczyzna - Trening A - v1", "creatorUserId": null, "createdAt": "2026-01-01T00:00:00.000Z" },
+    { "id": "m-a-4", "name": "FBW Mężczyzna - Trening A - v4", "creatorUserId": null, "createdAt": "2026-01-02T00:00:00.000Z" },
+    { "id": "m-a-10", "name": "FBW Mężczyzna - Trening A - v10", "creatorUserId": null, "createdAt": "2026-01-03T00:00:00.000Z" },
+    { "id": "m-a-2", "name": "FBW Mężczyzna - Trening A - v2", "creatorUserId": null, "createdAt": "2026-01-04T00:00:00.000Z" },
+    { "id": "w-a-1", "name": "FBW Kobieta - Trening A - v1", "creatorUserId": null, "createdAt": "2026-01-05T00:00:00.000Z" },
+    { "id": "solo", "name": "Plan bez wersji", "creatorUserId": null, "createdAt": "2026-01-06T00:00:00.000Z" },
+    { "id": "solo-2", "name": "Plan bez wersji", "creatorUserId": null, "createdAt": "2026-01-07T00:00:00.000Z" }
+  ],
+  "cases": [
+    {
+      "name": "newest version heads the group, older ones highest first, numeric not alphabetical (v10 > v4)",
+      "expected": [["m-a-10", ["m-a-4", "m-a-2", "m-a-1"]], ["w-a-1", []], ["solo", []], ["solo-2", []]]
+    },
+    {
+      "name": "the group stands where its newest version was in the input",
+      "ids": ["w-a-1", "m-a-2", "m-a-10", "solo"],
+      "expected": [["w-a-1", []], ["m-a-10", ["m-a-2"]], ["solo", []]]
+    },
+    {
+      "name": "the same name by another creator is another group",
+      "extra": [{ "id": "u-a-1", "name": "FBW Mężczyzna - Trening A - v1", "creatorUserId": "u1", "createdAt": "2026-01-08T00:00:00.000Z" }],
+      "ids": ["m-a-1", "u-a-1"],
+      "expected": [["m-a-1", []], ["u-a-1", []]]
+    },
+    {
+      "name": "equal versions: the later created heads",
+      "extra": [{ "id": "m-a-4b", "name": "FBW Mężczyzna - Trening A - v4", "creatorUserId": null, "createdAt": "2026-02-01T00:00:00.000Z" }],
+      "ids": ["m-a-4", "m-a-4b"],
+      "expected": [["m-a-4b", ["m-a-4"]]]
+    },
+    { "name": "empty", "ids": [], "expected": [] }
+  ]
+}

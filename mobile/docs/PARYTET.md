@@ -614,3 +614,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## BR. Opisy ustawień sugestii (#331)
 
 - [x] BR1 Przy każdym ustawieniu sugestii (Sugestie progresu, Liczone serie, Domyślna liczba serii, Dodatkowa seria, Sugestie korzystają z wagi) krótki opis skutku z przykładem liczbowym, zmieniający się razem z wybraną wartością — `progressionSettingDescription` w obu klientach, fixture `progression.json` (`settingDescriptions`), testy modala i ekranu Trening w obu klientach
+
+## BS. Wersje planów w „Gotowe” (18 grudnia)
+
+- [~] BS1 W „Plany” → „Gotowe” plany, które są wersjami jednego planu (nazwa kończy się na „ - v1”, „ - v4”…), pokazują tylko najnowszą wersję; starsze są pod przyciskiem „Pokaż starsze wersje (N)” / „Ukryj starsze wersje” pod grupą (#338); nazwa karty zostaje pełna, więc widać Kobieta/Mężczyzna i wersję — fixture `planVersions.json`, testy `PlansScreen` w obu klientach
