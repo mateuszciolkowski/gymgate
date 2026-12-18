@@ -55,7 +55,7 @@ export function WorkoutExerciseList({
   onUpdateExerciseNotes,
 }: WorkoutExerciseListProps) {
   return (
-    <div className="flex flex-col gap-3 pb-24">
+    <div className="flex flex-col gap-3">
       {items.length === 0 ? (
         <div
           className="flex flex-col items-center py-12 px-4 text-center rounded-2xl"

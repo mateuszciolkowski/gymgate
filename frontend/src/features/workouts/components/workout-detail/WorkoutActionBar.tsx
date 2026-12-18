@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { buttonVariantStyle } from "@/components/ui/buttonStyles";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
+import { FORWARD_WHEEL_ATTR } from "@/components/layouts/bottomBar";
 
 interface WorkoutActionBarProps {
   isCompleted: boolean;
@@ -62,8 +63,10 @@ export function WorkoutActionBar({ isCompleted, isEditMode, onAddExercise, onCom
 
   if (fieldFocused) return null;
   // Positioned against the app frame like the tab bar (MainLayout), so it stays at the bottom whatever the list length.
+  // The content keeps room for it (BOTTOM_BAR_SPACE) and a wheel over it scrolls the content (#345).
   return (
     <div
+      {...{ [FORWARD_WHEEL_ATTR]: "" }}
       className="absolute bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none"
       style={{ padding: "0.5rem 1rem max(1rem, env(safe-area-inset-bottom, 1rem))" }}
     >
