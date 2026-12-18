@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal } from "@/components/ui";
 import { isValidRepRange, MAX_REPS_SETTING, MAX_SETS_SETTING, type RepRange } from "@/utils/progression";
+import { useFormDirty } from "@/hooks/useFormDirty";
 import { setsWord } from "@/utils/plural";
 
 interface RepRangeModalProps {
@@ -27,6 +28,7 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, on
   const [repMax, setRepMax] = useState(String(initial.repMax));
   const [sets, setSets] = useState(initialSets);
   const [error, setError] = useState<string | null>(null);
+  const { isDirty } = useFormDirty({ repMin: String(initial.repMin), repMax: String(initial.repMax), sets: initialSets }, { repMin, repMax, sets });
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -61,7 +63,7 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, on
     <Modal
       isOpen
       onClose={onClose}
-      dirty={repMin !== String(initial.repMin) || repMax !== String(initial.repMax) || sets !== initialSets}
+      dirty={isDirty}
       title="Serie i powtórzenia"
       subtitle="Według nich asystent podpowiada ciężar i powtórzenia"
       maxWidth="md"
@@ -99,7 +101,7 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, on
           <Button type="button" variant="secondary" fullWidth onClick={() => onSave(null, null)}>
             Domyślny
           </Button>
-          <Button type="submit" fullWidth>
+          <Button type="submit" fullWidth disabled={!isDirty}>
             Zapisz
           </Button>
         </div>

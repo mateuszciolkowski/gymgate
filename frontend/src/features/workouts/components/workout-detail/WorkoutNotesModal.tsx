@@ -1,6 +1,7 @@
 import { showToast } from "@/utils/toast";
 import { memo, useState, useEffect } from "react";
 import { Modal, Button } from "@/components/ui";
+import { useFormDirty } from "@/hooks/useFormDirty";
 
 interface WorkoutNotesModalProps {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export const WorkoutNotesModal = memo(function WorkoutNotesModal({
 }: WorkoutNotesModalProps) {
   const [notes, setNotes] = useState(initialNotes ?? "");
   const [saving, setSaving] = useState(false);
+  const { isDirty } = useFormDirty({ notes: initialNotes ?? "" }, { notes: isOpen ? notes : initialNotes ?? "" });
 
   useEffect(() => {
     if (isOpen) {
@@ -41,7 +43,7 @@ export const WorkoutNotesModal = memo(function WorkoutNotesModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      dirty={notes !== (initialNotes ?? "")}
+      dirty={isDirty}
       title="Notatki do treningu"
       subtitle="Sesja treningowa"
       maxWidth="md"
@@ -82,6 +84,7 @@ export const WorkoutNotesModal = memo(function WorkoutNotesModal({
             variant="primary"
             size="md"
             loading={saving}
+            disabled={!isDirty}
             loadingText="Zapisywanie..."
             fullWidth
           >

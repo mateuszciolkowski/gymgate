@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext"
 import { Switch, Button, FormField, IconButton, TextField } from "@/components/ui"
 import { musclePayload } from "../musclePick"
 import { ExerciseMuscleFields } from "./ExerciseMuscleFields"
+import { useFormDirty } from "@/hooks/useFormDirty"
 import { ThemedIcon } from "@/components/icons/ThemedIcon"
 
 interface AddExerciseScreenProps {
@@ -10,6 +11,8 @@ interface AddExerciseScreenProps {
   onBack: () => void;
   onAddExercise: (exercise: { name: string; muscleGroups: string[]; primaryMuscleGroups?: string[]; muscles?: string[]; primaryMuscles?: string[]; equipment?: string | null; compound?: boolean | null; description?: string; isGlobal?: boolean }) => Promise<void>;
 }
+
+const EMPTY_FORM = { name: '', main: [], secondary: [], compound: null, equipment: null, description: '', isGlobal: false }
 
 const fieldStyle: React.CSSProperties = {
   width: "100%",
@@ -40,6 +43,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
   const [isGlobal, setIsGlobal] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const { isDirty, markSaved } = useFormDirty(EMPTY_FORM, { name, main, secondary, compound, equipment, description, isGlobal })
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -64,6 +68,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
         description: description.trim() || undefined,
         isGlobal: isAdmin ? isGlobal : undefined,
       })
+      markSaved()
       onBack()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Błąd podczas dodawania ćwiczenia')
@@ -164,6 +169,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
             size="lg"
             variant="primary"
             loading={isSubmitting}
+            disabled={!isDirty}
             loadingText="Dodawanie..."
             fullWidth
           >

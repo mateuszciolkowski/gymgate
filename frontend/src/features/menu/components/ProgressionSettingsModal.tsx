@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal, Switch } from "@/components/ui";
+import { useFormDirty } from "@/hooks/useFormDirty";
 import { progressionSettingDescription, type CountedSets, type ProgressionRange, type ProgressionSettings } from "@/utils/progression";
 
 interface ProgressionSettingsModalProps {
@@ -20,6 +21,10 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
   const [extraSets, setExtraSets] = useState(initial.extraSets);
   const [defaultSets, setDefaultSets] = useState(initial.defaultSets);
+  const { isDirty } = useFormDirty(
+    { countedSets: initial.countedSets, extraSets: initial.extraSets, defaultSets: initial.defaultSets },
+    { countedSets, extraSets, defaultSets },
+  );
   // A stored count outside the chips (e.g. 6) stays visible and selected.
   const setChoices = SET_CHOICES.includes(initial.defaultSets) ? SET_CHOICES : [...SET_CHOICES, initial.defaultSets].sort((a, b) => a - b);
 
@@ -36,7 +41,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
     <Modal
       isOpen
       onClose={onClose}
-      dirty={countedSets !== initial.countedSets || extraSets !== initial.extraSets || defaultSets !== initial.defaultSets}
+      dirty={isDirty}
       title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom" maxWidth="md">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
@@ -102,7 +107,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
           label="Proponuj dodatkową serię"
           description={describe("extraSets")}
         />
-        <Button type="submit" fullWidth>
+        <Button type="submit" fullWidth disabled={!isDirty}>
           Zapisz
         </Button>
       </form>

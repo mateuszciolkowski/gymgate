@@ -36,6 +36,7 @@ describe("WorkoutEditModal", () => {
   it("shows the local day, not the UTC day, and keeps the stored instant when the day is unchanged", async () => {
     const onSave = setup();
     expect((screen.getByDisplayValue("2026-07-15") as HTMLInputElement).type).toBe("date");
+    fireEvent.change(screen.getByDisplayValue("Klatka"), { target: { value: "Plecy" } });
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onSave).toHaveBeenCalled());
     expect(onSave.mock.calls[0][0].workoutDate).toBe("2026-07-14T22:40:00.000Z");
@@ -61,6 +62,7 @@ describe("WorkoutEditModal", () => {
 
   it("links a gym found by address; a typed name stays when nothing is picked (#249)", async () => {
     const onSave = setup();
+    fireEvent.change(screen.getByDisplayValue("Klatka"), { target: { value: "Plecy" } });
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0][0]).toMatchObject({ gymName: "CityFit", gymId: null });

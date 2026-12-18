@@ -1,6 +1,7 @@
 import { showToast } from "@/utils/toast";
 import { memo, useState, useEffect } from "react";
 import { Modal, Button, FormField } from "@/components/ui";
+import { useFormDirty } from "@/hooks/useFormDirty";
 import { GymField } from "@/features/gyms/GymField";
 import type { GymChoice } from "@/utils/gyms";
 import { localDayString, movedWorkoutDate, parseDay } from "@/utils/workoutDates";
@@ -115,12 +116,22 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
 
   const initialTime = (seconds: number) =>
     initialData.createdAt ? new Date(new Date(initialData.createdAt).getTime() + seconds * 1000).toTimeString().slice(0, 5) : null;
-  const dirty =
-    workoutName !== (initialData.workoutName ?? "") ||
-    gym.gymId !== (initialData.gymId ?? null) ||
-    gym.gymName !== (initialData.gymName ?? "") ||
-    workoutDate !== (initialData.workoutDate ? localDayString(new Date(initialData.workoutDate)) : "") ||
-    (isCompleted && (startTime !== (initialTime(0) ?? "12:00") || endTime !== (initialTime(initialData.durationSeconds ?? 0) ?? "13:00")));
+  const initialValues = {
+    workoutName: initialData.workoutName ?? "",
+    gymId: initialData.gymId ?? null,
+    gymName: initialData.gymName ?? "",
+    workoutDate: initialData.workoutDate ? localDayString(new Date(initialData.workoutDate)) : "",
+    startTime: isCompleted ? (initialTime(0) ?? "12:00") : null,
+    endTime: isCompleted ? (initialTime(initialData.durationSeconds ?? 0) ?? "13:00") : null,
+  };
+  const { isDirty: dirty } = useFormDirty(initialValues, {
+    workoutName,
+    gymId: gym.gymId,
+    gymName: gym.gymName,
+    workoutDate,
+    startTime: isCompleted ? startTime : null,
+    endTime: isCompleted ? endTime : null,
+  });
 
   const editedDurationSeconds = isCompleted ? calculateDurationSeconds(startTime, endTime) : null;
 
@@ -237,6 +248,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
             variant="primary"
             size="md"
             loading={saving}
+            disabled={!dirty}
             loadingText="Zapisywanie..."
             fullWidth
           >

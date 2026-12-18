@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { isFormDirty } from "@/utils/formDirty";
 import { Button, IconButton, Modal, TextField } from "@/components/ui";
 import { EditIcon, TrashIcon } from "@/components/icons";
 import { addGymMachine, deleteGymMachine, renameGymMachine } from "@/utils/gymMachines";
@@ -57,7 +58,7 @@ export function AddMachine({ gymId, testIdPrefix, onAdded }: { gymId: string | n
   return (
     <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void add(); }}>
       <TextField autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="np. Brama szeroka" maxLength={40} invalid={!!error} data-testid={`${testIdPrefix}-name`} />
-      <Button type="submit" data-testid={`${testIdPrefix}-add-save`}>Dodaj</Button>
+      <Button type="submit" disabled={!isFormDirty("", name)} data-testid={`${testIdPrefix}-add-save`}>Dodaj</Button>
       {error && <p className="m-0 text-[12px]" style={{ color: "var(--gg-error)" }}>{error}</p>}
     </form>
   );
@@ -97,7 +98,7 @@ export function MachineSheet({ isOpen, onClose, itemId, view }: { isOpen: boolea
           renaming?.id === choice.gymMachineId ? (
             <form key={choice.key} className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void rename(); }}>
               <TextField autoFocus value={renaming.name} onChange={(e) => setRenaming({ id: renaming.id, name: e.target.value })} maxLength={40} invalid={!!renaming.error} data-testid="machine-rename-name" />
-              <Button type="submit" data-testid="machine-rename-save">Zapisz</Button>
+              <Button type="submit" disabled={!isFormDirty(choice.name ?? "", renaming.name)} data-testid="machine-rename-save">Zapisz</Button>
               {renaming.error && <p className="m-0 text-[12px]" style={{ color: "var(--gg-error)" }}>{renaming.error}</p>}
             </form>
           ) : deleting?.key === choice.key ? (
