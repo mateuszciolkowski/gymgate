@@ -376,3 +376,23 @@ describe("WorkoutItemCard reveals a set added by a tap (#345)", () => {
     expect(onRevealRow).not.toHaveBeenCalled();
   });
 });
+
+describe("WorkoutExerciseList empty state with a plan (#337)", () => {
+  const list = (extra: object) => (
+    <WorkoutExerciseList items={[]} isCompleted={false} canEdit expanded={null} fresh={null} stats={new Map()} latestSetsByExerciseId={new Map()} previousSetsByExerciseId={new Map()} historyByExerciseId={null} onToggle={jest.fn()} onAddSet={jest.fn()} onUpdateSet={jest.fn()} onDeleteSet={jest.fn()} onDeleteItem={jest.fn()} onUpdateNotes={jest.fn()} {...extra} />
+  );
+  it("offers the whole plan and the next exercise", async () => {
+    const onAddAll = jest.fn();
+    const onAddNext = jest.fn();
+    await renderThemed(list({ planRemaining: { count: 6, nextName: "Przysiad" }, onAddAll, onAddNext }));
+    expect(screen.getByText("Kolejne z planu: Przysiad")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText("Dodaj cały plan (6)"));
+    await fireEvent.press(screen.getByText("Dodaj następne"));
+    expect(onAddAll).toHaveBeenCalledTimes(1);
+    expect(onAddNext).toHaveBeenCalledTimes(1);
+  });
+  it("keeps the hint without a plan", async () => {
+    await renderThemed(list({}));
+    expect(screen.getByText("Kliknij „Dodaj ćwiczenie” na dole ekranu")).toBeOnTheScreen();
+  });
+});

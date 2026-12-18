@@ -5,6 +5,7 @@ import type { ExerciseHistory } from "@/domain/progression";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { fonts, useTheme } from "@/theme";
+import { Button } from "@/ui";
 import type { ItemMachineView } from "./machineContext";
 import { WorkoutItemCard, type ItemCardProps } from "./WorkoutItemCard";
 
@@ -44,6 +45,10 @@ interface Props {
   onDeleteSet: ItemCardProps["onDeleteSet"];
   onDeleteItem: ItemCardProps["onDeleteItem"];
   onUpdateNotes: ItemCardProps["onUpdateNotes"];
+  /** Plan exercises still to add; with a plan the empty state offers to add them. */
+  planRemaining?: { count: number; nextName: string | null };
+  onAddNext?: () => void;
+  onAddAll?: () => void;
 }
 
 /** The exercise cards of the workout, or the empty state (PWA WorkoutExerciseList). */
@@ -68,6 +73,9 @@ export function WorkoutExerciseList({
   onDeleteSet,
   onDeleteItem,
   onUpdateNotes,
+  planRemaining,
+  onAddNext,
+  onAddAll,
 }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -76,7 +84,24 @@ export function WorkoutExerciseList({
       {items.length === 0 ? (
         <View style={[styles.none, { backgroundColor: c.surface, borderColor: c.border }]}>
           <Text style={[styles.noneTitle, { color: c.text }]}>Brak ćwiczeń w tej sesji</Text>
-          {!isCompleted ? (
+          {!isCompleted && planRemaining && planRemaining.count > 0 ? (
+            <>
+              {planRemaining.nextName ? (
+                <Text style={[styles.noneHint, styles.noneNext, { color: c.textMuted }]}>{`Kolejne z planu: ${planRemaining.nextName}`}</Text>
+              ) : null}
+              <View style={styles.noneActions}>
+                {planRemaining.count > 1 ? (
+                  <Button fullWidth testID="plan-empty-add-all" onPress={onAddAll}>
+                    {`Dodaj cały plan (${planRemaining.count})`}
+                  </Button>
+                ) : null}
+                <Button variant="secondary" fullWidth testID="plan-empty-add-next" onPress={onAddNext}>
+                  Dodaj następne
+                </Button>
+              </View>
+            </>
+          ) : null}
+          {!isCompleted && !(planRemaining && planRemaining.count > 0) ? (
             <Text style={[styles.noneHint, { color: c.textMuted }]}>
               Kliknij „Dodaj ćwiczenie” na dole ekranu
             </Text>
@@ -124,5 +149,7 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
   },
   noneTitle: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 22.5, marginBottom: 4 },
+  noneNext: { marginBottom: 12 },
+  noneActions: { alignSelf: "stretch", gap: 8, paddingHorizontal: 16 },
   noneHint: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
 });

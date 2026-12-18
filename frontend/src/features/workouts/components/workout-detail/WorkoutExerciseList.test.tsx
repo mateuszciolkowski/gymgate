@@ -3,6 +3,7 @@ import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { WorkoutItem } from "@/types/workout";
+import { vi } from "vitest";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
 
 const item = (overrides: Partial<WorkoutItem>): WorkoutItem => ({
@@ -66,5 +67,30 @@ describe("WorkoutExerciseList (#223)", () => {
 
     rerender(<Harness items={withSet("srv-set-1")} />);
     expect(screen.queryByTitle("Edytuj serię")).toBeNull();
+  });
+});
+
+describe("WorkoutExerciseList empty state with a plan (#337)", () => {
+  const base = {
+    pendingSetDelete: null, isCompleted: false, isEditMode: false, expandedItemId: null, allStats: [],
+    latestSetsByExerciseId: new Map(), previousSetsByExerciseId: new Map(), historyByExerciseId: null,
+    onToggleExpand: noop, onUpdateSet: noop, onDeleteSet: noop, onAddSet: noop, onDeleteExercise: noop,
+    onUpdateExerciseNotes: () => Promise.resolve(),
+  };
+
+  it("offers the whole plan and the next exercise", () => {
+    const onAll = vi.fn();
+    const onNext = vi.fn();
+    render(<WorkoutExerciseList {...base} items={[]} planRemaining={{ count: 6, nextName: "Przysiad" }} onAddAllFromPlan={onAll} onAddNextFromPlan={onNext} />);
+    expect(screen.getByText("Kolejne z planu: Przysiad")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Dodaj cały plan (6)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dodaj następne" }));
+    expect(onAll).toHaveBeenCalledTimes(1);
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to the hint without a plan", () => {
+    render(<WorkoutExerciseList {...base} items={[]} />);
+    expect(screen.getByText("Kliknij „Dodaj ćwiczenie” na dole ekranu")).toBeTruthy();
   });
 });
