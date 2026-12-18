@@ -3,7 +3,7 @@ import { getProfile, listExercises, listGyms, listMachines, loadCompletedForStat
 import type { Db } from "@/db/types";
 import { allExerciseStats, currentFirstSets, overview, progression, setSummaries } from "@/domain/stats";
 import { MUSCLE_PERIODS, recentMuscleLoad } from "@/domain/muscleLoad";
-import { weeklyMuscleSets, weeklyVolume } from "@/domain/weeklyCharts";
+import { weeklyMuscleSets } from "@/domain/weeklyCharts";
 import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
 import { goalHistory, loadWeightStep } from "@/features/settings/progressionStore";
 import { exerciseMachines } from "@/features/workouts/machineContext";
@@ -29,7 +29,7 @@ export function useStats(active = true) {
       }));
       const muscles = MUSCLE_PERIODS.map((p) => recentMuscleLoad(withExercises, new Date(), p.days));
       const goals = goalHistory(getProfile(db)?.weeklyGoals);
-      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats: allExerciseStats(rows), current: currentFirstSets(rows), names, muscles, volume: weeklyVolume(withExercises, new Date()), muscleSets: weeklyMuscleSets(withExercises, new Date()) };
+      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats: allExerciseStats(rows), current: currentFirstSets(rows), names, muscles, muscleSets: weeklyMuscleSets(withExercises, new Date()) };
     }, []),
     active,
   );
@@ -50,7 +50,6 @@ export function useExerciseHistory(exerciseId: string) {
         const series = {
           weight: sessionSeries(rows, exerciseId, "weight"),
           e1rm: sessionSeries(rows, exerciseId, "e1rm", bodyKgOn),
-          volume: sessionSeries(rows, exerciseId, "volume"),
         };
         const equipment = new Map(all.map((e) => [e.id, e.equipment]));
         const machines = exerciseMachines({
@@ -70,7 +69,7 @@ export function useExerciseHistory(exerciseId: string) {
           const out = machines ? convertSeries(points, machines.sessions, machines.ratios) : { points, unknown: [], skipped: 0 };
           return { ...out, unknown: out.unknown.map((p) => ({ ...p, label: label(p.setup) })) };
         };
-        const trend = { weight: convert(series.weight), e1rm: convert(series.e1rm), volume: convert(series.volume) };
+        const trend = { weight: convert(series.weight), e1rm: convert(series.e1rm) };
         return {
           stat,
           exercise,
@@ -78,8 +77,8 @@ export function useExerciseHistory(exerciseId: string) {
           isAdmin: getProfile(db)?.isAdmin ?? false,
           points: progression(rows, exerciseId),
           series,
-          trend: { weight: trend.weight.points, e1rm: trend.e1rm.points, volume: trend.volume.points },
-          unknown: { weight: trend.weight.unknown, e1rm: trend.e1rm.unknown, volume: trend.volume.unknown },
+          trend: { weight: trend.weight.points, e1rm: trend.e1rm.points },
+          unknown: { weight: trend.weight.unknown, e1rm: trend.e1rm.unknown },
           skipped: trend.weight.skipped,
           machines,
           summaries: setSummaries(rows, exerciseId),

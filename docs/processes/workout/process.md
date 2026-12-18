@@ -323,7 +323,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    proponuje je usunąć i od razu zakończyć trening. Gdy trwający trening nie ma żadnej aktywności od ponad dwóch godzin, klient pyta,
    czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
    ostatniej aktywności. Zakończenie zmienia trening w zakończony. Po zwykłym zakończeniu oba
-   klienty pokazują podsumowanie (czas, ćwiczenia z seriami, objętością i najlepszą serią,
+   klienty pokazują podsumowanie (czas, ćwiczenia z seriami i najlepszą serią,
    sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
    wcześniej prowadziło zakończenie. Okno porzuconego treningu nie pokazuje podsumowania.
 6. **Co system robi sam.** Przy zakończeniu przelicza rekordy i statystyki każdego ćwiczenia

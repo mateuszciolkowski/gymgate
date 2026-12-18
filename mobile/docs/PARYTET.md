@@ -627,7 +627,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## BU. Wykresy tygodniowe w Statystykach (18 grudnia)
 
-- [~] BU1 Statystyki: karta „Objętość tygodniowa” (słupki tonażu z 12 tygodni, poniedziałek–niedziela, puste tygodnie jako 0) i „Partie w tygodniu” (serie na główną partię z ostatnich 4 tygodni); bez treningów komunikat zamiast wykresu — fixture `weeklyCharts.json`, testy statystyk w obu klientach, Chrome, symulator iOS
+- [~] BU1 Statystyki: karta „Partie w tygodniu” (bez wykresu tonażu: wcześniejsza „Objętość tygodniowa” usunięta, patrz BX) (serie na główną partię z ostatnich 4 tygodni); bez treningów komunikat zamiast wykresu — fixture `weeklyCharts.json`, testy statystyk w obu klientach, Chrome, symulator iOS
 
 ## BV. Formularze: nieaktywny zapis bez zmian i pytanie przed porzuceniem danych (#330)
 
@@ -638,3 +638,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## BW. Nowe hasło: min. 8 znaków, litera i cyfra (#344)
 
 - [x] BW1 Rejestracja, reset hasła (strona w PWA, link z maila) i zmiana hasła wymagają co najmniej 8 znaków z literą i cyfrą; logowanie i usunięcie konta przyjmują istniejące hasła. Ta sama reguła i teksty: `shared/parity/newPassword.json` (PWA `utils/newPassword.ts`, apka `domain/newPassword.ts`, backend `auth.schema.ts`); placeholder „Min. 8 znaków, litera i cyfra”. Starsze wersje apki sprawdzają lokalnie tylko 6 znaków, ale pokazują komunikat serwera z `details` (400), więc słabe hasło dostaje czytelny błąd.
+
+## BX. Brak „ile kg podniosłem” w aplikacji
+
+- [x] BX1 Łączny tonaż/objętość w kg (suma ciężar × powtórzenia) nie jest nigdzie pokazywany w obu klientach: usunięty wykres „Objętość tygodniowa” (karta zostaje jako „Partie w tygodniu”, 4 tygodnie), kafelek „Objętość” podsumowania Treningów (stary wybór kafelka w pamięci urządzenia wraca do domyślnych), kg przy ćwiczeniu w oknie „Trening zakończony”; z kodu klientów zniknęły `weeklyVolume`, `formatTonnage`, metryka `volume` sesji ćwiczenia i `totalVolume` przeglądu — fixtures `weeklyCharts.json`, `summaryStats.json`, `workoutSummary.json`, `strengthMetrics.json`, testy w obu klientach.

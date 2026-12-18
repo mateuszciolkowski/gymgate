@@ -41,8 +41,8 @@ describe("SummaryStatsCard", () => {
   });
 
   it("reads the stored choice", async () => {
-    kv.set(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["recordsThisMonth", "volumeThisMonth", "setsThisYear"]));
+    kv.set(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["recordsThisMonth", "timeThisMonth", "setsThisYear"]));
     await renderThemed(<SummaryStatsCard stats={stats} />);
-    expect(slots()).toEqual(["summary-stat-recordsThisMonth", "summary-stat-volumeThisMonth", "summary-stat-setsThisYear"]);
+    expect(slots()).toEqual(["summary-stat-recordsThisMonth", "summary-stat-timeThisMonth", "summary-stat-setsThisYear"]);
   });
 });

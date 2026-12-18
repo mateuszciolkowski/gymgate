@@ -115,7 +115,6 @@ export interface StatsOverview {
   workoutsLastMonth: number;
   workoutsLastYear: number;
   totalSets: number;
-  totalVolume: number;
 }
 
 export type StatsProgressMetric = "maxSetWeight" | "volume";

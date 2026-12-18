@@ -9,7 +9,7 @@
         "durationSeconds": 0,
         "exercises": [],
         "muscles": {"groups": [], "parts": {}},
-        "totals": {"exercises": 0, "sets": 0, "reps": 0, "volume": 0}
+        "totals": {"exercises": 0, "sets": 0, "reps": 0}
       }
     },
     {
@@ -43,7 +43,7 @@
           ],
           "parts": {"triceps": 2.5, "chest": 3, "deltoids": 1.5}
         },
-        "totals": {"exercises": 2, "sets": 4, "reps": 24, "volume": 1337.5}
+        "totals": {"exercises": 2, "sets": 4, "reps": 24}
       }
     },
     {
@@ -68,7 +68,7 @@
           "groups": [{"value": "LATS", "label": "Najszersze", "sets": 2}, {"value": "MYSTERY", "label": "MYSTERY", "sets": 1}],
           "parts": {"upper-back": 2}
         },
-        "totals": {"exercises": 2, "sets": 2, "reps": 18, "volume": 0}
+        "totals": {"exercises": 2, "sets": 2, "reps": 18}
       }
     },
     {
@@ -86,7 +86,7 @@
         "durationSeconds": 60,
         "exercises": [{"exerciseId": "e5", "name": "Unoszenie", "sets": 3, "reps": 9, "volume": 42.9, "bestWeight": 7.1, "bestReps": 3}],
         "muscles": {"groups": [{"value": "SHOULDERS", "label": "Barki", "sets": 3}], "parts": {"deltoids": 3}},
-        "totals": {"exercises": 1, "sets": 3, "reps": 9, "volume": 42.9}
+        "totals": {"exercises": 1, "sets": 3, "reps": 9}
       }
     }
   ]

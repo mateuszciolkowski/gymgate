@@ -24,7 +24,6 @@ describe("stats queries over the local database", () => {
       workoutsLastMonth: 2,
       workoutsLastYear: 2,
       totalSets: 3,
-      totalVolume: 745,
     });
   });
 });

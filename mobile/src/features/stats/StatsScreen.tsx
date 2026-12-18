@@ -22,7 +22,7 @@ export function StatsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { overview, streak, weeks, stats, current, names, muscles, volume, muscleSets } = useStats(useIsFocused());
+  const { overview, streak, weeks, stats, current, names, muscles, muscleSets } = useStats(useIsFocused());
   const [showCurrent, setShowCurrent] = useState(false);
 
   const list = useMemo(
@@ -97,7 +97,7 @@ export function StatsScreen() {
         ))}
       </View>
 
-      <WeeklyChartsCard volume={volume} muscles={muscleSets} />
+      <WeeklyChartsCard muscles={muscleSets} />
 
       <MusclesCard loads={muscles} />
 

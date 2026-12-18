@@ -62,7 +62,7 @@ export function WorkoutSummaryModal({ summary, onClose }: Props) {
                 ) : null}
               </View>
               <Text style={[styles.meta, { color: c.textSub }]}>
-                {`${e.sets} ${setsWord(e.sets)} · ${kg(e.volume)}`}
+                {`${e.sets} ${setsWord(e.sets)}`}
                 {e.bestWeight !== null ? ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}` : ""}
               </Text>
               {cmp?.change != null ? (
