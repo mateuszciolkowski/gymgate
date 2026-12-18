@@ -11,6 +11,10 @@ const workouts = [
   workout("w1", "2026-03-01T12:00:00.000Z", "COMPLETED", [set("100", 5, 1), set("80", 10, 2)]),
   workout("w2", "2026-03-08T12:00:00.000Z", "COMPLETED", [set("60", 12, 1)]),
   workout("w3", "2026-03-09T12:00:00.000Z", "DRAFT", [set("200", 10, 1)]),
+  // Bodyweight exercises (ADR 039): the weight is the added load.
+  { ...workout("b1", "2026-03-01T12:00:00.000Z", "COMPLETED", [set("0", 8, 1)]), items: [{ exerciseId: "pu", sets: [set("0", 8, 1)] }] },
+  { ...workout("b2", "2026-03-08T12:00:00.000Z", "COMPLETED", []), items: [{ exerciseId: "pu", sets: [set("10", 8, 1), set("0", 12, 2)] }] },
+  { ...workout("b3", "2026-03-08T12:00:00.000Z", "COMPLETED", []), items: [{ exerciseId: "dip", sets: [set("0", 8, 1), set("0", 12, 2)] }] },
 ];
 
 const exercises = [
@@ -19,8 +23,10 @@ const exercises = [
   { id: "ex4", name: "Cudze wyciskanie", muscleGroups: ["CHEST"], familyId: "bench", creator: { id: "u2" }, photos: [] },
   { id: "ex2", name: "Przysiad", muscleGroups: ["QUADS"], primaryMuscleGroups: ["QUADS"], description: null, creatorUserId: null, photos: [] },
   { id: "ex5", name: "Rozpiętki", muscleGroups: ["CHEST"], photos: [] },
+  { id: "pu", name: "Podciąganie", muscleGroups: ["BACK"], equipment: "BODYWEIGHT", photos: [] },
+  { id: "dip", name: "Pompki na poręczach", muscleGroups: ["TRICEPS"], equipment: "BODYWEIGHT", photos: [] },
 ];
-const auth = { user: { id: "u1", isAdmin: false } };
+const auth: { user: { id: string; isAdmin: boolean; bodyWeights?: Array<{ date: string; kg: number }> } } = { user: { id: "u1", isAdmin: false } };
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 // Gyms and machines of the "Maszyny" tests (#304); empty elsewhere.
 const machineWorld: { gyms: Array<{ id: string; name: string }>; machines: Array<{ id: string; gymId: string; name: string }> } = { gyms: [], machines: [] };
@@ -372,5 +378,43 @@ describe("StatsExerciseDetailScreen machines (#304)", () => {
     expect(screen.getByTestId("chart-scrub-unknown").textContent).toBe("Brama wąska · Dom · przelicznik nieznany");
     // Tiles follow the converted line: the record is the first standard session, not the unknown machine's.
     expect(screen.getByTestId("insight-since-record").textContent).toContain("6 sesji");
+  });
+});
+
+describe("StatsExerciseDetailScreen bodyweight exercise (ADR 039)", () => {
+  afterEach(() => {
+    cleanup();
+    delete auth.user.bodyWeights;
+  });
+  const tile = (label: string) => screen.getByText(label).nextElementSibling?.textContent;
+
+  it("1RM counts the body weight of the workout's day; record is the heaviest added load", () => {
+    auth.user.bodyWeights = [{ date: "2026-03-08", kg: 80 }];
+    render(<StatsExerciseDetailScreen exerciseId="pu" onBack={() => {}} />);
+    // Epley(80 + 10, 8) = 114
+    expect(tile("Szac. 1RM")).toBe("114 kg");
+    expect(tile("Rekord")).toBe("+10 kg × 8");
+    expect(screen.queryByTestId("body-weight-hint")).toBeNull();
+    expect(screen.queryByTestId("body-weight-stale")).toBeNull();
+  });
+
+  it("record without an added load reads as reps", () => {
+    auth.user.bodyWeights = [{ date: "2026-03-08", kg: 80 }];
+    render(<StatsExerciseDetailScreen exerciseId="dip" onBack={() => {}} />);
+    expect(tile("Rekord")).toBe("12 powt.");
+  });
+
+  it("an empty log: 1RM '—' and a hint that opens Waga", () => {
+    const onOpenBodyWeight = vi.fn();
+    render(<StatsExerciseDetailScreen exerciseId="pu" onBack={() => {}} onOpenBodyWeight={onOpenBodyWeight} />);
+    expect(tile("Szac. 1RM")).toBe("—");
+    fireEvent.click(screen.getByRole("button", { name: "Dodaj wagę ciała, żeby liczyć 1RM" }));
+    expect(onOpenBodyWeight).toHaveBeenCalled();
+  });
+
+  it("an old body weight for the newest session: a note on how old it is", () => {
+    auth.user.bodyWeights = [{ date: "2026-01-01", kg: 80 }];
+    render(<StatsExerciseDetailScreen exerciseId="pu" onBack={() => {}} />);
+    expect(screen.getByTestId("body-weight-stale").textContent).toBe("1RM liczone z wagi sprzed 66 dni");
   });
 });

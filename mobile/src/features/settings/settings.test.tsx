@@ -143,6 +143,23 @@ describe("SettingsScreen", () => {
     }
   });
 
+  it("'Sugestie korzystają z wagi' shows with suggestions on, is on by default and saves useBodyWeight (ADR 039)", async () => {
+    const data = new Map<string, string>([["progression", JSON.stringify({ enabled: true })]]);
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      await renderThemed(<TrainingSettingsScreen />);
+      expect(screen.getByText("Przy ćwiczeniach z masą ciała sugestie liczą Twoją wagę ciała.")).toBeOnTheScreen();
+      expect(screen.getByTestId("settings-suggestions-body-weight").props.accessibilityState.checked).toBe(true);
+      await fireEvent.press(screen.getByTestId("settings-suggestions-body-weight"));
+      const saved = JSON.parse(data.get("progression") as string);
+      expect(saved).toEqual(expect.objectContaining({ enabled: true, useBodyWeight: false }));
+      await fireEvent.press(screen.getByTestId("settings-suggestions"));
+      expect(screen.queryByTestId("settings-suggestions-body-weight")).toBeNull();
+    } finally {
+      setProgressionStore(null);
+    }
+  });
+
   it("body drawing defaults to male; picking Kobieta saves it and the muscle map draws a woman (#147)", async () => {
     const data = new Map<string, string>();
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });

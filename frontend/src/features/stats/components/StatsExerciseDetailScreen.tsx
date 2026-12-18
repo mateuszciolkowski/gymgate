@@ -8,7 +8,7 @@ import { familyVersions, visibleTo } from "@/features/exercises/musclePick";
 import { EditIcon, PhotoIcon } from "@/components/icons";
 import { similarExercises } from "@/utils/muscles";
 import type { Exercise, ExerciseStats } from "@/types";
-import { bestE1RM, exerciseInsights, localExerciseStats, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
+import { bestE1RM, bodyweightRecord, exerciseInsights, localExerciseStats, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
 import { daysAgo, plural } from "@/utils/plural";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
 import { IconButton } from "@/components/ui";
@@ -24,6 +24,8 @@ import { useGyms } from "@/utils/gyms";
 import { convertSeries } from "@/utils/machineRatio";
 import { loadWeightStep } from "@/utils/progressionStore";
 import { MachinesTab } from "./MachinesTab";
+import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
+import { localDayString } from "@/utils/workoutDates";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
@@ -88,6 +90,8 @@ interface StatsExerciseDetailScreenProps {
   onEdit?: (exercise: Exercise) => void;
   /** Opens another exercise ("Inne wersje") the way the list does. */
   onOpenExercise?: (exerciseId: string) => void;
+  /** Opens the Waga screen (bodyweight exercise without a logged body weight, ADR 039). */
+  onOpenBodyWeight?: () => void;
 }
 
 const getExerciseStat = (stats: ExerciseStats[], exerciseId: string) =>
@@ -98,6 +102,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   onBack,
   onEdit,
   onOpenExercise,
+  onOpenBodyWeight,
 }: StatsExerciseDetailScreenProps) {
   const { stats } = useStatsData();
   const { workouts, exercises } = useData();
@@ -139,6 +144,14 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const defaultRange = exercise ? exerciseRepRange(exercise, {}) : null;
   const target = exerciseTargetSets(exerciseId, progression);
 
+  // Bodyweight exercise (ADR 039): 1RM counts the body weight logged for the workout's day; sets hold the added load.
+  const bodyweight = exercise?.equipment === "BODYWEIGHT";
+  const log = useMemo(() => parseBodyWeights(user?.bodyWeights), [user?.bodyWeights]);
+  const bodyKgOn = useMemo(
+    () => (bodyweight ? (iso: string) => weightOn(log, localDayString(new Date(iso)))?.kg ?? null : undefined),
+    [bodyweight, log],
+  );
+
   const exerciseStat = useMemo(() => getExerciseStat(stats, exerciseId), [stats, exerciseId]);
 
   const setHistoryByWorkoutId = useMemo(() => {
@@ -176,23 +189,25 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   // Trend chart (#304): every point converted to the usual machine; points on an unknown machine stay unconverted
   // and are drawn apart, named after their machine (ADR 037).
   const trend = useMemo(() => {
-    const points = sessionSeries(workouts, exerciseId, metric);
+    const points = sessionSeries(workouts, exerciseId, metric, bodyKgOn);
     if (!machines) return { points, unknown: [], skipped: 0 };
     const out = convertSeries(points, machines.sessions, machines.ratios);
     const label = (key: string) => machines.cards.find((c) => c.key === key)?.label ?? key;
     return { ...out, unknown: out.unknown.map((p) => ({ ...p, label: label(p.setup) })) };
-  }, [workouts, exerciseId, metric, machines]);
+  }, [workouts, exerciseId, metric, machines, bodyKgOn]);
   const allChartPoints = trend.points;
   // Converted like the chart (#304); "Ostatni raz" counts every session, also one on a machine without a ratio.
   const insights = useMemo(() => {
     const now = new Date();
-    const raw = sessionSeries(workouts, exerciseId, "e1rm");
+    const raw = sessionSeries(workouts, exerciseId, "e1rm", bodyKgOn);
     const converted = machines ? convertSeries(raw, machines.sessions, machines.ratios).points : raw;
-    return insightCards({ ...exerciseInsights(converted, now), daysSinceLast: exerciseInsights(raw, now).daysSinceLast });
-  }, [workouts, exerciseId, machines]);
+    // A session without a known body weight has no e1rm point, so "Ostatni raz" counts the weight series.
+    const all = bodyKgOn ? sessionSeries(workouts, exerciseId, "weight") : raw;
+    return insightCards({ ...exerciseInsights(converted, now), daysSinceLast: exerciseInsights(all, now).daysSinceLast });
+  }, [workouts, exerciseId, machines, bodyKgOn]);
   const chartPoints = useMemo(() => filterByRange(allChartPoints, range.key, range.now), [allChartPoints, range]);
   const chartUnknown = useMemo(() => filterByRange(trend.unknown, range.key, range.now), [trend, range]);
-  const e1rm = useMemo(() => bestE1RM(workouts, exerciseId), [workouts, exerciseId]);
+  const e1rm = useMemo(() => bestE1RM(workouts, exerciseId, bodyKgOn), [workouts, exerciseId, bodyKgOn]);
 
   // Last 8 sessions from the workouts kept on the device (works offline; sessionSeries is oldest first).
   const sessions = useMemo(() => sessionSeries(workouts, exerciseId, "weight"), [workouts, exerciseId]);
@@ -204,10 +219,16 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
 
   // From the device's workouts like the chart and history (the server's stats row lags offline and for a new exercise).
   const local = useMemo(() => localExerciseStats(workouts, exerciseId), [workouts, exerciseId]);
+  const record = useMemo(() => (bodyweight ? bodyweightRecord(workouts, exerciseId) : null), [bodyweight, workouts, exerciseId]);
+  const recordText = !record ? "—" : record.weight > 0 ? `+${formatNumber(record.weight)} kg × ${record.reps}` : `${record.reps} powt.`;
+  // The body weight behind the newest session's 1RM, for the "rough" note.
+  const lastBody = bodyweight && sessions.length > 0 ? weightOn(log, localDayString(new Date(sessions[sessions.length - 1]!.workoutDate))) : null;
   const statCards = [
-    { label: "Maks. ciężar", value: `${formatNumber(local?.maxWeight ?? 0)} kg`, highlight: true },
-    { label: "Szac. 1RM", value: `${formatNumber(e1rm)} kg` },
-    { label: "Powt. przy PR", value: String(local?.maxWeightReps ?? 0) },
+    bodyweight
+      ? { label: "Rekord", value: recordText, highlight: true }
+      : { label: "Maks. ciężar", value: `${formatNumber(local?.maxWeight ?? 0)} kg`, highlight: true },
+    { label: "Szac. 1RM", value: bodyweight && log.length === 0 ? "—" : `${formatNumber(e1rm)} kg` },
+    { label: "Powt. przy PR", value: String((bodyweight ? record?.reps : local?.maxWeightReps) ?? 0) },
     { label: "Sesje", value: String(local?.totalWorkouts ?? 0) },
     { label: "Ostatnio", value: `${formatNumber(local?.lastWeight ?? 0)} kg × ${local?.lastReps ?? 0}`, wide: true },
   ];
@@ -363,6 +384,22 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 </div>
               ))}
             </div>
+          )}
+          {hasHistory && bodyweight && log.length === 0 && (
+            <button
+              type="button"
+              data-testid="body-weight-hint"
+              onClick={onOpenBodyWeight}
+              className="gg-link block w-full mb-4 p-0 border-none bg-transparent cursor-pointer text-[13px] font-bold text-center"
+              style={{ color: "var(--gg-a2)" }}
+            >
+              Dodaj wagę ciała, żeby liczyć 1RM
+            </button>
+          )}
+          {hasHistory && lastBody?.stale && (
+            <p data-testid="body-weight-stale" className="m-0 mb-4 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>
+              1RM liczone z wagi sprzed {lastBody.gapDays} dni
+            </p>
           )}
         </section>
         <section ref={(el) => { sectionRefs.current[1] = el; }} aria-label="Trend" className="min-w-full" style={{ scrollSnapAlign: "start" }}>

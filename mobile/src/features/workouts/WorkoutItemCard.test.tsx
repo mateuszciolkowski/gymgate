@@ -165,6 +165,34 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.queryByTestId("draft-weight")).toBeNull();
   });
 
+  describe("bodyweight exercise (ADR 039)", () => {
+    const pullUp = { ...item, exercise: { ...item.exercise, equipment: "BODYWEIGHT" } };
+    const eights = [{ setNumber: 1, weight: "0", repetitions: 8 }, { setNumber: 2, weight: "0", repetitions: 8 }];
+    const range = { ranges: { e1: { repMin: 6, repMax: 8 } } };
+
+    it("labels the weight as the added load", async () => {
+      await renderThemed(<WorkoutItemCard {...props({ item: pullUp })} />);
+      expect(screen.getByLabelText("+ obciążenie (kg)")).toBeOnTheScreen();
+      expect(screen.queryByText("Ciężar (kg)")).toBeNull();
+    });
+
+    it("with 80 kg logged advises the first added load from 0 kg", async () => {
+      enable(range);
+      await renderThemed(<WorkoutItemCard {...props({ ...after(eights, eights), item: pullUp, bodyKg: 80 })} />);
+      expect(screen.getByTestId("item-advice-1")).toHaveTextContent(/Dołóż ciężar.*Zrób 2 × 2,5 kg × 6 powt\./);
+    });
+
+    it("without a body weight, or with the switch off, does not advise a load", async () => {
+      enable(range);
+      const { unmount } = await renderThemed(<WorkoutItemCard {...props({ ...after(eights, eights), item: pullUp })} />);
+      expect(screen.getByTestId("item-advice-1")).not.toHaveTextContent(/Dołóż ciężar/);
+      await unmount();
+      enable({ ...range, useBodyWeight: false });
+      await renderThemed(<WorkoutItemCard {...props({ ...after(eights, eights), item: pullUp, bodyKg: 80 })} />);
+      expect(screen.getByTestId("item-advice-1")).not.toHaveTextContent(/Dołóż ciężar/);
+    });
+  });
+
   it("follows the exercise's default range: chest only is single-joint, 8–12 (#137)", async () => {
     enable({ ranges: {} });
     const tens = [{ setNumber: 1, weight: "60", repetitions: 10 }];

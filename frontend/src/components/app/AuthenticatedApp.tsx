@@ -111,9 +111,10 @@ export function AuthenticatedApp({
     setExerciseDetailOrigin(origin);
     setScreen("stats-exercise-detail");
   };
-  // Waga opens from Treningi and from Ustawienia; back returns there.
-  const [bodyWeightOrigin, setBodyWeightOrigin] = useState<"trainings" | "menu">("trainings");
-  const openBodyWeight = (origin: "trainings" | "menu") => {
+  // Waga opens from Treningi, Ustawienia and an exercise's stats (ADR 039); back returns there.
+  type BodyWeightOrigin = "trainings" | "menu" | "stats-exercise-detail";
+  const [bodyWeightOrigin, setBodyWeightOrigin] = useState<BodyWeightOrigin>("trainings");
+  const openBodyWeight = (origin: BodyWeightOrigin) => {
     setBodyWeightOrigin(origin);
     setScreen("body-weight");
   };
@@ -317,6 +318,7 @@ export function AuthenticatedApp({
             setScreen("edit-exercise");
           }}
           onOpenExercise={(id) => openExercise(id, exerciseDetailOrigin)}
+          onOpenBodyWeight={() => openBodyWeight("stats-exercise-detail")}
         />
       );
     }

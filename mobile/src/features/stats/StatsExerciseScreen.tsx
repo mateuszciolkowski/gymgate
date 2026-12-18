@@ -50,6 +50,9 @@ const MACHINES_TAB = { key: "machines", label: "Maszyny" } as const;
 
 const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
 const daysAgo = (d: number) => (d === 0 ? "dziś" : d === 1 ? "wczoraj" : `${d} dni temu`);
+/** Record set of a bodyweight exercise (ADR 039): "+10 kg × 8" with an added load, "8 powt." without. */
+export const bodyweightRecordText = (r: { weight: number; reps: number } | null): string =>
+  !r ? "—" : r.weight > 0 ? `+${formatNumber(r.weight)} kg × ${r.reps}` : `${r.reps} powt.`;
 
 /** Trend tiles (same labels and texts as the PWA's StatsExerciseDetailScreen). */
 function insightCards(i: ExerciseInsights) {
@@ -85,7 +88,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { stat, exercise, name, isAdmin, points, summaries, series, trend, unknown, skipped, machines, e1rm } =
+  const { stat, exercise, name, isAdmin, points, summaries, series, trend, unknown, skipped, machines, e1rm, bodyweight } =
     useExerciseHistory(exerciseId);
   const tabs = machines ? [...TABS, MACHINES_TAB] : TABS;
   const { userId } = useDb();
@@ -126,13 +129,15 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   // Converted like the chart (#304); "Ostatni raz" counts every session, also one on a machine without a ratio.
   const insights = useMemo(() => {
     const now = new Date();
-    return insightCards({ ...exerciseInsights(trend.e1rm, now), daysSinceLast: exerciseInsights(series.e1rm, now).daysSinceLast });
+    return insightCards({ ...exerciseInsights(trend.e1rm, now), daysSinceLast: exerciseInsights(series.weight, now).daysSinceLast });
   }, [series, trend]);
 
   const cards = [
-    { label: "Maks. ciężar", value: `${formatNumber(stat?.maxWeight ?? 0)} kg`, hi: true },
-    { label: "Szac. 1RM", value: `${formatNumber(e1rm)} kg` },
-    { label: "Powt. przy PR", value: String(stat?.maxWeightReps ?? 0) },
+    bodyweight
+      ? { label: "Rekord", value: bodyweightRecordText(bodyweight.record), hi: true }
+      : { label: "Maks. ciężar", value: `${formatNumber(stat?.maxWeight ?? 0)} kg`, hi: true },
+    { label: "Szac. 1RM", value: bodyweight?.empty ? "—" : `${formatNumber(e1rm)} kg` },
+    { label: "Powt. przy PR", value: String((bodyweight ? bodyweight.record?.reps : stat?.maxWeightReps) ?? 0) },
     { label: "Sesje", value: String(stat?.totalWorkouts ?? 0) },
     {
       label: "Ostatnio",
@@ -165,6 +170,21 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             </Text>
           </View>
         ))}
+        {bodyweight?.empty ? (
+          <Pressable
+            hitSlop={HIT_SLOP_Y}
+            accessibilityRole="button"
+            testID="e1rm-body-weight-hint"
+            onPress={() => router.push("/weight")}
+            style={styles.cardWide}
+          >
+            <Text style={[styles.note, { color: c.a2 }]}>Dodaj wagę ciała, żeby liczyć 1RM</Text>
+          </Pressable>
+        ) : bodyweight?.latest?.stale ? (
+          <Text testID="e1rm-body-weight-stale" style={[styles.note, styles.cardWide, { color: c.textMuted }]}>
+            1RM liczone z wagi sprzed {bodyweight.latest.gapDays} dni
+          </Text>
+        ) : null}
       </View>
     ) : (
       noHistory("exercise-no-history")

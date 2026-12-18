@@ -38,6 +38,8 @@ export interface ItemCardProps {
   previousSets?: PreviousSetData[];
   /** Earlier sessions for the progression assistant; only while the workout is in progress. */
   history?: ExerciseHistory;
+  /** Today's logged body weight, null when the log is empty (ADR 039); used only for bodyweight exercises. */
+  bodyKg?: number | null;
   onToggle: (itemId: string) => void;
   onAddSet: (itemId: string, data: { weight: number; repetitions: number }) => void;
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
@@ -63,6 +65,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   lastSetsSummary,
   previousSets,
   history,
+  bodyKg = null,
   onToggle,
   onAddSet,
   onUpdateSet,
@@ -109,7 +112,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     ...exerciseRepRange(item.exercise, stored.ranges),
     targetSets: exerciseTargetSets(item.exercise.id, stored).sets,
   };
-  const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
+  const bodyweight = item.exercise.equipment === "BODYWEIGHT";
+  const adviceBodyKg = bodyweight && progression?.useBodyWeight ? bodyKg : null;
+  const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep(), adviceBodyKg) : null;
   const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
   const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0]!, nextSetNumber, progression) : null;
 
@@ -192,6 +197,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   key={s.id}
                   set={s}
                   canEdit={canEdit}
+                  bodyweight={bodyweight}
                   onSave={onUpdateSet}
                   onDelete={onDeleteSet}
                 />
@@ -204,6 +210,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   initialWeight={draft.weight}
                   initialReps={draft.reps}
                   testIDPrefix="draft"
+                  bodyweight={bodyweight}
                   onCancel={() => setDraft(null)}
                   onConfirm={(weight, repetitions) => {
                     onAddSet(item.id, { weight, repetitions });

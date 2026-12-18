@@ -18,6 +18,8 @@ import { ConfirmModal } from "@/components/ui";
 import { showToast } from "@/utils/toast";
 import { UndoToast } from "./UndoToast";
 import { EmptyExercisesModal } from "./EmptyExercisesModal";
+import { useBodyWeight } from "@/features/bodyWeight/useBodyWeight";
+import { weightOn } from "@/utils/bodyWeight";
 
 interface WorkoutDetailScreenProps {
   workoutId: string;
@@ -43,6 +45,8 @@ export function WorkoutDetailScreen({
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
 
   const { deleteWorkout, stats: allStats, workouts, plans, exercises, skipPlanExercise } = useData();
+  const bodyWeight = useBodyWeight();
+  const bodyKgToday = weightOn(bodyWeight.log, bodyWeight.today)?.kg ?? null;
 
   const {
     workout,
@@ -230,6 +234,7 @@ export function WorkoutDetailScreen({
           machineByItemId={machineByItemId}
           swapOptionsByExerciseId={swapOptionsByExerciseId}
           onSwapExercise={handleSwapExercise}
+          bodyKgToday={bodyKgToday}
           onToggleExpand={handleToggleExpand}
           onUpdateSet={handleUpdateSet}
           onDeleteSet={handleDeleteSet}

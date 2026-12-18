@@ -343,3 +343,57 @@ describe("WorkoutItemCard extra-set advice follows the planned sets (#304)", () 
     expect(screen.getByText("Dołóż 1 serię")).toBeTruthy();
   });
 });
+
+describe("WorkoutItemCard bodyweight exercise (ADR 039)", () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  const eights = [1, 2].map((setNumber) => ({ setNumber, weight: "0", repetitions: 8 }));
+  const pullUp = { id: "bench", name: "Podciąganie", muscleGroups: [], equipment: "BODYWEIGHT" };
+  const renderBodyweight = (bodyKgToday: number | null, sets: WorkoutItem["sets"] = []) =>
+    render(
+      <WorkoutItemCard
+        item={makeItem({ exercise: pullUp, sets })}
+        exerciseNumber={1}
+        isCompleted={false}
+        isExpanded={true}
+        previousSets={eights}
+        history={{ sessions: [eights, eights], weeklySets: 4, daysSinceLast: 7, daysSinceLastWorkout: 7 }}
+        bodyKgToday={bodyKgToday}
+        onToggleExpand={noop}
+        onUpdateSet={noop}
+        onDeleteSet={noop}
+        onAddSet={noop}
+        onDeleteExercise={noop}
+        onUpdateExerciseNotes={vi.fn()}
+      />,
+    );
+  const enable = (extra: object = {}) =>
+    localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 6, repMax: 8 } }, ...extra }));
+
+  it("with a logged 80 kg body weight, 2 × 8 at 0 kg on a 6–8 range gets a first added load", () => {
+    enable();
+    renderBodyweight(80);
+    expect(screen.getByText("Dołóż ciężar")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Sugerowane.*2,5 kg × 6/ })).toBeTruthy();
+  });
+
+  it("without a body weight, or with the switch off, no load is advised from 0 kg", () => {
+    enable();
+    renderBodyweight(null);
+    expect(screen.queryByText("Dołóż ciężar")).toBeNull();
+    cleanup();
+    enable({ useBodyWeight: false });
+    renderBodyweight(80);
+    expect(screen.queryByText("Dołóż ciężar")).toBeNull();
+  });
+
+  it("the set editor's weight field reads '+ obciążenie (kg)'", () => {
+    renderBodyweight(80, [{ id: "s1", itemId: "item-1", setNumber: 1, weight: "0", repetitions: 8, createdAt: "", updatedAt: "" }]);
+    fireEvent.click(screen.getByTitle("Edytuj serię"));
+    expect(screen.getByLabelText("+ obciążenie (kg)")).toBeTruthy();
+    expect(screen.queryByLabelText("Ciężar (kg)")).toBeNull();
+  });
+});

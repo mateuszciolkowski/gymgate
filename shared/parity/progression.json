@@ -1121,6 +1121,175 @@
         "sets": 2
       },
       "targetSets": 1
+    },
+    {
+      "name": "bodyweight, 80 kg body (ADR 039): first added load from 0 kg",
+      "repMin": 6,
+      "repMax": 8,
+      "bodyKg": 80,
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 8
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 8
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "weight",
+        "weight": "2.5",
+        "reps": 6,
+        "sets": 2
+      }
+    },
+    {
+      "name": "bodyweight, 40 kg body (ADR 039): the step is too big, one rep more",
+      "repMin": 6,
+      "repMax": 8,
+      "bodyKg": 40,
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 8
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 8
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "reps",
+        "weight": "0",
+        "sets": 2
+      }
+    },
+    {
+      "name": "bodyweight, no body weight: one rep more as before",
+      "repMin": 6,
+      "repMax": 8,
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 8
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 8
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "reps",
+        "weight": "0",
+        "sets": 2
+      }
+    },
+    {
+      "name": "bodyweight +10 kg, 80 kg body (ADR 039): the step counts the body",
+      "repMin": 6,
+      "repMax": 8,
+      "bodyKg": 80,
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "10",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "10",
+              "repetitions": 8
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "10",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "10",
+              "repetitions": 8
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "weight",
+        "weight": "12.5",
+        "reps": 6,
+        "sets": 2
+      }
     }
   ],
   "suggestedSet": [
@@ -1474,7 +1643,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1487,7 +1657,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1500,7 +1671,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1513,7 +1685,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1526,7 +1699,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1539,7 +1713,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1552,7 +1727,8 @@
         "extraSets": false,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1570,7 +1746,8 @@
           }
         },
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1583,7 +1760,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1599,7 +1777,8 @@
         "sets": {
           "a": 2,
           "e": 5
-        }
+        },
+        "useBodyWeight": true
       }
     },
     {
@@ -1612,7 +1791,22 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
+      }
+    },
+    {
+      "raw": "{\"useBodyWeight\":false}",
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {},
+        "useBodyWeight": false
       }
     }
   ],

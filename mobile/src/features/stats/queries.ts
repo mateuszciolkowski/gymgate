@@ -7,7 +7,9 @@ import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
 import { goalHistory, loadWeightStep } from "@/features/settings/progressionStore";
 import { exerciseMachines } from "@/features/workouts/machineContext";
 import { convertSeries } from "@/domain/machineRatio";
-import { bestE1RM, sessionSeries } from "@/domain/strengthMetrics";
+import { bestE1RM, bodyweightRecord, sessionSeries } from "@/domain/strengthMetrics";
+import { parseBodyWeights, weightOn } from "@/domain/bodyWeight";
+import { localDayString } from "@/domain/workoutDates";
 import { useDbQuery } from "@/providers";
 
 /** Everything the stats list needs, computed from the local database (no network). */
@@ -40,9 +42,13 @@ export function useExerciseHistory(exerciseId: string) {
         const stat = allExerciseStats(rows).find((s) => s.exerciseId === exerciseId) ?? null;
         const all = listExercises(db);
         const exercise = all.find((e) => e.id === exerciseId) ?? null;
+        // Bodyweight exercise (ADR 039): 1RM counts the logged body weight of each workout's day.
+        const log = exercise?.equipment === "BODYWEIGHT" ? parseBodyWeights(getProfile(db)?.bodyWeights) : null;
+        const bodyOn = (iso: string) => weightOn(log ?? [], localDayString(new Date(iso)));
+        const bodyKgOn = log ? (iso: string) => bodyOn(iso)?.kg ?? null : undefined;
         const series = {
           weight: sessionSeries(rows, exerciseId, "weight"),
-          e1rm: sessionSeries(rows, exerciseId, "e1rm"),
+          e1rm: sessionSeries(rows, exerciseId, "e1rm", bodyKgOn),
           volume: sessionSeries(rows, exerciseId, "volume"),
         };
         const equipment = new Map(all.map((e) => [e.id, e.equipment]));
@@ -76,7 +82,11 @@ export function useExerciseHistory(exerciseId: string) {
           skipped: trend.weight.skipped,
           machines,
           summaries: setSummaries(rows, exerciseId),
-          e1rm: bestE1RM(rows, exerciseId),
+          e1rm: bestE1RM(rows, exerciseId, bodyKgOn),
+          // The newest session's body weight says how rough the 1RM is; `empty` hides it.
+          bodyweight: log
+            ? { empty: log.length === 0, latest: series.weight.length > 0 ? bodyOn(series.weight.at(-1)!.workoutDate) : null, record: bodyweightRecord(rows, exerciseId) }
+            : null,
         };
       },
       [exerciseId],

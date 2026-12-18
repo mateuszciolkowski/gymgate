@@ -31,8 +31,8 @@ export function TrainingSettingsScreen() {
   const goals = goalHistory(useDbQuery(getProfile)?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
   const defaultGym = useDbQuery(getDefaultGym);
-  const setSuggestionsEnabled = (enabled: boolean) => {
-    const next = { ...progression, enabled };
+  const updateProgression = (change: Partial<typeof progression>) => {
+    const next = { ...progression, ...change };
     saveProgressionSettings(next);
     setProgression(next);
   };
@@ -44,13 +44,23 @@ export function TrainingSettingsScreen() {
         <Switch
           testID="settings-suggestions"
           checked={progression.enabled}
-          onChange={setSuggestionsEnabled}
+          onChange={(enabled) => updateProgression({ enabled })}
           label="Sugestie progresu"
           description="Podpowiedź tylko wtedy, gdy warto dołożyć"
           icon={<Icon name="stats" color={progression.enabled ? c.a1 : c.textMuted} />}
         />
         {progression.enabled ? (
           <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Ustawienia sugestii" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
+        ) : null}
+        {progression.enabled ? (
+          <Switch
+            testID="settings-suggestions-body-weight"
+            checked={progression.useBodyWeight}
+            onChange={(useBodyWeight) => updateProgression({ useBodyWeight })}
+            label="Sugestie korzystają z wagi"
+            description="Przy ćwiczeniach z masą ciała sugestie liczą Twoją wagę ciała."
+            icon={<Icon name="scale" color={progression.useBodyWeight ? c.a1 : c.textMuted} />}
+          />
         ) : null}
         <Row testID="settings-weekly-goal" icon={<Icon name="statFlame" color={c.textSub} />} label="Cel tygodniowy" desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`} onPress={() => setChoice("goal")} />
         <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />

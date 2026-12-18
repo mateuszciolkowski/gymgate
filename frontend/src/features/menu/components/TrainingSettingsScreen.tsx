@@ -48,8 +48,8 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
     }
   };
 
-  const setSuggestionsEnabled = (enabled: boolean) => {
-    const next = { ...progression, enabled };
+  const saveProgression = (change: Partial<typeof progression>) => {
+    const next = { ...progression, ...change };
     saveProgressionSettings(next);
     setProgression(next);
   };
@@ -60,13 +60,22 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
       <div className="flex flex-col gap-2.5">
         <Switch
           checked={progression.enabled}
-          onChange={setSuggestionsEnabled}
+          onChange={(enabled) => saveProgression({ enabled })}
           label="Sugestie progresu"
           description="Podpowiedź tylko wtedy, gdy warto dołożyć"
           icon={trendIcon(progression.enabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
         />
         {progression.enabled && (
-          <SettingsRow icon={trendIcon()} label="Ustawienia sugestii" desc={progressionSummary(progression)} onClick={() => setShowProgression(true)} />
+          <>
+            <SettingsRow icon={trendIcon()} label="Ustawienia sugestii" desc={progressionSummary(progression)} onClick={() => setShowProgression(true)} />
+            <Switch
+              checked={progression.useBodyWeight}
+              onChange={(useBodyWeight) => saveProgression({ useBodyWeight })}
+              label="Sugestie korzystają z wagi"
+              description="Przy ćwiczeniach z masą ciała sugestie liczą Twoją wagę ciała."
+              icon={<span style={{ color: progression.useBodyWeight ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
+            />
+          </>
         )}
         <Switch
           checked={weightButton}
@@ -108,9 +117,7 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
           initial={progression}
           onClose={() => setShowProgression(false)}
           onSave={(next) => {
-            const merged = { ...progression, ...next };
-            saveProgressionSettings(merged);
-            setProgression(merged);
+            saveProgression(next);
             setShowProgression(false);
           }}
         />

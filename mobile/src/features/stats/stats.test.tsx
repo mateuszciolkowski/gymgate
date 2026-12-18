@@ -1,6 +1,6 @@
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
-import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setWeeklyGoals } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setBodyWeight, setWeeklyGoals } from "@/db/repositories";
 import { eq } from "drizzle-orm";
 import { exercises } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
@@ -604,5 +604,45 @@ describe("StatsExerciseScreen machines (#304)", () => {
     expect(unknownLine.props.content).toBe("Brama wąska · Dom · przelicznik nieznany");
     // Tiles follow the converted line: the record is the first standard session, not the unknown machine's.
     expect(screen.getByTestId("insight-since-record")).toHaveTextContent("Od rekordu6 sesji");
+  });
+});
+
+describe("StatsExerciseScreen bodyweight exercise (ADR 039)", () => {
+  const PULL_UP = "aaaaaaaa-0000-4000-8000-000000000009";
+  function pullUps() {
+    const w = world();
+    seedExercise(w.db, PULL_UP, "Podciąganie");
+    w.db.update(exercises).set({ equipment: "BODYWEIGHT" }).where(eq(exercises.id, PULL_UP)).run();
+    return w;
+  }
+
+  it("counts the logged body weight in the 1RM; the record is the added load × reps", async () => {
+    const { ctx } = pullUps();
+    setBodyWeight(ctx, "2026-03-01", 80);
+    day(ctx, "2026-03-01", PULL_UP, [[0, 10], [10, 8]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={PULL_UP} />);
+    expect(screen.getByText("Rekord")).toBeOnTheScreen();
+    expect(screen.getByText("+10 kg × 8")).toBeOnTheScreen();
+    expect(screen.getByText("114 kg")).toBeOnTheScreen();
+    expect(screen.queryByTestId("e1rm-body-weight-hint")).toBeNull();
+    expect(screen.queryByTestId("e1rm-body-weight-stale")).toBeNull();
+  });
+
+  it("with an empty log shows no 1RM and a hint opening the Waga screen; 0 kg records reps", async () => {
+    const { ctx } = pullUps();
+    day(ctx, "2026-03-01", PULL_UP, [[0, 8], [0, 12]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={PULL_UP} />);
+    expect(screen.getByText("12 powt.")).toBeOnTheScreen();
+    expect(screen.getByText("Szac. 1RM").parent).toHaveTextContent("Szac. 1RM—");
+    await fireEvent.press(screen.getByText("Dodaj wagę ciała, żeby liczyć 1RM"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/weight");
+  });
+
+  it("says when the newest session's body weight is old", async () => {
+    const { ctx } = pullUps();
+    setBodyWeight(ctx, "2026-01-01", 80);
+    day(ctx, "2026-03-08", PULL_UP, [[0, 8]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={PULL_UP} />);
+    expect(screen.getByTestId("e1rm-body-weight-stale")).toHaveTextContent("1RM liczone z wagi sprzed 66 dni");
   });
 });

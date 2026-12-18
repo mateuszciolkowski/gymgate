@@ -72,7 +72,9 @@ first and sends its changes when it is online.
    the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). "+ Dodaj serię"
    saves a set with the values of the last one at once, and a tap on a number corrects it (#167); without known
    values it opens the editor. With "Sugestie progresu" switched on, the exercise also says when
-   to add weight, a set or a rep, and stays silent otherwise (ADR 020). A finished workout has
+   to add weight, a set or a rep, and stays silent otherwise (ADR 020). For a bodyweight exercise the
+   weight field is "+ obciążenie (kg)" (0 = body weight only), and with "Sugestie korzystają z wagi" on the
+   advice counts the logged body weight, so it can propose a first added load (ADR 039). A finished workout has
    a small "Partie mięśni" button that opens a body map with the sets per muscle group; the workout
    in progress does not show it (D-58). The body
    (male or female) is picked in the training settings and kept on the device (#147). A wrong set can be corrected or deleted, and a whole exercise can
@@ -302,7 +304,9 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). „+ Dodaj serię”
    od razu zapisuje serię z wartościami ostatniej, a dotknięcie liczby ją poprawia (#167); bez znanych
    wartości otwiera edytor. Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
-   kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Zakończony trening
+   kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Przy ćwiczeniu z masą
+   ciała pole ciężaru to „+ obciążenie (kg)” (0 = sama masa ciała), a przy włączonym „Sugestie korzystają z wagi”
+   rada liczy wpisaną wagę ciała, więc może zaproponować pierwsze obciążenie (ADR 039). Zakończony trening
    ma mały przycisk „Partie mięśni”, który otwiera sylwetkę z liczbą serii na partię; trwający
    trening go nie pokazuje (D-58). Sylwetkę
    (mężczyzna albo kobieta) wybiera się w ustawieniach treningu i zostaje na urządzeniu (#147). Błędną serię można poprawić albo usunąć, a całe ćwiczenie

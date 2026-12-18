@@ -17,6 +17,8 @@ interface SetEditorProps {
   defaultReps: string;
   /** Screen-reader label of "Anuluj". */
   cancelLabel?: string;
+  /** Bodyweight exercise (ADR 039): the field holds the added load only; 0 = body weight only. */
+  bodyweight?: boolean;
   onConfirm: (weight: number, reps: number) => void;
   onCancel: () => void;
 }
@@ -27,6 +29,7 @@ export function SetEditor({
   defaultWeight,
   defaultReps,
   cancelLabel = "Anuluj",
+  bodyweight = false,
   onConfirm,
   onCancel,
 }: SetEditorProps) {
@@ -125,7 +128,7 @@ export function SetEditor({
         {/* Weight column */}
         <div className="flex-1 min-w-0 flex flex-col">
           <label htmlFor={weightId} className="text-label font-bold text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
-            Ciężar (kg)
+            {bodyweight ? "+ obciążenie (kg)" : "Ciężar (kg)"}
           </label>
           <input
             id={weightId}
