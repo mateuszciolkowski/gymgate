@@ -3,9 +3,9 @@ import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getAllStats } from "@/db/repositories";
+import { getAllStats, listWorkouts } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { doneExercises, filterExercises, splitRecent } from "@/domain/exerciseFilter";
+import { doneExercises, filterExercises, lastWorkoutPicks, splitRecent } from "@/domain/exerciseFilter";
 import { similarExercises } from "@/domain/muscles";
 import { useExercises } from "@/features/workouts/queries";
 import { useDb, useDbQuery } from "@/providers";
@@ -47,6 +47,8 @@ export function ExerciseList({
     useCallback((db: Db) => new Map(getAllStats(db).map((s) => [s.exerciseId, s])), []),
     focused,
   );
+  // Newest completed workout only, for the "Ostatnio" section (#340).
+  const lastWorkouts = useDbQuery(useCallback((db: Db) => listWorkouts(db, { status: "COMPLETED", limit: 1 }), []), focused);
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [musclesOpen, setMusclesOpen] = useState(false);
@@ -62,20 +64,33 @@ export function ExerciseList({
     const filtered = listed.filter((e) => !family.includes(e) && !similar.includes(e));
     const lastUsed = new Map([...stats].map(([id, s]) => [id, s.lastWorkoutDate]));
     // "Wykonywane": one flat list of the done ones, last done first (#304).
-    if (onlyDone) return doneExercises(listed, lastUsed).map((e) => ({ e, section: undefined }));
+    if (onlyDone) return doneExercises(listed, lastUsed).map((e) => ({ e, summary: undefined, section: undefined }));
     // While searching or filtering only the ranked results show, without the last used ones (#304).
-    const { recent, rest } =
-      query.trim() || picked.length > 0 ? { recent: [], rest: filtered } : splitRecent(filtered, lastUsed);
+    const plain = !(query.trim() || picked.length > 0);
+    // "Ostatnio": exercises of the last completed workout with their logged sets (#340), only in the plain picker.
+    const bodyweight = new Set(all.filter((e) => e.equipment === "BODYWEIGHT").map((e) => e.id));
+    const byId = new Map(filtered.map((e) => [e.id, e]));
+    const last =
+      mode === "select" && !familyOf && plain
+        ? lastWorkoutPicks(lastWorkouts ?? [], bodyweight, excludeIds ?? new Set<string>())
+            .filter((p) => byId.has(p.exerciseId))
+            .map((p) => ({ e: byId.get(p.exerciseId)!, summary: p.summary }))
+        : [];
+    const inLast = new Set(last.map((l) => l.e.id));
+    const others = filtered.filter((e) => !inLast.has(e.id));
+    const { recent, rest } = plain ? splitRecent(others, lastUsed) : { recent: [], rest: others };
     return [
-      ...family.map((e, i) => ({ e, section: i === 0 ? "Inne wersje" : undefined })),
-      ...similar.map((e, i) => ({ e, section: i === 0 ? "Alternatywy" : undefined })),
-      ...recent.map((e, i) => ({ e, section: i === 0 ? "Ostatnio używane" : undefined })),
+      ...last.map((l, i) => ({ ...l, section: i === 0 ? "Ostatnio" : undefined })),
+      ...family.map((e, i) => ({ e, summary: undefined, section: i === 0 ? "Inne wersje" : undefined })),
+      ...similar.map((e, i) => ({ e, summary: undefined, section: i === 0 ? "Alternatywy" : undefined })),
+      ...recent.map((e, i) => ({ e, summary: undefined, section: i === 0 ? "Ostatnio używane" : undefined })),
       ...rest.map((e, i) => ({
         e,
-        section: i === 0 && recent.length + family.length + similar.length > 0 ? "Pozostałe" : undefined,
+        summary: undefined,
+        section: i === 0 && recent.length + last.length + family.length + similar.length > 0 ? "Pozostałe" : undefined,
       })),
     ];
-  }, [all, userId, query, picked, onlyMine, onlyDone, excludeIds, stats, familyOf]);
+  }, [all, userId, query, picked, onlyMine, onlyDone, excludeIds, stats, familyOf, mode, lastWorkouts]);
   const select = useCallback(
     (id: string) => {
       Keyboard.dismiss();
@@ -163,13 +178,14 @@ export function ExerciseList({
               : "Nie znaleziono ćwiczeń"}
         </Text>
       }
-      renderItem={({ item: { e, section } }) => (
+      renderItem={({ item: { e, section, summary } }) => (
         <View style={styles.cardWrap}>
           {section ? <Text accessibilityRole="header" style={[styles.sectionLabel, { color: c.textSub }]}>{section}</Text> : null}
           <Card
             exercise={e}
             mode={mode}
             stats={stats.get(e.id)}
+            summary={summary}
             onSelect={select}
           />
         </View>

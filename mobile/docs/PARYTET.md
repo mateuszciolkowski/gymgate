@@ -400,6 +400,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] AB19 Zestawy ikon motywów: każdy crazy motyw rysuje ikony po swojemu (`--gg-icon-set` / `theme.iconSet`: Bursztyn piksele, Zeszyt szkic, Beton/Kontrast/Talerze pełne, Łupek/Granat duotone z akcentem, Szwajcar geometryczne; klasyczne, „Własny” i Grafit domyślne) — dolny pasek, menu, plus, edycja, strzałki wstecz/dalej i zamknij; rysunki ze wspólnego `shared/icons/iconSets.json` (apka: kopia `src/ui/iconSets.generated.ts` z `npm run gen:themes`); własna grubość linii zestawu (nadpisanie grubości z AB16 tylko dla domyślnych ikon); poniżej 16 px bez bladego tła duotone; każdy podgląd w „Wybierz motyw” (Własny, klasyczne, crazy) pokazuje 4 ikony paska w kolorach motywu
 - [x] AB20 Talerze: trzy kafelki „Twoje ustawienia treningowe” to okrągłe talerze z obręczą (`--gg-tile-aspect`, `--gg-tile-ring`; apka `theme.tileShape`), karty mocniej zaokrąglone, chipy jako pastylki
 - [ ] AB21 Crazy themes: wygląd całych ekranów, okien i menu (`frontend/src/styles/skins/<motyw>.css`) — w aplikacji jeszcze nie ma (D-86, zaczęte na gałęzi `wip/app-skins`)
+- [x] AB22 Sekcja „Ostatnio” na górze „Wybierz ćwiczenie” (#340): ćwiczenia z ostatniego zakończonego treningu z zapisanymi seriami („60 kg × 8 × 3”, przy masie ciała „+10 kg × 8” albo „12 powt.”, ADR 039), bez już dodanych; ukryta przy wyszukiwaniu, filtrze „Partia”/„Wykonywane” i przy wyborze alternatywy (`lastWorkoutPicks`, `shared/parity/recentExercises.json`)
 
 ## AC. Ekran pierwszego pobierania danych (#195, #192)
 

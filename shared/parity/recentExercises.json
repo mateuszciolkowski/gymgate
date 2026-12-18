@@ -1,5 +1,5 @@
 {
-  "_doc": "Exercise list sections (issue #170): of the listed exercises (ids, already filtered and sorted A-Z) the `limit` last used go on top, newest first; the rest keeps its order. stats = exerciseId -> lastWorkoutDate. done: doneExercises(ids, stats) = every listed exercise with a date, newest first, no limit (the \"Wykonywane\" filter, #304).",
+  "_doc": "Exercise list sections (issue #170): of the listed exercises (ids, already filtered and sorted A-Z) the `limit` last used go on top, newest first; the rest keeps its order. stats = exerciseId -> lastWorkoutDate. done: doneExercises(ids, stats) = every listed exercise with a date, newest first, no limit (the \"Wykonywane\" filter, #304). lastWorkout (#340): lastWorkoutPicks(workouts, bodyweight, exclude) = the exercises of the newest COMPLETED workout in workout order, skipping excluded ones and ones without sets, each with a summary of its sets (consecutive equal sets are grouped: \"60 kg × 8 × 3\"; a bodyweight exercise shows the added load \"+10 kg × 8\" or \"8 powt.\", ADR 039).",
   "limit": 8,
   "cases": [
     {
@@ -171,6 +171,274 @@
       ],
       "stats": {},
       "expected": []
+    }
+  ],
+  "lastWorkout": [
+    {
+      "name": "no workouts",
+      "workouts": [],
+      "bodyweight": [],
+      "exclude": [],
+      "expected": []
+    },
+    {
+      "name": "only a draft",
+      "workouts": [
+        {
+          "id": "d",
+          "status": "DRAFT",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "orderInWorkout": 1,
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "60",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "bodyweight": [],
+      "exclude": [],
+      "expected": []
+    },
+    {
+      "name": "newest completed workout, workout order, equal sets grouped",
+      "workouts": [
+        {
+          "id": "old",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-01T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "old",
+              "orderInWorkout": 1,
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "10",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "squat",
+              "orderInWorkout": 2,
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "100",
+                  "repetitions": 5
+                }
+              ]
+            },
+            {
+              "exerciseId": "bench",
+              "orderInWorkout": 1,
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "60",
+                  "repetitions": 8
+                },
+                {
+                  "setNumber": 2,
+                  "weight": "60",
+                  "repetitions": 8
+                },
+                {
+                  "setNumber": 3,
+                  "weight": "60",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "bodyweight": [],
+      "exclude": [],
+      "expected": [
+        {
+          "exerciseId": "bench",
+          "summary": "60 kg × 8 × 3"
+        },
+        {
+          "exerciseId": "squat",
+          "summary": "100 kg × 5"
+        }
+      ]
+    },
+    {
+      "name": "different sets stay separate, decimal comma",
+      "workouts": [
+        {
+          "id": "w",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "orderInWorkout": 1,
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "60",
+                  "repetitions": 8
+                },
+                {
+                  "setNumber": 2,
+                  "weight": "60.0",
+                  "repetitions": 8
+                },
+                {
+                  "setNumber": 3,
+                  "weight": "62.5",
+                  "repetitions": 6
+                },
+                {
+                  "setNumber": 4,
+                  "weight": "60",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "bodyweight": [],
+      "exclude": [],
+      "expected": [
+        {
+          "exerciseId": "bench",
+          "summary": "60 kg × 8 × 2, 62,5 kg × 6, 60 kg × 8"
+        }
+      ]
+    },
+    {
+      "name": "excluded and empty exercises are skipped",
+      "workouts": [
+        {
+          "id": "w",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "orderInWorkout": 1,
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "60",
+                  "repetitions": 8
+                }
+              ]
+            },
+            {
+              "exerciseId": "fly",
+              "orderInWorkout": 2,
+              "sets": []
+            },
+            {
+              "exerciseId": "row",
+              "orderInWorkout": 3,
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "40",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "bodyweight": [],
+      "exclude": [
+        "bench"
+      ],
+      "expected": [
+        {
+          "exerciseId": "row",
+          "summary": "40 kg × 10"
+        }
+      ]
+    },
+    {
+      "name": "bodyweight: added load or reps only",
+      "workouts": [
+        {
+          "id": "w",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "dip",
+              "orderInWorkout": 1,
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "10",
+                  "repetitions": 8
+                },
+                {
+                  "setNumber": 2,
+                  "weight": "10",
+                  "repetitions": 8
+                }
+              ]
+            },
+            {
+              "exerciseId": "pullup",
+              "orderInWorkout": 2,
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "0",
+                  "repetitions": 12
+                },
+                {
+                  "setNumber": 2,
+                  "weight": "0",
+                  "repetitions": 10
+                },
+                {
+                  "setNumber": 3,
+                  "weight": "0",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "bodyweight": [
+        "dip",
+        "pullup"
+      ],
+      "exclude": [],
+      "expected": [
+        {
+          "exerciseId": "dip",
+          "summary": "+10 kg × 8 × 2"
+        },
+        {
+          "exerciseId": "pullup",
+          "summary": "12 powt., 10 powt. × 2"
+        }
+      ]
     }
   ]
 }
