@@ -347,3 +347,51 @@ describe("AuthContext account self-service", () => {
     expect(localStorage.getItem(TOKEN_KEY)).toBe("tok");
   });
 });
+
+describe("AuthContext body weight (ADR 038)", () => {
+  const withLog = { ...user, bodyWeights: [{ date: "2026-12-10", kg: 80 }] };
+  const seedLog = () => {
+    localStorage.setItem(TOKEN_KEY, "tok");
+    localStorage.setItem(USER_KEY, JSON.stringify(withLog));
+  };
+
+  it("sends one day, shows it at once and keeps the server's user", async () => {
+    seedLog();
+    const saved = { ...withLog, bodyWeights: [...withLog.bodyWeights, { date: "2026-12-18", kg: 80.4 }] };
+    let patch: unknown = null;
+    stubFetch(async (_url, init) => {
+      if (init?.method === "PATCH") {
+        patch = JSON.parse(String(init.body));
+        return response(200, JSON.stringify({ success: true, data: saved }));
+      }
+      return response(200, JSON.stringify({ success: true, data: withLog }));
+    });
+    const { result } = await renderAuth();
+    await act(() => result.current.saveBodyWeight({ date: "2026-12-18", kg: 80.4 }));
+    expect(patch).toEqual({ bodyWeight: { date: "2026-12-18", kg: 80.4 } });
+    expect(result.current.user?.bodyWeights).toEqual(saved.bodyWeights);
+    expect(JSON.parse(localStorage.getItem(USER_KEY)!).bodyWeights).toEqual(saved.bodyWeights);
+  });
+
+  it("puts the day back when the request fails and rethrows", async () => {
+    seedLog();
+    let fail: (() => void) | null = null;
+    stubFetch((_url, init) =>
+      init?.method === "PATCH"
+        ? new Promise((_, reject) => (fail = () => reject(new TypeError("Failed to fetch"))))
+        : Promise.resolve(response(200, JSON.stringify({ success: true, data: withLog }))),
+    );
+    const { result } = await renderAuth();
+    let saving!: Promise<void>;
+    act(() => {
+      saving = result.current.saveBodyWeight({ date: "2026-12-10", kg: null });
+    });
+    await waitFor(() => expect(result.current.user?.bodyWeights).toEqual([]));
+    await waitFor(() => expect(fail).not.toBeNull());
+    await act(async () => {
+      fail!();
+      await expect(saving).rejects.toThrow();
+    });
+    expect(result.current.user?.bodyWeights).toEqual([{ date: "2026-12-10", kg: 80 }]);
+  });
+});

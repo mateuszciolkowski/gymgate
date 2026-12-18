@@ -92,6 +92,16 @@ describe("migrations", () => {
     expect(db.all(sql`SELECT count(*) AS n FROM gym_machines`)).toEqual([{ n: 0 }]);
   });
 
+  it("the body weights migration adds the profile column and clears the cursor (#304)", () => {
+    const db = drizzle(new Database(":memory:"));
+    for (const m of migrations.slice(0, 9)) for (const s of m.sql) db.run(sql.raw(s));
+    db.run(sql`INSERT INTO sync_state (id, cursor, initial_pull_at) VALUES (1, 'c9', 't')`);
+    db.run(sql`INSERT INTO profile (id, email, first_name, last_name) VALUES ('u1','a@t.pl','A','B')`);
+    for (const s of migrations[9]!.sql) db.run(sql.raw(s));
+    expect(db.all(sql`SELECT cursor FROM sync_state`)).toEqual([{ cursor: null }]);
+    expect(db.all(sql`SELECT body_weights AS b FROM profile`)).toEqual([{ b: null }]);
+  });
+
   it("upgrades a database of the build on main (0000-0001): rows kept, new columns defaulted", () => {
     const db = drizzle(new Database(":memory:"), { schema });
     applyMigrations(db, migrations.slice(0, 2)); // what main ships, recorded in __drizzle_migrations like on a phone

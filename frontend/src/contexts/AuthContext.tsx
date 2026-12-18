@@ -6,6 +6,7 @@ import { syncManager } from "@/utils/syncManager";
 import { FETCH_TIMEOUT_MS, isSessionRejected } from "@/utils/auth";
 import { clearDeviceGoals, deviceGoals } from "@/utils/progressionStore";
 import type { GoalPeriod } from "@/utils/weeklyStreak";
+import { applyBodyWeight, parseBodyWeights, type BodyWeight } from "@/utils/bodyWeight";
 import { serverErrorText } from "@/utils/serverMessages";
 import { flushQueuedFeedback, queuedFeedbackCount } from "@/features/feedback/feedbackApi";
 import {
@@ -25,6 +26,8 @@ interface User {
   defaultGymId?: string | null;
   /** Weekly goals over time (ADR 022); null = never set, absent on an older server. */
   weeklyGoals?: GoalPeriod[] | null;
+  /** Body weight log (ADR 038); null = none, absent on an older server. */
+  bodyWeights?: BodyWeight[] | null;
 }
 
 interface AuthContextType {
@@ -44,6 +47,11 @@ interface AuthContextType {
   logout: (options?: { skipUnsyncedPrompt?: boolean; confirmUnsynced?: (pending: number) => Promise<boolean> }) => Promise<void>;
   /** Re-reads the user from the server (after a profile or e-mail change). */
   refreshUser: () => Promise<void>;
+  /**
+   * Sets one day of the body weight log (kg null removes it, ADR 038). Optimistic: the user changes at once and the
+   * day is put back when the request fails; the error is rethrown for the caller's retry toast.
+   */
+  saveBodyWeight: (change: { date: string; kg: number | null }) => Promise<void>;
   /** Changes the password; this session continues on the token the server returns. */
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   /** Deletes the account on the server, then wipes local data and logs out. */
@@ -245,6 +253,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const changeBodyWeight = (change: { date: string; kg: number | null }) =>
+    setUser((current) => {
+      if (!current) return current;
+      const next = { ...current, bodyWeights: applyBodyWeight(parseBodyWeights(current.bodyWeights), change) };
+      localStorage.setItem(USER_KEY, JSON.stringify(next));
+      return next;
+    });
+
+  const saveBodyWeight = async (change: { date: string; kg: number | null }) => {
+    const previous = parseBodyWeights(user?.bodyWeights).find((e) => e.date === change.date)?.kg ?? null;
+    changeBodyWeight(change);
+    try {
+      const fresh = await accountRequest<User>("/me", "PATCH", { bodyWeight: change });
+      localStorage.setItem(USER_KEY, JSON.stringify(fresh));
+      setUser(fresh);
+    } catch (error) {
+      changeBodyWeight({ date: change.date, kg: previous });
+      throw error;
+    }
+  };
+
   const changePassword = async (currentPassword: string, newPassword: string) => {
     setToken(await requestPasswordChange(currentPassword, newPassword));
   };
@@ -264,6 +293,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register,
         logout,
         refreshUser,
+        saveBodyWeight,
         changePassword,
         deleteAccount,
         isLoading,

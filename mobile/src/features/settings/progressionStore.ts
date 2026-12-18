@@ -85,6 +85,15 @@ export function saveSummaryStats(ids: SummaryStatId[]): void {
   store?.setItemSync(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(ids));
 }
 
+const WEIGHT_BUTTON_STORAGE_KEY = "gymgate-weight-button";
+
+/** The body weight card on Treningi (#304), on the device; shown unless turned off. */
+export const loadWeightButton = (): boolean => store?.getItemSync(WEIGHT_BUTTON_STORAGE_KEY) !== "0";
+
+export function saveWeightButton(on: boolean): void {
+  store?.setItemSync(WEIGHT_BUTTON_STORAGE_KEY, on ? "1" : "0");
+}
+
 /** One-off answers kept on the device (#304), e.g. "machineAsked:<itemId>", "machineHintOff:<itemId>". */
 export const loadDeviceFlag = (key: string): boolean => store?.getItemSync(key) === "1";
 

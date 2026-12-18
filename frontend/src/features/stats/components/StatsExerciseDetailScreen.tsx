@@ -9,7 +9,7 @@ import { EditIcon, PhotoIcon } from "@/components/icons";
 import { similarExercises } from "@/utils/muscles";
 import type { Exercise, ExerciseStats } from "@/types";
 import { bestE1RM, exerciseInsights, localExerciseStats, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
-import { plural } from "@/utils/plural";
+import { daysAgo, plural } from "@/utils/plural";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
 import { IconButton } from "@/components/ui";
 import { StatsProgressChart } from "./StatsProgressChart";
@@ -65,7 +65,6 @@ function HeroTile({ tile, label, value, own, word }: { tile: 1 | 2 | 3; label: s
 }
 
 const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
-const daysAgo = (d: number) => (d === 0 ? "dziś" : d === 1 ? "wczoraj" : `${d} dni temu`);
 
 /** Trend tiles (same labels and texts as the app's StatsExerciseScreen). */
 function insightCards(i: ExerciseInsights) {

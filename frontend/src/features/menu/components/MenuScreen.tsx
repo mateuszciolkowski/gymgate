@@ -9,6 +9,7 @@ import { themeLabel } from "./themeOptions";
 import { ThemePicker } from "./ThemePicker";
 import { downloadWorkoutsCsv } from "@/utils/workoutsCsv";
 import { SettingsRow } from "./SettingsRow";
+import { scaleIcon } from "@/features/bodyWeight";
 import { applyPwaUpdate, checkForPwaUpdate, subscribePwaUpdate, type PwaUpdateCheck } from "@/utils/pwaUpdate";
 
 const REFRESH_CONFIRM = "Pobrać świeże dane z serwera i zaktualizować lokalną bazę?";
@@ -24,9 +25,10 @@ interface MenuScreenProps {
   setTheme: (t: Theme) => void;
   onOpenAccount: () => void;
   onOpenTraining: () => void;
+  onOpenBodyWeight: () => void;
 }
 
-export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAccount, onOpenTraining }: MenuScreenProps) {
+export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAccount, onOpenTraining, onOpenBodyWeight }: MenuScreenProps) {
   const { user } = useAuth();
   const { logout, dialog: logoutDialog } = useLogout();
   const { resetLocalCache, workouts } = useData();
@@ -95,6 +97,12 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       label: "Trening",
       desc: "Sugestie progresu, cel tygodniowy, krok ciężaru",
       onClick: onOpenTraining,
+    },
+    {
+      icon: scaleIcon(),
+      label: "Waga",
+      desc: "Dziennik wagi ciała i wykres",
+      onClick: onOpenBodyWeight,
     },
     {
       icon: (

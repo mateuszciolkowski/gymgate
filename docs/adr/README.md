@@ -47,8 +47,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 035 | [Gym Machines: the Ratio Between Machines Is Computed on the Device; Only the Machine Choice Is Stored](035-gym-machines-ratio-on-device.md) (partly superseded by 036, 037) |
 | 036 | [Home Gym Counts Completed Workouts; Ratio Thresholds with Float Tolerance](036-home-gym-completed-workouts-ratio-float-tolerance.md) |
 | 037 | [Trend Shows Workouts on a Setup with an Unknown Ratio, Unconverted and Marked](037-trend-shows-unknown-ratio-points-unconverted.md) |
+| 038 | [Body Weight Log on the Account, Changed One Day at a Time](038-body-weight-log-on-account.md) |
 
-Next free number: 038
+Next free number: 039
 
 ---
 
@@ -103,5 +104,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 035 | [Maszyny na siłowni: przełożenie liczone na urządzeniu, zapisywany tylko wybór maszyny](035-gym-machines-ratio-on-device.md) (częściowo zastąpiony przez 036, 037) |
 | 036 | [Siłownia główna liczy zakończone treningi; progi przełożenia z tolerancją na liczby zmiennoprzecinkowe](036-home-gym-completed-workouts-ratio-float-tolerance.md) |
 | 037 | [Trend pokazuje treningi na ustawieniu o nieznanym przełożeniu, bez przeliczenia i oznaczone](037-trend-shows-unknown-ratio-points-unconverted.md) |
+| 038 | [Dziennik wagi ciała na koncie, zmieniany po jednym dniu](038-body-weight-log-on-account.md) |
 
-Następny wolny numer: 038
+Następny wolny numer: 039

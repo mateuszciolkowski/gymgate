@@ -38,6 +38,7 @@ import { parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summarySt
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 import { bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HEAVIER, JUMP_LIGHTER, lastSetupFor, machineHint, machineRatios, OUTLIER_SHARE, OWN_HISTORY_DAYS, RATIO_WINDOW_DAYS, ratioSessions, REFERENCE_RECENT_DAYS, ROUGH_RANGE, setupKey, SURE_SAMPLES, SURE_SPREAD, weightJump, withMachinePriors, type RatioResult } from "./machineRatio";
+import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn } from "./bodyWeight";
 
  
 const fixture = (name: string): any => JSON.parse(readFileSync(join(__dirname, "../../../shared/parity", `${name}.json`), "utf8"));
@@ -409,5 +410,18 @@ describe("machineRatio (#304)", () => {
   it("reads the last setup at a gym", () => {
     const l = f.lastSetup;
     for (const c of l.cases) expect([c.name, lastSetupFor(l.workouts, l.exerciseId, c.gymKey, c.excludeWorkoutId, l.machineGym, l.home)]).toEqual([c.name, c.expected]);
+  });
+});
+
+describe("bodyWeight (ADR 038)", () => {
+  const f = fixture("bodyWeight");
+  it("exports the constants", () => expect({ STALE_DAYS, MIN_KG, MAX_KG }).toEqual(f.constants));
+  it("parses, applies and reads the log", () => {
+    for (const c of f.parse) expect([c.name, parseBodyWeights(c.raw)]).toEqual([c.name, c.expected]);
+    for (const c of f.apply) expect([c.name, applyBodyWeight(c.log, c.change)]).toEqual([c.name, c.expected]);
+    for (const c of f.weightOn) expect([c.name, weightOn(c.log, c.date)]).toEqual([c.name, c.expected]);
+  });
+  it("parses a typed weight", () => {
+    for (const c of f.input) expect([c.text, parseBodyWeightInput(c.text)]).toEqual([c.text, c.expected]);
   });
 });

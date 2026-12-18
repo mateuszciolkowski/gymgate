@@ -64,6 +64,13 @@
       "when": 1797452596005,
       "tag": "0008_gym_machines",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797576357881,
+      "tag": "0009_body_weights",
+      "breakpoints": true
     }
   ]
 }

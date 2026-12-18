@@ -29,6 +29,7 @@ import { StatsScreen, StatsExerciseDetailScreen } from "@/features/stats";
 import { PlansScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
+import { BodyWeightScreen } from "@/features/bodyWeight";
 import { showToast } from "@/utils/toast";
 import { ToastHost } from "./ToastHost";
 import { SyncFailureBanner } from "./SyncFailureBanner";
@@ -109,6 +110,12 @@ export function AuthenticatedApp({
     setSelectedStatsExerciseId(exerciseId);
     setExerciseDetailOrigin(origin);
     setScreen("stats-exercise-detail");
+  };
+  // Waga opens from Treningi and from Ustawienia; back returns there.
+  const [bodyWeightOrigin, setBodyWeightOrigin] = useState<"trainings" | "menu">("trainings");
+  const openBodyWeight = (origin: "trainings" | "menu") => {
+    setBodyWeightOrigin(origin);
+    setScreen("body-weight");
   };
   const [isWorkoutFormOpen, setIsWorkoutFormOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -214,6 +221,7 @@ export function AuthenticatedApp({
         setSelectedWorkoutId(workoutId);
         setScreen("workout-detail");
       }}
+      onOpenBodyWeight={() => openBodyWeight("trainings")}
     />
   );
 
@@ -321,6 +329,10 @@ export function AuthenticatedApp({
       return <TrainingSettingsScreen onBack={() => setScreen("menu")} />;
     }
 
+    if (screen === "body-weight") {
+      return <BodyWeightScreen onBack={() => setScreen(bodyWeightOrigin)} />;
+    }
+
     if (screen === "plan-form") {
       return (
         <PlanFormScreen
@@ -389,6 +401,7 @@ export function AuthenticatedApp({
             setTheme={setTheme}
             onOpenAccount={() => setScreen("account")}
             onOpenTraining={() => setScreen("training-settings")}
+            onOpenBodyWeight={() => openBodyWeight("menu")}
           />
         );
       default:

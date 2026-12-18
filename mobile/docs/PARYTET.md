@@ -604,3 +604,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## BP. Maszyny na siłowni i przełożenie (16 grudnia)
 
 - [~] BP1 Własne maszyny w siłowni („Brama wąska”), „Zmień maszynę” w ćwiczeniu treningu, domyślna maszyna z ostatniej sesji, pytanie „Zmieniłeś maszynę?” po nietypowym ciężarze, podpowiedź ciężaru na nowej maszynie, „Takie samo przełożenie jak zwykle”, karta „Maszyny” w ćwiczeniu i Trend przeliczony na zwykłą maszynę; „Ostatnio” i progres tylko z tego samego ustawienia (ADR 035) — fixture `machineRatio.json`, `previousSets.json`, `progression.json` w obu klientach
+
+## BQ. Waga ciała (18 grudnia)
+
+- [~] BQ1 Karta „Dodaj dzisiejszą wagę” / „Dziś: 80,4 kg” na „Treningi” (pod kartą podsumowania, do ukrycia przełącznikiem „Przycisk wagi na ekranie Treningi”, domyślnie włączona), okno „Waga ciała” (20–400 kg co 0,1), ekran „Waga” (Ustawienia → Waga, „Historia” na karcie) z wykresem tylko z dni z wpisem, listą, edycją i usuwaniem z „Cofnij” oraz informacją o wpisie starszym niż 30 dni; dziennik na koncie, zapis jednego dnia (PWA `PATCH /api/auth/me`, aplikacja `profile.setBodyWeight` offline; ADR 038) — fixture `bodyWeight.json`, testy w obu klientach

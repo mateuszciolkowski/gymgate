@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import type { BodyWeight } from "../domain/bodyWeight";
 import type { GoalPeriod } from "../domain/weeklyStreak";
 
 // Timestamps are ISO-8601 UTC strings with milliseconds (what the server sends), so text order == time order.
@@ -157,6 +158,8 @@ export const profile = sqliteTable("profile", {
   defaultGymId: text("default_gym_id"),
   /** Weekly goals over time (ADR 022); null = never set. */
   weeklyGoals: text("weekly_goals", { mode: "json" }).$type<GoalPeriod[]>(),
+  /** Body weight log (ADR 038), `[{ date, kg }]` by date; null = never set. */
+  bodyWeights: text("body_weights", { mode: "json" }).$type<BodyWeight[]>(),
 });
 
 // ---- sync tables (PLAN 4.2) ----

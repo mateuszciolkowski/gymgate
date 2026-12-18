@@ -11,7 +11,7 @@ import { changeGoal, MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
 import { WEIGHT_STEPS } from "@/domain/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/domain/muscleLoad";
 import { formatNumber } from "@/domain/numberFormat";
-import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
+import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightButton, loadWeightStep, saveBodyGender, saveWeightButton, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { ChoiceModal } from "./ChoiceModal";
 import { Row } from "./SettingsRow";
@@ -26,6 +26,7 @@ export function TrainingSettingsScreen() {
   const [weightStep, setWeightStep] = useState(loadWeightStep);
   const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | null>(null);
   const [bodyGender, setBodyGender] = useState(loadBodyGender);
+  const [weightButton, setWeightButton] = useState(loadWeightButton);
   const act = useAction();
   const goals = goalHistory(useDbQuery(getProfile)?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
@@ -54,6 +55,16 @@ export function TrainingSettingsScreen() {
         <Row testID="settings-weekly-goal" icon={<Icon name="statFlame" color={c.textSub} />} label="Cel tygodniowy" desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`} onPress={() => setChoice("goal")} />
         <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
         <Row testID="settings-body-gender" icon={<Icon name="user" color={c.textSub} />} label="Sylwetka" desc={`Mapa partii mięśni: ${bodyGenderLabel(bodyGender)}`} onPress={() => setChoice("body")} />
+        <Switch
+          testID="settings-weight-button"
+          checked={weightButton}
+          onChange={(on) => {
+            saveWeightButton(on);
+            setWeightButton(on);
+          }}
+          label="Przycisk wagi na ekranie Treningi"
+          icon={<Icon name="scale" color={weightButton ? c.a1 : c.textMuted} />}
+        />
         <Row testID="settings-default-gym" icon={<Icon name="dumbbell" color={c.textSub} />} label="Siłownia domyślna" desc={defaultGym?.name ?? "Brak"} onPress={() => setChoice("gym")} />
       </View>
 

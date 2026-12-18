@@ -1,0 +1,44 @@
+{
+  "_doc": [
+    "Body weight log (issue #304, ADR 038). Clients: frontend/src/utils/bodyWeight.ts, mobile/src/domain/bodyWeight.ts.",
+    "Log entries are { date: 'YYYY-MM-DD', kg }. parseBodyWeights drops malformed entries, keeps the last one per date, sorts by date.",
+    "applyBodyWeight mirrors the server merge: kg sets the day, null removes it.",
+    "weightOn(log, date): latest entry on or before date, else the earliest after it, else null; gapDays = whole days between that entry and date; stale when gapDays > STALE_DAYS.",
+    "parseBodyWeightInput: comma or dot, 20-400 kg, at most one decimal; else null."
+  ],
+  "constants": { "STALE_DAYS": 30, "MIN_KG": 20, "MAX_KG": 400 },
+  "parse": [
+    { "name": "null", "raw": null, "expected": [] },
+    { "name": "not an array", "raw": { "a": 1 }, "expected": [] },
+    {
+      "name": "drops bad entries, last one per date wins, sorted",
+      "raw": [{ "date": "2026-12-10", "kg": 80 }, { "date": "bad", "kg": 70 }, { "date": "2026-12-01", "kg": "81" }, { "date": "2026-12-01", "kg": 81 }, { "date": "2026-12-10", "kg": 79.5 }],
+      "expected": [{ "date": "2026-12-01", "kg": 81 }, { "date": "2026-12-10", "kg": 79.5 }]
+    }
+  ],
+  "apply": [
+    { "name": "adds a day in order", "log": [{ "date": "2026-12-10", "kg": 80 }], "change": { "date": "2026-12-01", "kg": 81 }, "expected": [{ "date": "2026-12-01", "kg": 81 }, { "date": "2026-12-10", "kg": 80 }] },
+    { "name": "replaces the same day", "log": [{ "date": "2026-12-10", "kg": 80 }], "change": { "date": "2026-12-10", "kg": 79.4 }, "expected": [{ "date": "2026-12-10", "kg": 79.4 }] },
+    { "name": "null removes the day", "log": [{ "date": "2026-12-01", "kg": 81 }, { "date": "2026-12-10", "kg": 80 }], "change": { "date": "2026-12-01", "kg": null }, "expected": [{ "date": "2026-12-10", "kg": 80 }] }
+  ],
+  "weightOn": [
+    { "name": "empty log", "log": [], "date": "2026-12-18", "expected": null },
+    { "name": "same day", "log": [{ "date": "2026-12-18", "kg": 80 }], "date": "2026-12-18", "expected": { "kg": 80, "date": "2026-12-18", "gapDays": 0, "stale": false } },
+    { "name": "latest before wins over a closer later one", "log": [{ "date": "2026-12-01", "kg": 81 }, { "date": "2026-12-11", "kg": 79 }], "date": "2026-12-10", "expected": { "kg": 81, "date": "2026-12-01", "gapDays": 9, "stale": false } },
+    { "name": "only later entries: earliest after", "log": [{ "date": "2026-12-11", "kg": 79 }, { "date": "2026-12-20", "kg": 78 }], "date": "2026-12-01", "expected": { "kg": 79, "date": "2026-12-11", "gapDays": 10, "stale": false } },
+    { "name": "30 days is not stale", "log": [{ "date": "2026-11-18", "kg": 80 }], "date": "2026-12-18", "expected": { "kg": 80, "date": "2026-11-18", "gapDays": 30, "stale": false } },
+    { "name": "31 days is stale", "log": [{ "date": "2026-11-17", "kg": 80 }], "date": "2026-12-18", "expected": { "kg": 80, "date": "2026-11-17", "gapDays": 31, "stale": true } },
+    { "name": "across a DST change", "log": [{ "date": "2026-10-20", "kg": 80 }], "date": "2026-11-19", "expected": { "kg": 80, "date": "2026-10-20", "gapDays": 30, "stale": false } }
+  ],
+  "input": [
+    { "text": "80", "expected": 80 },
+    { "text": "80,4", "expected": 80.4 },
+    { "text": " 80.4 ", "expected": 80.4 },
+    { "text": "80,45", "expected": null },
+    { "text": "19,9", "expected": null },
+    { "text": "400", "expected": 400 },
+    { "text": "400,1", "expected": null },
+    { "text": "", "expected": null },
+    { "text": "abc", "expected": null }
+  ]
+}

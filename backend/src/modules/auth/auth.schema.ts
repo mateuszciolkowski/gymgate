@@ -55,6 +55,19 @@ export const weeklyGoals = z
   .min(1)
   .max(500)
   .refine((list) => list.every((p, i) => i === 0 || p.week > list[i - 1]!.week), "Tygodnie muszą być rosnące");
+/** One body weight change (ADR 038): `kg` sets the entry of that calendar day, null removes it. */
+export const bodyWeight = z.object({
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Data w formacie RRRR-MM-DD")
+    .refine((d) => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d), "Nieprawidłowa data"),
+  kg: z
+    .number()
+    .min(20, "Waga od 20 kg")
+    .max(400, "Waga do 400 kg")
+    .refine((kg) => Math.abs(kg * 10 - Math.round(kg * 10)) < 1e-9, "Waga z dokładnością do 0,1 kg")
+    .nullable(),
+});
 export const updateProfileSchema = z.object({
   body: z.object({
     firstName: name("Imię").optional(),
@@ -62,6 +75,7 @@ export const updateProfileSchema = z.object({
     phone: z.string().trim().max(30).nullable().optional(),
     defaultGymId: z.string().uuid().nullable().optional(),
     weeklyGoals: weeklyGoals.optional(),
+    bodyWeight: bodyWeight.optional(),
   }),
 });
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Equipment, MuscleGroup } from "@prisma/client";
-import { weeklyGoals } from "../auth/auth.schema.js";
+import { bodyWeight, weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
 import { alternativesSchema } from "../plan/plan.schema.js";
 import { gymMachineFields } from "../gym-machine/gymMachine.schema.js";
@@ -154,6 +154,7 @@ export const operationSchema = z.discriminatedUnion("type", [
   // `id` = the account itself, so a rejection can return the current profile.
   op("profile.setDefaultGym", { id, gymId: id.nullable() }),
   op("profile.setWeeklyGoals", { id, weeklyGoals }),
+  op("profile.setBodyWeight", { id, ...bodyWeight.shape }),
 ]);
 
 export type Operation = z.infer<typeof operationSchema>;
