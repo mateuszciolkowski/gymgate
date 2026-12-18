@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
-import { exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, doneExercises, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseSearch";
+import { exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseSearch";
 import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { parseSetInput } from "./setValidation";
@@ -97,6 +97,10 @@ describe("shared parity fixtures", () => {
   it("lastWorkoutPicks", () => {
     for (const c of fixture("recentExercises").lastWorkout)
       expect([c.name, lastWorkoutPicks(c.workouts, new Set<string>(c.bodyweight), new Set<string>(c.exclude))]).toEqual([c.name, c.expected]);
+  });
+
+  it("lastWorkoutLabel", () => {
+    for (const c of fixture("recentExercises").lastWorkoutLabel) expect([c.name, lastWorkoutLabel(c.workouts, c.timeZone)]).toEqual([c.name, c.expected]);
   });
 
   it("setValidation", () => {

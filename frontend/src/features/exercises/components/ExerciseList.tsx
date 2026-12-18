@@ -2,7 +2,7 @@ import { useState, useMemo, type ReactNode } from "react";
 import { useData } from "@/contexts/data";
 import type { Exercise } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
-import { doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, lastWorkoutPicks, splitRecent } from "@/utils/exerciseSearch";
+import { doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/utils/exerciseSearch";
 import { similarExercises } from "@/utils/muscles";
 import { familyVersions, muscleFilterLabel, visibleTo } from "../musclePick";
 import { ExerciseItem } from "./ExerciseItem";
@@ -73,7 +73,7 @@ export function ExerciseList({
         .filter((e): e is (typeof filtered)[number] => e !== undefined && !versionIds.has(e.id)),
     };
   }, [allExercises, familyOf, user?.id, filtered]);
-  // "Ostatnio": the exercises of the last completed workout with what was logged (#340), only in the plain picker.
+  // "Z ostatniego treningu": the exercises of the last completed workout with what was logged (#340), only in the plain picker.
   const plain = !(searchQuery.trim() || picked.length > 0 || onlyDone);
   const lastWorkout = useMemo(() => {
     if (mode !== "select" || familyOf || !plain) return [];
@@ -172,7 +172,7 @@ export function ExerciseList({
           </div>
         ) : (
           <>
-            {lastWorkout.length > 0 && <SectionLabel>Ostatnio</SectionLabel>}
+            {lastWorkout.length > 0 && <SectionLabel>{lastWorkoutLabel(workouts)}</SectionLabel>}
             {lastWorkout.map(({ exercise, summary }) => renderItem(exercise, summary))}
             {versions.length > 0 && <SectionLabel>Inne wersje</SectionLabel>}
             {versions.map((e) => renderItem(e))}
