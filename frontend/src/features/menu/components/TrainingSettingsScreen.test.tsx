@@ -23,15 +23,31 @@ describe("Settings → Trening: suggestions switch (#138)", () => {
 
   it("is off by default and hides the settings row", () => {
     renderMenu();
-    expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByRole("switch", { name: "Sugestie progresu" }).getAttribute("aria-checked")).toBe("false");
     expect(screen.queryByText("Ustawienia sugestii")).toBeNull();
   });
 
   it("switching on shows the settings row and persists", () => {
     renderMenu();
-    fireEvent.click(screen.getByRole("switch"));
+    fireEvent.click(screen.getByRole("switch", { name: "Sugestie progresu" }));
     expect(screen.getByText("Ustawienia sugestii")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("progression") as string).enabled).toBe(true);
+  });
+});
+
+describe("Settings → Trening: weight button switch (ADR 038)", () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("is on by default; switching off is kept on the device", () => {
+    render(<TrainingSettingsScreen onBack={vi.fn()} />);
+    const toggle = screen.getByRole("switch", { name: "Przycisk wagi na ekranie Treningi" });
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(localStorage.getItem("gymgate-weight-button")).toBe("0");
   });
 });
 
@@ -64,7 +80,7 @@ describe("Settings groups the training preferences under Trening", () => {
 
   it("the main list shows one Trening row that opens the sub-screen, not the preferences themselves", () => {
     const onOpenTraining = vi.fn();
-    render(<MenuScreen theme={"dark" as never} setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={onOpenTraining} />);
+    render(<MenuScreen theme={"dark" as never} setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={onOpenTraining} onOpenBodyWeight={vi.fn()} />);
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.queryByText("Cel tygodniowy")).toBeNull();
     expect(screen.queryByText("Krok ciężaru")).toBeNull();
@@ -75,7 +91,7 @@ describe("Settings groups the training preferences under Trening", () => {
   it("the sub-screen lists the switch, weekly goal and weight step, and Wróć goes back", () => {
     const onBack = vi.fn();
     render(<TrainingSettingsScreen onBack={onBack} />);
-    expect(screen.getByRole("switch")).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Sugestie progresu" })).toBeTruthy();
     expect(screen.getByText("Cel tygodniowy")).toBeTruthy();
     expect(screen.getByText("Krok ciężaru")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
@@ -95,7 +111,7 @@ describe("Settings: Eksportuj treningi (CSV) (#210)", () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
       expect(this.download).toMatch(/^gymgate-treningi-\d{4}-\d{2}-\d{2}\.csv$/);
     });
-    render(<MenuScreen theme={"dark" as never} setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} />);
+    render(<MenuScreen theme={"dark" as never} setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenBodyWeight={vi.fn()} />);
     fireEvent.click(screen.getByText("Eksportuj treningi (CSV)"));
     expect(click).toHaveBeenCalled();
     const text = await new Promise<string>((resolve) => {

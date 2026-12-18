@@ -78,3 +78,12 @@ export const loadDeviceFlag = (key: string): boolean => localStorage.getItem(key
 export function saveDeviceFlag(key: string): void {
   localStorage.setItem(key, "1");
 }
+
+const WEIGHT_BUTTON_STORAGE_KEY = "gymgate-weight-button";
+
+/** The body weight card on Treningi (ADR 038), on the device; shown unless switched off. */
+export const loadWeightButton = (): boolean => localStorage.getItem(WEIGHT_BUTTON_STORAGE_KEY) !== "0";
+
+export function saveWeightButton(shown: boolean): void {
+  localStorage.setItem(WEIGHT_BUTTON_STORAGE_KEY, shown ? "1" : "0");
+}

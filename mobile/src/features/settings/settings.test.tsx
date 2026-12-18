@@ -11,7 +11,7 @@ import { seedExercise, setupWorld } from "@/db/testing";
 import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
 import { shareWorkoutsCsv, DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
 import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "./AccountModals";
-import { loadBodyGender, setProgressionStore } from "./progressionStore";
+import { loadBodyGender, loadWeightButton, setProgressionStore } from "./progressionStore";
 import { subscribeToast } from "@/ui/toast";
 import { ACCOUNT_OFFLINE, SettingsScreen, versionText } from "./SettingsScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
@@ -96,6 +96,27 @@ describe("SettingsScreen", () => {
     expect(screen.queryByTestId("settings-weight-step")).toBeNull();
     await fireEvent.press(screen.getByTestId("settings-training"));
     expect(mockRouter.push).toHaveBeenCalledWith("/training-settings");
+  });
+
+  it("the Waga row opens the body weight screen (#304)", async () => {
+    await renderThemed(<SettingsScreen />);
+    expect(screen.getByText("Dziennik wagi ciała i wykres")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("settings-weight"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/weight");
+  });
+
+  it("the weight button switch on the Trening screen is on by default and remembered (#304)", async () => {
+    const data = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      await renderThemed(<TrainingSettingsScreen />);
+      expect(screen.getByTestId("settings-weight-button").props.accessibilityState.checked).toBe(true);
+      await fireEvent.press(screen.getByTestId("settings-weight-button"));
+      expect(loadWeightButton()).toBe(false);
+      expect(screen.getByTestId("settings-weight-button").props.accessibilityState.checked).toBe(false);
+    } finally {
+      setProgressionStore(null);
+    }
   });
 
   it("the Trening screen lists the switch, weekly goal and weight step; Wróć goes back", async () => {

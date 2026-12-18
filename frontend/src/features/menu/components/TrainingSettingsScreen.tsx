@@ -5,7 +5,7 @@ import { GymPicker } from "@/features/gyms/GymPicker";
 import { accountRequest, isRetryable } from "@/utils/account";
 import { sendQueuedGym, useGyms } from "@/utils/gyms";
 import { showRetryToast, showToast } from "@/utils/toast";
-import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
+import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightButton, loadWeightStep, saveBodyGender, saveWeightButton, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
 import { workoutsWord } from "@/utils/plural";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
 import { WEIGHT_STEPS } from "@/utils/setStep";
@@ -14,6 +14,7 @@ import { formatNumber } from "@/utils/numberFormat";
 import { ChoiceModal } from "./ChoiceModal";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { SettingsRow } from "./SettingsRow";
+import { scaleIcon } from "@/features/bodyWeight";
 
 const icon = (children: React.ReactNode, color = "currentColor") => (
   <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -29,6 +30,7 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
   const [weightStep, setWeightStep] = useState(loadWeightStep);
   const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | null>(null);
   const [bodyGender, setBodyGender] = useState(loadBodyGender);
+  const [weightButton, setWeightButton] = useState(loadWeightButton);
   const { user, refreshUser } = useAuth();
   const goals = goalHistory(user?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
@@ -66,6 +68,15 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
         {progression.enabled && (
           <SettingsRow icon={trendIcon()} label="Ustawienia sugestii" desc={progressionSummary(progression)} onClick={() => setShowProgression(true)} />
         )}
+        <Switch
+          checked={weightButton}
+          onChange={(shown) => {
+            saveWeightButton(shown);
+            setWeightButton(shown);
+          }}
+          label="Przycisk wagi na ekranie Treningi"
+          icon={<span style={{ color: weightButton ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
+        />
         <SettingsRow
           icon={icon(<path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>)}
           label="Cel tygodniowy"

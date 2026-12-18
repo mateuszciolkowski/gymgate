@@ -122,5 +122,10 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("gymMachine.update", { id, name: machineName }),
   op("gymMachine.delete", { id }),
   op("profile.setDefaultGym", { id, gymId: id.nullable() }),
+  op("profile.setBodyWeight", {
+    id,
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    kg: z.number().min(20).max(400).refine((v) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-9).nullable(),
+  }),
   op("profile.setWeeklyGoals", { id, weeklyGoals: z.array(z.object({ week: z.number().int().min(0), goal: z.number().int().min(1).max(7) })).min(1).max(500) }),
 ]);

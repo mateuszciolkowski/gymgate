@@ -22,6 +22,9 @@ code:
   - backend/src/common/middleware/rateLimit.ts
   - backend/src/common/mailer.ts
   - frontend/src/contexts/AuthContext.tsx
+  - backend/src/modules/user/bodyWeights.ts
+  - frontend/src/features/bodyWeight/useBodyWeight.ts
+  - mobile/src/db/repositories/profile.ts
   - frontend/src/utils/account.ts
   - frontend/src/features/auth/components/LoginScreen.tsx
   - frontend/src/features/auth/components/RegisterScreen.tsx
@@ -76,7 +79,9 @@ sessions that start and end.
    page); the old address is told.
 8. **Profile.** First name, last name and phone can be changed in either client, and so
    can the default gym (Ustawienia → Trening), which every new workout gets, and the weekly goal
-   with its history (ADR 022).
+   with its history (ADR 022). Body weight is an optional log, one entry a day: "Dodaj dzisiejszą
+   wagę" on Treningi (hideable in Ustawienia → Trening) and the Waga screen (Ustawienia → Waga)
+   with a chart of the logged days and a note when the last entry is over 30 days old (ADR 038).
 9. **Your data.** In the PWA you can download everything the account holds as one file.
 10. **Deleting the account.** With your password, in either client. The account and all its
     data disappear at once and a goodbye mail is sent.
@@ -186,7 +191,10 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
   "Imię musi mieć minimum 2 znaki", "Nazwisko musi mieć minimum 2 znaki"; an empty `lastName` clears it) and `phone` (`null` or
   an empty text clears it) and `defaultGymId` (a gym the user can see, else
   `404 Nie znaleziono siłowni`; `null` clears it) and `weeklyGoals` (`[{ week, goal }]`, weeks
-  ascending, goal 1-7, merged into the stored goals by week, ADR 026) returns the user without the password hash. The
+  ascending, goal 1-7, merged into the stored goals by week, ADR 026) and `bodyWeight`
+  (`{ date, kg }`, kg 20–400 in 0.1 steps, "Waga od 20 kg" / "Waga do 400 kg" / "Waga z dokładnością do 0,1 kg",
+  `kg: null` removes that day; merged into `bodyWeights` by day, ADR 038; the app sends it as the sync op
+  `profile.setBodyWeight`, offline too) returns the user without the password hash. The
   app calls it online only and stores the answer in its local profile.
 - `GET /api/auth/export` returns one JSON document: `exportedAt`, the profile, own exercises,
   workouts with items and sets, own plans, favourites, stats and pending notes. No password
@@ -292,7 +300,9 @@ tylko sesje, które się zaczynają i kończą.
    powiadomienie.
 8. **Profil.** Imię, nazwisko i telefon zmienisz w dowolnym kliencie, tak samo
    siłownię domyślną (Ustawienia → Trening), którą dostaje każdy nowy trening, i cel tygodniowy
-   z historią (ADR 022).
+   z historią (ADR 022). Waga ciała to opcjonalny dziennik, jeden wpis na dzień: „Dodaj dzisiejszą
+   wagę” na ekranie Treningi (do ukrycia w Ustawienia → Trening) i ekran Waga (Ustawienia → Waga)
+   z wykresem dni z wpisem i informacją, gdy ostatni wpis ma ponad 30 dni (ADR 038).
 9. **Twoje dane.** W PWA pobierzesz wszystko, co ma konto, jako jeden plik.
 10. **Usunięcie konta.** Z hasłem, w dowolnym kliencie. Konto i wszystkie jego dane znikają od
     razu, a na adres idzie mail pożegnalny.
@@ -400,7 +410,10 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
   „Imię musi mieć minimum 2 znaki”, „Nazwisko musi mieć minimum 2 znaki”; puste `lastName` je czyści) i `phone` (`null`
   albo pusty tekst go czyści) i `defaultGymId` (siłownia widoczna dla użytkownika, inaczej
   `404 Nie znaleziono siłowni`; `null` ją czyści) i `weeklyGoals` (`[{ week, goal }]`, tygodnie
-  rosnąco, cel 1–7, scalane z zapisanymi celami po tygodniach, ADR 026) zwraca użytkownika bez skrótu hasła.
+  rosnąco, cel 1–7, scalane z zapisanymi celami po tygodniach, ADR 026) i `bodyWeight`
+  (`{ date, kg }`, kg 20–400 co 0,1, „Waga od 20 kg” / „Waga do 400 kg” / „Waga z dokładnością do 0,1 kg”,
+  `kg: null` usuwa ten dzień; scalane z `bodyWeights` po dniach, ADR 038; apka wysyła to jako operację sync
+  `profile.setBodyWeight`, także offline) zwraca użytkownika bez skrótu hasła.
   Aplikacja woła go tylko online i zapisuje odpowiedź w swoim lokalnym profilu.
 - `GET /api/auth/export` zwraca jeden dokument JSON: `exportedAt`, profil, własne ćwiczenia,
   treningi z pozycjami i seriami, własne plany, ulubione, statystyki i oczekujące notatki. Bez

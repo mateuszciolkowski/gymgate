@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { applyBodyWeight, parseBodyWeights } from "../../domain/bodyWeight";
 import type { GoalPeriod } from "../../domain/weeklyStreak";
 import { profile } from "../schema";
 import { act, type Ctx, type Db } from "../types";
@@ -7,20 +8,22 @@ import { emit } from "./common";
 export type Profile = typeof profile.$inferSelect;
 
 /** Columns a login response does not decide. */
-type AccountSetting = "activeWorkoutId" | "defaultGymId" | "weeklyGoals";
+type AccountSetting = "activeWorkoutId" | "defaultGymId" | "weeklyGoals" | "bodyWeights";
 
 export function getProfile(db: Db): Profile | null {
   return db.select().from(profile).limit(1).get() ?? null;
 }
 
-/** Upserts the signed-in user (from login or pull). Keeps the local active-workout pointer, default gym and weekly goals unless given. */
+/** Upserts the signed-in user (from login or pull). Keeps the local active-workout pointer, default gym, weekly goals and body weights unless given. */
 export function saveProfile(db: Db, p: Omit<Profile, AccountSetting> & Partial<Pick<Profile, AccountSetting>>): void {
-  const { activeWorkoutId, defaultGymId, weeklyGoals, ...rest } = p;
+  const { activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, ...rest } = p;
   db.insert(profile)
-    .values({ ...rest, activeWorkoutId: activeWorkoutId ?? null, defaultGymId: defaultGymId ?? null, weeklyGoals: weeklyGoals ?? null })
+    .values({ ...rest, activeWorkoutId: activeWorkoutId ?? null, defaultGymId: defaultGymId ?? null, weeklyGoals: weeklyGoals ?? null, bodyWeights: bodyWeights ?? null })
     .onConflictDoUpdate({
       target: profile.id,
-      set: { ...rest, ...(activeWorkoutId !== undefined && { activeWorkoutId }), ...(defaultGymId !== undefined && { defaultGymId }), ...(weeklyGoals !== undefined && { weeklyGoals }) },
+      set: { ...rest, ...(activeWorkoutId !== undefined && { activeWorkoutId }), ...(defaultGymId !== undefined && { defaultGymId }), ...(weeklyGoals !== undefined && { weeklyGoals }),
+        ...(bodyWeights !== undefined && { bodyWeights }),
+      },
     })
     .run();
 }
@@ -34,5 +37,14 @@ export function setWeeklyGoals(ctx: Ctx, weeklyGoals: GoalPeriod[]): void {
   act(ctx, (tx, at) => {
     tx.update(profile).set({ weeklyGoals }).where(eq(profile.id, ctx.userId)).run();
     emit(ctx, tx, at, "profile.setWeeklyGoals", "profile", ctx.userId, { id: ctx.userId, weeklyGoals });
+  });
+}
+
+/** One day of the body weight log (ADR 038): kg sets that day, null removes it; the server merges it by day. */
+export function setBodyWeight(ctx: Ctx, date: string, kg: number | null): void {
+  act(ctx, (tx, at) => {
+    const current = parseBodyWeights(getProfile(tx)?.bodyWeights);
+    tx.update(profile).set({ bodyWeights: applyBodyWeight(current, { date, kg }) }).where(eq(profile.id, ctx.userId)).run();
+    emit(ctx, tx, at, "profile.setBodyWeight", "profile", ctx.userId, { id: ctx.userId, date, kg });
   });
 }

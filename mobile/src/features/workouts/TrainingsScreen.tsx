@@ -18,6 +18,8 @@ import { EmptyState, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { useTrainings } from "./queries";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
+import { BodyWeightCard } from "@/features/bodyWeight/BodyWeightCard";
+import { loadWeightButton } from "@/features/settings/progressionStore";
 import { summaryStats } from "@/domain/summaryStats";
 import { HIT_SLOP } from "@/ui/touch";
 import { planLabel } from "@/domain/workoutDates";
@@ -171,6 +173,8 @@ export function TrainingsScreen() {
       </View>
 
       <SummaryStatsCard stats={stats} />
+
+      {loadWeightButton() ? <BodyWeightCard /> : null}
 
       {workouts.length === 0 ? (
         <StarterPlanCard plans={builtinPlans} onStart={startPlan} onEmptyWorkout={() => router.push("/workout-new")} />

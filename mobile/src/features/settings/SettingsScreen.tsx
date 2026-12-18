@@ -78,6 +78,7 @@ export function SettingsScreen() {
       <View style={styles.list}>
         <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Motyw kolorystyczny" desc={`Aktualny: ${themeLabel}`} onPress={() => setThemeOpen(true)} />
         <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Sugestie progresu, cel tygodniowy, krok ciężaru" onPress={() => router.push("/training-settings")} />
+        <Row testID="settings-weight" icon={<Icon name="scale" color={c.textSub} />} label="Waga" desc="Dziennik wagi ciała i wykres" onPress={() => router.push("/weight")} />
         <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Eksportuj treningi (CSV)" desc="Zakończone treningi, seria po serii, do Excela" onPress={() => void exportCsv()} />
         <View style={[styles.list, styles.gap]}>
           <Text accessibilityRole="header" style={[styles.section, { color: c.textMuted }]}>

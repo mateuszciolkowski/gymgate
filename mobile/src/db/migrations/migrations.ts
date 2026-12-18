@@ -100,5 +100,13 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797452596005,
     "hash": "0008_gym_machines"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `profile` ADD `body_weights` text;",
+      "-- An older build may have moved its cursor past a body weight logged in the PWA (#304): without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797576357881,
+    "hash": "0009_body_weights"
   }
 ];
