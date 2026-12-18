@@ -139,6 +139,8 @@ model User {
   defaultGymId    String?
   // Weekly workout goals over time, `[{ week, goal }]` ordered by week (ADR 022). Null = never set.
   weeklyGoals     Json?
+  // Body weight log, `[{ date: "YYYY-MM-DD", kg }]` ordered by date, one entry a day (ADR 038). Null = never logged.
+  bodyWeights     Json?
 
   exercises      Exercise[]
   workouts       Workout[]

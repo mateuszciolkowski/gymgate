@@ -60,6 +60,26 @@ components:
         phone: { type: string, nullable: true }
         defaultGymId: { type: string, format: uuid, nullable: true }
         weeklyGoals: { allOf: [{ $ref: "#/components/schemas/WeeklyGoals" }], nullable: true }
+        bodyWeights:
+          type: array
+          nullable: true
+          description: "Dziennik wagi ciała, daty rosnąco, jeden wpis na dzień (ADR 038); null = nigdy nie wpisano"
+          items: { $ref: "#/components/schemas/BodyWeightEntry" }
+
+    BodyWeightEntry:
+      type: object
+      required: [date, kg]
+      properties:
+        date: { type: string, format: date, description: "Dzień kalendarzowy RRRR-MM-DD" }
+        kg: { type: number, minimum: 20, maximum: 400, description: "Krok 0,1 kg" }
+
+    BodyWeightChange:
+      type: object
+      required: [date, kg]
+      description: "Zmiana jednego dnia: kg ustawia wpis, null go usuwa; serwer scala z zapisanym dziennikiem (ADR 038)"
+      properties:
+        date: { type: string, format: date }
+        kg: { type: number, minimum: 20, maximum: 400, nullable: true }
 
     WeeklyGoals:
       type: array
@@ -285,7 +305,7 @@ components:
         `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`,
         `plan.create|update|delete|duplicate|favorite|unfavorite` (create/update przyjmują opcjonalne `alternatives`), `gym.create|update|delete`,
         `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId` i `usualRatio`,
-        `profile.setDefaultGym`, `profile.setWeeklyGoals` (szczegóły: `backend/src/modules/sync/API.md`).
+        `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038) (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
       additionalProperties: true
       properties:
@@ -315,7 +335,7 @@ components:
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
         gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
         gymMachines: { type: array, items: { type: object }, description: "Własne maszyny: id, gymId, name, createdAt, updatedAt (#304)" }
-        profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals" }
+        profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights" }
 
     SyncPullResponse:
       type: object
@@ -457,6 +477,7 @@ paths:
                 phone: { type: string, nullable: true }
                 defaultGymId: { type: string, format: uuid, nullable: true }
                 weeklyGoals: { $ref: "#/components/schemas/WeeklyGoals" }
+                bodyWeight: { $ref: "#/components/schemas/BodyWeightChange" }
       responses:
         "200": { description: Zaktualizowany użytkownik }
         "404": { description: Nie znaleziono siłowni }

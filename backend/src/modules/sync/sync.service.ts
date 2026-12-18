@@ -14,6 +14,7 @@ import { findById as findGymMachineHead } from "../gym-machine/gymMachine.reposi
 import type { UpdateWorkoutDto } from "../workout/workout.schema.js";
 import * as repo from "./sync.repository.js";
 import { saveWeeklyGoals } from "../user/weeklyGoals.js";
+import { saveBodyWeight } from "../user/bodyWeights.js";
 import {
   operationSchema,
   type OpOf,
@@ -481,6 +482,12 @@ const profileHandlers = {
   "profile.setWeeklyGoals": async (op: OpOf<"profile.setWeeklyGoals">, c: Ctx): Promise<Outcome> => {
     if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
     await saveWeeklyGoals(c.userId, op.weeklyGoals);
+    return "applied";
+  },
+  // One day per op, merged into the log (ADR 038).
+  "profile.setBodyWeight": async (op: OpOf<"profile.setBodyWeight">, c: Ctx): Promise<Outcome> => {
+    if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
+    await saveBodyWeight(c.userId, { date: op.date, kg: op.kg });
     return "applied";
   },
 };

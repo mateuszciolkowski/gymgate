@@ -136,7 +136,8 @@ create) even under a new `opId`. `gym.create|update|delete` follow the exercise 
 user's or a missing machine is stored as no machine, the item is still saved, and `item.update`
 changes only the fields it carries. And
 `profile.setDefaultGym` sets the default gym (the last write wins) and `profile.setWeeklyGoals`
-the weekly goals, merged into the stored ones by week under the user-row lock (ADR 026).
+the weekly goals, merged into the stored ones by week under the user-row lock (ADR 026);
+`profile.setBodyWeight` sets or removes one day of the body weight log, merged the same way (ADR 038).
 
 ### Change log (triggers)
 
@@ -345,7 +346,8 @@ pod nowym `opId`. `gym.create|update|delete` działają według zasad ćwiczeń;
 nieistniejąca maszyna zapisuje się jako brak maszyny, pozycja i tak się zapisuje, a `item.update`
 zmienia tylko pola, które niesie. A
 `profile.setDefaultGym` ustawia siłownię domyślną (wygrywa ostatni zapis), a `profile.setWeeklyGoals`
-cele tygodniowe, scalane z zapisanymi po tygodniach pod blokadą wiersza użytkownika (ADR 026).
+cele tygodniowe, scalane z zapisanymi po tygodniach pod blokadą wiersza użytkownika (ADR 026);
+`profile.setBodyWeight` ustawia albo usuwa jeden dzień dziennika wagi ciała, scalany tak samo (ADR 038).
 
 ### Dziennik zmian (wyzwalacze)
 
