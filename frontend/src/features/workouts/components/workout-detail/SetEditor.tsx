@@ -46,13 +46,19 @@ export function SetEditor({
   const [touch] = useState(() => window.matchMedia?.("(any-pointer: coarse)").matches ?? false);
   const padOpen = touch && focused !== null;
 
-  // Room under the page, so the last exercise can also scroll above the pad.
+  // Room under the content, so the last exercise can also scroll above the pad. It goes on the element that scrolls
+  // (MainLayout's <main>); the body does not scroll, so padding it gave no room (#345). The action bar is hidden
+  // while a field has focus, so its scroll padding is dropped meanwhile (the editor's scroll margin covers the pad).
   useEffect(() => {
     if (!padOpen) return;
-    document.body.style.paddingBottom = `${NUM_PAD_HEIGHT}px`;
+    const scroller = root.current?.closest("main") ?? document.body;
+    const { paddingBottom, scrollPaddingBottom } = scroller.style;
+    scroller.style.paddingBottom = `calc(${NUM_PAD_HEIGHT + 12}px + env(safe-area-inset-bottom, 0px))`;
+    scroller.style.scrollPaddingBottom = "0px";
     root.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
     return () => {
-      document.body.style.paddingBottom = "";
+      scroller.style.paddingBottom = paddingBottom;
+      scroller.style.scrollPaddingBottom = scrollPaddingBottom;
     };
   }, [padOpen]);
 
