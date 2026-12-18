@@ -618,7 +618,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## BS. Wersje planów w „Gotowe” (18 grudnia)
 
-- [~] BS1 W „Plany” → „Gotowe” plany, które są wersjami jednego planu (nazwa kończy się na „ - v1”, „ - v4”…), pokazują tylko najnowszą wersję; starsze są pod przyciskiem „Pokaż starsze wersje (N)” / „Ukryj starsze wersje” pod grupą (#338); nazwa karty zostaje pełna, więc widać Kobieta/Mężczyzna i wersję — fixture `planVersions.json`, testy `PlansScreen` w obu klientach
+- [x] BS1 „Gotowe” plany FBW to po jednym planie na serię („FBW Mężczyzna - Trening A”, bez „ - v1”…„ - v4” w nazwie); poprzednie wersje są w „Historii planu” (dane w bazie, migracja `merge_builtin_plan_versions`, #338), więc klienty nie mają już własnego grupowania po nazwie
 
 ## BT. Timer przerwy (#339)
 

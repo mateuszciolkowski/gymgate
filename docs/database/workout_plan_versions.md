@@ -17,6 +17,7 @@ Purpose: One row is a read-only snapshot of a plan after one change (the plan's 
 
 - `planId` with `version` is unique (unique index).
 - Rows are never updated: application code.
+- The newest version always equals the plan as it is now, so the next edit gets the next number; the merge of built-in series (#338) wrote the older "- vN" plans as versions 1..N-1 in this shape.
 - Deleted together with the plan (`onDelete: Cascade`).
 - Visible to whoever can edit the plan: application code.
 - Not synced to the native app: the table has no trigger writing to `sync_changes`.
@@ -44,6 +45,7 @@ Cel: Jeden wiersz to migawka planu tylko do odczytu, zrobiona po jednej zmianie 
 
 - `planId` razem z `version` jest unikalne (indeks unikalny).
 - Wiersze nigdy nie są zmieniane: kod aplikacji.
+- Najnowsza wersja zawsze równa się planowi w obecnym stanie, więc kolejna edycja dostaje następny numer; scalenie serii wbudowanych (#338) zapisało dawne plany „- vN” jako wersje 1..N-1 w tym kształcie.
 - Usuwane razem z planem (`onDelete: Cascade`).
 - Widoczne dla każdego, kto może edytować plan: kod aplikacji.
 - Nie jest synchronizowana z aplikacją natywną: tabela nie ma wyzwalacza piszącego do `sync_changes`.

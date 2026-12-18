@@ -22,7 +22,6 @@ import {
   type PlanSort,
 } from "@/domain/planList";
 import { bodyPartLabel } from "@/domain/muscles";
-import { groupPlanVersions } from "@/domain/planVersions";
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
@@ -205,29 +204,7 @@ export function PlansScreen() {
   const [showSort, setShowSort] = useState(false);
 
   const tabbed = useMemo(() => planTabs(plans, userId), [plans, userId]);
-  const found = useMemo(() => visiblePlans(tabbed[tab], search, sort), [tabbed, tab, search, sort]);
-  // Heads of the version groups whose older versions are open (#338).
-  const [openOlder, setOpenOlder] = useState<ReadonlySet<string>>(new Set());
-  const toggleOlder = useCallback(
-    (id: string) =>
-      setOpenOlder((prev) => {
-        const next = new Set(prev);
-        if (!next.delete(id)) next.add(id);
-        return next;
-      }),
-    [],
-  );
-  // Built-in plans come in versions ("… - v1" to "… - v4"): only the newest shows, the older ones sit under a toggle (#338).
-  const list = useMemo<ListRow[]>(() => {
-    const groups = tab === "builtin" ? groupPlanVersions(found) : found.map((plan) => ({ plan, older: [] as WorkoutPlan[] }));
-    return groups.flatMap(({ plan, older }): ListRow[] => {
-      const open = openOlder.has(plan.id);
-      const rows: ListRow[] = [{ kind: "plan", plan }];
-      if (open) rows.push(...older.map((p): ListRow => ({ kind: "plan", plan: p })));
-      if (older.length > 0) rows.push({ kind: "toggle", headId: plan.id, count: older.length, open });
-      return rows;
-    });
-  }, [found, tab, openOlder]);
+  const list = useMemo(() => visiblePlans(tabbed[tab], search, sort), [tabbed, tab, search, sort]);
 
   const create = () => {
     clearDraft();
@@ -390,8 +367,7 @@ export function PlansScreen() {
     <View style={styles.flex}>
     <FlashList
       data={list}
-      keyExtractor={(row) => (row.kind === "plan" ? row.plan.id : `older-${row.headId}`)}
-      getItemType={(row) => row.kind}
+      keyExtractor={(p) => p.id}
       extraData={userId}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
@@ -401,30 +377,18 @@ export function PlansScreen() {
       }}
       ListHeaderComponent={header}
       ListEmptyComponent={<EmptyTab tab={tab} />}
-      renderItem={({ item: row }) =>
-        row.kind === "toggle" ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            testID={`plan-older-${row.headId}`}
-            onPress={() => toggleOlder(row.headId)}
-            style={styles.olderToggle}
-          >
-            {row.open ? "Ukryj starsze wersje" : `Pokaż starsze wersje (${row.count})`}
-          </Button>
-        ) : (
-          <PlanCard
-            plan={row.plan}
-            isOwner={row.plan.creatorUserId === userId}
-            canEdit={canEditPlan(row.plan, userId, isAdmin)}
-            onEdit={edit}
-            onStart={start}
-            onDelete={remove}
-            onDuplicate={duplicate}
-            onFavorite={favorite}
-          />
-        )
-      }
+      renderItem={({ item: p }) => (
+        <PlanCard
+          plan={p}
+          isOwner={p.creatorUserId === userId}
+          canEdit={canEditPlan(p, userId, isAdmin)}
+          onEdit={edit}
+          onStart={start}
+          onDelete={remove}
+          onDuplicate={duplicate}
+          onFavorite={favorite}
+        />
+      )}
     />
     {pending ? <UndoToast message="Usunięto plan" onUndo={undo} bottom={clearance + 8} /> : null}
     </View>
@@ -448,11 +412,8 @@ function EmptyTab({ tab }: { tab: PlanListTab }) {
   );
 }
 
-type ListRow = { kind: "plan"; plan: WorkoutPlan } | { kind: "toggle"; headId: string; count: number; open: boolean };
-
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  olderToggle: { marginBottom: 12 },
   top: { marginBottom: 0 },
   titleBlock: { marginBottom: 20 },
 title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },

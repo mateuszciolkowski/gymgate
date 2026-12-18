@@ -142,23 +142,6 @@ describe("PlansScreen", () => {
     expect(ctx.db.select().from(workouts).all()).toHaveLength(1);
   });
 
-  it("shows only the newest built-in version and reveals the older ones under a toggle (#338)", async () => {
-    const w = world();
-    const at = "2026-01-01T00:00:00.000Z";
-    for (const [id, name] of [["a1", "FBW Mężczyzna - Trening A - v1"], ["a4", "FBW Mężczyzna - Trening A - v4"], ["w1", "FBW Kobieta - Trening A - v1"]]) {
-      w.db.insert(plans).values({ id, name, shortName: "FBW Trening A", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
-    }
-    await renderThemed(<PlansScreen />);
-    await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
-    expect(screen.getByText("FBW Mężczyzna - Trening A - v4")).toBeOnTheScreen();
-    expect(screen.getByText("FBW Kobieta - Trening A - v1")).toBeOnTheScreen();
-    expect(screen.queryByText("FBW Mężczyzna - Trening A - v1")).toBeNull();
-    await fireEvent.press(screen.getByText("Pokaż starsze wersje (1)"));
-    expect(screen.getByText("FBW Mężczyzna - Trening A - v1")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByText("Ukryj starsze wersje"));
-    expect(screen.queryByText("FBW Mężczyzna - Trening A - v1")).toBeNull();
-  });
-
   it("expands the exercise list and sorts", async () => {
     const { ctx } = world();
     createPlan(ctx, { name: "Alfa", exerciseIds: ["e1", "e2"], isPublic: false });
