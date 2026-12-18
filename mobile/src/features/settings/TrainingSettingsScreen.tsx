@@ -11,6 +11,7 @@ import { changeGoal, MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
 import { WEIGHT_STEPS } from "@/domain/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/domain/muscleLoad";
 import { formatNumber } from "@/domain/numberFormat";
+import { progressionSettingDescription } from "@/domain/progression";
 import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightButton, loadWeightStep, saveBodyGender, saveWeightButton, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { ChoiceModal } from "./ChoiceModal";
@@ -46,7 +47,7 @@ export function TrainingSettingsScreen() {
           checked={progression.enabled}
           onChange={(enabled) => updateProgression({ enabled })}
           label="Sugestie progresu"
-          description="Podpowiedź tylko wtedy, gdy warto dołożyć"
+          description={progressionSettingDescription("enabled", progression)}
           icon={<Icon name="stats" color={progression.enabled ? c.a1 : c.textMuted} />}
         />
         {progression.enabled ? (
@@ -58,7 +59,7 @@ export function TrainingSettingsScreen() {
             checked={progression.useBodyWeight}
             onChange={(useBodyWeight) => updateProgression({ useBodyWeight })}
             label="Sugestie korzystają z wagi"
-            description="Przy ćwiczeniach z masą ciała sugestie liczą Twoją wagę ciała."
+            description={progressionSettingDescription("useBodyWeight", progression)}
             icon={<Icon name="scale" color={progression.useBodyWeight ? c.a1 : c.textMuted} />}
           />
         ) : null}

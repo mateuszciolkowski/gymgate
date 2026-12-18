@@ -50,11 +50,24 @@ describe("progression settings (#125)", () => {
     expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", extraSets: false, defaultSets: 3 });
   });
 
+  it("modal describes each setting and updates the text when the value changes (#331)", async () => {
+    await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={jest.fn()} onClose={jest.fn()} />);
+    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent(/rozgrzewka jest pomijana/);
+    await fireEvent.press(screen.getByTestId("progression-counted-all"));
+    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent(/ciężar zostaje 60 kg/);
+    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/najwyżej do 4/);
+    await fireEvent.press(screen.getByTestId("progression-sets-5"));
+    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/najwyżej do 6/);
+    expect(screen.getByText(/podpowie 1 serię więcej/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("progression-extra-sets"));
+    expect(screen.getByText(/zamiast dodatkowej serii/)).toBeOnTheScreen();
+  });
+
   it("modal saves the default number of sets; a stored count outside the chips shows selected (#304)", async () => {
     const onSave = jest.fn();
     await renderThemed(<ProgressionSettingsModal initial={{ ...DEFAULT_PROGRESSION, defaultSets: 7 }} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.getByText("Domyślna liczba serii")).toBeOnTheScreen();
-    expect(screen.getByText("Możesz to zmienić przy każdym ćwiczeniu.")).toBeOnTheScreen();
+    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/Możesz to zmienić przy każdym ćwiczeniu\./);
     expect(screen.getByTestId("progression-sets-7").props.accessibilityState).toEqual({ selected: true });
     await fireEvent.press(screen.getByTestId("progression-sets-4"));
     await fireEvent.press(screen.getByTestId("progression-save"));

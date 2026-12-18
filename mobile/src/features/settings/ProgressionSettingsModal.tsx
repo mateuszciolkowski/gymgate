@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { CountedSets, ProgressionRange, ProgressionSettings } from "@/domain/progression";
+import { progressionSettingDescription, type CountedSets, type ProgressionRange, type ProgressionSettings } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
 import { Button, Modal, Switch } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -30,6 +30,9 @@ export function ProgressionSettingsModal({
   const [defaultSets, setDefaultSets] = useState(initial.defaultSets);
   // A stored count outside the chips (set elsewhere) still shows as selected.
   const setChoices = SET_CHOICES.includes(initial.defaultSets) ? SET_CHOICES : [...SET_CHOICES, initial.defaultSets].sort((a, b) => a - b);
+
+  const describe = (key: Parameters<typeof progressionSettingDescription>[0]) =>
+    progressionSettingDescription(key, { enabled: true, useBodyWeight: true, countedSets, defaultSets, extraSets });
 
   // The range is per exercise now (#137); the stored device-wide one is kept as it was.
   const save = () => onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, extraSets, defaultSets });
@@ -61,7 +64,7 @@ export function ProgressionSettingsModal({
           </Pressable>
         ))}
       </View>
-      <Text style={[styles.hint, styles.section, { color: c.textMuted }]}>Możesz to zmienić przy każdym ćwiczeniu.</Text>
+      <Text testID="progression-desc-defaultSets" style={[styles.hint, styles.section, { color: c.textMuted }]}>{describe("defaultSets")} Możesz to zmienić przy każdym ćwiczeniu.</Text>
       <Text style={[styles.label, { color: c.textMuted }]}>Liczone serie</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
         {COUNTED.map((o) => (
@@ -77,14 +80,14 @@ export function ProgressionSettingsModal({
           </Pressable>
         ))}
       </View>
-      <Text style={[styles.hint, { color: c.textMuted }]}>„Największy ciężar” pomija lżejsze serie, np. rozgrzewkę.</Text>
+      <Text testID="progression-desc-countedSets" style={[styles.hint, { color: c.textMuted }]}>{describe("countedSets")}</Text>
       <View style={styles.extra}>
         <Switch
           testID="progression-extra-sets"
           checked={extraSets}
           onChange={setExtraSets}
           label="Proponuj dodatkową serię"
-          description="Gdy wynik stoi w miejscu. Wyłączone: tylko ciężar i powtórzenia."
+          description={describe("extraSets")}
         />
       </View>
       <View style={styles.buttons}>

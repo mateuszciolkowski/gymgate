@@ -17,7 +17,7 @@ import { sortPhotosByStage } from "./photoOrder";
 import { polishServerMessage } from "./serverMessages";
 import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
-import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgressionSettings, progressionAdvice, suggestedSet } from "./progression";
+import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgressionSettings, progressionAdvice, progressionSettingDescription, suggestedSet } from "./progression";
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
@@ -254,6 +254,7 @@ describe("shared parity fixtures", () => {
       const h = exerciseHistory(hs.workouts, hs.current, (_w, i) => (i as unknown as { setup: string }).setup, (id: string) => c.currentSetups[id]);
       expect([c.name, Object.fromEntries(h)]).toEqual([c.name, c.expected]);
     }
+    for (const c of f.settingDescriptions) expect([c.name, progressionSettingDescription(c.key, c.settings)]).toEqual([c.name, c.expected]);
     for (const c of f.parse) expect([c.raw, parseProgressionSettings(c.raw)]).toEqual([c.raw, c.expected]);
     for (const c of f.targetSets) expect([c.name, exerciseTargetSets(c.exerciseId, c.settings)]).toEqual([c.name, c.expected]);
     for (const c of f.repRange) expect([c.name, exerciseRepRange(c.exercise, c.ranges)]).toEqual([c.name, c.expected]);
