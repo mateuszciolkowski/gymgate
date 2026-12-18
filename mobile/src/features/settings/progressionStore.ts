@@ -2,6 +2,7 @@ import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "@/dom
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings, type RepRange } from "@/domain/progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "@/domain/weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "@/domain/setStep";
+import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY } from "@/domain/restTimer";
 import { parseSummaryStats, SUMMARY_STATS_STORAGE_KEY, type SummaryStatId } from "@/domain/summaryStats";
 
 /** Device key/value store (expo-sqlite/kv-store in the app, a fake in tests). */
@@ -99,4 +100,17 @@ export const loadDeviceFlag = (key: string): boolean => store?.getItemSync(key) 
 
 export function saveDeviceFlag(key: string): void {
   store?.setItemSync(key, "1");
+}
+
+/** Rest timer between sets (#339), on the device: on/off and the default length. */
+export const loadRestEnabled = (): boolean => parseRestEnabled(store?.getItemSync(REST_TIMER_STORAGE_KEY) ?? null);
+
+export function saveRestEnabled(on: boolean): void {
+  store?.setItemSync(REST_TIMER_STORAGE_KEY, on ? "1" : "0");
+}
+
+export const loadRestSeconds = (): number => parseRestSeconds(store?.getItemSync(REST_SECONDS_STORAGE_KEY) ?? null);
+
+export function saveRestSeconds(seconds: number): void {
+  store?.setItemSync(REST_SECONDS_STORAGE_KEY, String(seconds));
 }

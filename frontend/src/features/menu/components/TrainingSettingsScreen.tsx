@@ -5,10 +5,11 @@ import { GymPicker } from "@/features/gyms/GymPicker";
 import { accountRequest, isRetryable } from "@/utils/account";
 import { sendQueuedGym, useGyms } from "@/utils/gyms";
 import { showRetryToast, showToast } from "@/utils/toast";
-import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightButton, loadWeightStep, saveBodyGender, saveWeightButton, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
+import { goalHistory, loadBodyGender, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadWeightButton, loadWeightStep, saveBodyGender, saveRestEnabled, saveRestSeconds, saveWeightButton, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
 import { progressionSettingDescription } from "@/utils/progression";
 import { workoutsWord } from "@/utils/plural";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
+import { REST_DURATIONS } from "@/utils/restTimer";
 import { WEIGHT_STEPS } from "@/utils/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/utils/muscleLoad";
 import { formatNumber } from "@/utils/numberFormat";
@@ -29,9 +30,11 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [showProgression, setShowProgression] = useState(false);
   const [weightStep, setWeightStep] = useState(loadWeightStep);
-  const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | null>(null);
+  const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | "rest" | null>(null);
   const [bodyGender, setBodyGender] = useState(loadBodyGender);
   const [weightButton, setWeightButton] = useState(loadWeightButton);
+  const [restEnabled, setRestEnabled] = useState(loadRestEnabled);
+  const [restSeconds, setRestSeconds] = useState(loadRestSeconds);
   const { user, refreshUser } = useAuth();
   const goals = goalHistory(user?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
@@ -99,6 +102,24 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
           desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`}
           onClick={() => setChoice("step")}
         />
+        <Switch
+          checked={restEnabled}
+          onChange={(on) => {
+            saveRestEnabled(on);
+            setRestEnabled(on);
+          }}
+          label="Timer przerwy"
+          description="Po zapisaniu serii odlicza przerwę i na końcu wibruje"
+          icon={icon(<><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/><line x1="9" y1="2" x2="15" y2="2"/></>, restEnabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+        />
+        {restEnabled && (
+          <SettingsRow
+            icon={icon(<><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/></>)}
+            label="Czas przerwy"
+            desc={`Domyślnie ${restSeconds} s`}
+            onClick={() => setChoice("rest")}
+          />
+        )}
         <SettingsRow
           icon={icon(<><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></>)}
           label="Sylwetka"
@@ -153,6 +174,21 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
           onSave={(step) => {
             saveWeightStep(step);
             setWeightStep(step);
+            setChoice(null);
+          }}
+        />
+      )}
+
+      {choice === "rest" && (
+        <ChoiceModal
+          title="Czas przerwy"
+          subtitle="Jak długo trwa przerwa po zapisaniu serii. W trakcie odliczania zmienisz ją przyciskami −15 i +15."
+          options={REST_DURATIONS.map((s) => ({ value: s, label: `${s} s` }))}
+          value={restSeconds}
+          onClose={() => setChoice(null)}
+          onSave={(seconds) => {
+            saveRestSeconds(seconds);
+            setRestSeconds(seconds);
             setChoice(null);
           }}
         />

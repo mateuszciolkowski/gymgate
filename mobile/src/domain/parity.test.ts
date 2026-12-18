@@ -33,6 +33,7 @@ import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
 import { formatTonnage, weekStartLabel, weeklyMuscleSets, weeklyVolume } from "./weeklyCharts";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
+import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining } from "./restTimer";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
@@ -302,6 +303,17 @@ describe("shared parity fixtures", () => {
     for (const c of f.step) expect([c, stepSetValue(c.raw, c.delta, c.min)]).toEqual([c, c.expected]);
     for (const c of f.parse) expect([c.raw, parseWeightStep(c.raw)]).toEqual([c.raw, c.expected]);
     for (const c of f.pad) expect([c, pressPadKey(c.text, c.key, c.start, c.end, c.decimal)]).toEqual([c, c.expected]);
+  });
+
+  it("restTimer", () => {
+    const f = fixture("restTimer");
+    expect([[...REST_DURATIONS], DEFAULT_REST_SECONDS, REST_GRACE_MS, MAX_REST_SECONDS]).toEqual([f.durations, f.defaultSeconds, f.graceMs, f.maxSeconds]);
+    for (const [raw, expected] of f.parseSeconds) expect([raw, parseRestSeconds(raw)]).toEqual([raw, expected]);
+    for (const [raw, expected] of f.parseEnabled) expect([raw, parseRestEnabled(raw)]).toEqual([raw, expected]);
+    for (const c of f.remaining) expect([c.name, restRemaining(c.endAt, c.now)]).toEqual([c.name, c.expected]);
+    for (const c of f.phase) expect([c.name, restPhase(c.endAt, c.now)]).toEqual([c.name, c.expected]);
+    for (const [seconds, expected] of f.format) expect([seconds, formatRest(seconds)]).toEqual([seconds, expected]);
+    for (const c of f.adjust) expect([c.name, adjustRestEnd(c.endAt, c.now, c.deltaSeconds)]).toEqual([c.name, c.expected]);
   });
 
   it("syncStatus", () => {

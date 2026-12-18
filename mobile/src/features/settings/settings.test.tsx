@@ -11,7 +11,7 @@ import { seedExercise, setupWorld } from "@/db/testing";
 import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
 import { shareWorkoutsCsv, DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
 import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "./AccountModals";
-import { loadBodyGender, loadWeightButton, setProgressionStore } from "./progressionStore";
+import { loadBodyGender, loadRestEnabled, loadRestSeconds, loadWeightButton, setProgressionStore } from "./progressionStore";
 import { subscribeToast } from "@/ui/toast";
 import { ACCOUNT_OFFLINE, SettingsScreen, versionText } from "./SettingsScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
@@ -103,6 +103,28 @@ describe("SettingsScreen", () => {
     expect(screen.getByText("Dziennik wagi ciała i wykres")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("settings-weight"));
     expect(mockRouter.push).toHaveBeenCalledWith("/weight");
+  });
+
+  it("rest timer (#339): off by default, switching on shows the length (90 s) and it is chosen from 60/90/120/180 and kept, switching off hides the row", async () => {
+    const data = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      await renderThemed(<TrainingSettingsScreen />);
+      expect(screen.getByTestId("settings-rest-timer").props.accessibilityState.checked).toBe(false);
+      expect(screen.queryByTestId("settings-rest-seconds")).toBeNull();
+      await fireEvent.press(screen.getByTestId("settings-rest-timer"));
+      expect(loadRestEnabled()).toBe(true);
+      expect(screen.getByText("Domyślnie 90 s")).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId("settings-rest-seconds"));
+      await fireEvent.press(screen.getByTestId("rest-seconds-180"));
+      expect(loadRestSeconds()).toBe(180);
+      expect(screen.getByText("Domyślnie 180 s")).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId("settings-rest-timer"));
+      expect(loadRestEnabled()).toBe(false);
+      expect(screen.queryByTestId("settings-rest-seconds")).toBeNull();
+    } finally {
+      setProgressionStore(null);
+    }
   });
 
   it("the weight button switch on the Trening screen is on by default and remembered (#304)", async () => {
