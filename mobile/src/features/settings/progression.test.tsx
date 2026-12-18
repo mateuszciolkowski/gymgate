@@ -16,7 +16,7 @@ describe("progression settings (#125)", () => {
   it("defaults without a store, and round-trips through the device store", () => {
     expect(loadProgressionSettings()).toEqual(DEFAULT_PROGRESSION);
     memoryStore();
-    const saved = { enabled: true, repMin: 5, repMax: 8, countedSets: "all" as const, extraSets: false, ranges: { a: { repMin: 3, repMax: 5 } }, defaultSets: 4, sets: { a: 2 } };
+    const saved = { enabled: true, repMin: 5, repMax: 8, countedSets: "all" as const, extraSets: false, ranges: { a: { repMin: 3, repMax: 5 } }, defaultSets: 4, sets: { a: 2 }, useBodyWeight: false };
     saveProgressionSettings(saved);
     expect(loadProgressionSettings()).toEqual(saved);
   });

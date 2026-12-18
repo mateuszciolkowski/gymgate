@@ -48,8 +48,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 036 | [Home Gym Counts Completed Workouts; Ratio Thresholds with Float Tolerance](036-home-gym-completed-workouts-ratio-float-tolerance.md) |
 | 037 | [Trend Shows Workouts on a Setup with an Unknown Ratio, Unconverted and Marked](037-trend-shows-unknown-ratio-points-unconverted.md) |
 | 038 | [Body Weight Log on the Account, Changed One Day at a Time](038-body-weight-log-on-account.md) |
+| 039 | [Bodyweight Exercises Count the Logged Body Weight](039-bodyweight-exercises-use-body-weight.md) |
 
-Next free number: 039
+Next free number: 040
 
 ---
 
@@ -105,5 +106,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 036 | [Siłownia główna liczy zakończone treningi; progi przełożenia z tolerancją na liczby zmiennoprzecinkowe](036-home-gym-completed-workouts-ratio-float-tolerance.md) |
 | 037 | [Trend pokazuje treningi na ustawieniu o nieznanym przełożeniu, bez przeliczenia i oznaczone](037-trend-shows-unknown-ratio-points-unconverted.md) |
 | 038 | [Dziennik wagi ciała na koncie, zmieniany po jednym dniu](038-body-weight-log-on-account.md) |
+| 039 | [Ćwiczenia z masą ciała liczą wpisaną wagę ciała](039-bodyweight-exercises-use-body-weight.md) |
 
-Następny wolny numer: 039
+Następny wolny numer: 040

@@ -27,8 +27,10 @@ export function estimate1RM(weight: number | string, reps: number): number {
 /**
  * One point per COMPLETED workout containing the exercise, oldest first (workoutDate, then createdAt, then id).
  * weight = heaviest set, e1rm = best estimated 1RM of its sets, volume = sum of weight x reps (2 decimals).
+ * `bodyKgOn` (bodyweight exercises, ADR 039): e1rm counts the body weight of the workout's date + the added load, and a
+ * session without a known body weight has no e1rm point.
  */
-export function sessionSeries(workouts: MetricsWorkout[], exerciseId: string, metric: StrengthMetric): SessionPoint[] {
+export function sessionSeries(workouts: MetricsWorkout[], exerciseId: string, metric: StrengthMetric, bodyKgOn?: BodyKgOn): SessionPoint[] {
   const points: SessionPoint[] = [];
   const ordered = workouts
     .filter((w) => w.status === "COMPLETED")
@@ -36,11 +38,13 @@ export function sessionSeries(workouts: MetricsWorkout[], exerciseId: string, me
   for (const w of ordered) {
     const sets = w.items.filter((i) => i.exerciseId === exerciseId).flatMap((i) => i.sets);
     if (sets.length === 0) continue;
+    const body = metric === "e1rm" && bodyKgOn ? bodyKgOn(w.workoutDate) : 0;
+    if (body === null) continue;
     const value =
       metric === "weight"
         ? Math.max(...sets.map((s) => Number(s.weight)))
         : metric === "e1rm"
-          ? Math.max(...sets.map((s) => estimate1RM(s.weight, s.repetitions)))
+          ? Math.max(...sets.map((s) => estimate1RM(Number(s.weight) + body, s.repetitions)))
           : round(sets.reduce((sum, s) => sum + Number(s.weight) * s.repetitions, 0), 2);
     points.push({ workoutId: w.id, workoutDate: w.workoutDate, value });
   }
@@ -48,8 +52,30 @@ export function sessionSeries(workouts: MetricsWorkout[], exerciseId: string, me
 }
 
 /** Best estimated 1RM across all completed workouts (0 when there are none). */
-export const bestE1RM = (workouts: MetricsWorkout[], exerciseId: string): number =>
-  Math.max(0, ...sessionSeries(workouts, exerciseId, "e1rm").map((p) => p.value));
+export const bestE1RM = (workouts: MetricsWorkout[], exerciseId: string, bodyKgOn?: BodyKgOn): number =>
+  Math.max(0, ...sessionSeries(workouts, exerciseId, "e1rm", bodyKgOn).map((p) => p.value));
+
+/** Body weight on a workout's date (ISO), null when unknown (ADR 039). */
+export type BodyKgOn = (workoutDate: string) => number | null;
+
+/**
+ * Record set of a bodyweight exercise (ADR 039): the heaviest added load, more reps on a tie (0 kg = most reps), over
+ * completed workouts; null without sets.
+ */
+export function bodyweightRecord(workouts: MetricsWorkout[], exerciseId: string): { weight: number; reps: number } | null {
+  let best: { weight: number; reps: number } | null = null;
+  for (const w of workouts) {
+    if (w.status !== "COMPLETED") continue;
+    for (const i of w.items) {
+      if (i.exerciseId !== exerciseId) continue;
+      for (const s of i.sets) {
+        const weight = Number(s.weight);
+        if (!best || weight > best.weight || (weight === best.weight && s.repetitions > best.reps)) best = { weight, reps: s.repetitions };
+      }
+    }
+  }
+  return best;
+}
 
 export interface ExerciseInsights {
   /** % change of the best e1RM so far against the best one 4 / 12 weeks ago; null when there was no session back then. */

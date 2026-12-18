@@ -36,6 +36,8 @@ export interface ProgressionSettings extends ProgressionRange {
   defaultSets: number;
   /** Set counts the user set for single exercises (#304), by exercise id; the rest use `defaultSets`. */
   sets: Record<string, number>;
+  /** Suggestions for bodyweight exercises count the logged body weight (ADR 039); on by default. */
+  useBodyWeight: boolean;
 }
 
 export interface SuggestedSet {
@@ -51,7 +53,7 @@ interface LoggedSet {
 
 export const DEFAULT_SETS = 3;
 export const MAX_SETS_SETTING = 10;
-export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true, ranges: {}, defaultSets: DEFAULT_SETS, sets: {} };
+export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true, ranges: {}, defaultSets: DEFAULT_SETS, sets: {}, useBodyWeight: true };
 export const MAX_REPS_SETTING = 50;
 /** Device-level key (localStorage in the PWA, expo-sqlite/kv-store in the app), like the theme. */
 export const PROGRESSION_STORAGE_KEY = "progression";
@@ -102,8 +104,9 @@ export function parseProgressionSettings(raw: string | null): ProgressionSetting
     const ranges = parseRanges(parsed.ranges);
     const defaultSets = isValidSetCount(Number(parsed.defaultSets)) ? Number(parsed.defaultSets) : DEFAULT_SETS;
     const sets = parseSets(parsed.sets);
-    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, enabled, extraSets, ranges, defaultSets, sets };
-    return { ...parsed, enabled, extraSets, ranges, defaultSets, sets };
+    const useBodyWeight = parsed.useBodyWeight !== false;
+    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, enabled, extraSets, ranges, defaultSets, sets, useBodyWeight };
+    return { ...parsed, enabled, extraSets, ranges, defaultSets, sets, useBodyWeight };
   } catch {
     return DEFAULT_PROGRESSION;
   }
@@ -242,8 +245,10 @@ function workingSets(sets: LoggedSet[], counted: CountedSets): LoggedSet[] {
  *    1RM (Epley) still gives `repMin` reps after the step;
  * 2. one set (when `extraSets` is on): three level sessions, few weekly sets for the muscle and at most `targetSets` working sets;
  * 3. one rep: two level sessions.
+ * `bodyKg` (bodyweight exercises with a logged body weight, ADR 039): the 1RM check counts body weight + added load, so
+ * a first added load can be advised from 0 kg and a light person gets it later than a heavy one.
  */
-export function progressionAdvice(history: ExerciseHistory | undefined, settings: ProgressionRange, step: number): ProgressionAdvice | null {
+export function progressionAdvice(history: ExerciseHistory | undefined, settings: ProgressionRange, step: number, bodyKg: number | null = null): ProgressionAdvice | null {
   if (!history || history.sessions.length === 0 || history.daysSinceLast > MAX_BREAK_DAYS) return null;
   if (history.daysSinceLastWorkout >= MAX_REST_DAYS) return null;
   const [last, previous, older] = history.sessions.map((sets) => {
@@ -260,8 +265,9 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
 
   const weight = formatWeight(last.top);
   const topTwice = previous?.top === last.top && previous.minReps >= settings.repMax && last.minReps >= settings.repMax;
-  const stepFits = last.top * (1 + last.minReps / 30) >= (last.top + step) * (1 + settings.repMin / 30);
-  if (last.top > 0 && stepFits && (topTwice || last.minReps > settings.repMax)) {
+  const base = last.top + (bodyKg ?? 0);
+  const stepFits = base * (1 + last.minReps / 30) >= (base + step) * (1 + settings.repMin / 30);
+  if ((last.top > 0 || bodyKg !== null) && stepFits && (topTwice || last.minReps > settings.repMax)) {
     return { kind: "weight", weight: formatWeight(last.top + step), reps: settings.repMin, sets: last.count };
   }
 

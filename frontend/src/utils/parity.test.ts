@@ -19,7 +19,7 @@ import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
 import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgressionSettings, progressionAdvice, suggestedSet } from "./progression";
 import { swipeIntent, swipeRelease } from "./swipeDelete";
-import { bestE1RM, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
+import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { starterPlan } from "./starterPlans";
@@ -228,8 +228,8 @@ describe("shared parity fixtures", () => {
   it("progression", () => {
     const f = fixture("progression");
     for (const c of f.advice) {
-      const settings = { ...f.settings, countedSets: c.countedSets ?? f.settings.countedSets, extraSets: c.extraSets ?? f.settings.extraSets, ...(c.targetSets !== undefined && { targetSets: c.targetSets }) };
-      expect([c.name, progressionAdvice(c.history, settings, c.step ?? f.step)]).toEqual([c.name, c.expected]);
+      const settings = { ...f.settings, repMin: c.repMin ?? f.settings.repMin, repMax: c.repMax ?? f.settings.repMax, countedSets: c.countedSets ?? f.settings.countedSets, extraSets: c.extraSets ?? f.settings.extraSets, ...(c.targetSets !== undefined && { targetSets: c.targetSets }) };
+      expect([c.name, progressionAdvice(c.history, settings, c.step ?? f.step, c.bodyKg ?? null)]).toEqual([c.name, c.expected]);
     }
     for (const c of f.suggestedSet) expect([c.name, suggestedSet(c.advice, c.last, c.setNumber, f.settings)]).toEqual([c.name, c.expected]);
     expect(Object.fromEntries(exerciseHistory(f.history.workouts, f.history.current))).toEqual(f.history.expected);
@@ -422,4 +422,14 @@ describe("bodyWeight (ADR 038)", () => {
   it("parses a typed weight", () => {
     for (const c of f.input) expect([c.text, parseBodyWeightInput(c.text)]).toEqual([c.text, c.expected]);
   });
+});
+
+describe("strengthMetrics: bodyweight exercises (ADR 039)", () => {
+  const b = fixture("strengthMetrics").bodyweight;
+  const bodyKgOn = (d: string): number | null => b.bodyKg[d] ?? null;
+  it("e1rm counts the body weight of the day; no point without it", () => {
+    expect(sessionSeries(b.workouts, b.exerciseId, "e1rm", bodyKgOn)).toEqual(b.expectedE1rm);
+    expect(bestE1RM(b.workouts, b.exerciseId, bodyKgOn)).toBe(b.expectedBest);
+  });
+  it("record: heaviest added load, more reps on a tie", () => expect(bodyweightRecord(b.workouts, b.exerciseId)).toEqual(b.expectedRecord));
 });
