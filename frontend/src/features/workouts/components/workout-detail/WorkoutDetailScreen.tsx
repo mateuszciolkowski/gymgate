@@ -77,7 +77,7 @@ export function WorkoutDetailScreen({
     handleUpdateSet,
     handleDeleteExercise,
     handleSwapExercise,
-  } = useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise });
+  } = useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise });
   const { summary, emptyExercises, finishing, closeEmptyExercises, handleCompleteWorkout, handleRemoveEmptyAndComplete } =
     useWorkoutCompletion({
       workout,
@@ -249,7 +249,7 @@ export function WorkoutDetailScreen({
 
       {/* Outside the animated screen div (its transform would become the bar's containing block). */}
       {!isCompleted && (
-        <WorkoutActionBar isCompleted={false} isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
+        <WorkoutActionBar isCompleted={false} workoutId={workoutId} isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
       )}
 
       <ConfirmModal

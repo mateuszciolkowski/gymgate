@@ -2,6 +2,7 @@ import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "./mus
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings, type RepRange } from "./progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
+import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY } from "./restTimer";
 import { parseSummaryStats, SUMMARY_STATS_STORAGE_KEY, type SummaryStatId } from "./summaryStats";
 
 /** Progression settings live on the device, like the theme (ADR 011). */
@@ -86,4 +87,17 @@ export const loadWeightButton = (): boolean => localStorage.getItem(WEIGHT_BUTTO
 
 export function saveWeightButton(shown: boolean): void {
   localStorage.setItem(WEIGHT_BUTTON_STORAGE_KEY, shown ? "1" : "0");
+}
+
+/** Rest timer between sets (#339), on the device: on/off and the default length. */
+export const loadRestEnabled = (): boolean => parseRestEnabled(localStorage.getItem(REST_TIMER_STORAGE_KEY));
+
+export function saveRestEnabled(on: boolean): void {
+  localStorage.setItem(REST_TIMER_STORAGE_KEY, on ? "1" : "0");
+}
+
+export const loadRestSeconds = (): number => parseRestSeconds(localStorage.getItem(REST_SECONDS_STORAGE_KEY));
+
+export function saveRestSeconds(seconds: number): void {
+  localStorage.setItem(REST_SECONDS_STORAGE_KEY, String(seconds));
 }

@@ -292,3 +292,9 @@ Format: numer, data, decyzja, powód, skutek.
 ## Maszyny na siłowni (16 grudnia)
 
 **D-88 (2026-12-16) Live Activity w apce używa tej samej maszyny co ćwiczenie.** Maszyny i przełożenie (ADR 035) działają tak samo w obu klientach; jedyna różnica to Live Activity na iOS, której nie ma w PWA: podpowiada następne ćwiczenie (ciężar i powtórzenia) z sesji na tym samym ustawieniu (siłownia + maszyna), bez wracania do statystyk wszystkich maszyn.
+
+## Timer przerwy (#339)
+
+- Ustawienia („Timer przerwy” wł./wył., domyślnie wyłączony; czas 60/90/120/180 s, domyślnie 90) są na urządzeniu, jak krok ciężaru i sugestie progresu, w obu klientach. Bez zmian w backendzie i bez migracji.
+- Na końcu przerwy wibracja (PWA `navigator.vibrate`, gdzie przeglądarka pozwala, np. nie iOS Safari; aplikacja `Vibration` i haptyk `expo-haptics`) i napis „Koniec przerwy”. Dźwięk pominięty: wymagałby pliku dźwiękowego lub nowej zależności.
+- Odliczanie trzyma czas końca, nie liczbę tyknięć; po powrocie z tła dłużej niż 10 s po końcu pasek znika bez wibracji.

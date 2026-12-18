@@ -4,10 +4,13 @@ import { useKeyboardState } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, toBoxShadow, useTheme } from "@/theme";
 import { Icon } from "@/ui";
+import { RestTimerChip } from "./RestTimerChip";
 
 interface Props {
   isCompleted: boolean;
   editMode: boolean;
+  /** Active workout: the rest timer (#339) shows above the bar for this workout. */
+  workoutId?: string;
   onAddExercise: () => void;
   onFinish: () => void;
 }
@@ -17,7 +20,7 @@ interface Props {
  * the tab bar and hidden while the keyboard is open (#206, PWA WorkoutActionBar). Edit mode of a completed workout:
  * "Dodaj ćwiczenie" under the list.
  */
-export function WorkoutActionBar({ isCompleted, editMode, onAddExercise, onFinish }: Props) {
+export function WorkoutActionBar({ isCompleted, editMode, workoutId, onAddExercise, onFinish }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
@@ -41,6 +44,7 @@ export function WorkoutActionBar({ isCompleted, editMode, onAddExercise, onFinis
   if (keyboard) return null;
   return (
     <View pointerEvents="box-none" style={[styles.outer, { paddingBottom: Math.max(16, insets.bottom) }]}>
+      {workoutId ? <RestTimerChip workoutId={workoutId} /> : null}
       <View
         testID="workout-action-bar"
         style={[styles.bar, { backgroundColor: c.navBg, borderColor: c.borderMed, boxShadow: toBoxShadow(theme.shadowElevated) }]}
