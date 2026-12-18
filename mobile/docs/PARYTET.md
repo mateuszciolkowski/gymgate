@@ -614,7 +614,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## BR. Opisy ustawień sugestii (#331)
 
-- [x] BR1 Przy każdym ustawieniu sugestii (Sugestie progresu, Liczone serie, Domyślna liczba serii, Dodatkowa seria, Sugestie korzystają z wagi) krótki opis skutku z przykładem liczbowym, zmieniający się razem z wybraną wartością — `progressionSettingDescription` w obu klientach, fixture `progression.json` (`settingDescriptions`), testy modala i ekranu Trening w obu klientach
+- [x] BR1 Przy każdym ustawieniu sugestii (Sugestie progresu, Liczone serie, Domyślna liczba serii, Dodatkowa seria, Sugestie korzystają z wagi) jedno krótkie zdanie skutku i opcjonalny przykład liczbowy (mniejszą czcionką), zmieniające się razem z wybraną wartością — `progressionSettingDescription` w obu klientach, fixture `progression.json` (`settingDescriptions`), testy modala i ekranu Trening w obu klientach
 
 ## BS. Wersje planów w „Gotowe” (18 grudnia)
 

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal, Switch } from "@/components/ui";
 import { useFormDirty } from "@/hooks/useFormDirty";
-import { progressionSettingDescription, type CountedSets, type ProgressionRange, type ProgressionSettings } from "@/utils/progression";
+import { progressionSettingDescription, type CountedSets, type SettingDescription, type ProgressionRange, type ProgressionSettings } from "@/utils/progression";
 
 interface ProgressionSettingsModalProps {
   initial: ProgressionRange & Pick<ProgressionSettings, "defaultSets">;
@@ -17,6 +17,17 @@ const COUNTED: Array<{ value: CountedSets; label: string }> = [
 const SET_CHOICES = [2, 3, 4, 5];
 
 /** "Ustawienia sugestii": which sets count and the extra set (ADR 020). */
+/** Summary in normal secondary text, the example (and an optional note) below it, smaller and muted. */
+function Describe({ d, note }: { d: SettingDescription; note?: string }) {
+  return (
+    <>
+      <p className="text-[12px] m-0 leading-snug" style={{ color: "var(--gg-text-sub)" }}>{d.summary}</p>
+      {d.example && <p className="text-label m-0 mt-0.5 leading-snug opacity-80" style={{ color: "var(--gg-text-muted)" }}>{d.example}</p>}
+      {note && <p className="text-label m-0 mt-0.5 leading-snug opacity-80" style={{ color: "var(--gg-text-muted)" }}>{note}</p>}
+    </>
+  );
+}
+
 export function ProgressionSettingsModal({ initial, onSave, onClose }: ProgressionSettingsModalProps) {
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
   const [extraSets, setExtraSets] = useState(initial.extraSets);
@@ -71,9 +82,9 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
               </button>
             ))}
           </div>
-          <span className="text-label" data-testid="desc-countedSets" style={{ color: "var(--gg-text-muted)" }}>
-            {describe("countedSets")}
-          </span>
+          <div data-testid="desc-countedSets">
+            <Describe d={describe("countedSets")} />
+          </div>
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
@@ -97,15 +108,16 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
               </button>
             ))}
           </div>
-          <span className="text-label" data-testid="desc-defaultSets" style={{ color: "var(--gg-text-muted)" }}>
-            {describe("defaultSets")} Możesz to zmienić przy każdym ćwiczeniu.
-          </span>
+          <div data-testid="desc-defaultSets">
+            <Describe d={describe("defaultSets")} note="Możesz to zmienić przy każdym ćwiczeniu." />
+          </div>
         </div>
         <Switch
           checked={extraSets}
           onChange={setExtraSets}
           label="Proponuj dodatkową serię"
-          description={describe("extraSets")}
+          description={describe("extraSets").summary}
+          example={describe("extraSets").example}
         />
         <Button type="submit" fullWidth disabled={!isDirty}>
           Zapisz

@@ -66,7 +66,8 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
           checked={progression.enabled}
           onChange={(enabled) => saveProgression({ enabled })}
           label="Sugestie progresu"
-          description={progressionSettingDescription("enabled", progression)}
+          description={progressionSettingDescription("enabled", progression).summary}
+          example={progressionSettingDescription("enabled", progression).example}
           icon={trendIcon(progression.enabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
         />
         {progression.enabled && (
@@ -76,7 +77,8 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
               checked={progression.useBodyWeight}
               onChange={(useBodyWeight) => saveProgression({ useBodyWeight })}
               label="Sugestie korzystają z wagi"
-              description={progressionSettingDescription("useBodyWeight", progression)}
+              description={progressionSettingDescription("useBodyWeight", progression).summary}
+              example={progressionSettingDescription("useBodyWeight", progression).example}
               icon={<span style={{ color: progression.useBodyWeight ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
             />
           </>
