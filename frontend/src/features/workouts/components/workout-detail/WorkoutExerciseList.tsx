@@ -2,6 +2,7 @@ import { withoutPendingSet, type PendingSetDelete } from "./useUndoableSetDelete
 import type { ComponentProps } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import type { ExerciseHistory } from "@/utils/progression";
+import { Button } from "@/components/ui";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
 type CardProps = ComponentProps<typeof WorkoutItemCard>;
@@ -30,6 +31,10 @@ interface WorkoutExerciseListProps {
   onAddSet: CardProps["onAddSet"];
   onDeleteExercise: CardProps["onDeleteExercise"];
   onUpdateExerciseNotes: CardProps["onUpdateExerciseNotes"];
+  /** Plan exercises still to add; with a plan the empty state offers to add them. */
+  planRemaining?: { count: number; nextName: string | null };
+  onAddNextFromPlan?: () => void;
+  onAddAllFromPlan?: () => void;
 }
 
 /** The exercise cards of the workout, or the empty state. */
@@ -53,6 +58,9 @@ export function WorkoutExerciseList({
   onAddSet,
   onDeleteExercise,
   onUpdateExerciseNotes,
+  planRemaining,
+  onAddNextFromPlan,
+  onAddAllFromPlan,
 }: WorkoutExerciseListProps) {
   return (
     <div className="flex flex-col gap-3">
@@ -64,7 +72,24 @@ export function WorkoutExerciseList({
           <p className="text-[15px] font-bold mb-1" style={{ color: "var(--gg-text)" }}>
             Brak ćwiczeń w tej sesji
           </p>
-          {!isCompleted && (
+          {!isCompleted && planRemaining && planRemaining.count > 0 && (
+            <>
+              {planRemaining.nextName && (
+                <p className="text-[13px] mb-3" style={{ color: "var(--gg-text-muted)" }}>
+                  Kolejne z planu: {planRemaining.nextName}
+                </p>
+              )}
+              <div className="flex flex-col gap-2 w-full max-w-[280px]">
+                {planRemaining.count > 1 && (
+                  <Button onClick={onAddAllFromPlan}>Dodaj cały plan ({planRemaining.count})</Button>
+                )}
+                <Button variant="secondary" onClick={onAddNextFromPlan}>
+                  Dodaj następne
+                </Button>
+              </div>
+            </>
+          )}
+          {!isCompleted && !(planRemaining && planRemaining.count > 0) && (
             <p className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
               Kliknij „Dodaj ćwiczenie” na dole ekranu
             </p>

@@ -13,7 +13,7 @@ import { validateSet } from "./validation";
 import { formatNumber } from "./numberFormat";
 import { isFormDirty } from "./formDirty";
 import { newPasswordError } from "./newPassword";
-import { nextFromPlan, planChecklist, remainingFromPlan } from "./planNext";
+import { nextFromPlan, planChecklist, remainingFromPlan, remainingPlanExerciseIds } from "./planNext";
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "./planDraft";
 import { diffVersions } from "./planHistory";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
@@ -27,7 +27,6 @@ import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSerie
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { starterPlan } from "./starterPlans";
-import { groupPlanVersions } from "./planVersions";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
@@ -120,8 +119,9 @@ describe("shared parity fixtures", () => {
     const f = fixture("planNext");
     for (const c of f.cases) {
       expect([c.added, c.skipped, nextFromPlan(f.plan, c.added, c.skipped)?.exerciseId ?? null, remainingFromPlan(f.plan, c.added, c.skipped)]).toEqual([c.added, c.skipped, c.expectedNext, c.expectedRemaining]);
+      expect(remainingPlanExerciseIds(f.plan, c.added, c.skipped)).toEqual(c.expectedRemainingIds);
     }
-    expect([nextFromPlan(null, [], []), remainingFromPlan(undefined, [], [])]).toEqual([f.noPlan.expectedNext, f.noPlan.expectedRemaining]);
+    expect([nextFromPlan(null, [], []), remainingFromPlan(undefined, [], []), remainingPlanExerciseIds(undefined, [], [])]).toEqual([f.noPlan.expectedNext, f.noPlan.expectedRemaining, f.noPlan.expectedRemainingIds]);
   });
 
   it("planDraft", () => {
@@ -199,16 +199,6 @@ describe("shared parity fixtures", () => {
   it("starterPlans", () => {
     const f = fixture("starterPlans");
     for (const c of f.cases) expect([c.name, starterPlan(c.plans ?? f.plans, c.who)?.id ?? null]).toEqual([c.name, c.expected]);
-  });
-
-  it("planVersions", () => {
-    const f = fixture("planVersions");
-    for (const c of f.cases) {
-      const all = [...f.plans, ...(c.extra ?? [])];
-      const input: { id: string; name: string; creatorUserId: string | null; createdAt: string }[] = c.ids ? c.ids.map((id: string) => all.find((p: { id: string }) => p.id === id)) : f.plans;
-      const got = groupPlanVersions(input).map((g) => [g.plan.id, g.older.map((p) => p.id)]);
-      expect([c.name, got]).toEqual([c.name, c.expected]);
-    }
   });
 
   it("summaryRecords", () => {

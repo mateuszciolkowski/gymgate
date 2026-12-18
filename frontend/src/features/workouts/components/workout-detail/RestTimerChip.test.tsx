@@ -5,13 +5,29 @@ import { RestTimerChip } from "./RestTimerChip";
 import { dismissRest, startRest } from "./restTimerStore";
 import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
 import { WorkoutActionBar } from "./WorkoutActionBar";
+import { parseRestSound, resetRestSoundForTests } from "@/utils/restSound";
 
 const vibrate = vi.fn();
+const resume = vi.fn(() => Promise.resolve());
+const oscillators: { start: ReturnType<typeof vi.fn>; frequency: { value: number } }[] = [];
+class FakeAudioContext {
+  state = "suspended";
+  currentTime = 0;
+  destination = {};
+  resume = resume;
+  createGain = () => ({ gain: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() }, connect: (n: unknown) => n });
+  createOscillator = () => {
+    const o = { type: "", frequency: { value: 0 }, start: vi.fn(), stop: vi.fn(), connect: (n: unknown) => n };
+    oscillators.push(o);
+    return o;
+  };
+}
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-01-01T10:00:00Z"));
   localStorage.setItem("gymgate-rest-timer", "1");
+  vi.stubGlobal("AudioContext", FakeAudioContext);
   Object.defineProperty(navigator, "vibrate", { value: vibrate, configurable: true });
 });
 
@@ -20,6 +36,10 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
   vibrate.mockReset();
+  resume.mockClear();
+  oscillators.length = 0;
+  resetRestSoundForTests();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -107,5 +127,31 @@ describe("rest timer (#339)", () => {
     act(() => dismissRest());
     await act(() => result.current.handleAddSet("i1", { weight: 50, repetitions: 5 }));
     expect(screen.queryByRole("timer")).toBeNull();
+  });
+
+  it("beeps twice at the end, primes the audio context on the set, and respects the sound setting", () => {
+    render(<RestTimerChip workoutId="w1" />);
+    act(() => startRest("w1"));
+    expect(resume).toHaveBeenCalled();
+    act(() => void vi.advanceTimersByTime(91_000));
+    expect(oscillators.map((o) => o.frequency.value)).toEqual([880, 1108.73]);
+    oscillators.forEach((o) => expect(o.start).toHaveBeenCalledTimes(1));
+
+    oscillators.length = 0;
+    localStorage.setItem("gymgate-rest-sound", "0");
+    act(() => startRest("w1"));
+    act(() => void vi.advanceTimersByTime(91_000));
+    expect(oscillators).toHaveLength(0);
+    expect(vibrate).toHaveBeenCalledTimes(2);
+  });
+
+  it("stays silent without Web Audio and parses the setting (on unless 0)", () => {
+    vi.stubGlobal("AudioContext", undefined);
+    resetRestSoundForTests();
+    render(<RestTimerChip workoutId="w1" />);
+    act(() => startRest("w1"));
+    act(() => void vi.advanceTimersByTime(91_000));
+    expect(time()).toContain("Koniec przerwy");
+    expect([null, "1", "0", "x"].map(parseRestSound)).toEqual([true, true, false, true]);
   });
 });

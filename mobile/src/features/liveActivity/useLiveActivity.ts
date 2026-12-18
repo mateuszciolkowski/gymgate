@@ -10,6 +10,7 @@ import { machineKeyOf, readMachineContext, statsForDefaults, type ItemMachineVie
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
+import { startRest } from "@/features/workouts/restTimerStore";
 import { guardWrite } from "@/ui/alerts";
 import { proposedSet, reconcile, staleDateOf, workoutToActivity, type ActivityApi, type ActivityProps, type Reconciler } from "./content";
 
@@ -66,6 +67,26 @@ function readActivity(db: Db, accent: string): ActivityProps | null {
   return workoutToActivity(w, getClockOffset(db), accent, undefined, buildGuide(w, plan, previous, stats, machines));
 }
 
+type Guide = ReturnType<typeof buildGuide>;
+
+/** A button on the activity: "add-set" saves the proposed set and starts the rest timer like a tap in the app (#339). False when there is nothing to do. */
+export function runActivityButton(target: string, w: Workout, g: Guide, act: ReturnType<typeof useAction>): boolean {
+  if (target === "add-set" && g.proposal) {
+    const { itemId, weight, repetitions } = g.proposal;
+    guardWrite(() => {
+      act((ctx) => addSet(ctx, itemId, { weight, repetitions }));
+      startRest(w.id);
+    });
+    return true;
+  }
+  if (target === "next-exercise" && g.nextExerciseId) {
+    const exerciseId = g.nextExerciseId;
+    guardWrite(() => act((ctx) => addItem(ctx, w.id, exerciseId)));
+    return true;
+  }
+  return false;
+}
+
 /**
  * Mirrors the active DRAFT workout into a Live Activity. Driven by the live database query, so completing,
  * deleting or pulling a completed workout from another device ends it (P1, P8). Mount once (app shell).
@@ -110,13 +131,7 @@ export function useLiveActivity(): void {
       const sub = onActivityButton((target) => {
         const { workout: w, guide: g } = latest.current;
         if (!w || !g) return;
-        if (target === "add-set" && g.proposal) {
-          const { itemId, weight, repetitions } = g.proposal;
-          guardWrite(() => act((ctx) => addSet(ctx, itemId, { weight, repetitions })));
-        } else if (target === "next-exercise" && g.nextExerciseId) {
-          const exerciseId = g.nextExerciseId;
-          guardWrite(() => act((ctx) => addItem(ctx, w.id, exerciseId)));
-        } else return;
+        if (!runActivityButton(target, w, g, act)) return;
         // The app may be in the background (no React render until it is opened): push the new content now.
         api.current ??= iosApi();
         reconcile(state.current, readActivity(db, latest.current.accent), api.current);

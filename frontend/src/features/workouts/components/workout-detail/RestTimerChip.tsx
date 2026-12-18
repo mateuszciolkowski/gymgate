@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { adjustRest, dismissRest, useRestTimer } from "./restTimerStore";
+import { loadRestSound } from "@/utils/progressionStore";
+import { playRestSound } from "@/utils/restSound";
 import { formatRest, REST_ADJUST_SECONDS, restPhase, restRemaining } from "@/utils/restTimer";
 
 const TICK_MS = 250;
 const VIBRATION = [200, 100, 200];
 
-/** Short pulse where the browser allows it (not iOS Safari); no sound, which would need an asset. */
+/** Short pulse where the browser allows it (not iOS Safari); the beep covers iOS. */
 const vibrate = () => {
   try {
     navigator.vibrate?.(VIBRATION);
@@ -18,7 +20,7 @@ const small = "gg-btn min-w-11 h-9 px-2 rounded-full text-[13px] font-bold curso
 
 /**
  * Rest countdown after a saved set (#339), a small chip above the action bar: remaining time from the end time,
- * −15 s / +15 s, dismiss. At 0 it vibrates once, shows "Koniec przerwy" for a moment and goes away.
+ * −15 s / +15 s, dismiss. At 0 it vibrates and beeps once (if the sound is on), shows "Koniec przerwy" for a moment and goes away.
  */
 export function RestTimerChip({ workoutId }: { workoutId: string }) {
   const rest = useRestTimer();
@@ -41,6 +43,7 @@ export function RestTimerChip({ workoutId }: { workoutId: string }) {
     else if (phase === "done" && notified.current !== endAt) {
       notified.current = endAt;
       vibrate();
+      if (loadRestSound()) playRestSound();
     }
   }, [endAt, phase]);
 

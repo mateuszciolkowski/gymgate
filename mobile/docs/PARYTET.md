@@ -99,6 +99,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] E10 Baner „Kolejne z planu” z dodaniem ćwiczenia — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] E11 „Pomiń” ćwiczenie z planu (także offline; naprawa B4) — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] E12 „Wszystkie ćwiczenia z planu zostały dodane” — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
+- [x] E12b „Dodaj wszystkie (N)” w banerze, „Dodaj pozostałe (N)” na liście planu, „Dodaj cały plan (N)” / „Dodaj następne” w pustym treningu (#337) — testy jednostkowe + fixture planNext
 - [x] E13 Algorytm następnego ćwiczenia: kolejność planu, bez dodanych i pominiętych — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] E14 Przyciski „Dodaj ćwiczenie” i „Zakończ trening” — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] E15 Stan „Brak ćwiczeń w tej sesji” z podpowiedzią — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
@@ -618,11 +619,11 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## BS. Wersje planów w „Gotowe” (18 grudnia)
 
-- [~] BS1 W „Plany” → „Gotowe” plany, które są wersjami jednego planu (nazwa kończy się na „ - v1”, „ - v4”…), pokazują tylko najnowszą wersję; starsze są pod przyciskiem „Pokaż starsze wersje (N)” / „Ukryj starsze wersje” pod grupą (#338); nazwa karty zostaje pełna, więc widać Kobieta/Mężczyzna i wersję — fixture `planVersions.json`, testy `PlansScreen` w obu klientach
+- [x] BS1 „Gotowe” plany FBW to po jednym planie na serię („FBW Mężczyzna - Trening A”, bez „ - v1”…„ - v4” w nazwie); poprzednie wersje są w „Historii planu” (dane w bazie, migracja `merge_builtin_plan_versions`, #338), więc klienty nie mają już własnego grupowania po nazwie
 
 ## BT. Timer przerwy (#339)
 
-- [~] BT1 Po zapisaniu serii w aktywnym treningu odlicza się przerwa (mały pasek nad dolnym paskiem akcji: czas m:ss, −15, +15, zamknij); kolejna seria zaczyna od nowa; na 0 wibracja i „Koniec przerwy”, potem pasek znika; czas liczony z chwili końca, więc działa po powrocie z tła; Ustawienia → Trening: „Timer przerwy” (domyślnie wyłączony) i „Czas przerwy” 60/90/120/180 s (domyślnie 90), na urządzeniu; bez dźwięku — fixture `restTimer.json`, testy w obu klientach
+- [~] BT1 Po zapisaniu serii w aktywnym treningu odlicza się przerwa (mały pasek nad dolnym paskiem akcji: czas m:ss, −15, +15, zamknij); kolejna seria zaczyna od nowa; na 0 wibracja i „Koniec przerwy”, potem pasek znika; czas liczony z chwili końca, więc działa po powrocie z tła; Ustawienia → Trening: „Timer przerwy” (domyślnie wyłączony) i „Czas przerwy” 60/90/120/180 s (domyślnie 90), na urządzeniu; seria dodana z Live Activity też uruchamia przerwę; sygnał dźwiękowy na końcu (ustawienie „Dźwięk na koniec przerwy”, domyślnie włączony) tylko w PWA, bo apka nie ma modułu audio (D: Timer przerwy) — fixture `restTimer.json`, testy w obu klientach
 
 ## BU. Wykresy tygodniowe w Statystykach (18 grudnia)
 

@@ -15,7 +15,7 @@ import {
   updateSet,
   updateWorkout,
 } from "@/db/repositories";
-import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
+import { nextFromPlan, remainingFromPlan, remainingPlanExerciseIds } from "@/domain/planNext";
 import { useAction } from "@/providers";
 import { useTheme } from "@/theme";
 import { ConfirmModal, guardWrite, LoadingBlock, showToast, tapHaptic, useBarClearance } from "@/ui";
@@ -132,7 +132,16 @@ export function WorkoutScreen({ id }: { id: string }) {
     ? (plan?.items.find((i) => i.exerciseId === next.exerciseId)?.exercise.name ?? "")
     : null;
   const planTotal = plan?.items.length ?? 0;
-  const planDone = planTotal - remainingFromPlan(plan, added, skipped);
+  const planRemainingCount = remainingFromPlan(plan, added, skipped);
+  const planDone = planTotal - planRemainingCount;
+  // "Dodaj wszystkie": the same local write as adding one (addItem), in plan order, skipped ones left out; one sync request.
+  const addNextFromPlan = () => next && guardWrite(() => act((ctx) => addItem(ctx, id, next.exerciseId)));
+  const addAllFromPlan = () =>
+    guardWrite(() =>
+      act((ctx) => {
+        for (const exerciseId of remainingPlanExerciseIds(plan, added, skipped)) addItem(ctx, id, exerciseId);
+      }),
+    );
 
   const remove = () => {
     setConfirmDelete(false);
@@ -187,7 +196,9 @@ export function WorkoutScreen({ id }: { id: string }) {
         nextName={nextName}
         onOpenNotes={() => setNotesOpen(true)}
         onOpenPlanChecklist={() => setPlanOpen(true)}
-        onAddNext={() => next && guardWrite(() => act((ctx) => addItem(ctx, id, next.exerciseId)))}
+        onAddNext={addNextFromPlan}
+        remainingCount={planRemainingCount}
+        onAddAll={addAllFromPlan}
         onSkipNext={() => {
           try {
             if (next) act((ctx) => skipPlanExercise(ctx, id, next.exerciseId));
@@ -232,6 +243,9 @@ export function WorkoutScreen({ id }: { id: string }) {
         onDeleteSet={(setId) => requestDelete({ id: setId })}
         onDeleteItem={(itemId) => requestDelete({ id: itemId, item: true })}
         onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
+        planRemaining={plan && !isCompleted ? { count: planRemainingCount, nextName } : undefined}
+        onAddNext={addNextFromPlan}
+        onAddAll={addAllFromPlan}
       />
       {isCompleted ? (
         <WorkoutActionBar isCompleted editMode={editMode} onAddExercise={addExercise} onFinish={finish} />
@@ -243,6 +257,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         skippedExerciseIds={skipped}
         onClose={() => setPlanOpen(false)}
         onAdd={(exerciseId) => guardWrite(() => act((ctx) => addItem(ctx, id, exerciseId)))}
+        onAddAll={addAllFromPlan}
       />
       <EmptyExercisesModal
         names={emptyExercises ? emptyExercises.map((e) => e.name) : null}

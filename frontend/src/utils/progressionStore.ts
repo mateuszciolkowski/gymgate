@@ -2,6 +2,7 @@ import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "./mus
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings, type RepRange } from "./progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
+import { parseRestSound, REST_SOUND_STORAGE_KEY } from "./restSound";
 import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY } from "./restTimer";
 import { parseSummaryStats, SUMMARY_STATS_STORAGE_KEY, type SummaryStatId } from "./summaryStats";
 
@@ -100,4 +101,11 @@ export const loadRestSeconds = (): number => parseRestSeconds(localStorage.getIt
 
 export function saveRestSeconds(seconds: number): void {
   localStorage.setItem(REST_SECONDS_STORAGE_KEY, String(seconds));
+}
+
+/** Beep at the end of the rest (#339), on the device, on by default; it only plays while the timer is on. */
+export const loadRestSound = (): boolean => parseRestSound(localStorage.getItem(REST_SOUND_STORAGE_KEY));
+
+export function saveRestSound(on: boolean): void {
+  localStorage.setItem(REST_SOUND_STORAGE_KEY, on ? "1" : "0");
 }

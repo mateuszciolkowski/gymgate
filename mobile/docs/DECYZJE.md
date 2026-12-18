@@ -296,8 +296,9 @@ Format: numer, data, decyzja, powód, skutek.
 ## Timer przerwy (#339)
 
 - Ustawienia („Timer przerwy” wł./wył., domyślnie wyłączony; czas 60/90/120/180 s, domyślnie 90) są na urządzeniu, jak krok ciężaru i sugestie progresu, w obu klientach. Bez zmian w backendzie i bez migracji.
-- Na końcu przerwy wibracja (PWA `navigator.vibrate`, gdzie przeglądarka pozwala, np. nie iOS Safari; aplikacja `Vibration` i haptyk `expo-haptics`) i napis „Koniec przerwy”. Dźwięk pominięty: wymagałby pliku dźwiękowego lub nowej zależności.
+- Na końcu przerwy wibracja (PWA `navigator.vibrate`, gdzie przeglądarka pozwala, np. nie iOS Safari; aplikacja `Vibration` i haptyk `expo-haptics`) i napis „Koniec przerwy”. Dźwięk (follow-up #339): w PWA krótki sygnał z dwóch tonów generowany przez Web Audio (bez pliku i zależności), z ustawieniem „Dźwięk na koniec przerwy” (domyślnie włączony, działa tylko przy włączonym timerze; kontekst audio budzony przy zapisie serii, żeby iOS Safari pozwolił zagrać). W apce dźwięku nie ma: w `mobile/package.json` nie ma modułu audio (`expo-audio` ani `expo-av`), a właściciel nie chce nowej zależności; zostają wibracja i haptyk, więc w apce nie ma też przełącznika dźwięku. Gdy moduł audio trafi do apki (np. z innego powodu), dodać sygnał i przełącznik.
 - Odliczanie trzyma czas końca, nie liczbę tyknięć; po powrocie z tła dłużej niż 10 s po końcu pasek znika bez wibracji.
+- Seria dodana przyciskiem Live Activity (`runActivityButton` w `useLiveActivity`) uruchamia timer tak samo jak dotknięcie w apce, z poszanowaniem ustawienia „Timer przerwy”. Odliczania w samej Live Activity nie ma: jej stan (`ActivityProps`) ma tylko czas startu treningu i ostatniej aktywności, bez pola z czasem końca przerwy, a dodanie go wymaga zmiany widgetu (rozszerzenie natywne), więc pominięte.
 
 ## Brak tonażu (kg podniesionych)
 
