@@ -618,3 +618,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## BS. Wersje planów w „Gotowe” (18 grudnia)
 
 - [~] BS1 W „Plany” → „Gotowe” plany, które są wersjami jednego planu (nazwa kończy się na „ - v1”, „ - v4”…), pokazują tylko najnowszą wersję; starsze są pod przyciskiem „Pokaż starsze wersje (N)” / „Ukryj starsze wersje” pod grupą (#338); nazwa karty zostaje pełna, więc widać Kobieta/Mężczyzna i wersję — fixture `planVersions.json`, testy `PlansScreen` w obu klientach
+
+## BT. Wykresy tygodniowe w Statystykach (18 grudnia)
+
+- [~] BT1 Statystyki: karta „Objętość tygodniowa” (słupki tonażu z 12 tygodni, poniedziałek–niedziela, puste tygodnie jako 0) i „Partie w tygodniu” (serie na główną partię z ostatnich 4 tygodni); bez treningów komunikat zamiast wykresu — fixture `weeklyCharts.json`, testy statystyk w obu klientach, Chrome, symulator iOS
