@@ -11,7 +11,7 @@ All responses use `{ success, data }` / `{ success: false, error }`. Error messa
 
 Login matches the e-mail case-insensitively (exact match first).
 
-Rate limit on register/login (and the mobile variants below): 10 attempts / 15 min / IP (`429`).
+Rate limit on register/login (and the mobile variants below): 10 attempts / 15 min / IP (`429`). The counters are stored in Postgres (`rate_limit_hits`), so the limits hold across all serverless instances (#344); if the database is unreachable the limiter lets the request through.
 
 ## Mobile sessions
 
