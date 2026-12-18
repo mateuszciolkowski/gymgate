@@ -67,6 +67,13 @@ exercises, which only their author sees.
    usual machine, sessions, last sets, best estimated 1RM and "40 kg na <usual> ≈ <x> kg tutaj"; its
    "Trend" chart is then converted to the usual machine, and sessions on a machine without a ratio yet
    are shown unconverted as hollow dots off the line, with a note (ADR 037).
+   Under the tiles, "Na siłowniach" (#351) lists each gym where the exercise was done (and each named machine, e.g.
+   "Wyciąg 1", for a machine-type exercise) with the last set and the best set, also with a single gym. With sessions at
+   2+ gyms, chips "Wszystkie" and one per gym (#304, ADR 040) sit above the tabs: a gym narrows the tiles, the chart and
+   the history to the sessions there (the gym of a session is its machine's gym, else the workout's, else the default
+   gym); "Wszystkie" keeps everything, converted as above. At the bottom of the catalogue an entry "Ciężary na
+   siłowniach" (#335) opens a screen where the user picks a gym and sees the exercises done there, each with its last
+   and best set (one row per machine for machine-type exercises); it reads the workouts on the device, so it works offline.
    A bodyweight exercise counts its 1RM from the logged body weight of each workout's date plus the added
    load; without a log it shows "—" and "Dodaj wagę ciała, żeby liczyć 1RM", with an old entry "1RM liczone
    z wagi sprzed N dni"; its "Rekord" is the heaviest added load, more reps on a tie ("+10 kg × 8", "12 powt.") (ADR 039).
@@ -215,7 +222,8 @@ Cache Storage that its service worker serves images from first
 ## ADRs
 
 [006](../../adr/006-two-clients-one-backend.md) (two clients on one backend),
-[010](../../adr/010-business-processes-bpmn-and-postman.md) (this folder).
+[010](../../adr/010-business-processes-bpmn-and-postman.md) (this folder),
+[040](../../adr/040-results-per-gym-filter.md) (gym filter and results per gym).
 
 <!-- PL -->
 
@@ -249,6 +257,13 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    zwykłej maszyny, liczbą treningów, ostatnimi seriami, najlepszym szacowanym 1RM i „40 kg na <zwykła> ≈ <x> kg tutaj”;
    wykres „Trend” jest wtedy przeliczony na zwykłą maszynę, a treningi na maszynie bez znanego jeszcze
    przełożenia są pokazane bez przeliczenia jako puste kropki poza linią, z notką (ADR 037).
+   Pod kafelkami „Na siłowniach” (#351) wylicza każdą siłownię, na której robiono ćwiczenie (i każdą nazwaną maszynę,
+   np. „Wyciąg 1”, przy ćwiczeniu maszynowym), z ostatnią i najlepszą serią, także przy jednej siłowni. Przy treningach
+   na 2+ siłowniach nad zakładkami są chipy „Wszystkie” i po jednym na siłownię (#304, ADR 040): siłownia zawęża kafelki,
+   wykres i historię do treningów tam (siłownia treningu to siłownia maszyny, inaczej siłownia treningu, inaczej
+   domyślna); „Wszystkie” zostawia wszystko, przeliczone jak wyżej. Na dole katalogu wpis „Ciężary na siłowniach” (#335)
+   otwiera ekran, na którym wybiera się siłownię i widzi ćwiczenia tam robione, każde z ostatnią i najlepszą serią (przy
+   ćwiczeniach maszynowych wiersz na maszynę); czyta treningi z urządzenia, więc działa offline.
    Ćwiczenie z masą ciała liczy 1RM z wpisanej wagi ciała z dnia każdego treningu plus obciążenia;
    bez dziennika pokazuje „—” i „Dodaj wagę ciała, żeby liczyć 1RM”, przy starym wpisie „1RM liczone
    z wagi sprzed N dni”; jego „Rekord” to największe obciążenie, przy remisie więcej powtórzeń („+10 kg × 8”, „12 powt.”) (ADR 039).
@@ -397,4 +412,5 @@ planów i z aktywnego treningu do pamięci dyskowej expo-image
 ## ADR-y
 
 [006](../../adr/006-two-clients-one-backend.md) (dwa klienty na jednym backendzie),
-[010](../../adr/010-business-processes-bpmn-and-postman.md) (ten folder).
+[010](../../adr/010-business-processes-bpmn-and-postman.md) (ten folder),
+[040](../../adr/040-results-per-gym-filter.md) (filtr siłowni i wyniki per siłownia).

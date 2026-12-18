@@ -7,7 +7,8 @@ import { weeklyMuscleSets } from "@/domain/weeklyCharts";
 import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
 import { goalHistory, loadWeightStep } from "@/features/settings/progressionStore";
 import { exerciseMachines } from "@/features/workouts/machineContext";
-import { convertSeries } from "@/domain/machineRatio";
+import { convertSeries, homeGymId, isMachineExercise } from "@/domain/machineRatio";
+import { exerciseGyms, gymSetupResults, workoutsAtGym } from "@/domain/gymResults";
 import { bestE1RM, bodyweightRecord, sessionSeries } from "@/domain/strengthMetrics";
 import { parseBodyWeights, weightOn } from "@/domain/bodyWeight";
 import { localDayString } from "@/domain/workoutDates";
@@ -35,11 +36,22 @@ export function useStats(active = true) {
   );
 }
 
-export function useExerciseHistory(exerciseId: string) {
+/**
+ * The exercise screen's data. `pickedGym` (null = "Wszystkie") narrows the chart, records and history to the sessions at
+ * that gym (#304); the "Maszyny" tab and "Na siłowniach" always read every session.
+ */
+export function useExerciseHistory(exerciseId: string, pickedGym: string | null = null) {
   return useDbQuery(
     useCallback(
       (db: Db) => {
-        const rows = loadCompletedForStats(db);
+        const allRows = loadCompletedForStats(db);
+        const gymMachineList = listMachines(db);
+        const gymList = listGyms(db);
+        const machineGym = Object.fromEntries(gymMachineList.map((m) => [m.id, m.gymId]));
+        const home = homeGymId(getProfile(db)?.defaultGymId ?? null, allRows);
+        const gymKeys = exerciseGyms(allRows, exerciseId, home, machineGym);
+        const gym = pickedGym !== null && gymKeys.includes(pickedGym) ? pickedGym : null;
+        const rows = workoutsAtGym(allRows, exerciseId, gym, home, machineGym);
         const stat = allExerciseStats(rows).find((s) => s.exerciseId === exerciseId) ?? null;
         const all = listExercises(db);
         const exercise = all.find((e) => e.id === exerciseId) ?? null;
@@ -52,16 +64,21 @@ export function useExerciseHistory(exerciseId: string) {
           e1rm: sessionSeries(rows, exerciseId, "e1rm", bodyKgOn),
         };
         const equipment = new Map(all.map((e) => [e.id, e.equipment]));
-        const machines = exerciseMachines({
-          exerciseId,
-          equipmentOf: (id) => equipment.get(id),
-          workouts: rows,
-          machines: listMachines(db),
-          gymNames: Object.fromEntries(listGyms(db).map((g) => [g.id, g.name])),
-          defaultGymId: getProfile(db)?.defaultGymId ?? null,
-          step: loadWeightStep(),
-          now: new Date().toISOString(),
-        });
+        const gymNames = Object.fromEntries(gymList.map((g) => [g.id, g.name]));
+        const machinesOf = (list: typeof rows) =>
+          exerciseMachines({
+            exerciseId,
+            equipmentOf: (id) => equipment.get(id),
+            workouts: list,
+            machines: gymMachineList,
+            gymNames,
+            defaultGymId: getProfile(db)?.defaultGymId ?? null,
+            step: loadWeightStep(),
+            now: new Date().toISOString(),
+          });
+        // The Trend converts within the picked gym; the "Maszyny" tab compares every machine.
+        const machinesAll = machinesOf(allRows);
+        const machines = gym === null ? machinesAll : machinesOf(rows);
         // Trend chart (#304): every point converted to the usual machine; points on an unknown machine stay unconverted
         // and are drawn apart, named after their machine (ADR 037).
         const label = (key: string) => machines?.cards.find((c) => c.key === key)?.label ?? key;
@@ -81,6 +98,12 @@ export function useExerciseHistory(exerciseId: string) {
           unknown: { weight: trend.weight.unknown, e1rm: trend.e1rm.unknown },
           skipped: trend.weight.skipped,
           machines,
+          machinesAll,
+          gym,
+          gymKeys,
+          gymNames,
+          machineNames: Object.fromEntries(gymMachineList.map((m) => [m.id, m.name])),
+          gymResults: gymSetupResults(allRows, home, machineGym, (id) => isMachineExercise(equipment.get(id))).filter((r) => r.exerciseId === exerciseId),
           summaries: setSummaries(rows, exerciseId),
           e1rm: bestE1RM(rows, exerciseId, bodyKgOn),
           // The newest session's body weight says how rough the 1RM is; `empty` hides it.
@@ -89,7 +112,7 @@ export function useExerciseHistory(exerciseId: string) {
             : null,
         };
       },
-      [exerciseId],
+      [exerciseId, pickedGym],
     ),
   );
 }

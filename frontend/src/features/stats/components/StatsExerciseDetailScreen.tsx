@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, useStatsData } from "@/contexts/data";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
@@ -21,9 +21,12 @@ import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { exerciseMachines } from "@/features/workouts/components/workout-detail/machineContext";
 import { useGymMachines } from "@/utils/gymMachines";
 import { useGyms } from "@/utils/gyms";
-import { convertSeries } from "@/utils/machineRatio";
+import { convertSeries, homeGymId, isMachineExercise } from "@/utils/machineRatio";
+import { exerciseGyms, gymSetupResults, workoutsAtGym } from "@/utils/gymResults";
 import { loadWeightStep } from "@/utils/progressionStore";
 import { MachinesTab } from "./MachinesTab";
+import { GymChips } from "./GymChips";
+import { ExerciseGymResults } from "./ExerciseGymResults";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
 import { localDayString } from "@/utils/workoutDates";
 
@@ -154,9 +157,43 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
 
   const exerciseStat = useMemo(() => getExerciseStat(stats, exerciseId), [stats, exerciseId]);
 
+  const gymMachines = useGymMachines();
+  const gyms = useGyms();
+  const defaultGymId = user?.defaultGymId ?? null;
+  const gymNames = useMemo(() => Object.fromEntries(gyms.map((g) => [g.id, g.name])), [gyms]);
+  const machineNames = useMemo(() => Object.fromEntries(gymMachines.map((m) => [m.id, m.name])), [gymMachines]);
+  const machineGym = useMemo(() => Object.fromEntries(gymMachines.map((m) => [m.id, m.gymId])), [gymMachines]);
+  const home = useMemo(() => homeGymId(defaultGymId, workouts), [defaultGymId, workouts]);
+  const equipmentById = useMemo(() => new Map(exercises.map((e) => [e.id, e.equipment])), [exercises]);
+  const machinesOf = useCallback(
+    (list: typeof workouts) =>
+      exerciseMachines({
+        exerciseId,
+        equipmentOf: (id) => equipmentById.get(id),
+        workouts: list,
+        machines: gymMachines,
+        gymNames,
+        defaultGymId,
+        step: loadWeightStep(),
+        now: new Date().toISOString(),
+      }),
+    [exerciseId, equipmentById, gymMachines, gymNames, defaultGymId],
+  );
+
+  // Gym filter (#304): "Wszystkie" (null) or one gym; chart, records and history then use only the sessions there.
+  // Shown for every exercise with sessions at 2+ gyms, free weights too (they are simply filtered by gym).
+  const exerciseGymKeys = useMemo(() => exerciseGyms(workouts, exerciseId, home, machineGym), [workouts, exerciseId, home, machineGym]);
+  const [pickedGym, setPickedGym] = useState<string | null>(null);
+  const gym = pickedGym !== null && exerciseGymKeys.includes(pickedGym) ? pickedGym : null;
+  const scoped = useMemo(() => workoutsAtGym(workouts, exerciseId, gym, home, machineGym), [workouts, exerciseId, gym, home, machineGym]);
+  const gymResults = useMemo(
+    () => gymSetupResults(workouts, home, machineGym, (id) => isMachineExercise(equipmentById.get(id))).filter((r) => r.exerciseId === exerciseId),
+    [workouts, home, machineGym, equipmentById, exerciseId],
+  );
+
   const setHistoryByWorkoutId = useMemo(() => {
     const map = new Map<string, string>();
-    workouts.forEach((workout) => {
+    scoped.forEach((workout) => {
       // The exercise can be in a workout twice: list the sets of every card, in card order.
       const sets = [...workout.items]
         .sort((a, b) => a.orderInWorkout - b.orderInWorkout)
@@ -167,50 +204,37 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
       map.set(workout.id, setSummary);
     });
     return map;
-  }, [workouts, exerciseId]);
+  }, [scoped, exerciseId]);
 
-  const gymMachines = useGymMachines();
-  const gyms = useGyms();
-  const defaultGymId = user?.defaultGymId ?? null;
-  const machines = useMemo(() => {
-    const equipment = new Map(exercises.map((e) => [e.id, e.equipment]));
-    return exerciseMachines({
-      exerciseId,
-      equipmentOf: (id) => equipment.get(id),
-      workouts,
-      machines: gymMachines,
-      gymNames: Object.fromEntries(gyms.map((g) => [g.id, g.name])),
-      defaultGymId,
-      step: loadWeightStep(),
-      now: new Date().toISOString(),
-    });
-  }, [exerciseId, exercises, workouts, gymMachines, gyms, defaultGymId]);
-  const tabs = machines ? [...TABS, MACHINES_TAB] : TABS;
+  // The "Maszyny" tab compares every machine, so it reads all sessions; the gym filter narrows the rest (#304).
+  const machinesAll = useMemo(() => machinesOf(workouts), [machinesOf, workouts]);
+  const machines = useMemo(() => (gym === null ? machinesAll : machinesOf(scoped)), [gym, machinesAll, machinesOf, scoped]);
+  const tabs = machinesAll ? [...TABS, MACHINES_TAB] : TABS;
   // Trend chart (#304): every point converted to the usual machine; points on an unknown machine stay unconverted
   // and are drawn apart, named after their machine (ADR 037).
   const trend = useMemo(() => {
-    const points = sessionSeries(workouts, exerciseId, metric, bodyKgOn);
+    const points = sessionSeries(scoped, exerciseId, metric, bodyKgOn);
     if (!machines) return { points, unknown: [], skipped: 0 };
     const out = convertSeries(points, machines.sessions, machines.ratios);
     const label = (key: string) => machines.cards.find((c) => c.key === key)?.label ?? key;
     return { ...out, unknown: out.unknown.map((p) => ({ ...p, label: label(p.setup) })) };
-  }, [workouts, exerciseId, metric, machines, bodyKgOn]);
+  }, [scoped, exerciseId, metric, machines, bodyKgOn]);
   const allChartPoints = trend.points;
   // Converted like the chart (#304); "Ostatni raz" counts every session, also one on a machine without a ratio.
   const insights = useMemo(() => {
     const now = new Date();
-    const raw = sessionSeries(workouts, exerciseId, "e1rm", bodyKgOn);
+    const raw = sessionSeries(scoped, exerciseId, "e1rm", bodyKgOn);
     const converted = machines ? convertSeries(raw, machines.sessions, machines.ratios).points : raw;
     // A session without a known body weight has no e1rm point, so "Ostatni raz" counts the weight series.
-    const all = bodyKgOn ? sessionSeries(workouts, exerciseId, "weight") : raw;
+    const all = bodyKgOn ? sessionSeries(scoped, exerciseId, "weight") : raw;
     return insightCards({ ...exerciseInsights(converted, now), daysSinceLast: exerciseInsights(all, now).daysSinceLast });
-  }, [workouts, exerciseId, machines, bodyKgOn]);
+  }, [scoped, exerciseId, machines, bodyKgOn]);
   const chartPoints = useMemo(() => filterByRange(allChartPoints, range.key, range.now), [allChartPoints, range]);
   const chartUnknown = useMemo(() => filterByRange(trend.unknown, range.key, range.now), [trend, range]);
-  const e1rm = useMemo(() => bestE1RM(workouts, exerciseId, bodyKgOn), [workouts, exerciseId, bodyKgOn]);
+  const e1rm = useMemo(() => bestE1RM(scoped, exerciseId, bodyKgOn), [scoped, exerciseId, bodyKgOn]);
 
   // Last 8 sessions from the workouts kept on the device (works offline; sessionSeries is oldest first).
-  const sessions = useMemo(() => sessionSeries(workouts, exerciseId, "weight"), [workouts, exerciseId]);
+  const sessions = useMemo(() => sessionSeries(scoped, exerciseId, "weight"), [scoped, exerciseId]);
   const sortedRecentPoints = useMemo(() => {
     const recent = sessions.slice(-8).reverse();
     return dateSort === "asc" ? recent.reverse() : recent;
@@ -218,8 +242,8 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const hasHistory = sessions.length > 0;
 
   // From the device's workouts like the chart and history (the server's stats row lags offline and for a new exercise).
-  const local = useMemo(() => localExerciseStats(workouts, exerciseId), [workouts, exerciseId]);
-  const record = useMemo(() => (bodyweight ? bodyweightRecord(workouts, exerciseId) : null), [bodyweight, workouts, exerciseId]);
+  const local = useMemo(() => localExerciseStats(scoped, exerciseId), [scoped, exerciseId]);
+  const record = useMemo(() => (bodyweight ? bodyweightRecord(scoped, exerciseId) : null), [bodyweight, scoped, exerciseId]);
   const recordText = !record ? "—" : record.weight > 0 ? `+${formatNumber(record.weight)} kg × ${record.reps}` : `${record.reps} powt.`;
   // The body weight behind the newest session's 1RM, for the "rough" note.
   const lastBody = bodyweight && sessions.length > 0 ? weightOn(log, localDayString(new Date(sessions[sessions.length - 1]!.workoutDate))) : null;
@@ -335,6 +359,12 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         />
       )}
 
+      {exerciseGymKeys.length > 1 && (
+        <div className="mb-3">
+          <GymChips gyms={exerciseGymKeys} names={gymNames} selected={gym} onSelect={setPickedGym} />
+        </div>
+      )}
+
       {/* Sections: tabs and pages swiped sideways (CSS scroll-snap) */}
       <div
         role="tablist"
@@ -401,6 +431,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               1RM liczone z wagi sprzed {lastBody.gapDays} dni
             </p>
           )}
+          {gymResults.length > 0 && <ExerciseGymResults results={gymResults} gymNames={gymNames} machineNames={machineNames} />}
         </section>
         <section ref={(el) => { sectionRefs.current[1] = el; }} aria-label="Trend" className="min-w-full" style={{ scrollSnapAlign: "start" }}>
           {!hasHistory ? noHistory : (
@@ -541,9 +572,9 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             <p className="text-[13px] text-center py-6" style={{ color: "var(--gg-text-muted)" }}>Brak innych wersji i alternatyw.</p>
           )}
         </section>
-        {machines && (
+        {machinesAll && (
           <section ref={(el) => { sectionRefs.current[4] = el; }} aria-label="Maszyny" className="min-w-full" style={{ scrollSnapAlign: "start" }}>
-            <MachinesTab machines={machines} />
+            <MachinesTab machines={machinesAll} />
           </section>
         )}
       </div>

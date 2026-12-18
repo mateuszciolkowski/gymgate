@@ -642,3 +642,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## BX. Brak „ile kg podniosłem” w aplikacji
 
 - [x] BX1 Łączny tonaż/objętość w kg (suma ciężar × powtórzenia) nie jest nigdzie pokazywany w obu klientach: usunięty wykres „Objętość tygodniowa” (karta zostaje jako „Partie w tygodniu”, 4 tygodnie), kafelek „Objętość” podsumowania Treningów (stary wybór kafelka w pamięci urządzenia wraca do domyślnych), kg i „+N% objętości vs ostatnio” przy ćwiczeniu w oknie „Trening zakończony” (znaczek „Rekord” zostaje, liczony z najcięższej serii); z kodu klientów zniknęły `weeklyVolume`, `formatTonnage`, metryka `volume` sesji ćwiczenia i `totalVolume` przeglądu — fixtures `weeklyCharts.json`, `summaryStats.json`, `workoutSummary.json`, `strengthMetrics.json`, testy w obu klientach.
+
+## BY. Wyniki per siłownia (#304, #335, #351)
+
+- [x] BY1 Ekran ćwiczenia: przy treningach na 2+ siłowniach chipy „Wszystkie” i po jednej na siłownię nad zakładkami; siłownia zawęża kafelki, wykres Trendu (przeliczony w obrębie siłowni) i historię do treningów tam, „Wszystkie” bez zmian; filtr działa dla każdego ćwiczenia, także z wolnym ciężarem; zakładka „Maszyny” zawsze czyta wszystkie treningi (ADR 040)
+- [x] BY2 Strona „Osiągnięcia” ćwiczenia: sekcja „Na siłowniach” z kartą na siłownię (i na nazwaną maszynę przy ćwiczeniu maszynowym) z ostatnią i najlepszą serią, także przy jednej siłowni; seria bez ciężaru to „N powt.” (#351)
+- [x] BY3 Zakładka Ćwiczenia: wpis „Ciężary na siłowniach” na dole listy otwiera ekran z wyborem siłowni i ćwiczeniami tam robionymi (ostatnia i najlepsza seria, wiersz na maszynę); w apce czyta lokalną bazę, więc działa offline (#335) — fixture `gymResults.json`, testy w obu klientach
+

@@ -24,6 +24,8 @@ import { EquipmentBadge } from "@/features/exercises/EquipmentBadge";
 import { ExerciseMuscles, ExerciseVersions } from "./ExerciseMuscles";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { useDb } from "@/providers";
+import { ExerciseGymResults } from "./ExerciseGymResults";
+import { GymChips } from "./GymChips";
 import { MachinesTab } from "./MachinesTab";
 import { useExerciseHistory } from "./queries";
 import { StatsProgressChart } from "./StatsProgressChart";
@@ -88,9 +90,12 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { stat, exercise, name, isAdmin, points, summaries, series, trend, unknown, skipped, machines, e1rm, bodyweight } =
-    useExerciseHistory(exerciseId);
-  const tabs = machines ? [...TABS, MACHINES_TAB] : TABS;
+  // Gym filter (#304): null = "Wszystkie"; a gym narrows the chart, records and history to the sessions there.
+  const [pickedGym, setPickedGym] = useState<string | null>(null);
+  const { stat, exercise, name, isAdmin, points, summaries, series, trend, unknown, skipped, machinesAll, gym, gymKeys, gymNames, machineNames, gymResults, e1rm, bodyweight } =
+    useExerciseHistory(exerciseId, pickedGym);
+  // The "Maszyny" tab compares every machine whatever the gym filter says.
+  const tabs = machinesAll ? [...TABS, MACHINES_TAB] : TABS;
   const { userId } = useDb();
   const canEdit = !!exercise && (isAdmin || exercise.creatorUserId === userId);
   const hasHistory = series.weight.length > 0;
@@ -152,7 +157,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     </Text>
   );
   const pages = [
-    hasHistory ? (
+    <>
+    {hasHistory ? (
       <View style={styles.grid}>
         {cards.map((card) => (
           <View
@@ -188,7 +194,9 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
       </View>
     ) : (
       noHistory("exercise-no-history")
-    ),
+    )}
+    {gymResults.length > 0 ? <ExerciseGymResults results={gymResults} gymNames={gymNames} machineNames={machineNames} /> : null}
+    </>,
     hasHistory ? (
       <>
         <View style={styles.grid}>
@@ -333,7 +341,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
       noHistory()
     ),
     <ExerciseVersions key="versions" exercise={exercise} />,
-    ...(machines ? [<MachinesTab key="machines" machines={machines} />] : []),
+    ...(machinesAll ? [<MachinesTab key="machines" machines={machinesAll} />] : []),
   ];
 
   return (
@@ -481,6 +489,11 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           </View>
         ) : null}
 
+        {gymKeys.length > 1 ? (
+          <View style={styles.gymFilter}>
+            <GymChips gyms={gymKeys} names={gymNames} selected={gym} onSelect={setPickedGym} />
+          </View>
+        ) : null}
         <View
           accessibilityRole="tablist"
           testID={`exercise-tabs-${theme.tabs}`}
@@ -588,6 +601,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tabs: { marginBottom: 16 },
+  gymFilter: { marginBottom: 12 },
   tabsBoxed: { padding: 0, gap: 6 },
   tabsUnderline: { padding: 0, borderRadius: 0 },
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },

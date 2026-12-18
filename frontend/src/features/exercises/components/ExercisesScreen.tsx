@@ -7,11 +7,14 @@ interface ExercisesScreenProps {
   onAddExercise: () => void;
   /** A tap on a card opens the exercise screen (history, chart, "Edytuj"). */
   onOpenExercise: (exerciseId: string) => void;
+  /** Opens "Ciężary na siłowniach" (#335), the entry at the bottom of the list. */
+  onOpenGymWeights?: () => void;
 }
 
 export const ExercisesScreen = memo(function ExercisesScreen({
   onAddExercise,
   onOpenExercise,
+  onOpenGymWeights,
 }: ExercisesScreenProps) {
   return (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
@@ -46,6 +49,22 @@ export const ExercisesScreen = memo(function ExercisesScreen({
         <ExerciseList
           mode="manage"
           onSelectExercise={onOpenExercise}
+          footer={
+            onOpenGymWeights && (
+              <button
+                type="button"
+                data-testid="open-gym-weights"
+                onClick={onOpenGymWeights}
+                className="gg-card gg-look-card p-4 flex items-center justify-between text-left cursor-pointer w-full"
+              >
+                <span>
+                  <span className="block font-barlow font-bold text-[15px]" style={{ color: "var(--gg-text)" }}>Ciężary na siłowniach</span>
+                  <span className="block text-[12px]" style={{ color: "var(--gg-text-muted)" }}>Co i ile podnosisz na każdej siłowni</span>
+                </span>
+                <span aria-hidden="true" style={{ color: "var(--gg-text-muted)" }}>›</span>
+              </button>
+            )
+          }
         />
       </div>
     </div>

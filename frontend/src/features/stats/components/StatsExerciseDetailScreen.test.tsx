@@ -169,7 +169,8 @@ describe("StatsExerciseDetailScreen", () => {
 
   it("lists the last sessions from the workouts on the device (offline), drafts left out", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
-    expect(screen.getAllByText("60 kg × 12")).toHaveLength(2); // "Ostatnio" tile + session row (the server progression mock is empty)
+    // "Ostatnio" tile + session row + the last set in "Na siłowniach" (#351); the server progression mock is empty
+    expect(screen.getAllByText("60 kg × 12")).toHaveLength(3);
     expect(screen.getByText("100 kg × 5, 80 kg × 10")).toBeTruthy();
     expect(screen.queryByText("200 kg × 10")).toBeNull(); // draft
   });
