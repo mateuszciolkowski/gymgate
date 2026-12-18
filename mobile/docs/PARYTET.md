@@ -614,3 +614,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## BR. Opisy ustawień sugestii (#331)
 
 - [x] BR1 Przy każdym ustawieniu sugestii (Sugestie progresu, Liczone serie, Domyślna liczba serii, Dodatkowa seria, Sugestie korzystają z wagi) krótki opis skutku z przykładem liczbowym, zmieniający się razem z wybraną wartością — `progressionSettingDescription` w obu klientach, fixture `progression.json` (`settingDescriptions`), testy modala i ekranu Trening w obu klientach
+
+## BS. Timer przerwy (#339)
+
+- [~] BS1 Po zapisaniu serii w aktywnym treningu odlicza się przerwa (mały pasek nad dolnym paskiem akcji: czas m:ss, −15, +15, zamknij); kolejna seria zaczyna od nowa; na 0 wibracja i „Koniec przerwy”, potem pasek znika; czas liczony z chwili końca, więc działa po powrocie z tła; Ustawienia → Trening: „Timer przerwy” (domyślnie wyłączony) i „Czas przerwy” 60/90/120/180 s (domyślnie 90), na urządzeniu; bez dźwięku — fixture `restTimer.json`, testy w obu klientach

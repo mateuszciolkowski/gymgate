@@ -97,6 +97,7 @@ describe("handleSwapExercise (#295)", () => {
     const { result } = renderHook(() =>
       useWorkoutSetHandlers({
         workoutRef: { current: null },
+        workoutId: "w1",
         onBack: noop,
         addSet: vi.fn(),
         updateSet: vi.fn(),

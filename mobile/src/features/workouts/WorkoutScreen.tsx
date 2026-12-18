@@ -26,6 +26,7 @@ import { UndoToast } from "./UndoToast";
 import { useUndoableSetDelete, withoutPendingSet } from "./useUndoableSetDelete";
 import { useWorkoutCompletion } from "./useWorkoutCompletion";
 import { WorkoutActionBar } from "./WorkoutActionBar";
+import { startRest } from "./restTimerStore";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
 import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutTopBar } from "./WorkoutTopBar";
@@ -206,6 +207,7 @@ export function WorkoutScreen({ id }: { id: string }) {
           guardWrite(() => {
             act((ctx) => addSet(ctx, itemId, data));
             tapHaptic();
+            startRest(id); // a saved set starts the rest countdown (#339)
           })
         }
         onUpdateSet={(setId, data) =>
@@ -255,7 +257,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onSave={(patch) => act((ctx) => updateWorkout(ctx, id, patch))}
       />
     </KeyboardAwareScrollView>
-    {!isCompleted ? <WorkoutActionBar isCompleted={false} editMode={editMode} onAddExercise={addExercise} onFinish={finish} /> : null}
+    {!isCompleted ? <WorkoutActionBar isCompleted={false} workoutId={id} editMode={editMode} onAddExercise={addExercise} onFinish={finish} /> : null}
     {pendingDelete ? <UndoToast message={pendingDelete.item ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undoDeleteSet} bottom={clearance + 8} /> : null}
     </View>
   );

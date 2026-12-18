@@ -1,10 +1,12 @@
 import { useCallback, type RefObject } from "react";
 import { WorkoutNotFoundError } from "@/contexts/data";
 import type { Workout } from "@/types";
+import { startRest } from "./restTimerStore";
 import { useUndoableSetDelete } from "./useUndoableSetDelete";
 
 interface Params {
   workoutRef: RefObject<Workout | null | undefined>;
+  workoutId: string;
   onBack: () => void;
   addSet: (itemId: string, data: { weight: number; repetitions: number; setNumber: number }) => Promise<unknown>;
   updateSet: (setId: string, data: { weight?: number; repetitions?: number }) => Promise<unknown>;
@@ -14,20 +16,21 @@ interface Params {
 }
 
 /** Set and exercise handlers of the workout screen; a vanished workout sends the user back. */
-export function useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise }: Params) {
+export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise }: Params) {
   const handleAddSet = useCallback(
     async (itemId: string, data: { weight: number; repetitions: number }) => {
       const targetItem = workoutRef.current?.items.find((i) => i.id === itemId);
       const nextSetNumber = (targetItem?.sets.length ?? 0) + 1;
       try {
         await addSet(itemId, { ...data, setNumber: nextSetNumber });
+        startRest(workoutId); // a saved set starts the rest countdown (#339)
       } catch (error) {
         if (error instanceof WorkoutNotFoundError) {
           onBack();
         }
       }
     },
-    [addSet, onBack],
+    [addSet, onBack, workoutId],
   );
 
   const commitDeleteSet = useCallback(

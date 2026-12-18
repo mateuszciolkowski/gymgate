@@ -160,3 +160,32 @@ describe("Settings → Trening: body drawing of the muscle map (#147)", () => {
     expect(container.querySelector("svg[viewBox]:not([width='13']):not([width='12'])")?.getAttribute("viewBox")).toBe(BODY.female.front.viewBox);
   });
 });
+
+describe("Settings → Trening: rest timer (#339)", () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("is off by default; switching on shows the length (90 s), chosen from 60/90/120/180 and kept on the device", () => {
+    render(<TrainingSettingsScreen onBack={vi.fn()} />);
+    const toggle = screen.getByRole("switch", { name: "Timer przerwy" });
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(screen.queryByText("Czas przerwy")).toBeNull();
+    fireEvent.click(toggle);
+    expect(localStorage.getItem("gymgate-rest-timer")).toBe("1");
+    fireEvent.click(screen.getByText("Czas przerwy"));
+    expect(screen.getAllByRole("button", { pressed: true })[0].textContent).toBe("90 s");
+    fireEvent.click(screen.getByText("180 s"));
+    expect(localStorage.getItem("gymgate-rest-seconds")).toBe("180");
+    expect(screen.getByText("Domyślnie 180 s")).toBeTruthy();
+  });
+
+  it("switching off is kept on the device and hides the length row", () => {
+    localStorage.setItem("gymgate-rest-timer", "1");
+    render(<TrainingSettingsScreen onBack={vi.fn()} />);
+    fireEvent.click(screen.getByRole("switch", { name: "Timer przerwy" }));
+    expect(localStorage.getItem("gymgate-rest-timer")).toBe("0");
+    expect(screen.queryByText("Czas przerwy")).toBeNull();
+  });
+});

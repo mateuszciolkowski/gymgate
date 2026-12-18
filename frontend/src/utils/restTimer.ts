@@ -1,0 +1,39 @@
+// Identical in the app (mobile/src/domain/restTimer.ts); fixture shared/parity/restTimer.json.
+
+export const REST_TIMER_STORAGE_KEY = "gymgate-rest-timer";
+export const REST_SECONDS_STORAGE_KEY = "gymgate-rest-seconds";
+export const REST_DURATIONS = [60, 90, 120, 180] as const;
+export const DEFAULT_REST_SECONDS = 90;
+/** How long after the end the timer still counts as just finished; later (the app was in the background) it is gone silently. */
+export const REST_GRACE_MS = 10_000;
+/** Upper limit of the countdown when adding time. */
+export const MAX_REST_SECONDS = 3600;
+export const REST_ADJUST_SECONDS = 15;
+
+/** Rest length stored on the device: 60, 90, 120 or 180 s, otherwise 90 (#339). */
+export function parseRestSeconds(raw: string | null): number {
+  const n = Number(raw);
+  return raw !== null && (REST_DURATIONS as readonly number[]).includes(n) ? n : DEFAULT_REST_SECONDS;
+}
+
+/** The timer is off unless the device says "1" (#339, the owner wants it opt-in). */
+export const parseRestEnabled = (raw: string | null): boolean => raw === "1";
+
+/** Whole seconds left until `endAt` (a started second counts), never below 0. Computed from the end time, so it survives the background. */
+export const restRemaining = (endAt: number, now: number): number => Math.max(0, Math.ceil((endAt - now) / 1000));
+
+/** "running" until the end, "done" up to the grace after it, then "expired" (nothing to show or vibrate for). */
+export function restPhase(endAt: number, now: number): "running" | "done" | "expired" {
+  if (now < endAt) return "running";
+  return now - endAt <= REST_GRACE_MS ? "done" : "expired";
+}
+
+/** m:ss, e.g. 90 → "1:30". */
+export function formatRest(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** New end time after adding `deltaSeconds` (negative subtracts): not before `now`, not further than an hour from it. */
+export const adjustRestEnd = (endAt: number, now: number, deltaSeconds: number): number =>
+  Math.min(now + MAX_REST_SECONDS * 1000, Math.max(now, endAt + deltaSeconds * 1000));

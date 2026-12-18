@@ -8,11 +8,12 @@ import { useAction, useDbQuery } from "@/providers";
 import { Icon, Modal, ScreenContainer, ScreenHeader, Switch } from "@/ui";
 import { workoutsWord } from "@/domain/formatters";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
+import { REST_DURATIONS } from "@/domain/restTimer";
 import { WEIGHT_STEPS } from "@/domain/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/domain/muscleLoad";
 import { formatNumber } from "@/domain/numberFormat";
 import { progressionSettingDescription } from "@/domain/progression";
-import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightButton, loadWeightStep, saveBodyGender, saveWeightButton, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
+import { goalHistory, loadBodyGender, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadWeightButton, loadWeightStep, saveBodyGender, saveRestEnabled, saveRestSeconds, saveWeightButton, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { ChoiceModal } from "./ChoiceModal";
 import { Row } from "./SettingsRow";
@@ -25,9 +26,11 @@ export function TrainingSettingsScreen() {
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [progressionOpen, setProgressionOpen] = useState(false);
   const [weightStep, setWeightStep] = useState(loadWeightStep);
-  const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | null>(null);
+  const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | "rest" | null>(null);
   const [bodyGender, setBodyGender] = useState(loadBodyGender);
   const [weightButton, setWeightButton] = useState(loadWeightButton);
+  const [restEnabled, setRestEnabled] = useState(loadRestEnabled);
+  const [restSeconds, setRestSeconds] = useState(loadRestSeconds);
   const act = useAction();
   const goals = goalHistory(useDbQuery(getProfile)?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
@@ -65,6 +68,20 @@ export function TrainingSettingsScreen() {
         ) : null}
         <Row testID="settings-weekly-goal" icon={<Icon name="statFlame" color={c.textSub} />} label="Cel tygodniowy" desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`} onPress={() => setChoice("goal")} />
         <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
+        <Switch
+          testID="settings-rest-timer"
+          checked={restEnabled}
+          onChange={(on) => {
+            saveRestEnabled(on);
+            setRestEnabled(on);
+          }}
+          label="Timer przerwy"
+          description="Po zapisaniu serii odlicza przerwę i na końcu wibruje"
+          icon={<Icon name="clock" color={restEnabled ? c.a1 : c.textMuted} />}
+        />
+        {restEnabled ? (
+          <Row testID="settings-rest-seconds" icon={<Icon name="clock" color={c.textSub} />} label="Czas przerwy" desc={`Domyślnie ${restSeconds} s`} onPress={() => setChoice("rest")} />
+        ) : null}
         <Row testID="settings-body-gender" icon={<Icon name="user" color={c.textSub} />} label="Sylwetka" desc={`Mapa partii mięśni: ${bodyGenderLabel(bodyGender)}`} onPress={() => setChoice("body")} />
         <Switch
           testID="settings-weight-button"
@@ -127,6 +144,21 @@ export function TrainingSettingsScreen() {
           onSave={(step) => {
             saveWeightStep(step);
             setWeightStep(step);
+            setChoice(null);
+          }}
+        />
+      ) : null}
+      {choice === "rest" ? (
+        <ChoiceModal
+          title="Czas przerwy"
+          subtitle="Jak długo trwa przerwa po zapisaniu serii. W trakcie odliczania zmienisz ją przyciskami −15 i +15."
+          options={REST_DURATIONS.map((s) => ({ value: s, label: `${s} s` }))}
+          value={restSeconds}
+          testIDPrefix="rest-seconds"
+          onClose={() => setChoice(null)}
+          onSave={(seconds) => {
+            saveRestSeconds(seconds);
+            setRestSeconds(seconds);
             setChoice(null);
           }}
         />
