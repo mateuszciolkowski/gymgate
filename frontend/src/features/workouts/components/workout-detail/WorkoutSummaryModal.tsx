@@ -73,7 +73,7 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
                   )}
                 </div>
                 <div className="text-[12px]" style={{ color: "var(--gg-text-sub)" }}>
-                  {e.sets} {setsWord(e.sets)} · {kg(e.volume)}
+                  {e.sets} {setsWord(e.sets)}
                   {e.bestWeight !== null && ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}`}
                 </div>
                 {cmp?.change != null && (

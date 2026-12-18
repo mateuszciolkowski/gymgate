@@ -1,5 +1,5 @@
 /** Estimated 1RM and per-session strength series. Same rules as mobile/src/domain/strengthMetrics.ts (parity fixture shared/parity/strengthMetrics.json). */
-export type StrengthMetric = "weight" | "e1rm" | "volume";
+export type StrengthMetric = "weight" | "e1rm";
 
 export interface SessionPoint {
   workoutId: string;
@@ -31,7 +31,7 @@ const completedOldestFirst = <W extends MetricsWorkout>(workouts: W[]): W[] =>
 
 /**
  * One point per COMPLETED workout containing the exercise, oldest first (workoutDate, then createdAt, then id).
- * weight = heaviest set, e1rm = best estimated 1RM of its sets, volume = sum of weight x reps (2 decimals).
+ * weight = heaviest set, e1rm = best estimated 1RM of its sets.
  * `bodyKgOn` (bodyweight exercises, ADR 039): e1rm counts the body weight of the workout's date + the added load, and a
  * session without a known body weight has no e1rm point.
  */
@@ -45,9 +45,7 @@ export function sessionSeries(workouts: MetricsWorkout[], exerciseId: string, me
     const value =
       metric === "weight"
         ? Math.max(...sets.map((s) => Number(s.weight)))
-        : metric === "e1rm"
-          ? Math.max(...sets.map((s) => estimate1RM(Number(s.weight) + body, s.repetitions)))
-          : round(sets.reduce((sum, s) => sum + Number(s.weight) * s.repetitions, 0), 2);
+        : Math.max(...sets.map((s) => estimate1RM(Number(s.weight) + body, s.repetitions)));
     points.push({ workoutId: w.id, workoutDate: w.workoutDate, value });
   }
   return points;

@@ -27,7 +27,7 @@ export interface WorkoutSummary {
   exercises: ExerciseSummary[];
   /** Sets per muscle for the body map (#147). */
   muscles: MuscleLoad;
-  totals: { exercises: number; sets: number; reps: number; volume: number };
+  totals: { exercises: number; sets: number; reps: number };
   /** Records and change vs last time per exercise id, set by the screen from history (summaryRecords). */
   comparisons?: Record<string, ExerciseComparison>;
 }
@@ -62,7 +62,6 @@ export function computeWorkoutSummary(items: SummaryItem[], durationSeconds: num
       exercises: exercises.length,
       sets: exercises.reduce((n, e) => n + e.sets, 0),
       reps: exercises.reduce((n, e) => n + e.reps, 0),
-      volume: round2(exercises.reduce((n, e) => n + e.volume, 0)),
     },
   };
 }

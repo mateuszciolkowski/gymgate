@@ -40,8 +40,8 @@ describe("SummaryStatsCard", () => {
   });
 
   it("reads the stored choice", () => {
-    localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["recordsThisMonth", "volumeThisMonth", "setsThisYear"]));
+    localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["recordsThisMonth", "timeThisMonth", "setsThisYear"]));
     render(<SummaryStatsCard stats={stats} />);
-    expect(slots()).toEqual(["summary-stat-recordsThisMonth", "summary-stat-volumeThisMonth", "summary-stat-setsThisYear"]);
+    expect(slots()).toEqual(["summary-stat-recordsThisMonth", "summary-stat-timeThisMonth", "summary-stat-setsThisYear"]);
   });
 });

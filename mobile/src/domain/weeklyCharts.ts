@@ -1,17 +1,15 @@
 /**
- * Weekly charts of the Statistics screen (#343): tonnage per week and sets per primary muscle group. The PWA has
+ * Weekly chart of the Statistics screen (#343): sets per primary muscle group over the last 4 weeks. The PWA has
  * the same module in `frontend/src/utils/weeklyCharts.ts`; both run `shared/parity/weeklyCharts.json`.
  *
- * Weeks are ISO Monday-Sunday in the device's local zone (like the streak). Tonnage is the sum of weight x reps of
- * the COMPLETED workouts, the same rule as the "Objętość" summary stat and the CSV export; a bodyweight exercise
- * adds only its logged extra load (ADR 039 keeps the set weight as the added load). Muscles: each set counts once
- * for every primary group of its exercise (ADR 017), secondary groups are left out.
+ * Weeks are ISO Monday-Sunday in the device's local zone (like the streak). Only COMPLETED workouts count; each set
+ * counts once for every primary group of its exercise (ADR 017), secondary groups are left out. There is no
+ * "kg lifted" total anywhere in the app (owner decision).
  */
 import { MUSCLE_GROUPS } from "./muscleGroups";
 import { primaryMuscles } from "./primaryMuscles";
 import { localDayNumber, weekIndex } from "./weeklyStreak";
 
-export const VOLUME_WEEKS = 12;
 export const MUSCLE_WEEKS = 4;
 
 interface ChartWorkout {
@@ -22,15 +20,6 @@ interface ChartWorkout {
     sets: ReadonlyArray<{ weight: string | number; repetitions: number }>;
   }>;
 }
-
-export interface WeekVolume {
-  /** Monday of the week, YYYY-MM-DD. */
-  start: string;
-  /** Tonnage in kg. */
-  kg: number;
-}
-
-const DAY_MS = 86_400_000;
 
 /** COMPLETED workouts of the last `weeks` weeks (the current one included) with the index of their week, oldest week first. */
 function inWeeks(workouts: readonly ChartWorkout[], now: Date, timeZone: string | undefined, weeks: number) {
@@ -43,20 +32,7 @@ function inWeeks(workouts: readonly ChartWorkout[], now: Date, timeZone: string 
     const week = weekIndex(localDayNumber(date, timeZone));
     if (week <= current && week > current - weeks) found.push({ week, workout });
   }
-  return { current, found };
-}
-
-/** Tonnage per week, `weeks` entries ending with the current week; weeks without a workout are 0. */
-export function weeklyVolume(workouts: readonly ChartWorkout[], now: Date, timeZone?: string, weeks = VOLUME_WEEKS): WeekVolume[] {
-  const { current, found } = inWeeks(workouts, now, timeZone, weeks);
-  const kg = new Map<number, number>();
-  for (const { week, workout } of found)
-    for (const item of workout.items)
-      for (const s of item.sets) kg.set(week, (kg.get(week) ?? 0) + (Number(s.weight) || 0) * s.repetitions);
-  return Array.from({ length: weeks }, (_, i) => {
-    const week = current - weeks + 1 + i;
-    return { start: new Date((week * 7 - 3) * DAY_MS).toISOString().slice(0, 10), kg: kg.get(week) ?? 0 };
-  });
+  return { found };
 }
 
 export interface MuscleFrequency {
@@ -79,15 +55,4 @@ export function weeklyMuscleSets(workouts: readonly ChartWorkout[], now: Date, t
     .filter(([, n]) => n > 0)
     .map(([value, n]) => ({ value, label: MUSCLE_GROUPS.find((g) => g.value === value)?.label ?? value, sets: n }))
     .sort((a, b) => b.sets - a.sets || rank(a.value) - rank(b.value));
-}
-
-/** Tonnage as text: whole kg under a tonne, tonnes with one decimal from 1000 kg. */
-export function formatTonnage(kg: number): string {
-  return kg >= 1000 ? `${(kg / 1000).toFixed(1).replace(".", ",")} t` : `${Math.round(kg)} kg`;
-}
-
-/** "11.05" for the Monday `start` (YYYY-MM-DD) of a week. */
-export function weekStartLabel(start: string): string {
-  const [, month, day] = start.split("-");
-  return `${day}.${month}`;
 }

@@ -30,7 +30,7 @@ import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
 import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
-import { formatTonnage, weekStartLabel, weeklyMuscleSets, weeklyVolume } from "./weeklyCharts";
+import { weeklyMuscleSets } from "./weeklyCharts";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
 import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining } from "./restTimer";
@@ -232,7 +232,7 @@ describe("shared parity fixtures", () => {
   it("strengthMetrics", () => {
     const f = fixture("strengthMetrics");
     for (const c of f.estimate) expect([c.weight, c.reps, estimate1RM(c.weight, c.reps)]).toEqual([c.weight, c.reps, c.expected]);
-    for (const m of ["weight", "e1rm", "volume"] as const) {
+    for (const m of ["weight", "e1rm"] as const) {
       const s = sessionSeries(f.workouts, f.exerciseId, m);
       expect([m, s.map((p) => p.workoutId)]).toEqual([m, f.expected.order]);
       expect([m, s.map((p) => p.value)]).toEqual([m, f.expected[m]]);
@@ -337,14 +337,9 @@ describe("shared parity fixtures", () => {
   it("weeklyCharts", () => {
     const f = fixture("weeklyCharts");
     const now = new Date(f.now);
-    expect(weeklyVolume(f.workouts, now, f.timeZone)).toEqual(f.volume);
-    expect(weeklyVolume(f.workouts, now, f.timeZone, 2)).toEqual(f.volumeTwoWeeks);
     expect(weeklyMuscleSets(f.workouts, now, f.timeZone)).toEqual(f.muscles);
     expect(weeklyMuscleSets(f.workouts, now, f.timeZone, 1)).toEqual(f.musclesOneWeek);
-    expect(weeklyVolume([], now, f.timeZone).map((w: { kg: number }) => w.kg)).toEqual(Array(f.empty.volumeZeros).fill(0));
     expect(weeklyMuscleSets([], now, f.timeZone)).toEqual(f.empty.muscles);
-    for (const [kg, text] of f.tonnage) expect(formatTonnage(kg)).toBe(text);
-    for (const [start, text] of f.weekLabels) expect(weekStartLabel(start)).toBe(text);
   });
 
   it("weeklyStreak", () => {

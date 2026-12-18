@@ -298,3 +298,8 @@ Format: numer, data, decyzja, powód, skutek.
 - Ustawienia („Timer przerwy” wł./wył., domyślnie wyłączony; czas 60/90/120/180 s, domyślnie 90) są na urządzeniu, jak krok ciężaru i sugestie progresu, w obu klientach. Bez zmian w backendzie i bez migracji.
 - Na końcu przerwy wibracja (PWA `navigator.vibrate`, gdzie przeglądarka pozwala, np. nie iOS Safari; aplikacja `Vibration` i haptyk `expo-haptics`) i napis „Koniec przerwy”. Dźwięk pominięty: wymagałby pliku dźwiękowego lub nowej zależności.
 - Odliczanie trzyma czas końca, nie liczbę tyknięć; po powrocie z tła dłużej niż 10 s po końcu pasek znika bez wibracji.
+
+## Brak tonażu (kg podniesionych)
+
+**D-89 (2026-12-18) Żaden klient nie pokazuje „ile kg podniosłem”.** Właściciel uznał sumę ciężar × powtórzenia za bezsensowną (np. podciąganie bez obciążenia daje 0 kg). Usunięte w PWA i aplikacji: wykres „Objętość tygodniowa”, kafelek „Objętość” podsumowania, kg przy ćwiczeniu w oknie „Trening zakończony”. Backend bez zmian (pola `totalVolume`, `volume` w odpowiedziach zostają dla zainstalowanych buildów), eksport CSV też. Zostają „+N% objętości vs ostatnio” przy ćwiczeniu w podsumowaniu (porównanie z ostatnim razem, nie suma kg) oraz „Partie w tygodniu” (serie, 4 tygodnie).
+

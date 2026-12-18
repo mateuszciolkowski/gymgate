@@ -11,7 +11,6 @@ export const SUMMARY_STAT_IDS = [
   "weekStreak",
   "workoutsThisYear",
   "setsThisYear",
-  "volumeThisMonth",
   "timeThisMonth",
   "lastWorkout",
   "recordsThisMonth",
@@ -30,7 +29,6 @@ export const SUMMARY_STAT_NAMES: Record<SummaryStatId, string> = {
   weekStreak: "Seria tygodni",
   workoutsThisYear: "Treningi w tym roku",
   setsThisYear: "Serie w tym roku",
-  volumeThisMonth: "Objętość w tym miesiącu",
   timeThisMonth: "Czas w tym miesiącu",
   lastWorkout: "Ostatni trening",
   recordsThisMonth: "Rekordy w tym miesiącu",
@@ -95,7 +93,6 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
 
   const workoutCount = thisYear.length;
   const sets = thisYear.reduce((n, d) => n + d.w.items.reduce((k, i) => k + i.sets.length, 0), 0);
-  const kg = thisMonth.reduce((n, w) => n + w.items.reduce((k, i) => k + i.sets.reduce((v, s) => v + (Number(s.weight) || 0) * s.repetitions, 0), 0), 0);
   const minutes = Math.floor(thisMonth.reduce((n, w) => n + (w.durationSeconds ?? 0), 0) / 60);
   const hours = Math.floor(minutes / 60);
 
@@ -126,7 +123,6 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
     weekStreak: { label: "Seria", value: String(streak), unit: "tyg." },
     workoutsThisYear: { label: "Ten rok", value: String(workoutCount), unit: workoutsWord(workoutCount) },
     setsThisYear: { label: "Serie", value: String(sets), unit: `${setsWord(sets)} · ten rok` },
-    volumeThisMonth: { label: "Objętość", value: (kg / 1000).toFixed(1).replace(".", ","), unit: "t · ten mies." },
     timeThisMonth: { label: "Czas", value: hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`, unit: "ten mies." },
     lastWorkout:
       daysAgo === null
