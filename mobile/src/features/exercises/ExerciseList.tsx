@@ -25,6 +25,8 @@ interface Props {
   bottomPadding?: number;
   /** Picking alternatives of this exercise: its other versions (same family), then exercises on the same main muscles (#304). */
   familyOf?: string;
+  /** Under the last card (the "Ciężary na siłowniach" entry in the Ćwiczenia tab, #335). */
+  footer?: ReactNode;
 }
 
 /** PWA ExerciseList: search, filters, the last used exercises and the rest A-Z. One component for the tab and the picker. */
@@ -35,6 +37,7 @@ export function ExerciseList({
   onSelect,
   bottomPadding,
   familyOf,
+  footer,
 }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -169,6 +172,7 @@ export function ExerciseList({
       }}
       ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
       ListHeaderComponent={top}
+      ListFooterComponent={footer ? <View style={styles.footer}>{footer}</View> : null}
       ListEmptyComponent={
         <Text style={[styles.none, { color: c.textMuted }]}>
           {onlyDone && !query.trim() && picked.length === 0 && !onlyMine
@@ -217,4 +221,5 @@ const styles = StyleSheet.create({
     paddingVertical: 48,
   },
   cardWrap: { paddingHorizontal: 20 },
+  footer: { paddingHorizontal: 20, paddingTop: 10 },
 });

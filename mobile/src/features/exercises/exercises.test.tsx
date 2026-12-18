@@ -7,6 +7,7 @@ import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
 import { deleteMessage, ExerciseFormScreen } from "./ExerciseFormScreen";
 import { ExerciseList } from "./ExerciseList";
+import { ExercisesScreen } from "./ExercisesScreen";
 import { ExercisePickerSheet } from "./ExercisePickerSheet";
 import { clearDraft, setDraft } from "@/features/plans/draftStore";
 import { EMPTY_PLAN_DRAFT } from "@/domain/planDraft";
@@ -434,5 +435,24 @@ describe("deleteMessage", () => {
   it("is the PWA text, plus the impact when there is any (D-10)", () => {
     expect(deleteMessage("X", { workouts: 0, plans: 0 })).toBe('Czy na pewno chcesz usunąć ćwiczenie "X"?');
     expect(deleteMessage("X", { workouts: 2, plans: 1 })).toContain("treningi: 2, plany: 1");
+  });
+});
+
+describe("ExercisesScreen entry 'Ciężary na siłowniach' (#335)", () => {
+  it("sits under the list and opens the gym weights screen", async () => {
+    const { db } = world();
+    seedExercise(db, "e1", "Wyciskanie");
+    mockRouter.push.mockClear();
+    await renderThemed(<ExercisesScreen />);
+    expect(screen.getByText("Ciężary na siłowniach")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("open-gym-weights"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/gym-weights");
+  });
+
+  it("is not in the exercise picker", async () => {
+    const { db } = world();
+    seedExercise(db, "e1", "Wyciskanie");
+    await renderThemed(<ExerciseList mode="select" />);
+    expect(screen.queryByTestId("open-gym-weights")).toBeNull();
   });
 });

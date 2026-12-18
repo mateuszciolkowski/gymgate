@@ -120,3 +120,8 @@ export function resultGyms(results: GymSetupResult[]): string[] {
 export function gymSetText(set: { weight: number; reps: number }, formatWeight: (weight: number) => string): string {
   return set.weight > 0 ? `${formatWeight(set.weight)} kg × ${set.reps}` : `${set.reps} powt.`;
 }
+
+/** Name of a gym key for the screens: the gym's name, "Bez siłowni" for none, "Inna siłownia" for one that is gone. */
+export function gymLabel(gym: string, names: Record<string, string>): string {
+  return gym === NO_GYM ? "Bez siłowni" : (names[gym] ?? "Inna siłownia");
+}

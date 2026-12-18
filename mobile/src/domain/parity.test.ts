@@ -486,8 +486,8 @@ describe("gymResults (#304, #335, #351)", () => {
   });
   it("keeps only the exercise's items at a gym", () => {
     for (const c of f.workoutsAtGym) {
-      const out = workoutsAtGym(f.workouts, c.exerciseId, c.gym, f.home, f.machineGym);
-      expect([c.exerciseId, c.gym, Object.fromEntries(out.map((w: { id: string; items: { id: string }[] }) => [w.id, w.items.map((i) => i.id)]))]).toEqual([c.exerciseId, c.gym, c.expected]);
+      const out = workoutsAtGym(f.workouts, c.exerciseId, c.gym, f.home, f.machineGym) as unknown as Array<{ id: string; items: Array<{ id: string }> }>;
+      expect([c.exerciseId, c.gym, Object.fromEntries(out.map((w) => [w.id, w.items.map((i) => i.id)]))]).toEqual([c.exerciseId, c.gym, c.expected]);
     }
   });
   it("gives the last and best set per exercise and setup", () => {

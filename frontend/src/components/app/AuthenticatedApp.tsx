@@ -25,7 +25,7 @@ import {
   exerciseDeleteImpact,
   useOfflinePhotos,
 } from "@/features/exercises";
-import { StatsScreen, StatsExerciseDetailScreen } from "@/features/stats";
+import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
 import { PlansScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
@@ -328,6 +328,10 @@ export function AuthenticatedApp({
       );
     }
 
+    if (screen === "gym-weights") {
+      return <GymWeightsScreen onBack={() => setScreen("exercises")} onOpenExercise={(id) => openExercise(id, "exercises")} />;
+    }
+
     if (screen === "account") {
       return <AccountScreen onBack={() => requestLeave(() => setScreen("menu"))} />;
     }
@@ -379,6 +383,7 @@ export function AuthenticatedApp({
               setScreen("add-exercise");
             }}
             onOpenExercise={(id) => openExercise(id, "exercises")}
+            onOpenGymWeights={() => setScreen("gym-weights")}
           />
         );
       case "stats":
