@@ -48,14 +48,14 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("summary-cheer")).toBeNull();
   });
 
-  it("marks a record and the volume change vs last time (#203)", () => {
+  it("marks a record and shows no volume change (#203)", () => {
     const last = [{ id: "w0", status: "COMPLETED", workoutDate: "2026-03-01T10:00:00.000Z", items: [{ exerciseId: "e1", sets: [{ weight: "80", repetitions: 8 }] }] }];
     render(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, last, "now") }} onClose={vi.fn()} />);
     expect(screen.getByTestId("summary-record-e1").textContent).toBe("Rekord");
-    expect(screen.getByTestId("summary-change-e1").textContent).toBe("+14% objętości vs ostatnio");
+    expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });
 
-  it("shows neither without history", () => {
+  it("shows no record without history", () => {
     render(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, [], "now") }} onClose={vi.fn()} />);
     expect(screen.queryByTestId("summary-record-e1")).toBeNull();
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();
