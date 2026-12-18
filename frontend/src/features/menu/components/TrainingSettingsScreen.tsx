@@ -5,7 +5,7 @@ import { GymPicker } from "@/features/gyms/GymPicker";
 import { accountRequest, isRetryable } from "@/utils/account";
 import { sendQueuedGym, useGyms } from "@/utils/gyms";
 import { showRetryToast, showToast } from "@/utils/toast";
-import { goalHistory, loadBodyGender, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadWeightButton, loadWeightStep, saveBodyGender, saveRestEnabled, saveRestSeconds, saveWeightButton, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
+import { goalHistory, loadBodyGender, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestSound, loadWeightButton, loadWeightStep, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestSound, saveWeightButton, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
 import { progressionSettingDescription } from "@/utils/progression";
 import { workoutsWord } from "@/utils/plural";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
@@ -34,6 +34,7 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
   const [bodyGender, setBodyGender] = useState(loadBodyGender);
   const [weightButton, setWeightButton] = useState(loadWeightButton);
   const [restEnabled, setRestEnabled] = useState(loadRestEnabled);
+  const [restSound, setRestSound] = useState(loadRestSound);
   const [restSeconds, setRestSeconds] = useState(loadRestSeconds);
   const { user, refreshUser } = useAuth();
   const goals = goalHistory(user?.weeklyGoals);
@@ -111,9 +112,21 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
             setRestEnabled(on);
           }}
           label="Timer przerwy"
-          description="Po zapisaniu serii odlicza przerwę i na końcu wibruje"
+          description="Po zapisaniu serii odlicza przerwę i na końcu wibruje i piszczy"
           icon={icon(<><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/><line x1="9" y1="2" x2="15" y2="2"/></>, restEnabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
         />
+        {restEnabled && (
+          <Switch
+            checked={restSound}
+            onChange={(on) => {
+              saveRestSound(on);
+              setRestSound(on);
+            }}
+            label="Dźwięk na koniec przerwy"
+            description="Krótki sygnał, gdy przerwa się kończy"
+            icon={icon(<><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></>, restSound ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+          />
+        )}
         {restEnabled && (
           <SettingsRow
             icon={icon(<><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/></>)}

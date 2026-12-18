@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { adjustRestEnd } from "@/utils/restTimer";
-import { loadRestEnabled, loadRestSeconds } from "@/utils/progressionStore";
+import { primeRestSound } from "@/utils/restSound";
+import { loadRestEnabled, loadRestSeconds, loadRestSound } from "@/utils/progressionStore";
 
 // The running rest (#339): which workout and when it ends. An end time, not a tick count, so it survives a tab in the background.
 // Short-lived UI state of the open workout screen, so a tiny store of its own like the toast, not DataContext.
@@ -18,7 +19,9 @@ const set = (next: RestTimerState | null) => {
 
 /** After a saved set: starts (or restarts) the countdown with the default length, unless the timer is off in the settings. */
 export function startRest(workoutId: string, now: number = Date.now()): void {
-  if (loadRestEnabled()) set({ workoutId, endAt: now + loadRestSeconds() * 1000 });
+  if (!loadRestEnabled()) return;
+  if (loadRestSound()) primeRestSound(); // inside the tap that saved the set, so iOS Safari allows the beep later
+  set({ workoutId, endAt: now + loadRestSeconds() * 1000 });
 }
 
 export function dismissRest(): void {
