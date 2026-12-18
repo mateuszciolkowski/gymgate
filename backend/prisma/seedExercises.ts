@@ -1,4 +1,5 @@
 import prisma from "../src/config/database.js";
+import { builtinEquipmentForName } from "../src/modules/exercise/builtinEquipment.js";
 
 /**
  * Single source of truth for all built-in exercises.
@@ -554,6 +555,8 @@ export async function seedExercises() {
   const existingNames = new Set(existing.map((e) => e.name));
   const toCreate = exercises.filter((e) => !existingNames.has(e.name));
 
+  await fillMissingEquipment();
+
   if (toCreate.length === 0) {
     console.log("✓ All exercises already exist, skipping");
     return;
@@ -561,9 +564,24 @@ export async function seedExercises() {
 
   const result = await prisma.exercise.createMany({
     // Same default as exercise.service: the first group is primary when the seed names none (ADR 017).
-    data: toCreate.map((e) => ({ ...e, muscleGroups: [...e.muscleGroups], primaryMuscleGroups: e.muscleGroups.slice(0, 1) })),
+    data: toCreate.map((e) => ({ ...e, muscleGroups: [...e.muscleGroups], primaryMuscleGroups: e.muscleGroups.slice(0, 1), equipment: builtinEquipmentForName(e.name) })),
   });
   console.log(
     `✓ Created ${result.count} exercises (skipped ${exercises.length - toCreate.length} existing)`,
   );
+}
+
+/** Sets `equipment` on built-in exercises where it is still NULL (#304); never overwrites a value. */
+async function fillMissingEquipment() {
+  let filled = 0;
+  for (const e of exercises) {
+    const equipment = builtinEquipmentForName(e.name);
+    if (!equipment) continue;
+    const r = await prisma.exercise.updateMany({
+      where: { name: e.name, equipment: null, OR: [{ creatorUserId: null }, { creatorUserId: "1" }] },
+      data: { equipment },
+    });
+    filled += r.count;
+  }
+  if (filled > 0) console.log(`✓ Set equipment on ${filled} built-in exercises`);
 }

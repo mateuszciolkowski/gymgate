@@ -10,7 +10,7 @@ Purpose: One row is one exercise: a global one from the built-in catalogue, or o
 - `primaryMuscleGroups` — subset of `muscleGroups` the exercise mainly trains (default empty array); the rest are secondary. The service keeps it non-empty; the migration set the first group for existing rows (ADR 017). Derived from `primaryMuscles` since ADR 029.
 - `muscles` — detailed muscles (`MuscleGroup`, 32 values without `BACK`, `SHOULDERS`, `BICEPS`, `TRICEPS`, `FOREARMS` and `CALVES`, ADR 029, ADR 034; user rows may still hold `BICEPS` / `TRICEPS` / `FOREARMS` / `CALVES`, read as the muscles of that part); `muscleGroups` is derived from it for old builds. A write with legacy groups only fills it from them.
 - `primaryMuscles` — subset of `muscles` the exercise mainly trains; `primaryMuscleGroups` is derived from it.
-- `equipment` — `Equipment` (`FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT`) or NULL when not set.
+- `equipment` — `Equipment` (`FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT`) or NULL when not set. Built-in exercises got it from the data migration `fill_builtin_exercise_equipment` (#304) and from the seed, only where it was NULL; Smith machine, hack squat and leg press (suwnica) are `PLATE_LOADED`. `Glute bridge` stays NULL (ambiguous).
 - `familyId` — optional text; exercises with the same value are versions of one movement on other equipment. Set by the admin as data.
 - `compound` — boolean or NULL: multi-joint (`true`) or single-joint (`false`), sets the default rep range (ADR 030); NULL = derived from the muscles.
 - `description` — optional free text.
@@ -24,6 +24,8 @@ Purpose: One row is one exercise: a global one from the built-in catalogue, or o
 - Deleting an exercise deletes its rows in `exercise_photos`, `workout_items`, `exercise_user_stats`, `exercise_pending_notes` and `workout_plan_items` (foreign keys).
 - Indexes on `creatorUserId` and `familyId`.
 - Every insert, update and delete is written to `sync_changes` by a trigger.
+- Migration `fill_builtin_exercise_equipment` only sets `equipment` on global rows (`creatorUserId` NULL or `'1'`) where it is NULL; a value set by hand and every user exercise stay untouched. Before it, the ids that were NULL are copied to `_backup_304_equipment` (not in the Prisma schema, the app never reads it). Revert, then drop the copy when it is no longer needed:
+  `UPDATE "exercises" SET "equipment" = NULL WHERE id IN (SELECT id FROM "_backup_304_equipment");` and `DROP TABLE "_backup_304_equipment";`
 
 ---
 
@@ -41,7 +43,7 @@ Cel: Jeden wiersz to jedno ćwiczenie: globalne z wbudowanego katalogu albo utwo
 - `primaryMuscleGroups` — podzbiór `muscleGroups`, który ćwiczenie głównie trenuje (domyślnie pusta tablica); reszta to partie poboczne. Serwis pilnuje, żeby nie była pusta; migracja wpisała pierwszą partię istniejącym wierszom (ADR 017). Od ADR 029 wyliczana z `primaryMuscles`.
 - `muscles` — szczegółowe mięśnie (`MuscleGroup`, 32 wartości bez `BACK`, `SHOULDERS`, `BICEPS`, `TRICEPS`, `FOREARMS` i `CALVES`, ADR 029, ADR 034; wiersze użytkowników mogą jeszcze mieć `BICEPS` / `TRICEPS` / `FOREARMS` / `CALVES`, czytane jako mięśnie tej partii); `muscleGroups` jest z niej wyliczana dla starych wersji. Zapis tylko ze starymi partiami wypełnia ją z nich.
 - `primaryMuscles` — podzbiór `muscles`, który ćwiczenie głównie trenuje; z niego wyliczana jest `primaryMuscleGroups`.
-- `equipment` — `Equipment` (`FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT`) albo NULL, gdy nieustawiony.
+- `equipment` — `Equipment` (`FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT`) albo NULL, gdy nieustawiony. Ćwiczenia wbudowane dostały go z migracji danych `fill_builtin_exercise_equipment` (#304) i z seeda, tylko tam, gdzie był NULL; maszyna Smitha, hack squat i suwnica to `PLATE_LOADED`. `Glute bridge` zostaje NULL (niejednoznaczne).
 - `familyId` — opcjonalny tekst; ćwiczenia z tą samą wartością to wersje jednego ruchu na innym sprzęcie. Ustawia admin jako dane.
 - `compound` — boolean albo NULL: ćwiczenie wielostawowe (`true`) albo izolowane (`false`), ustala domyślny zakres powtórzeń (ADR 030); NULL = wyliczane z mięśni.
 - `description` — opcjonalny dowolny opis.
@@ -55,3 +57,5 @@ Cel: Jeden wiersz to jedno ćwiczenie: globalne z wbudowanego katalogu albo utwo
 - Usunięcie ćwiczenia usuwa jego wiersze w `exercise_photos`, `workout_items`, `exercise_user_stats`, `exercise_pending_notes` i `workout_plan_items` (klucze obce).
 - Indeksy na `creatorUserId` i `familyId`.
 - Każde dodanie, zmianę i usunięcie wyzwalacz zapisuje do `sync_changes`.
+- Migracja `fill_builtin_exercise_equipment` ustawia `equipment` tylko w wierszach globalnych (`creatorUserId` NULL albo `'1'`), gdzie jest NULL; ręcznie ustawiona wartość i wszystkie ćwiczenia użytkowników zostają bez zmian. Przed nią id, które miały NULL, są kopiowane do `_backup_304_equipment` (poza schematem Prisma, apka jej nie czyta). Cofnięcie, potem usunięcie kopii, gdy niepotrzebna:
+  `UPDATE "exercises" SET "equipment" = NULL WHERE id IN (SELECT id FROM "_backup_304_equipment");` i `DROP TABLE "_backup_304_equipment";`
