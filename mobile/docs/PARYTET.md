@@ -610,3 +610,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] BQ1 Karta „Dodaj dzisiejszą wagę” / „Dziś: 80,4 kg” na „Treningi” (pod kartą podsumowania, do ukrycia przełącznikiem „Przycisk wagi na ekranie Treningi”, domyślnie włączona), okno „Waga ciała” (20–400 kg co 0,1), ekran „Waga” (Ustawienia → Waga, „Historia” na karcie) z wykresem tylko z dni z wpisem, listą, edycją i usuwaniem z „Cofnij” oraz informacją o wpisie starszym niż 30 dni; dziennik na koncie, zapis jednego dnia (PWA `PATCH /api/auth/me`, aplikacja `profile.setBodyWeight` offline; ADR 038) — fixture `bodyWeight.json`, testy w obu klientach
 - [~] BQ2 Ćwiczenia z masą ciała: pole „+ obciążenie (kg)”, 1RM z wagi ciała z dnia treningu + obciążenia (bez dziennika „—” i „Dodaj wagę ciała, żeby liczyć 1RM”, stara waga: „1RM liczone z wagi sprzed N dni”), „Rekord” = największe obciążenie, potem powtórzenia, sugestie z wagą za przełącznikiem „Sugestie korzystają z wagi” (ADR 039) — fixture `progression.json`, `strengthMetrics.json`, testy w obu klientach
+
+## BR. Wersje planów w „Gotowe” (18 grudnia)
+
+- [~] BR1 W „Plany” → „Gotowe” plany, które są wersjami jednego planu (nazwa kończy się na „ - v1”, „ - v4”…), pokazują tylko najnowszą wersję; starsze są pod przyciskiem „Pokaż starsze wersje (N)” / „Ukryj starsze wersje” pod grupą (#338); nazwa karty zostaje pełna, więc widać Kobieta/Mężczyzna i wersję — fixture `planVersions.json`, testy `PlansScreen` w obu klientach

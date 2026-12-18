@@ -9,6 +9,7 @@ import { Button, IconButton } from "@/components/ui";
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
+import { groupPlanVersions } from "@/utils/planVersions";
 
 type PlanTab = "favorites" | "mine" | "builtin" | "community";
 type SortOption = "az" | "za" | "newest" | "oldest";
@@ -224,6 +225,8 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("az");
   const [showFilters, setShowFilters] = useState(false);
+  // Heads of the version groups whose older versions are open (#338).
+  const [openOlder, setOpenOlder] = useState<Set<string>>(new Set());
 
   // The plan disappears at once and is deleted when "Cofnij" goes away (ADR 023), like a set in a workout.
   // Plans are online-only in the PWA (no offline queue), so a failed action offers "Ponów".
@@ -259,6 +262,15 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   const visiblePlans = tabPlans[activeTab]
     .filter((p) => fuzzyMatch(p.name, search) || fuzzyMatch(p.shortName ?? "", search))
     .sort(sortFn);
+
+  // Built-in plans come in versions ("… - v1" to "… - v4"): only the newest shows, the older ones sit under a toggle (#338).
+  const groups = activeTab === "builtin" ? groupPlanVersions(visiblePlans) : visiblePlans.map((plan) => ({ plan, older: [] as WorkoutPlan[] }));
+  const toggleOlder = (id: string) =>
+    setOpenOlder((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   return (
     <>
@@ -390,31 +402,43 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         </div>
       ) : (
         <div>
-          {visiblePlans.map((plan) => {
-            const isOwner = plan.creatorUserId === userId;
-            const canEdit = isOwner || (!!user?.isAdmin && plan.creatorUserId === null);
+          {groups.map(({ plan: head, older }) => {
+            const open = openOlder.has(head.id);
             return (
-              <PlanCard
-                key={plan.id}
-                plan={plan}
-                exercisesById={exercisesById}
-                isOwner={isOwner}
-                canEdit={canEdit}
-                onEdit={canEdit ? () => onEditPlan(plan) : undefined}
-                onStart={() => onStartWorkout(plan)}
-                onDelete={() =>
-                  // The PWA deletes plans online only: say so now, not after the undo window (the plan would come back).
-                  navigator.onLine ? request(plan.id, null) : showToast("Usuwanie planu wymaga internetu.")
-                }
-                onDuplicate={function duplicate() {
-                  return duplicatePlan(plan.id).catch(() => showRetryToast("Nie udało się zduplikować planu", () => void duplicate()));
-                }}
-                onFavoriteToggle={function toggle() {
-                  (plan.isFavorite ? unfavoritePlan(plan.id) : favoritePlan(plan.id)).catch(() =>
-                    showRetryToast("Nie udało się zmienić ulubionego", toggle),
+              <div key={head.id}>
+                {[head, ...(open ? older : [])].map((plan) => {
+                  const isOwner = plan.creatorUserId === userId;
+                  const canEdit = isOwner || (!!user?.isAdmin && plan.creatorUserId === null);
+                  return (
+                    <PlanCard
+                      key={plan.id}
+                      plan={plan}
+                      exercisesById={exercisesById}
+                      isOwner={isOwner}
+                      canEdit={canEdit}
+                      onEdit={canEdit ? () => onEditPlan(plan) : undefined}
+                      onStart={() => onStartWorkout(plan)}
+                      onDelete={() =>
+                        // The PWA deletes plans online only: say so now, not after the undo window (the plan would come back).
+                        navigator.onLine ? request(plan.id, null) : showToast("Usuwanie planu wymaga internetu.")
+                      }
+                      onDuplicate={function duplicate() {
+                        return duplicatePlan(plan.id).catch(() => showRetryToast("Nie udało się zduplikować planu", () => void duplicate()));
+                      }}
+                      onFavoriteToggle={function toggle() {
+                        (plan.isFavorite ? unfavoritePlan(plan.id) : favoritePlan(plan.id)).catch(() =>
+                          showRetryToast("Nie udało się zmienić ulubionego", toggle),
+                        );
+                      }}
+                    />
                   );
-                }}
-              />
+                })}
+                {older.length > 0 && (
+                  <Button variant="secondary" size="sm" fullWidth className="mb-3" aria-expanded={open} onClick={() => toggleOlder(head.id)}>
+                    {open ? "Ukryj starsze wersje" : `Pokaż starsze wersje (${older.length})`}
+                  </Button>
+                )}
+              </div>
             );
           })}
         </div>
