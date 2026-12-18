@@ -610,3 +610,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] BQ1 Karta „Dodaj dzisiejszą wagę” / „Dziś: 80,4 kg” na „Treningi” (pod kartą podsumowania, do ukrycia przełącznikiem „Przycisk wagi na ekranie Treningi”, domyślnie włączona), okno „Waga ciała” (20–400 kg co 0,1), ekran „Waga” (Ustawienia → Waga, „Historia” na karcie) z wykresem tylko z dni z wpisem, listą, edycją i usuwaniem z „Cofnij” oraz informacją o wpisie starszym niż 30 dni; dziennik na koncie, zapis jednego dnia (PWA `PATCH /api/auth/me`, aplikacja `profile.setBodyWeight` offline; ADR 038) — fixture `bodyWeight.json`, testy w obu klientach
 - [~] BQ2 Ćwiczenia z masą ciała: pole „+ obciążenie (kg)”, 1RM z wagi ciała z dnia treningu + obciążenia (bez dziennika „—” i „Dodaj wagę ciała, żeby liczyć 1RM”, stara waga: „1RM liczone z wagi sprzed N dni”), „Rekord” = największe obciążenie, potem powtórzenia, sugestie z wagą za przełącznikiem „Sugestie korzystają z wagi” (ADR 039) — fixture `progression.json`, `strengthMetrics.json`, testy w obu klientach
+
+## BR. Opisy ustawień sugestii (#331)
+
+- [x] BR1 Przy każdym ustawieniu sugestii (Sugestie progresu, Liczone serie, Domyślna liczba serii, Dodatkowa seria, Sugestie korzystają z wagi) krótki opis skutku z przykładem liczbowym, zmieniający się razem z wybraną wartością — `progressionSettingDescription` w obu klientach, fixture `progression.json` (`settingDescriptions`), testy modala i ekranu Trening w obu klientach

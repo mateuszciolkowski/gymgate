@@ -19,11 +19,26 @@ describe("ProgressionSettingsModal (#125)", () => {
   it("saves the default number of sets; a stored count outside the chips shows as its own chip (#304)", () => {
     const onSave = vi.fn();
     render(<ProgressionSettingsModal initial={{ ...DEFAULT_PROGRESSION, defaultSets: 7 }} onSave={onSave} onClose={() => {}} />);
-    expect(screen.getByText("Możesz to zmienić przy każdym ćwiczeniu.")).toBeTruthy();
+    expect(screen.getByTestId("desc-defaultSets").textContent).toContain("Możesz to zmienić przy każdym ćwiczeniu.");
     expect(screen.getByTestId("default-sets-7").getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByTestId("default-sets-4"));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ defaultSets: 4 }));
+  });
+});
+
+describe("ProgressionSettingsModal descriptions (#331)", () => {
+  it("describes each setting and updates the text when the value changes", () => {
+    render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={vi.fn()} onClose={() => {}} />);
+    expect(screen.getByTestId("desc-countedSets").textContent).toContain("rozgrzewka jest pomijana");
+    fireEvent.click(screen.getByRole("button", { name: "Wszystkie serie" }));
+    expect(screen.getByTestId("desc-countedSets").textContent).toContain("ciężar zostaje 60 kg");
+    expect(screen.getByTestId("desc-defaultSets").textContent).toContain("najwyżej do 4");
+    fireEvent.click(screen.getByTestId("default-sets-5"));
+    expect(screen.getByTestId("desc-defaultSets").textContent).toContain("najwyżej do 6");
+    expect(screen.getByText(/podpowie 1 serię więcej/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("switch"));
+    expect(screen.getByText(/zamiast dodatkowej serii/)).toBeTruthy();
   });
 });
 

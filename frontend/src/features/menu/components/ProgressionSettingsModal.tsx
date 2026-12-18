@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal, Switch } from "@/components/ui";
-import type { CountedSets, ProgressionRange, ProgressionSettings } from "@/utils/progression";
+import { progressionSettingDescription, type CountedSets, type ProgressionRange, type ProgressionSettings } from "@/utils/progression";
 
 interface ProgressionSettingsModalProps {
   initial: ProgressionRange & Pick<ProgressionSettings, "defaultSets">;
@@ -22,6 +22,9 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
   const [defaultSets, setDefaultSets] = useState(initial.defaultSets);
   // A stored count outside the chips (e.g. 6) stays visible and selected.
   const setChoices = SET_CHOICES.includes(initial.defaultSets) ? SET_CHOICES : [...SET_CHOICES, initial.defaultSets].sort((a, b) => a - b);
+
+  const describe = (key: Parameters<typeof progressionSettingDescription>[0]) =>
+    progressionSettingDescription(key, { enabled: true, useBodyWeight: true, countedSets, defaultSets, extraSets });
 
   // The range is per exercise now (#137); the stored device-wide one is kept as it was.
   const submit = (e: FormEvent) => {
@@ -63,8 +66,8 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
               </button>
             ))}
           </div>
-          <span className="text-label" style={{ color: "var(--gg-text-muted)" }}>
-            „Największy ciężar” pomija lżejsze serie, np. rozgrzewkę.
+          <span className="text-label" data-testid="desc-countedSets" style={{ color: "var(--gg-text-muted)" }}>
+            {describe("countedSets")}
           </span>
         </div>
         <div className="flex flex-col gap-1.5">
@@ -89,15 +92,15 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
               </button>
             ))}
           </div>
-          <span className="text-label" style={{ color: "var(--gg-text-muted)" }}>
-            Możesz to zmienić przy każdym ćwiczeniu.
+          <span className="text-label" data-testid="desc-defaultSets" style={{ color: "var(--gg-text-muted)" }}>
+            {describe("defaultSets")} Możesz to zmienić przy każdym ćwiczeniu.
           </span>
         </div>
         <Switch
           checked={extraSets}
           onChange={setExtraSets}
           label="Proponuj dodatkową serię"
-          description="Gdy wynik stoi w miejscu. Wyłączone: tylko ciężar i powtórzenia."
+          description={describe("extraSets")}
         />
         <Button type="submit" fullWidth>
           Zapisz

@@ -148,9 +148,10 @@ describe("SettingsScreen", () => {
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<TrainingSettingsScreen />);
-      expect(screen.getByText("Przy ćwiczeniach z masą ciała sugestie liczą Twoją wagę ciała.")).toBeOnTheScreen();
+      expect(screen.getByText(/do ciężaru wlicza się Twoja waga/)).toBeOnTheScreen();
       expect(screen.getByTestId("settings-suggestions-body-weight").props.accessibilityState.checked).toBe(true);
       await fireEvent.press(screen.getByTestId("settings-suggestions-body-weight"));
+      expect(screen.getByText(/liczy się tylko dodany ciężar/)).toBeOnTheScreen();
       const saved = JSON.parse(data.get("progression") as string);
       expect(saved).toEqual(expect.objectContaining({ enabled: true, useBodyWeight: false }));
       await fireEvent.press(screen.getByTestId("settings-suggestions"));
