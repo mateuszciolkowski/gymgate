@@ -26,6 +26,7 @@ A schema change and its doc change land in the same commit. The doc guard asks f
 | [`sync_operations`](sync_operations.md) | processed sync push operations |
 | [`refresh_tokens`](refresh_tokens.md) | native app sessions |
 | [`auth_tokens`](auth_tokens.md) | one-time e-mail tokens |
+| [`rate_limit_hits`](rate_limit_hits.md) | shared counters of the auth rate limiters (server-only) |
 
 ## Enums
 
@@ -69,6 +70,7 @@ Zmiana schematu i zmiana dokumentacji trafiają do tego samego commita. Doc guar
 | [`sync_operations`](sync_operations.md) | przetworzone operacje sync push |
 | [`refresh_tokens`](refresh_tokens.md) | sesje aplikacji natywnej |
 | [`auth_tokens`](auth_tokens.md) | jednorazowe tokeny e-mailowe |
+| [`rate_limit_hits`](rate_limit_hits.md) | wspólne liczniki limiterów auth (tylko serwer) |
 
 ## Enumy
 

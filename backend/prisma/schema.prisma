@@ -457,3 +457,13 @@ model AuthToken {
   @@index([userId, type])
   @@map("auth_tokens")
 }
+
+/// Shared counters of the auth rate limiters (issue #344). Server-only: not synced to the app.
+model RateLimitHit {
+  key     String   @id
+  hits    Int
+  resetAt DateTime @db.Timestamptz(6)
+
+  @@index([resetAt])
+  @@map("rate_limit_hits")
+}
