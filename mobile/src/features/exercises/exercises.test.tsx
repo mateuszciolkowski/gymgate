@@ -17,7 +17,7 @@ jest.mock("react-native-keyboard-controller", () => jest.requireActual("react-na
 // FlashList is ESM-only and needs a native layout pass; a FlatList renders the same items.
 jest.mock("@shopify/flash-list", () => ({ FlashList: jest.requireActual("react-native").FlatList }));
 const mockRouter = { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn(), dismissTo: jest.fn() };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true }));
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true, usePreventRemove: jest.fn() }));
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
 jest.mock("@/providers", () => ({
   useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
@@ -52,6 +52,9 @@ describe("ExerciseFormScreen (create)", () => {
   it("validates in the PWA order", async () => {
     const { db } = world();
     await renderThemed(<ExerciseFormScreen />);
+    // Nothing filled in: nothing to save yet (#330).
+    expect(screen.getByTestId("exercise-submit")).toBeDisabled();
+    await pickIn("secondary", ["muscle-GLUTES"]);
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(screen.getByText("Nazwa ćwiczenia jest wymagana")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "  Przysiad  ");
@@ -62,6 +65,14 @@ describe("ExerciseFormScreen (create)", () => {
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(screen.getByText("Wybierz co najmniej jeden główny mięsień")).toBeOnTheScreen();
     expect(listExercises(db)).toHaveLength(0);
+  });
+  it("keeps Save disabled until the form is filled and again after the change is undone (#330)", async () => {
+    await renderThemed(<ExerciseFormScreen />);
+    expect(screen.getByTestId("exercise-submit")).toBeDisabled();
+    await fireEvent.changeText(screen.getByTestId("exercise-name"), "Przysiad");
+    expect(screen.getByTestId("exercise-submit")).toBeEnabled();
+    await fireEvent.changeText(screen.getByTestId("exercise-name"), "  ");
+    expect(screen.getByTestId("exercise-submit")).toBeDisabled();
   });
   it("creates with trimmed fields, queues exercise.create and goes back", async () => {
     const { db } = world();
@@ -219,6 +230,7 @@ describe("ExerciseFormScreen (edit)", () => {
     const { db } = world();
     seedExercise(db, "e2", "Cudze", "other");
     await renderThemed(<ExerciseFormScreen editId="e2" />);
+    await fireEvent.changeText(screen.getByTestId("exercise-name"), "Cudze zmienione");
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(screen.getByTestId("exercise-error")).toBeOnTheScreen();
     expect(mockRouter.back).not.toHaveBeenCalled();

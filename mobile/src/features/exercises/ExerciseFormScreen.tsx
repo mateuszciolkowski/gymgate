@@ -18,7 +18,7 @@ import { ValidationError } from "@/domain/validation";
 import { addAlternativeToDraft, appendToDraft } from "@/features/plans/draftStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, ConfirmModal, FormField, Icon, IconButton, showToast, Switch, TextField, useBarClearance } from "@/ui";
+import { Button, ConfirmModal, FormField, Icon, IconButton, showToast, Switch, TextField, useBarClearance, useFormDirty, useLeaveGuard } from "@/ui";
 import { ExerciseMusclesFields } from "./ExerciseMusclesFields";
 
 interface Props {
@@ -66,6 +66,10 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { db } = useDb();
+  // What the form opened with; the form is dirty only while it differs from this.
+  const [initialForm] = useState(() => ({ name, main, secondary, compound, equipment, description, isGlobal }));
+  const { isDirty, markSaved, dirtyRef } = useFormDirty(initialForm, { name, main, secondary, compound, equipment, description, isGlobal });
+  useLeaveGuard(dirtyRef, isDirty);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/exercises"));
   if (editing && !existing) return null;
@@ -125,6 +129,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
         if (planKey && alternativeFor) addAlternativeToDraft(planKey, alternativeFor, created);
         else if (planKey) appendToDraft(planKey, created);
       }
+      markSaved();
       back();
     } catch (e) {
       setBusy(false);
@@ -230,6 +235,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
         size="lg"
         fullWidth
         loading={busy}
+        disabled={!isDirty}
         loadingText={editing ? "Zapisywanie..." : "Dodawanie..."}
         onPress={submit}
         style={styles.submit}

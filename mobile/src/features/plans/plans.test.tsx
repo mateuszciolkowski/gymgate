@@ -18,7 +18,7 @@ jest.mock("@shopify/flash-list", () => ({ FlashList: jest.requireActual("react-n
 jest.mock("react-native-gesture-handler", () => ({ GestureDetector: ({ children }: { children: unknown }) => children, usePanGesture: () => ({}) }));
 jest.mock("expo-sqlite/kv-store", () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined } }));
 const mockRouter = { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true }));
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true, usePreventRemove: jest.fn() }));
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
 jest.mock("@/providers", () => ({
   useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
@@ -189,6 +189,8 @@ describe("PlanFormScreen", () => {
   it("validates in the PWA order and shows the error", async () => {
     const { db } = world();
     await renderThemed(<PlanFormScreen />);
+    expect(screen.getByTestId("plan-submit")).toBeDisabled();
+    await fireEvent.changeText(screen.getByTestId("plan-name"), "Pl");
     await fireEvent.press(screen.getByTestId("plan-submit"));
     expect(screen.getByText("Nazwa planu musi mieć co najmniej 3 znaki")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("plan-name"), "Plan A");

@@ -5,7 +5,7 @@ import { formatNumber } from "@/domain/numberFormat";
 import { setBodyWeight } from "@/db/repositories";
 import { useAction } from "@/providers";
 import { fonts, useTheme } from "@/theme";
-import { Button, FormField, Modal, TextField } from "@/ui";
+import { Button, FormField, Modal, TextField, useFormDirty } from "@/ui";
 
 /** "Waga ciała": sets the body weight of one day (#304, ADR 038); saved locally and sent by sync. */
 export function BodyWeightDialog({ date, initialKg, onClose }: { date: string; initialKg: number | null; onClose: () => void }) {
@@ -15,6 +15,7 @@ export function BodyWeightDialog({ date, initialKg, onClose }: { date: string; i
   const initial = initialKg === null ? "" : formatNumber(initialKg, 1);
   const [text, setText] = useState(initial);
   const [error, setError] = useState("");
+  const { isDirty } = useFormDirty({ text: initial }, { text });
 
   const save = () => {
     const kg = parseBodyWeightInput(text);
@@ -27,7 +28,7 @@ export function BodyWeightDialog({ date, initialKg, onClose }: { date: string; i
   };
 
   return (
-    <Modal isOpen onClose={onClose} dirty={text !== initial} title="Waga ciała">
+    <Modal isOpen onClose={onClose} dirty={isDirty} title="Waga ciała">
       <FormField error={error || undefined}>
         <View style={styles.row}>
           <TextField
@@ -51,7 +52,7 @@ export function BodyWeightDialog({ date, initialKg, onClose }: { date: string; i
         <Button variant="secondary" onPress={onClose} testID="body-weight-cancel" style={styles.flex}>
           Anuluj
         </Button>
-        <Button onPress={save} testID="body-weight-save" style={styles.flex}>
+        <Button onPress={save} disabled={!isDirty} testID="body-weight-save" style={styles.flex}>
           Zapisz
         </Button>
       </View>

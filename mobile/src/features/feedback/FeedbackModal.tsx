@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { authErrorMessage, SERVER_TEXT } from "@/features/auth/messages";
 import { fonts, useTheme } from "@/theme";
-import { Button, Modal } from "@/ui";
+import { Button, Modal, useFormDirty } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
 export type FeedbackType = "BUG" | "IDEA" | "OTHER";
@@ -46,6 +46,7 @@ export function FeedbackModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<"sent" | "queued" | "limited" | null>(null);
+  const { isDirty } = useFormDirty({ type: "BUG", message: "" }, { type, message });
 
   const submit = async () => {
     const text = message.trim();
@@ -72,7 +73,7 @@ export function FeedbackModal({
   };
 
   return (
-    <Modal isOpen onClose={() => !busy && onClose()} dirty={!done && message.trim() !== ""} title="Zgłoś uwagę" subtitle="Błąd, pomysł albo cokolwiek innego">
+    <Modal isOpen onClose={() => !busy && onClose()} dirty={!done && isDirty} title="Zgłoś uwagę" subtitle="Błąd, pomysł albo cokolwiek innego">
       {done ? (
         <View style={styles.form}>
           <Text testID="feedback-done" style={[styles.text, { color: c.textSub }]}>
@@ -122,7 +123,7 @@ export function FeedbackModal({
             <Button variant="secondary" onPress={onClose} disabled={busy} testID="feedback-cancel" style={styles.flex}>
               Anuluj
             </Button>
-            <Button onPress={() => void submit()} loading={busy} loadingText="Wysyłanie..." testID="feedback-submit" style={styles.flex}>
+            <Button onPress={() => void submit()} loading={busy} disabled={!isDirty} loadingText="Wysyłanie..." testID="feedback-submit" style={styles.flex}>
               Wyślij
             </Button>
           </View>
