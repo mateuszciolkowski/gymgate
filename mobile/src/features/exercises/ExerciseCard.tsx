@@ -102,9 +102,7 @@ export const Card = memo(function Card({
       ) : null}
       {summary ? (
         <View style={[styles.stats, { backgroundColor: c.surface2, borderColor: c.border }]}>
-          <Text style={[styles.statText, tabularNums, { color: c.textMuted }]}>
-            Ostatnio: <Text style={[styles.statValue, { color: c.text }]}>{summary}</Text>
-          </Text>
+          <Text style={[styles.statText, styles.statValue, tabularNums, { color: c.text }]}>{summary}</Text>
         </View>
       ) : stats ? (
         <View style={[styles.stats, { backgroundColor: c.surface2, borderColor: c.border }]}>

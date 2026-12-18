@@ -195,17 +195,19 @@ describe("ExerciseList filters", () => {
     expect((screen.getByPlaceholderText("Szukaj ćwiczenia...") as HTMLInputElement).value).toBe("");
   });
 
-  it("'Ostatnio': exercises of the last workout with their sets on top; hidden when searching (#340)", () => {
+  it("'Z ostatniego treningu': exercises of the last workout with their sets on top; hidden when searching (#340)", () => {
     lastWorkout([["curl", [["20", 10], ["20", 10], ["20", 10]]], ["fly", [["15", 12]]]]);
     render(<ExerciseList mode="select" />);
-    expect(headings()).toEqual(["Ostatnio", "Uginanie", "Rozpiętki", "Ostatnio używane", "Wyciskanie"]);
+    expect(headings()).toEqual(["Z ostatniego treningu · niedz. 06.12", "Uginanie", "Rozpiętki", "Ostatnio używane", "Wyciskanie"]);
     expect(screen.getByText("20 kg × 10 × 3")).toBeTruthy();
+    // The header already says where the sets come from, so the lines do not repeat "Ostatnio:".
+    expect(screen.getByText("20 kg × 10 × 3").parentElement?.textContent).toBe("20 kg × 10 × 3");
     expect(screen.getByText("15 kg × 12")).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "wyc" } });
     expect(headings()).toEqual(["Wyciskanie"]);
   });
 
-  it("'Ostatnio' skips exercises already in the workout, shows a bodyweight load and is absent in the manage list (#340)", () => {
+  it("'Z ostatniego treningu' skips exercises already in the workout, shows a bodyweight load and is absent in the manage list (#340)", () => {
     extra.push({ ...ex("dip", "Dipy", ["TRICEPS"]), equipment: "BODYWEIGHT" });
     lastWorkout([["dip", [["0", 12], ["0", 12]]], ["curl", [["20", 10]]]]);
     const { unmount } = render(<ExerciseList mode="select" excludeExerciseIds={["curl"]} />);

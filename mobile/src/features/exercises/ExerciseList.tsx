@@ -5,7 +5,7 @@ import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getAllStats, listWorkouts } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { doneExercises, filterExercises, lastWorkoutPicks, splitRecent } from "@/domain/exerciseFilter";
+import { doneExercises, filterExercises, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/domain/exerciseFilter";
 import { similarExercises } from "@/domain/muscles";
 import { useExercises } from "@/features/workouts/queries";
 import { useDb, useDbQuery } from "@/providers";
@@ -47,7 +47,7 @@ export function ExerciseList({
     useCallback((db: Db) => new Map(getAllStats(db).map((s) => [s.exerciseId, s])), []),
     focused,
   );
-  // Newest completed workout only, for the "Ostatnio" section (#340).
+  // Newest completed workout only, for the "Z ostatniego treningu" section (#340).
   const lastWorkouts = useDbQuery(useCallback((db: Db) => listWorkouts(db, { status: "COMPLETED", limit: 1 }), []), focused);
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
@@ -67,7 +67,7 @@ export function ExerciseList({
     if (onlyDone) return doneExercises(listed, lastUsed).map((e) => ({ e, summary: undefined, section: undefined }));
     // While searching or filtering only the ranked results show, without the last used ones (#304).
     const plain = !(query.trim() || picked.length > 0);
-    // "Ostatnio": exercises of the last completed workout with their logged sets (#340), only in the plain picker.
+    // "Z ostatniego treningu": exercises of the last completed workout with their logged sets (#340), only in the plain picker.
     const bodyweight = new Set(all.filter((e) => e.equipment === "BODYWEIGHT").map((e) => e.id));
     const byId = new Map(filtered.map((e) => [e.id, e]));
     const last =
@@ -80,7 +80,7 @@ export function ExerciseList({
     const others = filtered.filter((e) => !inLast.has(e.id));
     const { recent, rest } = plain ? splitRecent(others, lastUsed) : { recent: [], rest: others };
     return [
-      ...last.map((l, i) => ({ ...l, section: i === 0 ? "Ostatnio" : undefined })),
+      ...last.map((l, i) => ({ ...l, section: i === 0 ? lastWorkoutLabel(lastWorkouts ?? []) : undefined })),
       ...family.map((e, i) => ({ e, summary: undefined, section: i === 0 ? "Inne wersje" : undefined })),
       ...similar.map((e, i) => ({ e, summary: undefined, section: i === 0 ? "Alternatywy" : undefined })),
       ...recent.map((e, i) => ({ e, summary: undefined, section: i === 0 ? "Ostatnio używane" : undefined })),

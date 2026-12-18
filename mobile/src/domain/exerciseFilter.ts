@@ -2,6 +2,7 @@ import { fuzzyMatch } from "./fuzzyMatch";
 import { MUSCLE_GROUPS } from "./muscleGroups";
 import { bodyPartLabel, bodyPartOf, bodyParts, exerciseMuscles, exercisePrimaryMuscles, muscleLabel } from "./muscles";
 import { formatNumber } from "./numberFormat";
+import { localDayString } from "./workoutDates";
 
 export interface FilterableExercise {
   id: string;
@@ -83,8 +84,30 @@ interface PickWorkout {
   items: Array<{ exerciseId: string; orderInWorkout: number; sets: Array<{ setNumber: number; weight: string | number; repetitions: number }> }>;
 }
 
+const WEEKDAYS = ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."];
+
+function newestCompleted(workouts: readonly PickWorkout[]): PickWorkout | undefined {
+  let last: PickWorkout | undefined;
+  for (const w of workouts) {
+    if (w.status === "COMPLETED" && (!last || new Date(w.workoutDate).getTime() > new Date(last.workoutDate).getTime())) last = w;
+  }
+  return last;
+}
+
 /**
- * Exercises of the newest COMPLETED workout in workout order, each with a summary of its sets ("Ostatnio" in the picker,
+ * Header of the picker section with the last workout's exercises: "Z ostatniego treningu · pon. 14.12" (the workout's
+ * local day, `timeZone` is for tests). Empty when there is no completed workout. Fixture `shared/parity/recentExercises.json`.
+ */
+export function lastWorkoutLabel(workouts: readonly PickWorkout[], timeZone?: string): string {
+  const last = newestCompleted(workouts);
+  if (!last) return "";
+  const [y, m, d] = localDayString(new Date(last.workoutDate), timeZone).split("-").map(Number);
+  const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `Z ostatniego treningu · ${weekday} ${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")}`;
+}
+
+/**
+ * Exercises of the newest COMPLETED workout in workout order, each with a summary of its sets (section "Z ostatniego treningu" in the picker,
  * #340); equal consecutive sets are grouped ("60 kg × 8 × 3"). Excluded exercises and ones without sets are skipped.
  * A bodyweight exercise (ADR 039) shows the added load ("+10 kg × 8") or just the reps ("8 powt."). Fixture `shared/parity/recentExercises.json`.
  */
@@ -93,10 +116,7 @@ export function lastWorkoutPicks(
   bodyweight: ReadonlySet<string>,
   exclude: ReadonlySet<string>,
 ): LastWorkoutPick[] {
-  let last: PickWorkout | undefined;
-  for (const w of workouts) {
-    if (w.status === "COMPLETED" && (!last || new Date(w.workoutDate).getTime() > new Date(last.workoutDate).getTime())) last = w;
-  }
+  const last = newestCompleted(workouts);
   const picks: LastWorkoutPick[] = [];
   for (const item of [...(last?.items ?? [])].sort((a, b) => a.orderInWorkout - b.orderInWorkout)) {
     if (exclude.has(item.exerciseId) || item.sets.length === 0 || picks.some((p) => p.exerciseId === item.exerciseId)) continue;

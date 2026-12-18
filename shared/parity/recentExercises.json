@@ -1,5 +1,5 @@
 {
-  "_doc": "Exercise list sections (issue #170): of the listed exercises (ids, already filtered and sorted A-Z) the `limit` last used go on top, newest first; the rest keeps its order. stats = exerciseId -> lastWorkoutDate. done: doneExercises(ids, stats) = every listed exercise with a date, newest first, no limit (the \"Wykonywane\" filter, #304). lastWorkout (#340): lastWorkoutPicks(workouts, bodyweight, exclude) = the exercises of the newest COMPLETED workout in workout order, skipping excluded ones and ones without sets, each with a summary of its sets (consecutive equal sets are grouped: \"60 kg × 8 × 3\"; a bodyweight exercise shows the added load \"+10 kg × 8\" or \"8 powt.\", ADR 039).",
+  "_doc": "Exercise list sections (issue #170): of the listed exercises (ids, already filtered and sorted A-Z) the `limit` last used go on top, newest first; the rest keeps its order. stats = exerciseId -> lastWorkoutDate. done: doneExercises(ids, stats) = every listed exercise with a date, newest first, no limit (the \"Wykonywane\" filter, #304). lastWorkout (#340): lastWorkoutPicks(workouts, bodyweight, exclude) = the exercises of the newest COMPLETED workout in workout order, skipping excluded ones and ones without sets, each with a summary of its sets (consecutive equal sets are grouped: \"60 kg × 8 × 3\"; a bodyweight exercise shows the added load \"+10 kg × 8\" or \"8 powt.\", ADR 039). lastWorkoutLabel (the section header, #340): lastWorkoutLabel(workouts, timeZone) = \"Z ostatniego treningu · <weekday> DD.MM\" with the local day of the newest COMPLETED workout (short Polish weekday: niedz., pon., wt., śr., czw., pt., sob.), empty when there is none.",
   "limit": 8,
   "cases": [
     {
@@ -439,6 +439,78 @@
           "summary": "12 powt., 10 powt. × 2"
         }
       ]
+    }
+  ],
+  "lastWorkoutLabel": [
+    {
+      "name": "no workouts",
+      "workouts": [],
+      "timeZone": "Europe/Warsaw",
+      "expected": ""
+    },
+    {
+      "name": "only a draft",
+      "workouts": [
+        {
+          "id": "d",
+          "status": "DRAFT",
+          "workoutDate": "2026-12-14T10:00:00.000Z",
+          "items": []
+        }
+      ],
+      "timeZone": "Europe/Warsaw",
+      "expected": ""
+    },
+    {
+      "name": "newest completed, weekday and day.month",
+      "workouts": [
+        {
+          "id": "a",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-07T10:00:00.000Z",
+          "items": []
+        },
+        {
+          "id": "b",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-14T10:00:00.000Z",
+          "items": []
+        },
+        {
+          "id": "c",
+          "status": "DRAFT",
+          "workoutDate": "2026-12-16T10:00:00.000Z",
+          "items": []
+        }
+      ],
+      "timeZone": "Europe/Warsaw",
+      "expected": "Z ostatniego treningu · pon. 14.12"
+    },
+    {
+      "name": "local day after midnight differs from UTC",
+      "workouts": [
+        {
+          "id": "a",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T23:30:00.000Z",
+          "items": []
+        }
+      ],
+      "timeZone": "Europe/Warsaw",
+      "expected": "Z ostatniego treningu · niedz. 06.12"
+    },
+    {
+      "name": "single-digit day and month are padded",
+      "workouts": [
+        {
+          "id": "a",
+          "status": "COMPLETED",
+          "workoutDate": "2027-01-02T09:00:00.000Z",
+          "items": []
+        }
+      ],
+      "timeZone": "Europe/Warsaw",
+      "expected": "Z ostatniego treningu · sob. 02.01"
     }
   ]
 }

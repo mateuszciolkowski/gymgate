@@ -284,7 +284,7 @@ describe("ExerciseList", () => {
     await fireEvent.press(screen.getByTestId("exercise-g"));
     expect(onSelect).toHaveBeenCalledWith("g");
   });
-  it("'Ostatnio': exercises of the last workout with their sets on top, skipping those in the workout; hidden while searching (#340)", async () => {
+  it("'Z ostatniego treningu': exercises of the last workout with their sets on top, skipping those in the workout; hidden while searching (#340)", async () => {
     const { db, ctx } = world();
     seedExercise(db, "a", "Arnoldki", null);
     seedExercise(db, "b", "Brzuszki", null);
@@ -298,12 +298,12 @@ describe("ExerciseList", () => {
     addSet(ctx, addItem(ctx, w.id, "b").id, { weight: 20, repetitions: 10 });
     completeWorkout(ctx, w.id, 100);
     await renderThemed(<ExerciseList mode="select" excludeIds={new Set(["b"])} onSelect={jest.fn()} />);
-    expect(screen.getByText("Ostatnio")).toBeOnTheScreen();
+    expect(screen.getByText(/^Z ostatniego treningu · (niedz|pon|wt|śr|czw|pt|sob)\. \d{2}\.\d{2}$/)).toBeOnTheScreen();
     expect(screen.getByText("60 kg × 8 × 3")).toBeOnTheScreen();
     expect(screen.getByText("12 powt.")).toBeOnTheScreen();
     expect(screen.queryByText("20 kg × 10")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("picker-search"), "arn");
-    expect(screen.queryByText("Ostatnio")).toBeNull();
+    expect(screen.queryByText(/^Z ostatniego treningu/)).toBeNull();
     expect(screen.queryByText("60 kg × 8 × 3")).toBeNull();
   });
   it("last used on top, the rest A-Z; muscles behind one button (#170)", async () => {
@@ -318,8 +318,8 @@ describe("ExerciseList", () => {
     await renderThemed(<ExerciseList mode="select" excludeIds={new Set()} onSelect={jest.fn()} />);
     const order = () => screen.getAllByTestId(/^exercise-[abc]$/).map((n) => n.props.testID);
     expect(order()).toEqual(["exercise-c", "exercise-a", "exercise-b"]);
-    // The one used exercise is also the last workout's, so it sits under "Ostatnio" (#340).
-    expect(screen.getByText("Ostatnio")).toBeOnTheScreen();
+    // The one used exercise is also the last workout's, so it sits under "Z ostatniego treningu" (#340).
+    expect(screen.getByText(/^Z ostatniego treningu · (niedz|pon|wt|śr|czw|pt|sob)\. \d{2}\.\d{2}$/)).toBeOnTheScreen();
     expect(screen.getByText("Pozostałe")).toBeOnTheScreen();
     expect(screen.queryByTestId("exercise-sort")).toBeNull();
     expect(screen.queryByTestId("exercise-filter-mine")).toBeNull();

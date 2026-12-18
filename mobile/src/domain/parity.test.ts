@@ -6,7 +6,7 @@ import { readFileSync } from "fs";
 import { resolveTheme } from "@/theme/ThemeProvider";
 import { join } from "path";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
-import { filterExercises, doneExercises, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
+import { filterExercises, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
 import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { validateSet } from "./validation";
@@ -93,6 +93,10 @@ describe("shared parity fixtures", () => {
   it("lastWorkoutPicks", () => {
     for (const c of fixture("recentExercises").lastWorkout)
       expect([c.name, lastWorkoutPicks(c.workouts, new Set<string>(c.bodyweight), new Set<string>(c.exclude))]).toEqual([c.name, c.expected]);
+  });
+
+  it("lastWorkoutLabel", () => {
+    for (const c of fixture("recentExercises").lastWorkoutLabel) expect([c.name, lastWorkoutLabel(c.workouts, c.timeZone)]).toEqual([c.name, c.expected]);
   });
 
   it("setValidation", () => {

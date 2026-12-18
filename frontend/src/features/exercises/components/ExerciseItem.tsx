@@ -88,9 +88,7 @@ export function ExerciseItem({ exercise, mode, stats, summary, onSelect }: Exerc
 
       {summary ? (
         <div className="gg-record gg-look-row rounded-xl px-3 py-2 mt-2 num-tabular text-[12px]">
-          <span style={{ color: "var(--gg-text-muted)" }}>
-            Ostatnio: <strong style={{ color: "var(--gg-text)" }}>{summary}</strong>
-          </span>
+          <strong style={{ color: "var(--gg-text)" }}>{summary}</strong>
         </div>
       ) : stats && (
         <div
