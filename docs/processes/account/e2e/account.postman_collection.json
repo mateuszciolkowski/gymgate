@@ -521,7 +521,7 @@
       "description": "The field rules of registration (the same schema serves the app's registration).",
       "item": [
         {
-          "name": "[auth.register] Hasło krótsze niż 6 znaków → 400",
+          "name": "[auth.register] Hasło krótsze niż 8 znaków → 400",
           "event": [
             {
               "listen": "prerequest",
@@ -541,7 +541,7 @@
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
                   "pm.test(\"Komunikat: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));",
-                  "pm.test(\"Błąd pola: Hasło musi mieć minimum 6 znaków\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Hasło musi mieć minimum 6 znaków\"));"
+                  "pm.test(\"Błąd pola: Hasło musi mieć co najmniej 8 znaków\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Hasło musi mieć co najmniej 8 znaków\"));"
                 ]
               }
             }
@@ -1712,7 +1712,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Błąd pola: Hasło musi mieć minimum 6 znaków\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Hasło musi mieć minimum 6 znaków\"));"
+                  "pm.test(\"Błąd pola: Hasło musi mieć co najmniej 8 znaków\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Hasło musi mieć co najmniej 8 znaków\"));"
                 ]
               }
             }

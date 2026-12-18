@@ -3,9 +3,9 @@ import {
   accountRequest,
   clearEmailLinkToken,
   INVALID_LINK_MESSAGE,
-  MIN_PASSWORD_LENGTH,
   readEmailLinkToken,
 } from "@/utils/account";
+import { MIN_PASSWORD_LENGTH, newPasswordError, PASSWORD_PLACEHOLDER } from "@/utils/newPassword";
 import { AuthField, AuthFooterLink, AuthLayout, AuthMessage, AuthSubmit } from "./AuthLayout";
 
 /** Public page behind the e-mailed link `/reset-password?token=...`. */
@@ -25,8 +25,9 @@ export function ResetPasswordScreen() {
       setError("Hasła nie są identyczne");
       return;
     }
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setError("Hasło musi mieć minimum 6 znaków");
+    const weak = newPasswordError(password);
+    if (weak) {
+      setError(weak);
       return;
     }
 
@@ -67,7 +68,7 @@ export function ResetPasswordScreen() {
                 required
                 minLength={MIN_PASSWORD_LENGTH}
                 disabled={loading}
-                placeholder="Min. 6 znaków"
+                placeholder={PASSWORD_PLACEHOLDER}
               />
               <AuthField
                 label="Powtórz hasło"

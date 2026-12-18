@@ -1,5 +1,15 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { registerSchema, loginSchema, updateProfileSchema } from "./auth.schema.js";
+import {
+  changePasswordSchema,
+  deleteAccountSchema,
+  loginSchema,
+  mobileRegisterSchema,
+  registerSchema,
+  resetPasswordSchema,
+  updateProfileSchema,
+} from "./auth.schema.js";
 
 describe("auth.schema", () => {
   describe("registerSchema", () => {
@@ -30,11 +40,27 @@ describe("auth.schema", () => {
       expect(res.success).toBe(false);
     });
 
-    it("odrzuca zbyt krótkie hasło (<6)", () => {
-      const res = registerSchema.safeParse({
-        body: { ...valid.body, password: "12345" },
-      });
-      expect(res.success).toBe(false);
+    it("nowe hasło: min. 8 znaków, litera i cyfra (#344), te same przypadki co shared/parity/newPassword.json", () => {
+      const f = JSON.parse(readFileSync(join(__dirname, "../../../../shared/parity/newPassword.json"), "utf8"));
+      const messageOf = (password: string) => {
+        const r = registerSchema.safeParse({ body: { ...valid.body, password } });
+        return r.success ? null : r.error.issues[0]!.message;
+      };
+      for (const c of f.cases) expect([c.name, messageOf(c.value)]).toEqual([c.name, c.expected]);
+    });
+
+    it("to samo hasło dotyczy resetu, zmiany hasła i rejestracji mobilnej", () => {
+      const weak = "abcdefgh";
+      const msg = (r: { success: boolean; error?: { issues: { message: string }[] } }) => r.error?.issues[0]?.message;
+      expect(msg(resetPasswordSchema.safeParse({ body: { token: "t".repeat(30), password: weak } }))).toBe("Hasło musi zawierać literę i cyfrę");
+      expect(msg(changePasswordSchema.safeParse({ body: { currentPassword: "x", newPassword: "abc12" } }))).toBe("Hasło musi mieć co najmniej 8 znaków");
+      expect(msg(mobileRegisterSchema.safeParse({ body: { ...valid.body, password: weak } }))).toBe("Hasło musi zawierać literę i cyfrę");
+      expect(resetPasswordSchema.safeParse({ body: { token: "t".repeat(30), password: "abcdefg1" } }).success).toBe(true);
+    });
+
+    it("logowanie i usunięcie konta nadal przyjmują krótkie, istniejące hasła", () => {
+      expect(loginSchema.safeParse({ body: { email: "user@example.com", password: "12345" } }).success).toBe(true);
+      expect(deleteAccountSchema.safeParse({ body: { password: "x" } }).success).toBe(true);
     });
 
     it("odrzuca zbyt krótkie imię (<2)", () => {

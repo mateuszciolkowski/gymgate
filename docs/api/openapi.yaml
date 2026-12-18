@@ -277,7 +277,7 @@ components:
       required: [email, password, firstName]
       properties:
         email: { type: string, format: email }
-        password: { type: string, minLength: 6 }
+        password: { type: string, minLength: 8, pattern: "^(?=.*\\p{L})(?=.*\\d).+$", description: "Nowe hasło: min. 8 znaków, litera i cyfra, najwyżej 72 bajty" }
         firstName: { type: string, minLength: 2 }
         lastName: { type: string, description: "Opcjonalne: puste albo min. 2 znaki; brak zapisuje pusty tekst" }
         phone: { type: string }
@@ -388,7 +388,7 @@ paths:
               required: [email, password, firstName]
               properties:
                 email: { type: string, format: email }
-                password: { type: string, minLength: 6 }
+                password: { type: string, minLength: 8, pattern: "^(?=.*\\p{L})(?=.*\\d).+$", description: "Nowe hasło: min. 8 znaków, litera i cyfra, najwyżej 72 bajty" }
                 firstName: { type: string }
                 lastName: { type: string, description: "Opcjonalne: puste albo min. 2 znaki; brak zapisuje pusty tekst" }
                 phone: { type: string }
@@ -614,7 +614,7 @@ paths:
               required: [token, password]
               properties:
                 token: { type: string }
-                password: { type: string, minLength: 6 }
+                password: { type: string, minLength: 8, pattern: "^(?=.*\\p{L})(?=.*\\d).+$", description: "Nowe hasło: min. 8 znaków, litera i cyfra, najwyżej 72 bajty" }
       responses:
         "200": { description: Hasło zmienione, wszystkie sesje wylogowane }
         "400": { description: Link nieprawidłowy lub wygasły }
@@ -632,7 +632,7 @@ paths:
               required: [currentPassword, newPassword]
               properties:
                 currentPassword: { type: string }
-                newPassword: { type: string, minLength: 6 }
+                newPassword: { type: string, minLength: 8, pattern: "^(?=.*\\p{L})(?=.*\\d).+$", description: "Nowe hasło: min. 8 znaków, litera i cyfra, najwyżej 72 bajty" }
                 refreshToken: { type: string, description: "Aplikacja: zachowuje jej własną sesję" }
       responses:
         "200": { description: "{ token }: nowy token dla wywołującego; pozostałe sesje wylogowane" }
