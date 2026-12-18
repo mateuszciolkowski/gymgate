@@ -622,7 +622,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## BT. Timer przerwy (#339)
 
-- [~] BT1 Po zapisaniu serii w aktywnym treningu odlicza się przerwa (mały pasek nad dolnym paskiem akcji: czas m:ss, −15, +15, zamknij); kolejna seria zaczyna od nowa; na 0 wibracja i „Koniec przerwy”, potem pasek znika; czas liczony z chwili końca, więc działa po powrocie z tła; Ustawienia → Trening: „Timer przerwy” (domyślnie wyłączony) i „Czas przerwy” 60/90/120/180 s (domyślnie 90), na urządzeniu; bez dźwięku — fixture `restTimer.json`, testy w obu klientach
+- [~] BT1 Po zapisaniu serii w aktywnym treningu odlicza się przerwa (mały pasek nad dolnym paskiem akcji: czas m:ss, −15, +15, zamknij); kolejna seria zaczyna od nowa; na 0 wibracja i „Koniec przerwy”, potem pasek znika; czas liczony z chwili końca, więc działa po powrocie z tła; Ustawienia → Trening: „Timer przerwy” (domyślnie wyłączony) i „Czas przerwy” 60/90/120/180 s (domyślnie 90), na urządzeniu; seria dodana z Live Activity też uruchamia przerwę; sygnał dźwiękowy na końcu (ustawienie „Dźwięk na koniec przerwy”, domyślnie włączony) tylko w PWA, bo apka nie ma modułu audio (D: Timer przerwy) — fixture `restTimer.json`, testy w obu klientach
 
 ## BU. Wykresy tygodniowe w Statystykach (18 grudnia)
 
