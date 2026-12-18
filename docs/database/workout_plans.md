@@ -70,7 +70,7 @@ Cel: Jeden wiersz to jeden plan treningowy: nazwana, uporządkowana lista ćwicz
 
 ## Migracja merge_builtin_plan_versions: kopia i cofnięcie
 
-Migracja scaliła wbudowane plany o nazwach `<seria> - vN` w jeden plan na serię (szczegóły w jej nagłówku). Zanim cokolwiek zmieniła, skopiowała dotknięte wiersze do zwykłych tabel, których aplikacja nie czyta (nie ma ich w `schema.prisma`; `prisma migrate diff` pokaże je jako nadmiarowe): `_backup_338_workout_plans`, `_backup_338_workout_plan_items`, `_backup_338_workout_plan_versions`, `_backup_338_workout_refs` (id treningu i jego dawne `workoutPlanId`), `_backup_338_favorites`. Po zaakceptowaniu wyniku można je usunąć (`DROP TABLE _backup_338_*`). Cofnięcie, w jednej transakcji (ulubione dodane lub zmienione po scaleniu są zastępowane kopiami):
+Migracja scaliła wbudowane plany o nazwach `<series> - vN` w jeden plan na serię (szczegóły w jej nagłówku). Zanim cokolwiek zmieniła, skopiowała dotknięte wiersze do zwykłych tabel, których aplikacja nie czyta (nie ma ich w `schema.prisma`; `prisma migrate diff` pokaże je jako nadmiarowe): `_backup_338_workout_plans`, `_backup_338_workout_plan_items`, `_backup_338_workout_plan_versions`, `_backup_338_workout_refs` (id treningu i jego dawne `workoutPlanId`), `_backup_338_favorites`. Po zaakceptowaniu wyniku można je usunąć (`DROP TABLE _backup_338_*`). Cofnięcie, w jednej transakcji (ulubione dodane lub zmienione po scaleniu są zastępowane kopiami):
 
 ```sql
 BEGIN;
