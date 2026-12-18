@@ -8,10 +8,13 @@ interface Props {
   nextName: string | null;
   onAdd: () => void;
   onSkip: () => void;
+  /** Plan exercises still to add (not added, not skipped). "Dodaj wszystkie" shows from 2. */
+  remainingCount?: number;
+  onAddAll?: () => void;
 }
 
 /** "Kolejne z planu" banner with "Pomiń", or the "all added" indicator (PWA WorkoutDetailScreen). */
-export function PlanBanner({ nextName, onAdd, onSkip }: Props) {
+export function PlanBanner({ nextName, onAdd, onSkip, remainingCount = 0, onAddAll }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
   if (nextName === null) {
@@ -24,22 +27,31 @@ export function PlanBanner({ nextName, onAdd, onSkip }: Props) {
   }
   return (
     <View style={[styles.banner, { borderColor: c.activeBorder, backgroundColor: c.surface }]}>
-      <Pressable accessibilityRole="button" testID="plan-add-next" onPress={onAdd} style={styles.add}>
-        <Text style={[styles.badge, { backgroundColor: c.activeBg, color: c.activeBorder }]}>Kolejne z planu</Text>
-        <Text numberOfLines={1} style={[styles.name, { color: c.text }]}>
-          {nextName}
-        </Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" testID="plan-skip" onPress={onSkip} style={[styles.skip, { backgroundColor: c.surface2, borderLeftColor: c.border }]}>
-        <Icon name="skip" size={13} strokeWidth={2.5} color={c.textMuted} />
-        <Text style={[styles.skipText, { color: c.textMuted }]}>Pomiń</Text>
-      </Pressable>
+      <View style={styles.row}>
+        <Pressable accessibilityRole="button" testID="plan-add-next" onPress={onAdd} style={styles.add}>
+          <Text style={[styles.badge, { backgroundColor: c.activeBg, color: c.activeBorder }]}>Kolejne z planu</Text>
+          <Text numberOfLines={1} style={[styles.name, { color: c.text }]}>
+            {nextName}
+          </Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" testID="plan-skip" onPress={onSkip} style={[styles.skip, { backgroundColor: c.surface2, borderLeftColor: c.border }]}>
+          <Icon name="skip" size={13} strokeWidth={2.5} color={c.textMuted} />
+          <Text style={[styles.skipText, { color: c.textMuted }]}>Pomiń</Text>
+        </Pressable>
+      </View>
+      {onAddAll && remainingCount > 1 ? (
+        <Pressable accessibilityRole="button" testID="plan-add-all" onPress={onAddAll} style={[styles.all, { backgroundColor: c.surface2, borderTopColor: c.border }]}>
+          <Text style={[styles.skipText, { color: c.textMuted }]}>{`Dodaj wszystkie (${remainingCount})`}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  banner: { flexDirection: "row", borderRadius: 12, borderWidth: 1, overflow: "hidden", marginBottom: 12 },
+  banner: { borderRadius: 12, borderWidth: 1, overflow: "hidden", marginBottom: 12 },
+  row: { flexDirection: "row" },
+  all: { alignItems: "center", paddingVertical: 10, borderTopWidth: 1 },
   add: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10, padding: 14 },
   badge: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
   name: { flexShrink: 1, fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },

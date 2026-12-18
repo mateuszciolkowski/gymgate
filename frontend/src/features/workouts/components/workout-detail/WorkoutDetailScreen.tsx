@@ -11,6 +11,7 @@ import { PlanChecklistModal } from "./PlanChecklistModal";
 import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
 import { useWorkoutTimer } from "./useWorkoutTimer";
 import { useWorkoutPlan } from "./useWorkoutPlan";
+import { remainingPlanExerciseIds } from "@/utils/planChecklist";
 import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
 import { useWorkoutCompletion } from "./useWorkoutCompletion";
 import { useWorkoutHistory } from "./useWorkoutHistory";
@@ -68,6 +69,7 @@ export function WorkoutDetailScreen({
   // Seconds elapsed since the workout was created
   const elapsed = useWorkoutTimer(workout);
   const { activePlan, nextFromPlan, planProgress, swapOptionsByExerciseId } = useWorkoutPlan(workout, plans, exercises);
+  const remainingFromPlanCount = planProgress ? planProgress.total - planProgress.done : 0;
   const {
     pendingSetDelete,
     undoDeleteSet,
@@ -102,6 +104,18 @@ export function WorkoutDetailScreen({
     },
     [addExercise, onBack],
   );
+
+  // "Dodaj wszystkie": the remaining plan exercises one after another, in plan order, through the same path as one (skipped ones stay out).
+  const handleAddAllFromPlan = useCallback(async () => {
+    const current = workoutRef.current;
+    if (!current || !activePlan) return;
+    const ids = remainingPlanExerciseIds(activePlan, current.items.map((i) => i.exerciseId), current.skippedPlanExerciseIds ?? []);
+    try {
+      for (const exerciseId of ids) await addExercise({ exerciseId });
+    } catch (error) {
+      if (error instanceof WorkoutNotFoundError) onBack();
+    }
+  }, [activePlan, addExercise, onBack]);
 
   const handleAddExercise = useCallback(
     (exerciseId: string) => {
@@ -219,6 +233,8 @@ export function WorkoutDetailScreen({
           onOpenPlanChecklist={() => setIsPlanChecklistOpen(true)}
           onAddFromPlan={handleAddFromPlan}
           onSkipPlanExercise={handleSkipPlanExercise}
+          remainingFromPlan={remainingFromPlanCount}
+          onAddAllFromPlan={handleAddAllFromPlan}
         />
 
         <WorkoutExerciseList
@@ -241,6 +257,9 @@ export function WorkoutDetailScreen({
           onAddSet={handleAddSet}
           onDeleteExercise={handleDeleteExercise}
           onUpdateExerciseNotes={updateExerciseNotes}
+          planRemaining={activePlan ? { count: remainingFromPlanCount, nextName: nextFromPlan?.exercise.name ?? null } : undefined}
+          onAddNextFromPlan={() => nextFromPlan && handleAddFromPlan(nextFromPlan.exerciseId)}
+          onAddAllFromPlan={handleAddAllFromPlan}
         />
         {isCompleted && (
           <WorkoutActionBar isCompleted isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
@@ -285,6 +304,7 @@ export function WorkoutDetailScreen({
         skippedExerciseIds={workout.skippedPlanExerciseIds ?? []}
         onClose={() => setIsPlanChecklistOpen(false)}
         onAdd={handleAddFromPlan}
+        onAddAll={handleAddAllFromPlan}
       />
       <WorkoutNotesModal
         isOpen={isWorkoutNotesModalOpen}

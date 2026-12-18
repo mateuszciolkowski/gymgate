@@ -15,6 +15,8 @@ export function WorkoutOverview({
   onOpenPlanChecklist,
   onAddNext,
   onSkipNext,
+  remainingCount,
+  onAddAll,
 }: {
   workout: Workout;
   /** The visible items, for the muscle map. */
@@ -26,6 +28,8 @@ export function WorkoutOverview({
   onOpenPlanChecklist: () => void;
   onAddNext: () => void;
   onSkipNext: () => void;
+  remainingCount: number;
+  onAddAll: () => void;
 }) {
   if (workout.status === "COMPLETED") {
     return (
@@ -44,7 +48,7 @@ export function WorkoutOverview({
         onOpenNotes={onOpenNotes}
         onOpenPlanChecklist={onOpenPlanChecklist}
       />
-      {planProgress ? <PlanBanner nextName={nextName} onAdd={onAddNext} onSkip={onSkipNext} /> : null}
+      {planProgress ? <PlanBanner nextName={nextName} onAdd={onAddNext} onSkip={onSkipNext} remainingCount={remainingCount} onAddAll={onAddAll} /> : null}
     </>
   );
 }

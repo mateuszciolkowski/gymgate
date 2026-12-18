@@ -31,6 +31,21 @@ export function remainingFromPlan(
   return plan.items.filter((i) => !isPlanItemAdded(i, added) && !skipped.has(i.exerciseId)).length;
 }
 
+/** Ids of the plan exercises still to add, in plan order: what "Dodaj wszystkie" adds (skipped ones are left out). */
+export function remainingPlanExerciseIds(
+  plan: PlanLike | null | undefined,
+  addedExerciseIds: Iterable<string>,
+  skippedExerciseIds: Iterable<string>,
+): string[] {
+  if (!plan) return [];
+  const added = new Set(addedExerciseIds);
+  const skipped = new Set(skippedExerciseIds);
+  return [...plan.items]
+    .sort((a, b) => a.orderInPlan - b.orderInPlan)
+    .filter((i) => !isPlanItemAdded(i, added) && !skipped.has(i.exerciseId))
+    .map((i) => i.exerciseId);
+}
+
 export type PlanItemState = "added" | "next" | "skipped" | "todo";
 
 /** Every plan exercise in plan order with its state in the workout (plan checklist sheet). */

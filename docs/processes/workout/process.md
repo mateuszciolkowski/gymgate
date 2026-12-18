@@ -63,7 +63,9 @@ first and sends its changes when it is online.
    later in editing. Everything except the map works offline.
 2. **The plan.** A workout from a plan starts empty. The client suggests the next exercise of
    the plan (in plan order, without the ones already added or skipped). You do it or skip it;
-   a skipped exercise is remembered on the workout. When nothing is left, the plan is done. You
+   a skipped exercise is remembered on the workout. „Dodaj wszystkie” (banner, empty workout,
+   plan checklist) adds every remaining exercise in plan order, one by one as if added singly;
+   skipped ones stay out (#337). When nothing is left, the plan is done. You
    can always add any other exercise from the catalogue as well. When the plan gives an exercise
    alternatives, its card's „⋯” menu offers „Zamień na alternatywę” while it has no sets: the exercise
    is removed and the chosen one added (#295). The same menu holds „Usuń ćwiczenie” (#304).
@@ -296,7 +298,9 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    sieci działa wszystko poza mapą.
 2. **Plan.** Trening z planu zaczyna się pusty. Klient podpowiada kolejne ćwiczenie planu
    (w kolejności planu, bez już dodanych i pominiętych). Robisz je albo pomijasz; pominięte
-   ćwiczenie trening zapamiętuje. Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
+   ćwiczenie trening zapamiętuje. „Dodaj wszystkie” (baner, pusty trening, lista planu) dodaje
+   wszystkie pozostałe ćwiczenia w kolejności planu, jedno po drugim jak pojedynczo; pominięte
+   zostają poza (#337). Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
    dodać dowolne inne ćwiczenie z katalogu. Gdy plan daje ćwiczeniu alternatywy, menu „⋯” jego karty ma
    „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane zostaje dodane (#295). To samo menu ma „Usuń ćwiczenie” (#304).
 3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię

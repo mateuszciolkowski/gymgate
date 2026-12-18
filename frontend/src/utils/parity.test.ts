@@ -11,7 +11,7 @@ import { parseSetInput } from "./setValidation";
 import { formatNumber } from "./numberFormat";
 import { isFormDirty } from "./formDirty";
 import { newPasswordError } from "./newPassword";
-import { nextFromPlan, planChecklist, remainingFromPlan } from "./planChecklist";
+import { nextFromPlan, planChecklist, remainingFromPlan, remainingPlanExerciseIds } from "./planChecklist";
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "@/features/plans/planDraft";
 import { diffVersions } from "@/features/plans/planHistory";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
@@ -117,8 +117,9 @@ describe("shared parity fixtures", () => {
     const f = fixture("planNext");
     for (const c of f.cases) {
       expect([c.added, c.skipped, nextFromPlan(f.plan, c.added, c.skipped)?.exerciseId ?? null, remainingFromPlan(f.plan, c.added, c.skipped)]).toEqual([c.added, c.skipped, c.expectedNext, c.expectedRemaining]);
+      expect(remainingPlanExerciseIds(f.plan, c.added, c.skipped)).toEqual(c.expectedRemainingIds);
     }
-    expect([nextFromPlan(null, [], []), remainingFromPlan(undefined, [], [])]).toEqual([f.noPlan.expectedNext, f.noPlan.expectedRemaining]);
+    expect([nextFromPlan(null, [], []), remainingFromPlan(undefined, [], []), remainingPlanExerciseIds(undefined, [], [])]).toEqual([f.noPlan.expectedNext, f.noPlan.expectedRemaining, f.noPlan.expectedRemainingIds]);
   });
 
   it("planDraft", () => {
