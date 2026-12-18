@@ -2,6 +2,7 @@ import { memo, useMemo, useState, type ReactNode } from "react";
 import { useStatsData } from "@/contexts/data";
 import type { Workout } from "@/types/workout";
 import { MusclesCard } from "./MusclesCard";
+import { WeeklyChartsCard } from "./WeeklyChartsCard";
 import { StreakButton } from "./StreakButton";
 import { formatNumber } from "@/utils/numberFormat";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
@@ -137,6 +138,8 @@ export const StatsScreen = memo(function StatsScreen({
           </div>
         ))}
       </div>
+
+      <WeeklyChartsCard workouts={workouts} />
 
       <MusclesCard workouts={workouts} />
 

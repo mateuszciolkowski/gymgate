@@ -1,0 +1,65 @@
+{
+  "_doc": "#343, ADR 017/039. weeklyVolume(workouts, now, timeZone, weeks = 12): tonnage (sum of weight x reps over COMPLETED workouts, like the summary stat and the CSV; a bodyweight exercise adds only its logged extra load) per ISO Monday-Sunday week in the given IANA zone, `weeks` entries oldest first ending with the current week, empty weeks 0, `start` = Monday YYYY-MM-DD; future workouts are ignored. weeklyMuscleSets(workouts, now, timeZone, weeks = 4): sets per PRIMARY muscle group over the last `weeks` weeks (the current one included), most first, ties in MUSCLE_GROUPS order; a set counts once for each primary group, secondary groups are left out; an exercise without primaryMuscleGroups uses its first group.",
+  "now": "2026-05-13T10:00:00Z",
+  "timeZone": "Europe/Warsaw",
+  "workouts": [
+    { "status": "COMPLETED", "workoutDate": "2026-05-12T10:00:00Z", "items": [
+      { "exercise": { "muscleGroups": ["CHEST", "TRICEPS"], "primaryMuscleGroups": ["CHEST"] }, "sets": [{ "weight": "100", "repetitions": 5 }, { "weight": "100", "repetitions": 5 }] },
+      { "exercise": { "muscleGroups": ["BICEPS", "FOREARMS"] }, "sets": [{ "weight": "20", "repetitions": 10 }] }
+    ] },
+    { "status": "COMPLETED", "workoutDate": "2026-05-10T22:30:00Z", "items": [
+      { "exercise": { "muscleGroups": ["CHEST"], "primaryMuscleGroups": ["CHEST"] }, "sets": [{ "weight": "60", "repetitions": 10 }] }
+    ] },
+    { "status": "COMPLETED", "workoutDate": "2026-05-03T10:00:00Z", "items": [
+      { "exercise": { "muscleGroups": ["BACK", "LATS"], "primaryMuscleGroups": ["LATS"] }, "sets": [{ "weight": "0", "repetitions": 10 }, { "weight": "10", "repetitions": 8 }] }
+    ] },
+    { "status": "COMPLETED", "workoutDate": "2026-04-20T10:00:00Z", "items": [
+      { "exercise": { "muscleGroups": ["CHEST"], "primaryMuscleGroups": ["CHEST"] }, "sets": [{ "weight": "50", "repetitions": 10 }] },
+      { "exercise": { "muscleGroups": ["QUADS", "GLUTES"], "primaryMuscleGroups": ["QUADS", "GLUTES"] }, "sets": [{ "weight": "80", "repetitions": 5 }, { "weight": "80", "repetitions": 5 }, { "weight": "80", "repetitions": 5 }] }
+    ] },
+    { "status": "COMPLETED", "workoutDate": "2026-04-19T10:00:00Z", "items": [
+      { "exercise": { "muscleGroups": ["CHEST"], "primaryMuscleGroups": ["CHEST"] }, "sets": [{ "weight": "100", "repetitions": 1 }] }
+    ] },
+    { "status": "COMPLETED", "workoutDate": "2026-02-22T23:30:00Z", "items": [
+      { "exercise": { "muscleGroups": ["CHEST"], "primaryMuscleGroups": ["CHEST"] }, "sets": [{ "weight": "10", "repetitions": 10 }] }
+    ] },
+    { "status": "COMPLETED", "workoutDate": "2026-02-22T10:00:00Z", "items": [
+      { "exercise": { "muscleGroups": ["CHEST"], "primaryMuscleGroups": ["CHEST"] }, "sets": [{ "weight": "500", "repetitions": 10 }] }
+    ] },
+    { "status": "DRAFT", "workoutDate": "2026-05-12T10:00:00Z", "items": [
+      { "exercise": { "muscleGroups": ["CHEST"], "primaryMuscleGroups": ["CHEST"] }, "sets": [{ "weight": "900", "repetitions": 10 }] }
+    ] },
+    { "status": "COMPLETED", "workoutDate": "2026-05-20T10:00:00Z", "items": [
+      { "exercise": { "muscleGroups": ["CHEST"], "primaryMuscleGroups": ["CHEST"] }, "sets": [{ "weight": "900", "repetitions": 10 }] }
+    ] }
+  ],
+  "volume": [
+    { "start": "2026-02-23", "kg": 100 },
+    { "start": "2026-03-02", "kg": 0 },
+    { "start": "2026-03-09", "kg": 0 },
+    { "start": "2026-03-16", "kg": 0 },
+    { "start": "2026-03-23", "kg": 0 },
+    { "start": "2026-03-30", "kg": 0 },
+    { "start": "2026-04-06", "kg": 0 },
+    { "start": "2026-04-13", "kg": 100 },
+    { "start": "2026-04-20", "kg": 1700 },
+    { "start": "2026-04-27", "kg": 80 },
+    { "start": "2026-05-04", "kg": 0 },
+    { "start": "2026-05-11", "kg": 1800 }
+  ],
+  "volumeTwoWeeks": [{ "start": "2026-05-04", "kg": 0 }, { "start": "2026-05-11", "kg": 1800 }],
+  "muscles": [
+    { "value": "CHEST", "label": "Klatka piersiowa", "sets": 4 },
+    { "value": "QUADS", "label": "Czworogłowy", "sets": 3 },
+    { "value": "GLUTES", "label": "Pośladki", "sets": 3 },
+    { "value": "LATS", "label": "Najszersze", "sets": 2 },
+    { "value": "BICEPS", "label": "Biceps", "sets": 1 }
+  ],
+  "musclesOneWeek": [
+    { "value": "CHEST", "label": "Klatka piersiowa", "sets": 3 },
+    { "value": "BICEPS", "label": "Biceps", "sets": 1 }
+  ],
+  "tonnage": [[0, "0 kg"], [80, "80 kg"], [999.4, "999 kg"], [1000, "1,0 t"], [1800, "1,8 t"], [12345, "12,3 t"]],
+  "weekLabels": [["2026-05-11", "11.05"], ["2026-02-23", "23.02"]],
+  "empty": { "volumeZeros": 12, "muscles": [] }
+}

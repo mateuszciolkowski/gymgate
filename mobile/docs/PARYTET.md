@@ -623,9 +623,12 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] BT1 Po zapisaniu serii w aktywnym treningu odlicza się przerwa (mały pasek nad dolnym paskiem akcji: czas m:ss, −15, +15, zamknij); kolejna seria zaczyna od nowa; na 0 wibracja i „Koniec przerwy”, potem pasek znika; czas liczony z chwili końca, więc działa po powrocie z tła; Ustawienia → Trening: „Timer przerwy” (domyślnie wyłączony) i „Czas przerwy” 60/90/120/180 s (domyślnie 90), na urządzeniu; bez dźwięku — fixture `restTimer.json`, testy w obu klientach
 
+## BU. Wykresy tygodniowe w Statystykach (18 grudnia)
 
-## BU. Formularze: nieaktywny zapis bez zmian i pytanie przed porzuceniem danych (#330)
+- [~] BU1 Statystyki: karta „Objętość tygodniowa” (słupki tonażu z 12 tygodni, poniedziałek–niedziela, puste tygodnie jako 0) i „Partie w tygodniu” (serie na główną partię z ostatnich 4 tygodni); bez treningów komunikat zamiast wykresu — fixture `weeklyCharts.json`, testy statystyk w obu klientach, Chrome, symulator iOS
 
-- [x] BU1 Przycisk zapisu jest wyszarzony, dopóki formularz nie różni się od stanu początkowego (wpisanie, wybór, przestawienie); po cofnięciu zmian znów jest nieaktywny. Porównanie (spacje na brzegach i puste pola się nie liczą) jest w `shared/parity/formDirty.json`, wspólny wzorzec to hook `useFormDirty` w obu klientach: formularze ćwiczenia, planu, profilu, hasła, e-maila, wagi ciała, treningu (szczegóły i notatki), serii i powtórzeń, ustawień sugestii, uwag; PWA dodatkowo zmiana nazwy i dodanie maszyny.
-- [x] BU2 Wyjście z formularza pełnoekranowego (ćwiczenie, plan) z niezapisanymi danymi pyta „Niezapisane zmiany” („Zostań” / „Wyjdź”): w apce przy każdym sposobie cofnięcia (`useLeaveGuard`, `usePreventRemove`), w PWA przy „Wróć”, „Anuluj”, zmianie zakładki lub szuflady (`useLeaveGuard`) oraz przy zamknięciu karty przeglądarki; okna dialogowe pytają od #291. Bez zmian wychodzi się bez pytania; po zapisie też.
-- [x] BU3 Logowanie i rejestracja bez zmian (zapis nie ma sensu bez wypełnienia, a pola wypełnia menedżer haseł).
+## BV. Formularze: nieaktywny zapis bez zmian i pytanie przed porzuceniem danych (#330)
+
+- [x] BV1 Przycisk zapisu jest wyszarzony, dopóki formularz nie różni się od stanu początkowego (wpisanie, wybór, przestawienie); po cofnięciu zmian znów jest nieaktywny. Porównanie (spacje na brzegach i puste pola się nie liczą) jest w `shared/parity/formDirty.json`, wspólny wzorzec to hook `useFormDirty` w obu klientach: formularze ćwiczenia, planu, profilu, hasła, e-maila, wagi ciała, treningu (szczegóły i notatki), serii i powtórzeń, ustawień sugestii, uwag; PWA dodatkowo zmiana nazwy i dodanie maszyny.
+- [x] BV2 Wyjście z formularza pełnoekranowego (ćwiczenie, plan) z niezapisanymi danymi pyta „Niezapisane zmiany” („Zostań” / „Wyjdź”): w apce przy każdym sposobie cofnięcia (`useLeaveGuard`, `usePreventRemove`), w PWA przy „Wróć”, „Anuluj”, zmianie zakładki lub szuflady (`useLeaveGuard`) oraz przy zamknięciu karty przeglądarki; okna dialogowe pytają od #291. Bez zmian wychodzi się bez pytania; po zapisie też.
+- [x] BV3 Logowanie i rejestracja bez zmian (zapis nie ma sensu bez wypełnienia, a pola wypełnia menedżer haseł).
