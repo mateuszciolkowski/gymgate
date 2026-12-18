@@ -27,7 +27,9 @@ import { useUndoableSetDelete, withoutPendingSet } from "./useUndoableSetDelete"
 import { useWorkoutCompletion } from "./useWorkoutCompletion";
 import { WorkoutActionBar } from "./WorkoutActionBar";
 import { startRest } from "./restTimerStore";
+import { revealDelta } from "./revealDelta";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
+import type { ViewHandle } from "./WorkoutItemCard";
 import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutTopBar } from "./WorkoutTopBar";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
@@ -87,6 +89,16 @@ export function WorkoutScreen({ id }: { id: string }) {
     );
     return () => cancelAnimationFrame(frame);
   }, [pad, padTop]);
+
+  // A set added by a tap scrolls above the bottom bar (or the number pad) when it would land under it (#345).
+  const revealRow = (row: ViewHandle) => {
+    requestAnimationFrame(() =>
+      row.measureInWindow((_x, y, _w, h) => {
+        const covered = revealDelta(y, h, pad ? padTop : windowHeight - clearance);
+        if (covered > 0) scroll.current?.scrollTo({ y: scrollY.current + covered, animated: true });
+      }),
+    );
+  };
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/trainings"));
 
@@ -203,6 +215,7 @@ export function WorkoutScreen({ id }: { id: string }) {
           setFresh(null);
           setExpanded((cur) => (cur === itemId ? null : itemId));
         }}
+        onRevealRow={revealRow}
         onAddSet={(itemId, data) =>
           guardWrite(() => {
             act((ctx) => addSet(ctx, itemId, data));

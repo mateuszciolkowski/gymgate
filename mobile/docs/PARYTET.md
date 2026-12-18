@@ -126,6 +126,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] F13 Wartości domyślne szkicu automatycznego (poprzednia seria o tym numerze → statystyki → 0/1) — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] F14 Wartości domyślne po „+ Dodaj serię” (ostatnia seria → poprzedni trening → statystyki → 0/1) — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] F15 „+ Dodaj serię” nieaktywny przy otwartym szkicu — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
+- [~] F16 Nowa seria dodana dotknięciem „+ Dodaj serię” (lub zatwierdzeniem edytora) przewija się nad dolny pasek i klawiaturę numeryczną, tylko gdy jest zasłonięta; serie z synchronizacji nie przewijają (#345) — testy jednostkowe w obu klientach; na urządzeniu niesprawdzone
 - [ ] F16 Numer serii = największy numer + 1
 - [x] F17 Walidacja serii i komunikat; pusty ciężar = 0 — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] F18 Klawiatura numeryczna z separatorem dziesiętnym dla ciężaru, bez separatora dla powtórzeń; krok 0,5 — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)

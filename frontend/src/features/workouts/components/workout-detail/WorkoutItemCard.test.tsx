@@ -397,3 +397,40 @@ describe("WorkoutItemCard bodyweight exercise (ADR 039)", () => {
     expect(screen.queryByLabelText("Ciężar (kg)")).toBeNull();
   });
 });
+
+describe("WorkoutItemCard scrolls to a set added by a tap (#345)", () => {
+  afterEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+  const mk = (id: string, n: number) => ({ id, itemId: "item-1", setNumber: n, weight: "60", repetitions: 12, createdAt: "", updatedAt: "" });
+  const card = (sets: WorkoutItem["sets"]) => (
+    <WorkoutItemCard
+      item={makeItem({ sets })} exerciseNumber={1} isCompleted={false} isExpanded
+      onToggleExpand={noop} onUpdateSet={noop} onDeleteSet={noop} onAddSet={vi.fn()} onDeleteExercise={noop} onUpdateExerciseNotes={vi.fn()}
+    />
+  );
+  const spy = () => {
+    const fn = vi.fn();
+    Element.prototype.scrollIntoView = fn;
+    return fn;
+  };
+
+  it("brings the new row into view (nearest, smooth) after '+ Dodaj serię'", () => {
+    const scroll = spy();
+    const { rerender, container } = render(card([mk("s1", 1)]));
+    fireEvent.click(screen.getByText("+ Dodaj serię"));
+    expect(scroll).not.toHaveBeenCalled();
+    rerender(card([mk("s1", 1), mk("s2", 2)]));
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll).toHaveBeenCalledWith({ block: "nearest", behavior: "smooth" });
+    expect(scroll.mock.contexts[0]).toBe(container.querySelector('[data-set-key="s2"]'));
+  });
+
+  it("does not scroll for a set that arrives without a tap (sync)", () => {
+    const scroll = spy();
+    const { rerender } = render(card([mk("s1", 1)]));
+    rerender(card([mk("s1", 1), mk("s2", 2)]));
+    expect(scroll).not.toHaveBeenCalled();
+  });
+});

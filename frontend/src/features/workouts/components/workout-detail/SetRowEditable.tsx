@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { WorkoutSet } from "@/types";
+import { clientKey, type WorkoutSet } from "@/types";
 import { SetEditor } from "./SetEditor";
 import { formatNumber } from "@/utils/numberFormat";
 import { SwipeToDelete } from "./SwipeToDelete";
@@ -42,6 +42,7 @@ export function SetRowEditable({ set, itemId, onSave, onDelete, bodyweight }: Se
   return (
     <SwipeToDelete onDelete={() => onDelete(itemId, set.id)}>
     <div
+      data-set-key={clientKey(set)}
       className="gg-set-row gg-look-row flex items-center gap-2 w-full rounded-xl px-3 py-2.5 transition-colors group"
     >
       <span
