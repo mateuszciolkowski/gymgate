@@ -1,0 +1,607 @@
+{
+  "_doc": "Results per gym (#304, #335, #351, ADR 040). The gym of an item is its machine's gym, else the workout's gym, else the home gym, else 'none'. Only COMPLETED workouts count. exerciseGyms lists the gyms of an exercise, newest session first; workoutsAtGym keeps only the exercise's items at that gym (listed as item ids per workout); gymSetupResults gives, per exercise and setup (machine-type exercises split by named machine, others by gym), the session count, the heaviest set of the newest session (last) and the heaviest set overall (best, more reps on a tie); resultGyms orders the gyms by newest result.",
+  "home": "g1",
+  "machineGym": {
+    "m1": "g1",
+    "m2": "g1"
+  },
+  "machineExercises": [
+    "press"
+  ],
+  "workouts": [
+    {
+      "id": "w1",
+      "status": "COMPLETED",
+      "workoutDate": "2026-01-05T10:00:00.000Z",
+      "createdAt": "2026-01-05T09:00:00.000Z",
+      "gymId": "g1",
+      "items": [
+        {
+          "id": "i1",
+          "exerciseId": "press",
+          "gymMachineId": "m1",
+          "orderInWorkout": 0,
+          "sets": [
+            {
+              "weight": "40",
+              "repetitions": 10,
+              "setNumber": 1
+            },
+            {
+              "weight": "50",
+              "repetitions": 8,
+              "setNumber": 2
+            }
+          ]
+        },
+        {
+          "id": "i2",
+          "exerciseId": "squat",
+          "gymMachineId": null,
+          "orderInWorkout": 1,
+          "sets": [
+            {
+              "weight": "60",
+              "repetitions": 5,
+              "setNumber": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "status": "COMPLETED",
+      "workoutDate": "2026-01-12T10:00:00.000Z",
+      "createdAt": "2026-01-12T09:00:00.000Z",
+      "gymId": "g1",
+      "items": [
+        {
+          "id": "i3",
+          "exerciseId": "press",
+          "gymMachineId": "m2",
+          "orderInWorkout": 0,
+          "sets": [
+            {
+              "weight": "30",
+              "repetitions": 12,
+              "setNumber": 1
+            }
+          ]
+        },
+        {
+          "id": "i4",
+          "exerciseId": "press",
+          "gymMachineId": null,
+          "orderInWorkout": 1,
+          "sets": [
+            {
+              "weight": "45",
+              "repetitions": 10,
+              "setNumber": 1
+            }
+          ]
+        },
+        {
+          "id": "i5",
+          "exerciseId": "squat",
+          "gymMachineId": null,
+          "orderInWorkout": 2,
+          "sets": [
+            {
+              "weight": "70",
+              "repetitions": 5,
+              "setNumber": 1
+            },
+            {
+              "weight": "70",
+              "repetitions": 6,
+              "setNumber": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "status": "COMPLETED",
+      "workoutDate": "2026-01-19T10:00:00.000Z",
+      "createdAt": "2026-01-19T09:00:00.000Z",
+      "gymId": "g2",
+      "items": [
+        {
+          "id": "i6",
+          "exerciseId": "press",
+          "gymMachineId": null,
+          "orderInWorkout": 0,
+          "sets": [
+            {
+              "weight": "35",
+              "repetitions": 10,
+              "setNumber": 1
+            }
+          ]
+        },
+        {
+          "id": "i7",
+          "exerciseId": "squat",
+          "gymMachineId": null,
+          "orderInWorkout": 1,
+          "sets": [
+            {
+              "weight": "50",
+              "repetitions": 8,
+              "setNumber": 1
+            }
+          ]
+        },
+        {
+          "id": "i8",
+          "exerciseId": "dip",
+          "gymMachineId": null,
+          "orderInWorkout": 2,
+          "sets": [
+            {
+              "weight": "0",
+              "repetitions": 12,
+              "setNumber": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "status": "COMPLETED",
+      "workoutDate": "2026-01-26T10:00:00.000Z",
+      "createdAt": "2026-01-26T09:00:00.000Z",
+      "gymId": null,
+      "items": [
+        {
+          "id": "i9",
+          "exerciseId": "press",
+          "gymMachineId": null,
+          "orderInWorkout": 0,
+          "sets": [
+            {
+              "weight": "55",
+              "repetitions": 6,
+              "setNumber": 1
+            }
+          ]
+        },
+        {
+          "id": "i10",
+          "exerciseId": "squat",
+          "gymMachineId": "ghost",
+          "orderInWorkout": 1,
+          "sets": [
+            {
+              "weight": "65",
+              "repetitions": 8,
+              "setNumber": 1
+            }
+          ]
+        },
+        {
+          "id": "i11",
+          "exerciseId": "bench",
+          "gymMachineId": null,
+          "orderInWorkout": 2,
+          "sets": []
+        }
+      ]
+    },
+    {
+      "id": "w5",
+      "status": "DRAFT",
+      "workoutDate": "2026-02-02T10:00:00.000Z",
+      "createdAt": "2026-02-02T09:00:00.000Z",
+      "gymId": "g2",
+      "items": [
+        {
+          "id": "i12",
+          "exerciseId": "press",
+          "gymMachineId": null,
+          "orderInWorkout": 0,
+          "sets": [
+            {
+              "weight": "99",
+              "repetitions": 1,
+              "setNumber": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w6",
+      "status": "COMPLETED",
+      "workoutDate": "2026-02-09T10:00:00.000Z",
+      "createdAt": "2026-02-09T09:00:00.000Z",
+      "gymId": "g2",
+      "items": [
+        {
+          "id": "i13",
+          "exerciseId": "press",
+          "gymMachineId": "m1",
+          "orderInWorkout": 0,
+          "sets": [
+            {
+              "weight": "60",
+              "repetitions": 5,
+              "setNumber": 1
+            }
+          ]
+        },
+        {
+          "id": "i14",
+          "exerciseId": "squat",
+          "gymMachineId": null,
+          "orderInWorkout": 1,
+          "sets": [
+            {
+              "weight": "70",
+              "repetitions": 6,
+              "setNumber": 1
+            },
+            {
+              "weight": "75",
+              "repetitions": 4,
+              "setNumber": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exerciseGyms": [
+    {
+      "exerciseId": "press",
+      "expected": [
+        "g1",
+        "g2"
+      ]
+    },
+    {
+      "exerciseId": "squat",
+      "expected": [
+        "g2",
+        "g1"
+      ]
+    },
+    {
+      "exerciseId": "dip",
+      "expected": [
+        "g2"
+      ]
+    },
+    {
+      "exerciseId": "bench",
+      "expected": []
+    },
+    {
+      "exerciseId": "none",
+      "expected": []
+    }
+  ],
+  "workoutsAtGym": [
+    {
+      "exerciseId": "press",
+      "gym": "g1",
+      "expected": {
+        "w1": [
+          "i1",
+          "i2"
+        ],
+        "w2": [
+          "i3",
+          "i4",
+          "i5"
+        ],
+        "w3": [
+          "i7",
+          "i8"
+        ],
+        "w4": [
+          "i9",
+          "i10",
+          "i11"
+        ],
+        "w5": [],
+        "w6": [
+          "i13",
+          "i14"
+        ]
+      }
+    },
+    {
+      "exerciseId": "press",
+      "gym": "g2",
+      "expected": {
+        "w1": [
+          "i2"
+        ],
+        "w2": [
+          "i5"
+        ],
+        "w3": [
+          "i6",
+          "i7",
+          "i8"
+        ],
+        "w4": [
+          "i10",
+          "i11"
+        ],
+        "w5": [
+          "i12"
+        ],
+        "w6": [
+          "i14"
+        ]
+      }
+    },
+    {
+      "exerciseId": "squat",
+      "gym": "g1",
+      "expected": {
+        "w1": [
+          "i1",
+          "i2"
+        ],
+        "w2": [
+          "i3",
+          "i4",
+          "i5"
+        ],
+        "w3": [
+          "i6",
+          "i8"
+        ],
+        "w4": [
+          "i9",
+          "i10",
+          "i11"
+        ],
+        "w5": [
+          "i12"
+        ],
+        "w6": [
+          "i13"
+        ]
+      }
+    },
+    {
+      "exerciseId": "squat",
+      "gym": "g2",
+      "expected": {
+        "w1": [
+          "i1"
+        ],
+        "w2": [
+          "i3",
+          "i4"
+        ],
+        "w3": [
+          "i6",
+          "i7",
+          "i8"
+        ],
+        "w4": [
+          "i9",
+          "i11"
+        ],
+        "w5": [
+          "i12"
+        ],
+        "w6": [
+          "i13",
+          "i14"
+        ]
+      }
+    },
+    {
+      "exerciseId": "press",
+      "gym": null,
+      "expected": {
+        "w1": [
+          "i1",
+          "i2"
+        ],
+        "w2": [
+          "i3",
+          "i4",
+          "i5"
+        ],
+        "w3": [
+          "i6",
+          "i7",
+          "i8"
+        ],
+        "w4": [
+          "i9",
+          "i10",
+          "i11"
+        ],
+        "w5": [
+          "i12"
+        ],
+        "w6": [
+          "i13",
+          "i14"
+        ]
+      }
+    }
+  ],
+  "noHome": {
+    "home": null,
+    "expected": [
+      {
+        "exerciseId": "press",
+        "gym": "g1",
+        "setup": "m:m1"
+      },
+      {
+        "exerciseId": "squat",
+        "gym": "g2",
+        "setup": "g:g2"
+      },
+      {
+        "exerciseId": "press",
+        "gym": "none",
+        "setup": "g:none"
+      },
+      {
+        "exerciseId": "squat",
+        "gym": "none",
+        "setup": "g:none"
+      },
+      {
+        "exerciseId": "press",
+        "gym": "g2",
+        "setup": "g:g2"
+      },
+      {
+        "exerciseId": "press",
+        "gym": "g1",
+        "setup": "g:g1"
+      },
+      {
+        "exerciseId": "press",
+        "gym": "g1",
+        "setup": "m:m2"
+      },
+      {
+        "exerciseId": "squat",
+        "gym": "g1",
+        "setup": "g:g1"
+      }
+    ]
+  },
+  "results": [
+    {
+      "exerciseId": "press",
+      "gym": "g1",
+      "setup": "m:m1",
+      "machineId": "m1",
+      "sessions": 2,
+      "last": {
+        "weight": 60,
+        "reps": 5,
+        "date": "2026-02-09T10:00:00.000Z"
+      },
+      "best": {
+        "weight": 60,
+        "reps": 5,
+        "date": "2026-02-09T10:00:00.000Z"
+      }
+    },
+    {
+      "exerciseId": "squat",
+      "gym": "g2",
+      "setup": "g:g2",
+      "machineId": null,
+      "sessions": 2,
+      "last": {
+        "weight": 75,
+        "reps": 4,
+        "date": "2026-02-09T10:00:00.000Z"
+      },
+      "best": {
+        "weight": 75,
+        "reps": 4,
+        "date": "2026-02-09T10:00:00.000Z"
+      }
+    },
+    {
+      "exerciseId": "press",
+      "gym": "g1",
+      "setup": "g:g1",
+      "machineId": null,
+      "sessions": 2,
+      "last": {
+        "weight": 55,
+        "reps": 6,
+        "date": "2026-01-26T10:00:00.000Z"
+      },
+      "best": {
+        "weight": 55,
+        "reps": 6,
+        "date": "2026-01-26T10:00:00.000Z"
+      }
+    },
+    {
+      "exerciseId": "squat",
+      "gym": "g1",
+      "setup": "g:g1",
+      "machineId": null,
+      "sessions": 3,
+      "last": {
+        "weight": 65,
+        "reps": 8,
+        "date": "2026-01-26T10:00:00.000Z"
+      },
+      "best": {
+        "weight": 70,
+        "reps": 6,
+        "date": "2026-01-12T10:00:00.000Z"
+      }
+    },
+    {
+      "exerciseId": "dip",
+      "gym": "g2",
+      "setup": "g:g2",
+      "machineId": null,
+      "sessions": 1,
+      "last": {
+        "weight": 0,
+        "reps": 12,
+        "date": "2026-01-19T10:00:00.000Z"
+      },
+      "best": {
+        "weight": 0,
+        "reps": 12,
+        "date": "2026-01-19T10:00:00.000Z"
+      }
+    },
+    {
+      "exerciseId": "press",
+      "gym": "g2",
+      "setup": "g:g2",
+      "machineId": null,
+      "sessions": 1,
+      "last": {
+        "weight": 35,
+        "reps": 10,
+        "date": "2026-01-19T10:00:00.000Z"
+      },
+      "best": {
+        "weight": 35,
+        "reps": 10,
+        "date": "2026-01-19T10:00:00.000Z"
+      }
+    },
+    {
+      "exerciseId": "press",
+      "gym": "g1",
+      "setup": "m:m2",
+      "machineId": "m2",
+      "sessions": 1,
+      "last": {
+        "weight": 30,
+        "reps": 12,
+        "date": "2026-01-12T10:00:00.000Z"
+      },
+      "best": {
+        "weight": 30,
+        "reps": 12,
+        "date": "2026-01-12T10:00:00.000Z"
+      }
+    }
+  ],
+  "resultGyms": [
+    "g1",
+    "g2"
+  ]
+}

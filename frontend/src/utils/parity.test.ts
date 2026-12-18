@@ -41,6 +41,7 @@ import { parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summarySt
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 import { bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HEAVIER, JUMP_LIGHTER, lastSetupFor, machineHint, machineRatios, OUTLIER_SHARE, OWN_HISTORY_DAYS, RATIO_WINDOW_DAYS, ratioSessions, REFERENCE_RECENT_DAYS, ROUGH_RANGE, setupKey, SURE_SAMPLES, SURE_SPREAD, weightJump, withMachinePriors, type RatioResult } from "./machineRatio";
+import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn } from "./bodyWeight";
 
 // Vite bundles the JSON at test time (the app tsconfig has no Node types).
@@ -474,4 +475,27 @@ describe("strengthMetrics: bodyweight exercises (ADR 039)", () => {
     expect(bestE1RM(b.workouts, b.exerciseId, bodyKgOn)).toBe(b.expectedBest);
   });
   it("record: heaviest added load, more reps on a tie", () => expect(bodyweightRecord(b.workouts, b.exerciseId)).toEqual(b.expectedRecord));
+});
+
+describe("gymResults (#304, #335, #351)", () => {
+  const f = fixture("gymResults");
+  it("lists the gyms of an exercise, newest first", () => {
+    for (const c of f.exerciseGyms) expect([c.exerciseId, exerciseGyms(f.workouts, c.exerciseId, f.home, f.machineGym)]).toEqual([c.exerciseId, c.expected]);
+  });
+  it("keeps only the exercise's items at a gym", () => {
+    for (const c of f.workoutsAtGym) {
+      const out = workoutsAtGym(f.workouts, c.exerciseId, c.gym, f.home, f.machineGym);
+      expect([c.exerciseId, c.gym, Object.fromEntries(out.map((w: { id: string; items: { id: string }[] }) => [w.id, w.items.map((i) => i.id)]))]).toEqual([c.exerciseId, c.gym, c.expected]);
+    }
+  });
+  it("gives the last and best set per exercise and setup", () => {
+    const isMachine = (id: string) => f.machineExercises.includes(id);
+    expect(gymSetupResults(f.workouts, f.home, f.machineGym, isMachine)).toEqual(f.results);
+    expect(resultGyms(f.results)).toEqual(f.resultGyms);
+  });
+  it("uses the workout's gym, else none, without a home gym", () => {
+    const isMachine = (id: string) => f.machineExercises.includes(id);
+    const out = gymSetupResults(f.workouts, f.noHome.home, f.machineGym, isMachine).filter((r) => r.exerciseId === "press" || r.exerciseId === "squat");
+    expect(out.map((r) => ({ exerciseId: r.exerciseId, gym: r.gym, setup: r.setup }))).toEqual(f.noHome.expected);
+  });
 });
