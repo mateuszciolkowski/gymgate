@@ -92,12 +92,13 @@ describe("RepRangeModal (#137)", () => {
     const onSave = jest.fn();
     await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.getByTestId("rep-range-sets")).toBeOnTheScreen();
+    expect(screen.getByTestId("rep-range-save")).toBeDisabled();
     await fireEvent.press(screen.getByTestId("rep-range-sets-4"));
     await fireEvent.press(screen.getByTestId("rep-range-save"));
     expect(onSave).toHaveBeenLastCalledWith(null, 4);
+    // Back to the start: nothing to save again (#330); the default count saves none.
     await fireEvent.press(screen.getByTestId("rep-range-sets-3"));
-    await fireEvent.press(screen.getByTestId("rep-range-save"));
-    expect(onSave).toHaveBeenLastCalledWith(null, null);
+    expect(screen.getByTestId("rep-range-save")).toBeDisabled();
   });
 
   it("the default range, typed or by the button, clears the own one", async () => {

@@ -626,3 +626,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## BU. Wykresy tygodniowe w Statystykach (18 grudnia)
 
 - [~] BU1 Statystyki: karta „Objętość tygodniowa” (słupki tonażu z 12 tygodni, poniedziałek–niedziela, puste tygodnie jako 0) i „Partie w tygodniu” (serie na główną partię z ostatnich 4 tygodni); bez treningów komunikat zamiast wykresu — fixture `weeklyCharts.json`, testy statystyk w obu klientach, Chrome, symulator iOS
+
+## BV. Formularze: nieaktywny zapis bez zmian i pytanie przed porzuceniem danych (#330)
+
+- [x] BV1 Przycisk zapisu jest wyszarzony, dopóki formularz nie różni się od stanu początkowego (wpisanie, wybór, przestawienie); po cofnięciu zmian znów jest nieaktywny. Porównanie (spacje na brzegach i puste pola się nie liczą) jest w `shared/parity/formDirty.json`, wspólny wzorzec to hook `useFormDirty` w obu klientach: formularze ćwiczenia, planu, profilu, hasła, e-maila, wagi ciała, treningu (szczegóły i notatki), serii i powtórzeń, ustawień sugestii, uwag; PWA dodatkowo zmiana nazwy i dodanie maszyny.
+- [x] BV2 Wyjście z formularza pełnoekranowego (ćwiczenie, plan) z niezapisanymi danymi pyta „Niezapisane zmiany” („Zostań” / „Wyjdź”): w apce przy każdym sposobie cofnięcia (`useLeaveGuard`, `usePreventRemove`), w PWA przy „Wróć”, „Anuluj”, zmianie zakładki lub szuflady (`useLeaveGuard`) oraz przy zamknięciu karty przeglądarki; okna dialogowe pytają od #291. Bez zmian wychodzi się bez pytania; po zapisie też.
+- [x] BV3 Logowanie i rejestracja bez zmian (zapis nie ma sensu bez wypełnienia, a pola wypełnia menedżer haseł).

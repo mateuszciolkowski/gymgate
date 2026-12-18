@@ -5,6 +5,7 @@ import { exerciseMuscles, exercisePrimaryMuscles } from "@/utils/muscles"
 import { musclePayload } from "../musclePick"
 import { ExerciseMuscleFields } from "./ExerciseMuscleFields"
 import { deleteMessage } from "../exerciseDelete"
+import { useFormDirty } from "@/hooks/useFormDirty"
 import { ThemedIcon } from "@/components/icons/ThemedIcon"
 
 interface EditExerciseScreenProps {
@@ -46,6 +47,9 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
   const [description, setDescription] = useState(exercise.description || '')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // What the form opened with; the form is dirty only while it differs from this.
+  const [initialForm] = useState(() => ({ name, main, secondary, compound, equipment, description }))
+  const { isDirty, markSaved } = useFormDirty(initialForm, { name, main, secondary, compound, equipment, description })
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -67,6 +71,7 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
         // "" clears the description on the server (as the app does, D-23)
         description: description.trim()
       })
+      markSaved()
       onBack()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Błąd aktualizacji ćwiczenia')
@@ -147,6 +152,7 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
             size="lg"
             variant="primary"
             loading={isSubmitting}
+            disabled={!isDirty}
             loadingText="Zapisywanie..."
             fullWidth
           >

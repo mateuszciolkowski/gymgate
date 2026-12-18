@@ -22,6 +22,8 @@ import {
   Switch,
   TextField,
   useBarClearance,
+  useFormDirty,
+  useLeaveGuard,
 } from "@/ui";
 import {
   MAX_ALTERNATIVES,
@@ -36,6 +38,17 @@ import {
 import { PlanHistoryModal } from "./PlanHistoryModal";
 import { ReorderList, ROW_HEIGHT, moveItem } from "./ReorderList";
 import { HIT_SLOP } from "@/ui/touch";
+
+/** What the form edits, for the unsaved-changes check: order and alternatives of the exercises count. */
+function planFormValues(d: ReturnType<typeof draftWithAlternatives>) {
+  return {
+    name: d.name,
+    shortName: d.shortName,
+    isPublic: d.isPublic,
+    isGlobal: d.isGlobal,
+    items: d.items.map((i) => ({ id: i.exerciseId, alternatives: (i.alternatives ?? []).map((a) => a.id) })),
+  };
+}
 
 /** PWA PlanFormScreen: create (no `editId`) or edit a plan. The unsaved form lives in `draftStore`. */
 export function PlanFormScreen({ editId }: { editId?: string }) {
@@ -58,8 +71,13 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState(false);
 
+  // Compared with the saved plan (or an empty one), not with the draft that came back from the picker.
+  const { isDirty, markSaved, dirtyRef } = useFormDirty(planFormValues(draftWithAlternatives(plan)), planFormValues(draft));
+  // The draft goes when the screen is left, so "Zostań" in the unsaved-changes question keeps it.
+  useLeaveGuard(dirtyRef, isDirty, clearDraft);
+
   const back = () => {
-    clearDraft();
+    if (!dirtyRef.current) clearDraft();
     if (router.canGoBack()) router.back();
     else router.replace("/plans");
   };
@@ -89,6 +107,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
       } else {
         act((ctx) => createPlan(ctx, { ...base, isGlobal: isAdmin ? draft.isGlobal : undefined }));
       }
+      markSaved();
       back();
     } catch (e) {
       setBusy(false);
@@ -320,6 +339,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           size="lg"
           fullWidth
           loading={busy}
+          disabled={!isDirty}
           loadingText="Zapisywanie..."
           onPress={submit}
           style={styles.submit}

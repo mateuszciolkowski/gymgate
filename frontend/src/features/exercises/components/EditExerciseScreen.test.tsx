@@ -90,6 +90,7 @@ describe("EditExerciseScreen", () => {
     const onBack = vi.fn();
     const onUpdate = vi.fn().mockRejectedValue(new Error("Możesz edytować tylko własne ćwiczenia"));
     render(<EditExerciseScreen exercise={exercise} onBack={onBack} onUpdate={onUpdate} />);
+    fireEvent.change(screen.getByDisplayValue(exercise.name), { target: { value: "Inna nazwa" } });
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     expect(await screen.findByText("Możesz edytować tylko własne ćwiczenia")).toBeTruthy();
     expect(onBack).not.toHaveBeenCalled();
@@ -136,5 +137,17 @@ describe("EditExerciseScreen muscles and equipment (ADR 029)", () => {
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onUpdate).toHaveBeenCalled());
     expect(onUpdate.mock.calls[0][1]).toMatchObject({ muscles: ["BRACHIALIS"], primaryMuscles: ["BRACHIALIS"], equipment: null, muscleGroups: ["BICEPS"] });
+  });
+});
+
+describe("EditExerciseScreen unsaved changes (#330)", () => {
+  it("keeps Save disabled until something changes and again after the change is undone", () => {
+    render(<EditExerciseScreen exercise={exercise} onBack={vi.fn()} onUpdate={vi.fn()} />);
+    const save = screen.getByText("Zapisz zmiany").closest("button") as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.change(screen.getByDisplayValue("Przysiad"), { target: { value: "Przysiad bułgarski" } });
+    expect(save.disabled).toBe(false);
+    fireEvent.change(screen.getByDisplayValue("Przysiad bułgarski"), { target: { value: "Przysiad" } });
+    expect(save.disabled).toBe(true);
   });
 });

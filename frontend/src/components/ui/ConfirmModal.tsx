@@ -6,12 +6,14 @@ interface ConfirmModalProps {
   /** The question; null keeps the dialog closed. */
   message: string | null;
   confirmLabel: string;
+  /** Label of the button that keeps the dialog's subject open; "Anuluj" by default. */
+  cancelLabel?: string;
   onConfirm: () => void;
   onClose: () => void;
 }
 
 /** Question before a delete that cannot be undone (#201, ADR 023), in place of `window.confirm`. */
-export function ConfirmModal({ title, message, confirmLabel, onConfirm, onClose }: ConfirmModalProps) {
+export function ConfirmModal({ title, message, confirmLabel, cancelLabel = "Anuluj", onConfirm, onClose }: ConfirmModalProps) {
   return (
     <Modal isOpen={message !== null} onClose={onClose} title={title} maxWidth="sm">
       <p className="m-0 text-[14px] whitespace-pre-line" style={{ color: "var(--gg-text-sub)" }}>
@@ -22,7 +24,7 @@ export function ConfirmModal({ title, message, confirmLabel, onConfirm, onClose 
           {confirmLabel}
         </Button>
         <Button variant="secondary" size="md" fullWidth onClick={onClose}>
-          Anuluj
+          {cancelLabel}
         </Button>
       </div>
     </Modal>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { progressionSettingDescription, type CountedSets, type ProgressionRange, type ProgressionSettings } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
-import { Button, Modal, Switch } from "@/ui";
+import { Button, Modal, Switch, useFormDirty } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
 const COUNTED: Array<{ value: CountedSets; label: string }> = [
@@ -28,6 +28,10 @@ export function ProgressionSettingsModal({
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
   const [extraSets, setExtraSets] = useState(initial.extraSets);
   const [defaultSets, setDefaultSets] = useState(initial.defaultSets);
+  const { isDirty } = useFormDirty(
+    { countedSets: initial.countedSets, extraSets: initial.extraSets, defaultSets: initial.defaultSets },
+    { countedSets, extraSets, defaultSets },
+  );
   // A stored count outside the chips (set elsewhere) still shows as selected.
   const setChoices = SET_CHOICES.includes(initial.defaultSets) ? SET_CHOICES : [...SET_CHOICES, initial.defaultSets].sort((a, b) => a - b);
 
@@ -41,7 +45,7 @@ export function ProgressionSettingsModal({
     <Modal
       isOpen
       onClose={onClose}
-      dirty={countedSets !== initial.countedSets || extraSets !== initial.extraSets || defaultSets !== initial.defaultSets}
+      dirty={isDirty}
       title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom">
       <Text style={[styles.text, { color: c.textSub }]}>
         Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Po co najmniej 10 dniach bez treningu nic nie dokładaj. Poza tym trzymaj ten sam poziom.
@@ -94,7 +98,7 @@ export function ProgressionSettingsModal({
         <Button variant="secondary" onPress={onClose} testID="progression-cancel" style={styles.flex}>
           Anuluj
         </Button>
-        <Button onPress={save} testID="progression-save" style={styles.flex}>
+        <Button onPress={save} disabled={!isDirty} testID="progression-save" style={styles.flex}>
           Zapisz
         </Button>
       </View>

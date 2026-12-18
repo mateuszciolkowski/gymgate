@@ -9,6 +9,7 @@ import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { parseSetInput } from "./setValidation";
 import { formatNumber } from "./numberFormat";
+import { isFormDirty } from "./formDirty";
 import { nextFromPlan, planChecklist, remainingFromPlan } from "./planChecklist";
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "@/features/plans/planDraft";
 import { diffVersions } from "@/features/plans/planHistory";
@@ -288,6 +289,10 @@ describe("shared parity fixtures", () => {
       expect([c.name, urls]).toEqual([c.name, c.expected]);
     }
   });
+  it("formDirty", () => {
+    for (const c of fixture("formDirty").cases) expect([c.name, isFormDirty(c.initial, c.current)]).toEqual([c.name, c.expected]);
+  });
+
   it("numberFormat", () => {
     for (const c of fixture("numberFormat").cases) expect([c.value, formatNumber(c.value, c.maxDecimals)]).toEqual([c.value, c.expected]);
   });

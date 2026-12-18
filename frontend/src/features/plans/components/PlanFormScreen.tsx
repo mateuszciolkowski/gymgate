@@ -37,6 +37,7 @@ import {
   type PlanExerciseItem,
 } from "../planDraft";
 import { PlanHistoryModal } from "./PlanHistoryModal";
+import { useFormDirty } from "@/hooks/useFormDirty";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface SortableExerciseRowProps {
@@ -48,6 +49,17 @@ interface SortableExerciseRowProps {
   onRemove: () => void;
   onAddAlternative: () => void;
   onRemoveAlternative: (exerciseId: string) => void;
+}
+
+/** What the form edits, for the unsaved-changes check: order and alternatives of the exercises count. */
+function formValues(d: Pick<PlanDraft, "name" | "shortName" | "isPublic" | "isGlobal" | "items">) {
+  return {
+    name: d.name,
+    shortName: d.shortName,
+    isPublic: d.isPublic,
+    isGlobal: d.isGlobal,
+    items: d.items.map((i) => ({ id: i.exerciseId, alternatives: i.alternativeExerciseIds ?? [] })),
+  };
 }
 
 function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlternative, onRemoveAlternative }: SortableExerciseRowProps) {
@@ -184,6 +196,9 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const [alternativeFor, setAlternativeFor] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Compared with the saved plan (or an empty one), not with a draft carried back from "new exercise".
+  const [baseline] = useState(() => formValues(draftFromPlan(editingPlan)));
+  const { isDirty, markSaved } = useFormDirty(baseline, formValues({ name, shortName, isPublic, isGlobal, items }));
   const [error, setError] = useState<string | null>(null);
 
   const sensors = useSensors(
@@ -258,6 +273,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         await createPlan(payload);
       }
 
+      markSaved();
       onSaved();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Błąd zapisu planu");
@@ -423,6 +439,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         <Button
           onClick={handleSave}
           loading={saving}
+          disabled={!isDirty}
           loadingText="Zapisywanie..."
           size="lg"
           variant="primary"

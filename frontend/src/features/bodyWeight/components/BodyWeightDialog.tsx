@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button, FormField, Modal, TextField } from "@/components/ui";
+import { useFormDirty } from "@/hooks/useFormDirty";
 import { parseBodyWeightInput } from "@/utils/bodyWeight";
 import { formatNumber } from "@/utils/numberFormat";
 
@@ -8,13 +9,14 @@ export function BodyWeightDialog({ initialKg, onSave, onClose }: { initialKg: nu
   const initial = initialKg === null ? "" : formatNumber(initialKg, 1);
   const [text, setText] = useState(initial);
   const [error, setError] = useState<string | null>(null);
+  const { isDirty } = useFormDirty({ text: initial }, { text });
   const submit = () => {
     const kg = parseBodyWeightInput(text);
     if (kg === null) setError("Podaj wagę od 20 do 400 kg (co 0,1 kg)");
     else onSave(kg);
   };
   return (
-    <Modal isOpen onClose={onClose} title="Waga ciała" maxWidth="sm" dirty={text !== initial}>
+    <Modal isOpen onClose={onClose} title="Waga ciała" maxWidth="sm" dirty={isDirty}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -44,7 +46,7 @@ export function BodyWeightDialog({ initialKg, onSave, onClose }: { initialKg: nu
           <Button type="button" variant="secondary" fullWidth onClick={onClose}>
             Anuluj
           </Button>
-          <Button type="submit" fullWidth>
+          <Button type="submit" fullWidth disabled={!isDirty}>
             Zapisz
           </Button>
         </div>

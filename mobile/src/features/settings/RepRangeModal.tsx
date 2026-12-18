@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { isValidRepRange, MAX_REPS_SETTING, type RepRange } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
-import { Button, FormField, Modal, TextField } from "@/ui";
+import { Button, FormField, Modal, TextField, useFormDirty } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
 const SET_CHOICES = [1, 2, 3, 4, 5, 6];
@@ -32,6 +32,7 @@ export function RepRangeModal({
   const [repMax, setRepMax] = useState(String(initial.repMax));
   const [sets, setSets] = useState(initialSets);
   const [error, setError] = useState("");
+  const { isDirty } = useFormDirty({ repMin: String(initial.repMin), repMax: String(initial.repMax), sets: initialSets }, { repMin, repMax, sets });
   // An own count above the chips (1–10 is valid) still shows as selected.
   const setChoices = SET_CHOICES.includes(initialSets) ? SET_CHOICES : [...SET_CHOICES, initialSets];
 
@@ -48,7 +49,7 @@ export function RepRangeModal({
     <Modal
       isOpen
       onClose={onClose}
-      dirty={repMin !== String(initial.repMin) || repMax !== String(initial.repMax) || sets !== initialSets}
+      dirty={isDirty}
       title="Serie i powtórzenia"
       subtitle="Według nich asystent podpowiada ciężar i powtórzenia"
     >
@@ -86,7 +87,7 @@ export function RepRangeModal({
         <Button variant="secondary" onPress={() => onSave(null, null)} testID="rep-range-default" style={styles.flex}>
           Domyślny
         </Button>
-        <Button onPress={save} testID="rep-range-save" style={styles.flex}>
+        <Button onPress={save} disabled={!isDirty} testID="rep-range-save" style={styles.flex}>
           Zapisz
         </Button>
       </View>
