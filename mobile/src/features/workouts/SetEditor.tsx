@@ -20,6 +20,8 @@ interface SetEditorProps {
   initialWeight: string;
   initialReps: string;
   testIDPrefix: string;
+  /** Bodyweight exercise (ADR 039): the weight is the added load. */
+  bodyweight?: boolean;
   onConfirm: (weight: number, reps: number) => void;
   onCancel: () => void;
 }
@@ -30,6 +32,7 @@ export function SetEditor({
   initialWeight,
   initialReps,
   testIDPrefix,
+  bodyweight = false,
   onConfirm,
   onCancel,
 }: SetEditorProps) {
@@ -97,6 +100,7 @@ export function SetEditor({
     onConfirm(w, r);
   };
 
+  const weightLabel = bodyweight ? "+ obciążenie (kg)" : "Ciężar (kg)";
   const input = [
     styles.input,
     display(800),
@@ -108,10 +112,10 @@ export function SetEditor({
       <View style={styles.row}>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.number, { color: c.a2 }]}>#{setNumber}</Text>
         <View style={styles.column}>
-          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.textMuted }]}>Ciężar (kg)</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.textMuted }]}>{weightLabel}</Text>
           <TextInput
             maxFontSizeMultiplier={MAX_FONT_SCALE}
-            accessibilityLabel="Ciężar (kg)"
+            accessibilityLabel={weightLabel}
             testID={`${testIDPrefix}-weight`}
             {...fieldProps("weight", weight.length)}
             value={weight.replace(".", ",")}

@@ -33,6 +33,17 @@ describe("Settings → Trening: suggestions switch (#138)", () => {
     expect(screen.getByText("Ustawienia sugestii")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("progression") as string).enabled).toBe(true);
   });
+
+  it("'Sugestie korzystają z wagi' shows with suggestions on, is on by default and saves off (ADR 039)", () => {
+    renderMenu();
+    expect(screen.queryByRole("switch", { name: "Sugestie korzystają z wagi" })).toBeNull();
+    fireEvent.click(screen.getByRole("switch", { name: "Sugestie progresu" }));
+    const toggle = screen.getByRole("switch", { name: "Sugestie korzystają z wagi" });
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(JSON.parse(localStorage.getItem("progression") as string)).toMatchObject({ enabled: true, useBodyWeight: false });
+  });
 });
 
 describe("Settings → Trening: weight button switch (ADR 038)", () => {

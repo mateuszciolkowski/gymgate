@@ -10,11 +10,13 @@ import { SwipeToDelete } from "./SwipeToDelete";
 export function SetRow({
   set,
   canEdit,
+  bodyweight = false,
   onSave,
   onDelete,
 }: {
   set: WorkoutSet;
   canEdit: boolean;
+  bodyweight?: boolean;
   onSave: (setId: string, data: { weight?: number; repetitions?: number }) => void;
   onDelete: (id: string) => void;
 }) {
@@ -29,6 +31,7 @@ export function SetRow({
         initialWeight={set.weight}
         initialReps={String(set.repetitions)}
         testIDPrefix={`set-${set.setNumber}`}
+        bodyweight={bodyweight}
         onCancel={() => setEditing(false)}
         onConfirm={(weight, repetitions) => {
           // Only what changed; no write at all when nothing did (PWA).

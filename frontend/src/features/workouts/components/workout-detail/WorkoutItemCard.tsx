@@ -42,6 +42,8 @@ interface WorkoutItemCardProps {
   onSwap?: (itemId: string, exerciseId: string) => void;
   /** Machine-type exercises only (#304): chip, "Zmień maszynę", weight hint and the "Zmieniłeś maszynę?" question. */
   machine?: ItemMachineView;
+  /** Today's body weight from the log, null when unknown (bodyweight exercises, ADR 039). */
+  bodyKgToday?: number | null;
   /** Receives `clientKey(item)`, which survives the temp-to-server id swap. */
   onToggleExpand: (key: string) => void;
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
@@ -67,6 +69,7 @@ export const WorkoutItemCard = memo(
     swapOptions,
     onSwap,
     machine,
+    bodyKgToday = null,
     onToggleExpand,
     onUpdateSet,
     onDeleteSet,
@@ -122,7 +125,10 @@ export const WorkoutItemCard = memo(
     const stored = isExpanded && canEdit ? settings : null;
     // The exercise's own rep range (#137) and set count (#304) replace the device-wide ones.
     const progression = stored && { ...stored, ...exerciseRepRange(item.exercise, stored.ranges), targetSets };
-    const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep()) : null;
+    // Bodyweight exercises count today's body weight when the switch is on (ADR 039).
+    const bodyweight = item.exercise.equipment === "BODYWEIGHT";
+    const bodyKg = bodyweight && progression?.useBodyWeight ? bodyKgToday : null;
+    const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep(), bodyKg) : null;
     const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
     const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0], nextSetNumber, progression) : null;
 
@@ -207,6 +213,7 @@ export const WorkoutItemCard = memo(
                       itemId={item.id}
                       onSave={onUpdateSet}
                       onDelete={onDeleteSet}
+                      bodyweight={bodyweight}
                     />
                   ) : (
                     <div
@@ -234,6 +241,7 @@ export const WorkoutItemCard = memo(
                     setNumber={nextSetNumber}
                     defaultWeight={draftSet.weight}
                     defaultReps={draftSet.reps}
+                    bodyweight={bodyweight}
                     onConfirm={(w, r) => {
                       onAddSet(item.id, { weight: w, repetitions: r, setNumber: nextSetNumber });
                       setDraftSet(null);
@@ -344,6 +352,8 @@ export const WorkoutItemCard = memo(
     if (prevProps.previousSets !== nextProps.previousSets) return false;
     if (prevProps.history !== nextProps.history) return false;
     if (prevProps.machine !== nextProps.machine) return false;
+    if (prevProps.bodyKgToday !== nextProps.bodyKgToday) return false;
+    if (pi.exercise.equipment !== ni.exercise.equipment) return false;
     if (prevProps.onSwap !== nextProps.onSwap) return false;
     const swapIds = (p: WorkoutItemCardProps) => (p.swapOptions ?? []).map((o) => `${o.id}:${o.name}`).join("|");
     if (swapIds(prevProps) !== swapIds(nextProps)) return false;
