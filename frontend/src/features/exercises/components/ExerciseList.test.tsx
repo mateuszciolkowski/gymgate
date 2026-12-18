@@ -6,11 +6,14 @@ import { ExerciseList } from "./ExerciseList";
 const ex = (id: string, name: string, muscleGroups: string[], creator?: { id: string }) => ({ id, name, muscleGroups, photos: [], creator });
 // Extra rows a single test adds (family versions, #304); emptied after each test.
 const extra = vi.hoisted(() => [] as Array<Record<string, unknown>>);
+// Workouts the data context returns (#340); emptied after each test.
+const workouts = vi.hoisted(() => [] as Array<Record<string, unknown>>);
 const used = (exerciseId: string, lastWorkoutDate: string) => ({ exerciseId, lastWorkoutDate, lastWeight: "50", lastReps: 8, maxWeight: "60", maxWeightReps: 5 });
 vi.mock("@/contexts/data", () => ({
   useData: () => ({
     exercises: [ex("bench", "Wyciskanie", ["CHEST"]), ex("curl", "Uginanie", ["BICEPS"], { id: "me" }), { ...ex("fly", "Rozpiętki", ["CHEST"]), photos: [{ id: "p1", photoStage: "START", photoUrl: "fly.jpg" }] }, ...extra],
     stats: [used("curl", "2026-12-01T10:00:00.000Z"), used("bench", "2026-12-05T10:00:00.000Z")],
+    workouts,
     isLoading: false,
   }),
 }));
@@ -19,7 +22,13 @@ vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "me" } 
 afterEach(() => {
   cleanup();
   extra.length = 0;
+  workouts.length = 0;
 });
+const lastWorkout = (items: Array<[string, Array<[string, number]>]>) =>
+  workouts.push({
+    id: "w1", status: "COMPLETED", workoutDate: "2026-12-06T10:00:00.000Z",
+    items: items.map(([exerciseId, sets], i) => ({ exerciseId, orderInWorkout: i + 1, sets: sets.map(([weight, repetitions], n) => ({ setNumber: n + 1, weight, repetitions })) })),
+  });
 const headings = () => screen.getAllByRole("heading").map((h) => h.textContent);
 
 describe("ExerciseList filters", () => {
@@ -184,5 +193,26 @@ describe("ExerciseList filters", () => {
     fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "x" } });
     fireEvent.click(screen.getByRole("button", { name: "Wyczyść wyszukiwanie" }));
     expect((screen.getByPlaceholderText("Szukaj ćwiczenia...") as HTMLInputElement).value).toBe("");
+  });
+
+  it("'Ostatnio': exercises of the last workout with their sets on top; hidden when searching (#340)", () => {
+    lastWorkout([["curl", [["20", 10], ["20", 10], ["20", 10]]], ["fly", [["15", 12]]]]);
+    render(<ExerciseList mode="select" />);
+    expect(headings()).toEqual(["Ostatnio", "Uginanie", "Rozpiętki", "Ostatnio używane", "Wyciskanie"]);
+    expect(screen.getByText("20 kg × 10 × 3")).toBeTruthy();
+    expect(screen.getByText("15 kg × 12")).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "wyc" } });
+    expect(headings()).toEqual(["Wyciskanie"]);
+  });
+
+  it("'Ostatnio' skips exercises already in the workout, shows a bodyweight load and is absent in the manage list (#340)", () => {
+    extra.push({ ...ex("dip", "Dipy", ["TRICEPS"]), equipment: "BODYWEIGHT" });
+    lastWorkout([["dip", [["0", 12], ["0", 12]]], ["curl", [["20", 10]]]]);
+    const { unmount } = render(<ExerciseList mode="select" excludeExerciseIds={["curl"]} />);
+    expect(screen.getByText("12 powt. × 2")).toBeTruthy();
+    expect(screen.queryByText("20 kg × 10")).toBeNull();
+    unmount();
+    render(<ExerciseList mode="manage" />);
+    expect(screen.queryByText("12 powt. × 2")).toBeNull();
   });
 });

@@ -49,11 +49,14 @@ export const Card = memo(function Card({
   exercise: e,
   mode,
   stats,
+  summary,
   onSelect,
 }: {
   exercise: ExerciseRow;
   mode: "select" | "manage";
   stats?: Stats;
+  /** What was logged in the last workout ("60 kg × 8 × 3", #340); shown in place of the stats line. */
+  summary?: string;
   onSelect?: (id: string) => void;
 }) {
   const { theme, display } = useTheme();
@@ -97,7 +100,13 @@ export const Card = memo(function Card({
           {e.description}
         </Text>
       ) : null}
-      {stats ? (
+      {summary ? (
+        <View style={[styles.stats, { backgroundColor: c.surface2, borderColor: c.border }]}>
+          <Text style={[styles.statText, tabularNums, { color: c.textMuted }]}>
+            Ostatnio: <Text style={[styles.statValue, { color: c.text }]}>{summary}</Text>
+          </Text>
+        </View>
+      ) : stats ? (
         <View style={[styles.stats, { backgroundColor: c.surface2, borderColor: c.border }]}>
           <Text style={[styles.statText, tabularNums, { color: c.textMuted }]}>
             Ostatnio:{" "}

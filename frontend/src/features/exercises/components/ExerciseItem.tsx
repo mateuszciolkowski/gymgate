@@ -9,10 +9,12 @@ interface ExerciseItemProps {
   exercise: Exercise;
   mode: "select" | "manage";
   stats?: ExerciseStats;
+  /** What was logged in the last workout ("60 kg × 8 × 3", #340); shown in place of the stats line. */
+  summary?: string;
   onSelect?: (exerciseId: string) => void;
 }
 
-export function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemProps) {
+export function ExerciseItem({ exercise, mode, stats, summary, onSelect }: ExerciseItemProps) {
   const creatorId = exercise.creator?.id ?? exercise.creatorUserId;
 
   return (
@@ -84,7 +86,13 @@ export function ExerciseItem({ exercise, mode, stats, onSelect }: ExerciseItemPr
         </p>
       )}
 
-      {stats && (
+      {summary ? (
+        <div className="gg-record gg-look-row rounded-xl px-3 py-2 mt-2 num-tabular text-[12px]">
+          <span style={{ color: "var(--gg-text-muted)" }}>
+            Ostatnio: <strong style={{ color: "var(--gg-text)" }}>{summary}</strong>
+          </span>
+        </div>
+      ) : stats && (
         <div
           className="gg-record gg-look-row flex items-center gap-3 rounded-xl px-3 py-2 mt-2 num-tabular text-[12px]"
         >
