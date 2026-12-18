@@ -88,8 +88,8 @@ first and sends its changes when it is online.
    offers to delete them and finish at once. When the workout in progress has had no activity for over two
    hours, the client asks whether it is over; finishing it there skips that check and records
    the time from the start to the last activity. Finishing makes the workout finished. After
-   a normal finish both clients show a summary (time, exercises with sets, volume and best
-   set, a body map of the trained muscle groups behind a small button, totals) computed on the device from the workout's own data; "Gotowe"
+   a normal finish both clients show a summary (time, exercises with sets and best
+   set (with a „Rekord” badge for a heaviest set), a body map of the trained muscle groups behind a small button, totals) computed on the device from the workout's own data; "Gotowe"
    goes back to where finishing used to go. The abandoned-workout dialog shows no summary.
 6. **What the system does by itself.** On finishing, it recounts the records and stats of
    every exercise of the workout, keeps every exercise's note for next time and frees the

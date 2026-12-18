@@ -1,19 +1,19 @@
 {
-  "description": "summaryRecords(exercises, workouts, excludeWorkoutId): per exercise with sets in the finished workout, against COMPLETED workouts other than excludeWorkoutId. record: its best set (highest weight, ties by reps) beats the best earlier set of that exercise the same way; false without an earlier set. change: % change of volume against the most recent earlier workout with sets of that exercise, whole number; by reps when both volumes are 0 (bodyweight); null without such a workout or when only the earlier volume is 0.",
+  "description": "summaryRecords(exercises, workouts, excludeWorkoutId): per exercise with sets in the finished workout, against COMPLETED workouts other than excludeWorkoutId. record: its best set (highest weight, ties by reps) beats the best earlier set of that exercise the same way; false without an earlier set.",
   "cases": [
     {
       "name": "no history",
       "excludeWorkoutId": "now",
-      "exercises": [{ "exerciseId": "bench", "sets": 1, "reps": 5, "volume": 500, "bestWeight": 100, "bestReps": 5 }],
+      "exercises": [{ "exerciseId": "bench", "sets": 1, "reps": 5, "bestWeight": 100, "bestReps": 5 }],
       "workouts": [],
-      "expected": { "bench": { "record": false, "change": null } }
+      "expected": { "bench": { "record": false } }
     },
     {
-      "name": "heavier best set is a record; change against the most recent, drafts and the current workout ignored",
+      "name": "heavier best set is a record; drafts and the current workout ignored",
       "excludeWorkoutId": "now",
       "exercises": [
-        { "exerciseId": "bench", "sets": 2, "reps": 10, "volume": 850, "bestWeight": 87.5, "bestReps": 5 },
-        { "exerciseId": "squat", "sets": 0, "reps": 0, "volume": 0, "bestWeight": null, "bestReps": null }
+        { "exerciseId": "bench", "sets": 2, "reps": 10, "bestWeight": 87.5, "bestReps": 5 },
+        { "exerciseId": "squat", "sets": 0, "reps": 0, "bestWeight": null, "bestReps": null }
       ],
       "workouts": [
         { "id": "now", "status": "COMPLETED", "workoutDate": "2026-03-10T10:00:00.000Z", "items": [{ "exerciseId": "bench", "sets": [{ "weight": "87.5", "repetitions": 5 }] }] },
@@ -21,14 +21,14 @@
         { "id": "last", "status": "COMPLETED", "workoutDate": "2026-03-05T10:00:00.000Z", "items": [{ "exerciseId": "bench", "sets": [{ "weight": "80", "repetitions": 5 }, { "weight": "80", "repetitions": 5 }] }] },
         { "id": "older", "status": "COMPLETED", "workoutDate": "2026-03-01T10:00:00.000Z", "items": [{ "exerciseId": "bench", "sets": [{ "weight": "85", "repetitions": 3 }] }] }
       ],
-      "expected": { "bench": { "record": true, "change": 6 } }
+      "expected": { "bench": { "record": true } }
     },
     {
       "name": "more reps at the best weight is a record; the same best set is not",
       "excludeWorkoutId": "now",
       "exercises": [
-        { "exerciseId": "bench", "sets": 1, "reps": 6, "volume": 600, "bestWeight": 100, "bestReps": 6 },
-        { "exerciseId": "row", "sets": 1, "reps": 8, "volume": 480, "bestWeight": 60, "bestReps": 8 }
+        { "exerciseId": "bench", "sets": 1, "reps": 6, "bestWeight": 100, "bestReps": 6 },
+        { "exerciseId": "row", "sets": 1, "reps": 8, "bestWeight": 60, "bestReps": 8 }
       ],
       "workouts": [
         { "id": "a", "status": "COMPLETED", "workoutDate": "2026-03-01T10:00:00.000Z", "items": [
@@ -36,14 +36,14 @@
           { "exerciseId": "row", "sets": [{ "weight": "60", "repetitions": 8 }, { "weight": "60", "repetitions": 8 }] }
         ] }
       ],
-      "expected": { "bench": { "record": true, "change": 20 }, "row": { "record": false, "change": -50 } }
+      "expected": { "bench": { "record": true }, "row": { "record": false } }
     },
     {
-      "name": "bodyweight compares reps; earlier volume 0 with weight now gives no change",
+      "name": "bodyweight: more reps at weight 0 is a record; added weight beats weight 0",
       "excludeWorkoutId": "now",
       "exercises": [
-        { "exerciseId": "pullup", "sets": 2, "reps": 15, "volume": 0, "bestWeight": 0, "bestReps": 8 },
-        { "exerciseId": "dip", "sets": 1, "reps": 10, "volume": 100, "bestWeight": 10, "bestReps": 10 }
+        { "exerciseId": "pullup", "sets": 2, "reps": 15, "bestWeight": 0, "bestReps": 8 },
+        { "exerciseId": "dip", "sets": 1, "reps": 10, "bestWeight": 10, "bestReps": 10 }
       ],
       "workouts": [
         { "id": "a", "status": "COMPLETED", "workoutDate": "2026-03-01T10:00:00.000Z", "items": [
@@ -51,7 +51,7 @@
           { "exerciseId": "dip", "sets": [{ "weight": "0", "repetitions": 12 }] }
         ] }
       ],
-      "expected": { "pullup": { "record": true, "change": 25 }, "dip": { "record": true, "change": null } }
+      "expected": { "pullup": { "record": true }, "dip": { "record": true } }
     }
   ]
 }

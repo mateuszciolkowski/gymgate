@@ -302,5 +302,5 @@ Format: numer, data, decyzja, powód, skutek.
 
 ## Brak tonażu (kg podniesionych)
 
-**D-89 (2026-12-18) Żaden klient nie pokazuje „ile kg podniosłem”.** Właściciel uznał sumę ciężar × powtórzenia za bezsensowną (np. podciąganie bez obciążenia daje 0 kg). Usunięte w PWA i aplikacji: wykres „Objętość tygodniowa”, kafelek „Objętość” podsumowania, kg przy ćwiczeniu w oknie „Trening zakończony”. Backend bez zmian (pola `totalVolume`, `volume` w odpowiedziach zostają dla zainstalowanych buildów), eksport CSV też. Zostają „+N% objętości vs ostatnio” przy ćwiczeniu w podsumowaniu (porównanie z ostatnim razem, nie suma kg) oraz „Partie w tygodniu” (serie, 4 tygodnie).
+**D-89 (2026-12-18) Żaden klient nie pokazuje „ile kg podniosłem”.** Właściciel uznał sumę ciężar × powtórzenia za bezsensowną (np. podciąganie bez obciążenia daje 0 kg). Usunięte w PWA i aplikacji: wykres „Objętość tygodniowa”, kafelek „Objętość” podsumowania, kg przy ćwiczeniu w oknie „Trening zakończony”. Backend bez zmian (pola `totalVolume`, `volume` w odpowiedziach zostają dla zainstalowanych buildów), eksport CSV też. Usunięte też „+N% objętości vs ostatnio” przy ćwiczeniu w podsumowaniu (liczone z tej samej sumy, 2026-12-18); znaczek „Rekord” (najcięższa seria, potem powtórzenia) zostaje. Zostają „Partie w tygodniu” (serie, 4 tygodnie).
 

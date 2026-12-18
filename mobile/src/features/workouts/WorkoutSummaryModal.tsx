@@ -65,11 +65,6 @@ export function WorkoutSummaryModal({ summary, onClose }: Props) {
                 {`${e.sets} ${setsWord(e.sets)}`}
                 {e.bestWeight !== null ? ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}` : ""}
               </Text>
-              {cmp?.change != null ? (
-                <Text testID={`summary-change-${e.exerciseId}`} style={[styles.meta, { color: cmp.change > 0 ? c.a1 : c.textMuted }]}>
-                  {`${cmp.change > 0 ? "+" : ""}${cmp.change}% objętości vs ostatnio`}
-                </Text>
-              ) : null}
             </View>
             );
           })}
