@@ -6,6 +6,7 @@ import { accountRequest, isRetryable } from "@/utils/account";
 import { sendQueuedGym, useGyms } from "@/utils/gyms";
 import { showRetryToast, showToast } from "@/utils/toast";
 import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightButton, loadWeightStep, saveBodyGender, saveWeightButton, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
+import { progressionSettingDescription } from "@/utils/progression";
 import { workoutsWord } from "@/utils/plural";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
 import { WEIGHT_STEPS } from "@/utils/setStep";
@@ -62,7 +63,7 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
           checked={progression.enabled}
           onChange={(enabled) => saveProgression({ enabled })}
           label="Sugestie progresu"
-          description="Podpowiedź tylko wtedy, gdy warto dołożyć"
+          description={progressionSettingDescription("enabled", progression)}
           icon={trendIcon(progression.enabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
         />
         {progression.enabled && (
@@ -72,7 +73,7 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
               checked={progression.useBodyWeight}
               onChange={(useBodyWeight) => saveProgression({ useBodyWeight })}
               label="Sugestie korzystają z wagi"
-              description="Przy ćwiczeniach z masą ciała sugestie liczą Twoją wagę ciała."
+              description={progressionSettingDescription("useBodyWeight", progression)}
               icon={<span style={{ color: progression.useBodyWeight ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
             />
           </>

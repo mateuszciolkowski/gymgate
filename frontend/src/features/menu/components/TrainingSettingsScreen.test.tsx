@@ -43,6 +43,7 @@ describe("Settings → Trening: suggestions switch (#138)", () => {
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     expect(JSON.parse(localStorage.getItem("progression") as string)).toMatchObject({ enabled: true, useBodyWeight: false });
+    expect(screen.getByText(/liczy się tylko dodany ciężar/)).toBeTruthy();
   });
 });
 

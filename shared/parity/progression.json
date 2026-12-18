@@ -2262,5 +2262,139 @@
         "expected": {}
       }
     ]
-  }
+  },
+  "settingDescriptions": [
+    {
+      "name": "suggestions on",
+      "key": "enabled",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": "Aplikacja podpowie, co dołożyć, tylko gdy wynik na to pozwala. Gdy wynik stoi albo był gorszy, nic nie podpowiada."
+    },
+    {
+      "name": "suggestions off",
+      "key": "enabled",
+      "settings": {
+        "enabled": false,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": "Aplikacja nic nie podpowiada. Przy ćwiczeniu zobaczysz tylko wyniki z poprzedniego treningu."
+    },
+    {
+      "name": "heaviest sets",
+      "key": "countedSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": "O podwyżce decydują tylko serie z największym ciężarem. Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (górna granica 8): rozgrzewka jest pomijana, więc dostaniesz propozycję 62,5 kg."
+    },
+    {
+      "name": "all sets",
+      "key": "countedSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "all",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": "O podwyżce decydują wszystkie serie. Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (górna granica 8): rozgrzewka nie doszła do górnej granicy, więc ciężar zostaje 60 kg."
+    },
+    {
+      "name": "3 sets",
+      "key": "defaultSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": "Planujesz 3 serie w ćwiczeniu. Dodatkowa seria jest proponowana najwyżej do 4. Np. przy 3 seriach możesz dostać propozycję 4, a przy 4 już nie."
+    },
+    {
+      "name": "5 sets",
+      "key": "defaultSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 5,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": "Planujesz 5 serii w ćwiczeniu. Dodatkowa seria jest proponowana najwyżej do 6. Np. przy 5 seriach możesz dostać propozycję 6, a przy 6 już nie."
+    },
+    {
+      "name": "2 sets, extra off",
+      "key": "defaultSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 2,
+        "extraSets": false,
+        "useBodyWeight": true
+      },
+      "expected": "Planujesz 2 serie w ćwiczeniu. Dodatkowa seria jest proponowana najwyżej do 3. Np. przy 2 seriach możesz dostać propozycję 3, a przy 3 już nie. Dodatkowa seria jest wyłączona, więc teraz nic to nie zmienia."
+    },
+    {
+      "name": "extra on",
+      "key": "extraSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": "Gdy wynik stoi od trzech treningów, a partia ma mniej niż 10 serii w tygodniu, aplikacja podpowie 1 serię więcej. Np. 4 serie zamiast 3."
+    },
+    {
+      "name": "extra off",
+      "key": "extraSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": false,
+        "useBodyWeight": true
+      },
+      "expected": "Aplikacja podpowie tylko ciężar albo powtórzenie. Np. gdy wynik stoi, dostaniesz 1 powtórzenie więcej zamiast dodatkowej serii."
+    },
+    {
+      "name": "body weight on",
+      "key": "useBodyWeight",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": "Przy ćwiczeniach z masą ciała do ciężaru wlicza się Twoja waga. Np. 80 kg wagi i 10 kg dodatku liczy się jak 90 kg, a dodatek można zaproponować już od 0 kg."
+    },
+    {
+      "name": "body weight off",
+      "key": "useBodyWeight",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": false
+      },
+      "expected": "Przy ćwiczeniach z masą ciała liczy się tylko dodany ciężar. Np. 10 kg dodatku to 10 kg, a bez dodatku dostaniesz tylko propozycję powtórzeń."
+    }
+  ]
 }
