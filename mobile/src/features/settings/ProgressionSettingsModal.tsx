@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { progressionSettingDescription, type CountedSets, type ProgressionRange, type ProgressionSettings } from "@/domain/progression";
+import { progressionSettingDescription, type CountedSets, type SettingDescription, type ProgressionRange, type ProgressionSettings } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
 import { Button, Modal, Switch, useFormDirty } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -14,6 +14,19 @@ const SET_CHOICES = [2, 3, 4, 5];
 type Settings = ProgressionRange & Pick<ProgressionSettings, "defaultSets">;
 
 /** "Ustawienia sugestii" (PWA ProgressionSettingsModal): which sets count, the extra set (ADR 020) and the usual number of sets (#304). */
+/** Summary in normal secondary text, the example (and an optional note) below it, smaller and muted. */
+function Describe({ d, note }: { d: SettingDescription; note?: string }) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  return (
+    <>
+      <Text style={[styles.summary, { color: c.textSub }]}>{d.summary}</Text>
+      {d.example ? <Text style={[styles.example, { color: c.textMuted }]}>{d.example}</Text> : null}
+      {note ? <Text style={[styles.example, { color: c.textMuted }]}>{note}</Text> : null}
+    </>
+  );
+}
+
 export function ProgressionSettingsModal({
   initial,
   onSave,
@@ -68,7 +81,9 @@ export function ProgressionSettingsModal({
           </Pressable>
         ))}
       </View>
-      <Text testID="progression-desc-defaultSets" style={[styles.hint, styles.section, { color: c.textMuted }]}>{describe("defaultSets")} Możesz to zmienić przy każdym ćwiczeniu.</Text>
+      <View testID="progression-desc-defaultSets" style={styles.section}>
+        <Describe d={describe("defaultSets")} note="Możesz to zmienić przy każdym ćwiczeniu." />
+      </View>
       <Text style={[styles.label, { color: c.textMuted }]}>Liczone serie</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
         {COUNTED.map((o) => (
@@ -84,14 +99,17 @@ export function ProgressionSettingsModal({
           </Pressable>
         ))}
       </View>
-      <Text testID="progression-desc-countedSets" style={[styles.hint, { color: c.textMuted }]}>{describe("countedSets")}</Text>
+      <View testID="progression-desc-countedSets">
+        <Describe d={describe("countedSets")} />
+      </View>
       <View style={styles.extra}>
         <Switch
           testID="progression-extra-sets"
           checked={extraSets}
           onChange={setExtraSets}
           label="Proponuj dodatkową serię"
-          description={describe("extraSets")}
+          description={describe("extraSets").summary}
+          example={describe("extraSets").example}
         />
       </View>
       <View style={styles.buttons}>
@@ -113,7 +131,8 @@ const styles = StyleSheet.create({
   switch: { flexDirection: "row", padding: 2, borderRadius: 8 },
   switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8 },
   switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
-  hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 6 },
+  summary: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 6 },
+  example: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 17, marginTop: 2, opacity: 0.8 },
   extra: { marginTop: 16 },
   section: { marginBottom: 16 },
   buttons: { flexDirection: "row", gap: 10, marginTop: 16 },

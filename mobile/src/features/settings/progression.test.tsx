@@ -52,15 +52,16 @@ describe("progression settings (#125)", () => {
 
   it("modal describes each setting and updates the text when the value changes (#331)", async () => {
     await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={jest.fn()} onClose={jest.fn()} />);
-    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent(/rozgrzewka jest pomijana/);
+    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent(/rozgrzewka nie blokuje podwyżki/);
+    expect(screen.getByText(/^Np\. rozgrzewka 40 kg × 5/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("progression-counted-all"));
-    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent(/ciężar zostaje 60 kg/);
-    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/najwyżej do 4/);
+    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent(/Liczą się wszystkie serie/);
+    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/najwyżej 4/);
     await fireEvent.press(screen.getByTestId("progression-sets-5"));
-    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/najwyżej do 6/);
+    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/najwyżej 6/);
     expect(screen.getByText(/podpowie 1 serię więcej/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("progression-extra-sets"));
-    expect(screen.getByText(/zamiast dodatkowej serii/)).toBeOnTheScreen();
+    expect(screen.getByText(/zamiast serii/)).toBeOnTheScreen();
   });
 
   it("modal saves the default number of sets; a stored count outside the chips shows selected (#304)", async () => {
