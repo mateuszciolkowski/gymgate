@@ -3,6 +3,7 @@ import { getProfile, listExercises, listGyms, listMachines, loadCompletedForStat
 import type { Db } from "@/db/types";
 import { allExerciseStats, currentFirstSets, overview, progression, setSummaries } from "@/domain/stats";
 import { MUSCLE_PERIODS, recentMuscleLoad } from "@/domain/muscleLoad";
+import { weeklyMuscleSets, weeklyVolume } from "@/domain/weeklyCharts";
 import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
 import { goalHistory, loadWeightStep } from "@/features/settings/progressionStore";
 import { exerciseMachines } from "@/features/workouts/machineContext";
@@ -28,7 +29,7 @@ export function useStats(active = true) {
       }));
       const muscles = MUSCLE_PERIODS.map((p) => recentMuscleLoad(withExercises, new Date(), p.days));
       const goals = goalHistory(getProfile(db)?.weeklyGoals);
-      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats: allExerciseStats(rows), current: currentFirstSets(rows), names, muscles };
+      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats: allExerciseStats(rows), current: currentFirstSets(rows), names, muscles, volume: weeklyVolume(withExercises, new Date()), muscleSets: weeklyMuscleSets(withExercises, new Date()) };
     }, []),
     active,
   );

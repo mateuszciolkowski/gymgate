@@ -6,6 +6,7 @@ import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Icon, useBarClearance } from "@/ui";
 import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
+import { WeeklyChartsCard } from "./WeeklyChartsCard";
 import { MusclesCard } from "./MusclesCard";
 import { StreakButton } from "./StreakButton";
 import { formatNumber } from "@/domain/numberFormat";
@@ -21,7 +22,7 @@ export function StatsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { overview, streak, weeks, stats, current, names, muscles } = useStats(useIsFocused());
+  const { overview, streak, weeks, stats, current, names, muscles, volume, muscleSets } = useStats(useIsFocused());
   const [showCurrent, setShowCurrent] = useState(false);
 
   const list = useMemo(
@@ -95,6 +96,8 @@ export function StatsScreen() {
           </View>
         ))}
       </View>
+
+      <WeeklyChartsCard volume={volume} muscles={muscleSets} />
 
       <MusclesCard loads={muscles} />
 

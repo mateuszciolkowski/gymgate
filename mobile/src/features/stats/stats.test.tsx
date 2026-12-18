@@ -646,3 +646,30 @@ describe("StatsExerciseScreen bodyweight exercise (ADR 039)", () => {
     expect(screen.getByTestId("e1rm-body-weight-stale")).toHaveTextContent("1RM liczone z wagi sprzed 66 dni");
   });
 });
+
+describe("StatsScreen weekly charts (#343)", () => {
+  const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+
+  it("draws 12 weekly bars and the sets per primary muscle group of the last 4 weeks", async () => {
+    const { ctx } = world();
+    seedExercise(ctx.db, BENCH, "Wyciskanie");
+    day(ctx, ago(1), BENCH, [[60, 8], [60, 8]]);
+    day(ctx, ago(20), BENCH, [[60, 8]]);
+    await renderThemed(<StatsScreen />);
+    expect(screen.getByText("Objętość tygodniowa")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("volume-bar")).toHaveLength(12);
+    const row = within(screen.getAllByTestId("muscle-row")[0]!);
+    expect(row.getByText("Klatka piersiowa")).toBeOnTheScreen();
+    expect(row.getByText("3")).toBeOnTheScreen();
+  });
+
+  it("says so when the last weeks have no workouts", async () => {
+    const { ctx } = world();
+    seedExercise(ctx.db, BENCH, "Wyciskanie");
+    day(ctx, ago(100), BENCH, [[60, 8]]);
+    await renderThemed(<StatsScreen />);
+    expect(screen.getByText("Brak treningów w ostatnich 12 tygodniach.")).toBeOnTheScreen();
+    expect(screen.getByText("Brak treningów w ostatnich 4 tygodniach.")).toBeOnTheScreen();
+    expect(screen.queryAllByTestId("volume-bar")).toHaveLength(0);
+  });
+});
