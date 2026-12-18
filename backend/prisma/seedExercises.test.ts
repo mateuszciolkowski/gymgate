@@ -2,7 +2,7 @@ import { MuscleGroup } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const prismaMock = vi.hoisted(() => ({
-  exercise: { findMany: vi.fn(), createMany: vi.fn() },
+  exercise: { findMany: vi.fn(), createMany: vi.fn(), updateMany: vi.fn() },
 }));
 vi.mock("../src/config/database.js", () => ({ default: prismaMock }));
 
@@ -35,6 +35,8 @@ describe("seedExercises idempotency", () => {
   beforeEach(() => {
     prismaMock.exercise.findMany.mockReset();
     prismaMock.exercise.createMany.mockReset();
+    prismaMock.exercise.updateMany.mockReset();
+    prismaMock.exercise.updateMany.mockResolvedValue({ count: 0 });
     prismaMock.exercise.createMany.mockImplementation(async ({ data }: { data: unknown[] }) => ({
       count: data.length,
     }));
@@ -53,5 +55,34 @@ describe("seedExercises idempotency", () => {
     prismaMock.exercise.findMany.mockResolvedValue(exercises.map((e) => ({ name: e.name })));
     await seedExercises();
     expect(prismaMock.exercise.createMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("seedExercises equipment (#304)", () => {
+  beforeEach(() => {
+    prismaMock.exercise.findMany.mockReset();
+    prismaMock.exercise.createMany.mockReset();
+    prismaMock.exercise.updateMany.mockReset();
+    prismaMock.exercise.updateMany.mockResolvedValue({ count: 0 });
+    prismaMock.exercise.createMany.mockImplementation(async ({ data }: { data: unknown[] }) => ({ count: data.length }));
+  });
+
+  it("creates built-ins with their equipment", async () => {
+    prismaMock.exercise.findMany.mockResolvedValue([]);
+    await seedExercises();
+    const data = prismaMock.exercise.createMany.mock.calls[0]![0].data as { name: string; equipment: string | null }[];
+    expect(data.find((d) => d.name === "Hack squats")?.equipment).toBe("PLATE_LOADED");
+    expect(data.find((d) => d.name === "Glute bridge")?.equipment).toBeNull();
+  });
+
+  it("only fills built-ins whose equipment is NULL, never user exercises", async () => {
+    prismaMock.exercise.findMany.mockResolvedValue(exercises.map((e) => ({ name: e.name })));
+    await seedExercises();
+    const calls = prismaMock.exercise.updateMany.mock.calls.map((c) => c[0]);
+    expect(calls.length).toBeGreaterThan(50);
+    for (const c of calls) {
+      expect(c.where.equipment).toBeNull();
+      expect(c.where.OR).toEqual([{ creatorUserId: null }, { creatorUserId: "1" }]);
+    }
   });
 });
