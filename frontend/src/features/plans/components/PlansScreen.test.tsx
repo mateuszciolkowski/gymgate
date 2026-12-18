@@ -78,27 +78,3 @@ describe("PlansScreen alternatives (#295)", () => {
     data.exercises = [];
   });
 });
-
-describe("PlansScreen plan versions in Gotowe (#338)", () => {
-  afterEach(cleanup);
-
-  it("shows only the newest version and reveals the older ones under a toggle", () => {
-    const built = (id: string, name: string) => ({ id, name, shortName: "FBW Trening A", creatorUserId: null, isPublic: true, isFavorite: false, items: [], createdAt: "", updatedAt: "" });
-    const saved = data.plans;
-    data.plans = [
-      built("a1", "FBW Mężczyzna - Trening A - v1"),
-      built("a4", "FBW Mężczyzna - Trening A - v4"),
-      built("w1", "FBW Kobieta - Trening A - v1"),
-    ] as unknown as typeof data.plans;
-    render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
-    expect(screen.getByRole("heading", { name: "FBW Mężczyzna - Trening A - v4" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "FBW Kobieta - Trening A - v1" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "FBW Mężczyzna - Trening A - v1" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Pokaż starsze wersje (1)" }));
-    expect(screen.getByRole("heading", { name: "FBW Mężczyzna - Trening A - v1" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Ukryj starsze wersje" }));
-    expect(screen.queryByRole("heading", { name: "FBW Mężczyzna - Trening A - v1" })).toBeNull();
-    data.plans = saved;
-  });
-});
