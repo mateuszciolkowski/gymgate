@@ -1,6 +1,8 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { renderThemed } from "@/ui/testUtils";
+import { ThemeProvider } from "@/theme";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 import { swapChoices, WorkoutExerciseList } from "./WorkoutExerciseList";
@@ -343,5 +345,34 @@ describe("'Zamień' (#295)", () => {
     await fireEvent.press(screen.getByTestId("item-swap-choice-e2"));
     expect(l.onSwap).toHaveBeenCalledWith("i1", "e2");
     expect(screen.queryByText("Zamień ćwiczenie")).toBeNull();
+  });
+});
+
+describe("WorkoutItemCard reveals a set added by a tap (#345)", () => {
+  const mk = (id: string, n: number) => ({ id, itemId: "i1", setNumber: n, weight: "60", repetitions: 8, createdAt: "", updatedAt: "" });
+  // rerender replaces the whole tree, so the providers come along.
+  const wrap = (ui: React.ReactElement) => (
+    <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
+      <ThemeProvider storage={{ getItemSync: () => null, setItemSync: () => undefined }}>{ui}</ThemeProvider>
+    </SafeAreaProvider>
+  );
+  const withSets = (sets: WorkoutItem["sets"]) => ({ ...item, sets });
+
+  it("calls onRevealRow with the new row after '+ Dodaj serię'", async () => {
+    const p = props({ autoDraft: false, item: withSets([mk("s1", 1)]) });
+    const onRevealRow = jest.fn();
+    const { rerender } = await renderThemed(<WorkoutItemCard {...p} onRevealRow={onRevealRow} />);
+    await fireEvent.press(screen.getByText("+ Dodaj serię"));
+    expect(onRevealRow).not.toHaveBeenCalled();
+    await rerender(wrap(<WorkoutItemCard {...p} item={withSets([mk("s1", 1), mk("s2", 2)])} onRevealRow={onRevealRow} />));
+    expect(onRevealRow).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not for a set that arrives without a tap (sync)", async () => {
+    const p = props({ autoDraft: false, item: withSets([mk("s1", 1)]) });
+    const onRevealRow = jest.fn();
+    const { rerender } = await renderThemed(<WorkoutItemCard {...p} onRevealRow={onRevealRow} />);
+    await rerender(wrap(<WorkoutItemCard {...p} item={withSets([mk("s1", 1), mk("s2", 2)])} onRevealRow={onRevealRow} />));
+    expect(onRevealRow).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState, type ComponentRef } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { draftDefaults, type DraftValues } from "@/domain/draftSet";
 import { adviceText, exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/domain/progression";
@@ -52,7 +52,14 @@ export interface ItemCardProps {
   onSwap?: (itemId: string, exerciseId: string) => void;
   /** Machine-type exercises only (#304): chip, "Zmień maszynę", weight hint and the "Zmieniłeś maszynę?" question. */
   machine?: ItemMachineView;
+  /** A set added by a tap: the screen scrolls its row above the bottom bar / number pad when it is covered (#345). */
+  onRevealRow?: (row: ViewHandle) => void;
 }
+
+export type ViewHandle = ComponentRef<typeof View>;
+
+/** A new set scrolls into view only when it arrives this soon after the tap that added it. */
+const REVEAL_WINDOW_MS = 3000;
 
 
 export const WorkoutItemCard = memo(function WorkoutItemCard({
@@ -75,6 +82,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   swapChoices,
   onSwap,
   machine,
+  onRevealRow,
 }: ItemCardProps) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -91,9 +99,16 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   // A set counts as new only by an id never seen here: an undone delete brings back a known set.
   const setIds = item.sets.map((s) => s.id);
   const seenSets = useRef(new Set(setIds));
+  // Set by a tap that adds a set; a set arriving any other way (sync, undo) does not scroll (#345).
+  const revealAt = useRef(0);
+  const lastRow = useRef<ViewHandle>(null);
   useEffect(() => {
     const added = setIds.some((id) => !seenSets.current.has(id));
     setIds.forEach((id) => seenSets.current.add(id));
+    if (added && Date.now() - revealAt.current < REVEAL_WINDOW_MS) {
+      revealAt.current = 0;
+      if (lastRow.current) onRevealRow?.(lastRow.current);
+    }
     if (!added || !canEdit || !machine || loadDeviceFlag(`machineAsked:${item.id}`)) return;
     if (weightJump(loggedSets, machine.lastBest)) {
       saveDeviceFlag(`machineAsked:${item.id}`);
@@ -119,7 +134,10 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0]!, nextSetNumber, progression) : null;
 
   // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
-  const addSetNow = (v: DraftValues) => onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps) });
+  const addSetNow = (v: DraftValues) => {
+    revealAt.current = Date.now();
+    onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps) });
+  };
   const hasLastValues = item.sets.length > 0 || !!previousSets?.some((p) => p.setNumber === 1) || !!defaultStats;
   // With the editor open a chip fills it; otherwise it saves the set, and shows only when the assistant wants more.
   const chips =
@@ -192,15 +210,17 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
             </View>
           ) : (
             <View style={styles.sets}>
-              {item.sets.map((s) => (
-                <SetRow
-                  key={s.id}
-                  set={s}
-                  canEdit={canEdit}
-                  bodyweight={bodyweight}
-                  onSave={onUpdateSet}
-                  onDelete={onDeleteSet}
-                />
+              {item.sets.map((s, i) => (
+                // collapsable={false}: the wrapper must stay a native view to be measured.
+                <View key={s.id} ref={i === item.sets.length - 1 ? lastRow : undefined} collapsable={false}>
+                  <SetRow
+                    set={s}
+                    canEdit={canEdit}
+                    bodyweight={bodyweight}
+                    onSave={onUpdateSet}
+                    onDelete={onDeleteSet}
+                  />
+                </View>
               ))}
               {chips}
               {draft && canEdit ? (
@@ -213,6 +233,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   bodyweight={bodyweight}
                   onCancel={() => setDraft(null)}
                   onConfirm={(weight, repetitions) => {
+                    revealAt.current = Date.now();
                     onAddSet(item.id, { weight, repetitions });
                     setDraft(null);
                   }}

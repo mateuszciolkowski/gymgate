@@ -39,6 +39,7 @@ interface Props {
   onSwap?: ItemCardProps["onSwap"];
   onToggle: ItemCardProps["onToggle"];
   onAddSet: ItemCardProps["onAddSet"];
+  onRevealRow?: ItemCardProps["onRevealRow"];
   onUpdateSet: ItemCardProps["onUpdateSet"];
   onDeleteSet: ItemCardProps["onDeleteSet"];
   onDeleteItem: ItemCardProps["onDeleteItem"];
@@ -62,6 +63,7 @@ export function WorkoutExerciseList({
   onSwap,
   onToggle,
   onAddSet,
+  onRevealRow,
   onUpdateSet,
   onDeleteSet,
   onDeleteItem,
@@ -99,6 +101,7 @@ export function WorkoutExerciseList({
             onSwap={onSwap}
             onToggle={onToggle}
             onAddSet={onAddSet}
+            onRevealRow={onRevealRow}
             onUpdateSet={onUpdateSet}
             onDeleteSet={onDeleteSet}
             onDeleteItem={onDeleteItem}

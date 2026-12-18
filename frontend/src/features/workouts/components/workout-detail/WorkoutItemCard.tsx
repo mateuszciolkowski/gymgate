@@ -54,6 +54,9 @@ interface WorkoutItemCardProps {
   onUpdateExerciseNotes: (itemId: string, notes: string) => Promise<void>;
 }
 
+/** A new set scrolls into view only when it arrives this soon after the tap that added it. */
+const REVEAL_WINDOW_MS = 3000;
+
 export const WorkoutItemCard = memo(
   function WorkoutItemCard({
     item,
@@ -95,9 +98,20 @@ export const WorkoutItemCard = memo(
     // A set counts as new only by an id never seen here: an undone delete brings back a known set.
     const setKeys = item.sets.map(clientKey);
     const seenSets = useRef(new Set(setKeys));
+    const listRef = useRef<HTMLDivElement>(null);
+    // Set by a tap that adds a set; a set arriving any other way (sync, undo) does not scroll (#345).
+    const revealAt = useRef(0);
     useEffect(() => {
-      const added = setKeys.some((k) => !seenSets.current.has(k));
+      const newKey = setKeys.find((k) => !seenSets.current.has(k));
+      const added = newKey !== undefined;
       setKeys.forEach((k) => seenSets.current.add(k));
+      if (added && Date.now() - revealAt.current < REVEAL_WINDOW_MS) {
+        revealAt.current = 0;
+        // "nearest": no scroll when the row is visible; the scroll padding of <main> keeps it above the bottom bar.
+        Array.from(listRef.current?.querySelectorAll<HTMLElement>("[data-set-key]") ?? [])
+          .find((row) => row.dataset.setKey === newKey)
+          ?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+      }
       if (!added || !canEdit || !machine || loadDeviceFlag(flagKey("machineAsked"))) return;
       if (weightJump(loggedSets, machine.lastBest)) {
         saveDeviceFlag(flagKey("machineAsked"));
@@ -133,7 +147,10 @@ export const WorkoutItemCard = memo(
     const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0], nextSetNumber, progression) : null;
 
     // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
-    const addSetNow = (v: DraftValues) => onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps), setNumber: nextSetNumber });
+    const addSetNow = (v: DraftValues) => {
+      revealAt.current = Date.now();
+      onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps), setNumber: nextSetNumber });
+    };
     const hasLastValues = item.sets.length > 0 || !!matchingPreviousForDraft || !!defaultStats;
 
     const noteToDisplay = item.previousNote ?? lastExerciseNote;
@@ -204,7 +221,7 @@ export const WorkoutItemCard = memo(
                 {chips && <div className="mt-3">{chips}</div>}
               </div>
             ) : (
-              <div className="flex flex-col gap-2 mb-3">
+              <div ref={listRef} className="flex flex-col gap-2 mb-3">
                 {item.sets.map((set) => {
                   return canEdit ? (
                     <SetRowEditable
@@ -243,6 +260,7 @@ export const WorkoutItemCard = memo(
                     defaultReps={draftSet.reps}
                     bodyweight={bodyweight}
                     onConfirm={(w, r) => {
+                      revealAt.current = Date.now();
                       onAddSet(item.id, { weight: w, repetitions: r, setNumber: nextSetNumber });
                       setDraftSet(null);
                     }}
