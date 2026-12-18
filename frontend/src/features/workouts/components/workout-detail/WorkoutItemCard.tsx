@@ -154,6 +154,8 @@ export const WorkoutItemCard = memo(
     const hasLastValues = item.sets.length > 0 || !!matchingPreviousForDraft || !!defaultStats;
 
     const noteToDisplay = item.previousNote ?? lastExerciseNote;
+    // First logged set of a first session on a new machine: the reference for the next one (#332, display only).
+    const firstSet = item.sets.length ? item.sets.reduce((a, b) => (b.setNumber < a.setNumber ? b : a)) : null;
 
     // With the editor open a chip fills it; otherwise it saves the set, and shows only when the assistant wants more.
     const chips = (draftSet || suggestion) && canEdit && !!previousSets?.length && (
@@ -179,6 +181,13 @@ export const WorkoutItemCard = memo(
       await onUpdateExerciseNotes(item.id, notes);
     };
 
+    // The menu entry: the editor lives in the expanded body, so a collapsed card opens first (#334).
+    const startEditingNote = () => {
+      setEditNotesValue(item.notes ?? "");
+      setIsEditingNotes(true);
+      if (!isExpanded) onToggleExpand(clientKey(item));
+    };
+
     const card = (
       <div
         className={`overflow-hidden gg-card gg-look-card gg-band transition-all${isExpanded ? " gg-card-active" : ""}`}
@@ -194,8 +203,12 @@ export const WorkoutItemCard = memo(
           onToggle={() => onToggleExpand(clientKey(item))}
           onOpenSwap={() => setIsSwapOpen(true)}
           onDelete={() => onDeleteExercise(item.id)}
-          machineChip={machine?.showChip ? `${machine.label}${machine.usualRatio ? " · jak zwykle" : ""}` : null}
+          // The standard machine is not worth a chip on every card (#332); the menu names the current machine.
+          machineChip={machine?.showChip && (machine.gymMachineId || machine.usualRatio) ? `${machine.label}${machine.usualRatio ? " · jak zwykle" : ""}` : null}
           onOpenMachine={machine && canEdit ? () => setIsMachineOpen(true) : undefined}
+          machineLabel={machine?.label}
+          hasNote={!!displayedNotes}
+          onEditNote={canEdit ? startEditingNote : undefined}
         />
 
         {isExpanded && (
@@ -223,7 +236,7 @@ export const WorkoutItemCard = memo(
             ) : (
               <div ref={listRef} className="flex flex-col gap-2 mb-3">
                 {item.sets.map((set) => {
-                  return canEdit ? (
+                  const row = canEdit ? (
                     <SetRowEditable
                       key={clientKey(set)}
                       set={set}
@@ -249,6 +262,14 @@ export const WorkoutItemCard = memo(
                       </div>
                     </div>
                   );
+                  return set === firstSet && machine?.newSetup ? (
+                    <div key={clientKey(set)} className="flex flex-col gap-1">
+                      <span data-testid={`workout-item-start-point-${item.id}`} className="text-label font-semibold" style={{ color: "var(--gg-a2)" }}>
+                        Punkt wyjścia
+                      </span>
+                      {row}
+                    </div>
+                  ) : row;
                 })}
 
                 {chips}
@@ -272,7 +293,7 @@ export const WorkoutItemCard = memo(
 
             {/* Bottom actions */}
             {canEdit && (
-              <div className="grid grid-cols-2 gap-2 mt-1">
+              <div className="mt-1">
                 <button
                   onClick={() => {
                     if (draftSet) return;
@@ -280,7 +301,7 @@ export const WorkoutItemCard = memo(
                     else setDraftSet(lastValues());
                   }}
                   disabled={!!draftSet}
-                  className="gg-btn-secondary py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="gg-btn-secondary w-full py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                   style={{
                     background: "var(--gg-surface2)",
                     border: "1px solid var(--gg-border-med)",
@@ -288,13 +309,6 @@ export const WorkoutItemCard = memo(
                   }}
                 >
                   + Dodaj serię
-                </button>
-                <button
-                  onClick={() => setIsEditingNotes((prev) => !prev)}
-                  className="gg-btn-secondary gg-look-row py-2.5 rounded-xl text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98]"
-                  style={{ color: "var(--gg-text-sub)" }}
-                >
-                  {isEditingNotes ? "Ukryj notatki" : "Notatki"}
                 </button>
               </div>
             )}

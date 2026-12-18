@@ -9,7 +9,7 @@ import { SuggestionChips } from "./SuggestionChips";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem } from "@/domain/types";
-import { cardShape, fonts, useTheme } from "@/theme";
+import { cardShape, fonts, typeScale, useTheme } from "@/theme";
 import { CardBand } from "@/ui";
 import { SetEditor } from "./SetEditor";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -117,6 +117,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setIds.join()]);
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
+  // First logged set of a first session on a new machine: the reference for the next one (#332, display only).
+  const firstSet = item.sets.length ? item.sets.reduce((a, b) => (b.setNumber < a.setNumber ? b : a)) : null;
   // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight.
   const defaultStats = statsForDefaults(stats, previousSets, machine);
   const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats: defaultStats });
@@ -162,6 +164,12 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     if (!editingNotes) setNotesValue(item.notes ?? "");
     setEditingNotes((v) => !v);
   };
+  // The menu entry: the editor lives in the expanded body, so a collapsed card opens first (#334).
+  const startEditingNote = () => {
+    setNotesValue(item.notes ?? "");
+    setEditingNotes(true);
+    if (!isExpanded) onToggle(item.id);
+  };
 
   const canSwap = !!swapChoices?.length && !!onSwap;
   const card = (
@@ -182,8 +190,12 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         onToggle={() => onToggle(item.id)}
         onOpenSwap={() => setSwapOpen(true)}
         onDelete={() => onDeleteItem(item.id)}
-        machineChip={machine?.showChip ? `${machine.label}${machine.usualRatio ? " · jak zwykle" : ""}` : null}
+        // The standard machine is not worth a chip on every card (#332); the menu names the current machine.
+        machineChip={machine?.showChip && (machine.gymMachineId || machine.usualRatio) ? `${machine.label}${machine.usualRatio ? " · jak zwykle" : ""}` : null}
         onOpenMachine={machine && canEdit ? () => setMachineOpen(true) : undefined}
+        machineLabel={machine?.label}
+        hasNote={!!item.notes}
+        onEditNote={canEdit ? startEditingNote : undefined}
       />
       <CardBand />
 
@@ -213,6 +225,11 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
               {item.sets.map((s, i) => (
                 // collapsable={false}: the wrapper must stay a native view to be measured.
                 <View key={s.id} ref={i === item.sets.length - 1 ? lastRow : undefined} collapsable={false}>
+                  {s === firstSet && machine?.newSetup ? (
+                    <Text testID={`item-start-point-${number}`} style={[styles.startPoint, { color: c.a2 }]}>
+                      Punkt wyjścia
+                    </Text>
+                  ) : null}
                   <SetRow
                     set={s}
                     canEdit={canEdit}
@@ -259,16 +276,6 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                 ]}
               >
                 <Text style={[styles.addSetText, { color: c.a2 }]}>+ Dodaj serię</Text>
-              </Pressable>
-              <Pressable hitSlop={HIT_SLOP_Y}
-                accessibilityRole="button"
-                testID={`item-notes-toggle-${number}`}
-                onPress={toggleNotes}
-                style={[styles.addSet, { backgroundColor: c.surface2, borderColor: c.border }]}
-              >
-                <Text style={[styles.addSetText, { color: c.textSub }]}>
-                  {editingNotes ? "Ukryj notatki" : "Notatki"}
-                </Text>
               </Pressable>
             </View>
           ) : null}
@@ -327,6 +334,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   sets: { gap: 8, marginBottom: 12 },
+  startPoint: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5, marginBottom: 4 },
   actions: { flexDirection: "row", gap: 8, marginTop: 4 },
   addSet: {
     flex: 1,

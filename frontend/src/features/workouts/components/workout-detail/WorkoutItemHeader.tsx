@@ -18,13 +18,19 @@ interface WorkoutItemHeaderProps {
   onToggle: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
-  /** "Brama szeroka · Dom" under the name (#304); null hides the chip. */
+  /** "Brama szeroka · Dom" under the name (#304), only for a non-standard machine; plain text, the action is in the menu (#332). */
   machineChip?: string | null;
-  /** Machine-type exercise that can be edited: the chip and "Zmień maszynę" open the machine sheet. */
+  /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
   onOpenMachine?: () => void;
+  /** Current machine shown under "Wybierz maszynę", e.g. "Standardowa · FitFabric". */
+  machineLabel?: string;
+  /** The exercise already has a note: the menu says "Edytuj notatkę", else "Dodaj notatkę" (#334). */
+  hasNote?: boolean;
+  /** Opens the note editor (expanding the card); undefined hides the menu entry. */
+  onEditNote?: () => void;
 }
 
-/** The exercise card's clickable header: number and full-width name, machine chip (#304); then main-part tags and sets left, photo, "⋯" (swap/delete sheet) and chevron right; carry-over note. */
+/** The exercise card's clickable header: number and full-width name, machine chip (#304); then main-part tags and sets left, photo, "⋯" (note, machine, swap, delete sheet; #334) and chevron right; carry-over note. */
 export function WorkoutItemHeader({
   item,
   exerciseNumber,
@@ -38,6 +44,9 @@ export function WorkoutItemHeader({
   onDelete,
   machineChip,
   onOpenMachine,
+  machineLabel,
+  hasNote = false,
+  onEditNote,
 }: WorkoutItemHeaderProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
   const done = item.sets.length >= targetSets;
@@ -69,17 +78,13 @@ export function WorkoutItemHeader({
           </h3>
         </div>
         {machineChip && (
-          <button
-            type="button"
-            disabled={!onOpenMachine}
+          <span
             data-testid={`workout-item-machine-chip-${item.id}`}
-            onClick={(e) => { e.stopPropagation(); onOpenMachine?.(); }}
-            onKeyDown={(e) => e.stopPropagation()}
-            className="gg-look-row mt-1.5 max-w-full truncate text-label font-semibold px-2 py-0.5 rounded-lg cursor-pointer disabled:cursor-default"
+            className="gg-look-row mt-1.5 inline-block max-w-full truncate align-top text-label font-semibold px-2 py-0.5 rounded-lg"
             style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: "var(--gg-text-sub)" }}
           >
             {machineChip}
-          </button>
+          </span>
         )}
 
         <div className="flex items-center justify-between gap-2 mt-2">
@@ -147,14 +152,22 @@ export function WorkoutItemHeader({
       {/* Outside the header: keys and clicks in the sheet must not toggle the card. */}
       <Modal isOpen={actionsOpen} onClose={() => setActionsOpen(false)} title={item.exercise.name} maxWidth="sm">
         <div className="flex flex-col gap-2.5">
-          {canSwap && (
-            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-swap-${item.id}`} onClick={runAction(onOpenSwap)}>
-              Zamień na alternatywę
+          {canEdit && onEditNote && (
+            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-note-${item.id}`} onClick={runAction(onEditNote)}>
+              {hasNote ? "Edytuj notatkę" : "Dodaj notatkę"}
             </Button>
           )}
           {onOpenMachine && (
             <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-machine-${item.id}`} onClick={runAction(onOpenMachine)}>
-              Zmień maszynę
+              <span className="flex flex-col items-center leading-tight">
+                <span>Wybierz maszynę</span>
+                {machineLabel && <span className="text-[12px] font-medium opacity-70">{machineLabel}</span>}
+              </span>
+            </Button>
+          )}
+          {canSwap && (
+            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-swap-${item.id}`} onClick={runAction(onOpenSwap)}>
+              Zamień na alternatywę
             </Button>
           )}
           {canEdit && (

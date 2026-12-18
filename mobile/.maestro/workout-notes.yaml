@@ -54,7 +54,9 @@ appId: com.gymgate.app
     id: "draft-confirm"
 - assertVisible: "Edytuj serię 1"
 - tapOn:
-    id: "item-notes-toggle-1"
+    id: "item-more-1"
+- tapOn:
+    id: "item-note-1"
 - tapOn:
     id: "item-notes-input-1"
 - inputText: "Barki do przodu"

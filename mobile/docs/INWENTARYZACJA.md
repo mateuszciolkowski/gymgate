@@ -86,7 +86,7 @@ Treść po rozwinięciu:
 - Seria tylko do odczytu (zakończony, bez trybu edycji): `#{setNumber}`, „{ciężar} kg × {powt.} powt.”
 - Seria edytowalna (`SetRowEditable`): kliknięcie wartości lub „Edytuj serię” przełącza w edycję; „Usuń serię” z potwierdzeniem.
 - Szkic nowej serii (`DraftSetRow`), jeśli otwarty.
-- Przyciski: „+ Dodaj serię” (nieaktywny, gdy szkic jest otwarty) i „Notatki” / „Ukryj notatki”.
+- Przycisk „+ Dodaj serię” (nieaktywny, gdy szkic jest otwarty). Notatkę dodaje się z menu „…” przy ćwiczeniu („Dodaj notatkę” / „Edytuj notatkę”, #334).
 - Edytor notatki ćwiczenia: nagłówek „Notatka do ćwiczenia”, pole z placeholderem „Wpisz notatkę...”, 2 wiersze, autofocus, przyciski „Anuluj” i „Zapisz notatkę”.
 - Zapisana notatka (gdy edytor zamknięty): karta „Notatka:” z treścią; kliknięcie otwiera edytor, jeśli edycja dozwolona.
 
