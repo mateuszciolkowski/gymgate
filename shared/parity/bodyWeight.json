@@ -4,7 +4,8 @@
     "Log entries are { date: 'YYYY-MM-DD', kg }. parseBodyWeights drops malformed entries, keeps the last one per date, sorts by date.",
     "applyBodyWeight mirrors the server merge: kg sets the day, null removes it.",
     "weightOn(log, date): latest entry on or before date, else the earliest after it, else null; gapDays = whole days between that entry and date; stale when gapDays > STALE_DAYS.",
-    "parseBodyWeightInput: comma or dot, 20-400 kg, at most one decimal; else null."
+    "parseBodyWeightInput: comma or dot, 20-400 kg, at most one decimal; else null.",
+    "weightTile(log, today) -> { value, unit }: the 'Waga' tile of the Treningi summary card. Value is the kg of weightOn(log, today) with one decimal at most and ' kg'; unit is 'dziś' when that entry is today's, else 'ostatnio <d> <mon>' (short Polish month, plus the year when it is not today's year). An empty log gives value 'Dodaj', unit 'dzisiejszą wagę'."
   ],
   "constants": { "STALE_DAYS": 30, "MIN_KG": 20, "MAX_KG": 400 },
   "parse": [
@@ -40,5 +41,12 @@
     { "text": "400,1", "expected": null },
     { "text": "", "expected": null },
     { "text": "abc", "expected": null }
+  ],
+  "tile": [
+    { "name": "empty log", "log": [], "today": "2026-12-18", "expected": { "value": "Dodaj", "unit": "dzisiejszą wagę" } },
+    { "name": "logged today", "log": [{ "date": "2026-12-18", "kg": 82.4 }], "today": "2026-12-18", "expected": { "value": "82,4 kg", "unit": "dziś" } },
+    { "name": "older entry: the latest one with its day", "log": [{ "date": "2026-12-01", "kg": 83 }, { "date": "2026-12-17", "kg": 82.4 }], "today": "2026-12-18", "expected": { "value": "82,4 kg", "unit": "ostatnio 17 gru" } },
+    { "name": "whole kilograms drop the decimal", "log": [{ "date": "2026-11-02", "kg": 80 }], "today": "2026-12-18", "expected": { "value": "80 kg", "unit": "ostatnio 2 lis" } },
+    { "name": "an entry from another year shows the year", "log": [{ "date": "2025-12-30", "kg": 79.5 }], "today": "2026-01-02", "expected": { "value": "79,5 kg", "unit": "ostatnio 30 gru 2025" } }
   ]
 }

@@ -678,3 +678,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CD2 Trening z planu: dodanie ćwiczenia z pary planu (każdą drogą: kolejne z planu, „Dodaj wszystkie”, katalog, „Zamień”) dodaje oba, ramka „⇄ ZALECANA SUPERSERIA”, znaczniki A1/A2 zamiast numerów — `exercisesToAdd`, fixture `superset.json`, testy w obu klientach
 - [~] CD3 W treningu „⇄ Połącz w superserię” w menu „⋯” otwiera „Superseria” („W tym treningu”, „Z planu …”, „+ Dodaj nowe ćwiczenie”); „Rozłącz superserię”; para z treningu nigdy nie zmienia planu — testy w obu klientach
 - [~] CD4 Timer przerwy startuje dopiero po serii drugiego ćwiczenia pary (apka: także po serii z Live Activity); zapis serii bez zmian — `startsRestAfterSet`, testy w obu klientach
+
+## CE. Waga jako kafelek podsumowania (ADR 044)
+
+- [~] CE1 Trzeci domyślny kafelek karty podsumowania na Treningach to „Waga”: ostatnio wpisana waga i „dziś” albo „ostatnio 17 gru”, bez wpisu „Dodaj” / „dzisiejszą wagę”; dotknięcie otwiera okno „Waga ciała” (z ostatnią wagą), pozostałe kafelki nadal otwierają wybór statystyk; osobny przycisk „Dodaj dzisiejszą wagę” z linkiem „Historia” zniknął (historia: Ustawienia → Waga); „Ten rok” nie jest już domyślny, ale zostaje do wyboru — `weightTile` + fixture `bodyWeight.json` (`tile`) i `summaryStats.json`, testy `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona

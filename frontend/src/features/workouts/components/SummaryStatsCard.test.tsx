@@ -17,15 +17,16 @@ describe("SummaryStatsCard", () => {
 
   it("shows the default three stats with their values", () => {
     render(<SummaryStatsCard stats={stats} />);
-    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-workoutsThisYear"]);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-bodyWeight"]);
+    expect(screen.queryByText("Ten rok")).toBeNull();
     expect(screen.getByTestId("summary-stat-weekThisGoal").textContent).toBe("Ten tydzień1/3treningi");
   });
 
   it("picks exactly 3 in tap order, saves them on the device", () => {
     render(<SummaryStatsCard stats={stats} />);
-    fireEvent.click(screen.getByTestId("summary-stats"));
+    fireEvent.click(screen.getByTestId("summary-stat-weekStreak"));
     const done = screen.getByText("Gotowe").closest("button") as HTMLButtonElement;
-    for (const label of ["Treningi w tym tygodniu", "Seria tygodni", "Treningi w tym roku"]) fireEvent.click(option(label));
+    for (const label of ["Treningi w tym tygodniu", "Seria tygodni", "Waga ciała"]) fireEvent.click(option(label));
     expect(done.disabled).toBe(true);
     expect(option("Czas w tym miesiącu").textContent).toContain("1h 0m");
     fireEvent.click(option("Ostatni trening"));

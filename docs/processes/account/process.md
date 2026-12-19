@@ -79,8 +79,8 @@ sessions that start and end.
    page); the old address is told.
 8. **Profile.** First name, last name and phone can be changed in either client, and so
    can the default gym (Ustawienia → Trening), which every new workout gets, and the weekly goal
-   with its history (ADR 022). Body weight is an optional log, one entry a day: "Dodaj dzisiejszą
-   wagę" on Treningi (hideable in Ustawienia → Trening) and the Waga screen (Ustawienia → Waga)
+   with its history (ADR 022). Body weight is an optional log, one entry a day: the "Waga" tile
+   of the summary card on Treningi (ADR 044; tap to add today's weight) and the Waga screen (Ustawienia → Waga)
    with a chart of the logged days and a note when the last entry is over 30 days old (ADR 038).
 9. **Your data.** In the PWA you can download everything the account holds as one file.
 10. **Deleting the account.** With your password, in either client. The account and all its
@@ -301,8 +301,8 @@ tylko sesje, które się zaczynają i kończą.
    powiadomienie.
 8. **Profil.** Imię, nazwisko i telefon zmienisz w dowolnym kliencie, tak samo
    siłownię domyślną (Ustawienia → Trening), którą dostaje każdy nowy trening, i cel tygodniowy
-   z historią (ADR 022). Waga ciała to opcjonalny dziennik, jeden wpis na dzień: „Dodaj dzisiejszą
-   wagę” na ekranie Treningi (do ukrycia w Ustawienia → Trening) i ekran Waga (Ustawienia → Waga)
+   z historią (ADR 022). Waga ciała to opcjonalny dziennik, jeden wpis na dzień: kafelek „Waga”
+   na karcie podsumowania na Treningach (ADR 044; dotknięcie dodaje dzisiejszą wagę) i ekran Waga (Ustawienia → Waga)
    z wykresem dni z wpisem i informacją, gdy ostatni wpis ma ponad 30 dni (ADR 038).
 9. **Twoje dane.** W PWA pobierzesz wszystko, co ma konto, jako jeden plik.
 10. **Usunięcie konta.** Z hasłem, w dowolnym kliencie. Konto i wszystkie jego dane znikają od

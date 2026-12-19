@@ -225,7 +225,6 @@ export function AuthenticatedApp({
         setSelectedWorkoutId(workoutId);
         setScreen("workout-detail");
       }}
-      onOpenBodyWeight={() => openBodyWeight("trainings")}
     />
   );
 
