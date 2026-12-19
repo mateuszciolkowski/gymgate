@@ -50,6 +50,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 038 | [Body Weight Log on the Account, Changed One Day at a Time](038-body-weight-log-on-account.md) |
 | 039 | [Bodyweight Exercises Count the Logged Body Weight](039-bodyweight-exercises-use-body-weight.md) |
 | 040 | [Results per Gym: a Gym Filter, Not Separate Chart Series](040-results-per-gym-filter.md) |
+| 041 | [Exercise Card: a Ready Set Replaces the Chips and the Inline Machine Hint](041-ready-set-replaces-chips-and-hint.md) |
 
 Next free number: 041
 
@@ -109,5 +110,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 038 | [Dziennik wagi ciała na koncie, zmieniany po jednym dniu](038-body-weight-log-on-account.md) |
 | 039 | [Ćwiczenia z masą ciała liczą wpisaną wagę ciała](039-bodyweight-exercises-use-body-weight.md) |
 | 040 | [Wyniki per siłownia: filtr siłowni, nie osobne serie na wykresie](040-results-per-gym-filter.md) |
+| 041 | [Karta ćwiczenia: gotowa seria zamiast chipów i wbudowanej podpowiedzi maszyny](041-ready-set-replaces-chips-and-hint.md) |
 
 Następny wolny numer: 041

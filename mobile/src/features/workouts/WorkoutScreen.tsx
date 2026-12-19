@@ -56,7 +56,6 @@ export function WorkoutScreen({ id }: { id: string }) {
     guardWrite(() => act((ctx) => (p.item ? deleteItem(ctx, p.id) : deleteSet(ctx, p.id)))),
   );
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [fresh, setFresh] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
@@ -115,7 +114,6 @@ export function WorkoutScreen({ id }: { id: string }) {
       const added = workout.items.find((i) => !known.current?.has(i.id));
       if (added) {
         setExpanded(added.id);
-        setFresh(added.id);
       }
     }
     known.current = ids;
@@ -213,7 +211,6 @@ export function WorkoutScreen({ id }: { id: string }) {
         isCompleted={isCompleted}
         canEdit={canEdit}
         expanded={expanded}
-        fresh={fresh}
         stats={stats}
         latestSetsByExerciseId={previous.latestSetsByExerciseId}
         previousSetsByExerciseId={previous.previousSetsByExerciseId}
@@ -223,7 +220,6 @@ export function WorkoutScreen({ id }: { id: string }) {
         swapPlan={isCompleted ? null : plan}
         onSwap={(itemId, exerciseId) => guardWrite(() => act((ctx) => swapItem(ctx, itemId, exerciseId)))}
         onToggle={(itemId) => {
-          setFresh(null);
           setExpanded((cur) => (cur === itemId ? null : itemId));
         }}
         onRevealRow={revealRow}

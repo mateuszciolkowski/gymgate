@@ -196,6 +196,12 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   without a gym counts as the default gym), on every create path: adding, the plan, "Zamień". In
   the workout the user changes it with the chip or "⋯" → "Zmień maszynę"; after a set far off the
   last session on that machine the client asks once per item "Zmieniłeś maszynę?".
+- The exercise card in a running workout shows a "ready set" (#333): the next set, with a one-tap
+  tick, from the last set, the previous session or the progression assistant (client-side only,
+  `readySet`, fixture `shared/parity/readySet.json`). For a machine item with a weight hint the
+  client asks once per item, right after the exercise is added, "Inna maszyna niż ostatnio"
+  (convert / "jak zwykle" / choose myself); the answer stays on the device and no server field
+  changes.
 - Refusals: `404 Trening nie znaleziony`, `404 Pozycja treningowa nie znaleziona`,
   `404 Nie znaleziono serii`; another user's workout `403 Brak uprawnień do tego treningu`,
   another user's exercise or set `403 Brak uprawnień`. The app gets the same as a rejected
@@ -431,6 +437,12 @@ brakujący 404.
   liczy się jako domyślna siłownia), na każdej ścieżce tworzenia: dodanie, plan, „Zamień”. Na
   treningu użytkownik zmienia ją chipem albo „⋯” → „Zmień maszynę”; po serii mocno innej niż
   ostatnia sesja na tej maszynie klient pyta raz na pozycję „Zmieniłeś maszynę?”.
+- Karta ćwiczenia w trwającym treningu pokazuje „gotową serię” (#333): następną serię z
+  jednodotykowym ✓, z ostatniej serii, poprzedniej sesji albo asystenta progresji (tylko po
+  stronie klienta, `readySet`, fixture `shared/parity/readySet.json`). Przy pozycji maszynowej z
+  podpowiedzią ciężaru klient pyta raz na pozycję, zaraz po dodaniu ćwiczenia, „Inna maszyna niż
+  ostatnio” (przelicz / „jak zwykle” / dobiorę sam); odpowiedź zostaje na urządzeniu, żadne pole
+  na serwerze się nie zmienia.
 - Odmowy: `404 Trening nie znaleziony`, `404 Pozycja treningowa nie znaleziona`,
   `404 Nie znaleziono serii`; cudzy trening `403 Brak uprawnień do tego treningu`,
   cudze ćwiczenie albo seria `403 Brak uprawnień`. Aplikacja dostaje to samo jako odrzuconą

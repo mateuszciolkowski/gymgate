@@ -42,8 +42,10 @@ appId: com.gymgate.app
     id: "picker-search"
 - inputText: "wyciskanie sztangi"
 - tapOn: "Wyciskanie sztangi na ławce płaskiej"
-- assertVisible: "Ostatnio.*"
+- assertVisible: ".*(Dodaj serię|Inna seria).*"
 - takeScreenshot: ${OUT}/21-trening-aktywny-cwiczenie-rozwiniete
+- tapOn:
+    id: "add-set-1"
 - tapOn:
     id: "draft-confirm"
 - tapOn:
