@@ -1,2 +1,3 @@
-export { BodyWeightCard } from "./BodyWeightCard";
+export { BodyWeightDialog } from "./BodyWeightDialog";
 export { WeightScreen } from "./WeightScreen";
+export { useBodyWeights } from "./bodyWeights";

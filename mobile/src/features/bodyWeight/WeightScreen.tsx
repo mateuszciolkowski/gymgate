@@ -11,7 +11,7 @@ import { useAction } from "@/providers";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, IconButton, ScreenContainer, ScreenHeader, useBarClearance } from "@/ui";
 import { BodyWeightDialog } from "./BodyWeightDialog";
-import { kgText, useBodyWeights } from "./BodyWeightCard";
+import { kgText, useBodyWeights } from "./bodyWeights";
 
 const dayText = (date: string) => date.split("-").reverse().join(".");
 

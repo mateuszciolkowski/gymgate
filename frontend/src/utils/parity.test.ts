@@ -41,12 +41,12 @@ import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { defaultPlanTab, planSections, planTabs } from "./planTabs";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
 import { resolveTheme } from "@/hooks/useTheme";
-import { parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
+import { migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 import { bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HEAVIER, JUMP_LIGHTER, lastSetupFor, machineHint, machineRatios, OUTLIER_SHARE, OWN_HISTORY_DAYS, RATIO_WINDOW_DAYS, ratioSessions, REFERENCE_RECENT_DAYS, ROUGH_RANGE, setupKey, SURE_SAMPLES, SURE_SPREAD, weightJump, withMachinePriors, type RatioResult } from "./machineRatio";
 import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
-import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn } from "./bodyWeight";
+import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn, weightTile } from "./bodyWeight";
 
 // Vite bundles the JSON at test time (the app tsconfig has no Node types).
 const fixtures = import.meta.glob("../../../shared/parity/*.json", { eager: true, import: "default" });
@@ -430,10 +430,11 @@ describe("shared parity fixtures", () => {
   it("summaryStats", () => {
     const f = fixture("summaryStats");
     for (const c of f.cases) {
-      const result = summaryStats(c.workouts, new Date(c.now), { goals: c.goals, timeZone: c.timeZone });
+      const result = summaryStats(c.workouts, new Date(c.now), { goals: c.goals, timeZone: c.timeZone, bodyWeights: c.bodyWeights });
       for (const [id, stat] of Object.entries(c.expected)) expect([c.name, id, result[id as keyof typeof result]]).toEqual([c.name, id, stat]);
     }
     for (const p of f.parse) expect([p.raw, parseSummaryStats(p.raw)]).toEqual([p.raw, p.expected]);
+    for (const m of f.migrate) expect([m.name, migrateSummaryStats(m.ids)]).toEqual([m.name, m.expected]);
     expect(SUMMARY_STAT_NAMES).toEqual(f.names);
   });
 });
@@ -507,6 +508,7 @@ describe("bodyWeight (ADR 038)", () => {
     for (const c of f.parse) expect([c.name, parseBodyWeights(c.raw)]).toEqual([c.name, c.expected]);
     for (const c of f.apply) expect([c.name, applyBodyWeight(c.log, c.change)]).toEqual([c.name, c.expected]);
     for (const c of f.weightOn) expect([c.name, weightOn(c.log, c.date)]).toEqual([c.name, c.expected]);
+    for (const c of f.tile) expect([c.name, weightTile(c.log, c.today)]).toEqual([c.name, c.expected]);
   });
   it("parses a typed weight", () => {
     for (const c of f.input) expect([c.text, parseBodyWeightInput(c.text)]).toEqual([c.text, c.expected]);
