@@ -150,6 +150,7 @@ make migrate          # prisma migrate deploy (remote DB)
 make migrate-dev      # create new migration (dev)
 make migrate-reset    # reset DB and replay all migrations  ⚠ destroys data
 make seed             # seed the remote database
+npm run --prefix backend exercises:snapshot   # read-only: write backend/prisma/data/builtinExercises.json from DATABASE_URL (#365)
 
 # DB – inside running container
 make docker-migrate   # prisma migrate deploy inside container
@@ -185,3 +186,11 @@ make clean            # remove dist/
 | `DATABASE_URL_LOCAL` | when `DB_ENV=local` | Connection URL for local PostgreSQL on port 5433 |
 
 `DATABASE_URL` and `DIRECT_URL` can be identical when connecting directly to PostgreSQL. They differ when `DATABASE_URL` points to a connection pooler (PgBouncer / Prisma Accelerate).
+
+## Built-in exercise snapshot (#365)
+
+The seed loads the built-in exercises from `backend/prisma/data/builtinExercises.json` when the file exists, so a fresh database matches production (ids, names, `equipment`, muscles, photos). To refresh it, on a machine whose `backend/.env` points at the shared database:
+
+1. `npm run --prefix backend exercises:snapshot` (read-only; reads only built-in exercises and their photos, never plans, workouts or users).
+2. Review `git diff backend/prisma/data/builtinExercises.json`.
+3. Commit the file. The seed (`make seed`) then upserts by id and is idempotent.
