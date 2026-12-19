@@ -368,6 +368,12 @@ export function AuthenticatedApp({
             setAddExerciseOrigin("plan-form");
             setScreen("add-exercise");
           }}
+          onOpenWorkout={(workoutId) => {
+            setPlanDraft(null);
+            setEditingPlan(null);
+            setSelectedWorkoutId(workoutId);
+            setScreen("workout-detail");
+          }}
         />
       );
     }

@@ -212,3 +212,21 @@ describe("supersets (#341)", () => {
     expect(db.select().from(workoutItems).all().map((i) => i.supersetGroup)).toEqual([null]);
   });
 });
+
+describe("plan versions (ADR 046)", () => {
+  it("stores currentVersion of plans and workoutPlanVersion of workouts; an older server without them leaves the local values", async () => {
+    const { db } = setupWorld();
+    const plan = (over: object = {}) => ({ id: "p1", name: "Plan", shortName: null, creatorUserId: "u1", isPublic: false, isFavorite: false, createdAt: stamp, updatedAt: stamp, items: [], ...over });
+    const pull = (workoutRow: object, planRow: object) =>
+      emptyPull({ upserts: { ...emptyPull().upserts, workouts: [workoutRow], plans: [planRow] } as never });
+    await pullAll({ db, api: fakeApi(() => pull(wRow(W, { workoutPlanId: "p1", workoutPlanVersion: 3 }), plan({ currentVersion: 3 }))) });
+    expect(db.select().from(plans).all().map((p) => p.currentVersion)).toEqual([3]);
+    expect(db.select().from(workouts).all().map((w) => w.workoutPlanVersion)).toEqual([3]);
+    await pullAll({ db, api: fakeApi(() => pull(wRow(W, { workoutPlanId: "p1" }), plan())) });
+    expect(db.select().from(plans).all().map((p) => p.currentVersion)).toEqual([3]);
+    expect(db.select().from(workouts).all().map((w) => w.workoutPlanVersion)).toEqual([3]);
+    await pullAll({ db, api: fakeApi(() => pull(wRow(W, { workoutPlanId: "p1", workoutPlanVersion: null }), plan({ currentVersion: 1 }))) });
+    expect(db.select().from(workouts).all().map((w) => w.workoutPlanVersion)).toEqual([null]);
+    expect(db.select().from(plans).all().map((p) => p.currentVersion)).toEqual([1]);
+  });
+});

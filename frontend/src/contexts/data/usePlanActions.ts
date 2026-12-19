@@ -142,6 +142,30 @@ export function usePlanActions(store: DataStore) {
     [plansRef, setPlans],
   );
 
+  /** "Utwórz nową wersję" (ADR 046): the server raises currentVersion; the plan in the store follows. */
+  const createPlanVersion = useCallback(
+    async (id: string): Promise<WorkoutPlan> => {
+      if (!navigator.onLine) throw new Error(OFFLINE_MESSAGE);
+
+      const response = await authFetch(`${API_BASE}/api/plans/${id}/versions`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(serverErrorText(err, "Nie udało się utworzyć nowej wersji"));
+      }
+
+      const result = await response.json();
+      const plan: WorkoutPlan = result.data;
+      setPlans((prev) => prev.map((p) => (p.id === id ? plan : p)));
+      await localStore.put("plans", plan);
+      return plan;
+    },
+    [setPlans],
+  );
+
   // Read-only, not cached: history is fetched on demand when the user opens it.
   const getPlanHistory = useCallback(async (id: string): Promise<WorkoutPlanVersion[]> => {
     if (!navigator.onLine) throw new Error(OFFLINE_MESSAGE);
@@ -161,8 +185,9 @@ export function usePlanActions(store: DataStore) {
       duplicatePlan,
       favoritePlan,
       unfavoritePlan,
+      createPlanVersion,
       getPlanHistory,
     }),
-    [createPlan, updatePlan, deletePlan, duplicatePlan, favoritePlan, unfavoritePlan, getPlanHistory],
+    [createPlan, updatePlan, deletePlan, duplicatePlan, favoritePlan, unfavoritePlan, createPlanVersion, getPlanHistory],
   );
 }

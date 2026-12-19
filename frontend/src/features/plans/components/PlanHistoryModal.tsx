@@ -7,6 +7,8 @@ import { diffVersions, type PlanChange } from "../planHistory";
 interface PlanHistoryModalProps {
   planId: string;
   onClose: () => void;
+  /** Opens a workout of the list; the history closes first. */
+  onOpenWorkout?: ((workoutId: string) => void) | undefined;
 }
 
 const CHANGE_STYLE: Record<PlanChange["type"], { sign: string; color: string }> = {
@@ -45,7 +47,11 @@ function formatDate(iso: string): string {
   });
 }
 
-export function PlanHistoryModal({ planId, onClose }: PlanHistoryModalProps) {
+function formatDay(iso: string): string {
+  return new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export function PlanHistoryModal({ planId, onClose, onOpenWorkout }: PlanHistoryModalProps) {
   const { getPlanHistory } = useData();
   const [versions, setVersions] = useState<WorkoutPlanVersion[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +68,7 @@ export function PlanHistoryModal({ planId, onClose }: PlanHistoryModalProps) {
   }, [planId, getPlanHistory]);
 
   return (
-    <Modal isOpen onClose={onClose} title="Historia planu" subtitle="Najnowsze zmiany na górze">
+    <Modal isOpen onClose={onClose} title="Historia planu" subtitle="Wersje od najnowszej, każda z własnymi treningami">
       <div className="max-h-[65vh] overflow-y-auto -mx-1 px-1">
         {error && (
           <p className="text-[13px] m-0" style={{ color: "var(--gg-error)" }}>{error}</p>
@@ -90,9 +96,9 @@ export function PlanHistoryModal({ planId, onClose }: PlanHistoryModalProps) {
               >
                 <span className="font-barlow font-bold text-[15px]" style={{ color: "var(--gg-text)" }}>
                   Wersja {ver.version}
-                  {i === 0 && (
+                  {ver.isCurrent && (
                     <span className="ml-2 text-label font-bold" style={{ color: "var(--gg-a1)" }}>
-                      Aktualna
+                      Bieżąca
                     </span>
                   )}
                 </span>
@@ -117,6 +123,33 @@ export function PlanHistoryModal({ planId, onClose }: PlanHistoryModalProps) {
                   ))
                 )}
               </ul>
+
+              <div className="mt-3 pt-3" style={{ borderTop: "1px solid var(--gg-border)" }}>
+                <p className="text-label font-bold m-0 mb-1.5" style={{ color: "var(--gg-text-muted)" }}>
+                  Treningi na tej wersji ({ver.workouts.length})
+                </p>
+                {ver.workouts.length === 0 ? (
+                  <p className="text-[13px] m-0" style={{ color: "var(--gg-text-muted)" }}>Brak treningów</p>
+                ) : (
+                  <ul className="list-none m-0 p-0 flex flex-col gap-1">
+                    {ver.workouts.map((w) => (
+                      <li key={w.id}>
+                        <button
+                          type="button"
+                          onClick={() => { onClose(); onOpenWorkout?.(w.id); }}
+                          className="w-full flex items-baseline justify-between gap-2 border-none bg-transparent p-0 py-1 cursor-pointer text-left text-[13px]"
+                          style={{ color: "var(--gg-text)" }}
+                        >
+                          <span className="min-w-0 break-words">{w.workoutName ?? "Trening"}</span>
+                          <span className="num-tabular shrink-0" style={{ color: "var(--gg-text-muted)" }}>
+                            {formatDay(w.workoutDate)} · {w.setCount} {w.setCount === 1 ? "seria" : w.setCount < 5 && w.setCount > 1 ? "serie" : "serii"}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
 
               {isOpen && (
                 <ol

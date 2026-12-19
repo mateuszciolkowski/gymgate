@@ -10,6 +10,7 @@ import {
   getProfile,
   listAllPlans,
   setPlanFavorite,
+  startPlanVersion,
 } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import {
@@ -24,6 +25,7 @@ import {
   type PlanSort,
 } from "@/domain/planList";
 import { bodyPartLabel } from "@/domain/muscles";
+import { planVersionLabel } from "@/domain/planVersion";
 import { supersetLabels } from "@/domain/superset";
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
@@ -34,6 +36,7 @@ import { SupersetChip } from "@/features/workouts/SupersetChip";
 import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { clearDraft } from "./draftStore";
+import { NewVersionConfirm } from "./NewVersionConfirm";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
 import { planLabel } from "@/domain/workoutDates";
 
@@ -54,6 +57,7 @@ interface CardProps {
   onStart: (p: WorkoutPlan) => void;
   onDelete: (p: WorkoutPlan) => void;
   onDuplicate: (p: WorkoutPlan) => void;
+  onNewVersion: (p: WorkoutPlan) => void;
   onFavorite: (p: WorkoutPlan) => void;
 }
 
@@ -65,6 +69,7 @@ const PlanCard = memo(function PlanCard({
   onStart,
   onDelete,
   onDuplicate,
+  onNewVersion,
   onFavorite,
 }: CardProps) {
   const { theme, display } = useTheme();
@@ -72,6 +77,8 @@ const PlanCard = memo(function PlanCard({
   const [expanded, setExpanded] = useState(false);
   const labels = supersetLabels(plan.items);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [versionOpen, setVersionOpen] = useState(false);
+  const versionLabel = planVersionLabel(plan.currentVersion);
   const muscles = planMuscles(plan);
   return (
     <View
@@ -94,6 +101,7 @@ const PlanCard = memo(function PlanCard({
           </Text>
           <Text style={[styles.meta, { color: c.textMuted }]}>
             {exerciseCountLabel(plan.items.length)}
+            {versionLabel ? <Text testID={`plan-version-label-${plan.id}`}>{"  "}• {versionLabel}</Text> : null}
             {plan.isPublic ? <Text style={{ color: c.a1 }}>{"  "}• Publiczny</Text> : null}
             {plan.shortName && plan.shortName !== plan.name ? `  • Skrót: ${plan.shortName}` : null}
           </Text>
@@ -169,6 +177,19 @@ const PlanCard = memo(function PlanCard({
               Edytuj
             </Button>
           ) : null}
+          {canEdit ? (
+            <Button
+              variant="secondary"
+              fullWidth
+              testID={`plan-new-version-${plan.id}`}
+              onPress={() => {
+                setMenuOpen(false);
+                setVersionOpen(true);
+              }}
+            >
+              Utwórz nową wersję
+            </Button>
+          ) : null}
           {!isOwner ? (
             <Button
               variant="secondary"
@@ -198,6 +219,14 @@ const PlanCard = memo(function PlanCard({
           ) : null}
         </View>
       </Modal>
+      <NewVersionConfirm
+        isOpen={versionOpen}
+        onClose={() => setVersionOpen(false)}
+        onConfirm={() => {
+          setVersionOpen(false);
+          onNewVersion(plan);
+        }}
+      />
     </View>
   );
 });
@@ -280,6 +309,16 @@ export function PlansScreen() {
         act((ctx) => duplicatePlan(ctx, p.id));
       } catch {
         showToast("Nie udało się zduplikować planu");
+      }
+    },
+    [act],
+  );
+  const newVersion = useCallback(
+    (p: WorkoutPlan) => {
+      try {
+        act((ctx) => startPlanVersion(ctx, p.id));
+      } catch {
+        showToast("Nie udało się utworzyć nowej wersji");
       }
     },
     [act],
@@ -408,6 +447,7 @@ export function PlansScreen() {
             onStart={start}
             onDelete={remove}
             onDuplicate={duplicate}
+            onNewVersion={newVersion}
             onFavorite={favorite}
           />
         ) : (
