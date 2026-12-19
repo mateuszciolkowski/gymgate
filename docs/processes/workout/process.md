@@ -63,9 +63,9 @@ first and sends its changes when it is online.
    later in editing. Everything except the map works offline.
 2. **The plan.** A workout from a plan starts empty. The client suggests the next exercise of
    the plan (in plan order, without the ones already added or skipped). You do it or skip it;
-   a skipped exercise is remembered on the workout. „Dodaj wszystkie” (banner, empty workout,
-   plan checklist) adds every remaining exercise in plan order, one by one as if added singly;
-   skipped ones stay out (#337). When nothing is left, the plan is done. You
+   a skipped exercise is remembered on the workout. „Dodaj wszystkie” (only on the empty workout at the
+   start, never once an exercise is in) adds every remaining exercise in plan order, one by one as if
+   added singly; skipped ones stay out (#337, #383, #384). When nothing is left, the plan is done. You
    can always add any other exercise from the catalogue as well. When the plan gives an exercise
    alternatives, its card's „⋯” menu offers „Zamień na alternatywę” while it has no sets: the exercise
    is removed and the chosen one added (#295). The same menu holds „Usuń ćwiczenie” (#304). Adding an exercise that the plan pairs in a superset adds both, framed as „⇄ ZALECANA SUPERSERIA” with A1/A2 instead of the numbers. The menu also holds „⇄ Połącz w superserię” (pick an exercise of this workout, one of the plan, or „+ Dodaj nowe ćwiczenie”; the pair belongs to this workout only, never to the plan) and „Rozłącz superserię” (#341, ADR 043). The rest timer (when on) starts only after a set of the second exercise of a pair; sets are saved as usual.
@@ -307,9 +307,9 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    sieci działa wszystko poza mapą.
 2. **Plan.** Trening z planu zaczyna się pusty. Klient podpowiada kolejne ćwiczenie planu
    (w kolejności planu, bez już dodanych i pominiętych). Robisz je albo pomijasz; pominięte
-   ćwiczenie trening zapamiętuje. „Dodaj wszystkie” (baner, pusty trening, lista planu) dodaje
-   wszystkie pozostałe ćwiczenia w kolejności planu, jedno po drugim jak pojedynczo; pominięte
-   zostają poza (#337). Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
+   ćwiczenie trening zapamiętuje. „Dodaj wszystkie” (tylko na pustym treningu na starcie, nigdy gdy
+   jest już ćwiczenie) dodaje wszystkie pozostałe ćwiczenia w kolejności planu, jedno po drugim jak
+   pojedynczo; pominięte zostają poza (#337, #383, #384). Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
    dodać dowolne inne ćwiczenie z katalogu. Gdy plan daje ćwiczeniu alternatywy, menu „⋯” jego karty ma
    „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane zostaje dodane (#295). To samo menu ma „Usuń ćwiczenie” (#304). Dodanie ćwiczenia, które plan łączy w superserię, dodaje oba, w ramce „⇄ ZALECANA SUPERSERIA”, ze znacznikami A1/A2 zamiast numerów. Menu ma też „⇄ Połącz w superserię” (ćwiczenie z tego treningu, z planu albo „+ Dodaj nowe ćwiczenie”; para jest tylko w tym treningu, nigdy w planie) i „Rozłącz superserię” (#341, ADR 043). Timer przerwy (gdy włączony) startuje dopiero po serii drugiego ćwiczenia pary; serie zapisują się jak zwykle.
 3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię

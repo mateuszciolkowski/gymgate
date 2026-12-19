@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Button, Modal } from "@/components/ui";
+import { Modal } from "@/components/ui";
 import type { WorkoutPlan } from "@/types/workout";
 import { planChecklist, type PlanItemState } from "@/utils/planChecklist";
 import { planLabel } from "@/utils/workoutDates";
@@ -14,8 +14,6 @@ interface PlanChecklistModalProps {
   onClose: () => void;
   /** Adds the exercise to the workout (any not yet added one, also a skipped one). */
   onAdd: (exerciseId: string) => void;
-  /** Adds every remaining (not added, not skipped) plan exercise in plan order. */
-  onAddAll?: () => void;
 }
 
 /**
@@ -29,10 +27,8 @@ export const PlanChecklistModal = memo(function PlanChecklistModal({
   skippedExerciseIds,
   onClose,
   onAdd,
-  onAddAll,
 }: PlanChecklistModalProps) {
   const rows = planChecklist(plan, addedExerciseIds, skippedExerciseIds);
-  const remaining = rows.filter((r) => r.state === "next" || r.state === "todo").length;
   const done = rows.filter((r) => r.state === "added" || r.state === "skipped").length;
 
   return (
@@ -43,19 +39,6 @@ export const PlanChecklistModal = memo(function PlanChecklistModal({
       subtitle={`Plan ${done}/${rows.length} · kliknij, aby dodać`}
       maxWidth="md"
     >
-      {onAddAll && remaining > 0 && (
-        <Button
-          variant="secondary"
-          fullWidth
-          className="mb-2"
-          onClick={() => {
-            onAddAll();
-            onClose();
-          }}
-        >
-          Dodaj pozostałe ({remaining})
-        </Button>
-      )}
       <div className="flex flex-col gap-2 max-h-[420px] overflow-y-auto">
         {rows.map((r, index) => {
           const added = r.state === "added";

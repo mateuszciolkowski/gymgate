@@ -83,14 +83,9 @@ describe("PlanBanner", () => {
     expect(onAdd).toHaveBeenCalledTimes(1);
     expect(onSkip).toHaveBeenCalledTimes(1);
   });
-  it("offers Dodaj wszystkie (N) from two remaining, hidden otherwise (#337)", async () => {
-    const onAddAll = jest.fn();
-    const { unmount } = await renderThemed(<PlanBanner nextName="Martwy ciąg" onAdd={jest.fn()} onSkip={jest.fn()} remainingCount={4} onAddAll={onAddAll} />);
-    expect(screen.getByText("Dodaj wszystkie (4)")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("plan-add-all"));
-    expect(onAddAll).toHaveBeenCalledTimes(1);
-    await unmount();
-    await renderThemed(<PlanBanner nextName="Martwy ciąg" onAdd={jest.fn()} onSkip={jest.fn()} remainingCount={1} onAddAll={onAddAll} />);
+  it("never offers Dodaj wszystkie in the banner (#383, #384)", async () => {
+    await renderThemed(<PlanBanner nextName="Martwy ciąg" onAdd={jest.fn()} onSkip={jest.fn()} />);
+    expect(screen.queryByText(/Dodaj wszystkie/)).toBeNull();
     expect(screen.queryByTestId("plan-add-all")).toBeNull();
   });
   it("shows the completed indicator when nothing is left", async () => {
@@ -122,17 +117,8 @@ describe("PlanChecklistModal", () => {
     expect(onAdd).toHaveBeenCalledWith("c");
     expect(onClose).toHaveBeenCalled();
   });
-  it("adds all remaining with one button (#337)", async () => {
-    const onAddAll = jest.fn();
-    const onClose = jest.fn();
-    await renderThemed(<PlanChecklistModal isOpen plan={plan} addedExerciseIds={["a"]} skippedExerciseIds={["b"]} onClose={onClose} onAdd={jest.fn()} onAddAll={onAddAll} />);
-    expect(screen.getByText("Dodaj pozostałe (1)")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("plan-add-remaining"));
-    expect(onAddAll).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalled();
-  });
-  it("hides the button when nothing is left", async () => {
-    await renderThemed(<PlanChecklistModal isOpen plan={plan} addedExerciseIds={["a", "c"]} skippedExerciseIds={["b"]} onClose={jest.fn()} onAdd={jest.fn()} onAddAll={jest.fn()} />);
+  it("has no add-all button (#383)", async () => {
+    await renderThemed(<PlanChecklistModal isOpen plan={plan} addedExerciseIds={["a"]} skippedExerciseIds={["b"]} onClose={jest.fn()} onAdd={jest.fn()} />);
     expect(screen.queryByTestId("plan-add-remaining")).toBeNull();
   });
 });

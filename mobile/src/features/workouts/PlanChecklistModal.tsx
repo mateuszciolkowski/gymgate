@@ -18,8 +18,6 @@ interface Props {
   onClose: () => void;
   /** Adds the exercise to the workout (any not yet added one, also a skipped one). */
   onAdd: (exerciseId: string) => void;
-  /** Adds every remaining (not added, not skipped) plan exercise in plan order. */
-  onAddAll?: () => void;
 }
 
 const LABEL: Record<PlanItemState, string> = {
@@ -40,12 +38,10 @@ export function PlanChecklistModal({
   skippedExerciseIds,
   onClose,
   onAdd,
-  onAddAll,
 }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
   const rows = planChecklist(plan, addedExerciseIds, skippedExerciseIds);
-  const remaining = rows.filter((r) => r.state === "next" || r.state === "todo").length;
   const done = rows.filter((r) => r.state === "added" || r.state === "skipped").length;
 
   return (
@@ -55,20 +51,6 @@ export function PlanChecklistModal({
       title={plan ? planLabel(plan) : "Plan"}
       subtitle={`Plan ${done}/${rows.length} · stuknij, aby dodać`}
     >
-      {onAddAll && remaining > 0 ? (
-        <Button
-          variant="secondary"
-          fullWidth
-          testID="plan-add-remaining"
-          style={styles.addAll}
-          onPress={() => {
-            onAddAll();
-            onClose();
-          }}
-        >
-          {`Dodaj pozostałe (${remaining})`}
-        </Button>
-      ) : null}
       <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
         {rows.map((r, index) => {
           const added = r.state === "added";
@@ -130,7 +112,6 @@ export function PlanChecklistModal({
 }
 
 const styles = StyleSheet.create({
-  addAll: { marginBottom: 8 },
   list: { maxHeight: 420 },
   listContent: { gap: 8 },
   row: {
