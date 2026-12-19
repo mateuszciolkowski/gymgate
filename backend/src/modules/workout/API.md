@@ -164,7 +164,8 @@ Each stats entry may include `lastNote: null` if no note was saved on the latest
   "notes": "Optional notes", // optional
   "clientId": "temp_item_1700000000000", // optional, max 64 chars — see "Idempotency (clientId)" below
   "gymMachineId": "uuid", // optional, uuid or null: the user's own gym machine (#304); another user's or a missing one is stored as null
-  "usualRatio": true // optional boolean, default false (#304)
+  "usualRatio": true, // optional boolean, default false (#304)
+  "supersetGroup": "uuid" // optional, 1-64 chars or null: superset pair id (#341); both exercises of a pair share it
 }
 ```
 
@@ -182,6 +183,7 @@ Each stats entry may include `lastNote: null` if no note was saved on the latest
     "previousNote": "Note from the last completed workout with this exercise",
     "gymMachineId": "uuid",
     "usualRatio": true,
+    "supersetGroup": null,
     "exercise": {...},
     "sets": []
   }
@@ -207,11 +209,12 @@ Each stats entry may include `lastNote: null` if no note was saved on the latest
   "orderInWorkout": 2,
   "notes": "Updated notes",
   "gymMachineId": null, // optional, as in Add Exercise
-  "usualRatio": false // optional
+  "usualRatio": false, // optional
+  "supersetGroup": null // optional, null unlinks the superset (#341)
 }
 ```
 
-Every field is optional; a field not sent is left unchanged. The response is the item with `gymMachineId` and `usualRatio`.
+Every field is optional; a field not sent is left unchanged. The response is the item with `gymMachineId`, `usualRatio` and `supersetGroup`.
 
 ### 8. Delete Exercise from Workout
 

@@ -88,7 +88,7 @@ describe("PlanRepository alternatives (#295)", () => {
   beforeEach(() => vi.clearAllMocks());
   const withAlternatives = () => {
     const row = planRow(["a", "b"]);
-    return { ...row, items: row.items.map((i, n) => ({ ...i, id: `i${n}`, alternativeExerciseIds: i.exerciseId === "a" ? ["x"] : [] })) };
+    return { ...row, items: row.items.map((i, n) => ({ ...i, id: `i${n}`, alternativeExerciseIds: i.exerciseId === "a" ? ["x"] : [], supersetGroup: i.exerciseId === "a" ? "g" : null })) };
   };
 
   it("an update without alternatives keeps those of the exercises that stay (older app builds)", async () => {
@@ -99,9 +99,9 @@ describe("PlanRepository alternatives (#295)", () => {
 
     expect(tx.workoutPlanItem.createMany).toHaveBeenCalledWith({
       data: [
-        { planId: "p1", exerciseId: "b", orderInPlan: 0, alternativeExerciseIds: [] },
-        { planId: "p1", exerciseId: "a", orderInPlan: 1, alternativeExerciseIds: ["x"] },
-        { planId: "p1", exerciseId: "c", orderInPlan: 2, alternativeExerciseIds: [] },
+        { planId: "p1", exerciseId: "b", orderInPlan: 0, alternativeExerciseIds: [], supersetGroup: null },
+        { planId: "p1", exerciseId: "a", orderInPlan: 1, alternativeExerciseIds: ["x"], supersetGroup: "g" },
+        { planId: "p1", exerciseId: "c", orderInPlan: 2, alternativeExerciseIds: [], supersetGroup: null },
       ],
     });
   });
@@ -113,7 +113,7 @@ describe("PlanRepository alternatives (#295)", () => {
     await repo.update("p1", { alternatives: { b: ["y", "z"] } }, "u1");
 
     expect(tx.workoutPlanItem.deleteMany).not.toHaveBeenCalled();
-    expect(tx.workoutPlanItem.update).toHaveBeenCalledWith({ where: { id: "i0" }, data: { alternativeExerciseIds: [] } });
-    expect(tx.workoutPlanItem.update).toHaveBeenCalledWith({ where: { id: "i1" }, data: { alternativeExerciseIds: ["y", "z"] } });
+    expect(tx.workoutPlanItem.update).toHaveBeenCalledWith({ where: { id: "i0" }, data: { alternativeExerciseIds: [], supersetGroup: "g" } });
+    expect(tx.workoutPlanItem.update).toHaveBeenCalledWith({ where: { id: "i1" }, data: { alternativeExerciseIds: ["y", "z"], supersetGroup: null } });
   });
 });

@@ -85,6 +85,22 @@ describe("plan.schema", () => {
     });
   });
 
+  describe("supersetGroups (#341)", () => {
+    it("accepts a pair sharing one group, and an empty object", () => {
+      const ok = (supersetGroups: Record<string, string>) =>
+        createPlanSchema.safeParse({ body: { name: "Push Day", exerciseIds: [UUID_A, UUID_B], supersetGroups } }).success;
+      expect(ok({ [UUID_A]: "g", [UUID_B]: "g" })).toBe(true);
+      expect(ok({})).toBe(true);
+    });
+    it("rejects a single, a key outside the plan and an empty group id", () => {
+      const ok = (supersetGroups: Record<string, string>) =>
+        createPlanSchema.safeParse({ body: { name: "Push Day", exerciseIds: [UUID_A, UUID_B], supersetGroups } }).success;
+      expect(ok({ [UUID_A]: "g" })).toBe(false);
+      expect(ok({ [UUID_A]: "g", "33333333-3333-4333-8333-333333333333": "g" })).toBe(false);
+      expect(ok({ [UUID_A]: "", [UUID_B]: "" })).toBe(false);
+    });
+  });
+
   describe("alternatives (#295)", () => {
     const UUID_C = "33333333-3333-4333-8333-333333333333";
     const UUID_D = "44444444-4444-4444-8444-444444444444";

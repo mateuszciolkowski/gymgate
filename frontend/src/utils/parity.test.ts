@@ -33,6 +33,7 @@ import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
 import { weeklyMuscleSets } from "./weeklyCharts";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
+import { canLinkWithNext, linkWithNext, normalizeSupersets, planSupersetGroup, startsRestAfterSet, supersetLabels, unlinkSuperset } from "./superset";
 import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining } from "./restTimer";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
@@ -317,6 +318,19 @@ describe("shared parity fixtures", () => {
     for (const c of f.step) expect([c, stepSetValue(c.raw, c.delta, c.min)]).toEqual([c, c.expected]);
     for (const c of f.parse) expect([c.raw, parseWeightStep(c.raw)]).toEqual([c.raw, c.expected]);
     for (const c of f.pad) expect([c, pressPadKey(c.text, c.key, c.start, c.end, c.decimal)]).toEqual([c, c.expected]);
+  });
+
+  it("superset", () => {
+    const f = fixture("superset");
+    const items = (groups: Array<string | null>) => groups.map((supersetGroup) => ({ supersetGroup }));
+    for (const c of f.labels) expect([c.name, supersetLabels(items(c.groups))]).toEqual([c.name, c.expected]);
+    for (const c of f.rest) expect([c.name, startsRestAfterSet(items(c.groups), c.index)]).toEqual([c.name, c.expected]);
+    for (const c of f.canLink) expect([c.name, canLinkWithNext(items(c.groups), c.index)]).toEqual([c.name, c.expected]);
+    for (const c of f.link) expect([c.name, linkWithNext(c.groups, c.index, c.group)]).toEqual([c.name, c.expected]);
+    for (const c of f.unlink) expect([c.name, unlinkSuperset(c.groups, c.index)]).toEqual([c.name, c.expected]);
+    for (const c of f.normalize) expect([c.name, normalizeSupersets(c.groups)]).toEqual([c.name, c.expected]);
+    for (const c of f.fromPlan)
+      for (const [exerciseId, expected] of c.cases) expect([c.name, exerciseId, planSupersetGroup(c.items, exerciseId)]).toEqual([c.name, exerciseId, expected]);
   });
 
   it("restTimer", () => {

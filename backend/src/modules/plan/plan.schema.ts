@@ -37,6 +37,47 @@ const refineAlternatives = (
   if (issue) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["alternatives"], message: issue });
 };
 
+/**
+ * Supersets per plan exercise (#341): plan exerciseId -> group id; the two exercises of a pair share one id. Omitted on
+ * an update, the groups of the exercises that stay in the plan are kept, so older app builds never wipe them.
+ */
+export const supersetGroupsSchema = z.record(z.string().uuid(), z.string().min(1).max(64));
+
+/** Superset groups may only name exercises of the plan, and each group holds exactly two exercises. */
+export function supersetGroupsIssue(
+  supersetGroups: Record<string, string> | undefined,
+  exerciseIds: string[] | undefined,
+): string | null {
+  if (!supersetGroups) return null;
+  const counts = new Map<string, number>();
+  for (const [exerciseId, group] of Object.entries(supersetGroups)) {
+    if (exerciseIds && !exerciseIds.includes(exerciseId)) return "Superseria dotyczy ćwiczenia spoza planu";
+    counts.set(group, (counts.get(group) ?? 0) + 1);
+  }
+  if ([...counts.values()].some((n) => n !== 2)) return "Superseria łączy dokładnie dwa ćwiczenia";
+  return null;
+}
+
+const refineSupersets = (
+  body: { supersetGroups?: Record<string, string> | undefined; exerciseIds?: string[] | undefined },
+  ctx: z.RefinementCtx,
+) => {
+  const issue = supersetGroupsIssue(body.supersetGroups, body.exerciseIds);
+  if (issue) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["supersetGroups"], message: issue });
+};
+
+const refinePlanItems = (
+  body: {
+    alternatives?: Record<string, string[]> | undefined;
+    supersetGroups?: Record<string, string> | undefined;
+    exerciseIds?: string[] | undefined;
+  },
+  ctx: z.RefinementCtx,
+) => {
+  refineAlternatives(body, ctx);
+  refineSupersets(body, ctx);
+};
+
 export const createPlanSchema = z.object({
   body: z.object({
     name: z
@@ -53,9 +94,10 @@ export const createPlanSchema = z.object({
         "Ćwiczenia w planie nie mogą się powtarzać",
       ),
     alternatives: alternativesSchema.optional(),
+    supersetGroups: supersetGroupsSchema.optional(),
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
-  }).superRefine(refineAlternatives),
+  }).superRefine(refinePlanItems),
 });
 
 export const updatePlanSchema = z.object({
@@ -72,9 +114,10 @@ export const updatePlanSchema = z.object({
       .refine((ids) => new Set(ids).size === ids.length, "Ćwiczenia w planie nie mogą się powtarzać")
       .optional(),
     alternatives: alternativesSchema.optional(),
+    supersetGroups: supersetGroupsSchema.optional(),
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
-  }).superRefine(refineAlternatives),
+  }).superRefine(refinePlanItems),
 });
 
 export const getPlanSchema = z.object({

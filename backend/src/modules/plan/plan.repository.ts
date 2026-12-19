@@ -95,6 +95,7 @@ export class PlanRepository {
     isPublic: boolean;
     exerciseIds: string[];
     alternatives?: Record<string, string[]> | undefined;
+    supersetGroups?: Record<string, string> | undefined;
   }, stamp?: WriteStamp) {
     const plan = await runInTx(async (tx) => {
       const created = await tx.workoutPlan.create({
@@ -111,6 +112,7 @@ export class PlanRepository {
               exerciseId,
               orderInPlan: index,
               alternativeExerciseIds: data.alternatives?.[exerciseId] ?? [],
+              supersetGroup: data.supersetGroups?.[exerciseId] ?? null,
             })),
           },
         },
@@ -133,6 +135,7 @@ export class PlanRepository {
       isPublic?: boolean | undefined;
       exerciseIds?: string[] | undefined;
       alternatives?: Record<string, string[]> | undefined;
+      supersetGroups?: Record<string, string> | undefined;
     },
     userId: string,
     stamp?: WriteStamp,
@@ -144,6 +147,10 @@ export class PlanRepository {
       const kept = new Map(before.items.map((i) => [i.exerciseId, i.alternativeExerciseIds]));
       const alternativesOf = (exerciseId: string) =>
         data.alternatives ? (data.alternatives[exerciseId] ?? []) : (kept.get(exerciseId) ?? []);
+      // Same for superset groups (#341).
+      const keptGroups = new Map(before.items.map((i) => [i.exerciseId, i.supersetGroup]));
+      const groupOf = (exerciseId: string) =>
+        data.supersetGroups ? (data.supersetGroups[exerciseId] ?? null) : (keptGroups.get(exerciseId) ?? null);
       if (data.exerciseIds) {
         await tx.workoutPlanItem.deleteMany({ where: { planId: id } });
         await tx.workoutPlanItem.createMany({
@@ -152,13 +159,14 @@ export class PlanRepository {
             exerciseId,
             orderInPlan: index,
             alternativeExerciseIds: alternativesOf(exerciseId),
+            supersetGroup: groupOf(exerciseId),
           })),
         });
-      } else if (data.alternatives) {
+      } else if (data.alternatives || data.supersetGroups) {
         for (const item of before.items) {
           await tx.workoutPlanItem.update({
             where: { id: item.id },
-            data: { alternativeExerciseIds: alternativesOf(item.exerciseId) },
+            data: { alternativeExerciseIds: alternativesOf(item.exerciseId), supersetGroup: groupOf(item.exerciseId) },
           });
         }
       }

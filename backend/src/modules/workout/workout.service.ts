@@ -165,18 +165,19 @@ export const deleteWorkout = async (id: string, userId: string) => {
 };
 
 /**
- * Machine fields to write on an item: only those sent; another user's or a missing machine becomes null
- * (the item is still saved). Undefined when neither field was sent.
+ * Machine and superset fields to write on an item: only those sent; another user's or a missing machine becomes null
+ * (the item is still saved). Undefined when none was sent.
  */
 const itemMachineData = async (
   userId: string,
-  data: Pick<AddExerciseToWorkoutDto, "gymMachineId" | "usualRatio">,
+  data: Pick<AddExerciseToWorkoutDto, "gymMachineId" | "usualRatio" | "supersetGroup">,
 ): Promise<workoutRepo.ItemMachineData | undefined> => {
   const gymMachineId = await ownMachineId(userId, data.gymMachineId);
-  if (gymMachineId === undefined && data.usualRatio === undefined) return undefined;
+  if (gymMachineId === undefined && data.usualRatio === undefined && data.supersetGroup === undefined) return undefined;
   return {
     ...(gymMachineId !== undefined && { gymMachineId }),
     ...(data.usualRatio !== undefined && { usualRatio: data.usualRatio }),
+    ...(data.supersetGroup !== undefined && { supersetGroup: data.supersetGroup }),
   };
 };
 

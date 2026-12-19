@@ -213,8 +213,8 @@ describe("PlanService", () => {
         isPublic: true,
         name: "FBW",
         items: [
-          { exerciseId: "e2", orderInPlan: 1, alternativeExerciseIds: ["e3"] },
-          { exerciseId: "e1", orderInPlan: 0, alternativeExerciseIds: [] },
+          { exerciseId: "e2", orderInPlan: 1, alternativeExerciseIds: ["e3"], supersetGroup: "g" },
+          { exerciseId: "e1", orderInPlan: 0, alternativeExerciseIds: [], supersetGroup: "g" },
         ],
       });
       mockRepo.findByCreatorAndName.mockResolvedValue(null);
@@ -228,6 +228,7 @@ describe("PlanService", () => {
         isPublic: false,
         exerciseIds: ["e1", "e2"],
         alternatives: { e1: [], e2: ["e3"] },
+        supersetGroups: { e1: "g", e2: "g" },
       });
     });
 

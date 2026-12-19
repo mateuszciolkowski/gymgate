@@ -279,6 +279,8 @@ model WorkoutPlanItem {
   // Up to two exercises to do instead, e.g. when the machine is taken (#295). Not foreign keys:
   // an id of a deleted exercise stays here and the clients skip it.
   alternativeExerciseIds String[] @default([])
+  // Superset (#341): the two exercises of a pair share this id; null = not in a pair.
+  supersetGroup          String?
 
   plan     WorkoutPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
   exercise Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
@@ -303,6 +305,8 @@ model WorkoutItem {
   gymMachineId   String?
   // The user confirmed "same ratio as usual" for this item.
   usualRatio     Boolean     @default(false)
+  // Superset (#341): the two exercises of a pair share this id; null = not in a pair.
+  supersetGroup  String?
 
   workout    Workout      @relation(fields: [workoutId], references: [id], onDelete: Cascade)
   exercise   Exercise     @relation(fields: [exerciseId], references: [id], onDelete: Cascade)

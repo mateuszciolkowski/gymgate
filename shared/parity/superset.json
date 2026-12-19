@@ -1,0 +1,80 @@
+{
+  "labels": [
+    { "name": "no pairs", "groups": [null, null, null], "expected": [null, null, null] },
+    { "name": "one pair", "groups": ["g", "g", null], "expected": ["A1", "A2", null] },
+    { "name": "two pairs with a single between", "groups": ["g", "g", null, "h", "h"], "expected": ["A1", "A2", null, "B1", "B2"] },
+    { "name": "not neighbours", "groups": ["g", null, "g"], "expected": [null, null, null] },
+    { "name": "three with one group is not a pair", "groups": ["g", "g", "g"], "expected": [null, null, null] },
+    { "name": "a lone group after a partner was removed", "groups": [null, "g", null], "expected": [null, null, null] },
+    { "name": "back to back pairs", "groups": ["a", "a", "b", "b"], "expected": ["A1", "A2", "B1", "B2"] },
+    { "name": "missing field counts as none", "groups": [null], "expected": [null] }
+  ],
+  "rest": [
+    { "name": "single exercise rests", "groups": [null, null], "index": 0, "expected": true },
+    { "name": "first of a pair waits", "groups": ["g", "g"], "index": 0, "expected": false },
+    { "name": "second of a pair rests", "groups": ["g", "g"], "index": 1, "expected": true },
+    { "name": "broken pair rests", "groups": ["g", null, "g"], "index": 0, "expected": true }
+  ],
+  "canLink": [
+    { "name": "two singles", "groups": [null, null], "index": 0, "expected": true },
+    { "name": "last has no next", "groups": [null, null], "index": 1, "expected": false },
+    { "name": "already paired", "groups": ["g", "g", null], "index": 0, "expected": false },
+    { "name": "next is paired", "groups": [null, "g", "g"], "index": 0, "expected": false },
+    { "name": "second of a pair with a single after", "groups": ["g", "g", null], "index": 1, "expected": false },
+    { "name": "single after a pair", "groups": ["g", "g", null, null], "index": 2, "expected": true },
+    { "name": "lone leftover group can be linked", "groups": ["g", null], "index": 0, "expected": true }
+  ],
+  "link": [
+    { "name": "links two singles", "groups": [null, null, null], "index": 1, "group": "n", "expected": [null, "n", "n"] },
+    { "name": "drops a leftover group", "groups": ["old", null, null], "index": 1, "group": "n", "expected": [null, "n", "n"] },
+    { "name": "out of range is unchanged", "groups": [null, null], "index": 1, "group": "n", "expected": [null, null] }
+  ],
+  "unlink": [
+    { "name": "from the first", "groups": ["g", "g", "h", "h"], "index": 0, "expected": [null, null, "h", "h"] },
+    { "name": "from the second", "groups": ["g", "g", "h", "h"], "index": 3, "expected": ["g", "g", null, null] },
+    { "name": "single is unchanged", "groups": [null, "g", "g"], "index": 0, "expected": [null, "g", "g"] }
+  ],
+  "normalize": [
+    { "name": "keeps valid pairs", "groups": ["g", "g", null], "expected": ["g", "g", null] },
+    { "name": "reorder split a pair", "groups": ["g", null, "g"], "expected": [null, null, null] },
+    { "name": "lone group", "groups": [null, "g"], "expected": [null, null] },
+    { "name": "three of a kind", "groups": ["g", "g", "g"], "expected": [null, null, null] }
+  ],
+  "fromPlan": [
+    {
+      "name": "exercise of a pair takes its group",
+      "items": [
+        { "exerciseId": "squat", "orderInPlan": 0, "supersetGroup": "p1" },
+        { "exerciseId": "curl", "orderInPlan": 1, "supersetGroup": "p1" },
+        { "exerciseId": "row", "orderInPlan": 2, "supersetGroup": null }
+      ],
+      "cases": [["squat", "p1"], ["curl", "p1"], ["row", null], ["other", null]]
+    },
+    {
+      "name": "plan order, not array order",
+      "items": [
+        { "exerciseId": "curl", "orderInPlan": 2, "supersetGroup": "p1" },
+        { "exerciseId": "row", "orderInPlan": 0, "supersetGroup": null },
+        { "exerciseId": "squat", "orderInPlan": 1, "supersetGroup": "p1" }
+      ],
+      "cases": [["squat", "p1"], ["curl", "p1"], ["row", null]]
+    },
+    {
+      "name": "alternative counts as its plan exercise",
+      "items": [
+        { "exerciseId": "squat", "orderInPlan": 0, "supersetGroup": "p1", "alternativeExerciseIds": ["legpress"] },
+        { "exerciseId": "curl", "orderInPlan": 1, "supersetGroup": "p1" }
+      ],
+      "cases": [["legpress", "p1"]]
+    },
+    {
+      "name": "group of a broken pair is not carried",
+      "items": [
+        { "exerciseId": "squat", "orderInPlan": 0, "supersetGroup": "p1" },
+        { "exerciseId": "row", "orderInPlan": 1 },
+        { "exerciseId": "curl", "orderInPlan": 2, "supersetGroup": "p1" }
+      ],
+      "cases": [["squat", null], ["curl", null]]
+    }
+  ]
+}

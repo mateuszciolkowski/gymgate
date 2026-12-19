@@ -1,5 +1,5 @@
 import { PlanRepository } from "./plan.repository.js";
-import { alternativesIssue, type CreatePlanDto, type UpdatePlanDto, type PlanTab } from "./plan.schema.js";
+import { alternativesIssue, supersetGroupsIssue, type CreatePlanDto, type UpdatePlanDto, type PlanTab } from "./plan.schema.js";
 import {
   BadRequestError,
   ConflictError,
@@ -59,7 +59,7 @@ export class PlanService {
     const creatorUserId = data.isGlobal && isAdmin ? null : userId;
     const isPublic = data.isGlobal ? true : data.isPublic;
 
-    const issue = alternativesIssue(data.alternatives, data.exerciseIds);
+    const issue = alternativesIssue(data.alternatives, data.exerciseIds) ?? supersetGroupsIssue(data.supersetGroups, data.exerciseIds);
     if (issue) throw new BadRequestError(issue);
     await this.assertExercisesExistAndPublic(data.exerciseIds, isPublic);
     await this.assertAlternativesExistAndPublic(data.alternatives, isPublic);
@@ -72,6 +72,7 @@ export class PlanService {
       isPublic,
       exerciseIds: data.exerciseIds,
       alternatives: data.alternatives,
+      supersetGroups: data.supersetGroups,
     };
     return this.runCreateWithUniqueGuard(() =>
       stamp ? this.repository.create(input, stamp) : this.repository.create(input),
@@ -104,7 +105,9 @@ export class PlanService {
 
     const nextIsPublic = data.isGlobal ? true : (data.isPublic ?? plan.isPublic);
 
-    const issue = alternativesIssue(data.alternatives, data.exerciseIds ?? plan.items.map((i) => i.exerciseId));
+    const planExerciseIds = data.exerciseIds ?? plan.items.map((i) => i.exerciseId);
+    const issue =
+      alternativesIssue(data.alternatives, planExerciseIds) ?? supersetGroupsIssue(data.supersetGroups, planExerciseIds);
     if (issue) throw new BadRequestError(issue);
     if (data.exerciseIds) {
       await this.assertExercisesExistAndPublic(data.exerciseIds, nextIsPublic);
@@ -127,6 +130,7 @@ export class PlanService {
     if (data.shortName !== undefined) updateData.shortName = data.shortName;
     if (data.exerciseIds !== undefined) updateData.exerciseIds = data.exerciseIds;
     if (data.alternatives !== undefined) updateData.alternatives = data.alternatives;
+    if (data.supersetGroups !== undefined) updateData.supersetGroups = data.supersetGroups;
     if (data.isPublic !== undefined) updateData.isPublic = data.isPublic;
     if (data.isGlobal !== undefined) {
       updateData.creatorUserId = data.isGlobal && isAdmin ? null : userId;
@@ -193,6 +197,9 @@ export class PlanService {
         .sort((a, b) => a.orderInPlan - b.orderInPlan)
         .map((i) => i.exerciseId),
       alternatives: Object.fromEntries(source.items.map((i) => [i.exerciseId, i.alternativeExerciseIds])),
+      supersetGroups: Object.fromEntries(
+        source.items.flatMap((i) => (i.supersetGroup ? [[i.exerciseId, i.supersetGroup] as const] : [])),
+      ),
     };
     return this.runCreateWithUniqueGuard(() =>
       stamp ? this.repository.create(input, stamp) : this.repository.create(input),

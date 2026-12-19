@@ -17,10 +17,11 @@ export interface WriteStamp {
   updatedAt?: Date;
 }
 
-/** Gym machine link of a workout item (#304); only the fields to write. */
+/** Gym machine link (#304) and superset group (#341) of a workout item; only the fields to write. */
 export interface ItemMachineData {
   gymMachineId?: string | null;
   usualRatio?: boolean;
+  supersetGroup?: string | null;
 }
 
 const stampData = (stamp?: WriteStamp) => ({
