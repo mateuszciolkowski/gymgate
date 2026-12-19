@@ -6,6 +6,7 @@ import { PlansScreen } from "./PlansScreen";
 const data = vi.hoisted(() => ({
   plans: [{ id: "p1", name: "Push dzień", shortName: "Push", creatorUserId: "u1", isPublic: false, isFavorite: true, items: [], createdAt: "", updatedAt: "" }],
   deletePlan: vi.fn(() => Promise.resolve()),
+  createPlanVersion: vi.fn(() => Promise.resolve()),
   exercises: [] as { id: string; name: string }[],
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
@@ -167,5 +168,50 @@ describe("PlansScreen layout (#123)", () => {
     renderScreen({ onStartWorkout });
     fireEvent.click(screen.getByRole("button", { name: "Rozpocznij trening" }));
     expect(onStartWorkout).toHaveBeenCalledWith(expect.objectContaining({ id: "p1" }));
+  });
+});
+
+describe("PlansScreen plan versions (ADR 046)", () => {
+  afterEach(() => {
+    cleanup();
+    data.createPlanVersion.mockClear();
+  });
+
+  it("shows 'Wersja N' on the card only from the second version", () => {
+    const original = data.plans;
+    for (const [currentVersion, shown] of [[undefined, false], [1, false], [3, true]] as const) {
+      data.plans = [plan("p1", "Push dzień", { currentVersion, isFavorite: true })] as never;
+      const { unmount } = renderScreen();
+      expect(screen.queryByText("• Wersja 3") !== null).toBe(shown);
+      expect(screen.queryByText(/Wersja [12]\b/)).toBeNull();
+      unmount();
+    }
+    data.plans = original;
+  });
+
+  it("'Utwórz nową wersję' in the menu asks first, then creates the version of that plan", async () => {
+    renderScreen();
+    openMenu();
+    fireEvent.click(screen.getByRole("button", { name: "Utwórz nową wersję" }));
+    expect(screen.getByText("Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.")).toBeTruthy();
+    expect(data.createPlanVersion).not.toHaveBeenCalled();
+    fireEvent.click(screen.getAllByRole("button", { name: "Utwórz nową wersję" }).at(-1)!);
+    await vi.waitFor(() => expect(data.createPlanVersion).toHaveBeenCalledExactlyOnceWith("p1"));
+  });
+
+  it("cancelling the question creates nothing; a plan the user cannot edit has no such item", () => {
+    renderScreen();
+    openMenu();
+    fireEvent.click(screen.getByRole("button", { name: "Utwórz nową wersję" }));
+    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+    expect(data.createPlanVersion).not.toHaveBeenCalled();
+    cleanup();
+
+    const original = data.plans;
+    data.plans = [plan("p2", "Cudzy", { creatorUserId: "other", isPublic: true })] as never;
+    renderScreen();
+    openMenu();
+    expect(screen.queryByRole("button", { name: "Utwórz nową wersję" })).toBeNull();
+    data.plans = original;
   });
 });

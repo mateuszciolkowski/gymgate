@@ -7,6 +7,9 @@ import type { PlanDraft } from "../planDraft";
 const data = vi.hoisted(() => ({
   createPlan: vi.fn((...args: [Record<string, unknown>]) => Promise.resolve(args.length)),
   updatePlan: vi.fn(),
+  createPlanVersion: vi.fn(() => Promise.resolve({})),
+  getPlanHistory: vi.fn(() => Promise.resolve([])),
+  plans: [] as { id: string; currentVersion?: number }[],
   exercises: [
     { id: "bench", name: "Wyciskanie", muscleGroups: ["CHEST"], creatorUserId: null },
     { id: "dbpress", name: "Wyciskanie hantli", muscleGroups: ["CHEST"], creatorUserId: null },
@@ -132,5 +135,48 @@ describe("PlanFormScreen supersets (#341)", () => {
     fireEvent.click(screen.getAllByLabelText("Usuń ćwiczenie z planu")[0]);
     expect(screen.queryByText("⇄ SUPERSERIA")).toBeNull();
     expect(screen.queryByTestId("plan-item-superset-dbpress")).toBeNull();
+  });
+});
+
+describe("PlanFormScreen plan versions (ADR 046)", () => {
+  afterEach(() => {
+    cleanup();
+    data.plans = [];
+    data.createPlanVersion.mockClear();
+  });
+
+  const plan = {
+    id: "p1", name: "Moj plan", shortName: "MP", creatorUserId: "u1", isPublic: false, isFavorite: false, currentVersion: 2,
+    items: [{ id: "i1", planId: "p1", exerciseId: "bench", orderInPlan: 0, exercise: { id: "bench", name: "Wyciskanie", muscleGroups: ["CHEST"] } }],
+    createdAt: "", updatedAt: "",
+  };
+
+  it("an existing plan shows its version; a new plan shows none", () => {
+    render(<PlanFormScreen editingPlan={plan as never} onBack={noop} onSaved={noop} />);
+    expect(screen.getByTestId("plan-form-version").textContent).toBe("Wersja 2");
+    cleanup();
+    render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
+    expect(screen.queryByTestId("plan-form-version")).toBeNull();
+  });
+
+  it("the version follows the plan in the store after a new version", () => {
+    data.plans = [{ id: "p1", currentVersion: 3 }];
+    render(<PlanFormScreen editingPlan={plan as never} onBack={noop} onSaved={noop} />);
+    expect(screen.getByTestId("plan-form-version").textContent).toBe("Wersja 3");
+  });
+
+  it("'Utwórz nową wersję' asks first and then creates the version", async () => {
+    render(<PlanFormScreen editingPlan={plan as never} onBack={noop} onSaved={noop} />);
+    fireEvent.click(screen.getByRole("button", { name: "Utwórz nową wersję" }));
+    expect(screen.getByText("Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.")).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Utwórz nową wersję" }).at(-1)!);
+    await waitFor(() => expect(data.createPlanVersion).toHaveBeenCalledExactlyOnceWith("p1"));
+  });
+
+  it("is disabled while the form has unsaved changes", () => {
+    render(<PlanFormScreen editingPlan={plan as never} onBack={noop} onSaved={noop} />);
+    fireEvent.change(screen.getByDisplayValue("Moj plan"), { target: { value: "Zmieniony" } });
+    expect((screen.getByRole("button", { name: "Utwórz nową wersję" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText("Najpierw zapisz zmiany")).toBeTruthy();
   });
 });

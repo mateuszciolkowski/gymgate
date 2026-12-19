@@ -23,6 +23,8 @@ const createWorkoutBody = z.object({
   location: z.string().optional(),
   workoutNotes: z.string().optional(),
   workoutPlanId: z.string().uuid().optional(),
+  // Plan version the workout is done on; the server fills the plan's current one when omitted (ADR 046).
+  workoutPlanVersion: z.number().int().positive().max(2_147_483_647).optional(),
   // ID wygenerowany po stronie klienta (offline-sync) — używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi.
   clientId: z.string().max(64).optional(),

@@ -25,6 +25,8 @@ code:
   - mobile/src/domain/planList.ts
   - mobile/src/domain/planDraft.ts
   - mobile/src/domain/planHistory.ts
+  - mobile/src/domain/planVersion.ts
+  - frontend/src/features/plans/planVersion.ts
 ---
 
 # Training plans
@@ -54,8 +56,13 @@ does the same things in the PWA and in the app.
 3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
    administrator. A change can rename the plan, change its short name, the exercises and their
    order, or make it public (only when every exercise is a global one).
-4. **History.** Every change that really changes something is kept as a new version. The author
-   can open the version list (newest first) and see what changed between versions.
+4. **Versions and history.** A plan is on one version at a time (ADR 046). A normal change
+   corrects the current version. „Utwórz nową wersję” (card „⋯” menu and the editor, after
+   „Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.”) starts
+   the next one from the plan as it is: the exercises carry over, the workouts do not. The card
+   shows „Wersja N” when N > 1. The author opens „Historia”: the versions newest first, the
+   current one marked „Bieżąca”, each with its exercises and the workouts done on it (date, name,
+   number of sets; a tap opens the workout).
 5. **Favourites.** Any plan the user can see, a built-in one too, can be starred; the star is
    the user's own and can be removed at any time.
 6. **Deleting.** The author deletes the plan; it goes at once and "Cofnij" brings it back for 5 s (ADR 023). Workouts done with it stay; they only lose the
@@ -98,9 +105,10 @@ the same request (see "Side effects").
 - PWA: the plans screen loads `GET /api/plans?tab=mine`, `tab=builtin` and `tab=community`;
   the form sends `POST /api/plans` or `PUT /api/plans/{id}`; the list sends
   `POST /api/plans/{id}/duplicate`, `POST`/`DELETE /api/plans/{id}/favorite` and
-  `DELETE /api/plans/{id}`; the form's history button sends `GET /api/plans/{id}/history`.
-- App: push operations `plan.create`, `plan.update`, `plan.delete`, `plan.duplicate`,
-  `plan.favorite`, `plan.unfavorite`; the plans come with the pull (all visible plans with
+  `DELETE /api/plans/{id}`; the form's history button sends `GET /api/plans/{id}/history`;
+  „Utwórz nową wersję” sends `POST /api/plans/{id}/versions`.
+- App: push operations `plan.create`, `plan.update`, `plan.newVersion`, `plan.delete`,
+  `plan.duplicate`, `plan.favorite`, `plan.unfavorite`; the plans come with the pull (all visible plans with
   `isFavorite`, then the changed ones and `deletes` of `entity` `plan`).
 
 ## Rules
@@ -130,8 +138,9 @@ the plan). A missing plan answers 404 `Nie znaleziono planu`; an id that is not 
 | 400 | `Nieprawidłowe dane` / `Ćwiczenie nie może być swoją alternatywą` | more than 2 alternatives for an exercise, a repeated alternative, an exercise as its own alternative, or an alternative for an exercise outside the plan (`Alternatywa dotyczy ćwiczenia spoza planu`) |
 | 400 | `Nie można udostępnić planu: zawiera prywatne ćwiczenia (<name>, …)` | the plan is or becomes public and holds an exercise that is not global (global = `creatorUserId` `null` or `"1"`) |
 | 403 | `Brak uprawnień do tworzenia globalnych planów treningowych` | `isGlobal` = `true` on create by a user who is not an admin |
+| 403 | `Możesz tworzyć wersje tylko własnych planów` | `POST /api/plans/{id}/versions` by someone who cannot edit the plan |
 | 409 | `Plan o tej nazwie już istnieje` | the author already has a plan with that name (exact match); for a built-in plan: `Plan globalny o tej nazwie już istnieje` |
-| 409 | `Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie` | two saves of one plan raced for the same version number |
+| 409 | `Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie` | two requests of one plan raced for the same version number |
 
 - `PUT` with `exerciseIds` replaces all items in the given order; without it the items stay.
 - `alternatives` (`exerciseId` → up to 2 other ids) is optional on create and change. A `PUT`
@@ -142,6 +151,15 @@ the plan). A missing plan answers 404 `Nie znaleziono planu`; an id that is not 
   unlinks all. The plan editor keeps a pair only while its two exercises are neighbours.
 - `isGlobal` (admin): `true` makes the plan built-in and public. Whenever `isGlobal` is sent on
   `PUT`, the plan is forced public — see the open questions below.
+
+### New version
+
+- `POST /api/plans/{id}/versions` → 201 with the plan (`currentVersion` + 1). Same permission as
+  `PUT`. It writes the snapshot of the plan as it is now as the new version (and, for a plan that
+  never saved a row for its present version, that row first). Older versions and their workouts do
+  not change. No body.
+- `PUT` never creates a version; it corrects the row of the current one (also when it comes from an
+  older app build as `plan.update`).
 
 ### Copy
 
@@ -172,6 +190,7 @@ with `code` `validation`, `bad_request`, `forbidden`, `not_found` or `conflict`.
 |---|---|
 | `plan.create` | the plan gets the phone's `id`; an existing own id answers `applied` again |
 | `plan.update` | `superseded` (with `current`) when `at` is older than the plan's `updatedAt`; a missing plan is `not_found` |
+| `plan.newVersion` | `id` of the plan; a missing plan is `not_found`, a plan the user cannot edit `forbidden`; never `superseded` (the plan's `updatedAt` does not move back); a repeated `opId` is `duplicate` |
 | `plan.delete` | a missing plan is `applied` (nothing to delete) |
 | `plan.duplicate` | `id` of the copy, `sourceId`, `name` from the phone |
 | `plan.favorite` | an invisible or missing plan is `not_found` |
@@ -183,11 +202,15 @@ pull brings the server's state back.
 
 ## Side effects
 
-- **Versions.** Create (and copy) writes version 1. A change writes version n+1 only when the
-  name, short name, visibility or the ordered list of exercise ids changed — a save without a
-  change, a change of alternatives only, or a global exercise renamed, adds nothing. A plan from before the history existed
-  gets its old state as version 1 on its first change; until then the history shows its current
-  state as version 1. Each version keeps the exercise names of that moment.
+- **Versions.** Create (and copy) writes version 1 and `currentVersion` = 1. A change rewrites the
+  row of the current version; only „new version” adds a row and raises `currentVersion`. Each
+  version keeps the exercise names of its snapshot. `GET /api/plans/{id}/history` returns the
+  versions newest first with `isCurrent` and the user's completed workouts of each: a workout
+  belongs to its `workoutPlanVersion`, or, when that is empty (done before versions), to the
+  version current at its `workoutDate` (the same function in both clients, `planWorkoutVersion`
+  fixture). A plan whose current version has no row yet shows its present state there.
+- **Workouts.** A workout started from a plan stores the plan's `currentVersion` as
+  `workoutPlanVersion` (the server fills it in when the client sends none).
 - **Sync log.** Database triggers write `sync_changes` for every change of `workout_plans`,
   `workout_plan_items` and `user_favorite_plans`: to the author, and to everyone when the plan is
   built-in or public (before and after the change, so a plan made private disappears from the
@@ -244,9 +267,13 @@ robi to samo w PWA i w aplikacji.
 3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
    może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności albo upublicznienia (tylko gdy każde
    ćwiczenie jest globalne).
-4. **Historia.** Każda zmiana, która naprawdę coś zmienia, zostaje zapisana jako nowa wersja.
-   Autor może otworzyć listę wersji (najnowsza pierwsza) i zobaczyć, co zmieniło się między
-   wersjami.
+4. **Wersje i historia.** Plan jest naraz na jednej wersji (ADR 046). Zwykła zmiana poprawia
+   bieżącą wersję. „Utwórz nową wersję” (menu „⋯” karty i edytor, po pytaniu „Nowa wersja
+   zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.”) zakłada kolejną z
+   planu w obecnym stanie: ćwiczenia przechodzą dalej, treningi nie. Karta pokazuje „Wersja N”,
+   gdy N > 1. Autor otwiera „Historię”: wersje od najnowszej, bieżąca z napisem „Bieżąca”, każda
+   z ćwiczeniami i treningami zrobionymi na niej (data, nazwa, liczba serii; dotknięcie otwiera
+   trening).
 5. **Ulubione.** Każdy plan, który użytkownik widzi, także wbudowany, można oznaczyć gwiazdką;
    gwiazdka należy do użytkownika i w każdej chwili można ją zdjąć.
 6. **Usunięcie.** Autor usuwa plan; znika od razu, a „Cofnij” przywraca go przez 5 s (ADR 023). Treningi zrobione z nim zostają; tracą tylko powiązanie z
@@ -290,9 +317,10 @@ Backend nie ma tu własnego kroku: wersja i wiersze logu synchronizacji zapisuj�
 - PWA: ekran planów ładuje `GET /api/plans?tab=mine`, `tab=builtin` i `tab=community`;
   formularz wysyła `POST /api/plans` albo `PUT /api/plans/{id}`; lista wysyła
   `POST /api/plans/{id}/duplicate`, `POST`/`DELETE /api/plans/{id}/favorite` oraz
-  `DELETE /api/plans/{id}`; przycisk historii w formularzu wysyła `GET /api/plans/{id}/history`.
-- Aplikacja: operacje pusha `plan.create`, `plan.update`, `plan.delete`, `plan.duplicate`,
-  `plan.favorite`, `plan.unfavorite`; plany przychodzą z pullem (wszystkie widoczne plany z
+  `DELETE /api/plans/{id}`; przycisk historii w formularzu wysyła `GET /api/plans/{id}/history`;
+  „Utwórz nową wersję” wysyła `POST /api/plans/{id}/versions`.
+- Aplikacja: operacje pusha `plan.create`, `plan.update`, `plan.newVersion`, `plan.delete`,
+  `plan.duplicate`, `plan.favorite`, `plan.unfavorite`; plany przychodzą z pullem (wszystkie widoczne plany z
   `isFavorite`, potem zmienione i `deletes` z `entity` `plan`).
 
 ## Reguły
@@ -322,8 +350,9 @@ id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
 | 400 | `Nieprawidłowe dane` / `Ćwiczenie nie może być swoją alternatywą` | więcej niż 2 alternatywy ćwiczenia, powtórzona alternatywa, ćwiczenie jako własna alternatywa albo alternatywa ćwiczenia spoza planu (`Alternatywa dotyczy ćwiczenia spoza planu`) |
 | 400 | `Nie można udostępnić planu: zawiera prywatne ćwiczenia (<name>, …)` | plan jest albo staje się publiczny i zawiera ćwiczenie, które nie jest globalne (globalne = `creatorUserId` `null` albo `"1"`) |
 | 403 | `Brak uprawnień do tworzenia globalnych planów treningowych` | `isGlobal` = `true` przy tworzeniu przez użytkownika, który nie jest adminem |
+| 403 | `Możesz tworzyć wersje tylko własnych planów` | `POST /api/plans/{id}/versions` przez kogoś, kto nie może edytować planu |
 | 409 | `Plan o tej nazwie już istnieje` | autor ma już plan o tej nazwie (dokładnie tej); dla planu wbudowanego: `Plan globalny o tej nazwie już istnieje` |
-| 409 | `Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie` | dwa zapisy jednego planu ścigały się o ten sam numer wersji |
+| 409 | `Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie` | dwa żądania jednego planu ścigały się o ten sam numer wersji |
 
 - `PUT` z `exerciseIds` zastępuje wszystkie pozycje w podanej kolejności; bez niego pozycje
   zostają.
@@ -335,6 +364,15 @@ id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
   zostają; `{}` rozłącza wszystkie. Edytor planu trzyma parę tylko, dopóki jej dwa ćwiczenia sąsiadują.
 - `isGlobal` (admin): `true` robi z planu plan wbudowany i publiczny. Za każdym razem, gdy
   `isGlobal` jest wysłane w `PUT`, plan staje się publiczny — zobacz otwarte pytania niżej.
+
+### Nowa wersja
+
+- `POST /api/plans/{id}/versions` → 201 z planem (`currentVersion` + 1). Te same uprawnienia co
+  `PUT`. Zapisuje migawkę planu w obecnym stanie jako nową wersję (a dla planu, który nie miał
+  wiersza swojej obecnej wersji, najpierw ten wiersz). Starsze wersje i ich treningi się nie
+  zmieniają. Bez treści żądania.
+- `PUT` nigdy nie tworzy wersji; poprawia wiersz bieżącej (także gdy przychodzi ze starszej
+  wersji apki jako `plan.update`).
 
 ### Kopia
 
@@ -366,6 +404,7 @@ serwis co PWA, więc powyższe komunikaty to `error` wyniku `rejected`, z `code`
 |---|---|
 | `plan.create` | plan dostaje `id` z telefonu; istniejące własne id odpowiada ponownie `applied` |
 | `plan.update` | `superseded` (z `current`), gdy `at` jest starsze niż `updatedAt` planu; brakujący plan to `not_found` |
+| `plan.newVersion` | `id` planu; brakujący plan to `not_found`, plan, którego użytkownik nie może edytować, `forbidden`; nigdy `superseded` (`updatedAt` planu nie cofa się); powtórzony `opId` to `duplicate` |
 | `plan.delete` | brakujący plan to `applied` (nie ma czego usuwać) |
 | `plan.duplicate` | `id` kopii, `sourceId`, `name` z telefonu |
 | `plan.favorite` | niewidoczny albo brakujący plan to `not_found` |
@@ -377,11 +416,15 @@ przywraca stan serwera.
 
 ## Skutki uboczne
 
-- **Wersje.** Utworzenie (i kopia) zapisuje wersję 1. Zmiana zapisuje wersję n+1 tylko wtedy, gdy
-  zmieniła się nazwa, skrót, widoczność albo uporządkowana lista id ćwiczeń — zapis bez zmiany,
-  zmiana samych alternatyw albo zmiana nazwy globalnego ćwiczenia niczego nie dodaje. Plan sprzed historii dostaje swój
-  stary stan jako wersję 1 przy pierwszej zmianie; do tego czasu historia pokazuje jego obecny
-  stan jako wersję 1. Każda wersja zachowuje nazwy ćwiczeń z tamtej chwili.
+- **Wersje.** Utworzenie (i kopia) zapisuje wersję 1 i `currentVersion` = 1. Zmiana przepisuje
+  wiersz bieżącej wersji; tylko „nowa wersja” dodaje wiersz i podnosi `currentVersion`. Każda
+  wersja zachowuje nazwy ćwiczeń ze swojej migawki. `GET /api/plans/{id}/history` zwraca wersje od
+  najnowszej z `isCurrent` i zakończonymi treningami użytkownika na każdej: trening należy do
+  swojego `workoutPlanVersion`, a gdy jest pusty (zrobiony przed wersjami), do wersji bieżącej w
+  jego `workoutDate` (ta sama funkcja w obu klientach, fixture `planWorkoutVersion`). Plan, którego
+  bieżąca wersja nie ma jeszcze wiersza, pokazuje w niej swój obecny stan.
+- **Treningi.** Trening wystartowany z planu zapisuje `currentVersion` planu jako
+  `workoutPlanVersion` (serwer uzupełnia, gdy klient go nie wyśle).
 - **Log synchronizacji.** Triggery bazy zapisują `sync_changes` przy każdej zmianie
   `workout_plans`, `workout_plan_items` i `user_favorite_plans`: dla autora i dla wszystkich, gdy
   plan jest wbudowany albo publiczny (przed zmianą i po niej, więc plan, który przestał być

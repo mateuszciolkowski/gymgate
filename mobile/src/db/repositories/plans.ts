@@ -262,6 +262,19 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
   });
 }
 
+/** "Utwórz nową wersję" (ADR 046): raises the plan's version here at once and queues `plan.newVersion`. Same permission as an edit. */
+export function startPlanVersion(ctx: Ctx, id: string): WorkoutPlan {
+  return act(ctx, (tx, at) => {
+    const plan = tx.select().from(plans).where(eq(plans.id, id)).get();
+    if (!plan) throw new NotFoundLocalError("Nie znaleziono planu");
+    const isAdmin = getProfile(tx)?.isAdmin ?? false;
+    if (!canModify(plan, ctx.userId, isAdmin)) throw new ValidationError("Możesz tworzyć wersje tylko własnych planów");
+    tx.update(plans).set({ currentVersion: plan.currentVersion + 1, updatedAt: at }).where(eq(plans.id, id)).run();
+    emit(ctx, tx, at, "plan.newVersion", "plan", id, { id });
+    return getPlan(tx, id)!;
+  });
+}
+
 /** Cascade: plan items; workouts keep existing but lose `workout_plan_id` (server onDelete SetNull). */
 export function deletePlan(ctx: Ctx, id: string): void {
   act(ctx, (tx, at) => {

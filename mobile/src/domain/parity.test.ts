@@ -16,6 +16,7 @@ import { newPasswordError } from "./newPassword";
 import { nextFromPlan, planChecklist, remainingFromPlan, remainingPlanExerciseIds } from "./planNext";
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "./planDraft";
 import { diffVersions } from "./planHistory";
+import { workoutPlanVersionOf } from "./planVersion";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
 import { sortPhotosByStage } from "./photoOrder";
 import { polishServerMessage } from "./serverMessages";
@@ -137,6 +138,10 @@ describe("shared parity fixtures", () => {
 
   it("planHistory", () => {
     for (const c of fixture("planHistory").cases) expect([c.name, diffVersions(c.prev, c.next)]).toEqual([c.name, c.expected]);
+  });
+
+  it("planWorkoutVersion", () => {
+    for (const c of fixture("planWorkoutVersion").cases) expect([c.name, workoutPlanVersionOf(c.workout, c.versions)]).toEqual([c.name, c.expected]);
   });
 
   it("workoutTimer", () => {

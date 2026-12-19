@@ -159,12 +159,22 @@ export interface WorkoutPlan {
   creatorUserId: string | null;
   isPublic: boolean;
   isFavorite: boolean;
+  /** Version the plan is on (ADR 046); missing in plans cached before versions = 1. */
+  currentVersion?: number;
   items: WorkoutPlanItem[];
   createdAt: string;
   updatedAt: string;
 }
 
-/** Snapshot of a plan after one change (GET /api/plans/:id/history). */
+/** A completed workout done on one plan version (GET /api/plans/:id/history). */
+export interface PlanVersionWorkout {
+  id: string;
+  workoutDate: string;
+  workoutName: string | null;
+  setCount: number;
+}
+
+/** Snapshot of one plan version with the workouts done on it (GET /api/plans/:id/history, ADR 046). */
 export interface WorkoutPlanVersion {
   version: number;
   name: string;
@@ -172,6 +182,8 @@ export interface WorkoutPlanVersion {
   isPublic: boolean;
   exercises: { exerciseId: string; name: string }[];
   createdAt: string;
+  isCurrent: boolean;
+  workouts: PlanVersionWorkout[];
 }
 
 export interface CreateWorkoutDto {

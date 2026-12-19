@@ -117,5 +117,13 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797672744843,
     "hash": "0010_superset_group"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `plans` ADD `current_version` integer DEFAULT 1 NOT NULL;",
+      "ALTER TABLE `workouts` ADD `workout_plan_version` integer;"
+    ],
+    "folderMillis": 1797700017991,
+    "hash": "0011_plan_versions"
   }
 ];
