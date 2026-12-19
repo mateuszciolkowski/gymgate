@@ -58,7 +58,11 @@ describe("gym filter on the exercise screen (#304)", () => {
     render(<StatsExerciseDetailScreen exerciseId="squat" onBack={() => {}} />);
     const button = screen.getByTestId("gym-filter");
     expect(button.tagName).toBe("BUTTON");
-    expect(button.textContent).toContain("Wszystkie siłownie");
+    expect(button.textContent).toContain("Wszystkie");
+    expect(button.getAttribute("aria-label")).toBe("Siłownia: Wszystkie siłownie");
+    // #381: same row as the section tabs, with a chevron showing it opens downward
+    expect(button.closest('[data-testid="exercise-tabs-row"]')).toBe(screen.getByRole("tablist").parentElement);
+    expect(screen.getByTestId("gym-filter-chevron")).toBeTruthy();
     expect(button.getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByRole("listbox")).toBeNull();
     fireEvent.click(button);
@@ -86,7 +90,11 @@ describe("gym filter on the exercise screen (#304)", () => {
     fireEvent.click(button);
     fireEvent.click(screen.getByTestId("gym-filter-all"));
     expect(tile("Sesje")).toBe("3");
-    expect(button.textContent).toContain("Wszystkie siłownie");
+    expect(button.textContent).toContain("Wszystkie");
+    expect(button.getAttribute("aria-label")).toBe("Siłownia: Wszystkie siłownie");
+    // #381: same row as the section tabs, with a chevron showing it opens downward
+    expect(button.closest('[data-testid="exercise-tabs-row"]')).toBe(screen.getByRole("tablist").parentElement);
+    expect(screen.getByTestId("gym-filter-chevron")).toBeTruthy();
   });
 
   it("the list closes on Escape and on a tap outside", () => {

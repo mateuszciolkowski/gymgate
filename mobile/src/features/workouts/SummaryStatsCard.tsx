@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SUMMARY_STAT_IDS, SUMMARY_STAT_NAMES, SUMMARY_STATS_COUNT, type SummaryStat, type SummaryStatId } from "@/domain/summaryStats";
 import { loadSummaryStats, saveSummaryStats } from "@/features/settings/progressionStore";
 import { cardShape, fonts, tabularNums, useTheme } from "@/theme";
-import { Button, Modal } from "@/ui";
+import { Button, Icon, Modal } from "@/ui";
 
 /**
  * Summary card on top of Treningi: the 3 stats chosen on this device; a tap on a tile opens the picker, except on the
@@ -39,9 +39,16 @@ export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<Summary
               onPress={weight || (() => setPicking(chosen))}
               style={({ pressed }) => [styles.slot, i > 0 && [styles.slotDivided, { borderLeftColor: c.border }], { opacity: pressed ? 0.7 : 1 }]}
             >
-              <Text numberOfLines={1} style={[styles.label, { color: c.textMuted }]}>
-                {stats[id].label}
-              </Text>
+              <View style={styles.labelRow}>
+                <Text numberOfLines={1} style={[styles.label, styles.labelText, { color: c.textMuted }]}>
+                  {stats[id].label}
+                </Text>
+                {weight ? (
+                  <View testID="weight-add-badge" style={[styles.add, { backgroundColor: c.a1 }]}>
+                    <Icon name="plus" size={12} strokeWidth={3} color={c.onAccent} />
+                  </View>
+                ) : null}
+              </View>
               <Text numberOfLines={1} style={[styles.value, tabularNums, { color: c.text }]}>
                 {stats[id].value}
               </Text>
@@ -96,6 +103,9 @@ const styles = StyleSheet.create({
   card: { borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 20, flexDirection: "row" },
   slot: { flex: 1, minWidth: 0 },
   slotDivided: { borderLeftWidth: 1, paddingLeft: 12, marginLeft: 12 },
+  labelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 4 },
+  labelText: { flexShrink: 1 },
+  add: { width: 18, height: 18, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   value: { fontFamily: fonts.dmSans[700], fontSize: 16, lineHeight: 24 },
   unit: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },

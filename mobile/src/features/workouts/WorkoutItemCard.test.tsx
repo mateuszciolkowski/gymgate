@@ -40,7 +40,7 @@ describe("WorkoutItemCard", () => {
   it("shows 'Jak ostatnio' with the previous session's values and 'Wpisz sam', nothing pre-selected (#333)", async () => {
     await renderThemed(<WorkoutItemCard {...props()} />);
     expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Jak ostatnio60 × 8");
-    expect(screen.getByTestId("add-set-1")).toHaveTextContent("Wpisz sam");
+    expect(screen.getByTestId("add-set-1")).toHaveTextContent("Wpisz samkg × powt.");
     expect(screen.queryByTestId("set-choice-suggested")).toBeNull();
     expect(screen.queryByTestId("draft-weight")).toBeNull();
     expect(screen.queryByText("Brak zapisanych serii.")).toBeNull();
@@ -196,8 +196,10 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     await renderThemed(<WorkoutItemCard {...props(after(twelves, twelves))} />);
     expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Jak ostatnio60 × 12");
     expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent("Sugerowane62,5 × 8");
-    expect(screen.getByTestId("add-set-1")).toHaveTextContent("Wpisz sam");
+    expect(screen.getByTestId("add-set-1")).toHaveTextContent("Wpisz samkg × powt.");
     expect(screen.getByTestId("set-choices").children).toHaveLength(3);
+    // #385: all three buttons have the same two-line structure (label + muted second line)
+    for (const id of ["set-choice-last", "set-choice-suggested", "add-set-1"]) expect(screen.getByTestId(id).children).toHaveLength(2);
   });
 
   it("'Sugerowane' saves the suggestion in one tap (#167)", async () => {

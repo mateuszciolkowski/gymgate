@@ -125,12 +125,17 @@ export function MachineSheet({ isOpen, onClose, itemId, view }: { isOpen: boolea
           ),
         )}
         {view.canUsual && (
-          <MachineRow
-            label="Takie samo przełożenie jak zwykle"
-            selected={view.usualRatio}
-            testId="machine-usual"
-            onClick={() => setMachine({ gymMachineId: view.gymMachineId, usualRatio: !view.usualRatio })}
-          />
+          <>
+            <MachineRow
+              label="Te same ciężary co na zwykłej maszynie"
+              selected={view.usualRatio}
+              testId="machine-usual"
+              onClick={() => setMachine({ gymMachineId: view.gymMachineId, usualRatio: !view.usualRatio })}
+            />
+            <p data-testid="machine-usual-hint" className="m-0 -mt-1 px-1 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
+              {view.usualRatio ? "Ciężary na tej maszynie liczą się 1:1 jak na zwykłej: serie trafiają do tej samej historii i trendu, bez pytania „Inna maszyna niż ostatnio”." : "Ta maszyna ma własną historię, a aplikacja sama wylicza przelicznik między maszynami."}
+            </p>
+          </>
         )}
         <AddMachine
           gymId={view.gymId}

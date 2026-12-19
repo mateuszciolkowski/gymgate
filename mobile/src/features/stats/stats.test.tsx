@@ -707,7 +707,10 @@ describe("gym filter and results per gym (#304, #335, #351)", () => {
     at(ctx, "2026-03-08", BENCH, club.id, [[60, 10]]);
     at(ctx, "2026-03-15", BENCH, home.id, [[110, 3]]);
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
-    expect(screen.getByTestId("gym-filter")).toHaveTextContent("Wszystkie siłownie");
+    expect(screen.getByTestId("gym-filter")).toHaveTextContent("Wszystkie");
+    expect(screen.getByTestId("gym-filter").props.accessibilityLabel).toBe("Siłownia: Wszystkie siłownie");
+    // #381: the pill shares the row with the section tabs (same parent)
+    expect(screen.getByTestId("gym-filter").parent).toBe(screen.getByTestId(/^exercise-tabs-/).parent);
     expect(screen.queryByTestId("gym-filter-list")).toBeNull();
     await fireEvent.press(screen.getByTestId("gym-filter"));
     expect(screen.getByTestId("gym-filter-all")).toHaveTextContent("Wszystkie siłownie");
@@ -731,7 +734,7 @@ describe("gym filter and results per gym (#304, #335, #351)", () => {
     await fireEvent.press(screen.getByTestId("gym-filter"));
     await fireEvent.press(screen.getByTestId("gym-filter-all"));
     expect(screen.getAllByTestId("stats-session")).toHaveLength(3);
-    expect(screen.getByTestId("gym-filter")).toHaveTextContent("Wszystkie siłownie");
+    expect(screen.getByTestId("gym-filter")).toHaveTextContent("Wszystkie");
   });
 
   it("machine exercise: a card per machine, the machine's gym counts, the 'Maszyny' tab stays whole", async () => {

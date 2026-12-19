@@ -697,3 +697,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CH. Trzy wybory przed serią (ADR 047)
 
 - [~] CH1 Karta ćwiczenia w treningu: zamiast gotowej serii z ✓ trzy równe przyciski „Jak ostatnio” (wartości pod spodem), „Sugerowane” (tylko gdy asystent proponuje coś innego niż ostatnio i progresja jest włączona) i „Wpisz sam”; nic nie jest zaznaczone; „Jak ostatnio” i „Sugerowane” zapisują jednym dotknięciem, „Wpisz sam” otwiera edytor z pustym ciężarem i powtórzeniami z ostatniego razu; bez znanych wartości tylko „Wpisz sam”; przeliczony ciężar z okna maszyny to „Jak ostatnio” pierwszej serii; zniknęła linia „dlaczego” i „+ Inna seria” — `setChoices`, fixture `readySet.json`, testy `WorkoutItemCard.test.tsx` i `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## CI. Dopracowanie po uwagach właściciela (#380, #381, #385, #386)
+
+- [~] CI1 Kafelek „Waga” na karcie podsumowania ma mały okrągły znak „+” przy etykiecie, żeby było widać, że dotknięcie dodaje wagę (rozmiar kafelka bez zmian) — testy `SummaryStatsCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CI2 Wybór siłowni na ekranie ćwiczenia w statystykach jest w jednym rzędzie z zakładkami sekcji: mały przycisk „Wszystkie” albo nazwa siłowni (przycinana) i strzałka w dół; lista otwiera się pod rzędem, z pełnymi nazwami — `gymResults.test.tsx`, `stats.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CI3 „Wpisz sam” ma drugą linię „kg × powt.” w tym samym wyciszonym stylu, więc trzy przyciski wyboru mają jednakową budowę i wysokość — `WorkoutItemCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CI4 „Takie samo przełożenie jak zwykle” nazywa się „Te same ciężary co na zwykłej maszynie” i ma pod spodem zdanie zmieniające się ze stanem (zaznaczone: liczy się 1:1 do tej samej historii i trendu; odznaczone: własna historia i przelicznik wyliczany przez aplikację); dane i działanie bez zmian — `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
