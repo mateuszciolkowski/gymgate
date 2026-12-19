@@ -102,6 +102,13 @@ export function saveDeviceFlag(key: string): void {
   store?.setItemSync(key, "1");
 }
 
+/** A one-off choice kept on the device, e.g. `machineDecision:<item>` (#333). */
+export const loadDeviceValue = (key: string): string | null => store?.getItemSync(key) ?? null;
+
+export function saveDeviceValue(key: string, value: string): void {
+  store?.setItemSync(key, value);
+}
+
 /** Rest timer between sets (#339), on the device: on/off and the default length. */
 export const loadRestEnabled = (): boolean => parseRestEnabled(store?.getItemSync(REST_TIMER_STORAGE_KEY) ?? null);
 

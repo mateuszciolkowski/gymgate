@@ -81,6 +81,13 @@ export function saveDeviceFlag(key: string): void {
   localStorage.setItem(key, "1");
 }
 
+/** A one-off choice kept on the device, e.g. `machineDecision:<item>` (#333). */
+export const loadDeviceValue = (key: string): string | null => localStorage.getItem(key);
+
+export function saveDeviceValue(key: string, value: string): void {
+  localStorage.setItem(key, value);
+}
+
 const WEIGHT_BUTTON_STORAGE_KEY = "gymgate-weight-button";
 
 /** The body weight card on Treningi (ADR 038), on the device; shown unless switched off. */
