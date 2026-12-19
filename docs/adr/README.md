@@ -57,8 +57,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 045 | [Body Weight Is a Tile of the Treningi Summary Card](045-weight-is-a-summary-tile.md) |
 | 046 | [Plan Versions Are Started by Hand, Each With Its Own History](046-plan-versions-manual.md) |
 | 047 | [Exercise Card: Three Equal Choices Before a Set, No Default](047-three-set-choices-no-default.md) |
+| 051 | [Plan Superset Is Made From the Exercise's Menu and Moves as One Block](051-plan-superset-from-row-menu.md) |
 
-Next free number: 048
+Next free number: 052
 
 ---
 
@@ -123,5 +124,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 045 | [Waga ciała to kafelek karty podsumowania na Treningach](045-weight-is-a-summary-tile.md) |
 | 046 | [Wersje planu zakłada się ręcznie, każda ma własną historię](046-plan-versions-manual.md) |
 | 047 | [Karta ćwiczenia: trzy równe wybory przed serią, bez domyślnego](047-three-set-choices-no-default.md) |
+| 051 | [Superserię w planie robi się z menu ćwiczenia i przesuwa jako jeden blok](051-plan-superset-from-row-menu.md) |
 
-Następny wolny numer: 048
+Następny wolny numer: 052

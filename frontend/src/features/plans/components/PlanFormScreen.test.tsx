@@ -104,14 +104,17 @@ describe("PlanFormScreen supersets (#341)", () => {
   it("links two neighbours into one frame (A1/A2), sends supersetGroups, and unlinks with Rozłącz", async () => {
     render(<PlanFormScreen initialDraft={three} onBack={noop} onSaved={noop} />);
     expect(screen.queryByText("⇄ SUPERSERIA")).toBeNull();
-    expect(screen.getAllByText("⇄ Połącz w superserię z następnym")).toHaveLength(2); // none after the last one
+    expect(screen.queryByText("⇄ Połącz w superserię z następnym")).toBeNull(); // no link buttons between rows (ADR 051)
 
-    fireEvent.click(screen.getByTestId("plan-superset-link-0"));
+    fireEvent.click(screen.getByTestId("plan-row-more-bench"));
+    fireEvent.click(screen.getByTestId("plan-row-superset-link-bench"));
+    expect(screen.getByText("Z czym połączyć Wyciskanie?")).toBeTruthy();
+    expect(screen.queryByTestId("plan-superset-pick-bench")).toBeNull(); // not itself
+    fireEvent.click(screen.getByTestId("plan-superset-pick-dbpress"));
     expect(screen.getByText("⇄ SUPERSERIA")).toBeTruthy();
     expect(screen.getByTestId("plan-superset-frame-0")).toBeTruthy();
     expect(screen.getByTestId("plan-item-superset-bench").textContent).toBe("A1");
     expect(screen.getByTestId("plan-item-superset-dbpress").textContent).toBe("A2");
-    expect(screen.queryByTestId("plan-superset-link-2")).toBeNull();
 
     fireEvent.click(screen.getByText("Zapisz plan"));
     await waitFor(() => expect(data.createPlan).toHaveBeenCalled());
@@ -127,6 +130,24 @@ describe("PlanFormScreen supersets (#341)", () => {
     fireEvent.click(screen.getByText("Zapisz plan"));
     await waitFor(() => expect(data.createPlan.mock.calls.length).toBeGreaterThan(before));
     expect((data.createPlan.mock.calls.at(-1)?.[0] as { supersetGroups: object }).supersetGroups).toEqual({});
+  });
+
+  it("pairs with a non-adjacent exercise: the partner moves right after, and the menu unlinks", () => {
+    render(<PlanFormScreen initialDraft={three} onBack={noop} onSaved={noop} />);
+    fireEvent.click(screen.getByTestId("plan-row-more-bench"));
+    fireEvent.click(screen.getByTestId("plan-row-superset-link-bench"));
+    fireEvent.click(screen.getByTestId("plan-superset-pick-squat"));
+    expect(screen.getByTestId("plan-item-superset-bench").textContent).toBe("A1");
+    expect(screen.getByTestId("plan-item-superset-squat").textContent).toBe("A2");
+    const names = screen.getAllByLabelText("Usuń ćwiczenie z planu").map((b) => b.closest("div")?.textContent ?? "");
+    expect(names[0]).toContain("Wyciskanie");
+    expect(names[1]).toContain("Przysiad");
+    expect(names[2]).toContain("Wyciskanie hantli");
+
+    fireEvent.click(screen.getByTestId("plan-row-more-squat"));
+    expect(screen.queryByTestId("plan-row-superset-link-squat")).toBeNull();
+    fireEvent.click(screen.getByTestId("plan-row-superset-unlink-squat"));
+    expect(screen.queryByText("⇄ SUPERSERIA")).toBeNull();
   });
 
   it("removing one exercise of a pair drops the pair", async () => {

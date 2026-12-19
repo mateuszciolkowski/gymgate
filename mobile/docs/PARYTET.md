@@ -697,3 +697,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CH. Trzy wybory przed serią (ADR 047)
 
 - [~] CH1 Karta ćwiczenia w treningu: zamiast gotowej serii z ✓ trzy równe przyciski „Jak ostatnio” (wartości pod spodem), „Sugerowane” (tylko gdy asystent proponuje coś innego niż ostatnio i progresja jest włączona) i „Wpisz sam”; nic nie jest zaznaczone; „Jak ostatnio” i „Sugerowane” zapisują jednym dotknięciem, „Wpisz sam” otwiera edytor z pustym ciężarem i powtórzeniami z ostatniego razu; bez znanych wartości tylko „Wpisz sam”; przeliczony ciężar z okna maszyny to „Jak ostatnio” pierwszej serii; zniknęła linia „dlaczego” i „+ Inna seria” — `setChoices`, fixture `readySet.json`, testy `WorkoutItemCard.test.tsx` i `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## CM. Superseria z menu ćwiczenia w edytorze planu (ADR 051)
+
+- [~] CM1 Przycisk „⇄ Połącz w superserię z następnym” między ćwiczeniami zniknął; każdy wiersz planu ma „⋯” z „⇄ Połącz w superserię” (okno „Superseria”, „Z czym połączyć <nazwa>?”, dowolne inne ćwiczenie bez pary; partner trafia tuż pod wybrane) albo „Rozłącz superserię” — `linkWithPartner`, fixture `superset.json` (`linkWith`), testy `PlanFormScreen.test.tsx` i `plans.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CM2 Para to jeden blok w przeciąganiu (uchwyt któregokolwiek wiersza przesuwa oba, A1/A2 zostaje, pojedynczy wiersz przeskakuje całą parę; w apce także akcje dostępności „Przesuń wyżej/niżej”) — `moveSupersetBlock`, fixture `superset.json` (`moveBlock`), testy w obu klientach; przeciąganie palcem w apce niesprawdzone na urządzeniu
+- [x] CM3 Ramka i pigułki „⇄ SUPERSERIA” / „Rozłącz” bez zmian; kontrakt backendu (`supersetGroups`) bez zmian
