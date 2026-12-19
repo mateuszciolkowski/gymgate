@@ -11,6 +11,8 @@ import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToa
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
 import { supersetLabels } from "@/utils/superset";
+import { planVersionLabel } from "../planVersion";
+import { NewVersionConfirm } from "./NewVersionConfirm";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
 
@@ -37,15 +39,18 @@ interface PlanCardProps {
   onStart: () => void | Promise<void>;
   onDelete: () => void;
   onDuplicate: () => Promise<unknown>;
+  onNewVersion: () => Promise<unknown>;
   onFavoriteToggle: () => void;
 }
 
-const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit, onEdit, onStart, onDelete, onDuplicate, onFavoriteToggle }: PlanCardProps) {
+const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit, onEdit, onStart, onDelete, onDuplicate, onNewVersion, onFavoriteToggle }: PlanCardProps) {
   const muscles = getPlanMuscles(plan, exercisesById);
   const [duplicating, setDuplicating] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [starting, setStarting] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [versionOpen, setVersionOpen] = useState(false);
+  const versionLabel = planVersionLabel(plan.currentVersion);
 
   const handleDuplicate = async () => {
     setDuplicating(true);
@@ -90,6 +95,7 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
           </h3>
           <p className="text-[12px] mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
             {plan.items.length} {plan.items.length === 1 ? "ćwiczenie" : plan.items.length < 5 ? "ćwiczenia" : "ćwiczeń"}
+            {versionLabel && <span className="ml-2" data-testid={`plan-version-${plan.id}`}>• {versionLabel}</span>}
             {plan.isPublic && (
               <span className="ml-2" style={{ color: "var(--gg-a1)" }}>• Publiczny</span>
             )}
@@ -186,6 +192,11 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
               Edytuj
             </Button>
           )}
+          {canEdit && (
+            <Button variant="secondary" fullWidth onClick={() => { setMenuOpen(false); setVersionOpen(true); }}>
+              Utwórz nową wersję
+            </Button>
+          )}
           {!isOwner && (
             <Button
               variant="secondary"
@@ -204,12 +215,13 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
           )}
         </div>
       </Modal>
+      <NewVersionConfirm isOpen={versionOpen} onConfirm={onNewVersion} onClose={() => setVersionOpen(false)} />
     </div>
   );
 });
 
 export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onStartWorkout }: PlansScreenProps) {
-  const { plans: allPlans, exercises, deletePlan, duplicatePlan, favoritePlan, unfavoritePlan } = useData();
+  const { plans: allPlans, exercises, deletePlan, duplicatePlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const { user } = useAuth();
   const [pickedTab, setPickedTab] = useState<PlanTab | null>(null);
@@ -273,6 +285,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         onDuplicate={function duplicate() {
           return duplicatePlan(plan.id).catch(() => showRetryToast("Nie udało się zduplikować planu", () => void duplicate()));
         }}
+        onNewVersion={() => createPlanVersion(plan.id)}
         onFavoriteToggle={function toggle() {
           (plan.isFavorite ? unfavoritePlan(plan.id) : favoritePlan(plan.id)).catch(() =>
             showRetryToast("Nie udało się zmienić ulubionego", toggle),

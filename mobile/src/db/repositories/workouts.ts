@@ -74,6 +74,31 @@ export function listWorkouts(db: Db, opts: { status?: "DRAFT" | "COMPLETED"; lim
   return hydrate(db, q.all());
 }
 
+/** Completed workouts started from a plan, with their set counts: what "Historia" of the plan lists per version (ADR 046). */
+export function listPlanWorkouts(db: Db, planId: string) {
+  const rows = db
+    .select({ id: workouts.id, workoutDate: workouts.workoutDate, workoutName: workouts.workoutName, workoutPlanVersion: workouts.workoutPlanVersion })
+    .from(workouts)
+    .where(and(eq(workouts.workoutPlanId, planId), eq(workouts.status, "COMPLETED")))
+    .orderBy(desc(workouts.workoutDate))
+    .all();
+  const items = inChunks(
+    rows.map((r) => r.id),
+    (c) => db.select({ id: workoutItems.id, workoutId: workoutItems.workoutId }).from(workoutItems).where(inArray(workoutItems.workoutId, c)).all(),
+  );
+  const workoutOfItem = new Map(items.map((i) => [i.id, i.workoutId]));
+  const sets = inChunks(
+    items.map((i) => i.id),
+    (c) => db.select({ itemId: workoutSets.itemId }).from(workoutSets).where(inArray(workoutSets.itemId, c)).all(),
+  );
+  const counts = new Map<string, number>();
+  for (const s of sets) {
+    const w = workoutOfItem.get(s.itemId);
+    if (w) counts.set(w, (counts.get(w) ?? 0) + 1);
+  }
+  return rows.map((r) => ({ ...r, setCount: counts.get(r.id) ?? 0 }));
+}
+
 export function getWorkout(db: Db, id: string): Workout | null {
   const row = db.select().from(workouts).where(eq(workouts.id, id)).get();
   return row ? (hydrate(db, [row])[0] ?? null) : null;
@@ -115,9 +140,11 @@ export interface CreateWorkoutInput {
 /** Always creates a new workout and makes it the active one; an older draft stays a DRAFT (PLAN 5.5). */
 export function createWorkout(ctx: Ctx, input: CreateWorkoutInput = {}): Workout {
   return act(ctx, (tx, at) => {
+    let planVersion: number | null = null;
     if (input.workoutPlanId) {
-      const plan = tx.select({ id: plans.id }).from(plans).where(eq(plans.id, input.workoutPlanId)).get();
+      const plan = tx.select({ id: plans.id, currentVersion: plans.currentVersion }).from(plans).where(eq(plans.id, input.workoutPlanId)).get();
       if (!plan) throw new NotFoundLocalError("Nie znaleziono planu");
+      planVersion = plan.currentVersion;
     }
     const defaultGym = input.gymId === undefined && !input.gymName ? getDefaultGym(tx) : null;
     const id = ctx.newId();
@@ -133,6 +160,7 @@ export function createWorkout(ctx: Ctx, input: CreateWorkoutInput = {}): Workout
       workoutNotes: null,
       durationSeconds: null,
       workoutPlanId: input.workoutPlanId ?? null,
+      workoutPlanVersion: planVersion,
       skippedPlanExerciseIds: [],
       createdAt: at,
       updatedAt: at,
@@ -145,7 +173,7 @@ export function createWorkout(ctx: Ctx, input: CreateWorkoutInput = {}): Workout
       ...(row.workoutName && { workoutName: row.workoutName }),
       ...(row.gymName && { gymName: row.gymName }),
       ...(row.gymId && { gymId: row.gymId }),
-      ...(row.workoutPlanId && { workoutPlanId: row.workoutPlanId }),
+      ...(row.workoutPlanId && { workoutPlanId: row.workoutPlanId, workoutPlanVersion: planVersion }),
       startedAt: at,
     });
     return { ...row, items: [] };

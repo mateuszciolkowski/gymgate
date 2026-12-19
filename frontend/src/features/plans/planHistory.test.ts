@@ -9,6 +9,8 @@ const v = (ids: string[], over: Partial<WorkoutPlanVersion> = {}): WorkoutPlanVe
   isPublic: false,
   exercises: ids.map((id) => ({ exerciseId: id, name: id.toUpperCase() })),
   createdAt: "2026-01-01T00:00:00.000Z",
+  isCurrent: false,
+  workouts: [],
   ...over,
 });
 

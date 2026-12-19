@@ -30,7 +30,7 @@ Domain rules that must hold:
 - **Plan visibility.** A workout can only attach to a plan visible to the user (own / built-in / public); the service throws `NotFoundError` otherwise.
 - **Public plans** may contain only exercises whose `creatorUserId IN (null, "1")`; otherwise the API returns `400` with the offending names.
 - **Deleting a plan** cascade-deletes `WorkoutPlanItem`; `Workout.workoutPlanId` is set to `null` (`onDelete: SetNull`).
-- **`WorkoutPlanVersion`** is a read-only snapshot of a plan after each change (history); `exercises` is JSON `[{exerciseId, name}]`, visible to whoever can edit the plan.
+- **`WorkoutPlanVersion`** is the snapshot of one plan version (ADR 046): a normal edit corrects the row of `WorkoutPlan.currentVersion`, "new version" adds the next row; `exercises` is JSON `[{exerciseId, name}]`, visible to whoever can edit the plan. A workout stores `workoutPlanVersion`; without it the version current at its date applies.
 
 Conventions:
 
@@ -115,7 +115,7 @@ Reguły domenowe, które muszą być spełnione:
 - **Widoczność planu.** Trening można podpiąć tylko do planu widocznego dla użytkownika (własny / wbudowany / publiczny); w przeciwnym razie serwis rzuca `NotFoundError`.
 - **Plany publiczne** mogą zawierać tylko ćwiczenia, których `creatorUserId IN (null, "1")`; w przeciwnym razie API zwraca `400` z nazwami ćwiczeń naruszających tę regułę.
 - **Usunięcie planu** kaskadowo usuwa `WorkoutPlanItem`; `Workout.workoutPlanId` jest ustawiane na `null` (`onDelete: SetNull`).
-- **`WorkoutPlanVersion`** to migawka planu tylko do odczytu, tworzona po każdej zmianie (historia); `exercises` to JSON `[{exerciseId, name}]`, widoczny dla każdego, kto może edytować plan.
+- **`WorkoutPlanVersion`** to migawka jednej wersji planu (ADR 046): zwykła edycja poprawia wiersz `WorkoutPlan.currentVersion`, „nowa wersja” dodaje kolejny wiersz; `exercises` to JSON `[{exerciseId, name}]`, widoczny dla każdego, kto może edytować plan. Trening zapisuje `workoutPlanVersion`; bez niego obowiązuje wersja bieżąca w jego dniu.
 
 Konwencje:
 

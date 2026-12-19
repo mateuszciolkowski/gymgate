@@ -3,7 +3,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createPlan, getPlan, getProfile, updatePlan } from "@/db/repositories";
+import { createPlan, getPlan, getProfile, startPlanVersion, updatePlan } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { mainPartLabels } from "@/domain/exerciseFilter";
 import { PLAN_FULL, planMuscleLoad } from "@/domain/muscleLoad";
@@ -42,6 +42,7 @@ import {
   updateDraft,
   usePlanDraft,
 } from "./draftStore";
+import { NewVersionConfirm } from "./NewVersionConfirm";
 import { PlanHistoryModal } from "./PlanHistoryModal";
 import { ReorderList, ROW_HEIGHT, moveItem } from "./ReorderList";
 import { HIT_SLOP } from "@/ui/touch";
@@ -120,6 +121,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState(false);
+  const [newVersionOpen, setNewVersionOpen] = useState(false);
 
   // Compared with the saved plan (or an empty one), not with the draft that came back from the picker.
   const { isDirty, markSaved, dirtyRef } = useFormDirty(
@@ -213,6 +215,18 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
             Anuluj
           </Button>
         </View>
+
+        {editing ? (
+          <View style={styles.versionRow}>
+            <Text testID="plan-form-version" style={[styles.versionText, display(700), { color: c.text }]}>
+              Wersja {plan?.currentVersion ?? 1}
+            </Text>
+            <Button variant="secondary" testID="plan-new-version-open" disabled={isDirty} onPress={() => setNewVersionOpen(true)}>
+              Utwórz nową wersję
+            </Button>
+            {isDirty ? <Text style={[styles.versionHint, { color: c.textMuted }]}>Najpierw zapisz zmiany</Text> : null}
+          </View>
+        ) : null}
 
         {error ? (
           <View style={[styles.error, { borderColor: "rgba(239,68,68,0.25)" }]}>
@@ -436,6 +450,18 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           {editing ? "Zapisz zmiany" : "Zapisz plan"}
         </Button>
       </KeyboardAwareScrollView>
+      <NewVersionConfirm
+        isOpen={newVersionOpen && editing}
+        onClose={() => setNewVersionOpen(false)}
+        onConfirm={() => {
+          setNewVersionOpen(false);
+          try {
+            act((ctx) => startPlanVersion(ctx, editId!));
+          } catch (e) {
+            setError(e instanceof ValidationError ? e.message : "Nie udało się utworzyć nowej wersji");
+          }
+        }}
+      />
       {history && editId ? (
         <PlanHistoryModal planId={editId} onClose={() => setHistory(false)} />
       ) : null}
@@ -447,6 +473,9 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 24 },
   flex: { flex: 1, minWidth: 0 },
+  versionRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 16 },
+  versionText: { fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 22 },
+  versionHint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   overline: {
     fontFamily: fonts.dmSans[700],
     fontSize: 12,

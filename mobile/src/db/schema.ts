@@ -21,6 +21,8 @@ export const workouts = sqliteTable(
     workoutNotes: text("workout_notes"),
     durationSeconds: integer("duration_seconds"),
     workoutPlanId: text("workout_plan_id"),
+    /** Plan version the workout was done on (ADR 046); null = derived from the version dates (`workoutPlanVersionOf`). */
+    workoutPlanVersion: integer("workout_plan_version"),
     skippedPlanExerciseIds: text("skipped_plan_exercise_ids", { mode: "json" })
       .$type<string[]>()
       .notNull()
@@ -97,6 +99,8 @@ export const plans = sqliteTable("plans", {
   creatorUserId: text("creator_user_id"),
   isPublic: integer("is_public", { mode: "boolean" }).notNull(),
   isFavorite: integer("is_favorite", { mode: "boolean" }).notNull().default(false),
+  /** Version the plan is on (ADR 046); only "Utwórz nową wersję" raises it. */
+  currentVersion: integer("current_version").notNull().default(1),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });

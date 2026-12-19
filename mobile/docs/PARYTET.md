@@ -679,6 +679,21 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CD3 W treningu „⇄ Połącz w superserię” w menu „⋯” otwiera „Superseria” („W tym treningu”, „Z planu …”, „+ Dodaj nowe ćwiczenie”); „Rozłącz superserię”; para z treningu nigdy nie zmienia planu — testy w obu klientach
 - [~] CD4 Timer przerwy startuje dopiero po serii drugiego ćwiczenia pary (apka: także po serii z Live Activity); zapis serii bez zmian — `startsRestAfterSet`, testy w obu klientach
 
+## CE. Filtr siłowni jako lista rozwijana (ADR 044)
+
+- [x] CE1 Ekran ćwiczenia (Statystyki): filtr siłowni to jeden przycisk z bieżącym wyborem („Wszystkie siłownie” / nazwa siłowni) i strzałką, który otwiera pod sobą listę opcji; wybór zamyka listę; zachowanie filtra bez zmian (ADR 040); „Ciężary na siłowniach” zostają przy chipach — testy `gymResults.test.tsx` (PWA) i `stats.test.tsx` (apka)
+
+## CF. Waga jako kafelek podsumowania (ADR 045)
+
+- [~] CF1 Trzeci domyślny kafelek karty podsumowania na Treningach to „Waga”: ostatnio wpisana waga i „dziś” albo „ostatnio 17 gru”, bez wpisu „Dodaj” / „dzisiejszą wagę”; dotknięcie otwiera okno „Waga ciała” (z ostatnią wagą), pozostałe kafelki nadal otwierają wybór statystyk; osobny przycisk „Dodaj dzisiejszą wagę” z linkiem „Historia” zniknął (historia: Ustawienia → Waga); „Ten rok” nie jest już domyślny, ale zostaje do wyboru — `weightTile` + fixture `bodyWeight.json` (`tile`) i `summaryStats.json`, testy `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## CG. Wersje planu (ADR 046)
+
+- [~] CG1 „Utwórz nową wersję” w menu „⋯” planu (autor, admin dla wbudowanego) i w edytorze, po pytaniu „Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.”; edytor pokazuje „Wersja N”, przycisk czeka na zapisanie zmian formularza — testy `PlansScreen` / `PlanFormScreen` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CG2 Karta planu pokazuje „Wersja N” od drugiej wersji — `planVersionLabel`, testy w obu klientach
+- [~] CG3 „Historia” wypisuje wersje od najnowszej, bieżąca z napisem „Bieżąca”, każda z ćwiczeniami i treningami zrobionymi na niej (data, nazwa, liczba serii; dotknięcie otwiera trening); apka liczy treningi z własnej bazy (także niewysłane) i zna wersję założoną bez sieci, PWA bierze je z serwera — fixture `planWorkoutVersion.json` (`workoutPlanVersionOf`), testy w obu klientach
+- [x] CG4 Zwykła edycja planu poprawia bieżącą wersję i nie zakłada nowej; trening z planu zapisuje `workoutPlanVersion` (PWA: serwer uzupełnia bieżącą) — testy backendu i apki
+
 ## CH. Trzy wybory przed serią (ADR 047)
 
 - [~] CH1 Karta ćwiczenia w treningu: zamiast gotowej serii z ✓ trzy równe przyciski „Jak ostatnio” (wartości pod spodem), „Sugerowane” (tylko gdy asystent proponuje coś innego niż ostatnio i progresja jest włączona) i „Wpisz sam”; nic nie jest zaznaczone; „Jak ostatnio” i „Sugerowane” zapisują jednym dotknięciem, „Wpisz sam” otwiera edytor z pustym ciężarem i powtórzeniami z ostatniego razu; bez znanych wartości tylko „Wpisz sam”; przeliczony ciężar z okna maszyny to „Jak ostatnio” pierwszej serii; zniknęła linia „dlaczego” i „+ Inna seria” — `setChoices`, fixture `readySet.json`, testy `WorkoutItemCard.test.tsx` i `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona

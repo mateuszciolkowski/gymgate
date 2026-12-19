@@ -7,7 +7,7 @@ import {
   NotFoundError,
 } from "../../common/errors.js";
 import { isGlobalCreatorId } from "../../config/constants.js";
-import { toSnapshot } from "./plan.history.js";
+import { toSnapshot, workoutPlanVersionOf } from "./plan.history.js";
 import type { WriteStamp } from "../workout/workout.repository.js";
 
 const MAX_COPY_SUFFIX = 999;
@@ -158,7 +158,24 @@ export class PlanService {
     await this.repository.delete(id);
   }
 
-  /** Versions newest first; visible only to whoever can edit the plan. */
+  /** Starts the next version of a plan (ADR 046); same permission as editing it. */
+  async startNewVersion(id: string, userId: string, isAdmin = false, stamp?: Pick<WriteStamp, "updatedAt">) {
+    const plan = await this.repository.findById(id);
+
+    if (!plan) {
+      throw new NotFoundError("Nie znaleziono planu");
+    }
+
+    if (!canModify(plan, userId, isAdmin)) {
+      throw new ForbiddenError("Możesz tworzyć wersje tylko własnych planów");
+    }
+
+    return this.runCreateWithUniqueGuard(() =>
+      stamp ? this.repository.startNewVersion(id, userId, stamp) : this.repository.startNewVersion(id, userId),
+    );
+  }
+
+  /** Versions newest first, each with the user's completed workouts done on it; visible only to whoever can edit the plan. */
   async getPlanHistory(id: string, userId: string, isAdmin = false) {
     const plan = await this.repository.findById(id);
 
@@ -170,11 +187,23 @@ export class PlanService {
       throw new ForbiddenError("Możesz przeglądać historię tylko własnych planów");
     }
 
-    const versions = await this.repository.findVersions(id);
-    // Plan untouched since history was introduced: its current state is v1.
-    return versions.length > 0
-      ? versions
-      : [{ version: 1, ...toSnapshot(plan), createdAt: plan.updatedAt }];
+    const stored = await this.repository.findVersions(id);
+    // A plan without a row for its current version (never saved since versions): its present state stands in.
+    const versions = stored.some((v) => v.version === plan.currentVersion)
+      ? stored
+      : [{ version: plan.currentVersion, ...toSnapshot(plan), createdAt: plan.updatedAt }, ...stored];
+    const workouts = await this.repository.findPlanWorkouts(id, userId);
+    const dated = versions.map((v) => ({ version: v.version, createdAt: v.createdAt.toISOString() }));
+    const versionOf = (w: (typeof workouts)[number]) =>
+      workoutPlanVersionOf({ workoutPlanVersion: w.workoutPlanVersion, workoutDate: w.workoutDate.toISOString() }, dated);
+
+    return versions.map((v) => ({
+      ...v,
+      isCurrent: v.version === plan.currentVersion,
+      workouts: workouts
+        .filter((w) => versionOf(w) === v.version)
+        .map((w) => ({ id: w.id, workoutDate: w.workoutDate, workoutName: w.workoutName, setCount: w.setCount })),
+    }));
   }
 
   async duplicatePlan(id: string, userId: string, nameOverride?: string, stamp?: WriteStamp) {

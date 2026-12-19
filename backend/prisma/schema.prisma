@@ -172,6 +172,8 @@ model Workout {
   workoutNotes           String?
   durationSeconds        Int?
   workoutPlanId          String?
+  /// Plan version this workout was done on (ADR 046). NULL = derived from the plan's version dates.
+  workoutPlanVersion     Int?
   skippedPlanExerciseIds String[]       @default([])
   // ID wygenerowany po stronie klienta (offline-sync), używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi. Nullable — nie backfillowany.
@@ -239,6 +241,8 @@ model WorkoutPlan {
   shortName     String?
   creatorUserId String?
   isPublic      Boolean  @default(false)
+  /// Version the plan is on now; bumped only by an explicit "new version" (ADR 046).
+  currentVersion Int     @default(1)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -252,7 +256,7 @@ model WorkoutPlan {
   @@map("workout_plans")
 }
 
-// Read-only snapshot of a plan after each change (plan history).
+// Snapshot of one plan version (ADR 046): the row of the current version follows normal edits, older rows stay as they were.
 // `exercises` = [{ exerciseId, name }] in plan order; names are copied so history
 // stays readable after an exercise is renamed or deleted.
 model WorkoutPlanVersion {

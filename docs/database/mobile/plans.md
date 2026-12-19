@@ -10,6 +10,7 @@ Purpose: One row is one workout plan the user can see; the local copy of the ser
 - `creator_user_id` — owner; NULL for a built-in plan.
 - `is_public` — true when other users can see the plan.
 - `is_favorite` — true when the signed-in user marked the plan as a favourite; default false.
+- `current_version` — the version the plan is on (ADR 046), from 1; raised only by "Utwórz nową wersję" (`plan.newVersion`), or taken from the server; default 1.
 - `created_at` — when the row was created; ISO-8601 UTC text.
 - `updated_at` — when the row was last changed; ISO-8601 UTC text.
 
@@ -34,6 +35,7 @@ Cel: Jeden wiersz to jeden plan treningowy widoczny dla użytkownika; lokalna ko
 - `creator_user_id` — właściciel; NULL dla planu wbudowanego.
 - `is_public` — true, gdy inni użytkownicy widzą plan.
 - `is_favorite` — true, gdy zalogowany użytkownik oznaczył plan jako ulubiony; domyślnie false.
+- `current_version` — wersja, na której plan jest (ADR 046), od 1; podnosi ją tylko „Utwórz nową wersję” (`plan.newVersion`) albo przychodzi z serwera; domyślnie 1.
 - `created_at` — kiedy wiersz został utworzony; tekst ISO-8601 UTC.
 - `updated_at` — kiedy wiersz został ostatnio zmieniony; tekst ISO-8601 UTC.
 

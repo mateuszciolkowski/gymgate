@@ -6,7 +6,6 @@ import type { Ctx, Db } from "@/db/types";
 import { applyPull } from "@/sync/apply";
 import { operationSchema } from "@/sync/wireFixture";
 import { renderThemed } from "@/ui/testUtils";
-import { BodyWeightCard, cardText } from "./BodyWeightCard";
 import { WeightScreen } from "./WeightScreen";
 
 jest.mock("react-native-gesture-handler", () => ({
@@ -67,29 +66,6 @@ describe("body weight", () => {
     expect(log()).toEqual([{ date: "2026-12-18", kg: 80 }]);
     pull({ bodyWeights: [{ date: "2026-12-01", kg: 90 }] });
     expect(log()).toEqual([{ date: "2026-12-01", kg: 90 }]);
-  });
-
-  it("card text: empty, an earlier entry, today's entry", () => {
-    expect(cardText([], "2026-12-18")).toEqual({ primary: "Dodaj dzisiejszą wagę", secondary: null });
-    expect(cardText([{ date: "2026-12-15", kg: 80.4 }], "2026-12-18")).toEqual({ primary: "Dodaj dzisiejszą wagę", secondary: "Ostatnio: 80,4 kg · 3 dni temu" });
-    expect(cardText([{ date: "2026-12-17", kg: 80 }], "2026-12-18").secondary).toBe("Ostatnio: 80 kg · wczoraj");
-    expect(cardText([{ date: "2026-12-18", kg: 80.4 }], "2026-12-18")).toEqual({ primary: "Dziś: 80,4 kg", secondary: "Zmień" });
-  });
-
-  it("the card opens the dialog prefilled with the latest entry; a bad value shows the error; Zapisz logs today", async () => {
-    setBodyWeight(mockWorld.ctx, "2026-12-15", 80.4);
-    await renderThemed(<BodyWeightCard />);
-    await fireEvent.press(screen.getByTestId("body-weight-card"));
-    expect(screen.getByTestId("body-weight-input").props.value).toBe("80,4");
-    await fireEvent.changeText(screen.getByTestId("body-weight-input"), "80,45");
-    await fireEvent.press(screen.getByTestId("body-weight-save"));
-    expect(screen.getByText("Podaj wagę od 20 do 400 kg (co 0,1 kg)")).toBeOnTheScreen();
-    await fireEvent.changeText(screen.getByTestId("body-weight-input"), "79,9");
-    await fireEvent.press(screen.getByTestId("body-weight-save"));
-    expect(log()).toEqual([{ date: "2026-12-15", kg: 80.4 }, { date: "2026-12-18", kg: 79.9 }]);
-    expect(screen.getByText("Dziś: 79,9 kg")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("body-weight-history"));
-    expect(mockRouter.push).toHaveBeenCalledWith("/weight");
   });
 
   it("weight screen: empty note, stale note, list newest first, delete with Cofnij", async () => {

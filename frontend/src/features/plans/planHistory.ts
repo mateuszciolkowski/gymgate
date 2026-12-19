@@ -28,7 +28,9 @@ function lisIndices(seq: number[]): Set<number> {
 }
 
 /** What changed between two consecutive plan versions. Positions are 1-based. */
-export function diffVersions(prev: WorkoutPlanVersion, next: WorkoutPlanVersion): PlanChange[] {
+type VersionSnapshot = Omit<WorkoutPlanVersion, "isCurrent" | "workouts">;
+
+export function diffVersions(prev: VersionSnapshot, next: VersionSnapshot): PlanChange[] {
   const changes: PlanChange[] = [];
   if (prev.name !== next.name) changes.push({ type: "name", from: prev.name, to: next.name });
   if (prev.shortName !== next.shortName) {

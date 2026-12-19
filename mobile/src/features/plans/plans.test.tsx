@@ -1,14 +1,16 @@
 import { Alert } from "react-native";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { HttpError, NetworkError } from "@/api";
-import { planItems, plans, workouts } from "@/db/schema";
-import { createPlan, createWorkout, getActiveWorkout, getPlan, listAllPlans, setPlanFavorite } from "@/db/repositories";
+import { planItems, plans, workoutItems, workoutSets, workouts } from "@/db/schema";
+import { createPlan, createWorkout, getActiveWorkout, getPlan, listAllPlans, setPlanFavorite, startPlanVersion } from "@/db/repositories";
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
+import { operationSchema } from "@/sync/wireFixture";
 import { renderThemed } from "@/ui/testUtils";
 import { addAlternativeToDraft, clearDraft, getDraft, appendToDraft } from "./draftStore";
 import { HISTORY_UNAVAILABLE_TEXT, loadPlanHistory, type KvStore } from "./planHistoryData";
 import { PlanFormScreen } from "./PlanFormScreen";
+import { PlanHistoryModal } from "./PlanHistoryModal";
 import { PlansScreen } from "./PlansScreen";
 import { moveItem } from "./ReorderList";
 
@@ -21,12 +23,14 @@ let mockUuid = 0;
 jest.mock("expo-crypto", () => ({ randomUUID: () => `bbbbbbbb-0000-4000-8000-${String(++mockUuid).padStart(12, "0")}` }));
 const mockRouter = { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true, usePreventRemove: jest.fn() }));
+const mockApi = { get: jest.fn(), post: jest.fn() };
+const mockSession = { session: { api: mockApi } }; // stable: the history effect depends on it
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
 jest.mock("@/providers", () => ({
   useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
   useAction: () => (run: (ctx: Ctx) => unknown) => run(mockWorld.ctx),
-  useSession: () => ({ session: { api: {} } }),
+  useSession: () => mockSession,
 }));
 
 function world(isAdmin = false) {
@@ -419,5 +423,146 @@ describe("loadPlanHistory", () => {
     await expect(loadPlanHistory(offline, memory(), "u1", "p1")).rejects.toThrow(HISTORY_UNAVAILABLE_TEXT);
     const refused = { get: async () => { throw new HttpError(403, "Brak dostępu", null); }, post: async () => undefined } as never;
     await expect(loadPlanHistory(refused, memory(), "u1", "p1")).rejects.toThrow("Brak dostępu");
+  });
+});
+
+describe("plan versions (ADR 046)", () => {
+  const serverVersion = (version: number, createdAt: string, ids: string[]) => ({
+    version,
+    name: "Plan A",
+    shortName: null,
+    isPublic: false,
+    exercises: ids.map((id) => ({ exerciseId: id, name: id })),
+    createdAt,
+  });
+  const done = (db: Db, id: string, planId: string, workoutDate: string, workoutPlanVersion: number | null, sets: number, name: string | null = null) => {
+    db.insert(workouts).values({ id, userId: "u1", workoutDate, status: "COMPLETED", workoutName: name, workoutPlanId: planId, workoutPlanVersion, skippedPlanExerciseIds: [], createdAt: workoutDate, updatedAt: workoutDate }).run();
+    db.insert(workoutItems).values({ id: `${id}-i`, workoutId: id, exerciseId: "e1", orderInWorkout: 1, createdAt: workoutDate, updatedAt: workoutDate }).run();
+    for (let n = 1; n <= sets; n++) {
+      db.insert(workoutSets).values({ id: `${id}-s${n}`, itemId: `${id}-i`, setNumber: n, weight: "50", repetitions: 5, createdAt: workoutDate, updatedAt: workoutDate }).run();
+    }
+  };
+
+  it("startPlanVersion raises the version, queues plan.newVersion, and a workout started from the plan stores the version", () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    expect(plan.currentVersion).toBe(1);
+    const w1 = createWorkout(ctx, { workoutPlanId: plan.id });
+    expect(w1.workoutPlanVersion).toBe(1);
+    expect(startPlanVersion(ctx, plan.id).currentVersion).toBe(2);
+    const w2 = createWorkout(ctx, { workoutPlanId: plan.id });
+    expect(w2.workoutPlanVersion).toBe(2);
+    expect(createWorkout(ctx, {}).workoutPlanVersion).toBeNull();
+    const ops = outboxOps(db);
+    expect(ops.filter((o) => o.type === "plan.newVersion")).toEqual([expect.objectContaining({ id: plan.id })]);
+    expect(ops.filter((o) => o.type === "workout.create").map((o) => o.workoutPlanVersion)).toEqual([1, 2, undefined]);
+    for (const op of ops.filter((o) => o.type === "plan.newVersion" || o.type === "workout.create")) expect({ type: op.type, issues: operationSchema.safeParse(op).error?.issues }).toEqual({ type: op.type, issues: undefined });
+  });
+
+  it("a normal edit keeps the version; only the owner (or an admin for a built-in plan) can start one", () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    expect(getPlan(db, plan.id)?.currentVersion).toBe(1);
+    db.insert(plans).values({ id: "builtin", name: "Gotowy", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }).run();
+    db.insert(plans).values({ id: "other", name: "Cudzy", creatorUserId: "u2", isPublic: true, isFavorite: false, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }).run();
+    expect(() => startPlanVersion(ctx, "builtin")).toThrow("Możesz tworzyć wersje tylko własnych planów");
+    expect(() => startPlanVersion(ctx, "other")).toThrow("Możesz tworzyć wersje tylko własnych planów");
+    expect(() => startPlanVersion(ctx, "missing")).toThrow("Nie znaleziono planu");
+    expect(outboxOps(db).filter((o) => o.type === "plan.newVersion")).toEqual([]);
+  });
+
+  it("an admin can start a version of a built-in plan", () => {
+    const { ctx, db } = world(true);
+    db.insert(plans).values({ id: "builtin", name: "Gotowy", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }).run();
+    expect(startPlanVersion(ctx, "builtin").currentVersion).toBe(2);
+  });
+
+  it("the plan card shows 'Wersja N' from the second version; the '⋯' menu asks before creating one", async () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    const first = await renderThemed(<PlansScreen />);
+    expect(screen.queryByTestId(`plan-version-label-${plan.id}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
+    await fireEvent.press(screen.getByTestId(`plan-new-version-${plan.id}`));
+    expect(screen.getByText("Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("new-version-cancel"));
+    expect(getPlan(db, plan.id)?.currentVersion).toBe(1);
+
+    await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
+    await fireEvent.press(screen.getByTestId(`plan-new-version-${plan.id}`));
+    await fireEvent.press(screen.getByTestId("new-version-confirm"));
+    expect(getPlan(db, plan.id)?.currentVersion).toBe(2);
+    await first.unmount();
+    await renderThemed(<PlansScreen />); // the app re-reads the database; the test mock does not subscribe
+    expect(screen.getByTestId(`plan-version-label-${plan.id}`)).toHaveTextContent(/Wersja 2/);
+  });
+
+  it("a plan the user cannot edit has no 'Utwórz nową wersję' in its menu", async () => {
+    const { db } = world();
+    db.insert(plans).values({ id: "builtin", name: "Gotowy", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }).run();
+    await renderThemed(<PlansScreen />);
+    await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
+    await fireEvent.press(screen.getByTestId("plan-more-builtin"));
+    expect(screen.queryByTestId("plan-new-version-builtin")).toBeNull();
+  });
+
+  it("the editor shows the version, starts a new one after the question, and waits for unsaved changes", async () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlanFormScreen editId={plan.id} />);
+    expect(screen.getByTestId("plan-form-version")).toHaveTextContent("Wersja 1");
+    await fireEvent.press(screen.getByTestId("plan-new-version-open"));
+    await fireEvent.press(screen.getByTestId("new-version-confirm"));
+    expect(getPlan(db, plan.id)?.currentVersion).toBe(2);
+
+    await fireEvent.changeText(screen.getByTestId("plan-name"), "Plan B");
+    expect(screen.getByText("Najpierw zapisz zmiany")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("plan-new-version-open"));
+    expect(screen.queryByTestId("new-version-confirm")).toBeNull();
+    expect(getPlan(db, plan.id)?.currentVersion).toBe(2);
+  });
+
+  it("a new plan has no version row", async () => {
+    world();
+    await renderThemed(<PlanFormScreen />);
+    expect(screen.queryByTestId("plan-form-version")).toBeNull();
+  });
+
+  it("'Historia' lists versions newest first, marks the current one, and groups the phone's workouts per version", async () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    startPlanVersion(ctx, plan.id);
+    done(db, "w1", plan.id, "2026-01-10T10:00:00.000Z", 1, 3, "Push A");
+    done(db, "w0", plan.id, "2026-01-05T10:00:00.000Z", null, 2); // before v2 was created: derived version 1
+    done(db, "w2", plan.id, "2026-12-01T10:00:00.000Z", 2, 4, "Push B");
+    mockApi.get.mockResolvedValue({ data: [serverVersion(2, "2026-01-08T10:00:00.000Z", ["e1"]), serverVersion(1, "2026-01-01T00:00:00.000Z", ["e1", "e2"])].map((v) => ({ ...v, isCurrent: v.version === 2, workouts: [] })) });
+    const onClose = jest.fn();
+    await renderThemed(<PlanHistoryModal planId={plan.id} onClose={onClose} />);
+    await screen.findByTestId("plan-version-2");
+
+    expect(screen.getAllByText(/^Wersja \d/).map((n) => n.props.children[0] + n.props.children[1])).toEqual(["Wersja 2", "Wersja 1"]);
+    expect(screen.getAllByText(/Bieżąca/)).toHaveLength(1);
+    const headings = screen.getAllByText(/Treningi na tej wersji/).map((n) => n.props.children.join(""));
+    expect(headings).toEqual(["Treningi na tej wersji (1)", "Treningi na tej wersji (2)"]);
+    expect(screen.getByText("Push B")).toBeOnTheScreen();
+    expect(screen.getByText(/4 serie/)).toBeOnTheScreen();
+    expect(screen.getByText(/3 serie/)).toBeOnTheScreen();
+    expect(screen.getByText(/2 serie/)).toBeOnTheScreen();
+  });
+
+  it("stands in the phone's plan for a version the server has not heard of, and a tap on a workout opens it", async () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    startPlanVersion(ctx, plan.id); // created offline: the server's history still ends at version 1
+    done(db, "w2", plan.id, "2026-12-01T10:00:00.000Z", 2, 1, "Push B");
+    mockApi.get.mockResolvedValue({ data: [{ ...serverVersion(1, "2026-01-01T00:00:00.000Z", ["e1"]), isCurrent: true, workouts: [] }] });
+    const onClose = jest.fn();
+    await renderThemed(<PlanHistoryModal planId={plan.id} onClose={onClose} />);
+    await screen.findByTestId("plan-version-2");
+    expect(screen.getByText(/1 seria/)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId("plan-history-workout-w2"));
+    expect(onClose).toHaveBeenCalled();
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: "w2" } });
   });
 });

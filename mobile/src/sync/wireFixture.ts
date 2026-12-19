@@ -51,6 +51,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     gymName: z.string().nullish(),
     gymId: id.nullish(),
     workoutPlanId: id.nullish(),
+    workoutPlanVersion: z.number().int().positive().nullish(),
     startedAt: iso,
   }),
   op("workout.update", {
@@ -115,6 +116,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
   }),
+  op("plan.newVersion", { id }),
   op("plan.delete", { id }),
   op("plan.duplicate", { id, sourceId: id, name: z.string().min(3).max(100) }),
   op("plan.favorite", { id }),

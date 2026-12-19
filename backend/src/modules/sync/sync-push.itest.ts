@@ -309,9 +309,10 @@ describe("POST /api/sync/push", () => {
       expect(copy).toMatchObject({ name: "Push day v2 (kopia)", isPublic: false });
       expect(copy.items.map((i: { exerciseId: string }) => i.exerciseId)).toEqual([e2.id, e1.id]);
 
-      // Historia planu przez istniejące funkcje: v1 (utworzenie) i v2 (edycja).
+      // ADR 046: edycja poprawia bieżącą wersję, nie tworzy nowej.
       const history = (await get(user, `/api/plans/${planId}/history`)).body.data;
-      expect(history.map((v: { version: number }) => v.version)).toEqual([2, 1]);
+      expect(history.map((v: { version: number }) => v.version)).toEqual([1]);
+      expect(history[0].name).toBe("Push day v2");
 
       const r2 = await pushOk(user, [op("plan.unfavorite", { id: planId }), op("plan.delete", { id: planId }), op("plan.delete", { id: planId }), op("plan.unfavorite", { id: planId })]);
       expect(statuses(r2)).toEqual(Array(4).fill("applied"));

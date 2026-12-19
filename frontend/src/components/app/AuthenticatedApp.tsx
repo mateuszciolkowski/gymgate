@@ -225,7 +225,6 @@ export function AuthenticatedApp({
         setSelectedWorkoutId(workoutId);
         setScreen("workout-detail");
       }}
-      onOpenBodyWeight={() => openBodyWeight("trainings")}
     />
   );
 
@@ -367,6 +366,12 @@ export function AuthenticatedApp({
             setPlanDraft(draft);
             setAddExerciseOrigin("plan-form");
             setScreen("add-exercise");
+          }}
+          onOpenWorkout={(workoutId) => {
+            setPlanDraft(null);
+            setEditingPlan(null);
+            setSelectedWorkoutId(workoutId);
+            setScreen("workout-detail");
           }}
         />
       );

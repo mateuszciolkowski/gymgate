@@ -15,6 +15,7 @@ Purpose: One row is one workout of the signed-in user; the local copy of the ser
 - `workout_notes` — optional note for the whole workout.
 - `duration_seconds` — duration in seconds; NULL when not measured.
 - `workout_plan_id` — the plan the workout was started from (`plans.id`); NULL without a plan.
+- `workout_plan_version` — the plan version the workout was done on (ADR 046): the plan's `current_version` when it started; NULL without a plan and for workouts from before versions, which belong to the version current at their `workout_date` (`workoutPlanVersionOf`).
 - `skipped_plan_exercise_ids` — JSON array of the plan's exercise ids skipped in this workout; default `[]`.
 - `created_at` — when the row was created; ISO-8601 UTC text.
 - `updated_at` — when the row was last changed; ISO-8601 UTC text.
@@ -45,6 +46,7 @@ Cel: Jeden wiersz to jeden trening zalogowanego użytkownika; lokalna kopia serw
 - `workout_notes` — opcjonalna notatka do całego treningu.
 - `duration_seconds` — czas trwania w sekundach; NULL, gdy nie zmierzono.
 - `workout_plan_id` — plan, z którego trening wystartował (`plans.id`); NULL bez planu.
+- `workout_plan_version` — wersja planu, na której zrobiono trening (ADR 046): `current_version` planu w chwili startu; NULL bez planu i dla treningów sprzed wersji, które należą do wersji bieżącej w ich `workout_date` (`workoutPlanVersionOf`).
 - `skipped_plan_exercise_ids` — tablica JSON z id ćwiczeń planu pominiętych w tym treningu; domyślnie `[]`.
 - `created_at` — kiedy wiersz został utworzony; tekst ISO-8601 UTC.
 - `updated_at` — kiedy wiersz został ostatnio zmieniony; tekst ISO-8601 UTC.

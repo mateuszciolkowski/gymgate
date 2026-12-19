@@ -29,10 +29,12 @@ const isUniqueConstraintViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 
 export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
+  let planVersion: number | null = null;
   if (data.workoutPlanId) {
     // Throws NotFoundError when the plan does not exist or is not visible to the user.
     // Prevents attaching a workout to another user's private plan.
-    await new PlanService().getPlanById(data.workoutPlanId, userId);
+    const plan = await new PlanService().getPlanById(data.workoutPlanId, userId);
+    planVersion = data.workoutPlanVersion ?? plan.currentVersion;
   }
 
   const gym = await resolveGymLink(userId, data);
@@ -46,6 +48,7 @@ export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
     user: { connect: { id: userId } },
     ...(data.workoutPlanId && {
       plan: { connect: { id: data.workoutPlanId } },
+      workoutPlanVersion: planVersion,
     }),
     ...(data.clientId && { clientId: data.clientId }),
   };

@@ -28,6 +28,13 @@ router.get(
   controller.history,
 );
 
+router.post(
+  "/:id/versions",
+  authMiddleware,
+  validate(getPlanSchema),
+  controller.newVersion,
+);
+
 router.post("/", authMiddleware, validate(createPlanSchema), controller.create);
 
 router.put(

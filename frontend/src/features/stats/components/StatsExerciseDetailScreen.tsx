@@ -25,7 +25,7 @@ import { convertSeries, homeGymId, isMachineExercise } from "@/utils/machineRati
 import { exerciseGyms, gymSetupResults, workoutsAtGym } from "@/utils/gymResults";
 import { loadWeightStep } from "@/utils/progressionStore";
 import { MachinesTab } from "./MachinesTab";
-import { GymChips } from "./GymChips";
+import { GymDropdown } from "./GymDropdown";
 import { ExerciseGymResults } from "./ExerciseGymResults";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
 import { localDayString } from "@/utils/workoutDates";
@@ -361,7 +361,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
 
       {exerciseGymKeys.length > 1 && (
         <div className="mb-3">
-          <GymChips gyms={exerciseGymKeys} names={gymNames} selected={gym} onSelect={setPickedGym} />
+          <GymDropdown gyms={exerciseGymKeys} names={gymNames} selected={gym} onSelect={setPickedGym} />
         </div>
       )}
 

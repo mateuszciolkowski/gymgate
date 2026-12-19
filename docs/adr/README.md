@@ -53,6 +53,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 041 | [Exercise Card: a Ready Set Replaces the Chips and the Inline Machine Hint](041-ready-set-replaces-chips-and-hint.md) |
 | 042 | [Retire Five Crazy Themes and Calm Three Others](042-retire-five-crazy-themes.md) |
 | 043 | [Supersets Are a Mark on Two Exercises, Defined in the Plan](043-supersets-mark-only.md) |
+| 044 | [Gym Filter on the Exercise Screen Is a Dropdown, Not Chips](044-gym-filter-dropdown.md) |
+| 045 | [Body Weight Is a Tile of the Treningi Summary Card](045-weight-is-a-summary-tile.md) |
+| 046 | [Plan Versions Are Started by Hand, Each With Its Own History](046-plan-versions-manual.md) |
 | 047 | [Exercise Card: Three Equal Choices Before a Set, No Default](047-three-set-choices-no-default.md) |
 
 Next free number: 048
@@ -116,6 +119,9 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 041 | [Karta ćwiczenia: gotowa seria zamiast chipów i wbudowanej podpowiedzi maszyny](041-ready-set-replaces-chips-and-hint.md) |
 | 042 | [Wycofanie pięciu motywów crazy i uspokojenie trzech](042-retire-five-crazy-themes.md) |
 | 043 | [Superseria to oznaczenie dwóch ćwiczeń, definiowane w planie](043-supersets-mark-only.md) |
+| 044 | [Filtr siłowni na ekranie ćwiczenia to rozwijana lista, nie chipy](044-gym-filter-dropdown.md) |
+| 045 | [Waga ciała to kafelek karty podsumowania na Treningach](045-weight-is-a-summary-tile.md) |
+| 046 | [Wersje planu zakłada się ręcznie, każda ma własną historię](046-plan-versions-manual.md) |
 | 047 | [Karta ćwiczenia: trzy równe wybory przed serią, bez domyślnego](047-three-set-choices-no-default.md) |
 
 Następny wolny numer: 048

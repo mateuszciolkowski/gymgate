@@ -67,6 +67,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     gymName: z.string().nullish(),
     gymId: id.nullish(),
     workoutPlanId: id.nullish(),
+    workoutPlanVersion: int4.positive().nullish(),
     startedAt: iso,
   }),
   op("workout.update", {
@@ -143,6 +144,8 @@ export const operationSchema = z.discriminatedUnion("type", [
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
   }),
+  // ADR 046: starts version currentVersion+1 (same permission as plan.update).
+  op("plan.newVersion", { id }),
   op("plan.delete", { id }),
   op("plan.duplicate", { id, sourceId: id, name: z.string().min(3).max(100) }),
   op("plan.favorite", { id }),

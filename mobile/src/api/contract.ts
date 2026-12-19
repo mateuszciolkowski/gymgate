@@ -25,7 +25,8 @@ export interface PushResponse {
 }
 
 // gymId, gyms and defaultGymId: absent from servers older than ADR 018; weeklyGoals: older than ADR 022; bodyWeights: older than ADR 038.
-export type WireWorkout = Omit<typeof workouts.$inferSelect, "gymId"> & { gymId?: string | null };
+// workoutPlanVersion: older than ADR 046 (the local value then stays).
+export type WireWorkout = Omit<typeof workouts.$inferSelect, "gymId" | "workoutPlanVersion"> & { gymId?: string | null; workoutPlanVersion?: number | null };
 export type WireGym = typeof gyms.$inferSelect;
 export type WireGymMachine = typeof gymMachines.$inferSelect;
 // gymMachineId and usualRatio: absent from servers older than #304; the local values then stay.
@@ -43,6 +44,8 @@ export interface WirePlan {
   creatorUserId: string | null;
   isPublic: boolean;
   isFavorite?: boolean;
+  /** Absent from servers older than ADR 046 (the local value then stays). */
+  currentVersion?: number;
   createdAt: string;
   updatedAt: string;
   /** alternativeExerciseIds: absent from servers older than #295 (the column default then stays); supersetGroup: older than #341 (null). */

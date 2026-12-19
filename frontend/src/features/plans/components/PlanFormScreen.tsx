@@ -42,6 +42,7 @@ import {
   type PlanExerciseItem,
 } from "../planDraft";
 import { PlanHistoryModal } from "./PlanHistoryModal";
+import { NewVersionConfirm } from "./NewVersionConfirm";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { supersetLabels } from "@/utils/superset";
 import { SupersetFrame } from "@/components/SupersetFrame";
@@ -193,6 +194,8 @@ interface PlanFormScreenProps {
   onSaved: () => void;
   /** Receives the current unsaved form state so the parent can restore it on return. */
   onCreateNewExercise?: (draft: PlanDraft) => void;
+  /** Opens a workout listed in the plan history. */
+  onOpenWorkout?: (workoutId: string) => void;
 }
 
 export const PlanFormScreen = memo(function PlanFormScreen({
@@ -201,11 +204,14 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   onBack,
   onSaved,
   onCreateNewExercise,
+  onOpenWorkout,
 }: PlanFormScreenProps) {
-  const { createPlan, updatePlan, exercises } = useData();
+  const { createPlan, updatePlan, createPlanVersion, plans, exercises } = useData();
   const { user } = useAuth();
   const isAdmin = !!user?.isAdmin;
   const isEditing = !!editingPlan;
+  // The store's copy follows a new version; the prop is the plan as it was when the form opened.
+  const version = (editingPlan && plans.find((p) => p.id === editingPlan.id)?.currentVersion) ?? editingPlan?.currentVersion ?? 1;
 
   const [initial] = useState(() => initialDraft ?? draftFromPlan(editingPlan));
   const [name, setName] = useState(initial.name);
@@ -217,6 +223,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   /** The plan exercise whose alternative is being picked; null = picker closed. */
   const [alternativeFor, setAlternativeFor] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
+  const [showNewVersion, setShowNewVersion] = useState(false);
   const [saving, setSaving] = useState(false);
   // Compared with the saved plan (or an empty one), not with a draft carried back from "new exercise".
   const [baseline] = useState(() => formValues(draftFromPlan(editingPlan)));
@@ -343,6 +350,20 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           Anuluj
         </Button>
       </div>
+
+      {isEditing && (
+        <div className="mb-4 flex items-center gap-3">
+          <span data-testid="plan-form-version" className="font-barlow font-bold text-[15px]" style={{ color: "var(--gg-text)" }}>
+            Wersja {version}
+          </span>
+          <Button variant="secondary" className="ml-auto" onClick={() => setShowNewVersion(true)} disabled={isDirty}>
+            Utwórz nową wersję
+          </Button>
+          {isDirty && (
+            <span className="text-label" style={{ color: "var(--gg-text-muted)" }}>Najpierw zapisz zmiany</span>
+          )}
+        </div>
+      )}
 
       {/* Error */}
       {error && (
@@ -511,8 +532,11 @@ export const PlanFormScreen = memo(function PlanFormScreen({
 
       </div>
 
+      {showNewVersion && editingPlan && (
+        <NewVersionConfirm isOpen onConfirm={() => createPlanVersion(editingPlan.id)} onClose={() => setShowNewVersion(false)} />
+      )}
       {showHistory && editingPlan && (
-        <PlanHistoryModal planId={editingPlan.id} onClose={() => setShowHistory(false)} />
+        <PlanHistoryModal planId={editingPlan.id} onClose={() => setShowHistory(false)} onOpenWorkout={onOpenWorkout} />
       )}
 
       {alternativeFor && (

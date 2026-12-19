@@ -115,6 +115,7 @@ export interface DataContextType {
   duplicatePlan: (id: string) => Promise<WorkoutPlan>;
   favoritePlan: (id: string) => Promise<void>;
   unfavoritePlan: (id: string) => Promise<void>;
+  createPlanVersion: (id: string) => Promise<WorkoutPlan>;
   getPlanHistory: (id: string) => Promise<WorkoutPlanVersion[]>;
 
   // Actions - Plan integration
