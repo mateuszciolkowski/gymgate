@@ -110,10 +110,10 @@ appId: com.gymgate.app
 - tapOn:
     id: "plan-edit-.*"
 - tapOn:
-    id: "plan-history-open"
-- assertVisible: "Historia planu"
+    id: "plan-versions-open"
+- assertVisible: "Wersje planu"
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/73-historia-planu
+- takeScreenshot: ${OUT}/73-wersje-planu
 - tapOn:
     id: "plan-version-.*"
 - tapOn: "Zamknij"

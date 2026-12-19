@@ -41,7 +41,7 @@ import {
   type PlanDraft,
   type PlanExerciseItem,
 } from "../planDraft";
-import { PlanHistoryModal } from "./PlanHistoryModal";
+import { PlanVersionsModal } from "./PlanVersionsModal";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { supersetLabels } from "@/utils/superset";
@@ -194,7 +194,7 @@ interface PlanFormScreenProps {
   onSaved: () => void;
   /** Receives the current unsaved form state so the parent can restore it on return. */
   onCreateNewExercise?: (draft: PlanDraft) => void;
-  /** Opens a workout listed in the plan history. */
+  /** Opens a workout listed in the plan versions. */
   onOpenWorkout?: (workoutId: string) => void;
 }
 
@@ -343,7 +343,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         </div>
         {isEditing && (
           <Button variant="ghost" className="ml-auto" onClick={() => setShowHistory(true)}>
-            Historia
+            Wersje
           </Button>
         )}
         <Button variant="ghost" className={isEditing ? "" : "ml-auto"} onClick={onBack}>
@@ -536,7 +536,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         <NewVersionConfirm isOpen onConfirm={() => createPlanVersion(editingPlan.id)} onClose={() => setShowNewVersion(false)} />
       )}
       {showHistory && editingPlan && (
-        <PlanHistoryModal planId={editingPlan.id} onClose={() => setShowHistory(false)} onOpenWorkout={onOpenWorkout} />
+        <PlanVersionsModal planId={editingPlan.id} onClose={() => setShowHistory(false)} onOpenWorkout={onOpenWorkout} />
       )}
 
       {alternativeFor && (

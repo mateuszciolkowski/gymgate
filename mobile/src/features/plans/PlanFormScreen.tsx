@@ -43,7 +43,7 @@ import {
   usePlanDraft,
 } from "./draftStore";
 import { NewVersionConfirm } from "./NewVersionConfirm";
-import { PlanHistoryModal } from "./PlanHistoryModal";
+import { PlanVersionsModal } from "./PlanVersionsModal";
 import { ReorderList, ROW_HEIGHT, moveItem } from "./ReorderList";
 import { HIT_SLOP } from "@/ui/touch";
 
@@ -207,8 +207,8 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
             </Text>
           </View>
           {editing ? (
-            <Button variant="ghost" testID="plan-history-open" onPress={() => setHistory(true)}>
-              Historia
+            <Button variant="ghost" testID="plan-versions-open" onPress={() => setHistory(true)}>
+              Wersje
             </Button>
           ) : null}
           <Button variant="ghost" testID="plan-form-cancel" onPress={back}>
@@ -463,7 +463,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
         }}
       />
       {history && editId ? (
-        <PlanHistoryModal planId={editId} onClose={() => setHistory(false)} />
+        <PlanVersionsModal planId={editId} onClose={() => setHistory(false)} />
       ) : null}
     </>
   );

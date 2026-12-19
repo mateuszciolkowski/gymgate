@@ -697,3 +697,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CH. Trzy wybory przed serią (ADR 047)
 
 - [~] CH1 Karta ćwiczenia w treningu: zamiast gotowej serii z ✓ trzy równe przyciski „Jak ostatnio” (wartości pod spodem), „Sugerowane” (tylko gdy asystent proponuje coś innego niż ostatnio i progresja jest włączona) i „Wpisz sam”; nic nie jest zaznaczone; „Jak ostatnio” i „Sugerowane” zapisują jednym dotknięciem, „Wpisz sam” otwiera edytor z pustym ciężarem i powtórzeniami z ostatniego razu; bez znanych wartości tylko „Wpisz sam”; przeliczony ciężar z okna maszyny to „Jak ostatnio” pierwszej serii; zniknęła linia „dlaczego” i „+ Inna seria” — `setChoices`, fixture `readySet.json`, testy `WorkoutItemCard.test.tsx` i `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## CN. Przeglądarka wersji planu (ADR 052)
+
+- [~] CN1 „Historia” w edytorze planu zastąpiona przez „Wersje”: lista wersji (bieżąca pierwsza i obrysowana, „Wersja N”, „Bieżąca”, zakres dat, liczba treningów), dotknięcie otwiera szczegóły wersji (wyniki: treningi, serie, ostatni trening; ćwiczenia; treningi, dotknięcie otwiera trening), „‹ Wersje” wraca do listy — `versionSummaries`, `versionRangeLabel`, `workoutCountLabel`, `setCountLabel`, fixture `planVersionSummary.json`, testy `PlanVersionsModal.test.tsx` (PWA) i `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CN2 „Historia zmian” (różnice między wersjami) to osobny widok, z listy („Historia zmian ›”) i ze szczegółów („Co się zmieniło ›”) — te same testy; apka na urządzeniu niesprawdzona

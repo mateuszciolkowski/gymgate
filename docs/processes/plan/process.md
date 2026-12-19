@@ -17,10 +17,11 @@ code:
   - frontend/src/contexts/data/useDataStore.ts
   - frontend/src/features/plans/components/PlansScreen.tsx
   - frontend/src/features/plans/components/PlanFormScreen.tsx
-  - frontend/src/features/plans/components/PlanHistoryModal.tsx
+  - frontend/src/features/plans/components/PlanVersionsModal.tsx
   - mobile/src/db/repositories/plans.ts
   - mobile/src/features/plans/PlansScreen.tsx
   - mobile/src/features/plans/PlanFormScreen.tsx
+  - mobile/src/features/plans/PlanVersionsModal.tsx
   - mobile/src/features/plans/planHistoryData.ts
   - mobile/src/domain/planList.ts
   - mobile/src/domain/planDraft.ts
@@ -60,9 +61,11 @@ does the same things in the PWA and in the app.
    corrects the current version. „Utwórz nową wersję” (card „⋯” menu and the editor, after
    „Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.”) starts
    the next one from the plan as it is: the exercises carry over, the workouts do not. The card
-   shows „Wersja N” when N > 1. The author opens „Historia”: the versions newest first, the
-   current one marked „Bieżąca”, each with its exercises and the workouts done on it (date, name,
-   number of sets; a tap opens the workout).
+   shows „Wersja N” when N > 1. The author opens „Wersje” in the editor (ADR 052): the
+   versions with the current one first and marked „Bieżąca”, each with its date range and number
+   of workouts; a tap opens the version: results (workouts, sets, last workout), its exercises and
+   its workouts (a tap opens the workout). „Historia zmian” is a separate view (from the list or
+   from a version, „Co się zmieniło”) with what changed between versions.
 5. **Favourites.** Any plan the user can see, a built-in one too, can be starred; the star is
    the user's own and can be removed at any time.
 6. **Deleting.** The author deletes the plan; it goes at once and "Cofnij" brings it back for 5 s (ADR 023). Workouts done with it stay; they only lose the
@@ -271,9 +274,11 @@ robi to samo w PWA i w aplikacji.
    bieżącą wersję. „Utwórz nową wersję” (menu „⋯” karty i edytor, po pytaniu „Nowa wersja
    zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.”) zakłada kolejną z
    planu w obecnym stanie: ćwiczenia przechodzą dalej, treningi nie. Karta pokazuje „Wersja N”,
-   gdy N > 1. Autor otwiera „Historię”: wersje od najnowszej, bieżąca z napisem „Bieżąca”, każda
-   z ćwiczeniami i treningami zrobionymi na niej (data, nazwa, liczba serii; dotknięcie otwiera
-   trening).
+   gdy N > 1. Autor otwiera w edytorze „Wersje” (ADR 052): wersje z bieżącą na górze i
+   z napisem „Bieżąca”, każda z zakresem dat i liczbą treningów; dotknięcie otwiera wersję: wyniki
+   (treningi, serie, ostatni trening), jej ćwiczenia i treningi (dotknięcie otwiera trening).
+   „Historia zmian” to osobny widok (z listy albo z wersji, „Co się zmieniło”) z tym, co zmieniło
+   się między wersjami.
 5. **Ulubione.** Każdy plan, który użytkownik widzi, także wbudowany, można oznaczyć gwiazdką;
    gwiazdka należy do użytkownika i w każdej chwili można ją zdjąć.
 6. **Usunięcie.** Autor usuwa plan; znika od razu, a „Cofnij” przywraca go przez 5 s (ADR 023). Treningi zrobione z nim zostają; tracą tylko powiązanie z

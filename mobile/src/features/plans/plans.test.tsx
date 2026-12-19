@@ -10,7 +10,7 @@ import { renderThemed } from "@/ui/testUtils";
 import { addAlternativeToDraft, clearDraft, getDraft, appendToDraft } from "./draftStore";
 import { HISTORY_UNAVAILABLE_TEXT, loadPlanHistory, type KvStore } from "./planHistoryData";
 import { PlanFormScreen } from "./PlanFormScreen";
-import { PlanHistoryModal } from "./PlanHistoryModal";
+import { PlanVersionsModal } from "./PlanVersionsModal";
 import { PlansScreen } from "./PlansScreen";
 import { moveItem } from "./ReorderList";
 
@@ -310,7 +310,7 @@ describe("PlanFormScreen", () => {
     await first.unmount();
     await renderThemed(<PlanFormScreen editId={plan.id} />);
     expect(screen.getByTestId("plan-name").props.value).toBe("Plan B");
-    expect(screen.getByTestId("plan-history-open")).toBeOnTheScreen();
+    expect(screen.getByTestId("plan-versions-open")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("plan-submit"));
     expect(getPlan(db, plan.id)?.name).toBe("Plan B");
     expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", name: "Plan B" });
@@ -528,26 +528,52 @@ describe("plan versions (ADR 046)", () => {
     expect(screen.queryByTestId("plan-form-version")).toBeNull();
   });
 
-  it("'Historia' lists versions newest first, marks the current one, and groups the phone's workouts per version", async () => {
+  const versionsWorld = async () => {
     const { ctx, db } = world();
     const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
     startPlanVersion(ctx, plan.id);
     done(db, "w1", plan.id, "2026-01-10T10:00:00.000Z", 1, 3, "Push A");
     done(db, "w0", plan.id, "2026-01-05T10:00:00.000Z", null, 2); // before v2 was created: derived version 1
     done(db, "w2", plan.id, "2026-12-01T10:00:00.000Z", 2, 4, "Push B");
-    mockApi.get.mockResolvedValue({ data: [serverVersion(2, "2026-01-08T10:00:00.000Z", ["e1"]), serverVersion(1, "2026-01-01T00:00:00.000Z", ["e1", "e2"])].map((v) => ({ ...v, isCurrent: v.version === 2, workouts: [] })) });
+    mockApi.get.mockResolvedValue({ data: [serverVersion(2, "2026-01-08T10:00:00.000Z", ["e1", "e3"]), serverVersion(1, "2026-01-01T00:00:00.000Z", ["e1", "e2"])].map((v) => ({ ...v, isCurrent: v.version === 2, workouts: [] })) });
     const onClose = jest.fn();
-    await renderThemed(<PlanHistoryModal planId={plan.id} onClose={onClose} />);
+    await renderThemed(<PlanVersionsModal planId={plan.id} onClose={onClose} />);
     await screen.findByTestId("plan-version-2");
+    return { onClose };
+  };
 
+  it("'Wersje' lists versions current first with the workout count, without workouts", async () => {
+    await versionsWorld();
     expect(screen.getAllByText(/^Wersja \d/).map((n) => n.props.children[0] + n.props.children[1])).toEqual(["Wersja 2", "Wersja 1"]);
     expect(screen.getAllByText(/Bieżąca/)).toHaveLength(1);
-    const headings = screen.getAllByText(/Treningi na tej wersji/).map((n) => n.props.children.join(""));
-    expect(headings).toEqual(["Treningi na tej wersji (1)", "Treningi na tej wersji (2)"]);
-    expect(screen.getByText("Push B")).toBeOnTheScreen();
-    expect(screen.getByText(/4 serie/)).toBeOnTheScreen();
+    expect(screen.getByText("1 trening")).toBeOnTheScreen();
+    expect(screen.getByText("2 treningi")).toBeOnTheScreen();
+    expect(screen.queryByText("Push B")).toBeNull();
+  });
+
+  it("a version opens its detail with the phone's workouts per version; back returns to the list", async () => {
+    await versionsWorld();
+    await fireEvent.press(screen.getByTestId("plan-version-1"));
+    expect(screen.getByText("Treningi na tej wersji (2)")).toBeOnTheScreen();
+    expect(screen.getByText("5 serii łącznie")).toBeOnTheScreen();
+    expect(screen.getByText(/Ostatni trening/)).toBeOnTheScreen();
+    expect(screen.getByText("Push A")).toBeOnTheScreen();
     expect(screen.getByText(/3 serie/)).toBeOnTheScreen();
-    expect(screen.getByText(/2 serie/)).toBeOnTheScreen();
+    expect(screen.queryByText("Push B")).toBeNull();
+    await fireEvent.press(screen.getByTestId("plan-versions-back"));
+    expect(screen.getByTestId("plan-version-2")).toBeOnTheScreen();
+  });
+
+  it("'Historia zmian' is its own view, reachable from the list and from a detail", async () => {
+    await versionsWorld();
+    await fireEvent.press(screen.getByTestId("plan-changes-open"));
+    expect(screen.getByText("Co zmieniło się między wersjami")).toBeOnTheScreen();
+    expect(screen.getByText(/Wersja początkowa/)).toBeOnTheScreen();
+    expect(screen.queryByText("Push B")).toBeNull();
+    await fireEvent.press(screen.getByTestId("plan-versions-back"));
+    await fireEvent.press(screen.getByTestId("plan-version-2"));
+    await fireEvent.press(screen.getByTestId("plan-changes-open"));
+    expect(screen.getByText("Co zmieniło się między wersjami")).toBeOnTheScreen();
   });
 
   it("stands in the phone's plan for a version the server has not heard of, and a tap on a workout opens it", async () => {
@@ -557,9 +583,9 @@ describe("plan versions (ADR 046)", () => {
     done(db, "w2", plan.id, "2026-12-01T10:00:00.000Z", 2, 1, "Push B");
     mockApi.get.mockResolvedValue({ data: [{ ...serverVersion(1, "2026-01-01T00:00:00.000Z", ["e1"]), isCurrent: true, workouts: [] }] });
     const onClose = jest.fn();
-    await renderThemed(<PlanHistoryModal planId={plan.id} onClose={onClose} />);
-    await screen.findByTestId("plan-version-2");
-    expect(screen.getByText(/1 seria/)).toBeOnTheScreen();
+    await renderThemed(<PlanVersionsModal planId={plan.id} onClose={onClose} />);
+    await fireEvent.press(await screen.findByTestId("plan-version-2"));
+    expect(screen.getByText("1 seria łącznie")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByTestId("plan-history-workout-w2"));
     expect(onClose).toHaveBeenCalled();

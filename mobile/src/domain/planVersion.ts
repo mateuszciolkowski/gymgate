@@ -64,3 +64,60 @@ export function planVersionViews(
         .map(({ id, workoutDate, workoutName, setCount }) => ({ id, workoutDate, workoutName, setCount })),
     }));
 }
+
+export interface VersionSummary {
+  version: number;
+  isCurrent: boolean;
+  /** When the version was created. */
+  from: string;
+  /** When the next version was created; null while nothing newer exists. */
+  to: string | null;
+  workoutCount: number;
+  setCount: number;
+  lastWorkoutDate: string | null;
+}
+
+/**
+ * One row of the "Wersje" list: the current version first, then the older ones newest first. A version is current from
+ * its creation until the next version starts. Pure; identical in both clients (fixture planVersionSummary.json).
+ */
+export function versionSummaries(
+  versions: readonly { version: number; createdAt: string; isCurrent: boolean; workouts: readonly { workoutDate: string; setCount: number }[] }[],
+): VersionSummary[] {
+  const byNumber = [...versions].sort((a, b) => a.version - b.version);
+  return byNumber
+    .map((v, i): VersionSummary => {
+      const dates = v.workouts.map((w) => w.workoutDate).sort((a, b) => Date.parse(b) - Date.parse(a));
+      return {
+        version: v.version,
+        isCurrent: v.isCurrent,
+        from: v.createdAt,
+        to: byNumber[i + 1]?.createdAt ?? null,
+        workoutCount: v.workouts.length,
+        setCount: v.workouts.reduce((s, w) => s + w.setCount, 0),
+        lastWorkoutDate: dates[0] ?? null,
+      };
+    })
+    .sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent) || b.version - a.version);
+}
+
+function plural(n: number, one: string, few: string, many: string): string {
+  if (n === 1) return `${n} ${one}`;
+  const last = n % 10;
+  const tens = n % 100;
+  return `${n} ${last >= 2 && last <= 4 && !(tens >= 12 && tens <= 14) ? few : many}`;
+}
+
+/** "Brak treningów", "1 trening", "2 treningi", "5 treningów". */
+export const workoutCountLabel = (n: number): string => (n === 0 ? "Brak treningów" : plural(n, "trening", "treningi", "treningów"));
+
+/** "1 seria", "2 serie", "5 serii". */
+export const setCountLabel = (n: number): string => plural(n, "seria", "serie", "serii");
+
+/** "od 10 sty" for the current version, "10 sty do 1 lut" for a closed one, one date when both fall on a day. `fmt` formats a day. */
+export function versionRangeLabel(from: string, to: string | null, fmt: (iso: string) => string): string {
+  const start = fmt(from);
+  if (to === null) return `od ${start}`;
+  const end = fmt(to);
+  return start === end ? start : `${start} do ${end}`;
+}
