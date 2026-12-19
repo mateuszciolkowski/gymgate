@@ -678,3 +678,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CD2 Trening z planu: dodanie ćwiczenia z pary planu (każdą drogą: kolejne z planu, „Dodaj wszystkie”, katalog, „Zamień”) dodaje oba, ramka „⇄ ZALECANA SUPERSERIA”, znaczniki A1/A2 zamiast numerów — `exercisesToAdd`, fixture `superset.json`, testy w obu klientach
 - [~] CD3 W treningu „⇄ Połącz w superserię” w menu „⋯” otwiera „Superseria” („W tym treningu”, „Z planu …”, „+ Dodaj nowe ćwiczenie”); „Rozłącz superserię”; para z treningu nigdy nie zmienia planu — testy w obu klientach
 - [~] CD4 Timer przerwy startuje dopiero po serii drugiego ćwiczenia pary (apka: także po serii z Live Activity); zapis serii bez zmian — `startsRestAfterSet`, testy w obu klientach
+
+## CE. Filtr siłowni jako lista rozwijana (ADR 044)
+
+- [x] CE1 Ekran ćwiczenia (Statystyki): filtr siłowni to jeden przycisk z bieżącym wyborem („Wszystkie siłownie” / nazwa siłowni) i strzałką, który otwiera pod sobą listę opcji; wybór zamyka listę; zachowanie filtra bez zmian (ADR 040); „Ciężary na siłowniach” zostają przy chipach — testy `gymResults.test.tsx` (PWA) i `stats.test.tsx` (apka)

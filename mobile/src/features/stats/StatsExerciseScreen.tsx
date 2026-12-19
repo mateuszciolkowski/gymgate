@@ -25,7 +25,7 @@ import { ExerciseMuscles, ExerciseVersions } from "./ExerciseMuscles";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { useDb } from "@/providers";
 import { ExerciseGymResults } from "./ExerciseGymResults";
-import { GymChips } from "./GymChips";
+import { GymDropdown } from "./GymDropdown";
 import { MachinesTab } from "./MachinesTab";
 import { useExerciseHistory } from "./queries";
 import { StatsProgressChart } from "./StatsProgressChart";
@@ -491,7 +491,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
 
         {gymKeys.length > 1 ? (
           <View style={styles.gymFilter}>
-            <GymChips gyms={gymKeys} names={gymNames} selected={gym} onSelect={setPickedGym} />
+            <GymDropdown gyms={gymKeys} names={gymNames} selected={gym} onSelect={setPickedGym} />
           </View>
         ) : null}
         <View
