@@ -18,11 +18,12 @@ import { EmptyState, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { useTrainings } from "./queries";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
-import { BodyWeightCard } from "@/features/bodyWeight/BodyWeightCard";
+import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { loadWeightButton } from "@/features/settings/progressionStore";
 import { summaryStats } from "@/domain/summaryStats";
 import { HIT_SLOP } from "@/ui/touch";
-import { planLabel } from "@/domain/workoutDates";
+import { weightOn } from "@/domain/bodyWeight";
+import { localDayString, planLabel } from "@/domain/workoutDates";
 
 const setsOf = (w: Workout) => w.items.reduce((sum, i) => sum + i.sets.length, 0);
 
@@ -142,7 +143,9 @@ export function TrainingsScreen() {
   const clearance = useBarClearance();
   const router = useRouter();
   const { workouts, goals, builtinPlans } = useTrainings(useIsFocused());
-  const stats = useMemo(() => summaryStats(workouts, new Date(), { goals }), [workouts, goals]);
+  const weights = useBodyWeights();
+  const [weighing, setWeighing] = useState(false);
+  const stats = useMemo(() => summaryStats(workouts, new Date(), { goals, bodyWeights: weights }), [workouts, goals, weights]);
   const act = useAction();
   const [desc, setDesc] = useState(true);
 
@@ -172,9 +175,8 @@ export function TrainingsScreen() {
         </Text>
       </View>
 
-      <SummaryStatsCard stats={stats} />
-
-      {loadWeightButton() ? <BodyWeightCard /> : null}
+      <SummaryStatsCard stats={stats} onAddWeight={loadWeightButton() ? () => setWeighing(true) : undefined} />
+      {weighing ? <BodyWeightDialog date={localDayString(new Date())} initialKg={weightOn(weights, localDayString(new Date()))?.kg ?? null} onClose={() => setWeighing(false)} /> : null}
 
       {workouts.length === 0 ? (
         <StarterPlanCard plans={builtinPlans} onStart={startPlan} onEmptyWorkout={() => router.push("/workout-new")} />

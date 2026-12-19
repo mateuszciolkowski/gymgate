@@ -7,7 +7,8 @@ import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { deviceGoals, loadWeightButton } from "@/utils/progressionStore";
-import { BodyWeightCard } from "@/features/bodyWeight";
+import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
+import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
 import { summaryStats } from "@/utils/summaryStats";
 import { startWorkoutFromPlan } from "@/features/plans";
 import type { Workout, WorkoutPlan } from "@/types";
@@ -15,7 +16,6 @@ import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface TrainingsScreenProps {
   onSelectWorkout: (workoutId: string) => void;
-  onOpenBodyWeight: () => void;
 }
 
 function formatDate(dateStr: string) {
@@ -109,7 +109,6 @@ const WorkoutCard = memo(function WorkoutCard({
 
 export const TrainingsScreen = memo(function TrainingsScreen({
   onSelectWorkout,
-  onOpenBodyWeight,
 }: TrainingsScreenProps) {
   const { workouts, plans, isLoading: loading, createWorkout } = useData();
   const { user } = useAuth();
@@ -155,9 +154,12 @@ export const TrainingsScreen = memo(function TrainingsScreen({
     [workouts, dateSort],
   );
 
+  const { today, save: saveWeight } = useBodyWeight();
+  const weightLog = useMemo(() => parseBodyWeights(user?.bodyWeights), [user?.bodyWeights]);
+  const [weighing, setWeighing] = useState(false);
   const stats = useMemo(
-    () => summaryStats(workouts, new Date(), { goals: user?.weeklyGoals ?? deviceGoals() }),
-    [workouts, user?.weeklyGoals],
+    () => summaryStats(workouts, new Date(), { goals: user?.weeklyGoals ?? deviceGoals(), bodyWeights: weightLog }),
+    [workouts, user?.weeklyGoals, weightLog],
   );
 
   if (loading) {
@@ -188,8 +190,17 @@ export const TrainingsScreen = memo(function TrainingsScreen({
         </h1>
       </div>
 
-      <SummaryStatsCard stats={stats} />
-      {loadWeightButton() && <BodyWeightCard onOpenHistory={onOpenBodyWeight} />}
+      <SummaryStatsCard stats={stats} onAddWeight={loadWeightButton() ? () => setWeighing(true) : undefined} />
+      {weighing && (
+        <BodyWeightDialog
+          initialKg={weightOn(weightLog, today)?.kg ?? null}
+          onClose={() => setWeighing(false)}
+          onSave={(kg) => {
+            setWeighing(false);
+            saveWeight({ date: today, kg });
+          }}
+        />
+      )}
 
       {/* Active draft workouts */}
       {draftWorkouts.length > 0 && (

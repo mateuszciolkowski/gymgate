@@ -22,14 +22,15 @@ afterAll(() => setProgressionStore(null));
 describe("SummaryStatsCard", () => {
   it("shows the default three stats with their values", async () => {
     await renderThemed(<SummaryStatsCard stats={stats} />);
-    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-workoutsThisYear"]);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-bodyWeight"]);
+    expect(screen.queryByText("Ten rok")).toBeNull();
     expect(screen.getByText("1/3")).toBeOnTheScreen();
   });
 
   it("picks exactly 3 in tap order, saves them on the device", async () => {
     await renderThemed(<SummaryStatsCard stats={stats} />);
-    await fireEvent.press(screen.getByTestId("summary-stats"));
-    for (const id of ["weekThisGoal", "weekStreak", "workoutsThisYear"]) await fireEvent.press(screen.getByTestId(`summary-option-${id}`));
+    await fireEvent.press(screen.getByTestId("summary-stat-weekStreak"));
+    for (const id of ["weekThisGoal", "weekStreak", "bodyWeight"]) await fireEvent.press(screen.getByTestId(`summary-option-${id}`));
     expect(screen.getByTestId("summary-done")).toBeDisabled();
     expect(screen.getByText(/^1h 0m/)).toBeOnTheScreen();
     for (const id of ["lastWorkout", "timeThisMonth", "workoutsThisYear"]) await fireEvent.press(screen.getByTestId(`summary-option-${id}`));
@@ -44,5 +45,15 @@ describe("SummaryStatsCard", () => {
     kv.set(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["recordsThisMonth", "timeThisMonth", "setsThisYear"]));
     await renderThemed(<SummaryStatsCard stats={stats} />);
     expect(slots()).toEqual(["summary-stat-recordsThisMonth", "summary-stat-timeThisMonth", "summary-stat-setsThisYear"]);
+  });
+
+  it("swaps a saved Ten rok for Waga once; a later pick of Ten rok is kept", async () => {
+    kv.set(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["weekThisGoal", "workoutsThisYear", "setsThisYear"]));
+    const first = await renderThemed(<SummaryStatsCard stats={stats} />);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-bodyWeight", "summary-stat-setsThisYear"]);
+    await first.unmount();
+    kv.set(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["weekThisGoal", "workoutsThisYear", "setsThisYear"]));
+    await renderThemed(<SummaryStatsCard stats={stats} />);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-workoutsThisYear", "summary-stat-setsThisYear"]);
   });
 });

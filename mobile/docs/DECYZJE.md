@@ -312,3 +312,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Filtr siłowni jako lista rozwijana (ADR 044)
 
 **D-91 (2026-12-19) Filtr siłowni na ekranie ćwiczenia to przycisk z listą pod spodem.** Prośba właściciela. Oba klienty: przycisk z bieżącym wyborem i strzałką, lista „Wszystkie siłownie” + siłownie, wybór zamyka listę. W PWA lista zamyka się też Escape i dotknięciem poza nią; w apce lista jest w układzie pod przyciskiem (przesuwa treść w dół, bez nakładki). Etykieta „Wszystkie” z chipów przeszła na „Wszystkie siłownie”. „Ciężary na siłowniach” zostają przy chipach. ADR 044.
+
+## Waga jako kafelek (ADR 045)
+
+**D-92 (2026-12-19) Waga ciała to kafelek karty podsumowania, nie osobny przycisk.** Prośba właściciela: jeden z trzech kafelków ma być „Dodaj dzisiejszą wagę” z ostatnio wpisaną wagą; zastępuje domyślny „Ten rok”. Obie platformy tak samo. Decyzje własne: (1) „Waga” to nowa statystyka w wyborze („Waga ciała”); zapisany wybór ze statystyką „Ten rok” jest raz (znacznik na urządzeniu) podmieniany: „Ten rok” → „Waga” na tym samym miejscu, a „Ten rok” nadal można wybrać; (2) tekst kafelka z funkcji `weightTile` w obu klientach, fixture `bodyWeight.json`; (3) dotknięcie kafelka wagi otwiera wpis, innych kafelków wybór statystyk; (4) przełącznik „Przycisk wagi na ekranie Treningi” zostaje: wyłączony, dotknięcie kafelka otwiera wybór statystyk; (5) link „Historia” z dawnej karty usunięty, historia jest w Ustawienia → Waga. ADR 045 zastępuje tylko przycisk z ADR 038.

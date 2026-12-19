@@ -682,3 +682,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CE. Filtr siłowni jako lista rozwijana (ADR 044)
 
 - [x] CE1 Ekran ćwiczenia (Statystyki): filtr siłowni to jeden przycisk z bieżącym wyborem („Wszystkie siłownie” / nazwa siłowni) i strzałką, który otwiera pod sobą listę opcji; wybór zamyka listę; zachowanie filtra bez zmian (ADR 040); „Ciężary na siłowniach” zostają przy chipach — testy `gymResults.test.tsx` (PWA) i `stats.test.tsx` (apka)
+
+## CF. Waga jako kafelek podsumowania (ADR 045)
+
+- [~] CF1 Trzeci domyślny kafelek karty podsumowania na Treningach to „Waga”: ostatnio wpisana waga i „dziś” albo „ostatnio 17 gru”, bez wpisu „Dodaj” / „dzisiejszą wagę”; dotknięcie otwiera okno „Waga ciała” (z ostatnią wagą), pozostałe kafelki nadal otwierają wybór statystyk; osobny przycisk „Dodaj dzisiejszą wagę” z linkiem „Historia” zniknął (historia: Ustawienia → Waga); „Ten rok” nie jest już domyślny, ale zostaje do wyboru — `weightTile` + fixture `bodyWeight.json` (`tile`) i `summaryStats.json`, testy `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona

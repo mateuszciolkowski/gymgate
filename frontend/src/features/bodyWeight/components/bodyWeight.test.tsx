@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { BodyWeightCard } from "./BodyWeightCard";
 import { BodyWeightScreen } from "./BodyWeightScreen";
 
 const auth = vi.hoisted(() => ({ bodyWeights: null as Array<{ date: string; kg: number }> | null, save: vi.fn() }));
@@ -20,46 +19,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
-});
-
-describe("BodyWeightCard", () => {
-  it("empty log: only the prompt", () => {
-    render(<BodyWeightCard onOpenHistory={vi.fn()} />);
-    expect(screen.getByTestId("body-weight-card").textContent).toBe("Dodaj dzisiejszą wagęHistoria");
-  });
-
-  it("no entry today: the prompt and the last entry", () => {
-    auth.bodyWeights = [{ date: "2026-12-15", kg: 80.4 }];
-    render(<BodyWeightCard onOpenHistory={vi.fn()} />);
-    expect(screen.getByText("Dodaj dzisiejszą wagę")).toBeTruthy();
-    expect(screen.getByText("Ostatnio: 80,4 kg · 3 dni temu")).toBeTruthy();
-  });
-
-  it("entry today: its kg and Zmień; Historia opens the screen", () => {
-    auth.bodyWeights = [{ date: "2026-12-18", kg: 80.4 }];
-    const onOpenHistory = vi.fn();
-    render(<BodyWeightCard onOpenHistory={onOpenHistory} />);
-    expect(screen.getByText("Dziś: 80,4 kg")).toBeTruthy();
-    expect(screen.getByText("Zmień")).toBeTruthy();
-    fireEvent.click(screen.getByText("Historia"));
-    expect(onOpenHistory).toHaveBeenCalled();
-  });
-
-  it("dialog: refuses a bad weight, saves today's kg prefilled from the last entry", () => {
-    auth.bodyWeights = [{ date: "2026-12-15", kg: 80.4 }];
-    render(<BodyWeightCard onOpenHistory={vi.fn()} />);
-    fireEvent.click(screen.getByText("Dodaj dzisiejszą wagę"));
-    const input = dialog().getByLabelText("Waga w kg") as HTMLInputElement;
-    expect(input.value).toBe("80,4");
-    fireEvent.change(input, { target: { value: "80,45" } });
-    fireEvent.click(dialog().getByText("Zapisz"));
-    expect(dialog().getByText("Podaj wagę od 20 do 400 kg (co 0,1 kg)")).toBeTruthy();
-    expect(auth.save).not.toHaveBeenCalled();
-    fireEvent.change(input, { target: { value: "79,8" } });
-    fireEvent.click(dialog().getByText("Zapisz"));
-    expect(auth.save).toHaveBeenCalledWith({ date: "2026-12-18", kg: 79.8 });
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
 });
 
 describe("BodyWeightScreen", () => {

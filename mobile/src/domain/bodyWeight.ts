@@ -1,4 +1,6 @@
 /** Body weight log (ADR 038). Same rules as frontend/src/utils/bodyWeight.ts (parity fixture shared/parity/bodyWeight.json). */
+import { formatNumber } from "./numberFormat";
+
 export type BodyWeight = { date: string; kg: number };
 export interface WeightOn {
   kg: number;
@@ -40,6 +42,21 @@ export function weightOn(log: BodyWeight[], date: string): WeightOn | null {
   const entry = before.length > 0 ? before[before.length - 1]! : log[0]!;
   const gapDays = Math.abs(Math.round(dayNumber(date) - dayNumber(entry.date)));
   return { kg: entry.kg, date: entry.date, gapDays, stale: gapDays > STALE_DAYS };
+}
+
+const MONTHS = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
+
+/** "17 gru", with the year when it is not today's year: "17 gru 2025". */
+function shortDay(date: string, today: string): string {
+  const day = `${Number(date.slice(8, 10))} ${MONTHS[Number(date.slice(5, 7)) - 1]}`;
+  return date.slice(0, 4) === today.slice(0, 4) ? day : `${day} ${date.slice(0, 4)}`;
+}
+
+/** The "Waga" tile of the Treningi summary card: the last logged weight and its day, or a prompt to add one. */
+export function weightTile(log: BodyWeight[], today: string): { value: string; unit: string } {
+  const last = weightOn(log, today);
+  if (!last) return { value: "Dodaj", unit: "dzisiejszą wagę" };
+  return { value: `${formatNumber(last.kg, 1)} kg`, unit: last.date === today ? "dziś" : `ostatnio ${shortDay(last.date, today)}` };
 }
 
 /** Typed weight: comma or dot, MIN_KG-MAX_KG, at most one decimal; null when invalid. */

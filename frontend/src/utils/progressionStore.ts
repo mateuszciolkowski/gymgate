@@ -4,7 +4,7 @@ import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOA
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
 import { parseRestSound, REST_SOUND_STORAGE_KEY } from "./restSound";
 import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY } from "./restTimer";
-import { parseSummaryStats, SUMMARY_STATS_STORAGE_KEY, type SummaryStatId } from "./summaryStats";
+import { migrateSummaryStats, parseSummaryStats, SUMMARY_STATS_MIGRATED_KEY, SUMMARY_STATS_STORAGE_KEY, type SummaryStatId } from "./summaryStats";
 
 /** Progression settings live on the device, like the theme (ADR 011). */
 export function loadProgressionSettings(): ProgressionSettings {
@@ -68,7 +68,18 @@ export function saveBodyGender(gender: BodyGender): void {
 }
 
 /** The 3 stats of the Treningi summary card, on the device. */
-export const loadSummaryStats = (): SummaryStatId[] => parseSummaryStats(localStorage.getItem(SUMMARY_STATS_STORAGE_KEY));
+export function loadSummaryStats(): SummaryStatId[] {
+  try {
+    if (localStorage.getItem(SUMMARY_STATS_MIGRATED_KEY) !== "1") {
+      const raw = localStorage.getItem(SUMMARY_STATS_STORAGE_KEY);
+      if (raw !== null) localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(migrateSummaryStats(parseSummaryStats(raw))));
+      localStorage.setItem(SUMMARY_STATS_MIGRATED_KEY, "1");
+    }
+  } catch {
+    // storage unavailable: the choice is read as it is
+  }
+  return parseSummaryStats(localStorage.getItem(SUMMARY_STATS_STORAGE_KEY));
+}
 
 export function saveSummaryStats(ids: SummaryStatId[]): void {
   localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(ids));
