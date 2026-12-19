@@ -1,0 +1,735 @@
+{
+  "cases": [
+    {
+      "name": "nothing known: no ready row, editor 0 x 1",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": null,
+        "stats": null,
+        "advice": null,
+        "lastSession": null,
+        "progression": null,
+        "machine": null
+      },
+      "ready": null,
+      "editor": {
+        "weight": "0",
+        "reps": "1"
+      }
+    },
+    {
+      "name": "same-numbered set of the previous session",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": {
+          "weight": "60",
+          "repetitions": 10
+        },
+        "stats": null,
+        "advice": null,
+        "lastSession": null,
+        "progression": null,
+        "machine": null
+      },
+      "ready": {
+        "weight": "60",
+        "reps": "10",
+        "why": null,
+        "delta": null
+      },
+      "editor": {
+        "weight": "60",
+        "reps": "10"
+      }
+    },
+    {
+      "name": "stats when no previous set",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": null,
+        "stats": {
+          "lastWeight": "50",
+          "lastReps": 8
+        },
+        "advice": null,
+        "lastSession": null,
+        "progression": null,
+        "machine": null
+      },
+      "ready": {
+        "weight": "50",
+        "reps": "8",
+        "why": null,
+        "delta": null
+      },
+      "editor": {
+        "weight": "50",
+        "reps": "8"
+      }
+    },
+    {
+      "name": "second set repeats the last logged set",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "62.5",
+            "repetitions": 9
+          }
+        ],
+        "nextSetNumber": 2,
+        "previousSet": {
+          "weight": "60",
+          "repetitions": 10
+        },
+        "stats": null,
+        "advice": null,
+        "lastSession": null,
+        "progression": null,
+        "machine": null
+      },
+      "ready": {
+        "weight": "62.5",
+        "reps": "9",
+        "why": null,
+        "delta": null
+      },
+      "editor": {
+        "weight": "62.5",
+        "reps": "9"
+      }
+    },
+    {
+      "name": "progression off: last values, no why",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": {
+          "weight": "60",
+          "repetitions": 12
+        },
+        "stats": null,
+        "advice": null,
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 12
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest",
+          "extraSets": true,
+          "targetSets": 3
+        },
+        "machine": null
+      },
+      "ready": {
+        "weight": "60",
+        "reps": "12",
+        "why": null,
+        "delta": null
+      },
+      "editor": {
+        "weight": "60",
+        "reps": "12"
+      }
+    },
+    {
+      "name": "weight advice: suggested set with why and delta",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": {
+          "weight": "60",
+          "repetitions": 12
+        },
+        "stats": null,
+        "advice": {
+          "kind": "weight",
+          "weight": "62.5",
+          "reps": 8,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 12
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest",
+          "extraSets": true,
+          "targetSets": 3
+        },
+        "machine": null
+      },
+      "ready": {
+        "weight": "62.5",
+        "reps": "8",
+        "why": "weight",
+        "delta": "2.5"
+      },
+      "editor": {
+        "weight": "62.5",
+        "reps": "8"
+      }
+    },
+    {
+      "name": "reps advice: one more rep",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": {
+          "weight": "60",
+          "repetitions": 9
+        },
+        "stats": null,
+        "advice": {
+          "kind": "reps",
+          "weight": "60",
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 9
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 9
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 9
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest",
+          "extraSets": true,
+          "targetSets": 3
+        },
+        "machine": null
+      },
+      "ready": {
+        "weight": "60",
+        "reps": "10",
+        "why": "reps",
+        "delta": null
+      },
+      "editor": {
+        "weight": "60",
+        "reps": "10"
+      }
+    },
+    {
+      "name": "reps advice at the top of the range: one rep above it",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": {
+          "weight": "60",
+          "repetitions": 12
+        },
+        "stats": null,
+        "advice": {
+          "kind": "reps",
+          "weight": "60",
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 12
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest",
+          "extraSets": true,
+          "targetSets": 3
+        },
+        "machine": null
+      },
+      "ready": {
+        "weight": "60",
+        "reps": "13",
+        "why": "reps",
+        "delta": null
+      },
+      "editor": {
+        "weight": "60",
+        "reps": "13"
+      }
+    },
+    {
+      "name": "set advice on the extra set: why set",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 9
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 9
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 9
+          }
+        ],
+        "nextSetNumber": 4,
+        "previousSet": null,
+        "stats": null,
+        "advice": {
+          "kind": "set",
+          "weight": "60",
+          "sets": 4
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 9
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 9
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 9
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest",
+          "extraSets": true,
+          "targetSets": 3
+        },
+        "machine": null
+      },
+      "ready": {
+        "weight": "60",
+        "reps": "9",
+        "why": "set",
+        "delta": null
+      },
+      "editor": {
+        "weight": "60",
+        "reps": "9"
+      }
+    },
+    {
+      "name": "set advice on an ordinary set: no why",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": {
+          "weight": "60",
+          "repetitions": 9
+        },
+        "stats": null,
+        "advice": {
+          "kind": "set",
+          "weight": "60",
+          "sets": 4
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 9
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 9
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 9
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest",
+          "extraSets": true,
+          "targetSets": 3
+        },
+        "machine": null
+      },
+      "ready": {
+        "weight": "60",
+        "reps": "9",
+        "why": null,
+        "delta": null
+      },
+      "editor": {
+        "weight": "60",
+        "reps": "9"
+      }
+    },
+    {
+      "name": "machine convert, sure hint: converted weight, last reps",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": null,
+        "stats": {
+          "lastWeight": "50",
+          "lastReps": 10
+        },
+        "advice": null,
+        "lastSession": null,
+        "progression": null,
+        "machine": {
+          "decision": "convert",
+          "weight": 30,
+          "reps": 10
+        }
+      },
+      "ready": {
+        "weight": "30",
+        "reps": "10",
+        "why": "machine",
+        "delta": null
+      },
+      "editor": {
+        "weight": "30",
+        "reps": "10"
+      }
+    },
+    {
+      "name": "machine convert, rough hint: min, reps from the stats",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": null,
+        "stats": null,
+        "advice": null,
+        "lastSession": null,
+        "progression": null,
+        "machine": {
+          "decision": "convert",
+          "weight": 25,
+          "reps": 8
+        }
+      },
+      "ready": {
+        "weight": "25",
+        "reps": "8",
+        "why": "machine",
+        "delta": null
+      },
+      "editor": {
+        "weight": "25",
+        "reps": "8"
+      }
+    },
+    {
+      "name": "machine convert, second set: last logged set",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "30",
+            "repetitions": 10
+          }
+        ],
+        "nextSetNumber": 2,
+        "previousSet": null,
+        "stats": {
+          "lastWeight": "50",
+          "lastReps": 10
+        },
+        "advice": null,
+        "lastSession": null,
+        "progression": null,
+        "machine": {
+          "decision": "convert",
+          "weight": 30,
+          "reps": 10
+        }
+      },
+      "ready": {
+        "weight": "30",
+        "reps": "10",
+        "why": null,
+        "delta": null
+      },
+      "editor": {
+        "weight": "30",
+        "reps": "10"
+      }
+    },
+    {
+      "name": "machine self, first set: no ready row, empty weight with last reps",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": null,
+        "stats": {
+          "lastWeight": "50",
+          "lastReps": 10
+        },
+        "advice": null,
+        "lastSession": null,
+        "progression": null,
+        "machine": {
+          "decision": "self",
+          "weight": 30,
+          "reps": 10
+        }
+      },
+      "ready": null,
+      "editor": {
+        "weight": "",
+        "reps": "10"
+      }
+    },
+    {
+      "name": "machine self, second set: the normal ready row",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "20",
+            "repetitions": 12
+          }
+        ],
+        "nextSetNumber": 2,
+        "previousSet": null,
+        "stats": null,
+        "advice": null,
+        "lastSession": null,
+        "progression": null,
+        "machine": {
+          "decision": "self",
+          "weight": 30,
+          "reps": 10
+        }
+      },
+      "ready": {
+        "weight": "20",
+        "reps": "12",
+        "why": null,
+        "delta": null
+      },
+      "editor": {
+        "weight": "20",
+        "reps": "12"
+      }
+    },
+    {
+      "name": "machine pending, first set: no ready row",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": null,
+        "stats": {
+          "lastWeight": "50",
+          "lastReps": 10
+        },
+        "advice": null,
+        "lastSession": null,
+        "progression": null,
+        "machine": {
+          "decision": "pending",
+          "weight": 30,
+          "reps": 10
+        }
+      },
+      "ready": null,
+      "editor": {
+        "weight": "",
+        "reps": "10"
+      }
+    },
+    {
+      "name": "machine usual: the normal chain",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": {
+          "weight": "40",
+          "repetitions": 10
+        },
+        "stats": null,
+        "advice": null,
+        "lastSession": null,
+        "progression": null,
+        "machine": {
+          "decision": "usual",
+          "weight": null,
+          "reps": null
+        }
+      },
+      "ready": {
+        "weight": "40",
+        "reps": "10",
+        "why": null,
+        "delta": null
+      },
+      "editor": {
+        "weight": "40",
+        "reps": "10"
+      }
+    },
+    {
+      "name": "negative last weight counts as 0",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "-5",
+            "repetitions": 8
+          }
+        ],
+        "nextSetNumber": 2,
+        "previousSet": null,
+        "stats": null,
+        "advice": null,
+        "lastSession": null,
+        "progression": null,
+        "machine": null
+      },
+      "ready": {
+        "weight": "0",
+        "reps": "8",
+        "why": null,
+        "delta": null
+      },
+      "editor": {
+        "weight": "0",
+        "reps": "8"
+      }
+    }
+  ],
+  "why": [
+    {
+      "name": "weight",
+      "set": {
+        "weight": "62.5",
+        "reps": "8",
+        "why": "weight",
+        "delta": "2.5"
+      },
+      "machine": {
+        "referenceWeight": null,
+        "referenceLabel": ""
+      },
+      "expected": "↗ +2,5 kg, bo ostatnio każda seria doszła do góry zakresu"
+    },
+    {
+      "name": "reps",
+      "set": {
+        "weight": "60",
+        "reps": "10",
+        "why": "reps",
+        "delta": null
+      },
+      "machine": {
+        "referenceWeight": null,
+        "referenceLabel": ""
+      },
+      "expected": "↗ +1 powt., bo ostatnie dwa treningi dały podobny wynik"
+    },
+    {
+      "name": "set",
+      "set": {
+        "weight": "60",
+        "reps": "9",
+        "why": "set",
+        "delta": null
+      },
+      "machine": {
+        "referenceWeight": null,
+        "referenceLabel": ""
+      },
+      "expected": "↗ Dodatkowa seria, bo wynik stoi od trzech treningów"
+    },
+    {
+      "name": "machine",
+      "set": {
+        "weight": "30",
+        "reps": "10",
+        "why": "machine",
+        "delta": null
+      },
+      "machine": {
+        "referenceWeight": 50,
+        "referenceLabel": "Wyciąg 1"
+      },
+      "expected": "Przeliczone z 50 kg (Wyciąg 1)"
+    },
+    {
+      "name": "none",
+      "set": {
+        "weight": "60",
+        "reps": "10",
+        "why": null,
+        "delta": null
+      },
+      "machine": {
+        "referenceWeight": null,
+        "referenceLabel": ""
+      },
+      "expected": null
+    }
+  ]
+}

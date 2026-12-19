@@ -27,6 +27,7 @@ export function WorkoutItemHeader({
   machineLabel,
   hasNote = false,
   onEditNote,
+  info,
 }: {
   item: WorkoutItem;
   number: number;
@@ -46,6 +47,8 @@ export function WorkoutItemHeader({
   hasNote?: boolean;
   /** Opens the note editor (expanding the card); undefined hides the menu entry. */
   onEditNote?: () => void;
+  /** "Ostatnio" and "Rekord" moved off the card (#333): one tap away, at the top of the menu. */
+  info?: { last?: string; record?: string };
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -150,6 +153,20 @@ export function WorkoutItemHeader({
         onDismiss={flushOpen}
       >
         <View style={styles.actions}>
+          {info?.last || info?.record ? (
+            <View testID={`item-info-${number}`} style={styles.info}>
+              {info.last ? (
+                <Text style={[styles.infoLine, { color: c.textMuted }]}>
+                  Ostatnio: <Text style={[styles.infoValue, { color: c.textSub }]}>{info.last}</Text>
+                </Text>
+              ) : null}
+              {info.record ? (
+                <Text style={[styles.infoLine, { color: c.textMuted }]}>
+                  Rekord: <Text style={[styles.infoValue, { color: c.a2 }]}>{info.record}</Text>
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
           {canEdit && onEditNote ? (
             <Button
               fullWidth
@@ -274,6 +291,9 @@ const styles = StyleSheet.create({
   },
   headerButtons: { flexDirection: "row", alignItems: "center", gap: 6 },
   actions: { gap: 10 },
+  info: { paddingHorizontal: 4, gap: 2 },
+  infoLine: { fontFamily: fonts.dmSans[400], fontSize: typeScale.label, lineHeight: 16.5, fontVariant: ["tabular-nums"] },
+  infoValue: { fontFamily: fonts.dmSans[600] },
   headerButton: {
     width: 32,
     height: 32,

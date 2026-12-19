@@ -51,6 +51,8 @@ appId: com.gymgate.app
 - inputText: "wyciskanie sztangi"
 - tapOn: "Wyciskanie sztangi na ławce płaskiej"
 - tapOn:
+    id: "add-set-1"
+- tapOn:
     id: "draft-confirm"
 - assertVisible: "Edytuj serię 1"
 - tapOn:
@@ -88,6 +90,8 @@ appId: com.gymgate.app
     id: "picker-search"
 - inputText: "wyciskanie sztangi"
 - tapOn: "Wyciskanie sztangi na ławce płaskiej"
+- tapOn:
+    id: "add-set-1"
 - assertVisible: ".*Uwaga:.*Barki do przodu.*"
 - takeScreenshot: ${OUT}/21b-uwaga
 - tapOn:

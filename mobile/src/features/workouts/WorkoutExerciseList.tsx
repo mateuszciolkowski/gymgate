@@ -27,7 +27,6 @@ interface Props {
   isCompleted: boolean;
   canEdit: boolean;
   expanded: string | null;
-  fresh: string | null;
   stats: Map<string, ExerciseStatsResult>;
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, PreviousSetData[]>;
@@ -57,7 +56,6 @@ export function WorkoutExerciseList({
   isCompleted,
   canEdit,
   expanded,
-  fresh,
   stats,
   latestSetsByExerciseId,
   previousSetsByExerciseId,
@@ -115,7 +113,6 @@ export function WorkoutExerciseList({
             number={index + 1}
             canEdit={canEdit}
             isExpanded={expanded === item.id}
-            autoDraft={fresh === item.id}
             stats={stats.get(item.exerciseId)}
             lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
             previousSets={previousSetsByExerciseId.get(item.exerciseId)}

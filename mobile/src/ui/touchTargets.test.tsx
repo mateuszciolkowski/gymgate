@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react-native";
+import { fireEvent, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import type { WorkoutItem } from "@/domain/types";
 import { WorkoutItemCard } from "@/features/workouts/WorkoutItemCard";
@@ -58,7 +58,6 @@ describe("touch targets (#168)", () => {
       number={1}
       canEdit
       isExpanded
-      autoDraft
       previousSets={[]}
       onToggle={jest.fn()}
       onAddSet={jest.fn()}
@@ -71,7 +70,15 @@ describe("touch targets (#168)", () => {
 
   it("draft-set and exercise-card buttons have a >= 44 hit area", async () => {
     await renderThemed(card({ ...item, sets: [] }));
+    await fireEvent.press(screen.getByText("+ Dodaj serię"));
     for (const id of ["draft-confirm", "draft-cancel", "item-more-1"]) expectTouchable(id);
+  });
+
+  it("the ready set's tick and numbers have a >= 44 hit area (#333)", async () => {
+    await renderThemed(
+      <WorkoutItemCard item={{ ...item, sets: [] }} number={1} canEdit isExpanded previousSets={[{ setNumber: 1, weight: "60", repetitions: 8 }]} onToggle={jest.fn()} onAddSet={jest.fn()} onUpdateSet={jest.fn()} onDeleteSet={jest.fn()} onDeleteItem={jest.fn()} onUpdateNotes={jest.fn()} />,
+    );
+    for (const id of ["ready-set-save", "ready-set-edit"]) expectTouchable(id);
   });
 
   it("saved-set buttons have a >= 44 hit area", async () => {

@@ -1,11 +1,13 @@
 import { memo, useEffect, useRef, useState, type ComponentRef } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
-import { draftDefaults, type DraftValues } from "@/domain/draftSet";
-import { adviceText, exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestedSet, type ExerciseHistory } from "@/domain/progression";
+import { editorValues, lastValues as lastKnownValues, readySet, whyLine, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/domain/readySet";
+import { formatNumber } from "@/domain/numberFormat";
+import { exerciseRepRange, exerciseTargetSets, progressionAdvice, type ExerciseHistory } from "@/domain/progression";
 import { weightJump } from "@/domain/machineRatio";
 import { estimate1RM } from "@/domain/strengthMetrics";
-import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, saveDeviceFlag } from "@/features/settings/progressionStore";
-import { SuggestionChips } from "./SuggestionChips";
+import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/features/settings/progressionStore";
+import { ReadySetRow } from "./ReadySetRow";
+import { MachineDialog } from "./MachineDialog";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem } from "@/domain/types";
@@ -16,11 +18,9 @@ import { HIT_SLOP_Y } from "@/ui/touch";
 import { SwipeToDelete } from "./SwipeToDelete";
 import { SetRow } from "./SetRow";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
-import { ExerciseInsights } from "./ExerciseInsights";
 import { ExerciseNotes } from "./ExerciseNotes";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
 import { statsForDefaults, type ItemMachineView } from "./machineContext";
-import { MachineHint } from "./MachineHint";
 import { MachineSheet } from "./MachineSheet";
 import { WeightJumpSheet } from "./WeightJumpSheet";
 
@@ -31,8 +31,6 @@ export interface ItemCardProps {
   /** DRAFT workout or COMPLETED in edit mode: sets, notes and the exercise can be changed. */
   canEdit: boolean;
   isExpanded: boolean;
-  /** The exercise was just added: expanding it opens the pre-filled draft set (later expansions show "Brak zapisanych serii."). */
-  autoDraft?: boolean;
   stats?: ExerciseStatsResult;
   lastSetsSummary?: string;
   previousSets?: PreviousSetData[];
@@ -67,7 +65,6 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   number,
   canEdit,
   isExpanded,
-  autoDraft = false,
   stats,
   lastSetsSummary,
   previousSets,
@@ -86,14 +83,19 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 }: ItemCardProps) {
   const { theme } = useTheme();
   const c = theme.colors;
-  const [draft, setDraft] = useState<DraftValues | null>(null);
+  const [draft, setDraft] = useState<ReadyValues | null>(null);
   const [wasExpanded, setWasExpanded] = useState(false);
   const [editingNotes, setEditingNotes] = useState(false);
   const [swapOpen, setSwapOpen] = useState(false);
   const [notesValue, setNotesValue] = useState(item.notes ?? "");
   const [machineOpen, setMachineOpen] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
-  const [hintOff, setHintOff] = useState(() => loadDeviceFlag(`machineHintOff:${item.id}`));
+  // The one-time machine dialog (#333): the answer is kept per item on this device. The old "hint off" flag counts as "Dobiorę sam".
+  const [decision, setDecision] = useState<Exclude<MachineDecision, "pending"> | null>(() => {
+    const stored = loadDeviceValue(`machineDecision:${item.id}`);
+    if (stored === "convert" || stored === "self" || stored === "usual") return stored;
+    return loadDeviceFlag(`machineHintOff:${item.id}`) ? "self" : null;
+  });
   const loggedSets = item.sets.map((s) => ({ weight: Number(s.weight), reps: s.repetitions }));
   // After a newly saved set far from the last session on this machine: ask once per item whether the machine changed.
   // A set counts as new only by an id never seen here: an undone delete brings back a known set.
@@ -121,7 +123,6 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const firstSet = item.sets.length ? item.sets.reduce((a, b) => (b.setNumber < a.setNumber ? b : a)) : null;
   // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight.
   const defaultStats = statsForDefaults(stats, previousSets, machine);
-  const defaults = () => draftDefaults({ sets: item.sets, previousSets, stats: defaultStats });
   const stored = isExpanded && canEdit ? loadProgressionSettings() : null;
   // The exercise's own rep range (#137) replaces the device-wide one; its planned sets (#304) cap the extra-set advice.
   const progression = stored && {
@@ -132,25 +133,42 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const bodyweight = item.exercise.equipment === "BODYWEIGHT";
   const adviceBodyKg = bodyweight && progression?.useBodyWeight ? bodyKg : null;
   const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep(), adviceBodyKg) : null;
-  const adviceCopy = advice && adviceText(advice, history?.weeklySets ?? null);
-  const suggestion = progression && advice && history ? suggestedSet(advice, history.sessions[0]!, nextSetNumber, progression) : null;
 
-  // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
-  const addSetNow = (v: DraftValues) => {
+  const hint = machine?.hint && canEdit ? machine.hint : null;
+  const readyInput: ReadySetInput = {
+    sets: item.sets,
+    nextSetNumber,
+    previousSet: previousSets?.find((p) => p.setNumber === nextSetNumber) ?? null,
+    stats: defaultStats ?? null,
+    advice,
+    lastSession: history?.sessions[0] ?? null,
+    progression,
+    machine: hint ? { decision: decision ?? "pending", weight: hint.kind === "sure" ? hint.weight : hint.kind === "rough" ? hint.min : null, reps: stats?.lastReps ?? null } : null,
+  };
+  const ready = readySet(readyInput);
+  const why = ready && whyLine(ready, { referenceWeight: machine?.referenceWeight ?? null, referenceLabel: machine?.referenceLabel ?? "" });
+  // The extra set the assistant asks for (ADR 020) is one above the planned sets.
+  const targetSets = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
+  const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
+  const showReady = canEdit && ready !== null && item.sets.length < readyLimit;
+  const askMachine = !!machine && !!hint && isExpanded && item.sets.length === 0 && !decision;
+  const decide = (d: Exclude<MachineDecision, "pending">) => {
+    saveDeviceValue(`machineDecision:${item.id}`, d);
+    setDecision(d);
+  };
+  const lastText = lastSetsSummary ?? (stats && defaultStats === stats ? `${formatNumber(stats.lastWeight)} kg × ${stats.lastReps}` : undefined);
+  const menuInfo = { last: lastText, record: stats ? `${formatNumber(stats.maxWeight)} kg × ${stats.maxWeightReps}` : undefined };
+
+  // One tap saves the set (#167).
+  const addSetNow = (v: ReadyValues) => {
     revealAt.current = Date.now();
     onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps) });
   };
-  const hasLastValues = item.sets.length > 0 || !!previousSets?.some((p) => p.setNumber === 1) || !!defaultStats;
-  // With the editor open a chip fills it; otherwise it saves the set, and shows only when the assistant wants more.
-  const chips =
-    (draft || suggestion) && canEdit && previousSets?.length ? (
-      <SuggestionChips last={defaults()} suggested={suggestion} current={draft} showSuggested={progression?.enabled === true} onPick={draft ? setDraft : addSetNow} />
-    ) : null;
 
-  // A freshly added exercise opens its pre-filled draft; collapsing discards it, re-expanding does not bring it back (PWA 1.7).
+  // Collapsing discards an open editor.
   if (isExpanded !== wasExpanded) {
     setWasExpanded(isExpanded);
-    setDraft(isExpanded && autoDraft && canEdit && item.sets.length === 0 ? defaults() : null);
+    setDraft(null);
   }
 
   const saveNotes = () => {
@@ -196,31 +214,13 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         machineLabel={machine?.label}
         hasNote={!!item.notes}
         onEditNote={canEdit ? startEditingNote : undefined}
+        info={canEdit ? menuInfo : undefined}
       />
       <CardBand />
 
       {isExpanded ? (
         <View style={[styles.body, { borderTopColor: c.border }]}>
-          <ExerciseInsights number={number} stats={stats} lastSetsSummary={lastSetsSummary} lastFromStats={defaultStats === stats} adviceCopy={adviceCopy} />
-          {machine?.hint && canEdit && item.sets.length === 0 && !hintOff ? (
-            <MachineHint
-              number={number}
-              itemId={item.id}
-              view={{ ...machine, hint: machine.hint }}
-              onFill={(weight) => setDraft({ ...(draft ?? defaults()), weight: String(weight) })}
-              onDismiss={() => {
-                saveDeviceFlag(`machineHintOff:${item.id}`);
-                setHintOff(true);
-              }}
-            />
-          ) : null}
-
-          {item.sets.length === 0 && !draft ? (
-            <View style={styles.sets}>
-              <Text style={[styles.empty, { color: c.textMuted }]}>Brak zapisanych serii.</Text>
-              {chips}
-            </View>
-          ) : (
+          {item.sets.length > 0 || showReady || draft ? (
             <View style={styles.sets}>
               {item.sets.map((s, i) => (
                 // collapsable={false}: the wrapper must stay a native view to be measured.
@@ -239,7 +239,23 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   />
                 </View>
               ))}
-              {chips}
+              {showReady && !draft && ready ? (
+                <>
+                  <ReadySetRow
+                    setNumber={nextSetNumber}
+                    weight={ready.weight}
+                    reps={ready.reps}
+                    onEdit={() => setDraft({ weight: ready.weight, reps: ready.reps })}
+                    onSave={() => addSetNow(ready)}
+                  />
+                  {why ? (
+                    <Text testID="ready-set-why" style={[styles.why, { color: c.textMuted }]}>
+                      {why.startsWith("↗") ? <Text style={{ color: c.a2 }}>↗</Text> : null}
+                      {why.startsWith("↗") ? why.slice(1) : why}
+                    </Text>
+                  ) : null}
+                </>
+              ) : null}
               {draft && canEdit ? (
                 <SetEditor
                   key={`${draft.weight}|${draft.reps}`}
@@ -257,7 +273,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                 />
               ) : null}
             </View>
-          )}
+          ) : null}
 
           {canEdit ? (
             <View style={styles.actions}>
@@ -265,7 +281,12 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                 accessibilityRole="button"
                 testID={`add-set-${number}`}
                 disabled={draft !== null}
-                onPress={() => (hasLastValues ? addSetNow(defaults()) : setDraft(defaults()))}
+                onPress={() => {
+                  // Past the planned sets a tap saves the last values as before; the editor opens for the ready values and when nothing is known.
+                  const last = lastKnownValues(readyInput);
+                  if (!showReady && ready && last) addSetNow(last);
+                  else setDraft(editorValues(readyInput));
+                }}
                 style={[
                   styles.addSet,
                   {
@@ -275,7 +296,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   },
                 ]}
               >
-                <Text style={[styles.addSetText, { color: c.a2 }]}>+ Dodaj serię</Text>
+                <Text style={[styles.addSetText, { color: c.a2 }]}>{showReady ? "+ Inna seria" : "+ Dodaj serię"}</Text>
               </Pressable>
             </View>
           ) : null}
@@ -299,6 +320,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
       ) : null}
       {machine ? (
         <>
+          {machine.hint && canEdit ? <MachineDialog number={number} itemId={item.id} view={{ ...machine, hint: machine.hint }} isOpen={askMachine} onDecide={decide} /> : null}
           <MachineSheet isOpen={machineOpen} onClose={() => setMachineOpen(false)} itemId={item.id} view={machine} />
           <WeightJumpSheet
             isOpen={jumpOpen}
@@ -326,13 +348,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 const styles = StyleSheet.create({
   card: { overflow: "hidden" },
   body: { borderTopWidth: 1, paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4 },
-  empty: {
-    fontFamily: fonts.dmSans[400],
-    fontSize: 13,
-    lineHeight: 19.5,
-    textAlign: "center",
-    paddingVertical: 16,
-  },
+  why: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, paddingHorizontal: 4 },
   sets: { gap: 8, marginBottom: 12 },
   startPoint: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5, marginBottom: 4 },
   actions: { flexDirection: "row", gap: 8, marginTop: 4 },

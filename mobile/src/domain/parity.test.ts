@@ -21,6 +21,7 @@ import { sortPhotosByStage } from "./photoOrder";
 import { polishServerMessage } from "./serverMessages";
 import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
+import { editorValues, readySet, whyLine } from "./readySet";
 import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgressionSettings, progressionAdvice, progressionSettingDescription, suggestedSet } from "./progression";
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
@@ -241,6 +242,15 @@ describe("shared parity fixtures", () => {
       expect([c.name, sortPhotosByStage(photos).map((p) => p.photoStage)]).toEqual([c.name, c.expected]);
       expect(photos.map((p: { photoStage: string }) => p.photoStage)).toEqual(c.stages); // input not mutated
     }
+  });
+
+  it("readySet", () => {
+    const f = fixture("readySet");
+    for (const c of f.cases) {
+      expect([c.name, readySet(c.input)]).toEqual([c.name, c.ready]);
+      expect([c.name, editorValues(c.input)]).toEqual([c.name, c.editor]);
+    }
+    for (const c of f.why) expect([c.name, whyLine(c.set, c.machine)]).toEqual([c.name, c.expected]);
   });
 
   it("progression", () => {

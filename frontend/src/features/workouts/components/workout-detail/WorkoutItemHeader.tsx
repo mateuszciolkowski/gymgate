@@ -28,6 +28,8 @@ interface WorkoutItemHeaderProps {
   hasNote?: boolean;
   /** Opens the note editor (expanding the card); undefined hides the menu entry. */
   onEditNote?: () => void;
+  /** "Ostatnio" and "Rekord" moved off the card (#333): one tap away, at the top of the menu. */
+  info?: { last?: string; record?: string };
 }
 
 /** The exercise card's clickable header: number and full-width name, machine chip (#304); then main-part tags and sets left, photo, "⋯" (note, machine, swap, delete sheet; #334) and chevron right; carry-over note. */
@@ -47,6 +49,7 @@ export function WorkoutItemHeader({
   machineLabel,
   hasNote = false,
   onEditNote,
+  info,
 }: WorkoutItemHeaderProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
   const done = item.sets.length >= targetSets;
@@ -152,6 +155,12 @@ export function WorkoutItemHeader({
       {/* Outside the header: keys and clicks in the sheet must not toggle the card. */}
       <Modal isOpen={actionsOpen} onClose={() => setActionsOpen(false)} title={item.exercise.name} maxWidth="sm">
         <div className="flex flex-col gap-2.5">
+          {(info?.last || info?.record) && (
+            <div data-testid={`workout-item-info-${item.id}`} className="px-1 text-label num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+              {info.last && <div>Ostatnio: <strong className="font-semibold" style={{ color: "var(--gg-text-sub)" }}>{info.last}</strong></div>}
+              {info.record && <div>Rekord: <strong className="font-semibold" style={{ color: "var(--gg-a2)" }}>{info.record}</strong></div>}
+            </div>
+          )}
           {canEdit && onEditNote && (
             <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-note-${item.id}`} onClick={runAction(onEditNote)}>
               {hasNote ? "Edytuj notatkę" : "Dodaj notatkę"}
