@@ -331,4 +331,4 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-96 (2026-12-19) „Wpisz sam” dostaje drugą linię „kg × powt.”.** Zamiast ikony albo słowa „własne”: ten sam wyciszony styl co wartości pod „Jak ostatnio” i „Sugerowane”, i podpowiada, co się wpisuje.
 
-**D-97 (2026-12-19) Zmiana tekstów przełożenia bez ADR.** Etykieta „Te same ciężary co na zwykłej maszynie” i zdanie pod nią to doprecyzowanie ADR 035, dane i zachowanie bez zmian, więc ADR 048 nie powstaje. Okno „Inna maszyna niż ostatnio” zostaje z własnymi tekstami.
+**D-98 (2026-12-19) Zmiana tekstów przełożenia bez ADR.** Etykieta „Te same ciężary co na zwykłej maszynie” i zdanie pod nią to doprecyzowanie ADR 035, dane i zachowanie bez zmian, więc ADR 048 nie powstaje. Okno „Inna maszyna niż ostatnio” zostaje z własnymi tekstami.
