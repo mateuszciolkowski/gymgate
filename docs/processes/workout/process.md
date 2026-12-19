@@ -198,7 +198,7 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   without a gym counts as the default gym), on every create path: adding, the plan, "Zamień". In
   the workout the user changes it with the chip or "⋯" → "Zmień maszynę"; after a set far off the
   last session on that machine the client asks once per item "Zmieniłeś maszynę?".
-- The exercise card in a running workout shows the choice before the next set (#333, ADR 044):
+- The exercise card in a running workout shows the choice before the next set (#333, ADR 047):
   "Jak ostatnio", "Sugerowane" (only when the progression assistant proposes something different)
   and "Wpisz sam"; the first two save in one tap, nothing is pre-selected (client-side only,
   `setChoices`, fixture `shared/parity/readySet.json`). For a machine item with a weight hint the
@@ -442,7 +442,7 @@ brakujący 404.
   liczy się jako domyślna siłownia), na każdej ścieżce tworzenia: dodanie, plan, „Zamień”. Na
   treningu użytkownik zmienia ją chipem albo „⋯” → „Zmień maszynę”; po serii mocno innej niż
   ostatnia sesja na tej maszynie klient pyta raz na pozycję „Zmieniłeś maszynę?”.
-- Karta ćwiczenia w trwającym treningu pokazuje wybór przed następną serią (#333, ADR 044):
+- Karta ćwiczenia w trwającym treningu pokazuje wybór przed następną serią (#333, ADR 047):
   „Jak ostatnio”, „Sugerowane” (tylko gdy asystent progresji proponuje coś innego) i „Wpisz
   sam”; pierwsze dwa zapisują jednym dotknięciem, nic nie jest zaznaczone (tylko po stronie
   klienta, `setChoices`, fixture `shared/parity/readySet.json`). Przy pozycji maszynowej z

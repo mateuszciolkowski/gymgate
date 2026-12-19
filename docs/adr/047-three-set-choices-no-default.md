@@ -5,7 +5,7 @@ status: accepted
 date: 2026-12-19
 ---
 
-# ADR-044 – Exercise Card: Three Equal Choices Before a Set, No Default
+# ADR-047 – Exercise Card: Three Equal Choices Before a Set, No Default
 
 Supersedes points 1 and 2 of [ADR 041](041-ready-set-replaces-chips-and-hint.md) (the ready set row and its values); points 3 (machine dialog) and 4 ("Ostatnio" / "Rekord" in the menu) stay. ADR 020 still decides *when* the assistant has a proposal.
 
@@ -34,7 +34,7 @@ Owner feedback after ADR 041: the app must not put more weight or an extra set i
 
 <!-- PL -->
 
-# ADR-044 – Karta ćwiczenia: trzy równe wybory przed serią, bez domyślnego
+# ADR-047 – Karta ćwiczenia: trzy równe wybory przed serią, bez domyślnego
 
 Zastępuje punkty 1 i 2 [ADR 041](041-ready-set-replaces-chips-and-hint.md) (wiersz gotowej serii i jego wartości); punkty 3 (okno maszyny) i 4 („Ostatnio” / „Rekord” w menu) zostają. ADR 020 dalej rozstrzyga *kiedy* asystent ma propozycję.
 

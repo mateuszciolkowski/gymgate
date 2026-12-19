@@ -1,7 +1,7 @@
 import { suggestedSet, type ProgressionAdvice, type ProgressionRange } from "./progression";
 
 /**
- * The set choices of an exercise card (#333, ADR 044): "Jak ostatnio" and "Sugerowane", each saved with one tap; nothing is pre-selected.
+ * The set choices of an exercise card (#333, ADR 047): "Jak ostatnio" and "Sugerowane", each saved with one tap; nothing is pre-selected.
  * The app has the same module in `mobile/src/domain/readySet.ts`; both are checked by `shared/parity/readySet.json`.
  */
 export interface ReadyValues {

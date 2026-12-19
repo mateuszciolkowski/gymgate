@@ -7,7 +7,7 @@ date: 2026-12-19
 
 # ADR-041 – Exercise Card: a Ready Set Replaces the Chips and the Inline Machine Hint
 
-Points 1 and 2 partly superseded by [ADR 044](044-three-set-choices-no-default.md).
+Points 1 and 2 partly superseded by [ADR 047](047-three-set-choices-no-default.md).
 
 Partly supersedes [ADR 020](020-progression-assistant-only-when-more.md) (the "Jak ostatnio" / "Sugerowane" chips and the advice box) and [ADR 035](035-gym-machines-ratio-on-device.md) (the inline weight hint box). Their rules about *when* the assistant speaks and *how* the hint is computed stand.
 
@@ -38,7 +38,7 @@ Owner decision for #333, approved on the real PWA screen. The expanded exercise 
 
 # ADR-041 – Karta ćwiczenia: gotowa seria zamiast chipów i wbudowanej podpowiedzi maszyny
 
-Punkty 1 i 2 częściowo zastąpione przez [ADR 044](044-three-set-choices-no-default.md).
+Punkty 1 i 2 częściowo zastąpione przez [ADR 047](047-three-set-choices-no-default.md).
 
 Częściowo zastępuje [ADR 020](020-progression-assistant-only-when-more.md) (chipy „Jak ostatnio” / „Sugerowane” i ramkę z poradą) oraz [ADR 035](035-gym-machines-ratio-on-device.md) (wbudowaną ramkę z podpowiedzią ciężaru). Ich zasady *kiedy* asystent się odzywa i *jak* liczy się podpowiedź zostają.
 

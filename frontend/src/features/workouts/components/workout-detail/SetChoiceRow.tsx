@@ -13,7 +13,7 @@ interface SetChoiceRowProps {
 
 const values = (v: ReadyValues) => `${formatNumber(v.weight)} × ${v.reps}`;
 
-/** The choice before a new set (#333, ADR 044): equal buttons, nothing pre-selected; the first two save in one tap, "Wpisz sam" opens the editor. */
+/** The choice before a new set (#333, ADR 047): equal buttons, nothing pre-selected; the first two save in one tap, "Wpisz sam" opens the editor. */
 export function SetChoiceRow({ last, suggested, onPickLast, onPickSuggested, onOwn }: SetChoiceRowProps) {
   const button = (testId: string, label: string, sub: string | null, onClick: () => void) => (
     <button
