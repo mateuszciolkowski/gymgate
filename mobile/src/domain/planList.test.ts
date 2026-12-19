@@ -22,7 +22,6 @@ describe("planTabs", () => {
       plan("4", "Cudzy prywatny", { creatorUserId: "x" }),
     ];
     const t = planTabs(all, "me");
-    expect(t.favorites.map((p) => p.id)).toEqual(["1"]);
     expect(t.mine.map((p) => p.id)).toEqual(["1"]);
     expect(t.builtin.map((p) => p.id)).toEqual(["2"]);
     expect(t.community.map((p) => p.id)).toEqual(["3"]);

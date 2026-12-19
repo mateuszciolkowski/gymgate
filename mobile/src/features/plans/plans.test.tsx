@@ -2,7 +2,7 @@ import { Alert } from "react-native";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { HttpError, NetworkError } from "@/api";
 import { planItems, plans, workouts } from "@/db/schema";
-import { createPlan, createWorkout, getActiveWorkout, getPlan, listAllPlans } from "@/db/repositories";
+import { createPlan, createWorkout, getActiveWorkout, getPlan, listAllPlans, setPlanFavorite } from "@/db/repositories";
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
@@ -52,37 +52,35 @@ describe("PlansScreen", () => {
   it("shows the empty state of each tab", async () => {
     world();
     await renderThemed(<PlansScreen />);
-    expect(screen.getByText("Brak ulubionych")).toBeOnTheScreen();
-    expect(screen.getByTestId("plans-tab-builtin")).toHaveTextContent("Gotowe"); // Polish label, not "Built-in"
-    await fireEvent.press(screen.getByTestId("plans-tab-mine"));
-    expect(screen.getByText("Stwórz swój pierwszy plan treningowy")).toBeOnTheScreen();
+    expect(screen.getByText("Stwórz swój pierwszy plan treningowy")).toBeOnTheScreen(); // nothing at all: opens on Moje
+    expect(screen.getByTestId("plans-tab-builtin")).toHaveTextContent("Gotowe · 0"); // Polish label, not "Built-in"
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
     expect(screen.getByText("Brak wbudowanych planów")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("plans-tab-community"));
     expect(screen.getByText("Brak publicznych planów społeczności")).toBeOnTheScreen();
   });
 
-  it("favorites an own plan, finds it in 'Ulubione', searches and deletes it with undo", async () => {
+  it("favorites an own plan, searches and deletes it from the '⋯' menu with undo", async () => {
     const { ctx } = world();
     const plan = createPlan(ctx, { name: "Push dzień", exerciseIds: ["e1", "e2"], isPublic: false });
     await renderThemed(<PlansScreen />);
-    await fireEvent.press(screen.getByTestId("plans-tab-mine"));
-    expect(screen.getByText("2 ćwiczenia")).toBeOnTheScreen();
+    expect(screen.getByText("2 ćwiczenia")).toBeOnTheScreen(); // opens on Moje
     await fireEvent.press(screen.getByTestId(`plan-favorite-${plan.id}`));
     expect(getPlan(ctx.db, plan.id)?.isFavorite).toBe(true);
     expect(outboxOps(ctx.db).map((o) => o.type)).toEqual(["plan.create", "plan.favorite"]);
-    await fireEvent.press(screen.getByTestId("plans-tab-favorites"));
     await fireEvent.changeText(screen.getByTestId("plans-search"), "zzz");
     expect(screen.queryByTestId(`plan-${plan.id}`)).toBeNull();
     await fireEvent.press(screen.getByTestId("plans-search-clear"));
     expect(screen.getByTestId(`plan-${plan.id}`)).toBeOnTheScreen();
 
     // No question: the card goes at once, "Cofnij" brings it back, leaving the screen writes the delete (ADR 023).
+    await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
     await fireEvent.press(screen.getByTestId(`plan-delete-${plan.id}`));
     expect(screen.queryByTestId(`plan-${plan.id}`)).toBeNull();
     expect(listAllPlans(ctx.db)).toHaveLength(1);
     await fireEvent.press(screen.getByTestId("undo-toast-undo"));
     expect(screen.getByTestId(`plan-${plan.id}`)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
     await fireEvent.press(screen.getByTestId(`plan-delete-${plan.id}`));
     await screen.unmount();
     expect(listAllPlans(ctx.db)).toHaveLength(0);
@@ -96,10 +94,10 @@ describe("PlansScreen", () => {
     ctx.db.insert(planItems).values({ id: "pi-1", planId: w.id, exerciseId: "e1", orderInPlan: 0 }).run();
     await renderThemed(<PlansScreen />);
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
+    await fireEvent.press(screen.getByTestId(`plan-more-${w.id}`));
     expect(screen.queryByTestId(`plan-edit-${w.id}`)).toBeNull();
     expect(screen.queryByTestId(`plan-delete-${w.id}`)).toBeNull();
     expect(screen.getByLabelText("Duplikuj do moich")).toBeOnTheScreen();
-    expect(screen.getByText("Duplikuj").props.numberOfLines).toBe(1);
     await fireEvent.press(screen.getByTestId(`plan-duplicate-${w.id}`));
     expect(listAllPlans(ctx.db).map((p) => p.name).sort()).toEqual(["Wbudowany", "Wbudowany (kopia)"]);
   });
@@ -109,6 +107,7 @@ describe("PlansScreen", () => {
     const p = createPlan(ctx, { name: "Globalny", exerciseIds: ["e1"], isPublic: true, isGlobal: true });
     await renderThemed(<PlansScreen />);
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
+    await fireEvent.press(screen.getByTestId(`plan-more-${p.id}`));
     expect(screen.getByTestId(`plan-edit-${p.id}`)).toBeOnTheScreen();
     expect(screen.getByTestId(`plan-delete-${p.id}`)).toBeOnTheScreen();
   });
@@ -165,6 +164,56 @@ describe("PlansScreen", () => {
     await fireEvent.press(screen.getByTestId("plans-tab-mine"));
     await fireEvent.press(screen.getAllByText("Alfa")[0]!);
     expect(screen.getByTestId(`plan-item-alts-${plan.items[0]!.id}`)).toHaveTextContent("Zamiennie: Martwy ciąg, Moje własne");
+  });
+});
+
+describe("PlansScreen layout (#123)", () => {
+  it("has '+ Nowy plan' in the header, no star banner, and three tabs with counts on Moje and Gotowe", async () => {
+    const { ctx } = world();
+    createPlan(ctx, { name: "Push dzień", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByTestId("plan-create")).toHaveTextContent("+ Nowy plan");
+    expect(screen.queryByText("Stwórz nowy plan")).toBeNull();
+    expect(screen.queryByText(/Zaznacz gwiazdkę/)).toBeNull();
+    expect(screen.queryByTestId("plans-tab-favorites")).toBeNull();
+    expect(screen.getByTestId("plans-tab-mine")).toHaveTextContent("Moje · 1");
+    expect(screen.getByTestId("plans-tab-builtin")).toHaveTextContent("Gotowe · 0");
+    expect(screen.getByTestId("plans-tab-community")).toHaveTextContent("Społeczność");
+    await fireEvent.press(screen.getByTestId("plan-create"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/plan-form");
+  });
+
+  it("opens on the first non-empty tab", async () => {
+    const { ctx } = world();
+    const at = "2026-01-01T00:00:00.000Z";
+    ctx.db.insert(plans).values({ id: "builtin-1", name: "Wbudowany", shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByTestId("plan-builtin-1")).toBeOnTheScreen();
+  });
+
+  it("splits a tab into 'Ulubione' and 'Pozostałe' only when both are non-empty", async () => {
+    const { ctx } = world();
+    createPlan(ctx, { name: "Alfa", exerciseIds: ["e1"], isPublic: false });
+    const beta = createPlan(ctx, { name: "Beta", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlansScreen />);
+    expect(screen.queryByText("Ulubione")).toBeNull();
+    await screen.unmount();
+    setPlanFavorite(ctx, beta.id, true);
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByText("Ulubione")).toBeOnTheScreen();
+    expect(screen.getByText("Pozostałe")).toBeOnTheScreen();
+    const order = screen.getAllByText(/^(Ulubione|Pozostałe|Alfa|Beta)$/).map((n) => n.props.children);
+    expect(order).toEqual(["Ulubione", "Beta", "Pozostałe", "Alfa"]);
+  });
+
+  it("offers edit in the '⋯' menu of an own plan", async () => {
+    const { ctx } = world();
+    const plan = createPlan(ctx, { name: "Alfa", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlansScreen />);
+    expect(screen.queryByTestId(`plan-edit-${plan.id}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
+    await fireEvent.press(screen.getByTestId(`plan-edit-${plan.id}`));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/plan-form", params: { id: plan.id } });
   });
 });
 

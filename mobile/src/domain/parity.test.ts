@@ -37,6 +37,7 @@ import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
 import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining } from "./restTimer";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
+import { defaultPlanTab, planSections, planTabs } from "./planList";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
 import { parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
@@ -375,6 +376,17 @@ describe("shared parity fixtures", () => {
 
   it("themeFallback", () => {
     for (const c of fixture("themeFallback").cases) expect([c.stored, resolveTheme(c.stored)]).toEqual([c.stored, c.expected]);
+  });
+
+  it("planTabs", () => {
+    const f = fixture("planTabs");
+    const t = planTabs(f.tabs.plans as never[], f.tabs.userId) as unknown as Record<"mine" | "builtin" | "community", { id: string }[]>;
+    expect({ mine: t.mine.map((p) => p.id), builtin: t.builtin.map((p) => p.id), community: t.community.map((p) => p.id) }).toEqual(f.tabs.expected);
+    for (const c of f.defaultTab) expect([c.name, defaultPlanTab(c.counts)]).toEqual([c.name, c.expected]);
+    for (const c of f.sections) {
+      const s = planSections(c.ids.map((id: string) => ({ id, isFavorite: c.favorites.includes(id) as boolean })) as { id: string; isFavorite: boolean }[]);
+      expect([c.name, { favorites: s.favorites.map((p) => p.id), others: s.others.map((p) => p.id) }]).toEqual([c.name, c.expected]);
+    }
   });
 
   it("startPlans", () => {

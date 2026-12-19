@@ -1,0 +1,30 @@
+{
+  "_doc": "Plans screen (#123): three tabs (Moje, Gotowe, Społeczność), the default tab is the first non-empty one (mine when all are empty), and a tab splits into 'Ulubione' on top and 'Pozostałe', both keeping the input order.",
+  "tabs": {
+    "userId": "u1",
+    "plans": [
+      { "id": "own", "creatorUserId": "u1", "isFavorite": false, "isPublic": false },
+      { "id": "ownFav", "creatorUserId": "u1", "isFavorite": true, "isPublic": true },
+      { "id": "builtIn", "creatorUserId": null, "isFavorite": false, "isPublic": true },
+      { "id": "builtInFav", "creatorUserId": null, "isFavorite": true, "isPublic": true },
+      { "id": "communityPublic", "creatorUserId": "u2", "isFavorite": false, "isPublic": true },
+      { "id": "communityPrivate", "creatorUserId": "u2", "isFavorite": false, "isPublic": false }
+    ],
+    "expected": {
+      "mine": ["own", "ownFav"],
+      "builtin": ["builtIn", "builtInFav"],
+      "community": ["communityPublic"]
+    }
+  },
+  "defaultTab": [
+    { "name": "own plans exist", "counts": { "mine": 2, "builtin": 5, "community": 1 }, "expected": "mine" },
+    { "name": "no own plans: built-in", "counts": { "mine": 0, "builtin": 5, "community": 1 }, "expected": "builtin" },
+    { "name": "only community", "counts": { "mine": 0, "builtin": 0, "community": 3 }, "expected": "community" },
+    { "name": "nothing at all: Moje", "counts": { "mine": 0, "builtin": 0, "community": 0 }, "expected": "mine" }
+  ],
+  "sections": [
+    { "name": "both sections", "ids": ["a", "b", "c", "d"], "favorites": ["b", "d"], "expected": { "favorites": ["b", "d"], "others": ["a", "c"] } },
+    { "name": "no favourites", "ids": ["a", "b"], "favorites": [], "expected": { "favorites": [], "others": ["a", "b"] } },
+    { "name": "only favourites", "ids": ["a"], "favorites": ["a"], "expected": { "favorites": ["a"], "others": [] } }
+  ]
+}
