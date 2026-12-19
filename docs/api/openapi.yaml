@@ -267,6 +267,7 @@ components:
         name: { type: string }
         creatorUserId: { type: string, format: uuid, nullable: true }
         isPublic: { type: boolean }
+        currentVersion: { type: integer, minimum: 1, description: "Wersja, na której jest plan (ADR 046); podnosi ją tylko `POST /api/plans/{id}/versions`" }
         isFavorite: { type: boolean, description: "True when the authenticated user has favorited this plan" }
         items:
           type: array
@@ -303,9 +304,9 @@ components:
       type: object
       description: |
         Płaska operacja `{ opId, type, at, ...pola }`. `at` = czas zmiany na urządzeniu (serwer obcina
-        przyszłość do własnego czasu). Typy i pola: `workout.create|update|complete|delete|skipPlanExercise`,
+        przyszłość do własnego czasu). Typy i pola: `workout.create` (z opcjonalnym `workoutPlanVersion`, ADR 046)`|update|complete|delete|skipPlanExercise`,
         `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`,
-        `plan.create|update|delete|duplicate|favorite|unfavorite` (create/update przyjmują opcjonalne `alternatives` i `supersetGroups`), `gym.create|update|delete`,
+        `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives` i `supersetGroups`), `gym.create|update|delete`,
         `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId`, `usualRatio` i `supersetGroup` (#341),
         `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038) (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
@@ -1082,6 +1083,10 @@ paths:
                 location: { type: string }
                 workoutNotes: { type: string }
                 workoutPlanId: { type: string, format: uuid }
+                workoutPlanVersion:
+                  type: integer
+                  minimum: 1
+                  description: Wersja planu, na której jest trening; bez niej serwer wpisuje `currentVersion` planu (ADR 046)
                 clientId:
                   type: string
                   maxLength: 64
@@ -1762,10 +1767,12 @@ paths:
   /api/plans/{id}/history:
     get:
       tags: [Plans]
-      summary: Historia zmian planu (wersje od najnowszej)
+      summary: Wersje planu od najnowszej, z treningami zrobionymi na każdej
       description: >
         Dostępne tylko dla osoby, która może edytować plan: autor, a dla planu wbudowanego admin.
-        Plan bez zapisanych wersji zwraca swój obecny stan jako wersję 1.
+        Zwykła edycja poprawia bieżącą wersję, nowa powstaje przez `POST /api/plans/{id}/versions` (ADR 046).
+        Trening należy do swojego `workoutPlanVersion`; bez niego do wersji bieżącej w jego dniu.
+        Plan bez wiersza bieżącej wersji zwraca swój obecny stan jako tę wersję.
       security:
         - bearerAuth: []
       parameters:
@@ -1800,8 +1807,39 @@ paths:
                               exerciseId: { type: string, format: uuid }
                               name: { type: string }
                         createdAt: { type: string, format: date-time }
+                        isCurrent: { type: boolean, description: Czy to bieżąca wersja planu }
+                        workouts:
+                          type: array
+                          description: Zakończone treningi użytkownika zrobione na tej wersji (najnowszy pierwszy)
+                          items:
+                            type: object
+                            properties:
+                              id: { type: string, format: uuid }
+                              workoutDate: { type: string, format: date-time }
+                              workoutName: { type: string, nullable: true }
+                              setCount: { type: integer }
         "403": { description: Brak uprawnień do edycji planu }
         "404": { description: Nie znaleziono }
+
+  /api/plans/{id}/versions:
+    post:
+      tags: [Plans]
+      summary: Utwórz nową wersję planu
+      description: >
+        Podnosi `currentVersion` o 1 i zapisuje migawkę planu w obecnym stanie (ćwiczenia przechodzą dalej
+        i można je potem edytować). Te same uprawnienia co `PUT`: autor, a dla planu wbudowanego admin (ADR 046).
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Plan z nowym `currentVersion` }
+        "403": { description: Brak uprawnień do edycji planu }
+        "404": { description: Nie znaleziono }
+        "409": { description: Plan zmieniony w tym samym czasie gdzie indziej }
 
   # ── SYNC (aplikacja mobilna) ──────────────────────────────────────────────
 

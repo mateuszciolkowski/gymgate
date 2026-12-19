@@ -1,0 +1,10 @@
+{
+ "cases": [
+  {"name": "stored version wins", "workout": {"workoutPlanVersion": 2, "workoutDate": "2026-01-05T10:00:00.000Z"}, "versions": [{"version": 1, "createdAt": "2026-01-01T00:00:00.000Z"}, {"version": 2, "createdAt": "2026-01-10T00:00:00.000Z"}], "expected": 2},
+  {"name": "no version rows is version 1", "workout": {"workoutPlanVersion": null, "workoutDate": "2026-01-05T10:00:00.000Z"}, "versions": [], "expected": 1},
+  {"name": "null version takes the version current at its date", "workout": {"workoutPlanVersion": null, "workoutDate": "2026-01-12T10:00:00.000Z"}, "versions": [{"version": 1, "createdAt": "2026-01-01T00:00:00.000Z"}, {"version": 2, "createdAt": "2026-01-10T00:00:00.000Z"}, {"version": 3, "createdAt": "2026-02-01T00:00:00.000Z"}], "expected": 2},
+  {"name": "null version before the first row takes the oldest", "workout": {"workoutPlanVersion": null, "workoutDate": "2025-12-01T10:00:00.000Z"}, "versions": [{"version": 1, "createdAt": "2026-01-01T00:00:00.000Z"}, {"version": 2, "createdAt": "2026-01-10T00:00:00.000Z"}], "expected": 1},
+  {"name": "null version after the last row takes the newest", "workout": {"workoutPlanVersion": null, "workoutDate": "2026-03-01T10:00:00.000Z"}, "versions": [{"version": 2, "createdAt": "2026-01-10T00:00:00.000Z"}, {"version": 1, "createdAt": "2026-01-01T00:00:00.000Z"}], "expected": 2},
+  {"name": "a workout at the exact creation instant belongs to the new version", "workout": {"workoutPlanVersion": null, "workoutDate": "2026-01-10T00:00:00.000Z"}, "versions": [{"version": 1, "createdAt": "2026-01-01T00:00:00.000Z"}, {"version": 2, "createdAt": "2026-01-10T00:00:00.000Z"}], "expected": 2}
+ ]
+}

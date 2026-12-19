@@ -60,7 +60,7 @@ export const purgeOperationsBefore = async (cutoff: Date) =>
 
 const workoutSelect = {
   id: true, userId: true, workoutDate: true, status: true, workoutName: true, gymName: true, gymId: true,
-  location: true, workoutNotes: true, durationSeconds: true, workoutPlanId: true,
+  location: true, workoutNotes: true, durationSeconds: true, workoutPlanId: true, workoutPlanVersion: true,
   skippedPlanExerciseIds: true, createdAt: true, updatedAt: true,
 } as const;
 
@@ -81,7 +81,7 @@ const exerciseSelect = {
 } as const;
 
 const planSelect = {
-  id: true, name: true, shortName: true, creatorUserId: true, isPublic: true, createdAt: true, updatedAt: true,
+  id: true, name: true, shortName: true, creatorUserId: true, isPublic: true, currentVersion: true, createdAt: true, updatedAt: true,
   items: { select: { id: true, exerciseId: true, orderInPlan: true, alternativeExerciseIds: true, supersetGroup: true }, orderBy: { orderInPlan: "asc" } },
 } as const;
 

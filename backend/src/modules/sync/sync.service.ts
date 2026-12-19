@@ -110,9 +110,11 @@ const workoutHandlers = {
     }
     const createdAt = clampAt(startedAt, c.serverNow);
 
+    let planVersion: number | null = null;
     if (op.workoutPlanId) {
       // Throws NotFoundError when the plan is not visible to the user (same as POST /api/workouts).
-      await planService.getPlanById(op.workoutPlanId, c.userId);
+      const plan = await planService.getPlanById(op.workoutPlanId, c.userId);
+      planVersion = op.workoutPlanVersion ?? plan.currentVersion;
     }
 
     const gym = await gymService.resolveGymLink(c.userId, op);
@@ -125,7 +127,7 @@ const workoutHandlers = {
       location: null,
       workoutNotes: null,
       user: { connect: { id: c.userId } },
-      ...(op.workoutPlanId && { plan: { connect: { id: op.workoutPlanId } } }),
+      ...(op.workoutPlanId && { plan: { connect: { id: op.workoutPlanId } }, workoutPlanVersion: planVersion }),
       createdAt,
       updatedAt: c.at,
     });
@@ -397,6 +399,15 @@ const planHandlers = {
       c.isAdmin,
       wo(c.at),
     );
+    return "applied";
+  },
+
+  "plan.newVersion": async (op: OpOf<"plan.newVersion">, c: Ctx): Promise<Outcome> => {
+    const head = await repo.findPlanHead(op.id);
+    if (!head) throw new NotFoundError("Nie znaleziono planu");
+    // updatedAt never moves back: a later queued plan.update keeps winning over this one.
+    const updatedAt = isSuperseded(c.at, head.updatedAt) ? head.updatedAt : c.at;
+    await planService.startNewVersion(op.id, c.userId, c.isAdmin, { updatedAt });
     return "applied";
   },
 

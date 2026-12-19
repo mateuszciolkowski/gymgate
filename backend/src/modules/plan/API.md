@@ -105,7 +105,7 @@ Updates a plan. Owner only.
 }
 ```
 
-**Response:** `{ success: true, data: WorkoutPlan }`
+**Response:** `{ success: true, data: WorkoutPlan }`. A `PUT` never creates a version; it corrects the current one.
 
 **Errors:** `403` (not owner), `404` (not found), `400` (exercise validation / public), `409` (duplicate name).
 
@@ -155,13 +155,14 @@ Removes a plan from the current user's favorites. Idempotent — removing a non-
 
 ## GET /api/plans/:id/history
 
-Read-only change history of a plan, newest version first.
+Versions of a plan, newest first, each with the caller's completed workouts done on it (ADR 046).
 Accessible only to whoever can edit the plan: the author, or an admin for built-in plans.
 
-A version is a full snapshot written in the same transaction as plan create (v1) / update
-(only when name, short name, visibility or the ordered exercise list actually changed).
-Plans created before history existed get their pre-edit state stored as v1 on their first edit;
-until then this endpoint returns the current state as a synthetic v1.
+A version is a snapshot of the plan. Create writes v1; a normal edit (`PUT`, `plan.update`) corrects the
+snapshot of the current version and adds none; `POST /api/plans/:id/versions` adds the next one.
+A plan without a row for its current version returns its present state as that version.
+A workout belongs to its stored `workoutPlanVersion`; one without it (done before versions) belongs to the version
+current at its `workoutDate` (`workoutPlanVersionOf`, `shared/parity/planWorkoutVersion.json`).
 
 **Response (200):**
 
@@ -175,11 +176,25 @@ until then this endpoint returns the current state as a synthetic v1.
     isPublic: boolean;
     exercises: { exerciseId: string; name: string }[]; // plan order; name copied at change time
     createdAt: string;
+    isCurrent: boolean; // true for `WorkoutPlan.currentVersion`
+    workouts: { id: string; workoutDate: string; workoutName: string | null; setCount: number }[]; // newest first
   }>
 }
 ```
 
 **Errors:** `403` (caller can't edit the plan), `404` (plan does not exist).
+
+---
+
+## POST /api/plans/:id/versions
+
+Starts the next version (ADR 046): raises `currentVersion` by one and writes the snapshot of the plan as it is now (the
+exercises carry over and can be edited afterwards). Same permission as `PUT`: the author, or an admin for a built-in plan.
+Older versions and their workouts stay as they were. No body.
+
+**Response (201):** `{ success: true, data: WorkoutPlan }` (with the new `currentVersion`).
+
+**Errors:** `403` (not owner), `404` (not found), `409` (the plan changed at the same moment elsewhere, try again).
 
 ---
 
