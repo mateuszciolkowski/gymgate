@@ -39,7 +39,7 @@ describe("BottomBar (#248)", () => {
   });
 
   it("glues a flat bar to the bottom with an underline in a `bar` + `underline` theme", async () => {
-    await renderThemed(<BottomBar {...props} activeTab="stats" onAddWorkout={jest.fn()} />, "zeszyt-dark");
+    await renderThemed(<BottomBar {...props} activeTab="stats" onAddWorkout={jest.fn()} />, "bursztyn-dark");
     expect(screen.getByTestId("bar-flat")).toHaveStyle({ borderRadius: 0, borderTopWidth: 1 });
     expect(screen.getAllByTestId("bar-indicator-underline")).toHaveLength(1);
     // The centre button stays.
@@ -53,7 +53,7 @@ describe("BottomBar (#248)", () => {
   });
 
   it("draws a dot under the active label in a `dot` theme", async () => {
-    await renderThemed(<BottomBar {...props} onAddWorkout={jest.fn()} />, "lupek-dark");
+    await renderThemed(<BottomBar {...props} onAddWorkout={jest.fn()} />, "granat-dark");
     expect(screen.getAllByTestId("bar-indicator-dot")).toHaveLength(1);
   });
 });

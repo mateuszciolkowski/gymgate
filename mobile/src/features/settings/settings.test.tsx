@@ -215,7 +215,7 @@ describe("SettingsScreen", () => {
     expect(screen.getByTestId("theme-option-dark").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
   });
 
-  it("shows the 9 crazy themes below the classic ones; the switch picks a variant, the card picks and closes", async () => {
+  it("shows the 4 crazy themes below the classic ones; the switch picks a variant, the card picks and closes", async () => {
     await renderThemed(
       <>
         <ThemeProbe />
@@ -224,9 +224,9 @@ describe("SettingsScreen", () => {
     );
     await fireEvent.press(screen.getByTestId("settings-theme"));
     expect(screen.getByText("Crazy themes")).toBeOnTheScreen();
-    expect(CRAZY_THEMES.map((o) => o.label)).toEqual(["Grafit", "Bursztyn", "Łupek", "Zeszyt", "Beton", "Kontrast", "Granat", "Szwajcar", "Talerze"]);
+    expect(CRAZY_THEMES.map((o) => o.label)).toEqual(["Grafit", "Bursztyn", "Granat", "Talerze"]);
     for (const o of CRAZY_THEMES) expect(screen.getByTestId(`crazy-theme-${o.base}`)).toBeOnTheScreen();
-    // Every preview (Własny, 7 classic, 9 crazy) shows its theme's four nav icons.
+    // Every preview (Własny, 7 classic, 4 crazy) shows its theme's four nav icons.
     const rows = screen.getAllByTestId("theme-preview-icons");
     expect(rows).toHaveLength(1 + THEME_OPTIONS.length + CRAZY_THEMES.length);
     for (const row of rows) expect(row.children).toHaveLength(4);
@@ -235,10 +235,10 @@ describe("SettingsScreen", () => {
     expect(screen.getByText("granat-light")).toBeOnTheScreen();
     expect(screen.getByTestId("theme-sheet")).toBeOnTheScreen();
     expect(screen.getAllByTestId("theme-active")).toHaveLength(1);
-    // The card picks the variant on its switch (Zeszyt starts light) and closes.
-    await fireEvent.press(screen.getByTestId("crazy-theme-pick-zeszyt"));
-    expect(screen.getByText("zeszyt-light")).toBeOnTheScreen();
-    expect(screen.getByText("Aktualny: Zeszyt")).toBeOnTheScreen();
+    // The card picks the variant on its switch (Talerze starts dark) and closes.
+    await fireEvent.press(screen.getByTestId("crazy-theme-pick-talerze"));
+    expect(screen.getByText("talerze-dark")).toBeOnTheScreen();
+    expect(screen.getByText("Aktualny: Talerze")).toBeOnTheScreen();
     expect(screen.queryByTestId("theme-sheet")).toBeNull();
   });
 

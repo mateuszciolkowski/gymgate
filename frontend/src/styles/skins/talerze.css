@@ -4,10 +4,10 @@
    with the weight on a rubber bumper, buttons and rows are pills. Background: bar knurling. */
 
 .talerze-dark, .talerze-light {
-  --tz-red: #D7263D;
-  --tz-blue: #1F5FBF;
-  --tz-yellow: #F2C230;
-  --tz-green: #2BA84A;
+  --tz-red: #B5505C;
+  --tz-blue: #4A6FA8;
+  --tz-yellow: #D4B24A;
+  --tz-green: #4F9A62;
   --tz-white: #F5F5F0;
   --tz-red-ink: #FFFFFF;
   --tz-blue-ink: #FFFFFF;
@@ -36,6 +36,7 @@
     repeating-linear-gradient(-45deg, var(--tz-knurl) 0 1px, transparent 1px 7px);
   background-size: auto;
 }
+/* ADR 042: calmer. The plate colours are muted and appear only as small markers; the timer plate has a thin rim. */
 
 /* ── Screen title: a barbell underneath (bar, collars, two red and blue plates) ── */
 .talerze-dark h1.gg-screen-title:not(.truncate)::after,
@@ -217,13 +218,10 @@
   font-size: 40px;
   letter-spacing: 0;
   color: var(--gg-text) !important;
-  background: radial-gradient(circle, var(--gg-surface) 0 50px, var(--gg-surface2) 51px 58px, var(--gg-surface) 59px);
+  background: var(--gg-surface);
   box-shadow:
     0 0 0 3px var(--tz-rim),
-    inset 0 0 0 14px var(--tz-red),
-    inset 0 0 0 16px rgba(0, 0, 0, 0.3),
-    inset 0 0 0 17px var(--tz-red),
-    0 6px 18px rgba(0, 0, 0, 0.25);
+    inset 0 0 0 7px var(--tz-red);
 }
 .talerze-dark .gg-timer-card .gg-chip, .talerze-light .gg-timer-card .gg-chip { background: var(--gg-surface2); }
 

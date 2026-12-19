@@ -36,9 +36,9 @@ describe("Icon", () => {
     }
   });
   it("restyles the stroke, caps and joins in a crazy theme and keeps the shape", async () => {
-    const { toJSON } = await renderThemed(<Icon name="trash" color="#fff" />, "kontrast-light");
+    const { toJSON } = await renderThemed(<Icon name="trash" color="#fff" />, "grafit-light");
     // react-native-svg passes caps and joins as native enums: square = 2, miter = 0 (round = 1).
-    expect(strokeOf(toJSON())).toMatchObject({ strokeWidth: 2.5, strokeLinecap: 2, strokeLinejoin: 0 });
+    expect(strokeOf(toJSON())).toMatchObject({ strokeWidth: 2.4, strokeLinecap: 2, strokeLinejoin: 0 });
   });
   it("keeps each icon's own stroke in a classic theme", async () => {
     const { toJSON } = await renderThemed(<Icon name="trash" color="#fff" />, "dark");
@@ -55,16 +55,16 @@ describe("Icon", () => {
     expect(JSON.stringify(toJSON())).toContain("M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z");
   });
   it("draws the app aliases (plusLines) from the set and colours accent nodes with a1", async () => {
-    const plus = JSON.stringify((await renderThemed(<Icon name="plusLines" color="#fff" />, "zeszyt-light")).toJSON());
-    expect(plus).toContain(iconSets.sketch!.plus!.nodes[0]![1].d as string);
-    const home = JSON.stringify((await render(<Icon name="home" size={24} color="#fff" theme={themes["lupek-dark"]} />)).toJSON());
-    expect(themes["lupek-dark"].iconSet).toBe("duotone");
+    const plus = JSON.stringify((await renderThemed(<Icon name="plusLines" color="#fff" />, "bursztyn-light")).toJSON());
+    expect(plus).toContain(iconSets.pixel!.plus!.nodes[0]![1].d as string);
+    const home = JSON.stringify((await render(<Icon name="home" size={24} color="#fff" theme={themes["granat-dark"]} />)).toJSON());
+    expect(themes["granat-dark"].iconSet).toBe("duotone");
     // The door is the accent node: react-native-svg stores colours as processColor() numbers.
-    expect(home).toContain(`"payload":${processColor(themes["lupek-dark"].colors.a1) as number}`);
+    expect(home).toContain(`"payload":${processColor(themes["granat-dark"].colors.a1) as number}`);
   });
   it("drops the faint duotone background circle below 16px", async () => {
     const circles = async (size: number) =>
-      (JSON.stringify((await render(<Icon name="chevronRight" size={size} color="#fff" theme={themes["lupek-dark"]} />)).toJSON()).match(/"r":10/g) ?? []).length;
+      (JSON.stringify((await render(<Icon name="chevronRight" size={size} color="#fff" theme={themes["granat-dark"]} />)).toJSON()).match(/"r":10/g) ?? []).length;
     expect(await circles(20)).toBe(1);
     expect(await circles(11)).toBe(0);
   });

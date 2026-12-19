@@ -118,7 +118,7 @@ describe("ThemeProvider", () => {
     const grafit = await shown("grafit-dark");
     expect(grafit[0]).toEqual({ fontFamily: "BarlowCondensed_800ExtraBold" });
     expect(grafit[1]).toEqual({ fontFamily: "BarlowCondensed_800ExtraBold", textTransform: "uppercase" });
-    expect((await shown("kontrast-light"))[0]).toEqual({ fontFamily: "InterTight_800ExtraBold" });
+    expect((await shown("bursztyn-light"))[0]).toEqual({ fontFamily: "ChakraPetch_700Bold" });
   });
 
   it("ignores an invalid stored theme", async () => {
