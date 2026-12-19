@@ -52,8 +52,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 040 | [Results per Gym: a Gym Filter, Not Separate Chart Series](040-results-per-gym-filter.md) |
 | 041 | [Exercise Card: a Ready Set Replaces the Chips and the Inline Machine Hint](041-ready-set-replaces-chips-and-hint.md) |
 | 042 | [Retire Five Crazy Themes and Calm Three Others](042-retire-five-crazy-themes.md) |
+| 043 | [Supersets Are Only a Mark on Two Neighbouring Exercises](043-supersets-mark-only.md) |
 
-Next free number: 043
+Next free number: 044
 
 ---
 
@@ -113,5 +114,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 040 | [Wyniki per siłownia: filtr siłowni, nie osobne serie na wykresie](040-results-per-gym-filter.md) |
 | 041 | [Karta ćwiczenia: gotowa seria zamiast chipów i wbudowanej podpowiedzi maszyny](041-ready-set-replaces-chips-and-hint.md) |
 | 042 | [Wycofanie pięciu motywów crazy i uspokojenie trzech](042-retire-five-crazy-themes.md) |
+| 043 | [Superseria to tylko oznaczenie dwóch sąsiednich ćwiczeń](043-supersets-mark-only.md) |
 
-Następny wolny numer: 043
+Następny wolny numer: 044

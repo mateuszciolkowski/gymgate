@@ -671,3 +671,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CC. Motywy po przeglądzie (ADR 042)
 
 - [x] CC1 Motywy po ADR 042: Grafit ciemny prawie czarny, Bursztyn bez poświaty i gradientów (płaskie powierzchnie, `activeGlow` przezroczysty), Talerze spokojniejsze (stonowane kolory talerzy, cienki rant timera); apka bierze kolory z `npm run gen:themes`, bez własnej skórki — testy w obu klientach
+
+## CD. Superserie (#341, ADR 043)
+
+- [~] CD1 Menu „⋯” ćwiczenia w treningu: „Połącz z następnym w superserię” (gdy oba sąsiednie ćwiczenia są poza parą) i „Rozłącz superserię”; znaczniki A1/A2, B1/B2 przy nazwie — fixture `superset.json`, testy karty w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CD2 Edytor planu: te same akcje, para zapisuje się w `supersetGroups`; zmiana kolejności rozdzielająca parę usuwa ją przy zapisie; podgląd planu pokazuje znaczniki — testy formularza planu w obu klientach
+- [~] CD3 Timer przerwy startuje dopiero po serii drugiego ćwiczenia pary (apka: także po serii z Live Activity); zapis serii bez zmian — `startsRestAfterSet`, testy w obu klientach
+- [~] CD4 Ćwiczenie dodane z planu („Kolejne z planu”, „Dodaj wszystkie”, „Zamień”) przenosi parę z planu — `planSupersetGroup`, testy w obu klientach

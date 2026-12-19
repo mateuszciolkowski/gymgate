@@ -304,3 +304,7 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-89 (2026-12-18) Żaden klient nie pokazuje „ile kg podniosłem”.** Właściciel uznał sumę ciężar × powtórzenia za bezsensowną (np. podciąganie bez obciążenia daje 0 kg). Usunięte w PWA i aplikacji: wykres „Objętość tygodniowa”, kafelek „Objętość” podsumowania, kg przy ćwiczeniu w oknie „Trening zakończony”. Backend bez zmian (pola `totalVolume`, `volume` w odpowiedziach zostają dla zainstalowanych buildów), eksport CSV też. Usunięte też „+N% objętości vs ostatnio” przy ćwiczeniu w podsumowaniu (liczone z tej samej sumy, 2026-12-18); znaczek „Rekord” (najcięższa seria, potem powtórzenia) zostaje. Zostają „Partie w tygodniu” (serie, 4 tygodnie).
 
+
+## Superserie (#341, ADR 043)
+
+**D-90 (2026-12-19) Superseria to tylko oznaczenie pary sąsiednich ćwiczeń.** Decyzja właściciela („tylko oznaczenie”). Oba klienty: w menu „⋯” ćwiczenia w treningu i w edytorze planu „Połącz z następnym w superserię” / „Rozłącz superserię”, znaczniki A1/A2, B1/B2; timer przerwy (gdy włączony) nie startuje po serii pierwszego ćwiczenia pary, także po serii dodanej z Live Activity. Zapis serii bez zmian, bez przewijania. Pole `supersetGroup` na pozycji planu i treningu (addytywnie); para jest ważna tylko dla dwóch sąsiadów z tym samym id (`superset.ts`, fixture `superset.json`), więc zmiana kolejności albo usunięcie partnera zostawia ćwiczenia bez znacznika. Ćwiczenie dodane z planu bierze grupę pozycji planu. Para dodana w treningu nie zmienia planu.

@@ -12,6 +12,7 @@ Purpose: One row is one exercise performed in a workout; the local copy of the s
 - `previous_note` — one-time carry-over of the note from the previous workout with this exercise.
 - `gym_machine_id` — the user's machine the exercise was done on (`gym_machines.id`); NULL means the standard machine of the workout's gym.
 - `usual_ratio` — 1 when the user said this machine has the same ratio as usual ("Takie samo przełożenie jak zwykle"); default 0.
+- `superset_group` — id of the superset pair (#341): two neighbouring exercises of the workout with the same value are shown as A1/A2; NULL means not in a pair.
 - `created_at` — when the row was created; ISO-8601 UTC text.
 - `updated_at` — when the row was last changed; ISO-8601 UTC text.
 
@@ -38,6 +39,7 @@ Cel: Jeden wiersz to jedno ćwiczenie wykonane w treningu; lokalna kopia serwero
 - `previous_note` — jednorazowo przeniesiona notatka z poprzedniego treningu z tym ćwiczeniem.
 - `gym_machine_id` — maszyna użytkownika, na której robiono ćwiczenie (`gym_machines.id`); NULL oznacza standardową maszynę siłowni treningu.
 - `usual_ratio` — 1, gdy użytkownik uznał, że ta maszyna ma takie samo przełożenie jak zwykle ("Takie samo przełożenie jak zwykle"); domyślnie 0.
+- `superset_group` — id pary superserii (#341): dwa sąsiednie ćwiczenia treningu z tą samą wartością są pokazane jako A1/A2; NULL oznacza brak pary.
 - `created_at` — kiedy wiersz został utworzony; tekst ISO-8601 UTC.
 - `updated_at` — kiedy wiersz został ostatnio zmieniony; tekst ISO-8601 UTC.
 
