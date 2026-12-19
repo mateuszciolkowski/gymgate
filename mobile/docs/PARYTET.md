@@ -693,3 +693,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CG2 Karta planu pokazuje „Wersja N” od drugiej wersji — `planVersionLabel`, testy w obu klientach
 - [~] CG3 „Historia” wypisuje wersje od najnowszej, bieżąca z napisem „Bieżąca”, każda z ćwiczeniami i treningami zrobionymi na niej (data, nazwa, liczba serii; dotknięcie otwiera trening); apka liczy treningi z własnej bazy (także niewysłane) i zna wersję założoną bez sieci, PWA bierze je z serwera — fixture `planWorkoutVersion.json` (`workoutPlanVersionOf`), testy w obu klientach
 - [x] CG4 Zwykła edycja planu poprawia bieżącą wersję i nie zakłada nowej; trening z planu zapisuje `workoutPlanVersion` (PWA: serwer uzupełnia bieżącą) — testy backendu i apki
+
+## CH. Trzy wybory przed serią (ADR 047)
+
+- [~] CH1 Karta ćwiczenia w treningu: zamiast gotowej serii z ✓ trzy równe przyciski „Jak ostatnio” (wartości pod spodem), „Sugerowane” (tylko gdy asystent proponuje coś innego niż ostatnio i progresja jest włączona) i „Wpisz sam”; nic nie jest zaznaczone; „Jak ostatnio” i „Sugerowane” zapisują jednym dotknięciem, „Wpisz sam” otwiera edytor z pustym ciężarem i powtórzeniami z ostatniego razu; bez znanych wartości tylko „Wpisz sam”; przeliczony ciężar z okna maszyny to „Jak ostatnio” pierwszej serii; zniknęła linia „dlaczego” i „+ Inna seria” — `setChoices`, fixture `readySet.json`, testy `WorkoutItemCard.test.tsx` i `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona

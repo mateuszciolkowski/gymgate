@@ -3,9 +3,9 @@ import { useState, useEffect, useRef, memo } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { SetRowEditable } from "./SetRowEditable";
 import { SetEditor } from "./SetEditor";
-import { ReadySetRow } from "./ReadySetRow";
+import { SetChoiceRow } from "./SetChoiceRow";
 import { MachineDialog } from "./MachineDialog";
-import { editorValues, lastValues as lastKnownValues, readySet, whyLine, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/utils/readySet";
+import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/utils/readySet";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, type ExerciseHistory } from "@/utils/progression";
 import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/utils/progressionStore";
 import { weightJump } from "@/utils/machineRatio";
@@ -159,11 +159,10 @@ export const WorkoutItemCard = memo(
       progression,
       machine: hint ? { decision: decision ?? "pending", weight: hint.kind === "sure" ? hint.weight : hint.kind === "rough" ? hint.min : null, reps: stats?.lastReps ?? null } : null,
     };
-    const ready = readySet(readyInput);
+    const choices = setChoices(readyInput);
     // The extra set the assistant asks for (ADR 020) is one above the planned sets.
     const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
-    const why = ready && whyLine(ready, { referenceWeight: machine?.referenceWeight ?? null, referenceLabel: machine?.referenceLabel ?? "" });
-    const showReady = canEdit && ready !== null && item.sets.length < readyLimit;
+    const showChoices = canEdit && item.sets.length < readyLimit;
     const [draftSet, setDraftSet] = useState<ReadyValues | null>(null);
     const askMachine = !!machine && !!hint && isExpanded && item.sets.length === 0 && !decision;
     const decide = (d: Exclude<MachineDecision, "pending">) => {
@@ -239,7 +238,7 @@ export const WorkoutItemCard = memo(
 
         {isExpanded && (
           <div className="px-4 pb-4 pt-1 border-t" style={{ borderColor: "var(--gg-border)" }}>
-            {(item.sets.length > 0 || showReady || draftSet) && (
+            {(item.sets.length > 0 || showChoices || draftSet) && (
               <div ref={listRef} className="flex flex-col gap-2 mt-3 mb-3">
                 {item.sets.map((set) => {
                   const row = canEdit ? (
@@ -278,21 +277,14 @@ export const WorkoutItemCard = memo(
                   ) : row;
                 })}
 
-                {showReady && !draftSet && ready && (
-                  <>
-                    <ReadySetRow
-                      setNumber={nextSetNumber}
-                      weight={ready.weight}
-                      reps={ready.reps}
-                      onEdit={() => setDraftSet({ weight: ready.weight, reps: ready.reps })}
-                      onSave={() => addSetNow(ready)}
-                    />
-                    {why && (
-                      <p data-testid="ready-set-why" className="m-0 px-1 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
-                        {why.startsWith("↗") ? <><span style={{ color: "var(--gg-a2)" }}>↗</span>{why.slice(1)}</> : why}
-                      </p>
-                    )}
-                  </>
+                {showChoices && !draftSet && (
+                  <SetChoiceRow
+                    last={choices.last}
+                    suggested={choices.suggested}
+                    onPickLast={() => choices.last && addSetNow(choices.last)}
+                    onPickSuggested={() => choices.suggested && addSetNow(choices.suggested)}
+                    onOwn={() => setDraftSet(editorValues(readyInput))}
+                  />
                 )}
                 {draftSet && canEdit && (
                   <SetEditor
@@ -313,14 +305,14 @@ export const WorkoutItemCard = memo(
             )}
 
             {/* Bottom actions */}
-            {canEdit && (
+            {canEdit && !showChoices && (
               <div className="mt-1">
                 <button
                   onClick={() => {
                     if (draftSet) return;
-                    // Past the planned sets a tap saves the last values as before; the editor opens for the ready values and when nothing is known.
+                    // Past the planned sets a tap saves the last values as before; the editor opens when nothing is known.
                     const last = lastKnownValues(readyInput);
-                    if (!showReady && ready && last) addSetNow(last);
+                    if (last) addSetNow(last);
                     else setDraftSet(editorValues(readyInput));
                   }}
                   disabled={!!draftSet}
@@ -331,7 +323,7 @@ export const WorkoutItemCard = memo(
                     color: "var(--gg-a2)",
                   }}
                 >
-                  {showReady ? "+ Inna seria" : "+ Dodaj serię"}
+                  + Dodaj serię
                 </button>
               </div>
             )}

@@ -90,12 +90,10 @@ describe("WorkoutItemCard draft prefill", () => {
 
     // Should reflect the newer DRAFT workout's real numbers (80x5), not the
     // older COMPLETED one (60x8) and not the unrelated stats fallback (999x1).
-    const ready = screen.getByTestId("ready-set");
-    expect(ready.textContent).toContain("80");
-    expect(ready.textContent).toContain("5");
-    expect(ready.textContent).not.toContain("999");
-    fireEvent.click(screen.getByTestId("ready-set-edit"));
-    expect(screen.getByDisplayValue("80")).toBeTruthy();
+    const last = screen.getByTestId("set-choice-last");
+    expect(last.textContent).toBe("Jak ostatnio80 × 5");
+    expect(last.textContent).not.toContain("999");
+    fireEvent.click(screen.getByTestId("set-choice-own"));
     expect(screen.getByDisplayValue("5")).toBeTruthy();
   });
 });
@@ -126,44 +124,50 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   const enable = () => localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
   const twelves = [{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }];
 
-  it("is off by default: the ready row holds the last values, with no explanation (#138)", () => {
+  it("is off by default: only 'Jak ostatnio' and 'Wpisz sam', no 'Sugerowane' (#138)", () => {
     renderCard(twelves);
-    expect(screen.getByTestId("ready-set").textContent).toContain("60");
-    expect(screen.getByTestId("ready-set").textContent).toContain("12");
-    expect(screen.queryByTestId("ready-set-why")).toBeNull();
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 × 12");
+    expect(screen.getByTestId("set-choice-own")).toBeTruthy();
     expect(screen.queryByText("Sugerowane")).toBeNull();
-    expect(screen.queryByText("Jak ostatnio")).toBeNull();
   });
 
   it("switched on, stays silent when the level should be kept (ADR 020)", () => {
     enable();
     renderCard(twelves, [twelves]);
-    expect(screen.getByTestId("ready-set").textContent).toContain("12");
-    expect(screen.queryByTestId("ready-set-why")).toBeNull();
+    expect(screen.getByTestId("set-choice-last").textContent).toContain("12");
+    expect(screen.queryByTestId("set-choice-suggested")).toBeNull();
     expect(screen.queryByText(/^Dołóż/)).toBeNull();
   });
 
-  it("switched on, the ready row holds the suggestion and says why", () => {
+  it("switched on, three equal buttons: last, suggested and 'Wpisz sam'", () => {
     enable();
     renderCard([{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }]);
-    expect(screen.getByTestId("ready-set").textContent).toContain("62,5");
-    expect(screen.getByTestId("ready-set-why").textContent).toBe("↗ +2,5 kg, bo ostatnio każda seria doszła do góry zakresu");
-    fireEvent.click(screen.getByTestId("ready-set-edit"));
-    expect(screen.getByDisplayValue("62,5")).toBeTruthy();
-    expect(screen.getByDisplayValue("8")).toBeTruthy();
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 × 12");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Sugerowane62,5 × 8");
+    expect(screen.getByTestId("set-choice-own").textContent).toBe("Wpisz sam");
+    expect(screen.getByTestId("set-choices").children).toHaveLength(3);
   });
 
   it("follows the exercise's default range: an exercise without muscles is single-joint, 8–12 (#137)", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, repMin: 8, repMax: 12, countedSets: "heaviest" }));
     renderCard([{ setNumber: 1, weight: "60", repetitions: 10 }]);
-    expect(screen.getByTestId("ready-set").textContent).toContain("11");
-    expect(screen.getByTestId("ready-set-why").textContent).toBe("↗ +1 powt., bo ostatnie dwa treningi dały podobny wynik");
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 × 10");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Sugerowane60 × 11");
   });
 
-  it("shows no ready row without a previous session", () => {
+  it("without a previous session only 'Wpisz sam' is shown", () => {
     renderCard([]);
-    expect(screen.queryByTestId("ready-set")).toBeNull();
-    expect(screen.getByText("+ Dodaj serię")).toBeTruthy();
+    expect(screen.queryByTestId("set-choice-last")).toBeNull();
+    expect(screen.queryByTestId("set-choice-suggested")).toBeNull();
+    expect(screen.getByTestId("set-choices").children).toHaveLength(1);
+    expect(screen.getByTestId("set-choice-own")).toBeTruthy();
+  });
+
+  it("two buttons when the suggestion equals the last values", () => {
+    enable();
+    renderCard(twelves, [twelves]);
+    expect(screen.queryByTestId("set-choice-suggested")).toBeNull();
+    expect(screen.getByTestId("set-choices").children).toHaveLength(2);
   });
 });
 
@@ -187,49 +191,68 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
     return onAddSet;
   };
 
-  it("the tick saves exactly the ready values, 'Inna seria' opens the editor with them", () => {
+  it("'Jak ostatnio' saves the last set's values in one tap", () => {
     const onAddSet = renderCard([set("62.5", 7)]);
-    expect(screen.getByTestId("ready-set").textContent).toContain("#2");
-    expect(screen.getByText("+ Inna seria")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Zapisz serię" }));
+    expect(screen.getByTestId("set-choices").textContent).toContain("62,5 × 7");
+    fireEvent.click(screen.getByTestId("set-choice-last"));
     expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 62.5, repetitions: 7, setNumber: 2 });
-    fireEvent.click(screen.getByText("+ Inna seria"));
-    expect(screen.getByDisplayValue("62,5")).toBeTruthy();
-    expect(screen.queryByTestId("ready-set")).toBeNull();
   });
 
-  it("the first ready set comes from the previous session; with no values only '+ Dodaj serię', which opens the editor", () => {
+  it("the first set's 'Jak ostatnio' comes from the previous session; 'Wpisz sam' opens the editor with an empty weight", () => {
     const onAddSet = renderCard([]);
-    fireEvent.click(screen.getByRole("button", { name: "Zapisz serię" }));
+    fireEvent.click(screen.getByTestId("set-choice-last"));
     expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 60, repetitions: 12, setNumber: 1 });
-    cleanup();
-    const unknown = renderCard([], []);
-    expect(screen.queryByTestId("ready-set")).toBeNull();
-    fireEvent.click(screen.getByText("+ Dodaj serię"));
-    expect(unknown).not.toHaveBeenCalled();
+    onAddSet.mockClear();
+    fireEvent.click(screen.getByTestId("set-choice-own"));
+    expect(onAddSet).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue("12")).toBeTruthy();
+    expect(screen.queryByDisplayValue("60")).toBeNull();
+    expect(screen.queryByTestId("set-choices")).toBeNull();
+  });
+
+  it("with no known values 'Wpisz sam' opens the editor at 0 × 1 and saves nothing", () => {
+    const onAddSet = renderCard([], []);
+    fireEvent.click(screen.getByTestId("set-choice-own"));
+    expect(onAddSet).not.toHaveBeenCalled();
     expect(screen.getByDisplayValue("0")).toBeTruthy();
   });
 
-  it("the numbers open the editor with the ready values", () => {
-    renderCard([]);
-    fireEvent.click(screen.getByTestId("ready-set-edit"));
+  it("'Sugerowane' saves the assistant's values in one tap", () => {
+    localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
+    const onAddSet = renderCard([]);
+    fireEvent.click(screen.getByTestId("set-choice-suggested"));
+    expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 62.5, repetitions: 8, setNumber: 1 });
+  });
+
+  it("a saved set can still be edited", () => {
+    const onUpdateSet = vi.fn();
+    render(
+      <WorkoutItemCard
+        item={makeItem({ sets: [set("60", 12)] })} exerciseNumber={1} isCompleted={false} isExpanded previousSets={twelves}
+        onToggleExpand={noop} onUpdateSet={onUpdateSet} onDeleteSet={noop} onAddSet={noop} onDeleteExercise={noop} onUpdateExerciseNotes={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByTitle("Edytuj serię"));
     expect(screen.getByDisplayValue("60")).toBeTruthy();
     expect(screen.getByDisplayValue("12")).toBeTruthy();
   });
 
-  it("once the planned sets are logged the ready row is gone and '+ Dodaj serię' repeats the last set", () => {
+  it("once the planned sets are logged the choices are gone and '+ Dodaj serię' repeats the last set", () => {
     const logged = [1, 2, 3].map((n) => ({ ...set("60", 12), id: `s${n}`, setNumber: n }));
     const onAddSet = renderCard(logged);
-    expect(screen.queryByTestId("ready-set")).toBeNull();
+    expect(screen.queryByTestId("set-choices")).toBeNull();
     fireEvent.click(screen.getByText("+ Dodaj serię"));
     expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 60, repetitions: 12, setNumber: 4 });
   });
 
-  it("the suggestion stays on the card for the next set after one is logged", () => {
+  it("the suggestion stays on the card for the next set until it equals the last set", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
+    renderCard([set("60", 12)]);
+    expect(screen.getByTestId("set-choices").textContent).toContain("62,5 × 8");
+    cleanup();
     renderCard([set("62.5", 8)]);
-    expect(screen.getByTestId("ready-set").textContent).toContain("#2");
-    expect(screen.getByTestId("ready-set").textContent).toContain("62,5");
+    expect(screen.getByTestId("set-choices").textContent).toContain("62,5 × 8");
+    expect(screen.queryByTestId("set-choice-suggested")).toBeNull();
   });
 
   it("keeps Ostatnio and Rekord off the card; the menu shows them", () => {
@@ -377,20 +400,22 @@ describe("WorkoutItemCard extra-set advice follows the planned sets (#304)", () 
   it("default 3 sets: the first set gets a rep, and no 4th set is offered", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
     renderAdvice();
-    expect(screen.getByTestId("ready-set-why").textContent).toContain("+1 powt.");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toContain("60 × 11");
     cleanup();
     renderAdvice(three);
-    expect(screen.queryByTestId("ready-set")).toBeNull();
+    expect(screen.queryByTestId("set-choices")).toBeNull();
   });
 
   it("own 4 sets: after 4 logged sets a 5th is offered, with its reason", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } }, sets: { bench: 4 } }));
     renderAdvice(three);
-    expect(screen.getByTestId("ready-set").textContent).toContain("#4");
+    expect(screen.getByTestId("set-choices")).toBeTruthy();
     cleanup();
     renderAdvice([...three, { id: "s4", itemId: "item-1", setNumber: 4, weight: "60", repetitions: 10, createdAt: "", updatedAt: "" }]);
-    expect(screen.getByTestId("ready-set").textContent).toContain("#5");
-    expect(screen.getByTestId("ready-set-why").textContent).toBe("↗ Dodatkowa seria, bo wynik stoi od trzech treningów");
+    expect(screen.getByTestId("set-choices")).toBeTruthy();
+    cleanup();
+    renderAdvice([...three, { id: "s4", itemId: "item-1", setNumber: 4, weight: "60", repetitions: 10, createdAt: "", updatedAt: "" }, { id: "s5", itemId: "item-1", setNumber: 5, weight: "60", repetitions: 10, createdAt: "", updatedAt: "" }]);
+    expect(screen.queryByTestId("set-choices")).toBeNull();
   });
 });
 
@@ -426,18 +451,17 @@ describe("WorkoutItemCard bodyweight exercise (ADR 039)", () => {
   it("with a logged 80 kg body weight, 2 × 8 at 0 kg on a 6–8 range gets a first added load", () => {
     enable();
     renderBodyweight(80);
-    expect(screen.getByTestId("ready-set").textContent).toContain("2,5");
-    expect(screen.getByTestId("ready-set-why").textContent).toContain("+2,5 kg");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toContain("2,5 × 6");
   });
 
   it("without a body weight, or with the switch off, no load is advised from 0 kg", () => {
     enable();
     renderBodyweight(null);
-    expect(screen.getByTestId("ready-set-why").textContent).not.toContain("kg");
+    expect(screen.getByTestId("set-choice-suggested").textContent).not.toContain("2,5");
     cleanup();
     enable({ useBodyWeight: false });
     renderBodyweight(80);
-    expect(screen.getByTestId("ready-set-why").textContent).not.toContain("kg");
+    expect(screen.getByTestId("set-choice-suggested").textContent).not.toContain("2,5");
   });
 
   it("the set editor's weight field reads '+ obciążenie (kg)'", () => {
@@ -466,10 +490,10 @@ describe("WorkoutItemCard scrolls to a set added by a tap (#345)", () => {
     return fn;
   };
 
-  it("brings the new row into view (nearest, smooth) after the tick", () => {
+  it("brings the new row into view (nearest, smooth) after a one-tap save", () => {
     const scroll = spy();
     const { rerender, container } = render(card([mk("s1", 1)]));
-    fireEvent.click(screen.getByRole("button", { name: "Zapisz serię" }));
+    fireEvent.click(screen.getByTestId("set-choice-last"));
     expect(scroll).not.toHaveBeenCalled();
     rerender(card([mk("s1", 1), mk("s2", 2)]));
     expect(scroll).toHaveBeenCalledTimes(1);

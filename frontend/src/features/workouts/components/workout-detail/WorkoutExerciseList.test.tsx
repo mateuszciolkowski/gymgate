@@ -48,11 +48,11 @@ describe("WorkoutExerciseList (#223)", () => {
   it("keeps a just-added exercise expanded when its temp id is swapped for the server id", () => {
     const { rerender } = render(<Harness items={[item({})]} />);
     fireEvent.click(screen.getByText("Wyciskanie sztangi"));
-    expect(screen.getByText("+ Dodaj serię")).toBeTruthy();
+    expect(screen.getByText("Wpisz sam")).toBeTruthy();
 
     // The server answered (directly, from the sync queue or a refresh): new id, same clientId.
     rerender(<Harness items={[item({ id: "srv-item-1" })]} />);
-    expect(screen.getByText("+ Dodaj serię")).toBeTruthy();
+    expect(screen.getByText("Wpisz sam")).toBeTruthy();
   });
 
   it("keeps a just-added set's editor open when the set's temp id is swapped for the server id", () => {

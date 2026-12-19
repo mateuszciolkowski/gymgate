@@ -270,29 +270,27 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.getByText("Dobiorę sam")).toBeTruthy();
   });
 
-  it("'Przelicz' makes the converted weight the ready set with its reason; the question does not come back for the item, but does for a re-added one", () => {
+  it("'Przelicz' makes the converted weight the 'Jak ostatnio' values; the question does not come back for the item, but does for a re-added one", () => {
     const { unmount } = render(card({ ...withStats, machine: sure() }));
     fireEvent.click(screen.getByText("Przelicz: ok. 22,5 kg"));
     expect(dialog()).toBeNull();
-    expect(screen.getByTestId("ready-set").textContent).toContain("22,5");
-    expect(screen.getByTestId("ready-set").textContent).toContain("8");
-    expect(screen.getByTestId("ready-set-why").textContent).toBe("Przeliczone z 45 kg (Standardowa · Dom)");
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio22,5 × 8");
     unmount();
     // The same item again (undo of a delete, reload): no dialog. A re-added exercise has a new id: the dialog is back.
     const again = render(card({ ...withStats, machine: sure() }));
     expect(dialog()).toBeNull();
-    expect(screen.getByTestId("ready-set").textContent).toContain("22,5");
+    expect(screen.getByTestId("set-choice-last").textContent).toContain("22,5");
     again.unmount();
     render(card({ ...withStats, item: cableItem("i2"), machine: sure() }));
     expect(dialog()).toBeTruthy();
   });
 
-  it("'Dobiorę sam' and closing the dialog: no ready row on the first set, the editor opens with the reps and an empty weight; the second set has its row", () => {
+  it("'Dobiorę sam' and closing the dialog: only 'Wpisz sam' on the first set, the editor opens with the reps and an empty weight; the second set has its choices", () => {
     const { unmount } = render(card({ ...withStats, machine: sure() }));
     fireEvent.click(screen.getByText("Dobiorę sam"));
     expect(dialog()).toBeNull();
-    expect(screen.queryByTestId("ready-set")).toBeNull();
-    fireEvent.click(screen.getByText("+ Dodaj serię"));
+    expect(screen.queryByTestId("set-choice-last")).toBeNull();
+    fireEvent.click(screen.getByTestId("set-choice-own"));
     expect((screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value).toBe("");
     expect(screen.getByDisplayValue("8")).toBeTruthy();
     unmount();
@@ -301,15 +299,14 @@ describe("machine UI in the workout (#304)", () => {
     const closed = render(card({ ...withStats, machine: sure() }));
     fireEvent.keyDown(document, { key: "Escape" });
     expect(dialog()).toBeNull();
-    expect(screen.queryByTestId("ready-set")).toBeNull();
+    expect(screen.queryByTestId("set-choice-last")).toBeNull();
     closed.unmount();
     localStorage.clear();
 
     const second = render(card({ ...withStats, machine: sure() }));
     fireEvent.click(screen.getByText("Dobiorę sam"));
     second.rerender(card({ ...withStats, item: cableItem("i1", { sets: [set(30, 9)] }), machine: sure() }));
-    expect(screen.getByTestId("ready-set").textContent).toContain("30");
-    expect(screen.getByTestId("ready-set").textContent).toContain("#2");
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio30 × 9");
   });
 
   it("'Przełożenie jak zwykle' stores it on the item; only offered when it makes sense", () => {
@@ -327,7 +324,7 @@ describe("machine UI in the workout (#304)", () => {
   it("a rough hint converts to its low end; an unknown one only offers 'jak zwykle' and 'Dobiorę sam'", () => {
     const { unmount } = render(card({ ...withStats, machine: baseView({ canUsual: true, hint: { kind: "rough", min: 20, max: 25 }, referenceWeight: 45, referenceLabel: "Standardowa · Dom" }) }));
     fireEvent.click(screen.getByText("Przelicz: ok. 20–25 kg"));
-    expect(screen.getByTestId("ready-set").textContent).toContain("20");
+    expect(screen.getByTestId("set-choice-last").textContent).toContain("20");
     unmount();
     localStorage.clear();
 
@@ -339,11 +336,11 @@ describe("machine UI in the workout (#304)", () => {
     expect(dialog()).toBeNull();
   });
 
-  it("on a setup without own previous sets and without a hint the all-machine stats pre-fill nothing: no ready row, the menu has no 'Ostatnio'", () => {
+  it("on a setup without own previous sets and without a hint the all-machine stats pre-fill nothing: only 'Wpisz sam', the menu has no 'Ostatnio'", () => {
     render(card({ stats, previousSets: [], machine: baseView({ setup: "m:gate", gymMachineId: "gate" }) }));
     expect(dialog()).toBeNull();
-    expect(screen.queryByTestId("ready-set")).toBeNull();
-    fireEvent.click(screen.getByText("+ Dodaj serię"));
+    expect(screen.queryByTestId("set-choice-last")).toBeNull();
+    fireEvent.click(screen.getByTestId("set-choice-own"));
     expect(screen.getByDisplayValue("0")).toBeTruthy();
     fireEvent.click(screen.getByTestId("workout-item-more-i1"));
     expect(screen.getByTestId("workout-item-info-i1").textContent).toBe("Rekord: 90 kg × 5");
