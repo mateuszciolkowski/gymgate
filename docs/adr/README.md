@@ -51,8 +51,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 039 | [Bodyweight Exercises Count the Logged Body Weight](039-bodyweight-exercises-use-body-weight.md) |
 | 040 | [Results per Gym: a Gym Filter, Not Separate Chart Series](040-results-per-gym-filter.md) |
 | 041 | [Exercise Card: a Ready Set Replaces the Chips and the Inline Machine Hint](041-ready-set-replaces-chips-and-hint.md) |
+| 042 | [Retire Five Crazy Themes and Calm Three Others](042-retire-five-crazy-themes.md) |
 
-Next free number: 041
+Next free number: 043
 
 ---
 
@@ -111,5 +112,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 039 | [Ćwiczenia z masą ciała liczą wpisaną wagę ciała](039-bodyweight-exercises-use-body-weight.md) |
 | 040 | [Wyniki per siłownia: filtr siłowni, nie osobne serie na wykresie](040-results-per-gym-filter.md) |
 | 041 | [Karta ćwiczenia: gotowa seria zamiast chipów i wbudowanej podpowiedzi maszyny](041-ready-set-replaces-chips-and-hint.md) |
+| 042 | [Wycofanie pięciu motywów crazy i uspokojenie trzech](042-retire-five-crazy-themes.md) |
 
-Następny wolny numer: 041
+Następny wolny numer: 043

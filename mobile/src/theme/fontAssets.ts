@@ -14,15 +14,10 @@ import { DMSans_400Regular_Italic } from "@expo-google-fonts/dm-sans/400Regular_
 import { DMSans_500Medium } from "@expo-google-fonts/dm-sans/500Medium";
 import { DMSans_600SemiBold } from "@expo-google-fonts/dm-sans/600SemiBold";
 import { DMSans_700Bold } from "@expo-google-fonts/dm-sans/700Bold";
-import { IBMPlexMono_600SemiBold } from "@expo-google-fonts/ibm-plex-mono/600SemiBold";
-import { InterTight_800ExtraBold } from "@expo-google-fonts/inter-tight/800ExtraBold";
-
-// big-shoulders-display (0.2.x, the last release under that name) has no per-weight entry points; require the one file.
-const BigShouldersDisplay_900Black: number = require("@expo-google-fonts/big-shoulders-display/BigShouldersDisplay_900Black.ttf");
 
 /**
- * Passed to expo-font `useFonts`. Same weights as the PWA loads via @fontsource; the last five are the crazy-theme
- * display fonts (ADR 032), one weight each.
+ * Passed to expo-font `useFonts`. Same weights as the PWA loads via @fontsource; Chakra Petch is a crazy-theme
+ * display font (ADR 032), one weight.
  */
 export const fontAssets = {
   Barlow_400Regular,
@@ -41,7 +36,4 @@ export const fontAssets = {
   DMSans_600SemiBold,
   DMSans_700Bold,
   ChakraPetch_700Bold,
-  IBMPlexMono_600SemiBold,
-  BigShouldersDisplay_900Black,
-  InterTight_800ExtraBold,
 };

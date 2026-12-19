@@ -29,7 +29,7 @@ const OUT = join(root, "src/theme/themes.generated.ts");
 const ICONS_SRC = join(root, "../shared/icons/iconSets.json");
 const ICONS_OUT = join(root, "src/ui/iconSets.generated.ts");
 
-const CRAZY = ["grafit", "bursztyn", "lupek", "zeszyt", "beton", "kontrast", "granat", "szwajcar", "talerze"];
+const CRAZY = ["grafit", "bursztyn", "granat", "talerze"];
 export const THEME_ORDER = [
   "dark",
   "steel",

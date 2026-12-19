@@ -30,12 +30,7 @@ export interface CrazyThemeOption {
 export const CRAZY_THEMES: readonly CrazyThemeOption[] = [
   { base: "grafit", label: "Grafit", desc: "Szary i limonka, wąskie litery", first: "dark" },
   { base: "bursztyn", label: "Bursztyn", desc: "Bursztynowe cyfry, techniczny krój", first: "dark" },
-  { base: "lupek", label: "Łupek", desc: "Zielonkawy łupek i kreda", first: "dark" },
-  { base: "zeszyt", label: "Zeszyt", desc: "Papier, atrament, maszynowe cyfry", first: "light" },
-  { base: "beton", label: "Beton", desc: "Beton i żółty akcent", first: "light" },
-  { base: "kontrast", label: "Kontrast", desc: "Ramki i twardy cień", first: "light" },
   { base: "granat", label: "Granat", desc: "Granat, róż i mięta, paski", first: "dark" },
-  { base: "szwajcar", label: "Szwajcar", desc: "Siatka, kreski, wielkie liczby", first: "light" },
   { base: "talerze", label: "Talerze", desc: "Kolory talerzy olimpijskich", first: "dark" },
 ];
 

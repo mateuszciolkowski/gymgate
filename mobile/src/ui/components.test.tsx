@@ -19,14 +19,13 @@ jest.mock("expo-haptics", () => ({
 
 describe("theme shape (ADR 032)", () => {
   it("rounds the button with the theme's radius", async () => {
-    await renderThemed(<Button>Zapisz</Button>, "kontrast-light");
-    expect(screen.getByRole("button")).toHaveStyle({ borderRadius: themes["kontrast-light"].radii.md });
+    await renderThemed(<Button>Zapisz</Button>, "grafit-light");
+    expect(screen.getByRole("button")).toHaveStyle({ borderRadius: themes["grafit-light"].button.radius });
   });
-  it("styles the button with the crazy theme's button tokens (radius, case, tracking, display font, inset shadow)", async () => {
-    await renderThemed(<Button>Zapisz</Button>, "beton-dark");
-    const b = themes["beton-dark"].button;
-    expect(screen.getByRole("button")).toHaveStyle({ borderRadius: 2 });
-    expect(screen.getByRole("button")).toHaveStyle({ boxShadow: [expect.objectContaining({ offsetY: -3, inset: true })] });
+  it("styles the button with the crazy theme's button tokens (radius, case, tracking, display font)", async () => {
+    await renderThemed(<Button>Zapisz</Button>, "grafit-dark");
+    const b = themes["grafit-dark"].button;
+    expect(screen.getByRole("button")).toHaveStyle({ borderRadius: 10 });
     expect(screen.getByText("Zapisz")).toHaveStyle({ textTransform: "uppercase", letterSpacing: b.tracking * 14 });
     expect(screen.getByText("Zapisz")).not.toHaveStyle({ fontFamily: "DMSans_700Bold" });
   });
