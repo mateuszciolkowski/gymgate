@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { StatsExerciseDetailScreen } from "./StatsExerciseDetailScreen";
 import { GymWeightsScreen } from "./GymWeightsScreen";
 import { ExercisesScreen } from "@/features/exercises/components/ExercisesScreen";
@@ -53,33 +53,57 @@ describe("gym filter on the exercise screen (#304)", () => {
     expect(card.textContent).toBe("DomOstatnio: 100 kg × 5 · 1 mar 2026Najlepsza seria: 100 kg × 5 · 1 mar 2026");
   });
 
-  it("chips 'Wszystkie' + each gym; a gym narrows records, history and the sets list", () => {
+  it("one dropdown button shows the current gym; opening lists 'Wszystkie siłownie' + each gym; a gym narrows records, history and the sets list", () => {
     setup(twoGyms());
     render(<StatsExerciseDetailScreen exerciseId="squat" onBack={() => {}} />);
-    const chips = screen.getByTestId("gym-filter");
-    expect(Array.from(chips.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Wszystkie", "Dom", "Fitness Klub"]);
-    expect(screen.getByTestId("gym-filter-all").getAttribute("aria-pressed")).toBe("true");
+    const button = screen.getByTestId("gym-filter");
+    expect(button.tagName).toBe("BUTTON");
+    expect(button.textContent).toContain("Wszystkie siłownie");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    const options = within(screen.getByRole("listbox")).getAllByRole("option");
+    expect(options.map((o) => o.textContent)).toEqual(["Wszystkie siłownie", "Dom", "Fitness Klub"]);
+    expect(screen.getByTestId("gym-filter-all").getAttribute("aria-selected")).toBe("true");
     expect(tile("Maks. ciężar")).toBe("110 kg");
     expect(tile("Sesje")).toBe("3");
     expect(screen.getByRole("region", { name: "Historia" }).textContent).toContain("110 kg × 3");
     fireEvent.click(screen.getByTestId("gym-filter-g2"));
-    expect(screen.getByTestId("gym-filter-g2").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(button.textContent).toContain("Fitness Klub");
     expect(tile("Maks. ciężar")).toBe("60 kg");
     expect(tile("Sesje")).toBe("1");
     expect(tile("Ostatnio")).toBe("60 kg × 10");
     const history = screen.getByRole("region", { name: "Historia" });
     expect(history.textContent).toContain("60 kg × 10");
     expect(history.textContent).not.toContain("110 kg × 3");
+    fireEvent.click(button);
+    expect(screen.getByTestId("gym-filter-g2").getAttribute("aria-selected")).toBe("true");
     fireEvent.click(screen.getByTestId("gym-filter-g1"));
     expect(tile("Maks. ciężar")).toBe("110 kg");
     expect(tile("Sesje")).toBe("2");
+    fireEvent.click(button);
     fireEvent.click(screen.getByTestId("gym-filter-all"));
     expect(tile("Sesje")).toBe("3");
+    expect(button.textContent).toContain("Wszystkie siłownie");
+  });
+
+  it("the list closes on Escape and on a tap outside", () => {
+    setup(twoGyms());
+    render(<StatsExerciseDetailScreen exerciseId="squat" onBack={() => {}} />);
+    fireEvent.click(screen.getByTestId("gym-filter"));
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.click(screen.getByTestId("gym-filter"));
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
   it("'Na siłowniach' ignores the filter and shows each gym with last and best set", () => {
     setup(twoGyms());
     render(<StatsExerciseDetailScreen exerciseId="squat" onBack={() => {}} />);
+    fireEvent.click(screen.getByTestId("gym-filter"));
     fireEvent.click(screen.getByTestId("gym-filter-g2"));
     const section = screen.getByTestId("exercise-gym-results");
     expect(section.querySelectorAll("[data-testid^='gym-result-']")).toHaveLength(2);
@@ -99,9 +123,11 @@ describe("gym filter on the exercise screen (#304)", () => {
     expect(screen.getByTestId("gym-result-m:m1").textContent).toContain("Dom · Wyciąg 1Ostatnio: 45 kg × 8 · 15 mar 2026Najlepsza seria: 45 kg × 8");
     expect(screen.getByTestId("gym-result-m:m2").textContent).toContain("Dom · Wyciąg 2Ostatnio: 30 kg × 12");
     expect(screen.getByTestId("gym-result-g:g2").textContent).toContain("Fitness KlubOstatnio: 20 kg × 12");
+    fireEvent.click(screen.getByTestId("gym-filter"));
     fireEvent.click(screen.getByTestId("gym-filter-g2"));
     expect(tile("Sesje")).toBe("1");
     expect(tile("Maks. ciężar")).toBe("20 kg");
+    fireEvent.click(screen.getByTestId("gym-filter"));
     fireEvent.click(screen.getByTestId("gym-filter-g1"));
     expect(tile("Sesje")).toBe("3");
     expect(tile("Maks. ciężar")).toBe("45 kg");
