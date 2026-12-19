@@ -99,5 +99,11 @@
     { "raw": "[\"lastWorkout\",\"nope\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
     { "raw": "[\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
     { "raw": "garbage", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] }
+  ],
+  "migrate": [
+    { "name": "Ten rok is swapped in place", "ids": ["weekThisGoal", "weekStreak", "workoutsThisYear"], "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
+    { "name": "in the middle", "ids": ["lastWorkout", "workoutsThisYear", "setsThisYear"], "expected": ["lastWorkout", "bodyWeight", "setsThisYear"] },
+    { "name": "neither: unchanged", "ids": ["lastWorkout", "timeThisMonth", "setsThisYear"], "expected": ["lastWorkout", "timeThisMonth", "setsThisYear"] },
+    { "name": "Waga already chosen: unchanged", "ids": ["workoutsThisYear", "bodyWeight", "setsThisYear"], "expected": ["workoutsThisYear", "bodyWeight", "setsThisYear"] }
   ]
 }

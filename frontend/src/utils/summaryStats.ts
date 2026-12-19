@@ -41,6 +41,8 @@ export const SUMMARY_STAT_NAMES: Record<SummaryStatId, string> = {
 export const SUMMARY_STATS_COUNT = 3;
 export const DEFAULT_SUMMARY_STATS: SummaryStatId[] = ["weekThisGoal", "weekStreak", "bodyWeight"];
 export const SUMMARY_STATS_STORAGE_KEY = "gymgate-summary-stats";
+/** Set once the saved choice went through `migrateSummaryStats` on this device. */
+export const SUMMARY_STATS_MIGRATED_KEY = "gymgate-summary-stats-migrated";
 
 /** The chosen stats from device storage: exactly 3 distinct known ids, otherwise the default. */
 export function parseSummaryStats(raw: string | null): SummaryStatId[] {
@@ -57,6 +59,11 @@ export function parseSummaryStats(raw: string | null): SummaryStatId[] {
     // broken storage: the default below
   }
   return DEFAULT_SUMMARY_STATS;
+}
+
+/** One-time swap of a saved choice (ADR 044): "Ten rok" becomes "Waga" in the same place, unless "Waga" is already there. */
+export function migrateSummaryStats(ids: SummaryStatId[]): SummaryStatId[] {
+  return ids.includes("bodyWeight") ? ids : ids.map((id) => (id === "workoutsThisYear" ? "bodyWeight" : id));
 }
 
 interface StatsWorkout {

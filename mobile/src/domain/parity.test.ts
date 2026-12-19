@@ -41,7 +41,7 @@ import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { defaultPlanTab, planSections, planTabs } from "./planList";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
-import { parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
+import { migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 import { bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HEAVIER, JUMP_LIGHTER, lastSetupFor, machineHint, machineRatios, OUTLIER_SHARE, OWN_HISTORY_DAYS, RATIO_WINDOW_DAYS, ratioSessions, REFERENCE_RECENT_DAYS, ROUGH_RANGE, setupKey, SURE_SAMPLES, SURE_SPREAD, weightJump, withMachinePriors, type RatioResult } from "./machineRatio";
@@ -431,6 +431,7 @@ describe("shared parity fixtures", () => {
       for (const [id, stat] of Object.entries(c.expected)) expect([c.name, id, result[id as keyof typeof result]]).toEqual([c.name, id, stat]);
     }
     for (const p of f.parse) expect([p.raw, parseSummaryStats(p.raw)]).toEqual([p.raw, p.expected]);
+    for (const m of f.migrate) expect([m.name, migrateSummaryStats(m.ids)]).toEqual([m.name, m.expected]);
     expect(SUMMARY_STAT_NAMES).toEqual(f.names);
   });
 });

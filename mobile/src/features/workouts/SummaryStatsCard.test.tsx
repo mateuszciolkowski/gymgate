@@ -46,4 +46,14 @@ describe("SummaryStatsCard", () => {
     await renderThemed(<SummaryStatsCard stats={stats} />);
     expect(slots()).toEqual(["summary-stat-recordsThisMonth", "summary-stat-timeThisMonth", "summary-stat-setsThisYear"]);
   });
+
+  it("swaps a saved Ten rok for Waga once; a later pick of Ten rok is kept", async () => {
+    kv.set(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["weekThisGoal", "workoutsThisYear", "setsThisYear"]));
+    const first = await renderThemed(<SummaryStatsCard stats={stats} />);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-bodyWeight", "summary-stat-setsThisYear"]);
+    await first.unmount();
+    kv.set(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["weekThisGoal", "workoutsThisYear", "setsThisYear"]));
+    await renderThemed(<SummaryStatsCard stats={stats} />);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-workoutsThisYear", "summary-stat-setsThisYear"]);
+  });
 });
