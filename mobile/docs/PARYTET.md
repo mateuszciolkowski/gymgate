@@ -679,9 +679,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CD3 W treningu „⇄ Połącz w superserię” w menu „⋯” otwiera „Superseria” („W tym treningu”, „Z planu …”, „+ Dodaj nowe ćwiczenie”); „Rozłącz superserię”; para z treningu nigdy nie zmienia planu — testy w obu klientach
 - [~] CD4 Timer przerwy startuje dopiero po serii drugiego ćwiczenia pary (apka: także po serii z Live Activity); zapis serii bez zmian — `startsRestAfterSet`, testy w obu klientach
 
-## CE. Wersje planu (ADR 046)
+## CG. Wersje planu (ADR 046)
 
-- [~] CE1 „Utwórz nową wersję” w menu „⋯” planu (autor, admin dla wbudowanego) i w edytorze, po pytaniu „Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.”; edytor pokazuje „Wersja N”, przycisk czeka na zapisanie zmian formularza — testy `PlansScreen` / `PlanFormScreen` w obu klientach; apka na urządzeniu niesprawdzona
-- [~] CE2 Karta planu pokazuje „Wersja N” od drugiej wersji — `planVersionLabel`, testy w obu klientach
-- [~] CE3 „Historia” wypisuje wersje od najnowszej, bieżąca z napisem „Bieżąca”, każda z ćwiczeniami i treningami zrobionymi na niej (data, nazwa, liczba serii; dotknięcie otwiera trening); apka liczy treningi z własnej bazy (także niewysłane) i zna wersję założoną bez sieci, PWA bierze je z serwera — fixture `planWorkoutVersion.json` (`workoutPlanVersionOf`), testy w obu klientach
-- [x] CE4 Zwykła edycja planu poprawia bieżącą wersję i nie zakłada nowej; trening z planu zapisuje `workoutPlanVersion` (PWA: serwer uzupełnia bieżącą) — testy backendu i apki
+- [~] CG1 „Utwórz nową wersję” w menu „⋯” planu (autor, admin dla wbudowanego) i w edytorze, po pytaniu „Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.”; edytor pokazuje „Wersja N”, przycisk czeka na zapisanie zmian formularza — testy `PlansScreen` / `PlanFormScreen` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CG2 Karta planu pokazuje „Wersja N” od drugiej wersji — `planVersionLabel`, testy w obu klientach
+- [~] CG3 „Historia” wypisuje wersje od najnowszej, bieżąca z napisem „Bieżąca”, każda z ćwiczeniami i treningami zrobionymi na niej (data, nazwa, liczba serii; dotknięcie otwiera trening); apka liczy treningi z własnej bazy (także niewysłane) i zna wersję założoną bez sieci, PWA bierze je z serwera — fixture `planWorkoutVersion.json` (`workoutPlanVersionOf`), testy w obu klientach
+- [x] CG4 Zwykła edycja planu poprawia bieżącą wersję i nie zakłada nowej; trening z planu zapisuje `workoutPlanVersion` (PWA: serwer uzupełnia bieżącą) — testy backendu i apki
