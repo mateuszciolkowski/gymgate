@@ -308,3 +308,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Superserie (#341, ADR 043)
 
 **D-90 (2026-12-19) Superseria to oznaczenie pary ćwiczeń, definiowane w planie.** Decyzja właściciela („tylko oznaczenie”, projekt zaakceptowany 19.12). Oba klienty: w edytorze planu „⇄ Połącz w superserię z następnym” między sąsiadami, para w ramce z pigułkami „⇄ SUPERSERIA” i „Rozłącz”. Dodanie do treningu ćwiczenia z pary planu dodaje od razu oba, w ramce „⇄ ZALECANA SUPERSERIA”, ze znacznikami A1/A2 zamiast numerów. W treningu „⇄ Połącz w superserię” w menu „⋯” (okno „Superseria”: ćwiczenie z treningu, z planu albo „+ Dodaj nowe ćwiczenie”) i „Rozłącz superserię”; taka para jest tylko w tym treningu, nigdy w planie. Timer przerwy (gdy włączony) nie startuje po serii pierwszego ćwiczenia pary, także po serii z Live Activity. Zapis serii bez zmian, bez przewijania. Pole `supersetGroup` na pozycji planu i treningu (addytywnie); logika `superset.ts`, fixture `superset.json`. ADR 043.
+
+## Filtr siłowni jako lista rozwijana (ADR 044)
+
+**D-91 (2026-12-19) Filtr siłowni na ekranie ćwiczenia to przycisk z listą pod spodem.** Prośba właściciela. Oba klienty: przycisk z bieżącym wyborem i strzałką, lista „Wszystkie siłownie” + siłownie, wybór zamyka listę. W PWA lista zamyka się też Escape i dotknięciem poza nią; w apce lista jest w układzie pod przyciskiem (przesuwa treść w dół, bez nakładki). Etykieta „Wszystkie” z chipów przeszła na „Wszystkie siłownie”. „Ciężary na siłowniach” zostają przy chipach. ADR 044.

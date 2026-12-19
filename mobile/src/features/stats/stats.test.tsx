@@ -701,28 +701,37 @@ describe("gym filter and results per gym (#304, #335, #351)", () => {
     expect(screen.getByTestId(`gym-result-g:${home.id}`)).toHaveTextContent("DomOstatnio: 100 kg × 5 · 1 mar 2026Najlepsza seria: 100 kg × 5 · 1 mar 2026");
   });
 
-  it("chips 'Wszystkie' + each gym; a gym narrows records and history, 'Na siłowniach' keeps every gym", async () => {
+  it("one dropdown pill shows the current gym; opening lists 'Wszystkie siłownie' + each gym; a gym narrows records and history, 'Na siłowniach' keeps every gym", async () => {
     const { ctx, home, club } = gymWorld();
     at(ctx, "2026-03-01", BENCH, home.id, [[100, 5], [80, 8]]);
     at(ctx, "2026-03-08", BENCH, club.id, [[60, 10]]);
     at(ctx, "2026-03-15", BENCH, home.id, [[110, 3]]);
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
-    expect(screen.getByTestId("gym-filter-all")).toHaveTextContent("Wszystkie");
+    expect(screen.getByTestId("gym-filter")).toHaveTextContent("Wszystkie siłownie");
+    expect(screen.queryByTestId("gym-filter-list")).toBeNull();
+    await fireEvent.press(screen.getByTestId("gym-filter"));
+    expect(screen.getByTestId("gym-filter-all")).toHaveTextContent("Wszystkie siłownie");
     expect(screen.getByTestId(`gym-filter-${home.id}`)).toHaveTextContent("Dom");
     expect(screen.getByTestId(`gym-filter-${club.id}`)).toHaveTextContent("Fitness Klub");
+    expect(screen.getByTestId("gym-filter-all")).toBeChecked();
     expect(screen.getAllByTestId("stats-session")).toHaveLength(3);
     const records = () => within(screen.getByTestId("exercise-page-records"));
     expect(records().getByText("110 kg")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId(`gym-filter-${club.id}`));
+    expect(screen.queryByTestId("gym-filter-list")).toBeNull();
+    expect(screen.getByTestId("gym-filter")).toHaveTextContent("Fitness Klub");
     expect(screen.getAllByTestId("stats-session")).toHaveLength(1);
     expect(within(screen.getByTestId("stats-session")).getByText("60 kg × 10")).toBeOnTheScreen();
     expect(records().queryByText("110 kg")).toBeNull();
     expect(records().getByText("60 kg")).toBeOnTheScreen();
     expect(screen.getAllByTestId(/^gym-result-/)).toHaveLength(2);
+    await fireEvent.press(screen.getByTestId("gym-filter"));
     await fireEvent.press(screen.getByTestId(`gym-filter-${home.id}`));
     expect(screen.getAllByTestId("stats-session")).toHaveLength(2);
+    await fireEvent.press(screen.getByTestId("gym-filter"));
     await fireEvent.press(screen.getByTestId("gym-filter-all"));
     expect(screen.getAllByTestId("stats-session")).toHaveLength(3);
+    expect(screen.getByTestId("gym-filter")).toHaveTextContent("Wszystkie siłownie");
   });
 
   it("machine exercise: a card per machine, the machine's gym counts, the 'Maszyny' tab stays whole", async () => {
@@ -738,8 +747,10 @@ describe("gym filter and results per gym (#304, #335, #351)", () => {
     expect(screen.getByTestId(`gym-result-m:${one.id}`)).toHaveTextContent("Dom · Wyciąg 1Ostatnio: 45 kg × 8 · 15 mar 2026Najlepsza seria: 45 kg × 8 · 15 mar 2026");
     expect(screen.getByTestId(`gym-result-m:${two.id}`)).toHaveTextContent("Dom · Wyciąg 2Ostatnio: 30 kg × 12 · 8 mar 2026Najlepsza seria: 30 kg × 12 · 8 mar 2026");
     expect(screen.getByTestId(`gym-result-g:${club.id}`)).toHaveTextContent("Fitness KlubOstatnio: 20 kg × 12 · 22 mar 2026Najlepsza seria: 20 kg × 12 · 22 mar 2026");
+    await fireEvent.press(screen.getByTestId("gym-filter"));
     await fireEvent.press(screen.getByTestId(`gym-filter-${club.id}`));
     expect(screen.getAllByTestId("stats-session")).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId("gym-filter"));
     await fireEvent.press(screen.getByTestId(`gym-filter-${home.id}`));
     expect(screen.getAllByTestId("stats-session")).toHaveLength(3);
     expect(screen.getByTestId("exercise-tab-machines")).toBeOnTheScreen();
