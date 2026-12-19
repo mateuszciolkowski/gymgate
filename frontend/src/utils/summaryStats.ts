@@ -61,7 +61,7 @@ export function parseSummaryStats(raw: string | null): SummaryStatId[] {
   return DEFAULT_SUMMARY_STATS;
 }
 
-/** One-time swap of a saved choice (ADR 044): "Ten rok" becomes "Waga" in the same place, unless "Waga" is already there. */
+/** One-time swap of a saved choice (ADR 045): "Ten rok" becomes "Waga" in the same place, unless "Waga" is already there. */
 export function migrateSummaryStats(ids: SummaryStatId[]): SummaryStatId[] {
   return ids.includes("bodyWeight") ? ids : ids.map((id) => (id === "workoutsThisYear" ? "bodyWeight" : id));
 }

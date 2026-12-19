@@ -5,7 +5,7 @@ status: accepted
 date: 2026-12-19
 ---
 
-# ADR-044 – Body Weight Is a Tile of the Treningi Summary Card
+# ADR-045 – Body Weight Is a Tile of the Treningi Summary Card
 
 ## Context
 
@@ -31,7 +31,7 @@ ADR 038 put a separate "Dodaj dzisiejszą wagę" button under the summary card o
 
 <!-- PL -->
 
-# ADR-044 – Waga ciała to kafelek karty podsumowania na Treningach
+# ADR-045 – Waga ciała to kafelek karty podsumowania na Treningach
 
 ## Kontekst
 
