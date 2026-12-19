@@ -37,9 +37,10 @@ There are three kinds: **built-in** plans (prepared by the administrator, nobody
 **own** plans (the user's) and **community** plans (other users' plans made public). The user
 does the same things in the PWA and in the app.
 
-1. **Browsing.** The user sees the plans in tabs: favourites, own, built-in (labelled
-   „Gotowe”) and community. The
-   PWA asks the server each time; the app shows the plans it downloaded to the phone with the
+1. **Browsing.** The user sees the plans in three tabs: own („Moje”), built-in („Gotowe”) and
+   community; the screen opens on the first non-empty one, and in „Moje” and „Gotowe” the
+   favourites come first under „Ulubione”. Edit, duplicate and delete are in the card's „⋯” menu.
+   The PWA asks the server each time; the app shows the plans it downloaded to the phone with the
    last sync, so it works offline.
 2. **Getting an own plan.** The user either copies a ready plan (built-in, community, or one of
    their own) — the copy is private and is called "<name> (kopia)", then "(kopia 2)" and so on —
@@ -222,9 +223,10 @@ trzy rodzaje: plany **wbudowane** (przygotowane przez administratora, nikt ich n
 plany **własne** (użytkownika) i plany **społeczności** (cudze plany upublicznione). Użytkownik
 robi to samo w PWA i w aplikacji.
 
-1. **Przeglądanie.** Użytkownik widzi plany w zakładkach: ulubione, własne, wbudowane
-   (etykieta „Gotowe”) i
-   społeczności. PWA pyta serwer za każdym razem; aplikacja pokazuje plany pobrane na telefon
+1. **Przeglądanie.** Użytkownik widzi plany w trzech zakładkach: własne („Moje”), wbudowane
+   („Gotowe”) i społeczności; ekran otwiera się na pierwszej niepustej, a w „Moje” i „Gotowe”
+   ulubione są na górze pod „Ulubione”. Edycja, duplikowanie i usuwanie są w menu „⋯” karty.
+   PWA pyta serwer za każdym razem; aplikacja pokazuje plany pobrane na telefon
    przy ostatniej synchronizacji, więc działa bez sieci.
 2. **Własny plan.** Użytkownik albo kopiuje gotowy plan (wbudowany, społeczności albo swój) —
    kopia jest prywatna i nazywa się „<nazwa> (kopia)”, potem „(kopia 2)” i tak dalej — albo

@@ -11,6 +11,11 @@ const data = vi.hoisted(() => ({
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
 
+const plan = (id: string, name: string, over: Record<string, unknown> = {}) => ({ id, name, shortName: null, creatorUserId: "u1", isPublic: false, isFavorite: false, items: [], createdAt: "", updatedAt: "", ...over });
+const renderScreen = (props: Partial<Parameters<typeof PlansScreen>[0]> = {}) =>
+  render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} {...props} />);
+const openMenu = () => fireEvent.click(screen.getByRole("button", { name: "Więcej" }));
+
 describe("PlansScreen delete with undo (ADR 023)", () => {
   afterEach(() => {
     cleanup();
@@ -20,6 +25,7 @@ describe("PlansScreen delete with undo (ADR 023)", () => {
   it("hides the plan at once, 'Cofnij' brings it back, and the delete is written after the undo window", () => {
     vi.useFakeTimers();
     render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    openMenu();
     fireEvent.click(screen.getByRole("button", { name: "Usuń plan" }));
     expect(screen.queryByText("Push dzień")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Cofnij" }));
@@ -27,6 +33,7 @@ describe("PlansScreen delete with undo (ADR 023)", () => {
     act(() => void vi.advanceTimersByTime(6000));
     expect(data.deletePlan).not.toHaveBeenCalled();
 
+    openMenu();
     fireEvent.click(screen.getByRole("button", { name: "Usuń plan" }));
     act(() => void vi.advanceTimersByTime(6000));
     expect(data.deletePlan).toHaveBeenCalledExactlyOnceWith("p1");
@@ -37,6 +44,7 @@ describe("PlansScreen delete with undo (ADR 023)", () => {
     data.deletePlan.mockClear();
     const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    openMenu();
     fireEvent.click(screen.getByRole("button", { name: "Usuń plan" }));
     expect(screen.getByText("Push dzień")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Cofnij" })).toBeNull();
@@ -76,5 +84,72 @@ describe("PlansScreen alternatives (#295)", () => {
     expect(screen.getByText("Zamiennie: Wyciskanie hantli")).toBeTruthy();
     data.plans = original;
     data.exercises = [];
+  });
+});
+
+describe("PlansScreen layout (#123)", () => {
+  afterEach(() => {
+    cleanup();
+    data.plans = original;
+  });
+  const original = data.plans;
+
+  it("has a header button instead of the big one and no star banner; three tabs with counts on Moje and Gotowe", () => {
+    data.plans = [plan("p1", "Mój"), plan("b1", "Wbudowany", { creatorUserId: null }), plan("b2", "Wbudowany 2", { creatorUserId: null })] as never;
+    const onCreatePlan = vi.fn();
+    renderScreen({ onCreatePlan });
+    fireEvent.click(screen.getByRole("button", { name: "+ Nowy plan" }));
+    expect(onCreatePlan).toHaveBeenCalledOnce();
+    expect(screen.queryByText("Stwórz nowy plan")).toBeNull();
+    expect(screen.queryByText(/Zaznacz gwiazdkę/)).toBeNull();
+    expect(screen.getAllByRole("button").filter((b) => /^(Moje|Gotowe|Społeczność|Ulubione)/.test(b.textContent ?? "")).map((b) => b.textContent)).toEqual([
+      "Moje · 1",
+      "Gotowe · 2",
+      "Społeczność",
+    ]);
+  });
+
+  it("opens on the first non-empty tab", () => {
+    data.plans = [plan("b1", "Wbudowany", { creatorUserId: null })] as never;
+    renderScreen();
+    expect(screen.getByRole("heading", { name: "Wbudowany" })).toBeTruthy();
+  });
+
+  it("splits a tab into 'Ulubione' and 'Pozostałe' only when both are non-empty", () => {
+    data.plans = [plan("p1", "Ala"), plan("p2", "Ola", { isFavorite: true })] as never;
+    renderScreen();
+    expect(screen.getByRole("heading", { name: "Ulubione" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Pozostałe" })).toBeTruthy();
+    cleanup();
+    data.plans = [plan("p1", "Ala")] as never;
+    renderScreen();
+    expect(screen.queryByRole("heading", { name: "Ulubione" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Pozostałe" })).toBeNull();
+  });
+
+  it("keeps edit, delete and duplicate reachable in the '⋯' menu", () => {
+    data.plans = [plan("p1", "Mój"), plan("b1", "Wbudowany", { creatorUserId: null })] as never;
+    const onEditPlan = vi.fn();
+    renderScreen({ onEditPlan });
+    expect(screen.queryByRole("button", { name: "Edytuj" })).toBeNull();
+    openMenu();
+    expect(screen.queryByRole("button", { name: "Duplikuj do moich" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Edytuj" }));
+    expect(onEditPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "p1" }));
+    expect(screen.queryByRole("button", { name: "Usuń plan" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
+    openMenu();
+    expect(screen.getByRole("button", { name: "Duplikuj do moich" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Edytuj" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Usuń plan" })).toBeNull();
+  });
+
+  it("starts a workout from the card", () => {
+    data.plans = [plan("p1", "Mój")] as never;
+    const onStartWorkout = vi.fn();
+    renderScreen({ onStartWorkout });
+    fireEvent.click(screen.getByRole("button", { name: "Rozpocznij trening" }));
+    expect(onStartWorkout).toHaveBeenCalledWith(expect.objectContaining({ id: "p1" }));
   });
 });

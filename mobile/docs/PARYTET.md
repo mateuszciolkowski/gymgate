@@ -195,11 +195,11 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## J. Plany (5)
 
-- [x] J1 Nagłówek, podpowiedź o gwiazdce, „Stwórz nowy plan” — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
-- [x] J2 Cztery zakładki i ich zawartość; domyślnie „Ulubione” — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
+- [x] J1 (zastąpione przez CA1) Nagłówek, podpowiedź o gwiazdce, „Stwórz nowy plan” — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
+- [x] J2 (zastąpione przez CA2) Cztery zakładki i ich zawartość; domyślnie „Ulubione” — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J3 Wyszukiwarka rozmyta z czyszczeniem — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J4 „Sortuj”: cztery opcje, domyślnie A–Z — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
-- [x] J5 Puste stany czterech zakładek — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
+- [x] J5 (zmienione przez CA4) Puste stany czterech zakładek — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J6 Karta: nazwa, liczba ćwiczeń z odmianą, „• Publiczny”, do trzech grup — zrzut vs wzorzec + test komponentu (wg raportu agenta)
 - [x] J7 Karta: rozwijana lista ćwiczeń — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J8 „Edytuj” i „Usuń” tylko dla uprawnionych — test jednostkowy/komponentu
@@ -655,8 +655,15 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] BZ2 Chip maszyny pod nazwą ćwiczenia jest tylko podpisem i tylko dla nazwanej maszyny albo „jak zwykle”; maszyna standardowa („Standardowa · FitFabric”) nie zajmuje miejsca na karcie, widać ją w menu (#332) — te same testy
 - [x] BZ3 Pierwszy trening na nowym ustawieniu (maszyna lub siłownia bez własnej historii, a ćwiczenie ma historię na innym): pierwsza zapisana seria ma znacznik „Punkt wyjścia”; to tylko wyświetlanie, odniesienie przy kolejnym treningu wynika już z historii liczonej per ustawienie (ADR 035 pkt 7), bez nowych danych (#332) — `newSetup` w `machineContext`, testy w obu klientach
 
-## CA. Gotowa seria na karcie ćwiczenia (19 grudnia)
+## CA. Ekran planów i wybór planu (#123)
 
-- [x] CA1 Karta ćwiczenia w treningu pokazuje „gotową serię” (przerywana ramka, numer, ciężar × powt., ✓ „Zapisz serię” zapisuje jednym dotknięciem, liczby otwierają edytor), pod nią „+ Inna seria”; znika po zaplanowanej liczbie serii, bez znanych wartości zostaje „+ Dodaj serię”; jedna linia „dlaczego” tylko gdy asystent proponuje inaczej niż ostatnio; usunięte chipy „Jak ostatnio” / „Sugerowane”, linie „Ostatnio” / „Rekord” na karcie (są na górze menu „⋯”), „Brak zapisanych serii.” i ramka podpowiedzi maszyny (#333, ADR 041) — `readySet` + fixture `readySet.json`, testy `WorkoutItemCard.test.tsx` w obu klientach
-- [x] CA2 Raz na pozycję okno „Inna maszyna niż ostatnio” (Przelicz / Przełożenie jak zwykle / Dobiorę sam), odpowiedź tylko na urządzeniu (klucz `machineDecision:<id pozycji>`), po usunięciu i ponownym dodaniu ćwiczenia pyta znowu; edytor nie otwiera się już sam przy świeżo dodanym ćwiczeniu (w obu klientach) — testy `machineUi.test.tsx` w obu klientach
+- [~] CA1 Nagłówek: „Plany” po lewej, przycisk „+ Nowy plan” po prawej (44 px); duży przycisk „Stwórz nowy plan” i baner o gwiazdce usunięte — testy `PlansScreen` w obu klientach, Maestro `plans-crud.yaml`; apka na urządzeniu niesprawdzona
+- [~] CA2 Trzy zakładki: „Moje · N”, „Gotowe · N”, „Społeczność” (licznik tylko przy dwóch pierwszych); zakładka „Ulubione” zniknęła; domyślnie pierwsza niepusta (Moje, jeśli są własne plany), nic nie jest zapamiętywane — fixture `planTabs.json`, testy w obu klientach
+- [~] CA3 W „Moje” i „Gotowe” ulubione na górze pod nagłówkiem „Ulubione”, reszta pod „Pozostałe”; nagłówki tylko gdy są obie grupy; sortowanie i wyszukiwanie działają w obrębie grup — fixture `planTabs.json` (`sections`)
+- [~] CA4 Karta planu: gwiazdka 44 px w prawym górnym rogu, „Rozpocznij trening” + przycisk „⋯” („Więcej”) z oknem: „Edytuj” (autor), „Duplikuj” (cudze i wbudowane), „Usuń plan” (autor, z cofnięciem, ADR 023); historia planu zostaje w formularzu edycji, jak dotąd; puste stany: „Brak planów” / „Stwórz swój pierwszy plan treningowy”, „Gotowe” i „Społeczność” bez zmian, „Brak ulubionych” zniknęło
+- [x] CA5 Wybór planu przy starcie treningu pokazuje własne plany bez gwiazdki (już od BL1: ulubione na górze, reszta pod „Pozostałe plany (N)”); gwiazdka tylko sortuje — fixture `startPlans.json`
 
+## CB. Gotowa seria na karcie ćwiczenia (19 grudnia)
+
+- [x] CB1 Karta ćwiczenia w treningu pokazuje „gotową serię” (przerywana ramka, numer, ciężar × powt., ✓ „Zapisz serię” zapisuje jednym dotknięciem, liczby otwierają edytor), pod nią „+ Inna seria”; znika po zaplanowanej liczbie serii, bez znanych wartości zostaje „+ Dodaj serię”; jedna linia „dlaczego” tylko gdy asystent proponuje inaczej niż ostatnio; usunięte chipy „Jak ostatnio” / „Sugerowane”, linie „Ostatnio” / „Rekord” na karcie (są na górze menu „⋯”), „Brak zapisanych serii.” i ramka podpowiedzi maszyny (#333, ADR 041) — `readySet` + fixture `readySet.json`, testy `WorkoutItemCard.test.tsx` w obu klientach
+- [x] CB2 Raz na pozycję okno „Inna maszyna niż ostatnio” (Przelicz / Przełożenie jak zwykle / Dobiorę sam), odpowiedź tylko na urządzeniu (klucz `machineDecision:<id pozycji>`), po usunięciu i ponownym dodaniu ćwiczenia pyta znowu; edytor nie otwiera się już sam przy świeżo dodanym ćwiczeniu (w obu klientach) — testy `machineUi.test.tsx` w obu klientach

@@ -133,7 +133,7 @@ async function full(theme) {
     await shot(page, theme, "70-plany");
     await page.getByRole("button", { name: "Built-in" }).click();
     await shot(page, theme, "72-plany-wbudowane");
-    await page.getByRole("button", { name: "Stwórz nowy plan" }).click();
+    await page.getByRole("button", { name: "+ Nowy plan" }).click();
     await shot(page, theme, "71-formularz-planu");
     await page.getByRole("button", { name: "Wróć" }).click();
   });
