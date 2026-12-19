@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "name": "nothing known: no ready row, editor 0 x 1",
+      "name": "nothing known: no choices, editor 0 x 1",
       "input": {
         "sets": [],
         "nextSetNumber": 1,
@@ -12,10 +12,13 @@
         "progression": null,
         "machine": null
       },
-      "ready": null,
       "editor": {
         "weight": "0",
         "reps": "1"
+      },
+      "choices": {
+        "last": null,
+        "suggested": null
       }
     },
     {
@@ -33,15 +36,16 @@
         "progression": null,
         "machine": null
       },
-      "ready": {
-        "weight": "60",
-        "reps": "10",
-        "why": null,
-        "delta": null
-      },
       "editor": {
-        "weight": "60",
+        "weight": "",
         "reps": "10"
+      },
+      "choices": {
+        "last": {
+          "weight": "60",
+          "reps": "10"
+        },
+        "suggested": null
       }
     },
     {
@@ -59,15 +63,16 @@
         "progression": null,
         "machine": null
       },
-      "ready": {
-        "weight": "50",
-        "reps": "8",
-        "why": null,
-        "delta": null
-      },
       "editor": {
-        "weight": "50",
+        "weight": "",
         "reps": "8"
+      },
+      "choices": {
+        "last": {
+          "weight": "50",
+          "reps": "8"
+        },
+        "suggested": null
       }
     },
     {
@@ -91,19 +96,20 @@
         "progression": null,
         "machine": null
       },
-      "ready": {
-        "weight": "62.5",
-        "reps": "9",
-        "why": null,
-        "delta": null
-      },
       "editor": {
-        "weight": "62.5",
+        "weight": "",
         "reps": "9"
+      },
+      "choices": {
+        "last": {
+          "weight": "62.5",
+          "reps": "9"
+        },
+        "suggested": null
       }
     },
     {
-      "name": "progression off: last values, no why",
+      "name": "progression off: last values",
       "input": {
         "sets": [],
         "nextSetNumber": 1,
@@ -139,19 +145,20 @@
         },
         "machine": null
       },
-      "ready": {
-        "weight": "60",
-        "reps": "12",
-        "why": null,
-        "delta": null
-      },
       "editor": {
-        "weight": "60",
+        "weight": "",
         "reps": "12"
+      },
+      "choices": {
+        "last": {
+          "weight": "60",
+          "reps": "12"
+        },
+        "suggested": null
       }
     },
     {
-      "name": "weight advice: suggested set with why and delta",
+      "name": "weight advice: suggestion differs",
       "input": {
         "sets": [],
         "nextSetNumber": 1,
@@ -192,15 +199,79 @@
         },
         "machine": null
       },
-      "ready": {
-        "weight": "62.5",
-        "reps": "8",
-        "why": "weight",
-        "delta": "2.5"
+      "editor": {
+        "weight": "",
+        "reps": "12"
+      },
+      "choices": {
+        "last": {
+          "weight": "60",
+          "reps": "12"
+        },
+        "suggested": {
+          "weight": "62.5",
+          "reps": "8"
+        }
+      }
+    },
+    {
+      "name": "weight advice, second set already at the suggestion: no suggested button",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "62.5",
+            "repetitions": 8
+          }
+        ],
+        "nextSetNumber": 2,
+        "previousSet": {
+          "weight": "60",
+          "repetitions": 12
+        },
+        "stats": null,
+        "advice": {
+          "kind": "weight",
+          "weight": "62.5",
+          "reps": 8,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 12
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest",
+          "extraSets": true,
+          "targetSets": 3
+        },
+        "machine": null
       },
       "editor": {
-        "weight": "62.5",
+        "weight": "",
         "reps": "8"
+      },
+      "choices": {
+        "last": {
+          "weight": "62.5",
+          "reps": "8"
+        },
+        "suggested": null
       }
     },
     {
@@ -244,15 +315,19 @@
         },
         "machine": null
       },
-      "ready": {
-        "weight": "60",
-        "reps": "10",
-        "why": "reps",
-        "delta": null
-      },
       "editor": {
-        "weight": "60",
-        "reps": "10"
+        "weight": "",
+        "reps": "9"
+      },
+      "choices": {
+        "last": {
+          "weight": "60",
+          "reps": "9"
+        },
+        "suggested": {
+          "weight": "60",
+          "reps": "10"
+        }
       }
     },
     {
@@ -296,19 +371,23 @@
         },
         "machine": null
       },
-      "ready": {
-        "weight": "60",
-        "reps": "13",
-        "why": "reps",
-        "delta": null
-      },
       "editor": {
-        "weight": "60",
-        "reps": "13"
+        "weight": "",
+        "reps": "12"
+      },
+      "choices": {
+        "last": {
+          "weight": "60",
+          "reps": "12"
+        },
+        "suggested": {
+          "weight": "60",
+          "reps": "13"
+        }
       }
     },
     {
-      "name": "set advice on the extra set: why set",
+      "name": "set advice on the extra set",
       "input": {
         "sets": [
           {
@@ -361,19 +440,20 @@
         },
         "machine": null
       },
-      "ready": {
-        "weight": "60",
-        "reps": "9",
-        "why": "set",
-        "delta": null
-      },
       "editor": {
-        "weight": "60",
+        "weight": "",
         "reps": "9"
+      },
+      "choices": {
+        "last": {
+          "weight": "60",
+          "reps": "9"
+        },
+        "suggested": null
       }
     },
     {
-      "name": "set advice on an ordinary set: no why",
+      "name": "set advice on an ordinary set",
       "input": {
         "sets": [],
         "nextSetNumber": 1,
@@ -413,15 +493,16 @@
         },
         "machine": null
       },
-      "ready": {
-        "weight": "60",
-        "reps": "9",
-        "why": null,
-        "delta": null
-      },
       "editor": {
-        "weight": "60",
+        "weight": "",
         "reps": "9"
+      },
+      "choices": {
+        "last": {
+          "weight": "60",
+          "reps": "9"
+        },
+        "suggested": null
       }
     },
     {
@@ -443,15 +524,16 @@
           "reps": 10
         }
       },
-      "ready": {
-        "weight": "30",
-        "reps": "10",
-        "why": "machine",
-        "delta": null
-      },
       "editor": {
-        "weight": "30",
+        "weight": "",
         "reps": "10"
+      },
+      "choices": {
+        "last": {
+          "weight": "30",
+          "reps": "10"
+        },
+        "suggested": null
       }
     },
     {
@@ -470,15 +552,16 @@
           "reps": 8
         }
       },
-      "ready": {
-        "weight": "25",
-        "reps": "8",
-        "why": "machine",
-        "delta": null
-      },
       "editor": {
-        "weight": "25",
+        "weight": "",
         "reps": "8"
+      },
+      "choices": {
+        "last": {
+          "weight": "25",
+          "reps": "8"
+        },
+        "suggested": null
       }
     },
     {
@@ -506,19 +589,20 @@
           "reps": 10
         }
       },
-      "ready": {
-        "weight": "30",
-        "reps": "10",
-        "why": null,
-        "delta": null
-      },
       "editor": {
-        "weight": "30",
+        "weight": "",
         "reps": "10"
+      },
+      "choices": {
+        "last": {
+          "weight": "30",
+          "reps": "10"
+        },
+        "suggested": null
       }
     },
     {
-      "name": "machine self, first set: no ready row, empty weight with last reps",
+      "name": "machine self, first set: no choices, empty weight with last reps",
       "input": {
         "sets": [],
         "nextSetNumber": 1,
@@ -536,14 +620,17 @@
           "reps": 10
         }
       },
-      "ready": null,
       "editor": {
         "weight": "",
         "reps": "10"
+      },
+      "choices": {
+        "last": null,
+        "suggested": null
       }
     },
     {
-      "name": "machine self, second set: the normal ready row",
+      "name": "machine self, second set: the normal choices",
       "input": {
         "sets": [
           {
@@ -564,19 +651,20 @@
           "reps": 10
         }
       },
-      "ready": {
-        "weight": "20",
-        "reps": "12",
-        "why": null,
-        "delta": null
-      },
       "editor": {
-        "weight": "20",
+        "weight": "",
         "reps": "12"
+      },
+      "choices": {
+        "last": {
+          "weight": "20",
+          "reps": "12"
+        },
+        "suggested": null
       }
     },
     {
-      "name": "machine pending, first set: no ready row",
+      "name": "machine pending, first set: no choices",
       "input": {
         "sets": [],
         "nextSetNumber": 1,
@@ -594,10 +682,13 @@
           "reps": 10
         }
       },
-      "ready": null,
       "editor": {
         "weight": "",
         "reps": "10"
+      },
+      "choices": {
+        "last": null,
+        "suggested": null
       }
     },
     {
@@ -619,15 +710,16 @@
           "reps": null
         }
       },
-      "ready": {
-        "weight": "40",
-        "reps": "10",
-        "why": null,
-        "delta": null
-      },
       "editor": {
-        "weight": "40",
+        "weight": "",
         "reps": "10"
+      },
+      "choices": {
+        "last": {
+          "weight": "40",
+          "reps": "10"
+        },
+        "suggested": null
       }
     },
     {
@@ -648,88 +740,17 @@
         "progression": null,
         "machine": null
       },
-      "ready": {
-        "weight": "0",
-        "reps": "8",
-        "why": null,
-        "delta": null
-      },
       "editor": {
-        "weight": "0",
+        "weight": "",
         "reps": "8"
+      },
+      "choices": {
+        "last": {
+          "weight": "0",
+          "reps": "8"
+        },
+        "suggested": null
       }
-    }
-  ],
-  "why": [
-    {
-      "name": "weight",
-      "set": {
-        "weight": "62.5",
-        "reps": "8",
-        "why": "weight",
-        "delta": "2.5"
-      },
-      "machine": {
-        "referenceWeight": null,
-        "referenceLabel": ""
-      },
-      "expected": "↗ +2,5 kg, bo ostatnio każda seria doszła do góry zakresu"
-    },
-    {
-      "name": "reps",
-      "set": {
-        "weight": "60",
-        "reps": "10",
-        "why": "reps",
-        "delta": null
-      },
-      "machine": {
-        "referenceWeight": null,
-        "referenceLabel": ""
-      },
-      "expected": "↗ +1 powt., bo ostatnie dwa treningi dały podobny wynik"
-    },
-    {
-      "name": "set",
-      "set": {
-        "weight": "60",
-        "reps": "9",
-        "why": "set",
-        "delta": null
-      },
-      "machine": {
-        "referenceWeight": null,
-        "referenceLabel": ""
-      },
-      "expected": "↗ Dodatkowa seria, bo wynik stoi od trzech treningów"
-    },
-    {
-      "name": "machine",
-      "set": {
-        "weight": "30",
-        "reps": "10",
-        "why": "machine",
-        "delta": null
-      },
-      "machine": {
-        "referenceWeight": 50,
-        "referenceLabel": "Wyciąg 1"
-      },
-      "expected": "Przeliczone z 50 kg (Wyciąg 1)"
-    },
-    {
-      "name": "none",
-      "set": {
-        "weight": "60",
-        "reps": "10",
-        "why": null,
-        "delta": null
-      },
-      "machine": {
-        "referenceWeight": null,
-        "referenceLabel": ""
-      },
-      "expected": null
     }
   ]
 }

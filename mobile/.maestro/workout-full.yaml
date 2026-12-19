@@ -55,7 +55,7 @@ appId: com.gymgate.app
           id: "draft-confirm"
       - assertVisible: "Edytuj serię 1"
 - tapOn:
-    id: "ready-set-save"
+    id: "set-choice-last"
 - assertVisible: "Edytuj serię 2"
 - scroll
 - scrollUntilVisible:

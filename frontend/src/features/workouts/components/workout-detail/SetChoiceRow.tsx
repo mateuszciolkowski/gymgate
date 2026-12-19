@@ -1,0 +1,42 @@
+import { formatNumber } from "@/utils/numberFormat";
+import type { ReadyValues } from "@/utils/readySet";
+
+interface SetChoiceRowProps {
+  /** "Jak ostatnio"; null when nothing is known. */
+  last: ReadyValues | null;
+  /** "Sugerowane"; null unless the assistant proposes something different from `last`. */
+  suggested: ReadyValues | null;
+  onPickLast: () => void;
+  onPickSuggested: () => void;
+  onOwn: () => void;
+}
+
+const values = (v: ReadyValues) => `${formatNumber(v.weight)} × ${v.reps}`;
+
+/** The choice before a new set (#333, ADR 044): equal buttons, nothing pre-selected; the first two save in one tap, "Wpisz sam" opens the editor. */
+export function SetChoiceRow({ last, suggested, onPickLast, onPickSuggested, onOwn }: SetChoiceRowProps) {
+  const button = (testId: string, label: string, sub: string | null, onClick: () => void) => (
+    <button
+      key={testId}
+      type="button"
+      data-testid={testId}
+      onClick={onClick}
+      className="flex-1 min-w-0 min-h-[56px] rounded-xl px-2 py-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-all active:scale-[0.98]"
+      style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border-med)", color: "var(--gg-text)" }}
+    >
+      <span className="text-[13px] font-bold">{label}</span>
+      {sub && (
+        <span className="text-[12px] font-medium num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+          {sub}
+        </span>
+      )}
+    </button>
+  );
+  return (
+    <div data-testid="set-choices" className="flex gap-2 w-full">
+      {last && button("set-choice-last", "Jak ostatnio", values(last), onPickLast)}
+      {suggested && button("set-choice-suggested", "Sugerowane", values(suggested), onPickSuggested)}
+      {button("set-choice-own", "Wpisz sam", null, onOwn)}
+    </div>
+  );
+}

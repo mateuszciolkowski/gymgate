@@ -1,12 +1,12 @@
 import { memo, useEffect, useRef, useState, type ComponentRef } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
-import { editorValues, lastValues as lastKnownValues, readySet, whyLine, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/domain/readySet";
+import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/domain/readySet";
 import { formatNumber } from "@/domain/numberFormat";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, type ExerciseHistory } from "@/domain/progression";
 import { weightJump } from "@/domain/machineRatio";
 import { estimate1RM } from "@/domain/strengthMetrics";
 import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/features/settings/progressionStore";
-import { ReadySetRow } from "./ReadySetRow";
+import { SetChoiceRow } from "./SetChoiceRow";
 import { MachineDialog } from "./MachineDialog";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
@@ -154,12 +154,11 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     progression,
     machine: hint ? { decision: decision ?? "pending", weight: hint.kind === "sure" ? hint.weight : hint.kind === "rough" ? hint.min : null, reps: stats?.lastReps ?? null } : null,
   };
-  const ready = readySet(readyInput);
-  const why = ready && whyLine(ready, { referenceWeight: machine?.referenceWeight ?? null, referenceLabel: machine?.referenceLabel ?? "" });
+  const choices = setChoices(readyInput);
   // The extra set the assistant asks for (ADR 020) is one above the planned sets.
   const targetSets = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
   const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
-  const showReady = canEdit && ready !== null && item.sets.length < readyLimit;
+  const showChoices = canEdit && item.sets.length < readyLimit;
   const askMachine = !!machine && !!hint && isExpanded && item.sets.length === 0 && !decision;
   const decide = (d: Exclude<MachineDecision, "pending">) => {
     saveDeviceValue(`machineDecision:${item.id}`, d);
@@ -232,7 +231,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 
       {isExpanded ? (
         <View style={[styles.body, { borderTopColor: c.border }]}>
-          {item.sets.length > 0 || showReady || draft ? (
+          {item.sets.length > 0 || showChoices || draft ? (
             <View style={styles.sets}>
               {item.sets.map((s, i) => (
                 // collapsable={false}: the wrapper must stay a native view to be measured.
@@ -251,22 +250,15 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   />
                 </View>
               ))}
-              {showReady && !draft && ready ? (
-                <>
-                  <ReadySetRow
-                    setNumber={nextSetNumber}
-                    weight={ready.weight}
-                    reps={ready.reps}
-                    onEdit={() => setDraft({ weight: ready.weight, reps: ready.reps })}
-                    onSave={() => addSetNow(ready)}
-                  />
-                  {why ? (
-                    <Text testID="ready-set-why" style={[styles.why, { color: c.textMuted }]}>
-                      {why.startsWith("↗") ? <Text style={{ color: c.a2 }}>↗</Text> : null}
-                      {why.startsWith("↗") ? why.slice(1) : why}
-                    </Text>
-                  ) : null}
-                </>
+              {showChoices && !draft ? (
+                <SetChoiceRow
+                  last={choices.last}
+                  suggested={choices.suggested}
+                  onPickLast={() => choices.last && addSetNow(choices.last)}
+                  onPickSuggested={() => choices.suggested && addSetNow(choices.suggested)}
+                  onOwn={() => setDraft(editorValues(readyInput))}
+                  ownTestID={`add-set-${number}`}
+                />
               ) : null}
               {draft && canEdit ? (
                 <SetEditor
@@ -287,16 +279,16 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
             </View>
           ) : null}
 
-          {canEdit ? (
+          {canEdit && !showChoices ? (
             <View style={styles.actions}>
               <Pressable hitSlop={HIT_SLOP_Y}
                 accessibilityRole="button"
                 testID={`add-set-${number}`}
                 disabled={draft !== null}
                 onPress={() => {
-                  // Past the planned sets a tap saves the last values as before; the editor opens for the ready values and when nothing is known.
+                  // Past the planned sets a tap saves the last values as before; the editor opens when nothing is known.
                   const last = lastKnownValues(readyInput);
-                  if (!showReady && ready && last) addSetNow(last);
+                  if (last) addSetNow(last);
                   else setDraft(editorValues(readyInput));
                 }}
                 style={[
@@ -308,7 +300,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   },
                 ]}
               >
-                <Text style={[styles.addSetText, { color: c.a2 }]}>{showReady ? "+ Inna seria" : "+ Dodaj serię"}</Text>
+                <Text style={[styles.addSetText, { color: c.a2 }]}>+ Dodaj serię</Text>
               </Pressable>
             </View>
           ) : null}
@@ -360,7 +352,6 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 const styles = StyleSheet.create({
   card: { overflow: "hidden" },
   body: { borderTopWidth: 1, paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4 },
-  why: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, paddingHorizontal: 4 },
   sets: { gap: 8, marginBottom: 12 },
   startPoint: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5, marginBottom: 4 },
   actions: { flexDirection: "row", gap: 8, marginTop: 4 },
