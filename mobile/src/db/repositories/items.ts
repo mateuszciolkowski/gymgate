@@ -1,6 +1,7 @@
-import { eq, max } from "drizzle-orm";
-import { workoutItems, workoutSets, exercises, workouts } from "../schema";
+import { asc, eq, max } from "drizzle-orm";
+import { planItems, workoutItems, workoutSets, exercises, workouts } from "../schema";
 import { act, type Ctx, type Db } from "../types";
+import { exercisesToAdd, supersetCandidates, supersetRole } from "../../domain/superset";
 import { homeGymId, isMachineExercise, lastSetupFor } from "../../domain/machineRatio";
 import { emit, NotFoundLocalError } from "./common";
 import { machineGymMap } from "./gymMachines";
@@ -41,12 +42,12 @@ function lastMachineFor(tx: Db, workoutId: string, exerciseId: string): ItemMach
  * Adds an exercise with NO sets (the first set is a UI draft). The carry-over note moves from
  * pending_notes into `previous_note` in the same transaction (server addExerciseToWorkoutWithPendingNote).
  */
-export function addItem(ctx: Ctx, workoutId: string, exerciseId: string, machine?: ItemMachine): ItemRow {
-  return act(ctx, (tx, at) => insertItem(ctx, tx, at, workoutId, exerciseId, machine));
+export function addItem(ctx: Ctx, workoutId: string, exerciseId: string, machine?: ItemMachine, supersetGroup: string | null = null): ItemRow {
+  return act(ctx, (tx, at) => insertItem(ctx, tx, at, workoutId, exerciseId, machine, supersetGroup));
 }
 
 /** Without `machine` the item starts on the machine last used for the exercise at this gym (every create path). */
-function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId: string, given?: ItemMachine): ItemRow {
+function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId: string, given?: ItemMachine, supersetGroup: string | null = null): ItemRow {
   requireWorkout(tx, workoutId);
   if (!tx.select({ id: exercises.id }).from(exercises).where(eq(exercises.id, exerciseId)).get()) {
     throw new NotFoundLocalError("Nie znaleziono ćwiczenia");
@@ -67,6 +68,7 @@ function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId:
     previousNote: takePendingNote(tx, exerciseId),
     gymMachineId: machine?.gymMachineId ?? null,
     usualRatio: machine?.usualRatio ?? false,
+    supersetGroup,
     createdAt: at,
     updatedAt: at,
   };
@@ -77,6 +79,7 @@ function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId:
     exerciseId,
     orderInWorkout: row.orderInWorkout,
     ...(machine && { gymMachineId: row.gymMachineId, usualRatio: row.usualRatio }),
+    ...(supersetGroup && { supersetGroup }),
   });
   return row;
 }
@@ -99,7 +102,8 @@ export function swapItem(ctx: Ctx, itemId: string, exerciseId: string): ItemRow 
     }
     deleteItemRows(tx, itemId);
     emit(ctx, tx, at, "item.delete", "item", itemId, { id: itemId });
-    return insertItem(ctx, tx, at, item.workoutId, exerciseId);
+    // The alternative takes the plan slot's pairing; the partner is added when it is not in the workout (#341).
+    return addWithPair(ctx, tx, at, item.workoutId, exerciseId, false)[0]!;
   });
 }
 
@@ -120,6 +124,83 @@ export function setItemMachine(ctx: Ctx, itemId: string, machine: ItemMachine): 
     tx.update(workoutItems).set({ gymMachineId: machine.gymMachineId, usualRatio: machine.usualRatio, updatedAt: at }).where(eq(workoutItems.id, itemId)).run();
     emit(ctx, tx, at, "item.update", "item", itemId, { id: itemId, gymMachineId: machine.gymMachineId, usualRatio: machine.usualRatio });
   });
+}
+
+/** The workout's items in stored order (the first of a pair is the one with the lower index), for the superset rules. */
+function orderedItems(tx: Db, workoutId: string): ItemRow[] {
+  return tx.select().from(workoutItems).where(eq(workoutItems.workoutId, workoutId)).orderBy(asc(workoutItems.orderInWorkout)).all();
+}
+
+/** One `item.update` with only `{ id, supersetGroup }` (#341); a no-op when the value is the stored one. */
+function setSupersetGroup(ctx: Ctx, tx: Db, at: string, item: ItemRow, supersetGroup: string | null): void {
+  if (item.supersetGroup === supersetGroup) return;
+  tx.update(workoutItems).set({ supersetGroup, updatedAt: at }).where(eq(workoutItems.id, item.id)).run();
+  emit(ctx, tx, at, "item.update", "item", item.id, { id: item.id, supersetGroup });
+}
+
+/** "Połącz w superserię" with another exercise of the workout (#341): both get a new group. Stored on the items only. */
+export function linkItems(ctx: Ctx, itemId: string, otherItemId: string): void {
+  act(ctx, (tx, at) => {
+    const item = requireItem(tx, itemId);
+    const other = requireItem(tx, otherItemId);
+    const items = orderedItems(tx, item.workoutId);
+    const a = items.findIndex((i) => i.id === itemId);
+    const b = items.findIndex((i) => i.id === otherItemId);
+    if (a === b || b < 0 || !supersetCandidates(items, a).includes(b)) throw new ValidationError("Tych ćwiczeń nie można połączyć w superserię");
+    const group = ctx.newId();
+    setSupersetGroup(ctx, tx, at, item, group);
+    setSupersetGroup(ctx, tx, at, other, group);
+  });
+}
+
+/** "Połącz w superserię" with an exercise that is not in the workout yet (a plan one or a new one): it is added in the pair. */
+export function addItemPairedWith(ctx: Ctx, itemId: string, exerciseId: string): ItemRow {
+  return act(ctx, (tx, at) => {
+    const item = requireItem(tx, itemId);
+    const items = orderedItems(tx, item.workoutId);
+    if (supersetRole(items, items.findIndex((i) => i.id === itemId)) !== null) throw new ValidationError("To ćwiczenie jest już w superserii");
+    const group = ctx.newId();
+    const added = insertItem(ctx, tx, at, item.workoutId, exerciseId, undefined, group);
+    setSupersetGroup(ctx, tx, at, item, group);
+    return added;
+  });
+}
+
+/** "Rozłącz superserię" (#341): both exercises of the item's pair lose the group. */
+export function unlinkItemSuperset(ctx: Ctx, itemId: string): void {
+  act(ctx, (tx, at) => {
+    const item = requireItem(tx, itemId);
+    if (!item.supersetGroup) return;
+    for (const i of orderedItems(tx, item.workoutId)) if (i.supersetGroup === item.supersetGroup) setSupersetGroup(ctx, tx, at, i, null);
+  });
+}
+
+/** The plan of a workout as plan items (with groups and alternatives), or null without a plan. */
+function workoutPlanItems(tx: Db, workoutId: string) {
+  const planId = requireWorkout(tx, workoutId).workoutPlanId;
+  return planId ? tx.select().from(planItems).where(eq(planItems.planId, planId)).all() : null;
+}
+
+/**
+ * Adds an exercise the way every add path does (#341): when the workout's plan pairs it, the partner is added too (unless
+ * already there), both with the plan's group. Returns the rows added, the asked exercise first. An exercise already in
+ * the workout is skipped when `skipPresent` (for "Dodaj wszystkie", which lists the partner as well).
+ */
+export function addExerciseWithPair(ctx: Ctx, workoutId: string, exerciseId: string, skipPresent = false): ItemRow[] {
+  return act(ctx, (tx, at) => addWithPair(ctx, tx, at, workoutId, exerciseId, skipPresent));
+}
+
+/** "Dodaj wszystkie" (#341): in plan order, each pair once. */
+export function addExercisesWithPairs(ctx: Ctx, workoutId: string, exerciseIds: string[]): ItemRow[] {
+  return act(ctx, (tx, at) => exerciseIds.flatMap((id) => addWithPair(ctx, tx, at, workoutId, id, true)));
+}
+
+function addWithPair(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId: string, skipPresent: boolean): ItemRow[] {
+  const present = tx.select({ id: workoutItems.exerciseId }).from(workoutItems).where(eq(workoutItems.workoutId, workoutId)).all().map((r) => r.id);
+  if (skipPresent && present.includes(exerciseId)) return [];
+  return exercisesToAdd(workoutPlanItems(tx, workoutId), exerciseId, present).map((e) =>
+    insertItem(ctx, tx, at, workoutId, e.exerciseId, undefined, e.supersetGroup),
+  );
 }
 
 export function deleteItem(ctx: Ctx, itemId: string): void {

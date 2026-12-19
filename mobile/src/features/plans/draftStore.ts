@@ -1,4 +1,6 @@
+import { randomUUID } from "expo-crypto";
 import { useSyncExternalStore } from "react";
+import { linkWithNext, normalizeSupersets, unlinkSuperset } from "@/domain/superset";
 import { EMPTY_PLAN_DRAFT, appendExercise, draftFromPlan, type PlanDraft } from "@/domain/planDraft";
 import type { Exercise, WorkoutPlan } from "@/domain/types";
 
@@ -74,3 +76,28 @@ export function removeAlternativeFromDraft(key: string, exerciseId: string, alte
 /** The full `alternatives` map of the draft (every exercise, empty lists clear), as plan.create / plan.update take it. */
 export const draftAlternatives = (draft: PlanDraft): Record<string, string[]> =>
   Object.fromEntries(draft.items.map((i) => [i.exerciseId, (i.alternatives ?? []).map((a) => a.id)]));
+
+const withGroups = (draft: PlanDraft, groups: Array<string | null>): PlanDraft => ({
+  ...draft,
+  items: draft.items.map((i, n) => ({ ...i, supersetGroup: groups[n] ?? null })),
+});
+
+/** Drops every pair that is no longer two neighbours (after a reorder or a removal), so the editor never shows a split pair. */
+export const normalizeDraft = (draft: PlanDraft): PlanDraft => withGroups(draft, draftGroups(draft));
+
+/** The draft's superset groups in display order, only valid pairs (two neighbours, nobody else with the group). */
+export const draftGroups = (draft: PlanDraft): Array<string | null> => normalizeSupersets(draft.items.map((i) => i.supersetGroup));
+
+/** Links the exercise at `index` with the next one in a new pair (#341). */
+export function linkDraftWithNext(key: string, index: number): void {
+  updateDraft(key, (d) => withGroups(d, linkWithNext(draftGroups(d), index, randomUUID())));
+}
+
+/** Unlinks the pair the exercise at `index` belongs to (#341). */
+export function unlinkDraftSuperset(key: string, index: number): void {
+  updateDraft(key, (d) => withGroups(d, unlinkSuperset(draftGroups(d), index)));
+}
+
+/** The `supersetGroups` map of the draft (non-null entries of valid pairs only), as plan.create / plan.update take it; `{}` clears. */
+export const draftSupersetGroups = (draft: PlanDraft): Record<string, string> =>
+  Object.fromEntries(draftGroups(draft).flatMap((g, n) => (g ? [[draft.items[n]!.exerciseId, g]] : [])));

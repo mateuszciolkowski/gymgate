@@ -2,7 +2,7 @@ import { z } from "zod";
 import { Equipment, MuscleGroup } from "@prisma/client";
 import { bodyWeight, weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
-import { alternativesSchema } from "../plan/plan.schema.js";
+import { alternativesSchema, supersetGroupsSchema } from "../plan/plan.schema.js";
 import { gymMachineFields } from "../gym-machine/gymMachine.schema.js";
 import { itemMachineFields } from "../workout/workout.schema.js";
 
@@ -124,6 +124,7 @@ export const operationSchema = z.discriminatedUnion("type", [
       .max(50, "Plan może zawierać co najwyżej 50 ćwiczeń")
       .refine((ids) => new Set(ids).size === ids.length, "Ćwiczenia w planie nie mogą się powtarzać"),
     alternatives: alternativesSchema.optional(),
+    supersetGroups: supersetGroupsSchema.optional(),
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
   }),
@@ -138,6 +139,7 @@ export const operationSchema = z.discriminatedUnion("type", [
       .refine((ids) => new Set(ids).size === ids.length, "Ćwiczenia w planie nie mogą się powtarzać")
       .optional(),
     alternatives: alternativesSchema.optional(),
+    supersetGroups: supersetGroupsSchema.optional(),
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
   }),

@@ -66,7 +66,7 @@ const workoutSelect = {
 
 const itemSelect = {
   id: true, workoutId: true, exerciseId: true, orderInWorkout: true, notes: true, previousNote: true,
-  gymMachineId: true, usualRatio: true, createdAt: true, updatedAt: true,
+  gymMachineId: true, usualRatio: true, supersetGroup: true, createdAt: true, updatedAt: true,
 } as const;
 
 const gymMachineSelect = { id: true, gymId: true, name: true, createdAt: true, updatedAt: true } as const;
@@ -82,7 +82,7 @@ const exerciseSelect = {
 
 const planSelect = {
   id: true, name: true, shortName: true, creatorUserId: true, isPublic: true, createdAt: true, updatedAt: true,
-  items: { select: { id: true, exerciseId: true, orderInPlan: true, alternativeExerciseIds: true }, orderBy: { orderInPlan: "asc" } },
+  items: { select: { id: true, exerciseId: true, orderInPlan: true, alternativeExerciseIds: true, supersetGroup: true }, orderBy: { orderInPlan: "asc" } },
 } as const;
 
 // Visibility rules (same as the existing endpoints).

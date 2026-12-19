@@ -102,6 +102,18 @@ describe("migrations", () => {
     expect(db.all(sql`SELECT body_weights AS b FROM profile`)).toEqual([{ b: null }]);
   });
 
+  it("the superset migration adds nullable columns to both item tables and clears the cursor (#341)", () => {
+    const db = drizzle(new Database(":memory:"));
+    for (const m of migrations.slice(0, 10)) for (const s of m.sql) db.run(sql.raw(s));
+    db.run(sql`INSERT INTO sync_state (id, cursor, initial_pull_at) VALUES (1, 'c9', 't')`);
+    db.run(sql`INSERT INTO plan_items (id, plan_id, exercise_id, order_in_plan) VALUES ('pi1','p1','e1',0)`);
+    db.run(sql`INSERT INTO workout_items (id, workout_id, exercise_id, order_in_workout, created_at, updated_at) VALUES ('i1','w1','e1',1,'t','t')`);
+    for (const s of migrations[10]!.sql) db.run(sql.raw(s));
+    expect(db.all(sql`SELECT cursor FROM sync_state`)).toEqual([{ cursor: null }]);
+    expect(db.all(sql`SELECT superset_group AS g FROM plan_items`)).toEqual([{ g: null }]);
+    expect(db.all(sql`SELECT superset_group AS g FROM workout_items`)).toEqual([{ g: null }]);
+  });
+
   it("upgrades a database of the build on main (0000-0001): rows kept, new columns defaulted", () => {
     const db = drizzle(new Database(":memory:"), { schema });
     applyMigrations(db, migrations.slice(0, 2)); // what main ships, recorded in __drizzle_migrations like on a phone

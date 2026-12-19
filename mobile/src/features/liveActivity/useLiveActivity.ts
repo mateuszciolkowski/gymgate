@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Platform } from "react-native";
 import { useActiveWorkout, useAllStats } from "@/features/workouts/queries";
-import { addItem, addSet, getActiveWorkout, getPlan, getStatsMap, listWorkouts } from "@/db/repositories";
+import { addExerciseWithPair, addSet, getActiveWorkout, getPlan, getStatsMap, listWorkouts } from "@/db/repositories";
 import type { Workout } from "@/domain/types";
+import { startsRestAfterSet } from "@/domain/superset";
 import { computePreviousSets } from "@/domain/previousSets";
 import type { Db } from "@/db/types";
 import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
@@ -75,13 +76,15 @@ export function runActivityButton(target: string, w: Workout, g: Guide, act: Ret
     const { itemId, weight, repetitions } = g.proposal;
     guardWrite(() => {
       act((ctx) => addSet(ctx, itemId, { weight, repetitions }));
-      startRest(w.id);
+      // No rest after the first exercise of a superset pair (#341).
+      const ordered = [...w.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout);
+      if (startsRestAfterSet(ordered, ordered.findIndex((i) => i.id === itemId))) startRest(w.id);
     });
     return true;
   }
   if (target === "next-exercise" && g.nextExerciseId) {
     const exerciseId = g.nextExerciseId;
-    guardWrite(() => act((ctx) => addItem(ctx, w.id, exerciseId)));
+    guardWrite(() => act((ctx) => addExerciseWithPair(ctx, w.id, exerciseId)));
     return true;
   }
   return false;

@@ -30,14 +30,21 @@ import {
   MAX_PLAN_EXERCISES,
   addAlternative,
   alternativesPayload,
+  canLinkPlanItem,
   draftFromPlan,
+  linkPlanItem,
+  normalizePlanItems,
   planDraftError,
   removeAlternative,
+  supersetGroupsPayload,
+  unlinkPlanItem,
   type PlanDraft,
   type PlanExerciseItem,
 } from "../planDraft";
 import { PlanHistoryModal } from "./PlanHistoryModal";
 import { useFormDirty } from "@/hooks/useFormDirty";
+import { supersetLabels } from "@/utils/superset";
+import { SupersetFrame } from "@/components/SupersetFrame";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface SortableExerciseRowProps {
@@ -49,6 +56,8 @@ interface SortableExerciseRowProps {
   onRemove: () => void;
   onAddAlternative: () => void;
   onRemoveAlternative: (exerciseId: string) => void;
+  /** "A1", "B2", … when in a superset pair (#341). */
+  supersetLabel: string | null;
 }
 
 /** What the form edits, for the unsaved-changes check: order and alternatives of the exercises count. */
@@ -59,10 +68,11 @@ function formValues(d: Pick<PlanDraft, "name" | "shortName" | "isPublic" | "isGl
     isPublic: d.isPublic,
     isGlobal: d.isGlobal,
     items: d.items.map((i) => ({ id: i.exerciseId, alternatives: i.alternativeExerciseIds ?? [] })),
+    supersets: supersetGroupsPayload(d.items),
   };
 }
 
-function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlternative, onRemoveAlternative }: SortableExerciseRowProps) {
+function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlternative, onRemoveAlternative, supersetLabel }: SortableExerciseRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: item.exerciseId });
 
@@ -102,12 +112,24 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
 
       {/* Exercise info */}
       <div className="flex-1 min-w-0">
-        <p
-          className="font-barlow font-bold text-[15px] truncate m-0 leading-tight"
-          style={{ color: "var(--gg-text)" }}
-        >
-          {item.name}
-        </p>
+        <div className="flex items-center gap-2 min-w-0">
+          <p
+            className="font-barlow font-bold text-[15px] truncate m-0 leading-tight min-w-0"
+            style={{ color: "var(--gg-text)" }}
+          >
+            {item.name}
+          </p>
+          {supersetLabel && (
+            <span
+              data-testid={`plan-item-superset-${item.exerciseId}`}
+              aria-label={`Superseria ${supersetLabel}`}
+              className="text-label num-tabular font-bold px-1.5 py-0.5 rounded-lg shrink-0"
+              style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", color: "var(--gg-a2)" }}
+            >
+              {supersetLabel}
+            </span>
+          )}
+        </div>
         {parts.length > 0 && (
           <p className="text-label m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
             {parts.map(bodyPartLabel).join(", ")}
@@ -212,7 +234,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
     setItems((prev) => {
       const oldIndex = prev.findIndex((i) => i.exerciseId === active.id);
       const newIndex = prev.findIndex((i) => i.exerciseId === over.id);
-      return arrayMove(prev, oldIndex, newIndex);
+      return normalizePlanItems(arrayMove(prev, oldIndex, newIndex));
     });
   }, []);
 
@@ -227,7 +249,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   }, [exercises]);
 
   const handleRemove = useCallback((exerciseId: string) => {
-    setItems((prev) => prev.filter((i) => i.exerciseId !== exerciseId));
+    setItems((prev) => normalizePlanItems(prev.filter((i) => i.exerciseId !== exerciseId)));
   }, []);
 
   const handleAddAlternative = useCallback((alternativeId: string) => {
@@ -263,6 +285,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         shortName: shortName.trim() || null,
         exerciseIds: items.map((i) => i.exerciseId),
         alternatives: alternativesPayload(items, (id) => exercises.some((e) => e.id === id)),
+        supersetGroups: supersetGroupsPayload(items),
         isPublic: isGlobal ? true : isPublic,
         isGlobal: isAdmin ? isGlobal : undefined,
       };
@@ -282,6 +305,13 @@ export const PlanFormScreen = memo(function PlanFormScreen({
     }
   };
 
+  const labels = supersetLabels(items);
+  // Rows grouped for display: a pair of neighbours is one frame (the items are normalized after every change).
+  const segments: number[][] = [];
+  for (let i = 0; i < items.length; i++) {
+    if (labels[i]?.endsWith("1") && labels[i + 1]?.endsWith("2")) { segments.push([i, i + 1]); i++; }
+    else segments.push([i]);
+  }
   const existingIds = items.map((i) => i.exerciseId);
 
   return (
@@ -395,17 +425,47 @@ export const PlanFormScreen = memo(function PlanFormScreen({
               items={items.map((i) => i.exerciseId)}
               strategy={verticalListSortingStrategy}
             >
-              {items.map((item) => (
-                <SortableExerciseRow
-                  key={item.exerciseId}
-                  item={item}
-                  parts={item.muscleGroups.length > 0 ? mainParts(exercises.find((e) => e.id === item.exerciseId) ?? item) : []}
-                  alternatives={resolveAlternatives(item)}
-                  onRemove={() => handleRemove(item.exerciseId)}
-                  onAddAlternative={() => setAlternativeFor(item.exerciseId)}
-                  onRemoveAlternative={(id) => setItems((prev) => removeAlternative(prev, item.exerciseId, id))}
-                />
-              ))}
+              {segments.map((segment) => {
+                const rows = segment.map((index) => {
+                  const item = items[index]!;
+                  return (
+                    <SortableExerciseRow
+                      key={item.exerciseId}
+                      item={item}
+                      parts={item.muscleGroups.length > 0 ? mainParts(exercises.find((e) => e.id === item.exerciseId) ?? item) : []}
+                      alternatives={resolveAlternatives(item)}
+                      onRemove={() => handleRemove(item.exerciseId)}
+                      onAddAlternative={() => setAlternativeFor(item.exerciseId)}
+                      onRemoveAlternative={(id) => setItems((prev) => removeAlternative(prev, item.exerciseId, id))}
+                      supersetLabel={labels[index] ?? null}
+                    />
+                  );
+                });
+                const first = segment[0]!;
+                if (segment.length === 2) {
+                  return (
+                    <SupersetFrame key={items[first]!.exerciseId} label="⇄ SUPERSERIA" testId={`plan-superset-frame-${first}`} onUnlink={() => setItems((prev) => unlinkPlanItem(prev, first))}>
+                      {rows}
+                    </SupersetFrame>
+                  );
+                }
+                return (
+                  <div key={items[first]!.exerciseId}>
+                    {rows}
+                    {canLinkPlanItem(items, first) && (
+                      <button
+                        type="button"
+                        data-testid={`plan-superset-link-${first}`}
+                        onClick={() => setItems((prev) => linkPlanItem(prev, first, crypto.randomUUID()))}
+                        className="block mx-auto mb-2 bg-transparent cursor-pointer text-label font-bold rounded-full px-3 py-1"
+                        style={{ border: "1.5px dashed var(--gg-border-med)", color: "var(--gg-text-muted)" }}
+                      >
+                        ⇄ Połącz w superserię z następnym
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </SortableContext>
           </DndContext>
         )}

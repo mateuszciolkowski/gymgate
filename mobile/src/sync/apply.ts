@@ -45,7 +45,7 @@ export function upsertPlan(tx: Db, p: WirePlan): void {
   tx.delete(planItems).where(eq(planItems.planId, p.id)).run();
   for (const i of items) {
     tx.insert(planItems)
-      .values({ id: i.id, planId: p.id, exerciseId: i.exerciseId, orderInPlan: i.orderInPlan, alternativeExerciseIds: i.alternativeExerciseIds ?? [] })
+      .values({ id: i.id, planId: p.id, exerciseId: i.exerciseId, orderInPlan: i.orderInPlan, alternativeExerciseIds: i.alternativeExerciseIds ?? [], supersetGroup: i.supersetGroup ?? null })
       .run();
   }
 }
@@ -185,6 +185,7 @@ export function currentToPull(entity: OutboxEntity, current: object): PullData["
     exerciseId: String(i.exerciseId),
     orderInPlan: Number(i.orderInPlan),
     alternativeExerciseIds: Array.isArray(i.alternativeExerciseIds) ? i.alternativeExerciseIds.map(String) : [],
+    supersetGroup: typeof i.supersetGroup === "string" ? i.supersetGroup : null,
   }));
   return { ...empty, plans: [{ ...(pickCols(plans, c) as Omit<WirePlan, "items">), items }] };
 }

@@ -213,6 +213,7 @@ const itemHandlers = {
         orderInWorkout: op.orderInWorkout,
         ...(op.gymMachineId !== undefined && { gymMachineId: op.gymMachineId }),
         ...(op.usualRatio !== undefined && { usualRatio: op.usualRatio }),
+        ...(op.supersetGroup !== undefined && { supersetGroup: op.supersetGroup }),
       },
       { id: op.id, createdAt: c.at, updatedAt: c.at },
     );
@@ -232,6 +233,7 @@ const itemHandlers = {
         ...(op.notes !== undefined && { notes: op.notes }),
         ...(op.gymMachineId !== undefined && { gymMachineId: op.gymMachineId }),
         ...(op.usualRatio !== undefined && { usualRatio: op.usualRatio }),
+        ...(op.supersetGroup !== undefined && { supersetGroup: op.supersetGroup }),
       } as never,
       wo(c.at),
     );
@@ -364,6 +366,7 @@ const planHandlers = {
         ...(op.shortName !== undefined && { shortName: op.shortName }),
         exerciseIds: op.exerciseIds,
         ...(op.alternatives !== undefined && { alternatives: op.alternatives }),
+        ...(op.supersetGroups !== undefined && { supersetGroups: op.supersetGroups }),
         isPublic: op.isPublic,
         ...(op.isGlobal !== undefined && { isGlobal: op.isGlobal }),
       },
@@ -386,6 +389,7 @@ const planHandlers = {
         ...(op.shortName !== undefined && { shortName: op.shortName }),
         ...(op.exerciseIds !== undefined && { exerciseIds: op.exerciseIds }),
         ...(op.alternatives !== undefined && { alternatives: op.alternatives }),
+        ...(op.supersetGroups !== undefined && { supersetGroups: op.supersetGroups }),
         ...(op.isPublic !== undefined && { isPublic: op.isPublic }),
         ...(op.isGlobal !== undefined && { isGlobal: op.isGlobal }),
       },

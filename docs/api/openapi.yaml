@@ -197,6 +197,7 @@ components:
         previousNote: { type: string, nullable: true }
         gymMachineId: { type: string, format: uuid, nullable: true, description: "Własna maszyna użytkownika (#304)" }
         usualRatio: { type: boolean, description: "Takie samo przełożenie jak zwykle (#304)" }
+        supersetGroup: { type: string, nullable: true, description: "Superseria (#341): dwa ćwiczenia pary mają to samo id; null = poza parą" }
         exercise: { $ref: "#/components/schemas/Exercise" }
         sets:
           type: array
@@ -256,6 +257,7 @@ components:
           items: { type: string, format: uuid }
           maxItems: 2
           description: "Do dwóch ćwiczeń zamiennych (#295); id usuniętego ćwiczenia może zostać, klienci je pomijają"
+        supersetGroup: { type: string, nullable: true, description: "Superseria (#341): dwa ćwiczenia pary mają to samo id; null = poza parą" }
         exercise: { $ref: "#/components/schemas/Exercise" }
 
     WorkoutPlan:
@@ -303,8 +305,8 @@ components:
         Płaska operacja `{ opId, type, at, ...pola }`. `at` = czas zmiany na urządzeniu (serwer obcina
         przyszłość do własnego czasu). Typy i pola: `workout.create|update|complete|delete|skipPlanExercise`,
         `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`,
-        `plan.create|update|delete|duplicate|favorite|unfavorite` (create/update przyjmują opcjonalne `alternatives`), `gym.create|update|delete`,
-        `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId` i `usualRatio`,
+        `plan.create|update|delete|duplicate|favorite|unfavorite` (create/update przyjmują opcjonalne `alternatives` i `supersetGroups`), `gym.create|update|delete`,
+        `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId`, `usualRatio` i `supersetGroup` (#341),
         `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038) (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
       additionalProperties: true
@@ -331,7 +333,7 @@ components:
         workoutItems: { type: array, items: { type: object } }
         workoutSets: { type: array, items: { type: object } }
         exercises: { type: array, items: { type: object } }
-        plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds }]` i `isFavorite`" }
+        plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds, supersetGroup }]` i `isFavorite`" }
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
         gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
         gymMachines: { type: array, items: { type: object }, description: "Własne maszyny: id, gymId, name, createdAt, updatedAt (#304)" }
@@ -1285,6 +1287,12 @@ paths:
                   nullable: true
                   description: Własna maszyna użytkownika (#304); cudza albo nieistniejąca zapisuje się jako null.
                 usualRatio: { type: boolean }
+                supersetGroup:
+                  type: string
+                  nullable: true
+                  minLength: 1
+                  maxLength: 64
+                  description: Superseria (#341); null rozłącza, pole niewysłane zostaje bez zmian.
       responses:
         "201":
           description: WorkoutItem z pierwszą serią
@@ -1319,6 +1327,12 @@ paths:
                   nullable: true
                   description: Jak przy dodaniu; pole niewysłane zostaje bez zmian (#304).
                 usualRatio: { type: boolean }
+                supersetGroup:
+                  type: string
+                  nullable: true
+                  minLength: 1
+                  maxLength: 64
+                  description: Superseria (#341); null rozłącza, pole niewysłane zostaje bez zmian.
       responses:
         "200":
           description: Zaktualizowany item
@@ -1588,6 +1602,10 @@ paths:
                     type: array
                     items: { type: string, format: uuid }
                     maxItems: 2
+                supersetGroups:
+                  type: object
+                  description: "Superserie (#341): exerciseId z planu -> id grupy; każda grupa ma dokładnie 2 ćwiczenia. Pominięte przy edycji: ćwiczenia, które zostają, zachowują swoje; {} rozłącza wszystkie"
+                  additionalProperties: { type: string, minLength: 1, maxLength: 64 }
                 isPublic: { type: boolean, default: false }
       responses:
         "201":
@@ -1651,6 +1669,10 @@ paths:
                     type: array
                     items: { type: string, format: uuid }
                     maxItems: 2
+                supersetGroups:
+                  type: object
+                  description: "Superserie (#341): exerciseId z planu -> id grupy; każda grupa ma dokładnie 2 ćwiczenia. Pominięte przy edycji: ćwiczenia, które zostają, zachowują swoje; {} rozłącza wszystkie"
+                  additionalProperties: { type: string, minLength: 1, maxLength: 64 }
                 isPublic: { type: boolean }
       responses:
         "200":

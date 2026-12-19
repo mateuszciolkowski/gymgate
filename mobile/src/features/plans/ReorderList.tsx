@@ -4,8 +4,8 @@ import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-/** Height of one slot: the row (62), its alternatives line (34, #295) and the gap (8). Rows must be exactly this tall for the drag maths. */
-export const ROW_HEIGHT = 104;
+/** Height of one slot: the row (62), its alternatives line (34, #295), the superset link line (24, #341) and the gap (8). Rows must be exactly this tall for the drag maths. */
+export const ROW_HEIGHT = 128;
 
 export function moveItem<T>(list: T[], from: number, to: number): T[] {
   if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return list;

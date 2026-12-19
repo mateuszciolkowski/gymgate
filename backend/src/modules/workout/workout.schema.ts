@@ -11,6 +11,8 @@ const order = z.number().int().positive().max(INT4_MAX);
 export const itemMachineFields = {
   gymMachineId: z.string().uuid().nullable().optional(),
   usualRatio: z.boolean().optional(),
+  // Superset (#341): the two exercises of a pair share this id; null unlinks.
+  supersetGroup: z.string().min(1).max(64).nullable().optional(),
 };
 
 const createWorkoutBody = z.object({

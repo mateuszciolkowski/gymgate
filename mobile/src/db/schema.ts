@@ -44,6 +44,8 @@ export const workoutItems = sqliteTable(
     gymMachineId: text("gym_machine_id"),
     /** "Takie samo przełożenie jak zwykle": the user said this machine weighs like the reference (#304). */
     usualRatio: integer("usual_ratio", { mode: "boolean" }).notNull().default(false),
+    /** Superset pair id (#341): two neighbouring exercises with the same value are a pair; null = not in a pair. */
+    supersetGroup: text("superset_group"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },
@@ -108,6 +110,8 @@ export const planItems = sqliteTable(
     orderInPlan: integer("order_in_plan").notNull(),
     /** Up to 2 exercises to do instead (#295); ids of deleted exercises may stay, readers skip them. */
     alternativeExerciseIds: text("alternative_exercise_ids", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    /** Superset pair id (#341), copied to the workout item when the exercise is added from the plan. */
+    supersetGroup: text("superset_group"),
   },
   (t) => [uniqueIndex("plan_items_plan_exercise_uq").on(t.planId, t.exerciseId)],
 );

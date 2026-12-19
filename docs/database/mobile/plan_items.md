@@ -9,6 +9,7 @@ Purpose: One row places one exercise in a plan; the local copy of the server tab
 - `exercise_id` — the exercise (`exercises.id`).
 - `order_in_plan` — position of the exercise in the plan.
 - `alternative_exercise_ids` — JSON text array of up to 2 exercise ids to do instead (#295), default `[]`; may keep ids of deleted exercises, readers skip ids they cannot resolve.
+- `superset_group` — id of the superset pair (#341): two plan exercises with the same value (neighbours in the plan editor) form a pair; NULL means not in a pair. Adding either of them to a workout adds both, with this value on their workout items.
 
 ## Invariants
 
@@ -30,6 +31,7 @@ Cel: Jeden wiersz umieszcza jedno ćwiczenie w planie; lokalna kopia serwerowej 
 - `exercise_id` — ćwiczenie (`exercises.id`).
 - `order_in_plan` — pozycja ćwiczenia w planie.
 - `alternative_exercise_ids` — tablica JSON (tekst) z maksymalnie 2 id ćwiczeń do wykonania zamiennie (#295), domyślnie `[]`; może zawierać id usuniętych ćwiczeń, odczyt pomija id, których nie da się rozwiązać.
+- `superset_group` — id pary superserii (#341): dwa ćwiczenia planu z tą samą wartością (sąsiednie w edytorze planu) tworzą parę; NULL oznacza brak pary. Dodanie któregokolwiek z nich do treningu dodaje oba, z tą wartością na pozycjach treningu.
 
 ## Niezmienniki
 

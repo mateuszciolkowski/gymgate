@@ -17,6 +17,8 @@ jest.mock("@shopify/flash-list", () => ({ FlashList: jest.requireActual("react-n
 // Dragging itself is covered by the Maestro flow; here the grip is a plain view.
 jest.mock("react-native-gesture-handler", () => ({ GestureDetector: ({ children }: { children: unknown }) => children, usePanGesture: () => ({}) }));
 jest.mock("expo-sqlite/kv-store", () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined } }));
+let mockUuid = 0;
+jest.mock("expo-crypto", () => ({ randomUUID: () => `bbbbbbbb-0000-4000-8000-${String(++mockUuid).padStart(12, "0")}` }));
 const mockRouter = { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true, usePreventRemove: jest.fn() }));
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
@@ -154,6 +156,16 @@ describe("PlansScreen", () => {
     expect(names()).toEqual(["Beta", "Alfa"]);
     await fireEvent.press(screen.getAllByText("Alfa")[0]!);
     expect(screen.getByText("Martwy ciąg")).toBeOnTheScreen();
+  });
+
+  it("marks a superset pair with A1/A2 in the preview (#341)", async () => {
+    const { ctx } = world();
+    const plan = createPlan(ctx, { name: "Alfa", exerciseIds: ["e1", "e2", "mine"], supersetGroups: { e2: "g", mine: "g" }, isPublic: false });
+    await renderThemed(<PlansScreen />);
+    await fireEvent.press(screen.getAllByText("Alfa")[0]!);
+    expect(screen.queryByTestId(`plan-item-superset-${plan.items[0]!.id}`)).toBeNull();
+    expect(screen.getByTestId(`plan-item-superset-${plan.items[1]!.id}`)).toHaveTextContent("A1");
+    expect(screen.getByTestId(`plan-item-superset-${plan.items[2]!.id}`)).toHaveTextContent("A2");
   });
 
   it("lists an exercise's known alternatives under it (#295)", async () => {
@@ -334,6 +346,57 @@ describe("PlanFormScreen alternatives (#295)", () => {
     await fireEvent.press(screen.getByTestId("plan-submit"));
     expect(getPlan(db, plan.id)?.items.map((i) => [i.exerciseId, i.alternativeExerciseIds])).toEqual([["e2", []]]);
     expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", exerciseIds: ["e2"], alternatives: { e2: [] } });
+  });
+});
+
+describe("PlanFormScreen supersets (#341)", () => {
+  const addThree = async () => {
+    await act(async () => appendToDraft("new", { id: "e1", name: "Wyciskanie", muscleGroups: [] }));
+    await act(async () => appendToDraft("new", { id: "e2", name: "Martwy ciąg", muscleGroups: [] }));
+    await act(async () => appendToDraft("new", { id: "mine", name: "Moje własne", muscleGroups: [] }));
+  };
+
+  it("a link button between neighbours makes a frame with both pills; 'Rozłącz' unlinks; the pair is saved as supersetGroups", async () => {
+    const { db } = world();
+    await renderThemed(<PlanFormScreen />);
+    await fireEvent.changeText(screen.getByTestId("plan-name"), "Klatka");
+    await addThree();
+    expect(screen.getAllByText("⇄ Połącz w superserię z następnym")).toHaveLength(2); // none after the last
+    expect(screen.queryByTestId("plan-superset-link-mine")).toBeNull();
+    await fireEvent.press(screen.getByTestId("plan-superset-link-e1"));
+    expect(screen.getByTestId("plan-superset-frame-e1")).toBeOnTheScreen();
+    expect(screen.getByTestId("plan-superset-frame-e2")).toBeOnTheScreen();
+    expect(screen.getByText("⇄ SUPERSERIA")).toBeOnTheScreen();
+    expect(screen.getByText("Rozłącz")).toBeOnTheScreen();
+    expect(screen.queryByTestId("plan-superset-link-e1")).toBeNull();
+    expect(screen.queryByTestId("plan-superset-link-e2")).toBeNull(); // e2 is in the pair
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    const ops = outboxOps(db).filter((o) => o.type === "plan.create");
+    const groups = (ops[0]!.supersetGroups ?? {}) as Record<string, string>;
+    expect(Object.keys(groups).sort()).toEqual(["e1", "e2"]);
+    expect(groups.e1).toBe(groups.e2);
+    expect(listAllPlans(db)[0]!.items.map((i) => !!i.supersetGroup)).toEqual([true, true, false]);
+  });
+
+  it("unlinking sends an empty map on update; a reorder that splits the pair drops it", async () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1", "e2", "mine"], supersetGroups: { e1: "g", e2: "g" }, isPublic: false });
+    await renderThemed(<PlanFormScreen editId={plan.id} />);
+    expect(screen.getByTestId("plan-superset-frame-e1")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("plan-superset-unlink-e1"));
+    expect(screen.queryByTestId("plan-superset-frame-e1")).toBeNull();
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", supersetGroups: {} });
+
+    clearDraft();
+    const second = createPlan(ctx, { name: "Plan B", exerciseIds: ["e1", "e2", "mine"], supersetGroups: { e1: "h", e2: "h" }, isPublic: false });
+    await renderThemed(<PlanFormScreen editId={second.id} />);
+    await act(async () => {
+      screen.getByTestId("plan-row-e2").props.onAccessibilityAction({ nativeEvent: { actionName: "increment" } }); // e2 moves below "mine"
+    });
+    expect(screen.queryByTestId("plan-superset-frame-e1")).toBeNull();
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", exerciseIds: ["e1", "mine", "e2"], supersetGroups: {} });
   });
 });
 

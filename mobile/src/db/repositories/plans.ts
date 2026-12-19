@@ -117,11 +117,31 @@ function checkAlternatives(tx: Db, alternatives: PlanAlternatives, exerciseIds: 
   if (isPublic) assertPublicPlanExercises(exs);
 }
 
-function writeItems(tx: Db, ctx: Ctx, planId: string, exerciseIds: string[], alternatives: PlanAlternatives = {}): void {
+/** Plan exerciseId -> superset group id (#341), as sent in `plan.create` / `plan.update`; only exercises in a pair have a key. */
+export type PlanSupersetGroups = Record<string, string>;
+
+/** Local copy of the server rule (plan.schema.ts supersetGroupsIssue): groups name plan exercises, two each. */
+function checkSupersetGroups(groups: PlanSupersetGroups, exerciseIds: string[]): void {
+  const counts = new Map<string, number>();
+  for (const [exerciseId, group] of Object.entries(groups)) {
+    if (!exerciseIds.includes(exerciseId)) throw new ValidationError("Superseria dotyczy ćwiczenia spoza planu");
+    counts.set(group, (counts.get(group) ?? 0) + 1);
+  }
+  if ([...counts.values()].some((n) => n !== 2)) throw new ValidationError("Superseria łączy dokładnie dwa ćwiczenia");
+}
+
+function writeItems(
+  tx: Db,
+  ctx: Ctx,
+  planId: string,
+  exerciseIds: string[],
+  alternatives: PlanAlternatives = {},
+  supersetGroups: PlanSupersetGroups = {},
+): void {
   tx.delete(planItems).where(eq(planItems.planId, planId)).run();
   exerciseIds.forEach((exerciseId, orderInPlan) => {
     tx.insert(planItems)
-      .values({ id: ctx.newId(), planId, exerciseId, orderInPlan, alternativeExerciseIds: alternatives[exerciseId] ?? [] })
+      .values({ id: ctx.newId(), planId, exerciseId, orderInPlan, alternativeExerciseIds: alternatives[exerciseId] ?? [], supersetGroup: supersetGroups[exerciseId] ?? null })
       .run();
   });
 }
@@ -132,6 +152,8 @@ export interface CreatePlanInput {
   exerciseIds: string[];
   /** Only exercises with alternatives need a key. */
   alternatives?: PlanAlternatives;
+  /** Only exercises in a superset pair need a key (#341). */
+  supersetGroups?: PlanSupersetGroups;
   isPublic: boolean;
   isGlobal?: boolean;
 }
@@ -148,18 +170,20 @@ export function createPlan(ctx: Ctx, input: CreatePlanInput): WorkoutPlan {
     const exs = loadExercises(tx, input.exerciseIds);
     if (isPublic) assertPublicPlanExercises(exs);
     if (input.alternatives) checkAlternatives(tx, input.alternatives, input.exerciseIds, isPublic);
+    if (input.supersetGroups) checkSupersetGroups(input.supersetGroups, input.exerciseIds);
     if (nameTaken(tx, creatorUserId, name)) throw new ValidationError(planNameTakenMessage(creatorUserId === null));
 
     const id = ctx.newId();
     const shortName = input.shortName?.trim() || null;
     tx.insert(plans).values({ id, name, shortName, creatorUserId, isPublic, isFavorite: false, createdAt: at, updatedAt: at }).run();
-    writeItems(tx, ctx, id, input.exerciseIds, input.alternatives);
+    writeItems(tx, ctx, id, input.exerciseIds, input.alternatives, input.supersetGroups);
     emit(ctx, tx, at, "plan.create", "plan", id, {
       id,
       name,
       ...(shortName && { shortName }),
       exerciseIds: input.exerciseIds,
       ...(input.alternatives && { alternatives: input.alternatives }),
+      ...(input.supersetGroups && { supersetGroups: input.supersetGroups }),
       isPublic: input.isPublic,
       ...(input.isGlobal && { isGlobal: true }),
     });
@@ -173,6 +197,8 @@ export interface UpdatePlanInput {
   exerciseIds?: string[];
   /** The full map; omitted, exercises that stay keep their alternatives (like the server). */
   alternatives?: PlanAlternatives;
+  /** The full map; `{}` clears every pair, omitted keeps the pairs of exercises that stay (#341). */
+  supersetGroups?: PlanSupersetGroups;
   isPublic?: boolean;
   isGlobal?: boolean;
 }
@@ -198,6 +224,7 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
       assertPublicPlanExercises(loadExercises(tx, current.map((c) => c.exerciseId)));
     }
     if (patch.alternatives) checkAlternatives(tx, patch.alternatives, patch.exerciseIds ?? current.map((c) => c.exerciseId), nextPublic);
+    if (patch.supersetGroups) checkSupersetGroups(patch.supersetGroups, patch.exerciseIds ?? current.map((c) => c.exerciseId));
     if (name !== undefined && name !== plan.name && nameTaken(tx, nextCreator, name)) {
       throw new ValidationError(planNameTakenMessage(nextCreator === null));
     }
@@ -211,10 +238,14 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
     };
     tx.update(plans).set(set).where(eq(plans.id, id)).run();
     const alternatives = patch.alternatives ?? Object.fromEntries(current.map((c) => [c.exerciseId, c.alternativeExerciseIds]));
-    if (patch.exerciseIds) writeItems(tx, ctx, id, patch.exerciseIds, alternatives);
-    else if (patch.alternatives) {
+    const supersetGroups = patch.supersetGroups ?? Object.fromEntries(current.flatMap((c) => (c.supersetGroup ? [[c.exerciseId, c.supersetGroup]] : [])));
+    if (patch.exerciseIds) writeItems(tx, ctx, id, patch.exerciseIds, alternatives, supersetGroups);
+    else if (patch.alternatives || patch.supersetGroups) {
       for (const c of current) {
-        tx.update(planItems).set({ alternativeExerciseIds: alternatives[c.exerciseId] ?? [] }).where(eq(planItems.id, c.id)).run();
+        tx.update(planItems)
+          .set({ alternativeExerciseIds: alternatives[c.exerciseId] ?? [], supersetGroup: supersetGroups[c.exerciseId] ?? null })
+          .where(eq(planItems.id, c.id))
+          .run();
       }
     }
     emit(ctx, tx, at, "plan.update", "plan", id, {
@@ -223,6 +254,7 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
       ...(patch.shortName !== undefined && { shortName: set.shortName }),
       ...(patch.exerciseIds && { exerciseIds: patch.exerciseIds }),
       ...(patch.alternatives && { alternatives: patch.alternatives }),
+      ...(patch.supersetGroups && { supersetGroups: patch.supersetGroups }),
       ...(patch.isPublic !== undefined && { isPublic: patch.isPublic }),
       ...(patch.isGlobal !== undefined && { isGlobal: patch.isGlobal }),
     });
@@ -266,6 +298,7 @@ export function duplicatePlan(ctx: Ctx, sourceId: string): WorkoutPlan {
       id,
       items.map((i) => i.exerciseId),
       Object.fromEntries(items.map((i) => [i.exerciseId, i.alternativeExerciseIds ?? []])),
+      Object.fromEntries(items.flatMap((i) => (i.supersetGroup ? [[i.exerciseId, i.supersetGroup]] : []))),
     );
     emit(ctx, tx, at, "plan.duplicate", "plan", id, { id, sourceId, name });
     return getPlan(tx, id)!;

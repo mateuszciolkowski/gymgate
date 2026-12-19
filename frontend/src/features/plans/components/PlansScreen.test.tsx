@@ -87,6 +87,22 @@ describe("PlansScreen alternatives (#295)", () => {
   });
 });
 
+describe("PlansScreen supersets (#341)", () => {
+  afterEach(cleanup);
+
+  it("marks a superset pair in the plan preview", () => {
+    const original = data.plans;
+    const item = (id: string, order: number, name: string, group: string | null) => ({ id, planId: "p1", exerciseId: id, orderInPlan: order, supersetGroup: group, exercise: { id, name, muscleGroups: [] } });
+    data.plans = [{ ...original[0], items: [item("a", 0, "Wyciskanie", "g1"), item("b", 1, "Rozpiętki", "g1"), item("c", 2, "Przysiad", null)] }] as never;
+    render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    fireEvent.click(screen.getByRole("heading", { name: "Push dzień" }));
+    expect(screen.getByTestId("plan-preview-superset-a").textContent).toBe("A1");
+    expect(screen.getByTestId("plan-preview-superset-b").textContent).toBe("A2");
+    expect(screen.queryByTestId("plan-preview-superset-c")).toBeNull();
+    data.plans = original;
+  });
+});
+
 describe("PlansScreen layout (#123)", () => {
   afterEach(() => {
     cleanup();

@@ -47,6 +47,7 @@ interface WorkoutPlanItem {
   exerciseId: string
   orderInPlan: number
   alternativeExerciseIds: string[]  // up to 2 exercises to do instead (#295); ids of deleted exercises may stay, clients skip them
+  supersetGroup: string | null      // superset (#341): the two exercises of a pair share this id
   exercise: Exercise         // full object from exercise/API.md
 }
 ```
@@ -73,6 +74,7 @@ Creates a plan belonging to the current user.
   name: string              // 3-100 characters, unique name per user
   exerciseIds: string[]     // 1-50 UUIDs, no duplicates
   alternatives?: Record<string, string[]>  // plan exerciseId -> up to 2 other exercise ids (#295)
+  supersetGroups?: Record<string, string>  // plan exerciseId -> group id (1-64 chars); each group holds exactly 2 exercises (#341)
   isPublic?: boolean        // default false
 }
 ```
@@ -83,6 +85,7 @@ Creates a plan belonging to the current user.
 - `409` — `Plan o tej nazwie już istnieje` (duplicate name; resilient to race conditions: server catches unique violation from DB)
 - `400` — `Nie znaleziono ćwiczeń: <id>, ...` (at least one exercise or alternative does not exist)
 - `400` — `Ćwiczenie nie może być swoją alternatywą` / `Alternatywa dotyczy ćwiczenia spoza planu` / more than 2 alternatives
+- `400` — `Superseria dotyczy ćwiczenia spoza planu` / `Superseria łączy dokładnie dwa ćwiczenia` (#341)
 - `400` — `Nie można udostępnić planu: zawiera prywatne ćwiczenia (<name>, ...)` (when `isPublic=true` with private exercises)
 
 ---
@@ -97,6 +100,7 @@ Updates a plan. Owner only.
   name?: string             // 3-100
   exerciseIds?: string[]    // if provided: replace-all, order = orderInPlan
   alternatives?: Record<string, string[]>  // omitted: exercises that stay keep their alternatives (older clients)
+  supersetGroups?: Record<string, string>  // omitted: exercises that stay keep their group (older clients); {} unlinks all
   isPublic?: boolean
 }
 ```

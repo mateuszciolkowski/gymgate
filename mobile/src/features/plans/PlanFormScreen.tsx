@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,6 +7,8 @@ import { createPlan, getPlan, getProfile, updatePlan } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { mainPartLabels } from "@/domain/exerciseFilter";
 import { PLAN_FULL, planMuscleLoad } from "@/domain/muscleLoad";
+import { canLinkWithNext, supersetRole } from "@/domain/superset";
+import { SupersetPill, useFrameStyle } from "@/features/workouts/SupersetFrame";
 import { loadBodyGender } from "@/features/settings/progressionStore";
 import { MAX_PLAN_EXERCISES, planDraftError } from "@/domain/planDraft";
 import { ValidationError } from "@/domain/validation";
@@ -29,9 +31,14 @@ import {
   MAX_ALTERNATIVES,
   clearDraft,
   draftAlternatives,
+  draftGroups,
+  draftSupersetGroups,
   draftWithAlternatives,
   ensureDraft,
+  linkDraftWithNext,
+  normalizeDraft,
   removeAlternativeFromDraft,
+  unlinkDraftSuperset,
   updateDraft,
   usePlanDraft,
 } from "./draftStore";
@@ -39,15 +46,58 @@ import { PlanHistoryModal } from "./PlanHistoryModal";
 import { ReorderList, ROW_HEIGHT, moveItem } from "./ReorderList";
 import { HIT_SLOP } from "@/ui/touch";
 
-/** What the form edits, for the unsaved-changes check: order and alternatives of the exercises count. */
+/** What the form edits, for the unsaved-changes check: order, alternatives and superset pairs of the exercises count. */
 function planFormValues(d: ReturnType<typeof draftWithAlternatives>) {
   return {
     name: d.name,
     shortName: d.shortName,
     isPublic: d.isPublic,
     isGlobal: d.isGlobal,
-    items: d.items.map((i) => ({ id: i.exerciseId, alternatives: (i.alternatives ?? []).map((a) => a.id) })),
+    items: d.items.map((i, n) => ({
+      id: i.exerciseId,
+      alternatives: (i.alternatives ?? []).map((a) => a.id),
+      superset: draftGroups(d)[n],
+    })),
   };
+}
+
+/**
+ * One row slot of the plan list. The two slots of a superset pair (#341) are drawn as one accent frame: "top" and
+ * "bottom" halves (the top one reaches over the gap between the slots), with the pills on the top edge.
+ */
+function FrameSegment({
+  part,
+  testID,
+  onUnlink,
+  children,
+}: {
+  part: "top" | "bottom" | null;
+  testID: string;
+  onUnlink: () => void;
+  children: ReactNode;
+}) {
+  const frame = useFrameStyle(part ?? "all");
+  if (!part) return <View style={styles.slot}>{children}</View>;
+  return (
+    <View testID={testID} style={[part === "top" ? styles.frameTop : styles.frameBottom, frame]}>
+      {part === "top" ? (
+        <>
+          <View style={styles.pillLeft}>
+            <SupersetPill label="⇄ SUPERSERIA" />
+          </View>
+          <View style={styles.pillRight}>
+            <SupersetPill
+              label="Rozłącz"
+              accessibilityLabel="Rozłącz superserię"
+              testID={`plan-superset-unlink-${testID.replace("plan-superset-frame-", "")}`}
+              onPress={onUnlink}
+            />
+          </View>
+        </>
+      ) : null}
+      {children}
+    </View>
+  );
 }
 
 /** PWA PlanFormScreen: create (no `editId`) or edit a plan. The unsaved form lives in `draftStore`. */
@@ -72,7 +122,10 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
   const [history, setHistory] = useState(false);
 
   // Compared with the saved plan (or an empty one), not with the draft that came back from the picker.
-  const { isDirty, markSaved, dirtyRef } = useFormDirty(planFormValues(draftWithAlternatives(plan)), planFormValues(draft));
+  const { isDirty, markSaved, dirtyRef } = useFormDirty(
+    planFormValues(draftWithAlternatives(plan)),
+    planFormValues(draft),
+  );
   // The draft goes when the screen is left, so "Zostań" in the unsaved-changes question keeps it.
   useLeaveGuard(dirtyRef, isDirty, clearDraft);
 
@@ -96,6 +149,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
         shortName: draft.shortName.trim() || null,
         exerciseIds: draft.items.map((i) => i.exerciseId),
         alternatives: draftAlternatives(draft),
+        supersetGroups: draftSupersetGroups(draft), // only valid pairs in the saved order (#341)
         isPublic: draft.isGlobal ? true : draft.isPublic,
       };
       if (plan) {
@@ -118,8 +172,9 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
   const openPicker = () => router.push({ pathname: "/exercise-picker", params: { planKey: key } });
   const openAlternativePicker = (alternativeFor: string) =>
     router.push({ pathname: "/exercise-picker", params: { planKey: key, alternativeFor } });
+  const role = draft.items.map((_, n) => supersetRole(draft.items, n));
   const move = (from: number, to: number) =>
-    updateDraft(key, (d) => ({ ...d, items: moveItem(d.items, from, to) }));
+    updateDraft(key, (d) => normalizeDraft({ ...d, items: moveItem(d.items, from, to) }));
 
   return (
     <>
@@ -142,7 +197,10 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
             <Text style={[styles.overline, { color: c.textMuted }]}>
               {editing ? "Edycja" : "Nowy plan"}
             </Text>
-            <Text accessibilityRole="header" style={[styles.title, display(900, true), { color: c.text }]}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.title, display(900, true), { color: c.text }]}
+            >
               {editing ? "Edytuj plan" : "Tworzenie planu"}
             </Text>
           </View>
@@ -231,7 +289,11 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           keyOf={(i) => i.exerciseId}
           onMove={move}
           renderRow={(item, index, handle) => (
-            <View style={styles.slot}>
+            <FrameSegment
+              part={role[index] === "first" ? "top" : role[index] === "second" ? "bottom" : null}
+              testID={`plan-superset-frame-${item.exerciseId}`}
+              onUnlink={() => unlinkDraftSuperset(key, index)}
+            >
               <View
                 testID={`plan-row-${item.exerciseId}`}
                 accessible={false}
@@ -255,7 +317,10 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   </View>,
                 )}
                 <View style={styles.flex}>
-                  <Text numberOfLines={1} style={[styles.rowName, display(700, true), { color: c.text }]}>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.rowName, display(700, true), { color: c.text }]}
+                  >
                     {item.name}
                   </Text>
                   {item.muscleGroups.length > 0 ? (
@@ -270,10 +335,12 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   size={32}
                   testID={`plan-row-remove-${item.exerciseId}`}
                   onPress={() =>
-                    updateDraft(key, (d) => ({
-                      ...d,
-                      items: d.items.filter((i) => i.exerciseId !== item.exerciseId),
-                    }))
+                    updateDraft(key, (d) =>
+                      normalizeDraft({
+                        ...d,
+                        items: d.items.filter((i) => i.exerciseId !== item.exerciseId),
+                      }),
+                    )
                   }
                 >
                   <Icon name="close" size={16} strokeWidth={2} color={c.textMuted} />
@@ -282,7 +349,10 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
               {/* One fixed-height line (ReorderList rows have a fixed height): a "lub <name>" chip per alternative. */}
               <View testID={`plan-alternatives-${item.exerciseId}`} style={styles.alts}>
                 {(item.alternatives ?? []).map((a) => (
-                  <View key={a.id} style={[styles.altChip, { backgroundColor: c.surface2, borderColor: c.border }]}>
+                  <View
+                    key={a.id}
+                    style={[styles.altChip, { backgroundColor: c.surface2, borderColor: c.border }]}
+                  >
                     <Text style={[styles.altOr, { color: c.a2 }]}>lub</Text>
                     <Text numberOfLines={1} style={[styles.altName, { color: c.textSub }]}>
                       {a.name}
@@ -309,7 +379,26 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   </Pressable>
                 ) : null}
               </View>
-            </View>
+              {/* The superset link line has a fixed height too; a pair needs no link. */}
+              {role[index] === null ? (
+                <View style={styles.linkLine}>
+                  {canLinkWithNext(draft.items, index) ? (
+                    <Pressable
+                      hitSlop={HIT_SLOP}
+                      accessibilityRole="button"
+                      accessibilityLabel="⇄ Połącz w superserię z następnym"
+                      testID={`plan-superset-link-${item.exerciseId}`}
+                      onPress={() => linkDraftWithNext(key, index)}
+                      style={[styles.linkButton, { borderColor: c.borderStrong }]}
+                    >
+                      <Text style={[styles.linkText, { color: c.textSub }]}>
+                        ⇄ Połącz w superserię z następnym
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              ) : null}
+            </FrameSegment>
           )}
         />
 
@@ -390,6 +479,20 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   count: { fontFamily: fonts.dmSans[400], textTransform: "none" },
+  linkLine: { height: 24, alignItems: "center", justifyContent: "center" },
+  linkButton: {
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    height: 22,
+    justifyContent: "center",
+  },
+  linkText: { fontFamily: fonts.dmSans[600], fontSize: 12, lineHeight: 16 },
+  frameTop: { height: ROW_HEIGHT, paddingHorizontal: 8, paddingTop: 12 },
+  frameBottom: { height: ROW_HEIGHT - 8, paddingHorizontal: 8 },
+  pillLeft: { position: "absolute", top: -9, left: 14, zIndex: 2 },
+  pillRight: { position: "absolute", top: -9, right: 14, zIndex: 2 },
   slot: { height: ROW_HEIGHT - 8 },
   alts: {
     height: 34,

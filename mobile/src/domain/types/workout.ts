@@ -44,6 +44,8 @@ export interface WorkoutItem {
   gymMachineId?: string | null;
   /** "Takie samo przełożenie jak zwykle" (#304): the machine counts as the reference setup. */
   usualRatio?: boolean;
+  /** Superset pair id (#341); two neighbouring items with the same value show as A1/A2. */
+  supersetGroup?: string | null;
   createdAt: string;
   updatedAt: string;
   exercise: {
@@ -134,6 +136,8 @@ export interface WorkoutPlanItem {
   orderInPlan: number;
   /** Up to 2 exercises to do instead (#295); may hold ids of deleted exercises: resolve with `alternatives`. */
   alternativeExerciseIds?: string[];
+  /** Superset pair id (#341); two neighbouring plan exercises with the same value are a pair. */
+  supersetGroup?: string | null;
   /** The alternatives that resolve to a known exercise, in order. */
   alternatives?: Array<{ id: string; name: string }>;
   exercise: {

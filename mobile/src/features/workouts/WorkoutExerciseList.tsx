@@ -1,12 +1,15 @@
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseHistory } from "@/domain/progression";
 import type { ExerciseStatsResult } from "@/domain/stats";
+import { isPlanSuperset, supersetDisplayOrder, supersetLabels, supersetRole } from "@/domain/superset";
 import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { fonts, useTheme } from "@/theme";
 import { Button } from "@/ui";
 import type { ItemMachineView } from "./machineContext";
+import { SupersetFrame } from "./SupersetFrame";
 import { WorkoutItemCard, type ItemCardProps } from "./WorkoutItemCard";
 
 export type SwapChoice = { id: string; name: string };
@@ -36,10 +39,15 @@ interface Props {
   machineByItemId?: Map<string, ItemMachineView>;
   /** The workout's plan while it is in progress: cards without sets offer "Zamień" (#295). */
   swapPlan?: WorkoutPlan | null;
+  /** The workout's plan, if any: a pair the plan has is framed "ZALECANA SUPERSERIA" (#341). */
+  plan?: WorkoutPlan | null;
   onSwap?: ItemCardProps["onSwap"];
   onToggle: ItemCardProps["onToggle"];
   onAddSet: ItemCardProps["onAddSet"];
   onRevealRow?: ItemCardProps["onRevealRow"];
+  /** Superset pairs (#341): open the pair dialog for an item / unlink its pair. */
+  onLinkSuperset?: ItemCardProps["onLinkSuperset"];
+  onUnlink?: ItemCardProps["onUnlink"];
   onUpdateSet: ItemCardProps["onUpdateSet"];
   onDeleteSet: ItemCardProps["onDeleteSet"];
   onDeleteItem: ItemCardProps["onDeleteItem"];
@@ -63,10 +71,13 @@ export function WorkoutExerciseList({
   bodyKg,
   machineByItemId,
   swapPlan,
+  plan,
   onSwap,
   onToggle,
   onAddSet,
   onRevealRow,
+  onLinkSuperset,
+  onUnlink,
   onUpdateSet,
   onDeleteSet,
   onDeleteItem,
@@ -77,6 +88,7 @@ export function WorkoutExerciseList({
 }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
+  const labels = supersetLabels(items);
   return (
     <View style={styles.list}>
       {items.length === 0 ? (
@@ -106,30 +118,58 @@ export function WorkoutExerciseList({
           ) : null}
         </View>
       ) : (
-        items.map((item, index) => (
-          <WorkoutItemCard
-            key={item.id}
-            item={item}
-            number={index + 1}
-            canEdit={canEdit}
-            isExpanded={expanded === item.id}
-            stats={stats.get(item.exerciseId)}
-            lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
-            previousSets={previousSetsByExerciseId.get(item.exerciseId)}
-            history={historyByExerciseId?.get(item.exerciseId)}
-            bodyKg={bodyKg}
-            machine={machineByItemId?.get(item.id)}
-            swapChoices={swapPlan && item.sets.length === 0 ? swapChoices(swapPlan, item.exerciseId) : undefined}
-            onSwap={onSwap}
-            onToggle={onToggle}
-            onAddSet={onAddSet}
-            onRevealRow={onRevealRow}
-            onUpdateSet={onUpdateSet}
-            onDeleteSet={onDeleteSet}
-            onDeleteItem={onDeleteItem}
-            onUpdateNotes={onUpdateNotes}
-          />
-        ))
+        (() => {
+          // The second exercise of a pair is shown right after the first (#341); a pair stands in one frame.
+          const order = supersetDisplayOrder(items);
+          const cards: ReactNode[] = [];
+          for (let pos = 0; pos < order.length; pos++) {
+            const index = order[pos]!;
+            const card = (i: number, p: number) => {
+              const item = items[i]!;
+              return (
+                <WorkoutItemCard
+                  key={item.id}
+                  item={item}
+                  number={p + 1}
+                  canEdit={canEdit}
+                  isExpanded={expanded === item.id}
+                  stats={stats.get(item.exerciseId)}
+                  lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
+                  previousSets={previousSetsByExerciseId.get(item.exerciseId)}
+                  history={historyByExerciseId?.get(item.exerciseId)}
+                  bodyKg={bodyKg}
+                  machine={machineByItemId?.get(item.id)}
+                  swapChoices={swapPlan && item.sets.length === 0 ? swapChoices(swapPlan, item.exerciseId) : undefined}
+                  onSwap={onSwap}
+                  onToggle={onToggle}
+                  onAddSet={onAddSet}
+                  onRevealRow={onRevealRow}
+                  supersetLabel={labels[i]}
+                  onLinkSuperset={onLinkSuperset && supersetRole(items, i) === null ? onLinkSuperset : undefined}
+                  onUnlink={onUnlink && labels[i] ? onUnlink : undefined}
+                  onUpdateSet={onUpdateSet}
+                  onDeleteSet={onDeleteSet}
+                  onDeleteItem={onDeleteItem}
+                  onUpdateNotes={onUpdateNotes}
+                />
+              );
+            };
+            if (supersetRole(items, index) === "first") {
+              const second = order[pos + 1]!;
+              const group = items[index]!.supersetGroup;
+              cards.push(
+                <SupersetFrame key={`pair-${group}`} testID={`superset-frame-${group}`} pill={isPlanSuperset(plan?.items, group) ? "⇄ ZALECANA SUPERSERIA" : "⇄ SUPERSERIA"}>
+                  {card(index, pos)}
+                  {card(second, pos + 1)}
+                </SupersetFrame>,
+              );
+              pos++;
+            } else {
+              cards.push(card(index, pos));
+            }
+          }
+          return cards;
+        })()
       )}
     </View>
   );

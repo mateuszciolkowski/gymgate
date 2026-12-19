@@ -48,6 +48,8 @@ export interface WorkoutItem {
   gymMachineId?: string | null;
   /** "Takie samo przełożenie jak zwykle" (#304): the machine counts as the reference setup. */
   usualRatio?: boolean;
+  /** Superset (#341): two neighbouring exercises share a group id (see utils/superset.ts); null or missing = none. */
+  supersetGroup?: string | null;
   createdAt: string;
   updatedAt: string;
   exercise: {
@@ -141,6 +143,8 @@ export interface WorkoutPlanItem {
   orderInPlan: number;
   /** Up to 2 exercises that may replace this one in a workout (#295); ids of deleted exercises may remain. */
   alternativeExerciseIds?: string[];
+  /** Superset (#341): the two exercises of a pair share a group id; null or missing = none. */
+  supersetGroup?: string | null;
   exercise: {
     id: string;
     name: string;

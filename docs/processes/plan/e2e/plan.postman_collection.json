@@ -131,6 +131,7 @@
                   "pm.test(\"nazwa i skrót zapisane\", () => { pm.expect(p.name).to.eql(\"Plan E2E od zera\"); pm.expect(p.shortName).to.eql(\"E2E\"); });",
                   "pm.test(\"ćwiczenia w podanej kolejności\", () => pm.expect(p.items.map((i) => i.exerciseId)).to.eql([pm.collectionVariables.get(\"ex1\"), pm.collectionVariables.get(\"ex2\")]));",
                   "pm.test(\"alternatywa zapisana przy pierwszym ćwiczeniu (#295)\", () => { pm.expect(p.items.find((i) => i.exerciseId === pm.collectionVariables.get(\"ex1\")).alternativeExerciseIds).to.eql([pm.collectionVariables.get(\"ex3\")]); pm.expect(p.items.find((i) => i.exerciseId === pm.collectionVariables.get(\"ex2\")).alternativeExerciseIds).to.eql([]); });",
+                  "pm.test(\"oba ćwiczenia w jednej superserii (#341)\", () => pm.expect(p.items.map((i) => i.supersetGroup)).to.eql([\"e2e-para\", \"e2e-para\"]));",
                   "pm.collectionVariables.set(\"plan_id\", p.id);"
                 ]
               }
@@ -155,7 +156,7 @@
             "url": "{{base_url}}/api/plans",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Plan E2E od zera\",\n  \"shortName\": \"E2E\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{ex2}}\"],\n  \"alternatives\": { \"{{ex1}}\": [\"{{ex3}}\"] }\n}"
+              "raw": "{\n  \"name\": \"Plan E2E od zera\",\n  \"shortName\": \"E2E\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{ex2}}\"],\n  \"alternatives\": { \"{{ex1}}\": [\"{{ex3}}\"] },\n  \"supersetGroups\": { \"{{ex1}}\": \"e2e-para\", \"{{ex2}}\": \"e2e-para\" }\n}"
             }
           }
         },
@@ -1297,6 +1298,44 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Plan E2E alternatywa\",\n  \"exerciseIds\": [\"{{ex1}}\"],\n  \"alternatives\": { \"{{ex1}}\": [\"{{ex1}}\"] }\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.create] Superseria z jednym ćwiczeniem → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"błąd: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));",
+                  "pm.test(\"szczegół walidacji: Superseria łączy dokładnie dwa ćwiczenia\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Superseria łączy dokładnie dwa ćwiczenia\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan E2E superseria\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{ex2}}\"],\n  \"supersetGroups\": { \"{{ex1}}\": \"sama\" }\n}"
             }
           }
         },

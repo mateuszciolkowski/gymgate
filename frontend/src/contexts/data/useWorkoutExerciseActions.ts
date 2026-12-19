@@ -61,7 +61,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
   );
 
   const addExerciseToWorkout = useCallback(
-    async (workoutId: string, exerciseId: string, given?: ItemMachine) => {
+    async (workoutId: string, exerciseId: string, given?: ItemMachine, supersetGroup?: string | null) => {
       const realWorkoutId = getRealId(workoutId);
       const shouldRefreshStats =
         workoutsRef.current.find((workout) => workout.id === workoutId)?.status ===
@@ -95,6 +95,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
         },
         sets: [],
         ...machine,
+        ...(supersetGroup ? { supersetGroup } : {}),
       };
 
       const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
@@ -112,6 +113,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
         exerciseId,
         clientTempItemId: tempItemId,
         ...machine,
+        ...(supersetGroup ? { supersetGroup } : {}),
       };
 
       const rollbackOptimisticItem = async () => {
@@ -143,7 +145,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
           {
             method: "POST",
             headers: getAuthHeaders(),
-            body: JSON.stringify({ exerciseId, clientId: tempItemId, ...machine }),
+            body: JSON.stringify({ exerciseId, clientId: tempItemId, ...machine, ...(supersetGroup ? { supersetGroup } : {}) }),
           },
         );
         if (response.status === 404) {
@@ -329,7 +331,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
   );
 
   const updateWorkoutItem = useCallback(
-    async (workoutId: string, itemId: string, data: { notes?: string | null } | ItemMachine) => {
+    async (workoutId: string, itemId: string, data: { notes?: string | null } | ItemMachine | { supersetGroup: string | null }) => {
       const realWorkoutId = getRealId(workoutId);
       const originalWorkout = workoutsRef.current.find((w) => w.id === workoutId);
       const originalItem = originalWorkout?.items.find((i) => i.id === itemId);
@@ -424,8 +426,16 @@ export function useWorkoutExerciseActions(store: DataStore) {
     [updateWorkoutItem, workoutsRef],
   );
 
+  /** Links or unlinks items of a workout (#341); each item is its own optimistic PATCH of just `supersetGroup`. */
+  const setItemsSuperset = useCallback(
+    async (workoutId: string, changes: Array<{ itemId: string; supersetGroup: string | null }>) => {
+      for (const { itemId, supersetGroup } of changes) await updateWorkoutItem(workoutId, itemId, { supersetGroup });
+    },
+    [updateWorkoutItem],
+  );
+
   return useMemo(
-    () => ({ addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem, setItemMachine }),
-    [addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem, setItemMachine],
+    () => ({ addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem, setItemMachine, setItemsSuperset }),
+    [addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem, setItemMachine, setItemsSuperset],
   );
 }

@@ -5,8 +5,13 @@ import {
   addAlternative,
   alternativesPayload,
   appendExercise,
+  canLinkPlanItem,
   draftFromPlan,
+  linkPlanItem,
+  normalizePlanItems,
   removeAlternative,
+  supersetGroupsPayload,
+  unlinkPlanItem,
   type PlanDraft,
 } from "./planDraft";
 import type { WorkoutPlan } from "@/types";
@@ -112,5 +117,44 @@ describe("plan alternatives (#295)", () => {
   it("payload lists every plan exercise and drops unknown ids", () => {
     const withGone = addAlternative(items, "squat", "deleted");
     expect(alternativesPayload(withGone, (id) => id !== "deleted")).toEqual({ bench: [], squat: ["legpress"] });
+  });
+});
+
+describe("plan supersets (#341)", () => {
+  const row = (exerciseId: string, supersetGroup: string | null = null) => ({ exerciseId, name: exerciseId, muscleGroups: [], supersetGroup });
+  const rows = [row("a"), row("b"), row("c")];
+
+  it("links an exercise with the next one and unlinks the pair", () => {
+    expect(canLinkPlanItem(rows, 0)).toBe(true);
+    expect(canLinkPlanItem(rows, 2)).toBe(false); // the last one has no next
+    const linked = linkPlanItem(rows, 0, "g1");
+    expect(linked.map((i) => i.supersetGroup)).toEqual(["g1", "g1", null]);
+    expect(canLinkPlanItem(linked, 1)).toBe(false); // already in a pair
+    expect(unlinkPlanItem(linked, 1).map((i) => i.supersetGroup)).toEqual([null, null, null]);
+  });
+
+  it("the payload holds only valid pairs: a reorder that split one drops it", () => {
+    expect(supersetGroupsPayload(linkPlanItem(rows, 0, "g1"))).toEqual({ a: "g1", b: "g1" });
+    const split = [row("a", "g1"), row("c"), row("b", "g1")];
+    expect(supersetGroupsPayload(split)).toEqual({});
+    expect(supersetGroupsPayload(rows)).toEqual({});
+  });
+
+  it("draftFromPlan carries the group of a plan item", () => {
+    const plan = {
+      name: "P", shortName: null, isPublic: false, creatorUserId: "1",
+      items: [{ id: "i1", planId: "p", exerciseId: "a", orderInPlan: 1, supersetGroup: "g1", exercise: { id: "a", name: "A", muscleGroups: [] } }],
+    } as unknown as WorkoutPlan;
+    expect(draftFromPlan(plan).items[0].supersetGroup).toBe("g1");
+  });
+});
+
+describe("normalizePlanItems (#341)", () => {
+  const row = (exerciseId: string, supersetGroup: string | null = null) => ({ exerciseId, name: exerciseId, muscleGroups: [], supersetGroup });
+  it("keeps neighbours paired and drops a pair a reorder or removal split", () => {
+    const paired = [row("a", "g"), row("b", "g"), row("c")];
+    expect(normalizePlanItems(paired)).toBe(paired);
+    expect(normalizePlanItems([row("a", "g"), row("c"), row("b", "g")]).map((i) => i.supersetGroup)).toEqual([null, null, null]);
+    expect(normalizePlanItems([row("a", "g"), row("c")]).map((i) => i.supersetGroup)).toEqual([null, null]);
   });
 });
