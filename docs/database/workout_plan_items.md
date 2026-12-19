@@ -9,7 +9,7 @@ Purpose: One row places one exercise in a plan. Written together with the plan, 
 - `exerciseId` — the exercise (`exercises.id`).
 - `orderInPlan` — position of the exercise in the plan.
 - `alternativeExerciseIds` — up to two exercises to do instead, e.g. when the machine is taken (#295). Plain ids, not foreign keys: an id of a deleted exercise stays and the clients skip it. Empty by default.
-- `supersetGroup` — superset (#341): the two neighbouring exercises of a pair share this id; null = not in a pair. The API accepts only groups of exactly two exercises; a group that no longer forms a neighbouring pair is ignored by the clients.
+- `supersetGroup` — superset (#341): the two exercises of a pair (neighbours in the plan editor) share this id; null = not in a pair. The API accepts only groups of exactly two exercises.
 
 ## Invariants
 
@@ -33,7 +33,7 @@ Cel: Jeden wiersz umieszcza jedno ćwiczenie w planie. Zapisywany razem z planem
 - `exerciseId` — ćwiczenie (`exercises.id`).
 - `orderInPlan` — pozycja ćwiczenia w planie.
 - `alternativeExerciseIds` — do dwóch ćwiczeń zamiennych, np. gdy maszyna jest zajęta (#295). Zwykłe id, nie klucze obce: id usuniętego ćwiczenia zostaje, a klienci je pomijają. Domyślnie puste.
-- `supersetGroup` — superseria (#341): dwa sąsiednie ćwiczenia pary mają to samo id; null = poza parą. API przyjmuje tylko grupy dokładnie dwóch ćwiczeń; grupę, która nie tworzy już sąsiedniej pary, klienci pomijają.
+- `supersetGroup` — superseria (#341): dwa ćwiczenia pary (sąsiednie w edytorze planu) mają to samo id; null = poza parą. API przyjmuje tylko grupy dokładnie dwóch ćwiczeń.
 
 ## Niezmienniki
 

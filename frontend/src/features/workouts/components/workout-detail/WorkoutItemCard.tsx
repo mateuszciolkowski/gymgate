@@ -52,6 +52,11 @@ interface WorkoutItemCardProps {
   /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
   onDeleteExercise: (itemId: string) => void;
   onUpdateExerciseNotes: (itemId: string, notes: string) => Promise<void>;
+  /** "A1", "B2", … when the exercise is in a superset pair (#341). */
+  supersetLabel?: string | null;
+  /** "⇄ Połącz w superserię" in the menu: opens the choice dialog of the screen. */
+  onOpenSuperset?: (itemId: string) => void;
+  onUnlinkSuperset?: (itemId: string) => void;
 }
 
 /** A new set scrolls into view only when it arrives this soon after the tap that added it. */
@@ -79,6 +84,9 @@ export const WorkoutItemCard = memo(
     onAddSet,
     onDeleteExercise,
     onUpdateExerciseNotes,
+    supersetLabel = null,
+    onOpenSuperset,
+    onUnlinkSuperset,
   }: WorkoutItemCardProps) {
     const [isEditingNotes, setIsEditingNotes] = useState(false);
     const [editNotesValue, setEditNotesValue] = useState(item.notes ?? "");
@@ -224,6 +232,9 @@ export const WorkoutItemCard = memo(
           hasNote={!!displayedNotes}
           onEditNote={canEdit ? startEditingNote : undefined}
           info={canEdit ? menuInfo : undefined}
+          supersetLabel={supersetLabel}
+          onOpenSuperset={canEdit && !supersetLabel && onOpenSuperset ? () => onOpenSuperset(item.id) : undefined}
+          onUnlinkSuperset={canEdit && supersetLabel && onUnlinkSuperset ? () => onUnlinkSuperset(item.id) : undefined}
         />
 
         {isExpanded && (

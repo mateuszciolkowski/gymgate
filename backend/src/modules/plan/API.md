@@ -47,7 +47,7 @@ interface WorkoutPlanItem {
   exerciseId: string
   orderInPlan: number
   alternativeExerciseIds: string[]  // up to 2 exercises to do instead (#295); ids of deleted exercises may stay, clients skip them
-  supersetGroup: string | null      // superset (#341): the two neighbouring exercises of a pair share this id
+  supersetGroup: string | null      // superset (#341): the two exercises of a pair share this id
   exercise: Exercise         // full object from exercise/API.md
 }
 ```

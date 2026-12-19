@@ -10,6 +10,7 @@ import { defaultPlanTab, planSections, planTabs, type PlanTab } from "@/utils/pl
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
+import { supersetLabels } from "@/utils/superset";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
 
@@ -130,6 +131,7 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
           }}
         >
           {plan.items.map((item, index) => {
+            const supersetLabel = supersetLabels(plan.items)[index];
             const alternatives = (item.alternativeExerciseIds ?? []).flatMap((id) => exercisesById.get(id)?.name ?? []);
             return (
             <div
@@ -146,6 +148,16 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
                 <span className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
                   {item.exercise.name}
                 </span>
+                {supersetLabel && (
+                  <span
+                    data-testid={`plan-preview-superset-${item.id}`}
+                    aria-label={`Superseria ${supersetLabel}`}
+                    className="gg-chip gg-look-row text-label num-tabular font-bold px-1.5 py-0.5 rounded-lg ml-2"
+                    style={{ color: "var(--gg-a2)" }}
+                  >
+                    {supersetLabel}
+                  </span>
+                )}
                 {alternatives.length > 0 && (
                   <p className="text-label m-0" style={{ color: "var(--gg-text-muted)" }}>
                     Zamiennie: {alternatives.join(", ")}

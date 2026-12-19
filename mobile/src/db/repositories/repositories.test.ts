@@ -5,7 +5,10 @@ import { exercises, outbox, pendingNotes, planItems, plans, workoutItems, workou
 import { outboxOps, seedExercise, setupWorld, testCtx } from "../testing";
 import type { Ctx } from "../types";
 import {
+  addExerciseWithPair,
+  addExercisesWithPairs,
   addItem,
+  addItemPairedWith,
   addSet,
   completeWorkout,
   createExercise,
@@ -24,6 +27,7 @@ import {
   getPlan,
   getProfile,
   getWorkout,
+  linkItems,
   listPlans,
   listWorkouts,
   setPlanFavorite,
@@ -33,6 +37,7 @@ import {
   updateItemNotes,
   updatePlan,
   updateSet,
+  unlinkItemSuperset,
   updateWorkout,
 } from "./index";
 
@@ -579,5 +584,102 @@ describe("timestamps", () => {
     const w = createWorkout(ctx, {});
     expect(outboxOps(db)[0]).toMatchObject({ at: w.createdAt, startedAt: w.createdAt });
     expect(w.updatedAt).toBe(w.createdAt);
+  });
+
+  describe("supersets (#341)", () => {
+    const EX_C = "aaaaaaaa-0000-4000-8000-000000000004";
+    const EX_D = "aaaaaaaa-0000-4000-8000-000000000005";
+    const G = "bbbbbbbb-0000-4000-8000-000000000001";
+    const ssWorld = () => {
+      const w = world();
+      seedExercise(w.db, EX_C, "Leg press", null);
+      seedExercise(w.db, EX_D, "Dips", null);
+      return w;
+    };
+    const groups = (db: Ctx["db"], workoutId: string) => getWorkout(db, workoutId)!.items.map((i) => [i.exerciseId, i.supersetGroup ?? null]);
+
+    it("plan create/update send supersetGroups (non-null entries), keep them when omitted, clear with {}", () => {
+      const { db, ctx } = ssWorld();
+      const p = createPlan(ctx, { name: "Plan A", exerciseIds: [EX_A, EX_B, EX_C], supersetGroups: { [EX_B]: G, [EX_C]: G }, isPublic: false });
+      expect(p.items.map((i) => i.supersetGroup)).toEqual([null, G, G]);
+      expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.create", supersetGroups: { [EX_B]: G, [EX_C]: G } });
+      updatePlan(ctx, p.id, { name: "Plan B" });
+      expect(getPlan(db, p.id)?.items.map((i) => i.supersetGroup)).toEqual([null, G, G]);
+      expect(outboxOps(db).at(-1)).not.toHaveProperty("supersetGroups");
+      updatePlan(ctx, p.id, { supersetGroups: {} });
+      expect(getPlan(db, p.id)?.items.map((i) => i.supersetGroup)).toEqual([null, null, null]);
+      expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", supersetGroups: {} });
+      expect(() => createPlan(ctx, { name: "Plan C", exerciseIds: [EX_A, EX_B], supersetGroups: { [EX_A]: G }, isPublic: false })).toThrow("dokładnie dwa");
+      expectWireValid(db);
+    });
+
+    it("duplicating a plan keeps its pairs", () => {
+      const { ctx } = ssWorld();
+      const p = createPlan(ctx, { name: "Plan A", exerciseIds: [EX_A, EX_B], supersetGroups: { [EX_A]: G, [EX_B]: G }, isPublic: false });
+      expect(duplicatePlan(ctx, p.id).items.map((i) => i.supersetGroup)).toEqual([G, G]);
+    });
+
+    it("adding a paired plan exercise adds both with the group (item.add carries it); never twice", () => {
+      const { db, ctx } = ssWorld();
+      const p = createPlan(ctx, { name: "Plan A", exerciseIds: [EX_C, EX_A, EX_B], supersetGroups: { [EX_A]: G, [EX_B]: G }, isPublic: false });
+      const w = createWorkout(ctx, { workoutPlanId: p.id });
+      addExerciseWithPair(ctx, w.id, EX_B);
+      expect(groups(db, w.id)).toEqual([[EX_B, G], [EX_A, G]]);
+      expect(outboxOps(db).filter((o) => o.type === "item.add").map((o) => o.supersetGroup)).toEqual([G, G]);
+      addExerciseWithPair(ctx, w.id, EX_A); // partner already there: only itself
+      expect(groups(db, w.id).length).toBe(3);
+      expectWireValid(db);
+      const w2 = createWorkout(ctx, { workoutPlanId: p.id });
+      addExercisesWithPairs(ctx, w2.id, [EX_C, EX_A, EX_B]);
+      expect(groups(db, w2.id)).toEqual([[EX_C, null], [EX_A, G], [EX_B, G]]);
+    });
+
+    it("an alternative of a paired exercise takes its group and brings the partner; without a plan nothing is carried", () => {
+      const { db, ctx } = ssWorld();
+      const p = createPlan(ctx, { name: "Plan A", exerciseIds: [EX_A, EX_B], alternatives: { [EX_A]: [EX_C] }, supersetGroups: { [EX_A]: G, [EX_B]: G }, isPublic: false });
+      const w = createWorkout(ctx, { workoutPlanId: p.id });
+      addExerciseWithPair(ctx, w.id, EX_C);
+      expect(groups(db, w.id)).toEqual([[EX_C, G], [EX_B, G]]);
+      const item = getWorkout(db, w.id)!.items[0]!;
+      swapItem(ctx, item.id, EX_A); // back to the plan exercise: pairs with the partner still there
+      expect(groups(db, w.id)).toEqual([[EX_B, G], [EX_A, G]]);
+      const free = createWorkout(ctx, {});
+      addExerciseWithPair(ctx, free.id, EX_A);
+      expect(groups(db, free.id)).toEqual([[EX_A, null]]);
+    });
+
+    it("linking writes item.update { id, supersetGroup } for both items, unlinking clears both; the plan is untouched", () => {
+      const { db, ctx } = ssWorld();
+      const p = createPlan(ctx, { name: "Plan A", exerciseIds: [EX_A, EX_B], isPublic: false });
+      const w = createWorkout(ctx, { workoutPlanId: p.id });
+      const [a, b, c] = [EX_A, EX_B, EX_C].map((e) => addItem(ctx, w.id, e));
+      const before = outboxOps(db).length;
+      linkItems(ctx, a!.id, c!.id); // not neighbours: fine
+      const ops = outboxOps(db).slice(before);
+      expect(ops).toHaveLength(2);
+      expect(ops.map((o) => [o.type, o.id])).toEqual([["item.update", a!.id], ["item.update", c!.id]]);
+      const g = getWorkout(db, w.id)!.items.find((i) => i.id === a!.id)!.supersetGroup;
+      expect(g).toBeTruthy();
+      expect(ops.every((o) => o.supersetGroup === g && Object.keys(o).filter((k) => !["type", "at", "opId"].includes(k)).length === 2)).toBe(true);
+      expect(getPlan(db, p.id)?.items.map((i) => i.supersetGroup)).toEqual([null, null]);
+      expect(() => linkItems(ctx, a!.id, b!.id)).toThrow(ValidationError); // a is in a pair already
+      unlinkItemSuperset(ctx, c!.id);
+      expect(groups(db, w.id).map((r) => r[1])).toEqual([null, null, null]);
+      expect(outboxOps(db).slice(-2).map((o) => o.supersetGroup)).toEqual([null, null]);
+      expectWireValid(db);
+    });
+
+    it("pairing with an exercise that is not in the workout adds it with the new group", () => {
+      const { db, ctx } = ssWorld();
+      const w = createWorkout(ctx, {});
+      const a = addItem(ctx, w.id, EX_A);
+      addItemPairedWith(ctx, a.id, EX_D);
+      const rows = getWorkout(db, w.id)!.items;
+      expect(rows.map((r) => r.exerciseId)).toEqual([EX_A, EX_D]);
+      expect(rows[0]!.supersetGroup).toBeTruthy();
+      expect(rows[1]!.supersetGroup).toBe(rows[0]!.supersetGroup);
+      expect(outboxOps(db).slice(-2).map((o) => o.type)).toEqual(["item.add", "item.update"]);
+      expectWireValid(db);
+    });
   });
 });

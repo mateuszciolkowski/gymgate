@@ -591,6 +591,36 @@ describe("DataContext.addExerciseToWorkout", () => {
     expect((await localStore.get<{ items: object[] }>("workouts", "w1"))?.items[0]).toMatchObject({ notes: "wąsko", gymMachineId: null, usualRatio: true });
   });
 
+  it("an exercise added from a plan pair carries its superset group, and linking PATCHes just that field (#341)", async () => {
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      const u = String(url);
+      const method = (opts as RequestInit | undefined)?.method ?? "GET";
+      if (method === "POST" && u.endsWith("/api/workouts/w1/exercises")) return Promise.resolve(makeRes(201, { data: { id: "item-real", sets: [] } }));
+      if (method === "PATCH") return Promise.resolve(makeRes(200, { data: {} }));
+      if (u.endsWith("/api/workouts/active")) return Promise.resolve(makeRes(200, { data: { activeWorkoutId: "w1" } }));
+      if (u.endsWith("/api/workouts/w1")) return Promise.resolve(makeRes(200, { data: workout }));
+      if (u.endsWith("/api/workouts")) return Promise.resolve(makeRes(200, { data: [workout] }));
+      if (u.includes("/api/exercises")) return Promise.resolve(makeRes(200, { data: [exercise] }));
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    await act(async () => {
+      await result.current.addExerciseToWorkout("w1", "e1", undefined, "g1");
+    });
+    const post = mockedFetch.mock.calls.find(([url, opts]) => String(url).endsWith("/api/workouts/w1/exercises") && (opts as RequestInit | undefined)?.method === "POST");
+    expect(JSON.parse((post?.[1] as RequestInit).body as string)).toMatchObject({ exerciseId: "e1", supersetGroup: "g1" });
+    await waitFor(() => expect(result.current.workouts[0].items[0]).toMatchObject({ id: "item-real", supersetGroup: "g1" }));
+
+    await act(async () => {
+      await result.current.setItemsSuperset("w1", [{ itemId: "item-real", supersetGroup: null }]);
+    });
+    const patch = mockedFetch.mock.calls.find(([url, opts]) => String(url).endsWith("/api/workouts/items/item-real") && (opts as RequestInit | undefined)?.method === "PATCH");
+    expect(JSON.parse((patch?.[1] as RequestInit).body as string)).toEqual({ supersetGroup: null });
+    expect(result.current.workouts[0].items[0].supersetGroup).toBeNull();
+    expect((await localStore.get<{ items: object[] }>("workouts", "w1"))?.items[0]).toMatchObject({ supersetGroup: null });
+  });
+
   it("a machine-type exercise starts on the machine last used for it at the workout's gym (#304)", async () => {
     const cable = { ...exercise, equipment: "CABLE" };
     const day = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();

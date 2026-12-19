@@ -68,7 +68,7 @@ first and sends its changes when it is online.
    skipped ones stay out (#337). When nothing is left, the plan is done. You
    can always add any other exercise from the catalogue as well. When the plan gives an exercise
    alternatives, its card's „⋯” menu offers „Zamień na alternatywę” while it has no sets: the exercise
-   is removed and the chosen one added (#295). The same menu holds „Usuń ćwiczenie” (#304). It also holds „Połącz z następnym w superserię” / „Rozłącz superserię” (#341, ADR 043): the pair shows A1/A2, an exercise added from the plan takes its plan pairing, and the rest timer (when on) starts only after a set of the second exercise of a pair. Sets are saved as usual.
+   is removed and the chosen one added (#295). The same menu holds „Usuń ćwiczenie” (#304). Adding an exercise that the plan pairs in a superset adds both, framed as „⇄ ZALECANA SUPERSERIA” with A1/A2 instead of the numbers. The menu also holds „⇄ Połącz w superserię” (pick an exercise of this workout, one of the plan, or „+ Dodaj nowe ćwiczenie”; the pair belongs to this workout only, never to the plan) and „Rozłącz superserię” (#341, ADR 043). The rest timer (when on) starts only after a set of the second exercise of a pair; sets are saved as usual.
 3. **Exercises and sets.** You add an exercise from the catalogue; it starts without sets. You
    add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) on digits shown at
    the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). "+ Dodaj serię"
@@ -310,7 +310,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    wszystkie pozostałe ćwiczenia w kolejności planu, jedno po drugim jak pojedynczo; pominięte
    zostają poza (#337). Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
    dodać dowolne inne ćwiczenie z katalogu. Gdy plan daje ćwiczeniu alternatywy, menu „⋯” jego karty ma
-   „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane zostaje dodane (#295). To samo menu ma „Usuń ćwiczenie” (#304). Ma też „Połącz z następnym w superserię” / „Rozłącz superserię” (#341, ADR 043): para ma znaczniki A1/A2, ćwiczenie dodane z planu bierze połączenie z planu, a timer przerwy (gdy włączony) startuje dopiero po serii drugiego ćwiczenia pary. Serie zapisują się jak zwykle.
+   „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane zostaje dodane (#295). To samo menu ma „Usuń ćwiczenie” (#304). Dodanie ćwiczenia, które plan łączy w superserię, dodaje oba, w ramce „⇄ ZALECANA SUPERSERIA”, ze znacznikami A1/A2 zamiast numerów. Menu ma też „⇄ Połącz w superserię” (ćwiczenie z tego treningu, z planu albo „+ Dodaj nowe ćwiczenie”; para jest tylko w tym treningu, nigdy w planie) i „Rozłącz superserię” (#341, ADR 043). Timer przerwy (gdy włączony) startuje dopiero po serii drugiego ćwiczenia pary; serie zapisują się jak zwykle.
 3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
    z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je na cyfrach
    na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). „+ Dodaj serię”

@@ -24,11 +24,13 @@ import {
   type PlanSort,
 } from "@/domain/planList";
 import { bodyPartLabel } from "@/domain/muscles";
+import { supersetLabels } from "@/domain/superset";
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { Button, guardWrite, Icon, IconButton, Modal, showToast, useBarClearance } from "@/ui";
 import { useActiveWorkout } from "@/features/workouts/queries";
+import { SupersetChip } from "@/features/workouts/SupersetChip";
 import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { clearDraft } from "./draftStore";
@@ -68,6 +70,7 @@ const PlanCard = memo(function PlanCard({
   const { theme, display } = useTheme();
   const c = theme.colors;
   const [expanded, setExpanded] = useState(false);
+  const labels = supersetLabels(plan.items);
   const [menuOpen, setMenuOpen] = useState(false);
   const muscles = planMuscles(plan);
   return (
@@ -127,7 +130,10 @@ const PlanCard = memo(function PlanCard({
             <View key={item.id} style={styles.itemRow}>
               <Text style={[styles.itemNo, { color: c.textMuted }]}>{i + 1}.</Text>
               <View style={styles.itemBody}>
-                <Text style={[styles.itemName, { color: c.textSub }]}>{item.exercise.name}</Text>
+                <View style={styles.itemNameLine}>
+                  <Text style={[styles.itemName, styles.itemNameText, { color: c.textSub }]}>{item.exercise.name}</Text>
+                  {labels[i] ? <SupersetChip label={labels[i]} testID={`plan-item-superset-${item.id}`} /> : null}
+                </View>
                 {item.alternatives?.length ? (
                   <Text testID={`plan-item-alts-${item.id}`} style={[styles.itemAlts, { color: c.textMuted }]}>
                     Zamiennie: {item.alternatives.map((a) => a.name).join(", ")}
@@ -501,6 +507,8 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
   itemRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
   itemNo: { width: 20, textAlign: "right", fontFamily: fonts.dmSans[700], fontSize: 12 },
   itemBody: { flex: 1 },
+  itemNameLine: { flexDirection: "row", alignItems: "center", gap: 6 },
+  itemNameText: { flexShrink: 1 },
   itemName: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
   itemAlts: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   actions: { flexDirection: "row", gap: 8, marginTop: 8, alignItems: "center" },

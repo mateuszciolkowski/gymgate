@@ -69,6 +69,7 @@ export function useWorkoutData(id: string) {
     addExerciseToWorkout,
     removeExerciseFromWorkout,
     updateWorkoutItem,
+    setItemsSuperset,
     addSet,
     updateSet,
     deleteSet,
@@ -84,8 +85,10 @@ export function useWorkoutData(id: string) {
   const memoizedFunctions = useMemo(
     () => ({
       refetch: () => refreshWorkout(id),
-      addExercise: (data: { exerciseId: string }) =>
-        addExerciseToWorkout(id, data.exerciseId),
+      addExercise: (data: { exerciseId: string; supersetGroup?: string | null }) =>
+        addExerciseToWorkout(id, data.exerciseId, undefined, data.supersetGroup),
+      setItemsSuperset: (changes: Array<{ itemId: string; supersetGroup: string | null }>) =>
+        setItemsSuperset(id, changes),
       addSet: (
         itemId: string,
         data: { weight: number; repetitions: number; setNumber: number },
@@ -107,6 +110,7 @@ export function useWorkoutData(id: string) {
       addExerciseToWorkout,
       removeExerciseFromWorkout,
       updateWorkoutItem,
+      setItemsSuperset,
       addSet,
       updateSet,
       deleteSet,

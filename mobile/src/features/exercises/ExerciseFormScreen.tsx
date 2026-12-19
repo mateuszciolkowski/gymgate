@@ -4,7 +4,8 @@ import { Keyboard, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  addItem,
+  addExerciseWithPair,
+  addItemPairedWith,
   createExercise,
   deleteExercise,
   exerciseDeleteImpact,
@@ -30,6 +31,7 @@ interface Props {
   planKey?: string;
   /** With `planKey`: the new exercise becomes an alternative of this plan exercise (#295). */
   alternativeFor?: string;
+  pairWith?: string;
 }
 
 /** PWA confirm text plus what the cascade takes with it (D-10). */
@@ -40,7 +42,7 @@ export function deleteMessage(name: string, impact: { workouts: number; plans: n
 }
 
 /** PWA AddExerciseScreen / EditExerciseScreen in one form; editing also deletes (the list has no bin). */
-export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor }: Props) {
+export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor, pairWith }: Props) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
@@ -125,7 +127,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
             isGlobal: isAdmin ? isGlobal : undefined,
           }),
         );
-        if (workoutId) act((ctx) => addItem(ctx, workoutId, created.id));
+        if (workoutId) act((ctx) => (pairWith ? addItemPairedWith(ctx, pairWith, created.id) : addExerciseWithPair(ctx, workoutId, created.id)));
         if (planKey && alternativeFor) addAlternativeToDraft(planKey, alternativeFor, created);
         else if (planKey) appendToDraft(planKey, created);
       }

@@ -13,7 +13,7 @@ export function usePlanActions(store: DataStore) {
   const { plansRef, setPlans, fetchAllFromServer } = store;
 
   const createPlan = useCallback(
-    async (data: { name: string; shortName?: string | null; exerciseIds: string[]; isPublic: boolean; isGlobal?: boolean; alternatives?: Record<string, string[]> }): Promise<WorkoutPlan> => {
+    async (data: { name: string; shortName?: string | null; exerciseIds: string[]; isPublic: boolean; isGlobal?: boolean; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string> }): Promise<WorkoutPlan> => {
       if (!navigator.onLine) throw new Error(OFFLINE_MESSAGE);
 
       const response = await authFetch(`${API_BASE}/api/plans`, {
@@ -39,7 +39,7 @@ export function usePlanActions(store: DataStore) {
   );
 
   const updatePlan = useCallback(
-    async (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; isGlobal?: boolean; alternatives?: Record<string, string[]> }) => {
+    async (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; isGlobal?: boolean; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string> }) => {
       if (!navigator.onLine) throw new Error(OFFLINE_MESSAGE);
 
       const response = await authFetch(`${API_BASE}/api/plans/${id}`, {

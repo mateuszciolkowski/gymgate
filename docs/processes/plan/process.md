@@ -49,7 +49,7 @@ does the same things in the PWA and in the app.
    alternatives („Alternatywy”), to do instead when, say, the machine is taken (#295); the picker lists the exercise's other
    versions (the same movement on other equipment, ADR 029) first, under „Inne wersje”, then other
    exercises for the same main muscles under „Alternatywy” (ADR 030), titled „Alternatywa dla: …”; in a
-   workout from the plan the exercise card then offers „Zamień na alternatywę” in its „⋯” menu. Two neighbouring exercises can be joined into a superset with „Połącz z następnym w superserię” and split with „Rozłącz superserię”; the pair shows A1/A2 (B1/B2 for the next one) and its pairing is carried into a workout from the plan (#341, ADR 043). Under the exercises, „Partie
+   workout from the plan the exercise card then offers „Zamień na alternatywę” in its „⋯” menu. Two neighbouring exercises can be joined into a superset with „⇄ Połącz w superserię z następnym”; the pair stands in a frame marked „⇄ SUPERSERIA” with „Rozłącz” to split it. Adding either of them to a workout from the plan adds both (#341, ADR 043). Under the exercises, „Partie
    mięśni” shows the body with the muscle groups the plan loads (#151).
 3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
    administrator. A change can rename the plan, change its short name, the exercises and their
@@ -139,7 +139,7 @@ the plan). A missing plan answers 404 `Nie znaleziono planu`; an id that is not 
   them. A public plan needs global alternatives as well.
 - `supersetGroups` (`exerciseId` → group id, each id on exactly two exercises) is optional on
   create and change (#341). A `PUT` without it keeps the groups of the exercises that stay; `{}`
-  unlinks all. The clients show a pair only when its two exercises are neighbours.
+  unlinks all. The plan editor keeps a pair only while its two exercises are neighbours.
 - `isGlobal` (admin): `true` makes the plan built-in and public. Whenever `isGlobal` is sent on
   `PUT`, the plan is forced public — see the open questions below.
 
@@ -239,7 +239,7 @@ robi to samo w PWA i w aplikacji.
    do zrobienia zamiast niego, np. gdy maszyna jest zajęta (#295); wybór pokazuje najpierw inne
    wersje ćwiczenia (ten sam ruch na innym sprzęcie, ADR 029) pod „Inne wersje”, potem inne ćwiczenia
    na te same mięśnie główne pod „Alternatywy” (ADR 030), z tytułem „Alternatywa dla: …”; w treningu z planu karta
-   ćwiczenia ma wtedy w menu „⋯” „Zamień na alternatywę”. Dwa sąsiednie ćwiczenia można połączyć w superserię przez „Połącz z następnym w superserię” i rozłączyć przez „Rozłącz superserię”; para ma znaczniki A1/A2 (B1/B2 dla kolejnej), a jej połączenie przechodzi do treningu z planu (#341, ADR 043). Pod ćwiczeniami
+   ćwiczenia ma wtedy w menu „⋯” „Zamień na alternatywę”. Dwa sąsiednie ćwiczenia można połączyć w superserię przez „⇄ Połącz w superserię z następnym”; para stoi w ramce „⇄ SUPERSERIA” z „Rozłącz”. Dodanie któregokolwiek z nich do treningu z planu dodaje oba (#341, ADR 043). Pod ćwiczeniami
    przycisk „Partie mięśni” pokazuje sylwetkę z partiami, które plan obciąża (#151).
 3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
    może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności albo upublicznienia (tylko gdy każde
@@ -332,7 +332,7 @@ id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
   ich nie kasują. Plan publiczny wymaga też globalnych alternatyw.
 - `supersetGroups` (`exerciseId` → id grupy, każde id na dokładnie dwóch ćwiczeniach) jest
   opcjonalne przy tworzeniu i zmianie (#341). `PUT` bez niego zostawia grupy ćwiczeń, które
-  zostają; `{}` rozłącza wszystkie. Klienci pokazują parę tylko, gdy jej dwa ćwiczenia sąsiadują.
+  zostają; `{}` rozłącza wszystkie. Edytor planu trzyma parę tylko, dopóki jej dwa ćwiczenia sąsiadują.
 - `isGlobal` (admin): `true` robi z planu plan wbudowany i publiczny. Za każdym razem, gdy
   `isGlobal` jest wysłane w `PUT`, plan staje się publiczny — zobacz otwarte pytania niżej.
 

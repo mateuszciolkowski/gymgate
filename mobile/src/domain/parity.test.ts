@@ -35,7 +35,7 @@ import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
 import { weeklyMuscleSets } from "./weeklyCharts";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
-import { canLinkWithNext, linkWithNext, normalizeSupersets, planSupersetGroup, startsRestAfterSet, supersetLabels, unlinkSuperset } from "./superset";
+import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, normalizeSupersets, planSupersetGroup, startsRestAfterSet, supersetCandidates, supersetDisplayOrder, supersetLabels, supersetPartner, unlinkSuperset } from "./superset";
 import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining } from "./restTimer";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
@@ -333,6 +333,11 @@ describe("shared parity fixtures", () => {
     for (const c of f.normalize) expect([c.name, normalizeSupersets(c.groups)]).toEqual([c.name, c.expected]);
     for (const c of f.fromPlan)
       for (const [exerciseId, expected] of c.cases) expect([c.name, exerciseId, planSupersetGroup(c.items, exerciseId)]).toEqual([c.name, exerciseId, expected]);
+    for (const c of f.displayOrder) expect([c.name, supersetDisplayOrder(items(c.groups))]).toEqual([c.name, c.expected]);
+    for (const c of f.partner) expect([c.name, supersetPartner(items(c.groups), c.index)]).toEqual([c.name, c.expected]);
+    for (const c of f.candidates) expect([c.name, supersetCandidates(items(c.groups), c.index)]).toEqual([c.name, c.expected]);
+    for (const c of f.toAdd.cases) expect([c.name, exercisesToAdd(f.toAdd.items, c.exerciseId, c.inWorkout)]).toEqual([c.name, c.expected]);
+    for (const [group, expected] of f.isPlanSuperset.cases) expect([group, isPlanSuperset(f.isPlanSuperset.items, group)]).toEqual([group, expected]);
   });
 
   it("restTimer", () => {

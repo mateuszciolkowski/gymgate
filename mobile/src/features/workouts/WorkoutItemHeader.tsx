@@ -28,6 +28,9 @@ export function WorkoutItemHeader({
   hasNote = false,
   onEditNote,
   info,
+  supersetLabel = null,
+  onLinkSuperset,
+  onUnlink,
 }: {
   item: WorkoutItem;
   number: number;
@@ -49,6 +52,12 @@ export function WorkoutItemHeader({
   onEditNote?: () => void;
   /** "Ostatnio" and "Rekord" moved off the card (#333): one tap away, at the top of the menu. */
   info?: { last?: string; record?: string };
+  /** "A1"/"A2" of the exercise's superset pair (#341), shown in place of "#n"; null outside a pair. */
+  supersetLabel?: string | null;
+  /** "⇄ Połącz w superserię": opens the pair dialog; set only for an exercise outside a pair. */
+  onLinkSuperset?: () => void;
+  /** "Rozłącz superserię": set only for an exercise in a pair. */
+  onUnlink?: () => void;
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -83,7 +92,7 @@ export function WorkoutItemHeader({
       >
         <View style={styles.nameRow}>
           <Text style={[styles.numberChip, { backgroundColor: c.surface2, color: c.textSub }]}>
-            #{number}
+            {supersetLabel ?? `#${number}`}
           </Text>
           <Text numberOfLines={2} style={[styles.name, display(700, true), { color: c.text }]}>
             {item.exercise.name}
@@ -187,6 +196,16 @@ export function WorkoutItemHeader({
               onPress={() => openAfterClose(onOpenMachine)}
             >
               {machineLabel ? `Wybierz maszynę\n${machineLabel}` : "Wybierz maszynę"}
+            </Button>
+          ) : null}
+          {canEdit && onLinkSuperset ? (
+            <Button fullWidth size="lg" variant="secondary" testID={`item-superset-link-${number}`} onPress={() => openAfterClose(onLinkSuperset)}>
+              ⇄ Połącz w superserię
+            </Button>
+          ) : null}
+          {canEdit && onUnlink ? (
+            <Button fullWidth size="lg" variant="secondary" testID={`item-superset-unlink-${number}`} onPress={run(onUnlink)}>
+              Rozłącz superserię
             </Button>
           ) : null}
           {canSwap ? (

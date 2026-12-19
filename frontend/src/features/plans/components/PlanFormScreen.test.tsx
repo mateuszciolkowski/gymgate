@@ -5,7 +5,7 @@ import { PlanFormScreen } from "./PlanFormScreen";
 import type { PlanDraft } from "../planDraft";
 
 const data = vi.hoisted(() => ({
-  createPlan: vi.fn(() => Promise.resolve()),
+  createPlan: vi.fn((...args: [Record<string, unknown>]) => Promise.resolve(args.length)),
   updatePlan: vi.fn(),
   exercises: [
     { id: "bench", name: "Wyciskanie", muscleGroups: ["CHEST"], creatorUserId: null },
@@ -84,5 +84,53 @@ describe("PlanFormScreen alternatives (#295)", () => {
     fireEvent.click(screen.getByText("Zapisz plan"));
     await waitFor(() => expect(data.createPlan).toHaveBeenCalledTimes(2));
     expect(data.createPlan.mock.calls[1]).toEqual([expect.objectContaining({ alternatives: { bench: [] } })]);
+  });
+});
+
+describe("PlanFormScreen supersets (#341)", () => {
+  afterEach(cleanup);
+  const three: PlanDraft = {
+    ...draft,
+    items: [
+      { exerciseId: "bench", name: "Wyciskanie", muscleGroups: ["CHEST"] },
+      { exerciseId: "dbpress", name: "Wyciskanie hantli", muscleGroups: ["CHEST"] },
+      { exerciseId: "squat", name: "Przysiad", muscleGroups: ["LEGS"] },
+    ],
+  };
+
+  it("links two neighbours into one frame (A1/A2), sends supersetGroups, and unlinks with Rozłącz", async () => {
+    render(<PlanFormScreen initialDraft={three} onBack={noop} onSaved={noop} />);
+    expect(screen.queryByText("⇄ SUPERSERIA")).toBeNull();
+    expect(screen.getAllByText("⇄ Połącz w superserię z następnym")).toHaveLength(2); // none after the last one
+
+    fireEvent.click(screen.getByTestId("plan-superset-link-0"));
+    expect(screen.getByText("⇄ SUPERSERIA")).toBeTruthy();
+    expect(screen.getByTestId("plan-superset-frame-0")).toBeTruthy();
+    expect(screen.getByTestId("plan-item-superset-bench").textContent).toBe("A1");
+    expect(screen.getByTestId("plan-item-superset-dbpress").textContent).toBe("A2");
+    expect(screen.queryByTestId("plan-superset-link-2")).toBeNull();
+
+    fireEvent.click(screen.getByText("Zapisz plan"));
+    await waitFor(() => expect(data.createPlan).toHaveBeenCalled());
+    const sent = data.createPlan.mock.calls.at(-1)?.[0] as { supersetGroups: Record<string, string> };
+    expect(Object.keys(sent.supersetGroups)).toEqual(["bench", "dbpress"]);
+    expect(sent.supersetGroups.bench).toBe(sent.supersetGroups.dbpress);
+    expect(sent.supersetGroups.bench).toBeTruthy();
+
+    fireEvent.click(screen.getByText("Rozłącz"));
+    expect(screen.queryByText("⇄ SUPERSERIA")).toBeNull();
+    expect(screen.queryByTestId("plan-item-superset-bench")).toBeNull();
+    const before = data.createPlan.mock.calls.length;
+    fireEvent.click(screen.getByText("Zapisz plan"));
+    await waitFor(() => expect(data.createPlan.mock.calls.length).toBeGreaterThan(before));
+    expect((data.createPlan.mock.calls.at(-1)?.[0] as { supersetGroups: object }).supersetGroups).toEqual({});
+  });
+
+  it("removing one exercise of a pair drops the pair", async () => {
+    render(<PlanFormScreen initialDraft={{ ...three, items: three.items.map((i, n) => (n < 2 ? { ...i, supersetGroup: "g1" } : i)) }} onBack={noop} onSaved={noop} />);
+    expect(screen.getByText("⇄ SUPERSERIA")).toBeTruthy();
+    fireEvent.click(screen.getAllByLabelText("Usuń ćwiczenie z planu")[0]);
+    expect(screen.queryByText("⇄ SUPERSERIA")).toBeNull();
+    expect(screen.queryByTestId("plan-item-superset-dbpress")).toBeNull();
   });
 });

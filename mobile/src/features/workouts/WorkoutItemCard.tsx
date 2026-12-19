@@ -52,6 +52,12 @@ export interface ItemCardProps {
   machine?: ItemMachineView;
   /** A set added by a tap: the screen scrolls its row above the bottom bar / number pad when it is covered (#345). */
   onRevealRow?: (row: ViewHandle) => void;
+  /** "A1"/"A2" of the item's superset pair (#341), null or missing outside a pair. */
+  supersetLabel?: string | null;
+  /** Menu: "⇄ Połącz w superserię" (opens the pair dialog); given only for an item outside a pair. */
+  onLinkSuperset?: (itemId: string) => void;
+  /** Menu: "Rozłącz superserię"; given only for an item in a pair. */
+  onUnlink?: (itemId: string) => void;
 }
 
 export type ViewHandle = ComponentRef<typeof View>;
@@ -80,6 +86,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   onSwap,
   machine,
   onRevealRow,
+  supersetLabel,
+  onLinkSuperset,
+  onUnlink,
 }: ItemCardProps) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -215,6 +224,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         hasNote={!!item.notes}
         onEditNote={canEdit ? startEditingNote : undefined}
         info={canEdit ? menuInfo : undefined}
+        supersetLabel={supersetLabel}
+        onLinkSuperset={onLinkSuperset ? () => onLinkSuperset(item.id) : undefined}
+        onUnlink={onUnlink ? () => onUnlink(item.id) : undefined}
       />
       <CardBand />
 

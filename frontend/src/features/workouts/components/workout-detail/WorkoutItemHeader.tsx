@@ -30,6 +30,12 @@ interface WorkoutItemHeaderProps {
   onEditNote?: () => void;
   /** "Ostatnio" and "Rekord" moved off the card (#333): one tap away, at the top of the menu. */
   info?: { last?: string; record?: string };
+  /** "A1", "B2", … when in a superset pair (#341): replaces the #n marker. */
+  supersetLabel?: string | null;
+  /** "⇄ Połącz w superserię" in the menu (opens the choice dialog); undefined hides the entry. */
+  onOpenSuperset?: () => void;
+  /** "Rozłącz superserię" in the menu; undefined hides the entry. */
+  onUnlinkSuperset?: () => void;
 }
 
 /** The exercise card's clickable header: number and full-width name, machine chip (#304); then main-part tags and sets left, photo, "⋯" (note, machine, swap, delete sheet; #334) and chevron right; carry-over note. */
@@ -50,6 +56,9 @@ export function WorkoutItemHeader({
   hasNote = false,
   onEditNote,
   info,
+  supersetLabel,
+  onOpenSuperset,
+  onUnlinkSuperset,
 }: WorkoutItemHeaderProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
   const done = item.sets.length >= targetSets;
@@ -68,10 +77,11 @@ export function WorkoutItemHeader({
       >
         <div className="flex items-start gap-2">
           <span
+            data-testid={supersetLabel ? `workout-item-superset-${item.id}` : undefined}
             className="gg-index gg-look-fill text-label num-tabular font-bold px-1.5 py-0.5 rounded-lg shrink-0"
-            style={{ color: "var(--gg-text-sub)" }}
+            style={{ color: supersetLabel ? "var(--gg-a2)" : "var(--gg-text-sub)" }}
           >
-            #{exerciseNumber}
+            {supersetLabel ?? `#${exerciseNumber}`}
           </span>
           <h3
             className="font-barlow font-bold text-[15px] leading-snug break-words min-w-0"
@@ -172,6 +182,16 @@ export function WorkoutItemHeader({
                 <span>Wybierz maszynę</span>
                 {machineLabel && <span className="text-[12px] font-medium opacity-70">{machineLabel}</span>}
               </span>
+            </Button>
+          )}
+          {canEdit && onOpenSuperset && (
+            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-superset-link-${item.id}`} onClick={runAction(onOpenSuperset)}>
+              ⇄ Połącz w superserię
+            </Button>
+          )}
+          {canEdit && onUnlinkSuperset && (
+            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-superset-unlink-${item.id}`} onClick={runAction(onUnlinkSuperset)}>
+              Rozłącz superserię
             </Button>
           )}
           {canSwap && (

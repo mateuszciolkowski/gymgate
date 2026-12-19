@@ -29,7 +29,9 @@ export type WireWorkout = Omit<typeof workouts.$inferSelect, "gymId"> & { gymId?
 export type WireGym = typeof gyms.$inferSelect;
 export type WireGymMachine = typeof gymMachines.$inferSelect;
 // gymMachineId and usualRatio: absent from servers older than #304; the local values then stay.
-export type WireItem = Omit<typeof workoutItems.$inferSelect, "gymMachineId" | "usualRatio"> & Partial<Pick<typeof workoutItems.$inferSelect, "gymMachineId" | "usualRatio">>;
+// supersetGroup: absent from servers older than #341; the local value then stays.
+export type WireItem = Omit<typeof workoutItems.$inferSelect, "gymMachineId" | "usualRatio" | "supersetGroup"> &
+  Partial<Pick<typeof workoutItems.$inferSelect, "gymMachineId" | "usualRatio" | "supersetGroup">>;
 export type WireSet = typeof workoutSets.$inferSelect;
 // Absent from older servers (primaryMuscleGroups before ADR 017, muscles, equipment and family before ADR 029, compound before ADR 030); the column default then stays.
 type Optional = "primaryMuscleGroups" | "muscles" | "primaryMuscles" | "equipment" | "familyId" | "compound";
@@ -43,8 +45,8 @@ export interface WirePlan {
   isFavorite?: boolean;
   createdAt: string;
   updatedAt: string;
-  /** alternativeExerciseIds: absent from servers older than #295; the column default then stays. */
-  items: Array<{ id: string; exerciseId: string; orderInPlan: number; alternativeExerciseIds?: string[] }>;
+  /** alternativeExerciseIds: absent from servers older than #295 (the column default then stays); supersetGroup: older than #341 (null). */
+  items: Array<{ id: string; exerciseId: string; orderInPlan: number; alternativeExerciseIds?: string[]; supersetGroup?: string | null }>;
 }
 export interface WirePendingNote {
   exerciseId: string;

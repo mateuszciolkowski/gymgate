@@ -3,6 +3,8 @@ import type { ComponentProps } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import type { ExerciseHistory } from "@/utils/progression";
 import { Button } from "@/components/ui";
+import { isPlanSuperset, supersetDisplayOrder, supersetLabels } from "@/utils/superset";
+import { SupersetFrame } from "@/components/SupersetFrame";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
 type CardProps = ComponentProps<typeof WorkoutItemCard>;
@@ -31,6 +33,11 @@ interface WorkoutExerciseListProps {
   onAddSet: CardProps["onAddSet"];
   onDeleteExercise: CardProps["onDeleteExercise"];
   onUpdateExerciseNotes: CardProps["onUpdateExerciseNotes"];
+  /** Superset menu actions of an exercise (#341). */
+  onOpenSuperset?: CardProps["onOpenSuperset"];
+  onUnlinkSuperset?: CardProps["onUnlinkSuperset"];
+  /** Items of the plan the workout was started from: a pair it recommends is framed "ZALECANA SUPERSERIA". */
+  planItems?: Array<{ exerciseId: string; orderInPlan: number; alternativeExerciseIds?: string[]; supersetGroup?: string | null }>;
   /** Plan exercises still to add; with a plan the empty state offers to add them. */
   planRemaining?: { count: number; nextName: string | null };
   onAddNextFromPlan?: () => void;
@@ -58,10 +65,47 @@ export function WorkoutExerciseList({
   onAddSet,
   onDeleteExercise,
   onUpdateExerciseNotes,
+  onOpenSuperset,
+  onUnlinkSuperset,
+  planItems,
   planRemaining,
   onAddNextFromPlan,
   onAddAllFromPlan,
 }: WorkoutExerciseListProps) {
+  const visibleItems = withoutPendingSet(items, pendingSetDelete);
+  const labels = supersetLabels(visibleItems);
+  const order = supersetDisplayOrder(visibleItems);
+  const renderCard = (index: number, position: number) => {
+    const item = visibleItems[index]!;
+    return (
+      <WorkoutItemCard
+        key={clientKey(item)}
+        item={item}
+        exerciseNumber={position + 1}
+        isCompleted={isCompleted}
+        isEditMode={isCompleted && isEditMode}
+        isExpanded={expandedItemId === clientKey(item)}
+        stats={allStats.find((s) => s.exerciseId === item.exerciseId)}
+        lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
+        lastExerciseNote={item.previousNote ?? undefined}
+        previousSets={previousSetsByExerciseId.get(item.exerciseId)}
+        history={historyByExerciseId?.get(item.exerciseId)}
+        machine={machineByItemId?.get(item.id)}
+        swapOptions={swapOptionsByExerciseId?.get(item.exerciseId)}
+        onSwap={onSwapExercise}
+        bodyKgToday={bodyKgToday}
+        onToggleExpand={onToggleExpand}
+        onUpdateSet={onUpdateSet}
+        onDeleteSet={onDeleteSet}
+        onAddSet={onAddSet}
+        onDeleteExercise={onDeleteExercise}
+        onUpdateExerciseNotes={onUpdateExerciseNotes}
+        supersetLabel={labels[index]}
+        onOpenSuperset={onOpenSuperset}
+        onUnlinkSuperset={onUnlinkSuperset}
+      />
+    );
+  };
   return (
     <div className="flex flex-col gap-3">
       {items.length === 0 ? (
@@ -96,31 +140,24 @@ export function WorkoutExerciseList({
           )}
         </div>
       ) : (
-        withoutPendingSet(items, pendingSetDelete).map((item, index) => (
-          <WorkoutItemCard
-            key={clientKey(item)}
-            item={item}
-            exerciseNumber={index + 1}
-            isCompleted={isCompleted}
-            isEditMode={isCompleted && isEditMode}
-            isExpanded={expandedItemId === clientKey(item)}
-            stats={allStats.find((s) => s.exerciseId === item.exerciseId)}
-            lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
-            lastExerciseNote={item.previousNote ?? undefined}
-            previousSets={previousSetsByExerciseId.get(item.exerciseId)}
-            history={historyByExerciseId?.get(item.exerciseId)}
-            machine={machineByItemId?.get(item.id)}
-            swapOptions={swapOptionsByExerciseId?.get(item.exerciseId)}
-            onSwap={onSwapExercise}
-            bodyKgToday={bodyKgToday}
-            onToggleExpand={onToggleExpand}
-            onUpdateSet={onUpdateSet}
-            onDeleteSet={onDeleteSet}
-            onAddSet={onAddSet}
-            onDeleteExercise={onDeleteExercise}
-            onUpdateExerciseNotes={onUpdateExerciseNotes}
-          />
-        ))
+        order.map((index, position) => {
+          const label = labels[index];
+          if (label?.endsWith("2")) return null; // drawn inside the frame of its first exercise
+          if (!label) return renderCard(index, position);
+          const item = visibleItems[index]!;
+          return (
+            <SupersetFrame
+              key={clientKey(item)}
+              label={isPlanSuperset(planItems, item.supersetGroup) ? "⇄ ZALECANA SUPERSERIA" : "⇄ SUPERSERIA"}
+              testId={`workout-superset-frame-${item.id}`}
+            >
+              <div className="flex flex-col gap-3 pb-3">
+                {renderCard(index, position)}
+                {renderCard(order[position + 1]!, position + 1)}
+              </div>
+            </SupersetFrame>
+          );
+        })
       )}
     </div>
   );

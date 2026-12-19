@@ -197,7 +197,7 @@ components:
         previousNote: { type: string, nullable: true }
         gymMachineId: { type: string, format: uuid, nullable: true, description: "Własna maszyna użytkownika (#304)" }
         usualRatio: { type: boolean, description: "Takie samo przełożenie jak zwykle (#304)" }
-        supersetGroup: { type: string, nullable: true, description: "Superseria (#341): dwa sąsiednie ćwiczenia pary mają to samo id; null = poza parą" }
+        supersetGroup: { type: string, nullable: true, description: "Superseria (#341): dwa ćwiczenia pary mają to samo id; null = poza parą" }
         exercise: { $ref: "#/components/schemas/Exercise" }
         sets:
           type: array
@@ -257,7 +257,7 @@ components:
           items: { type: string, format: uuid }
           maxItems: 2
           description: "Do dwóch ćwiczeń zamiennych (#295); id usuniętego ćwiczenia może zostać, klienci je pomijają"
-        supersetGroup: { type: string, nullable: true, description: "Superseria (#341): dwa sąsiednie ćwiczenia pary mają to samo id; null = poza parą" }
+        supersetGroup: { type: string, nullable: true, description: "Superseria (#341): dwa ćwiczenia pary mają to samo id; null = poza parą" }
         exercise: { $ref: "#/components/schemas/Exercise" }
 
     WorkoutPlan:
