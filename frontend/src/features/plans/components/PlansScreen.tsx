@@ -5,12 +5,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { Exercise, WorkoutPlan } from "@/types";
 import { bodyPartLabel } from "@/utils/muscles";
 import { mainParts } from "@/features/exercises/musclePick";
-import { Button, IconButton } from "@/components/ui";
+import { Button, IconButton, Modal } from "@/components/ui";
+import { defaultPlanTab, planSections, planTabs, type PlanTab } from "@/utils/planTabs";
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
 
-type PlanTab = "favorites" | "mine" | "builtin" | "community";
 type SortOption = "az" | "za" | "newest" | "oldest";
 
 interface PlansScreenProps {
@@ -44,6 +44,7 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
   const [duplicating, setDuplicating] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleDuplicate = async () => {
     setDuplicating(true);
@@ -74,48 +75,39 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
         marginBottom: 12,
       }}
     >
-      <button
-        onClick={() => setExpanded((v) => !v)}
-        className="w-full text-left border-none bg-transparent cursor-pointer p-0"
-      >
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <div className="flex-1 min-w-0">
-            <h3
-              className="font-barlow font-bold leading-tight line-clamp-2"
-              style={{ fontSize: 17, color: "var(--gg-text)" }}
-            >
-              {plan.name}
-            </h3>
-            <p className="text-[12px] mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
-              {plan.items.length} {plan.items.length === 1 ? "ćwiczenie" : plan.items.length < 5 ? "ćwiczenia" : "ćwiczeń"}
-              {plan.isPublic && (
-                <span className="ml-2" style={{ color: "var(--gg-a1)" }}>• Publiczny</span>
-              )}
-              {plan.shortName && plan.shortName !== plan.name && <span className="ml-2">• Skrót: {plan.shortName}</span>}
-            </p>
-          </div>
-          <svg className="gg-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{
-              color: "var(--gg-text-muted)",
-              flexShrink: 0,
-              marginTop: 3,
-              transform: expanded ? "rotate(180deg)" : "rotate(0deg)",
-              transition: "transform 0.2s",
-            }}
+      <div className="flex items-start gap-2 mb-2">
+        <button
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className="flex-1 min-w-0 text-left border-none bg-transparent cursor-pointer p-0"
+        >
+          <h3
+            className="font-barlow font-bold leading-tight line-clamp-2"
+            style={{ fontSize: 17, color: "var(--gg-text)" }}
           >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </div>
+            {plan.name}
+          </h3>
+          <p className="text-[12px] mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
+            {plan.items.length} {plan.items.length === 1 ? "ćwiczenie" : plan.items.length < 5 ? "ćwiczenia" : "ćwiczeń"}
+            {plan.isPublic && (
+              <span className="ml-2" style={{ color: "var(--gg-a1)" }}>• Publiczny</span>
+            )}
+            {plan.shortName && plan.shortName !== plan.name && <span className="ml-2">• Skrót: {plan.shortName}</span>}
+          </p>
+        </button>
+        <IconButton
+          label={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
+          title={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
+          size={44}
+          variant="ghost"
+          onClick={onFavoriteToggle}
+          style={{ color: plan.isFavorite ? "var(--gg-a1)" : "var(--gg-text-muted)", fontSize: 22, marginTop: -8, marginRight: -10 }}
+        >
+          {plan.isFavorite ? "★" : "☆"}
+        </IconButton>
+      </div>
 
-        {muscles.length > 0 && (
+      {muscles.length > 0 && (
           <div className="flex flex-wrap gap-1 mb-1">
             {muscles.map((m) => (
               <span
@@ -128,7 +120,6 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
             ))}
           </div>
         )}
-      </button>
 
       {expanded && plan.items.length > 0 && (
         <div
@@ -167,51 +158,40 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
         </div>
       )}
 
-      <Button fullWidth className="mt-2" onClick={handleStart} disabled={starting}>
-        Rozpocznij trening
-      </Button>
-
       <div className="flex gap-2 mt-2">
-        {canEdit && onEdit && (
-          <Button variant="secondary" size="sm" className="flex-1 min-w-0" onClick={onEdit}>
-            Edytuj
-          </Button>
-        )}
-
-        {!isOwner && (
-          <Button
-            variant="secondary"
-            size="sm"
-            className="flex-1 min-w-0"
-            onClick={handleDuplicate}
-            disabled={duplicating}
-            aria-label="Duplikuj do moich"
-          >
-            {duplicating ? "Kopiowanie…" : "Duplikuj"}
-          </Button>
-        )}
-
-        <IconButton
-          label={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
-          title={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
-          size={38}
-          onClick={onFavoriteToggle}
-          style={{ color: plan.isFavorite ? "var(--gg-a1)" : "var(--gg-text-muted)", fontSize: 18 }}
-        >
-          {plan.isFavorite ? "★" : "☆"}
+        <Button className="flex-1 min-w-0" onClick={handleStart} disabled={starting}>
+          Rozpocznij trening
+        </Button>
+        <IconButton label="Więcej" size={44} onClick={() => setMenuOpen(true)} aria-haspopup="dialog">
+          <span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1, fontWeight: 700 }}>⋯</span>
         </IconButton>
-
-        {canEdit && (
-          <IconButton label="Usuń plan" size={38} onClick={onDelete} style={{ color: "var(--gg-error)" }}>
-            <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-              <path d="M10 11v6M14 11v6"/>
-              <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-            </svg>
-          </IconButton>
-        )}
       </div>
+
+      <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={plan.name} maxWidth="sm">
+        <div className="flex flex-col gap-2">
+          {canEdit && onEdit && (
+            <Button variant="secondary" fullWidth onClick={() => { setMenuOpen(false); onEdit(); }}>
+              Edytuj
+            </Button>
+          )}
+          {!isOwner && (
+            <Button
+              variant="secondary"
+              fullWidth
+              onClick={() => { setMenuOpen(false); void handleDuplicate(); }}
+              disabled={duplicating}
+              aria-label="Duplikuj do moich"
+            >
+              {duplicating ? "Kopiowanie…" : "Duplikuj"}
+            </Button>
+          )}
+          {canEdit && (
+            <Button variant="danger" fullWidth onClick={() => { setMenuOpen(false); onDelete(); }}>
+              Usuń plan
+            </Button>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 });
@@ -220,7 +200,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   const { plans: allPlans, exercises, deletePlan, duplicatePlan, favoritePlan, unfavoritePlan } = useData();
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<PlanTab>("favorites");
+  const [pickedTab, setPickedTab] = useState<PlanTab | null>(null);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("az");
   const [showFilters, setShowFilters] = useState(false);
@@ -235,17 +215,13 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
   const userId = user?.id ?? "";
 
-  const tabPlans: Record<PlanTab, WorkoutPlan[]> = {
-    favorites: plans.filter((p) => p.isFavorite),
-    mine: plans.filter((p) => p.creatorUserId === userId),
-    builtin: plans.filter((p) => p.creatorUserId === null),
-    community: plans.filter((p) => p.creatorUserId !== null && p.creatorUserId !== userId && p.isPublic),
-  };
+  const tabPlans = planTabs(plans, userId);
+  // No tab picked yet: open on the first non-empty one (#123). Nothing is remembered.
+  const activeTab = pickedTab ?? defaultPlanTab({ mine: tabPlans.mine.length, builtin: tabPlans.builtin.length, community: tabPlans.community.length });
 
   const tabs: { id: PlanTab; label: string }[] = [
-    { id: "favorites", label: "Ulubione" },
-    { id: "mine", label: "Moje" },
-    { id: "builtin", label: "Gotowe" },
+    { id: "mine", label: `Moje · ${tabPlans.mine.length}` },
+    { id: "builtin", label: `Gotowe · ${tabPlans.builtin.length}` },
     { id: "community", label: "Społeczność" },
   ];
 
@@ -260,44 +236,55 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
     .filter((p) => fuzzyMatch(p.name, search) || fuzzyMatch(p.shortName ?? "", search))
     .sort(sortFn);
 
+  const split = planSections(visiblePlans);
+  // Section labels only when there is something to tell apart (#123).
+  const sections = split.favorites.length > 0 && split.others.length > 0
+    ? [{ key: "fav", label: "Ulubione", list: split.favorites }, { key: "rest", label: "Pozostałe", list: split.others }]
+    : [{ key: "all", label: null, list: visiblePlans }];
+
+  const renderCard = (plan: WorkoutPlan) => {
+    const isOwner = plan.creatorUserId === userId;
+    const canEdit = isOwner || (!!user?.isAdmin && plan.creatorUserId === null);
+    return (
+      <PlanCard
+        key={plan.id}
+        plan={plan}
+        exercisesById={exercisesById}
+        isOwner={isOwner}
+        canEdit={canEdit}
+        onEdit={canEdit ? () => onEditPlan(plan) : undefined}
+        onStart={() => onStartWorkout(plan)}
+        onDelete={() =>
+          // The PWA deletes plans online only: say so now, not after the undo window (the plan would come back).
+          navigator.onLine ? request(plan.id, null) : showToast("Usuwanie planu wymaga internetu.")
+        }
+        onDuplicate={function duplicate() {
+          return duplicatePlan(plan.id).catch(() => showRetryToast("Nie udało się zduplikować planu", () => void duplicate()));
+        }}
+        onFavoriteToggle={function toggle() {
+          (plan.isFavorite ? unfavoritePlan(plan.id) : favoritePlan(plan.id)).catch(() =>
+            showRetryToast("Nie udało się zmienić ulubionego", toggle),
+          );
+        }}
+      />
+    );
+  };
+
   return (
     <>
     <div className="px-5 pt-5 screen-enter">
       {/* Header */}
-      <div className="mb-5">
+      <div className="mb-5 flex items-center justify-between gap-3">
         <h1
           className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none"
           style={{ color: "var(--gg-text)" }}
         >
           Plany
         </h1>
+        <Button onClick={onCreatePlan}>
+          + Nowy plan
+        </Button>
       </div>
-
-      {/* Star hint */}
-      <div
-        className="gg-banner gg-look-row flex items-center gap-2 rounded-[12px] px-4 py-3 mb-4"
-      >
-        <span className="gg-row-marker" style={{ color: "var(--gg-a1)", fontSize: 16, flexShrink: 0 }}>★</span>
-        <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-          Zaznacz gwiazdkę przy planie, aby móc wybrać go podczas tworzenia treningu
-        </p>
-      </div>
-
-      {/* CTA */}
-      <Button
-        size="lg"
-        fullWidth
-        className="mb-4"
-        onClick={onCreatePlan}
-        icon={
-          <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gg-on-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="12" y1="4" x2="12" y2="20"/>
-            <line x1="4" y1="12" x2="20" y2="12"/>
-          </svg>
-        }
-      >
-        Stwórz nowy plan
-      </Button>
 
       {/* Tabs */}
       <div
@@ -307,7 +294,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         {tabs.map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
+            onClick={() => setPickedTab(tab.id)}
             className="flex-1 text-[13px] font-bold rounded-[12px] border-none cursor-pointer transition-all"
             style={{
               padding: "8px 0",
@@ -372,12 +359,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
           className="gg-empty text-center py-12"
           style={{ color: "var(--gg-text-muted)" }}
         >
-          {activeTab === "favorites" ? (
-            <>
-              <p className="text-[15px] font-medium mb-1">Brak ulubionych</p>
-              <p className="text-[13px]">Kliknij ★ przy planie, aby dodać do ulubionych</p>
-            </>
-          ) : activeTab === "mine" ? (
+          {activeTab === "mine" ? (
             <>
               <p className="text-[15px] font-medium mb-1">Brak planów</p>
               <p className="text-[13px]">Stwórz swój pierwszy plan treningowy</p>
@@ -390,33 +372,16 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         </div>
       ) : (
         <div>
-          {visiblePlans.map((plan) => {
-            const isOwner = plan.creatorUserId === userId;
-            const canEdit = isOwner || (!!user?.isAdmin && plan.creatorUserId === null);
-            return (
-              <PlanCard
-                key={plan.id}
-                plan={plan}
-                exercisesById={exercisesById}
-                isOwner={isOwner}
-                canEdit={canEdit}
-                onEdit={canEdit ? () => onEditPlan(plan) : undefined}
-                onStart={() => onStartWorkout(plan)}
-                onDelete={() =>
-                  // The PWA deletes plans online only: say so now, not after the undo window (the plan would come back).
-                  navigator.onLine ? request(plan.id, null) : showToast("Usuwanie planu wymaga internetu.")
-                }
-                onDuplicate={function duplicate() {
-                  return duplicatePlan(plan.id).catch(() => showRetryToast("Nie udało się zduplikować planu", () => void duplicate()));
-                }}
-                onFavoriteToggle={function toggle() {
-                  (plan.isFavorite ? unfavoritePlan(plan.id) : favoritePlan(plan.id)).catch(() =>
-                    showRetryToast("Nie udało się zmienić ulubionego", toggle),
-                  );
-                }}
-              />
-            );
-          })}
+          {sections.map(({ key, label, list }) => (
+            <section key={key} aria-label={label ?? undefined}>
+              {label && (
+                <h2 className="text-label font-bold uppercase tracking-wider mb-2" style={{ color: "var(--gg-text-muted)" }}>
+                  {label}
+                </h2>
+              )}
+              {list.map(renderCard)}
+            </section>
+          ))}
         </div>
       )}
 

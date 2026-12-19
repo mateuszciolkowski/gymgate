@@ -12,8 +12,8 @@ appId: com.gymgate.app
     id: "top-menu"
 - tapOn:
     id: "drawer-item-plans"
-- assertVisible: "Stwórz nowy plan"
-- assertVisible: "Brak ulubionych"
+- assertVisible: "+ Nowy plan"
+- assertVisible: "Stwórz swój pierwszy plan treningowy" # no plans: opens on Moje
 - waitForAnimationToEnd
 - takeScreenshot: ${OUT}/70-plany
 - tapOn:
@@ -85,18 +85,16 @@ appId: com.gymgate.app
     id: "plan-toggle-.*"
 - assertVisible: "Martwy ciąg klasyczny"
 - assertVisible: "Wyciskanie sztangi na ławce płaskiej"
-# favorite -> shows in Ulubione
+# favorite: the star only toggles (no Ulubione tab, a lone plan has no section labels)
 - tapOn:
     id: "plan-favorite-.*"
-- tapOn:
-    id: "plans-tab-favorites"
-- assertVisible: ".*Maestro Plan.*"
+- assertVisible: "Usuń z ulubionych"
 - tapOn:
     id: "plan-favorite-.*"
-- assertVisible: "Brak ulubionych"
-# edit + history
+- assertVisible: "Dodaj do ulubionych"
+# edit + history, from the "⋯" menu
 - tapOn:
-    id: "plans-tab-mine"
+    id: "plan-more-.*"
 - tapOn:
     id: "plan-edit-.*"
 - assertVisible: "Edytuj plan"
@@ -107,6 +105,8 @@ appId: com.gymgate.app
 - tapOn:
     id: "plan-submit"
 - assertVisible: ".*1 ćwiczenie.*"
+- tapOn:
+    id: "plan-more-.*"
 - tapOn:
     id: "plan-edit-.*"
 - tapOn:
@@ -123,12 +123,18 @@ appId: com.gymgate.app
 - tapOn:
     id: "plans-tab-builtin"
 - tapOn:
+    id: "plan-more-.*"
+- tapOn:
     id: "plan-duplicate-.*"
 - tapOn:
     id: "plans-tab-mine"
 - assertVisible: ".*\\(kopia\\).*"
 - tapOn:
+    id: "plan-more-.*"
+- tapOn:
     id: "plan-delete-.*"
+- tapOn:
+    id: "plan-more-.*"
 - tapOn:
     id: "plan-delete-.*"
 - assertVisible: "Stwórz swój pierwszy plan treningowy"

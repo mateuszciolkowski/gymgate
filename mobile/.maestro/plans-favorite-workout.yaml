@@ -31,9 +31,7 @@ appId: com.gymgate.app
 - hideKeyboard
 - tapOn:
     id: "plan-favorite-.*"
-- tapOn:
-    id: "plans-tab-favorites"
-- assertVisible: ".*E2E mini plan.*"
+- assertVisible: "Usuń z ulubionych"
 - tapOn:
     id: "top-menu"
 - tapOn:
@@ -56,5 +54,11 @@ appId: com.gymgate.app
     id: "drawer-item-plans"
 - assertVisible: ".*E2E mini plan.*"
 - tapOn:
+    id: "plans-tab-builtin"
+- tapOn:
+    id: "plans-search"
+- inputText: "E2E mini"
+- hideKeyboard
+- tapOn:
     id: "plan-favorite-.*"
-- assertVisible: "Brak ulubionych"
+- assertVisible: "Dodaj do ulubionych"

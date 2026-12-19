@@ -142,53 +142,55 @@ try {
   const openPlans = async () => {
     await page.getByRole("button", { name: "Otwórz menu" }).click();
     await page.getByText("Plany treningowe", { exact: true }).click();
-    await page.getByRole("button", { name: "Stwórz nowy plan" }).waitFor();
+    await page.getByRole("button", { name: "+ Nowy plan" }).waitFor();
   };
 
   // 9. Nowy plan z trzema ćwiczeniami (jedno zostanie usunięte podczas edycji)
   await openPlans();
-  await page.getByRole("button", { name: "Stwórz nowy plan" }).click();
+  await page.getByRole("button", { name: "+ Nowy plan" }).click();
   await page.getByPlaceholder("np. FBW Klatka Piersiowa").fill("Smoke plan A");
   for (const n of [E1, E2, E4]) {
     await page.getByRole("button", { name: "Dodaj ćwiczenie" }).click();
     await pickExercise(n);
   }
   await page.getByRole("button", { name: "Zapisz plan" }).click();
-  await page.getByRole("button", { name: "Stwórz nowy plan" }).waitFor();
+  await page.getByRole("button", { name: "+ Nowy plan" }).waitFor();
   await page.waitForTimeout(800);
   const created = await planNames("Smoke plan A");
   check("plan utworzony z 3 ćwiczeniami w kolejności", JSON.stringify(created) === JSON.stringify([E1, E2, E4]), JSON.stringify(created));
 
   // 10. Edycja planu: zmiana nazwy, usunięcie ostatniego ćwiczenia, dodanie innego
-  await page.getByRole("button", { name: "Moje" }).click();
-  await page.getByRole("button", { name: "Edytuj", exact: true }).first().click();
+  await page.getByRole("button", { name: /^Moje/ }).click();
+  await page.getByRole("button", { name: "Więcej" }).first().click();
+  await page.getByRole("button", { name: "Edytuj", exact: true }).click();
   await page.getByPlaceholder("np. FBW Klatka Piersiowa").fill("Smoke plan B");
   await page.getByRole("button", { name: "Usuń ćwiczenie z planu" }).last().click();
   await page.getByRole("button", { name: "Dodaj ćwiczenie" }).click();
   await pickExercise(E3);
   await page.getByRole("button", { name: "Zapisz zmiany" }).click();
-  await page.getByRole("button", { name: "Stwórz nowy plan" }).waitFor();
+  await page.getByRole("button", { name: "+ Nowy plan" }).waitFor();
   await page.waitForTimeout(800);
   const edited = await planNames("Smoke plan B");
   check("plan: zmiana nazwy i ćwiczeń zapisana", JSON.stringify(edited) === JSON.stringify([E1, E2, E3]) && !(await planByName("Smoke plan A")), JSON.stringify(edited));
 
   // 11. Ulubiony plan (potrzebny do wyboru w formularzu treningu)
-  await page.getByRole("button", { name: "Moje" }).click();
+  await page.getByRole("button", { name: /^Moje/ }).click();
   await page.getByRole("button", { name: "Dodaj do ulubionych" }).first().click();
   await page.waitForTimeout(800);
   check("plan dodany do ulubionych", (await planByName("Smoke plan B"))?.isFavorite === true);
 
   // 12. Plan jednorazowy: utworzenie i usunięcie przez UI
-  await page.getByRole("button", { name: "Stwórz nowy plan" }).click();
+  await page.getByRole("button", { name: "+ Nowy plan" }).click();
   await page.getByPlaceholder("np. FBW Klatka Piersiowa").fill("Smoke plan do usunięcia");
   await page.getByRole("button", { name: "Dodaj ćwiczenie" }).click();
   await pickExercise(E1);
   await page.getByRole("button", { name: "Zapisz plan" }).click();
-  await page.getByRole("button", { name: "Stwórz nowy plan" }).waitFor();
-  await page.getByRole("button", { name: "Moje" }).click();
+  await page.getByRole("button", { name: "+ Nowy plan" }).waitFor();
+  await page.getByRole("button", { name: /^Moje/ }).click();
   await page.getByText("Smoke plan do usunięcia", { exact: true }).waitFor();
-  const delCard = page.locator("div").filter({ has: page.getByText("Smoke plan do usunięcia", { exact: true }) }).filter({ has: page.getByRole("button", { name: "Usuń plan" }) }).last();
-  await delCard.getByRole("button", { name: "Usuń plan" }).click();
+  const delCard = page.locator("div").filter({ has: page.getByText("Smoke plan do usunięcia", { exact: true }) }).filter({ has: page.getByRole("button", { name: "Więcej" }) }).last();
+  await delCard.getByRole("button", { name: "Więcej" }).click();
+  await page.getByRole("button", { name: "Usuń plan" }).click();
   await page.waitForTimeout(900);
   check("plan usunięty", !(await planByName("Smoke plan do usunięcia")) && !!(await planByName("Smoke plan B")));
 
@@ -287,8 +289,9 @@ try {
   const prog = (await api(`/api/workouts/stats/progression/${w2f.items[0].exerciseId}`)).data.points.find((p) => p.workoutId === w2Id);
   check("statystyki po edycji serii", prog?.maxSetWeight === 55 && prog.repetitionsAtMaxSet === 9, `${prog?.maxSetWeight} x ${prog?.repetitionsAtMaxSet}`);
   await openPlans();
-  await page.getByRole("button", { name: "Moje" }).click();
-  await page.getByRole("button", { name: "Usuń plan" }).first().click();
+  await page.getByRole("button", { name: /^Moje/ }).click();
+  await page.getByRole("button", { name: "Więcej" }).first().click();
+  await page.getByRole("button", { name: "Usuń plan" }).click();
   await page.waitForTimeout(900);
   const w2g = (await api(`/api/workouts/${w2Id}`)).data;
   check("usunięcie planu zeruje workoutPlanId treningu", !(await planByName("Smoke plan B")) && w2g.workoutPlanId == null, String(w2g.workoutPlanId));
