@@ -741,3 +741,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CR1 Start pierwszą zakładką i ekranem po otwarciu; pasek: Start, Treningi, Trenuj, Ćwiczenia, Plany; Statystyki w szufladzie — testy `BottomNavigation` (PWA), `BottomBar` (apka), touchTargets w obu; apka na urządzeniu niesprawdzona
 - [~] CR2 Start: karta podsumowania, „Dodaj dzisiejszą wagę” bez dzisiejszego wpisu, trwający trening albo szybki start (ulubione plany, najdawniej robiony pierwszy, „Pusty trening”, „Wszystkie plany”) — `HomeScreen.test.tsx` w obu klientach
 - [~] CR3 Podpowiedzi celu (asystent progresji, tylko przy włączonych sugestiach) i postępu (rekord e1RM w ostatniej sesji) — fixture `homeHints.json` w obu zestawach parytetu
+
+## CS. Treningi: Historia i Statystyki (#404, ADR 057)
+
+- [~] CS1 Zakładka Treningi ma przełącznik „Historia | Statystyki”; oba widoki podświetlają Treningi w pasku; „Statystyki” w szufladzie działają — `TrainingsSwitch.test.tsx`, `BottomNavigation.test.tsx` (PWA), `TrainingsSwitch.test.tsx`, `BottomBar.test.tsx` (apka); apka na urządzeniu niesprawdzona

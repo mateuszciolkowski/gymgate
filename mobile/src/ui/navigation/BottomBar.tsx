@@ -47,7 +47,8 @@ export function BottomBar({
   const { style: navStyle, indicator } = theme.nav;
   const flat = navStyle === "bar";
   const renderTab = (tab: (typeof BAR_TABS)[number], index: number) => {
-    const active = activeTab === tab.id;
+    // Statystyki are a view of Treningi (ADR 057).
+    const active = activeTab === tab.id || (tab.id === "trainings" && activeTab === "stats");
     // The glass is lighter than the theme background, so the muted colour would be hard to read on it.
     let color = active ? c.a2 : hasGlass ? c.text : c.textMuted;
     let iconColor = color;

@@ -26,4 +26,9 @@ describe("BottomNavigation (#248)", () => {
     fireEvent.click(screen.getByRole("button", { name: /kontynuuj trening/ }));
     expect(onAddWorkout).toHaveBeenCalledTimes(1);
   });
+
+  it("Statystyki light up Treningi: they are its second view (ADR 057)", () => {
+    render(<BottomNavigation {...props} activeTab="stats" onAddWorkout={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Treningi" }).getAttribute("aria-current")).toBe("page");
+  });
 });

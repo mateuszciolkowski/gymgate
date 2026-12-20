@@ -16,6 +16,7 @@ import {
 import {
   HomeScreen,
   TrainingsScreen,
+  TrainingsSwitch,
   WorkoutDetailScreen,
   WorkoutFormModal,
 } from "@/features/workouts";
@@ -395,8 +396,14 @@ export function AuthenticatedApp({
             onOpenPlans={() => changeTab("plans")}
           />
         );
+      // Historia and Statystyki are two views of the Treningi tab (ADR 057).
       case "trainings":
-        return renderTrainingsScreen();
+        return (
+          <>
+            <TrainingsSwitch value="trainings" onChange={changeTab} />
+            {renderTrainingsScreen()}
+          </>
+        );
       case "exercises":
         return (
           <ExercisesScreen
@@ -409,10 +416,13 @@ export function AuthenticatedApp({
         );
       case "stats":
         return (
-          <StatsScreen
-            onOpenExerciseDetails={(exerciseId) => openExercise(exerciseId, "stats")}
-            onOpenGymWeights={() => setScreen("gym-weights")}
-          />
+          <>
+            <TrainingsSwitch value="stats" onChange={changeTab} />
+            <StatsScreen
+              onOpenExerciseDetails={(exerciseId) => openExercise(exerciseId, "stats")}
+              onOpenGymWeights={() => setScreen("gym-weights")}
+            />
+          </>
         );
       case "plans":
         return (
