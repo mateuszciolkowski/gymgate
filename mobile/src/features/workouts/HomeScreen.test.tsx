@@ -125,6 +125,14 @@ describe("HomeScreen: Waga tile", () => {
     expect(log()).toEqual([{ date: "2026-12-17", kg: 82.4 }, { date: "2026-12-18", kg: 82.1 }]);
   });
 
+  it("the same weight as last time can be saved for today (the weight holds)", async () => {
+    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
+    await renderThemed(<HomeScreen />);
+    await fireEvent.press(tile());
+    await fireEvent.press(screen.getByTestId("body-weight-save"));
+    expect(log()).toEqual([{ date: "2026-12-17", kg: 82.4 }, { date: "2026-12-18", kg: 82.4 }]);
+  });
+
   it("tracking off: no Waga tile by default, three picked stats, Waga is an optional pick (ADR 061)", async () => {
     kv.set("gymgate-weight-button", "0");
     setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);

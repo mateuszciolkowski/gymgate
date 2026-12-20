@@ -78,6 +78,14 @@ describe("HomeScreen: Waga tile (ADR 038, 053)", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("the same weight as last time can be saved for today (the weight holds)", () => {
+    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
+    renderHome();
+    fireEvent.click(tile());
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("Zapisz"));
+    expect(auth.save).toHaveBeenCalledWith({ date: "2026-12-18", kg: 82.4 });
+  });
+
   it("tracking off: no Waga tile by default, three picked stats, Waga is an optional pick (ADR 061)", () => {
     saveWeightTracking(false);
     auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];

@@ -52,7 +52,7 @@ export function BodyWeightDialog({ date, initialKg, onClose }: { date: string; i
         <Button variant="secondary" onPress={onClose} testID="body-weight-cancel" style={styles.flex}>
           Anuluj
         </Button>
-        <Button onPress={save} disabled={!isDirty} testID="body-weight-save" style={styles.flex}>
+        <Button onPress={save} testID="body-weight-save" style={styles.flex}>
           Zapisz
         </Button>
       </View>
