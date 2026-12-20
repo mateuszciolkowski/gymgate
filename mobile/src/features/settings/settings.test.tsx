@@ -80,15 +80,16 @@ describe("SettingsScreen", () => {
     expect(screen.getByText(/^GymGate v\d+\.\d+\.\d+$/)).toBeOnTheScreen();
   });
 
-  it("splits the user's own settings, the account, data and documents (ADR 053)", async () => {
+  it("groups preferences, the account, the user's data and the app (ADR 054)", async () => {
     await renderThemed(<SettingsScreen />);
-    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Ustawienia", "Twoje ustawienia", "Konto", "Dane i aplikacja", "Dokumenty"]);
+    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Ustawienia", "Preferencje", "Konto", "Twoje dane", "Aplikacja"]);
     expect(screen.queryByTestId("settings-weight")).toBeNull();
   });
 
-  it("groups the version and the local refresh under „Dane i aplikacja”, without an update check", async () => {
+  it("shows the version under „Aplikacja” and the local refresh under „Twoje dane”, without an update check", async () => {
     await renderThemed(<SettingsScreen />);
-    expect(screen.getByRole("header", { name: "Dane i aplikacja" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Aplikacja" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Twoje dane" })).toBeOnTheScreen();
     expect(screen.getByTestId("settings-version")).toHaveTextContent(/Wersja aplikacji\s*Wersja \d+\.\d+\.\d+/);
     expect(screen.getByTestId("settings-refresh")).toHaveTextContent(/Odśwież dane lokalne/);
     expect(screen.queryByText("Sprawdź aktualizację")).toBeNull();
@@ -143,9 +144,9 @@ describe("SettingsScreen", () => {
     }
   });
 
-  it("the Trening screen groups its settings in sections (ADR 053); Wróć goes back", async () => {
+  it("the Trening screen groups its settings in sections (ADR 054); Wróć goes back", async () => {
     await renderThemed(<TrainingSettingsScreen />);
-    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Trening", "Podpowiedzi i automatyka", "Cele", "Ekran treningu", "Waga ciała"]);
+    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Trening", "Podpowiedzi", "Przerwa", "Cel i waga", "Domyślne"]);
     expect(screen.getByTestId("settings-suggestions")).toBeOnTheScreen();
     expect(screen.getByTestId("settings-weekly-goal")).toBeOnTheScreen();
     expect(screen.getByTestId("settings-weight-step")).toBeOnTheScreen();

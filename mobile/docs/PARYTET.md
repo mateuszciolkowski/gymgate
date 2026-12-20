@@ -722,6 +722,6 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## CO. Ustawienia w sekcjach i śledzenie wagi (ADR 053)
 
-- [~] CO1 Główny ekran Ustawień w sekcjach „Twoje ustawienia” (Trening, Motyw), „Konto”, „Dane i aplikacja” (eksport CSV, wersja/aktualizacja, odświeżenie), w apce też „Dokumenty”; bez osobnego wiersza „Waga” — `MenuScreen.test.tsx` (PWA), `settings.test.tsx` (apka); apka na urządzeniu niesprawdzona
-- [~] CO2 Ekran Trening w sekcjach „Podpowiedzi i automatyka”, „Cele”, „Ekran treningu”, „Waga ciała”, każdy wiersz z krótkim opisem; dźwięk na koniec przerwy tylko w PWA (D z #339) — te same testy
+- [~] CO1 Główny ekran Ustawień w sekcjach „Preferencje” (Trening, Motyw), „Twoje dane” (eksport CSV, odświeżenie), „Aplikacja” (wersja/aktualizacja, w apce też dokumenty); w PWA karta profilu otwiera Konto, w apce sekcja „Konto” z wierszami (ADR 054); bez osobnego wiersza „Waga” — `MenuScreen.test.tsx` (PWA), `settings.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CO2 Ekran Trening w sekcjach „Podpowiedzi”, „Przerwa”, „Cel i waga”, „Domyślne” (ADR 054), każdy wiersz z krótkim opisem; dźwięk na koniec przerwy tylko w PWA (D z #339) — te same testy
 - [~] CO3 „Śledzenie wagi” (klucz `gymgate-weight-button`, domyślnie wyłączone, chyba że konto ma wagę): włączone = „Waga” stałym trzecim kafelkiem, wybór dwóch statystyk, „Dziennik wagi” i waga w sugestiach; wyłączone = bez kafelka, trzy statystyki, sugestie bez wagi — `parseWeightTracking`, `cardStats`, fixture `summaryStats.json` (`tracking`, `card`), testy `SummaryStatsCard`, `TrainingsScreen`, `WorkoutItemCard` w obu klientach; apka na urządzeniu niesprawdzona

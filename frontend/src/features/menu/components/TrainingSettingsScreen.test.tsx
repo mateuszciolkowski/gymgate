@@ -80,14 +80,15 @@ describe("Settings → Trening: Śledzenie wagi (ADR 053)", () => {
   });
 });
 
-describe("Settings → Trening: sections (ADR 053)", () => {
+describe("Settings → Trening: sections (ADR 054)", () => {
   afterEach(cleanup);
 
-  it("groups the settings under Podpowiedzi i automatyka, Cele, Ekran treningu, Waga ciała", () => {
+  it("groups the settings under Podpowiedzi, Przerwa, Cel i waga, Domyślne", () => {
     render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Podpowiedzi i automatyka", "Cele", "Ekran treningu", "Waga ciała"]);
-    expect(within(screen.getByRole("region", { name: "Podpowiedzi i automatyka" })).getByRole("switch", { name: "Timer przerwy" })).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Cele" })).getByText("Siłownia domyślna")).toBeTruthy();
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Podpowiedzi", "Przerwa", "Cel i waga", "Domyślne"]);
+    expect(within(screen.getByRole("region", { name: "Przerwa" })).getByRole("switch", { name: "Timer przerwy" })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Cel i waga" })).getByRole("switch", { name: "Śledzenie wagi" })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Domyślne" })).getByText("Siłownia domyślna")).toBeTruthy();
   });
 });
 

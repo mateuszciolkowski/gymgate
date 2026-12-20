@@ -26,7 +26,7 @@ const icon = (children: React.ReactNode, color = "currentColor") => (
 );
 const trendIcon = (color?: string) => icon(<><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></>, color);
 
-/** Settings → Trening (ADR 053): suggestions and the rest timer, goals, the workout screen and body weight; device-level except the goal and gym (account). */
+/** Settings → Trening (ADR 054): suggestions, rest, goal and weight, defaults; device-level except the goal and gym (account). */
 export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: () => void; onOpenBodyWeight: () => void }) {
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [showProgression, setShowProgression] = useState(false);
@@ -64,7 +64,7 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       <ScreenHeader title="Trening" label="Ustawienia" onBack={onBack} />
       <div className="flex flex-col gap-2.5">
-        <SettingsSection title="Podpowiedzi i automatyka">
+        <SettingsSection title="Podpowiedzi">
           <Switch
             checked={progression.enabled}
             onChange={(enabled) => saveProgression({ enabled })}
@@ -86,6 +86,9 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
               icon={<span style={{ color: progression.useBodyWeight ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
             />
           )}
+        </SettingsSection>
+
+        <SettingsSection title="Przerwa">
           <Switch
             checked={restEnabled}
             onChange={(on) => {
@@ -118,22 +121,33 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
           )}
         </SettingsSection>
 
-        <SettingsSection title="Cele">
+        <SettingsSection title="Cel i waga">
           <SettingsRow
             icon={icon(<path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>)}
             label="Cel tygodniowy"
             desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`}
             onClick={() => setChoice("goal")}
           />
+          <Switch
+            checked={weightTracking}
+            onChange={(on) => {
+              saveWeightTracking(on);
+              setWeightTracking(on);
+            }}
+            label="Śledzenie wagi"
+            description={weightTracking ? "Kafel „Waga” stale na ekranie Treningi, waga liczy się w sugestiach" : "Bez kafla „Waga” i dziennika wagi"}
+            icon={<span style={{ color: weightTracking ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
+          />
+          {weightTracking && <SettingsRow icon={scaleIcon()} label="Dziennik wagi" desc="Wpisy i wykres wagi ciała" onClick={onOpenBodyWeight} />}
+        </SettingsSection>
+
+        <SettingsSection title="Domyślne">
           <SettingsRow
             icon={icon(<><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></>)}
             label="Siłownia domyślna"
             desc={defaultGym ? `${defaultGym.name}, nowy trening dostaje ją sam` : "Brak, nowy trening jest bez siłowni"}
             onClick={() => setChoice("gym")}
           />
-        </SettingsSection>
-
-        <SettingsSection title="Ekran treningu">
           <SettingsRow
             icon={icon(<><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>)}
             label="Krok ciężaru"
@@ -146,20 +160,6 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
             desc={`Mapa partii mięśni: ${bodyGenderLabel(bodyGender)}`}
             onClick={() => setChoice("body")}
           />
-        </SettingsSection>
-
-        <SettingsSection title="Waga ciała">
-          <Switch
-            checked={weightTracking}
-            onChange={(on) => {
-              saveWeightTracking(on);
-              setWeightTracking(on);
-            }}
-            label="Śledzenie wagi"
-            description={weightTracking ? "Kafel „Waga” stale na ekranie Treningi, waga liczy się w sugestiach" : "Bez kafla „Waga” i dziennika wagi"}
-            icon={<span style={{ color: weightTracking ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
-          />
-          {weightTracking && <SettingsRow icon={scaleIcon()} label="Dziennik wagi" desc="Wpisy i wykres wagi ciała" onClick={onOpenBodyWeight} />}
         </SettingsSection>
       </div>
 
