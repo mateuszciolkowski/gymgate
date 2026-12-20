@@ -21,6 +21,13 @@ describe("seedWorkoutPlans", () => {
     repo.create.mockImplementation(async (d: { name: string }) => ({ id: d.name }));
   });
 
+  it("tags each built-in plan with its audience by name (ADR 058)", async () => {
+    await seedWorkoutPlans();
+    const audience = Object.fromEntries(repo.create.mock.calls.map(([d]) => [d.name, d.audience]));
+    expect(audience["FBW Mężczyzna - Trening A"]).toBe("MALE");
+    expect(audience["FBW Kobieta - Trening A"]).toBe("FEMALE");
+  });
+
   it("starts a new version before each later version, so a fresh plan has versions 1..N", async () => {
     const plan = planDefinitions.find((p) => p.versions.length > 1)!;
     await seedWorkoutPlans();

@@ -38,7 +38,7 @@ export function NewWorkoutSheet() {
   const [showOptions, setShowOptions] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/trainings"));
+  const close = () => (router.canGoBack() ? router.back() : router.replace("/home"));
   const startDay = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const dirty = !busy && (name.trim() !== "" || pickedGym !== null || day.getTime() !== startDay);
   /** A tap outside asks first when the options were filled in (#291). */
@@ -125,6 +125,11 @@ export function NewWorkoutSheet() {
 
             <View style={styles.rows}>
               <StartRow testID="workout-submit" label="Pusty trening" disabled={busy} onPress={() => start()} />
+              {favorites.length + others.length === 0 ? (
+                <Text testID="no-own-plans" style={[styles.subtitle, { color: c.textMuted, textAlign: "center" }]}>
+                  Nie masz jeszcze planów. Gotowy plan skopiujesz w zakładce Plany → Gotowe.
+                </Text>
+              ) : null}
               {favorites.map((p) => (
                 <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
               ))}

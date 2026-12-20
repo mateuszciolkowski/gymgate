@@ -1,18 +1,9 @@
-import { showToast } from "@/utils/toast";
 import { memo, useMemo, useState } from "react";
 import { EmptyState } from "@/components/ui";
 import { useData } from "@/contexts/data";
-import { WorkoutFormModal } from "./WorkoutFormModal";
-import { StarterPlanCard } from "./StarterPlanCard";
-import { SummaryStatsCard } from "./SummaryStatsCard";
-import { useAuth } from "@/contexts/AuthContext";
-import { deviceGoals, loadWeightButton } from "@/utils/progressionStore";
-import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
-import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
-import { summaryStats } from "@/utils/summaryStats";
-import { startWorkoutFromPlan } from "@/features/plans";
-import type { Workout, WorkoutPlan } from "@/types";
+import type { Workout } from "@/types";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
+import { exercisesWord, setsWord } from "@/utils/plural";
 
 interface TrainingsScreenProps {
   onSelectWorkout: (workoutId: string) => void;
@@ -88,7 +79,7 @@ const WorkoutCard = memo(function WorkoutCard({
             {exercisesCount} <span className="text-label font-normal text-muted-foreground" style={{ color: "var(--gg-text-muted)" }}>ćw.</span>
           </div>
           <div className="text-label font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-            {setsCount} serii
+            {setsCount} {setsWord(setsCount)}
           </div>
         </div>
 
@@ -107,38 +98,50 @@ const WorkoutCard = memo(function WorkoutCard({
   );
 });
 
+/** The workout in progress: a prominent card that goes back to it (Start and Treningi). */
+export function DraftWorkoutCard({ workout, onClick }: { workout: Workout; onClick: () => void }) {
+  const loggedSets = workout.items.reduce((s, i) => s + i.sets.length, 0);
+  return (
+    <button
+      onClick={onClick}
+      className="gg-card gg-card-active gg-look-active w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] rounded-2xl p-4 flex items-center justify-between"
+    >
+      <div className="flex-1 min-w-0 pr-3">
+        <div
+          className="font-barlow font-bold text-[16px] truncate mb-1"
+          style={{ color: "var(--gg-text)" }}
+        >
+          {workout.workoutName || "Aktywny trening"}
+        </div>
+        <div className="text-[12px] font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>
+          {workout.items.length} {exercisesWord(workout.items.length)} ·{" "}
+          {loggedSets} {setsWord(loggedSets)}
+        </div>
+      </div>
+
+      <div
+        className="gg-btn-secondary px-3 py-1.5 rounded-xl font-bold text-[12px] flex items-center gap-1.5 shrink-0 shadow-sm"
+        style={{
+          background: "var(--gg-active-border)",
+          color: "#000",
+        }}
+      >
+        <span>Wróć</span>
+        <ThemedIcon id="chevronRight" size={12}>
+          <svg className="gg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </ThemedIcon>
+      </div>
+    </button>
+  );
+}
+
 export const TrainingsScreen = memo(function TrainingsScreen({
   onSelectWorkout,
 }: TrainingsScreenProps) {
-  const { workouts, plans, isLoading: loading, createWorkout } = useData();
-  const { user } = useAuth();
-  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const { workouts, isLoading: loading } = useData();
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
-
-  const handleFormSubmit = async (data: {
-    workoutName?: string;
-    gymName?: string;
-    gymId?: string | null;
-    workoutDate: string;
-    workoutPlanId?: string;
-  }) => {
-    try {
-      const newWorkout = await createWorkout(data);
-      setIsFormModalOpen(false);
-      onSelectWorkout(newWorkout.id);
-    } catch {
-      showToast("Błąd tworzenia treningu");
-    }
-  };
-
-  // Built-in plan from the empty list (#209): same rule as a plan card, a workout in progress is opened instead.
-  const handleStartPlan = async (plan: WorkoutPlan) => {
-    try {
-      onSelectWorkout(await startWorkoutFromPlan(plan, { activeWorkout: workouts.find((w) => w.status === "DRAFT") ?? null, createWorkout }));
-    } catch {
-      showToast("Błąd tworzenia treningu");
-    }
-  };
 
   const sortFn = (a: Workout, b: Workout) => {
     const diff = new Date(b.workoutDate).getTime() - new Date(a.workoutDate).getTime();
@@ -152,14 +155,6 @@ export const TrainingsScreen = memo(function TrainingsScreen({
   const completedWorkouts = useMemo(
     () => workouts.filter((w) => w.status === "COMPLETED").sort(sortFn),
     [workouts, dateSort],
-  );
-
-  const { today, save: saveWeight } = useBodyWeight();
-  const weightLog = useMemo(() => parseBodyWeights(user?.bodyWeights), [user?.bodyWeights]);
-  const [weighing, setWeighing] = useState(false);
-  const stats = useMemo(
-    () => summaryStats(workouts, new Date(), { goals: user?.weeklyGoals ?? deviceGoals(), bodyWeights: weightLog }),
-    [workouts, user?.weeklyGoals, weightLog],
   );
 
   if (loading) {
@@ -190,18 +185,6 @@ export const TrainingsScreen = memo(function TrainingsScreen({
         </h1>
       </div>
 
-      <SummaryStatsCard stats={stats} onAddWeight={loadWeightButton() ? () => setWeighing(true) : undefined} />
-      {weighing && (
-        <BodyWeightDialog
-          initialKg={weightOn(weightLog, today)?.kg ?? null}
-          onClose={() => setWeighing(false)}
-          onSave={(kg) => {
-            setWeighing(false);
-            saveWeight({ date: today, kg });
-          }}
-        />
-      )}
-
       {/* Active draft workouts */}
       {draftWorkouts.length > 0 && (
         <div className="mb-6">
@@ -214,39 +197,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
 
           <div className="flex flex-col gap-2.5">
             {draftWorkouts.map((workout) => (
-              <button
-                key={workout.id}
-                onClick={() => onSelectWorkout(workout.id)}
-                className="gg-card gg-card-active gg-look-active w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] rounded-2xl p-4 flex items-center justify-between"
-              >
-                <div className="flex-1 min-w-0 pr-3">
-                  <div
-                    className="font-barlow font-bold text-[16px] truncate mb-1"
-                    style={{ color: "var(--gg-text)" }}
-                  >
-                    {workout.workoutName || "Aktywny trening"}
-                  </div>
-                  <div className="text-[12px] font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-                    {workout.items.length} ćwiczeń ·{" "}
-                    {workout.items.reduce((s, i) => s + i.sets.length, 0)} zalogowanych serii
-                  </div>
-                </div>
-
-                <div
-                  className="gg-btn-secondary px-3 py-1.5 rounded-xl font-bold text-[12px] flex items-center gap-1.5 shrink-0 shadow-sm"
-                  style={{
-                    background: "var(--gg-active-border)",
-                    color: "#000",
-                  }}
-                >
-                  <span>Wróć</span>
-                  <ThemedIcon id="chevronRight" size={12}>
-                    <svg className="gg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="9 18 15 12 9 6"/>
-                    </svg>
-                  </ThemedIcon>
-                </div>
-              </button>
+              <DraftWorkoutCard key={workout.id} workout={workout} onClick={() => onSelectWorkout(workout.id)} />
             ))}
           </div>
         </div>
@@ -281,12 +232,6 @@ export const TrainingsScreen = memo(function TrainingsScreen({
           )}
         </div>
 
-        {workouts.length === 0 && (
-          <div className="mb-3">
-            <StarterPlanCard plans={plans} onStart={(p) => void handleStartPlan(p)} onEmptyWorkout={() => setIsFormModalOpen(true)} />
-          </div>
-        )}
-
         {completedWorkouts.length === 0 ? (
           <div
             className="gg-empty rounded-2xl p-8 text-center"
@@ -314,14 +259,6 @@ export const TrainingsScreen = memo(function TrainingsScreen({
           </div>
         )}
       </div>
-
-      {/* New Workout Modal */}
-      {isFormModalOpen && (
-        <WorkoutFormModal
-          onClose={() => setIsFormModalOpen(false)}
-          onSubmit={handleFormSubmit}
-        />
-      )}
     </div>
   );
 });

@@ -1,0 +1,178 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { saveProgressionSettings, saveWeightTracking } from "@/utils/progressionStore";
+import { DEFAULT_PROGRESSION } from "@/utils/progression";
+import fixture from "../../../../../shared/parity/homeHints.json";
+import { HomeScreen } from "./HomeScreen";
+
+const auth = vi.hoisted(() => ({ bodyWeights: null as Array<{ date: string; kg: number }> | null, save: vi.fn() }));
+const data = vi.hoisted(() => ({ workouts: [] as unknown[], plans: [] as unknown[] }));
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => ({ user: { id: "u1", weeklyGoals: null, bodyWeights: auth.bodyWeights }, saveBodyWeight: auth.save }),
+}));
+vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: data.workouts, plans: data.plans, isLoading: false }) }));
+
+const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn() });
+const renderHome = (p = props()) => {
+  render(<HomeScreen {...p} />);
+  return p;
+};
+
+const tile = () => screen.getByTestId("summary-stat-bodyWeight");
+
+describe("HomeScreen: Waga tile (ADR 038, 053)", () => {
+  beforeEach(() => {
+    saveWeightTracking(true);
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    vi.setSystemTime(new Date(2026, 11, 18, 10));
+    auth.save.mockReset().mockResolvedValue(undefined);
+    auth.bodyWeights = null;
+    data.workouts = [];
+    data.plans = [];
+  });
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    vi.useRealTimers();
+  });
+
+  it("is the third tile; the separate button and the yearly tile are gone", () => {
+    renderHome();
+    expect(screen.getAllByTestId(/^summary-stat-/).map((el) => el.dataset.testid)).toEqual([
+      "summary-stat-weekThisGoal",
+      "summary-stat-weekStreak",
+      "summary-stat-bodyWeight",
+    ]);
+    expect(screen.queryByTestId("body-weight-card")).toBeNull();
+    expect(screen.queryByText("Ten rok")).toBeNull();
+    expect(screen.queryByText("Historia")).toBeNull();
+  });
+
+  it("no weight yet: Dodaj / dzisiejszą wagę", () => {
+    renderHome();
+    expect(tile().textContent).toBe("Waga+Dodajdzisiejszą wagę");
+  });
+
+  it("weight logged today: the kg and dziś", () => {
+    auth.bodyWeights = [{ date: "2026-12-18", kg: 82.4 }];
+    renderHome();
+    expect(tile().textContent).toBe("Waga+82,4 kgdziś");
+  });
+
+  it("older weight: the last kg and its day", () => {
+    auth.bodyWeights = [{ date: "2026-12-01", kg: 83 }, { date: "2026-12-17", kg: 82.4 }];
+    renderHome();
+    expect(tile().textContent).toBe("Waga+82,4 kgostatnio 17 gru");
+  });
+
+  it("tapping the tile opens the entry prefilled with the last weight and saves today's kg", () => {
+    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
+    renderHome();
+    fireEvent.click(tile());
+    const dialog = within(screen.getByRole("dialog"));
+    expect((dialog.getByLabelText("Waga w kg") as HTMLInputElement).value).toBe("82,4");
+    fireEvent.change(dialog.getByLabelText("Waga w kg"), { target: { value: "82,1" } });
+    fireEvent.click(dialog.getByText("Zapisz"));
+    expect(auth.save).toHaveBeenCalledWith({ date: "2026-12-18", kg: 82.1 });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("tracking off: no Waga tile, three picked stats, the picker has no Waga", () => {
+    saveWeightTracking(false);
+    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
+    renderHome();
+    expect(screen.queryByTestId("summary-stat-bodyWeight")).toBeNull();
+    expect(screen.getAllByTestId(/^summary-stat-/)).toHaveLength(3);
+    fireEvent.click(screen.getByTestId("summary-stat-weekThisGoal"));
+    expect(screen.getByText("Zaznacz 3, w kolejności na karcie")).toBeTruthy();
+    expect(screen.queryByText("Waga ciała")).toBeNull();
+  });
+
+  it("tracking on: Waga stays third, the picker picks the other two", () => {
+    renderHome();
+    fireEvent.click(screen.getByTestId("summary-stat-weekThisGoal"));
+    expect(screen.getByText("Zaznacz 2, w kolejności na karcie. Trzecia jest zawsze waga.")).toBeTruthy();
+    expect(screen.queryByText("Waga ciała")).toBeNull();
+  });
+
+  it("no entry today: a Dodaj dzisiejszą wagę button opens the entry; none once logged, with an empty log (the tile says it) or tracking off", () => {
+    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
+    renderHome();
+    fireEvent.click(screen.getByText("Dodaj dzisiejszą wagę"));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    cleanup();
+    auth.bodyWeights = [{ date: "2026-12-18", kg: 82.4 }];
+    renderHome();
+    expect(screen.queryByText("Dodaj dzisiejszą wagę")).toBeNull();
+    cleanup();
+    auth.bodyWeights = null;
+    renderHome();
+    expect(screen.queryByRole("button", { name: "Dodaj dzisiejszą wagę" })).toBe(tile());
+    cleanup();
+    saveWeightTracking(false);
+    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
+    renderHome();
+    expect(screen.queryByText("Dodaj dzisiejszą wagę")).toBeNull();
+  });
+});
+
+const plan = (id: string, name: string, isFavorite: boolean) => ({ id, name, creatorUserId: "u1", isFavorite, items: [{ id: "i", exerciseId: "bench", orderInPlan: 1, exercise: { name: "Wyciskanie leżąc" } }] });
+
+describe("HomeScreen: quick start and hints (#404)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T12:00:00.000Z"));
+    data.workouts = fixture.hints.workouts;
+    data.plans = [plan("a", "Plan A", true), plan("b", "Plan B", false), plan("c", "Plan C", true)];
+  });
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    vi.useRealTimers();
+  });
+
+  it("favourite plans start with one tap; no empty workout or all-plans buttons there", () => {
+    data.workouts = fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
+    const p = renderHome();
+    const quick = within(screen.getByTestId("quick-start"));
+    expect(quick.queryByText("Plan B")).toBeNull();
+    fireEvent.click(quick.getByText("Plan C"));
+    expect(p.onStartPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "c" }));
+    expect(quick.queryByText("Pusty trening")).toBeNull();
+    expect(quick.queryByText("Wszystkie plany")).toBeNull();
+  });
+
+  it("no favourite plans: no quick start section", () => {
+    data.workouts = fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
+    data.plans = (data.plans as Array<Record<string, unknown>>).map((pl) => ({ ...pl, isFavorite: false }));
+    renderHome();
+    expect(screen.queryByTestId("quick-start")).toBeNull();
+  });
+
+  it("a workout in progress replaces the quick start", () => {
+    data.workouts = [...fixture.hints.workouts.filter((w) => w.status !== "DRAFT"), { ...fixture.hints.workouts[3], workoutName: "Nogi" }];
+    const p = renderHome();
+    expect(screen.queryByTestId("quick-start")).toBeNull();
+    fireEvent.click(screen.getByText("Nogi"));
+    expect(p.onSelectWorkout).toHaveBeenCalledWith("draft");
+  });
+
+  it("hints: progress only with suggestions off, the plan target first with them on", () => {
+    renderHome();
+    expect(within(screen.getByTestId("home-hints")).getAllByText(/./).map((el) => el.textContent)).toEqual([
+      "Ostatnio dobrze Ci idzie: Przysiad",
+      "Rekord w ostatnim treningu, +12,5% siły w 4 tygodnie",
+    ]);
+    cleanup();
+    saveProgressionSettings({ ...DEFAULT_PROGRESSION, enabled: true });
+    renderHome();
+    expect(screen.getByTestId("home-hints").textContent).toContain("Dziś spróbuj 65 kgWyciskanie leżąc · 3 × 6 powt.");
+  });
+
+  it("no data: no hints", () => {
+    data.workouts = [];
+    renderHome();
+    expect(screen.queryByTestId("home-hints")).toBeNull();
+  });
+});

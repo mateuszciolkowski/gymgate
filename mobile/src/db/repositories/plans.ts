@@ -294,13 +294,17 @@ export function deletePlanRows(tx: Db, id: string): void {
   tx.delete(plans).where(eq(plans.id, id)).run();
 }
 
-/** Private copy named "X (kopia)", "X (kopia 2)", ... computed here and sent as `name`. */
-export function duplicatePlan(ctx: Ctx, sourceId: string): WorkoutPlan {
+/** Private copy named `chosenName` ("Utwórz własny plan", ADR 058) or "X (kopia)", "X (kopia 2)", ...; sent as `name`. */
+export function duplicatePlan(ctx: Ctx, sourceId: string, chosenName?: string): WorkoutPlan {
   return act(ctx, (tx, at) => {
     const source = getPlan(tx, sourceId);
     if (!source) throw new NotFoundLocalError("Nie znaleziono planu");
     const taken = new Set(tx.select({ n: plans.name }).from(plans).where(eq(plans.creatorUserId, ctx.userId)).all().map((r) => r.n));
-    const name = freeCopyName(source.name, taken);
+    const name = chosenName === undefined ? freeCopyName(source.name, taken) : chosenName.trim();
+    if (chosenName !== undefined) {
+      if (name.length < 3 || name.length > 100) throw new ValidationError("Nazwa planu musi mieć od 3 do 100 znaków");
+      if (taken.has(name)) throw new ValidationError(planNameTakenMessage(false));
+    }
     const id = ctx.newId();
     tx.insert(plans).values({ id, name, shortName: null, creatorUserId: ctx.userId, isPublic: false, isFavorite: false, createdAt: at, updatedAt: at }).run();
     const items = [...source.items].sort((a, b) => a.orderInPlan - b.orderInPlan);

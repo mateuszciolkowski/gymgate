@@ -36,18 +36,23 @@ code:
 
 Picture: [`overview.svg`](diagrams/en/overview.svg) (Polish:
 [`pl`](diagrams/pl/overview.svg)). A training plan is an ordered list of exercises with a name.
-There are three kinds: **built-in** plans (prepared by the administrator, nobody owns them),
-**own** plans (the user's) and **community** plans (other users' plans made public). The user
-does the same things in the PWA and in the app.
+There are two kinds the user sees: **built-in** plans (prepared by the administrator, nobody owns
+them) and **own** plans (the user's). Other users' plans never show, even public ones: community
+plans were removed (#403, ADR 055). The user does the same things in the PWA and in the app.
 
-1. **Browsing.** The user sees the plans in three tabs: own („Moje”), built-in („Gotowe”) and
-   community; the screen opens on the first non-empty one, and in „Moje” and „Gotowe” the
-   favourites come first under „Ulubione”. Edit, duplicate and delete are in the card's „⋯” menu.
+1. **Browsing.** The user sees the plans in two tabs: own („Moje”) and built-in („Gotowe”);
+   the screen opens on the first non-empty one, and in „Moje” and „Gotowe” the
+   favourites come first under „Ulubione”. Edit, new version and delete are in the card's „⋯” menu
+   (only on plans the user may change). „Gotowe” has chips „Wszystkie / Mężczyzna / Kobieta /
+   Uniseks” (#402, ADR 058): each built-in plan has an audience, shown on its card; „Mężczyzna” and
+   „Kobieta” also show unisex plans.
    The PWA asks the server each time; the app shows the plans it downloaded to the phone with the
    last sync, so it works offline.
-2. **Getting an own plan.** The user either copies a ready plan (built-in, community, or one of
-   their own) — the copy is private and is called "<name> (kopia)", then "(kopia 2)" and so on —
-   or creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
+2. **Getting an own plan.** Built-in plans are templates (ADR 058): their card's main button is
+   „Utwórz własny plan”, which asks for a name (prefilled with the plan's name, or "<name> (kopia)"
+   when the user already has it; 3–100 characters, not one of the user's plan names) and makes a
+   private copy with the same exercises, order, alternatives and supersets; the user lands on
+   „Moje” with „Utworzono plan „…””. Or the user creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
    to 50 different exercises in the order they will be done. Each exercise can get up to two
    alternatives („Alternatywy”), to do instead when, say, the machine is taken (#295); the picker lists the exercise's other
    versions (the same movement on other equipment, ADR 029) first, under „Inne wersje”, then other
@@ -56,7 +61,8 @@ does the same things in the PWA and in the app.
    mięśni” shows the body with the muscle groups the plan loads (#151).
 3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
    administrator. A change can rename the plan, change its short name, the exercises and their
-   order, or make it public (only when every exercise is a global one).
+   order. There is no „Publiczny plan” switch any more (#403); saving an own plan from the form
+   makes it private.
 4. **Versions and history.** A plan is on one version at a time (ADR 046). A normal change
    corrects the current version. „Utwórz nową wersję” (card „⋯” menu and the editor, after
    „Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.”) starts
@@ -70,8 +76,10 @@ does the same things in the PWA and in the app.
    the user's own and can be removed at any time.
 6. **Deleting.** The author deletes the plan; it goes at once and "Cofnij" brings it back for 5 s (ADR 023). Workouts done with it stay; they only lose the
    link to the plan.
-7. **Starting a workout.** Every plan card has a primary „Rozpocznij trening” button above the
-   other actions: one tap creates a draft workout with the plan and its short name, or the full one when there is no
+7. **Starting a workout.** Every own plan card has a primary „Rozpocznij trening” button above the
+   other actions (a built-in one has „Utwórz własny plan” instead, and the new-workout sheet lists
+   only own plans; „Zacznij z gotowego planu” on the Start screen before the first workout copies the built-in plan
+   under its name, or reuses that copy, and starts on it): one tap creates a draft workout with the plan and its short name, or the full one when there is no
    short one (ADR 024; date = now, no gym) and opens it. If a workout is already in progress, that one is opened instead.
 
 In the app every change is first saved on the phone and reaches the server with the next sync,
@@ -84,8 +92,8 @@ The rest of this section is the technical description.
 ## Purpose
 
 A plan (`WorkoutPlan`, items `WorkoutPlanItem` with `orderInPlan`) is a template of a workout.
-`creatorUserId` decides its kind: `null` = built-in, the user's id = own; `isPublic` makes an own
-plan visible to everyone (community). Favourites are rows of `UserFavoritePlan`, versions are rows
+`creatorUserId` decides its kind: `null` = built-in, the user's id = own; `isPublic` is kept in
+the contract for installed app builds, but no client shows other users' plans any more (ADR 055). Favourites are rows of `UserFavoritePlan`, versions are rows
 of `WorkoutPlanVersion`. This process is every way a plan is listed, created, copied, changed,
 starred and deleted, in both clients, and every refusal.
 
@@ -105,7 +113,8 @@ the same request (see "Side effects").
 
 ## Triggers
 
-- PWA: the plans screen loads `GET /api/plans?tab=mine`, `tab=builtin` and `tab=community`;
+- PWA: the plans screen loads `GET /api/plans?tab=mine`, `tab=builtin` and `tab=community`
+  (the last only so a past workout on another user's plan still finds its plan; the screen shows none of them);
   the form sends `POST /api/plans` or `PUT /api/plans/{id}`; the list sends
   `POST /api/plans/{id}/duplicate`, `POST`/`DELETE /api/plans/{id}/favorite` and
   `DELETE /api/plans/{id}`; the form's history button sends `GET /api/plans/{id}/history`;
@@ -122,7 +131,7 @@ the same request (see "Side effects").
 |---|---|---|
 | built-in (`creatorUserId` = `null`) | everyone | only an admin |
 | own, private | only the author | only the author |
-| own, public | everyone (community tab) | only the author |
+| own, public | everyone through the API; no client lists it any more (ADR 055) | only the author |
 
 A plan the user cannot see answers 404 `Nie znaleziono planu` to `GET`, duplicate and favourite. A plan
 the user sees but cannot change answers 403: `Możesz edytować tylko własne plany` (`PUT`),
@@ -166,7 +175,9 @@ the plan). A missing plan answers 404 `Nie znaleziono planu`; an id that is not 
 
 ### Copy
 
-- `POST /api/plans/{id}/duplicate` needs only a visible source. The copy is private, owned by the
+- `POST /api/plans/{id}/duplicate` needs only a visible source. An optional body `{ name }` (#402,
+  3–100 characters, trimmed) names the copy; a name the user already has is 409. Without it the
+  copy is private, owned by the
   user, without a short name, with the source's exercises in order, named `<name> (kopia)`,
   `<name> (kopia 2)` … up to 999 (then 409
   `Nie można utworzyć unikalnej nazwy kopii planu — zmień nazwę ręcznie`).
@@ -249,18 +260,23 @@ pull brings the server's state back.
 
 Obraz: [`overview.svg`](diagrams/en/overview.svg) (po polsku:
 [`pl`](diagrams/pl/overview.svg)). Plan treningowy to uporządkowana lista ćwiczeń z nazwą. Są
-trzy rodzaje: plany **wbudowane** (przygotowane przez administratora, nikt ich nie posiada),
-plany **własne** (użytkownika) i plany **społeczności** (cudze plany upublicznione). Użytkownik
-robi to samo w PWA i w aplikacji.
+dwa rodzaje widoczne dla użytkownika: plany **wbudowane** (przygotowane przez administratora, nikt
+ich nie posiada) i plany **własne** (użytkownika). Cudze plany nigdy się nie pokazują, nawet
+publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to samo w PWA i w aplikacji.
 
-1. **Przeglądanie.** Użytkownik widzi plany w trzech zakładkach: własne („Moje”), wbudowane
-   („Gotowe”) i społeczności; ekran otwiera się na pierwszej niepustej, a w „Moje” i „Gotowe”
-   ulubione są na górze pod „Ulubione”. Edycja, duplikowanie i usuwanie są w menu „⋯” karty.
+1. **Przeglądanie.** Użytkownik widzi plany w dwóch zakładkach: własne („Moje”) i wbudowane
+   („Gotowe”); ekran otwiera się na pierwszej niepustej, a w „Moje” i „Gotowe”
+   ulubione są na górze pod „Ulubione”. Edycja, nowa wersja i usuwanie są w menu „⋯” karty
+   (tylko przy planach, które użytkownik może zmieniać). „Gotowe” ma chipy „Wszystkie / Mężczyzna /
+   Kobieta / Uniseks” (#402, ADR 058): każdy plan wbudowany ma odbiorcę, widocznego na karcie;
+   „Mężczyzna” i „Kobieta” pokazują też plany uniseks.
    PWA pyta serwer za każdym razem; aplikacja pokazuje plany pobrane na telefon
    przy ostatniej synchronizacji, więc działa bez sieci.
-2. **Własny plan.** Użytkownik albo kopiuje gotowy plan (wbudowany, społeczności albo swój) —
-   kopia jest prywatna i nazywa się „<nazwa> (kopia)”, potem „(kopia 2)” i tak dalej — albo
-   tworzy plan od zera: nazwa od 3 do 100 znaków, opcjonalny skrót i od 1 do 50 różnych ćwiczeń
+2. **Własny plan.** Plany wbudowane to szablony (ADR 058): główny przycisk ich karty to
+   „Utwórz własny plan”, który pyta o nazwę (wpisana nazwa planu albo „<nazwa> (kopia)”, gdy
+   użytkownik już ją ma; 3–100 znaków, nie nazwa innego planu użytkownika) i robi prywatną kopię
+   z tymi samymi ćwiczeniami, kolejnością, alternatywami i superseriami; użytkownik ląduje w „Moje”
+   z „Utworzono plan „…””. Albo użytkownik tworzy plan od zera: nazwa od 3 do 100 znaków, opcjonalny skrót i od 1 do 50 różnych ćwiczeń
    w kolejności wykonywania. Każde ćwiczenie może dostać do dwóch alternatyw („Alternatywy”),
    do zrobienia zamiast niego, np. gdy maszyna jest zajęta (#295); wybór pokazuje najpierw inne
    wersje ćwiczenia (ten sam ruch na innym sprzęcie, ADR 029) pod „Inne wersje”, potem inne ćwiczenia
@@ -268,8 +284,8 @@ robi to samo w PWA i w aplikacji.
    ćwiczenia ma wtedy w menu „⋯” „Zamień na alternatywę”. Każdy wiersz ćwiczenia ma menu „⋯” z „⇄ Połącz w superserię” (wybierasz dowolne inne ćwiczenie bez pary, partner trafia tuż pod nie) albo „Rozłącz superserię”; para stoi w ramce „⇄ SUPERSERIA” z „Rozłącz” i przeciąga się ją jako jeden blok (ADR 051). Dodanie któregokolwiek z nich do treningu z planu dodaje oba (#341, ADR 043). Pod ćwiczeniami
    przycisk „Partie mięśni” pokazuje sylwetkę z partiami, które plan obciąża (#151).
 3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
-   może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności albo upublicznienia (tylko gdy każde
-   ćwiczenie jest globalne).
+   może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności. Przełącznika „Publiczny plan” już nie ma
+   (#403); zapis własnego planu z formularza robi go prywatnym.
 4. **Wersje i historia.** Plan jest naraz na jednej wersji (ADR 046). Zwykła zmiana poprawia
    bieżącą wersję. „Utwórz nową wersję” (menu „⋯” karty i edytor, po pytaniu „Nowa wersja
    zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.”) zakłada kolejną z
@@ -283,8 +299,10 @@ robi to samo w PWA i w aplikacji.
    gwiazdka należy do użytkownika i w każdej chwili można ją zdjąć.
 6. **Usunięcie.** Autor usuwa plan; znika od razu, a „Cofnij” przywraca go przez 5 s (ADR 023). Treningi zrobione z nim zostają; tracą tylko powiązanie z
    planem.
-7. **Rozpoczęcie treningu.** Każda karta planu ma główny przycisk „Rozpocznij trening” nad
-   pozostałymi akcjami: jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
+7. **Rozpoczęcie treningu.** Każda karta własnego planu ma główny przycisk „Rozpocznij trening” nad
+   pozostałymi akcjami (wbudowany ma zamiast niego „Utwórz własny plan”, a arkusz nowego treningu
+   pokazuje tylko własne plany; „Zacznij z gotowego planu” na ekranie Start przed pierwszym treningiem kopiuje plan
+   wbudowany pod jego nazwą albo używa tej kopii i zaczyna na niej): jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
    skrótu z pełną nazwą (ADR 024; data = teraz, bez siłowni) i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
    właśnie on.
 
@@ -299,7 +317,7 @@ Reszta tej sekcji to opis techniczny.
 
 Plan (`WorkoutPlan`, pozycje `WorkoutPlanItem` z `orderInPlan`) to szablon treningu.
 `creatorUserId` decyduje o rodzaju: `null` = wbudowany, id użytkownika = własny; `isPublic`
-sprawia, że własny plan widzą wszyscy (społeczność). Ulubione to wiersze `UserFavoritePlan`,
+zostaje w kontrakcie dla zainstalowanych wersji aplikacji, ale żaden klient nie pokazuje już cudzych planów (ADR 055). Ulubione to wiersze `UserFavoritePlan`,
 wersje to wiersze `WorkoutPlanVersion`. Ten proces to każdy sposób, w jaki plan jest listowany,
 tworzony, kopiowany, zmieniany, oznaczany gwiazdką i usuwany, w obu klientach, oraz każda odmowa.
 
@@ -319,7 +337,8 @@ Backend nie ma tu własnego kroku: wersja i wiersze logu synchronizacji zapisuj�
 
 ## Wyzwalacze
 
-- PWA: ekran planów ładuje `GET /api/plans?tab=mine`, `tab=builtin` i `tab=community`;
+- PWA: ekran planów ładuje `GET /api/plans?tab=mine`, `tab=builtin` i `tab=community`
+  (ostatnie tylko po to, by dawny trening na cudzym planie dalej znajdował swój plan; ekran żadnego z nich nie pokazuje);
   formularz wysyła `POST /api/plans` albo `PUT /api/plans/{id}`; lista wysyła
   `POST /api/plans/{id}/duplicate`, `POST`/`DELETE /api/plans/{id}/favorite` oraz
   `DELETE /api/plans/{id}`; przycisk historii w formularzu wysyła `GET /api/plans/{id}/history`;
@@ -336,7 +355,7 @@ Backend nie ma tu własnego kroku: wersja i wiersze logu synchronizacji zapisuj�
 |---|---|---|
 | wbudowany (`creatorUserId` = `null`) | wszyscy | tylko admin |
 | własny, prywatny | tylko autor | tylko autor |
-| własny, publiczny | wszyscy (zakładka społeczności) | tylko autor |
+| własny, publiczny | wszyscy przez API; żaden klient już go nie listuje (ADR 055) | tylko autor |
 
 Plan, którego użytkownik nie widzi, odpowiada 404 `Nie znaleziono planu` na `GET`, kopię i gwiazdkę.
 Plan, który użytkownik widzi, ale nie może zmienić, odpowiada 403: `Możesz edytować tylko własne plany`
@@ -381,7 +400,9 @@ id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
 
 ### Kopia
 
-- `POST /api/plans/{id}/duplicate` wymaga tylko widocznego źródła. Kopia jest prywatna, należy do
+- `POST /api/plans/{id}/duplicate` wymaga tylko widocznego źródła. Opcjonalne ciało `{ name }`
+  (#402, 3–100 znaków, przycinane) nadaje kopii nazwę; nazwa, którą użytkownik już ma, to 409.
+  Bez niego kopia jest prywatna, należy do
   użytkownika, bez skrótu, z ćwiczeniami źródła w kolejności, z nazwą `<name> (kopia)`,
   `<name> (kopia 2)` … do 999 (potem 409
   `Nie można utworzyć unikalnej nazwy kopii planu — zmień nazwę ręcznie`).

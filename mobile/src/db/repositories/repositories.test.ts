@@ -438,6 +438,17 @@ describe("plans", () => {
     expectWireValid(db);
   });
 
+  it("duplicate takes the name the user typed, trimmed; a taken or too short one is refused (#402)", () => {
+    const { db, ctx } = world();
+    const p = createPlan(ctx, { name: "Plan A", exerciseIds: [EX_A], isPublic: false });
+    const c = duplicatePlan(ctx, p.id, "  Mój plan  ");
+    expect(c).toMatchObject({ name: "Mój plan", isPublic: false, creatorUserId: ctx.userId });
+    expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.duplicate", id: c.id, sourceId: p.id, name: "Mój plan" });
+    expect(() => duplicatePlan(ctx, p.id, "Mój plan")).toThrow();
+    expect(() => duplicatePlan(ctx, p.id, "ab")).toThrow();
+    expectWireValid(db);
+  });
+
   describe("alternatives (#295)", () => {
     const EX_C = "aaaaaaaa-0000-4000-8000-000000000004";
     const altWorld = () => {

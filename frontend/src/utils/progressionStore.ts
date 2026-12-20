@@ -4,7 +4,7 @@ import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOA
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
 import { parseRestSound, REST_SOUND_STORAGE_KEY } from "./restSound";
 import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY } from "./restTimer";
-import { migrateSummaryStats, parseSummaryStats, SUMMARY_STATS_MIGRATED_KEY, SUMMARY_STATS_STORAGE_KEY, type SummaryStatId } from "./summaryStats";
+import { migrateSummaryStats, parseSummaryStats, parseWeightTracking, SUMMARY_STATS_MIGRATED_KEY, SUMMARY_STATS_STORAGE_KEY, WEIGHT_TRACKING_STORAGE_KEY, type SummaryStatId } from "./summaryStats";
 
 /** Progression settings live on the device, like the theme (ADR 011). */
 export function loadProgressionSettings(): ProgressionSettings {
@@ -99,13 +99,11 @@ export function saveDeviceValue(key: string, value: string): void {
   localStorage.setItem(key, value);
 }
 
-const WEIGHT_BUTTON_STORAGE_KEY = "gymgate-weight-button";
+/** "Śledzenie wagi" (ADR 053), on the device: the "Waga" tile, the weight log and weight in suggestions. */
+export const loadWeightTracking = (hasLog: boolean): boolean => parseWeightTracking(localStorage.getItem(WEIGHT_TRACKING_STORAGE_KEY), hasLog);
 
-/** The body weight card on Treningi (ADR 038), on the device; shown unless switched off. */
-export const loadWeightButton = (): boolean => localStorage.getItem(WEIGHT_BUTTON_STORAGE_KEY) !== "0";
-
-export function saveWeightButton(shown: boolean): void {
-  localStorage.setItem(WEIGHT_BUTTON_STORAGE_KEY, shown ? "1" : "0");
+export function saveWeightTracking(on: boolean): void {
+  localStorage.setItem(WEIGHT_TRACKING_STORAGE_KEY, on ? "1" : "0");
 }
 
 /** Rest timer between sets (#339), on the device: on/off and the default length. */

@@ -39,7 +39,7 @@
         <bpmn:flowNodeRef>app.end.kept</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:task id="plan.list" name="Przeglądaj plany: własne, wbudowane, społeczności" gg:endpoint="GET /api/plans">
+    <bpmn:task id="plan.list" name="Przeglądaj plany: własne i wbudowane" gg:endpoint="GET /api/plans">
       <bpmn:outgoing>flow.plan.list.to.gw.source</bpmn:outgoing>
     </bpmn:task>
     <bpmn:exclusiveGateway id="gw.source" name="Bierzesz gotowy plan?">

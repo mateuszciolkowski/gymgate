@@ -230,3 +230,15 @@ describe("plan versions (ADR 046)", () => {
     expect(db.select().from(plans).all().map((p) => p.currentVersion)).toEqual([1]);
   });
 });
+
+describe("plan audience (#402, ADR 058)", () => {
+  it("stores the audience of a built-in plan; an older server without it leaves the local value", async () => {
+    const { db } = setupWorld();
+    const plan = (over: object = {}) => ({ id: "b1", name: "FBW", shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, createdAt: stamp, updatedAt: stamp, items: [], ...over });
+    const pull = (planRow: object) => emptyPull({ upserts: { ...emptyPull().upserts, plans: [planRow] } as never });
+    await pullAll({ db, api: fakeApi(() => pull(plan({ audience: "FEMALE" }))) });
+    expect(db.select().from(plans).all().map((p) => p.audience)).toEqual(["FEMALE"]);
+    await pullAll({ db, api: fakeApi(() => pull(plan())) });
+    expect(db.select().from(plans).all().map((p) => p.audience)).toEqual(["FEMALE"]);
+  });
+});

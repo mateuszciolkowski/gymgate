@@ -1,4 +1,4 @@
-# Smoke test: the app launches and lands on the Treningi tab.
+# Smoke test: the app launches and lands on the Start tab (ADR 056).
 # Dev build: Metro must run (npx expo start --dev-client); the flow opens it through the dev-client deep link.
 # Run: maestro test .maestro/boot.yaml
 appId: com.gymgate.app
@@ -6,5 +6,5 @@ appId: com.gymgate.app
 - launchApp
 - openLink: "exp+gymgate://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081&__expo_disable_fab=1&disableOnboarding=1"
 - assertVisible:
-    text: "Treningi"
+    text: "Start"
     optional: false

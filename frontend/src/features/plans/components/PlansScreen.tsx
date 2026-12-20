@@ -5,8 +5,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { Exercise, WorkoutPlan } from "@/types";
 import { bodyPartLabel } from "@/utils/muscles";
 import { mainParts } from "@/features/exercises/musclePick";
-import { Button, IconButton, Modal } from "@/components/ui";
-import { defaultPlanTab, planSections, planTabs, type PlanTab } from "@/utils/planTabs";
+import { Button, FilterChip, FormField, IconButton, Modal, TextField } from "@/components/ui";
+import { AUDIENCE_FILTERS, AUDIENCE_LABEL, byAudience, copyName, copyNameError, defaultPlanTab, planSections, planTabs, type AudienceFilter, type PlanTab } from "@/utils/planTabs";
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
@@ -33,33 +33,23 @@ interface PlanCardProps {
   plan: WorkoutPlan;
   /** Exercises by id, for the alternatives line (#295) and the body-part tags. */
   exercisesById: Map<string, Exercise>;
-  isOwner: boolean;
   canEdit: boolean;
   onEdit?: () => void;
   onStart: () => void | Promise<void>;
+  /** Built-in plan (ADR 058): a template; its main action makes the user's own copy instead of starting a workout. */
+  onCopy?: () => void;
   onDelete: () => void;
-  onDuplicate: () => Promise<unknown>;
   onNewVersion: () => Promise<unknown>;
   onFavoriteToggle: () => void;
 }
 
-const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit, onEdit, onStart, onDelete, onDuplicate, onNewVersion, onFavoriteToggle }: PlanCardProps) {
+const PlanCard = memo(function PlanCard({ plan, exercisesById, canEdit, onEdit, onStart, onCopy, onDelete, onNewVersion, onFavoriteToggle }: PlanCardProps) {
   const muscles = getPlanMuscles(plan, exercisesById);
-  const [duplicating, setDuplicating] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [starting, setStarting] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [versionOpen, setVersionOpen] = useState(false);
   const versionLabel = planVersionLabel(plan.currentVersion);
-
-  const handleDuplicate = async () => {
-    setDuplicating(true);
-    try {
-      await onDuplicate();
-    } finally {
-      setDuplicating(false);
-    }
-  };
 
   const handleStart = async () => {
     if (starting) return;
@@ -96,9 +86,7 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
           <p className="text-[12px] mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
             {plan.items.length} {plan.items.length === 1 ? "ćwiczenie" : plan.items.length < 5 ? "ćwiczenia" : "ćwiczeń"}
             {versionLabel && <span className="ml-2" data-testid={`plan-version-${plan.id}`}>• {versionLabel}</span>}
-            {plan.isPublic && (
-              <span className="ml-2" style={{ color: "var(--gg-a1)" }}>• Publiczny</span>
-            )}
+            {onCopy && <span className="ml-2" data-testid={`plan-audience-${plan.id}`}>• {AUDIENCE_LABEL[plan.audience ?? "UNISEX"]}</span>}
             {plan.shortName && plan.shortName !== plan.name && <span className="ml-2">• Skrót: {plan.shortName}</span>}
           </p>
         </button>
@@ -177,12 +165,20 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
       )}
 
       <div className="flex gap-2 mt-2">
-        <Button className="flex-1 min-w-0" onClick={handleStart} disabled={starting}>
-          Rozpocznij trening
-        </Button>
-        <IconButton label="Więcej" size={44} onClick={() => setMenuOpen(true)} aria-haspopup="dialog">
-          <span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1, fontWeight: 700 }}>⋯</span>
-        </IconButton>
+        {onCopy ? (
+          <Button className="flex-1 min-w-0" onClick={onCopy}>
+            Utwórz własny plan
+          </Button>
+        ) : (
+          <Button className="flex-1 min-w-0" onClick={handleStart} disabled={starting}>
+            Rozpocznij trening
+          </Button>
+        )}
+        {canEdit && (
+          <IconButton label="Więcej" size={44} onClick={() => setMenuOpen(true)} aria-haspopup="dialog">
+            <span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1, fontWeight: 700 }}>⋯</span>
+          </IconButton>
+        )}
       </div>
 
       <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={plan.name} maxWidth="sm">
@@ -197,17 +193,6 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
               Utwórz nową wersję
             </Button>
           )}
-          {!isOwner && (
-            <Button
-              variant="secondary"
-              fullWidth
-              onClick={() => { setMenuOpen(false); void handleDuplicate(); }}
-              disabled={duplicating}
-              aria-label="Duplikuj do moich"
-            >
-              {duplicating ? "Kopiowanie…" : "Duplikuj"}
-            </Button>
-          )}
           {canEdit && (
             <Button variant="danger" fullWidth onClick={() => { setMenuOpen(false); onDelete(); }}>
               Usuń plan
@@ -220,6 +205,63 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
   );
 });
 
+interface CopyPlanModalProps {
+  template: WorkoutPlan;
+  ownNames: string[];
+  onCreate: (name: string) => Promise<unknown>;
+  onClose: () => void;
+}
+
+/** "Utwórz własny plan" (#402, ADR 058): the user names their copy of a built-in plan, prefilled with the plan's name. */
+function CopyPlanModal({ template, ownNames, onCreate, onClose }: CopyPlanModalProps) {
+  const [name, setName] = useState(() => copyName(template.name, ownNames));
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    const invalid = copyNameError(name, ownNames);
+    if (invalid) return setError(invalid);
+    setBusy(true);
+    try {
+      await onCreate(name.trim());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Nie udało się utworzyć planu");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal isOpen onClose={onClose} title="Utwórz własny plan" maxWidth="sm">
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <p className="text-[13px] m-0" style={{ color: "var(--gg-text-sub)" }}>
+          Plan trafi do „Moje”. Trenujesz na nim i możesz go zmieniać pod siebie.
+        </p>
+        <FormField label="Nazwa planu" error={error}>
+          <TextField
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setError(null);
+            }}
+            maxLength={100}
+            autoFocus
+          />
+        </FormField>
+        <Button type="submit" fullWidth disabled={busy}>
+          {busy ? "Tworzenie…" : "Utwórz plan"}
+        </Button>
+      </form>
+    </Modal>
+  );
+}
+
 export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onStartWorkout }: PlansScreenProps) {
   const { plans: allPlans, exercises, deletePlan, duplicatePlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
@@ -228,6 +270,8 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("az");
   const [showFilters, setShowFilters] = useState(false);
+  const [audience, setAudience] = useState<AudienceFilter>("all");
+  const [copyFrom, setCopyFrom] = useState<WorkoutPlan | null>(null);
 
   // The plan disappears at once and is deleted when "Cofnij" goes away (ADR 023), like a set in a workout.
   // Plans are online-only in the PWA (no offline queue), so a failed action offers "Ponów".
@@ -241,12 +285,11 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
   const tabPlans = planTabs(plans, userId);
   // No tab picked yet: open on the first non-empty one (#123). Nothing is remembered.
-  const activeTab = pickedTab ?? defaultPlanTab({ mine: tabPlans.mine.length, builtin: tabPlans.builtin.length, community: tabPlans.community.length });
+  const activeTab = pickedTab ?? defaultPlanTab({ mine: tabPlans.mine.length, builtin: tabPlans.builtin.length });
 
   const tabs: { id: PlanTab; label: string }[] = [
     { id: "mine", label: `Moje · ${tabPlans.mine.length}` },
     { id: "builtin", label: `Gotowe · ${tabPlans.builtin.length}` },
-    { id: "community", label: "Społeczność" },
   ];
 
   const sortFn = (a: WorkoutPlan, b: WorkoutPlan) => {
@@ -256,7 +299,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
     return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
   };
 
-  const visiblePlans = tabPlans[activeTab]
+  const visiblePlans = (activeTab === "builtin" ? byAudience(tabPlans.builtin, audience) : tabPlans.mine)
     .filter((p) => fuzzyMatch(p.name, search) || fuzzyMatch(p.shortName ?? "", search))
     .sort(sortFn);
 
@@ -267,24 +310,20 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
     : [{ key: "all", label: null, list: visiblePlans }];
 
   const renderCard = (plan: WorkoutPlan) => {
-    const isOwner = plan.creatorUserId === userId;
-    const canEdit = isOwner || (!!user?.isAdmin && plan.creatorUserId === null);
+    const canEdit = plan.creatorUserId === userId || (!!user?.isAdmin && plan.creatorUserId === null);
     return (
       <PlanCard
         key={plan.id}
         plan={plan}
         exercisesById={exercisesById}
-        isOwner={isOwner}
         canEdit={canEdit}
         onEdit={canEdit ? () => onEditPlan(plan) : undefined}
         onStart={() => onStartWorkout(plan)}
+        onCopy={plan.creatorUserId === null ? () => setCopyFrom(plan) : undefined}
         onDelete={() =>
           // The PWA deletes plans online only: say so now, not after the undo window (the plan would come back).
           navigator.onLine ? request(plan.id, null) : showToast("Usuwanie planu wymaga internetu.")
         }
-        onDuplicate={function duplicate() {
-          return duplicatePlan(plan.id).catch(() => showRetryToast("Nie udało się zduplikować planu", () => void duplicate()));
-        }}
         onNewVersion={() => createPlanVersion(plan.id)}
         onFavoriteToggle={function toggle() {
           (plan.isFavorite ? unfavoritePlan(plan.id) : favoritePlan(plan.id)).catch(() =>
@@ -363,6 +402,14 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         </button>
       </div>
 
+      {activeTab === "builtin" && (
+        <div className="flex gap-2 mb-4 overflow-x-auto" role="group" aria-label="Dla kogo">
+          {AUDIENCE_FILTERS.map(([value, label]) => (
+            <FilterChip key={value} label={label} isActive={audience === value} onClick={() => setAudience(value)} />
+          ))}
+        </div>
+      )}
+
       {showFilters && (
         <div className="flex gap-2 mb-4 flex-wrap">
           {([ ["az", "A–Z"], ["za", "Z–A"], ["newest", "Najnowsze"], ["oldest", "Najstarsze"] ] as [SortOption, string][]).map(([val, label]) => (
@@ -389,10 +436,8 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
               <p className="text-[15px] font-medium mb-1">Brak planów</p>
               <p className="text-[13px]">Stwórz swój pierwszy plan treningowy</p>
             </>
-          ) : activeTab === "builtin" ? (
-            <p className="text-[15px] font-medium">Brak wbudowanych planów</p>
           ) : (
-            <p className="text-[15px] font-medium">Brak publicznych planów społeczności</p>
+            <p className="text-[15px] font-medium">Brak wbudowanych planów</p>
           )}
         </div>
       ) : (
@@ -413,6 +458,19 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
       <div className="h-6" />
     </div>
     {pending && <UndoToast message="Usunięto plan" onUndo={undo} />}
+    {copyFrom && <CopyPlanModal
+      key={copyFrom.id}
+      template={copyFrom}
+      ownNames={tabPlans.mine.map((p) => p.name)}
+      onClose={() => setCopyFrom(null)}
+      onCreate={async (name) => {
+        const created = await duplicatePlan(copyFrom.id, name);
+        setCopyFrom(null);
+        setSearch("");
+        setPickedTab("mine");
+        showToast(`Utworzono plan „${created.name}”`);
+      }}
+    />}
     </>
   );
 });

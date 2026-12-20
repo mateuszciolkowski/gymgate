@@ -6,6 +6,7 @@ import {
   createPlanSchema,
   updatePlanSchema,
   getPlanSchema,
+  duplicatePlanSchema,
   listPlansSchema,
 } from "./plan.schema.js";
 
@@ -54,7 +55,7 @@ router.delete(
 router.post(
   "/:id/duplicate",
   authMiddleware,
-  validate(getPlanSchema),
+  validate(duplicatePlanSchema),
   controller.duplicate,
 );
 

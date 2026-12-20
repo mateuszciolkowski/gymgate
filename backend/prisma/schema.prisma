@@ -66,6 +66,13 @@ enum Equipment {
   BODYWEIGHT    // Masa ciała
 }
 
+/// Who a built-in plan is meant for (#402, ADR 058); the "Gotowe" tab filters by it.
+enum PlanAudience {
+  MALE    // Mężczyzna
+  FEMALE  // Kobieta
+  UNISEX  // Uniseks
+}
+
 enum PhotoStage {
   START    // Pozycja startowa
   MIDDLE   // Pozycja pośrednia
@@ -243,6 +250,8 @@ model WorkoutPlan {
   isPublic      Boolean  @default(false)
   /// Version the plan is on now; bumped only by an explicit "new version" (ADR 046).
   currentVersion Int     @default(1)
+  /// Built-in plans only (ADR 058); NULL on own plans and reads as UNISEX. Set by migration, not by the API.
+  audience      PlanAudience?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

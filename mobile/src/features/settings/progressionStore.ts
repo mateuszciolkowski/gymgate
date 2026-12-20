@@ -3,7 +3,7 @@ import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSett
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "@/domain/weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "@/domain/setStep";
 import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY } from "@/domain/restTimer";
-import { migrateSummaryStats, parseSummaryStats, SUMMARY_STATS_MIGRATED_KEY, SUMMARY_STATS_STORAGE_KEY, type SummaryStatId } from "@/domain/summaryStats";
+import { migrateSummaryStats, parseSummaryStats, parseWeightTracking, SUMMARY_STATS_MIGRATED_KEY, SUMMARY_STATS_STORAGE_KEY, WEIGHT_TRACKING_STORAGE_KEY, type SummaryStatId } from "@/domain/summaryStats";
 
 /** Device key/value store (expo-sqlite/kv-store in the app, a fake in tests). */
 interface KvStore {
@@ -93,13 +93,11 @@ export function saveSummaryStats(ids: SummaryStatId[]): void {
   store?.setItemSync(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(ids));
 }
 
-const WEIGHT_BUTTON_STORAGE_KEY = "gymgate-weight-button";
+/** "Śledzenie wagi" (ADR 053), on the device: the "Waga" tile, the weight log and weight in suggestions. */
+export const loadWeightTracking = (hasLog: boolean): boolean => parseWeightTracking(store?.getItemSync(WEIGHT_TRACKING_STORAGE_KEY) ?? null, hasLog);
 
-/** The body weight card on Treningi (#304), on the device; shown unless turned off. */
-export const loadWeightButton = (): boolean => store?.getItemSync(WEIGHT_BUTTON_STORAGE_KEY) !== "0";
-
-export function saveWeightButton(on: boolean): void {
-  store?.setItemSync(WEIGHT_BUTTON_STORAGE_KEY, on ? "1" : "0");
+export function saveWeightTracking(on: boolean): void {
+  store?.setItemSync(WEIGHT_TRACKING_STORAGE_KEY, on ? "1" : "0");
 }
 
 /** One-off answers kept on the device (#304), e.g. "machineAsked:<itemId>", "machineHintOff:<itemId>". */

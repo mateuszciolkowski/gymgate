@@ -28,7 +28,7 @@ Aplikacja wyróżnia się architekturą **offline-first** z optymistycznymi aktu
 
 - **Zarządzanie treningami:** Cykl życia sesji w stanach `DRAFT` (tylko jedna aktywna sesja robocza per użytkownik) oraz `COMPLETED` (zamknięcie sesji, wyzwalające pełne przeliczenie statystyk).
 - **Zarządzanie ćwiczeniami i seriami:** Dodawanie ćwiczeń do sesji, kolejkowanie, edycja ciężaru (Decimal) i liczby powtórzeń per seria, notatki bieżące i historyczne.
-- **Plany treningowe:** Tworzenie i realizacja szablonów treningowych (własne, wbudowane, społeczności), dynamiczne podpowiedzi kolejnych ćwiczeń z planu w aktywnej sesji oraz możliwość ich pomijania (`skip`).
+- **Plany treningowe:** Tworzenie i realizacja planów własnych; gotowe plany (dla mężczyzn, kobiet, uniseks) to szablony, z których użytkownik tworzy własną kopię (ADR 058), dynamiczne podpowiedzi kolejnych ćwiczeń z planu w aktywnej sesji oraz możliwość ich pomijania (`skip`).
 - **Synchronizacja i offline:** Klient IndexedDB, generowanie tymczasowych identyfikatorów (`temp_*`) i ich remapowanie po zatwierdzeniu przez API, buforowanie mutacji w kolejce offline.
 - **Autentykacja:** Rejestracja i logowanie oparte na JWT w ciasteczku `httpOnly`.
 

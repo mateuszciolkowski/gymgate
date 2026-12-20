@@ -7,6 +7,7 @@ const data = vi.hoisted(() => ({
   plans: [{ id: "p1", name: "Push dzień", shortName: "Push", creatorUserId: "u1", isPublic: false, isFavorite: true, items: [], createdAt: "", updatedAt: "" }],
   deletePlan: vi.fn(() => Promise.resolve()),
   createPlanVersion: vi.fn(() => Promise.resolve()),
+  duplicatePlan: vi.fn((_id: string, name?: string) => Promise.resolve({ id: "copy", name })),
   exercises: [] as { id: string; name: string }[],
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
@@ -122,8 +123,7 @@ describe("PlansScreen layout (#123)", () => {
     expect(screen.getAllByRole("button").filter((b) => /^(Moje|Gotowe|Społeczność|Ulubione)/.test(b.textContent ?? "")).map((b) => b.textContent)).toEqual([
       "Moje · 1",
       "Gotowe · 2",
-      "Społeczność",
-    ]);
+    ]); // no "Społeczność" tab (#403)
   });
 
   it("opens on the first non-empty tab", () => {
@@ -144,22 +144,21 @@ describe("PlansScreen layout (#123)", () => {
     expect(screen.queryByRole("heading", { name: "Pozostałe" })).toBeNull();
   });
 
-  it("keeps edit, delete and duplicate reachable in the '⋯' menu", () => {
+  it("keeps edit reachable in the '⋯' menu of an own plan; a built-in plan has no menu, only 'Utwórz własny plan' (#402)", () => {
     data.plans = [plan("p1", "Mój"), plan("b1", "Wbudowany", { creatorUserId: null })] as never;
     const onEditPlan = vi.fn();
     renderScreen({ onEditPlan });
     expect(screen.queryByRole("button", { name: "Edytuj" })).toBeNull();
     openMenu();
-    expect(screen.queryByRole("button", { name: "Duplikuj do moich" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Duplikuj/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Edytuj" }));
     expect(onEditPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "p1" }));
     expect(screen.queryByRole("button", { name: "Usuń plan" })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
-    openMenu();
-    expect(screen.getByRole("button", { name: "Duplikuj do moich" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Edytuj" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Usuń plan" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Więcej" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Rozpocznij trening" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Utwórz własny plan" })).toBeTruthy();
   });
 
   it("starts a workout from the card", () => {
@@ -208,10 +207,57 @@ describe("PlansScreen plan versions (ADR 046)", () => {
     cleanup();
 
     const original = data.plans;
-    data.plans = [plan("p2", "Cudzy", { creatorUserId: "other", isPublic: true })] as never;
+    data.plans = [plan("p2", "Gotowy", { creatorUserId: null })] as never;
     renderScreen();
-    openMenu();
+    expect(screen.queryByRole("button", { name: "Więcej" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Utwórz nową wersję" })).toBeNull();
     data.plans = original;
+  });
+});
+
+describe("PlansScreen built-in plans are templates (#402, ADR 058)", () => {
+  const original = data.plans;
+  afterEach(() => {
+    cleanup();
+    data.plans = original;
+    data.duplicatePlan.mockClear();
+  });
+  const builtIns = [
+    plan("m", "FBW Mężczyzna - Trening A", { creatorUserId: null, audience: "MALE" }),
+    plan("f", "FBW Kobieta - Trening A", { creatorUserId: null, audience: "FEMALE" }),
+    plan("u", "Rozciąganie", { creatorUserId: null, audience: "UNISEX" }),
+  ];
+  const headings = () => screen.queryAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+
+  it("filters 'Gotowe' by audience; women also see unisex plans; the card shows its audience", () => {
+    data.plans = builtIns as never;
+    renderScreen();
+    expect(headings()).toHaveLength(3);
+    expect(screen.getByTestId("plan-audience-m").textContent).toBe("• Mężczyzna");
+    fireEvent.click(screen.getByRole("button", { name: "Kobieta" }));
+    expect(headings()).toEqual(["FBW Kobieta - Trening A", "Rozciąganie"]);
+    fireEvent.click(screen.getByRole("button", { name: "Uniseks" }));
+    expect(headings()).toEqual(["Rozciąganie"]);
+    fireEvent.click(screen.getByRole("button", { name: "Wszystkie" }));
+    expect(headings()).toHaveLength(3);
+  });
+
+  it("'Utwórz własny plan' asks for a name (prefilled, free), copies the plan under it and opens 'Moje'", async () => {
+    data.plans = [...builtIns, plan("own", "FBW Kobieta - Trening A")] as never;
+    renderScreen();
+    fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Utwórz własny plan" })[0]!); // A–Z: the women's plan first
+    const input = screen.getByDisplayValue("FBW Kobieta - Trening A (kopia)");
+    fireEvent.change(input, { target: { value: "FBW Kobieta - Trening A" } });
+    fireEvent.click(screen.getByRole("button", { name: "Utwórz plan" }));
+    expect(screen.getByText("Masz już plan o tej nazwie")).toBeTruthy();
+    expect(data.duplicatePlan).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: "  Mój FBW  " } });
+    fireEvent.click(screen.getByRole("button", { name: "Utwórz plan" }));
+    await vi.waitFor(() => expect(data.duplicatePlan).toHaveBeenCalledExactlyOnceWith("f", "Mój FBW"));
+    // Back on "Moje" (no audience chips), the dialog closed.
+    await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Kobieta" })).toBeNull());
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

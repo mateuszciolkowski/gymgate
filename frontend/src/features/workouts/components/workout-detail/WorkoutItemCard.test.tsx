@@ -466,6 +466,13 @@ describe("WorkoutItemCard bodyweight exercise (ADR 039)", () => {
     expect(screen.getByTestId("set-choice-suggested").textContent).not.toContain("2,5");
   });
 
+  it("with weight tracking switched off, the logged weight is not used (ADR 053)", () => {
+    enable();
+    localStorage.setItem("gymgate-weight-button", "0");
+    renderBodyweight(80);
+    expect(screen.getByTestId("set-choice-suggested").textContent).not.toContain("2,5");
+  });
+
   it("the set editor's weight field reads '+ obciążenie (kg)'", () => {
     renderBodyweight(80, [{ id: "s1", itemId: "item-1", setNumber: 1, weight: "0", repetitions: 8, createdAt: "", updatedAt: "" }]);
     fireEvent.click(screen.getByTitle("Edytuj serię"));

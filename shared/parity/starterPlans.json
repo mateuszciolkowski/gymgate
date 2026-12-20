@@ -1,5 +1,5 @@
 {
-  "description": "starterPlan(plans, who): the built-in plan offered on an empty trainings list (#209). who = men | women picks the public plan without a creator whose name starts with 'FBW Mężczyzna - Trening A' / 'FBW Kobieta - Trening A'; with several (versions), the last by name; null when none.",
+  "description": "ownCopyOf(plans, template, userId): the user's own plan named like the template (reused by \"Rozpocznij\", ADR 058), null when none. starterPlan(plans, who): the built-in plan offered on an empty trainings list (#209). who = men | women picks the public plan without a creator whose name starts with 'FBW Mężczyzna - Trening A' / 'FBW Kobieta - Trening A'; with several (versions), the last by name; null when none.",
   "plans": [
     { "id": "own", "name": "FBW Mężczyzna - Trening A - moja", "isPublic": false, "creatorUserId": "u1" },
     { "id": "m-a-v1", "name": "FBW Mężczyzna - Trening A - v1", "isPublic": true, "creatorUserId": null },
@@ -11,5 +11,10 @@
     { "name": "men: newest built-in version, not the user's copy", "who": "men", "expected": "m-a-v2" },
     { "name": "women", "who": "women", "expected": "w-a" },
     { "name": "no plans", "who": "men", "plans": [], "expected": null }
+  ],
+  "ownCopyOf": [
+    { "name": "the user's plan with the template's name", "template": "m-a-v2", "userId": "u1", "plans": [{ "id": "copy", "name": "FBW Mężczyzna - Trening A - v2", "isPublic": false, "creatorUserId": "u1" }], "expected": "copy" },
+    { "name": "another user's plan does not count", "template": "m-a-v2", "userId": "u1", "plans": [{ "id": "theirs", "name": "FBW Mężczyzna - Trening A - v2", "isPublic": false, "creatorUserId": "u2" }], "expected": null },
+    { "name": "no copy yet", "template": "w-a", "userId": "u1", "plans": [], "expected": null }
   ]
 }

@@ -10,20 +10,11 @@ import {
   loggedSetsWord,
   setsWord,
 } from "@/domain/formatters";
-import type { Workout, WorkoutPlan } from "@/domain/types";
-import { createWorkout } from "@/db/repositories";
-import { useAction } from "@/providers";
+import type { Workout } from "@/domain/types";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { EmptyState, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
+import { EmptyState, Icon, PulseDot, useBarClearance } from "@/ui";
 import { useTrainings } from "./queries";
-import { StarterPlanCard } from "./StarterPlanCard";
-import { SummaryStatsCard } from "./SummaryStatsCard";
-import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
-import { loadWeightButton } from "@/features/settings/progressionStore";
-import { summaryStats } from "@/domain/summaryStats";
 import { HIT_SLOP } from "@/ui/touch";
-import { weightOn } from "@/domain/bodyWeight";
-import { localDayString, planLabel } from "@/domain/workoutDates";
 
 const setsOf = (w: Workout) => w.items.reduce((sum, i) => sum + i.sets.length, 0);
 
@@ -100,7 +91,8 @@ const WorkoutCard = memo(function WorkoutCard({
   );
 });
 
-function ActiveCard({ workout, onPress }: { workout: Workout; onPress: (id: string) => void }) {
+/** The workout in progress: a prominent card that goes back to it (Start and Treningi). */
+export function ActiveCard({ workout, onPress }: { workout: Workout; onPress: (id: string) => void }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const n = workout.items.length;
@@ -135,18 +127,14 @@ function ActiveCard({ workout, onPress }: { workout: Workout; onPress: (id: stri
   );
 }
 
-/** Trainings tab: activity bar, in-progress drafts, history with the sort toggle (PWA TrainingsScreen). */
+/** Treningi tab: in-progress drafts and the history with the sort toggle (PWA TrainingsScreen); the summary card is on Start (ADR 056). */
 export function TrainingsScreen() {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { workouts, goals, builtinPlans } = useTrainings(useIsFocused());
-  const weights = useBodyWeights();
-  const [weighing, setWeighing] = useState(false);
-  const stats = useMemo(() => summaryStats(workouts, new Date(), { goals, bodyWeights: weights }), [workouts, goals, weights]);
-  const act = useAction();
+  const { workouts } = useTrainings(useIsFocused());
   const [desc, setDesc] = useState(true);
 
   const { drafts, completed } = useMemo(() => {
@@ -158,14 +146,6 @@ export function TrainingsScreen() {
     };
   }, [workouts, desc]);
   const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
-  // Built-in plan from the empty list (#209), as from a plan card: the plan's short name, date now, no gym.
-  const startPlan = (p: WorkoutPlan) => {
-    try {
-      open(act((ctx) => createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: planLabel(p), workoutPlanId: p.id })).id);
-    } catch {
-      showToast("Błąd tworzenia treningu");
-    }
-  };
 
   const header = (
     <View>
@@ -174,13 +154,6 @@ export function TrainingsScreen() {
           Treningi
         </Text>
       </View>
-
-      <SummaryStatsCard stats={stats} onAddWeight={loadWeightButton() ? () => setWeighing(true) : undefined} />
-      {weighing ? <BodyWeightDialog date={localDayString(new Date())} initialKg={weightOn(weights, localDayString(new Date()))?.kg ?? null} onClose={() => setWeighing(false)} /> : null}
-
-      {workouts.length === 0 ? (
-        <StarterPlanCard plans={builtinPlans} onStart={startPlan} onEmptyWorkout={() => router.push("/workout-new")} />
-      ) : null}
 
       {drafts.length > 0 ? (
         <View style={styles.drafts}>

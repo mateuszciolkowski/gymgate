@@ -78,6 +78,7 @@ const refinePlanItems = (
   refineSupersets(body, ctx);
 };
 
+// TODO(OQ-5): no `audience` here; only the migration and the seed set it (ADR 058).
 export const createPlanSchema = z.object({
   body: z.object({
     name: z
@@ -124,6 +125,23 @@ export const getPlanSchema = z.object({
   params: z.object({
     id: z.string().uuid(),
   }),
+});
+
+/** Copy of a plan; `name` (optional, #402) names the copy, otherwise "<name> (kopia)". */
+export const duplicatePlanSchema = z.object({
+  params: z.object({
+    id: z.string().uuid(),
+  }),
+  body: z
+    .object({
+      name: z
+        .string()
+        .trim()
+        .min(3, "Nazwa musi mieć co najmniej 3 znaki")
+        .max(100, "Nazwa może mieć co najwyżej 100 znaków")
+        .optional(),
+    })
+    .optional(),
 });
 
 export const listPlansSchema = z.object({

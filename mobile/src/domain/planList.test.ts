@@ -24,7 +24,7 @@ describe("planTabs", () => {
     const t = planTabs(all, "me");
     expect(t.mine.map((p) => p.id)).toEqual(["1"]);
     expect(t.builtin.map((p) => p.id)).toEqual(["2"]);
-    expect(t.community.map((p) => p.id)).toEqual(["3"]);
+    expect(Object.keys(t)).toEqual(["mine", "builtin"]); // other users' plans show nowhere (#403)
   });
 });
 

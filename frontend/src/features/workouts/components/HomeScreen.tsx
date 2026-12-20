@@ -1,0 +1,136 @@
+import { memo, useMemo, useState } from "react";
+import { Button } from "@/components/ui";
+import { useAuth } from "@/contexts/AuthContext";
+import { useData } from "@/contexts/data";
+import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
+import type { WorkoutPlan } from "@/types";
+import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
+import { homeHints, quickStartPlans } from "@/utils/homeHints";
+import { exercisesWord } from "@/utils/plural";
+import { deviceGoals, loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/utils/progressionStore";
+import { summaryStats } from "@/utils/summaryStats";
+import { planLabel } from "@/utils/workoutDates";
+import { StarterPlanCard } from "./StarterPlanCard";
+import { SummaryStatsCard } from "./SummaryStatsCard";
+import { DraftWorkoutCard } from "./TrainingsScreen";
+
+interface HomeScreenProps {
+  onSelectWorkout: (workoutId: string) => void;
+  /** Opens the new-workout sheet (the "Trenuj" flow). */
+  onNewWorkout: () => void;
+  onStartPlan: (plan: WorkoutPlan) => void;
+}
+
+const sectionLabel = "gg-section-label text-label font-bold mb-2.5";
+
+/**
+ * Start tab (#404, ADR 056), the first screen after opening the app: the summary card, today's weight when it is
+ * missing, the workout in progress or a one-tap start (favourite plans, next in rotation first, and an empty workout),
+ * and up to two quiet hints from the user's own data. The app's HomeScreen shows the same.
+ */
+export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan }: HomeScreenProps) {
+  const { workouts, plans, isLoading } = useData();
+  const { user } = useAuth();
+  const { today, save: saveWeight } = useBodyWeight();
+  const [weighing, setWeighing] = useState(false);
+  const weightLog = useMemo(() => parseBodyWeights(user?.bodyWeights), [user?.bodyWeights]);
+  const tracking = loadWeightTracking(weightLog.length > 0);
+  const stats = useMemo(
+    () => summaryStats(workouts, new Date(), { goals: user?.weeklyGoals ?? deviceGoals(), bodyWeights: weightLog }),
+    [workouts, user?.weeklyGoals, weightLog],
+  );
+  const draft = workouts.find((w) => w.status === "DRAFT");
+  const quick = useMemo(() => quickStartPlans(plans, workouts, user?.id), [plans, workouts, user?.id]);
+  const hints = useMemo(() => {
+    const settings = loadProgressionSettings();
+    const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weightLog, today)?.kg ?? null) : null;
+    return homeHints(workouts, new Date(), quick[0] ?? null, settings, loadWeightStep(), bodyKg);
+  }, [workouts, quick, tracking, weightLog, today]);
+
+  if (isLoading) return null;
+
+  return (
+    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+      <h1 className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none mb-4" style={{ color: "var(--gg-text)" }}>
+        Start
+      </h1>
+
+      <SummaryStatsCard stats={stats} onAddWeight={tracking ? () => setWeighing(true) : undefined} />
+      {/* With an empty log the tile itself reads "Dodaj dzisiejszą wagę"; the button covers a day without an entry. */}
+      {tracking && weightLog.length > 0 && !weightLog.some((e) => e.date === today) && (
+        <Button variant="secondary" fullWidth className="mb-5 -mt-2" onClick={() => setWeighing(true)}>
+          Dodaj dzisiejszą wagę
+        </Button>
+      )}
+      {weighing && (
+        <BodyWeightDialog
+          initialKg={weightOn(weightLog, today)?.kg ?? null}
+          onClose={() => setWeighing(false)}
+          onSave={(kg) => {
+            setWeighing(false);
+            saveWeight({ date: today, kg });
+          }}
+        />
+      )}
+
+      {draft ? (
+        <section className="mb-6">
+          <div className="flex items-center gap-2 mb-2.5">
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <span className="gg-section-label text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>
+              Trening w toku
+            </span>
+          </div>
+          <DraftWorkoutCard workout={draft} onClick={() => onSelectWorkout(draft.id)} />
+        </section>
+      ) : workouts.length === 0 ? (
+        <div className="mb-6">
+          <StarterPlanCard plans={plans} onStart={onStartPlan} onEmptyWorkout={onNewWorkout} />
+        </div>
+      ) : quick.length > 0 && (
+        <section className="mb-6" data-testid="quick-start">
+          <div className={sectionLabel} style={{ color: "var(--gg-text-sub)" }}>
+            Zacznij trening
+          </div>
+          <div className="flex flex-col gap-2.5">
+            {quick.map((plan) => (
+              <button
+                key={plan.id}
+                type="button"
+                onClick={() => onStartPlan(plan)}
+                className="gg-card gg-look-card w-full min-h-14 p-4 flex items-center justify-between gap-3 text-left cursor-pointer transition-transform active:scale-[0.99]"
+              >
+                <span className="min-w-0">
+                  <span className="block font-barlow font-bold text-[16px] truncate" style={{ color: "var(--gg-text)" }}>
+                    {planLabel(plan)}
+                  </span>
+                  <span className="block text-[12px] num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+                    {plan.items.length} {exercisesWord(plan.items.length)}
+                  </span>
+                </span>
+                <span className="shrink-0 px-3 py-1.5 rounded-xl font-bold text-[12px]" style={{ background: "var(--gg-btn-bg)", color: "var(--gg-on-accent)" }}>
+                  Zacznij
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {hints.length > 0 && (
+        <section className="flex flex-col gap-2" data-testid="home-hints">
+          {hints.map((h) => (
+            <div key={h.kind} className="rounded-2xl px-4 py-3" style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}>
+              <div className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>
+                {h.title}
+              </div>
+              <div className="text-[12px] mt-0.5" style={{ color: "var(--gg-text-sub)" }}>
+                {h.detail}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+});

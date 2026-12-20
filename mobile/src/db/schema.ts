@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import type { BodyWeight } from "../domain/bodyWeight";
+import type { PlanAudience } from "../domain/types/workout";
 import type { GoalPeriod } from "../domain/weeklyStreak";
 
 // Timestamps are ISO-8601 UTC strings with milliseconds (what the server sends), so text order == time order.
@@ -101,6 +102,8 @@ export const plans = sqliteTable("plans", {
   isFavorite: integer("is_favorite", { mode: "boolean" }).notNull().default(false),
   /** Version the plan is on (ADR 046); only "Utwórz nową wersję" raises it. */
   currentVersion: integer("current_version").notNull().default(1),
+  /** Who a built-in plan is for (ADR 058); null on own plans. Comes only from the pull. */
+  audience: text("audience").$type<PlanAudience>(),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });

@@ -28,7 +28,7 @@ import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
-import { starterPlan } from "./starterPlans";
+import { ownCopyOf, starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
@@ -40,15 +40,17 @@ import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, linkWith
 import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining } from "./restTimer";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
-import { defaultPlanTab, planSections, planTabs } from "./planList";
+import { byAudience, copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planList";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
-import { migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
+import { cardStats, parseWeightTracking, migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 import { bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HEAVIER, JUMP_LIGHTER, lastSetupFor, machineHint, machineRatios, OUTLIER_SHARE, OWN_HISTORY_DAYS, RATIO_WINDOW_DAYS, ratioSessions, REFERENCE_RECENT_DAYS, ROUGH_RANGE, setupKey, SURE_SAMPLES, SURE_SPREAD, weightJump, withMachinePriors, type RatioResult } from "./machineRatio";
 import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn, weightTile } from "./bodyWeight";
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
+import { homeHints, quickStartPlans } from "./homeHints";
+import { DEFAULT_PROGRESSION } from "./progression";
 
  
 const fixture = (name: string): any => JSON.parse(readFileSync(join(__dirname, "../../../shared/parity", `${name}.json`), "utf8"));
@@ -221,6 +223,17 @@ describe("shared parity fixtures", () => {
   it("starterPlans", () => {
     const f = fixture("starterPlans");
     for (const c of f.cases) expect([c.name, starterPlan(c.plans ?? f.plans, c.who)?.id ?? null]).toEqual([c.name, c.expected]);
+    for (const c of f.ownCopyOf) {
+      const template = f.plans.find((p: { id: string }) => p.id === c.template);
+      expect([c.name, ownCopyOf(c.plans, template, c.userId)?.id ?? null]).toEqual([c.name, c.expected]);
+    }
+  });
+
+  it("planTemplates (#402)", () => {
+    const f = fixture("planTemplates");
+    for (const c of f.audience.cases) expect([c.filter, byAudience(f.audience.plans as { id: string; audience: null }[], c.filter).map((p) => p.id)]).toEqual([c.filter, c.expected]);
+    for (const c of f.copyName) expect([c.name, copyName(c.template, c.own)]).toEqual([c.name, c.expected]);
+    for (const c of f.copyNameError) expect([c.name, copyNameError(c.typed, c.own)]).toEqual([c.name, c.expected]);
   });
 
   it("summaryRecords", () => {
@@ -428,12 +441,22 @@ describe("shared parity fixtures", () => {
 
   it("planTabs", () => {
     const f = fixture("planTabs");
-    const t = planTabs(f.tabs.plans as never[], f.tabs.userId) as unknown as Record<"mine" | "builtin" | "community", { id: string }[]>;
-    expect({ mine: t.mine.map((p) => p.id), builtin: t.builtin.map((p) => p.id), community: t.community.map((p) => p.id) }).toEqual(f.tabs.expected);
+    const t = planTabs(f.tabs.plans as never[], f.tabs.userId) as unknown as Record<"mine" | "builtin", { id: string }[]>;
+    expect({ mine: t.mine.map((p) => p.id), builtin: t.builtin.map((p) => p.id) }).toEqual(f.tabs.expected);
     for (const c of f.defaultTab) expect([c.name, defaultPlanTab(c.counts)]).toEqual([c.name, c.expected]);
     for (const c of f.sections) {
       const s = planSections(c.ids.map((id: string) => ({ id, isFavorite: c.favorites.includes(id) as boolean })) as { id: string; isFavorite: boolean }[]);
       expect([c.name, { favorites: s.favorites.map((p) => p.id), others: s.others.map((p) => p.id) }]).toEqual([c.name, c.expected]);
+    }
+  });
+
+  it("homeHints", () => {
+    const f = fixture("homeHints");
+    for (const c of f.quickStart) expect([c.name, quickStartPlans(c.plans, c.workouts, c.userId).map((p: { id: string }) => p.id)]).toEqual([c.name, c.expected]);
+    for (const c of f.hints.cases) {
+      const workouts = c.workoutIds ? f.hints.workouts.filter((w: { id: string }) => c.workoutIds.includes(w.id)) : f.hints.workouts;
+      const hints = homeHints(workouts, new Date(c.now), c.withPlan ? f.hints.plan : null, { ...DEFAULT_PROGRESSION, enabled: c.progression }, f.hints.step, null);
+      expect([c.name, hints]).toEqual([c.name, c.expected]);
     }
   });
 
@@ -451,6 +474,8 @@ describe("shared parity fixtures", () => {
     }
     for (const p of f.parse) expect([p.raw, parseSummaryStats(p.raw)]).toEqual([p.raw, p.expected]);
     for (const m of f.migrate) expect([m.name, migrateSummaryStats(m.ids)]).toEqual([m.name, m.expected]);
+    for (const t of f.tracking) expect([t, parseWeightTracking(t.raw, t.hasLog)]).toEqual([t, t.expected]);
+    for (const c of f.card) expect([c.name, cardStats(c.chosen, c.tracking)]).toEqual([c.name, c.expected]);
     expect(SUMMARY_STAT_NAMES).toEqual(f.names);
   });
 });

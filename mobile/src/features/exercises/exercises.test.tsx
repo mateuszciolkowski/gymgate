@@ -438,15 +438,12 @@ describe("deleteMessage", () => {
   });
 });
 
-describe("ExercisesScreen entry 'Ciężary na siłowniach' (#335)", () => {
-  it("sits under the list and opens the gym weights screen", async () => {
+describe("entry 'Ciężary na siłowniach' (#335; in Statystyki since #401)", () => {
+  it("is gone from the Ćwiczenia list", async () => {
     const { db } = world();
     seedExercise(db, "e1", "Wyciskanie");
-    mockRouter.push.mockClear();
     await renderThemed(<ExercisesScreen />);
-    expect(screen.getByText("Ciężary na siłowniach")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("open-gym-weights"));
-    expect(mockRouter.push).toHaveBeenCalledWith("/gym-weights");
+    expect(screen.queryByTestId("open-gym-weights")).toBeNull();
   });
 
   it("is not in the exercise picker", async () => {

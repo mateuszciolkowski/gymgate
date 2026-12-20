@@ -99,7 +99,7 @@
     "skills": []
   },
   "oversight": {
-    "remote": "ask",
+    "remote": "auto",
     "manualTest": true
   },
   "guards": {

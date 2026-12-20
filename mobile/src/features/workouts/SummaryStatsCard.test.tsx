@@ -20,17 +20,19 @@ beforeEach(() => {
 afterAll(() => setProgressionStore(null));
 
 describe("SummaryStatsCard", () => {
-  it("shows the default three stats with their values", async () => {
-    await renderThemed(<SummaryStatsCard stats={stats} />);
+  it("shows the default three stats with their values; Waga third only with weight tracking (ADR 053)", async () => {
+    const first = await renderThemed(<SummaryStatsCard stats={stats} onAddWeight={jest.fn()} />);
     expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-bodyWeight"]);
-    expect(screen.queryByText("Ten rok")).toBeNull();
+    await first.unmount();
+    await renderThemed(<SummaryStatsCard stats={stats} />);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-workoutsThisYear"]);
     expect(screen.getByText("1/3")).toBeOnTheScreen();
   });
 
   it("picks exactly 3 in tap order, saves them on the device", async () => {
     await renderThemed(<SummaryStatsCard stats={stats} />);
     await fireEvent.press(screen.getByTestId("summary-stat-weekStreak"));
-    for (const id of ["weekThisGoal", "weekStreak", "bodyWeight"]) await fireEvent.press(screen.getByTestId(`summary-option-${id}`));
+    for (const id of ["weekThisGoal", "weekStreak", "workoutsThisYear"]) await fireEvent.press(screen.getByTestId(`summary-option-${id}`));
     expect(screen.getByTestId("summary-done")).toBeDisabled();
     expect(screen.getByText(/^1h 0m/)).toBeOnTheScreen();
     for (const id of ["lastWorkout", "timeThisMonth", "workoutsThisYear"]) await fireEvent.press(screen.getByTestId(`summary-option-${id}`));
@@ -49,15 +51,15 @@ describe("SummaryStatsCard", () => {
 
   it("swaps a saved Ten rok for Waga once; a later pick of Ten rok is kept", async () => {
     kv.set(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["weekThisGoal", "workoutsThisYear", "setsThisYear"]));
-    const first = await renderThemed(<SummaryStatsCard stats={stats} />);
-    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-bodyWeight", "summary-stat-setsThisYear"]);
+    const first = await renderThemed(<SummaryStatsCard stats={stats} onAddWeight={jest.fn()} />);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-setsThisYear", "summary-stat-bodyWeight"]);
     await first.unmount();
     kv.set(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["weekThisGoal", "workoutsThisYear", "setsThisYear"]));
     await renderThemed(<SummaryStatsCard stats={stats} />);
     expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-workoutsThisYear", "summary-stat-setsThisYear"]);
   });
 
-  it("the weight tile shows a '+' badge only when it opens the weight entry (#380)", async () => {
+  it("with weight tracking the Waga tile has a '+' badge and opens the entry; without it there is no tile (#380, ADR 053)", async () => {
     const onAddWeight = jest.fn();
     const first = await renderThemed(<SummaryStatsCard stats={stats} onAddWeight={onAddWeight} />);
     expect(screen.getAllByTestId("weight-add-badge")).toHaveLength(1);
@@ -66,5 +68,6 @@ describe("SummaryStatsCard", () => {
     await first.unmount();
     await renderThemed(<SummaryStatsCard stats={stats} />);
     expect(screen.queryByTestId("weight-add-badge")).toBeNull();
+    expect(screen.queryByTestId("summary-stat-bodyWeight")).toBeNull();
   });
 });

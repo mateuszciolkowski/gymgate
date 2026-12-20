@@ -56,23 +56,24 @@ describe("WorkoutFormModal", () => {
     expect(onSubmit.mock.calls[1][0]).toMatchObject({ gymId: null, gymName: undefined });
   });
 
-  it("shows favourites, the rest under 'Pozostałe plany', folded back from the top (#287)", () => {
+  it("shows favourites, the rest under 'Pozostałe plany', folded back from the top (#287); built-in plans are not offered (#402)", () => {
     render(<WorkoutFormModal onClose={vi.fn()} onSubmit={vi.fn()} />);
     const rows = () => screen.getAllByRole("button").map((b) => b.textContent);
-    expect(rows().slice(-3)).toEqual(["Pusty trening", "★PushPush dzień0 ćw.", "Pozostałe plany (2)"]);
-    fireEvent.click(screen.getByText("Pozostałe plany (2)"));
-    expect(rows().slice(-4)).toEqual(["★PushPush dzień0 ćw.", "Zwiń pozostałe plany", "FBWFull Body0 ćw.", "XBez gwiazdki0 ćw."]);
+    expect(rows().slice(-3)).toEqual(["Pusty trening", "★PushPush dzień0 ćw.", "Pozostałe plany (1)"]);
+    fireEvent.click(screen.getByText("Pozostałe plany (1)"));
+    expect(rows().slice(-3)).toEqual(["★PushPush dzień0 ćw.", "Zwiń pozostałe plany", "XBez gwiazdki0 ćw."]);
+    expect(screen.queryByText("Full Body")).toBeNull();
     fireEvent.click(screen.getByText("Zwiń pozostałe plany"));
-    expect(rows().slice(-1)).toEqual(["Pozostałe plany (2)"]);
+    expect(rows().slice(-1)).toEqual(["Pozostałe plany (1)"]);
   });
 
   it("starts a plan in one tap; a second tap does nothing (#166)", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<WorkoutFormModal onClose={vi.fn()} onSubmit={onSubmit} />);
-    fireEvent.click(screen.getByText("Pozostałe plany (2)"));
+    fireEvent.click(screen.getByText("Pozostałe plany (1)"));
     expect(screen.queryByPlaceholderText("np. Klatka + Triceps")).toBeNull();
     fireEvent.click(screen.getByText("Push dzień"));
-    fireEvent.click(screen.getByText("Full Body"));
+    fireEvent.click(screen.getByText("Bez gwiazdki"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
     expect(onSubmit.mock.calls[0][0]).toMatchObject({ workoutPlanId: "fav", workoutName: "Push", gymId: "g1" });
   });

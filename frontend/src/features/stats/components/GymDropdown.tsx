@@ -3,7 +3,8 @@ import { gymLabel } from "@/utils/gymResults";
 
 /**
  * Gym filter of the exercise screen (ADR 044, compact since #381): one small button with the current choice ("Wszystkie"
- * or the gym name, truncated) and a chevron, sitting in the row of the section tabs; it opens a list underneath
+ * or the gym name, truncated) and a chevron, sitting in the row of the section tabs; since #400 it is a narrow
+ * `gg-tabs` strip of its own, so every theme gives it the tab bar's height and look; it opens a list underneath
  * ("Wszystkie siłownie" plus one option per gym). `selected` null = all. Picking an option closes the list.
  */
 export function GymDropdown({
@@ -41,7 +42,7 @@ export function GymDropdown({
   return (
     <div
       ref={root}
-      className="relative shrink-0 max-w-[112px]"
+      className="gg-tabs relative shrink-0 max-w-[96px]"
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
           e.stopPropagation();
@@ -57,11 +58,10 @@ export function GymDropdown({
         aria-label={`Siłownia: ${current.label}`}
         data-testid={testId}
         onClick={() => setOpen((o) => !o)}
-        className="gg-chip hit-44 flex items-center gap-1.5 max-w-full min-h-9 pl-2.5 pr-2 rounded-lg text-label font-bold cursor-pointer transition-colors"
-        style={{ background: "var(--gg-surface2)", color: "var(--gg-text)", border: "1px solid var(--gg-border)" }}
+        className="gg-tab flex items-center gap-1 w-full min-h-9 pl-2 pr-1.5 text-label font-bold cursor-pointer transition-all"
       >
         <span className="truncate">{current.key === null ? "Wszystkie" : current.label}</span>
-        <svg aria-hidden="true" data-testid={`${testId}-chevron`} className="shrink-0 w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-sub)", transform: open ? "rotate(180deg)" : undefined }}>
+        <svg aria-hidden="true" data-testid={`${testId}-chevron`} className="shrink-0 w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: open ? "rotate(180deg)" : undefined }}>
           <path d="M2.5 4.5 6 8l3.5-3.5" />
         </svg>
       </button>

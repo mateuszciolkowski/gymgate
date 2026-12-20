@@ -12,7 +12,7 @@ describe("BottomNavigation (#248)", () => {
   it("shows a labelled plus between two pairs of labelled tabs", () => {
     const onAddWorkout = vi.fn();
     render(<BottomNavigation {...props} onAddWorkout={onAddWorkout} />);
-    expect(order()).toEqual(["Treningi", "Ćwiczenia", "Trenuj", "Plany", "Statystyki"]);
+    expect(order()).toEqual(["Start", "Treningi", "Trenuj", "Ćwiczenia", "Plany"]);
     fireEvent.click(screen.getByRole("button", { name: /nowy trening/ }));
     expect(onAddWorkout).toHaveBeenCalledTimes(1);
   });
@@ -25,5 +25,10 @@ describe("BottomNavigation (#248)", () => {
     expect(screen.queryByText("Trenuj")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /kontynuuj trening/ }));
     expect(onAddWorkout).toHaveBeenCalledTimes(1);
+  });
+
+  it("Statystyki light up Treningi: they are its second view (ADR 057)", () => {
+    render(<BottomNavigation {...props} activeTab="stats" onAddWorkout={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Treningi" }).getAttribute("aria-current")).toBe("page");
   });
 });

@@ -46,6 +46,8 @@ export interface WirePlan {
   isFavorite?: boolean;
   /** Absent from servers older than ADR 046 (the local value then stays). */
   currentVersion?: number;
+  /** Built-in plans' audience (ADR 058); absent from older servers (the local value then stays). */
+  audience?: "MALE" | "FEMALE" | "UNISEX" | null;
   createdAt: string;
   updatedAt: string;
   /** alternativeExerciseIds: absent from servers older than #295 (the column default then stays); supersetGroup: older than #341 (null). */

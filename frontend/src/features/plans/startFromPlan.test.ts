@@ -34,3 +34,25 @@ describe("startWorkoutFromPlan", () => {
     expect(await startWorkoutFromPlan(plan, { activeWorkout: { id: "w0", status: "COMPLETED" }, createWorkout })).toBe("w2");
   });
 });
+
+describe("startWorkoutFromPlan on a built-in plan (#402, ADR 058)", () => {
+  const builtIn = { id: "b1", name: "FBW Mężczyzna - Trening A", shortName: "FBW A", creatorUserId: null } as WorkoutPlan;
+
+  it("copies the plan under its name and starts on the copy", async () => {
+    const createWorkout = vi.fn().mockResolvedValue({ id: "w1" });
+    const duplicatePlan = vi.fn().mockResolvedValue({ ...builtIn, id: "copy", creatorUserId: "u1" });
+    await startWorkoutFromPlan(builtIn, { activeWorkout: null, createWorkout, copy: { plans: [], userId: "u1", duplicatePlan } });
+    expect(duplicatePlan).toHaveBeenCalledWith("b1", "FBW Mężczyzna - Trening A");
+    expect(createWorkout.mock.calls[0][0]).toMatchObject({ workoutPlanId: "copy", workoutName: "FBW A" });
+  });
+
+  it("reuses the user's plan with that name; copies nothing while a workout is in progress", async () => {
+    const createWorkout = vi.fn().mockResolvedValue({ id: "w1" });
+    const duplicatePlan = vi.fn();
+    const own = { ...builtIn, id: "own", creatorUserId: "u1" } as WorkoutPlan;
+    await startWorkoutFromPlan(builtIn, { activeWorkout: null, createWorkout, copy: { plans: [own], userId: "u1", duplicatePlan } });
+    expect(createWorkout.mock.calls[0][0].workoutPlanId).toBe("own");
+    expect(await startWorkoutFromPlan(builtIn, { activeWorkout: { id: "w9", status: "DRAFT" }, createWorkout, copy: { plans: [], userId: "u1", duplicatePlan } })).toBe("w9");
+    expect(duplicatePlan).not.toHaveBeenCalled();
+  });
+});

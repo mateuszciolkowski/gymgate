@@ -105,5 +105,21 @@
     { "name": "in the middle", "ids": ["lastWorkout", "workoutsThisYear", "setsThisYear"], "expected": ["lastWorkout", "bodyWeight", "setsThisYear"] },
     { "name": "neither: unchanged", "ids": ["lastWorkout", "timeThisMonth", "setsThisYear"], "expected": ["lastWorkout", "timeThisMonth", "setsThisYear"] },
     { "name": "Waga already chosen: unchanged", "ids": ["workoutsThisYear", "bodyWeight", "setsThisYear"], "expected": ["workoutsThisYear", "bodyWeight", "setsThisYear"] }
+  ],
+  "_trackingDoc": "ADR 053: parseWeightTracking(raw, hasLog) reads the 'Śledzenie wagi' switch ('1' on, '0' off, unset = hasLog). cardStats(chosen, tracking) drops 'bodyWeight' from the pick, keeps pickedStatsCount (2 with tracking, else 3) of the rest, fills gaps in SUMMARY_STAT_IDS order, and appends 'bodyWeight' when tracking.",
+  "tracking": [
+    { "raw": "1", "hasLog": false, "expected": true },
+    { "raw": "0", "hasLog": true, "expected": false },
+    { "raw": null, "hasLog": true, "expected": true },
+    { "raw": null, "hasLog": false, "expected": false },
+    { "raw": "x", "hasLog": false, "expected": false }
+  ],
+  "card": [
+    { "name": "tracking: weight moves to the end", "chosen": ["bodyWeight", "lastWorkout", "setsThisYear"], "tracking": true, "expected": ["lastWorkout", "setsThisYear", "bodyWeight"] },
+    { "name": "tracking: a third pick is dropped", "chosen": ["lastWorkout", "setsThisYear", "timeThisMonth"], "tracking": true, "expected": ["lastWorkout", "setsThisYear", "bodyWeight"] },
+    { "name": "tracking: default choice", "chosen": ["weekThisGoal", "weekStreak", "bodyWeight"], "tracking": true, "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
+    { "name": "off: weight gap filled in list order", "chosen": ["weekThisGoal", "weekStreak", "bodyWeight"], "tracking": false, "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
+    { "name": "off: fill skips what is picked", "chosen": ["bodyWeight", "weekThisGoal", "lastWorkout"], "tracking": false, "expected": ["weekThisGoal", "lastWorkout", "weekStreak"] },
+    { "name": "off: three picks unchanged", "chosen": ["lastWorkout", "setsThisYear", "timeThisMonth"], "tracking": false, "expected": ["lastWorkout", "setsThisYear", "timeThisMonth"] }
   ]
 }

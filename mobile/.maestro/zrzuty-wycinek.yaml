@@ -7,7 +7,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - runFlow:
     when:
       visible:
@@ -18,7 +18,7 @@ appId: com.gymgate.app
       - tapOn:
           id: "workout-delete"
       - tapOn: "Usuń"
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - takeScreenshot: ${OUT}/10-treningi
 - tapOn:
     id: "bar-new-workout"
@@ -50,7 +50,7 @@ appId: com.gymgate.app
     id: "draft-confirm"
 - tapOn:
     id: "finish-workout"
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - tapOn: "Klatka piersiowa.*"
 - assertVisible: "Czas treningu"
 - takeScreenshot: ${OUT}/30-trening-zakonczony
