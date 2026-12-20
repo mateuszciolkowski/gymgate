@@ -105,6 +105,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     supersetGroups: supersetGroups.optional(),
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
+    audience: z.enum(["MALE", "FEMALE", "UNISEX"]).optional(),
   }),
   op("plan.update", {
     id,
@@ -115,6 +116,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     supersetGroups: supersetGroups.optional(),
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
+    audience: z.enum(["MALE", "FEMALE", "UNISEX"]).optional(),
   }),
   op("plan.newVersion", { id }),
   op("plan.delete", { id }),

@@ -67,6 +67,16 @@ describe("plan.schema", () => {
     });
   });
 
+  describe("audience (ADR 060)", () => {
+    it("takes MALE, FEMALE or UNISEX and rejects anything else", () => {
+      const body = (audience: unknown) => ({ params: { id: UUID_A }, body: { audience } });
+      expect(updatePlanSchema.safeParse(body("FEMALE")).success).toBe(true);
+      expect(updatePlanSchema.safeParse(body("KIDS")).success).toBe(false);
+      expect(updatePlanSchema.safeParse(body(null)).success).toBe(false);
+      expect(createPlanSchema.safeParse({ body: { name: "Plan", exerciseIds: [UUID_A], audience: "UNISEX" } }).success).toBe(true);
+    });
+  });
+
   describe("listPlansSchema", () => {
     it("domyślny tab = 'mine'", () => {
       const res = listPlansSchema.safeParse({ query: {} });

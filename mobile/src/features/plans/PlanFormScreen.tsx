@@ -11,12 +11,14 @@ import { supersetCandidates, supersetRole } from "@/domain/superset";
 import { SupersetPill, useFrameStyle } from "@/features/workouts/SupersetFrame";
 import { loadBodyGender } from "@/features/settings/progressionStore";
 import { MAX_PLAN_EXERCISES, planDraftError } from "@/domain/planDraft";
+import { AUDIENCE_FILTERS } from "@/domain/planList";
 import { ValidationError } from "@/domain/validation";
 import { useExercises } from "@/features/workouts/queries";
 import { useAction, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import {
   Button,
+  FilterChip,
   FormField,
   Icon,
   IconButton,
@@ -56,6 +58,7 @@ function planFormValues(d: ReturnType<typeof draftWithAlternatives>) {
     shortName: d.shortName,
     isPublic: d.isPublic,
     isGlobal: d.isGlobal,
+    audience: d.audience,
     items: d.items.map((i, n) => ({
       id: i.exerciseId,
       alternatives: (i.alternatives ?? []).map((a) => a.id),
@@ -158,6 +161,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
         alternatives: draftAlternatives(draft),
         supersetGroups: draftSupersetGroups(draft), // only valid pairs in the saved order (#341)
         isPublic: draft.isGlobal ? true : draft.isPublic,
+        audience: draft.audience, // "Dla kogo" (ADR 060)
       };
       if (plan) {
         // The server forces a plan public whenever `isGlobal` is sent, so only send it when the admin changed it.
@@ -271,6 +275,17 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           />
         </FormField>
 
+        <View style={{ marginBottom: 20 }} accessibilityLabel="Dla kogo">
+          <Text style={[styles.label, { color: c.textSub }]}>Dla kogo</Text>
+          <View style={styles.chips}>
+            {AUDIENCE_FILTERS.flatMap(([value, label]) =>
+              value === "all"
+                ? []
+                : [<FilterChip key={value} testID={`plan-audience-${value}`} label={label} isActive={draft.audience === value} onPress={() => set({ audience: value })} />],
+            )}
+          </View>
+        </View>
+
         {isAdmin ? (
           <View style={[styles.switch, { marginBottom: 20 }]}>
             <Switch
@@ -285,6 +300,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
             />
           </View>
         ) : null}
+
 
         <Text style={[styles.label, { color: c.textSub }]}>
           Ćwiczenia{" "}
@@ -546,6 +562,7 @@ const styles = StyleSheet.create({
   field: { borderWidth: 1.5, fontSize: 14 },
   switch: { marginBottom: 16 },
   muscles: { marginTop: 16 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   label: {
     fontFamily: fonts.dmSans[700],
     fontSize: 12,

@@ -33,6 +33,7 @@ const draft: PlanDraft = {
   shortName: "MP",
   isPublic: false,
   isGlobal: false,
+  audience: "UNISEX",
   items: [{ exerciseId: "bench", name: "Wyciskanie", muscleGroups: ["CHEST"] }],
 };
 
@@ -204,5 +205,23 @@ describe("PlanFormScreen plan versions (ADR 046)", () => {
     fireEvent.change(screen.getByDisplayValue("Moj plan"), { target: { value: "Zmieniony" } });
     expect((screen.getByRole("button", { name: "Utwórz nową wersję" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText("Najpierw zapisz zmiany")).toBeTruthy();
+  });
+});
+
+describe("PlanFormScreen audience (ADR 060)", () => {
+  afterEach(cleanup);
+
+  it("every user picks 'Dla kogo' (Uniseks by default) and it is sent with the plan", async () => {
+    render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
+    expect(screen.getByRole("button", { name: "Uniseks" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Kobieta" }));
+    fireEvent.click(screen.getByText("Zapisz plan"));
+    await waitFor(() => expect(data.createPlan).toHaveBeenCalled());
+    expect(data.createPlan.mock.calls.at(-1)![0]).toMatchObject({ audience: "FEMALE" });
+  });
+
+  it("an existing plan shows its audience", () => {
+    render(<PlanFormScreen editingPlan={{ id: "p9", name: "Plan", shortName: null, creatorUserId: "u1", audience: "MALE", items: [] } as never} onBack={noop} onSaved={noop} />);
+    expect(screen.getByRole("button", { name: "Mężczyzna" }).getAttribute("aria-pressed")).toBe("true");
   });
 });

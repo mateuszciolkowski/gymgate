@@ -163,6 +163,9 @@ the plan). A missing plan answers 404 `Nie znaleziono planu`; an id that is not 
   unlinks all. The plan editor keeps a pair only while its two exercises are neighbours.
 - `isGlobal` (admin): `true` makes the plan built-in and public. Whenever `isGlobal` is sent on
   `PUT`, the plan is forced public — see the open questions below.
+- `audience` (`MALE` / `FEMALE` / `UNISEX`, ADR 060) is optional on create and change, for any plan
+  the caller may edit. Omitted, the stored value stays (older app builds never send it). Both forms
+  show "Dla kogo" chips (Uniseks by default) for every plan; a copy keeps the source's audience.
 
 ### New version
 
@@ -388,6 +391,10 @@ id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
   zostają; `{}` rozłącza wszystkie. Edytor planu trzyma parę tylko, dopóki jej dwa ćwiczenia sąsiadują.
 - `isGlobal` (admin): `true` robi z planu plan wbudowany i publiczny. Za każdym razem, gdy
   `isGlobal` jest wysłane w `PUT`, plan staje się publiczny — zobacz otwarte pytania niżej.
+- `audience` (`MALE` / `FEMALE` / `UNISEX`, ADR 060) jest opcjonalne przy tworzeniu i zmianie, dla
+  każdego planu, który wołający może edytować. Pominięte zostawia zapisaną wartość (starsze wersje
+  aplikacji go nie wysyłają). Oba formularze pokazują chipy „Dla kogo” (domyślnie Uniseks) przy
+  każdym planie; kopia zachowuje odbiorcę źródła.
 
 ### Nowa wersja
 

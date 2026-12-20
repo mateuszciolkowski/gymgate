@@ -268,7 +268,7 @@ components:
         creatorUserId: { type: string, format: uuid, nullable: true }
         isPublic: { type: boolean }
         currentVersion: { type: integer, minimum: 1, description: "Wersja, na której jest plan (ADR 046); podnosi ją tylko `POST /api/plans/{id}/versions`" }
-        audience: { type: string, enum: [MALE, FEMALE, UNISEX], nullable: true, description: "Dla kogo jest plan wbudowany (#402, ADR 058); null przy planach własnych, czytane jako UNISEX. Tylko do odczytu." }
+        audience: { type: string, enum: [MALE, FEMALE, UNISEX], nullable: true, description: "Dla kogo jest plan wbudowany (#402, ADR 058); null czytane jako UNISEX. Ustawia go autor planu (admin przy planie wbudowanym) w formularzu; kopia planu go zachowuje (ADR 060)." }
         isFavorite: { type: boolean, description: "True when the authenticated user has favorited this plan" }
         items:
           type: array
@@ -307,7 +307,7 @@ components:
         Płaska operacja `{ opId, type, at, ...pola }`. `at` = czas zmiany na urządzeniu (serwer obcina
         przyszłość do własnego czasu). Typy i pola: `workout.create` (z opcjonalnym `workoutPlanVersion`, ADR 046)`|update|complete|delete|skipPlanExercise`,
         `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`,
-        `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives` i `supersetGroups`), `gym.create|update|delete`,
+        `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives`, `supersetGroups` i `audience`, ADR 060), `gym.create|update|delete`,
         `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId`, `usualRatio` i `supersetGroup` (#341),
         `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038) (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
@@ -1613,6 +1613,7 @@ paths:
                   description: "Superserie (#341): exerciseId z planu -> id grupy; każda grupa ma dokładnie 2 ćwiczenia. Pominięte przy edycji: ćwiczenia, które zostają, zachowują swoje; {} rozłącza wszystkie"
                   additionalProperties: { type: string, minLength: 1, maxLength: 64 }
                 isPublic: { type: boolean, default: false }
+                audience: { type: string, enum: [MALE, FEMALE, UNISEX], description: "Dla kogo (ADR 060); pominięte zostawia obecną wartość (starsze wersje aplikacji go nie wysyłają)" }
       responses:
         "201":
           description: Plan utworzony
@@ -1680,6 +1681,7 @@ paths:
                   description: "Superserie (#341): exerciseId z planu -> id grupy; każda grupa ma dokładnie 2 ćwiczenia. Pominięte przy edycji: ćwiczenia, które zostają, zachowują swoje; {} rozłącza wszystkie"
                   additionalProperties: { type: string, minLength: 1, maxLength: 64 }
                 isPublic: { type: boolean }
+                audience: { type: string, enum: [MALE, FEMALE, UNISEX], description: "Dla kogo (ADR 060); pominięte zostawia obecną wartość (starsze wersje aplikacji go nie wysyłają)" }
       responses:
         "200":
           description: Plan zaktualizowany
