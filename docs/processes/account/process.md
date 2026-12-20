@@ -198,7 +198,7 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
   `profile.setBodyWeight`, offline too) returns the user without the password hash. The
   app calls it online only and stores the answer in its local profile.
 - `GET /api/auth/export` returns one JSON document: `exportedAt`, the profile, own exercises,
-  workouts with items and sets, own plans, favourites, stats and pending notes. No password
+  own gyms and machines, workouts with items and sets, own plans, favourites, stats and pending notes. No password
   hash. The PWA saves it as a file.
 
 ### Account deletion
@@ -417,7 +417,7 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
   `profile.setBodyWeight`, także offline) zwraca użytkownika bez skrótu hasła.
   Aplikacja woła go tylko online i zapisuje odpowiedź w swoim lokalnym profilu.
 - `GET /api/auth/export` zwraca jeden dokument JSON: `exportedAt`, profil, własne ćwiczenia,
-  treningi z pozycjami i seriami, własne plany, ulubione, statystyki i oczekujące notatki. Bez
+  własne siłownie i maszyny, treningi z pozycjami i seriami, własne plany, ulubione, statystyki i oczekujące notatki. Bez
   skrótu hasła. PWA zapisuje go jako plik.
 
 ### Usunięcie konta
