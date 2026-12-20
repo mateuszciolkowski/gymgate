@@ -5,7 +5,7 @@ import { formatNumber } from "@/domain/numberFormat";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, type ExerciseHistory } from "@/domain/progression";
 import { weightJump } from "@/domain/machineRatio";
 import { estimate1RM } from "@/domain/strengthMetrics";
-import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/features/settings/progressionStore";
+import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightTracking, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/features/settings/progressionStore";
 import { SetChoiceRow } from "./SetChoiceRow";
 import { MachineDialog } from "./MachineDialog";
 import type { PreviousSetData } from "@/domain/previousSets";
@@ -139,8 +139,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     ...exerciseRepRange(item.exercise, stored.ranges),
     targetSets: exerciseTargetSets(item.exercise.id, stored).sets,
   };
+  // Bodyweight exercises count the body weight when both switches are on (ADR 039, 053); a weight means the log has one.
   const bodyweight = item.exercise.equipment === "BODYWEIGHT";
-  const adviceBodyKg = bodyweight && progression?.useBodyWeight ? bodyKg : null;
+  const adviceBodyKg = bodyweight && progression?.useBodyWeight && loadWeightTracking(true) ? bodyKg : null;
   const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep(), adviceBodyKg) : null;
 
   const hint = machine?.hint && canEdit ? machine.hint : null;

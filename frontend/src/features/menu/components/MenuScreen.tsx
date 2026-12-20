@@ -8,8 +8,7 @@ import type { Theme } from "@/hooks/useTheme";
 import { themeLabel } from "./themeOptions";
 import { ThemePicker } from "./ThemePicker";
 import { downloadWorkoutsCsv } from "@/utils/workoutsCsv";
-import { SettingsRow } from "./SettingsRow";
-import { scaleIcon } from "@/features/bodyWeight";
+import { SettingsRow, SettingsSection } from "./SettingsRow";
 import { applyPwaUpdate, checkForPwaUpdate, subscribePwaUpdate, type PwaUpdateCheck } from "@/utils/pwaUpdate";
 
 const REFRESH_CONFIRM = "Pobrać świeże dane z serwera i zaktualizować lokalną bazę?";
@@ -25,10 +24,9 @@ interface MenuScreenProps {
   setTheme: (t: Theme) => void;
   onOpenAccount: () => void;
   onOpenTraining: () => void;
-  onOpenBodyWeight: () => void;
 }
 
-export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAccount, onOpenTraining, onOpenBodyWeight }: MenuScreenProps) {
+export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAccount, onOpenTraining }: MenuScreenProps) {
   const { user } = useAuth();
   const { logout, dialog: logoutDialog } = useLogout();
   const { resetLocalCache, workouts } = useData();
@@ -61,62 +59,6 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       else showRetryToast("Nie udało się zresetować lokalnych danych.", () => void refreshLocalData());
     }
   };
-
-  const currentThemeLabel = themeLabel(theme);
-
-  const items = [
-    {
-      icon: (
-        <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
-          <circle cx="12" cy="7" r="4"/>
-        </svg>
-      ),
-      label: "Konto",
-      desc: "Profil, hasło, e-mail, Twoje dane",
-      onClick: onOpenAccount,
-    },
-    {
-      icon: (
-        <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="4"/>
-          <circle cx="12" cy="12" r="9"/>
-          <circle cx="12" cy="12" r="1" fill="currentColor"/>
-        </svg>
-      ),
-      label: "Motyw kolorystyczny",
-      desc: `Aktualny: ${currentThemeLabel}`,
-      onClick: () => setShowThemePicker(true),
-    },
-    {
-      icon: (
-        <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>
-        </svg>
-      ),
-      label: "Trening",
-      desc: "Sugestie progresu, cel tygodniowy, krok ciężaru",
-      onClick: onOpenTraining,
-    },
-    {
-      icon: scaleIcon(),
-      label: "Waga",
-      desc: "Dziennik wagi ciała i wykres",
-      onClick: onOpenBodyWeight,
-    },
-    {
-      icon: (
-        <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/>
-          <line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-      ),
-      label: "Eksportuj treningi (CSV)",
-      desc: "Zakończone treningi, seria po serii, do Excela",
-      onClick: () => downloadWorkoutsCsv(workouts),
-    },
-  ];
 
   const initials = user
     ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase()
@@ -160,39 +102,52 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
         </div>
       )}
 
-      {/* Menu items */}
+      {/* Settings: the user's own preferences, then the account, then data and the app (ADR 053) */}
       <div className="flex flex-col gap-2.5">
-        {items.map((item) => (
-          <SettingsRow key={item.label} {...item} />
-        ))}
+        <SettingsSection title="Twoje ustawienia">
+          <SettingsRow
+            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>}
+            label="Trening"
+            desc="Sugestie, timer przerwy, cele, waga ciała"
+            onClick={onOpenTraining}
+          />
+          <SettingsRow
+            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>}
+            label="Motyw kolorystyczny"
+            desc={`Aktualny: ${themeLabel(theme)}`}
+            onClick={() => setShowThemePicker(true)}
+          />
+        </SettingsSection>
 
-        <h2 className="text-[12px] font-bold m-0 mt-2" style={{ color: "var(--gg-text-muted)" }}>
-          Synchronizacja
-        </h2>
-        <SettingsRow
-          icon={
-            <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 3v12"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <path d="M5 21h14"/>
-            </svg>
-          }
-          label={updateReady ? "Zainstaluj nową wersję" : "Sprawdź aktualizację"}
-          desc={updateReady ? "Dostępna nowa wersja aplikacji" : checking ? "Sprawdzanie…" : VERSION_TEXT}
-          onClick={onUpdateRow}
-        />
-        <SettingsRow
-          icon={
-            <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="23 4 23 10 17 10"/>
-              <polyline points="1 20 1 14 7 14"/>
-              <path d="M3.51 9a9 9 0 0114.13-3.36L23 10M1 14l5.36 4.36A9 9 0 0020.49 15"/>
-            </svg>
-          }
-          label="Odśwież dane lokalne"
-          desc="Wyczyść dane lokalne i pobierz od nowa"
-          onClick={() => setAskRefresh(true)}
-        />
+        <SettingsSection title="Konto">
+          <SettingsRow
+            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>}
+            label="Konto"
+            desc="Profil, hasło, e-mail, pobranie lub usunięcie danych"
+            onClick={onOpenAccount}
+          />
+        </SettingsSection>
+
+        <SettingsSection title="Dane i aplikacja">
+          <SettingsRow
+            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>}
+            label="Eksportuj treningi (CSV)"
+            desc="Zakończone treningi, seria po serii, do Excela"
+            onClick={() => downloadWorkoutsCsv(workouts)}
+          />
+          <SettingsRow
+            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>}
+            label={updateReady ? "Zainstaluj nową wersję" : "Sprawdź aktualizację"}
+            desc={updateReady ? "Dostępna nowa wersja aplikacji" : checking ? "Sprawdzanie…" : VERSION_TEXT}
+            onClick={onUpdateRow}
+          />
+          <SettingsRow
+            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.13-3.36L23 10M1 14l5.36 4.36A9 9 0 0020.49 15"/></svg>}
+            label="Odśwież dane lokalne"
+            desc="Wyczyść dane na tym urządzeniu i pobierz od nowa z serwera"
+            onClick={() => setAskRefresh(true)}
+          />
+        </SettingsSection>
 
         {/* Logout */}
         <button

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { saveWeightButton } from "@/utils/progressionStore";
+import { saveWeightTracking } from "@/utils/progressionStore";
 import { TrainingsScreen } from "./TrainingsScreen";
 
 const auth = vi.hoisted(() => ({ bodyWeights: null as Array<{ date: string; kg: number }> | null, save: vi.fn() }));
@@ -12,8 +12,9 @@ vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: [], plans: [], i
 
 const tile = () => screen.getByTestId("summary-stat-bodyWeight");
 
-describe("TrainingsScreen: Waga tile (ADR 038)", () => {
+describe("TrainingsScreen: Waga tile (ADR 038, 053)", () => {
   beforeEach(() => {
+    saveWeightTracking(true);
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
     vi.setSystemTime(new Date(2026, 11, 18, 10));
     auth.save.mockReset().mockResolvedValue(undefined);
@@ -66,11 +67,21 @@ describe("TrainingsScreen: Waga tile (ADR 038)", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("switched off in the settings: the tile stays but opens the stats picker, not the entry", () => {
-    saveWeightButton(false);
+  it("tracking off: no Waga tile, three picked stats, the picker has no Waga", () => {
+    saveWeightTracking(false);
+    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
     render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
-    fireEvent.click(tile());
-    expect(screen.getByText("Wybierz statystyki")).toBeTruthy();
-    expect(screen.queryByLabelText("Waga w kg")).toBeNull();
+    expect(screen.queryByTestId("summary-stat-bodyWeight")).toBeNull();
+    expect(screen.getAllByTestId(/^summary-stat-/)).toHaveLength(3);
+    fireEvent.click(screen.getByTestId("summary-stat-weekThisGoal"));
+    expect(screen.getByText("Zaznacz 3, w kolejności na karcie")).toBeTruthy();
+    expect(screen.queryByText("Waga ciała")).toBeNull();
+  });
+
+  it("tracking on: Waga stays third, the picker picks the other two", () => {
+    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    fireEvent.click(screen.getByTestId("summary-stat-weekThisGoal"));
+    expect(screen.getByText("Zaznacz 2, w kolejności na karcie. Trzecia jest zawsze waga.")).toBeTruthy();
+    expect(screen.queryByText("Waga ciała")).toBeNull();
   });
 });

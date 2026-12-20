@@ -6,7 +6,7 @@ import { WorkoutFormModal } from "./WorkoutFormModal";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { useAuth } from "@/contexts/AuthContext";
-import { deviceGoals, loadWeightButton } from "@/utils/progressionStore";
+import { deviceGoals, loadWeightTracking } from "@/utils/progressionStore";
 import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
 import { summaryStats } from "@/utils/summaryStats";
@@ -190,7 +190,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
         </h1>
       </div>
 
-      <SummaryStatsCard stats={stats} onAddWeight={loadWeightButton() ? () => setWeighing(true) : undefined} />
+      <SummaryStatsCard stats={stats} onAddWeight={loadWeightTracking(weightLog.length > 0) ? () => setWeighing(true) : undefined} />
       {weighing && (
         <BodyWeightDialog
           initialKg={weightOn(weightLog, today)?.kg ?? null}

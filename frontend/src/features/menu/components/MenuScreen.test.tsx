@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { showRetryToast, showToast } from "@/utils/toast";
 import { applyPwaUpdate, checkForPwaUpdate } from "@/utils/pwaUpdate";
 import { MenuScreen } from "./MenuScreen";
@@ -22,7 +22,7 @@ vi.mock("@/utils/pwaUpdate", () => ({
 }));
 
 const renderMenu = () =>
-  render(<MenuScreen theme="dark" setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenBodyWeight={vi.fn()} />);
+  render(<MenuScreen theme="dark" setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} />);
 
 afterEach(() => {
   cleanup();
@@ -76,10 +76,10 @@ describe("MenuScreen (#208)", () => {
   });
 });
 
-describe("MenuScreen: Synchronizacja", () => {
+describe("MenuScreen: Dane i aplikacja", () => {
   it("groups update check and local refresh under one section, the version in the row", () => {
     renderMenu();
-    const heading = screen.getByRole("heading", { name: "Synchronizacja" });
+    const heading = screen.getByRole("heading", { name: "Dane i aplikacja" });
     const rows = [screen.getByText("Sprawdź aktualizację"), screen.getByText("Odśwież dane lokalne")];
     rows.forEach((row) => expect(heading.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
     expect(screen.getByText(`Wersja ${__APP_VERSION__} · ${__APP_BUILD_DATE__}`)).toBeTruthy();
@@ -105,5 +105,14 @@ describe("MenuScreen: Synchronizacja", () => {
     fireEvent.click(await screen.findByText("Zainstaluj nową wersję"));
     expect(applyPwaUpdate).toHaveBeenCalledOnce();
     expect(showToast).not.toHaveBeenCalled();
+  });
+});
+
+describe("MenuScreen: sections (ADR 053)", () => {
+  it("splits the user's own settings from the account and from data", () => {
+    renderMenu();
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Twoje ustawienia", "Konto", "Dane i aplikacja"]);
+    expect(within(screen.getByRole("region", { name: "Twoje ustawienia" })).getByText("Trening")).toBeTruthy();
+    expect(screen.queryByText("Waga")).toBeNull();
   });
 });

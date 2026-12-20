@@ -61,6 +61,21 @@ export function parseSummaryStats(raw: string | null): SummaryStatId[] {
   return DEFAULT_SUMMARY_STATS;
 }
 
+/** "Śledzenie wagi" on the device (ADR 053): "1" on, "0" off; never set, on only when the account already has a logged weight. */
+export const WEIGHT_TRACKING_STORAGE_KEY = "gymgate-weight-button";
+export const parseWeightTracking = (raw: string | null, hasLog: boolean): boolean => raw === "1" || (raw !== "0" && hasLog);
+
+/** How many tiles the user picks (ADR 053): with weight tracking "Waga" is always the third, so two. */
+export const pickedStatsCount = (tracking: boolean): number => (tracking ? SUMMARY_STATS_COUNT - 1 : SUMMARY_STATS_COUNT);
+
+/** The tiles on the card (ADR 053): the picked stats without "Waga", gaps filled in list order, then "Waga" last when tracking. */
+export function cardStats(chosen: readonly SummaryStatId[], tracking: boolean): SummaryStatId[] {
+  const n = pickedStatsCount(tracking);
+  const picked = chosen.filter((id) => id !== "bodyWeight").slice(0, n);
+  for (const id of SUMMARY_STAT_IDS) if (picked.length < n && id !== "bodyWeight" && !picked.includes(id)) picked.push(id);
+  return tracking ? [...picked, "bodyWeight"] : picked;
+}
+
 /** One-time swap of a saved choice (ADR 045): "Ten rok" becomes "Waga" in the same place, unless "Waga" is already there. */
 export function migrateSummaryStats(ids: SummaryStatId[]): SummaryStatId[] {
   return ids.includes("bodyWeight") ? ids : ids.map((id) => (id === "workoutsThisYear" ? "bodyWeight" : id));

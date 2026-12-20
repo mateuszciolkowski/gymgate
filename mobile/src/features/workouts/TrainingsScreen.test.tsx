@@ -24,12 +24,12 @@ const log = () => getProfile(mockWorld.ctx.db)?.bodyWeights;
 const tile = () => screen.getByTestId("summary-stat-bodyWeight");
 let kv: Map<string, string>;
 
-/** The "Waga" tile of the summary card on Treningi (ADR 038). */
+/** The "Waga" tile of the summary card on Treningi (ADR 038, 053). */
 describe("TrainingsScreen: Waga tile", () => {
   beforeEach(() => {
     jest.useFakeTimers({ now: new Date(2026, 11, 18, 12) });
     mockWorld.ctx = setupWorld().ctx;
-    kv = new Map();
+    kv = new Map([["gymgate-weight-button", "1"]]);
     setProgressionStore({ getItemSync: (k) => kv.get(k) ?? null, setItemSync: (k, v) => void kv.set(k, v) });
   });
   afterEach(() => jest.useRealTimers());
@@ -79,11 +79,23 @@ describe("TrainingsScreen: Waga tile", () => {
     expect(log()).toEqual([{ date: "2026-12-17", kg: 82.4 }, { date: "2026-12-18", kg: 82.1 }]);
   });
 
-  it("switched off in the settings: the tile opens the stats picker, not the entry", async () => {
+  it("tracking off: no Waga tile, three picked stats, the picker has no Waga", async () => {
     kv.set("gymgate-weight-button", "0");
+    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
     await renderThemed(<TrainingsScreen />);
-    await fireEvent.press(tile());
-    expect(screen.getByText("Wybierz statystyki")).toBeOnTheScreen();
-    expect(screen.queryByTestId("body-weight-input")).toBeNull();
+    expect(screen.queryByTestId("summary-stat-bodyWeight")).toBeNull();
+    expect(screen.getAllByTestId(/^summary-stat-/)).toHaveLength(3);
+    await fireEvent.press(screen.getByTestId("summary-stat-weekThisGoal"));
+    expect(screen.getByText("Zaznacz 3, w kolejności na karcie")).toBeOnTheScreen();
+    expect(screen.queryByTestId("summary-option-bodyWeight")).toBeNull();
+  });
+
+  it("never chosen: tracking follows the log; with a logged weight Waga is third and the picker picks two", async () => {
+    kv.delete("gymgate-weight-button");
+    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
+    await renderThemed(<TrainingsScreen />);
+    expect(screen.getAllByTestId(/^summary-stat-/).at(-1)?.props.testID).toBe("summary-stat-bodyWeight");
+    await fireEvent.press(screen.getByTestId("summary-stat-weekThisGoal"));
+    expect(screen.getByText("Zaznacz 2, w kolejności na karcie. Trzecia jest zawsze waga.")).toBeOnTheScreen();
   });
 });

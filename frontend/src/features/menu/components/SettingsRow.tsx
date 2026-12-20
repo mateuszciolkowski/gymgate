@@ -38,3 +38,15 @@ export function SettingsRow({ icon, label, desc, onClick }: SettingsRowProps) {
     </button>
   );
 }
+
+/** A titled group of settings rows (same as the app's SettingsSection). */
+export function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-2.5">
+      <h2 className="text-[12px] font-bold m-0 mt-2" style={{ color: "var(--gg-text-muted)" }}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
