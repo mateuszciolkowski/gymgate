@@ -12,7 +12,9 @@ function useOptions(gyms: string[], names: Record<string, string>, selected: str
 
 /**
  * Gym filter of the exercise screen (ADR 044, compact since #381; PWA GymDropdown), part 1: a small pill with the
- * current choice ("Wszystkie" or the gym name, truncated) and a chevron, sitting in the row of the section tabs.
+ * current choice ("Wszystkie" or the gym name, truncated) and a chevron, sitting in the row of the section tabs. Since
+ * #400 it is narrow and dressed like the tab strip of the theme (pill, boxed or underline); the row stretches it to the
+ * strip's height.
  * The open state lives in the screen, because the list (part 2, `GymDropdownList`) opens under the whole row.
  */
 export function GymDropdown({
@@ -33,6 +35,13 @@ export function GymDropdown({
   const { theme } = useTheme();
   const c = theme.colors;
   const { current } = useOptions(gyms, names, selected);
+  const look =
+    theme.tabs === "underline"
+      ? { borderBottomWidth: 2, borderRadius: 0, borderColor: open ? c.a1 : "transparent" }
+      : theme.tabs === "boxed"
+        ? { borderWidth: 1, borderRadius: theme.radii.sm, borderColor: open ? c.a1 : c.borderMed }
+        : { backgroundColor: c.surface2, borderRadius: 8 };
+  const color = open ? c.a2 : theme.tabs === "pill" ? c.textMuted : c.textSub;
   return (
     <Pressable
       testID={testID}
@@ -40,12 +49,12 @@ export function GymDropdown({
       accessibilityLabel={`Siłownia: ${current.label}`}
       accessibilityState={{ expanded: open }}
       onPress={onToggle}
-      style={[styles.trigger, { backgroundColor: open ? c.surface : c.surface2, borderColor: open ? c.a1 : c.border }]}
+      style={[styles.trigger, look]}
     >
-      <Text numberOfLines={1} style={[styles.triggerText, { color: open ? c.a2 : c.text }]}>
+      <Text numberOfLines={1} style={[styles.triggerText, { color }]}>
         {current.key === null ? "Wszystkie" : current.label}
       </Text>
-      <Icon name="chevronDown" size={12} strokeWidth={2.5} color={open ? c.a2 : c.textSub} />
+      <Icon name="chevronDown" size={12} strokeWidth={2.5} color={color} />
     </Pressable>
   );
 }
@@ -89,7 +98,7 @@ export function GymDropdownList({
 }
 
 const styles = StyleSheet.create({
-  trigger: { flexShrink: 0, maxWidth: 112, minHeight: 36, flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 10, paddingRight: 8, borderRadius: 8, borderWidth: 1 },
+  trigger: { flexShrink: 0, maxWidth: 96, flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: 8, paddingRight: 6 },
   triggerText: { flexShrink: 1, fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   list: { alignSelf: "flex-end", marginBottom: 12, marginTop: -8, borderWidth: 1, borderRadius: 10, padding: 4, minWidth: 200 },
   option: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 8 },

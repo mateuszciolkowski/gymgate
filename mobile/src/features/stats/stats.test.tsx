@@ -1,5 +1,6 @@
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setBodyWeight, setWeeklyGoals } from "@/db/repositories";
 import { eq } from "drizzle-orm";
 import { exercises } from "@/db/schema";
@@ -181,6 +182,14 @@ describe("StatsScreen streak tile", () => {
 });
 
 describe("StatsScreen", () => {
+  it("has a quiet 'Ciężary na siłowniach' row at the bottom that opens the gym weights screen (#401)", async () => {
+    world();
+    await renderThemed(<StatsScreen />);
+    const entry = screen.getByTestId("open-gym-weights");
+    expect(entry).toHaveTextContent("Ciężary na siłowniachOstatnie ciężary na każdej siłowni i maszynie");
+    await fireEvent.press(entry);
+    expect(mockRouter.push).toHaveBeenCalledWith("/gym-weights");
+  });
   it("shows the empty state and zero tiles without completed workouts", async () => {
     world();
     await renderThemed(<StatsScreen />);
@@ -711,6 +720,11 @@ describe("gym filter and results per gym (#304, #335, #351)", () => {
     expect(screen.getByTestId("gym-filter").props.accessibilityLabel).toBe("Siłownia: Wszystkie siłownie");
     // #381: the pill shares the row with the section tabs (same parent)
     expect(screen.getByTestId("gym-filter").parent).toBe(screen.getByTestId(/^exercise-tabs-/).parent);
+    // #400: narrow, stretched to the tab strip's height and dressed like it (pill in the default theme)
+    const stripBg = StyleSheet.flatten(screen.getByTestId("exercise-tabs-pill").props.style).backgroundColor;
+    expect(stripBg).toBeTruthy();
+    expect(screen.getByTestId("gym-filter")).toHaveStyle({ maxWidth: 96, backgroundColor: stripBg });
+    expect(StyleSheet.flatten(screen.getByTestId("gym-filter").parent!.props.style).alignItems).toBe("stretch");
     expect(screen.queryByTestId("gym-filter-list")).toBeNull();
     await fireEvent.press(screen.getByTestId("gym-filter"));
     expect(screen.getByTestId("gym-filter-all")).toHaveTextContent("Wszystkie siłownie");

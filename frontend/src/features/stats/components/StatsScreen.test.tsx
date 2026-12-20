@@ -95,3 +95,20 @@ describe("StatsScreen streak tile", () => {
     expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeTruthy();
   });
 });
+
+describe("StatsScreen entry 'Ciężary na siłowniach' (#401)", () => {
+  afterEach(cleanup);
+
+  it("is a quiet row at the bottom that says what it holds and opens the screen", () => {
+    workouts = [];
+    const open = vi.fn();
+    render(<StatsScreen onOpenExerciseDetails={() => {}} onOpenGymWeights={open} />);
+    const entry = screen.getByTestId("open-gym-weights");
+    expect(entry.textContent).toBe("Ciężary na siłowniachOstatnie ciężary na każdej siłowni i maszynie›");
+    expect(entry.classList.contains("gg-card")).toBe(false);
+    const list = screen.getByText(/Brak statystyk/);
+    expect(list.compareDocumentPosition(entry) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(entry);
+    expect(open).toHaveBeenCalled();
+  });
+});

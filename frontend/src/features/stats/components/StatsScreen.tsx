@@ -9,6 +9,8 @@ import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface StatsScreenProps {
   onOpenExerciseDetails: (exerciseId: string) => void;
+  /** Opens "Ciężary na siłowniach" (#335): a quiet row under the list since #401. */
+  onOpenGymWeights?: () => void;
 }
 
 function computeFirstSetWeightMap(workouts: Workout[]): Map<string, { weight: string; reps: number }> {
@@ -31,6 +33,7 @@ function computeFirstSetWeightMap(workouts: Workout[]): Map<string, { weight: st
 
 export const StatsScreen = memo(function StatsScreen({
   onOpenExerciseDetails,
+  onOpenGymWeights,
 }: StatsScreenProps) {
   const { stats, overview, workouts } = useStatsData();
   const [showCurrent, setShowCurrent] = useState(false);
@@ -223,6 +226,21 @@ export const StatsScreen = memo(function StatsScreen({
           })
         )}
       </div>
+
+      {onOpenGymWeights && (
+        <button
+          type="button"
+          data-testid="open-gym-weights"
+          onClick={onOpenGymWeights}
+          className="hit-44 mt-6 w-full flex items-center justify-between gap-3 px-1 py-2 text-left cursor-pointer bg-transparent border-0"
+        >
+          <span className="min-w-0">
+            <span className="block text-[13px] font-semibold" style={{ color: "var(--gg-text-sub)" }}>Ciężary na siłowniach</span>
+            <span className="block text-[12px]" style={{ color: "var(--gg-text-muted)" }}>Ostatnie ciężary na każdej siłowni i maszynie</span>
+          </span>
+          <span aria-hidden="true" style={{ color: "var(--gg-text-muted)" }}>›</span>
+        </button>
+      )}
     </div>
   );
 });

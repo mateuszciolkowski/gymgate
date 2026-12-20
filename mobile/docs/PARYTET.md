@@ -647,7 +647,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [x] BY1 Ekran ćwiczenia: przy treningach na 2+ siłowniach chipy „Wszystkie” i po jednej na siłownię nad zakładkami; siłownia zawęża kafelki, wykres Trendu (przeliczony w obrębie siłowni) i historię do treningów tam, „Wszystkie” bez zmian; filtr działa dla każdego ćwiczenia, także z wolnym ciężarem; zakładka „Maszyny” zawsze czyta wszystkie treningi (ADR 040)
 - [x] BY2 Strona „Osiągnięcia” ćwiczenia: sekcja „Na siłowniach” z kartą na siłownię (i na nazwaną maszynę przy ćwiczeniu maszynowym) z ostatnią i najlepszą serią, także przy jednej siłowni; seria bez ciężaru to „N powt.” (#351)
-- [x] BY3 Zakładka Ćwiczenia: wpis „Ciężary na siłowniach” na dole listy otwiera ekran z wyborem siłowni i ćwiczeniami tam robionymi (ostatnia i najlepsza seria, wiersz na maszynę); w apce czyta lokalną bazę, więc działa offline (#335) — fixture `gymResults.json`, testy w obu klientach
+- [x] BY3 Wpis „Ciężary na siłowniach” (od #401 cichy wiersz na dole Statystyk, wcześniej na dole listy Ćwiczeń) otwiera ekran z wyborem siłowni i ćwiczeniami tam robionymi (ostatnia i najlepsza seria, wiersz na maszynę); w apce czyta lokalną bazę, więc działa offline (#335) — fixture `gymResults.json`, testy w obu klientach
 
 ## BZ. Menu ćwiczenia w treningu (18 grudnia)
 
@@ -726,7 +726,12 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CO2 Ekran Trening w sekcjach „Podpowiedzi”, „Przerwa”, „Cel i waga”, „Domyślne” (ADR 054), każdy wiersz z krótkim opisem; dźwięk na koniec przerwy tylko w PWA (D z #339) — te same testy
 - [~] CO3 „Śledzenie wagi” (klucz `gymgate-weight-button`, domyślnie wyłączone, chyba że konto ma wagę): włączone = „Waga” stałym trzecim kafelkiem, wybór dwóch statystyk, „Dziennik wagi” i waga w sugestiach; wyłączone = bez kafelka, trzy statystyki, sugestie bez wagi — `parseWeightTracking`, `cardStats`, fixture `summaryStats.json` (`tracking`, `card`), testy `SummaryStatsCard`, `TrainingsScreen`, `WorkoutItemCard` w obu klientach; apka na urządzeniu niesprawdzona
 
-## CP. Bez planów społeczności (#403, ADR 055)
+## CP. Filtr siłowni i „Ciężary na siłowniach” (#400, #401)
 
-- [x] CP1 Ekran Plany ma dwie zakładki: „Moje · N” i „Gotowe · N”; zakładka „Społeczność”, oznaczenie „• Publiczny” i przełącznik „Publiczny plan” w formularzu zniknęły; zapis własnego planu robi go prywatnym — fixture `planTabs.json`, testy `PlansScreen.test.tsx`, `PlanFormScreen.test.tsx` (PWA) i `plans.test.tsx` (apka)
-- [x] CP2 „Nowy trening” pokazuje tylko plany własne i wbudowane, także wśród ulubionych (cudzy plan z gwiazdką już się nie pojawia) — fixture `startPlans.json` w obu runnerach; backend bez zmian
+- [~] CP1 Wybór siłowni na ekranie ćwiczenia w statystykach jest węższy (do 96 px) i ma wysokość i wygląd paska zakładek w każdym motywie (pigułka, ramki, podkreślenie) — `gymResults.test.tsx` (PWA), `stats.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CP2 „Ciężary na siłowniach” zniknęły z listy Ćwiczeń; są cichym wierszem na dole Statystyk z opisem „Ostatnie ciężary na każdej siłowni i maszynie”; sam ekran bez zmian, „‹” wraca do Statystyk — `StatsScreen.test.tsx`, `gymResults.test.tsx` (PWA), `stats.test.tsx`, `exercises.test.tsx` (apka); apka na urządzeniu niesprawdzona
+
+## CQ. Bez planów społeczności (#403, ADR 055)
+
+- [x] CQ1 Ekran Plany ma dwie zakładki: „Moje · N” i „Gotowe · N”; zakładka „Społeczność”, oznaczenie „• Publiczny” i przełącznik „Publiczny plan” w formularzu zniknęły; zapis własnego planu robi go prywatnym — fixture `planTabs.json`, testy `PlansScreen.test.tsx`, `PlanFormScreen.test.tsx` (PWA) i `plans.test.tsx` (apka)
+- [x] CQ2 „Nowy trening” pokazuje tylko plany własne i wbudowane, także wśród ulubionych (cudzy plan z gwiazdką już się nie pojawia) — fixture `startPlans.json` w obu runnerach; backend bez zmian

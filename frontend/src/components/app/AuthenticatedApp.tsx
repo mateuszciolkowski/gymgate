@@ -331,7 +331,7 @@ export function AuthenticatedApp({
     }
 
     if (screen === "gym-weights") {
-      return <GymWeightsScreen onBack={() => setScreen("exercises")} onOpenExercise={(id) => openExercise(id, "exercises")} />;
+      return <GymWeightsScreen onBack={() => setScreen("stats")} onOpenExercise={(id) => openExercise(id, "stats")} />;
     }
 
     if (screen === "account") {
@@ -391,13 +391,13 @@ export function AuthenticatedApp({
               setScreen("add-exercise");
             }}
             onOpenExercise={(id) => openExercise(id, "exercises")}
-            onOpenGymWeights={() => setScreen("gym-weights")}
           />
         );
       case "stats":
         return (
           <StatsScreen
             onOpenExerciseDetails={(exerciseId) => openExercise(exerciseId, "stats")}
+            onOpenGymWeights={() => setScreen("gym-weights")}
           />
         );
       case "plans":
