@@ -751,6 +751,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CS. Treningi: Historia i Statystyki (#404, ADR 057)
 
 - [~] CS1 Zakładka Treningi ma przełącznik „Historia | Statystyki”; oba widoki podświetlają Treningi w pasku; „Statystyki” w szufladzie działają — `TrainingsSwitch.test.tsx`, `BottomNavigation.test.tsx` (PWA), `TrainingsSwitch.test.tsx`, `BottomBar.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CS2 Zakładka w pasku to „Historia”, przełącznik „Treningi | Statystyki”; nad listą okres, szukanie i „Filtry” (plan, ćwiczenie, siłownia z własnym szukaniem przy długiej liście) — fixture `historyFilter.json`, `TrainingsScreen.test.tsx` w obu klientach (ADR 063); apka na urządzeniu niesprawdzona
 
 ## CT. Plany wbudowane to szablony z odbiorcą (#402, ADR 058)
 

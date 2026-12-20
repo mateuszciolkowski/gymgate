@@ -1,0 +1,389 @@
+{
+  "_doc": "ADR 063. filterHistory(workouts, filter, now, timeZone) -> ids of the COMPLETED workouts passing every set filter, in input order. period: 'all'; 'month' / 'year' = the local calendar month / year of now; '3months' = the last 91 local days up to today. planId: a plan id or 'none' (no workoutPlanId). exerciseId: any item with it. gym: gymId, else gymName. query: every word (lower case, Polish marks dropped, ł = l) found in the workout name, gym name or exercise names. options = historyOptions(workouts, planNames): plans (name from planNames, else the newest workout's name; 'Bez planu' last), exercises and gyms by use (distinct per workout), ties by Polish name. activeCount = activeFilterCount(filter): set filters other than the period.",
+  "timeZone": "Europe/Warsaw",
+  "now": "2026-12-20T12:00:00.000Z",
+  "workouts": [
+    {
+      "id": "h1",
+      "status": "COMPLETED",
+      "workoutDate": "2026-12-15T10:00:00.000Z",
+      "workoutName": "Push A",
+      "workoutPlanId": "planA",
+      "gymId": "g1",
+      "gymName": "Zdrofit",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "exercise": {
+            "name": "Wyciskanie leżąc"
+          }
+        },
+        {
+          "exerciseId": "dips",
+          "exercise": {
+            "name": "Pompki na poręczach"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h2",
+      "status": "COMPLETED",
+      "workoutDate": "2026-11-10T10:00:00.000Z",
+      "workoutName": "Nogi",
+      "workoutPlanId": "planB",
+      "gymId": "g2",
+      "gymName": "Siłownia Osiedlowa",
+      "items": [
+        {
+          "exerciseId": "squat",
+          "exercise": {
+            "name": "Przysiad"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h3",
+      "status": "COMPLETED",
+      "workoutDate": "2026-10-01T10:00:00.000Z",
+      "workoutName": "Push A",
+      "workoutPlanId": "planA",
+      "gymId": "g1",
+      "gymName": "Zdrofit",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "exercise": {
+            "name": "Wyciskanie leżąc"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h4",
+      "status": "COMPLETED",
+      "workoutDate": "2026-06-01T10:00:00.000Z",
+      "workoutName": "Wolny",
+      "workoutPlanId": null,
+      "gymId": null,
+      "gymName": null,
+      "items": [
+        {
+          "exerciseId": "pullup",
+          "exercise": {
+            "name": "Podciąganie"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h5",
+      "status": "COMPLETED",
+      "workoutDate": "2025-12-10T10:00:00.000Z",
+      "workoutName": "Push A",
+      "workoutPlanId": "planA",
+      "gymId": "g1",
+      "gymName": "Zdrofit",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "exercise": {
+            "name": "Wyciskanie leżąc"
+          }
+        }
+      ]
+    },
+    {
+      "id": "h6",
+      "status": "DRAFT",
+      "workoutDate": "2026-12-18T10:00:00.000Z",
+      "workoutName": "Push A",
+      "workoutPlanId": "planA",
+      "gymId": "g1",
+      "gymName": "Zdrofit",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "exercise": {
+            "name": "Wyciskanie leżąc"
+          }
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "no filter: every completed workout, drafts never",
+      "filter": {
+        "period": "all",
+        "planId": null,
+        "exerciseId": null,
+        "gym": null,
+        "query": ""
+      },
+      "expected": [
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5"
+      ]
+    },
+    {
+      "name": "this calendar month",
+      "filter": {
+        "period": "month",
+        "planId": null,
+        "exerciseId": null,
+        "gym": null,
+        "query": ""
+      },
+      "expected": [
+        "h1"
+      ]
+    },
+    {
+      "name": "3 months: the last 91 local days",
+      "filter": {
+        "period": "3months",
+        "planId": null,
+        "exerciseId": null,
+        "gym": null,
+        "query": ""
+      },
+      "expected": [
+        "h1",
+        "h2",
+        "h3"
+      ]
+    },
+    {
+      "name": "this calendar year",
+      "filter": {
+        "period": "year",
+        "planId": null,
+        "exerciseId": null,
+        "gym": null,
+        "query": ""
+      },
+      "expected": [
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ]
+    },
+    {
+      "name": "one plan",
+      "filter": {
+        "period": "all",
+        "planId": "planA",
+        "exerciseId": null,
+        "gym": null,
+        "query": ""
+      },
+      "expected": [
+        "h1",
+        "h3",
+        "h5"
+      ]
+    },
+    {
+      "name": "without a plan",
+      "filter": {
+        "period": "all",
+        "planId": "none",
+        "exerciseId": null,
+        "gym": null,
+        "query": ""
+      },
+      "expected": [
+        "h4"
+      ]
+    },
+    {
+      "name": "with an exercise",
+      "filter": {
+        "period": "all",
+        "planId": null,
+        "exerciseId": "squat",
+        "gym": null,
+        "query": ""
+      },
+      "expected": [
+        "h2"
+      ]
+    },
+    {
+      "name": "one gym",
+      "filter": {
+        "period": "all",
+        "planId": null,
+        "exerciseId": null,
+        "gym": "g1",
+        "query": ""
+      },
+      "expected": [
+        "h1",
+        "h3",
+        "h5"
+      ]
+    },
+    {
+      "name": "search ignores case and Polish marks, in the gym name",
+      "filter": {
+        "period": "all",
+        "planId": null,
+        "exerciseId": null,
+        "gym": null,
+        "query": "OSIEDL"
+      },
+      "expected": [
+        "h2"
+      ]
+    },
+    {
+      "name": "search in exercise names without marks",
+      "filter": {
+        "period": "all",
+        "planId": null,
+        "exerciseId": null,
+        "gym": null,
+        "query": "podciag"
+      },
+      "expected": [
+        "h4"
+      ]
+    },
+    {
+      "name": "every word must match",
+      "filter": {
+        "period": "all",
+        "planId": null,
+        "exerciseId": null,
+        "gym": null,
+        "query": "push zdrofit"
+      },
+      "expected": [
+        "h1",
+        "h3",
+        "h5"
+      ]
+    },
+    {
+      "name": "filters combine",
+      "filter": {
+        "period": "year",
+        "planId": "planA",
+        "exerciseId": null,
+        "gym": null,
+        "query": "push"
+      },
+      "expected": [
+        "h1",
+        "h3"
+      ]
+    }
+  ],
+  "planNames": {
+    "planA": "Push / Pull"
+  },
+  "options": {
+    "plans": [
+      {
+        "id": "planA",
+        "name": "Push / Pull"
+      },
+      {
+        "id": "planB",
+        "name": "Nogi"
+      },
+      {
+        "id": "none",
+        "name": "Bez planu"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "bench",
+        "name": "Wyciskanie leżąc"
+      },
+      {
+        "id": "pullup",
+        "name": "Podciąganie"
+      },
+      {
+        "id": "dips",
+        "name": "Pompki na poręczach"
+      },
+      {
+        "id": "squat",
+        "name": "Przysiad"
+      }
+    ],
+    "gyms": [
+      {
+        "id": "g1",
+        "name": "Zdrofit"
+      },
+      {
+        "id": "g2",
+        "name": "Siłownia Osiedlowa"
+      }
+    ]
+  },
+  "activeCount": [
+    {
+      "filter": {
+        "period": "all",
+        "planId": null,
+        "exerciseId": null,
+        "gym": null,
+        "query": ""
+      },
+      "expected": 0
+    },
+    {
+      "filter": {
+        "period": "year",
+        "planId": null,
+        "exerciseId": null,
+        "gym": null,
+        "query": ""
+      },
+      "expected": 0
+    },
+    {
+      "filter": {
+        "period": "all",
+        "planId": "none",
+        "exerciseId": null,
+        "gym": "g1",
+        "query": "  "
+      },
+      "expected": 2
+    },
+    {
+      "filter": {
+        "period": "all",
+        "planId": null,
+        "exerciseId": "squat",
+        "gym": null,
+        "query": "x"
+      },
+      "expected": 2
+    }
+  ],
+  "_visibleDoc": "visibleOptions(items, query, selected): empty query -> the first OPTIONS_SHOWN (6) items; else every item whose name has all the words (lower case, Polish marks dropped, ł = l); the selected item is always kept, first when it would be cut.",
+  "visible": {
+    "items": [{"id": "e0", "name": "Wyciskanie leżąc"}, {"id": "e1", "name": "Przysiad"}, {"id": "e2", "name": "Martwy ciąg"}, {"id": "e3", "name": "Wiosłowanie sztangą"}, {"id": "e4", "name": "Podciąganie"}, {"id": "e5", "name": "Wyciskanie hantli skos"}, {"id": "e6", "name": "Ławka rzymska"}, {"id": "e7", "name": "Wznosy bokiem"}],
+    "cases": [
+      {"name": "empty query: the 6 most used", "query": "", "selected": null, "expected": ["e0", "e1", "e2", "e3", "e4", "e5"]},
+      {"name": "empty query keeps a selected option beyond 6, first", "query": "", "selected": "e7", "expected": ["e7", "e0", "e1", "e2", "e3", "e4", "e5"]},
+      {"name": "search without marks over every option", "query": "lawka", "selected": null, "expected": ["e6"]},
+      {"name": "every word must match", "query": "wycisk skos", "selected": null, "expected": ["e5"]},
+      {"name": "selected stays while searching", "query": "przys", "selected": "e4", "expected": ["e4", "e1"]}
+    ]
+  }
+}

@@ -50,6 +50,7 @@ import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymR
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn, weightTile } from "./bodyWeight";
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
+import { activeFilterCount, filterHistory, historyOptions, visibleOptions } from "./historyFilter";
 import { DEFAULT_PROGRESSION } from "./progression";
 
  
@@ -448,6 +449,16 @@ describe("shared parity fixtures", () => {
       const s = planSections(c.ids.map((id: string) => ({ id, isFavorite: c.favorites.includes(id) as boolean })) as { id: string; isFavorite: boolean }[]);
       expect([c.name, { favorites: s.favorites.map((p) => p.id), others: s.others.map((p) => p.id) }]).toEqual([c.name, c.expected]);
     }
+  });
+
+  it("historyFilter", () => {
+    const f = fixture("historyFilter");
+    for (const c of f.cases)
+      expect([c.name, filterHistory<{ id: string; status: string; workoutDate: string; items: [] }>(f.workouts, c.filter, new Date(f.now), f.timeZone).map((w) => w.id)]).toEqual([c.name, c.expected]);
+    expect(historyOptions(f.workouts, f.planNames)).toEqual(f.options);
+    for (const c of f.activeCount) expect([c.filter, activeFilterCount(c.filter)]).toEqual([c.filter, c.expected]);
+    for (const c of f.visible.cases)
+      expect([c.name, visibleOptions(f.visible.items, c.query, c.selected).map((o) => o.id)]).toEqual([c.name, c.expected]);
   });
 
   it("homeHints", () => {

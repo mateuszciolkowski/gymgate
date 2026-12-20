@@ -11,7 +11,7 @@ export function isTabId(value: string | undefined): value is TabId {
 /** Bottom bar: four labelled tabs, two on each side of the centre button (#248); Start first (ADR 056), Statystyki inside Treningi (ADR 057). */
 export const BAR_TABS: readonly { id: TabId; label: string; icon: IconName }[] = [
   { id: "home", label: "Start", icon: "home" },
-  { id: "trainings", label: "Treningi", icon: "stats" },
+  { id: "trainings", label: "Historia", icon: "stats" },
   { id: "exercises", label: "Ćwiczenia", icon: "workouts" },
   { id: "plans", label: "Plany", icon: "plans" },
 ];
