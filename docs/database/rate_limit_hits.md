@@ -22,7 +22,7 @@ Purpose: One row is the shared hit counter of one rate-limiter key (for example 
 
 # rate_limit_hits
 
-Cel: Jeden wiersz to wspólny licznik trafień jednego klucza limitera (np. `auth:<sha256 adresu IP>` albo `email:<sha256 adresu>`). Zapisują go limitery auth (`backend/src/common/middleware/postgresRateLimitStore.ts`), żeby limity działały we wszystkich instancjach serverless (#344).
+Cel: Jeden wiersz to wspólny licznik trafień jednego klucza limitera (np. `auth:<sha256 of the IP>` albo `email:<sha256 of the address>`). Zapisują go limitery auth (`backend/src/common/middleware/postgresRateLimitStore.ts`), żeby limity działały we wszystkich instancjach serverless (#344).
 
 ## Kolumny
 
