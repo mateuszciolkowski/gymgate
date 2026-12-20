@@ -1,42 +1,48 @@
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SUMMARY_STAT_IDS, SUMMARY_STAT_NAMES, SUMMARY_STATS_COUNT, type SummaryStat, type SummaryStatId } from "@/domain/summaryStats";
+import { cardStats, pickedStatsCount, SUMMARY_STAT_IDS, SUMMARY_STAT_NAMES, type SummaryStat, type SummaryStatId } from "@/domain/summaryStats";
 import { loadSummaryStats, saveSummaryStats } from "@/features/settings/progressionStore";
 import { cardShape, fonts, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, Modal } from "@/ui";
 
+const PICKABLE = SUMMARY_STAT_IDS.filter((id) => id !== "bodyWeight");
+
 /**
- * Summary card on top of Treningi: the 3 stats chosen on this device; a tap on a tile opens the picker, except on the
- * "Waga" tile, which opens the body weight entry when `onAddWeight` is given (PWA SummaryStatsCard).
+ * Summary card on top of Treningi: 3 tiles; a tap opens the picker. With weight tracking (`onAddWeight` given, ADR 053)
+ * the third tile is always "Waga" and opens the body weight entry, so the user picks two (PWA SummaryStatsCard).
  */
 export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<SummaryStatId, SummaryStat>; onAddWeight?: () => void }) {
   const { theme } = useTheme();
   const c = theme.colors;
-  const [chosen, setChosen] = useState(loadSummaryStats);
+  const tracking = onAddWeight !== undefined;
+  const [stored, setStored] = useState(loadSummaryStats);
+  const chosen = cardStats(stored, tracking);
+  const count = pickedStatsCount(tracking);
   const [picking, setPicking] = useState<SummaryStatId[] | null>(null);
 
   const toggle = (id: SummaryStatId) =>
-    setPicking((p) => (!p ? p : p.includes(id) ? p.filter((x) => x !== id) : p.length < SUMMARY_STATS_COUNT ? [...p, id] : p));
+    setPicking((p) => (!p ? p : p.includes(id) ? p.filter((x) => x !== id) : p.length < count ? [...p, id] : p));
   const done = () => {
-    if (picking?.length !== SUMMARY_STATS_COUNT) return;
-    saveSummaryStats(picking);
-    setChosen(picking);
+    if (picking?.length !== count) return;
+    const next = tracking ? [...picking, "bodyWeight" as const] : picking;
+    saveSummaryStats(next);
+    setStored(next);
     setPicking(null);
   };
-  const full = (picking?.length ?? 0) >= SUMMARY_STATS_COUNT;
+  const full = (picking?.length ?? 0) >= count;
 
   return (
     <>
       <View testID="summary-stats" style={[styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.border }]}>
         {chosen.map((id, i) => {
-          const weight = id === "bodyWeight" && onAddWeight;
+          const weight = id === "bodyWeight" ? onAddWeight : undefined;
           return (
             <Pressable
               key={id}
               accessibilityRole="button"
               accessibilityLabel={weight ? "Dodaj dzisiejszą wagę" : "Zmień statystyki"}
               testID={`summary-stat-${id}`}
-              onPress={weight || (() => setPicking(chosen))}
+              onPress={weight ?? (() => setPicking(chosen.filter((x) => x !== "bodyWeight")))}
               style={({ pressed }) => [styles.slot, i > 0 && [styles.slotDivided, { borderLeftColor: c.border }], { opacity: pressed ? 0.7 : 1 }]}
             >
               <View style={styles.labelRow}>
@@ -60,9 +66,9 @@ export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<Summary
         })}
       </View>
 
-      <Modal isOpen={picking !== null} onClose={() => setPicking(null)} title="Wybierz statystyki" subtitle="Zaznacz 3, w kolejności na karcie">
+      <Modal isOpen={picking !== null} onClose={() => setPicking(null)} title="Wybierz statystyki" subtitle={tracking ? "Zaznacz 2, w kolejności na karcie. Trzecia jest zawsze waga." : "Zaznacz 3, w kolejności na karcie"}>
         <ScrollView style={styles.options} contentContainerStyle={styles.optionsContent}>
-          {SUMMARY_STAT_IDS.map((id) => {
+          {PICKABLE.map((id) => {
             const order = picking?.indexOf(id) ?? -1;
             const disabled = order < 0 && full;
             return (
@@ -91,7 +97,7 @@ export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<Summary
             );
           })}
         </ScrollView>
-        <Button testID="summary-done" style={styles.done} fullWidth disabled={picking?.length !== SUMMARY_STATS_COUNT} onPress={done}>
+        <Button testID="summary-done" style={styles.done} fullWidth disabled={picking?.length !== count} onPress={done}>
           Gotowe
         </Button>
       </Modal>

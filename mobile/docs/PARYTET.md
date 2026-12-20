@@ -720,7 +720,13 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CN1 „Historia” w edytorze planu zastąpiona przez „Wersje”: lista wersji (bieżąca pierwsza i obrysowana, „Wersja N”, „Bieżąca”, zakres dat, liczba treningów), dotknięcie otwiera szczegóły wersji (wyniki: treningi, serie, ostatni trening; ćwiczenia; treningi, dotknięcie otwiera trening), „‹ Wersje” wraca do listy — `versionSummaries`, `versionRangeLabel`, `workoutCountLabel`, `setCountLabel`, fixture `planVersionSummary.json`, testy `PlanVersionsModal.test.tsx` (PWA) i `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
 - [~] CN2 „Historia zmian” (różnice między wersjami) to osobny widok, z listy („Historia zmian ›”) i ze szczegółów („Co się zmieniło ›”) — te same testy; apka na urządzeniu niesprawdzona
 
-## CO. Bez planów społeczności (#403, ADR 054)
+## CO. Ustawienia w sekcjach i śledzenie wagi (ADR 053)
 
-- [x] CO1 Ekran Plany ma dwie zakładki: „Moje · N” i „Gotowe · N”; zakładka „Społeczność”, oznaczenie „• Publiczny” i przełącznik „Publiczny plan” w formularzu zniknęły; zapis własnego planu robi go prywatnym — fixture `planTabs.json`, testy `PlansScreen.test.tsx`, `PlanFormScreen.test.tsx` (PWA) i `plans.test.tsx` (apka)
-- [x] CO2 „Nowy trening” pokazuje tylko plany własne i wbudowane, także wśród ulubionych (cudzy plan z gwiazdką już się nie pojawia) — fixture `startPlans.json` w obu runnerach; backend bez zmian
+- [~] CO1 Główny ekran Ustawień w sekcjach „Twoje ustawienia” (Trening, Motyw), „Konto”, „Dane i aplikacja” (eksport CSV, wersja/aktualizacja, odświeżenie), w apce też „Dokumenty”; bez osobnego wiersza „Waga” — `MenuScreen.test.tsx` (PWA), `settings.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CO2 Ekran Trening w sekcjach „Podpowiedzi i automatyka”, „Cele”, „Ekran treningu”, „Waga ciała”, każdy wiersz z krótkim opisem; dźwięk na koniec przerwy tylko w PWA (D z #339) — te same testy
+- [~] CO3 „Śledzenie wagi” (klucz `gymgate-weight-button`, domyślnie wyłączone, chyba że konto ma wagę): włączone = „Waga” stałym trzecim kafelkiem, wybór dwóch statystyk, „Dziennik wagi” i waga w sugestiach; wyłączone = bez kafelka, trzy statystyki, sugestie bez wagi — `parseWeightTracking`, `cardStats`, fixture `summaryStats.json` (`tracking`, `card`), testy `SummaryStatsCard`, `TrainingsScreen`, `WorkoutItemCard` w obu klientach; apka na urządzeniu niesprawdzona
+
+## CP. Bez planów społeczności (#403, ADR 054)
+
+- [x] CP1 Ekran Plany ma dwie zakładki: „Moje · N” i „Gotowe · N”; zakładka „Społeczność”, oznaczenie „• Publiczny” i przełącznik „Publiczny plan” w formularzu zniknęły; zapis własnego planu robi go prywatnym — fixture `planTabs.json`, testy `PlansScreen.test.tsx`, `PlanFormScreen.test.tsx` (PWA) i `plans.test.tsx` (apka)
+- [x] CP2 „Nowy trening” pokazuje tylko plany własne i wbudowane, także wśród ulubionych (cudzy plan z gwiazdką już się nie pojawia) — fixture `startPlans.json` w obu runnerach; backend bez zmian

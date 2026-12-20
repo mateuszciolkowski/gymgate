@@ -11,7 +11,7 @@ import { seedExercise, setupWorld } from "@/db/testing";
 import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
 import { shareWorkoutsCsv, DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
 import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "./AccountModals";
-import { loadBodyGender, loadRestEnabled, loadRestSeconds, loadWeightButton, setProgressionStore } from "./progressionStore";
+import { loadBodyGender, loadRestEnabled, loadRestSeconds, loadWeightTracking, setProgressionStore } from "./progressionStore";
 import { subscribeToast } from "@/ui/toast";
 import { ACCOUNT_OFFLINE, SettingsScreen, versionText } from "./SettingsScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
@@ -80,9 +80,15 @@ describe("SettingsScreen", () => {
     expect(screen.getByText(/^GymGate v\d+\.\d+\.\d+$/)).toBeOnTheScreen();
   });
 
-  it("groups the version and the local refresh under „Synchronizacja”, without an update check", async () => {
+  it("splits the user's own settings, the account, data and documents (ADR 053)", async () => {
     await renderThemed(<SettingsScreen />);
-    expect(screen.getByRole("header", { name: "Synchronizacja" })).toBeOnTheScreen();
+    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Ustawienia", "Twoje ustawienia", "Konto", "Dane i aplikacja", "Dokumenty"]);
+    expect(screen.queryByTestId("settings-weight")).toBeNull();
+  });
+
+  it("groups the version and the local refresh under „Dane i aplikacja”, without an update check", async () => {
+    await renderThemed(<SettingsScreen />);
+    expect(screen.getByRole("header", { name: "Dane i aplikacja" })).toBeOnTheScreen();
     expect(screen.getByTestId("settings-version")).toHaveTextContent(/Wersja aplikacji\s*Wersja \d+\.\d+\.\d+/);
     expect(screen.getByTestId("settings-refresh")).toHaveTextContent(/Odśwież dane lokalne/);
     expect(screen.queryByText("Sprawdź aktualizację")).toBeNull();
@@ -98,12 +104,6 @@ describe("SettingsScreen", () => {
     expect(mockRouter.push).toHaveBeenCalledWith("/training-settings");
   });
 
-  it("the Waga row opens the body weight screen (#304)", async () => {
-    await renderThemed(<SettingsScreen />);
-    expect(screen.getByText("Dziennik wagi ciała i wykres")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("settings-weight"));
-    expect(mockRouter.push).toHaveBeenCalledWith("/weight");
-  });
 
   it("rest timer (#339): off by default, switching on shows the length (90 s) and it is chosen from 60/90/120/180 and kept, switching off hides the row", async () => {
     const data = new Map<string, string>();
@@ -114,11 +114,11 @@ describe("SettingsScreen", () => {
       expect(screen.queryByTestId("settings-rest-seconds")).toBeNull();
       await fireEvent.press(screen.getByTestId("settings-rest-timer"));
       expect(loadRestEnabled()).toBe(true);
-      expect(screen.getByText("Domyślnie 90 s")).toBeOnTheScreen();
+      expect(screen.getByText("90 s, w trakcie zmienisz o ±15 s")).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("settings-rest-seconds"));
       await fireEvent.press(screen.getByTestId("rest-seconds-180"));
       expect(loadRestSeconds()).toBe(180);
-      expect(screen.getByText("Domyślnie 180 s")).toBeOnTheScreen();
+      expect(screen.getByText("180 s, w trakcie zmienisz o ±15 s")).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("settings-rest-timer"));
       expect(loadRestEnabled()).toBe(false);
       expect(screen.queryByTestId("settings-rest-seconds")).toBeNull();
@@ -127,22 +127,25 @@ describe("SettingsScreen", () => {
     }
   });
 
-  it("the weight button switch on the Trening screen is on by default and remembered (#304)", async () => {
+  it("Śledzenie wagi is off by default; on, it is remembered and the Dziennik wagi row opens the weight screen (ADR 053)", async () => {
     const data = new Map<string, string>();
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<TrainingSettingsScreen />);
-      expect(screen.getByTestId("settings-weight-button").props.accessibilityState.checked).toBe(true);
-      await fireEvent.press(screen.getByTestId("settings-weight-button"));
-      expect(loadWeightButton()).toBe(false);
-      expect(screen.getByTestId("settings-weight-button").props.accessibilityState.checked).toBe(false);
+      expect(screen.getByTestId("settings-weight-tracking").props.accessibilityState.checked).toBe(false);
+      expect(screen.queryByTestId("settings-weight")).toBeNull();
+      await fireEvent.press(screen.getByTestId("settings-weight-tracking"));
+      expect(loadWeightTracking(false)).toBe(true);
+      await fireEvent.press(screen.getByTestId("settings-weight"));
+      expect(mockRouter.push).toHaveBeenCalledWith("/weight");
     } finally {
       setProgressionStore(null);
     }
   });
 
-  it("the Trening screen lists the switch, weekly goal and weight step; Wróć goes back", async () => {
+  it("the Trening screen groups its settings in sections (ADR 053); Wróć goes back", async () => {
     await renderThemed(<TrainingSettingsScreen />);
+    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Trening", "Podpowiedzi i automatyka", "Cele", "Ekran treningu", "Waga ciała"]);
     expect(screen.getByTestId("settings-suggestions")).toBeOnTheScreen();
     expect(screen.getByTestId("settings-weekly-goal")).toBeOnTheScreen();
     expect(screen.getByTestId("settings-weight-step")).toBeOnTheScreen();
@@ -166,7 +169,7 @@ describe("SettingsScreen", () => {
   });
 
   it("'Sugestie korzystają z wagi' shows with suggestions on, is on by default and saves useBodyWeight (ADR 039)", async () => {
-    const data = new Map<string, string>([["progression", JSON.stringify({ enabled: true })]]);
+    const data = new Map<string, string>([["progression", JSON.stringify({ enabled: true })], ["gymgate-weight-button", "1"]]);
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<TrainingSettingsScreen />);

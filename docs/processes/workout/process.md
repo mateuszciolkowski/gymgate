@@ -225,7 +225,8 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   nothing. `planCompletion` decides (fixture `shared/parity/completionPlan.json`). A workout with
   no sets at all still only shows the message.
 - The abandoned-workout dialog (`STALE_WORKOUT_MS`, two hours without activity) finishes
-  without that check and sends the duration from the start to the last activity.
+  without that check and sends the duration from the start to the last activity. It closes
+  on the tap; the PWA brings it back only if the completion fails (#393).
 - `PATCH /api/workouts/{id}` with `status: COMPLETED` on a `DRAFT`: recounts the stats of every
   exercise of the workout, sets every exercise's note as pending and clears `activeWorkoutId`
   only when it points to this workout. Finishing an older draft leaves the newer workout in
@@ -472,7 +473,8 @@ brakujący 404.
   podejmuje `planCompletion` (fixture `shared/parity/completionPlan.json`). Trening bez żadnej
   serii dalej tylko pokazuje komunikat.
 - Okno porzuconego treningu (`STALE_WORKOUT_MS`, dwie godziny bez aktywności) kończy bez tego
-  sprawdzenia i wysyła czas od startu do ostatniej aktywności.
+  sprawdzenia i wysyła czas od startu do ostatniej aktywności. Zamyka się od razu po dotknięciu;
+  PWA pokazuje je ponownie tylko wtedy, gdy zakończenie się nie uda (#393).
 - `PATCH /api/workouts/{id}` ze `status: COMPLETED` na `DRAFT`: przelicza statystyki każdego
   ćwiczenia treningu, odkłada notatkę każdego ćwiczenia i czyści `activeWorkoutId` tylko wtedy,
   gdy wskazuje ten trening. Zakończenie starszego szkicu zostawia nowszy trening w trakcie.

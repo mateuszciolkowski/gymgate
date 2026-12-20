@@ -7,7 +7,7 @@ import { SetChoiceRow } from "./SetChoiceRow";
 import { MachineDialog } from "./MachineDialog";
 import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/utils/readySet";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, type ExerciseHistory } from "@/utils/progression";
-import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/utils/progressionStore";
+import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightTracking, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/utils/progressionStore";
 import { weightJump } from "@/utils/machineRatio";
 import { estimate1RM } from "@/utils/strengthMetrics";
 import { formatNumber } from "@/utils/numberFormat";
@@ -143,9 +143,9 @@ export const WorkoutItemCard = memo(
     const stored = isExpanded && canEdit ? settings : null;
     // The exercise's own rep range (#137) and set count (#304) replace the device-wide ones.
     const progression = stored && { ...stored, ...exerciseRepRange(item.exercise, stored.ranges), targetSets };
-    // Bodyweight exercises count today's body weight when the switch is on (ADR 039).
+    // Bodyweight exercises count today's body weight when both switches are on (ADR 039, 053); a weight means the log has one.
     const bodyweight = item.exercise.equipment === "BODYWEIGHT";
-    const bodyKg = bodyweight && progression?.useBodyWeight ? bodyKgToday : null;
+    const bodyKg = bodyweight && progression?.useBodyWeight && loadWeightTracking(true) ? bodyKgToday : null;
     const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep(), bodyKg) : null;
 
     const hint = machine?.hint && canEdit ? machine.hint : null;

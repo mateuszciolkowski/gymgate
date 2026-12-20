@@ -170,9 +170,9 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
 
   const after = (...sessions: (typeof twelves)[]) => ({ previousSets: sessions[0], history: { sessions, weeklySets: 12, daysSinceLast: 7, daysSinceLastWorkout: 7 } });
 
-  const enable = (extra = {}) => {
+  const enable = (extra = {}, device: Record<string, string> = {}) => {
     // The exercise's own range 8–12 (#137), so the cases below keep their numbers.
-    const data = new Map([["progression", JSON.stringify({ enabled: true, ranges: { e1: { repMin: 8, repMax: 12 } }, ...extra })]]);
+    const data = new Map([["progression", JSON.stringify({ enabled: true, ranges: { e1: { repMin: 8, repMax: 12 } }, ...extra })], ...Object.entries(device)]);
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
   };
 
@@ -235,6 +235,12 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
       expect(screen.getByTestId("set-choice-suggested")).not.toHaveTextContent("2,5");
       await unmount();
       enable({ ...range, useBodyWeight: false });
+      await renderThemed(<WorkoutItemCard {...props({ ...after(eights, eights), item: pullUp, bodyKg: 80 })} />);
+      expect(screen.getByTestId("set-choice-suggested")).not.toHaveTextContent("2,5");
+    });
+
+    it("with weight tracking switched off, the logged weight is not used (ADR 053)", async () => {
+      enable(range, { "gymgate-weight-button": "0" });
       await renderThemed(<WorkoutItemCard {...props({ ...after(eights, eights), item: pullUp, bodyKg: 80 })} />);
       expect(screen.getByTestId("set-choice-suggested")).not.toHaveTextContent("2,5");
     });

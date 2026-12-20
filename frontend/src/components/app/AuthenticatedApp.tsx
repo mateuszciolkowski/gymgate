@@ -114,8 +114,8 @@ export function AuthenticatedApp({
     setExerciseDetailOrigin(origin);
     setScreen("stats-exercise-detail");
   };
-  // Waga opens from Treningi, Ustawienia and an exercise's stats (ADR 039); back returns there.
-  type BodyWeightOrigin = "trainings" | "menu" | "stats-exercise-detail";
+  // Waga opens from Treningi, Ustawienia → Trening and an exercise's stats (ADR 039, 053); back returns there.
+  type BodyWeightOrigin = "trainings" | "training-settings" | "stats-exercise-detail";
   const [bodyWeightOrigin, setBodyWeightOrigin] = useState<BodyWeightOrigin>("trainings");
   const openBodyWeight = (origin: BodyWeightOrigin) => {
     setBodyWeightOrigin(origin);
@@ -169,11 +169,14 @@ export function AuthenticatedApp({
       0,
       Math.floor((lastActivity - new Date(currentWorkout.createdAt).getTime()) / 1000),
     );
+    // Close on the tap: completeWorkout waits for the PATCH and a stats refresh, which on an iPhone just
+    // resumed from the background can take seconds, and the dialog looked frozen meanwhile (#393).
+    setStaleWorkout(null);
     try {
       await completeWorkout(staleWorkout.id, durationSeconds);
-      setStaleWorkout(null);
     } catch {
-      // Keep the modal visible so the user can retry
+      // Bring the dialog back so the user can retry.
+      setStaleWorkout(staleWorkout);
     }
   };
 
@@ -336,7 +339,7 @@ export function AuthenticatedApp({
     }
 
     if (screen === "training-settings") {
-      return <TrainingSettingsScreen onBack={() => setScreen("menu")} />;
+      return <TrainingSettingsScreen onBack={() => setScreen("menu")} onOpenBodyWeight={() => openBodyWeight("training-settings")} />;
     }
 
     if (screen === "body-weight") {
@@ -420,7 +423,6 @@ export function AuthenticatedApp({
             setTheme={setTheme}
             onOpenAccount={() => setScreen("account")}
             onOpenTraining={() => setScreen("training-settings")}
-            onOpenBodyWeight={() => openBodyWeight("menu")}
           />
         );
       default:
