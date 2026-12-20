@@ -68,8 +68,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 059 | [Start Quick Start Shows Favourite Plans Only](059-quick-start-favourites-only.md) (partly supersedes 056) |
 | 060 | [Every Plan Has a "Dla kogo" Option in the Plan Form](060-plan-audience-in-form.md) (resolves OQ-5, partly supersedes 058) |
 | 061 | [The "Waga" tile asks for today's weight; without tracking it is an optional pick](061-weight-tile-highlight-and-optional-pick.md) (partly supersedes 053 and 056) |
+| 062 | ["Twoje osiągnięcia" on Start: achievement stats and a gentle note on a drop](062-start-achievements.md) |
 
-Next free number: 062
+Next free number: 063
 
 ---
 
@@ -146,5 +147,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 060 | [Każdy plan ma opcję „Dla kogo” w formularzu planu](060-plan-audience-in-form.md) (rozstrzyga OQ-5, częściowo zastępuje 058) |
 
 | 061 | [Kafelek „Waga” prosi o dzisiejszą wagę; bez śledzenia to opcjonalny wybór](061-weight-tile-highlight-and-optional-pick.md) (częściowo zastępuje 053 i 056) |
+| 062 | [„Twoje osiągnięcia” na Start: statystyki osiągnięć i łagodna notka przy spadku](062-start-achievements.md) |
 
-Następny wolny numer: 062
+Następny wolny numer: 063

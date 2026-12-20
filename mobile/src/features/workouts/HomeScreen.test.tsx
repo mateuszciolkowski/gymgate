@@ -185,6 +185,18 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   afterEach(() => jest.useRealTimers());
   afterAll(() => setProgressionStore(null));
 
+  it("Twoje osiągnięcia: a drop in the last workout shows a gentle note; none without a drop (ADR 062)", async () => {
+    mockData.workouts = fixture.dip[0].workouts as never;
+    const first = await renderThemed(<HomeScreen />);
+    expect(await screen.findByText("Twoje osiągnięcia")).toBeOnTheScreen();
+    expect(screen.getByText("Ostatnio słabiej: Wyciskanie leżąc")).toBeOnTheScreen();
+    expect(screen.getByText(/^75 kg, wcześniej 80 kg\./)).toBeOnTheScreen();
+    await first.unmount();
+    mockData.workouts = fixture.dip[2].workouts as never;
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("dip-note")).toBeNull();
+  });
+
   it("favourite plans start with one tap; no Pusty trening or Wszystkie plany there", async () => {
     const at = "2026-12-01T10:00:00.000Z";
     mockWorld.ctx.db.insert(plans).values({ id: "c", name: "Plan C", creatorUserId: "u1", isPublic: false, isFavorite: true, createdAt: at, updatedAt: at }).run();

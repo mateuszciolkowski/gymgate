@@ -6,7 +6,7 @@ import { createWorkout, duplicatePlan, listPlans } from "@/db/repositories";
 import { ownCopyOf } from "@/domain/starterPlans";
 import { weightOn } from "@/domain/bodyWeight";
 import { exercisesWord } from "@/domain/formatters";
-import { homeHints, quickStartPlans } from "@/domain/homeHints";
+import { dipNote, homeHints, quickStartPlans } from "@/domain/homeHints";
 import { summaryStats } from "@/domain/summaryStats";
 import type { WorkoutPlan } from "@/domain/types";
 import { localDayString, planLabel } from "@/domain/workoutDates";
@@ -47,6 +47,7 @@ export function HomeScreen() {
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weights, today)?.kg ?? null) : null;
     return homeHints(workouts, new Date(), quick[0] ?? null, settings, loadWeightStep(), bodyKg);
   }, [workouts, quick, tracking, weights, today]);
+  const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
 
   const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
   const newWorkout = () => router.push("/workout-new");
@@ -76,7 +77,14 @@ export function HomeScreen() {
         Start
       </Text>
 
+      <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Twoje osiągnięcia</Text>
       <SummaryStatsCard stats={stats} tracking={tracking} weightDue={!weights.some((e) => e.date === today)} onAddWeight={() => setWeighing(true)} />
+      {dip ? (
+        <View testID="dip-note" style={[styles.hint, styles.dip, { backgroundColor: `${c.error}1F`, borderColor: `${c.error}66` }]}>
+          <Text style={[styles.hintTitle, { color: c.error }]}>{dip.title}</Text>
+          <Text style={[styles.hintDetail, { color: c.textSub }]}>{dip.detail}</Text>
+        </View>
+      ) : null}
       {weighing ? <BodyWeightDialog date={today} initialKg={weightOn(weights, today)?.kg ?? null} onClose={() => setWeighing(false)} /> : null}
 
       {draft ? (
@@ -166,6 +174,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   hint: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12 },
+  dip: { marginTop: -8, marginBottom: 20 },
   hintTitle: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
   hintDetail: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
 });

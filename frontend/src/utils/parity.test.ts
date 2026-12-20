@@ -48,7 +48,7 @@ import { bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HE
 import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn, weightTile } from "./bodyWeight";
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
-import { homeHints, quickStartPlans } from "./homeHints";
+import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { DEFAULT_PROGRESSION } from "./progression";
 
 // Vite bundles the JSON at test time (the app tsconfig has no Node types).
@@ -451,6 +451,7 @@ describe("shared parity fixtures", () => {
   it("homeHints", () => {
     const f = fixture("homeHints");
     for (const c of f.quickStart) expect([c.name, quickStartPlans(c.plans, c.workouts, c.userId).map((p: { id: string }) => p.id)]).toEqual([c.name, c.expected]);
+    for (const c of f.dip) expect([c.name, dipNote(c.workouts, new Date(c.now))]).toEqual([c.name, c.expected]);
     for (const c of f.hints.cases) {
       const workouts = c.workoutIds ? f.hints.workouts.filter((w: { id: string }) => c.workoutIds.includes(w.id)) : f.hints.workouts;
       const hints = homeHints(workouts, new Date(c.now), c.withPlan ? f.hints.plan : null, { ...DEFAULT_PROGRESSION, enabled: c.progression }, f.hints.step, null);

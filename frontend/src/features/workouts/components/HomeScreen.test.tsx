@@ -176,4 +176,15 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     renderHome();
     expect(screen.queryByTestId("home-hints")).toBeNull();
   });
+
+  it("Twoje osiągnięcia: a drop in the last workout shows a gentle note; none without a drop (ADR 062)", () => {
+    data.workouts = fixture.dip[0].workouts as never;
+    renderHome();
+    expect(within(screen.getByTestId("achievements")).getByText("Twoje osiągnięcia")).toBeTruthy();
+    expect(screen.getByTestId("dip-note").textContent).toContain("Ostatnio słabiej: Wyciskanie leżąc75 kg, wcześniej 80 kg.");
+    cleanup();
+    data.workouts = fixture.dip[2].workouts as never;
+    renderHome();
+    expect(screen.queryByTestId("dip-note")).toBeNull();
+  });
 });
