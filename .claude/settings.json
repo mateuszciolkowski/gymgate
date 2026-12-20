@@ -1,10 +1,10 @@
 {
   "permissions": {
     "ask": [
-      "Bash(git push *)",
-      "Bash(gh pr create *)",
+      "Bash(git push * main)",
+      "Bash(git push * main:*)",
+      "Bash(git push *:main)",
       "Bash(glab mr create *)",
-      "Bash(gh pr merge *)",
       "Bash(glab mr merge *)",
       "Bash(gh pr edit * --add-label *)",
       "Bash(glab mr update * --label *)",
