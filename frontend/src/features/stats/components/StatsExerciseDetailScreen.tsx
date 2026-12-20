@@ -359,30 +359,23 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         />
       )}
 
-      {exerciseGymKeys.length > 1 && (
-        <div className="mb-3">
-          <GymDropdown gyms={exerciseGymKeys} names={gymNames} selected={gym} onSelect={setPickedGym} />
+      {/* Sections: tabs (with the gym filter in the same row, #381) and pages swiped sideways (CSS scroll-snap) */}
+      <div className="sticky top-0 z-10 flex items-center gap-2 mb-3" style={{ background: "var(--gg-bg)" }} data-testid="exercise-tabs-row">
+        <div role="tablist" aria-label="Sekcje" className="gg-tabs flex flex-1 min-w-0">
+          {tabs.map((t, i) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === i}
+              onClick={() => goTo(i)}
+              className="gg-tab flex-1 min-w-0 min-h-9 px-1 text-label font-bold cursor-pointer transition-all truncate"
+            >
+              {t}
+            </button>
+          ))}
         </div>
-      )}
-
-      {/* Sections: tabs and pages swiped sideways (CSS scroll-snap) */}
-      <div
-        role="tablist"
-        aria-label="Sekcje"
-        className="gg-tabs sticky top-0 z-10 flex mb-3"
-      >
-        {tabs.map((t, i) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            aria-selected={tab === i}
-            onClick={() => goTo(i)}
-            className="gg-tab flex-1 min-h-9 px-1 text-label font-bold cursor-pointer transition-all"
-          >
-            {t}
-          </button>
-        ))}
+        {exerciseGymKeys.length > 1 && <GymDropdown gyms={exerciseGymKeys} names={gymNames} selected={gym} onSelect={setPickedGym} />}
       </div>
       <div
         ref={pagesRef}

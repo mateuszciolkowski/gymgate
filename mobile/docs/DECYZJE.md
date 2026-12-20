@@ -328,3 +328,11 @@ Format: numer, data, decyzja, powód, skutek.
 ## „Dodaj wszystkie” tylko raz (#383, #384)
 
 **D-97 (2026-12-19) „Dodaj wszystkie” zostaje tylko na pustym treningu.** Właściciel zgłosił, że akcja „cały plan” jest dwa razy i że „Dodaj wszystkie” wisi ciągle. Przyczyna: pusty trening pokazywał baner „Kolejne z planu” z „Dodaj wszystkie (N)” oraz pod nim pusty stan z „Dodaj cały plan (N)”, a lista planu miała jeszcze „Dodaj pozostałe (N)”. Od siebie: (1) zostaje przycisk pustego stanu, nazwany „Dodaj wszystkie (N)”, (2) znika z banera i z listy planu, (3) nie ma go też, gdy do dodania zostało jedno ćwiczenie (jak dotąd), (4) w obu klientach tak samo (`canAddAllFromPlan`).
+
+## Dopracowanie po uwagach właściciela (#380, #381, #385, #386)
+
+**D-95 (2026-12-19) Wybór siłowni w rzędzie zakładek jest zwarty, lista pod całym rzędem.** Cztery zakładki plus przycisk nie mieszczą się na 375 px z pełną nazwą, więc przycisk pokazuje „Wszystkie” albo nazwę siłowni przyciętą do ok. 112 px, ze strzałką w dół; pełne nazwy są na liście. W PWA lista jest pozycjonowana pod przyciskiem (wyrównana do prawej), w apce otwiera się w normalnym przepływie pod rzędem, bo absolutne pozycjonowanie poza rodzicem nie przyjmuje dotyku na Androidzie. Zakładki mogą się lekko zwęzić (etykiety przycinane).
+
+**D-96 (2026-12-19) „Wpisz sam” dostaje drugą linię „kg × powt.”.** Zamiast ikony albo słowa „własne”: ten sam wyciszony styl co wartości pod „Jak ostatnio” i „Sugerowane”, i podpowiada, co się wpisuje.
+
+**D-98 (2026-12-19) Zmiana tekstów przełożenia bez ADR.** Etykieta „Te same ciężary co na zwykłej maszynie” i zdanie pod nią to doprecyzowanie ADR 035, dane i zachowanie bez zmian, więc ADR 048 nie powstaje. Okno „Inna maszyna niż ostatnio” zostaje z własnymi tekstami.

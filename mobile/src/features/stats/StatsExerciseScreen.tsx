@@ -25,7 +25,7 @@ import { ExerciseMuscles, ExerciseVersions } from "./ExerciseMuscles";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { useDb } from "@/providers";
 import { ExerciseGymResults } from "./ExerciseGymResults";
-import { GymDropdown } from "./GymDropdown";
+import { GymDropdown, GymDropdownList } from "./GymDropdown";
 import { MachinesTab } from "./MachinesTab";
 import { useExerciseHistory } from "./queries";
 import { StatsProgressChart } from "./StatsProgressChart";
@@ -99,6 +99,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const { userId } = useDb();
   const canEdit = !!exercise && (isAdmin || exercise.creatorUserId === userId);
   const hasHistory = series.weight.length > 0;
+  const [gymOpen, setGymOpen] = useState(false);
   const [metric, setMetric] = useState<StrengthMetric>("weight");
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({
     key: "ALL",
@@ -489,11 +490,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           </View>
         ) : null}
 
-        {gymKeys.length > 1 ? (
-          <View style={styles.gymFilter}>
-            <GymDropdown gyms={gymKeys} names={gymNames} selected={gym} onSelect={setPickedGym} />
-          </View>
-        ) : null}
+        <View style={styles.tabsRow}>
         <View
           accessibilityRole="tablist"
           testID={`exercise-tabs-${theme.tabs}`}
@@ -528,6 +525,19 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             );
           })}
         </View>
+          {gymKeys.length > 1 ? <GymDropdown gyms={gymKeys} names={gymNames} selected={gym} open={gymOpen} onToggle={() => setGymOpen((o) => !o)} /> : null}
+        </View>
+        {gymKeys.length > 1 && gymOpen ? (
+          <GymDropdownList
+            gyms={gymKeys}
+            names={gymNames}
+            selected={gym}
+            onSelect={(g) => {
+              setPickedGym(g);
+              setGymOpen(false);
+            }}
+          />
+        ) : null}
         <View onLayout={(e) => setPageWidth(e.nativeEvent.layout.width)}>
           <ScrollView
             ref={pager}
@@ -600,8 +610,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  tabs: { marginBottom: 16 },
-  gymFilter: { marginBottom: 12 },
+  tabs: { flex: 1, minWidth: 0 },
+  tabsRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 },
   tabsBoxed: { padding: 0, gap: 6 },
   tabsUnderline: { padding: 0, borderRadius: 0 },
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
