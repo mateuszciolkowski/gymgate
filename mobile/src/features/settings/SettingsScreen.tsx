@@ -23,7 +23,7 @@ export const versionText = (): string => {
 
 export const ACCOUNT_OFFLINE = "Jesteś offline. Zmiany na koncie wymagają połączenia z internetem.";
 
-/** Settings tab (PWA MenuScreen, ADR 053): profile card; Twoje ustawienia, Konto, Dane i aplikacja, Dokumenty; logout and account deletion (D4). */
+/** Settings tab (PWA MenuScreen, ADR 054): profile card; Preferencje, Konto, Twoje dane, Aplikacja; logout and account deletion (D4). */
 export function SettingsScreen() {
   const { theme, themeName, display } = useTheme();
   const c = theme.colors;
@@ -75,10 +75,10 @@ export function SettingsScreen() {
         </View>
       ) : null}
 
-      {/* The user's own settings, then the account, then data and the app (ADR 053) */}
+      {/* Preferences, the account, the user's data, the app (ADR 054) */}
       <View style={styles.list}>
-        <SettingsSection title="Twoje ustawienia">
-          <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Sugestie, timer przerwy, cele, waga ciała" onPress={() => router.push("/training-settings")} />
+        <SettingsSection title="Preferencje">
+          <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Sugestie, przerwa, cel tygodniowy, waga" onPress={() => router.push("/training-settings")} />
           <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Motyw kolorystyczny" desc={`Aktualny: ${themeLabel}`} onPress={() => setThemeOpen(true)} />
         </SettingsSection>
         <SettingsSection title="Konto">
@@ -92,12 +92,12 @@ export function SettingsScreen() {
           <Row testID="settings-email" disabled={offline} icon={<Icon name="pencil" color={c.textSub} />} label="Zmiana adresu e-mail" desc="Potwierdzisz go linkiem z wiadomości" onPress={() => setAccount("email")} />
           <Row testID="settings-export" icon={<Icon name="archive" color={c.textSub} />} label="Pobierz moje dane" desc="W wersji przeglądarkowej: Ustawienia → Konto" onPress={() => openUrl(WEB_URL)} />
         </SettingsSection>
-        <SettingsSection title="Dane i aplikacja">
+        <SettingsSection title="Twoje dane">
           <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Eksportuj treningi (CSV)" desc="Zakończone treningi, seria po serii, do Excela" onPress={() => void exportCsv()} />
-          <Row testID="settings-version" chevron={false} icon={<Icon name="settings" color={c.textSub} />} label="Wersja aplikacji" desc={versionText()} />
           <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Wyczyść dane na tym urządzeniu i pobierz od nowa z serwera" onPress={() => void refresh()} />
         </SettingsSection>
-        <SettingsSection title="Dokumenty">
+        <SettingsSection title="Aplikacja">
+          <Row testID="settings-version" chevron={false} icon={<Icon name="settings" color={c.textSub} />} label="Wersja aplikacji" desc={versionText()} />
           <Row testID="settings-terms" icon={<Icon name="notes" color={c.textSub} />} label="Regulamin" onPress={() => openUrl(TERMS_URL)} />
           <Row testID="settings-privacy" icon={<Icon name="notes" color={c.textSub} />} label="Polityka prywatności" onPress={() => openUrl(PRIVACY_URL)} />
         </SettingsSection>

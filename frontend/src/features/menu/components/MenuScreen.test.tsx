@@ -76,12 +76,10 @@ describe("MenuScreen (#208)", () => {
   });
 });
 
-describe("MenuScreen: Dane i aplikacja", () => {
-  it("groups update check and local refresh under one section, the version in the row", () => {
+describe("MenuScreen: Aplikacja", () => {
+  it("puts the update check under Aplikacja, the version in the row", () => {
     renderMenu();
-    const heading = screen.getByRole("heading", { name: "Dane i aplikacja" });
-    const rows = [screen.getByText("Sprawdź aktualizację"), screen.getByText("Odśwież dane lokalne")];
-    rows.forEach((row) => expect(heading.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
+    expect(within(screen.getByRole("region", { name: "Aplikacja" })).getByText("Sprawdź aktualizację")).toBeTruthy();
     expect(screen.getByText(`Wersja ${__APP_VERSION__} · ${__APP_BUILD_DATE__}`)).toBeTruthy();
     expect(__APP_VERSION__).toMatch(/^\d+\.\d+\.\d+ \(\w+\)$/);
     expect(__APP_BUILD_DATE__).toMatch(/^\d{2}\.\d{2}\.\d{4}$/);
@@ -108,11 +106,19 @@ describe("MenuScreen: Dane i aplikacja", () => {
   });
 });
 
-describe("MenuScreen: sections (ADR 053)", () => {
-  it("splits the user's own settings from the account and from data", () => {
+describe("MenuScreen: sections (ADR 054)", () => {
+  it("groups preferences, the user's data and the app; no lone Konto row", () => {
     renderMenu();
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Twoje ustawienia", "Konto", "Dane i aplikacja"]);
-    expect(within(screen.getByRole("region", { name: "Twoje ustawienia" })).getByText("Trening")).toBeTruthy();
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Preferencje", "Twoje dane", "Aplikacja"]);
+    expect(within(screen.getByRole("region", { name: "Preferencje" })).getByText("Trening")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Twoje dane" })).getByText("Odśwież dane lokalne")).toBeTruthy();
     expect(screen.queryByText("Waga")).toBeNull();
+  });
+
+  it("the profile card opens the account", () => {
+    const onOpenAccount = vi.fn();
+    render(<MenuScreen theme="dark" setTheme={vi.fn()} onOpenAccount={onOpenAccount} onOpenTraining={vi.fn()} />);
+    fireEvent.click(screen.getByText("Konto: profil, hasło, e-mail"));
+    expect(onOpenAccount).toHaveBeenCalledOnce();
   });
 });
