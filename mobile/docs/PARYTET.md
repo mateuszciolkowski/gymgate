@@ -745,6 +745,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CU. Kafelek „Waga” na Start (ADR 061)
 
 - [~] CU1 Brak przycisku „Dodaj dzisiejszą wagę” pod kartą; kafelek „Waga” wyróżniony akcentem przy włączonym śledzeniu i braku dzisiejszego wpisu; przy wyłączonym śledzeniu „Waga” to opcjonalny wybór, domyślnie bez niej — fixture `summaryStats.json` (`card`, `parse`), testy `SummaryStatsCard.test.tsx` i `HomeScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CU2 Nowa statystyka „Do celu” (ile treningów do celu tygodnia, ✓ po osiągnięciu, – bez celu); kafelki karty wyśrodkowane — fixture `summaryStats.json` (`weekToGoal`, `names`), te same testy; apka na urządzeniu niesprawdzona
 
 ## CS. Treningi: Historia i Statystyki (#404, ADR 057)
 

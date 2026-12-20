@@ -48,27 +48,25 @@ export function SummaryStatsCard({ stats, tracking, weightDue, onAddWeight }: Pr
               data-due={due || undefined}
               aria-label={id === "bodyWeight" ? "Dodaj dzisiejszą wagę" : "Zmień statystyki"}
               onClick={id === "bodyWeight" ? onAddWeight : () => setPicking(tracking ? chosen.filter((x) => x !== "bodyWeight") : chosen)}
-              className={`gg-stat flex-1 min-w-0 num-tabular text-left cursor-pointer bg-transparent border-0 p-0 transition-transform active:scale-[0.98] ${i > 0 ? "ml-3 border-l" : ""} ${due ? "rounded-xl -my-1.5 px-2.5 py-1.5" : i > 0 ? "pl-3" : ""}`}
+              className={`gg-stat relative flex-1 min-w-0 num-tabular text-center cursor-pointer bg-transparent border-0 p-0 transition-transform active:scale-[0.98] ${i > 0 ? "ml-3 border-l" : ""} ${due ? "rounded-xl -my-1.5 px-2.5 py-1.5" : i > 0 ? "pl-3" : ""}`}
               style={
                 due
                   ? { background: "color-mix(in srgb, var(--gg-a1) 16%, transparent)", boxShadow: "inset 0 0 0 1.5px var(--gg-a1)", borderColor: "transparent" }
                   : { borderColor: "var(--gg-border)" }
               }
             >
-              <span className="flex items-center justify-between gap-1">
-                <span className="text-label font-bold block truncate" style={{ color: muted }}>
-                  {stats[id].label}
+              {id === "bodyWeight" && (
+                <span
+                  aria-hidden="true"
+                  data-testid="weight-add-badge"
+                  className={`absolute w-[18px] h-[18px] rounded-full flex items-center justify-center text-[14px] font-bold leading-none ${due ? "top-1 right-1" : "top-0 right-0"}`}
+                  style={{ background: "var(--gg-a1)", color: "var(--gg-on-accent)" }}
+                >
+                  +
                 </span>
-                {id === "bodyWeight" && (
-                  <span
-                    aria-hidden="true"
-                    data-testid="weight-add-badge"
-                    className="shrink-0 w-[18px] h-[18px] rounded-full flex items-center justify-center text-[14px] font-bold leading-none"
-                    style={{ background: "var(--gg-a1)", color: "var(--gg-on-accent)" }}
-                  >
-                    +
-                  </span>
-                )}
+              )}
+              <span className={`text-label font-bold block truncate ${id === "bodyWeight" ? "px-5" : ""}`} style={{ color: muted }}>
+                {stats[id].label}
               </span>
               <strong className="gg-stat-value font-extrabold text-[16px] block truncate" style={{ color: "var(--gg-text)" }}>
                 {stats[id].value}

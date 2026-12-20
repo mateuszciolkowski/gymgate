@@ -61,16 +61,14 @@ export function SummaryStatsCard({ stats, tracking, weightDue, onAddWeight }: Pr
                 { opacity: pressed ? 0.7 : 1 },
               ]}
             >
-              <View style={styles.labelRow}>
-                <Text numberOfLines={1} style={[styles.label, styles.labelText, { color: muted }]}>
-                  {stats[id].label}
-                </Text>
-                {weight ? (
-                  <View testID="weight-add-badge" style={[styles.add, { backgroundColor: c.a1 }]}>
-                    <Icon name="plus" size={12} strokeWidth={3} color={c.onAccent} />
-                  </View>
-                ) : null}
-              </View>
+              {weight ? (
+                <View testID="weight-add-badge" style={[styles.add, due ? styles.addDue : null, { backgroundColor: c.a1 }]}>
+                  <Icon name="plus" size={12} strokeWidth={3} color={c.onAccent} />
+                </View>
+              ) : null}
+              <Text numberOfLines={1} style={[styles.label, weight && styles.labelBeside, { color: muted }]}>
+                {stats[id].label}
+              </Text>
               <Text numberOfLines={1} style={[styles.value, tabularNums, { color: c.text }]}>
                 {stats[id].value}
               </Text>
@@ -127,12 +125,12 @@ const styles = StyleSheet.create({
   slotDivided: { borderLeftWidth: 1, paddingLeft: 12, marginLeft: 12 },
   due: { borderWidth: 1.5, borderRadius: 12, marginVertical: -6, paddingVertical: 6, paddingHorizontal: 10 },
   unitDue: { fontFamily: fonts.dmSans[700] },
-  labelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 4 },
-  labelText: { flexShrink: 1 },
-  add: { width: 18, height: 18, borderRadius: 9, alignItems: "center", justifyContent: "center" },
-  label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
-  value: { fontFamily: fonts.dmSans[700], fontSize: 16, lineHeight: 24 },
-  unit: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
+  add: { position: "absolute", top: 0, right: 0, width: 18, height: 18, borderRadius: 9, alignItems: "center", justifyContent: "center" },
+  addDue: { top: 4, right: 4 },
+  label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, textAlign: "center" },
+  labelBeside: { paddingHorizontal: 20 },
+  value: { fontFamily: fonts.dmSans[700], fontSize: 16, lineHeight: 24, textAlign: "center" },
+  unit: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, textAlign: "center" },
   options: { flexGrow: 0 },
   optionsContent: { gap: 8 },
   option: { minHeight: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 12 },

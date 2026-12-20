@@ -1,5 +1,5 @@
 {
-  "_doc": "summaryStats(workouts, now, { goals, timeZone, bodyWeights }) -> { [id]: { label, value, unit } } for the Treningi summary card. Days, months and years are local calendar dates in timeZone (clients pass none = device zone); only COMPLETED workouts dated up to today count. workoutsThisYear / setsThisYear: calendar year (sets: label 'Serie', unit '<plural> · ten rok'). Card labels are short so 3 fit at 360 px. weekThisGoal: COMPLETED workouts this ISO week, 'x/y' with the goal in force and the plural of y (goals = account or device goal history), just x without one (goals null). weekStreak: weeklyStreak with goals (none = 1 per week).timeThisMonth: sum durationSeconds, 'Xh Ym' (just 'Ym' under an hour), unit 'ten mies.'. lastWorkout: calendar days since the newest one. recordsThisMonth: exercises in workouts this month whose best e1RM (Epley, strengthMetrics) beats the best of every earlier workout of that exercise, counted once per exercise per workout; the first time an exercise is done is not a record. names: SUMMARY_STAT_NAMES, the longer names in the picker. parse: parseSummaryStats(raw) -> exactly 3 distinct known ids, else the default.",
+  "_doc": "summaryStats(workouts, now, { goals, timeZone, bodyWeights }) -> { [id]: { label, value, unit } } for the Treningi summary card. Days, months and years are local calendar dates in timeZone (clients pass none = device zone); only COMPLETED workouts dated up to today count. workoutsThisYear / setsThisYear: calendar year (sets: label 'Serie', unit '<plural> · ten rok'). Card labels are short so 3 fit at 360 px. weekThisGoal: COMPLETED workouts this ISO week, 'x/y' with the goal in force and the plural of y (goals = account or device goal history), just x without one (goals null). weekStreak: weeklyStreak with goals (none = 1 per week). weekToGoal (ADR 061): workouts left to this week's goal ('Do celu', n, plural of n), '✓' / 'cel zrobiony' once reached, '–' / 'brak celu' without a goal. timeThisMonth: sum durationSeconds, 'Xh Ym' (just 'Ym' under an hour), unit 'ten mies.'. lastWorkout: calendar days since the newest one. recordsThisMonth: exercises in workouts this month whose best e1RM (Epley, strengthMetrics) beats the best of every earlier workout of that exercise, counted once per exercise per workout; the first time an exercise is done is not a record. names: SUMMARY_STAT_NAMES, the longer names in the picker. parse: parseSummaryStats(raw) -> exactly 3 distinct known ids, else the default.",
   "cases": [
     {
       "name": "mixed month: time zone moves a workout into December, draft and last year ignored",
@@ -20,6 +20,7 @@
         "workoutsThisYear": { "label": "Ten rok", "value": "5", "unit": "treningów" },
         "setsThisYear": { "label": "Serie", "value": "8", "unit": "serii · ten rok" },
         "weekThisGoal": { "label": "Ten tydzień", "value": "1/1", "unit": "trening" },
+        "weekToGoal": { "label": "Do celu", "value": "✓", "unit": "cel zrobiony" },
         "weekStreak": { "label": "Seria", "value": "3", "unit": "tyg." },
         "timeThisMonth": { "label": "Czas", "value": "3h 5m", "unit": "ten mies." },
         "lastWorkout": { "label": "Ostatnio", "value": "2", "unit": "dni temu" },
@@ -40,6 +41,7 @@
         "workoutsThisYear": { "label": "Ten rok", "value": "2", "unit": "treningi" },
         "setsThisYear": { "label": "Serie", "value": "2", "unit": "serie · ten rok" },
         "weekThisGoal": { "label": "Ten tydzień", "value": "2", "unit": "treningi" },
+        "weekToGoal": { "label": "Do celu", "value": "–", "unit": "brak celu" },
         "weekStreak": { "label": "Seria", "value": "1", "unit": "tyg." },
         "timeThisMonth": { "label": "Czas", "value": "1h 0m", "unit": "ten mies." },
         "lastWorkout": { "label": "Ostatnio", "value": "wczoraj", "unit": "" },
@@ -58,6 +60,7 @@
         "workoutsThisYear": { "label": "Ten rok", "value": "1", "unit": "trening" },
         "setsThisYear": { "label": "Serie", "value": "1", "unit": "seria · ten rok" },
         "weekThisGoal": { "label": "Ten tydzień", "value": "1/2", "unit": "treningi" },
+        "weekToGoal": { "label": "Do celu", "value": "1", "unit": "trening" },
         "weekStreak": { "label": "Seria", "value": "0", "unit": "tyg." },
         "timeThisMonth": { "label": "Czas", "value": "42m", "unit": "ten mies." },
         "lastWorkout": { "label": "Ostatnio", "value": "dziś", "unit": "" }
@@ -73,6 +76,7 @@
         "workoutsThisYear": { "label": "Ten rok", "value": "0", "unit": "treningów" },
         "setsThisYear": { "label": "Serie", "value": "0", "unit": "serii · ten rok" },
         "weekThisGoal": { "label": "Ten tydzień", "value": "0", "unit": "treningów" },
+        "weekToGoal": { "label": "Do celu", "value": "–", "unit": "brak celu" },
         "weekStreak": { "label": "Seria", "value": "0", "unit": "tyg." },
         "timeThisMonth": { "label": "Czas", "value": "0m", "unit": "ten mies." },
         "lastWorkout": { "label": "Ostatnio", "value": "–", "unit": "" },
@@ -89,6 +93,7 @@
     "timeThisMonth": "Czas w tym miesiącu",
     "lastWorkout": "Ostatni trening",
     "recordsThisMonth": "Rekordy w tym miesiącu",
+    "weekToGoal": "Do celu w tym tygodniu",
     "bodyWeight": "Waga ciała"
   },
   "parse": [

@@ -51,19 +51,19 @@ describe("HomeScreen: Waga tile (ADR 038, 053)", () => {
 
   it("no weight yet: Dodaj / dzisiejszą wagę", () => {
     renderHome();
-    expect(tile().textContent).toBe("Waga+Dodajdzisiejszą wagę");
+    expect(tile().textContent).toBe("+WagaDodajdzisiejszą wagę");
   });
 
   it("weight logged today: the kg and dziś", () => {
     auth.bodyWeights = [{ date: "2026-12-18", kg: 82.4 }];
     renderHome();
-    expect(tile().textContent).toBe("Waga+82,4 kgdziś");
+    expect(tile().textContent).toBe("+Waga82,4 kgdziś");
   });
 
   it("older weight: the last kg and its day", () => {
     auth.bodyWeights = [{ date: "2026-12-01", kg: 83 }, { date: "2026-12-17", kg: 82.4 }];
     renderHome();
-    expect(tile().textContent).toBe("Waga+82,4 kgostatnio 17 gru");
+    expect(tile().textContent).toBe("+Waga82,4 kgostatnio 17 gru");
   });
 
   it("tapping the tile opens the entry prefilled with the last weight and saves today's kg", () => {

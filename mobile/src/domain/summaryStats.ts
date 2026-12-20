@@ -16,6 +16,7 @@ export const SUMMARY_STAT_IDS = [
   "timeThisMonth",
   "lastWorkout",
   "recordsThisMonth",
+  "weekToGoal",
   "bodyWeight",
 ] as const;
 export type SummaryStatId = (typeof SUMMARY_STAT_IDS)[number];
@@ -35,6 +36,7 @@ export const SUMMARY_STAT_NAMES: Record<SummaryStatId, string> = {
   timeThisMonth: "Czas w tym miesiącu",
   lastWorkout: "Ostatni trening",
   recordsThisMonth: "Rekordy w tym miesiącu",
+  weekToGoal: "Do celu w tym tygodniu",
   bodyWeight: "Waga ciała",
 };
 
@@ -130,6 +132,7 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
 
   const { streak, currentWeekCount } = weeklyStreak(workouts, now, timeZone, goals ?? []);
   const goal = goals ? goalOfWeek(goals, weekIndex(today)) : null;
+  const left = goal ? Math.max(0, goal - currentWeekCount) : null;
 
   const last = done.at(-1);
   const daysAgo = last ? today - last.day : null;
@@ -165,6 +168,12 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
             ? { label: "Ostatnio", value: "wczoraj", unit: "" }
             : { label: "Ostatnio", value: String(daysAgo), unit: `${plural(daysAgo, "dzień", "dni", "dni")} temu` },
     recordsThisMonth: { label: "Rekordy", value: String(records), unit: "ten mies." },
+    weekToGoal:
+      left === null
+        ? { label: "Do celu", value: "–", unit: "brak celu" }
+        : left === 0
+          ? { label: "Do celu", value: "✓", unit: "cel zrobiony" }
+          : { label: "Do celu", value: String(left), unit: workoutsWord(left) },
     bodyWeight: { label: "Waga", ...weightTile([...(bodyWeights ?? [])], localDayString(now, timeZone)) },
   };
 }
