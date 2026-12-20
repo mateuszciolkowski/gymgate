@@ -622,7 +622,7 @@ describe("DataContext.addExerciseToWorkout", () => {
   });
 
   it("linking stops and rejects when the server refuses an item, so the screen can show its error (#341)", async () => {
-    const paired = { ...workout, items: ["i1", "i2"].map((id, n) => ({ ...workout.items[0], id, orderInWorkout: n + 1, supersetGroup: "g" })) };
+    const paired = { ...workout, items: ["i1", "i2"].map((id, n) => ({ ...(workout.items[0] as object), id, orderInWorkout: n + 1, supersetGroup: "g" })) };
     mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
       const u = String(url);
       const method = (opts as RequestInit | undefined)?.method ?? "GET";
