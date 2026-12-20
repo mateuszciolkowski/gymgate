@@ -38,7 +38,7 @@ Picture: [`overview.svg`](diagrams/en/overview.svg) (Polish:
 [`pl`](diagrams/pl/overview.svg)). A training plan is an ordered list of exercises with a name.
 There are two kinds the user sees: **built-in** plans (prepared by the administrator, nobody owns
 them) and **own** plans (the user's). Other users' plans never show, even public ones: community
-plans were removed (#403, ADR 054). The user does the same things in the PWA and in the app.
+plans were removed (#403, ADR 055). The user does the same things in the PWA and in the app.
 
 1. **Browsing.** The user sees the plans in two tabs: own („Moje”) and built-in („Gotowe”);
    the screen opens on the first non-empty one, and in „Moje” and „Gotowe” the
@@ -86,7 +86,7 @@ The rest of this section is the technical description.
 
 A plan (`WorkoutPlan`, items `WorkoutPlanItem` with `orderInPlan`) is a template of a workout.
 `creatorUserId` decides its kind: `null` = built-in, the user's id = own; `isPublic` is kept in
-the contract for installed app builds, but no client shows other users' plans any more (ADR 054). Favourites are rows of `UserFavoritePlan`, versions are rows
+the contract for installed app builds, but no client shows other users' plans any more (ADR 055). Favourites are rows of `UserFavoritePlan`, versions are rows
 of `WorkoutPlanVersion`. This process is every way a plan is listed, created, copied, changed,
 starred and deleted, in both clients, and every refusal.
 
@@ -124,7 +124,7 @@ the same request (see "Side effects").
 |---|---|---|
 | built-in (`creatorUserId` = `null`) | everyone | only an admin |
 | own, private | only the author | only the author |
-| own, public | everyone through the API; no client lists it any more (ADR 054) | only the author |
+| own, public | everyone through the API; no client lists it any more (ADR 055) | only the author |
 
 A plan the user cannot see answers 404 `Nie znaleziono planu` to `GET`, duplicate and favourite. A plan
 the user sees but cannot change answers 403: `Możesz edytować tylko własne plany` (`PUT`),
@@ -253,7 +253,7 @@ Obraz: [`overview.svg`](diagrams/en/overview.svg) (po polsku:
 [`pl`](diagrams/pl/overview.svg)). Plan treningowy to uporządkowana lista ćwiczeń z nazwą. Są
 dwa rodzaje widoczne dla użytkownika: plany **wbudowane** (przygotowane przez administratora, nikt
 ich nie posiada) i plany **własne** (użytkownika). Cudze plany nigdy się nie pokazują, nawet
-publiczne: plany społeczności usunięto (#403, ADR 054). Użytkownik robi to samo w PWA i w aplikacji.
+publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to samo w PWA i w aplikacji.
 
 1. **Przeglądanie.** Użytkownik widzi plany w dwóch zakładkach: własne („Moje”) i wbudowane
    („Gotowe”); ekran otwiera się na pierwszej niepustej, a w „Moje” i „Gotowe”
@@ -301,7 +301,7 @@ Reszta tej sekcji to opis techniczny.
 
 Plan (`WorkoutPlan`, pozycje `WorkoutPlanItem` z `orderInPlan`) to szablon treningu.
 `creatorUserId` decyduje o rodzaju: `null` = wbudowany, id użytkownika = własny; `isPublic`
-zostaje w kontrakcie dla zainstalowanych wersji aplikacji, ale żaden klient nie pokazuje już cudzych planów (ADR 054). Ulubione to wiersze `UserFavoritePlan`,
+zostaje w kontrakcie dla zainstalowanych wersji aplikacji, ale żaden klient nie pokazuje już cudzych planów (ADR 055). Ulubione to wiersze `UserFavoritePlan`,
 wersje to wiersze `WorkoutPlanVersion`. Ten proces to każdy sposób, w jaki plan jest listowany,
 tworzony, kopiowany, zmieniany, oznaczany gwiazdką i usuwany, w obu klientach, oraz każda odmowa.
 
@@ -339,7 +339,7 @@ Backend nie ma tu własnego kroku: wersja i wiersze logu synchronizacji zapisuj�
 |---|---|---|
 | wbudowany (`creatorUserId` = `null`) | wszyscy | tylko admin |
 | własny, prywatny | tylko autor | tylko autor |
-| własny, publiczny | wszyscy przez API; żaden klient już go nie listuje (ADR 054) | tylko autor |
+| własny, publiczny | wszyscy przez API; żaden klient już go nie listuje (ADR 055) | tylko autor |
 
 Plan, którego użytkownik nie widzi, odpowiada 404 `Nie znaleziono planu` na `GET`, kopię i gwiazdkę.
 Plan, który użytkownik widzi, ale nie może zmienić, odpowiada 403: `Możesz edytować tylko własne plany`

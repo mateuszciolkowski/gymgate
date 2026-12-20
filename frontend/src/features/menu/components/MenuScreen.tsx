@@ -78,8 +78,10 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
 
       {/* Profile card */}
       {user && (
-        <div
-          className="gg-card gg-look-panel gg-look-shadow flex items-center gap-3.5 rounded-2xl p-4 mb-5"
+        <button
+          type="button"
+          onClick={onOpenAccount}
+          className="gg-card gg-look-panel gg-look-shadow flex items-center gap-3.5 w-full text-left rounded-2xl p-4 mb-5 border-none cursor-pointer transition-all duration-150 active:scale-[0.99]"
         >
           <div
             className="flex items-center justify-center rounded-xl font-barlow font-extrabold text-[18px] text-[var(--gg-on-accent)] flex-shrink-0"
@@ -98,17 +100,23 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
             <div className="text-[12px] truncate" style={{ color: "var(--gg-text-muted)" }}>
               {user.email}
             </div>
+            <div className="text-label mt-1" style={{ color: "var(--gg-a1)" }}>
+              Konto: profil, hasło, e-mail
+            </div>
           </div>
-        </div>
+          <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
       )}
 
-      {/* Settings: the user's own preferences, then the account, then data and the app (ADR 053) */}
+      {/* Settings (ADR 054): preferences, the user's data, the app; the account opens from the profile card */}
       <div className="flex flex-col gap-2.5">
-        <SettingsSection title="Twoje ustawienia">
+        <SettingsSection title="Preferencje">
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>}
             label="Trening"
-            desc="Sugestie, timer przerwy, cele, waga ciała"
+            desc="Sugestie, przerwa, cel tygodniowy, waga"
             onClick={onOpenTraining}
           />
           <SettingsRow
@@ -119,16 +127,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
           />
         </SettingsSection>
 
-        <SettingsSection title="Konto">
-          <SettingsRow
-            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>}
-            label="Konto"
-            desc="Profil, hasło, e-mail, pobranie lub usunięcie danych"
-            onClick={onOpenAccount}
-          />
-        </SettingsSection>
-
-        <SettingsSection title="Dane i aplikacja">
+        <SettingsSection title="Twoje dane">
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>}
             label="Eksportuj treningi (CSV)"
@@ -136,16 +135,19 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
             onClick={() => downloadWorkoutsCsv(workouts)}
           />
           <SettingsRow
-            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>}
-            label={updateReady ? "Zainstaluj nową wersję" : "Sprawdź aktualizację"}
-            desc={updateReady ? "Dostępna nowa wersja aplikacji" : checking ? "Sprawdzanie…" : VERSION_TEXT}
-            onClick={onUpdateRow}
-          />
-          <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.13-3.36L23 10M1 14l5.36 4.36A9 9 0 0020.49 15"/></svg>}
             label="Odśwież dane lokalne"
             desc="Wyczyść dane na tym urządzeniu i pobierz od nowa z serwera"
             onClick={() => setAskRefresh(true)}
+          />
+        </SettingsSection>
+
+        <SettingsSection title="Aplikacja">
+          <SettingsRow
+            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>}
+            label={updateReady ? "Zainstaluj nową wersję" : "Sprawdź aktualizację"}
+            desc={updateReady ? "Dostępna nowa wersja aplikacji" : checking ? "Sprawdzanie…" : VERSION_TEXT}
+            onClick={onUpdateRow}
           />
         </SettingsSection>
 

@@ -5,7 +5,7 @@ status: accepted
 date: 2026-12-20
 ---
 
-# ADR-054 – No Community Plans: Clients Show Only Own and Built-in Plans
+# ADR-055 – No Community Plans: Clients Show Only Own and Built-in Plans
 
 ## Context
 
@@ -30,7 +30,7 @@ The Plans screen had a third tab, "Społeczność", with other users' public pla
 
 <!-- PL -->
 
-# ADR-054 – Bez planów społeczności: klienci pokazują tylko plany własne i wbudowane
+# ADR-055 – Bez planów społeczności: klienci pokazują tylko plany własne i wbudowane
 
 ## Kontekst
 

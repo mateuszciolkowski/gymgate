@@ -47,7 +47,7 @@ export function TrainingSettingsScreen() {
     <ScreenContainer>
       <ScreenHeader label="Ustawienia" title="Trening" onBack={() => router.back()} />
       <View style={styles.list}>
-        <SettingsSection title="Podpowiedzi i automatyka">
+        <SettingsSection title="Podpowiedzi">
           <Switch
             testID="settings-suggestions"
             checked={progression.enabled}
@@ -71,6 +71,9 @@ export function TrainingSettingsScreen() {
               icon={<Icon name="scale" color={progression.useBodyWeight ? c.a1 : c.textMuted} />}
             />
           ) : null}
+        </SettingsSection>
+
+        <SettingsSection title="Przerwa">
           <Switch
             testID="settings-rest-timer"
             checked={restEnabled}
@@ -87,23 +90,8 @@ export function TrainingSettingsScreen() {
           ) : null}
         </SettingsSection>
 
-        <SettingsSection title="Cele">
+        <SettingsSection title="Cel i waga">
           <Row testID="settings-weekly-goal" icon={<Icon name="statFlame" color={c.textSub} />} label="Cel tygodniowy" desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`} onPress={() => setChoice("goal")} />
-          <Row
-            testID="settings-default-gym"
-            icon={<Icon name="dumbbell" color={c.textSub} />}
-            label="Siłownia domyślna"
-            desc={defaultGym ? `${defaultGym.name}, nowy trening dostaje ją sam` : "Brak, nowy trening jest bez siłowni"}
-            onPress={() => setChoice("gym")}
-          />
-        </SettingsSection>
-
-        <SettingsSection title="Ekran treningu">
-          <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
-          <Row testID="settings-body-gender" icon={<Icon name="user" color={c.textSub} />} label="Sylwetka" desc={`Mapa partii mięśni: ${bodyGenderLabel(bodyGender)}`} onPress={() => setChoice("body")} />
-        </SettingsSection>
-
-        <SettingsSection title="Waga ciała">
           <Switch
             testID="settings-weight-tracking"
             checked={weightTracking}
@@ -118,6 +106,18 @@ export function TrainingSettingsScreen() {
           {weightTracking ? (
             <Row testID="settings-weight" icon={<Icon name="scale" color={c.textSub} />} label="Dziennik wagi" desc="Wpisy i wykres wagi ciała" onPress={() => router.push("/weight")} />
           ) : null}
+        </SettingsSection>
+
+        <SettingsSection title="Domyślne">
+          <Row
+            testID="settings-default-gym"
+            icon={<Icon name="dumbbell" color={c.textSub} />}
+            label="Siłownia domyślna"
+            desc={defaultGym ? `${defaultGym.name}, nowy trening dostaje ją sam` : "Brak, nowy trening jest bez siłowni"}
+            onPress={() => setChoice("gym")}
+          />
+          <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
+          <Row testID="settings-body-gender" icon={<Icon name="user" color={c.textSub} />} label="Sylwetka" desc={`Mapa partii mięśni: ${bodyGenderLabel(bodyGender)}`} onPress={() => setChoice("body")} />
         </SettingsSection>
       </View>
 

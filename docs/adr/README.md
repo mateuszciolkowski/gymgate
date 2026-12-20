@@ -60,9 +60,10 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 051 | [Plan Superset Is Made From the Exercise's Menu and Moves as One Block](051-plan-superset-from-row-menu.md) |
 | 052 | [Plan Versions and Change History Are Separate Views, Each Version Has a Detail](052-plan-versions-browser.md) (partly supersedes 046) |
 | 053 | [Settings in Sections, Weight Tracking as One Opt-In Switch](053-settings-sections-and-weight-tracking.md) (partly supersedes 038, 045) |
-| 054 | [No Community Plans: Clients Show Only Own and Built-in Plans](054-no-community-plans.md) |
+| 054 | [Settings Grouped by What the User Is Doing](054-settings-grouping-by-task.md) (partly supersedes 053) |
+| 055 | [No Community Plans: Clients Show Only Own and Built-in Plans](055-no-community-plans.md) |
 
-Next free number: 055
+Next free number: 056
 
 ---
 
@@ -130,6 +131,7 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 051 | [Superserię w planie robi się z menu ćwiczenia i przesuwa jako jeden blok](051-plan-superset-from-row-menu.md) |
 | 052 | [Wersje planu i historia zmian to osobne widoki, każda wersja ma szczegóły](052-plan-versions-browser.md) (częściowo zastępuje 046) |
 | 053 | [Ustawienia w sekcjach, śledzenie wagi jako jeden przełącznik do włączenia](053-settings-sections-and-weight-tracking.md) (częściowo zastępuje 038, 045) |
-| 054 | [Bez planów społeczności: klienci pokazują tylko plany własne i wbudowane](054-no-community-plans.md) |
+| 054 | [Ustawienia pogrupowane według tego, co robi użytkownik](054-settings-grouping-by-task.md) (częściowo zastępuje 053) |
+| 055 | [Bez planów społeczności: klienci pokazują tylko plany własne i wbudowane](055-no-community-plans.md) |
 
-Następny wolny numer: 055
+Następny wolny numer: 056
