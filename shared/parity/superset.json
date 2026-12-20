@@ -784,6 +784,34 @@
             "supersetGroup": null
           }
         ]
+      },
+      {
+        "name": "own slot already filled by an alternative adds a single",
+        "exerciseId": "squat",
+        "inWorkout": [
+          "legpress",
+          "curl"
+        ],
+        "expected": [
+          {
+            "exerciseId": "squat",
+            "supersetGroup": null
+          }
+        ]
+      },
+      {
+        "name": "same exercise again adds a single",
+        "exerciseId": "curl",
+        "inWorkout": [
+          "squat",
+          "curl"
+        ],
+        "expected": [
+          {
+            "exerciseId": "curl",
+            "supersetGroup": null
+          }
+        ]
       }
     ]
   },
