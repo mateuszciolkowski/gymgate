@@ -125,5 +125,12 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797700017991,
     "hash": "0011_plan_versions"
+  },
+  {
+    "sql": [
+      "-- A build that already ran 0010 dropped the plans' currentVersion it pulled (#338): without a cursor the next sync\n-- takes a full snapshot, so local plans get their current version and new workouts their right one.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797755958708,
+    "hash": "0012_reset_cursor_plan_versions"
   }
 ];
