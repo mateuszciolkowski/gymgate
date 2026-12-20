@@ -16,7 +16,7 @@ import { newPasswordError } from "./newPassword";
 import { canAddAllFromPlan, nextFromPlan, planChecklist, remainingFromPlan, remainingPlanExerciseIds } from "./planNext";
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "./planDraft";
 import { diffVersions } from "./planHistory";
-import { workoutPlanVersionOf } from "./planVersion";
+import { setCountLabel, versionRangeLabel, versionSummaries, workoutCountLabel, workoutPlanVersionOf } from "./planVersion";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
 import { sortPhotosByStage } from "./photoOrder";
 import { polishServerMessage } from "./serverMessages";
@@ -147,6 +147,13 @@ describe("shared parity fixtures", () => {
 
   it("planWorkoutVersion", () => {
     for (const c of fixture("planWorkoutVersion").cases) expect([c.name, workoutPlanVersionOf(c.workout, c.versions)]).toEqual([c.name, c.expected]);
+  });
+
+  it("planVersionSummary", () => {
+    const f = fixture("planVersionSummary");
+    for (const c of f.summaries) expect([c.name, versionSummaries(c.versions)]).toEqual([c.name, c.expected]);
+    for (const c of f.plurals) expect([c.n, workoutCountLabel(c.n), setCountLabel(c.n)]).toEqual([c.n, c.workouts, c.sets]);
+    for (const c of f.ranges) expect([c.name, versionRangeLabel(c.from, c.to, (iso: string) => iso.slice(0, 10))]).toEqual([c.name, c.expected]);
   });
 
   it("workoutTimer", () => {

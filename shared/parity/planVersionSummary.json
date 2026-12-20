@@ -1,0 +1,35 @@
+{
+ "summaries": [
+  {
+   "name": "current first, then older newest first; ranges end where the next version starts",
+   "versions": [
+    {"version": 1, "createdAt": "2026-01-01T00:00:00.000Z", "isCurrent": false, "workouts": [{"workoutDate": "2026-01-05T10:00:00.000Z", "setCount": 9}]},
+    {"version": 3, "createdAt": "2026-03-01T00:00:00.000Z", "isCurrent": true, "workouts": []},
+    {"version": 2, "createdAt": "2026-02-01T00:00:00.000Z", "isCurrent": false, "workouts": [{"workoutDate": "2026-02-03T10:00:00.000Z", "setCount": 4}, {"workoutDate": "2026-02-20T10:00:00.000Z", "setCount": 6}]}
+   ],
+   "expected": [
+    {"version": 3, "isCurrent": true, "from": "2026-03-01T00:00:00.000Z", "to": null, "workoutCount": 0, "setCount": 0, "lastWorkoutDate": null},
+    {"version": 2, "isCurrent": false, "from": "2026-02-01T00:00:00.000Z", "to": "2026-03-01T00:00:00.000Z", "workoutCount": 2, "setCount": 10, "lastWorkoutDate": "2026-02-20T10:00:00.000Z"},
+    {"version": 1, "isCurrent": false, "from": "2026-01-01T00:00:00.000Z", "to": "2026-02-01T00:00:00.000Z", "workoutCount": 1, "setCount": 9, "lastWorkoutDate": "2026-01-05T10:00:00.000Z"}
+   ]
+  },
+  {
+   "name": "a single current version",
+   "versions": [{"version": 1, "createdAt": "2026-01-01T00:00:00.000Z", "isCurrent": true, "workouts": [{"workoutDate": "2026-01-02T10:00:00.000Z", "setCount": 3}]}],
+   "expected": [{"version": 1, "isCurrent": true, "from": "2026-01-01T00:00:00.000Z", "to": null, "workoutCount": 1, "setCount": 3, "lastWorkoutDate": "2026-01-02T10:00:00.000Z"}]
+  }
+ ],
+ "plurals": [
+  {"n": 0, "workouts": "Brak treningów", "sets": "0 serii"},
+  {"n": 1, "workouts": "1 trening", "sets": "1 seria"},
+  {"n": 2, "workouts": "2 treningi", "sets": "2 serie"},
+  {"n": 5, "workouts": "5 treningów", "sets": "5 serii"},
+  {"n": 12, "workouts": "12 treningów", "sets": "12 serii"},
+  {"n": 22, "workouts": "22 treningi", "sets": "22 serie"}
+ ],
+ "ranges": [
+  {"name": "current version", "from": "2026-01-10T08:00:00.000Z", "to": null, "expected": "od 2026-01-10"},
+  {"name": "closed version", "from": "2026-01-10T08:00:00.000Z", "to": "2026-02-01T08:00:00.000Z", "expected": "2026-01-10 do 2026-02-01"},
+  {"name": "closed the same day", "from": "2026-01-10T08:00:00.000Z", "to": "2026-01-10T18:00:00.000Z", "expected": "2026-01-10"}
+ ]
+}

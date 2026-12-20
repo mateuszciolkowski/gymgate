@@ -58,8 +58,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 046 | [Plan Versions Are Started by Hand, Each With Its Own History](046-plan-versions-manual.md) |
 | 047 | [Exercise Card: Three Equal Choices Before a Set, No Default](047-three-set-choices-no-default.md) |
 | 051 | [Plan Superset Is Made From the Exercise's Menu and Moves as One Block](051-plan-superset-from-row-menu.md) |
+| 052 | [Plan Versions and Change History Are Separate Views, Each Version Has a Detail](052-plan-versions-browser.md) (partly supersedes 046) |
 
-Next free number: 052
+Next free number: 053
 
 ---
 
@@ -125,5 +126,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 046 | [Wersje planu zakłada się ręcznie, każda ma własną historię](046-plan-versions-manual.md) |
 | 047 | [Karta ćwiczenia: trzy równe wybory przed serią, bez domyślnego](047-three-set-choices-no-default.md) |
 | 051 | [Superserię w planie robi się z menu ćwiczenia i przesuwa jako jeden blok](051-plan-superset-from-row-menu.md) |
+| 052 | [Wersje planu i historia zmian to osobne widoki, każda wersja ma szczegóły](052-plan-versions-browser.md) (częściowo zastępuje 046) |
 
-Następny wolny numer: 052
+Następny wolny numer: 053

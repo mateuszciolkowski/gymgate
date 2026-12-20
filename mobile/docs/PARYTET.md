@@ -714,3 +714,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CM1 Przycisk „⇄ Połącz w superserię z następnym” między ćwiczeniami zniknął; każdy wiersz planu ma „⋯” z „⇄ Połącz w superserię” (okno „Superseria”, „Z czym połączyć <nazwa>?”, dowolne inne ćwiczenie bez pary; partner trafia tuż pod wybrane) albo „Rozłącz superserię” — `linkWithPartner`, fixture `superset.json` (`linkWith`), testy `PlanFormScreen.test.tsx` i `plans.test.tsx`; apka na urządzeniu niesprawdzona
 - [~] CM2 Para to jeden blok w przeciąganiu (uchwyt któregokolwiek wiersza przesuwa oba, A1/A2 zostaje, pojedynczy wiersz przeskakuje całą parę; w apce także akcje dostępności „Przesuń wyżej/niżej”) — `moveSupersetBlock`, fixture `superset.json` (`moveBlock`), testy w obu klientach; przeciąganie palcem w apce niesprawdzone na urządzeniu
 - [x] CM3 Ramka i pigułki „⇄ SUPERSERIA” / „Rozłącz” bez zmian; kontrakt backendu (`supersetGroups`) bez zmian
+
+## CN. Przeglądarka wersji planu (ADR 052)
+
+- [~] CN1 „Historia” w edytorze planu zastąpiona przez „Wersje”: lista wersji (bieżąca pierwsza i obrysowana, „Wersja N”, „Bieżąca”, zakres dat, liczba treningów), dotknięcie otwiera szczegóły wersji (wyniki: treningi, serie, ostatni trening; ćwiczenia; treningi, dotknięcie otwiera trening), „‹ Wersje” wraca do listy — `versionSummaries`, `versionRangeLabel`, `workoutCountLabel`, `setCountLabel`, fixture `planVersionSummary.json`, testy `PlanVersionsModal.test.tsx` (PWA) i `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CN2 „Historia zmian” (różnice między wersjami) to osobny widok, z listy („Historia zmian ›”) i ze szczegółów („Co się zmieniło ›”) — te same testy; apka na urządzeniu niesprawdzona
