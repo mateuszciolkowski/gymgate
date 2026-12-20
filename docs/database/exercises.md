@@ -26,6 +26,7 @@ Purpose: One row is one exercise: a global one from the built-in catalogue, or o
 - Every insert, update and delete is written to `sync_changes` by a trigger.
 - Migration `fill_builtin_exercise_equipment` only sets `equipment` on global rows (`creatorUserId` NULL or `'1'`) where it is NULL; a value set by hand and every user exercise stay untouched. Before it, the ids that were NULL are copied to `_backup_304_equipment` (not in the Prisma schema, the app never reads it). Revert, then drop the copy when it is no longer needed:
   `UPDATE "exercises" SET "equipment" = NULL WHERE id IN (SELECT id FROM "_backup_304_equipment");` and `DROP TABLE "_backup_304_equipment";`
+- Seed (#365): when `backend/prisma/data/builtinExercises.json` exists, the seed upserts the built-ins from it by `id` (fields above and the rows of `exercise_photos`); otherwise it uses the hard-coded list in `seedExercises.ts`. Idempotent (unchanged rows are not written); an `id` that belongs to a user exercise is skipped, and plans, workouts and other exercises are never touched. The file is written by the read-only `npm run --prefix backend exercises:snapshot`, which reads only built-in exercises (`creatorUserId` NULL or `'1'`) and their photos.
 
 ---
 
@@ -59,3 +60,4 @@ Cel: Jeden wiersz to jedno ćwiczenie: globalne z wbudowanego katalogu albo utwo
 - Każde dodanie, zmianę i usunięcie wyzwalacz zapisuje do `sync_changes`.
 - Migracja `fill_builtin_exercise_equipment` ustawia `equipment` tylko w wierszach globalnych (`creatorUserId` NULL albo `'1'`), gdzie jest NULL; ręcznie ustawiona wartość i wszystkie ćwiczenia użytkowników zostają bez zmian. Przed nią id, które miały NULL, są kopiowane do `_backup_304_equipment` (poza schematem Prisma, apka jej nie czyta). Cofnięcie, potem usunięcie kopii, gdy niepotrzebna:
   `UPDATE "exercises" SET "equipment" = NULL WHERE id IN (SELECT id FROM "_backup_304_equipment");` i `DROP TABLE "_backup_304_equipment";`
+- Seed (#365): gdy istnieje `backend/prisma/data/builtinExercises.json`, seed robi upsert ćwiczeń wbudowanych z niego po `id` (pola wyżej i wiersze `exercise_photos`); w przeciwnym razie używa zakodowanej listy z `seedExercises.ts`. Idempotentny (niezmienione wiersze nie są zapisywane); `id` należące do ćwiczenia użytkownika jest pomijane, a plany, treningi i inne ćwiczenia nigdy nie są ruszane. Plik tworzy `npm run --prefix backend exercises:snapshot` (tylko odczyt): czyta wyłącznie ćwiczenia wbudowane (`creatorUserId` NULL lub `'1'`) i ich zdjęcia.

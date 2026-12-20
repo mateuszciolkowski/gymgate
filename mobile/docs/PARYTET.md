@@ -698,6 +698,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] CH1 Karta ćwiczenia w treningu: zamiast gotowej serii z ✓ trzy równe przyciski „Jak ostatnio” (wartości pod spodem), „Sugerowane” (tylko gdy asystent proponuje coś innego niż ostatnio i progresja jest włączona) i „Wpisz sam”; nic nie jest zaznaczone; „Jak ostatnio” i „Sugerowane” zapisują jednym dotknięciem, „Wpisz sam” otwiera edytor z pustym ciężarem i powtórzeniami z ostatniego razu; bez znanych wartości tylko „Wpisz sam”; przeliczony ciężar z okna maszyny to „Jak ostatnio” pierwszej serii; zniknęła linia „dlaczego” i „+ Inna seria” — `setChoices`, fixture `readySet.json`, testy `WorkoutItemCard.test.tsx` i `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 
+## CK. „Dodaj wszystkie” tylko raz, na pustym treningu
+
+- [~] CK1 „Dodaj wszystkie (N)” jest tylko na pustym ekranie treningu z planu (bez żadnego ćwiczenia, od 2 pozostałych); zniknęło z banera „Kolejne z planu” i z listy planu („Dodaj pozostałe”); gdy jest choć jedno ćwiczenie, ćwiczenia z planu dodaje się pojedynczo z podpowiedzi „Kolejne z planu” (para planu nadal dodaje oba) — `canAddAllFromPlan`, fixture `planNext.json` (`addAll`), testy w obu klientach; apka na urządzeniu niesprawdzona
+
 ## CI. Dopracowanie po uwagach właściciela (#380, #381, #385, #386)
 
 - [~] CI1 Kafelek „Waga” na karcie podsumowania ma mały okrągły znak „+” przy etykiecie, żeby było widać, że dotknięcie dodaje wagę (rozmiar kafelka bez zmian) — testy `SummaryStatsCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona

@@ -137,5 +137,56 @@
   "expectedNext": null,
   "expectedRemaining": 0,
   "expectedRemainingIds": []
- }
+ },
+ "addAll": [
+  {
+   "name": "empty workout, 3 left",
+   "itemCount": 0,
+   "remaining": 3,
+   "completed": false,
+   "expected": true
+  },
+  {
+   "name": "empty workout, 2 left",
+   "itemCount": 0,
+   "remaining": 2,
+   "completed": false,
+   "expected": true
+  },
+  {
+   "name": "empty workout, 1 left (nothing to add in bulk)",
+   "itemCount": 0,
+   "remaining": 1,
+   "completed": false,
+   "expected": false
+  },
+  {
+   "name": "empty workout, plan done",
+   "itemCount": 0,
+   "remaining": 0,
+   "completed": false,
+   "expected": false
+  },
+  {
+   "name": "one exercise already in",
+   "itemCount": 1,
+   "remaining": 3,
+   "completed": false,
+   "expected": false
+  },
+  {
+   "name": "several exercises in",
+   "itemCount": 4,
+   "remaining": 5,
+   "completed": false,
+   "expected": false
+  },
+  {
+   "name": "completed empty workout",
+   "itemCount": 0,
+   "remaining": 3,
+   "completed": true,
+   "expected": false
+  }
+ ]
 }

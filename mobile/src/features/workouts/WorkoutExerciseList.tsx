@@ -8,6 +8,7 @@ import { isPlanSuperset, supersetDisplayOrder, supersetLabels, supersetRole } fr
 import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { fonts, useTheme } from "@/theme";
 import { Button } from "@/ui";
+import { canAddAllFromPlan } from "@/domain/planNext";
 import type { ItemMachineView } from "./machineContext";
 import { SupersetFrame } from "./SupersetFrame";
 import { WorkoutItemCard, type ItemCardProps } from "./WorkoutItemCard";
@@ -100,9 +101,9 @@ export function WorkoutExerciseList({
                 <Text style={[styles.noneHint, styles.noneNext, { color: c.textMuted }]}>{`Kolejne z planu: ${planRemaining.nextName}`}</Text>
               ) : null}
               <View style={styles.noneActions}>
-                {planRemaining.count > 1 ? (
+                {canAddAllFromPlan(items.length, planRemaining.count, isCompleted) ? (
                   <Button fullWidth testID="plan-empty-add-all" onPress={onAddAll}>
-                    {`Dodaj cały plan (${planRemaining.count})`}
+                    {`Dodaj wszystkie (${planRemaining.count})`}
                   </Button>
                 ) : null}
                 <Button variant="secondary" fullWidth testID="plan-empty-add-next" onPress={onAddNext}>

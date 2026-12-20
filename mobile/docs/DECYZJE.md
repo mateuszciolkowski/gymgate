@@ -325,6 +325,10 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-94 (2026-12-19) „Wpisz sam” otwiera edytor z pustym ciężarem.** Właściciel: nic nie jest podsuwane domyślnie, użytkownik wybiera „Jak ostatnio”, „Sugerowane” albo wpisuje sam. Dlatego edytor po „Wpisz sam” ma pusty ciężar i powtórzenia z ostatniego razu (0 × 1, gdy nic nie wiadomo). „Sugerowane” znika, gdy jest równe „Jak ostatnio”; porada „dodatkowa seria” nie ma już własnego tekstu (dodatkowa seria to kolejny wiersz wyboru z „Jak ostatnio”). Linia „dlaczego” usunięta w obu klientach. Przycisk „Wpisz sam” w apce zachowuje id `add-set-<n>` dla przepływów Maestro; „Jak ostatnio” ma id `set-choice-last` (dawne `ready-set-save`). ADR 047.
 
+## „Dodaj wszystkie” tylko raz (#383, #384)
+
+**D-97 (2026-12-19) „Dodaj wszystkie” zostaje tylko na pustym treningu.** Właściciel zgłosił, że akcja „cały plan” jest dwa razy i że „Dodaj wszystkie” wisi ciągle. Przyczyna: pusty trening pokazywał baner „Kolejne z planu” z „Dodaj wszystkie (N)” oraz pod nim pusty stan z „Dodaj cały plan (N)”, a lista planu miała jeszcze „Dodaj pozostałe (N)”. Od siebie: (1) zostaje przycisk pustego stanu, nazwany „Dodaj wszystkie (N)”, (2) znika z banera i z listy planu, (3) nie ma go też, gdy do dodania zostało jedno ćwiczenie (jak dotąd), (4) w obu klientach tak samo (`canAddAllFromPlan`).
+
 ## Dopracowanie po uwagach właściciela (#380, #381, #385, #386)
 
 **D-95 (2026-12-19) Wybór siłowni w rzędzie zakładek jest zwarty, lista pod całym rzędem.** Cztery zakładki plus przycisk nie mieszczą się na 375 px z pełną nazwą, więc przycisk pokazuje „Wszystkie” albo nazwę siłowni przyciętą do ok. 112 px, ze strzałką w dół; pełne nazwy są na liście. W PWA lista jest pozycjonowana pod przyciskiem (wyrównana do prawej), w apce otwiera się w normalnym przepływie pod rzędem, bo absolutne pozycjonowanie poza rodzicem nie przyjmuje dotyku na Androidzie. Zakładki mogą się lekko zwęzić (etykiety przycinane).
