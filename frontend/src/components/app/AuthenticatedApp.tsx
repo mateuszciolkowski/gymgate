@@ -83,6 +83,7 @@ export function AuthenticatedApp({
     exercises,
     workouts,
     lastSync,
+    duplicatePlan,
   } = useData();
   useFeedbackQueue(isOnline, lastSync);
   useOfflinePhotos({
@@ -214,9 +215,14 @@ export function AuthenticatedApp({
 
   // One tap from a plan card. Same rule as the "new workout" button: a workout in progress
   // is opened instead of starting a second one. Default date = now, no gym.
+  // A built-in plan (the starter card) is a template: the workout runs on the user's own copy (ADR 058).
   const handleStartFromPlan = async (plan: WorkoutPlan) => {
     try {
-      const id = await startWorkoutFromPlan(plan, { activeWorkout: activeWorkout ?? null, createWorkout });
+      const id = await startWorkoutFromPlan(plan, {
+        activeWorkout: activeWorkout ?? null,
+        createWorkout,
+        copy: { plans, userId: authUser?.id ?? "", duplicatePlan },
+      });
       setSelectedWorkoutId(id);
       setScreen("workout-detail");
     } catch {

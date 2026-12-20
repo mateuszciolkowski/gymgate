@@ -26,7 +26,7 @@ Add-exercise-to-workout flow:
 Workout plans:
 
 - Two tabs: `mine` (own) and `builtin` (`creatorUserId=null`). Other users' plans never show, even public ones (ADR 055).
-- Creating a workout from a plan: the user selects a plan in `WorkoutFormModal`; the dropdown shows favorites + built-in, favorites first with a "Ulubione" badge. `workoutPlanId` goes in the `POST /api/workouts` body. The workout starts empty: `workoutPlanId` is a live reference, not a snapshot.
+- Creating a workout from a plan: the user selects a plan in `WorkoutFormModal`; the list shows only own plans, favorites first; built-in plans are templates the user copies first (ADR 058). `workoutPlanId` goes in the `POST /api/workouts` body. The workout starts empty: `workoutPlanId` is a live reference, not a snapshot.
 - Plan suggestion in `WorkoutDetailScreen` (DRAFT only): `nextFromPlan` is computed on the frontend from `DataContext.plans`, with no extra API call: `plan.items.sort(orderInPlan).filter(!added && !skipped).first()`. UI: amber button `[+ <exercise name>] [⏭]`; `⏭` calls `skipPlanExercise(workoutId, exerciseId)`. When all exercises are added or skipped, a "Plan completed" indicator shows. The manual `ExerciseSelectionModal` works in parallel.
 - `skipPlanExercise` is optimistic: it updates `workout.skippedPlanExerciseIds` locally + IndexedDB, then `POST /api/workouts/:id/skip-plan-exercise`, and rolls back on API failure.
 
@@ -112,7 +112,7 @@ Przepływ dodawania ćwiczenia do treningu:
 Plany treningowe:
 
 - Dwie zakładki: `mine` (własne) i `builtin` (`creatorUserId=null`). Cudze plany nigdy się nie pokazują, nawet publiczne (ADR 055).
-- Tworzenie treningu z planu: użytkownik wybiera plan w `WorkoutFormModal`; lista rozwijana pokazuje ulubione + wbudowane, ulubione na początku, z etykietą "Ulubione". `workoutPlanId` trafia do body żądania `POST /api/workouts`. Trening zaczyna się pusty: `workoutPlanId` to żywa referencja, a nie snapshot.
+- Tworzenie treningu z planu: użytkownik wybiera plan w `WorkoutFormModal`; lista pokazuje tylko własne plany, ulubione na początku; plany wbudowane to szablony, które użytkownik najpierw kopiuje (ADR 058). `workoutPlanId` trafia do body żądania `POST /api/workouts`. Trening zaczyna się pusty: `workoutPlanId` to żywa referencja, a nie snapshot.
 - Podpowiedź z planu w `WorkoutDetailScreen` (tylko DRAFT): `nextFromPlan` jest wyliczane na frontendzie z `DataContext.plans`, bez dodatkowego wywołania API: `plan.items.sort(orderInPlan).filter(!added && !skipped).first()`. UI: bursztynowy przycisk `[+ <exercise name>] [⏭]`; `⏭` wywołuje `skipPlanExercise(workoutId, exerciseId)`. Gdy wszystkie ćwiczenia są dodane albo pominięte, pojawia się wskaźnik "Plan completed". Ręczny `ExerciseSelectionModal` działa równolegle.
 - `skipPlanExercise` jest optymistyczne: aktualizuje `workout.skippedPlanExerciseIds` lokalnie + w IndexedDB, potem `POST /api/workouts/:id/skip-plan-exercise`, a przy błędzie API wycofuje zmianę.
 

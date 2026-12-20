@@ -2,7 +2,8 @@ import { useIsFocused, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createWorkout } from "@/db/repositories";
+import { createWorkout, duplicatePlan, listPlans } from "@/db/repositories";
+import { ownCopyOf } from "@/domain/starterPlans";
 import { weightOn } from "@/domain/bodyWeight";
 import { exercisesWord } from "@/domain/formatters";
 import { homeHints, quickStartPlans } from "@/domain/homeHints";
@@ -49,10 +50,18 @@ export function HomeScreen() {
 
   const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
   const newWorkout = () => router.push("/workout-new");
-  // One tap, as from a plan card: the plan's short name, date now, no gym.
-  const startPlan = (p: WorkoutPlan) => {
+  // One tap, as from a plan card: the plan's short name, date now, no gym. A built-in plan (the starter card)
+  // is a template: the workout runs on the user's own copy, made now under the plan's name or reused (ADR 058).
+  const startPlan = (template: WorkoutPlan) => {
     try {
-      open(act((ctx) => createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: planLabel(p), workoutPlanId: p.id })).id);
+      const w = act((ctx) => {
+        const p =
+          template.creatorUserId !== null
+            ? template
+            : (ownCopyOf(listPlans(ctx.db, "mine", ctx.userId), template, ctx.userId) ?? duplicatePlan(ctx, template.id, template.name));
+        return createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: planLabel(p), workoutPlanId: p.id });
+      });
+      open(w.id);
     } catch {
       showToast("Błąd tworzenia treningu");
     }

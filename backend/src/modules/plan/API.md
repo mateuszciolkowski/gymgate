@@ -36,6 +36,7 @@ interface WorkoutPlan {
   name: string
   creatorUserId: string | null
   isPublic: boolean
+  audience: "MALE" | "FEMALE" | "UNISEX" | null  // built-in plans only (#402, ADR 058); null = UNISEX; read-only
   items: WorkoutPlanItem[]   // sorted by orderInPlan asc
   createdAt: string
   updatedAt: string
@@ -124,11 +125,13 @@ Deletes a plan (cascades `WorkoutPlanItem`). Related `Workout.workoutPlanId` is 
 ## POST /api/plans/:id/duplicate
 
 Creates a private copy of a visible plan (built-in, own, or another user's public).
-Copy name: `<original> (copy)` or `<original> (copy N)` on conflict.
+Copy name: `<original> (kopia)` or `<original> (kopia N)` on conflict.
+
+**Body (optional, #402):** `{ name?: string }` — 3-100 chars, trimmed; the copy gets this name ("Utwórz własny plan" from a built-in plan, ADR 058).
 
 **Response (201):** `{ success: true, data: WorkoutPlan }` — `isPublic=false`, `creatorUserId=<userId>`.
 
-**Errors:** `404` (source not visible).
+**Errors:** `404` (source not visible), `400` (`name` too short/long), `409` (`name` already used by one of the user's plans).
 
 ---
 

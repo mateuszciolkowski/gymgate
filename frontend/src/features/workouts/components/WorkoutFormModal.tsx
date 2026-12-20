@@ -127,6 +127,11 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
 
         <div className="flex flex-col gap-2">
           <StartRow label="Pusty trening" disabled={isSubmitting} onClick={() => void start()} />
+          {favorites.length + others.length === 0 && (
+            <p className="text-[13px] m-0 text-center" style={{ color: "var(--gg-text-muted)" }}>
+              Nie masz jeszcze planów. Gotowy plan skopiujesz w zakładce Plany → Gotowe.
+            </p>
+          )}
           {favorites.map((plan) => (
             <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
           ))}

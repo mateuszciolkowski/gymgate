@@ -1,5 +1,5 @@
 {
- "_doc": "Start screen (#404, ADR 056). quickStart: favourite plans only (none = section hidden), the one done longest ago first (next in the rotation), never-done ones last in list order, drafts ignored, at most 3. hints (suggestion settings = defaults with `enabled` from the case, step 2.5 kg, no body weight): 'target' = the progression advice (ADR 020) for the plan's exercises in plan order, a weight step preferred, named machines skipped, only with suggestions on; 'progress' = an exercise whose last session (within 14 days, 3+ sessions) set an e1RM record with a 4-week gain, the biggest gain wins, not the target's exercise. Only completed workouts count.",
+ "_doc": "Start screen (#404, ADR 056). quickStart: the user's own favourite plans only (built-in ones are templates, ADR 058; none = section hidden), the one done longest ago first (next in the rotation), never-done ones last in list order, drafts ignored, at most 3. hints (suggestion settings = defaults with `enabled` from the case, step 2.5 kg, no body weight): 'target' = the progression advice (ADR 020) for the plan's exercises in plan order, a weight step preferred, named machines skipped, only with suggestions on; 'progress' = an exercise whose last session (within 14 days, 3+ sessions) set an e1RM record with a 4-week gain, the biggest gain wins, not the target's exercise. Only completed workouts count.",
  "quickStart": [
   {
    "name": "favourites, next in rotation first",
@@ -17,6 +17,11 @@
     },
     {
      "id": "fB",
+     "creatorUserId": "u1",
+     "isFavorite": true
+    },
+    {
+     "id": "builtInFav",
      "creatorUserId": null,
      "isFavorite": true
     },

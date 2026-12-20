@@ -690,10 +690,11 @@
           }
         },
         {
-          "name": "POST /plans/:id/duplicate – Zduplikuj plan",
+          "name": "POST /plans/:id/duplicate – Zduplikuj plan (opcjonalna nazwa kopii, #402)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"name\": \"Mój plan\" }" },
             "url": { "raw": "{{baseUrl}}/api/plans/{{planId}}/duplicate", "host": ["{{baseUrl}}"], "path": ["api", "plans", "{{planId}}", "duplicate"] }
           }
         },

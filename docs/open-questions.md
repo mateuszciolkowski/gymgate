@@ -44,6 +44,14 @@ Why it matters: Two clients with one account should accept the same input. Today
 How to find out: Ask the owner (issue #193); check whether any real user logs weights outside 0.5 kg steps.
 Current interim decision: The PWA does not apply the step rule (`frontend/src/utils/setValidation.ts`); the app keeps it, marked `TODO(OQ-4)` in `mobile/src/domain/validation.ts`. `shared/parity/setValidation.json` covers only the rules both share (weight 0..9999.99, integer reps 1..10000).
 
+## OQ-5 — Should an admin set a built-in plan's audience in the plan form?
+Status: open
+Scope: code
+What we don't know: Whether the admin wants to pick „Mężczyzna / Kobieta / Uniseks” when creating or editing a built-in plan (#402), or whether the migration/seed tagging is enough.
+Why it matters: A built-in plan an admin adds now gets no audience and shows as unisex under every chip; the right audience needs a database change today.
+How to find out: Ask the owner when the next built-in plan is added.
+Current interim decision: The audience is set by migration `20261220120000_add_plan_audience` and the seed only; the API reads it but does not write it (ADR 058). Marked `TODO(OQ-5)` in `backend/src/modules/plan/plan.schema.ts`.
+
 ---
 
 <!-- PL -->
@@ -93,3 +101,11 @@ Czego nie wiemy: Czy ciężar serii musi być wielokrotnością 0,5 kg w obu kli
 Dlaczego to ważne: Dwa klienty na jednym koncie powinny przyjmować te same dane. Dziś wartość wpisana w PWA, którą apka by odrzuciła, i tak się zsynchronizuje; przy talerzach 1,25 kg drobniejszy krok trzeba by raczej dopuścić w apce.
 Jak to ustalić: Zapytać właściciela (issue #193); sprawdzić, czy ktoś zapisuje ciężary spoza kroku 0,5 kg.
 Obecna decyzja tymczasowa: PWA nie stosuje reguły kroku (`frontend/src/utils/setValidation.ts`); apka ją zachowuje, oznaczona `TODO(OQ-4)` w `mobile/src/domain/validation.ts`. `shared/parity/setValidation.json` obejmuje tylko wspólne reguły (ciężar 0..9999,99, całkowite powtórzenia 1..10000).
+
+## OQ-5 — Czy admin ma ustawiać odbiorcę planu wbudowanego w formularzu planu?
+Stan: otwarte
+Zakres: kod
+Czego nie wiemy: Czy admin chce wybierać „Mężczyzna / Kobieta / Uniseks” przy tworzeniu albo edycji planu wbudowanego (#402), czy wystarcza oznaczenie z migracji i seeda.
+Dlaczego to ważne: Plan wbudowany dodany teraz przez admina nie ma odbiorcy i pokazuje się jako uniseks pod każdym chipem; właściwy odbiorca wymaga dziś zmiany w bazie.
+Jak to ustalić: Zapytać właściciela przy dodawaniu kolejnego planu wbudowanego.
+Obecna decyzja tymczasowa: Odbiorcę ustawia tylko migracja `20261220120000_add_plan_audience` i seed; API go czyta, ale nie zapisuje (ADR 058). Oznaczone `TODO(OQ-5)` w `backend/src/modules/plan/plan.schema.ts`.

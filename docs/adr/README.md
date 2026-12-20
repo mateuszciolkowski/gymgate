@@ -64,9 +64,10 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 055 | [No Community Plans: Clients Show Only Own and Built-in Plans](055-no-community-plans.md) |
 | 056 | [A Start Tab Opens the App: Summary, Quick Start and Quiet Hints](056-start-tab-home-screen.md) |
 | 057 | [Treningi Holds Historia and Statystyki Behind One Switch](057-trainings-holds-history-and-stats.md) |
+| 058 | [Built-in Plans Are Templates With an Audience; Users Always Train Their Own Copy](058-built-in-plans-are-templates.md) |
 | 059 | [Start Quick Start Shows Favourite Plans Only](059-quick-start-favourites-only.md) (partly supersedes 056) |
 
-Next free number: 058
+Next free number: 060
 
 ---
 
@@ -138,6 +139,7 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 055 | [Bez planów społeczności: klienci pokazują tylko plany własne i wbudowane](055-no-community-plans.md) |
 | 056 | [Zakładka Start otwiera aplikację: podsumowanie, szybki start i ciche podpowiedzi](056-start-tab-home-screen.md) |
 | 057 | [Treningi mają Historię i Statystyki za jednym przełącznikiem](057-trainings-holds-history-and-stats.md) |
+| 058 | [Plany wbudowane to szablony z odbiorcą; użytkownik zawsze trenuje na własnej kopii](058-built-in-plans-are-templates.md) |
 | 059 | [Szybki start na Start pokazuje tylko ulubione plany](059-quick-start-favourites-only.md) (częściowo zastępuje 056) |
 
-Następny wolny numer: 058
+Następny wolny numer: 060

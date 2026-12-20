@@ -63,7 +63,7 @@ Row shapes (all dates ISO strings, `weight` a decimal string):
 | workoutItem | id, workoutId, exerciseId, orderInWorkout, notes, previousNote, gymMachineId, usualRatio, supersetGroup, createdAt, updatedAt |
 | workoutSet | id, itemId, setNumber, weight, repetitions, createdAt, updatedAt |
 | exercise | id, name, muscleGroups, primaryMuscleGroups, muscles, primaryMuscles, equipment, familyId, compound, description, creatorUserId, createdAt, updatedAt, photos `[{ id, photoStage, photoUrl }]` |
-| plan | id, name, shortName, creatorUserId, isPublic, currentVersion, isFavorite, createdAt, updatedAt, items `[{ id, exerciseId, orderInPlan, alternativeExerciseIds, supersetGroup }]` |
+| plan | id, name, shortName, creatorUserId, isPublic, currentVersion, audience (ADR 058; `MALE`/`FEMALE`/`UNISEX`/null), isFavorite, createdAt, updatedAt, items `[{ id, exerciseId, orderInPlan, alternativeExerciseIds, supersetGroup }]` |
 | pendingNote | exerciseId (the id of the note), note, updatedAt |
 | profile | id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights (never the password) |
 | gym | id, name, street, city, latitude, longitude, creatorUserId, createdAt, updatedAt |

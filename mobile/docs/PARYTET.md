@@ -745,3 +745,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CS. Treningi: Historia i Statystyki (#404, ADR 057)
 
 - [~] CS1 Zakładka Treningi ma przełącznik „Historia | Statystyki”; oba widoki podświetlają Treningi w pasku; „Statystyki” w szufladzie działają — `TrainingsSwitch.test.tsx`, `BottomNavigation.test.tsx` (PWA), `TrainingsSwitch.test.tsx`, `BottomBar.test.tsx` (apka); apka na urządzeniu niesprawdzona
+
+## CT. Plany wbudowane to szablony z odbiorcą (#402, ADR 058)
+
+- [~] CT1 „Gotowe” ma chipy „Wszystkie / Mężczyzna / Kobieta / Uniseks” (kobieta i mężczyzna widzą też uniseks), karta planu wbudowanego pokazuje odbiorcę — `byAudience`, fixture `planTemplates.json`, testy `PlansScreen.test.tsx` (PWA) i `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CT2 Plan wbudowany ma tylko „Utwórz własny plan”: okno z nazwą (wpisana nazwa planu albo „(kopia)”, gdy zajęta; walidacja 3–100 znaków i zajętej nazwy), kopia z ćwiczeniami, alternatywami i superseriami, potem zakładka „Moje” i toast — `copyName`, `copyNameError`, te same testy; apka na urządzeniu niesprawdzona
+- [x] CT3 „Nowy trening” pokazuje tylko własne plany (podpowiedź, gdy brak); „Zacznij z gotowego planu” kopiuje plan pod jego nazwą (albo używa tej kopii) i zaczyna na niej — fixture `startPlans.json`, `starterPlans.json` (`ownCopyOf`), testy `startFromPlan.test.ts` i `WorkoutFormModal.test.tsx` (PWA), `HomeScreen.test.tsx` i `newWorkoutSheet.test.tsx` (apka)
+- [x] CT4 `audience` w pull i w lokalnej tabeli `plans` (migracja 0013 czyści kursor) — `pull.test.ts`, `migrations.test.ts`; backend `plan-templates.itest.ts`

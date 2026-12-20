@@ -71,9 +71,9 @@ export const planLabel = (plan: { name: string; shortName?: string | null }): st
 export const nextWorkoutName = (current: string, plan: { name: string; shortName?: string | null } | null | undefined): string =>
   current.trim() || (plan ? planLabel(plan) : "");
 
-/** Plans in the new-workout sheet: favourites, and the rest (own and built-in) under "Pozostałe plany" (fixture `startPlans.json`). */
+/** Plans in the new-workout sheet: favourites, and the rest under "Pozostałe plany" (fixture `startPlans.json`). Only own plans: a built-in one is a template the user copies first (ADR 058). */
 export function startPlans<P extends { creatorUserId: string | null; isFavorite?: boolean }>(plans: readonly P[], userId: string | undefined) {
-  // Only own and built-in plans, also among favourites: other users' plans never show (#403).
-  const usable = plans.filter((p) => p.creatorUserId === null || p.creatorUserId === userId);
+  // Only own plans, also among favourites: other users' plans never show (#403), built-in ones are templates (#402).
+  const usable = plans.filter((p) => p.creatorUserId === userId);
   return { favorites: usable.filter((p) => p.isFavorite), others: usable.filter((p) => !p.isFavorite) };
 }

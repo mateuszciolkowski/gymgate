@@ -1,7 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { getProfile, setBodyWeight } from "@/db/repositories";
-import { plans } from "@/db/schema";
-import { setupWorld } from "@/db/testing";
+import { getProfile, listPlans, listWorkouts, setBodyWeight } from "@/db/repositories";
+import { planItems, plans } from "@/db/schema";
+import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { DEFAULT_PROGRESSION } from "@/domain/progression";
 import { saveProgressionSettings, setProgressionStore } from "@/features/settings/progressionStore";
@@ -23,15 +23,50 @@ jest.mock("@/providers", () => ({
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
   useDb: () => ({ userId: "u1" }),
 }));
-const mockData: { workouts: unknown[]; plans: unknown[] } = { workouts: [], plans: [] };
+const mockData: { workouts: unknown[]; plans: unknown[]; builtin: unknown[] } = { workouts: [], plans: [], builtin: [] };
 jest.mock("./queries", () => ({
-  useTrainings: () => ({ workouts: mockData.workouts, goals: null, builtinPlans: [] }),
+  useTrainings: () => ({ workouts: mockData.workouts, goals: null, builtinPlans: mockData.builtin }),
   usePlansForNewWorkout: () => mockData.plans,
 }));
 
 const log = () => getProfile(mockWorld.ctx.db)?.bodyWeights;
 const tile = () => screen.getByTestId("summary-stat-bodyWeight");
 let kv: Map<string, string>;
+
+describe("HomeScreen: the starter plan runs on the user's own copy (#402, ADR 058)", () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date("2026-12-20T12:00:00.000Z") });
+    setProgressionStore({ getItemSync: () => null, setItemSync: () => undefined });
+    mockData.workouts = [];
+    mockData.plans = [];
+  });
+  afterEach(() => {
+    mockData.builtin = [];
+    setProgressionStore(null);
+    jest.useRealTimers();
+  });
+
+  it("'Rozpocznij' copies the built-in plan under its name, starts the workout on the copy, and reuses it next time", async () => {
+    const { ctx } = setupWorld();
+    mockWorld.ctx = ctx;
+    seedExercise(ctx.db, "e1", "Przysiad");
+    const at = "2026-01-01T00:00:00.000Z";
+    ctx.db.insert(plans).values({ id: "b1", name: "FBW Mężczyzna - Trening A", shortName: "FBW A", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    ctx.db.insert(planItems).values({ id: "pi1", planId: "b1", exerciseId: "e1", orderInPlan: 0 }).run();
+    mockData.builtin = listPlans(ctx.db, "builtin", "");
+    mockRouter.push.mockClear();
+    await renderThemed(<HomeScreen />);
+    await fireEvent.press(screen.getByTestId("starter-men"));
+    await fireEvent.press(screen.getByTestId("starter-start"));
+    const copy = listPlans(ctx.db, "mine", ctx.userId);
+    expect(copy.map((p) => p.name)).toEqual(["FBW Mężczyzna - Trening A"]);
+    expect(listWorkouts(ctx.db).map((w) => w.workoutPlanId)).toEqual([copy[0]!.id]);
+    expect(mockRouter.push).toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId("starter-start"));
+    expect(listPlans(ctx.db, "mine", ctx.userId)).toHaveLength(1);
+  });
+});
 
 /** The "Waga" tile of the summary card on Start (ADR 038, 053, 054). */
 describe("HomeScreen: Waga tile", () => {

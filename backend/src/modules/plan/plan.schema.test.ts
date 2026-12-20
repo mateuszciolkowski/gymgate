@@ -4,6 +4,7 @@ import {
   updatePlanSchema,
   listPlansSchema,
   getPlanSchema,
+  duplicatePlanSchema,
 } from "./plan.schema.js";
 
 const UUID_A = "11111111-1111-4111-8111-111111111111";
@@ -82,6 +83,18 @@ describe("plan.schema", () => {
     it("wymaga uuid", () => {
       expect(getPlanSchema.safeParse({ params: { id: UUID_A } }).success).toBe(true);
       expect(getPlanSchema.safeParse({ params: { id: "x" } }).success).toBe(false);
+    });
+  });
+
+  describe("duplicatePlanSchema (#402)", () => {
+    it("takes no body, an empty one, or a trimmed name of 3 to 100 characters", () => {
+      const parse = (body: unknown) => duplicatePlanSchema.safeParse({ params: { id: UUID_A }, body });
+      expect(parse(undefined).success).toBe(true);
+      expect(parse({}).success).toBe(true);
+      const named = parse({ name: "  Mój FBW  " });
+      expect(named.success && named.data.body?.name).toBe("Mój FBW");
+      expect(parse({ name: "ab" }).success).toBe(false);
+      expect(parse({ name: "x".repeat(101) }).success).toBe(false);
     });
   });
 

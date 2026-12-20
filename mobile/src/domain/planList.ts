@@ -1,4 +1,5 @@
-import type { WorkoutPlan } from "./types";
+import type { PlanAudience, WorkoutPlan } from "./types";
+import { freeCopyName } from "./validation";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { bodyParts, exercisePrimaryMuscles } from "./muscles";
 
@@ -48,4 +49,37 @@ export function exerciseCountLabel(n: number): string {
 /** Plan can be edited/deleted by its author, or by an admin when it is built-in. */
 export function canEditPlan(plan: WorkoutPlan, userId: string, isAdmin: boolean): boolean {
   return plan.creatorUserId === userId || (isAdmin && plan.creatorUserId === null);
+}
+
+/** "Gotowe" filter (#402, fixture `planTemplates.json`): a chip per audience; men and women also see unisex plans, a missing audience is unisex. */
+export type AudienceFilter = "all" | PlanAudience;
+
+export const AUDIENCE_LABEL: Record<PlanAudience, string> = { MALE: "Mężczyzna", FEMALE: "Kobieta", UNISEX: "Uniseks" };
+
+export const AUDIENCE_FILTERS: [AudienceFilter, string][] = [
+  ["all", "Wszystkie"],
+  ["MALE", AUDIENCE_LABEL.MALE],
+  ["FEMALE", AUDIENCE_LABEL.FEMALE],
+  ["UNISEX", AUDIENCE_LABEL.UNISEX],
+];
+
+export function byAudience<P extends { audience?: PlanAudience | null }>(plans: readonly P[], filter: AudienceFilter): P[] {
+  if (filter === "all") return [...plans];
+  return plans.filter((p) => {
+    const audience = p.audience ?? "UNISEX";
+    return audience === filter || (filter !== "UNISEX" && audience === "UNISEX");
+  });
+}
+
+/** Name offered for the user's own copy of a built-in plan (ADR 058): the plan's name, or "<name> (kopia N)" when the user already has it. */
+export function copyName(templateName: string, ownNames: readonly string[]): string {
+  return ownNames.includes(templateName) ? freeCopyName(templateName, new Set(ownNames)) : templateName;
+}
+
+/** Why the typed copy name cannot be used (same limits as the plan form), null = OK. */
+export function copyNameError(name: string, ownNames: readonly string[]): string | null {
+  const trimmed = name.trim();
+  if (trimmed.length < 3) return "Nazwa planu musi mieć co najmniej 3 znaki";
+  if (trimmed.length > 100) return "Nazwa planu może mieć maksymalnie 100 znaków";
+  return ownNames.includes(trimmed) ? "Masz już plan o tej nazwie" : null;
 }

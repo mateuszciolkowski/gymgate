@@ -79,12 +79,14 @@ export function usePlanActions(store: DataStore) {
   );
 
   const duplicatePlan = useCallback(
-    async (id: string): Promise<WorkoutPlan> => {
+    async (id: string, name?: string): Promise<WorkoutPlan> => {
       if (!navigator.onLine) throw new Error(OFFLINE_MESSAGE);
 
+      // `name` (#402): the user's own name for a copy of a built-in plan; without it "(kopia)".
       const response = await authFetch(`${API_BASE}/api/plans/${id}/duplicate`, {
         method: "POST",
         headers: getAuthHeaders(),
+        ...(name !== undefined && { body: JSON.stringify({ name }) }),
       });
 
       if (!response.ok) {

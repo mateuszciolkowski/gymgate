@@ -10,6 +10,7 @@ Purpose: One row is one workout plan: a named, ordered list of exercises. Built-
 - `creatorUserId` — owner (`users.id`); NULL means a built-in plan.
 - `isPublic` — true when other users can see and use the plan; default false.
 - `currentVersion` — the version the plan is on now, starting at 1; raised only by "Utwórz nową wersję" (ADR 046); default 1.
+- `audience` — who a built-in plan is for: enum `PlanAudience` (`MALE`, `FEMALE`, `UNISEX`); NULL on own plans and read as `UNISEX` (ADR 058). Set by migration `20261220120000_add_plan_audience` (by name: "Mężczyzna" → MALE, "Kobieta" → FEMALE, the rest UNISEX) and by the seed; the API does not write it.
 - `createdAt` — when the row was created.
 - `updatedAt` — when the row was last changed; set by Prisma.
 
@@ -58,6 +59,7 @@ Cel: Jeden wiersz to jeden plan treningowy: nazwana, uporządkowana lista ćwicz
 - `creatorUserId` — właściciel (`users.id`); NULL oznacza plan wbudowany.
 - `isPublic` — true, gdy inni użytkownicy widzą plan i mogą z niego korzystać; domyślnie false.
 - `currentVersion` — wersja, na której plan jest teraz, od 1; podnosi ją tylko „Utwórz nową wersję” (ADR 046); domyślnie 1.
+- `audience` — dla kogo jest plan wbudowany: enum `PlanAudience` (`MALE`, `FEMALE`, `UNISEX`); NULL przy planach własnych i czytane jako `UNISEX` (ADR 058). Ustawia je migracja `20261220120000_add_plan_audience` (po nazwie: „Mężczyzna” → MALE, „Kobieta” → FEMALE, reszta UNISEX) i seed; API go nie zapisuje.
 - `createdAt` — kiedy wiersz został utworzony.
 - `updatedAt` — kiedy wiersz został ostatnio zmieniony; ustawia Prisma.
 
