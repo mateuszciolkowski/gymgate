@@ -22,20 +22,21 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
   beforeEach(() => jest.useFakeTimers({ now: new Date(fixture.now) }));
   afterEach(() => jest.useRealTimers());
 
-  it("titled Historia; period chips, search and the Filtry panel narrow the list", async () => {
+  it("titled Historia; everything sits behind Filtruj: search, period, plan, exercise (ADR 063)", async () => {
     await renderThemed(<TrainingsScreen />);
     expect(screen.getByText("Historia")).toBeOnTheScreen();
     expect(cards()).toHaveLength(5);
+    expect(screen.queryByTestId("history-search")).toBeNull();
+    await fireEvent.press(screen.getByTestId("history-filters-toggle"));
     await fireEvent.press(screen.getByTestId("history-period-month"));
     expect(cards()).toEqual(["workout-card-h1"]);
+    expect(screen.getByText("Filtruj · 1")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("history-period-all"));
     await fireEvent.changeText(screen.getByTestId("history-search"), "osiedl");
     expect(cards()).toEqual(["workout-card-h2"]);
     await fireEvent.changeText(screen.getByTestId("history-search"), "");
-    await fireEvent.press(screen.getByTestId("history-filters-toggle"));
     await fireEvent.press(screen.getByTestId("history-plan-none"));
     expect(cards()).toEqual(["workout-card-h4"]);
-    expect(screen.getByText("Filtry · 1")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("history-exercise-squat"));
     expect(screen.getByTestId("history-no-match")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("history-clear"));

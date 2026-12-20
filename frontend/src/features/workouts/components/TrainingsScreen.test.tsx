@@ -22,22 +22,23 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     vi.useRealTimers();
   });
 
-  it("titled Historia; period chips, search and the Filtry panel narrow the list", () => {
+  it("titled Historia; everything sits behind Filtruj: search, period, plan, exercise (ADR 063)", () => {
     render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Historia" })).toBeTruthy();
     expect(cards()).toHaveLength(5);
-    fireEvent.click(screen.getByRole("button", { name: "Ten miesiąc" }));
+    expect(screen.queryByLabelText("Szukaj treningu")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Filtruj" }));
+    const panel = () => within(screen.getByTestId("history-filter-panel"));
+    fireEvent.click(panel().getByRole("button", { name: "Ten miesiąc" }));
     expect(cards()).toEqual(["Push A"]);
-    fireEvent.click(screen.getByRole("button", { name: "Wszystko" }));
+    expect(screen.getByRole("button", { name: "Filtruj · 1" })).toBeTruthy();
+    fireEvent.click(panel().getByRole("button", { name: "Wszystko" }));
     fireEvent.change(screen.getByLabelText("Szukaj treningu"), { target: { value: "osiedl" } });
     expect(cards()).toEqual(["Nogi"]);
     fireEvent.change(screen.getByLabelText("Szukaj treningu"), { target: { value: "" } });
-    fireEvent.click(screen.getByRole("button", { name: "Filtry" }));
-    const panel = within(screen.getByTestId("history-filter-panel"));
-    fireEvent.click(panel.getByRole("button", { name: "Bez planu" }));
+    fireEvent.click(panel().getByRole("button", { name: "Bez planu" }));
     expect(cards()).toEqual(["Wolny"]);
-    expect(screen.getByRole("button", { name: "Filtry · 1" })).toBeTruthy();
-    fireEvent.click(panel.getByRole("button", { name: "Przysiad" }));
+    fireEvent.click(panel().getByRole("button", { name: "Przysiad" }));
     expect(screen.getByTestId("history-no-match")).toBeTruthy();
     fireEvent.click(within(screen.getByTestId("history-no-match")).getByText("Wyczyść filtry"));
     expect(cards()).toHaveLength(5);
@@ -45,7 +46,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
 
   it("the gym group shows only with more than one gym", () => {
     render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Filtry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filtruj" }));
     const panel = within(screen.getByTestId("history-filter-panel"));
     expect(panel.getByText("Siłownia")).toBeTruthy();
     fireEvent.click(panel.getByRole("button", { name: "Zdrofit" }));
