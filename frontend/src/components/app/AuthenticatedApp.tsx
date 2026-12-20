@@ -14,6 +14,7 @@ import {
   NavigationDrawer,
 } from "@/components";
 import {
+  HomeScreen,
   TrainingsScreen,
   WorkoutDetailScreen,
   WorkoutFormModal,
@@ -49,7 +50,7 @@ interface AuthenticatedAppProps {
 }
 
 /** Main (tab) screens show the ☰ button in the top strip (#141); sub-screens have their back button. */
-const MAIN_SCREENS: readonly Screen[] = ["trainings", "exercises", "stats", "plans", "menu"];
+const MAIN_SCREENS: readonly Screen[] = ["home", "trainings", "exercises", "stats", "plans", "menu"];
 
 export function AuthenticatedApp({
   activeTab,
@@ -114,9 +115,9 @@ export function AuthenticatedApp({
     setExerciseDetailOrigin(origin);
     setScreen("stats-exercise-detail");
   };
-  // Waga opens from Treningi, Ustawienia → Trening and an exercise's stats (ADR 039, 053); back returns there.
-  type BodyWeightOrigin = "trainings" | "training-settings" | "stats-exercise-detail";
-  const [bodyWeightOrigin, setBodyWeightOrigin] = useState<BodyWeightOrigin>("trainings");
+  // Waga opens from Start, Ustawienia → Trening and an exercise's stats (ADR 039, 053); back returns there.
+  type BodyWeightOrigin = "home" | "training-settings" | "stats-exercise-detail";
+  const [bodyWeightOrigin, setBodyWeightOrigin] = useState<BodyWeightOrigin>("home");
   const openBodyWeight = (origin: BodyWeightOrigin) => {
     setBodyWeightOrigin(origin);
     setScreen("body-weight");
@@ -245,9 +246,10 @@ export function AuthenticatedApp({
       return (
         <WorkoutDetailScreen
           workoutId={selectedWorkout.id}
+          // Back to the tab the workout was opened from (Start, Treningi, Plany).
           onBack={() => {
             setSelectedWorkoutId(null);
-            setScreen("trainings");
+            setScreen(activeTab);
           }}
           onCreateNewExercise={() => {
             setAddExerciseOrigin("workout-detail");
@@ -381,6 +383,18 @@ export function AuthenticatedApp({
     }
 
     switch (screen) {
+      case "home":
+        return (
+          <HomeScreen
+            onSelectWorkout={(workoutId) => {
+              setSelectedWorkoutId(workoutId);
+              setScreen("workout-detail");
+            }}
+            onNewWorkout={handleAddWorkoutClick}
+            onStartPlan={(plan) => void handleStartFromPlan(plan)}
+            onOpenPlans={() => changeTab("plans")}
+          />
+        );
       case "trainings":
         return renderTrainingsScreen();
       case "exercises":

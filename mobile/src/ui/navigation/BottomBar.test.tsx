@@ -13,7 +13,7 @@ describe("BottomBar (#248)", () => {
   it("shows a labelled plus between two pairs of labelled tabs", async () => {
     const onAddWorkout = jest.fn();
     await renderThemed(<BottomBar {...props} onAddWorkout={onAddWorkout} />);
-    expect(texts()).toEqual(["Treningi", "Ćwiczenia", "Trenuj", "Plany", "Statystyki"]);
+    expect(texts()).toEqual(["Start", "Treningi", "Trenuj", "Ćwiczenia", "Plany"]);
     // Without the system glass (older iOS, Android) the bar keeps the blur.
     expect(screen.queryByTestId("bar-glass")).toBeNull();
     await fireEvent.press(screen.getByTestId("bar-new-workout"));
@@ -22,7 +22,7 @@ describe("BottomBar (#248)", () => {
 
   it("puts the running workout in the centre instead of the plus", async () => {
     await renderThemed(<BottomBar {...props} onAddWorkout={jest.fn()} workoutPill={<Text>01:05</Text>} />);
-    expect(texts()).toEqual(["Treningi", "Ćwiczenia", "01:05", "Plany", "Statystyki"]);
+    expect(texts()).toEqual(["Start", "Treningi", "01:05", "Ćwiczenia", "Plany"]);
   });
 
   it("marks the active tab only by colour as a floating pill in a classic theme", async () => {
@@ -39,7 +39,7 @@ describe("BottomBar (#248)", () => {
   });
 
   it("glues a flat bar to the bottom with an underline in a `bar` + `underline` theme", async () => {
-    await renderThemed(<BottomBar {...props} activeTab="stats" onAddWorkout={jest.fn()} />, "bursztyn-dark");
+    await renderThemed(<BottomBar {...props} activeTab="plans" onAddWorkout={jest.fn()} />, "bursztyn-dark");
     expect(screen.getByTestId("bar-flat")).toHaveStyle({ borderRadius: 0, borderTopWidth: 1 });
     expect(screen.getAllByTestId("bar-indicator-underline")).toHaveLength(1);
     // The centre button stays.
@@ -47,8 +47,8 @@ describe("BottomBar (#248)", () => {
   });
 
   it("puts the active tab on a plate of its slot colour in Talerze", async () => {
-    await renderThemed(<BottomBar {...props} activeTab="stats" onAddWorkout={jest.fn()} />, "talerze-dark");
-    // Statystyki is the fifth slot: the white plate.
+    await renderThemed(<BottomBar {...props} activeTab="plans" onAddWorkout={jest.fn()} />, "talerze-dark");
+    // Plany is the fifth slot: the white plate.
     expect(screen.getByTestId("bar-indicator-plate")).toHaveStyle({ backgroundColor: "#F5F5F0" });
   });
 

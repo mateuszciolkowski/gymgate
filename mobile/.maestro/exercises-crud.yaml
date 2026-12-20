@@ -6,7 +6,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - tapOn:
     id: "bar-tab-exercises"
 - assertVisible: "Nowe ćwiczenie"

@@ -1,0 +1,179 @@
+import { fireEvent, screen } from "@testing-library/react-native";
+import { getProfile, setBodyWeight } from "@/db/repositories";
+import { plans } from "@/db/schema";
+import { setupWorld } from "@/db/testing";
+import type { Ctx, Db } from "@/db/types";
+import { DEFAULT_PROGRESSION } from "@/domain/progression";
+import { saveProgressionSettings, setProgressionStore } from "@/features/settings/progressionStore";
+import { renderThemed } from "@/ui/testUtils";
+import fixture from "../../../../shared/parity/homeHints.json";
+import { HomeScreen } from "./HomeScreen";
+
+jest.mock("@shopify/flash-list", () => ({ FlashList: jest.requireActual("react-native").FlatList }));
+jest.mock("react-native-gesture-handler", () => ({
+  GestureDetector: ({ children }: { children: unknown }) => children,
+  GestureHandlerRootView: ({ children }: { children: unknown }) => children,
+  usePanGesture: () => ({}),
+}));
+const mockRouter = { push: jest.fn(), back: jest.fn(), navigate: jest.fn() };
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true }));
+const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
+jest.mock("@/providers", () => ({
+  useAction: () => (run: (ctx: Ctx) => unknown) => run(mockWorld.ctx),
+  useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
+  useDb: () => ({ userId: "u1" }),
+}));
+const mockData: { workouts: unknown[]; plans: unknown[] } = { workouts: [], plans: [] };
+jest.mock("./queries", () => ({
+  useTrainings: () => ({ workouts: mockData.workouts, goals: null, builtinPlans: [] }),
+  usePlansForNewWorkout: () => mockData.plans,
+}));
+
+const log = () => getProfile(mockWorld.ctx.db)?.bodyWeights;
+const tile = () => screen.getByTestId("summary-stat-bodyWeight");
+let kv: Map<string, string>;
+
+/** The "Waga" tile of the summary card on Start (ADR 038, 053, 054). */
+describe("HomeScreen: Waga tile", () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 18, 12) });
+    mockWorld.ctx = setupWorld().ctx;
+    kv = new Map([["gymgate-weight-button", "1"]]);
+    setProgressionStore({ getItemSync: (k) => kv.get(k) ?? null, setItemSync: (k, v) => void kv.set(k, v) });
+    mockData.workouts = [];
+    mockData.plans = [];
+  });
+  afterEach(() => jest.useRealTimers());
+  afterAll(() => setProgressionStore(null));
+
+  it("is the third tile; the separate button and the yearly tile are gone", async () => {
+    await renderThemed(<HomeScreen />);
+    expect(screen.getAllByTestId(/^summary-stat-/).map((el) => el.props.testID)).toEqual([
+      "summary-stat-weekThisGoal",
+      "summary-stat-weekStreak",
+      "summary-stat-bodyWeight",
+    ]);
+    expect(screen.queryByTestId("body-weight-card")).toBeNull();
+    expect(screen.queryByText("Ten rok")).toBeNull();
+    expect(screen.queryByText("Dodaj dzisiejszą wagę")).toBeNull();
+  });
+
+  it("no weight yet: Dodaj / dzisiejszą wagę", async () => {
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByText("Waga")).toBeOnTheScreen();
+    expect(screen.getByText("Dodaj")).toBeOnTheScreen();
+    expect(screen.getByText("dzisiejszą wagę")).toBeOnTheScreen();
+  });
+
+  it("weight logged today: the kg and dziś", async () => {
+    setBodyWeight(mockWorld.ctx, "2026-12-18", 82.4);
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByText("82,4 kg")).toBeOnTheScreen();
+    expect(screen.getByText("dziś")).toBeOnTheScreen();
+  });
+
+  it("older weight: the last kg and its day", async () => {
+    setBodyWeight(mockWorld.ctx, "2026-12-01", 83);
+    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByText("82,4 kg")).toBeOnTheScreen();
+    expect(screen.getByText("ostatnio 17 gru")).toBeOnTheScreen();
+  });
+
+  it("tapping the tile opens the entry prefilled with the last weight; Zapisz logs today", async () => {
+    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
+    await renderThemed(<HomeScreen />);
+    await fireEvent.press(tile());
+    expect(screen.getByTestId("body-weight-input").props.value).toBe("82,4");
+    await fireEvent.changeText(screen.getByTestId("body-weight-input"), "82,1");
+    await fireEvent.press(screen.getByTestId("body-weight-save"));
+    expect(log()).toEqual([{ date: "2026-12-17", kg: 82.4 }, { date: "2026-12-18", kg: 82.1 }]);
+  });
+
+  it("tracking off: no Waga tile, three picked stats, the picker has no Waga", async () => {
+    kv.set("gymgate-weight-button", "0");
+    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("summary-stat-bodyWeight")).toBeNull();
+    expect(screen.getAllByTestId(/^summary-stat-/)).toHaveLength(3);
+    await fireEvent.press(screen.getByTestId("summary-stat-weekThisGoal"));
+    expect(screen.getByText("Zaznacz 3, w kolejności na karcie")).toBeOnTheScreen();
+    expect(screen.queryByTestId("summary-option-bodyWeight")).toBeNull();
+  });
+
+  it("never chosen: tracking follows the log; with a logged weight Waga is third and the picker picks two", async () => {
+    kv.delete("gymgate-weight-button");
+    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
+    await renderThemed(<HomeScreen />);
+    expect(screen.getAllByTestId(/^summary-stat-/).at(-1)?.props.testID).toBe("summary-stat-bodyWeight");
+    await fireEvent.press(screen.getByTestId("summary-stat-weekThisGoal"));
+    expect(screen.getByText("Zaznacz 2, w kolejności na karcie. Trzecia jest zawsze waga.")).toBeOnTheScreen();
+  });
+
+  it("no entry today: a Dodaj dzisiejszą wagę button opens the entry; none with an empty log (the tile says it)", async () => {
+    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
+    await renderThemed(<HomeScreen />);
+    await fireEvent.press(screen.getByTestId("home-add-weight"));
+    expect(screen.getByTestId("body-weight-input")).toBeOnTheScreen();
+  });
+
+  it("weight logged today or tracking off: no button", async () => {
+    setBodyWeight(mockWorld.ctx, "2026-12-18", 82.4);
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("home-add-weight")).toBeNull();
+  });
+});
+
+const plan = (id: string, name: string, isFavorite: boolean) => ({ id, name, creatorUserId: "u1", isFavorite, items: [{ id: "i", exerciseId: "bench", orderInPlan: 1, exercise: { name: "Wyciskanie leżąc" } }] });
+const done = () => fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
+
+describe("HomeScreen: quick start and hints (#404)", () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date("2026-12-20T12:00:00.000Z") });
+    mockWorld.ctx = setupWorld().ctx;
+    kv = new Map();
+    setProgressionStore({ getItemSync: (k) => kv.get(k) ?? null, setItemSync: (k, v) => void kv.set(k, v) });
+    mockData.workouts = done();
+    mockData.plans = [plan("a", "Plan A", true), plan("b", "Plan B", false), plan("c", "Plan C", true)];
+    jest.clearAllMocks();
+  });
+  afterEach(() => jest.useRealTimers());
+  afterAll(() => setProgressionStore(null));
+
+  it("favourite plans start with one tap; Pusty trening and Wszystkie plany are one tap away", async () => {
+    const at = "2026-12-01T10:00:00.000Z";
+    mockWorld.ctx.db.insert(plans).values({ id: "c", name: "Plan C", creatorUserId: "u1", isPublic: false, isFavorite: true, createdAt: at, updatedAt: at }).run();
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByText("Plan B")).toBeNull();
+    await fireEvent.press(screen.getByTestId("quick-plan-c"));
+    expect(mockRouter.push).toHaveBeenCalledWith(expect.objectContaining({ pathname: "/workout/[id]" }));
+    await fireEvent.press(screen.getByText("Pusty trening"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/workout-new");
+    await fireEvent.press(screen.getByText("Wszystkie plany"));
+    expect(mockRouter.navigate).toHaveBeenCalledWith("/plans");
+  });
+
+  it("a workout in progress replaces the quick start", async () => {
+    mockData.workouts = [...done(), { ...fixture.hints.workouts[3], workoutName: "Nogi" }];
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("quick-start")).toBeNull();
+    expect(screen.getByText("Nogi")).toBeOnTheScreen();
+  });
+
+  it("hints: progress only with suggestions off, the plan target first with them on", async () => {
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByText("Ostatnio dobrze Ci idzie: Przysiad")).toBeOnTheScreen();
+    expect(screen.queryByText("Dziś spróbuj 65 kg")).toBeNull();
+    saveProgressionSettings({ ...DEFAULT_PROGRESSION, enabled: true });
+    screen.unmount();
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByText("Dziś spróbuj 65 kg")).toBeOnTheScreen();
+    expect(screen.getByText("Wyciskanie leżąc · 3 × 6 powt.")).toBeOnTheScreen();
+  });
+
+  it("no data: no hints", async () => {
+    mockData.workouts = [];
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("home-hints")).toBeNull();
+  });
+});

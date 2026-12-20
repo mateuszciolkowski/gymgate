@@ -14,18 +14,31 @@ interface BottomNavigationProps {
 }
 
 /**
+ * Start, Treningi | Trenuj | Ćwiczenia, Plany (ADR 056); Statystyki live in the drawer.
  * Tab icons; the theme may restyle their stroke (.gg-icon), swap them for its icon set (ThemedIcon) and restyle the
  * active marker (--gg-nav-indicator, index.css).
  */
 const navTabs: { id: TabType; iconId: IconId; label: string; icon: (active: boolean) => ReactElement }[] = [
   {
-    id: "trainings",
+    id: "home",
     iconId: "home",
-    label: "Treningi",
+    label: "Start",
     icon: (active) => (
       <svg className="gg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.3 : 1.8} strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
         <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    ),
+  },
+  {
+    id: "trainings",
+    iconId: "stats",
+    label: "Treningi",
+    icon: (active) => (
+      <svg className="gg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.3 : 1.8} strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="13" width="4" height="7" rx="1"/>
+        <rect x="10" y="8" width="4" height="12" rx="1"/>
+        <rect x="17" y="4" width="4" height="16" rx="1"/>
       </svg>
     ),
   },
@@ -53,18 +66,6 @@ const navTabs: { id: TabType; iconId: IconId; label: string; icon: (active: bool
         <rect x="9" y="3" width="6" height="4" rx="1"/>
         <line x1="9" y1="12" x2="15" y2="12"/>
         <line x1="9" y1="16" x2="13" y2="16"/>
-      </svg>
-    ),
-  },
-  {
-    id: "stats",
-    iconId: "stats",
-    label: "Statystyki",
-    icon: (active) => (
-      <svg className="gg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.3 : 1.8} strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="13" width="4" height="7" rx="1"/>
-        <rect x="10" y="8" width="4" height="12" rx="1"/>
-        <rect x="17" y="4" width="4" height="16" rx="1"/>
       </svg>
     ),
   },

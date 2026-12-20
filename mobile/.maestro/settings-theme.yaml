@@ -7,7 +7,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - tapOn:
     id: "top-menu"
 - tapOn:
@@ -36,7 +36,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - tapOn:
     id: "top-menu"
 - tapOn:
@@ -55,7 +55,7 @@ appId: com.gymgate.app
 - inputText: "Test1234!"
 - pressKey: Enter
 - extendedWaitUntil:
-    visible: "Historia sesji"
+    visible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
     timeout: 30000
 - tapOn:
     id: "top-menu"

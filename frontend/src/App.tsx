@@ -23,7 +23,7 @@ function App() {
   const [authScreen, setAuthScreen] = useState<"login" | "register" | "forgot">("login");
 
   const { activeTab, setActiveTab, screen, setScreen } =
-    useNavigation("trainings");
+    useNavigation("home");
 
   const PublicPage = PUBLIC_PAGES[window.location.pathname.replace(/\/+$/, "")];
   if (PublicPage) return <PublicPage />;

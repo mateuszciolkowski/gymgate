@@ -11,6 +11,7 @@ export default function TabsLayout() {
     <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
       <BackgroundTexture />
       <Tabs screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: "transparent" } }} tabBar={() => null}>
+        <Tabs.Screen name="home" />
         <Tabs.Screen name="trainings" />
         <Tabs.Screen name="exercises" />
         <Tabs.Screen name="stats" />

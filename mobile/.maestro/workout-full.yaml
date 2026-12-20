@@ -6,7 +6,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 # A leftover workout in progress turns the bar button into the pill: delete it first.
 - runFlow:
     when:
@@ -18,7 +18,7 @@ appId: com.gymgate.app
       - tapOn:
           id: "workout-delete"
       - tapOn: "Usuń"
-      - assertVisible: "Historia sesji"
+      - assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - tapOn:
     id: "bar-new-workout"
 - tapOn:
@@ -67,4 +67,4 @@ appId: com.gymgate.app
 - extendedWaitUntil:
     visible: "E2E trening.*"
     timeout: 10000
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"

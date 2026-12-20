@@ -9,7 +9,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - extendedWaitUntil:
     visible: ".*pracujesz offline.*"
     timeout: 60000
