@@ -6,7 +6,7 @@ import { createWorkout, duplicatePlan, listPlans } from "@/db/repositories";
 import { ownCopyOf } from "@/domain/starterPlans";
 import { weightOn } from "@/domain/bodyWeight";
 import { exercisesWord } from "@/domain/formatters";
-import { homeHints, quickStartPlans } from "@/domain/homeHints";
+import { dipNote, homeHints, quickStartPlans } from "@/domain/homeHints";
 import { summaryStats } from "@/domain/summaryStats";
 import type { WorkoutPlan } from "@/domain/types";
 import { localDayString, planLabel } from "@/domain/workoutDates";
@@ -14,7 +14,7 @@ import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/features/settings/progressionStore";
 import { useAction, useDb } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Button, PulseDot, showToast, useBarClearance } from "@/ui";
+import { PulseDot, showToast, useBarClearance } from "@/ui";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
@@ -47,6 +47,7 @@ export function HomeScreen() {
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weights, today)?.kg ?? null) : null;
     return homeHints(workouts, new Date(), quick[0] ?? null, settings, loadWeightStep(), bodyKg);
   }, [workouts, quick, tracking, weights, today]);
+  const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
 
   const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
   const newWorkout = () => router.push("/workout-new");
@@ -76,13 +77,12 @@ export function HomeScreen() {
         Start
       </Text>
 
-      <SummaryStatsCard stats={stats} onAddWeight={tracking ? () => setWeighing(true) : undefined} />
-      {/* With an empty log the tile itself reads "Dodaj dzisiejszą wagę"; the button covers a day without an entry. */}
-      {tracking && weights.length > 0 && !weights.some((e) => e.date === today) ? (
-        <View style={styles.weight}>
-          <Button variant="secondary" fullWidth testID="home-add-weight" onPress={() => setWeighing(true)}>
-            Dodaj dzisiejszą wagę
-          </Button>
+      <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Twoje osiągnięcia</Text>
+      <SummaryStatsCard stats={stats} tracking={tracking} weightDue={!weights.some((e) => e.date === today)} onAddWeight={() => setWeighing(true)} />
+      {dip ? (
+        <View testID="dip-note" style={[styles.hint, styles.dip, { backgroundColor: `${c.error}1F`, borderColor: `${c.error}66` }]}>
+          <Text style={[styles.hintTitle, { color: c.error }]}>{dip.title}</Text>
+          <Text style={[styles.hintDetail, { color: c.textSub }]}>{dip.detail}</Text>
         </View>
       ) : null}
       {weighing ? <BodyWeightDialog date={today} initialKg={weightOn(weights, today)?.kg ?? null} onClose={() => setWeighing(false)} /> : null}
@@ -145,7 +145,6 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75, marginBottom: 16 },
-  weight: { marginTop: -8, marginBottom: 20 },
   section: { marginBottom: 24 },
   labelRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
@@ -175,6 +174,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   hint: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12 },
+  dip: { marginTop: -8, marginBottom: 20 },
   hintTitle: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
   hintDetail: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
 });

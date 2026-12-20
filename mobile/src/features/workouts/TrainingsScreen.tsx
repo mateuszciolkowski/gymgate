@@ -13,7 +13,10 @@ import {
 import type { Workout } from "@/domain/types";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { EmptyState, Icon, PulseDot, useBarClearance } from "@/ui";
-import { useTrainings } from "./queries";
+import { EMPTY_HISTORY_FILTER, filterHistory, historyOptions } from "@/domain/historyFilter";
+import { useDb } from "@/providers";
+import { HistoryFilters } from "./HistoryFilters";
+import { usePlansForNewWorkout, useTrainings } from "./queries";
 import { HIT_SLOP } from "@/ui/touch";
 
 const setsOf = (w: Workout) => w.items.reduce((sum, i) => sum + i.sets.length, 0);
@@ -136,22 +139,26 @@ export function TrainingsScreen() {
   const router = useRouter();
   const { workouts } = useTrainings(useIsFocused());
   const [desc, setDesc] = useState(true);
+  const [filter, setFilter] = useState(EMPTY_HISTORY_FILTER);
+  const plans = usePlansForNewWorkout(useDb().userId);
+  const options = useMemo(() => historyOptions(workouts, Object.fromEntries(plans.map((p) => [p.id, p.name]))), [workouts, plans]);
+  const allCompleted = useMemo(() => workouts.filter((w) => w.status === "COMPLETED").length, [workouts]);
 
   const { drafts, completed } = useMemo(() => {
     const byDate = (a: Workout, b: Workout) =>
       (new Date(b.workoutDate).getTime() - new Date(a.workoutDate).getTime()) * (desc ? 1 : -1);
     return {
       drafts: workouts.filter((w) => w.status === "DRAFT").sort(byDate),
-      completed: workouts.filter((w) => w.status === "COMPLETED").sort(byDate),
+      completed: filterHistory(workouts, filter, new Date()).sort(byDate),
     };
-  }, [workouts, desc]);
+  }, [workouts, desc, filter]);
   const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
 
   const header = (
     <View>
       <View style={styles.header}>
         <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
-          Treningi
+          Historia
         </Text>
       </View>
 
@@ -194,6 +201,7 @@ export function TrainingsScreen() {
           </Pressable>
         ) : null}
       </View>
+      {allCompleted > 0 ? <HistoryFilters filter={filter} onChange={setFilter} options={options} /> : null}
     </View>
   );
 
@@ -210,6 +218,14 @@ export function TrainingsScreen() {
       ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
       ListHeaderComponent={header}
       ListEmptyComponent={
+        allCompleted > 0 ? (
+          <View testID="history-no-match" style={[styles.empty, { backgroundColor: c.surface, borderColor: c.borderMed }]}>
+            <Text style={[styles.noMatch, { color: c.text }]}>Brak treningów dla tych filtrów</Text>
+            <Pressable accessibilityRole="button" onPress={() => setFilter(EMPTY_HISTORY_FILTER)}>
+              <Text style={[styles.noMatchClear, { color: c.a1 }]}>Wyczyść filtry</Text>
+            </Pressable>
+          </View>
+        ) : (
         <View style={[styles.empty, { backgroundColor: c.surface, borderColor: c.borderMed }]}>
           <EmptyState
             title="Brak ukończonych treningów"
@@ -217,6 +233,7 @@ export function TrainingsScreen() {
             icon={<Icon name="emptyHistory" color={c.textMuted} />}
           />
         </View>
+        )
       }
       showsVerticalScrollIndicator={false}
       // Re-sorting must not keep the old first card in view (it would jump the list to the other end).
@@ -227,6 +244,8 @@ export function TrainingsScreen() {
 
 const styles = StyleSheet.create({
   header: { marginBottom: 16 },
+  noMatch: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20, textAlign: "center", marginBottom: 8 },
+  noMatchClear: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18, textAlign: "center" },
 title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },
   tag: {
     fontFamily: fonts.dmSans[700],

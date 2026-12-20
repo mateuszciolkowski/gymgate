@@ -1,5 +1,5 @@
 {
-  "_doc": "summaryStats(workouts, now, { goals, timeZone, bodyWeights }) -> { [id]: { label, value, unit } } for the Treningi summary card. Days, months and years are local calendar dates in timeZone (clients pass none = device zone); only COMPLETED workouts dated up to today count. workoutsThisYear / setsThisYear: calendar year (sets: label 'Serie', unit '<plural> · ten rok'). Card labels are short so 3 fit at 360 px. weekThisGoal: COMPLETED workouts this ISO week, 'x/y' with the goal in force and the plural of y (goals = account or device goal history), just x without one (goals null). weekStreak: weeklyStreak with goals (none = 1 per week).timeThisMonth: sum durationSeconds, 'Xh Ym' (just 'Ym' under an hour), unit 'ten mies.'. lastWorkout: calendar days since the newest one. recordsThisMonth: exercises in workouts this month whose best e1RM (Epley, strengthMetrics) beats the best of every earlier workout of that exercise, counted once per exercise per workout; the first time an exercise is done is not a record. names: SUMMARY_STAT_NAMES, the longer names in the picker. parse: parseSummaryStats(raw) -> exactly 3 distinct known ids, else the default.",
+  "_doc": "summaryStats(workouts, now, { goals, timeZone, bodyWeights }) -> { [id]: { label, value, unit } } for the Treningi summary card. Days, months and years are local calendar dates in timeZone (clients pass none = device zone); only COMPLETED workouts dated up to today count. workoutsThisYear / setsThisYear: calendar year (sets: label 'Serie', unit '<plural> · ten rok'). Card labels are short so 3 fit at 360 px. weekThisGoal: COMPLETED workouts this ISO week, 'x/y' with the goal in force and the plural of y (goals = account or device goal history), just x without one (goals null). weekStreak: weeklyStreak with goals (none = 1 per week). weekToGoal (ADR 061): workouts left to this week's goal ('Do celu', n, plural of n), '✓' / 'cel zrobiony' once reached, '–' / 'brak celu' without a goal. ADR 062: lastRecord = the newest set that beat the exercise's best e1RM ('<kg> kg × <reps>', '<name> · <days ago>'; '–' without one); streakBest = the longest run of weeks meeting their goal, at least the current streak ('tyg. · teraz <streak>'); favouriteExercise = the exercise in the most workouts this month, a tie to the one done last ('<n>× · ten mies.'); bodyWeight unit = the change against the newest entry 30+ days before the last one ('+/-x kg · 30 dni', 'bez zmian · 30 dni'), else as before. timeThisMonth: sum durationSeconds, 'Xh Ym' (just 'Ym' under an hour), unit 'ten mies.'. lastWorkout: calendar days since the newest one. recordsThisMonth: exercises in workouts this month whose best e1RM (Epley, strengthMetrics) beats the best of every earlier workout of that exercise, counted once per exercise per workout; the first time an exercise is done is not a record. names: SUMMARY_STAT_NAMES, the longer names in the picker. parse: parseSummaryStats(raw) -> exactly 3 distinct known ids, else the default.",
   "cases": [
     {
       "name": "mixed month: time zone moves a workout into December, draft and last year ignored",
@@ -20,6 +20,7 @@
         "workoutsThisYear": { "label": "Ten rok", "value": "5", "unit": "treningów" },
         "setsThisYear": { "label": "Serie", "value": "8", "unit": "serii · ten rok" },
         "weekThisGoal": { "label": "Ten tydzień", "value": "1/1", "unit": "trening" },
+        "weekToGoal": { "label": "Do celu", "value": "✓", "unit": "cel zrobiony" },
         "weekStreak": { "label": "Seria", "value": "3", "unit": "tyg." },
         "timeThisMonth": { "label": "Czas", "value": "3h 5m", "unit": "ten mies." },
         "lastWorkout": { "label": "Ostatnio", "value": "2", "unit": "dni temu" },
@@ -40,6 +41,7 @@
         "workoutsThisYear": { "label": "Ten rok", "value": "2", "unit": "treningi" },
         "setsThisYear": { "label": "Serie", "value": "2", "unit": "serie · ten rok" },
         "weekThisGoal": { "label": "Ten tydzień", "value": "2", "unit": "treningi" },
+        "weekToGoal": { "label": "Do celu", "value": "–", "unit": "brak celu" },
         "weekStreak": { "label": "Seria", "value": "1", "unit": "tyg." },
         "timeThisMonth": { "label": "Czas", "value": "1h 0m", "unit": "ten mies." },
         "lastWorkout": { "label": "Ostatnio", "value": "wczoraj", "unit": "" },
@@ -58,6 +60,7 @@
         "workoutsThisYear": { "label": "Ten rok", "value": "1", "unit": "trening" },
         "setsThisYear": { "label": "Serie", "value": "1", "unit": "seria · ten rok" },
         "weekThisGoal": { "label": "Ten tydzień", "value": "1/2", "unit": "treningi" },
+        "weekToGoal": { "label": "Do celu", "value": "1", "unit": "trening" },
         "weekStreak": { "label": "Seria", "value": "0", "unit": "tyg." },
         "timeThisMonth": { "label": "Czas", "value": "42m", "unit": "ten mies." },
         "lastWorkout": { "label": "Ostatnio", "value": "dziś", "unit": "" }
@@ -73,11 +76,39 @@
         "workoutsThisYear": { "label": "Ten rok", "value": "0", "unit": "treningów" },
         "setsThisYear": { "label": "Serie", "value": "0", "unit": "serii · ten rok" },
         "weekThisGoal": { "label": "Ten tydzień", "value": "0", "unit": "treningów" },
+        "weekToGoal": { "label": "Do celu", "value": "–", "unit": "brak celu" },
         "weekStreak": { "label": "Seria", "value": "0", "unit": "tyg." },
         "timeThisMonth": { "label": "Czas", "value": "0m", "unit": "ten mies." },
         "lastWorkout": { "label": "Ostatnio", "value": "–", "unit": "" },
         "recordsThisMonth": { "label": "Rekordy", "value": "0", "unit": "ten mies." },
-        "bodyWeight": { "label": "Waga", "value": "Dodaj", "unit": "dzisiejszą wagę" }
+        "bodyWeight": { "label": "Waga", "value": "Dodaj", "unit": "dzisiejszą wagę" },
+        "lastRecord": { "label": "Rekord", "value": "–", "unit": "jeszcze przed Tobą" },
+        "streakBest": { "label": "Rekord serii", "value": "0", "unit": "tyg. · teraz 0" },
+        "favouriteExercise": { "label": "Ulubione", "value": "–", "unit": "ten mies." }
+      }
+    },
+    {
+      "name": "achievements: last record, best streak, favourite this month, weight change over 30 days (ADR 062)",
+      "timeZone": "Europe/Warsaw",
+      "now": "2026-12-16T10:00:00Z",
+      "goals": null,
+      "bodyWeights": [{ "date": "2026-11-10", "kg": 86 }, { "date": "2026-12-15", "kg": 85.2 }],
+      "workouts": [
+        { "id": "r0", "status": "COMPLETED", "workoutDate": "2026-10-26T10:00:00Z", "createdAt": "2026-10-26T10:00:00Z", "durationSeconds": 3600, "items": [{ "exerciseId": "bench", "exercise": { "name": "Wyciskanie leżąc" }, "sets": [{ "weight": "77.5", "repetitions": 8 }] }] },
+        { "id": "r1", "status": "COMPLETED", "workoutDate": "2026-11-02T10:00:00Z", "createdAt": "2026-11-02T10:00:00Z", "durationSeconds": 3600, "items": [{ "exerciseId": "bench", "exercise": { "name": "Wyciskanie leżąc" }, "sets": [{ "weight": "80", "repetitions": 8 }] }, { "exerciseId": "squat", "exercise": { "name": "Przysiad" }, "sets": [{ "weight": "100", "repetitions": 5 }] }] },
+        { "id": "r2", "status": "COMPLETED", "workoutDate": "2026-11-09T10:00:00Z", "createdAt": "2026-11-09T10:00:00Z", "durationSeconds": 3600, "items": [{ "exerciseId": "bench", "exercise": { "name": "Wyciskanie leżąc" }, "sets": [{ "weight": "82.5", "repetitions": 8 }] }] },
+        { "id": "r3", "status": "COMPLETED", "workoutDate": "2026-11-16T10:00:00Z", "createdAt": "2026-11-16T10:00:00Z", "durationSeconds": 3600, "items": [{ "exerciseId": "bench", "exercise": { "name": "Wyciskanie leżąc" }, "sets": [{ "weight": "85", "repetitions": 8 }] }] },
+        { "id": "r4", "status": "COMPLETED", "workoutDate": "2026-12-01T10:00:00Z", "createdAt": "2026-12-01T10:00:00Z", "durationSeconds": 3600, "items": [{ "exerciseId": "bench", "exercise": { "name": "Wyciskanie leżąc" }, "sets": [{ "weight": "80", "repetitions": 8 }] }, { "exerciseId": "squat", "exercise": { "name": "Przysiad" }, "sets": [{ "weight": "100", "repetitions": 5 }] }] },
+        { "id": "r5", "status": "COMPLETED", "workoutDate": "2026-12-08T10:00:00Z", "createdAt": "2026-12-08T10:00:00Z", "durationSeconds": 3600, "items": [{ "exerciseId": "squat", "exercise": { "name": "Przysiad" }, "sets": [{ "weight": "105", "repetitions": 5 }] }] },
+        { "id": "r6", "status": "COMPLETED", "workoutDate": "2026-12-14T10:00:00Z", "createdAt": "2026-12-14T10:00:00Z", "durationSeconds": 3600, "items": [{ "exerciseId": "bench", "exercise": { "name": "Wyciskanie leżąc" }, "sets": [{ "weight": "85", "repetitions": 8 }] }, { "exerciseId": "squat", "exercise": { "name": "Przysiad" }, "sets": [{ "weight": "100", "repetitions": 5 }] }] }
+      ],
+      "expected": {
+        "recordsThisMonth": { "label": "Rekordy", "value": "1", "unit": "ten mies." },
+        "weekStreak": { "label": "Seria", "value": "3", "unit": "tyg." },
+        "lastRecord": { "label": "Rekord", "value": "105 kg × 5", "unit": "Przysiad · 8 dni temu" },
+        "streakBest": { "label": "Rekord serii", "value": "4", "unit": "tyg. · teraz 3" },
+        "favouriteExercise": { "label": "Ulubione", "value": "Przysiad", "unit": "3× · ten mies." },
+        "bodyWeight": { "label": "Waga", "value": "85,2 kg", "unit": "-0,8 kg · 30 dni" }
       }
     }
   ],
@@ -89,16 +120,20 @@
     "timeThisMonth": "Czas w tym miesiącu",
     "lastWorkout": "Ostatni trening",
     "recordsThisMonth": "Rekordy w tym miesiącu",
+    "weekToGoal": "Do celu w tym tygodniu",
+    "lastRecord": "Ostatni rekord",
+    "streakBest": "Najdłuższa seria tygodni",
+    "favouriteExercise": "Ulubione ćwiczenie miesiąca",
     "bodyWeight": "Waga ciała"
   },
   "parse": [
-    { "raw": null, "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
+    { "raw": null, "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
     { "raw": "[\"lastWorkout\",\"weekStreak\",\"setsThisYear\"]", "expected": ["lastWorkout", "weekStreak", "setsThisYear"] },
-    { "raw": "[\"lastWorkout\",\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
-    { "raw": "[\"lastWorkout\",\"volumeThisMonth\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
-    { "raw": "[\"lastWorkout\",\"nope\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
-    { "raw": "[\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
-    { "raw": "garbage", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] }
+    { "raw": "[\"lastWorkout\",\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
+    { "raw": "[\"lastWorkout\",\"volumeThisMonth\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
+    { "raw": "[\"lastWorkout\",\"nope\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
+    { "raw": "[\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
+    { "raw": "garbage", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] }
   ],
   "migrate": [
     { "name": "Ten rok is swapped in place", "ids": ["weekThisGoal", "weekStreak", "workoutsThisYear"], "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
@@ -106,7 +141,7 @@
     { "name": "neither: unchanged", "ids": ["lastWorkout", "timeThisMonth", "setsThisYear"], "expected": ["lastWorkout", "timeThisMonth", "setsThisYear"] },
     { "name": "Waga already chosen: unchanged", "ids": ["workoutsThisYear", "bodyWeight", "setsThisYear"], "expected": ["workoutsThisYear", "bodyWeight", "setsThisYear"] }
   ],
-  "_trackingDoc": "ADR 053: parseWeightTracking(raw, hasLog) reads the 'Śledzenie wagi' switch ('1' on, '0' off, unset = hasLog). cardStats(chosen, tracking) drops 'bodyWeight' from the pick, keeps pickedStatsCount (2 with tracking, else 3) of the rest, fills gaps in SUMMARY_STAT_IDS order, and appends 'bodyWeight' when tracking.",
+  "_trackingDoc": "ADR 053: parseWeightTracking(raw, hasLog) reads the 'Śledzenie wagi' switch ('1' on, '0' off, unset = hasLog). cardStats(chosen, tracking) drops 'bodyWeight' from the pick, keeps pickedStatsCount (2 with tracking, else 3) of the rest, fills gaps in SUMMARY_STAT_IDS order, and appends 'bodyWeight' when tracking. ADR 061: without tracking 'bodyWeight' is an ordinary optional pick (kept where chosen, never used to fill a gap).",
   "tracking": [
     { "raw": "1", "hasLog": false, "expected": true },
     { "raw": "0", "hasLog": true, "expected": false },
@@ -118,8 +153,9 @@
     { "name": "tracking: weight moves to the end", "chosen": ["bodyWeight", "lastWorkout", "setsThisYear"], "tracking": true, "expected": ["lastWorkout", "setsThisYear", "bodyWeight"] },
     { "name": "tracking: a third pick is dropped", "chosen": ["lastWorkout", "setsThisYear", "timeThisMonth"], "tracking": true, "expected": ["lastWorkout", "setsThisYear", "bodyWeight"] },
     { "name": "tracking: default choice", "chosen": ["weekThisGoal", "weekStreak", "bodyWeight"], "tracking": true, "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
-    { "name": "off: weight gap filled in list order", "chosen": ["weekThisGoal", "weekStreak", "bodyWeight"], "tracking": false, "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
-    { "name": "off: fill skips what is picked", "chosen": ["bodyWeight", "weekThisGoal", "lastWorkout"], "tracking": false, "expected": ["weekThisGoal", "lastWorkout", "weekStreak"] },
+    { "name": "off: chosen weight stays where picked", "chosen": ["bodyWeight", "weekThisGoal", "lastWorkout"], "tracking": false, "expected": ["bodyWeight", "weekThisGoal", "lastWorkout"] },
+    { "name": "off: default choice has no weight", "chosen": ["weekThisGoal", "weekStreak", "workoutsThisYear"], "tracking": false, "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
+    { "name": "off: fill skips what is picked and never adds weight", "chosen": ["lastWorkout", "weekThisGoal"], "tracking": false, "expected": ["lastWorkout", "weekThisGoal", "weekStreak"] },
     { "name": "off: three picks unchanged", "chosen": ["lastWorkout", "setsThisYear", "timeThisMonth"], "tracking": false, "expected": ["lastWorkout", "setsThisYear", "timeThisMonth"] }
   ]
 }

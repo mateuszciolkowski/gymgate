@@ -742,9 +742,17 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CR2 Start: karta podsumowania, „Dodaj dzisiejszą wagę” bez dzisiejszego wpisu, trwający trening albo szybki start tylko z ulubionych planów, najdawniej robiony pierwszy, bez ulubionych bez sekcji (ADR 059) — `HomeScreen.test.tsx` w obu klientach
 - [~] CR3 Podpowiedzi celu (asystent progresji, tylko przy włączonych sugestiach) i postępu (rekord e1RM w ostatniej sesji) — fixture `homeHints.json` w obu zestawach parytetu
 
+## CU. Kafelek „Waga” na Start (ADR 061)
+
+- [~] CU1 Brak przycisku „Dodaj dzisiejszą wagę” pod kartą; kafelek „Waga” wyróżniony akcentem przy włączonym śledzeniu i braku dzisiejszego wpisu; przy wyłączonym śledzeniu „Waga” to opcjonalny wybór, domyślnie bez niej — fixture `summaryStats.json` (`card`, `parse`), testy `SummaryStatsCard.test.tsx` i `HomeScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CU2 Nowa statystyka „Do celu” (ile treningów do celu tygodnia, ✓ po osiągnięciu, – bez celu); kafelki karty wyśrodkowane — fixture `summaryStats.json` (`weekToGoal`, `names`), te same testy; apka na urządzeniu niesprawdzona
+- [~] CU3 „Twoje osiągnięcia” na Start: statystyki „Rekord”, „Rekord serii”, „Ulubione”, zmiana wagi z 30 dni, czerwonawa notka o spadku w ostatnim treningu (ADR 062) — fixture `summaryStats.json`, `homeHints.json` (`dip`), testy `HomeScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
 ## CS. Treningi: Historia i Statystyki (#404, ADR 057)
 
 - [~] CS1 Zakładka Treningi ma przełącznik „Historia | Statystyki”; oba widoki podświetlają Treningi w pasku; „Statystyki” w szufladzie działają — `TrainingsSwitch.test.tsx`, `BottomNavigation.test.tsx` (PWA), `TrainingsSwitch.test.tsx`, `BottomBar.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CS2 Zakładka w pasku to „Historia”, przełącznik „Treningi | Statystyki”; nad listą tylko „Filtruj” (panel: szukanie, okres, plan, ćwiczenie, siłownia z własnym szukaniem przy długiej liście) — fixture `historyFilter.json`, `TrainingsScreen.test.tsx` w obu klientach (ADR 063); apka na urządzeniu niesprawdzona
+- [~] CS3 „Ostatnie sesje” ćwiczenia: oś czasu z miesiącami, zwinięte serie („3 × 8 · 90 kg”), ▲/▼ względem poprzedniej sesji, badge siłowni przy kilku siłowniach, 12 + „Pokaż więcej” — fixture `sessionTimeline.json`, `StatsExerciseDetailScreen.test.tsx` (PWA), `stats.test.tsx` (apka) (ADR 064); apka na urządzeniu niesprawdzona
 
 ## CT. Plany wbudowane to szablony z odbiorcą (#402, ADR 058)
 

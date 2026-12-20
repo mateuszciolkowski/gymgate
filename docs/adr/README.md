@@ -67,8 +67,12 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 058 | [Built-in Plans Are Templates With an Audience; Users Always Train Their Own Copy](058-built-in-plans-are-templates.md) |
 | 059 | [Start Quick Start Shows Favourite Plans Only](059-quick-start-favourites-only.md) (partly supersedes 056) |
 | 060 | [Every Plan Has a "Dla kogo" Option in the Plan Form](060-plan-audience-in-form.md) (resolves OQ-5, partly supersedes 058) |
+| 061 | [The "Waga" tile asks for today's weight; without tracking it is an optional pick](061-weight-tile-highlight-and-optional-pick.md) (partly supersedes 053 and 056) |
+| 062 | ["Twoje osiągnięcia" on Start: achievement stats and a gentle note on a drop](062-start-achievements.md) |
+| 063 | [The second tab is "Historia" with "Treningi | Statystyki", and the workout list has filters](063-historia-tab-and-filters.md) (partly supersedes 057) |
+| 064 | ["Ostatnie sesje" of an exercise is a month timeline](064-exercise-session-timeline.md) |
 
-Next free number: 061
+Next free number: 065
 
 ---
 
@@ -144,4 +148,9 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 059 | [Szybki start na Start pokazuje tylko ulubione plany](059-quick-start-favourites-only.md) (częściowo zastępuje 056) |
 | 060 | [Każdy plan ma opcję „Dla kogo” w formularzu planu](060-plan-audience-in-form.md) (rozstrzyga OQ-5, częściowo zastępuje 058) |
 
-Następny wolny numer: 061
+| 061 | [Kafelek „Waga” prosi o dzisiejszą wagę; bez śledzenia to opcjonalny wybór](061-weight-tile-highlight-and-optional-pick.md) (częściowo zastępuje 053 i 056) |
+| 062 | [„Twoje osiągnięcia” na Start: statystyki osiągnięć i łagodna notka przy spadku](062-start-achievements.md) |
+| 063 | [Druga zakładka to „Historia” z „Treningi | Statystyki”, a lista treningów ma filtry](063-historia-tab-and-filters.md) (częściowo zastępuje 057) |
+| 064 | [„Ostatnie sesje” ćwiczenia to oś czasu z miesiącami](064-exercise-session-timeline.md) |
+
+Następny wolny numer: 065

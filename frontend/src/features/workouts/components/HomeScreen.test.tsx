@@ -51,19 +51,19 @@ describe("HomeScreen: Waga tile (ADR 038, 053)", () => {
 
   it("no weight yet: Dodaj / dzisiejszą wagę", () => {
     renderHome();
-    expect(tile().textContent).toBe("Waga+Dodajdzisiejszą wagę");
+    expect(tile().textContent).toBe("+WagaDodajdzisiejszą wagę");
   });
 
   it("weight logged today: the kg and dziś", () => {
     auth.bodyWeights = [{ date: "2026-12-18", kg: 82.4 }];
     renderHome();
-    expect(tile().textContent).toBe("Waga+82,4 kgdziś");
+    expect(tile().textContent).toBe("+Waga82,4 kgdziś");
   });
 
   it("older weight: the last kg and its day", () => {
     auth.bodyWeights = [{ date: "2026-12-01", kg: 83 }, { date: "2026-12-17", kg: 82.4 }];
     renderHome();
-    expect(tile().textContent).toBe("Waga+82,4 kgostatnio 17 gru");
+    expect(tile().textContent).toBe("+Waga82,4 kgostatnio 17 gru");
   });
 
   it("tapping the tile opens the entry prefilled with the last weight and saves today's kg", () => {
@@ -78,7 +78,15 @@ describe("HomeScreen: Waga tile (ADR 038, 053)", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("tracking off: no Waga tile, three picked stats, the picker has no Waga", () => {
+  it("the same weight as last time can be saved for today (the weight holds)", () => {
+    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
+    renderHome();
+    fireEvent.click(tile());
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("Zapisz"));
+    expect(auth.save).toHaveBeenCalledWith({ date: "2026-12-18", kg: 82.4 });
+  });
+
+  it("tracking off: no Waga tile by default, three picked stats, Waga is an optional pick (ADR 061)", () => {
     saveWeightTracking(false);
     auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
     renderHome();
@@ -86,7 +94,7 @@ describe("HomeScreen: Waga tile (ADR 038, 053)", () => {
     expect(screen.getAllByTestId(/^summary-stat-/)).toHaveLength(3);
     fireEvent.click(screen.getByTestId("summary-stat-weekThisGoal"));
     expect(screen.getByText("Zaznacz 3, w kolejności na karcie")).toBeTruthy();
-    expect(screen.queryByText("Waga ciała")).toBeNull();
+    expect(screen.getByText("Waga ciała")).toBeTruthy();
   });
 
   it("tracking on: Waga stays third, the picker picks the other two", () => {
@@ -96,24 +104,17 @@ describe("HomeScreen: Waga tile (ADR 038, 053)", () => {
     expect(screen.queryByText("Waga ciała")).toBeNull();
   });
 
-  it("no entry today: a Dodaj dzisiejszą wagę button opens the entry; none once logged, with an empty log (the tile says it) or tracking off", () => {
+  it("no entry today: no extra button, the Waga tile is highlighted and opens the entry; not once logged (ADR 061)", () => {
     auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
     renderHome();
-    fireEvent.click(screen.getByText("Dodaj dzisiejszą wagę"));
+    expect(screen.getAllByRole("button", { name: "Dodaj dzisiejszą wagę" })).toEqual([tile()]);
+    expect(tile().dataset.due).toBe("true");
+    fireEvent.click(tile());
     expect(screen.getByRole("dialog")).toBeTruthy();
     cleanup();
     auth.bodyWeights = [{ date: "2026-12-18", kg: 82.4 }];
     renderHome();
-    expect(screen.queryByText("Dodaj dzisiejszą wagę")).toBeNull();
-    cleanup();
-    auth.bodyWeights = null;
-    renderHome();
-    expect(screen.queryByRole("button", { name: "Dodaj dzisiejszą wagę" })).toBe(tile());
-    cleanup();
-    saveWeightTracking(false);
-    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
-    renderHome();
-    expect(screen.queryByText("Dodaj dzisiejszą wagę")).toBeNull();
+    expect(tile().dataset.due).toBeUndefined();
   });
 });
 
@@ -174,5 +175,16 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     data.workouts = [];
     renderHome();
     expect(screen.queryByTestId("home-hints")).toBeNull();
+  });
+
+  it("Twoje osiągnięcia: a drop in the last workout shows a gentle note; none without a drop (ADR 062)", () => {
+    data.workouts = fixture.dip[0].workouts as never;
+    renderHome();
+    expect(within(screen.getByTestId("achievements")).getByText("Twoje osiągnięcia")).toBeTruthy();
+    expect(screen.getByTestId("dip-note").textContent).toContain("Ostatnio słabiej: Wyciskanie leżąc75 kg, wcześniej 80 kg.");
+    cleanup();
+    data.workouts = fixture.dip[2].workouts as never;
+    renderHome();
+    expect(screen.queryByTestId("dip-note")).toBeNull();
   });
 });

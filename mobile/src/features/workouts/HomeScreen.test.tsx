@@ -125,7 +125,15 @@ describe("HomeScreen: Waga tile", () => {
     expect(log()).toEqual([{ date: "2026-12-17", kg: 82.4 }, { date: "2026-12-18", kg: 82.1 }]);
   });
 
-  it("tracking off: no Waga tile, three picked stats, the picker has no Waga", async () => {
+  it("the same weight as last time can be saved for today (the weight holds)", async () => {
+    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
+    await renderThemed(<HomeScreen />);
+    await fireEvent.press(tile());
+    await fireEvent.press(screen.getByTestId("body-weight-save"));
+    expect(log()).toEqual([{ date: "2026-12-17", kg: 82.4 }, { date: "2026-12-18", kg: 82.4 }]);
+  });
+
+  it("tracking off: no Waga tile by default, three picked stats, Waga is an optional pick (ADR 061)", async () => {
     kv.set("gymgate-weight-button", "0");
     setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
     await renderThemed(<HomeScreen />);
@@ -133,7 +141,7 @@ describe("HomeScreen: Waga tile", () => {
     expect(screen.getAllByTestId(/^summary-stat-/)).toHaveLength(3);
     await fireEvent.press(screen.getByTestId("summary-stat-weekThisGoal"));
     expect(screen.getByText("Zaznacz 3, w kolejności na karcie")).toBeOnTheScreen();
-    expect(screen.queryByTestId("summary-option-bodyWeight")).toBeNull();
+    expect(screen.getByTestId("summary-option-bodyWeight")).toBeOnTheScreen();
   });
 
   it("never chosen: tracking follows the log; with a logged weight Waga is third and the picker picks two", async () => {
@@ -145,17 +153,19 @@ describe("HomeScreen: Waga tile", () => {
     expect(screen.getByText("Zaznacz 2, w kolejności na karcie. Trzecia jest zawsze waga.")).toBeOnTheScreen();
   });
 
-  it("no entry today: a Dodaj dzisiejszą wagę button opens the entry; none with an empty log (the tile says it)", async () => {
+  it("no entry today: no extra button, the Waga tile is highlighted and opens the entry (ADR 061)", async () => {
     setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
     await renderThemed(<HomeScreen />);
-    await fireEvent.press(screen.getByTestId("home-add-weight"));
+    expect(screen.getAllByLabelText("Dodaj dzisiejszą wagę")).toHaveLength(1);
+    expect(tile().props.accessibilityHint).toBe("Brak wagi z dzisiaj");
+    await fireEvent.press(tile());
     expect(screen.getByTestId("body-weight-input")).toBeOnTheScreen();
   });
 
-  it("weight logged today or tracking off: no button", async () => {
+  it("weight logged today: the tile is not highlighted", async () => {
     setBodyWeight(mockWorld.ctx, "2026-12-18", 82.4);
     await renderThemed(<HomeScreen />);
-    expect(screen.queryByTestId("home-add-weight")).toBeNull();
+    expect(tile().props.accessibilityHint).toBeUndefined();
   });
 });
 
@@ -174,6 +184,18 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   });
   afterEach(() => jest.useRealTimers());
   afterAll(() => setProgressionStore(null));
+
+  it("Twoje osiągnięcia: a drop in the last workout shows a gentle note; none without a drop (ADR 062)", async () => {
+    mockData.workouts = fixture.dip[0].workouts as never;
+    const first = await renderThemed(<HomeScreen />);
+    expect(await screen.findByText("Twoje osiągnięcia")).toBeOnTheScreen();
+    expect(screen.getByText("Ostatnio słabiej: Wyciskanie leżąc")).toBeOnTheScreen();
+    expect(screen.getByText(/^75 kg, wcześniej 80 kg\./)).toBeOnTheScreen();
+    await first.unmount();
+    mockData.workouts = fixture.dip[2].workouts as never;
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("dip-note")).toBeNull();
+  });
 
   it("favourite plans start with one tap; no Pusty trening or Wszystkie plany there", async () => {
     const at = "2026-12-01T10:00:00.000Z";

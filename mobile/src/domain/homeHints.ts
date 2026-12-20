@@ -120,3 +120,35 @@ export function homeHints(workouts: HintWorkout[], now: Date, plan: HintPlan | n
   const progress = progressHint(done, now);
   return [target, progress?.exerciseId === target?.exerciseId ? null : progress].filter((h): h is HomeHint => h !== null);
 }
+
+export interface DipNote {
+  exerciseId: string;
+  title: string;
+  detail: string;
+}
+
+/**
+ * A gentle note under "Twoje osiągnięcia" (ADR 062): in the newest completed workout (within 14 days), the exercise
+ * whose heaviest set is lighter than in its previous session, the biggest drop first; null when nothing dropped.
+ */
+export function dipNote(workouts: HintWorkout[], now: Date): DipNote | null {
+  const done = workouts.filter((w) => w.status === "COMPLETED");
+  const last = [...done].sort((a, b) => Date.parse(b.workoutDate) - Date.parse(a.workoutDate))[0];
+  if (!last || now.getTime() - Date.parse(last.workoutDate) > PROGRESS_RECENT_DAYS * 86_400_000) return null;
+  let dip: (DipNote & { drop: number }) | null = null;
+  for (const item of last.items) {
+    const series = sessionSeries(done, item.exerciseId, "weight");
+    const at = series.findIndex((p) => p.workoutId === last.id);
+    const [before, after] = [series[at - 1]?.value, series[at]?.value];
+    if (before === undefined || after === undefined || after <= 0 || after >= before) continue;
+    const drop = (before - after) / before;
+    if (dip && drop <= dip.drop) continue;
+    dip = {
+      exerciseId: item.exerciseId,
+      drop,
+      title: `Ostatnio słabiej: ${item.exercise.name}`,
+      detail: `${formatNumber(after)} kg, wcześniej ${formatNumber(before)} kg. Nie przejmuj się, gorszy dzień każdemu się zdarza. Następnym razem odbijemy!`,
+    };
+  }
+  return dip && { exerciseId: dip.exerciseId, title: dip.title, detail: dip.detail };
+}

@@ -1,11 +1,10 @@
 import { memo, useMemo, useState } from "react";
-import { Button } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
 import type { WorkoutPlan } from "@/types";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
-import { homeHints, quickStartPlans } from "@/utils/homeHints";
+import { dipNote, homeHints, quickStartPlans } from "@/utils/homeHints";
 import { exercisesWord } from "@/utils/plural";
 import { deviceGoals, loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/utils/progressionStore";
 import { summaryStats } from "@/utils/summaryStats";
@@ -46,6 +45,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weightLog, today)?.kg ?? null) : null;
     return homeHints(workouts, new Date(), quick[0] ?? null, settings, loadWeightStep(), bodyKg);
   }, [workouts, quick, tracking, weightLog, today]);
+  const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
 
   if (isLoading) return null;
 
@@ -55,13 +55,31 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         Start
       </h1>
 
-      <SummaryStatsCard stats={stats} onAddWeight={tracking ? () => setWeighing(true) : undefined} />
-      {/* With an empty log the tile itself reads "Dodaj dzisiejszą wagę"; the button covers a day without an entry. */}
-      {tracking && weightLog.length > 0 && !weightLog.some((e) => e.date === today) && (
-        <Button variant="secondary" fullWidth className="mb-5 -mt-2" onClick={() => setWeighing(true)}>
-          Dodaj dzisiejszą wagę
-        </Button>
-      )}
+      <section data-testid="achievements">
+        <div className={sectionLabel} style={{ color: "var(--gg-text-sub)" }}>
+          Twoje osiągnięcia
+        </div>
+        <SummaryStatsCard
+          stats={stats}
+          tracking={tracking}
+          weightDue={!weightLog.some((e) => e.date === today)}
+          onAddWeight={() => setWeighing(true)}
+        />
+        {dip && (
+          <div
+            data-testid="dip-note"
+            className="rounded-2xl px-4 py-3 -mt-2 mb-5"
+            style={{ background: "color-mix(in srgb, var(--gg-error) 12%, transparent)", border: "1px solid color-mix(in srgb, var(--gg-error) 40%, transparent)" }}
+          >
+            <div className="text-[14px] font-semibold" style={{ color: "var(--gg-error)" }}>
+              {dip.title}
+            </div>
+            <div className="text-[12px] mt-0.5" style={{ color: "var(--gg-text-sub)" }}>
+              {dip.detail}
+            </div>
+          </div>
+        )}
+      </section>
       {weighing && (
         <BodyWeightDialog
           initialKg={weightOn(weightLog, today)?.kg ?? null}

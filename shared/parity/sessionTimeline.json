@@ -1,0 +1,362 @@
+{
+  "_doc": "ADR 064. sessionTimeline(workouts, exerciseId, { order, limit, gymOf, timeZone }) -> { total, months }: COMPLETED sessions with sets of the exercise (every card of it in orderInWorkout, sets by number), oldest first; change = the heaviest set against the previous session (null for the first); gym = gymOf(workoutId) only when the sessions span more than one gym; the newest `limit` in `order`, grouped by local month ('Grudzień 2026', day '17 gru'). foldSets: a run of identical sets is 'n × reps · kg kg' (no weight: 'n × reps powt.'), a single one 'kg kg × reps' / 'reps powt.'.",
+  "timeZone": "Europe/Warsaw",
+  "exerciseId": "bench",
+  "workouts": [
+    {
+      "id": "t1",
+      "status": "COMPLETED",
+      "workoutDate": "2026-10-13T10:00:00.000Z",
+      "createdAt": "2026-10-13T10:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "orderInWorkout": 1,
+          "sets": [
+            {
+              "setNumber": 1,
+              "weight": "80",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "80",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 3,
+              "weight": "80",
+              "repetitions": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "status": "COMPLETED",
+      "workoutDate": "2026-11-10T10:00:00.000Z",
+      "createdAt": "2026-11-10T10:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "orderInWorkout": 1,
+          "sets": [
+            {
+              "setNumber": 1,
+              "weight": "70",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "70",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 3,
+              "weight": "70",
+              "repetitions": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "status": "COMPLETED",
+      "workoutDate": "2026-11-19T10:00:00.000Z",
+      "createdAt": "2026-11-19T10:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "orderInWorkout": 1,
+          "sets": [
+            {
+              "setNumber": 1,
+              "weight": "80",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "80",
+              "repetitions": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "status": "COMPLETED",
+      "workoutDate": "2026-12-03T10:00:00.000Z",
+      "createdAt": "2026-12-03T10:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "orderInWorkout": 2,
+          "sets": [
+            {
+              "setNumber": 1,
+              "weight": "85",
+              "repetitions": 6
+            }
+          ]
+        },
+        {
+          "exerciseId": "bench",
+          "orderInWorkout": 1,
+          "sets": [
+            {
+              "setNumber": 1,
+              "weight": "85",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "85",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 3,
+              "weight": "85",
+              "repetitions": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "status": "COMPLETED",
+      "workoutDate": "2026-12-17T10:00:00.000Z",
+      "createdAt": "2026-12-17T10:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "orderInWorkout": 1,
+          "sets": [
+            {
+              "setNumber": 1,
+              "weight": "90",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "90",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 3,
+              "weight": "85",
+              "repetitions": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "status": "DRAFT",
+      "workoutDate": "2026-12-19T10:00:00.000Z",
+      "createdAt": "2026-12-19T10:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "orderInWorkout": 1,
+          "sets": [
+            {
+              "setNumber": 1,
+              "weight": "200",
+              "repetitions": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "status": "COMPLETED",
+      "workoutDate": "2026-12-18T10:00:00.000Z",
+      "createdAt": "2026-12-18T10:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "squat",
+          "orderInWorkout": 1,
+          "sets": [
+            {
+              "setNumber": 1,
+              "weight": "100",
+              "repetitions": 5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "gyms": {
+    "t1": "Zdrofit",
+    "t2": "Siłownia Osiedlowa",
+    "t3": "Zdrofit",
+    "t4": "Zdrofit",
+    "t5": "Zdrofit",
+    "t7": "Zdrofit"
+  },
+  "cases": [
+    {
+      "name": "newest 4, two gyms: months, folded sets, change and gym",
+      "order": "desc",
+      "limit": 4,
+      "oneGym": false,
+      "expected": {
+        "total": 5,
+        "months": [
+          {
+            "key": "2026-12",
+            "label": "Grudzień 2026",
+            "sessions": [
+              {
+                "workoutId": "t5",
+                "day": "17 gru",
+                "sets": "2 × 8 · 90 kg, 85 kg × 10",
+                "change": "up",
+                "gym": "Zdrofit"
+              },
+              {
+                "workoutId": "t4",
+                "day": "3 gru",
+                "sets": "3 × 8 · 85 kg, 85 kg × 6",
+                "change": "up",
+                "gym": "Zdrofit"
+              }
+            ]
+          },
+          {
+            "key": "2026-11",
+            "label": "Listopad 2026",
+            "sessions": [
+              {
+                "workoutId": "t3",
+                "day": "19 lis",
+                "sets": "2 × 8 · 80 kg",
+                "change": "up",
+                "gym": "Zdrofit"
+              },
+              {
+                "workoutId": "t2",
+                "day": "10 lis",
+                "sets": "3 × 8 · 70 kg",
+                "change": "down",
+                "gym": "Siłownia Osiedlowa"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "oldest first, one gym: no gym on the sessions",
+      "order": "asc",
+      "limit": 8,
+      "oneGym": true,
+      "expected": {
+        "total": 5,
+        "months": [
+          {
+            "key": "2026-10",
+            "label": "Październik 2026",
+            "sessions": [
+              {
+                "workoutId": "t1",
+                "day": "13 paź",
+                "sets": "3 × 8 · 80 kg",
+                "change": null,
+                "gym": null
+              }
+            ]
+          },
+          {
+            "key": "2026-11",
+            "label": "Listopad 2026",
+            "sessions": [
+              {
+                "workoutId": "t2",
+                "day": "10 lis",
+                "sets": "3 × 8 · 70 kg",
+                "change": "down",
+                "gym": null
+              },
+              {
+                "workoutId": "t3",
+                "day": "19 lis",
+                "sets": "2 × 8 · 80 kg",
+                "change": "up",
+                "gym": null
+              }
+            ]
+          },
+          {
+            "key": "2026-12",
+            "label": "Grudzień 2026",
+            "sessions": [
+              {
+                "workoutId": "t4",
+                "day": "3 gru",
+                "sets": "3 × 8 · 85 kg, 85 kg × 6",
+                "change": "up",
+                "gym": null
+              },
+              {
+                "workoutId": "t5",
+                "day": "17 gru",
+                "sets": "2 × 8 · 90 kg, 85 kg × 10",
+                "change": "up",
+                "gym": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "fold": [
+    {
+      "sets": [
+        {
+          "weight": 0,
+          "reps": 10
+        },
+        {
+          "weight": 0,
+          "reps": 10
+        }
+      ],
+      "expected": "2 × 10 powt."
+    },
+    {
+      "sets": [
+        {
+          "weight": 0,
+          "reps": 8
+        }
+      ],
+      "expected": "8 powt."
+    },
+    {
+      "sets": [
+        {
+          "weight": 62.5,
+          "reps": 8
+        },
+        {
+          "weight": 60,
+          "reps": 8
+        },
+        {
+          "weight": 60,
+          "reps": 8
+        }
+      ],
+      "expected": "62,5 kg × 8, 2 × 8 · 60 kg"
+    }
+  ]
+}
