@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma, resetDb } from "../../test/db.js";
 import { PostgresRateLimitStore } from "./postgresRateLimitStore.js";
@@ -18,7 +19,10 @@ describe("PostgresRateLimitStore (Postgres)", () => {
     expect((await a.increment("other")).totalHits).toBe(1);
     expect((await a.get("ip"))?.totalHits).toBe(2);
 
-    await prisma.$executeRaw`UPDATE "rate_limit_hits" SET "resetAt" = now() - interval '1 second' WHERE "key" = 'auth:ip'`;
+    // Keys are stored hashed: the raw client key never reaches the table.
+    const key = `auth:${createHash("sha256").update("ip").digest("hex")}`;
+    expect(await prisma.$queryRaw`SELECT "key" FROM "rate_limit_hits" WHERE "key" = 'auth:ip'`).toEqual([]);
+    await prisma.$executeRaw`UPDATE "rate_limit_hits" SET "resetAt" = now() - interval '1 second' WHERE "key" = ${key}`;
     expect((await a.increment("ip")).totalHits).toBe(1);
 
     await a.decrement("ip");
