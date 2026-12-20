@@ -19,7 +19,6 @@ interface HomeScreenProps {
   /** Opens the new-workout sheet (the "Trenuj" flow). */
   onNewWorkout: () => void;
   onStartPlan: (plan: WorkoutPlan) => void;
-  onOpenPlans: () => void;
 }
 
 const sectionLabel = "gg-section-label text-label font-bold mb-2.5";
@@ -29,7 +28,7 @@ const sectionLabel = "gg-section-label text-label font-bold mb-2.5";
  * missing, the workout in progress or a one-tap start (favourite plans, next in rotation first, and an empty workout),
  * and up to two quiet hints from the user's own data. The app's HomeScreen shows the same.
  */
-export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onOpenPlans }: HomeScreenProps) {
+export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan }: HomeScreenProps) {
   const { workouts, plans, isLoading } = useData();
   const { user } = useAuth();
   const { today, save: saveWeight } = useBodyWeight();
@@ -88,7 +87,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         <div className="mb-6">
           <StarterPlanCard plans={plans} onStart={onStartPlan} onEmptyWorkout={onNewWorkout} />
         </div>
-      ) : (
+      ) : quick.length > 0 && (
         <section className="mb-6" data-testid="quick-start">
           <div className={sectionLabel} style={{ color: "var(--gg-text-sub)" }}>
             Zacznij trening
@@ -114,14 +113,6 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
                 </span>
               </button>
             ))}
-            <div className="flex gap-2.5">
-              <Button variant="secondary" fullWidth onClick={onNewWorkout}>
-                Pusty trening
-              </Button>
-              <Button variant="ghost" fullWidth onClick={onOpenPlans}>
-                Wszystkie plany
-              </Button>
-            </div>
           </div>
         </section>
       )}

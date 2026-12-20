@@ -99,7 +99,7 @@ export function HomeScreen() {
         <View style={styles.section}>
           <StarterPlanCard plans={builtinPlans} onStart={startPlan} onEmptyWorkout={newWorkout} />
         </View>
-      ) : (
+      ) : quick.length > 0 ? (
         <View style={styles.section} testID="quick-start">
           <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Zacznij trening</Text>
           <View style={styles.list}>
@@ -125,21 +125,9 @@ export function HomeScreen() {
                 <Text style={[styles.go, { backgroundColor: c.btnBg, color: c.onAccent }]}>Zacznij</Text>
               </Pressable>
             ))}
-            <View style={styles.row}>
-              <View style={styles.flex}>
-                <Button variant="secondary" fullWidth onPress={newWorkout}>
-                  Pusty trening
-                </Button>
-              </View>
-              <View style={styles.flex}>
-                <Button variant="ghost" fullWidth onPress={() => router.navigate("/plans")}>
-                  Wszystkie plany
-                </Button>
-              </View>
-            </View>
           </View>
         </View>
-      )}
+      ) : null}
 
       {hints.length > 0 ? (
         <View style={styles.list} testID="home-hints">
