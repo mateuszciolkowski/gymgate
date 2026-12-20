@@ -169,11 +169,14 @@ export function AuthenticatedApp({
       0,
       Math.floor((lastActivity - new Date(currentWorkout.createdAt).getTime()) / 1000),
     );
+    // Close on the tap: completeWorkout waits for the PATCH and a stats refresh, which on an iPhone just
+    // resumed from the background can take seconds, and the dialog looked frozen meanwhile (#393).
+    setStaleWorkout(null);
     try {
       await completeWorkout(staleWorkout.id, durationSeconds);
-      setStaleWorkout(null);
     } catch {
-      // Keep the modal visible so the user can retry
+      // Bring the dialog back so the user can retry.
+      setStaleWorkout(staleWorkout);
     }
   };
 
