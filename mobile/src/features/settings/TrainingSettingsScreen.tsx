@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { useTheme } from "@/theme";
 import { getDefaultGym, getProfile, setDefaultGym, setWeeklyGoals } from "@/db/repositories";
 import { GymPicker } from "@/features/gyms/GymPicker";
-import { useBodyWeights } from "@/features/bodyWeight";
+import { useBodyWeights } from "@/features/bodyWeight/bodyWeights";
 import { useAction, useDbQuery } from "@/providers";
 import { Icon, Modal, ScreenContainer, ScreenHeader, Switch } from "@/ui";
 import { workoutsWord } from "@/domain/formatters";
