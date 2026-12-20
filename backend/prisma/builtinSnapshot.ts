@@ -77,8 +77,15 @@ export function parseSnapshot(text: string): SnapshotExercise[] {
     if (x.creatorUserId !== null && x.creatorUserId !== "1") {
       throw new Error(`builtinExercises.json: ${x.id} is not a built-in exercise`);
     }
+    const arrays = [x.primaryMuscleGroups, x.muscles, x.primaryMuscles, x.photos];
+    const photoOk = (p: unknown) =>
+      !!p && ["id", "photoStage", "photoUrl"].every((k) => typeof (p as Record<string, unknown>)[k] === "string");
+    if (!arrays.every(Array.isArray) || !x.photos!.every(photoOk)) {
+      throw new Error(`builtinExercises.json: invalid entry #${i}`);
+    }
   }
-  return data as SnapshotExercise[];
+  // Rebuilt through the whitelist: an unknown key (e.g. a nested Prisma write) never reaches the seed.
+  return snapshotFromRows(data as ExerciseRow[]);
 }
 
 /** The snapshot, or null when the file does not exist (the seed then uses its hard-coded list). */
