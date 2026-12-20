@@ -14,8 +14,9 @@ const { props, stub, data } = vi.hoisted(() => {
     props[name] = p;
     return <div data-testid={name}>{render?.(p)}</div>;
   };
-  const workouts: Record<string, { id: string; status: string; createdAt: string; items: [] }> = {
-    w1: { id: "w1", status: "DRAFT", createdAt: "2026-12-15T10:00:00.000Z", items: [] },
+  const workouts: Record<string, { id: string; status: string; createdAt: string; updatedAt?: string; items: [] }> = {
+    // Last touched days ago: the abandoned-workout dialog opens for it.
+    w1: { id: "w1", status: "DRAFT", createdAt: "2026-12-15T10:00:00.000Z", updatedAt: "2026-12-15T10:30:00.000Z", items: [] },
     w2: { id: "w2", status: "COMPLETED", createdAt: "2026-12-14T10:00:00.000Z", items: [] },
   };
   const data = {
@@ -85,7 +86,9 @@ vi.mock("./SyncFailureBanner", () => ({ SyncFailureBanner: () => null }));
 vi.mock("./ConnectionStatusBanner", () => ({ ConnectionStatusBanner: () => null }));
 vi.mock("./SyncStatusChip", () => ({ SyncStatusChip: () => null }));
 vi.mock("./UpdateBanner", () => ({ UpdateBanner: () => null }));
-vi.mock("./StaleWorkoutDialog", () => ({ StaleWorkoutDialog: () => null }));
+vi.mock("./StaleWorkoutDialog", () => ({
+  StaleWorkoutDialog: stub("stale-dialog", (p) => <button onClick={() => p.onComplete()}>Zakończ trening</button>),
+}));
 
 function App({ tab }: { tab: TabType }) {
   const nav = useNavigation(tab);
@@ -141,5 +144,22 @@ describe("AuthenticatedApp", () => {
     render(<App tab="exercises" />);
     act(() => void props.exercises.onAddExercise());
     await expect(props["add-exercise"].onAddExercise({} as never)).rejects.toThrow("Nazwa musi mieć co najmniej 3 znaki");
+  });
+
+  it("the abandoned-workout dialog closes on the tap, without waiting for the network (#393)", async () => {
+    data.completeWorkout.mockReturnValue(new Promise(() => {}));
+    render(<App tab="trainings" />);
+    fireEvent.click(screen.getByText("Zakończ trening"));
+    expect(screen.queryByTestId("stale-dialog")).toBeNull();
+    expect(data.completeWorkout).toHaveBeenCalledWith("w1", expect.any(Number));
+  });
+
+  it("the abandoned-workout dialog comes back when completing fails, so it can be retried", async () => {
+    data.completeWorkout.mockRejectedValue(new Error("Błąd aktualizacji treningu"));
+    render(<App tab="trainings" />);
+    await act(async () => {
+      fireEvent.click(screen.getByText("Zakończ trening"));
+    });
+    expect(screen.getByTestId("stale-dialog")).toBeTruthy();
   });
 });
