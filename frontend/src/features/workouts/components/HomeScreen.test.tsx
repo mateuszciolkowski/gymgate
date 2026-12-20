@@ -13,7 +13,7 @@ vi.mock("@/contexts/AuthContext", () => ({
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: data.workouts, plans: data.plans, isLoading: false }) }));
 
-const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn(), onOpenPlans: vi.fn() });
+const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn() });
 const renderHome = (p = props()) => {
   render(<HomeScreen {...p} />);
   return p;
@@ -132,17 +132,22 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     vi.useRealTimers();
   });
 
-  it("favourite plans start with one tap, the empty workout and all plans are one tap away", () => {
+  it("favourite plans start with one tap; no empty workout or all-plans buttons there", () => {
     data.workouts = fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
     const p = renderHome();
     const quick = within(screen.getByTestId("quick-start"));
     expect(quick.queryByText("Plan B")).toBeNull();
     fireEvent.click(quick.getByText("Plan C"));
     expect(p.onStartPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "c" }));
-    fireEvent.click(quick.getByText("Pusty trening"));
-    expect(p.onNewWorkout).toHaveBeenCalled();
-    fireEvent.click(quick.getByText("Wszystkie plany"));
-    expect(p.onOpenPlans).toHaveBeenCalled();
+    expect(quick.queryByText("Pusty trening")).toBeNull();
+    expect(quick.queryByText("Wszystkie plany")).toBeNull();
+  });
+
+  it("no favourite plans: no quick start section", () => {
+    data.workouts = fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
+    data.plans = (data.plans as Array<Record<string, unknown>>).map((pl) => ({ ...pl, isFavorite: false }));
+    renderHome();
+    expect(screen.queryByTestId("quick-start")).toBeNull();
   });
 
   it("a workout in progress replaces the quick start", () => {

@@ -140,17 +140,21 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   afterEach(() => jest.useRealTimers());
   afterAll(() => setProgressionStore(null));
 
-  it("favourite plans start with one tap; Pusty trening and Wszystkie plany are one tap away", async () => {
+  it("favourite plans start with one tap; no Pusty trening or Wszystkie plany there", async () => {
     const at = "2026-12-01T10:00:00.000Z";
     mockWorld.ctx.db.insert(plans).values({ id: "c", name: "Plan C", creatorUserId: "u1", isPublic: false, isFavorite: true, createdAt: at, updatedAt: at }).run();
     await renderThemed(<HomeScreen />);
     expect(screen.queryByText("Plan B")).toBeNull();
     await fireEvent.press(screen.getByTestId("quick-plan-c"));
     expect(mockRouter.push).toHaveBeenCalledWith(expect.objectContaining({ pathname: "/workout/[id]" }));
-    await fireEvent.press(screen.getByText("Pusty trening"));
-    expect(mockRouter.push).toHaveBeenCalledWith("/workout-new");
-    await fireEvent.press(screen.getByText("Wszystkie plany"));
-    expect(mockRouter.navigate).toHaveBeenCalledWith("/plans");
+    expect(screen.queryByText("Pusty trening")).toBeNull();
+    expect(screen.queryByText("Wszystkie plany")).toBeNull();
+  });
+
+  it("no favourite plans: no quick start section", async () => {
+    mockData.plans = (mockData.plans as Array<Record<string, unknown>>).map((p) => ({ ...p, isFavorite: false }));
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("quick-start")).toBeNull();
   });
 
   it("a workout in progress replaces the quick start", async () => {
