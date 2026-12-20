@@ -73,8 +73,7 @@ export const nextWorkoutName = (current: string, plan: { name: string; shortName
 
 /** Plans in the new-workout sheet: favourites, and the rest (own and built-in) under "Pozostałe plany" (fixture `startPlans.json`). */
 export function startPlans<P extends { creatorUserId: string | null; isFavorite?: boolean }>(plans: readonly P[], userId: string | undefined) {
-  return {
-    favorites: plans.filter((p) => p.isFavorite),
-    others: plans.filter((p) => !p.isFavorite && (p.creatorUserId === null || p.creatorUserId === userId)),
-  };
+  // Only own and built-in plans, also among favourites: other users' plans never show (#403).
+  const usable = plans.filter((p) => p.creatorUserId === null || p.creatorUserId === userId);
+  return { favorites: usable.filter((p) => p.isFavorite), others: usable.filter((p) => !p.isFavorite) };
 }

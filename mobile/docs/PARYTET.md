@@ -719,3 +719,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] CN1 „Historia” w edytorze planu zastąpiona przez „Wersje”: lista wersji (bieżąca pierwsza i obrysowana, „Wersja N”, „Bieżąca”, zakres dat, liczba treningów), dotknięcie otwiera szczegóły wersji (wyniki: treningi, serie, ostatni trening; ćwiczenia; treningi, dotknięcie otwiera trening), „‹ Wersje” wraca do listy — `versionSummaries`, `versionRangeLabel`, `workoutCountLabel`, `setCountLabel`, fixture `planVersionSummary.json`, testy `PlanVersionsModal.test.tsx` (PWA) i `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
 - [~] CN2 „Historia zmian” (różnice między wersjami) to osobny widok, z listy („Historia zmian ›”) i ze szczegółów („Co się zmieniło ›”) — te same testy; apka na urządzeniu niesprawdzona
+
+## CO. Bez planów społeczności (#403, ADR 054)
+
+- [x] CO1 Ekran Plany ma dwie zakładki: „Moje · N” i „Gotowe · N”; zakładka „Społeczność”, oznaczenie „• Publiczny” i przełącznik „Publiczny plan” w formularzu zniknęły; zapis własnego planu robi go prywatnym — fixture `planTabs.json`, testy `PlansScreen.test.tsx`, `PlanFormScreen.test.tsx` (PWA) i `plans.test.tsx` (apka)
+- [x] CO2 „Nowy trening” pokazuje tylko plany własne i wbudowane, także wśród ulubionych (cudzy plan z gwiazdką już się nie pojawia) — fixture `startPlans.json` w obu runnerach; backend bez zmian

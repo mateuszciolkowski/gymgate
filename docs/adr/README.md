@@ -59,8 +59,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 047 | [Exercise Card: Three Equal Choices Before a Set, No Default](047-three-set-choices-no-default.md) |
 | 051 | [Plan Superset Is Made From the Exercise's Menu and Moves as One Block](051-plan-superset-from-row-menu.md) |
 | 052 | [Plan Versions and Change History Are Separate Views, Each Version Has a Detail](052-plan-versions-browser.md) (partly supersedes 046) |
+| 054 | [No Community Plans: Clients Show Only Own and Built-in Plans](054-no-community-plans.md) |
 
-Next free number: 053
+Next free number: 055
 
 ---
 
@@ -127,5 +128,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 047 | [Karta ćwiczenia: trzy równe wybory przed serią, bez domyślnego](047-three-set-choices-no-default.md) |
 | 051 | [Superserię w planie robi się z menu ćwiczenia i przesuwa jako jeden blok](051-plan-superset-from-row-menu.md) |
 | 052 | [Wersje planu i historia zmian to osobne widoki, każda wersja ma szczegóły](052-plan-versions-browser.md) (częściowo zastępuje 046) |
+| 054 | [Bez planów społeczności: klienci pokazują tylko plany własne i wbudowane](054-no-community-plans.md) |
 
-Następny wolny numer: 053
+Następny wolny numer: 055

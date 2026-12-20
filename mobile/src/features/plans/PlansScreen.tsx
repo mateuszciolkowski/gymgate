@@ -102,7 +102,6 @@ const PlanCard = memo(function PlanCard({
           <Text style={[styles.meta, { color: c.textMuted }]}>
             {exerciseCountLabel(plan.items.length)}
             {versionLabel ? <Text testID={`plan-version-label-${plan.id}`}>{"  "}• {versionLabel}</Text> : null}
-            {plan.isPublic ? <Text style={{ color: c.a1 }}>{"  "}• Publiczny</Text> : null}
             {plan.shortName && plan.shortName !== plan.name ? `  • Skrót: ${plan.shortName}` : null}
           </Text>
         </Pressable>
@@ -231,7 +230,7 @@ const PlanCard = memo(function PlanCard({
   );
 });
 
-/** Plans tab (PWA PlansScreen): three tabs, fuzzy search, sort, cards with start, favorite star and a "⋯" menu (edit / duplicate / delete). */
+/** Plans tab (PWA PlansScreen): two tabs (Moje, Gotowe), fuzzy search, sort, cards with start, favorite star and a "⋯" menu (edit / duplicate / delete). */
 export function PlansScreen() {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -254,11 +253,10 @@ export function PlansScreen() {
 
   const tabbed = useMemo(() => planTabs(plans, userId), [plans, userId]);
   // No tab picked yet: open on the first non-empty one (#123). Nothing is remembered.
-  const tab = pickedTab ?? defaultPlanTab({ mine: tabbed.mine.length, builtin: tabbed.builtin.length, community: tabbed.community.length });
+  const tab = pickedTab ?? defaultPlanTab({ mine: tabbed.mine.length, builtin: tabbed.builtin.length });
   const tabs: { id: PlanListTab; label: string }[] = [
     { id: "mine", label: `Moje · ${tabbed.mine.length}` },
     { id: "builtin", label: `Gotowe · ${tabbed.builtin.length}` },
-    { id: "community", label: "Społeczność" },
   ];
   const rows = useMemo<Row[]>(() => {
     const list = visiblePlans(tabbed[tab], search, sort);
@@ -466,7 +464,6 @@ function EmptyTab({ tab }: { tab: PlanListTab }) {
   const [title, hint] = {
     mine: ["Brak planów", "Stwórz swój pierwszy plan treningowy"],
     builtin: ["Brak wbudowanych planów", null],
-    community: ["Brak publicznych planów społeczności", null],
   }[tab];
   return (
     <View testID={`plans-empty-${tab}`} style={styles.empty}>

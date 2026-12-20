@@ -96,9 +96,6 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, isOwner, canEdit,
           <p className="text-[12px] mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
             {plan.items.length} {plan.items.length === 1 ? "ćwiczenie" : plan.items.length < 5 ? "ćwiczenia" : "ćwiczeń"}
             {versionLabel && <span className="ml-2" data-testid={`plan-version-${plan.id}`}>• {versionLabel}</span>}
-            {plan.isPublic && (
-              <span className="ml-2" style={{ color: "var(--gg-a1)" }}>• Publiczny</span>
-            )}
             {plan.shortName && plan.shortName !== plan.name && <span className="ml-2">• Skrót: {plan.shortName}</span>}
           </p>
         </button>
@@ -241,12 +238,11 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
   const tabPlans = planTabs(plans, userId);
   // No tab picked yet: open on the first non-empty one (#123). Nothing is remembered.
-  const activeTab = pickedTab ?? defaultPlanTab({ mine: tabPlans.mine.length, builtin: tabPlans.builtin.length, community: tabPlans.community.length });
+  const activeTab = pickedTab ?? defaultPlanTab({ mine: tabPlans.mine.length, builtin: tabPlans.builtin.length });
 
   const tabs: { id: PlanTab; label: string }[] = [
     { id: "mine", label: `Moje · ${tabPlans.mine.length}` },
     { id: "builtin", label: `Gotowe · ${tabPlans.builtin.length}` },
-    { id: "community", label: "Społeczność" },
   ];
 
   const sortFn = (a: WorkoutPlan, b: WorkoutPlan) => {
@@ -389,10 +385,8 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
               <p className="text-[15px] font-medium mb-1">Brak planów</p>
               <p className="text-[13px]">Stwórz swój pierwszy plan treningowy</p>
             </>
-          ) : activeTab === "builtin" ? (
-            <p className="text-[15px] font-medium">Brak wbudowanych planów</p>
           ) : (
-            <p className="text-[15px] font-medium">Brak publicznych planów społeczności</p>
+            <p className="text-[15px] font-medium">Brak wbudowanych planów</p>
           )}
         </div>
       ) : (

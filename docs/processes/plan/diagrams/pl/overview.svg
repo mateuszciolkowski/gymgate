@@ -42,7 +42,7 @@
 <polyline points="703,365 688,365" fill="none" stroke="#22242a" stroke-width="1.5" stroke-dasharray="2 4"/>
 <polyline points="703,785 688,785" fill="none" stroke="#22242a" stroke-width="1.5" stroke-dasharray="2 4"/>
 <rect x="87" y="50" width="150" height="70" rx="10" fill="#fff" stroke="#22242a" stroke-width="2"/>
-<text font-size="12" fill="#22242a" text-anchor="middle"><tspan x="162" y="75">Przeglądaj plany:</tspan><tspan x="162" y="88">własne, wbudowane,</tspan><tspan x="162" y="101">społeczności</tspan></text>
+<text font-size="12" fill="#22242a" text-anchor="middle"><tspan x="162" y="82">Przeglądaj plany:</tspan><tspan x="162" y="95">własne i wbudowane</tspan></text>
 <path d="M292,60 L317,85 L292,110 L267,85 Z" fill="#fff" stroke="#22242a" stroke-width="2"/><path d="M285,78 L299,92 M299,78 L285,92" stroke="#22242a" stroke-width="3"/>
 <text font-size="11" fill="#22242a" text-anchor="middle"><tspan x="292" y="38">Bierzesz gotowy</tspan><tspan x="292" y="51">plan?</tspan></text>
 <rect x="347" y="50" width="150" height="70" rx="10" fill="#fff" stroke="#22242a" stroke-width="2"/>

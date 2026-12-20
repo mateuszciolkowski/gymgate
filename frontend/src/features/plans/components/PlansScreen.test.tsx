@@ -122,8 +122,7 @@ describe("PlansScreen layout (#123)", () => {
     expect(screen.getAllByRole("button").filter((b) => /^(Moje|Gotowe|Społeczność|Ulubione)/.test(b.textContent ?? "")).map((b) => b.textContent)).toEqual([
       "Moje · 1",
       "Gotowe · 2",
-      "Społeczność",
-    ]);
+    ]); // no "Społeczność" tab (#403)
   });
 
   it("opens on the first non-empty tab", () => {
@@ -208,7 +207,7 @@ describe("PlansScreen plan versions (ADR 046)", () => {
     cleanup();
 
     const original = data.plans;
-    data.plans = [plan("p2", "Cudzy", { creatorUserId: "other", isPublic: true })] as never;
+    data.plans = [plan("p2", "Gotowy", { creatorUserId: null })] as never;
     renderScreen();
     openMenu();
     expect(screen.queryByRole("button", { name: "Utwórz nową wersję" })).toBeNull();
