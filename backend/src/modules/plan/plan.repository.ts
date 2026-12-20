@@ -114,7 +114,7 @@ export class PlanRepository {
     exerciseIds: string[];
     alternatives?: Record<string, string[]> | undefined;
     supersetGroups?: Record<string, string> | undefined;
-    /** Built-in plans from the seed only (ADR 058). */
+    /** Who the plan is for (ADR 058, ADR 060); null reads as UNISEX. */
     audience?: PlanAudience | undefined;
   }, stamp?: WriteStamp) {
     const plan = await runInTx(async (tx) => {
@@ -157,6 +157,7 @@ export class PlanRepository {
       exerciseIds?: string[] | undefined;
       alternatives?: Record<string, string[]> | undefined;
       supersetGroups?: Record<string, string> | undefined;
+      audience?: PlanAudience | undefined;
     },
     userId: string,
     stamp?: WriteStamp,
@@ -199,6 +200,7 @@ export class PlanRepository {
           ...(data.shortName !== undefined && { shortName: data.shortName }),
           ...(data.creatorUserId !== undefined && { creatorUserId: data.creatorUserId }),
           ...(data.isPublic !== undefined && { isPublic: data.isPublic }),
+          ...(data.audience !== undefined && { audience: data.audience }),
           ...(stamp?.updatedAt !== undefined && { updatedAt: stamp.updatedAt }),
         },
         include: { ...itemsInclude, ...favoritedByInclude(userId) },

@@ -66,8 +66,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 057 | [Treningi Holds Historia and Statystyki Behind One Switch](057-trainings-holds-history-and-stats.md) |
 | 058 | [Built-in Plans Are Templates With an Audience; Users Always Train Their Own Copy](058-built-in-plans-are-templates.md) |
 | 059 | [Start Quick Start Shows Favourite Plans Only](059-quick-start-favourites-only.md) (partly supersedes 056) |
+| 060 | [Every Plan Has a "Dla kogo" Option in the Plan Form](060-plan-audience-in-form.md) (resolves OQ-5, partly supersedes 058) |
 
-Next free number: 060
+Next free number: 061
 
 ---
 
@@ -141,5 +142,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 057 | [Treningi mają Historię i Statystyki za jednym przełącznikiem](057-trainings-holds-history-and-stats.md) |
 | 058 | [Plany wbudowane to szablony z odbiorcą; użytkownik zawsze trenuje na własnej kopii](058-built-in-plans-are-templates.md) |
 | 059 | [Szybki start na Start pokazuje tylko ulubione plany](059-quick-start-favourites-only.md) (częściowo zastępuje 056) |
+| 060 | [Każdy plan ma opcję „Dla kogo” w formularzu planu](060-plan-audience-in-form.md) (rozstrzyga OQ-5, częściowo zastępuje 058) |
 
-Następny wolny numer: 060
+Następny wolny numer: 061

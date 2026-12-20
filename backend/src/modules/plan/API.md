@@ -36,7 +36,7 @@ interface WorkoutPlan {
   name: string
   creatorUserId: string | null
   isPublic: boolean
-  audience: "MALE" | "FEMALE" | "UNISEX" | null  // built-in plans only (#402, ADR 058); null = UNISEX; read-only
+  audience: "MALE" | "FEMALE" | "UNISEX" | null  // built-in plans only (#402, ADR 058); null = UNISEX; set in the plan form by whoever edits the plan, kept by a copy (ADR 060)
   items: WorkoutPlanItem[]   // sorted by orderInPlan asc
   createdAt: string
   updatedAt: string
@@ -77,6 +77,7 @@ Creates a plan belonging to the current user.
   alternatives?: Record<string, string[]>  // plan exerciseId -> up to 2 other exercise ids (#295)
   supersetGroups?: Record<string, string>  // plan exerciseId -> group id (1-64 chars); each group holds exactly 2 exercises (#341)
   isPublic?: boolean        // default false
+  audience?: "MALE" | "FEMALE" | "UNISEX"  // "Dla kogo" (ADR 060); omitted = null (reads as UNISEX)
 }
 ```
 
@@ -103,6 +104,7 @@ Updates a plan. Owner only.
   alternatives?: Record<string, string[]>  // omitted: exercises that stay keep their alternatives (older clients)
   supersetGroups?: Record<string, string>  // omitted: exercises that stay keep their group (older clients); {} unlinks all
   isPublic?: boolean
+  audience?: "MALE" | "FEMALE" | "UNISEX"  // "Dla kogo" (ADR 060); omitted keeps the stored value (older app builds)
 }
 ```
 

@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, inArray, isNull, ne, or } from "drizzle-orm";
-import type { WorkoutPlan } from "../../domain/types";
+import type { PlanAudience, WorkoutPlan } from "../../domain/types";
 import {
   assertPublicPlanExercises,
   freeCopyName,
@@ -156,6 +156,8 @@ export interface CreatePlanInput {
   supersetGroups?: PlanSupersetGroups;
   isPublic: boolean;
   isGlobal?: boolean;
+  /** "Dla kogo" (ADR 060); null reads as UNISEX. */
+  audience?: PlanAudience;
 }
 
 export function createPlan(ctx: Ctx, input: CreatePlanInput): WorkoutPlan {
@@ -175,7 +177,7 @@ export function createPlan(ctx: Ctx, input: CreatePlanInput): WorkoutPlan {
 
     const id = ctx.newId();
     const shortName = input.shortName?.trim() || null;
-    tx.insert(plans).values({ id, name, shortName, creatorUserId, isPublic, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    tx.insert(plans).values({ id, name, shortName, creatorUserId, isPublic, isFavorite: false, audience: input.audience ?? null, createdAt: at, updatedAt: at }).run();
     writeItems(tx, ctx, id, input.exerciseIds, input.alternatives, input.supersetGroups);
     emit(ctx, tx, at, "plan.create", "plan", id, {
       id,
@@ -186,6 +188,7 @@ export function createPlan(ctx: Ctx, input: CreatePlanInput): WorkoutPlan {
       ...(input.supersetGroups && { supersetGroups: input.supersetGroups }),
       isPublic: input.isPublic,
       ...(input.isGlobal && { isGlobal: true }),
+      ...(input.audience && { audience: input.audience }),
     });
     return getPlan(tx, id)!;
   });
@@ -201,6 +204,8 @@ export interface UpdatePlanInput {
   supersetGroups?: PlanSupersetGroups;
   isPublic?: boolean;
   isGlobal?: boolean;
+  /** "Dla kogo" (ADR 060); omitted keeps the stored one. */
+  audience?: PlanAudience;
 }
 
 export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): WorkoutPlan {
@@ -231,6 +236,7 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
 
     const set = {
       ...(name !== undefined && { name }),
+      ...(patch.audience && { audience: patch.audience }),
       ...(patch.shortName !== undefined && { shortName: patch.shortName?.trim() || null }),
       ...(patch.isPublic !== undefined && { isPublic: patch.isPublic }),
       ...(patch.isGlobal !== undefined && { creatorUserId: nextCreator, isPublic: true }),
@@ -257,6 +263,7 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
       ...(patch.supersetGroups && { supersetGroups: patch.supersetGroups }),
       ...(patch.isPublic !== undefined && { isPublic: patch.isPublic }),
       ...(patch.isGlobal !== undefined && { isGlobal: patch.isGlobal }),
+      ...(patch.audience && { audience: patch.audience }),
     });
     return getPlan(tx, id)!;
   });
@@ -306,7 +313,8 @@ export function duplicatePlan(ctx: Ctx, sourceId: string, chosenName?: string): 
       if (taken.has(name)) throw new ValidationError(planNameTakenMessage(false));
     }
     const id = ctx.newId();
-    tx.insert(plans).values({ id, name, shortName: null, creatorUserId: ctx.userId, isPublic: false, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    // The copy keeps who the plan is for, like the server (ADR 060).
+    tx.insert(plans).values({ id, name, shortName: null, creatorUserId: ctx.userId, isPublic: false, isFavorite: false, audience: source.audience ?? null, createdAt: at, updatedAt: at }).run();
     const items = [...source.items].sort((a, b) => a.orderInPlan - b.orderInPlan);
     // The server copies the alternatives too (plan.service.ts duplicate).
     writeItems(

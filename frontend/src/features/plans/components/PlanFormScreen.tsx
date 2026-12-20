@@ -23,7 +23,8 @@ import { mainParts } from "@/features/exercises/musclePick";
 import { bodyPartLabel } from "@/utils/muscles";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { PLAN_FULL, planMuscleLoad } from "@/utils/muscleLoad";
-import { Switch, Button, FormField, IconButton, Modal, TextField } from "@/components/ui";
+import { Switch, Button, FilterChip, FormField, IconButton, Modal, TextField } from "@/components/ui";
+import { AUDIENCE_FILTERS } from "@/utils/planTabs";
 import {
   MAX_PLAN_ALTERNATIVES,
   MAX_PLAN_EXERCISES,
@@ -75,12 +76,13 @@ function SortableBlock({ id, children }: { id: string; children: (dragProps: Dra
 }
 
 /** What the form edits, for the unsaved-changes check: order and alternatives of the exercises count. */
-function formValues(d: Pick<PlanDraft, "name" | "shortName" | "isPublic" | "isGlobal" | "items">) {
+function formValues(d: Pick<PlanDraft, "name" | "shortName" | "isPublic" | "isGlobal" | "audience" | "items">) {
   return {
     name: d.name,
     shortName: d.shortName,
     isPublic: d.isPublic,
     isGlobal: d.isGlobal,
+    audience: d.audience,
     items: d.items.map((i) => ({ id: i.exerciseId, alternatives: i.alternativeExerciseIds ?? [] })),
     supersets: supersetGroupsPayload(d.items),
   };
@@ -236,6 +238,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const [shortName, setShortName] = useState(initial.shortName);
   const [isPublic] = useState(initial.isPublic);
   const [isGlobal, setIsGlobal] = useState(initial.isGlobal);
+  const [audience, setAudience] = useState(initial.audience);
   const [items, setItems] = useState<PlanExerciseItem[]>(initial.items);
   const [showExerciseModal, setShowExerciseModal] = useState(false);
   /** The plan exercise whose alternative is being picked; null = picker closed. */
@@ -248,7 +251,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const [saving, setSaving] = useState(false);
   // Compared with the saved plan (or an empty one), not with a draft carried back from "new exercise".
   const [baseline] = useState(() => formValues(draftFromPlan(editingPlan)));
-  const { isDirty, markSaved } = useFormDirty(baseline, formValues({ name, shortName, isPublic, isGlobal, items }));
+  const { isDirty, markSaved } = useFormDirty(baseline, formValues({ name, shortName, isPublic, isGlobal, audience, items }));
   const [error, setError] = useState<string | null>(null);
 
   const sensors = useSensors(
@@ -318,6 +321,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         supersetGroups: supersetGroupsPayload(items),
         isPublic: isGlobal ? true : isPublic,
         isGlobal: isAdmin ? isGlobal : undefined,
+        audience, // "Dla kogo" (ADR 060)
       };
 
       if (isEditing && editingPlan) {
@@ -421,6 +425,15 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           maxLength={50}
         />
       </FormField>
+
+      <div className="mb-5">
+        <p className="block text-[12px] font-bold mb-2 m-0" style={{ color: "var(--gg-text-sub)" }}>Dla kogo</p>
+        <div className="flex gap-2 flex-wrap" role="group" aria-label="Dla kogo">
+          {AUDIENCE_FILTERS.flatMap(([value, label]) =>
+            value === "all" ? [] : [<FilterChip key={value} label={label} isActive={audience === value} onClick={() => setAudience(value)} />],
+          )}
+        </div>
+      </div>
 
       {/* Admin isGlobal toggle */}
       {isAdmin && (
@@ -612,7 +625,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           existingExerciseIds={existingIds}
           onCreateNewExercise={
             onCreateNewExercise &&
-            (() => onCreateNewExercise({ name, shortName, isPublic, isGlobal, items }))
+            (() => onCreateNewExercise({ name, shortName, isPublic, isGlobal, audience, items }))
           }
         />
       )}
