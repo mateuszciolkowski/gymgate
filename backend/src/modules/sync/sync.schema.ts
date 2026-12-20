@@ -2,7 +2,7 @@ import { z } from "zod";
 import { Equipment, MuscleGroup } from "@prisma/client";
 import { bodyWeight, weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
-import { alternativesSchema, planAudienceSchema, supersetGroupsSchema } from "../plan/plan.schema.js";
+import { alternativesSchema, planAudienceSchema, planDayFields, supersetGroupsSchema } from "../plan/plan.schema.js";
 import { gymMachineFields } from "../gym-machine/gymMachine.schema.js";
 import { itemMachineFields } from "../workout/workout.schema.js";
 
@@ -129,6 +129,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
     audience: planAudienceSchema.optional(),
+    ...planDayFields,
   }),
   op("plan.update", {
     id,
@@ -145,11 +146,19 @@ export const operationSchema = z.discriminatedUnion("type", [
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
     audience: planAudienceSchema.optional(),
+    ...planDayFields,
   }),
   // ADR 046: starts version currentVersion+1 (same permission as plan.update).
   op("plan.newVersion", { id }),
   op("plan.delete", { id }),
-  op("plan.duplicate", { id, sourceId: id, name: z.string().min(3).max(100) }),
+  op("plan.duplicate", {
+    id,
+    sourceId: id,
+    name: z.string().min(3).max(100),
+    // Copying a whole plan with days (ADR 065).
+    programId: z.string().min(1).max(64).optional(),
+    programName: planDayFields.programName,
+  }),
   op("plan.favorite", { id }),
   op("plan.unfavorite", { id }),
   op("gym.create", { id, ...gymFields, isGlobal: z.boolean().optional() }),

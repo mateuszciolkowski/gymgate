@@ -252,6 +252,11 @@ model WorkoutPlan {
   currentVersion Int     @default(1)
   /// Built-in plans only (ADR 058); NULL on own plans and reads as UNISEX. Set by migration, not by the API.
   audience      PlanAudience?
+  /// A plan with days (ADR 065): rows sharing programId are the days of one plan named programName; NULL = a one-day plan.
+  programId     String?
+  programName   String?
+  dayName       String?
+  dayOrder      Int?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -262,6 +267,7 @@ model WorkoutPlan {
   versions    WorkoutPlanVersion[]
 
   @@unique([creatorUserId, name])
+  @@index([programId])
   @@map("workout_plans")
 }
 

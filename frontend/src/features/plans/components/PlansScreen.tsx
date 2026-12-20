@@ -12,12 +12,14 @@ import { useUndoableSetDelete } from "@/features/workouts/components/workout-det
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
 import { supersetLabels } from "@/utils/superset";
 import { planVersionLabel } from "../planVersion";
+import { dayRowName, dayTitle, groupPlanDays, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
 
 interface PlansScreenProps {
-  onCreatePlan: () => void;
+  /** `programName` (ADR 065): "+ Dodaj dzień" opens the form as a new day of that plan. */
+  onCreatePlan: (programName?: string) => void;
   onEditPlan: (plan: WorkoutPlan) => void;
   /** Starts a workout from the plan (or opens the one already in progress). */
   onStartWorkout: (plan: WorkoutPlan) => void | Promise<void>;
@@ -31,11 +33,14 @@ function getPlanMuscles(plan: WorkoutPlan, exercisesById: Map<string, Exercise>)
 
 interface PlanCardProps {
   plan: WorkoutPlan;
+  /** The day's name inside a plan with days (ADR 065); the plan's name otherwise. */
+  title?: string;
   /** Exercises by id, for the alternatives line (#295) and the body-part tags. */
   exercisesById: Map<string, Exercise>;
   canEdit: boolean;
   onEdit?: () => void;
-  onStart: () => void | Promise<void>;
+  /** Missing on a day of a built-in plan with days: the plan's card copies all of them (ADR 065). */
+  onStart?: () => void | Promise<void>;
   /** Built-in plan (ADR 058): a template; its main action makes the user's own copy instead of starting a workout. */
   onCopy?: () => void;
   onDelete: () => void;
@@ -43,7 +48,7 @@ interface PlanCardProps {
   onFavoriteToggle: () => void;
 }
 
-const PlanCard = memo(function PlanCard({ plan, exercisesById, canEdit, onEdit, onStart, onCopy, onDelete, onNewVersion, onFavoriteToggle }: PlanCardProps) {
+const PlanCard = memo(function PlanCard({ plan, title, exercisesById, canEdit, onEdit, onStart, onCopy, onDelete, onNewVersion, onFavoriteToggle }: PlanCardProps) {
   const muscles = getPlanMuscles(plan, exercisesById);
   const [expanded, setExpanded] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -52,7 +57,7 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, canEdit, onEdit, 
   const versionLabel = planVersionLabel(plan.currentVersion);
 
   const handleStart = async () => {
-    if (starting) return;
+    if (starting || !onStart) return;
     setStarting(true);
     try {
       await onStart();
@@ -81,7 +86,7 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, canEdit, onEdit, 
             className="font-barlow font-bold leading-tight line-clamp-2"
             style={{ fontSize: 17, color: "var(--gg-text)" }}
           >
-            {plan.name}
+            {title ?? plan.name}
           </h3>
           <p className="text-[12px] mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
             {plan.items.length} {plan.items.length === 1 ? "ćwiczenie" : plan.items.length < 5 ? "ćwiczenia" : "ćwiczeń"}
@@ -167,12 +172,14 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, canEdit, onEdit, 
       <div className="flex gap-2 mt-2">
         {onCopy ? (
           <Button className="flex-1 min-w-0" onClick={onCopy}>
-            Utwórz własny plan
+            Zacznij z tym planem
           </Button>
-        ) : (
+        ) : onStart ? (
           <Button className="flex-1 min-w-0" onClick={handleStart} disabled={starting}>
             Rozpocznij trening
           </Button>
+        ) : (
+          <span className="flex-1" />
         )}
         {canEdit && (
           <IconButton label="Więcej" size={44} onClick={() => setMenuOpen(true)} aria-haspopup="dialog">
@@ -206,20 +213,22 @@ const PlanCard = memo(function PlanCard({ plan, exercisesById, canEdit, onEdit, 
 });
 
 interface CopyPlanModalProps {
-  template: WorkoutPlan;
+  templateName: string;
+  /** Plan with days (ADR 065): its day names; every "<name> - <day>" must be free. Null = a one-day plan. */
+  dayNames: string[] | null;
   ownNames: string[];
   onCreate: (name: string) => Promise<unknown>;
   onClose: () => void;
 }
 
-/** "Utwórz własny plan" (#402, ADR 058): the user names their copy of a built-in plan, prefilled with the plan's name. */
-function CopyPlanModal({ template, ownNames, onCreate, onClose }: CopyPlanModalProps) {
-  const [name, setName] = useState(() => copyName(template.name, ownNames));
+/** "Zacznij z tym planem" (#402, ADR 058, ADR 065): the user names their copy of a built-in plan, prefilled with the plan's name. */
+function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: CopyPlanModalProps) {
+  const [name, setName] = useState(() => (dayNames ? programCopyName(templateName, dayNames, ownNames) : copyName(templateName, ownNames)));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
-    const invalid = copyNameError(name, ownNames);
+    const invalid = dayNames ? programCopyError(name, dayNames, ownNames) : copyNameError(name, ownNames);
     if (invalid) return setError(invalid);
     setBusy(true);
     try {
@@ -232,7 +241,7 @@ function CopyPlanModal({ template, ownNames, onCreate, onClose }: CopyPlanModalP
   };
 
   return (
-    <Modal isOpen onClose={onClose} title="Utwórz własny plan" maxWidth="sm">
+    <Modal isOpen onClose={onClose} title="Zacznij z tym planem" maxWidth="sm">
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
@@ -250,7 +259,7 @@ function CopyPlanModal({ template, ownNames, onCreate, onClose }: CopyPlanModalP
               setName(e.target.value);
               setError(null);
             }}
-            maxLength={100}
+            maxLength={dayNames ? 60 : 100}
             autoFocus
           />
         </FormField>
@@ -271,7 +280,8 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   const [sort, setSort] = useState<SortOption>("az");
   const [showFilters, setShowFilters] = useState(false);
   const [audience, setAudience] = useState<AudienceFilter>("all");
-  const [copyFrom, setCopyFrom] = useState<WorkoutPlan | null>(null);
+  /** The built-in plan being copied: one plan, or every day of a plan with days (ADR 065). */
+  const [copyFrom, setCopyFrom] = useState<PlanGroup<WorkoutPlan> | null>(null);
 
   // The plan disappears at once and is deleted when "Cofnij" goes away (ADR 023), like a set in a workout.
   // Plans are online-only in the PWA (no offline queue), so a failed action offers "Ponów".
@@ -288,8 +298,8 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   const activeTab = pickedTab ?? defaultPlanTab({ mine: tabPlans.mine.length, builtin: tabPlans.builtin.length });
 
   const tabs: { id: PlanTab; label: string }[] = [
-    { id: "mine", label: `Moje · ${tabPlans.mine.length}` },
-    { id: "builtin", label: `Gotowe · ${tabPlans.builtin.length}` },
+    { id: "mine", label: `Moje · ${groupPlanDays(tabPlans.mine).length}` },
+    { id: "builtin", label: `Gotowe · ${groupPlanDays(tabPlans.builtin).length}` },
   ];
 
   const sortFn = (a: WorkoutPlan, b: WorkoutPlan) => {
@@ -309,17 +319,19 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
     ? [{ key: "fav", label: "Ulubione", list: split.favorites }, { key: "rest", label: "Pozostałe", list: split.others }]
     : [{ key: "all", label: null, list: visiblePlans }];
 
-  const renderCard = (plan: WorkoutPlan) => {
+  const renderCard = (plan: WorkoutPlan, inGroup?: boolean) => {
     const canEdit = plan.creatorUserId === userId || (!!user?.isAdmin && plan.creatorUserId === null);
+    const builtin = plan.creatorUserId === null;
     return (
       <PlanCard
         key={plan.id}
         plan={plan}
+        title={inGroup ? dayTitle(plan) : undefined}
         exercisesById={exercisesById}
         canEdit={canEdit}
         onEdit={canEdit ? () => onEditPlan(plan) : undefined}
-        onStart={() => onStartWorkout(plan)}
-        onCopy={plan.creatorUserId === null ? () => setCopyFrom(plan) : undefined}
+        onStart={builtin && inGroup ? undefined : () => onStartWorkout(plan)}
+        onCopy={builtin && !inGroup ? () => setCopyFrom({ key: plan.id, programId: null, name: plan.name, days: [plan] }) : undefined}
         onDelete={() =>
           // The PWA deletes plans online only: say so now, not after the undo window (the plan would come back).
           navigator.onLine ? request(plan.id, null) : showToast("Usuwanie planu wymaga internetu.")
@@ -449,7 +461,35 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                   {label}
                 </h2>
               )}
-              {list.map(renderCard)}
+              {groupPlanDays(list).map((g) =>
+                g.programId ? (
+                  <section
+                    key={g.key}
+                    data-testid={`program-${g.programId}`}
+                    aria-label={g.name}
+                    className="gg-card gg-look-plan"
+                    style={{ padding: "16px 14px 6px", marginBottom: 12 }}
+                  >
+                    <div className="flex items-start gap-2 mb-3 px-1">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-barlow font-bold leading-tight m-0" style={{ fontSize: 19, color: "var(--gg-text)" }}>{g.name}</h3>
+                        <p className="text-[12px] m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
+                          {g.days.length} {g.days.length === 1 ? "dzień" : "dni"}
+                          {activeTab === "builtin" && <span className="ml-2">• {AUDIENCE_LABEL[g.days[0]?.audience ?? "UNISEX"]}</span>}
+                        </p>
+                      </div>
+                      {activeTab === "builtin" ? (
+                        <Button onClick={() => setCopyFrom(g)}>Zacznij z tym planem</Button>
+                      ) : (
+                        <Button variant="secondary" onClick={() => onCreatePlan(g.name)}>+ Dzień</Button>
+                      )}
+                    </div>
+                    {g.days.map((d) => renderCard(d, true))}
+                  </section>
+                ) : (
+                  renderCard(g.days[0]!)
+                ),
+              )}
             </section>
           ))}
         </div>
@@ -459,16 +499,23 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
     </div>
     {pending && <UndoToast message="Usunięto plan" onUndo={undo} />}
     {copyFrom && <CopyPlanModal
-      key={copyFrom.id}
-      template={copyFrom}
+      key={copyFrom.key}
+      templateName={copyFrom.name}
+      dayNames={copyFrom.programId ? copyFrom.days.map(dayTitle) : null}
       ownNames={tabPlans.mine.map((p) => p.name)}
       onClose={() => setCopyFrom(null)}
       onCreate={async (name) => {
-        const created = await duplicatePlan(copyFrom.id, name);
+        if (copyFrom.programId) {
+          // Every day joins one new plan (ADR 065), named "<name> - <day>" like the built-in one.
+          const group = { programId: crypto.randomUUID(), programName: name };
+          for (const day of copyFrom.days) await duplicatePlan(day.id, dayRowName(name, dayTitle(day)), group);
+        } else {
+          await duplicatePlan(copyFrom.days[0]!.id, name);
+        }
         setCopyFrom(null);
         setSearch("");
         setPickedTab("mine");
-        showToast(`Utworzono plan „${created.name}”`);
+        showToast(`Utworzono plan „${name}”`);
       }}
     />}
     </>

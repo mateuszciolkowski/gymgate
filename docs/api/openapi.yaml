@@ -269,6 +269,10 @@ components:
         isPublic: { type: boolean }
         currentVersion: { type: integer, minimum: 1, description: "Wersja, na której jest plan (ADR 046); podnosi ją tylko `POST /api/plans/{id}/versions`" }
         audience: { type: string, enum: [MALE, FEMALE, UNISEX], nullable: true, description: "Dla kogo jest plan wbudowany (#402, ADR 058); null czytane jako UNISEX. Ustawia go autor planu (admin przy planie wbudowanym) w formularzu; kopia planu go zachowuje (ADR 060)." }
+        programId: { type: string, nullable: true, description: "Plan z dniami (ADR 065): wiersze z tym samym programId to dni jednego planu; null = plan jednodniowy" }
+        programName: { type: string, nullable: true, description: "Nazwa planu z dniami (ADR 065)" }
+        dayName: { type: string, nullable: true, description: "Nazwa dnia, np. „Trening A” (ADR 065)" }
+        dayOrder: { type: integer, nullable: true, description: "Kolejność dnia w planie, od 0 (ADR 065)" }
         isFavorite: { type: boolean, description: "True when the authenticated user has favorited this plan" }
         items:
           type: array
@@ -307,7 +311,7 @@ components:
         Płaska operacja `{ opId, type, at, ...pola }`. `at` = czas zmiany na urządzeniu (serwer obcina
         przyszłość do własnego czasu). Typy i pola: `workout.create` (z opcjonalnym `workoutPlanVersion`, ADR 046)`|update|complete|delete|skipPlanExercise`,
         `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`,
-        `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives`, `supersetGroups` i `audience`, ADR 060), `gym.create|update|delete`,
+        `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives`, `supersetGroups`, `audience`, ADR 060, oraz pola dni `programId`, `programName`, `dayName`, `dayOrder`, ADR 065; `plan.duplicate` też `programId` i `programName`), `gym.create|update|delete`,
         `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId`, `usualRatio` i `supersetGroup` (#341),
         `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038) (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
@@ -335,7 +339,7 @@ components:
         workoutItems: { type: array, items: { type: object } }
         workoutSets: { type: array, items: { type: object } }
         exercises: { type: array, items: { type: object } }
-        plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds, supersetGroup }]`, `isFavorite` i `audience` (ADR 058)" }
+        plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds, supersetGroup }]`, `isFavorite`, `audience` (ADR 058) i pola dni `programId`, `programName`, `dayName`, `dayOrder` (ADR 065)" }
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
         gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
         gymMachines: { type: array, items: { type: object }, description: "Własne maszyny: id, gymId, name, createdAt, updatedAt (#304)" }
@@ -1614,6 +1618,10 @@ paths:
                   additionalProperties: { type: string, minLength: 1, maxLength: 64 }
                 isPublic: { type: boolean, default: false }
                 audience: { type: string, enum: [MALE, FEMALE, UNISEX], description: "Dla kogo (ADR 060); pominięte zostawia obecną wartość (starsze wersje aplikacji go nie wysyłają)" }
+                programId: { type: string, minLength: 1, maxLength: 64, nullable: true, description: "Plan z dniami (ADR 065); klucz grupy (klienty dają UUID, plany wbudowane md5 nazwy); pominięte zostawia obecną wartość, null czyści" }
+                programName: { type: string, minLength: 1, maxLength: 60, nullable: true, description: "Nazwa planu z dniami (ADR 065)" }
+                dayName: { type: string, minLength: 1, maxLength: 40, nullable: true, description: "Nazwa dnia (ADR 065)" }
+                dayOrder: { type: integer, minimum: 0, maximum: 50, nullable: true, description: "Kolejność dnia, od 0 (ADR 065)" }
       responses:
         "201":
           description: Plan utworzony
@@ -1682,6 +1690,10 @@ paths:
                   additionalProperties: { type: string, minLength: 1, maxLength: 64 }
                 isPublic: { type: boolean }
                 audience: { type: string, enum: [MALE, FEMALE, UNISEX], description: "Dla kogo (ADR 060); pominięte zostawia obecną wartość (starsze wersje aplikacji go nie wysyłają)" }
+                programId: { type: string, minLength: 1, maxLength: 64, nullable: true, description: "Plan z dniami (ADR 065); klucz grupy (klienty dają UUID, plany wbudowane md5 nazwy); pominięte zostawia obecną wartość, null czyści" }
+                programName: { type: string, minLength: 1, maxLength: 60, nullable: true, description: "Nazwa planu z dniami (ADR 065)" }
+                dayName: { type: string, minLength: 1, maxLength: 40, nullable: true, description: "Nazwa dnia (ADR 065)" }
+                dayOrder: { type: integer, minimum: 0, maximum: 50, nullable: true, description: "Kolejność dnia, od 0 (ADR 065)" }
       responses:
         "200":
           description: Plan zaktualizowany
@@ -1713,7 +1725,7 @@ paths:
     post:
       tags: [Plans]
       summary: Duplikuj plan (prywatna kopia)
-      description: Bez `name` kopia nazywa się „<nazwa> (kopia)”, „(kopia 2)”… Z `name` (#402, „Utwórz własny plan” z gotowego) dostaje tę nazwę; zajęta nazwa = 409.
+      description: Bez `name` kopia nazywa się „<nazwa> (kopia)”, „(kopia 2)”… Z `name` (#402, „Zacznij z tym planem” z gotowego) dostaje tę nazwę; zajęta nazwa = 409. Plan z dniami kopiuje się dzień po dniu z tym samym nowym `programId` (ADR 065).
       security:
         - bearerAuth: []
       parameters:
@@ -1729,6 +1741,8 @@ paths:
               type: object
               properties:
                 name: { type: string, minLength: 3, maxLength: 100, description: "Nazwa kopii (przycinana); opcjonalna" }
+                programId: { type: string, minLength: 1, maxLength: 64, description: "Kopia całego planu z dniami (ADR 065): to samo nowe id dla każdego dnia; kopia zachowuje dayName i dayOrder" }
+                programName: { type: string, minLength: 1, maxLength: 60, nullable: true, description: "Nazwa kopii planu z dniami (ADR 065)" }
       responses:
         "201":
           description: Kopia planu

@@ -242,3 +242,17 @@ describe("plan audience (#402, ADR 058)", () => {
     expect(db.select().from(plans).all().map((p) => p.audience)).toEqual(["FEMALE"]);
   });
 });
+
+describe("plan days (ADR 065)", () => {
+  it("stores the day fields of a plan with days; an older server without them leaves the local values", async () => {
+    const { db } = setupWorld();
+    const plan = (over: object = {}) => ({ id: "b1", name: "FBW - Trening A", shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, createdAt: stamp, updatedAt: stamp, items: [], ...over });
+    const pull = (planRow: object) => emptyPull({ upserts: { ...emptyPull().upserts, plans: [planRow] } as never });
+    const days = { programId: "g1", programName: "FBW", dayName: "Trening A", dayOrder: 0 };
+    await pullAll({ db, api: fakeApi(() => pull(plan(days))) });
+    const stored = () => db.select().from(plans).all().map((p) => ({ programId: p.programId, programName: p.programName, dayName: p.dayName, dayOrder: p.dayOrder }));
+    expect(stored()).toEqual([days]);
+    await pullAll({ db, api: fakeApi(() => pull(plan())) });
+    expect(stored()).toEqual([days]);
+  });
+});

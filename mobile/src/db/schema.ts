@@ -104,6 +104,11 @@ export const plans = sqliteTable("plans", {
   currentVersion: integer("current_version").notNull().default(1),
   /** Who a built-in plan is for (ADR 058); null on own plans. Comes only from the pull. */
   audience: text("audience").$type<PlanAudience>(),
+  /** Plan with days (ADR 065): rows sharing programId are the days of one plan; all null on a one-day plan. */
+  programId: text("program_id"),
+  programName: text("program_name"),
+  dayName: text("day_name"),
+  dayOrder: integer("day_order"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });

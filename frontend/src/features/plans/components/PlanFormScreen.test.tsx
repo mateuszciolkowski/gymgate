@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { PlanFormScreen } from "./PlanFormScreen";
 import type { PlanDraft } from "../planDraft";
@@ -69,7 +69,7 @@ describe("PlanFormScreen draft handling", () => {
     fireEvent.click(screen.getByText("Dodaj ćwiczenie"));
     fireEvent.click(screen.getByText("Dodaj nowe ćwiczenie"));
 
-    expect(onCreate).toHaveBeenCalledWith({ ...draft, name: "Zmieniony" });
+    expect(onCreate).toHaveBeenCalledWith({ ...draft, programName: "", name: "Zmieniony" });
   });
 });
 
@@ -223,5 +223,36 @@ describe("PlanFormScreen audience (ADR 060)", () => {
   it("an existing plan shows its audience", () => {
     render(<PlanFormScreen editingPlan={{ id: "p9", name: "Plan", shortName: null, creatorUserId: "u1", audience: "MALE", items: [] } as never} onBack={noop} onSaved={noop} />);
     expect(screen.getByRole("button", { name: "Mężczyzna" }).getAttribute("aria-pressed")).toBe("true");
+  });
+});
+
+describe("PlanFormScreen plan with days (ADR 065)", () => {
+  beforeEach(() => data.createPlan.mockClear());
+  afterEach(() => {
+    cleanup();
+    data.plans = [];
+    data.createPlan.mockClear();
+  });
+
+  it("a plan name makes this a day: it joins the user's plan of that name, last, named '<plan> - <day>'", async () => {
+    data.plans = [
+      { id: "s1", name: "Split - Góra", creatorUserId: "", programId: "g", programName: "Split", dayName: "Góra", dayOrder: 0 },
+    ] as never;
+    render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
+    fireEvent.change(screen.getByLabelText("Plan z dniami"), { target: { value: "split" } });
+    fireEvent.change(screen.getByLabelText("Nazwa dnia"), { target: { value: "Dół" } });
+    expect(screen.getByText("Na liście: Split → Dół")).toBeTruthy();
+    fireEvent.click(screen.getByText("Zapisz plan"));
+    await waitFor(() => expect(data.createPlan).toHaveBeenCalledTimes(1));
+    expect(data.createPlan.mock.calls[0]![0]).toEqual(
+      expect.objectContaining({ name: "Split - Dół", programId: "g", programName: "Split", dayName: "Dół", dayOrder: 1 }),
+    );
+  });
+
+  it("a day needs its own name", async () => {
+    render(<PlanFormScreen initialDraft={{ ...draft, programName: "FBW", name: "" }} onBack={noop} onSaved={noop} />);
+    fireEvent.click(screen.getByText("Zapisz plan"));
+    expect(await screen.findByText("Podaj nazwę dnia")).toBeTruthy();
+    expect(data.createPlan).not.toHaveBeenCalled();
   });
 });

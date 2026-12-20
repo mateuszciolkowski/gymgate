@@ -140,5 +140,16 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797771340539,
     "hash": "0013_plan_audience"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `plans` ADD `program_id` text;",
+      "ALTER TABLE `plans` ADD `program_name` text;",
+      "ALTER TABLE `plans` ADD `day_name` text;",
+      "ALTER TABLE `plans` ADD `day_order` integer;",
+      "-- Builds before ADR 065 dropped the day fields of pulled plans: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797801734397,
+    "hash": "0014_plan_days"
   }
 ];

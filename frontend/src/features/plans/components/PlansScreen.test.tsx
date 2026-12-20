@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { PlansScreen } from "./PlansScreen";
 
 const data = vi.hoisted(() => ({
@@ -144,7 +144,7 @@ describe("PlansScreen layout (#123)", () => {
     expect(screen.queryByRole("heading", { name: "Pozostałe" })).toBeNull();
   });
 
-  it("keeps edit reachable in the '⋯' menu of an own plan; a built-in plan has no menu, only 'Utwórz własny plan' (#402)", () => {
+  it("keeps edit reachable in the '⋯' menu of an own plan; a built-in plan has no menu, only 'Zacznij z tym planem' (#402)", () => {
     data.plans = [plan("p1", "Mój"), plan("b1", "Wbudowany", { creatorUserId: null })] as never;
     const onEditPlan = vi.fn();
     renderScreen({ onEditPlan });
@@ -158,7 +158,7 @@ describe("PlansScreen layout (#123)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
     expect(screen.queryByRole("button", { name: "Więcej" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Rozpocznij trening" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Utwórz własny plan" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Zacznij z tym planem" })).toBeTruthy();
   });
 
   it("starts a workout from the card", () => {
@@ -242,11 +242,11 @@ describe("PlansScreen built-in plans are templates (#402, ADR 058)", () => {
     expect(headings()).toHaveLength(3);
   });
 
-  it("'Utwórz własny plan' asks for a name (prefilled, free), copies the plan under it and opens 'Moje'", async () => {
+  it("'Zacznij z tym planem' asks for a name (prefilled, free), copies the plan under it and opens 'Moje'", async () => {
     data.plans = [...builtIns, plan("own", "FBW Kobieta - Trening A")] as never;
     renderScreen();
     fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
-    fireEvent.click(screen.getAllByRole("button", { name: "Utwórz własny plan" })[0]!); // A–Z: the women's plan first
+    fireEvent.click(screen.getAllByRole("button", { name: "Zacznij z tym planem" })[0]!); // A–Z: the women's plan first
     const input = screen.getByDisplayValue("FBW Kobieta - Trening A (kopia)");
     fireEvent.change(input, { target: { value: "FBW Kobieta - Trening A" } });
     fireEvent.click(screen.getByRole("button", { name: "Utwórz plan" }));
@@ -259,5 +259,45 @@ describe("PlansScreen built-in plans are templates (#402, ADR 058)", () => {
     // Back on "Moje" (no audience chips), the dialog closed.
     await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Kobieta" })).toBeNull());
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("PlansScreen plans with days (ADR 065)", () => {
+  afterEach(cleanup);
+  const day = (id: string, programId: string, programName: string, dayName: string, dayOrder: number, over: Record<string, unknown> = {}) =>
+    plan(id, `${programName} - ${dayName}`, { programId, programName, dayName, dayOrder, ...over });
+
+  it("shows a plan with days as one card with its days in order; each day starts its own workout; '+ Dzień' adds one", () => {
+    data.plans = [day("b", "g", "Split", "Dół", 1), plan("solo", "Push"), day("a", "g", "Split", "Góra", 0)] as never;
+    const onStartWorkout = vi.fn();
+    const onCreatePlan = vi.fn();
+    renderScreen({ onStartWorkout, onCreatePlan });
+    expect(screen.getByRole("button", { name: "Moje · 2" })).toBeTruthy();
+    const card = within(screen.getByTestId("program-g"));
+    expect(card.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Split", "Góra", "Dół"]);
+    expect(card.getByText("2 dni")).toBeTruthy();
+    fireEvent.click(card.getAllByRole("button", { name: "Rozpocznij trening" })[1]!);
+    expect(onStartWorkout).toHaveBeenCalledWith(expect.objectContaining({ id: "b" }));
+    fireEvent.click(card.getByRole("button", { name: "+ Dzień" }));
+    expect(onCreatePlan).toHaveBeenCalledWith("Split");
+  });
+
+  it("'Zacznij z tym planem' on a built-in plan with days copies every day into one new plan", async () => {
+    data.duplicatePlan.mockClear();
+    const builtin = { creatorUserId: null, audience: "FEMALE" };
+    data.plans = [day("fb", "fk", "FBW Kobieta", "Trening B", 1, builtin), day("fa", "fk", "FBW Kobieta", "Trening A", 0, builtin), plan("own", "FBW Kobieta - Trening B")] as never;
+    renderScreen();
+    fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
+    const card = within(screen.getByTestId("program-fk"));
+    expect(card.queryByRole("button", { name: "Rozpocznij trening" })).toBeNull();
+    fireEvent.click(card.getByRole("button", { name: "Zacznij z tym planem" }));
+    expect(screen.getByDisplayValue("FBW Kobieta (kopia)")).toBeTruthy();
+    fireEvent.change(screen.getByDisplayValue("FBW Kobieta (kopia)"), { target: { value: "Mój FBW" } });
+    fireEvent.click(screen.getByRole("button", { name: "Utwórz plan" }));
+    await vi.waitFor(() => expect(data.duplicatePlan).toHaveBeenCalledTimes(2));
+    const [[idA, nameA, groupA], [idB, nameB, groupB]] = data.duplicatePlan.mock.calls as unknown as [string, string, { programId: string; programName: string }][];
+    expect([idA, nameA, idB, nameB]).toEqual(["fa", "Mój FBW - Trening A", "fb", "Mój FBW - Trening B"]);
+    expect(groupA).toEqual(groupB);
+    expect(groupA.programName).toBe("Mój FBW");
   });
 });

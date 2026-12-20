@@ -28,7 +28,7 @@ import {
   useOfflinePhotos,
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
-import { PlansScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
+import { EMPTY_PLAN_DRAFT, PlansScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
 import { BodyWeightScreen } from "@/features/bodyWeight";
@@ -433,8 +433,9 @@ export function AuthenticatedApp({
         return (
           <PlansScreen
             onStartWorkout={handleStartFromPlan}
-            onCreatePlan={() => {
-              setPlanDraft(null);
+            onCreatePlan={(programName) => {
+              // "+ Dzień" (ADR 065): a new day of that plan.
+              setPlanDraft(programName ? { ...EMPTY_PLAN_DRAFT, programName } : null);
               setEditingPlan(null);
               setScreen("plan-form");
             }}
