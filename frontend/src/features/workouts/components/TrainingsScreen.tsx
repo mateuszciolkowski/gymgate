@@ -6,6 +6,7 @@ import { WorkoutFormModal } from "./WorkoutFormModal";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { useAuth } from "@/contexts/AuthContext";
+import { ownCopyOf } from "@/utils/starterPlans";
 import { deviceGoals, loadWeightTracking } from "@/utils/progressionStore";
 import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
@@ -110,7 +111,7 @@ const WorkoutCard = memo(function WorkoutCard({
 export const TrainingsScreen = memo(function TrainingsScreen({
   onSelectWorkout,
 }: TrainingsScreenProps) {
-  const { workouts, plans, isLoading: loading, createWorkout } = useData();
+  const { workouts, plans, isLoading: loading, createWorkout, duplicatePlan } = useData();
   const { user } = useAuth();
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
@@ -131,9 +132,11 @@ export const TrainingsScreen = memo(function TrainingsScreen({
     }
   };
 
-  // Built-in plan from the empty list (#209): same rule as a plan card, a workout in progress is opened instead.
-  const handleStartPlan = async (plan: WorkoutPlan) => {
+  // Built-in plan from the empty list (#209): the workout runs on the user's own copy of it (ADR 058),
+  // made now under the plan's name or reused; a workout in progress is opened instead, like from a plan card.
+  const handleStartPlan = async (template: WorkoutPlan) => {
     try {
+      const plan = ownCopyOf(plans, template, user?.id ?? "") ?? (await duplicatePlan(template.id, template.name));
       onSelectWorkout(await startWorkoutFromPlan(plan, { activeWorkout: workouts.find((w) => w.status === "DRAFT") ?? null, createWorkout }));
     } catch {
       showToast("Błąd tworzenia treningu");

@@ -201,6 +201,8 @@ export async function seedWorkoutPlans() {
       shortName: plan.shortName,
       creatorUserId: null,
       isPublic: true,
+      // Same rule as migration 20261220120000_add_plan_audience (ADR 058).
+      audience: plan.name.includes("Kobieta") ? "FEMALE" : plan.name.includes("Mężczyzna") ? "MALE" : "UNISEX",
       exerciseIds: idsOf(first!),
     });
     for (const names of later) {

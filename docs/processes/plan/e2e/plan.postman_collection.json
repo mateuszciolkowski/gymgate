@@ -872,6 +872,109 @@
           }
         },
         {
+          "name": "[plan.duplicate] „Utwórz własny plan”: kopia dostaje nazwę podaną przez użytkownika (#402)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json().data;",
+                  "pm.test(\"nazwa przycięta, kopia prywatna\", () => { pm.expect(p.name).to.eql(\"Mój plan e2e\"); pm.expect(p.isPublic).to.eql(false); pm.expect(p.audience).to.eql(null); });",
+                  "pm.collectionVariables.set(\"named_copy_id\", p.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"  Mój plan e2e  \" }"
+            },
+            "url": "{{base_url}}/api/plans/{{builtin_id}}/duplicate"
+          }
+        },
+        {
+          "name": "[plan.duplicate] Zajęta nazwa kopii → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Mój plan e2e\" }"
+            },
+            "url": "{{base_url}}/api/plans/{{builtin_id}}/duplicate"
+          }
+        },
+        {
+          "name": "[plan.delete] Sprzątanie: usunięcie kopii z własną nazwą",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{named_copy_id}}"
+          }
+        },
+        {
           "name": "[plan.history] Kopia zaczyna historię od wersji 1",
           "event": [
             {

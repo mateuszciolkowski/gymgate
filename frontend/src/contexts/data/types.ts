@@ -112,7 +112,7 @@ export interface DataContextType {
   createPlan: (data: { name: string; shortName?: string | null; exerciseIds: string[]; isPublic: boolean; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string> }) => Promise<WorkoutPlan>;
   updatePlan: (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string> }) => Promise<void>;
   deletePlan: (id: string) => Promise<void>;
-  duplicatePlan: (id: string) => Promise<WorkoutPlan>;
+  duplicatePlan: (id: string, name?: string) => Promise<WorkoutPlan>;
   favoritePlan: (id: string) => Promise<void>;
   unfavoritePlan: (id: string) => Promise<void>;
   createPlanVersion: (id: string) => Promise<WorkoutPlan>;

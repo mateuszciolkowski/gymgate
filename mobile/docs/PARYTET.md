@@ -735,3 +735,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [x] CQ1 Ekran Plany ma dwie zakładki: „Moje · N” i „Gotowe · N”; zakładka „Społeczność”, oznaczenie „• Publiczny” i przełącznik „Publiczny plan” w formularzu zniknęły; zapis własnego planu robi go prywatnym — fixture `planTabs.json`, testy `PlansScreen.test.tsx`, `PlanFormScreen.test.tsx` (PWA) i `plans.test.tsx` (apka)
 - [x] CQ2 „Nowy trening” pokazuje tylko plany własne i wbudowane, także wśród ulubionych (cudzy plan z gwiazdką już się nie pojawia) — fixture `startPlans.json` w obu runnerach; backend bez zmian
+
+## CR. Plany wbudowane to szablony z odbiorcą (#402, ADR 058)
+
+- [~] CR1 „Gotowe” ma chipy „Wszystkie / Mężczyzna / Kobieta / Uniseks” (kobieta i mężczyzna widzą też uniseks), karta planu wbudowanego pokazuje odbiorcę — `byAudience`, fixture `planTemplates.json`, testy `PlansScreen.test.tsx` (PWA) i `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CR2 Plan wbudowany ma tylko „Utwórz własny plan”: okno z nazwą (wpisana nazwa planu albo „(kopia)”, gdy zajęta; walidacja 3–100 znaków i zajętej nazwy), kopia z ćwiczeniami, alternatywami i superseriami, potem zakładka „Moje” i toast — `copyName`, `copyNameError`, te same testy; apka na urządzeniu niesprawdzona
+- [x] CR3 „Nowy trening” pokazuje tylko własne plany (podpowiedź, gdy brak); „Zacznij z gotowego planu” kopiuje plan pod jego nazwą (albo używa tej kopii) i zaczyna na niej — fixture `startPlans.json`, `starterPlans.json` (`ownCopyOf`), testy `TrainingsScreen.test.tsx` i `WorkoutFormModal.test.tsx` / `newWorkoutSheet.test.tsx`
+- [x] CR4 `audience` w pull i w lokalnej tabeli `plans` (migracja 0013 czyści kursor) — `pull.test.ts`, `migrations.test.ts`; backend `plan-templates.itest.ts`

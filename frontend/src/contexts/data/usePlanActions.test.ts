@@ -45,3 +45,18 @@ describe("usePlanActions.createPlanVersion (ADR 046)", () => {
     online.mockRestore();
   });
 });
+
+describe("usePlanActions.duplicatePlan (#402)", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("sends the name the user typed, and no body without one", async () => {
+    m.authFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve({ data: { id: "copy" } }) });
+    const { result } = renderHook(() => usePlanActions(store()));
+
+    await result.current.duplicatePlan("b1", "Mój FBW");
+    expect(m.authFetch).toHaveBeenLastCalledWith("http://api/api/plans/b1/duplicate", expect.objectContaining({ method: "POST", body: JSON.stringify({ name: "Mój FBW" }) }));
+
+    await result.current.duplicatePlan("b1");
+    expect(m.authFetch.mock.calls.at(-1)![1]).not.toHaveProperty("body");
+  });
+});

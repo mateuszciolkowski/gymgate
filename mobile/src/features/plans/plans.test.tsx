@@ -82,20 +82,44 @@ describe("PlansScreen", () => {
     expect(listAllPlans(ctx.db)).toHaveLength(0);
   });
 
-  it("offers 'Duplikuj do moich' (no edit/delete) on a built-in plan and copies it as '(kopia)'", async () => {
+  it("a built-in plan is a template: no menu, 'Utwórz własny plan' names the copy, which lands in 'Moje' (#402)", async () => {
     const { ctx } = world();
     const w = { id: "builtin-1" };
     const at = "2026-01-01T00:00:00.000Z";
-    ctx.db.insert(plans).values({ id: w.id, name: "Wbudowany", shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    ctx.db.insert(plans).values({ id: w.id, name: "Wbudowany", shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, audience: "FEMALE", createdAt: at, updatedAt: at }).run();
     ctx.db.insert(planItems).values({ id: "pi-1", planId: w.id, exerciseId: "e1", orderInPlan: 0 }).run();
+    createPlan(ctx, { name: "Wbudowany", exerciseIds: ["e1"], isPublic: false });
     await renderThemed(<PlansScreen />);
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
-    await fireEvent.press(screen.getByTestId(`plan-more-${w.id}`));
-    expect(screen.queryByTestId(`plan-edit-${w.id}`)).toBeNull();
-    expect(screen.queryByTestId(`plan-delete-${w.id}`)).toBeNull();
-    expect(screen.getByLabelText("Duplikuj do moich")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId(`plan-duplicate-${w.id}`));
-    expect(listAllPlans(ctx.db).map((p) => p.name).sort()).toEqual(["Wbudowany", "Wbudowany (kopia)"]);
+    expect(screen.getByTestId(`plan-audience-${w.id}`)).toHaveTextContent("• Kobieta");
+    expect(screen.queryByTestId(`plan-more-${w.id}`)).toBeNull();
+    expect(screen.queryByTestId(`plan-start-${w.id}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId(`plan-copy-${w.id}`));
+    expect(screen.getByTestId("plan-copy-name").props.value).toBe("Wbudowany (kopia)");
+    await fireEvent.changeText(screen.getByTestId("plan-copy-name"), "Wbudowany");
+    await fireEvent.press(screen.getByTestId("plan-copy-submit"));
+    expect(screen.getByText("Masz już plan o tej nazwie")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("plan-copy-name"), "  Mój plan  ");
+    await fireEvent.press(screen.getByTestId("plan-copy-submit"));
+    const mine = listAllPlans(ctx.db).find((p) => p.name === "Mój plan");
+    expect(mine).toMatchObject({ creatorUserId: ctx.userId, isPublic: false });
+    expect(mine!.items.map((i) => i.exerciseId)).toEqual(["e1"]);
+    expect(screen.getByTestId(`plan-start-${mine!.id}`)).toBeOnTheScreen(); // "Moje" tab
+    expect(screen.queryByTestId("plans-audience-all")).toBeNull();
+  });
+
+  it("'Gotowe' filters by audience: women also see unisex plans (#402)", async () => {
+    const { ctx } = world();
+    const at = "2026-01-01T00:00:00.000Z";
+    for (const [id, audience] of [["m", "MALE"], ["f", "FEMALE"], ["u", null]] as const)
+      ctx.db.insert(plans).values({ id, name: `Plan ${id}`, shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, audience, createdAt: at, updatedAt: at }).run();
+    await renderThemed(<PlansScreen />);
+    await fireEvent.press(screen.getByTestId("plans-audience-FEMALE"));
+    expect(screen.queryByTestId("plan-m")).toBeNull();
+    expect(screen.getByTestId("plan-f")).toBeOnTheScreen();
+    expect(screen.getByTestId("plan-u")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("plans-audience-all"));
+    expect(screen.getByTestId("plan-m")).toBeOnTheScreen();
   });
 
   it("an admin can edit and delete a built-in plan", async () => {
@@ -121,17 +145,15 @@ describe("PlansScreen", () => {
     expect(outboxOps(ctx.db).map((o) => o.type)).toContain("workout.create");
   });
 
-  it("'Rozpocznij trening' is offered on a built-in plan and opens the workout in progress instead of a second one", async () => {
+  it("'Rozpocznij trening' on an own plan opens the workout in progress instead of a second one", async () => {
     const { ctx } = world();
-    const at = "2026-01-01T00:00:00.000Z";
-    ctx.db.insert(plans).values({ id: "builtin-1", name: "Wbudowany", shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    const own = createPlan(ctx, { name: "Mój", exerciseIds: ["e1"], isPublic: false });
     const running = createWorkout(ctx, {});
     mockRouter.push.mockClear();
     const navigate = jest.fn();
     (mockRouter as Record<string, unknown>).navigate = navigate;
     await renderThemed(<PlansScreen />);
-    await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
-    await fireEvent.press(screen.getByTestId("plan-start-builtin-1"));
+    await fireEvent.press(screen.getByTestId(`plan-start-${own.id}`));
     expect(navigate).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: running.id } });
     expect(mockRouter.push).not.toHaveBeenCalled();
     expect(ctx.db.select().from(workouts).all()).toHaveLength(1);
@@ -507,7 +529,7 @@ describe("plan versions (ADR 046)", () => {
     db.insert(plans).values({ id: "builtin", name: "Gotowy", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }).run();
     await renderThemed(<PlansScreen />);
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
-    await fireEvent.press(screen.getByTestId("plan-more-builtin"));
+    expect(screen.queryByTestId("plan-more-builtin")).toBeNull();
     expect(screen.queryByTestId("plan-new-version-builtin")).toBeNull();
   });
 

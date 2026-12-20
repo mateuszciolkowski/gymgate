@@ -1,0 +1,28 @@
+{
+  "_doc": "Built-in plans are templates (#402, ADR 058). byAudience: the 'Gotowe' chips; 'all' keeps every plan, MALE/FEMALE also keep UNISEX, a missing audience counts as UNISEX, input order kept. copyName: the name offered for the user's copy (the plan's own name, or '(kopia)', '(kopia 2)'... when the user has it). copyNameError: the typed name, trimmed, 3-100 characters and not one of the user's plan names.",
+  "audience": {
+    "plans": [
+      { "id": "m", "audience": "MALE" },
+      { "id": "f", "audience": "FEMALE" },
+      { "id": "u", "audience": "UNISEX" },
+      { "id": "none", "audience": null }
+    ],
+    "cases": [
+      { "filter": "all", "expected": ["m", "f", "u", "none"] },
+      { "filter": "MALE", "expected": ["m", "u", "none"] },
+      { "filter": "FEMALE", "expected": ["f", "u", "none"] },
+      { "filter": "UNISEX", "expected": ["u", "none"] }
+    ]
+  },
+  "copyName": [
+    { "name": "free: the plan's own name", "template": "FBW Kobieta - Trening A", "own": ["Push"], "expected": "FBW Kobieta - Trening A" },
+    { "name": "taken: (kopia)", "template": "FBW Kobieta - Trening A", "own": ["FBW Kobieta - Trening A"], "expected": "FBW Kobieta - Trening A (kopia)" },
+    { "name": "taken twice: (kopia 2)", "template": "FBW", "own": ["FBW", "FBW (kopia)"], "expected": "FBW (kopia 2)" }
+  ],
+  "copyNameError": [
+    { "name": "ok, trimmed", "typed": "  Mój FBW  ", "own": ["Push"], "expected": null },
+    { "name": "too short", "typed": " ab ", "own": [], "expected": "Nazwa planu musi mieć co najmniej 3 znaki" },
+    { "name": "too long", "typed": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "own": [], "expected": "Nazwa planu może mieć maksymalnie 100 znaków" },
+    { "name": "taken", "typed": "Push ", "own": ["Push"], "expected": "Masz już plan o tej nazwie" }
+  ]
+}

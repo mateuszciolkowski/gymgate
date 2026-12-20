@@ -1,6 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { getProfile, setBodyWeight } from "@/db/repositories";
-import { setupWorld } from "@/db/testing";
+import { getProfile, listPlans, listWorkouts, setBodyWeight } from "@/db/repositories";
+import { planItems, plans } from "@/db/schema";
+import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
@@ -12,13 +13,15 @@ jest.mock("react-native-gesture-handler", () => ({
   GestureHandlerRootView: ({ children }: { children: unknown }) => children,
   usePanGesture: () => ({}),
 }));
-jest.mock("expo-router", () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn() }), useIsFocused: () => true }));
+const mockPush = jest.fn();
+jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }), useIsFocused: () => true }));
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
 jest.mock("@/providers", () => ({
   useAction: () => (run: (ctx: Ctx) => unknown) => run(mockWorld.ctx),
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
 }));
-jest.mock("./queries", () => ({ useTrainings: () => ({ workouts: [], goals: null, builtinPlans: [] }) }));
+const mockBuiltin: { plans: unknown[] } = { plans: [] };
+jest.mock("./queries", () => ({ useTrainings: () => ({ workouts: [], goals: null, builtinPlans: mockBuiltin.plans }) }));
 
 const log = () => getProfile(mockWorld.ctx.db)?.bodyWeights;
 const tile = () => screen.getByTestId("summary-stat-bodyWeight");
@@ -97,5 +100,31 @@ describe("TrainingsScreen: Waga tile", () => {
     expect(screen.getAllByTestId(/^summary-stat-/).at(-1)?.props.testID).toBe("summary-stat-bodyWeight");
     await fireEvent.press(screen.getByTestId("summary-stat-weekThisGoal"));
     expect(screen.getByText("Zaznacz 2, w kolejności na karcie. Trzecia jest zawsze waga.")).toBeOnTheScreen();
+  });
+});
+
+describe("TrainingsScreen: starter plan runs on the user's own copy (#402, ADR 058)", () => {
+  afterEach(() => {
+    mockBuiltin.plans = [];
+  });
+
+  it("'Rozpocznij' copies the built-in plan under its name, starts the workout on the copy, and reuses it next time", async () => {
+    const { ctx } = setupWorld();
+    mockWorld.ctx = ctx;
+    seedExercise(ctx.db, "e1", "Przysiad");
+    const at = "2026-01-01T00:00:00.000Z";
+    ctx.db.insert(plans).values({ id: "b1", name: "FBW Mężczyzna - Trening A", shortName: "FBW A", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    ctx.db.insert(planItems).values({ id: "pi1", planId: "b1", exerciseId: "e1", orderInPlan: 0 }).run();
+    mockBuiltin.plans = listPlans(ctx.db, "builtin", "");
+    await renderThemed(<TrainingsScreen />);
+    await fireEvent.press(screen.getByTestId("starter-men"));
+    await fireEvent.press(screen.getByTestId("starter-start"));
+    const copy = listPlans(ctx.db, "mine", ctx.userId);
+    expect(copy.map((p) => p.name)).toEqual(["FBW Mężczyzna - Trening A"]);
+    expect(listWorkouts(ctx.db).map((w) => w.workoutPlanId)).toEqual([copy[0]!.id]);
+    expect(mockPush).toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId("starter-start"));
+    expect(listPlans(ctx.db, "mine", ctx.userId)).toHaveLength(1);
   });
 });

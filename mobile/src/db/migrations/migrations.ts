@@ -132,5 +132,13 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797755958708,
     "hash": "0012_reset_cursor_plan_versions"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `plans` ADD `audience` text;",
+      "-- An older build may have pulled the built-in plans after the server set their audience (#402) and dropped it: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797771340539,
+    "hash": "0013_plan_audience"
   }
 ];

@@ -118,6 +118,17 @@ describe("PlanController", () => {
     await controller.duplicate(makeReq({ params: { id: "p1" }, userId: "u1" }), res);
 
     expect(res.statusCode).toBe(201);
+    expect(serviceMethods.duplicatePlan).toHaveBeenCalledWith("p1", "u1", undefined);
+  });
+
+  it("duplicate: passes the name the user gave the copy (#402)", async () => {
+    serviceMethods.duplicatePlan.mockResolvedValue({ id: "p2" });
+    const res = createMockRes();
+
+    await controller.duplicate(makeReq({ params: { id: "p1" }, userId: "u1", body: { name: "Mój FBW" } }), res);
+
+    expect(serviceMethods.duplicatePlan).toHaveBeenCalledWith("p1", "u1", "Mój FBW");
+    expect(res.statusCode).toBe(201);
   });
 
   it("favorite: 200 success", async () => {

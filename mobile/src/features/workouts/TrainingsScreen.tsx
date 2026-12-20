@@ -11,7 +11,8 @@ import {
   setsWord,
 } from "@/domain/formatters";
 import type { Workout, WorkoutPlan } from "@/domain/types";
-import { createWorkout } from "@/db/repositories";
+import { createWorkout, duplicatePlan, listPlans } from "@/db/repositories";
+import { ownCopyOf } from "@/domain/starterPlans";
 import { useAction } from "@/providers";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { EmptyState, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
@@ -159,9 +160,14 @@ export function TrainingsScreen() {
   }, [workouts, desc]);
   const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
   // Built-in plan from the empty list (#209), as from a plan card: the plan's short name, date now, no gym.
-  const startPlan = (p: WorkoutPlan) => {
+  // The workout runs on the user's own copy (ADR 058), made now under the plan's name or reused.
+  const startPlan = (template: WorkoutPlan) => {
     try {
-      open(act((ctx) => createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: planLabel(p), workoutPlanId: p.id })).id);
+      const w = act((ctx) => {
+        const p = ownCopyOf(listPlans(ctx.db, "mine", ctx.userId), template, ctx.userId) ?? duplicatePlan(ctx, template.id, template.name);
+        return createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: planLabel(p), workoutPlanId: p.id });
+      });
+      open(w.id);
     } catch {
       showToast("Błąd tworzenia treningu");
     }

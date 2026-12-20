@@ -8,7 +8,8 @@ const auth = vi.hoisted(() => ({ bodyWeights: null as Array<{ date: string; kg: 
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user: { weeklyGoals: null, bodyWeights: auth.bodyWeights }, saveBodyWeight: auth.save }),
 }));
-vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: [], plans: [], isLoading: false, createWorkout: vi.fn() }) }));
+const data = vi.hoisted(() => ({ workouts: [], plans: [] as unknown[], isLoading: false, createWorkout: vi.fn(), duplicatePlan: vi.fn() }));
+vi.mock("@/contexts/data", () => ({ useData: () => data }));
 
 const tile = () => screen.getByTestId("summary-stat-bodyWeight");
 
@@ -83,5 +84,26 @@ describe("TrainingsScreen: Waga tile (ADR 038, 053)", () => {
     fireEvent.click(screen.getByTestId("summary-stat-weekThisGoal"));
     expect(screen.getByText("Zaznacz 2, w kolejności na karcie. Trzecia jest zawsze waga.")).toBeTruthy();
     expect(screen.queryByText("Waga ciała")).toBeNull();
+  });
+});
+
+describe("TrainingsScreen: starter plan runs on the user's own copy (#402, ADR 058)", () => {
+  afterEach(() => {
+    cleanup();
+    data.plans = [];
+  });
+  const builtIn = { id: "b1", name: "FBW Mężczyzna - Trening A", shortName: "FBW A", creatorUserId: null, isPublic: true, isFavorite: false, items: [], createdAt: "", updatedAt: "" };
+
+  it("'Rozpocznij' copies the built-in plan under its name and starts the workout on the copy", async () => {
+    data.plans = [builtIn];
+    data.duplicatePlan.mockResolvedValue({ ...builtIn, id: "copy", creatorUserId: "u1", isPublic: false });
+    data.createWorkout.mockResolvedValue({ id: "w1" });
+    const onSelectWorkout = vi.fn();
+    render(<TrainingsScreen onSelectWorkout={onSelectWorkout} />);
+    fireEvent.click(screen.getByRole("button", { name: "Mężczyzna" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rozpocznij" }));
+    await vi.waitFor(() => expect(onSelectWorkout).toHaveBeenCalledWith("w1"));
+    expect(data.duplicatePlan).toHaveBeenCalledWith("b1", "FBW Mężczyzna - Trening A");
+    expect(data.createWorkout).toHaveBeenCalledWith(expect.objectContaining({ workoutPlanId: "copy" }));
   });
 });

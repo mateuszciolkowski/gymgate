@@ -152,6 +152,9 @@ export interface WorkoutPlanItem {
   };
 }
 
+/** Who a built-in plan is for (#402, ADR 058); null on own plans, read as UNISEX. */
+export type PlanAudience = "MALE" | "FEMALE" | "UNISEX";
+
 export interface WorkoutPlan {
   id: string;
   name: string;
@@ -161,6 +164,8 @@ export interface WorkoutPlan {
   isFavorite: boolean;
   /** Version the plan is on (ADR 046); missing in plans cached before versions = 1. */
   currentVersion?: number;
+  /** Built-in plans only (ADR 058); missing/null = UNISEX. */
+  audience?: PlanAudience | null;
   items: WorkoutPlanItem[];
   createdAt: string;
   updatedAt: string;

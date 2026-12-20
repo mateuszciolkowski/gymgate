@@ -1,5 +1,5 @@
 import { db, runInTx } from "../../config/txContext.js";
-import type { Prisma, WorkoutPlanVersion } from "@prisma/client";
+import type { PlanAudience, Prisma, WorkoutPlanVersion } from "@prisma/client";
 import type { PlanTab } from "./plan.schema.js";
 import type { WriteStamp } from "../workout/workout.repository.js";
 import {
@@ -114,6 +114,8 @@ export class PlanRepository {
     exerciseIds: string[];
     alternatives?: Record<string, string[]> | undefined;
     supersetGroups?: Record<string, string> | undefined;
+    /** Built-in plans from the seed only (ADR 058). */
+    audience?: PlanAudience | undefined;
   }, stamp?: WriteStamp) {
     const plan = await runInTx(async (tx) => {
       const created = await tx.workoutPlan.create({
@@ -122,6 +124,7 @@ export class PlanRepository {
           shortName: data.shortName ?? null,
           creatorUserId: data.creatorUserId,
           isPublic: data.isPublic,
+          ...(data.audience !== undefined && { audience: data.audience }),
           ...(stamp?.id !== undefined && { id: stamp.id }),
           ...(stamp?.createdAt !== undefined && { createdAt: stamp.createdAt }),
           ...(stamp?.updatedAt !== undefined && { updatedAt: stamp.updatedAt }),

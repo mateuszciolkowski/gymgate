@@ -20,3 +20,8 @@ export function starterPlan<P extends PlanLike>(plans: P[], who: StarterWho): P 
     .sort((a, b) => a.name.localeCompare(b.name));
   return matching.at(-1) ?? null;
 }
+
+/** The user's own copy of a starter plan (same name), so "Rozpocznij" reuses it instead of copying again (ADR 058). */
+export function ownCopyOf<P extends PlanLike>(plans: P[], template: PlanLike, userId: string): P | null {
+  return plans.find((p) => p.creatorUserId === userId && p.name === template.name) ?? null;
+}

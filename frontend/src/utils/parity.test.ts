@@ -26,7 +26,7 @@ import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
-import { starterPlan } from "./starterPlans";
+import { ownCopyOf, starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
@@ -38,7 +38,7 @@ import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, linkWith
 import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining } from "./restTimer";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
-import { defaultPlanTab, planSections, planTabs } from "./planTabs";
+import { byAudience, copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planTabs";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
 import { resolveTheme } from "@/hooks/useTheme";
 import { cardStats, parseWeightTracking, migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
@@ -219,6 +219,17 @@ describe("shared parity fixtures", () => {
   it("starterPlans", () => {
     const f = fixture("starterPlans");
     for (const c of f.cases) expect([c.name, starterPlan(c.plans ?? f.plans, c.who)?.id ?? null]).toEqual([c.name, c.expected]);
+    for (const c of f.ownCopyOf) {
+      const template = f.plans.find((p: { id: string }) => p.id === c.template);
+      expect([c.name, ownCopyOf(c.plans, template, c.userId)?.id ?? null]).toEqual([c.name, c.expected]);
+    }
+  });
+
+  it("planTemplates (#402)", () => {
+    const f = fixture("planTemplates");
+    for (const c of f.audience.cases) expect([c.filter, byAudience(f.audience.plans as { id: string; audience: null }[], c.filter).map((p) => p.id)]).toEqual([c.filter, c.expected]);
+    for (const c of f.copyName) expect([c.name, copyName(c.template, c.own)]).toEqual([c.name, c.expected]);
+    for (const c of f.copyNameError) expect([c.name, copyNameError(c.typed, c.own)]).toEqual([c.name, c.expected]);
   });
 
   it("summaryRecords", () => {

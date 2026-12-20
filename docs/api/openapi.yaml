@@ -268,6 +268,7 @@ components:
         creatorUserId: { type: string, format: uuid, nullable: true }
         isPublic: { type: boolean }
         currentVersion: { type: integer, minimum: 1, description: "Wersja, na której jest plan (ADR 046); podnosi ją tylko `POST /api/plans/{id}/versions`" }
+        audience: { type: string, enum: [MALE, FEMALE, UNISEX], nullable: true, description: "Dla kogo jest plan wbudowany (#402, ADR 058); null przy planach własnych, czytane jako UNISEX. Tylko do odczytu." }
         isFavorite: { type: boolean, description: "True when the authenticated user has favorited this plan" }
         items:
           type: array
@@ -334,7 +335,7 @@ components:
         workoutItems: { type: array, items: { type: object } }
         workoutSets: { type: array, items: { type: object } }
         exercises: { type: array, items: { type: object } }
-        plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds, supersetGroup }]` i `isFavorite`" }
+        plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds, supersetGroup }]`, `isFavorite` i `audience` (ADR 058)" }
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
         gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
         gymMachines: { type: array, items: { type: object }, description: "Własne maszyny: id, gymId, name, createdAt, updatedAt (#304)" }
@@ -1710,6 +1711,7 @@ paths:
     post:
       tags: [Plans]
       summary: Duplikuj plan (prywatna kopia)
+      description: Bez `name` kopia nazywa się „<nazwa> (kopia)”, „(kopia 2)”… Z `name` (#402, „Utwórz własny plan” z gotowego) dostaje tę nazwę; zajęta nazwa = 409.
       security:
         - bearerAuth: []
       parameters:
@@ -1717,6 +1719,14 @@ paths:
           name: id
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 3, maxLength: 100, description: "Nazwa kopii (przycinana); opcjonalna" }
       responses:
         "201":
           description: Kopia planu
