@@ -34,7 +34,9 @@ export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
     // Throws NotFoundError when the plan does not exist or is not visible to the user.
     // Prevents attaching a workout to another user's private plan.
     const plan = await new PlanService().getPlanById(data.workoutPlanId, userId);
-    planVersion = data.workoutPlanVersion ?? plan.currentVersion;
+    // A version the server does not have yet (its plan.newVersion was rejected) would hide the workout from
+    // the plan history: clamp it to the current one.
+    planVersion = Math.min(data.workoutPlanVersion ?? plan.currentVersion, plan.currentVersion);
   }
 
   const gym = await resolveGymLink(userId, data);
