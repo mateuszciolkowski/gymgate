@@ -357,7 +357,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         >
           Plany
         </h1>
-        <Button onClick={onCreatePlan}>
+        <Button onClick={() => onCreatePlan()}>
           + Nowy plan
         </Button>
       </div>
