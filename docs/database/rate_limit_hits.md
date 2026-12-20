@@ -1,10 +1,10 @@
 # rate_limit_hits
 
-Purpose: One row is the shared hit counter of one rate-limiter key (for example `auth:<IP>` or `email:<address>`). Written by the auth rate limiters (`backend/src/common/middleware/postgresRateLimitStore.ts`) so limits hold across all serverless instances (#344).
+Purpose: One row is the shared hit counter of one rate-limiter key (for example `auth:<sha256 of the IP>` or `email:<sha256 of the address>`). Written by the auth rate limiters (`backend/src/common/middleware/postgresRateLimitStore.ts`) so limits hold across all serverless instances (#344).
 
 ## Columns
 
-- `key` — primary key: limiter prefix (`auth:` or `email:`) plus the client key (IP address or lower-cased e-mail).
+- `key` — primary key: limiter prefix (`auth:` or `email:`) plus the SHA-256 (hex) of the client key (IP address or lower-cased e-mail), so no address is stored in plain text.
 - `hits` — number of requests counted in the current window.
 - `resetAt` — end of the current window; once it has passed, the next hit restarts the counter at 1.
 
@@ -22,11 +22,11 @@ Purpose: One row is the shared hit counter of one rate-limiter key (for example 
 
 # rate_limit_hits
 
-Cel: Jeden wiersz to wspólny licznik trafień jednego klucza limitera (np. `auth:<IP>` albo `email:<address>`). Zapisują go limitery auth (`backend/src/common/middleware/postgresRateLimitStore.ts`), żeby limity działały we wszystkich instancjach serverless (#344).
+Cel: Jeden wiersz to wspólny licznik trafień jednego klucza limitera (np. `auth:<sha256 adresu IP>` albo `email:<sha256 adresu>`). Zapisują go limitery auth (`backend/src/common/middleware/postgresRateLimitStore.ts`), żeby limity działały we wszystkich instancjach serverless (#344).
 
 ## Kolumny
 
-- `key` — klucz główny: prefiks limitera (`auth:` albo `email:`) plus klucz klienta (adres IP albo e-mail małymi literami).
+- `key` — klucz główny: prefiks limitera (`auth:` albo `email:`) plus SHA-256 (hex) klucza klienta (adres IP albo e-mail małymi literami), więc żaden adres nie jest zapisany jawnym tekstem.
 - `hits` — liczba żądań zliczonych w bieżącym oknie.
 - `resetAt` — koniec bieżącego okna; po jego upływie następne trafienie zaczyna licznik od 1.
 

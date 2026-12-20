@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { ClientRateLimitInfo, IncrementResponse, Options, Store } from "express-rate-limit";
 import prisma from "../../config/database.js";
 
@@ -27,8 +28,9 @@ export class PostgresRateLimitStore implements Store {
     this.windowMs = options.windowMs;
   }
 
+  /** The client key (IP or e-mail) is stored hashed: the table must not keep addresses after the window. */
   private k(key: string): string {
-    return `${this.prefix}${key}`;
+    return `${this.prefix}${createHash("sha256").update(key).digest("hex")}`;
   }
 
   async increment(key: string): Promise<IncrementResponse> {
