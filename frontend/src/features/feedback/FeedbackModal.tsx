@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal } from "@/components/ui";
+import { useFormDirty } from "@/hooks/useFormDirty";
 import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, LIMITED_FEEDBACK, QUEUED_FEEDBACK, sendFeedback, type FeedbackType } from "./feedbackApi";
 
 interface FeedbackModalProps {
@@ -19,6 +20,9 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<"sent" | "queued" | "limited" | null>(null);
+
+  // Closed or already sent: nothing left to lose, so the form is not dirty.
+  const { isDirty } = useFormDirty({ type: "BUG", message: "" }, isOpen && !sent ? { type, message } : { type: "BUG", message: "" });
 
   const close = () => {
     if (sent) {
@@ -48,7 +52,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={close} title="Zgłoś uwagę" subtitle="Błąd, pomysł albo cokolwiek innego" maxWidth="md">
+    <Modal isOpen={isOpen} onClose={close} title="Zgłoś uwagę" subtitle="Błąd, pomysł albo cokolwiek innego" maxWidth="md" dirty={isDirty && !sending}>
       {sent ? (
         <div className="flex flex-col gap-4">
           <p className="text-[14px]" style={{ color: "var(--gg-text)" }}>
@@ -106,7 +110,7 @@ export function FeedbackModal({ isOpen, onClose, screen }: FeedbackModalProps) {
             <Button type="button" variant="secondary" onClick={close} disabled={sending} className="flex-1">
               Anuluj
             </Button>
-            <Button type="submit" loading={sending} loadingText="Wysyłanie…" className="flex-1">
+            <Button type="submit" loading={sending} loadingText="Wysyłanie…" disabled={!isDirty} className="flex-1">
               Wyślij
             </Button>
           </div>

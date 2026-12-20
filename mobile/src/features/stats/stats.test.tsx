@@ -1,6 +1,6 @@
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
-import { addItem, addSet, completeWorkout, createWorkout, setWeeklyGoals } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setBodyWeight, setWeeklyGoals } from "@/db/repositories";
 import { eq } from "drizzle-orm";
 import { exercises } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
@@ -8,6 +8,7 @@ import type { Ctx, Db } from "@/db/types";
 import { changeGoal } from "@/domain/weeklyStreak";
 import { themes } from "@/theme";
 import { renderThemed } from "@/ui/testUtils";
+import { GymWeightsScreen } from "./GymWeightsScreen";
 import { StatsExerciseScreen } from "./StatsExerciseScreen";
 import { StatsScreen } from "./StatsScreen";
 
@@ -235,7 +236,8 @@ describe("StatsExerciseScreen", () => {
     expect(screen.getByText("Wyciskanie")).toBeOnTheScreen();
     expect(screen.getAllByText("72,5 kg").length).toBeGreaterThan(0); // tile (+ chart value)
     expect(screen.getByText("Powt. przy PR")).toBeOnTheScreen();
-    expect(screen.getByText("72,5 kg × 5")).toBeOnTheScreen();
+    // "Ostatnio" tile + the last and the best set in "Na siłowniach" (#351)
+    expect(screen.getAllByText("72,5 kg × 5")).toHaveLength(3);
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("72,5 kg");
     const sessions = () => screen.getAllByTestId("stats-session");
     expect(sessions()).toHaveLength(2);
@@ -521,5 +523,272 @@ describe("StatsExerciseScreen", () => {
     expect(readout()).toBe("8 mar 2026 · 60 kg");
     await act(async () => mockPan.config.onFinalize());
     expect(screen.queryByTestId("chart-scrub")).toBeNull();
+  });
+});
+
+describe("StatsExerciseScreen machines (#304)", () => {
+  const CABLE = "cable";
+  function onMachine(ctx: Ctx, date: string, gymId: string, gymMachineId: string | null, weight: number, usualRatio = false) {
+    const w = createWorkout(ctx, { workoutDate: `${date}T12:00:00.000Z`, gymId });
+    const item = addItem(ctx, w.id, CABLE, { gymMachineId, usualRatio });
+    addSet(ctx, item.id, { weight, repetitions: 10 });
+    completeWorkout(ctx, w.id, 100);
+  }
+  function cableWorld() {
+    const w = world();
+    seedExercise(w.db, CABLE, "Wyciąg");
+    w.db.update(exercises).set({ equipment: "CABLE" }).where(eq(exercises.id, CABLE)).run();
+    const gym = createGym(w.ctx, { name: "Dom" });
+    return { ...w, gym };
+  }
+
+  it("one machine: no 'Maszyny' tab and the Trend as before", async () => {
+    const { ctx, gym } = cableWorld();
+    onMachine(ctx, "2026-03-01", gym.id, null, 40);
+    onMachine(ctx, "2026-03-08", gym.id, null, 42.5);
+    await renderThemed(<StatsExerciseScreen exerciseId={CABLE} />);
+    expect(screen.getByTestId("exercise-tab-versions")).toBeOnTheScreen();
+    expect(screen.queryByTestId("exercise-tab-machines")).toBeNull();
+    expect(screen.queryByTestId("trend-skipped")).toBeNull();
+  });
+
+  it("every session 'same as usual': no 'Maszyny' tab and no crash", async () => {
+    const { ctx, gym } = cableWorld();
+    const gate = createMachine(ctx, { gymId: gym.id, name: "Brama szeroka" });
+    onMachine(ctx, "2026-03-01", gym.id, null, 40, true);
+    onMachine(ctx, "2026-03-08", gym.id, gate.id, 40, true);
+    await renderThemed(<StatsExerciseScreen exerciseId={CABLE} />);
+    expect(screen.getByTestId("exercise-tab-versions")).toBeOnTheScreen();
+    expect(screen.queryByTestId("exercise-tab-machines")).toBeNull();
+  });
+
+  it("cards per machine with their status, and the Trend converted to the usual machine", async () => {
+    const { ctx, gym } = cableWorld();
+    const gate = createMachine(ctx, { gymId: gym.id, name: "Brama szeroka" });
+    const narrow = createMachine(ctx, { gymId: gym.id, name: "Brama wąska" });
+    // Standard 30 kg (4 sessions, the usual one); the gate 15 kg next to it 3 times: factor 2, known.
+    for (const d of ["2026-03-01", "2026-03-22", "2026-04-12", "2026-05-10"]) onMachine(ctx, d, gym.id, null, 30);
+    for (const d of ["2026-03-11", "2026-04-01", "2026-05-20"]) onMachine(ctx, d, gym.id, gate.id, 15);
+    // Far from any standard session: no ratio yet.
+    onMachine(ctx, "2026-01-01", gym.id, narrow.id, 30);
+    await renderThemed(<StatsExerciseScreen exerciseId={CABLE} />);
+
+    const page = within(screen.getByTestId("exercise-page-machines"));
+    expect(screen.getByTestId("exercise-tab-machines")).toHaveTextContent("Maszyny");
+    const cards = page.getAllByTestId(/^machine-card-/).map((c) => c.props.testID);
+    expect(cards).toEqual([`machine-card-g:${gym.id}`, `machine-card-m:${gate.id}`, `machine-card-m:${narrow.id}`]);
+    expect(page.getByTestId(`machine-badge-g:${gym.id}`)).toHaveTextContent("Twoja zwykła");
+    expect(page.getByTestId(`machine-badge-m:${gate.id}`)).toHaveTextContent("Przełożenie znane");
+    expect(page.getByTestId(`machine-badge-m:${narrow.id}`)).toHaveTextContent("Przełożenie jeszcze nieznane");
+    const gateCard = within(page.getByTestId(`machine-card-m:${gate.id}`));
+    expect(gateCard.getByText("Brama szeroka · Dom")).toBeOnTheScreen();
+    expect(gateCard.getByText("≈ 2,0× względem Standardowa · Dom")).toBeOnTheScreen();
+    expect(gateCard.getByText("Treningi: 3")).toBeOnTheScreen();
+    expect(gateCard.getByText("Ostatnio: 15 kg × 10")).toBeOnTheScreen();
+    expect(gateCard.getByText("Najlepszy szacowany 1RM: 20 kg")).toBeOnTheScreen();
+    expect(gateCard.getByText("30 kg na Standardowa · Dom ≈ 15 kg tutaj")).toBeOnTheScreen();
+    expect(within(page.getByTestId(`machine-card-m:${narrow.id}`)).queryByText(/tutaj/)).toBeNull();
+    expect(within(page.getByTestId(`machine-card-g:${gym.id}`)).queryByText(/względem/)).toBeNull();
+    expect(page.getByText(/Apka uczy się przełożenia z Twoich treningów/)).toBeOnTheScreen();
+
+    // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is shown unconverted as a hollow dot (ADR 037).
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("30 kg");
+    expect(screen.getAllByTestId("chart-unknown-point")).toHaveLength(1);
+    expect(screen.getByTestId("trend-unknown")).toHaveTextContent(
+      "Puste kropki: 1 trening na maszynach bez znanego przełożenia, bez przeliczenia — patrz Maszyny.",
+    );
+    expect(screen.queryByTestId("trend-skipped")).toBeNull();
+    // Scrubbing onto it (the oldest point, at the left edge) names the machine.
+    await fireEvent(screen.getByTestId("chart-scrub-area"), "layout", { nativeEvent: { layout: { width: 300, height: 180 } } });
+    await act(async () => mockPan.config.onActivate({ x: 54 }));
+    expect(readout()).toBe("1 sty 2026 · 30 kg");
+    const unknownLine = screen.getByTestId("chart-scrub-unknown").children[0] as unknown as { props: { content: string } };
+    expect(unknownLine.props.content).toBe("Brama wąska · Dom · przelicznik nieznany");
+    // Tiles follow the converted line: the record is the first standard session, not the unknown machine's.
+    expect(screen.getByTestId("insight-since-record")).toHaveTextContent("Od rekordu6 sesji");
+  });
+});
+
+describe("StatsExerciseScreen bodyweight exercise (ADR 039)", () => {
+  const PULL_UP = "aaaaaaaa-0000-4000-8000-000000000009";
+  function pullUps() {
+    const w = world();
+    seedExercise(w.db, PULL_UP, "Podciąganie");
+    w.db.update(exercises).set({ equipment: "BODYWEIGHT" }).where(eq(exercises.id, PULL_UP)).run();
+    return w;
+  }
+
+  it("counts the logged body weight in the 1RM; the record is the added load × reps", async () => {
+    const { ctx } = pullUps();
+    setBodyWeight(ctx, "2026-03-01", 80);
+    day(ctx, "2026-03-01", PULL_UP, [[0, 10], [10, 8]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={PULL_UP} />);
+    expect(screen.getByText("Rekord")).toBeOnTheScreen();
+    expect(screen.getByText("+10 kg × 8")).toBeOnTheScreen();
+    expect(screen.getByText("114 kg")).toBeOnTheScreen();
+    expect(screen.queryByTestId("e1rm-body-weight-hint")).toBeNull();
+    expect(screen.queryByTestId("e1rm-body-weight-stale")).toBeNull();
+  });
+
+  it("with an empty log shows no 1RM and a hint opening the Waga screen; 0 kg records reps", async () => {
+    const { ctx } = pullUps();
+    day(ctx, "2026-03-01", PULL_UP, [[0, 8], [0, 12]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={PULL_UP} />);
+    expect(screen.getAllByText("12 powt.").length).toBeGreaterThan(0); // "Rekord" tile + "Na siłowniach"
+    expect(screen.getByText("Szac. 1RM").parent).toHaveTextContent("Szac. 1RM—");
+    await fireEvent.press(screen.getByText("Dodaj wagę ciała, żeby liczyć 1RM"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/weight");
+  });
+
+  it("says when the newest session's body weight is old", async () => {
+    const { ctx } = pullUps();
+    setBodyWeight(ctx, "2026-01-01", 80);
+    day(ctx, "2026-03-08", PULL_UP, [[0, 8]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={PULL_UP} />);
+    expect(screen.getByTestId("e1rm-body-weight-stale")).toHaveTextContent("1RM liczone z wagi sprzed 66 dni");
+  });
+});
+
+describe("StatsScreen weekly charts (#343)", () => {
+  const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+
+  it("shows the sets per primary muscle group of the last 4 weeks", async () => {
+    const { ctx } = world();
+    seedExercise(ctx.db, BENCH, "Wyciskanie");
+    day(ctx, ago(1), BENCH, [[60, 8], [60, 8]]);
+    day(ctx, ago(20), BENCH, [[60, 8]]);
+    await renderThemed(<StatsScreen />);
+    expect(screen.getByText("Partie w tygodniu")).toBeOnTheScreen();
+    expect(screen.queryByText("Objętość tygodniowa")).toBeNull();
+    const row = within(screen.getAllByTestId("muscle-row")[0]!);
+    expect(row.getByText("Klatka piersiowa")).toBeOnTheScreen();
+    expect(row.getByText("3")).toBeOnTheScreen();
+  });
+
+  it("says so when the last weeks have no workouts", async () => {
+    const { ctx } = world();
+    seedExercise(ctx.db, BENCH, "Wyciskanie");
+    day(ctx, ago(100), BENCH, [[60, 8]]);
+    await renderThemed(<StatsScreen />);
+    expect(screen.getByText("Brak treningów w ostatnich 4 tygodniach.")).toBeOnTheScreen();
+  });
+});
+
+describe("gym filter and results per gym (#304, #335, #351)", () => {
+  const CABLE = "cable";
+  function at(ctx: Ctx, date: string, ex: string, gymId: string | null, sets: Array<[number, number]>, machine: string | null = null) {
+    const w = createWorkout(ctx, { workoutDate: `${date}T12:00:00.000Z`, gymId });
+    const item = addItem(ctx, w.id, ex, machine ? { gymMachineId: machine, usualRatio: false } : undefined);
+    sets.forEach(([weight, repetitions]) => addSet(ctx, item.id, { weight, repetitions }));
+    completeWorkout(ctx, w.id, 100);
+  }
+  function gymWorld() {
+    const w = world();
+    seedExercise(w.db, BENCH, "Wyciskanie");
+    seedExercise(w.db, CABLE, "Wyciąg");
+    w.db.update(exercises).set({ equipment: "CABLE" }).where(eq(exercises.id, CABLE)).run();
+    const home = createGym(w.ctx, { name: "Dom" });
+    const club = createGym(w.ctx, { name: "Fitness Klub" });
+    return { ...w, home, club };
+  }
+
+  it("one gym: no filter, but 'Na siłowniach' lists it (#351)", async () => {
+    const { ctx, home } = gymWorld();
+    at(ctx, "2026-03-01", BENCH, home.id, [[100, 5]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+    expect(screen.queryByTestId("gym-filter")).toBeNull();
+    expect(within(screen.getByTestId(`gym-result-g:${home.id}`)).getByText("Dom")).toBeOnTheScreen();
+    expect(screen.getByTestId(`gym-result-g:${home.id}`)).toHaveTextContent("DomOstatnio: 100 kg × 5 · 1 mar 2026Najlepsza seria: 100 kg × 5 · 1 mar 2026");
+  });
+
+  it("one dropdown pill shows the current gym; opening lists 'Wszystkie siłownie' + each gym; a gym narrows records and history, 'Na siłowniach' keeps every gym", async () => {
+    const { ctx, home, club } = gymWorld();
+    at(ctx, "2026-03-01", BENCH, home.id, [[100, 5], [80, 8]]);
+    at(ctx, "2026-03-08", BENCH, club.id, [[60, 10]]);
+    at(ctx, "2026-03-15", BENCH, home.id, [[110, 3]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+    expect(screen.getByTestId("gym-filter")).toHaveTextContent("Wszystkie");
+    expect(screen.getByTestId("gym-filter").props.accessibilityLabel).toBe("Siłownia: Wszystkie siłownie");
+    // #381: the pill shares the row with the section tabs (same parent)
+    expect(screen.getByTestId("gym-filter").parent).toBe(screen.getByTestId(/^exercise-tabs-/).parent);
+    expect(screen.queryByTestId("gym-filter-list")).toBeNull();
+    await fireEvent.press(screen.getByTestId("gym-filter"));
+    expect(screen.getByTestId("gym-filter-all")).toHaveTextContent("Wszystkie siłownie");
+    expect(screen.getByTestId(`gym-filter-${home.id}`)).toHaveTextContent("Dom");
+    expect(screen.getByTestId(`gym-filter-${club.id}`)).toHaveTextContent("Fitness Klub");
+    expect(screen.getByTestId("gym-filter-all")).toBeChecked();
+    expect(screen.getAllByTestId("stats-session")).toHaveLength(3);
+    const records = () => within(screen.getByTestId("exercise-page-records"));
+    expect(records().getByText("110 kg")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`gym-filter-${club.id}`));
+    expect(screen.queryByTestId("gym-filter-list")).toBeNull();
+    expect(screen.getByTestId("gym-filter")).toHaveTextContent("Fitness Klub");
+    expect(screen.getAllByTestId("stats-session")).toHaveLength(1);
+    expect(within(screen.getByTestId("stats-session")).getByText("60 kg × 10")).toBeOnTheScreen();
+    expect(records().queryByText("110 kg")).toBeNull();
+    expect(records().getByText("60 kg")).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^gym-result-/)).toHaveLength(2);
+    await fireEvent.press(screen.getByTestId("gym-filter"));
+    await fireEvent.press(screen.getByTestId(`gym-filter-${home.id}`));
+    expect(screen.getAllByTestId("stats-session")).toHaveLength(2);
+    await fireEvent.press(screen.getByTestId("gym-filter"));
+    await fireEvent.press(screen.getByTestId("gym-filter-all"));
+    expect(screen.getAllByTestId("stats-session")).toHaveLength(3);
+    expect(screen.getByTestId("gym-filter")).toHaveTextContent("Wszystkie");
+  });
+
+  it("machine exercise: a card per machine, the machine's gym counts, the 'Maszyny' tab stays whole", async () => {
+    const { ctx, home, club } = gymWorld();
+    const one = createMachine(ctx, { gymId: home.id, name: "Wyciąg 1" });
+    const two = createMachine(ctx, { gymId: home.id, name: "Wyciąg 2" });
+    at(ctx, "2026-03-01", CABLE, home.id, [[40, 10]], one.id);
+    at(ctx, "2026-03-08", CABLE, home.id, [[30, 12]], two.id);
+    // Workout at the club, but the machine belongs to the home gym.
+    at(ctx, "2026-03-15", CABLE, club.id, [[45, 8]], one.id);
+    at(ctx, "2026-03-22", CABLE, club.id, [[20, 12]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={CABLE} />);
+    expect(screen.getByTestId(`gym-result-m:${one.id}`)).toHaveTextContent("Dom · Wyciąg 1Ostatnio: 45 kg × 8 · 15 mar 2026Najlepsza seria: 45 kg × 8 · 15 mar 2026");
+    expect(screen.getByTestId(`gym-result-m:${two.id}`)).toHaveTextContent("Dom · Wyciąg 2Ostatnio: 30 kg × 12 · 8 mar 2026Najlepsza seria: 30 kg × 12 · 8 mar 2026");
+    expect(screen.getByTestId(`gym-result-g:${club.id}`)).toHaveTextContent("Fitness KlubOstatnio: 20 kg × 12 · 22 mar 2026Najlepsza seria: 20 kg × 12 · 22 mar 2026");
+    await fireEvent.press(screen.getByTestId("gym-filter"));
+    await fireEvent.press(screen.getByTestId(`gym-filter-${club.id}`));
+    expect(screen.getAllByTestId("stats-session")).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId("gym-filter"));
+    await fireEvent.press(screen.getByTestId(`gym-filter-${home.id}`));
+    expect(screen.getAllByTestId("stats-session")).toHaveLength(3);
+    expect(screen.getByTestId("exercise-tab-machines")).toBeOnTheScreen();
+  });
+
+  it("a bodyweight set without a load reads as reps", async () => {
+    const { ctx, home, db } = gymWorld();
+    db.update(exercises).set({ equipment: "BODYWEIGHT" }).where(eq(exercises.id, BENCH)).run();
+    at(ctx, "2026-03-01", BENCH, home.id, [[0, 12]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+    expect(screen.getByTestId(`gym-result-g:${home.id}`)).toHaveTextContent("DomOstatnio: 12 powt. · 1 mar 2026Najlepsza seria: 12 powt. · 1 mar 2026");
+  });
+
+  it("GymWeightsScreen: newest gym first, a gym can be picked, rows open the exercise, one row per machine", async () => {
+    const { ctx, home, club } = gymWorld();
+    const one = createMachine(ctx, { gymId: home.id, name: "Wyciąg 1" });
+    const two = createMachine(ctx, { gymId: home.id, name: "Wyciąg 2" });
+    at(ctx, "2026-03-01", BENCH, home.id, [[100, 5]]);
+    at(ctx, "2026-03-02", CABLE, home.id, [[40, 10]], one.id);
+    at(ctx, "2026-03-03", CABLE, home.id, [[30, 12]], two.id);
+    at(ctx, "2026-03-08", BENCH, club.id, [[60, 10]]);
+    await renderThemed(<GymWeightsScreen />);
+    expect(screen.queryByTestId("gym-weights-picker-all")).toBeNull();
+    expect(screen.getByTestId("gym-weights-row-" + BENCH + "-g:" + club.id)).toHaveTextContent("WyciskanieOstatnio: 60 kg × 10 · 8 mar 2026Najlepsza seria: 60 kg × 10 · 8 mar 2026");
+    expect(screen.queryByTestId(`gym-weights-row-${CABLE}-m:${one.id}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId(`gym-weights-picker-${home.id}`));
+    expect(screen.getByTestId(`gym-weights-row-${CABLE}-m:${one.id}`)).toHaveTextContent("Wyciąg · Wyciąg 1Ostatnio: 40 kg × 10 · 2 mar 2026Najlepsza seria: 40 kg × 10 · 2 mar 2026");
+    expect(screen.getByTestId(`gym-weights-row-${CABLE}-m:${two.id}`)).toHaveTextContent("Wyciąg · Wyciąg 2Ostatnio: 30 kg × 12 · 3 mar 2026Najlepsza seria: 30 kg × 12 · 3 mar 2026");
+    await fireEvent.press(screen.getByTestId(`gym-weights-row-${BENCH}-g:${home.id}`));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/stats-exercise", params: { id: BENCH } });
+  });
+
+  it("GymWeightsScreen without workouts says so", async () => {
+    gymWorld();
+    await renderThemed(<GymWeightsScreen />);
+    expect(screen.getByText("Nie masz jeszcze zakończonych treningów.")).toBeOnTheScreen();
   });
 });

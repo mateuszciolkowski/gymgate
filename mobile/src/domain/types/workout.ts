@@ -40,6 +40,12 @@ export interface WorkoutItem {
   orderInWorkout: number;
   notes?: string | null;
   previousNote?: string | null;
+  /** Named machine of the set (#304); null or missing = the standard machine of the gym. */
+  gymMachineId?: string | null;
+  /** "Takie samo przełożenie jak zwykle" (#304): the machine counts as the reference setup. */
+  usualRatio?: boolean;
+  /** Superset pair id (#341); two neighbouring items with the same value show as A1/A2. */
+  supersetGroup?: string | null;
   createdAt: string;
   updatedAt: string;
   exercise: {
@@ -75,6 +81,8 @@ export interface Workout {
   workoutNotes?: string | null;
   durationSeconds?: number | null;
   workoutPlanId?: string | null;
+  /** Plan version the workout was done on (ADR 046); null = derived from the version dates. */
+  workoutPlanVersion?: number | null;
   skippedPlanExerciseIds?: string[];
   createdAt: string;
   updatedAt: string;
@@ -104,7 +112,6 @@ export interface StatsOverview {
   workoutsLastMonth: number;
   workoutsLastYear: number;
   totalSets: number;
-  totalVolume: number;
 }
 
 export type StatsProgressMetric = "maxSetWeight" | "volume";
@@ -131,6 +138,8 @@ export interface WorkoutPlanItem {
   orderInPlan: number;
   /** Up to 2 exercises to do instead (#295); may hold ids of deleted exercises: resolve with `alternatives`. */
   alternativeExerciseIds?: string[];
+  /** Superset pair id (#341); two neighbouring plan exercises with the same value are a pair. */
+  supersetGroup?: string | null;
   /** The alternatives that resolve to a known exercise, in order. */
   alternatives?: Array<{ id: string; name: string }>;
   exercise: {
@@ -151,12 +160,22 @@ export interface WorkoutPlan {
   creatorUserId: string | null;
   isPublic: boolean;
   isFavorite: boolean;
+  /** Version the plan is on (ADR 046); missing = 1. */
+  currentVersion?: number;
   items: WorkoutPlanItem[];
   createdAt: string;
   updatedAt: string;
 }
 
-/** Snapshot of a plan after one change (GET /api/plans/:id/history). */
+/** A completed workout done on one plan version (history). */
+export interface PlanVersionWorkout {
+  id: string;
+  workoutDate: string;
+  workoutName: string | null;
+  setCount: number;
+}
+
+/** Snapshot of one plan version (GET /api/plans/:id/history, ADR 046); the app adds the workouts from its own database. */
 export interface WorkoutPlanVersion {
   version: number;
   name: string;
@@ -164,6 +183,8 @@ export interface WorkoutPlanVersion {
   isPublic: boolean;
   exercises: { exerciseId: string; name: string }[];
   createdAt: string;
+  /** Absent from servers older than ADR 046. */
+  isCurrent?: boolean;
 }
 
 export interface CreateWorkoutDto {

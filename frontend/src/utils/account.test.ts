@@ -51,11 +51,11 @@ describe("accountRequest errors", () => {
       json(400, {
         success: false,
         error: "Validation failed",
-        details: [{ path: "body.newPassword", message: "Hasło musi mieć minimum 6 znaków" }],
+        details: [{ path: "body.newPassword", message: "Hasło musi mieć co najmniej 8 znaków" }],
       }),
     );
     await expect(accountRequest("/change-password", "POST", {})).rejects.toThrow(
-      "Hasło musi mieć minimum 6 znaków",
+      "Hasło musi mieć co najmniej 8 znaków",
     );
   });
 

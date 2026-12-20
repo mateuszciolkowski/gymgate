@@ -2,10 +2,11 @@ import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { SessionUser } from "@/api/contract";
 import { authErrorMessage, SERVER_TEXT } from "@/features/auth/messages";
-import { emailError, passwordError, PASSWORD_MISMATCH, SHORT_FIRST_NAME, SHORT_LAST_NAME } from "@/features/auth/validation";
+import { PASSWORD_PLACEHOLDER } from "@/domain/newPassword";
+import { emailError, newPasswordFieldError, PASSWORD_MISMATCH, SHORT_FIRST_NAME, SHORT_LAST_NAME } from "@/features/auth/validation";
 import type { Session } from "@/session";
 import { fonts, useTheme } from "@/theme";
-import { Button, FormField, Modal, PasswordField, TextField } from "@/ui";
+import { Button, FormField, Modal, PasswordField, TextField, useFormDirty } from "@/ui";
 
 export const PASSWORD_CHANGED_TEXT = "Hasło zostało zmienione. Pozostałe urządzenia zostały wylogowane.";
 export const PROFILE_SAVED_TEXT = "Zapisano zmiany.";
@@ -77,7 +78,7 @@ function AccountForm({ title, subtitle, submitLabel, testID, validate, run, done
             <Button variant="secondary" onPress={onClose} disabled={busy} testID={`${testID}-cancel`} style={styles.flex}>
               Anuluj
             </Button>
-            <Button onPress={() => void submit()} loading={busy} loadingText="Zapisywanie..." testID={`${testID}-submit`} style={styles.flex}>
+            <Button onPress={() => void submit()} loading={busy} disabled={!dirty} loadingText="Zapisywanie..." testID={`${testID}-submit`} style={styles.flex}>
               {submitLabel}
             </Button>
           </View>
@@ -100,7 +101,7 @@ export function EditProfileModal({ user, session, onClose }: Close & { user: Ses
       testID="profile"
       doneText={PROFILE_SAVED_TEXT}
       validate={() => (firstName.trim().length < 2 ? SHORT_FIRST_NAME : lastName.trim().length === 1 ? SHORT_LAST_NAME : undefined)}
-      dirty={firstName !== user.firstName || lastName !== user.lastName || phone !== (user.phone ?? "")}
+      dirty={useFormDirty({ firstName: user.firstName, lastName: user.lastName, phone: user.phone }, { firstName, lastName, phone }).isDirty}
       run={() => session.updateProfile({ firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() || null })}
       onClose={onClose}
     >
@@ -131,9 +132,9 @@ export function ChangePasswordModal({ session, onClose }: Close & { session: Pic
       subtitle="Pozostałe urządzenia zostaną wylogowane"
       submitLabel="Zmień hasło"
       testID="password"
-      validate={() => (!current ? "Wpisz obecne hasło." : (passwordError(next) ?? (next !== confirm ? PASSWORD_MISMATCH : undefined)))}
+      validate={() => (!current ? "Wpisz obecne hasło." : (newPasswordFieldError(next) ?? (next !== confirm ? PASSWORD_MISMATCH : undefined)))}
       run={() => session.changePassword(current, next)}
-      dirty={current !== "" || next !== "" || confirm !== ""}
+      dirty={useFormDirty({}, { current, next, confirm }).isDirty}
       doneText={PASSWORD_CHANGED_TEXT}
       onClose={onClose}
     >
@@ -143,7 +144,7 @@ export function ChangePasswordModal({ session, onClose }: Close & { session: Pic
             <PasswordField testID="password-current" accessibilityLabel="Obecne hasło" value={current} onChangeText={setCurrent} editable={!busy} placeholder="••••••••" autoComplete="current-password" textContentType="password" />
           </FormField>
           <FormField label="Nowe hasło">
-            <PasswordField testID="password-new" accessibilityLabel="Nowe hasło" value={next} onChangeText={setNext} editable={!busy} placeholder="Min. 6 znaków" autoComplete="new-password" textContentType="newPassword" />
+            <PasswordField testID="password-new" accessibilityLabel="Nowe hasło" value={next} onChangeText={setNext} editable={!busy} placeholder={PASSWORD_PLACEHOLDER} autoComplete="new-password" textContentType="newPassword" />
           </FormField>
           <FormField label="Powtórz nowe hasło">
             <PasswordField testID="password-confirm" accessibilityLabel="Powtórz nowe hasło" value={confirm} onChangeText={setConfirm} editable={!busy} placeholder="Powtórz hasło" autoComplete="new-password" textContentType="newPassword" />
@@ -165,7 +166,7 @@ export function ChangeEmailModal({ session, onClose }: Close & { session: Pick<S
       testID="email"
       validate={() => emailError(email) ?? (!password ? "Wpisz hasło, aby potwierdzić." : undefined)}
       run={() => session.changeEmail(password, email.trim())}
-      dirty={email !== "" || password !== ""}
+      dirty={useFormDirty({}, { email, password }).isDirty}
       doneText={emailChangeSentText(email.trim())}
       onClose={onClose}
     >

@@ -1,3 +1,4 @@
+import type { SetupKey } from "./machineRatio";
 import { formatNumber } from "./numberFormat";
 import { primaryMuscles } from "./primaryMuscles";
 
@@ -35,6 +36,8 @@ export interface ProgressionSettings extends ProgressionRange {
   defaultSets: number;
   /** Set counts the user set for single exercises (#304), by exercise id; the rest use `defaultSets`. */
   sets: Record<string, number>;
+  /** Suggestions for bodyweight exercises count the logged body weight (ADR 039); on by default. */
+  useBodyWeight: boolean;
 }
 
 export interface SuggestedSet {
@@ -50,7 +53,7 @@ interface LoggedSet {
 
 export const DEFAULT_SETS = 3;
 export const MAX_SETS_SETTING = 10;
-export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true, ranges: {}, defaultSets: DEFAULT_SETS, sets: {} };
+export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true, ranges: {}, defaultSets: DEFAULT_SETS, sets: {}, useBodyWeight: true };
 export const MAX_REPS_SETTING = 50;
 /** Device-level key (localStorage in the PWA, expo-sqlite/kv-store in the app), like the theme. */
 export const PROGRESSION_STORAGE_KEY = "progression";
@@ -101,8 +104,9 @@ export function parseProgressionSettings(raw: string | null): ProgressionSetting
     const ranges = parseRanges(parsed.ranges);
     const defaultSets = isValidSetCount(Number(parsed.defaultSets)) ? Number(parsed.defaultSets) : DEFAULT_SETS;
     const sets = parseSets(parsed.sets);
-    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, enabled, extraSets, ranges, defaultSets, sets };
-    return { ...parsed, enabled, extraSets, ranges, defaultSets, sets };
+    const useBodyWeight = parsed.useBodyWeight !== false;
+    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, enabled, extraSets, ranges, defaultSets, sets, useBodyWeight };
+    return { ...parsed, enabled, extraSets, ranges, defaultSets, sets, useBodyWeight };
   } catch {
     return DEFAULT_PROGRESSION;
   }
@@ -168,15 +172,24 @@ export type ProgressionAdvice =
 interface HistoryWorkout {
   id: string;
   workoutDate: string;
+  /** Read only by `setupOf` (#304). */
+  gymId?: string | null;
   items: Array<{
     exerciseId: string;
+    gymMachineId?: string | null;
+    usualRatio?: boolean;
     exercise: { muscleGroups: readonly string[]; primaryMuscleGroups?: readonly string[] | null };
     sets: LoggedSet[];
   }>;
 }
 
-/** What the assistant needs to know about each exercise done before `current`. */
-export function exerciseHistory(workouts: HistoryWorkout[], current: { id: string; workoutDate: string }): Map<string, ExerciseHistory> {
+/** What the assistant needs to know about each exercise done before `current`; with both setup callbacks only sessions on the current machine setup count (#304). */
+export function exerciseHistory(
+  workouts: HistoryWorkout[],
+  current: { id: string; workoutDate: string },
+  setupOf?: (workout: HistoryWorkout, item: HistoryWorkout["items"][number]) => SetupKey,
+  currentSetupOf?: (exerciseId: string) => SetupKey,
+): Map<string, ExerciseHistory> {
   const now = Date.parse(current.workoutDate);
   const past = workouts
     .filter((w) => w.id !== current.id && Date.parse(w.workoutDate) <= now)
@@ -196,6 +209,7 @@ export function exerciseHistory(workouts: HistoryWorkout[], current: { id: strin
   for (const w of past) {
     for (const item of w.items) {
       if (item.sets.length === 0) continue;
+      if (setupOf && currentSetupOf && setupOf(w, item) !== currentSetupOf(item.exerciseId)) continue;
       const sets = [...item.sets]
         .sort((a, b) => a.setNumber - b.setNumber)
         .map(({ setNumber, weight, repetitions }) => ({ setNumber, weight, repetitions }));
@@ -231,8 +245,10 @@ function workingSets(sets: LoggedSet[], counted: CountedSets): LoggedSet[] {
  *    1RM (Epley) still gives `repMin` reps after the step;
  * 2. one set (when `extraSets` is on): three level sessions, few weekly sets for the muscle and at most `targetSets` working sets;
  * 3. one rep: two level sessions.
+ * `bodyKg` (bodyweight exercises with a logged body weight, ADR 039): the 1RM check counts body weight + added load, so
+ * a first added load can be advised from 0 kg and a light person gets it later than a heavy one.
  */
-export function progressionAdvice(history: ExerciseHistory | undefined, settings: ProgressionRange, step: number): ProgressionAdvice | null {
+export function progressionAdvice(history: ExerciseHistory | undefined, settings: ProgressionRange, step: number, bodyKg: number | null = null): ProgressionAdvice | null {
   if (!history || history.sessions.length === 0 || history.daysSinceLast > MAX_BREAK_DAYS) return null;
   if (history.daysSinceLastWorkout >= MAX_REST_DAYS) return null;
   const [last, previous, older] = history.sessions.map((sets) => {
@@ -249,8 +265,9 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
 
   const weight = formatWeight(last.top);
   const topTwice = previous?.top === last.top && previous.minReps >= settings.repMax && last.minReps >= settings.repMax;
-  const stepFits = last.top * (1 + last.minReps / 30) >= (last.top + step) * (1 + settings.repMin / 30);
-  if (last.top > 0 && stepFits && (topTwice || last.minReps > settings.repMax)) {
+  const base = last.top + (bodyKg ?? 0);
+  const stepFits = base * (1 + last.minReps / 30) >= (base + step) * (1 + settings.repMin / 30);
+  if ((last.top > 0 || bodyKg !== null) && stepFits && (topTwice || last.minReps > settings.repMax)) {
     return { kind: "weight", weight: formatWeight(last.top + step), reps: settings.repMin, sets: last.count };
   }
 
@@ -291,4 +308,69 @@ export function adviceText(advice: ProgressionAdvice, weeklySets: number | null)
   }
   const stay = Number(advice.weight) > 0 ? `Zostań przy ${kg} i zrób` : "Zrób";
   return { title: "Dołóż 1 powtórzenie", text: `Ostatnie dwa treningi dały podobny wynik. ${stay} o 1 powtórzenie więcej.` };
+}
+
+export type ProgressionSettingKey = "enabled" | "countedSets" | "defaultSets" | "extraSets" | "useBodyWeight";
+
+export interface SettingDescription {
+  /** One short sentence: what the app does at this value. */
+  summary: string;
+  /** Optional numeric example, starts with "Np.". */
+  example?: string;
+}
+
+/**
+ * Polish description of what the assistant does with one setting at the chosen value (#331): a one-sentence summary and an optional example.
+ * Mirrors the rules in `progressionAdvice`; the app has the same function, both checked by `shared/parity/progression.json`.
+ */
+export function progressionSettingDescription(
+  key: ProgressionSettingKey,
+  settings: Pick<ProgressionSettings, "enabled" | "countedSets" | "defaultSets" | "extraSets" | "useBodyWeight">,
+): SettingDescription {
+  switch (key) {
+    case "enabled":
+      return settings.enabled
+        ? { summary: "Aplikacja podpowie ciężar, serię lub powtórzenie, gdy wynik na to pozwala." }
+        : { summary: "Aplikacja nic nie podpowiada, przy ćwiczeniu widzisz tylko poprzedni trening." };
+    case "countedSets":
+      return settings.countedSets === "heaviest"
+        ? {
+            summary: "Liczą się tylko najcięższe serie, rozgrzewka nie blokuje podwyżki.",
+            example: "Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (zakres 6–8) dwa razy z rzędu: propozycja 62,5 kg.",
+          }
+        : {
+            summary: "Liczą się wszystkie serie, także rozgrzewka.",
+            example: "Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (zakres 6–8): ciężar zostaje 60 kg.",
+          };
+    case "defaultSets": {
+      const n = settings.defaultSets;
+      const planned = `Planujesz ${n} ${n >= 5 ? "serii" : "serie"}`;
+      return settings.extraSets
+        ? {
+            summary: `${planned}, dodatkowa seria ma najwyżej ${n + 1}.`,
+            example: `Np. przy ${n} seriach możesz dostać propozycję ${n + 1}, przy ${n + 1} już nie.`,
+          }
+        : { summary: `${planned}. Dodatkowa seria jest wyłączona, więc to nic nie zmienia.` };
+    }
+    case "extraSets":
+      return settings.extraSets
+        ? {
+            summary: "Gdy wynik stoi, a na partię jest mało serii w tygodniu, podpowie 1 serię więcej.",
+            example: "Np. 4 serie zamiast 3.",
+          }
+        : {
+            summary: "Aplikacja podpowie tylko ciężar albo powtórzenie.",
+            example: "Np. gdy wynik stoi: 1 powtórzenie więcej zamiast serii.",
+          };
+    case "useBodyWeight":
+      return settings.useBodyWeight
+        ? {
+            summary: "Przy ćwiczeniach z masą ciała do ciężaru wlicza się Twoja waga.",
+            example: "Np. 80 kg wagi i 10 kg dodatku to 90 kg, dodatek można zaproponować już od 0 kg.",
+          }
+        : {
+            summary: "Przy ćwiczeniach z masą ciała liczy się tylko dodany ciężar.",
+            example: "Np. 10 kg dodatku to 10 kg, bez dodatku są tylko propozycje powtórzeń.",
+          };
+  }
 }

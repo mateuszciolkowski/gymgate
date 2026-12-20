@@ -2,7 +2,7 @@ import { useState, useMemo, type ReactNode } from "react";
 import { useData } from "@/contexts/data";
 import type { Exercise } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
-import { doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, splitRecent } from "@/utils/exerciseSearch";
+import { doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/utils/exerciseSearch";
 import { similarExercises } from "@/utils/muscles";
 import { familyVersions, muscleFilterLabel, visibleTo } from "../musclePick";
 import { ExerciseItem } from "./ExerciseItem";
@@ -14,6 +14,8 @@ interface ExerciseListProps {
   excludeExerciseIds?: string[];
   /** Picking an alternative for this exercise: its other versions (same family), then similar exercises come first (#304). */
   familyOf?: string;
+  /** Under the last card of the list (the "Ciężary na siłowniach" entry in the Ćwiczenia tab, #335). */
+  footer?: ReactNode;
 }
 
 export function ExerciseList({
@@ -21,6 +23,7 @@ export function ExerciseList({
   onSelectExercise,
   excludeExerciseIds = [],
   familyOf,
+  footer,
 }: ExerciseListProps) {
   const [picked, setPicked] = useState<string[]>([]);
   const [groupsOpen, setGroupsOpen] = useState(false);
@@ -28,7 +31,7 @@ export function ExerciseList({
   const [onlyDone, setOnlyDone] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { exercises: allExercises, stats: allStats, isLoading: loading } = useData();
+  const { exercises: allExercises, stats: allStats, workouts = [], isLoading: loading } = useData();
   const { user } = useAuth();
   const statsById = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s])), [allStats]);
   const lastUsed = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s.lastWorkoutDate])), [allStats]);
@@ -73,20 +76,30 @@ export function ExerciseList({
         .filter((e): e is (typeof filtered)[number] => e !== undefined && !versionIds.has(e.id)),
     };
   }, [allExercises, familyOf, user?.id, filtered]);
+  // "Z ostatniego treningu": the exercises of the last completed workout with what was logged (#340), only in the plain picker.
+  const plain = !(searchQuery.trim() || picked.length > 0 || onlyDone);
+  const lastWorkout = useMemo(() => {
+    if (mode !== "select" || familyOf || !plain) return [];
+    const bodyweight = new Set(allExercises.filter((e) => e.equipment === "BODYWEIGHT").map((e) => e.id));
+    const byId = new Map(filtered.map((e) => [e.id, e]));
+    return lastWorkoutPicks(workouts, bodyweight, new Set(excludeExerciseIds))
+      .filter((p) => byId.has(p.exerciseId))
+      .map((p) => ({ exercise: byId.get(p.exerciseId)!, summary: p.summary }));
+  }, [mode, familyOf, plain, allExercises, filtered, workouts, excludeExerciseIds]);
   // While searching, filtering by muscle or by "Wykonywane" only the results show, without "Ostatnio używane".
   const { recent, rest } = useMemo(() => {
-    const others = filtered.filter((e) => !versions.includes(e) && !similar.includes(e));
-    return searchQuery.trim() || picked.length > 0 || onlyDone
-      ? { recent: [], rest: others }
-      : splitRecent(others, lastUsed);
-  }, [filtered, versions, similar, lastUsed, searchQuery, picked, onlyDone]);
+    const inLast = new Set(lastWorkout.map((l) => l.exercise.id));
+    const others = filtered.filter((e) => !versions.includes(e) && !similar.includes(e) && !inLast.has(e.id));
+    return plain ? splitRecent(others, lastUsed) : { recent: [], rest: others };
+  }, [filtered, versions, similar, lastUsed, plain, lastWorkout]);
 
-  const renderItem = (exercise: Exercise) => (
+  const renderItem = (exercise: Exercise, summary?: string) => (
     <ExerciseItem
       key={exercise.id}
       exercise={exercise}
       mode={mode}
       stats={statsById.get(exercise.id)}
+      summary={summary}
       onSelect={onSelectExercise}
     />
   );
@@ -162,17 +175,20 @@ export function ExerciseList({
           </div>
         ) : (
           <>
+            {lastWorkout.length > 0 && <SectionLabel>{lastWorkoutLabel(workouts)}</SectionLabel>}
+            {lastWorkout.map(({ exercise, summary }) => renderItem(exercise, summary))}
             {versions.length > 0 && <SectionLabel>Inne wersje</SectionLabel>}
-            {versions.map(renderItem)}
+            {versions.map((e) => renderItem(e))}
             {similar.length > 0 && <SectionLabel>Alternatywy</SectionLabel>}
-            {similar.map(renderItem)}
-            {versions.length + similar.length > 0 && recent.length === 0 && rest.length > 0 && <SectionLabel>Pozostałe</SectionLabel>}
+            {similar.map((e) => renderItem(e))}
+            {versions.length + similar.length + lastWorkout.length > 0 && recent.length === 0 && rest.length > 0 && <SectionLabel>Pozostałe</SectionLabel>}
             {recent.length > 0 && <SectionLabel>Ostatnio używane</SectionLabel>}
-            {recent.map(renderItem)}
+            {recent.map((e) => renderItem(e))}
             {recent.length > 0 && rest.length > 0 && <SectionLabel>Pozostałe</SectionLabel>}
-            {rest.map(renderItem)}
+            {rest.map((e) => renderItem(e))}
           </>
         )}
+        {!loading && footer}
       </div>
     </div>
   );

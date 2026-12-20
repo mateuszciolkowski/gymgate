@@ -19,11 +19,8 @@
   "dependencies": {
     "@expo-google-fonts/barlow": "^0.4.1",
     "@expo-google-fonts/barlow-condensed": "^0.4.1",
-    "@expo-google-fonts/big-shoulders-display": "^0.2.3",
     "@expo-google-fonts/chakra-petch": "^0.4.1",
     "@expo-google-fonts/dm-sans": "^0.4.2",
-    "@expo-google-fonts/ibm-plex-mono": "^0.4.2",
-    "@expo-google-fonts/inter-tight": "^0.4.2",
     "@expo/ui": "~58.0.28",
     "@maplibre/maplibre-react-native": "^11.5.2",
     "@react-native-community/datetimepicker": "9.2.1",

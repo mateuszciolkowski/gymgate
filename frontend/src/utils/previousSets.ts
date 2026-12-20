@@ -1,4 +1,5 @@
 import type { Workout } from "@/types/workout";
+import type { SetupKey } from "./machineRatio";
 import { formatNumber } from "./numberFormat";
 
 export interface PreviousSetData {
@@ -18,10 +19,13 @@ interface PreviousSetsResult {
  * real sets in it. Only the current screen's workout is excluded; status is not
  * a filter here (unlike ExerciseUserStats/"Rekord", which stay COMPLETED-only
  * because those are official stats, not a convenience hint).
+ * With both setup callbacks only items done on the current machine setup count (#304).
  */
 export function computePreviousSets(
   workouts: Workout[],
   excludeWorkoutId: string,
+  setupOf?: (workout: Workout, item: Workout["items"][number]) => SetupKey,
+  currentSetupOf?: (exerciseId: string) => SetupKey,
 ): PreviousSetsResult {
   const latestSetsByExerciseId = new Map<string, string>();
   const previousSetsByExerciseId = new Map<string, PreviousSetData[]>();
@@ -33,6 +37,7 @@ export function computePreviousSets(
   sorted.forEach((w) => {
     w.items.forEach((item) => {
       if (previousSetsByExerciseId.has(item.exerciseId) || item.sets.length === 0) return;
+      if (setupOf && currentSetupOf && setupOf(w, item) !== currentSetupOf(item.exerciseId)) return;
       const sortedSets = [...item.sets]
         .sort((a, b) => a.setNumber - b.setNumber)
         .map((set) => ({ setNumber: set.setNumber, weight: set.weight, repetitions: set.repetitions }));

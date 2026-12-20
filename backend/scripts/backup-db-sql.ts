@@ -39,6 +39,7 @@ async function createSqlBackup() {
   const all = (table: string) => prisma.$queryRawUnsafe<Row[]>(`SELECT * FROM "${table}"`);
   const users = await all("users");
   const gyms = await all("gyms");
+  const gymMachines = await all("gym_machines");
   const exercises = await all("exercises");
   const exercisePhotos = await all("exercise_photos");
   const workoutPlans = await all("workout_plans");
@@ -55,7 +56,7 @@ async function createSqlBackup() {
     `-- ==========================================================`,
     `-- GymGate Supabase PostgreSQL Backup`,
     `-- Exported at: ${new Date().toISOString()}`,
-    `-- Total tables: 13`,
+    `-- Total tables: 14`,
     `-- ==========================================================`,
     ``,
     `SET statement_timeout = 0;`,
@@ -69,8 +70,10 @@ async function createSqlBackup() {
     `ALTER TABLE "exercises" ADD COLUMN IF NOT EXISTS "videoUrl" TEXT;`,
     ``,
     // users point at workouts and gyms, which are inserted later: insert NULL first, restore it at the end.
-    ...generateTableInserts("users", users.map((u) => ({ ...u, weeklyGoals: json(u.weeklyGoals), activeWorkoutId: null, defaultGymId: null }))),
+    ...generateTableInserts("users", users.map((u) => ({ ...u, weeklyGoals: json(u.weeklyGoals), bodyWeights: json(u.bodyWeights), activeWorkoutId: null, defaultGymId: null }))),
     ...generateTableInserts("gyms", gyms),
+    // workout_items.gymMachineId points here: machines go in before the items.
+    ...generateTableInserts("gym_machines", gymMachines),
     ...generateTableInserts("exercises", exercises),
     ...generateTableInserts("exercise_photos", exercisePhotos),
     ...generateTableInserts("workout_plans", workoutPlans),
@@ -103,6 +106,7 @@ async function createSqlBackup() {
   console.log(`📊 Podsumowanie wygenerowanych instrukcji SQL:`);
   console.log(`   - users: ${users.length}`);
   console.log(`   - gyms: ${gyms.length}`);
+  console.log(`   - gym_machines: ${gymMachines.length}`);
   console.log(`   - exercises: ${exercises.length}`);
   console.log(`   - workouts: ${workouts.length}`);
   console.log(`   - workout_items: ${workoutItems.length}`);

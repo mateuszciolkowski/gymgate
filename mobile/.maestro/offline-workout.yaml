@@ -35,6 +35,8 @@ appId: com.gymgate.app
 - inputText: "wyciskanie sztangi"
 - tapOn: "Wyciskanie sztangi na ławce płaskiej"
 - tapOn:
+    id: "add-set-1"
+- tapOn:
     id: "draft-weight"
 - eraseText: 10
 - inputText: "70"

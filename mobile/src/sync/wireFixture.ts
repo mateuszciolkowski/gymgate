@@ -33,6 +33,16 @@ const alternatives = z.record(
     .refine((ids) => new Set(ids).size === ids.length),
 );
 
+// workout.schema.ts itemMachineFields, gymMachine.schema.ts gymMachineFields (#304)
+const itemMachine = { gymMachineId: id.nullable().optional(), usualRatio: z.boolean().optional() };
+const machineName = z.string().trim().min(1).max(40);
+
+// item.schema.ts supersetGroup (#341)
+const supersetGroup = z.string().min(1).max(64);
+
+// plan.schema.ts supersetGroupsSchema (#341): exerciseId -> group id; the server checks each group has exactly two exercises
+const supersetGroups = z.record(z.string().uuid(), supersetGroup);
+
 export const operationSchema = z.discriminatedUnion("type", [
   op("workout.create", {
     id,
@@ -41,6 +51,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     gymName: z.string().nullish(),
     gymId: id.nullish(),
     workoutPlanId: id.nullish(),
+    workoutPlanVersion: z.number().int().positive().nullish(),
     startedAt: iso,
   }),
   op("workout.update", {
@@ -55,8 +66,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("workout.complete", { id, durationSeconds: z.number().int().nonnegative() }),
   op("workout.delete", { id }),
   op("workout.skipPlanExercise", { id, exerciseId: id }),
-  op("item.add", { id, workoutId: id, exerciseId: id, orderInWorkout: z.number().int().positive() }),
-  op("item.update", { id, notes: z.string().nullable() }),
+  op("item.add", { id, workoutId: id, exerciseId: id, orderInWorkout: z.number().int().positive(), ...itemMachine, supersetGroup: supersetGroup.optional() }),
+  op("item.update", { id, notes: z.string().nullable().optional(), ...itemMachine, supersetGroup: supersetGroup.nullable().optional() }),
   op("item.delete", { id }),
   op("set.add", { id, itemId: id, setNumber: z.number().int().positive(), weight, repetitions: reps }),
   op("set.update", { id, weight: weight.optional(), repetitions: reps.optional() }),
@@ -91,6 +102,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     shortName: z.string().max(50).nullish(),
     exerciseIds: exerciseIds(),
     alternatives: alternatives.optional(),
+    supersetGroups: supersetGroups.optional(),
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
   }),
@@ -100,9 +112,11 @@ export const operationSchema = z.discriminatedUnion("type", [
     shortName: z.string().max(50).nullable().optional(),
     exerciseIds: exerciseIds().optional(),
     alternatives: alternatives.optional(),
+    supersetGroups: supersetGroups.optional(),
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
   }),
+  op("plan.newVersion", { id }),
   op("plan.delete", { id }),
   op("plan.duplicate", { id, sourceId: id, name: z.string().min(3).max(100) }),
   op("plan.favorite", { id }),
@@ -114,6 +128,14 @@ export const operationSchema = z.discriminatedUnion("type", [
     city: z.string().trim().max(100).nullish(),
     isGlobal: z.boolean().optional(),
   }),
+  op("gymMachine.create", { id, gymId: id, name: machineName }),
+  op("gymMachine.update", { id, name: machineName }),
+  op("gymMachine.delete", { id }),
   op("profile.setDefaultGym", { id, gymId: id.nullable() }),
+  op("profile.setBodyWeight", {
+    id,
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    kg: z.number().min(20).max(400).refine((v) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-9).nullable(),
+  }),
   op("profile.setWeeklyGoals", { id, weeklyGoals: z.array(z.object({ week: z.number().int().min(0), goal: z.number().int().min(1).max(7) })).min(1).max(500) }),
 ]);

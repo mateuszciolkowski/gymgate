@@ -15,6 +15,15 @@ describe("SetEditor accessibility (#204)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Zapisz serię" }));
     expect(onConfirm).toHaveBeenCalledWith(50, 8);
   });
+
+  it("a bodyweight exercise names the weight as the added load; 0 kg is saved (ADR 039)", async () => {
+    const onConfirm = jest.fn();
+    await renderThemed(<SetEditor setNumber={1} initialWeight="0" initialReps="8" testIDPrefix="set" bodyweight onConfirm={onConfirm} onCancel={jest.fn()} />);
+    expect(screen.getByText("+ obciążenie (kg)")).toBeOnTheScreen();
+    expect(screen.getByLabelText("+ obciążenie (kg)").props.value).toBe("0");
+    await fireEvent.press(screen.getByRole("button", { name: "Zapisz serię" }));
+    expect(onConfirm).toHaveBeenCalledWith(0, 8);
+  });
 });
 
 describe("SetEditor −/+ buttons (#207)", () => {

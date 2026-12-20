@@ -1,5 +1,5 @@
 {
-  "description": "computeWorkoutSummary(items, durationSeconds): per-exercise sets/reps/volume/best set (max weight, ties by reps), muscle groups with set counts (sorted by sets desc, ties in MUSCLE_GROUPS order), totals. Volume is rounded to 2 decimals.",
+  "description": "computeWorkoutSummary(items, durationSeconds): per-exercise sets/reps/best set (max weight, ties by reps), muscle groups with set counts (sorted by sets desc, ties in MUSCLE_GROUPS order), totals.",
   "cases": [
     {
       "name": "empty workout",
@@ -9,7 +9,7 @@
         "durationSeconds": 0,
         "exercises": [],
         "muscles": {"groups": [], "parts": {}},
-        "totals": {"exercises": 0, "sets": 0, "reps": 0, "volume": 0}
+        "totals": {"exercises": 0, "sets": 0, "reps": 0}
       }
     },
     {
@@ -32,8 +32,8 @@
       "expected": {
         "durationSeconds": 3725,
         "exercises": [
-          {"exerciseId": "e1", "name": "Wyciskanie leżąc", "sets": 3, "reps": 12, "volume": 977.5, "bestWeight": 82.5, "bestReps": 4},
-          {"exerciseId": "e2", "name": "Triceps na wyciągu", "sets": 1, "reps": 12, "volume": 360, "bestWeight": 30, "bestReps": 12}
+          {"exerciseId": "e1", "name": "Wyciskanie leżąc", "sets": 3, "reps": 12, "bestWeight": 82.5, "bestReps": 4},
+          {"exerciseId": "e2", "name": "Triceps na wyciągu", "sets": 1, "reps": 12, "bestWeight": 30, "bestReps": 12}
         ],
         "muscles": {
           "groups": [
@@ -43,11 +43,11 @@
           ],
           "parts": {"triceps": 2.5, "chest": 3, "deltoids": 1.5}
         },
-        "totals": {"exercises": 2, "sets": 4, "reps": 24, "volume": 1337.5}
+        "totals": {"exercises": 2, "sets": 4, "reps": 24}
       }
     },
     {
-      "name": "bodyweight sets (weight 0) have no volume and best is by reps; unknown muscle group keeps its key; exercise without sets adds no muscle sets",
+      "name": "bodyweight sets (weight 0): best is by reps; unknown muscle group keeps its key; exercise without sets adds no muscle sets",
       "durationSeconds": 900,
       "items": [
         {
@@ -61,32 +61,14 @@
       "expected": {
         "durationSeconds": 900,
         "exercises": [
-          {"exerciseId": "e3", "name": "Podciąganie", "sets": 2, "reps": 18, "volume": 0, "bestWeight": 0, "bestReps": 10},
-          {"exerciseId": "e4", "name": "Bez serii", "sets": 0, "reps": 0, "volume": 0, "bestWeight": null, "bestReps": null}
+          {"exerciseId": "e3", "name": "Podciąganie", "sets": 2, "reps": 18, "bestWeight": 0, "bestReps": 10},
+          {"exerciseId": "e4", "name": "Bez serii", "sets": 0, "reps": 0, "bestWeight": null, "bestReps": null}
         ],
         "muscles": {
           "groups": [{"value": "LATS", "label": "Najszersze", "sets": 2}, {"value": "MYSTERY", "label": "MYSTERY", "sets": 1}],
           "parts": {"upper-back": 2}
         },
-        "totals": {"exercises": 2, "sets": 2, "reps": 18, "volume": 0}
-      }
-    },
-    {
-      "name": "floating point volume is rounded",
-      "durationSeconds": 60,
-      "items": [
-        {
-          "exerciseId": "e5",
-          "orderInWorkout": 1,
-          "exercise": {"name": "Unoszenie", "muscleGroups": ["SHOULDERS"]},
-          "sets": [{"weight": "7.1", "repetitions": 3}, {"weight": "7.1", "repetitions": 3}, {"weight": "0.1", "repetitions": 3}]
-        }
-      ],
-      "expected": {
-        "durationSeconds": 60,
-        "exercises": [{"exerciseId": "e5", "name": "Unoszenie", "sets": 3, "reps": 9, "volume": 42.9, "bestWeight": 7.1, "bestReps": 3}],
-        "muscles": {"groups": [{"value": "SHOULDERS", "label": "Barki", "sets": 3}], "parts": {"deltoids": 3}},
-        "totals": {"exercises": 1, "sets": 3, "reps": 9, "volume": 42.9}
+        "totals": {"exercises": 2, "sets": 2, "reps": 18}
       }
     }
   ]

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { SUMMARY_STATS_STORAGE_KEY, summaryStats } from "@/utils/summaryStats";
 import { SummaryStatsCard } from "./SummaryStatsCard";
@@ -17,15 +17,16 @@ describe("SummaryStatsCard", () => {
 
   it("shows the default three stats with their values", () => {
     render(<SummaryStatsCard stats={stats} />);
-    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-workoutsThisYear"]);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-bodyWeight"]);
+    expect(screen.queryByText("Ten rok")).toBeNull();
     expect(screen.getByTestId("summary-stat-weekThisGoal").textContent).toBe("Ten tydzień1/3treningi");
   });
 
   it("picks exactly 3 in tap order, saves them on the device", () => {
     render(<SummaryStatsCard stats={stats} />);
-    fireEvent.click(screen.getByTestId("summary-stats"));
+    fireEvent.click(screen.getByTestId("summary-stat-weekStreak"));
     const done = screen.getByText("Gotowe").closest("button") as HTMLButtonElement;
-    for (const label of ["Treningi w tym tygodniu", "Seria tygodni", "Treningi w tym roku"]) fireEvent.click(option(label));
+    for (const label of ["Treningi w tym tygodniu", "Seria tygodni", "Waga ciała"]) fireEvent.click(option(label));
     expect(done.disabled).toBe(true);
     expect(option("Czas w tym miesiącu").textContent).toContain("1h 0m");
     fireEvent.click(option("Ostatni trening"));
@@ -40,8 +41,30 @@ describe("SummaryStatsCard", () => {
   });
 
   it("reads the stored choice", () => {
-    localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["recordsThisMonth", "volumeThisMonth", "setsThisYear"]));
+    localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["recordsThisMonth", "timeThisMonth", "setsThisYear"]));
     render(<SummaryStatsCard stats={stats} />);
-    expect(slots()).toEqual(["summary-stat-recordsThisMonth", "summary-stat-volumeThisMonth", "summary-stat-setsThisYear"]);
+    expect(slots()).toEqual(["summary-stat-recordsThisMonth", "summary-stat-timeThisMonth", "summary-stat-setsThisYear"]);
+  });
+
+  it("swaps a saved Ten rok for Waga once; a later pick of Ten rok is kept", () => {
+    localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["weekThisGoal", "workoutsThisYear", "setsThisYear"]));
+    const first = render(<SummaryStatsCard stats={stats} />);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-bodyWeight", "summary-stat-setsThisYear"]);
+    first.unmount();
+    localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["weekThisGoal", "workoutsThisYear", "setsThisYear"]));
+    render(<SummaryStatsCard stats={stats} />);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-workoutsThisYear", "summary-stat-setsThisYear"]);
+  });
+
+  it("the weight tile shows a '+' badge only when it opens the weight entry (#380)", () => {
+    const onAddWeight = vi.fn();
+    const first = render(<SummaryStatsCard stats={stats} onAddWeight={onAddWeight} />);
+    expect(within(screen.getByTestId("summary-stat-bodyWeight")).getByTestId("weight-add-badge").textContent).toBe("+");
+    expect(screen.getAllByTestId("weight-add-badge")).toHaveLength(1);
+    fireEvent.click(screen.getByTestId("summary-stat-bodyWeight"));
+    expect(onAddWeight).toHaveBeenCalledTimes(1);
+    first.unmount();
+    render(<SummaryStatsCard stats={stats} />);
+    expect(screen.queryByTestId("weight-add-badge")).toBeNull();
   });
 });

@@ -15,6 +15,8 @@ vi.mock("./plan.repository.js", () => {
         addFavorite: vi.fn(),
         removeFavorite: vi.fn(),
         findVersions: vi.fn(),
+        findPlanWorkouts: vi.fn().mockResolvedValue([]),
+        startNewVersion: vi.fn(),
       };
     }),
   };
@@ -213,8 +215,8 @@ describe("PlanService", () => {
         isPublic: true,
         name: "FBW",
         items: [
-          { exerciseId: "e2", orderInPlan: 1, alternativeExerciseIds: ["e3"] },
-          { exerciseId: "e1", orderInPlan: 0, alternativeExerciseIds: [] },
+          { exerciseId: "e2", orderInPlan: 1, alternativeExerciseIds: ["e3"], supersetGroup: "g" },
+          { exerciseId: "e1", orderInPlan: 0, alternativeExerciseIds: [], supersetGroup: "g" },
         ],
       });
       mockRepo.findByCreatorAndName.mockResolvedValue(null);
@@ -228,6 +230,7 @@ describe("PlanService", () => {
         isPublic: false,
         exerciseIds: ["e1", "e2"],
         alternatives: { e1: [], e2: ["e3"] },
+        supersetGroups: { e1: "g", e2: "g" },
       });
     });
 
@@ -327,24 +330,40 @@ describe("PlanService", () => {
   });
 
   describe("getPlanHistory", () => {
-    const planRow = (creatorUserId: string | null) => ({
+    const planRow = (creatorUserId: string | null, currentVersion = 1) => ({
       id: "p1",
       name: "Push",
       shortName: null,
       creatorUserId,
       isPublic: true,
+      currentVersion,
       updatedAt: new Date("2026-01-01"),
       items: [{ exerciseId: "e1", orderInPlan: 0, exercise: { name: "Bench" } }],
     });
-
-    it("returns stored versions for the owner", async () => {
-      mockRepo.findById.mockResolvedValue(planRow("user-1"));
-      mockRepo.findVersions.mockResolvedValue([{ version: 2 }, { version: 1 }]);
-
-      expect(await service.getPlanHistory("p1", "user-1")).toEqual([{ version: 2 }, { version: 1 }]);
+    const ver = (version: number, createdAt: string) => ({ version, createdAt: new Date(createdAt) });
+    const workout = (id: string, workoutDate: string, workoutPlanVersion: number | null) => ({
+      id, workoutDate: new Date(workoutDate), workoutName: id, workoutPlanVersion, setCount: 3,
     });
 
-    it("returns current state as v1 when plan has no stored versions", async () => {
+    it("lists versions newest first, marks the current one and groups workouts per version", async () => {
+      mockRepo.findById.mockResolvedValue(planRow("user-1", 2));
+      mockRepo.findVersions.mockResolvedValue([ver(2, "2026-02-01"), ver(1, "2026-01-01")]);
+      mockRepo.findPlanWorkouts.mockResolvedValue([
+        workout("w3", "2026-02-05", 2),
+        workout("w2", "2026-01-20", null), // before v2 was created
+        workout("w1", "2026-01-10", 1),
+      ]);
+
+      const history = await service.getPlanHistory("p1", "user-1");
+
+      expect(history.map((v) => [v.version, v.isCurrent, v.workouts.map((w) => w.id)])).toEqual([
+        [2, true, ["w3"]],
+        [1, false, ["w2", "w1"]],
+      ]);
+      expect(history[0]!.workouts[0]).toEqual({ id: "w3", workoutDate: new Date("2026-02-05"), workoutName: "w3", setCount: 3 });
+    });
+
+    it("stands in the present state when the current version has no row yet", async () => {
       mockRepo.findById.mockResolvedValue(planRow("user-1"));
       mockRepo.findVersions.mockResolvedValue([]);
 
@@ -356,13 +375,15 @@ describe("PlanService", () => {
           isPublic: true,
           exercises: [{ exerciseId: "e1", name: "Bench" }],
           createdAt: new Date("2026-01-01"),
+          isCurrent: true,
+          workouts: [],
         },
       ]);
     });
 
     it("lets admin see history of a built-in plan", async () => {
       mockRepo.findById.mockResolvedValue(planRow(null));
-      mockRepo.findVersions.mockResolvedValue([{ version: 1 }]);
+      mockRepo.findVersions.mockResolvedValue([ver(1, "2026-01-01")]);
 
       await expect(service.getPlanHistory("p1", "admin", true)).resolves.toHaveLength(1);
     });
@@ -373,6 +394,37 @@ describe("PlanService", () => {
 
       mockRepo.findById.mockResolvedValue(planRow("other"));
       await expect(service.getPlanHistory("p1", "user-1", true)).rejects.toThrow(/historię/);
+    });
+  });
+
+  describe("startNewVersion", () => {
+    const own = { id: "p1", creatorUserId: "user-1", items: [] };
+
+    it("lets the owner start a version", async () => {
+      mockRepo.findById.mockResolvedValue(own);
+      mockRepo.startNewVersion.mockResolvedValue({ id: "p1", currentVersion: 2 });
+      await expect(service.startNewVersion("p1", "user-1")).resolves.toMatchObject({ currentVersion: 2 });
+      expect(mockRepo.startNewVersion).toHaveBeenCalledWith("p1", "user-1");
+    });
+
+    it("passes the sync stamp through", async () => {
+      mockRepo.findById.mockResolvedValue(own);
+      const stamp = { updatedAt: new Date("2026-01-01") };
+      await service.startNewVersion("p1", "user-1", false, stamp);
+      expect(mockRepo.startNewVersion).toHaveBeenCalledWith("p1", "user-1", stamp);
+    });
+
+    it("lets an admin version a built-in plan, forbids everyone else on it and on foreign plans", async () => {
+      mockRepo.findById.mockResolvedValue({ ...own, creatorUserId: null });
+      await expect(service.startNewVersion("p1", "admin", true)).resolves.not.toThrow();
+      await expect(service.startNewVersion("p1", "user-1")).rejects.toThrow(/wersje/);
+      mockRepo.findById.mockResolvedValue({ ...own, creatorUserId: "other" });
+      await expect(service.startNewVersion("p1", "admin", true)).rejects.toThrow(/wersje/);
+    });
+
+    it("404s for a missing plan", async () => {
+      mockRepo.findById.mockResolvedValue(null);
+      await expect(service.startNewVersion("p1", "user-1")).rejects.toThrow("Nie znaleziono planu");
     });
   });
 

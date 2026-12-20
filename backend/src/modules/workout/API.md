@@ -19,6 +19,7 @@ Base URL: `/api/workouts`
   "location": "Warszawa", // optional
   "workoutNotes": "Dobra forma dzisiaj", // optional
   "workoutPlanId": "uuid", // optional, UUID widocznego planu (mine/builtin/community public)
+  "workoutPlanVersion": 2, // optional, positive int; with workoutPlanId the server fills the plan's currentVersion when omitted and caps a higher value at it (ADR 046)
   "clientId": "temp_workout_1700000000000" // optional, max 64 chars — see "Idempotency (clientId)" below
 }
 ```
@@ -162,7 +163,10 @@ Each stats entry may include `lastNote: null` if no note was saved on the latest
   "exerciseId": "uuid",
   "orderInWorkout": 1, // optional, auto-increments
   "notes": "Optional notes", // optional
-  "clientId": "temp_item_1700000000000" // optional, max 64 chars — see "Idempotency (clientId)" below
+  "clientId": "temp_item_1700000000000", // optional, max 64 chars — see "Idempotency (clientId)" below
+  "gymMachineId": "uuid", // optional, uuid or null: the user's own gym machine (#304); another user's or a missing one is stored as null
+  "usualRatio": true, // optional boolean, default false (#304)
+  "supersetGroup": "uuid" // optional, 1-64 chars or null: superset pair id (#341); both exercises of a pair share it
 }
 ```
 
@@ -178,6 +182,9 @@ Each stats entry may include `lastNote: null` if no note was saved on the latest
     "orderInWorkout": 1,
     "notes": "Optional notes",
     "previousNote": "Note from the last completed workout with this exercise",
+    "gymMachineId": "uuid",
+    "usualRatio": true,
+    "supersetGroup": null,
     "exercise": {...},
     "sets": []
   }
@@ -201,9 +208,14 @@ Each stats entry may include `lastNote: null` if no note was saved on the latest
 ```json
 {
   "orderInWorkout": 2,
-  "notes": "Updated notes"
+  "notes": "Updated notes",
+  "gymMachineId": null, // optional, as in Add Exercise
+  "usualRatio": false, // optional
+  "supersetGroup": null // optional, null unlinks the superset (#341)
 }
 ```
+
+Every field is optional; a field not sent is left unchanged. The response is the item with `gymMachineId`, `usualRatio` and `supersetGroup`.
 
 ### 8. Delete Exercise from Workout
 

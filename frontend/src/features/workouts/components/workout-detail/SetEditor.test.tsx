@@ -38,6 +38,22 @@ describe("number pad of the set editor (#262)", () => {
     expect(document.body.style.paddingBottom).toBe("");
   });
 
+  it("makes the room on the scrolling <main>, not the body, and restores its own padding (#345)", () => {
+    setTouch(true);
+    const main = document.createElement("main");
+    main.style.paddingBottom = "96px";
+    main.style.scrollPaddingBottom = "96px";
+    document.body.appendChild(main);
+    render(<SetEditor setNumber={1} defaultWeight="60" defaultReps="8" onConfirm={vi.fn()} onCancel={vi.fn()} />, { container: main });
+    expect(main.style.paddingBottom).toContain("236px");
+    expect(main.style.scrollPaddingBottom).toBe("0px");
+    expect(document.body.style.paddingBottom).toBe("");
+    fireEvent.blur(field("Ciężar (kg)"));
+    expect(main.style.paddingBottom).toBe("96px");
+    expect(main.style.scrollPaddingBottom).toBe("96px");
+    main.remove();
+  });
+
   it("no pad with a mouse; typing takes a comma or a dot and ignores letters", () => {
     setTouch(false);
     renderEditor();

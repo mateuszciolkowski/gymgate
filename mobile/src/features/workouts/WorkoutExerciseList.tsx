@@ -1,10 +1,16 @@
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseHistory } from "@/domain/progression";
 import type { ExerciseStatsResult } from "@/domain/stats";
+import { isPlanSuperset, supersetDisplayOrder, supersetLabels, supersetRole } from "@/domain/superset";
 import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { fonts, useTheme } from "@/theme";
+import { Button } from "@/ui";
+import { canAddAllFromPlan } from "@/domain/planNext";
+import type { ItemMachineView } from "./machineContext";
+import { SupersetFrame } from "./SupersetFrame";
 import { WorkoutItemCard, type ItemCardProps } from "./WorkoutItemCard";
 
 export type SwapChoice = { id: string; name: string };
@@ -25,20 +31,32 @@ interface Props {
   isCompleted: boolean;
   canEdit: boolean;
   expanded: string | null;
-  fresh: string | null;
   stats: Map<string, ExerciseStatsResult>;
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, PreviousSetData[]>;
   historyByExerciseId: Map<string, ExerciseHistory> | null;
+  bodyKg?: ItemCardProps["bodyKg"];
+  /** Machine of each machine-type item (#304). */
+  machineByItemId?: Map<string, ItemMachineView>;
   /** The workout's plan while it is in progress: cards without sets offer "Zamień" (#295). */
   swapPlan?: WorkoutPlan | null;
+  /** The workout's plan, if any: a pair the plan has is framed "ZALECANA SUPERSERIA" (#341). */
+  plan?: WorkoutPlan | null;
   onSwap?: ItemCardProps["onSwap"];
   onToggle: ItemCardProps["onToggle"];
   onAddSet: ItemCardProps["onAddSet"];
+  onRevealRow?: ItemCardProps["onRevealRow"];
+  /** Superset pairs (#341): open the pair dialog for an item / unlink its pair. */
+  onLinkSuperset?: ItemCardProps["onLinkSuperset"];
+  onUnlink?: ItemCardProps["onUnlink"];
   onUpdateSet: ItemCardProps["onUpdateSet"];
   onDeleteSet: ItemCardProps["onDeleteSet"];
   onDeleteItem: ItemCardProps["onDeleteItem"];
   onUpdateNotes: ItemCardProps["onUpdateNotes"];
+  /** Plan exercises still to add; with a plan the empty state offers to add them. */
+  planRemaining?: { count: number; nextName: string | null };
+  onAddNext?: () => void;
+  onAddAll?: () => void;
 }
 
 /** The exercise cards of the workout, or the empty state (PWA WorkoutExerciseList). */
@@ -47,56 +65,112 @@ export function WorkoutExerciseList({
   isCompleted,
   canEdit,
   expanded,
-  fresh,
   stats,
   latestSetsByExerciseId,
   previousSetsByExerciseId,
   historyByExerciseId,
+  bodyKg,
+  machineByItemId,
   swapPlan,
+  plan,
   onSwap,
   onToggle,
   onAddSet,
+  onRevealRow,
+  onLinkSuperset,
+  onUnlink,
   onUpdateSet,
   onDeleteSet,
   onDeleteItem,
   onUpdateNotes,
+  planRemaining,
+  onAddNext,
+  onAddAll,
 }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
+  const labels = supersetLabels(items);
   return (
     <View style={styles.list}>
       {items.length === 0 ? (
         <View style={[styles.none, { backgroundColor: c.surface, borderColor: c.border }]}>
           <Text style={[styles.noneTitle, { color: c.text }]}>Brak ćwiczeń w tej sesji</Text>
-          {!isCompleted ? (
+          {!isCompleted && planRemaining && planRemaining.count > 0 ? (
+            <>
+              {planRemaining.nextName ? (
+                <Text style={[styles.noneHint, styles.noneNext, { color: c.textMuted }]}>{`Kolejne z planu: ${planRemaining.nextName}`}</Text>
+              ) : null}
+              <View style={styles.noneActions}>
+                {canAddAllFromPlan(items.length, planRemaining.count, isCompleted) ? (
+                  <Button fullWidth testID="plan-empty-add-all" onPress={onAddAll}>
+                    {`Dodaj wszystkie (${planRemaining.count})`}
+                  </Button>
+                ) : null}
+                <Button variant="secondary" fullWidth testID="plan-empty-add-next" onPress={onAddNext}>
+                  Dodaj następne
+                </Button>
+              </View>
+            </>
+          ) : null}
+          {!isCompleted && !(planRemaining && planRemaining.count > 0) ? (
             <Text style={[styles.noneHint, { color: c.textMuted }]}>
               Kliknij „Dodaj ćwiczenie” na dole ekranu
             </Text>
           ) : null}
         </View>
       ) : (
-        items.map((item, index) => (
-          <WorkoutItemCard
-            key={item.id}
-            item={item}
-            number={index + 1}
-            canEdit={canEdit}
-            isExpanded={expanded === item.id}
-            autoDraft={fresh === item.id}
-            stats={stats.get(item.exerciseId)}
-            lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
-            previousSets={previousSetsByExerciseId.get(item.exerciseId)}
-            history={historyByExerciseId?.get(item.exerciseId)}
-            swapChoices={swapPlan && item.sets.length === 0 ? swapChoices(swapPlan, item.exerciseId) : undefined}
-            onSwap={onSwap}
-            onToggle={onToggle}
-            onAddSet={onAddSet}
-            onUpdateSet={onUpdateSet}
-            onDeleteSet={onDeleteSet}
-            onDeleteItem={onDeleteItem}
-            onUpdateNotes={onUpdateNotes}
-          />
-        ))
+        (() => {
+          // The second exercise of a pair is shown right after the first (#341); a pair stands in one frame.
+          const order = supersetDisplayOrder(items);
+          const cards: ReactNode[] = [];
+          for (let pos = 0; pos < order.length; pos++) {
+            const index = order[pos]!;
+            const card = (i: number, p: number) => {
+              const item = items[i]!;
+              return (
+                <WorkoutItemCard
+                  key={item.id}
+                  item={item}
+                  number={p + 1}
+                  canEdit={canEdit}
+                  isExpanded={expanded === item.id}
+                  stats={stats.get(item.exerciseId)}
+                  lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
+                  previousSets={previousSetsByExerciseId.get(item.exerciseId)}
+                  history={historyByExerciseId?.get(item.exerciseId)}
+                  bodyKg={bodyKg}
+                  machine={machineByItemId?.get(item.id)}
+                  swapChoices={swapPlan && item.sets.length === 0 ? swapChoices(swapPlan, item.exerciseId) : undefined}
+                  onSwap={onSwap}
+                  onToggle={onToggle}
+                  onAddSet={onAddSet}
+                  onRevealRow={onRevealRow}
+                  supersetLabel={labels[i]}
+                  onLinkSuperset={onLinkSuperset && supersetRole(items, i) === null ? onLinkSuperset : undefined}
+                  onUnlink={onUnlink && labels[i] ? onUnlink : undefined}
+                  onUpdateSet={onUpdateSet}
+                  onDeleteSet={onDeleteSet}
+                  onDeleteItem={onDeleteItem}
+                  onUpdateNotes={onUpdateNotes}
+                />
+              );
+            };
+            if (supersetRole(items, index) === "first") {
+              const second = order[pos + 1]!;
+              const group = items[index]!.supersetGroup;
+              cards.push(
+                <SupersetFrame key={`pair-${group}`} testID={`superset-frame-${group}`} pill={isPlanSuperset(plan?.items, group) ? "⇄ ZALECANA SUPERSERIA" : "⇄ SUPERSERIA"}>
+                  {card(index, pos)}
+                  {card(second, pos + 1)}
+                </SupersetFrame>,
+              );
+              pos++;
+            } else {
+              cards.push(card(index, pos));
+            }
+          }
+          return cards;
+        })()
       )}
     </View>
   );
@@ -113,5 +187,7 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
   },
   noneTitle: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 22.5, marginBottom: 4 },
+  noneNext: { marginBottom: 12 },
+  noneActions: { alignSelf: "stretch", gap: 8, paddingHorizontal: 16 },
   noneHint: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
 });

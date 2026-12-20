@@ -274,7 +274,12 @@ class SyncManager {
     // navigator.onLine is read live: on iOS the "online" event is frequently
     // missed, which would leave the event-tracked flag stuck on false forever.
     this.isOnline = navigator.onLine;
-    if (this.stopped || this.isSyncing || !this.isOnline) {
+    // A pass already running: wait for it, so a caller that needs the queue sent (sendQueuedGymMachine) gets it.
+    if (this.isSyncing) {
+      await this.currentSync;
+      return;
+    }
+    if (this.stopped || !this.isOnline) {
       return;
     }
 

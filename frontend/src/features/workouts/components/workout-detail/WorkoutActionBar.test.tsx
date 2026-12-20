@@ -14,6 +14,8 @@ describe("WorkoutActionBar (#206)", () => {
       </>,
     );
     expect(screen.getByTestId("workout-action-bar").parentElement?.className).toContain("absolute bottom-0");
+    // Laid over the content: MainLayout forwards a wheel over it to the content (#345).
+    expect(screen.getByTestId("workout-action-bar").parentElement?.hasAttribute("data-forward-wheel")).toBe(true);
     fireEvent.click(screen.getByText("Dodaj ćwiczenie"));
     fireEvent.click(screen.getByText("Zakończ trening"));
     expect(onAdd).toHaveBeenCalledTimes(1);

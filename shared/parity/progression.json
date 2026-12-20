@@ -1121,6 +1121,175 @@
         "sets": 2
       },
       "targetSets": 1
+    },
+    {
+      "name": "bodyweight, 80 kg body (ADR 039): first added load from 0 kg",
+      "repMin": 6,
+      "repMax": 8,
+      "bodyKg": 80,
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 8
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 8
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "weight",
+        "weight": "2.5",
+        "reps": 6,
+        "sets": 2
+      }
+    },
+    {
+      "name": "bodyweight, 40 kg body (ADR 039): the step is too big, one rep more",
+      "repMin": 6,
+      "repMax": 8,
+      "bodyKg": 40,
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 8
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 8
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "reps",
+        "weight": "0",
+        "sets": 2
+      }
+    },
+    {
+      "name": "bodyweight, no body weight: one rep more as before",
+      "repMin": 6,
+      "repMax": 8,
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 8
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "0",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "0",
+              "repetitions": 8
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "reps",
+        "weight": "0",
+        "sets": 2
+      }
+    },
+    {
+      "name": "bodyweight +10 kg, 80 kg body (ADR 039): the step counts the body",
+      "repMin": 6,
+      "repMax": 8,
+      "bodyKg": 80,
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "10",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "10",
+              "repetitions": 8
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "10",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "10",
+              "repetitions": 8
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "weight",
+        "weight": "12.5",
+        "reps": 6,
+        "sets": 2
+      }
     }
   ],
   "suggestedSet": [
@@ -1474,7 +1643,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1487,7 +1657,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1500,7 +1671,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1513,7 +1685,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1526,7 +1699,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1539,7 +1713,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1552,7 +1727,8 @@
         "extraSets": false,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1570,7 +1746,8 @@
           }
         },
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1583,7 +1760,8 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
       }
     },
     {
@@ -1599,7 +1777,8 @@
         "sets": {
           "a": 2,
           "e": 5
-        }
+        },
+        "useBodyWeight": true
       }
     },
     {
@@ -1612,7 +1791,22 @@
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
-        "sets": {}
+        "sets": {},
+        "useBodyWeight": true
+      }
+    },
+    {
+      "raw": "{\"useBodyWeight\":false}",
+      "expected": {
+        "enabled": false,
+        "repMin": 8,
+        "repMax": 12,
+        "countedSets": "heaviest",
+        "extraSets": true,
+        "ranges": {},
+        "defaultSets": 3,
+        "sets": {},
+        "useBodyWeight": false
       }
     }
   ],
@@ -1909,6 +2103,327 @@
       "expected": {
         "sets": 2,
         "custom": true
+      }
+    }
+  ],
+  "historySetups": {
+    "_doc": "Cases with callbacks: JSON holds no functions, so every workout item carries `setup` = its EFFECTIVE setup key (an item on the usual machine states the usual setup's key, e.g. \"home\", even when it was logged at another gym) and `currentSetups` maps exerciseId -> the setup key of the current workout. The runners build setupOf = (w, item) => item.setup and currentSetupOf = id => currentSetups[id]; only items with setup === currentSetups[id] count.",
+    "current": {
+      "id": "now",
+      "workoutDate": "2026-03-20T10:00:00.000Z"
+    },
+    "workouts": [
+      {
+        "id": "now",
+        "workoutDate": "2026-03-20T10:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "a",
+            "setup": "B",
+            "exercise": {
+              "muscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "99",
+                "repetitions": 9
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w3",
+        "workoutDate": "2026-03-18T10:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "a",
+            "setup": "B",
+            "exercise": {
+              "muscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "80",
+                "repetitions": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "workoutDate": "2026-03-12T10:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "a",
+            "setup": "A",
+            "exercise": {
+              "muscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "60",
+                "repetitions": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w1",
+        "workoutDate": "2026-03-11T10:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "a",
+            "setup": "A",
+            "exercise": {
+              "muscleGroups": [
+                "CHEST"
+              ]
+            },
+            "sets": [
+              {
+                "setNumber": 1,
+                "weight": "55",
+                "repetitions": 10
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "name": "current on B: only the B session",
+        "currentSetups": {
+          "a": "B"
+        },
+        "expected": {
+          "a": {
+            "sessions": [
+              [
+                {
+                  "setNumber": 1,
+                  "weight": "80",
+                  "repetitions": 10
+                }
+              ]
+            ],
+            "weeklySets": 2,
+            "daysSinceLast": 2,
+            "daysSinceLastWorkout": 2
+          }
+        }
+      },
+      {
+        "name": "current on A: only the A sessions",
+        "currentSetups": {
+          "a": "A"
+        },
+        "expected": {
+          "a": {
+            "sessions": [
+              [
+                {
+                  "setNumber": 1,
+                  "weight": "60",
+                  "repetitions": 10
+                }
+              ],
+              [
+                {
+                  "setNumber": 1,
+                  "weight": "55",
+                  "repetitions": 10
+                }
+              ]
+            ],
+            "weeklySets": 2,
+            "daysSinceLast": 8,
+            "daysSinceLastWorkout": 2
+          }
+        }
+      },
+      {
+        "name": "current on a setup never used: no history",
+        "currentSetups": {
+          "a": "C"
+        },
+        "expected": {}
+      }
+    ]
+  },
+  "settingDescriptions": [
+    {
+      "name": "suggestions on",
+      "key": "enabled",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": {
+        "summary": "Aplikacja podpowie ciężar, serię lub powtórzenie, gdy wynik na to pozwala."
+      }
+    },
+    {
+      "name": "suggestions off",
+      "key": "enabled",
+      "settings": {
+        "enabled": false,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": {
+        "summary": "Aplikacja nic nie podpowiada, przy ćwiczeniu widzisz tylko poprzedni trening."
+      }
+    },
+    {
+      "name": "heaviest sets",
+      "key": "countedSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": {
+        "summary": "Liczą się tylko najcięższe serie, rozgrzewka nie blokuje podwyżki.",
+        "example": "Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (zakres 6–8) dwa razy z rzędu: propozycja 62,5 kg."
+      }
+    },
+    {
+      "name": "all sets",
+      "key": "countedSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "all",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": {
+        "summary": "Liczą się wszystkie serie, także rozgrzewka.",
+        "example": "Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (zakres 6–8): ciężar zostaje 60 kg."
+      }
+    },
+    {
+      "name": "3 sets",
+      "key": "defaultSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": {
+        "summary": "Planujesz 3 serie, dodatkowa seria ma najwyżej 4.",
+        "example": "Np. przy 3 seriach możesz dostać propozycję 4, przy 4 już nie."
+      }
+    },
+    {
+      "name": "5 sets",
+      "key": "defaultSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 5,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": {
+        "summary": "Planujesz 5 serii, dodatkowa seria ma najwyżej 6.",
+        "example": "Np. przy 5 seriach możesz dostać propozycję 6, przy 6 już nie."
+      }
+    },
+    {
+      "name": "2 sets, extra off",
+      "key": "defaultSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 2,
+        "extraSets": false,
+        "useBodyWeight": true
+      },
+      "expected": {
+        "summary": "Planujesz 2 serie. Dodatkowa seria jest wyłączona, więc to nic nie zmienia."
+      }
+    },
+    {
+      "name": "extra on",
+      "key": "extraSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": {
+        "summary": "Gdy wynik stoi, a na partię jest mało serii w tygodniu, podpowie 1 serię więcej.",
+        "example": "Np. 4 serie zamiast 3."
+      }
+    },
+    {
+      "name": "extra off",
+      "key": "extraSets",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": false,
+        "useBodyWeight": true
+      },
+      "expected": {
+        "summary": "Aplikacja podpowie tylko ciężar albo powtórzenie.",
+        "example": "Np. gdy wynik stoi: 1 powtórzenie więcej zamiast serii."
+      }
+    },
+    {
+      "name": "body weight on",
+      "key": "useBodyWeight",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": true
+      },
+      "expected": {
+        "summary": "Przy ćwiczeniach z masą ciała do ciężaru wlicza się Twoja waga.",
+        "example": "Np. 80 kg wagi i 10 kg dodatku to 90 kg, dodatek można zaproponować już od 0 kg."
+      }
+    },
+    {
+      "name": "body weight off",
+      "key": "useBodyWeight",
+      "settings": {
+        "enabled": true,
+        "countedSets": "heaviest",
+        "defaultSets": 3,
+        "extraSets": true,
+        "useBodyWeight": false
+      },
+      "expected": {
+        "summary": "Przy ćwiczeniach z masą ciała liczy się tylko dodany ciężar.",
+        "example": "Np. 10 kg dodatku to 10 kg, bez dodatku są tylko propozycje powtórzeń."
       }
     }
   ]

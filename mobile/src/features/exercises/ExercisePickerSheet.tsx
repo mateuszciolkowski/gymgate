@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-import { addItem } from "@/db/repositories";
+import { addExerciseWithPair, addItemPairedWith } from "@/db/repositories";
 import { addAlternativeToDraft, appendToDraft, getDraft } from "@/features/plans/draftStore";
 import { useExercises, useWorkout } from "@/features/workouts/queries";
 import { useAction } from "@/providers";
@@ -18,10 +18,13 @@ export function ExercisePickerSheet({
   workoutId,
   planKey,
   alternativeFor,
+  pairWith,
 }: {
   workoutId?: string;
   planKey?: string;
   alternativeFor?: string;
+  /** Workout item to put the pick in a superset pair with (#341). */
+  pairWith?: string;
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -48,7 +51,7 @@ export function ExercisePickerSheet({
       if (exercise && alternativeFor) addAlternativeToDraft(planKey, alternativeFor, exercise);
       else if (exercise) appendToDraft(planKey, exercise);
     } else if (workoutId) {
-      guardWrite(() => act((ctx) => addItem(ctx, workoutId, exerciseId)));
+      guardWrite(() => act((ctx) => (pairWith ? addItemPairedWith(ctx, pairWith, exerciseId) : addExerciseWithPair(ctx, workoutId, exerciseId))));
     }
     close();
   };
@@ -85,7 +88,7 @@ export function ExercisePickerSheet({
             onPress={() =>
               router.replace({
                 pathname: "/exercise-new",
-                params: planKey ? { planKey, ...(alternativeFor && { alternativeFor }) } : { workoutId },
+                params: planKey ? { planKey, ...(alternativeFor && { alternativeFor }) } : { workoutId, ...(pairWith && { pairWith }) },
               })
             }
           >

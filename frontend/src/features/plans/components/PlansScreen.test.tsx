@@ -6,10 +6,16 @@ import { PlansScreen } from "./PlansScreen";
 const data = vi.hoisted(() => ({
   plans: [{ id: "p1", name: "Push dzień", shortName: "Push", creatorUserId: "u1", isPublic: false, isFavorite: true, items: [], createdAt: "", updatedAt: "" }],
   deletePlan: vi.fn(() => Promise.resolve()),
+  createPlanVersion: vi.fn(() => Promise.resolve()),
   exercises: [] as { id: string; name: string }[],
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
+
+const plan = (id: string, name: string, over: Record<string, unknown> = {}) => ({ id, name, shortName: null, creatorUserId: "u1", isPublic: false, isFavorite: false, items: [], createdAt: "", updatedAt: "", ...over });
+const renderScreen = (props: Partial<Parameters<typeof PlansScreen>[0]> = {}) =>
+  render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} {...props} />);
+const openMenu = () => fireEvent.click(screen.getByRole("button", { name: "Więcej" }));
 
 describe("PlansScreen delete with undo (ADR 023)", () => {
   afterEach(() => {
@@ -20,6 +26,7 @@ describe("PlansScreen delete with undo (ADR 023)", () => {
   it("hides the plan at once, 'Cofnij' brings it back, and the delete is written after the undo window", () => {
     vi.useFakeTimers();
     render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    openMenu();
     fireEvent.click(screen.getByRole("button", { name: "Usuń plan" }));
     expect(screen.queryByText("Push dzień")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Cofnij" }));
@@ -27,6 +34,7 @@ describe("PlansScreen delete with undo (ADR 023)", () => {
     act(() => void vi.advanceTimersByTime(6000));
     expect(data.deletePlan).not.toHaveBeenCalled();
 
+    openMenu();
     fireEvent.click(screen.getByRole("button", { name: "Usuń plan" }));
     act(() => void vi.advanceTimersByTime(6000));
     expect(data.deletePlan).toHaveBeenCalledExactlyOnceWith("p1");
@@ -37,6 +45,7 @@ describe("PlansScreen delete with undo (ADR 023)", () => {
     data.deletePlan.mockClear();
     const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    openMenu();
     fireEvent.click(screen.getByRole("button", { name: "Usuń plan" }));
     expect(screen.getByText("Push dzień")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Cofnij" })).toBeNull();
@@ -76,5 +85,133 @@ describe("PlansScreen alternatives (#295)", () => {
     expect(screen.getByText("Zamiennie: Wyciskanie hantli")).toBeTruthy();
     data.plans = original;
     data.exercises = [];
+  });
+});
+
+describe("PlansScreen supersets (#341)", () => {
+  afterEach(cleanup);
+
+  it("marks a superset pair in the plan preview", () => {
+    const original = data.plans;
+    const item = (id: string, order: number, name: string, group: string | null) => ({ id, planId: "p1", exerciseId: id, orderInPlan: order, supersetGroup: group, exercise: { id, name, muscleGroups: [] } });
+    data.plans = [{ ...original[0], items: [item("a", 0, "Wyciskanie", "g1"), item("b", 1, "Rozpiętki", "g1"), item("c", 2, "Przysiad", null)] }] as never;
+    render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    fireEvent.click(screen.getByRole("heading", { name: "Push dzień" }));
+    expect(screen.getByTestId("plan-preview-superset-a").textContent).toBe("A1");
+    expect(screen.getByTestId("plan-preview-superset-b").textContent).toBe("A2");
+    expect(screen.queryByTestId("plan-preview-superset-c")).toBeNull();
+    data.plans = original;
+  });
+});
+
+describe("PlansScreen layout (#123)", () => {
+  afterEach(() => {
+    cleanup();
+    data.plans = original;
+  });
+  const original = data.plans;
+
+  it("has a header button instead of the big one and no star banner; three tabs with counts on Moje and Gotowe", () => {
+    data.plans = [plan("p1", "Mój"), plan("b1", "Wbudowany", { creatorUserId: null }), plan("b2", "Wbudowany 2", { creatorUserId: null })] as never;
+    const onCreatePlan = vi.fn();
+    renderScreen({ onCreatePlan });
+    fireEvent.click(screen.getByRole("button", { name: "+ Nowy plan" }));
+    expect(onCreatePlan).toHaveBeenCalledOnce();
+    expect(screen.queryByText("Stwórz nowy plan")).toBeNull();
+    expect(screen.queryByText(/Zaznacz gwiazdkę/)).toBeNull();
+    expect(screen.getAllByRole("button").filter((b) => /^(Moje|Gotowe|Społeczność|Ulubione)/.test(b.textContent ?? "")).map((b) => b.textContent)).toEqual([
+      "Moje · 1",
+      "Gotowe · 2",
+      "Społeczność",
+    ]);
+  });
+
+  it("opens on the first non-empty tab", () => {
+    data.plans = [plan("b1", "Wbudowany", { creatorUserId: null })] as never;
+    renderScreen();
+    expect(screen.getByRole("heading", { name: "Wbudowany" })).toBeTruthy();
+  });
+
+  it("splits a tab into 'Ulubione' and 'Pozostałe' only when both are non-empty", () => {
+    data.plans = [plan("p1", "Ala"), plan("p2", "Ola", { isFavorite: true })] as never;
+    renderScreen();
+    expect(screen.getByRole("heading", { name: "Ulubione" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Pozostałe" })).toBeTruthy();
+    cleanup();
+    data.plans = [plan("p1", "Ala")] as never;
+    renderScreen();
+    expect(screen.queryByRole("heading", { name: "Ulubione" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Pozostałe" })).toBeNull();
+  });
+
+  it("keeps edit, delete and duplicate reachable in the '⋯' menu", () => {
+    data.plans = [plan("p1", "Mój"), plan("b1", "Wbudowany", { creatorUserId: null })] as never;
+    const onEditPlan = vi.fn();
+    renderScreen({ onEditPlan });
+    expect(screen.queryByRole("button", { name: "Edytuj" })).toBeNull();
+    openMenu();
+    expect(screen.queryByRole("button", { name: "Duplikuj do moich" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Edytuj" }));
+    expect(onEditPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "p1" }));
+    expect(screen.queryByRole("button", { name: "Usuń plan" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
+    openMenu();
+    expect(screen.getByRole("button", { name: "Duplikuj do moich" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Edytuj" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Usuń plan" })).toBeNull();
+  });
+
+  it("starts a workout from the card", () => {
+    data.plans = [plan("p1", "Mój")] as never;
+    const onStartWorkout = vi.fn();
+    renderScreen({ onStartWorkout });
+    fireEvent.click(screen.getByRole("button", { name: "Rozpocznij trening" }));
+    expect(onStartWorkout).toHaveBeenCalledWith(expect.objectContaining({ id: "p1" }));
+  });
+});
+
+describe("PlansScreen plan versions (ADR 046)", () => {
+  afterEach(() => {
+    cleanup();
+    data.createPlanVersion.mockClear();
+  });
+
+  it("shows 'Wersja N' on the card only from the second version", () => {
+    const original = data.plans;
+    for (const [currentVersion, shown] of [[undefined, false], [1, false], [3, true]] as const) {
+      data.plans = [plan("p1", "Push dzień", { currentVersion, isFavorite: true })] as never;
+      const { unmount } = renderScreen();
+      expect(screen.queryByText("• Wersja 3") !== null).toBe(shown);
+      expect(screen.queryByText(/Wersja [12]\b/)).toBeNull();
+      unmount();
+    }
+    data.plans = original;
+  });
+
+  it("'Utwórz nową wersję' in the menu asks first, then creates the version of that plan", async () => {
+    renderScreen();
+    openMenu();
+    fireEvent.click(screen.getByRole("button", { name: "Utwórz nową wersję" }));
+    expect(screen.getByText("Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.")).toBeTruthy();
+    expect(data.createPlanVersion).not.toHaveBeenCalled();
+    fireEvent.click(screen.getAllByRole("button", { name: "Utwórz nową wersję" }).at(-1)!);
+    await vi.waitFor(() => expect(data.createPlanVersion).toHaveBeenCalledExactlyOnceWith("p1"));
+  });
+
+  it("cancelling the question creates nothing; a plan the user cannot edit has no such item", () => {
+    renderScreen();
+    openMenu();
+    fireEvent.click(screen.getByRole("button", { name: "Utwórz nową wersję" }));
+    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+    expect(data.createPlanVersion).not.toHaveBeenCalled();
+    cleanup();
+
+    const original = data.plans;
+    data.plans = [plan("p2", "Cudzy", { creatorUserId: "other", isPublic: true })] as never;
+    renderScreen();
+    openMenu();
+    expect(screen.queryByRole("button", { name: "Utwórz nową wersję" })).toBeNull();
+    data.plans = original;
   });
 });

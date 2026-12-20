@@ -66,8 +66,9 @@ describe("WorkoutEditModal", () => {
     expect(screen.getByText("09:30")).toBeOnTheScreen();
     expect(screen.getByText("10:35")).toBeOnTheScreen();
     expect(screen.getByTestId("edit-total").props.children.join("")).toBe("Czas całkowity: 1h 5m");
+    await fireEvent.changeText(screen.getByTestId("edit-name"), "Klatka B");
     await fireEvent.press(screen.getByTestId("edit-save"));
-    expect(onSave).toHaveBeenCalledWith({ workoutName: "Klatka", gymName: "CityFit", gymId: null, workoutDate: workout().workoutDate, durationSeconds: 3900 });
+    expect(onSave).toHaveBeenCalledWith({ workoutName: "Klatka B", gymName: "CityFit", gymId: null, workoutDate: workout().workoutDate, durationSeconds: 3900 });
   });
 });
 
@@ -81,6 +82,11 @@ describe("PlanBanner", () => {
     await fireEvent.press(screen.getByTestId("plan-skip"));
     expect(onAdd).toHaveBeenCalledTimes(1);
     expect(onSkip).toHaveBeenCalledTimes(1);
+  });
+  it("never offers Dodaj wszystkie in the banner (#383, #384)", async () => {
+    await renderThemed(<PlanBanner nextName="Martwy ciąg" onAdd={jest.fn()} onSkip={jest.fn()} />);
+    expect(screen.queryByText(/Dodaj wszystkie/)).toBeNull();
+    expect(screen.queryByTestId("plan-add-all")).toBeNull();
   });
   it("shows the completed indicator when nothing is left", async () => {
     await renderThemed(<PlanBanner nextName={null} onAdd={jest.fn()} onSkip={jest.fn()} />);
@@ -110,5 +116,9 @@ describe("PlanChecklistModal", () => {
     await fireEvent.press(screen.getByTestId("plan-item-3"));
     expect(onAdd).toHaveBeenCalledWith("c");
     expect(onClose).toHaveBeenCalled();
+  });
+  it("has no add-all button (#383)", async () => {
+    await renderThemed(<PlanChecklistModal isOpen plan={plan} addedExerciseIds={["a"]} skippedExerciseIds={["b"]} onClose={jest.fn()} onAdd={jest.fn()} />);
+    expect(screen.queryByTestId("plan-add-remaining")).toBeNull();
   });
 });

@@ -44,8 +44,23 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 032 | ["Crazy Themes": Themes That Also Set Font, Shape and Tiles, Each Dark and Light](032-crazy-themes-shape-tokens.md) |
 | 033 | ["Własny" Theme: Colours Derived From a Chosen Accent](033-custom-theme-from-palette.md) |
 | 034 | [Finer Arm and Calf Muscles; the Muscle Picker Opens One Body Part at a Time](034-finer-arm-and-calf-muscles.md) |
+| 035 | [Gym Machines: the Ratio Between Machines Is Computed on the Device; Only the Machine Choice Is Stored](035-gym-machines-ratio-on-device.md) (partly superseded by 036, 037) |
+| 036 | [Home Gym Counts Completed Workouts; Ratio Thresholds with Float Tolerance](036-home-gym-completed-workouts-ratio-float-tolerance.md) |
+| 037 | [Trend Shows Workouts on a Setup with an Unknown Ratio, Unconverted and Marked](037-trend-shows-unknown-ratio-points-unconverted.md) |
+| 038 | [Body Weight Log on the Account, Changed One Day at a Time](038-body-weight-log-on-account.md) |
+| 039 | [Bodyweight Exercises Count the Logged Body Weight](039-bodyweight-exercises-use-body-weight.md) |
+| 040 | [Results per Gym: a Gym Filter, Not Separate Chart Series](040-results-per-gym-filter.md) |
+| 041 | [Exercise Card: a Ready Set Replaces the Chips and the Inline Machine Hint](041-ready-set-replaces-chips-and-hint.md) |
+| 042 | [Retire Five Crazy Themes and Calm Three Others](042-retire-five-crazy-themes.md) |
+| 043 | [Supersets Are a Mark on Two Exercises, Defined in the Plan](043-supersets-mark-only.md) |
+| 044 | [Gym Filter on the Exercise Screen Is a Dropdown, Not Chips](044-gym-filter-dropdown.md) |
+| 045 | [Body Weight Is a Tile of the Treningi Summary Card](045-weight-is-a-summary-tile.md) |
+| 046 | [Plan Versions Are Started by Hand, Each With Its Own History](046-plan-versions-manual.md) |
+| 047 | [Exercise Card: Three Equal Choices Before a Set, No Default](047-three-set-choices-no-default.md) |
+| 051 | [Plan Superset Is Made From the Exercise's Menu and Moves as One Block](051-plan-superset-from-row-menu.md) |
+| 052 | [Plan Versions and Change History Are Separate Views, Each Version Has a Detail](052-plan-versions-browser.md) (partly supersedes 046) |
 
-Next free number: 035
+Next free number: 053
 
 ---
 
@@ -97,5 +112,20 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 032 | [„Crazy themes”: motywy, które ustawiają też krój, kształt i kafelki, każdy ciemny i jasny](032-crazy-themes-shape-tokens.md) |
 | 033 | [Motyw „Własny”: kolory liczone z wybranego akcentu](033-custom-theme-from-palette.md) |
 | 034 | [Dokładniejsze mięśnie ramion i łydek; wybór mięśni otwiera jedną partię naraz](034-finer-arm-and-calf-muscles.md) |
+| 035 | [Maszyny na siłowni: przełożenie liczone na urządzeniu, zapisywany tylko wybór maszyny](035-gym-machines-ratio-on-device.md) (częściowo zastąpiony przez 036, 037) |
+| 036 | [Siłownia główna liczy zakończone treningi; progi przełożenia z tolerancją na liczby zmiennoprzecinkowe](036-home-gym-completed-workouts-ratio-float-tolerance.md) |
+| 037 | [Trend pokazuje treningi na ustawieniu o nieznanym przełożeniu, bez przeliczenia i oznaczone](037-trend-shows-unknown-ratio-points-unconverted.md) |
+| 038 | [Dziennik wagi ciała na koncie, zmieniany po jednym dniu](038-body-weight-log-on-account.md) |
+| 039 | [Ćwiczenia z masą ciała liczą wpisaną wagę ciała](039-bodyweight-exercises-use-body-weight.md) |
+| 040 | [Wyniki per siłownia: filtr siłowni, nie osobne serie na wykresie](040-results-per-gym-filter.md) |
+| 041 | [Karta ćwiczenia: gotowa seria zamiast chipów i wbudowanej podpowiedzi maszyny](041-ready-set-replaces-chips-and-hint.md) |
+| 042 | [Wycofanie pięciu motywów crazy i uspokojenie trzech](042-retire-five-crazy-themes.md) |
+| 043 | [Superseria to oznaczenie dwóch ćwiczeń, definiowane w planie](043-supersets-mark-only.md) |
+| 044 | [Filtr siłowni na ekranie ćwiczenia to rozwijana lista, nie chipy](044-gym-filter-dropdown.md) |
+| 045 | [Waga ciała to kafelek karty podsumowania na Treningach](045-weight-is-a-summary-tile.md) |
+| 046 | [Wersje planu zakłada się ręcznie, każda ma własną historię](046-plan-versions-manual.md) |
+| 047 | [Karta ćwiczenia: trzy równe wybory przed serią, bez domyślnego](047-three-set-choices-no-default.md) |
+| 051 | [Superserię w planie robi się z menu ćwiczenia i przesuwa jako jeden blok](051-plan-superset-from-row-menu.md) |
+| 052 | [Wersje planu i historia zmian to osobne widoki, każda wersja ma szczegóły](052-plan-versions-browser.md) (częściowo zastępuje 046) |
 
-Następny wolny numer: 035
+Następny wolny numer: 053

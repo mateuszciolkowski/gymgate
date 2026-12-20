@@ -60,14 +60,16 @@ export const purgeOperationsBefore = async (cutoff: Date) =>
 
 const workoutSelect = {
   id: true, userId: true, workoutDate: true, status: true, workoutName: true, gymName: true, gymId: true,
-  location: true, workoutNotes: true, durationSeconds: true, workoutPlanId: true,
+  location: true, workoutNotes: true, durationSeconds: true, workoutPlanId: true, workoutPlanVersion: true,
   skippedPlanExerciseIds: true, createdAt: true, updatedAt: true,
 } as const;
 
 const itemSelect = {
   id: true, workoutId: true, exerciseId: true, orderInWorkout: true, notes: true, previousNote: true,
-  createdAt: true, updatedAt: true,
+  gymMachineId: true, usualRatio: true, supersetGroup: true, createdAt: true, updatedAt: true,
 } as const;
+
+const gymMachineSelect = { id: true, gymId: true, name: true, createdAt: true, updatedAt: true } as const;
 
 const setSelect = {
   id: true, itemId: true, setNumber: true, weight: true, repetitions: true, createdAt: true, updatedAt: true,
@@ -79,8 +81,8 @@ const exerciseSelect = {
 } as const;
 
 const planSelect = {
-  id: true, name: true, shortName: true, creatorUserId: true, isPublic: true, createdAt: true, updatedAt: true,
-  items: { select: { id: true, exerciseId: true, orderInPlan: true, alternativeExerciseIds: true }, orderBy: { orderInPlan: "asc" } },
+  id: true, name: true, shortName: true, creatorUserId: true, isPublic: true, currentVersion: true, createdAt: true, updatedAt: true,
+  items: { select: { id: true, exerciseId: true, orderInPlan: true, alternativeExerciseIds: true, supersetGroup: true }, orderBy: { orderInPlan: "asc" } },
 } as const;
 
 // Visibility rules (same as the existing endpoints).
@@ -131,10 +133,18 @@ export const findPendingNotes = (userId: string, exerciseIds?: string[]) =>
     orderBy: { exerciseId: "asc" },
   });
 
+/** Own machines only: a machine is private to its user (#304). */
+export const findGymMachines = (userId: string, ids?: string[]) =>
+  db().gymMachine.findMany({
+    where: { userId, ...(ids ? { id: { in: ids } } : {}) },
+    select: gymMachineSelect,
+    orderBy: { id: "asc" },
+  });
+
 export const findProfile = (userId: string) =>
   db().user.findUnique({
     where: { id: userId },
-    select: { id: true, email: true, firstName: true, lastName: true, phone: true, isAdmin: true, activeWorkoutId: true, defaultGymId: true, weeklyGoals: true },
+    select: { id: true, email: true, firstName: true, lastName: true, phone: true, isAdmin: true, activeWorkoutId: true, defaultGymId: true, weeklyGoals: true, bodyWeights: true },
   });
 
 /** One page of the initial snapshot: own workouts ordered by id, strictly after `afterId`. */

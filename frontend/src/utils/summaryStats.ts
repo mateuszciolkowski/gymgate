@@ -3,7 +3,9 @@
  * `mobile/src/domain/summaryStats.ts` (only the plural import differs); fixture `shared/parity/summaryStats.json`.
  */
 import { plural, setsWord, workoutsWord } from "./plural";
+import { weightTile, type BodyWeight } from "./bodyWeight";
 import { estimate1RM } from "./strengthMetrics";
+import { localDayString } from "./workoutDates";
 import { goalOfWeek, localDayNumber, weekIndex, weeklyStreak, type GoalPeriod } from "./weeklyStreak";
 
 export const SUMMARY_STAT_IDS = [
@@ -11,10 +13,10 @@ export const SUMMARY_STAT_IDS = [
   "weekStreak",
   "workoutsThisYear",
   "setsThisYear",
-  "volumeThisMonth",
   "timeThisMonth",
   "lastWorkout",
   "recordsThisMonth",
+  "bodyWeight",
 ] as const;
 export type SummaryStatId = (typeof SUMMARY_STAT_IDS)[number];
 
@@ -30,15 +32,17 @@ export const SUMMARY_STAT_NAMES: Record<SummaryStatId, string> = {
   weekStreak: "Seria tygodni",
   workoutsThisYear: "Treningi w tym roku",
   setsThisYear: "Serie w tym roku",
-  volumeThisMonth: "Objętość w tym miesiącu",
   timeThisMonth: "Czas w tym miesiącu",
   lastWorkout: "Ostatni trening",
   recordsThisMonth: "Rekordy w tym miesiącu",
+  bodyWeight: "Waga ciała",
 };
 
 export const SUMMARY_STATS_COUNT = 3;
-export const DEFAULT_SUMMARY_STATS: SummaryStatId[] = ["weekThisGoal", "weekStreak", "workoutsThisYear"];
+export const DEFAULT_SUMMARY_STATS: SummaryStatId[] = ["weekThisGoal", "weekStreak", "bodyWeight"];
 export const SUMMARY_STATS_STORAGE_KEY = "gymgate-summary-stats";
+/** Set once the saved choice went through `migrateSummaryStats` on this device. */
+export const SUMMARY_STATS_MIGRATED_KEY = "gymgate-summary-stats-migrated";
 
 /** The chosen stats from device storage: exactly 3 distinct known ids, otherwise the default. */
 export function parseSummaryStats(raw: string | null): SummaryStatId[] {
@@ -57,6 +61,11 @@ export function parseSummaryStats(raw: string | null): SummaryStatId[] {
   return DEFAULT_SUMMARY_STATS;
 }
 
+/** One-time swap of a saved choice (ADR 045): "Ten rok" becomes "Waga" in the same place, unless "Waga" is already there. */
+export function migrateSummaryStats(ids: SummaryStatId[]): SummaryStatId[] {
+  return ids.includes("bodyWeight") ? ids : ids.map((id) => (id === "workoutsThisYear" ? "bodyWeight" : id));
+}
+
 interface StatsWorkout {
   id: string;
   status: string;
@@ -71,6 +80,8 @@ export interface SummarySettings {
   goals: readonly GoalPeriod[] | null;
   /** IANA zone for tests; production leaves it out (device zone). */
   timeZone?: string;
+  /** The account's body weight log (ADR 038) for the "Waga" tile; none = an empty log. */
+  bodyWeights?: readonly BodyWeight[];
 }
 
 const DAY_MS = 86_400_000;
@@ -81,7 +92,7 @@ const yearMonth = (day: number) => {
 const time = (iso: string) => new Date(iso).getTime();
 
 /** Every option of the card, so the picker can preview them. `now` is passed in (deterministic tests). */
-export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZone }: SummarySettings): Record<SummaryStatId, SummaryStat> {
+export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZone, bodyWeights }: SummarySettings): Record<SummaryStatId, SummaryStat> {
   const today = localDayNumber(now, timeZone);
   const { y, m } = yearMonth(today);
   const done = workouts
@@ -95,7 +106,6 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
 
   const workoutCount = thisYear.length;
   const sets = thisYear.reduce((n, d) => n + d.w.items.reduce((k, i) => k + i.sets.length, 0), 0);
-  const kg = thisMonth.reduce((n, w) => n + w.items.reduce((k, i) => k + i.sets.reduce((v, s) => v + (Number(s.weight) || 0) * s.repetitions, 0), 0), 0);
   const minutes = Math.floor(thisMonth.reduce((n, w) => n + (w.durationSeconds ?? 0), 0) / 60);
   const hours = Math.floor(minutes / 60);
 
@@ -126,7 +136,6 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
     weekStreak: { label: "Seria", value: String(streak), unit: "tyg." },
     workoutsThisYear: { label: "Ten rok", value: String(workoutCount), unit: workoutsWord(workoutCount) },
     setsThisYear: { label: "Serie", value: String(sets), unit: `${setsWord(sets)} · ten rok` },
-    volumeThisMonth: { label: "Objętość", value: (kg / 1000).toFixed(1).replace(".", ","), unit: "t · ten mies." },
     timeThisMonth: { label: "Czas", value: hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`, unit: "ten mies." },
     lastWorkout:
       daysAgo === null
@@ -137,5 +146,6 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
             ? { label: "Ostatnio", value: "wczoraj", unit: "" }
             : { label: "Ostatnio", value: String(daysAgo), unit: `${plural(daysAgo, "dzień", "dni", "dni")} temu` },
     recordsThisMonth: { label: "Rekordy", value: String(records), unit: "ten mies." },
+    bodyWeight: { label: "Waga", ...weightTile([...(bodyWeights ?? [])], localDayString(now, timeZone)) },
   };
 }

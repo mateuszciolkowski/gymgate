@@ -4,7 +4,6 @@ import type { PlanTab } from "./plan.schema.js";
 import type { WriteStamp } from "../workout/workout.repository.js";
 import {
   toSnapshot,
-  versionsToRecord,
   type PlanSnapshot,
   type PlanSnapshotExercise,
 } from "./plan.history.js";
@@ -95,6 +94,7 @@ export class PlanRepository {
     isPublic: boolean;
     exerciseIds: string[];
     alternatives?: Record<string, string[]> | undefined;
+    supersetGroups?: Record<string, string> | undefined;
   }, stamp?: WriteStamp) {
     const plan = await runInTx(async (tx) => {
       const created = await tx.workoutPlan.create({
@@ -111,6 +111,7 @@ export class PlanRepository {
               exerciseId,
               orderInPlan: index,
               alternativeExerciseIds: data.alternatives?.[exerciseId] ?? [],
+              supersetGroup: data.supersetGroups?.[exerciseId] ?? null,
             })),
           },
         },
@@ -133,6 +134,7 @@ export class PlanRepository {
       isPublic?: boolean | undefined;
       exerciseIds?: string[] | undefined;
       alternatives?: Record<string, string[]> | undefined;
+      supersetGroups?: Record<string, string> | undefined;
     },
     userId: string,
     stamp?: WriteStamp,
@@ -144,6 +146,10 @@ export class PlanRepository {
       const kept = new Map(before.items.map((i) => [i.exerciseId, i.alternativeExerciseIds]));
       const alternativesOf = (exerciseId: string) =>
         data.alternatives ? (data.alternatives[exerciseId] ?? []) : (kept.get(exerciseId) ?? []);
+      // Same for superset groups (#341).
+      const keptGroups = new Map(before.items.map((i) => [i.exerciseId, i.supersetGroup]));
+      const groupOf = (exerciseId: string) =>
+        data.supersetGroups ? (data.supersetGroups[exerciseId] ?? null) : (keptGroups.get(exerciseId) ?? null);
       if (data.exerciseIds) {
         await tx.workoutPlanItem.deleteMany({ where: { planId: id } });
         await tx.workoutPlanItem.createMany({
@@ -152,13 +158,14 @@ export class PlanRepository {
             exerciseId,
             orderInPlan: index,
             alternativeExerciseIds: alternativesOf(exerciseId),
+            supersetGroup: groupOf(exerciseId),
           })),
         });
-      } else if (data.alternatives) {
+      } else if (data.alternatives || data.supersetGroups) {
         for (const item of before.items) {
           await tx.workoutPlanItem.update({
             where: { id: item.id },
-            data: { alternativeExerciseIds: alternativesOf(item.exerciseId) },
+            data: { alternativeExerciseIds: alternativesOf(item.exerciseId), supersetGroup: groupOf(item.exerciseId) },
           });
         }
       }
@@ -175,27 +182,68 @@ export class PlanRepository {
         include: { ...itemsInclude, ...favoritedByInclude(userId) },
       });
 
-      // ponytail: concurrent edits of one plan can collide on (planId, version) -> P2002 -> 409; fine for single-author plans
-      const latest = await tx.workoutPlanVersion.findFirst({
-        where: { planId: id },
-        orderBy: { version: "desc" },
+      // A normal edit corrects the current version (ADR 046): its snapshot row follows the plan.
+      const snapshot = versionData(toSnapshot(updated));
+      await tx.workoutPlanVersion.upsert({
+        where: { planId_version: { planId: id, version: updated.currentVersion } },
+        create: { planId: id, version: updated.currentVersion, ...snapshot },
+        update: snapshot,
       });
-      const rows = versionsToRecord(before, updated, latest && fromVersionRow(latest));
-      if (rows.length > 0) {
-        await tx.workoutPlanVersion.createMany({
-          data: rows.map(({ version, createdAt, ...snapshot }) => ({
-            planId: id,
-            version,
-            ...(createdAt && { createdAt }),
-            ...versionData(snapshot),
-          })),
-        });
-      }
 
       return updated;
     });
 
     return toDto(plan);
+  }
+
+  /** Starts version currentVersion+1 from the plan's present state (ADR 046); the plan's updatedAt moves with it. */
+  async startNewVersion(id: string, userId: string, stamp?: Pick<WriteStamp, "updatedAt">) {
+    const plan = await runInTx(async (tx) => {
+      // A plan that never saved a row for its present version keeps that state as history before moving on.
+      const before = await tx.workoutPlan.findUniqueOrThrow({ where: { id }, include: itemsInclude });
+      await tx.workoutPlanVersion.upsert({
+        where: { planId_version: { planId: id, version: before.currentVersion } },
+        create: {
+          planId: id,
+          version: before.currentVersion,
+          createdAt: before.updatedAt,
+          ...versionData(toSnapshot(before)),
+        },
+        update: {},
+      });
+      const updated = await tx.workoutPlan.update({
+        where: { id },
+        data: {
+          currentVersion: { increment: 1 },
+          ...(stamp?.updatedAt !== undefined && { updatedAt: stamp.updatedAt }),
+        },
+        include: { ...itemsInclude, ...favoritedByInclude(userId) },
+      });
+      await tx.workoutPlanVersion.create({
+        data: { planId: id, version: updated.currentVersion, ...versionData(toSnapshot(updated)) },
+      });
+      return updated;
+    });
+    return toDto(plan);
+  }
+
+  /** Completed workouts of one user on a plan, with their set counts (history per version). */
+  async findPlanWorkouts(planId: string, userId: string) {
+    const rows = await db().workout.findMany({
+      where: { workoutPlanId: planId, userId, status: "COMPLETED" },
+      select: {
+        id: true,
+        workoutDate: true,
+        workoutName: true,
+        workoutPlanVersion: true,
+        items: { select: { _count: { select: { sets: true } } } },
+      },
+      orderBy: { workoutDate: "desc" },
+    });
+    return rows.map(({ items, ...w }) => ({
+      ...w,
+      setCount: items.reduce((sum, i) => sum + i._count.sets, 0),
+    }));
   }
 
   async findVersions(planId: string) {

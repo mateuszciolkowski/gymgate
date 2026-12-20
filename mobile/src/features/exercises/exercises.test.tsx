@@ -7,6 +7,7 @@ import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
 import { deleteMessage, ExerciseFormScreen } from "./ExerciseFormScreen";
 import { ExerciseList } from "./ExerciseList";
+import { ExercisesScreen } from "./ExercisesScreen";
 import { ExercisePickerSheet } from "./ExercisePickerSheet";
 import { clearDraft, setDraft } from "@/features/plans/draftStore";
 import { EMPTY_PLAN_DRAFT } from "@/domain/planDraft";
@@ -17,7 +18,7 @@ jest.mock("react-native-keyboard-controller", () => jest.requireActual("react-na
 // FlashList is ESM-only and needs a native layout pass; a FlatList renders the same items.
 jest.mock("@shopify/flash-list", () => ({ FlashList: jest.requireActual("react-native").FlatList }));
 const mockRouter = { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn(), dismissTo: jest.fn() };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true }));
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true, usePreventRemove: jest.fn() }));
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
 jest.mock("@/providers", () => ({
   useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
@@ -52,6 +53,9 @@ describe("ExerciseFormScreen (create)", () => {
   it("validates in the PWA order", async () => {
     const { db } = world();
     await renderThemed(<ExerciseFormScreen />);
+    // Nothing filled in: nothing to save yet (#330).
+    expect(screen.getByTestId("exercise-submit")).toBeDisabled();
+    await pickIn("secondary", ["muscle-GLUTES"]);
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(screen.getByText("Nazwa ćwiczenia jest wymagana")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "  Przysiad  ");
@@ -62,6 +66,14 @@ describe("ExerciseFormScreen (create)", () => {
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(screen.getByText("Wybierz co najmniej jeden główny mięsień")).toBeOnTheScreen();
     expect(listExercises(db)).toHaveLength(0);
+  });
+  it("keeps Save disabled until the form is filled and again after the change is undone (#330)", async () => {
+    await renderThemed(<ExerciseFormScreen />);
+    expect(screen.getByTestId("exercise-submit")).toBeDisabled();
+    await fireEvent.changeText(screen.getByTestId("exercise-name"), "Przysiad");
+    expect(screen.getByTestId("exercise-submit")).toBeEnabled();
+    await fireEvent.changeText(screen.getByTestId("exercise-name"), "  ");
+    expect(screen.getByTestId("exercise-submit")).toBeDisabled();
   });
   it("creates with trimmed fields, queues exercise.create and goes back", async () => {
     const { db } = world();
@@ -219,6 +231,7 @@ describe("ExerciseFormScreen (edit)", () => {
     const { db } = world();
     seedExercise(db, "e2", "Cudze", "other");
     await renderThemed(<ExerciseFormScreen editId="e2" />);
+    await fireEvent.changeText(screen.getByTestId("exercise-name"), "Cudze zmienione");
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(screen.getByTestId("exercise-error")).toBeOnTheScreen();
     expect(mockRouter.back).not.toHaveBeenCalled();
@@ -272,6 +285,28 @@ describe("ExerciseList", () => {
     await fireEvent.press(screen.getByTestId("exercise-g"));
     expect(onSelect).toHaveBeenCalledWith("g");
   });
+  it("'Z ostatniego treningu': exercises of the last workout with their sets on top, skipping those in the workout; hidden while searching (#340)", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, "a", "Arnoldki", null);
+    seedExercise(db, "b", "Brzuszki", null);
+    seedExercise(db, "c", "Czołganie", null);
+    seedExercise(db, "d", "Dipy", null);
+    db.update(exercises).set({ equipment: "BODYWEIGHT" }).where(eq(exercises.id, "d")).run();
+    const w = createWorkout(ctx);
+    const item = addItem(ctx, w.id, "c");
+    for (let i = 0; i < 3; i++) addSet(ctx, item.id, { weight: 60, repetitions: 8 });
+    addSet(ctx, addItem(ctx, w.id, "d").id, { weight: 0, repetitions: 12 });
+    addSet(ctx, addItem(ctx, w.id, "b").id, { weight: 20, repetitions: 10 });
+    completeWorkout(ctx, w.id, 100);
+    await renderThemed(<ExerciseList mode="select" excludeIds={new Set(["b"])} onSelect={jest.fn()} />);
+    expect(screen.getByText(/^Z ostatniego treningu · (niedz|pon|wt|śr|czw|pt|sob)\. \d{2}\.\d{2}$/)).toBeOnTheScreen();
+    expect(screen.getByText("60 kg × 8 × 3")).toBeOnTheScreen();
+    expect(screen.getByText("12 powt.")).toBeOnTheScreen();
+    expect(screen.queryByText("20 kg × 10")).toBeNull();
+    await fireEvent.changeText(screen.getByTestId("picker-search"), "arn");
+    expect(screen.queryByText(/^Z ostatniego treningu/)).toBeNull();
+    expect(screen.queryByText("60 kg × 8 × 3")).toBeNull();
+  });
   it("last used on top, the rest A-Z; muscles behind one button (#170)", async () => {
     const { db, ctx } = world();
     seedExercise(db, "a", "Arnoldki", null);
@@ -284,7 +319,8 @@ describe("ExerciseList", () => {
     await renderThemed(<ExerciseList mode="select" excludeIds={new Set()} onSelect={jest.fn()} />);
     const order = () => screen.getAllByTestId(/^exercise-[abc]$/).map((n) => n.props.testID);
     expect(order()).toEqual(["exercise-c", "exercise-a", "exercise-b"]);
-    expect(screen.getByText("Ostatnio używane")).toBeOnTheScreen();
+    // The one used exercise is also the last workout's, so it sits under "Z ostatniego treningu" (#340).
+    expect(screen.getByText(/^Z ostatniego treningu · (niedz|pon|wt|śr|czw|pt|sob)\. \d{2}\.\d{2}$/)).toBeOnTheScreen();
     expect(screen.getByText("Pozostałe")).toBeOnTheScreen();
     expect(screen.queryByTestId("exercise-sort")).toBeNull();
     expect(screen.queryByTestId("exercise-filter-mine")).toBeNull();
@@ -399,5 +435,24 @@ describe("deleteMessage", () => {
   it("is the PWA text, plus the impact when there is any (D-10)", () => {
     expect(deleteMessage("X", { workouts: 0, plans: 0 })).toBe('Czy na pewno chcesz usunąć ćwiczenie "X"?');
     expect(deleteMessage("X", { workouts: 2, plans: 1 })).toContain("treningi: 2, plany: 1");
+  });
+});
+
+describe("ExercisesScreen entry 'Ciężary na siłowniach' (#335)", () => {
+  it("sits under the list and opens the gym weights screen", async () => {
+    const { db } = world();
+    seedExercise(db, "e1", "Wyciskanie");
+    mockRouter.push.mockClear();
+    await renderThemed(<ExercisesScreen />);
+    expect(screen.getByText("Ciężary na siłowniach")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("open-gym-weights"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/gym-weights");
+  });
+
+  it("is not in the exercise picker", async () => {
+    const { db } = world();
+    seedExercise(db, "e1", "Wyciskanie");
+    await renderThemed(<ExerciseList mode="select" />);
+    expect(screen.queryByTestId("open-gym-weights")).toBeNull();
   });
 });

@@ -194,3 +194,39 @@ describe("plan alternatives (#295)", () => {
     expect(db.select().from(planItems).all().map((i) => i.alternativeExerciseIds)).toEqual([[]]);
   });
 });
+
+describe("supersets (#341)", () => {
+  it("stores supersetGroup of workout items and plan items; an older server without the field leaves null (plan) or the local value (item)", async () => {
+    const { db } = setupWorld();
+    const item = (over: object = {}) => ({ id: "i1", workoutId: W, exerciseId: "ex1", orderInWorkout: 1, notes: null, previousNote: null, createdAt: stamp, updatedAt: stamp, ...over });
+    const plan = (items: object[]) => ({ id: "p1", name: "Plan", shortName: null, creatorUserId: "u1", isPublic: false, isFavorite: false, createdAt: stamp, updatedAt: stamp, items });
+    const pull = (workoutItemRows: object[], planItemRows: object[]) =>
+      emptyPull({ upserts: { ...emptyPull().upserts, workouts: [wRow(W)], workoutItems: workoutItemRows, plans: [plan(planItemRows)] } as never });
+    await pullAll({ db, api: fakeApi(() => pull([item({ supersetGroup: "g1" })], [{ id: "pi1", exerciseId: "ex1", orderInPlan: 0, supersetGroup: "g1" }])) });
+    expect(db.select().from(workoutItems).all().map((i) => i.supersetGroup)).toEqual(["g1"]);
+    expect(db.select().from(planItems).all().map((i) => i.supersetGroup)).toEqual(["g1"]);
+    await pullAll({ db, api: fakeApi(() => pull([item()], [{ id: "pi1", exerciseId: "ex1", orderInPlan: 0 }])) });
+    expect(db.select().from(workoutItems).all().map((i) => i.supersetGroup)).toEqual(["g1"]);
+    expect(db.select().from(planItems).all().map((i) => i.supersetGroup)).toEqual([null]);
+    await pullAll({ db, api: fakeApi(() => pull([item({ supersetGroup: null })], [])) });
+    expect(db.select().from(workoutItems).all().map((i) => i.supersetGroup)).toEqual([null]);
+  });
+});
+
+describe("plan versions (ADR 046)", () => {
+  it("stores currentVersion of plans and workoutPlanVersion of workouts; an older server without them leaves the local values", async () => {
+    const { db } = setupWorld();
+    const plan = (over: object = {}) => ({ id: "p1", name: "Plan", shortName: null, creatorUserId: "u1", isPublic: false, isFavorite: false, createdAt: stamp, updatedAt: stamp, items: [], ...over });
+    const pull = (workoutRow: object, planRow: object) =>
+      emptyPull({ upserts: { ...emptyPull().upserts, workouts: [workoutRow], plans: [planRow] } as never });
+    await pullAll({ db, api: fakeApi(() => pull(wRow(W, { workoutPlanId: "p1", workoutPlanVersion: 3 }), plan({ currentVersion: 3 }))) });
+    expect(db.select().from(plans).all().map((p) => p.currentVersion)).toEqual([3]);
+    expect(db.select().from(workouts).all().map((w) => w.workoutPlanVersion)).toEqual([3]);
+    await pullAll({ db, api: fakeApi(() => pull(wRow(W, { workoutPlanId: "p1" }), plan())) });
+    expect(db.select().from(plans).all().map((p) => p.currentVersion)).toEqual([3]);
+    expect(db.select().from(workouts).all().map((w) => w.workoutPlanVersion)).toEqual([3]);
+    await pullAll({ db, api: fakeApi(() => pull(wRow(W, { workoutPlanId: "p1", workoutPlanVersion: null }), plan({ currentVersion: 1 }))) });
+    expect(db.select().from(workouts).all().map((w) => w.workoutPlanVersion)).toEqual([null]);
+    expect(db.select().from(plans).all().map((p) => p.currentVersion)).toEqual([1]);
+  });
+});

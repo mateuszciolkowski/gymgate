@@ -9,6 +9,7 @@ import type {
   WorkoutPlanVersion,
 } from "@/types";
 import type { Exercise } from "@/types";
+import type { ItemMachine } from "./useWorkoutExerciseActions";
 
 export class WorkoutNotFoundError extends Error {
   constructor(message = "Workout not found") {
@@ -73,6 +74,9 @@ export interface DataContextType {
   addExerciseToWorkout: (
     workoutId: string,
     exerciseId: string,
+    machine?: ItemMachine,
+    /** Superset group of the plan pair the exercise belongs to (#341). */
+    supersetGroup?: string | null,
   ) => Promise<void>;
   removeExerciseFromWorkout: (
     workoutId: string,
@@ -81,8 +85,12 @@ export interface DataContextType {
   updateWorkoutItem: (
     workoutId: string,
     itemId: string,
-    data: { notes?: string | null },
+    data: { notes?: string | null } | ItemMachine | { supersetGroup: string | null },
   ) => Promise<void>;
+  /** Sets the superset group of items of one workout, optimistic and queued offline like any item update (#341). */
+  setItemsSuperset: (workoutId: string, changes: Array<{ itemId: string; supersetGroup: string | null }>) => Promise<void>;
+  /** The machine of an item and "the same ratio as usual" (#304). */
+  setItemMachine: (itemId: string, machine: ItemMachine) => Promise<void>;
   addSet: (
     workoutId: string,
     itemId: string,
@@ -101,12 +109,13 @@ export interface DataContextType {
   completeWorkout: (id: string, durationSeconds?: number) => Promise<void>;
 
   // Actions - Plans
-  createPlan: (data: { name: string; shortName?: string | null; exerciseIds: string[]; isPublic: boolean; alternatives?: Record<string, string[]> }) => Promise<WorkoutPlan>;
-  updatePlan: (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; alternatives?: Record<string, string[]> }) => Promise<void>;
+  createPlan: (data: { name: string; shortName?: string | null; exerciseIds: string[]; isPublic: boolean; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string> }) => Promise<WorkoutPlan>;
+  updatePlan: (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string> }) => Promise<void>;
   deletePlan: (id: string) => Promise<void>;
   duplicatePlan: (id: string) => Promise<WorkoutPlan>;
   favoritePlan: (id: string) => Promise<void>;
   unfavoritePlan: (id: string) => Promise<void>;
+  createPlanVersion: (id: string) => Promise<WorkoutPlan>;
   getPlanHistory: (id: string) => Promise<WorkoutPlanVersion[]>;
 
   // Actions - Plan integration

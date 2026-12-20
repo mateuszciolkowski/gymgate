@@ -288,3 +288,57 @@ Format: numer, data, decyzja, powód, skutek.
 ## Synchronizacja i aktualizacje (16 grudnia)
 
 **D-87 (2026-12-16) „Sprawdź aktualizację” tylko w PWA.** Właściciel nie dostał paska „Dostępna nowa wersja aplikacji” po wdrożeniu: przeglądarka sprawdza nowego service workera tylko przy pełnym wczytaniu strony, a PWA wznowiona z tła (iOS) się nie przeładowuje. PWA sprawdza więc sama po powrocie z tła i co 30 min, a w Ustawieniach ma sekcję „Synchronizacja” z „Sprawdź aktualizację” (wersja z numerem commita i datą budowania; nowa wersja włącza się dopiero po dotknięciu, nigdy w trakcie treningu) i „Odśwież dane lokalne”. Aplikacja nie ma `expo-updates`: nową wersję daje tylko nowe wydanie ze sklepu, więc jej sekcja „Synchronizacja” ma wersję z numerem buildu i „Odśwież dane lokalne”, bez sprawdzania aktualizacji.
+
+## Maszyny na siłowni (16 grudnia)
+
+**D-88 (2026-12-16) Live Activity w apce używa tej samej maszyny co ćwiczenie.** Maszyny i przełożenie (ADR 035) działają tak samo w obu klientach; jedyna różnica to Live Activity na iOS, której nie ma w PWA: podpowiada następne ćwiczenie (ciężar i powtórzenia) z sesji na tym samym ustawieniu (siłownia + maszyna), bez wracania do statystyk wszystkich maszyn.
+
+## Timer przerwy (#339)
+
+- Ustawienia („Timer przerwy” wł./wył., domyślnie wyłączony; czas 60/90/120/180 s, domyślnie 90) są na urządzeniu, jak krok ciężaru i sugestie progresu, w obu klientach. Bez zmian w backendzie i bez migracji.
+- Na końcu przerwy wibracja (PWA `navigator.vibrate`, gdzie przeglądarka pozwala, np. nie iOS Safari; aplikacja `Vibration` i haptyk `expo-haptics`) i napis „Koniec przerwy”. Dźwięk (follow-up #339): w PWA krótki sygnał z dwóch tonów generowany przez Web Audio (bez pliku i zależności), z ustawieniem „Dźwięk na koniec przerwy” (domyślnie włączony, działa tylko przy włączonym timerze; kontekst audio budzony przy zapisie serii, żeby iOS Safari pozwolił zagrać). W apce dźwięku nie ma: w `mobile/package.json` nie ma modułu audio (`expo-audio` ani `expo-av`), a właściciel nie chce nowej zależności; zostają wibracja i haptyk, więc w apce nie ma też przełącznika dźwięku. Gdy moduł audio trafi do apki (np. z innego powodu), dodać sygnał i przełącznik.
+- Odliczanie trzyma czas końca, nie liczbę tyknięć; po powrocie z tła dłużej niż 10 s po końcu pasek znika bez wibracji.
+- Seria dodana przyciskiem Live Activity (`runActivityButton` w `useLiveActivity`) uruchamia timer tak samo jak dotknięcie w apce, z poszanowaniem ustawienia „Timer przerwy”. Odliczania w samej Live Activity nie ma: jej stan (`ActivityProps`) ma tylko czas startu treningu i ostatniej aktywności, bez pola z czasem końca przerwy, a dodanie go wymaga zmiany widgetu (rozszerzenie natywne), więc pominięte.
+
+## Brak tonażu (kg podniesionych)
+
+**D-89 (2026-12-18) Żaden klient nie pokazuje „ile kg podniosłem”.** Właściciel uznał sumę ciężar × powtórzenia za bezsensowną (np. podciąganie bez obciążenia daje 0 kg). Usunięte w PWA i aplikacji: wykres „Objętość tygodniowa”, kafelek „Objętość” podsumowania, kg przy ćwiczeniu w oknie „Trening zakończony”. Backend bez zmian (pola `totalVolume`, `volume` w odpowiedziach zostają dla zainstalowanych buildów), eksport CSV też. Usunięte też „+N% objętości vs ostatnio” przy ćwiczeniu w podsumowaniu (liczone z tej samej sumy, 2026-12-18); znaczek „Rekord” (najcięższa seria, potem powtórzenia) zostaje. Zostają „Partie w tygodniu” (serie, 4 tygodnie).
+
+
+## Superserie (#341, ADR 043)
+
+**D-90 (2026-12-19) Superseria to oznaczenie pary ćwiczeń, definiowane w planie.** Decyzja właściciela („tylko oznaczenie”, projekt zaakceptowany 19.12). Oba klienty: w edytorze planu „⇄ Połącz w superserię z następnym” między sąsiadami, para w ramce z pigułkami „⇄ SUPERSERIA” i „Rozłącz”. Dodanie do treningu ćwiczenia z pary planu dodaje od razu oba, w ramce „⇄ ZALECANA SUPERSERIA”, ze znacznikami A1/A2 zamiast numerów. W treningu „⇄ Połącz w superserię” w menu „⋯” (okno „Superseria”: ćwiczenie z treningu, z planu albo „+ Dodaj nowe ćwiczenie”) i „Rozłącz superserię”; taka para jest tylko w tym treningu, nigdy w planie. Timer przerwy (gdy włączony) nie startuje po serii pierwszego ćwiczenia pary, także po serii z Live Activity. Zapis serii bez zmian, bez przewijania. Pole `supersetGroup` na pozycji planu i treningu (addytywnie); logika `superset.ts`, fixture `superset.json`. ADR 043.
+
+## Filtr siłowni jako lista rozwijana (ADR 044)
+
+**D-91 (2026-12-19) Filtr siłowni na ekranie ćwiczenia to przycisk z listą pod spodem.** Prośba właściciela. Oba klienty: przycisk z bieżącym wyborem i strzałką, lista „Wszystkie siłownie” + siłownie, wybór zamyka listę. W PWA lista zamyka się też Escape i dotknięciem poza nią; w apce lista jest w układzie pod przyciskiem (przesuwa treść w dół, bez nakładki). Etykieta „Wszystkie” z chipów przeszła na „Wszystkie siłownie”. „Ciężary na siłowniach” zostają przy chipach. ADR 044.
+
+## Waga jako kafelek (ADR 045)
+
+**D-92 (2026-12-19) Waga ciała to kafelek karty podsumowania, nie osobny przycisk.** Prośba właściciela: jeden z trzech kafelków ma być „Dodaj dzisiejszą wagę” z ostatnio wpisaną wagą; zastępuje domyślny „Ten rok”. Obie platformy tak samo. Decyzje własne: (1) „Waga” to nowa statystyka w wyborze („Waga ciała”); zapisany wybór ze statystyką „Ten rok” jest raz (znacznik na urządzeniu) podmieniany: „Ten rok” → „Waga” na tym samym miejscu, a „Ten rok” nadal można wybrać; (2) tekst kafelka z funkcji `weightTile` w obu klientach, fixture `bodyWeight.json`; (3) dotknięcie kafelka wagi otwiera wpis, innych kafelków wybór statystyk; (4) przełącznik „Przycisk wagi na ekranie Treningi” zostaje: wyłączony, dotknięcie kafelka otwiera wybór statystyk; (5) link „Historia” z dawnej karty usunięty, historia jest w Ustawienia → Waga. ADR 045 zastępuje tylko przycisk z ADR 038.
+
+## Wersje planu (ADR 046)
+
+**D-93 (2026-12-19) Wersję planu zakłada się ręcznie, każda ma własną historię treningów.** Decyzja właściciela: „Utwórz nową wersję” zaczyna wersję N+1 bez treningów, zwykła edycja poprawia bieżącą, starsze wersje można przeglądać w „Historii”. Backend: `workout_plans.currentVersion`, `workouts.workoutPlanVersion` (obie addytywnie), `POST /api/plans/:id/versions` i operacja `plan.newVersion`; migracja apki 0011. Od siebie: (1) dotychczasowe automatyczne wersje stają się prawdziwymi wersjami (`currentVersion` = najnowszy wiersz), (2) treningów sprzed zmiany nie uzupełniamy, wersję daje `workoutPlanVersionOf` z dat wersji (PWA liczy ją na serwerze, apka z własnej bazy), (3) „Utwórz nową wersję” czeka na zapisanie zmian formularza, bo nowa wersja kopiuje zapisany plan, (4) w „Historii” są zakończone treningi tylko zalogowanego użytkownika. Zob. ADR 046.
+
+## Trzy wybory przed serią (ADR 047)
+
+**D-94 (2026-12-19) „Wpisz sam” otwiera edytor z pustym ciężarem.** Właściciel: nic nie jest podsuwane domyślnie, użytkownik wybiera „Jak ostatnio”, „Sugerowane” albo wpisuje sam. Dlatego edytor po „Wpisz sam” ma pusty ciężar i powtórzenia z ostatniego razu (0 × 1, gdy nic nie wiadomo). „Sugerowane” znika, gdy jest równe „Jak ostatnio”; porada „dodatkowa seria” nie ma już własnego tekstu (dodatkowa seria to kolejny wiersz wyboru z „Jak ostatnio”). Linia „dlaczego” usunięta w obu klientach. Przycisk „Wpisz sam” w apce zachowuje id `add-set-<n>` dla przepływów Maestro; „Jak ostatnio” ma id `set-choice-last` (dawne `ready-set-save`). ADR 047.
+
+## „Dodaj wszystkie” tylko raz (#383, #384)
+
+**D-97 (2026-12-19) „Dodaj wszystkie” zostaje tylko na pustym treningu.** Właściciel zgłosił, że akcja „cały plan” jest dwa razy i że „Dodaj wszystkie” wisi ciągle. Przyczyna: pusty trening pokazywał baner „Kolejne z planu” z „Dodaj wszystkie (N)” oraz pod nim pusty stan z „Dodaj cały plan (N)”, a lista planu miała jeszcze „Dodaj pozostałe (N)”. Od siebie: (1) zostaje przycisk pustego stanu, nazwany „Dodaj wszystkie (N)”, (2) znika z banera i z listy planu, (3) nie ma go też, gdy do dodania zostało jedno ćwiczenie (jak dotąd), (4) w obu klientach tak samo (`canAddAllFromPlan`).
+
+## Dopracowanie po uwagach właściciela (#380, #381, #385, #386)
+
+**D-95 (2026-12-19) Wybór siłowni w rzędzie zakładek jest zwarty, lista pod całym rzędem.** Cztery zakładki plus przycisk nie mieszczą się na 375 px z pełną nazwą, więc przycisk pokazuje „Wszystkie” albo nazwę siłowni przyciętą do ok. 112 px, ze strzałką w dół; pełne nazwy są na liście. W PWA lista jest pozycjonowana pod przyciskiem (wyrównana do prawej), w apce otwiera się w normalnym przepływie pod rzędem, bo absolutne pozycjonowanie poza rodzicem nie przyjmuje dotyku na Androidzie. Zakładki mogą się lekko zwęzić (etykiety przycinane).
+
+**D-96 (2026-12-19) „Wpisz sam” dostaje drugą linię „kg × powt.”.** Zamiast ikony albo słowa „własne”: ten sam wyciszony styl co wartości pod „Jak ostatnio” i „Sugerowane”, i podpowiada, co się wpisuje.
+
+**D-98 (2026-12-19) Zmiana tekstów przełożenia bez ADR.** Etykieta „Te same ciężary co na zwykłej maszynie” i zdanie pod nią to doprecyzowanie ADR 035, dane i zachowanie bez zmian, więc ADR 048 nie powstaje. Okno „Inna maszyna niż ostatnio” zostaje z własnymi tekstami.
+
+**D-99 (2026-12-19) Superserię w planie robi się z menu „⋯” ćwiczenia, para przesuwa się jako blok.** Prośba właściciela (#374) w obu klientach. Decyzje własne: (1) menu „⋯” ma tylko „Połącz w superserię” / „Rozłącz superserię”, bo alternatywy i „Usuń” zostają na wierszu (nic nie usuwamy); gdy nie ma drugiego ćwiczenia bez pary, menu mówi, żeby dodać drugie; (2) okno wyboru wymienia wszystkie pozostałe ćwiczenia bez pary w kolejności planu, wybrane trafia tuż pod pierwsze (`linkWithPartner`); (3) w przeciąganiu blok o rozmiarze dwa przesuwa się jak pojedynczy wiersz między blokami, a pojedynczy wiersz przeskakuje całą parę, więc para nigdy się nie rozdziela (`moveSupersetBlock`); (4) w apce wysokość slotu listy spadła ze 128 do 104, bo zniknęła linia przycisku łączenia; (5) istniejąca pigułka „Rozłącz” na ramce zostaje obok opcji w menu. ADR 051.
+
+## Przeglądarka wersji planu (ADR 052)
+
+**D-100 (2026-12-19) „Wersje” i „Historia zmian” to osobne widoki, wersja ma szczegóły.** Właściciel (#382, #375): rozdzielić wersje planu od historii zmian i dać się przeglądać każdej wersji. Od siebie: (1) jedno okno z trzema widokami (lista, szczegóły wersji, historia zmian) zamiast nowych tras, przycisk „Wersje” w edytorze w miejscu dawnej „Historii”, „Utwórz nową wersję” bez zmian; (2) ćwiczenia wersji bez serii i powtórzeń, bo migawka ich nie przechowuje, bez nowego pola w backendzie; (3) wyniki wersji to liczba treningów, suma serii i data ostatniego treningu z istniejącej odpowiedzi historii; (4) zakres dat wersji kończy się datą założenia następnej, bez długich myślników („od 10 sty”, „10 sty do 1 lut”); (5) w apce id przycisku to `plan-versions-open` (dawne `plan-history-open`), Maestro zaktualizowane. ADR 052 zastępuje punkt 6 ADR 046.

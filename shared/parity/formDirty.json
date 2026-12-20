@@ -1,0 +1,20 @@
+{
+  "cases": [
+    { "name": "identical values are clean", "initial": { "name": "Push", "sets": 3 }, "current": { "name": "Push", "sets": 3 }, "expected": false },
+    { "name": "a typed character is dirty", "initial": { "name": "Push" }, "current": { "name": "Pushh" }, "expected": true },
+    { "name": "reverting a change is clean again", "initial": { "name": "Push" }, "current": { "name": "Push" }, "expected": false },
+    { "name": "surrounding spaces do not count", "initial": { "name": "Push" }, "current": { "name": "  Push  " }, "expected": false },
+    { "name": "only spaces in an empty field are clean", "initial": { "note": "" }, "current": { "note": "   " }, "expected": false },
+    { "name": "null, undefined and empty string are the same", "initial": { "note": null }, "current": { "note": "" }, "expected": false },
+    { "name": "a missing key equals null", "initial": { "note": null }, "current": {}, "expected": false },
+    { "name": "filling an empty field is dirty", "initial": { "note": "" }, "current": { "note": "x" }, "expected": true },
+    { "name": "a number is not its text", "initial": { "w": 80 }, "current": { "w": "80" }, "expected": true },
+    { "name": "changed number is dirty", "initial": { "w": 80 }, "current": { "w": 82.5 }, "expected": true },
+    { "name": "array order matters", "initial": { "ids": ["a", "b"] }, "current": { "ids": ["b", "a"] }, "expected": true },
+    { "name": "same array is clean", "initial": { "ids": ["a", "b"] }, "current": { "ids": ["a", "b"] }, "expected": false },
+    { "name": "added array item is dirty", "initial": { "ids": ["a"] }, "current": { "ids": ["a", "b"] }, "expected": true },
+    { "name": "key order does not matter", "initial": { "a": 1, "b": 2 }, "current": { "b": 2, "a": 1 }, "expected": false },
+    { "name": "nested objects are compared deeply", "initial": { "m": { "min": 6, "max": 10 } }, "current": { "m": { "min": 6, "max": 12 } }, "expected": true },
+    { "name": "booleans", "initial": { "on": false }, "current": { "on": true }, "expected": true }
+  ]
+}

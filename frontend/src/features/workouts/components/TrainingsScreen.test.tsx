@@ -1,0 +1,76 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { saveWeightButton } from "@/utils/progressionStore";
+import { TrainingsScreen } from "./TrainingsScreen";
+
+const auth = vi.hoisted(() => ({ bodyWeights: null as Array<{ date: string; kg: number }> | null, save: vi.fn() }));
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => ({ user: { weeklyGoals: null, bodyWeights: auth.bodyWeights }, saveBodyWeight: auth.save }),
+}));
+vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: [], plans: [], isLoading: false, createWorkout: vi.fn() }) }));
+
+const tile = () => screen.getByTestId("summary-stat-bodyWeight");
+
+describe("TrainingsScreen: Waga tile (ADR 038)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    vi.setSystemTime(new Date(2026, 11, 18, 10));
+    auth.save.mockReset().mockResolvedValue(undefined);
+    auth.bodyWeights = null;
+  });
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    vi.useRealTimers();
+  });
+
+  it("is the third tile; the separate button and the yearly tile are gone", () => {
+    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    expect(screen.getAllByTestId(/^summary-stat-/).map((el) => el.dataset.testid)).toEqual([
+      "summary-stat-weekThisGoal",
+      "summary-stat-weekStreak",
+      "summary-stat-bodyWeight",
+    ]);
+    expect(screen.queryByTestId("body-weight-card")).toBeNull();
+    expect(screen.queryByText("Ten rok")).toBeNull();
+    expect(screen.queryByText("Historia")).toBeNull();
+  });
+
+  it("no weight yet: Dodaj / dzisiejszą wagę", () => {
+    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    expect(tile().textContent).toBe("Waga+Dodajdzisiejszą wagę");
+  });
+
+  it("weight logged today: the kg and dziś", () => {
+    auth.bodyWeights = [{ date: "2026-12-18", kg: 82.4 }];
+    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    expect(tile().textContent).toBe("Waga+82,4 kgdziś");
+  });
+
+  it("older weight: the last kg and its day", () => {
+    auth.bodyWeights = [{ date: "2026-12-01", kg: 83 }, { date: "2026-12-17", kg: 82.4 }];
+    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    expect(tile().textContent).toBe("Waga+82,4 kgostatnio 17 gru");
+  });
+
+  it("tapping the tile opens the entry prefilled with the last weight and saves today's kg", () => {
+    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
+    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    fireEvent.click(tile());
+    const dialog = within(screen.getByRole("dialog"));
+    expect((dialog.getByLabelText("Waga w kg") as HTMLInputElement).value).toBe("82,4");
+    fireEvent.change(dialog.getByLabelText("Waga w kg"), { target: { value: "82,1" } });
+    fireEvent.click(dialog.getByText("Zapisz"));
+    expect(auth.save).toHaveBeenCalledWith({ date: "2026-12-18", kg: 82.1 });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("switched off in the settings: the tile stays but opens the stats picker, not the entry", () => {
+    saveWeightButton(false);
+    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    fireEvent.click(tile());
+    expect(screen.getByText("Wybierz statystyki")).toBeTruthy();
+    expect(screen.queryByLabelText("Waga w kg")).toBeNull();
+  });
+});

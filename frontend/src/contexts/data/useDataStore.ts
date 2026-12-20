@@ -4,6 +4,7 @@ import type { SyncOperation } from "@/utils/localStore";
 import { syncManager, hasPendingWorkoutMutationsNow } from "@/utils/syncManager";
 import { authFetch } from "@/utils/auth";
 import { refreshGymsIfStale } from "@/utils/gyms";
+import { refreshGymMachines } from "@/utils/gymMachines";
 import { API_BASE } from "@/config/api";
 import { useAuth } from "../AuthContext";
 import type {
@@ -400,6 +401,8 @@ export function useDataStore() {
   const fetchAllFromServer = useCallback(async () => {
     if (!isOnline) return;
     void refreshGymsIfStale();
+    // Small and per user, and the other client may change them: every full fetch (#304).
+    void refreshGymMachines();
 
     const hasPendingWorkoutMutations = await hasPendingWorkoutMutationsNow();
     // Snapshot lokalnych zmian treningów sprzed wysłania GET-ów — po ich

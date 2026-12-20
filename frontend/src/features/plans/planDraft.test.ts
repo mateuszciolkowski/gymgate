@@ -6,7 +6,13 @@ import {
   alternativesPayload,
   appendExercise,
   draftFromPlan,
+  linkPlanItemWith,
+  movePlanItem,
+  planLinkChoices,
+  normalizePlanItems,
   removeAlternative,
+  supersetGroupsPayload,
+  unlinkPlanItem,
   type PlanDraft,
 } from "./planDraft";
 import type { WorkoutPlan } from "@/types";
@@ -112,5 +118,51 @@ describe("plan alternatives (#295)", () => {
   it("payload lists every plan exercise and drops unknown ids", () => {
     const withGone = addAlternative(items, "squat", "deleted");
     expect(alternativesPayload(withGone, (id) => id !== "deleted")).toEqual({ bench: [], squat: ["legpress"] });
+  });
+});
+
+describe("plan supersets (#341)", () => {
+  const row = (exerciseId: string, supersetGroup: string | null = null) => ({ exerciseId, name: exerciseId, muscleGroups: [], supersetGroup });
+  const rows = [row("a"), row("b"), row("c")];
+
+  it("pairs with any exercise, the partner follows right after, and unlinks", () => {
+    expect(planLinkChoices(rows, 0)).toEqual([1, 2]);
+    const linked = linkPlanItemWith(rows, 0, 2, "g1");
+    expect(linked.map((i) => [i.exerciseId, i.supersetGroup])).toEqual([["a", "g1"], ["c", "g1"], ["b", null]]);
+    expect(planLinkChoices(linked, 0)).toEqual([]); // already in a pair
+    expect(planLinkChoices(linked, 2)).toEqual([]); // nobody unpaired left
+    expect(unlinkPlanItem(linked, 1).map((i) => i.supersetGroup)).toEqual([null, null, null]);
+  });
+
+  it("moves a pair as one block keeping A1/A2", () => {
+    const four = [row("a", "g"), row("b", "g"), row("c"), row("d")];
+    expect(movePlanItem(four, 1, 3).map((i) => i.exerciseId)).toEqual(["c", "d", "a", "b"]);
+    expect(movePlanItem(four, 1, 3).map((i) => i.supersetGroup)).toEqual([null, null, "g", "g"]);
+    expect(movePlanItem(four, 3, 0).map((i) => i.exerciseId)).toEqual(["d", "a", "b", "c"]);
+  });
+
+  it("the payload holds only valid pairs: a reorder that split one drops it", () => {
+    expect(supersetGroupsPayload(linkPlanItemWith(rows, 0, 1, "g1"))).toEqual({ a: "g1", b: "g1" });
+    const split = [row("a", "g1"), row("c"), row("b", "g1")];
+    expect(supersetGroupsPayload(split)).toEqual({});
+    expect(supersetGroupsPayload(rows)).toEqual({});
+  });
+
+  it("draftFromPlan carries the group of a plan item", () => {
+    const plan = {
+      name: "P", shortName: null, isPublic: false, creatorUserId: "1",
+      items: [{ id: "i1", planId: "p", exerciseId: "a", orderInPlan: 1, supersetGroup: "g1", exercise: { id: "a", name: "A", muscleGroups: [] } }],
+    } as unknown as WorkoutPlan;
+    expect(draftFromPlan(plan).items[0].supersetGroup).toBe("g1");
+  });
+});
+
+describe("normalizePlanItems (#341)", () => {
+  const row = (exerciseId: string, supersetGroup: string | null = null) => ({ exerciseId, name: exerciseId, muscleGroups: [], supersetGroup });
+  it("keeps neighbours paired and drops a pair a reorder or removal split", () => {
+    const paired = [row("a", "g"), row("b", "g"), row("c")];
+    expect(normalizePlanItems(paired)).toBe(paired);
+    expect(normalizePlanItems([row("a", "g"), row("c"), row("b", "g")]).map((i) => i.supersetGroup)).toEqual([null, null, null]);
+    expect(normalizePlanItems([row("a", "g"), row("c")]).map((i) => i.supersetGroup)).toEqual([null, null]);
   });
 });

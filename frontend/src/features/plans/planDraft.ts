@@ -1,4 +1,5 @@
 import type { Exercise, WorkoutPlan } from "@/types";
+import { linkWithPartner, moveSupersetBlock, normalizeSupersets, supersetCandidates, unlinkSuperset } from "@/utils/superset";
 
 export const MAX_PLAN_EXERCISES = 50;
 export const MAX_PLAN_ALTERNATIVES = 2;
@@ -9,6 +10,8 @@ export interface PlanExerciseItem {
   muscleGroups: string[];
   /** Exercises that may replace this one in a workout (#295), max 2; may hold ids of deleted exercises. */
   alternativeExerciseIds?: string[];
+  /** Superset (#341): the two neighbours of a pair share a group id; null or missing = none. */
+  supersetGroup?: string | null;
 }
 
 /** Unsaved state of the plan form — kept above the form so it survives leaving the screen. */
@@ -43,6 +46,7 @@ export function draftFromPlan(plan: WorkoutPlan | null | undefined): PlanDraft {
         name: item.exercise.name,
         muscleGroups: item.exercise.muscleGroups,
         alternativeExerciseIds: item.alternativeExerciseIds ?? [],
+        supersetGroup: item.supersetGroup ?? null,
       })),
   };
 }
@@ -65,6 +69,40 @@ export function removeAlternative(items: PlanExerciseItem[], exerciseId: string,
 /** The `alternatives` map of the plan save payload: every plan exercise, ids of unknown (deleted) exercises dropped. */
 export function alternativesPayload(items: PlanExerciseItem[], isKnown: (exerciseId: string) => boolean): Record<string, string[]> {
   return Object.fromEntries(items.map((i) => [i.exerciseId, (i.alternativeExerciseIds ?? []).filter(isKnown)]));
+}
+
+/** The `supersetGroups` map of the plan save payload: only exercises in a valid pair, after a reorder that split one dropped it (#341). */
+export function supersetGroupsPayload(items: PlanExerciseItem[]): Record<string, string> {
+  const groups = normalizeSupersets(items.map((i) => i.supersetGroup ?? null));
+  return Object.fromEntries(items.flatMap((i, n) => (groups[n] ? [[i.exerciseId, groups[n]]] : [])));
+}
+
+/** Drops the pairs a reorder or a removal split: only neighbours stay paired (#341). */
+export function normalizePlanItems(items: PlanExerciseItem[]): PlanExerciseItem[] {
+  const groups = normalizeSupersets(items.map((i) => i.supersetGroup ?? null));
+  if (items.every((i, n) => (i.supersetGroup ?? null) === groups[n])) return items;
+  return items.map((i, n) => ({ ...i, supersetGroup: groups[n] ?? null }));
+}
+
+/** Indexes of the exercises `index` can be paired with: every other one outside a pair (ADR 051). */
+export const planLinkChoices = (items: PlanExerciseItem[], index: number): number[] => supersetCandidates(items, index);
+
+/** Pairs the exercise at `index` with the one at `partner` under `group`; the partner moves right after it (ADR 051). */
+export function linkPlanItemWith(items: PlanExerciseItem[], index: number, partner: number, group: string): PlanExerciseItem[] {
+  const res = linkWithPartner(items.map((i) => i.supersetGroup ?? null), index, partner, group);
+  return res.order.map((from, n) => ({ ...items[from]!, supersetGroup: res.groups[n] ?? null }));
+}
+
+/** Drags the row `from` onto the row `to`; a pair moves as one block (ADR 051). */
+export function movePlanItem(items: PlanExerciseItem[], from: number, to: number): PlanExerciseItem[] {
+  const order = moveSupersetBlock(items.map((i) => i.supersetGroup ?? null), from, to);
+  return normalizePlanItems(order.map((n) => items[n]!));
+}
+
+/** Unlinks the pair the exercise at `index` belongs to (#341). */
+export function unlinkPlanItem(items: PlanExerciseItem[], index: number): PlanExerciseItem[] {
+  const groups = unlinkSuperset(items.map((i) => i.supersetGroup ?? null), index);
+  return items.map((i, n) => ({ ...i, supersetGroup: groups[n] ?? null }));
 }
 
 /** Appends an exercise; ignores duplicates (backend has a unique [planId, exerciseId]) and the 50-item cap. */

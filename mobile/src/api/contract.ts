@@ -1,5 +1,5 @@
 // Wire contract of backend/src/modules/{sync,auth}/API.md (mobile must not import backend code).
-import type { exercises, gyms, workoutItems, workoutSets, workouts } from "../db/schema";
+import type { exercises, gymMachines, gyms, workoutItems, workoutSets, workouts } from "../db/schema";
 import type { Profile } from "../db/repositories/profile";
 
 /** The calls the sync engine needs. The session provides one that refreshes the access token on 401. */
@@ -24,10 +24,15 @@ export interface PushResponse {
   data: { serverTime: string; results: PushResult[] };
 }
 
-// gymId, gyms and defaultGymId: absent from servers older than ADR 018; weeklyGoals: older than ADR 022.
-export type WireWorkout = Omit<typeof workouts.$inferSelect, "gymId"> & { gymId?: string | null };
+// gymId, gyms and defaultGymId: absent from servers older than ADR 018; weeklyGoals: older than ADR 022; bodyWeights: older than ADR 038.
+// workoutPlanVersion: older than ADR 046 (the local value then stays).
+export type WireWorkout = Omit<typeof workouts.$inferSelect, "gymId" | "workoutPlanVersion"> & { gymId?: string | null; workoutPlanVersion?: number | null };
 export type WireGym = typeof gyms.$inferSelect;
-export type WireItem = typeof workoutItems.$inferSelect;
+export type WireGymMachine = typeof gymMachines.$inferSelect;
+// gymMachineId and usualRatio: absent from servers older than #304; the local values then stay.
+// supersetGroup: absent from servers older than #341; the local value then stays.
+export type WireItem = Omit<typeof workoutItems.$inferSelect, "gymMachineId" | "usualRatio" | "supersetGroup"> &
+  Partial<Pick<typeof workoutItems.$inferSelect, "gymMachineId" | "usualRatio" | "supersetGroup">>;
 export type WireSet = typeof workoutSets.$inferSelect;
 // Absent from older servers (primaryMuscleGroups before ADR 017, muscles, equipment and family before ADR 029, compound before ADR 030); the column default then stays.
 type Optional = "primaryMuscleGroups" | "muscles" | "primaryMuscles" | "equipment" | "familyId" | "compound";
@@ -39,19 +44,21 @@ export interface WirePlan {
   creatorUserId: string | null;
   isPublic: boolean;
   isFavorite?: boolean;
+  /** Absent from servers older than ADR 046 (the local value then stays). */
+  currentVersion?: number;
   createdAt: string;
   updatedAt: string;
-  /** alternativeExerciseIds: absent from servers older than #295; the column default then stays. */
-  items: Array<{ id: string; exerciseId: string; orderInPlan: number; alternativeExerciseIds?: string[] }>;
+  /** alternativeExerciseIds: absent from servers older than #295 (the column default then stays); supersetGroup: older than #341 (null). */
+  items: Array<{ id: string; exerciseId: string; orderInPlan: number; alternativeExerciseIds?: string[]; supersetGroup?: string | null }>;
 }
 export interface WirePendingNote {
   exerciseId: string;
   note: string;
   updatedAt: string;
 }
-export type WireProfile = Omit<Profile, "defaultGymId" | "weeklyGoals"> & Partial<Pick<Profile, "defaultGymId" | "weeklyGoals">>;
+export type WireProfile = Omit<Profile, "defaultGymId" | "weeklyGoals" | "bodyWeights"> & Partial<Pick<Profile, "defaultGymId" | "weeklyGoals" | "bodyWeights">>;
 
-export type DeleteEntity = "workout" | "workoutItem" | "workoutSet" | "exercise" | "plan" | "pendingNote" | "gym";
+export type DeleteEntity = "workout" | "workoutItem" | "workoutSet" | "exercise" | "plan" | "pendingNote" | "gym" | "gymMachine";
 
 export interface PullData {
   cursor: string | null;
@@ -66,6 +73,8 @@ export interface PullData {
     plans: WirePlan[];
     pendingNotes: WirePendingNote[];
     gyms?: WireGym[];
+    /** Absent from servers older than #304. */
+    gymMachines?: WireGymMachine[];
     profile: WireProfile | null;
   };
   deletes: Array<{ entity: DeleteEntity; id: string }>;

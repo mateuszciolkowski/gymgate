@@ -64,6 +64,17 @@ const REPLACED_THEMES: Record<string, ThemeName> = {
   sand: "light",
   sage: "light",
   slate: "sky",
+  // Crazy themes retired in ADR 042: the dark ones become the default dark theme, the light ones the default light.
+  "lupek-dark": "dark",
+  "zeszyt-dark": "dark",
+  "beton-dark": "dark",
+  "kontrast-dark": "dark",
+  "szwajcar-dark": "dark",
+  "lupek-light": "light",
+  "zeszyt-light": "light",
+  "beton-light": "light",
+  "kontrast-light": "light",
+  "szwajcar-light": "light",
 };
 
 export function resolveTheme(stored: string | null): ThemeName {

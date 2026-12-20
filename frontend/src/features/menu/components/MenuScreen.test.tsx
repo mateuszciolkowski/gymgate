@@ -22,7 +22,7 @@ vi.mock("@/utils/pwaUpdate", () => ({
 }));
 
 const renderMenu = () =>
-  render(<MenuScreen theme="dark" setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} />);
+  render(<MenuScreen theme="dark" setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenBodyWeight={vi.fn()} />);
 
 afterEach(() => {
   cleanup();

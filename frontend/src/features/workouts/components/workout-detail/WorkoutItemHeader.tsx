@@ -18,9 +18,27 @@ interface WorkoutItemHeaderProps {
   onToggle: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
+  /** "Brama szeroka · Dom" under the name (#304), only for a non-standard machine; plain text, the action is in the menu (#332). */
+  machineChip?: string | null;
+  /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
+  onOpenMachine?: () => void;
+  /** Current machine shown under "Wybierz maszynę", e.g. "Standardowa · FitFabric". */
+  machineLabel?: string;
+  /** The exercise already has a note: the menu says "Edytuj notatkę", else "Dodaj notatkę" (#334). */
+  hasNote?: boolean;
+  /** Opens the note editor (expanding the card); undefined hides the menu entry. */
+  onEditNote?: () => void;
+  /** "Ostatnio" and "Rekord" moved off the card (#333): one tap away, at the top of the menu. */
+  info?: { last?: string; record?: string };
+  /** "A1", "B2", … when in a superset pair (#341): replaces the #n marker. */
+  supersetLabel?: string | null;
+  /** "⇄ Połącz w superserię" in the menu (opens the choice dialog); undefined hides the entry. */
+  onOpenSuperset?: () => void;
+  /** "Rozłącz superserię" in the menu; undefined hides the entry. */
+  onUnlinkSuperset?: () => void;
 }
 
-/** The exercise card's clickable header: number and full-width name; then main-part tags and sets left, photo, "⋯" (swap/delete sheet) and chevron right; carry-over note. */
+/** The exercise card's clickable header: number and full-width name, machine chip (#304); then main-part tags and sets left, photo, "⋯" (note, machine, swap, delete sheet; #334) and chevron right; carry-over note. */
 export function WorkoutItemHeader({
   item,
   exerciseNumber,
@@ -32,6 +50,15 @@ export function WorkoutItemHeader({
   onToggle,
   onOpenSwap,
   onDelete,
+  machineChip,
+  onOpenMachine,
+  machineLabel,
+  hasNote = false,
+  onEditNote,
+  info,
+  supersetLabel,
+  onOpenSuperset,
+  onUnlinkSuperset,
 }: WorkoutItemHeaderProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
   const done = item.sets.length >= targetSets;
@@ -50,10 +77,11 @@ export function WorkoutItemHeader({
       >
         <div className="flex items-start gap-2">
           <span
+            data-testid={supersetLabel ? `workout-item-superset-${item.id}` : undefined}
             className="gg-index gg-look-fill text-label num-tabular font-bold px-1.5 py-0.5 rounded-lg shrink-0"
-            style={{ color: "var(--gg-text-sub)" }}
+            style={{ color: supersetLabel ? "var(--gg-a2)" : "var(--gg-text-sub)" }}
           >
-            #{exerciseNumber}
+            {supersetLabel ?? `#${exerciseNumber}`}
           </span>
           <h3
             className="font-barlow font-bold text-[15px] leading-snug break-words min-w-0"
@@ -62,6 +90,15 @@ export function WorkoutItemHeader({
             {item.exercise.name}
           </h3>
         </div>
+        {machineChip && (
+          <span
+            data-testid={`workout-item-machine-chip-${item.id}`}
+            className="gg-look-row mt-1.5 inline-block max-w-full truncate align-top text-label font-semibold px-2 py-0.5 rounded-lg"
+            style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: "var(--gg-text-sub)" }}
+          >
+            {machineChip}
+          </span>
+        )}
 
         <div className="flex items-center justify-between gap-2 mt-2">
           <div className="flex-1 min-w-0">
@@ -128,6 +165,35 @@ export function WorkoutItemHeader({
       {/* Outside the header: keys and clicks in the sheet must not toggle the card. */}
       <Modal isOpen={actionsOpen} onClose={() => setActionsOpen(false)} title={item.exercise.name} maxWidth="sm">
         <div className="flex flex-col gap-2.5">
+          {(info?.last || info?.record) && (
+            <div data-testid={`workout-item-info-${item.id}`} className="px-1 text-label num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+              {info.last && <div>Ostatnio: <strong className="font-semibold" style={{ color: "var(--gg-text-sub)" }}>{info.last}</strong></div>}
+              {info.record && <div>Rekord: <strong className="font-semibold" style={{ color: "var(--gg-a2)" }}>{info.record}</strong></div>}
+            </div>
+          )}
+          {canEdit && onEditNote && (
+            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-note-${item.id}`} onClick={runAction(onEditNote)}>
+              {hasNote ? "Edytuj notatkę" : "Dodaj notatkę"}
+            </Button>
+          )}
+          {onOpenMachine && (
+            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-machine-${item.id}`} onClick={runAction(onOpenMachine)}>
+              <span className="flex flex-col items-center leading-tight">
+                <span>Wybierz maszynę</span>
+                {machineLabel && <span className="text-[12px] font-medium opacity-70">{machineLabel}</span>}
+              </span>
+            </Button>
+          )}
+          {canEdit && onOpenSuperset && (
+            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-superset-link-${item.id}`} onClick={runAction(onOpenSuperset)}>
+              ⇄ Połącz w superserię
+            </Button>
+          )}
+          {canEdit && onUnlinkSuperset && (
+            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-superset-unlink-${item.id}`} onClick={runAction(onUnlinkSuperset)}>
+              Rozłącz superserię
+            </Button>
+          )}
           {canSwap && (
             <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-swap-${item.id}`} onClick={runAction(onOpenSwap)}>
               Zamień na alternatywę

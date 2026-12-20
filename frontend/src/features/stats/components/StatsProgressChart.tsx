@@ -4,8 +4,13 @@ import type { SessionPoint } from "@/utils/strengthMetrics";
 import { dateLabelFormat, formatAxisDate, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "@/utils/chartScale";
 import { formatNumber } from "@/utils/numberFormat";
 
+/** A workout on a setup whose ratio is unknown (ADR 037): drawn unconverted as a hollow dot, off the line. */
+export type UnknownTrendPoint = SessionPoint & { label: string };
+
 interface StatsProgressChartProps {
   points: SessionPoint[];
+  /** Points on a setup without a known ratio (ADR 037). */
+  unknown?: UnknownTrendPoint[];
   label: string;
   height?: number;
   ySuffix?: string;
@@ -23,6 +28,7 @@ const tickLabel = (value: number, suffix: string) => `${formatNumber(value, 2)}$
 
 function ChartSvg({
   points,
+  unknown,
   label,
   height,
   ySuffix,
@@ -30,6 +36,7 @@ function ChartSvg({
   formatValue,
 }: {
   points: SessionPoint[];
+  unknown: UnknownTrendPoint[];
   label: string;
   height: number;
   ySuffix: string;
@@ -41,13 +48,16 @@ function ChartSvg({
   const moved = useRef(false);
   const viewHeight = expanded ? 80 : 60;
   const bottom = viewHeight - 14;
-  const values = points.map((p) => p.value);
+  // Unknown points only widen the axes; the line and its dots are the converted points.
+  const shown: (SessionPoint & { label?: string })[] = [...points, ...unknown];
+  const values = shown.map((p) => p.value);
   const yTicks = niceTicks(Math.min(...values), Math.max(...values));
   const yMin = yTicks[0]!;
   const yMax = yTicks[yTicks.length - 1]!;
-  const times = points.map((p) => Date.parse(p.workoutDate));
-  const t0 = times[0]!;
-  const t1 = times[times.length - 1]!;
+  const allTimes = shown.map((p) => Date.parse(p.workoutDate));
+  const times = allTimes.slice(0, points.length);
+  const t0 = Math.min(...allTimes);
+  const t1 = Math.max(...allTimes);
   const xTicks = timeTicks(t0, t1, expanded ? 5 : 4);
   const dateFormat = dateLabelFormat(t1 - t0);
 
@@ -55,7 +65,7 @@ function ChartSvg({
   const plotX = (time: number) => (t0 === t1 ? (LEFT + RIGHT) / 2 : LEFT + ((time - t0) / (t1 - t0)) * (RIGHT - LEFT));
   const anchor = (i: number, n: number) => (n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle");
 
-  const xs = times.map(plotX);
+  const xs = allTimes.map(plotX);
   const scrubTo = (e: PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     setScrub(nearestPointIndex(xs, toViewX(e.clientX - rect.left, rect.width, rect.height, viewHeight)));
@@ -64,7 +74,7 @@ function ChartSvg({
     pressed.current = false;
     setScrub(null);
   };
-  const scrubPoint = scrub === null ? null : points[scrub]!;
+  const scrubPoint = scrub === null ? null : shown[scrub]!;
   const scrubX = scrub === null ? 0 : xs[scrub]!;
 
   return (
@@ -129,6 +139,14 @@ function ChartSvg({
       {points.map((point, i) => (
         <circle key={point.workoutId} cx={plotX(times[i]!)} cy={plotY(point.value)} r="1.4" fill="var(--gg-a2)" />
       ))}
+      {unknown.map((point) => (
+        <circle
+          key={`${point.workoutId}-unknown`}
+          data-testid="chart-unknown-point"
+          cx={plotX(Date.parse(point.workoutDate))} cy={plotY(point.value)} r="1.4"
+          fill="var(--gg-surface)" stroke="var(--gg-text-muted)" strokeWidth="0.5"
+        />
+      ))}
       {expanded && points.length <= MAX_VALUE_LABELS &&
         points.map((point, i) => (
           <text
@@ -148,8 +166,17 @@ function ChartSvg({
             x={scrubX} y="4.5" fontSize="3.4" fill="var(--gg-text)" fontWeight="700"
             textAnchor={scrubX > 57 ? "end" : "start"}
           >
-            {`${formatScrubDate(times[scrub!]!)} · ${formatValue(scrubPoint.value)}`}
+            {`${formatScrubDate(allTimes[scrub!]!)} · ${formatValue(scrubPoint.value)}`}
           </text>
+          {scrubPoint.label && (
+            <text
+              data-testid="chart-scrub-unknown"
+              x={scrubX} y="8.5" fontSize="3" fill="var(--gg-text-muted)"
+              textAnchor={scrubX > 57 ? "end" : "start"}
+            >
+              {`${scrubPoint.label} · przelicznik nieznany`}
+            </text>
+          )}
         </g>
       )}
     </svg>
@@ -158,6 +185,7 @@ function ChartSvg({
 
 export const StatsProgressChart = memo(function StatsProgressChart({
   points,
+  unknown = [],
   label,
   height = 200,
   ySuffix = "",
@@ -166,7 +194,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
 }: StatsProgressChartProps) {
   const [expanded, setExpanded] = useState(false);
 
-  if (points.length === 0) {
+  if (points.length === 0 && unknown.length === 0) {
     return (
       <div
         className="rounded-2xl flex items-center justify-center p-8 text-center"
@@ -183,7 +211,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
     );
   }
 
-  const latestValue = points[points.length - 1]!.value;
+  const latestValue = points.at(-1)?.value;
   const formatValue = (value: number) => (latestFormatter ? latestFormatter(value) : `${formatNumber(value, 1)}${ySuffix}`);
 
   return (
@@ -199,9 +227,11 @@ export const StatsProgressChart = memo(function StatsProgressChart({
         <span className="text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
           {label}
         </span>
-        <span data-testid="chart-latest" className="font-barlow font-extrabold text-[17px] num-tabular" style={{ color: "var(--gg-a2)" }}>
-          {latestFormatter ? latestFormatter(latestValue) : `${formatNumber(latestValue, 1)}${ySuffix}`}
-        </span>
+        {latestValue !== undefined && (
+          <span data-testid="chart-latest" className="font-barlow font-extrabold text-[17px] num-tabular" style={{ color: "var(--gg-a2)" }}>
+            {formatValue(latestValue)}
+          </span>
+        )}
       </div>
 
       <button
@@ -210,11 +240,11 @@ export const StatsProgressChart = memo(function StatsProgressChart({
         onClick={() => setExpanded(true)}
         className="block w-full p-0 bg-transparent border-none cursor-zoom-in"
       >
-        <ChartSvg points={points} label={label} height={height} ySuffix={ySuffix} expanded={false} formatValue={formatValue} />
+        <ChartSvg points={points} unknown={unknown} label={label} height={height} ySuffix={ySuffix} expanded={false} formatValue={formatValue} />
       </button>
 
       <Modal isOpen={expanded} onClose={() => setExpanded(false)} title={label} maxWidth="xl">
-        <ChartSvg points={points} label={label} height={420} ySuffix={ySuffix} expanded formatValue={formatValue} />
+        <ChartSvg points={points} unknown={unknown} label={label} height={420} ySuffix={ySuffix} expanded formatValue={formatValue} />
       </Modal>
     </div>
   );

@@ -1,0 +1,495 @@
+{
+  "_doc": [
+    "Gym machines and the ratio between them (issue #304, spec docs/superpowers/specs/2026-12-16-gym-machines-ratio-design.md, 'Ratio algorithm'). Clients: frontend/src/utils/machineRatio.ts, mobile/src/domain/machineRatio.ts.",
+    "Setup key: 'm:<machineId>' when the machine is known (in machineGym), else 'g:<gym>' with gym = workout gymId ?? home, 'g:none' when both are null. homeGym: default gym, else the gym with most COMPLETED workouts (drafts do not count) (first one in list order on a tie), else null.",
+    "now is an ISO string from the caller; 'within N days' is inclusive, |delta| <= N x 86_400_000 ms. Factors are not rounded inside the module (the runners compare them rounded to 4 decimals); only hint weights are rounded, to step.",
+    "ratios: reference = most non-usual sessions in the last 90 days (tie: latest session, then smaller key), none in 90 days -> over all sessions, none -> null. Usual sessions then count as the reference. A key with only usual sessions gets {factor 1, status 'usual', sessions = its usual sessions}; the reference's sessions include the usual ones. samples counts all samples (before dropping outliers). 3+ samples: samples more than 25 % off the median are dropped (when that drops all of them, all are kept: factor = median, rough); 'sure' needs 3+ kept samples, so the outlier case uses 3 good samples + 1 outlier.",
+    "priors: an 'm:' key with 0 samples, or missing from an exercise that has a reference, gets the median factor of the same key in the other exercises (status sure|rough there, read from the input, never from other priors), status 'rough'; samples and sessions stay as they were (0 when added).",
+    "convert: a point takes every session with its workoutId; it is dropped and counted in skipped when it has no session, or when those sessions sit on 2+ different effective setups (usual = reference; the exercise twice in one workout on two machines). A point on one setup whose factor is unknown goes to unknown unconverted, with its setup key (ADR 037).",
+    "hint: null when the item is 'usual', when the effective setup is the reference, when it has an own session within 28 days before now, or when no other setup has sessions. sure: floor(referenceWeight / factor / step + 1e-9) * step; hint weights (sure and rough) are rounded to the decimals of step to remove float tails. Note: the brief's worked example says 22.5 for 40 kg, factor 50/28, step 2.5, but 40 / 1.7857 = 22.4 rounds DOWN to 20 (spec: 'rounded down to the weight step'), so 20 is expected here.",
+    "jump: e1RM per set (estimate1RM); any set > 1.3 x lastBest -> heavier; 2+ sets and best < 0.7 x lastBest -> lighter. match: smallest |value x factor / level - 1|, only when <= 0.15; first candidate wins a tie; unknown factors are skipped.",
+    "lastSetup: newest workout first (workoutDate), any status, excluding excludeWorkoutId; an item's gym = gym of its machine when known, else workout gymId ?? home; a deleted machine id returns gymMachineId null."
+  ],
+  "constants": {
+    "RATIO_WINDOW_DAYS": 21,
+    "REFERENCE_RECENT_DAYS": 90,
+    "OUTLIER_SHARE": 0.25,
+    "SURE_SPREAD": 0.1,
+    "SURE_SAMPLES": 3,
+    "OWN_HISTORY_DAYS": 28,
+    "JUMP_HEAVIER": 1.3,
+    "JUMP_LIGHTER": 0.7,
+    "ROUGH_RANGE": 0.1
+  },
+  "machineExercise": [
+    { "equipment": "MACHINE", "expected": true },
+    { "equipment": "PLATE_LOADED", "expected": true },
+    { "equipment": "CABLE", "expected": true },
+    { "equipment": "BARBELL", "expected": false },
+    { "equipment": null, "expected": false }
+  ],
+  "homeGym": [
+    { "name": "default gym wins", "defaultGymId": "gDef", "workouts": [{ "gymId": "gA", "status": "COMPLETED" }, { "gymId": "gA", "status": "COMPLETED" }], "expected": "gDef" },
+    { "name": "most workouts, nulls not counted", "defaultGymId": null, "workouts": [{ "gymId": "gA", "status": "COMPLETED" }, { "gymId": "gB", "status": "COMPLETED" }, { "gymId": "gB", "status": "COMPLETED" }, { "gymId": null, "status": "COMPLETED" }, { "gymId": null, "status": "COMPLETED" }, { "gymId": null, "status": "COMPLETED" }], "expected": "gB" },
+    { "name": "tie: first in list order", "defaultGymId": null, "workouts": [{ "gymId": "gA", "status": "COMPLETED" }, { "gymId": "gB", "status": "COMPLETED" }], "expected": "gA" },
+    { "name": "one-place user: no gyms at all", "defaultGymId": null, "workouts": [{ "gymId": null, "status": "COMPLETED" }, { "status": "COMPLETED" }], "expected": null },
+    { "name": "only completed workouts count: drafts do not tip it", "defaultGymId": null, "workouts": [{ "gymId": "gB", "status": "COMPLETED" }, { "gymId": "gA", "status": "DRAFT" }, { "gymId": "gA", "status": "DRAFT" }, { "gymId": "gA", "status": "COMPLETED" }], "expected": "gB" }
+  ],
+  "setupKey": [
+    { "name": "one-place user: one key", "item": { "gymMachineId": null }, "workoutGymId": null, "home": null, "machineGym": {}, "expected": "g:none" },
+    { "name": "known machine", "item": { "gymMachineId": "mA" }, "workoutGymId": "gX", "home": "gHome", "machineGym": { "mA": "gHome" }, "expected": "m:mA" },
+    { "name": "deleted machine id -> standard of the workout gym", "item": { "gymMachineId": "mGone" }, "workoutGymId": "gX", "home": "gHome", "machineGym": { "mA": "gHome" }, "expected": "g:gX" },
+    { "name": "deleted machine id, no workout gym -> home", "item": { "gymMachineId": "mGone" }, "workoutGymId": null, "home": "gHome", "machineGym": {}, "expected": "g:gHome" },
+    { "name": "old item without the field", "item": {}, "home": "gHome", "machineGym": {}, "expected": "g:gHome" }
+  ],
+  "sessions": {
+    "exerciseId": "ex1",
+    "home": "gHome",
+    "machineGym": { "mA": "gHome", "mB": "gOther" },
+    "workouts": [
+      { "id": "w1", "status": "COMPLETED", "gymId": "gHome", "workoutDate": "2026-06-01T12:00:00.000Z", "items": [{ "exerciseId": "ex1", "gymMachineId": null, "sets": [{ "weight": "50", "repetitions": 10 }, { "weight": "60", "repetitions": 5 }] }] },
+      { "id": "w2", "status": "COMPLETED", "gymId": null, "workoutDate": "2026-06-02T12:00:00.000Z", "items": [{ "exerciseId": "ex1", "gymMachineId": "mA", "usualRatio": true, "sets": [{ "weight": "40", "repetitions": 1 }] }] },
+      { "id": "w3", "status": "DRAFT", "gymId": "gHome", "workoutDate": "2026-06-03T12:00:00.000Z", "items": [{ "exerciseId": "ex1", "sets": [{ "weight": "90", "repetitions": 5 }] }] },
+      { "id": "w4", "status": "COMPLETED", "gymId": "gOther", "workoutDate": "2026-06-04T12:00:00.000Z", "items": [{ "exerciseId": "ex2", "sets": [{ "weight": "200", "repetitions": 5 }] }, { "exerciseId": "ex1", "gymMachineId": "mGone", "sets": [{ "weight": "30", "repetitions": 10 }] }, { "exerciseId": "ex1", "gymMachineId": "mB", "sets": [] }] },
+      { "id": "w5", "status": "COMPLETED", "gymId": null, "workoutDate": "2026-05-20T12:00:00.000Z", "items": [{ "exerciseId": "ex1", "sets": [{ "weight": 20, "repetitions": 30 }] }] }
+    ],
+    "expected": [
+      { "workoutId": "w5", "date": "2026-05-20T12:00:00.000Z", "setup": "g:gHome", "usualRatio": false, "value": 40 },
+      { "workoutId": "w1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:gHome", "usualRatio": false, "value": 70 },
+      { "workoutId": "w2", "date": "2026-06-02T12:00:00.000Z", "setup": "m:mA", "usualRatio": true, "value": 40 },
+      { "workoutId": "w4", "date": "2026-06-04T12:00:00.000Z", "setup": "g:gOther", "usualRatio": false, "value": 40 }
+    ]
+  },
+  "ratios": [
+    { "name": "no sessions", "now": "2026-06-30T12:00:00.000Z", "sessions": [], "expected": { "reference": null, "setups": {} } },
+    {
+      "name": "worked example: default gym reference ~50, machine 27/29/28 -> 1.786 sure",
+      "now": "2026-06-30T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 50 },
+        { "workoutId": "w1", "date": "2026-06-05T12:00:00.000Z", "setup": "m:wide", "usualRatio": false, "value": 27 },
+        { "workoutId": "r2", "date": "2026-06-08T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 50 },
+        { "workoutId": "w2", "date": "2026-06-12T12:00:00.000Z", "setup": "m:wide", "usualRatio": false, "value": 29 },
+        { "workoutId": "r3", "date": "2026-06-15T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 50 },
+        { "workoutId": "w3", "date": "2026-06-19T12:00:00.000Z", "setup": "m:wide", "usualRatio": false, "value": 28 },
+        { "workoutId": "r4", "date": "2026-06-22T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 50 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 4 },
+          "m:wide": { "factor": 1.7857, "status": "sure", "samples": 3, "sessions": 3 }
+        }
+      }
+    },
+    {
+      "name": "reference moves to Brama wąska after 90 days of use; only the switch session gets a sample",
+      "now": "2026-06-30T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "h1", "date": "2026-01-05T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 60 },
+        { "workoutId": "h2", "date": "2026-01-12T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 60 },
+        { "workoutId": "h3", "date": "2026-01-19T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 60 },
+        { "workoutId": "h4", "date": "2026-01-26T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 60 },
+        { "workoutId": "h5", "date": "2026-02-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 60 },
+        { "workoutId": "h6", "date": "2026-03-20T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 60 },
+        { "workoutId": "n1", "date": "2026-04-05T12:00:00.000Z", "setup": "m:narrow", "usualRatio": false, "value": 48 },
+        { "workoutId": "n2", "date": "2026-04-12T12:00:00.000Z", "setup": "m:narrow", "usualRatio": false, "value": 48 },
+        { "workoutId": "n3", "date": "2026-05-01T12:00:00.000Z", "setup": "m:narrow", "usualRatio": false, "value": 48 },
+        { "workoutId": "n4", "date": "2026-05-20T12:00:00.000Z", "setup": "m:narrow", "usualRatio": false, "value": 48 },
+        { "workoutId": "n5", "date": "2026-06-20T12:00:00.000Z", "setup": "m:narrow", "usualRatio": false, "value": 48 }
+      ],
+      "expected": {
+        "reference": "m:narrow",
+        "setups": {
+          "m:narrow": { "factor": 1, "status": "reference", "samples": 0, "sessions": 5 },
+          "g:home": { "factor": 0.8, "status": "rough", "samples": 1, "sessions": 6 }
+        }
+      }
+    },
+    {
+      "name": "window boundary: 21 days is in, 22 days is out",
+      "now": "2026-05-30T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-05-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "r2", "date": "2026-05-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "r3", "date": "2026-05-03T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 80 },
+        { "workoutId": "a1", "date": "2026-05-24T12:00:00.000Z", "setup": "m:a", "usualRatio": false, "value": 50 },
+        { "workoutId": "a2", "date": "2026-05-25T12:00:00.000Z", "setup": "m:a", "usualRatio": false, "value": 50 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 3 },
+          "m:a": { "factor": 1.6, "status": "rough", "samples": 1, "sessions": 2 }
+        }
+      }
+    },
+    {
+      "name": "outlier ~40 % off is dropped, 3 kept samples -> sure",
+      "now": "2026-06-10T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "r2", "date": "2026-06-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "r3", "date": "2026-06-03T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "r4", "date": "2026-06-04T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "r5", "date": "2026-06-05T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "b1", "date": "2026-06-06T12:00:00.000Z", "setup": "m:b", "usualRatio": false, "value": 50 },
+        { "workoutId": "b2", "date": "2026-06-07T12:00:00.000Z", "setup": "m:b", "usualRatio": false, "value": 49 },
+        { "workoutId": "b3", "date": "2026-06-08T12:00:00.000Z", "setup": "m:b", "usualRatio": false, "value": 51 },
+        { "workoutId": "b4", "date": "2026-06-09T12:00:00.000Z", "setup": "m:b", "usualRatio": false, "value": 36 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 5 },
+          "m:b": { "factor": 2, "status": "sure", "samples": 4, "sessions": 4 }
+        }
+      }
+    },
+    {
+      "name": "2 samples -> rough, median of two = mean; a value of 0 gives no sample",
+      "now": "2026-06-10T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "r2", "date": "2026-06-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "r3", "date": "2026-06-03T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "c1", "date": "2026-06-04T12:00:00.000Z", "setup": "m:c", "usualRatio": false, "value": 40 },
+        { "workoutId": "c2", "date": "2026-06-05T12:00:00.000Z", "setup": "m:c", "usualRatio": false, "value": 50 },
+        { "workoutId": "c3", "date": "2026-06-05T13:00:00.000Z", "setup": "m:c", "usualRatio": false, "value": 0 },
+        { "workoutId": "r4", "date": "2026-06-06T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 4 },
+          "m:c": { "factor": 2.25, "status": "rough", "samples": 2, "sessions": 3 }
+        }
+      }
+    },
+    {
+      "name": "3 samples spread 15 % -> rough",
+      "now": "2026-06-10T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 23 },
+        { "workoutId": "r2", "date": "2026-06-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 23 },
+        { "workoutId": "r3", "date": "2026-06-03T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 23 },
+        { "workoutId": "r4", "date": "2026-06-04T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 23 },
+        { "workoutId": "d1", "date": "2026-06-05T12:00:00.000Z", "setup": "m:d", "usualRatio": false, "value": 11.5 },
+        { "workoutId": "d2", "date": "2026-06-06T12:00:00.000Z", "setup": "m:d", "usualRatio": false, "value": 10 },
+        { "workoutId": "d3", "date": "2026-06-07T12:00:00.000Z", "setup": "m:d", "usualRatio": false, "value": 11.5 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 4 },
+          "m:d": { "factor": 2, "status": "rough", "samples": 3, "sessions": 3 }
+        }
+      }
+    },
+    {
+      "name": "usual sessions count as the reference (and give it levels); a key with only usual sessions is 'usual'",
+      "now": "2026-06-20T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-04-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "r2", "date": "2026-04-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "u1", "date": "2026-06-01T12:00:00.000Z", "setup": "m:x", "usualRatio": true, "value": 90 },
+        { "workoutId": "u2", "date": "2026-06-03T12:00:00.000Z", "setup": "m:x", "usualRatio": true, "value": 90 },
+        { "workoutId": "u3", "date": "2026-06-05T12:00:00.000Z", "setup": "m:x", "usualRatio": true, "value": 90 },
+        { "workoutId": "x1", "date": "2026-06-10T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 45 },
+        { "workoutId": "y1", "date": "2026-06-12T12:00:00.000Z", "setup": "m:y", "usualRatio": true, "value": 90 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 6 },
+          "m:x": { "factor": 2, "status": "rough", "samples": 1, "sessions": 1 },
+          "m:y": { "factor": 1, "status": "usual", "samples": 0, "sessions": 1 }
+        }
+      }
+    },
+    {
+      "name": "every sample 25 % off the median -> keep all, factor = median, rough",
+      "now": "2026-06-10T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 84 },
+        { "workoutId": "r2", "date": "2026-06-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 84 },
+        { "workoutId": "r3", "date": "2026-06-03T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 84 },
+        { "workoutId": "r4", "date": "2026-06-04T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 84 },
+        { "workoutId": "r5", "date": "2026-06-05T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 84 },
+        { "workoutId": "e1", "date": "2026-06-06T12:00:00.000Z", "setup": "m:e", "usualRatio": false, "value": 60 },
+        { "workoutId": "e2", "date": "2026-06-07T12:00:00.000Z", "setup": "m:e", "usualRatio": false, "value": 60 },
+        { "workoutId": "e3", "date": "2026-06-08T12:00:00.000Z", "setup": "m:e", "usualRatio": false, "value": 35 },
+        { "workoutId": "e4", "date": "2026-06-09T12:00:00.000Z", "setup": "m:e", "usualRatio": false, "value": 35 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 5 },
+          "m:e": { "factor": 1.9, "status": "rough", "samples": 4, "sessions": 4 }
+        }
+      }
+    },
+    {
+      "name": "no session in the last 90 days -> reference by count over all sessions",
+      "now": "2026-12-01T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "h1", "date": "2026-05-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "z1", "date": "2026-05-02T12:00:00.000Z", "setup": "m:z", "usualRatio": false, "value": 80 },
+        { "workoutId": "z2", "date": "2026-05-03T12:00:00.000Z", "setup": "m:z", "usualRatio": false, "value": 80 },
+        { "workoutId": "h2", "date": "2026-05-04T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "z3", "date": "2026-05-05T12:00:00.000Z", "setup": "m:z", "usualRatio": false, "value": 80 }
+      ],
+      "expected": {
+        "reference": "m:z",
+        "setups": {
+          "m:z": { "factor": 1, "status": "reference", "samples": 0, "sessions": 3 },
+          "g:home": { "factor": 0.8, "status": "rough", "samples": 2, "sessions": 2 }
+        }
+      }
+    },
+    {
+      "name": "tie on session count -> the setup used most recently",
+      "now": "2026-06-10T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "h1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "h2", "date": "2026-06-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+        { "workoutId": "z1", "date": "2026-06-03T12:00:00.000Z", "setup": "m:z", "usualRatio": false, "value": 80 },
+        { "workoutId": "z2", "date": "2026-06-04T12:00:00.000Z", "setup": "m:z", "usualRatio": false, "value": 80 }
+      ],
+      "expected": {
+        "reference": "m:z",
+        "setups": {
+          "m:z": { "factor": 1, "status": "reference", "samples": 0, "sessions": 2 },
+          "g:home": { "factor": 0.8, "status": "rough", "samples": 2, "sessions": 2 }
+        }
+      }
+    },
+    {
+      "name": "exactly 25 % off the median is kept (4 samples: 1, 1, 1, 1.25 -> factor 1, rough)",
+      "now": "2026-06-30T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 50 },
+        { "workoutId": "r2", "date": "2026-06-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 50 },
+        { "workoutId": "r3", "date": "2026-06-03T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 50 },
+        { "workoutId": "r4", "date": "2026-06-04T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 50 },
+        { "workoutId": "r5", "date": "2026-06-05T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 50 },
+        { "workoutId": "x1", "date": "2026-06-06T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 50 },
+        { "workoutId": "x2", "date": "2026-06-07T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 50 },
+        { "workoutId": "x3", "date": "2026-06-08T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 50 },
+        { "workoutId": "x4", "date": "2026-06-09T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 40 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 5 },
+          "m:x": { "factor": 1, "status": "rough", "samples": 4, "sessions": 4 }
+        }
+      }
+    },
+    {
+      "name": "exactly 10 % below the factor is still sure (samples 1, 1, 0.9)",
+      "now": "2026-06-30T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 45 },
+        { "workoutId": "r2", "date": "2026-06-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 45 },
+        { "workoutId": "r3", "date": "2026-06-03T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 45 },
+        { "workoutId": "r4", "date": "2026-06-04T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 45 },
+        { "workoutId": "x1", "date": "2026-06-06T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 45 },
+        { "workoutId": "x2", "date": "2026-06-07T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 45 },
+        { "workoutId": "x3", "date": "2026-06-08T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 50 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 4 },
+          "m:x": { "factor": 1, "status": "sure", "samples": 3, "sessions": 3 }
+        }
+      }
+    },
+    {
+      "name": "exactly 10 % above the factor is still sure (samples 1, 1, 1.1; 1.1 / 1 - 1 is 0.10000000000000009 in floats)",
+      "now": "2026-06-30T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 55 },
+        { "workoutId": "r2", "date": "2026-06-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 55 },
+        { "workoutId": "r3", "date": "2026-06-03T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 55 },
+        { "workoutId": "r4", "date": "2026-06-04T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 55 },
+        { "workoutId": "x1", "date": "2026-06-06T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 55 },
+        { "workoutId": "x2", "date": "2026-06-07T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 55 },
+        { "workoutId": "x3", "date": "2026-06-08T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 50 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 4 },
+          "m:x": { "factor": 1, "status": "sure", "samples": 3, "sessions": 3 }
+        }
+      }
+    },
+    {
+      "name": "fewer than 3 samples never drop outliers: 2 samples 40 % apart -> mean, rough",
+      "now": "2026-06-30T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 70 },
+        { "workoutId": "r2", "date": "2026-06-02T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 70 },
+        { "workoutId": "r3", "date": "2026-06-03T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 70 },
+        { "workoutId": "x1", "date": "2026-06-06T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 70 },
+        { "workoutId": "x2", "date": "2026-06-07T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 50 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 3 },
+          "m:x": { "factor": 1.2, "status": "rough", "samples": 2, "sessions": 2 }
+        }
+      }
+    },
+    {
+      "name": "sessions after now do not count for the reference",
+      "now": "2026-06-30T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "r1", "date": "2026-06-20T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 50 },
+        { "workoutId": "x1", "date": "2026-07-05T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 25 },
+        { "workoutId": "x2", "date": "2026-07-06T12:00:00.000Z", "setup": "m:x", "usualRatio": false, "value": 25 }
+      ],
+      "expected": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 1 },
+          "m:x": { "factor": 2, "status": "rough", "samples": 2, "sessions": 2 }
+        }
+      }
+    },
+    {
+      "name": "tie on count and latest date -> the smaller key",
+      "now": "2026-06-30T12:00:00.000Z",
+      "sessions": [
+        { "workoutId": "x1", "date": "2026-06-10T12:00:00.000Z", "setup": "m:a", "usualRatio": false, "value": 25 },
+        { "workoutId": "r1", "date": "2026-06-10T12:00:00.000Z", "setup": "g:z", "usualRatio": false, "value": 50 }
+      ],
+      "expected": {
+        "reference": "g:z",
+        "setups": {
+          "g:z": { "factor": 1, "status": "reference", "samples": 0, "sessions": 1 },
+          "m:a": { "factor": 2, "status": "rough", "samples": 1, "sessions": 1 }
+        }
+      }
+    }
+  ],
+  "priors": {
+    "input": {
+      "ex1": { "reference": "g:home", "setups": { "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 3 }, "m:A": { "factor": null, "status": "unknown", "samples": 0, "sessions": 1 } } },
+      "ex2": { "reference": "g:home", "setups": { "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 5 }, "m:A": { "factor": 2, "status": "sure", "samples": 3, "sessions": 3 }, "m:B": { "factor": 1.5, "status": "rough", "samples": 1, "sessions": 1 } } },
+      "ex3": { "reference": "g:gym2", "setups": { "g:gym2": { "factor": 1, "status": "reference", "samples": 0, "sessions": 4 }, "m:A": { "factor": 1.6, "status": "rough", "samples": 2, "sessions": 2 }, "m:B": { "factor": null, "status": "unknown", "samples": 0, "sessions": 2 } } },
+      "ex4": { "reference": null, "setups": {} },
+      "ex5": { "reference": "m:A", "setups": { "m:A": { "factor": 1, "status": "reference", "samples": 0, "sessions": 3 }, "m:B": { "factor": 1, "status": "usual", "samples": 0, "sessions": 1 } } }
+    },
+    "expected": {
+      "ex1": { "reference": "g:home", "setups": { "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 3 }, "m:A": { "factor": 1.8, "status": "rough", "samples": 0, "sessions": 1 }, "m:B": { "factor": 1.5, "status": "rough", "samples": 0, "sessions": 0 } } },
+      "ex2": { "reference": "g:home", "setups": { "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 5 }, "m:A": { "factor": 2, "status": "sure", "samples": 3, "sessions": 3 }, "m:B": { "factor": 1.5, "status": "rough", "samples": 1, "sessions": 1 } } },
+      "ex3": { "reference": "g:gym2", "setups": { "g:gym2": { "factor": 1, "status": "reference", "samples": 0, "sessions": 4 }, "m:A": { "factor": 1.6, "status": "rough", "samples": 2, "sessions": 2 }, "m:B": { "factor": 1.5, "status": "rough", "samples": 0, "sessions": 2 } } },
+      "ex4": { "reference": null, "setups": {} },
+      "ex5": { "reference": "m:A", "setups": { "m:A": { "factor": 1, "status": "reference", "samples": 0, "sessions": 3 }, "m:B": { "factor": 1, "status": "usual", "samples": 0, "sessions": 1 } } }
+    }
+  },
+  "convert": {
+    "ratios": { "reference": "g:home", "setups": { "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 1 }, "m:w": { "factor": 1.5, "status": "sure", "samples": 3, "sessions": 3 }, "m:r": { "factor": 0.8, "status": "rough", "samples": 1, "sessions": 1 }, "m:u": { "factor": null, "status": "unknown", "samples": 0, "sessions": 1 } } },
+    "sessions": [
+      { "workoutId": "w1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+      { "workoutId": "w2", "date": "2026-06-02T12:00:00.000Z", "setup": "m:w", "usualRatio": false, "value": 60 },
+      { "workoutId": "w3", "date": "2026-06-03T12:00:00.000Z", "setup": "m:r", "usualRatio": false, "value": 125 },
+      { "workoutId": "w4", "date": "2026-06-04T12:00:00.000Z", "setup": "m:u", "usualRatio": false, "value": 70 },
+      { "workoutId": "w5", "date": "2026-06-05T12:00:00.000Z", "setup": "m:u", "usualRatio": true, "value": 90 },
+      { "workoutId": "w7", "date": "2026-06-07T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+      { "workoutId": "w7", "date": "2026-06-07T12:00:00.000Z", "setup": "m:w", "usualRatio": false, "value": 60 },
+      { "workoutId": "w8", "date": "2026-06-08T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 100 },
+      { "workoutId": "w8", "date": "2026-06-08T12:00:00.000Z", "setup": "m:u", "usualRatio": true, "value": 90 }
+    ],
+    "points": [
+      { "workoutId": "w1", "workoutDate": "2026-06-01T12:00:00.000Z", "value": 100 },
+      { "workoutId": "w2", "workoutDate": "2026-06-02T12:00:00.000Z", "value": 60 },
+      { "workoutId": "w3", "workoutDate": "2026-06-03T12:00:00.000Z", "value": 125 },
+      { "workoutId": "w4", "workoutDate": "2026-06-04T12:00:00.000Z", "value": 70 },
+      { "workoutId": "w5", "workoutDate": "2026-06-05T12:00:00.000Z", "value": 90 },
+      { "workoutId": "w6", "workoutDate": "2026-06-06T12:00:00.000Z", "value": 55 },
+      { "workoutId": "w7", "workoutDate": "2026-06-07T12:00:00.000Z", "value": 100 },
+      { "workoutId": "w8", "workoutDate": "2026-06-08T12:00:00.000Z", "value": 100 }
+    ],
+    "expected": {
+      "points": [
+        { "workoutId": "w1", "workoutDate": "2026-06-01T12:00:00.000Z", "value": 100 },
+        { "workoutId": "w2", "workoutDate": "2026-06-02T12:00:00.000Z", "value": 90 },
+        { "workoutId": "w3", "workoutDate": "2026-06-03T12:00:00.000Z", "value": 100 },
+        { "workoutId": "w5", "workoutDate": "2026-06-05T12:00:00.000Z", "value": 90 },
+        { "workoutId": "w8", "workoutDate": "2026-06-08T12:00:00.000Z", "value": 100 }
+      ],
+      "unknown": [
+        { "workoutId": "w4", "workoutDate": "2026-06-04T12:00:00.000Z", "value": 70, "setup": "m:u" }
+      ],
+      "skipped": 2
+    }
+  },
+  "hint": {
+    "ratios": { "reference": "g:home", "setups": { "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 4 }, "m:wide": { "factor": 1.7857142857142858, "status": "sure", "samples": 3, "sessions": 3 }, "m:rough": { "factor": 0.8, "status": "rough", "samples": 1, "sessions": 1 }, "m:unk": { "factor": null, "status": "unknown", "samples": 0, "sessions": 1 }, "m:usualOnly": { "factor": 1, "status": "usual", "samples": 0, "sessions": 1 }, "m:float": { "factor": 0.5833333333333334, "status": "sure", "samples": 3, "sessions": 3 }, "m:floatRough": { "factor": 0.5833333333333334, "status": "rough", "samples": 1, "sessions": 1 } } },
+    "sessions": [
+      { "workoutId": "w1", "date": "2026-05-01T12:00:00.000Z", "setup": "m:wide", "usualRatio": false, "value": 28 },
+      { "workoutId": "r1", "date": "2026-06-01T12:00:00.000Z", "setup": "g:home", "usualRatio": false, "value": 50 }
+    ],
+    "cases": [
+      { "name": "worked example: sure, 40 kg / 1.786 = 22.4 -> down to 20", "current": "m:wide", "usualRatio": false, "referenceWeight": 40, "step": 2.5, "now": "2026-06-30T12:00:00.000Z", "expected": { "kind": "sure", "weight": 20 } },
+      { "name": "own session exactly 28 days ago -> null", "current": "m:wide", "usualRatio": false, "referenceWeight": 40, "step": 2.5, "now": "2026-05-29T12:00:00.000Z", "expected": null },
+      { "name": "own session 29 days ago -> hint", "current": "m:wide", "usualRatio": false, "referenceWeight": 40, "step": 2.5, "now": "2026-05-30T12:00:00.000Z", "expected": { "kind": "sure", "weight": 20 } },
+      { "name": "fine step", "current": "m:wide", "usualRatio": false, "referenceWeight": 40, "step": 0.5, "now": "2026-06-30T12:00:00.000Z", "expected": { "kind": "sure", "weight": 22 } },
+      { "name": "float: 17.5 / (17.5/30) = 29.999999999999996 is still 30", "current": "m:float", "usualRatio": false, "referenceWeight": 17.5, "step": 2.5, "now": "2026-06-30T12:00:00.000Z", "expected": { "kind": "sure", "weight": 30 } },
+      { "name": "float: step 0.1 keeps 22.4 and has no float tail", "current": "m:wide", "usualRatio": false, "referenceWeight": 40, "step": 0.1, "now": "2026-06-30T12:00:00.000Z", "expected": { "kind": "sure", "weight": 22.4 } },
+      { "name": "float: rough range rounded to the step's decimals", "current": "m:floatRough", "usualRatio": false, "referenceWeight": 20.16, "step": 0.1, "now": "2026-06-30T12:00:00.000Z", "expected": { "kind": "rough", "min": 31.1, "max": 38 } },
+      { "name": "same as usual -> null", "current": "m:wide", "usualRatio": true, "referenceWeight": 40, "step": 2.5, "now": "2026-06-30T12:00:00.000Z", "expected": null },
+      { "name": "current setup is the reference -> null", "current": "g:home", "usualRatio": false, "referenceWeight": 40, "step": 2.5, "now": "2026-06-30T12:00:00.000Z", "expected": null },
+      { "name": "rough: +-10 % range", "current": "m:rough", "usualRatio": false, "referenceWeight": 40, "step": 2.5, "now": "2026-06-30T12:00:00.000Z", "expected": { "kind": "rough", "min": 45, "max": 55 } },
+      { "name": "unknown factor", "current": "m:unk", "usualRatio": false, "referenceWeight": 40, "step": 2.5, "now": "2026-06-30T12:00:00.000Z", "expected": { "kind": "unknown" } },
+      { "name": "a 'usual' setup (not the item's own tick) hints at factor 1", "current": "m:usualOnly", "usualRatio": false, "referenceWeight": 40, "step": 2.5, "now": "2026-06-30T12:00:00.000Z", "expected": { "kind": "sure", "weight": 40 } },
+      { "name": "new machine not in ratios", "current": "m:new", "usualRatio": false, "referenceWeight": 40, "step": 2.5, "now": "2026-06-30T12:00:00.000Z", "expected": { "kind": "unknown" } },
+      { "name": "no reference weight", "current": "m:wide", "usualRatio": false, "referenceWeight": null, "step": 2.5, "now": "2026-06-30T12:00:00.000Z", "expected": { "kind": "unknown" } },
+      { "name": "no other setup has sessions -> null", "current": "m:new", "usualRatio": false, "referenceWeight": 40, "step": 2.5, "now": "2026-06-30T12:00:00.000Z", "sessions": [], "expected": null }
+    ]
+  },
+  "jump": [
+    { "name": "warm-up: light first set, normal second -> null", "sets": [{ "weight": 20, "reps": 10 }, { "weight": 80, "reps": 5 }], "lastBest": 100, "expected": null },
+    { "name": "heavier after one set", "sets": [{ "weight": 120, "reps": 5 }], "lastBest": 100, "expected": "heavier" },
+    { "name": "exactly 1.3 x is not heavier", "sets": [{ "weight": 130, "reps": 1 }], "lastBest": 100, "expected": null },
+    { "name": "exactly 0.7 x is not lighter", "sets": [{ "weight": 70, "reps": 1 }, { "weight": 70, "reps": 1 }], "lastBest": 100, "expected": null },
+    { "name": "one light set: wait", "sets": [{ "weight": 40, "reps": 10 }], "lastBest": 100, "expected": null },
+    { "name": "two light sets -> lighter", "sets": [{ "weight": 40, "reps": 10 }, { "weight": 45, "reps": 8 }], "lastBest": 100, "expected": "lighter" },
+    { "name": "no last session", "sets": [{ "weight": 200, "reps": 5 }], "lastBest": null, "expected": null }
+  ],
+  "match": {
+    "ratios": { "reference": "g:home", "setups": { "g:home": { "factor": 1, "status": "reference", "samples": 0, "sessions": 4 }, "m:w": { "factor": 2, "status": "sure", "samples": 3, "sessions": 3 }, "m:n": { "factor": 0.8, "status": "rough", "samples": 1, "sessions": 1 }, "m:u": { "factor": null, "status": "unknown", "samples": 0, "sessions": 1 } } },
+    "cases": [
+      { "name": "exact fit", "currentValue": 50, "referenceLevel": 100, "candidates": ["g:home", "m:w", "m:n", "m:u"], "expected": "m:w" },
+      { "name": "closest wins", "currentValue": 120, "referenceLevel": 100, "candidates": ["g:home", "m:w", "m:n", "m:u"], "expected": "m:n" },
+      { "name": "nothing within 15 %", "currentValue": 300, "referenceLevel": 100, "candidates": ["g:home", "m:w", "m:n", "m:u"], "expected": null },
+      { "name": "15 % is in", "currentValue": 115, "referenceLevel": 100, "candidates": ["g:home"], "expected": "g:home" },
+      { "name": "15 % below is in (|0.85 - 1| is 0.15000000000000002 in floats)", "currentValue": 85, "referenceLevel": 100, "candidates": ["g:home"], "expected": "g:home" }
+    ]
+  },
+  "lastSetup": {
+    "exerciseId": "ex1",
+    "home": "gHome",
+    "machineGym": { "mA": "gHome", "mB": "gOther" },
+    "workouts": [
+      { "id": "w1", "status": "COMPLETED", "gymId": "gHome", "workoutDate": "2026-06-01T12:00:00.000Z", "items": [{ "exerciseId": "ex1", "gymMachineId": "mA", "usualRatio": false, "sets": [] }] },
+      { "id": "w2", "status": "DRAFT", "gymId": null, "workoutDate": "2026-06-05T12:00:00.000Z", "items": [{ "exerciseId": "ex1", "gymMachineId": null, "usualRatio": true, "sets": [] }] },
+      { "id": "w3", "status": "COMPLETED", "gymId": "gOther", "workoutDate": "2026-06-03T12:00:00.000Z", "items": [{ "exerciseId": "ex1", "gymMachineId": "mB", "usualRatio": true, "sets": [] }] },
+      { "id": "w4", "status": "DRAFT", "gymId": "gHome", "workoutDate": "2026-06-10T12:00:00.000Z", "items": [{ "exerciseId": "ex1", "gymMachineId": "mA", "sets": [] }] },
+      { "id": "w5", "status": "COMPLETED", "gymId": "gX", "workoutDate": "2026-05-01T12:00:00.000Z", "items": [{ "exerciseId": "ex1", "gymMachineId": "mGone", "usualRatio": false, "sets": [] }] },
+      { "id": "w6", "status": "COMPLETED", "gymId": "gHome", "workoutDate": "2026-06-07T12:00:00.000Z", "items": [{ "exerciseId": "ex2", "sets": [] }, { "exerciseId": "ex1", "gymMachineId": "mB", "usualRatio": false, "sets": [] }] }
+    ],
+    "cases": [
+      { "name": "newest at home; a machine of another gym does not count here", "gymKey": "gHome", "excludeWorkoutId": "w4", "expected": { "gymMachineId": null, "usualRatio": true } },
+      { "name": "machine's own gym wins over the workout gym", "gymKey": "gOther", "excludeWorkoutId": "w4", "expected": { "gymMachineId": "mB", "usualRatio": false } },
+      { "name": "deleted machine -> standard", "gymKey": "gX", "excludeWorkoutId": "w4", "expected": { "gymMachineId": null, "usualRatio": false } },
+      { "name": "no history at this gym", "gymKey": "gNew", "excludeWorkoutId": "w4", "expected": { "gymMachineId": null, "usualRatio": false } },
+      { "name": "the current workout is excluded", "gymKey": "gHome", "excludeWorkoutId": "w2", "expected": { "gymMachineId": "mA", "usualRatio": false } }
+    ]
+  }
+}

@@ -16,7 +16,6 @@ export interface ExerciseSummary {
   name: string;
   sets: number;
   reps: number;
-  volume: number;
   /** Best set = highest weight, ties by reps; null when the exercise has no sets. */
   bestWeight: number | null;
   bestReps: number | null;
@@ -27,31 +26,27 @@ export interface WorkoutSummary {
   exercises: ExerciseSummary[];
   /** Sets per muscle for the body map (#147). */
   muscles: MuscleLoad;
-  totals: { exercises: number; sets: number; reps: number; volume: number };
-  /** Records and change vs last time per exercise id, set by the screen from history (summaryRecords). */
+  totals: { exercises: number; sets: number; reps: number };
+  /** Records per exercise id, set by the screen from history (summaryRecords). */
   comparisons?: Record<string, ExerciseComparison>;
 }
-
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Summary shown after finishing a workout (shared parity fixture `workoutSummary.json`). */
 export function computeWorkoutSummary(items: SummaryItem[], durationSeconds: number): WorkoutSummary {
   const ordered = [...items].sort((a, b) => a.orderInWorkout - b.orderInWorkout);
   const exercises: ExerciseSummary[] = ordered.map((item) => {
     let reps = 0;
-    let volume = 0;
     let bestWeight: number | null = null;
     let bestReps: number | null = null;
     for (const s of item.sets) {
       const weight = Number(s.weight) || 0;
       reps += s.repetitions;
-      volume += weight * s.repetitions;
       if (bestWeight === null || weight > bestWeight || (weight === bestWeight && s.repetitions > (bestReps ?? 0))) {
         bestWeight = weight;
         bestReps = s.repetitions;
       }
     }
-    return { exerciseId: item.exerciseId, name: item.exercise.name, sets: item.sets.length, reps, volume: round2(volume), bestWeight, bestReps };
+    return { exerciseId: item.exerciseId, name: item.exercise.name, sets: item.sets.length, reps, bestWeight, bestReps };
   });
 
   return {
@@ -62,7 +57,6 @@ export function computeWorkoutSummary(items: SummaryItem[], durationSeconds: num
       exercises: exercises.length,
       sets: exercises.reduce((n, e) => n + e.sets, 0),
       reps: exercises.reduce((n, e) => n + e.reps, 0),
-      volume: round2(exercises.reduce((n, e) => n + e.volume, 0)),
     },
   };
 }
@@ -95,11 +89,9 @@ interface HistoryWorkout {
 export interface ExerciseComparison {
   /** Best set beats every earlier set of the exercise (weight, then reps). */
   record: boolean;
-  /** Whole % change of volume (reps for bodyweight) against the last time; null without one. */
-  change: number | null;
 }
 
-/** Records and "vs last time" for the summary (#203), from finished workouts on the device (fixture `summaryRecords.json`). */
+/** Records and for the summary (#203), from finished workouts on the device (fixture `summaryRecords.json`). */
 export function summaryRecords(
   exercises: ExerciseSummary[],
   workouts: HistoryWorkout[],
@@ -112,25 +104,17 @@ export function summaryRecords(
   for (const e of exercises) {
     if (e.sets === 0 || e.bestWeight === null) continue;
     let best: { weight: number; reps: number } | null = null;
-    let last: { volume: number; reps: number } | null = null;
     for (const w of history) {
       for (const item of w.items) {
         if (item.exerciseId !== e.exerciseId || item.sets.length === 0) continue;
-        let volume = 0;
-        let reps = 0;
         for (const s of item.sets) {
           const weight = Number(s.weight) || 0;
-          volume += weight * s.repetitions;
-          reps += s.repetitions;
           if (!best || weight > best.weight || (weight === best.weight && s.repetitions > best.reps)) best = { weight, reps: s.repetitions };
         }
-        last ??= { volume, reps };
       }
     }
     const record = !!best && (e.bestWeight > best.weight || (e.bestWeight === best.weight && (e.bestReps ?? 0) > best.reps));
-    const pct = (now: number, before: number) => Math.round(((now - before) / before) * 100);
-    const change = !last ? null : last.volume > 0 ? pct(e.volume, last.volume) : e.volume === 0 && last.reps > 0 ? pct(e.reps, last.reps) : null;
-    result[e.exerciseId] = { record, change };
+    result[e.exerciseId] = { record };
   }
   return result;
 }

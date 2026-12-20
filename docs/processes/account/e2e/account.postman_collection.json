@@ -521,7 +521,7 @@
       "description": "The field rules of registration (the same schema serves the app's registration).",
       "item": [
         {
-          "name": "[auth.register] Hasło krótsze niż 6 znaków → 400",
+          "name": "[auth.register] Hasło krótsze niż 8 znaków → 400",
           "event": [
             {
               "listen": "prerequest",
@@ -541,7 +541,7 @@
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
                   "pm.test(\"Komunikat: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));",
-                  "pm.test(\"Błąd pola: Hasło musi mieć minimum 6 znaków\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Hasło musi mieć minimum 6 znaków\"));"
+                  "pm.test(\"Błąd pola: Hasło musi mieć co najmniej 8 znaków\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Hasło musi mieć co najmniej 8 znaków\"));"
                 ]
               }
             }
@@ -1712,7 +1712,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Błąd pola: Hasło musi mieć minimum 6 znaków\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Hasło musi mieć minimum 6 znaków\"));"
+                  "pm.test(\"Błąd pola: Hasło musi mieć co najmniej 8 znaków\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Hasło musi mieć co najmniej 8 znaków\"));"
                 ]
               }
             }
@@ -3212,6 +3212,117 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"phone\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[profile.update] Waga ciała z dzisiaj (ADR 038)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Dziennik wagi ma wpis z tego dnia\", () => pm.expect(pm.response.json().data.bodyWeights).to.eql([{ date: \"2026-12-18\", kg: 80.4 }]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bodyWeight\": { \"date\": \"2026-12-18\", \"kg\": 80.4 }\n}"
+            }
+          }
+        },
+        {
+          "name": "[profile.update] kg null usuwa dzień z dziennika wagi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Dziennik wagi pusty\", () => pm.expect(pm.response.json().data.bodyWeights).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bodyWeight\": { \"date\": \"2026-12-18\", \"kg\": null }\n}"
+            }
+          }
+        },
+        {
+          "name": "[profile.update] Waga poza zakresem → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Błąd pola: Waga od 20 kg\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Waga od 20 kg\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bodyWeight\": { \"date\": \"2026-12-18\", \"kg\": 19 }\n}"
             }
           }
         },

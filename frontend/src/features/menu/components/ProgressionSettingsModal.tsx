@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal, Switch } from "@/components/ui";
-import type { CountedSets, ProgressionRange, ProgressionSettings } from "@/utils/progression";
+import { useFormDirty } from "@/hooks/useFormDirty";
+import { progressionSettingDescription, type CountedSets, type SettingDescription, type ProgressionRange, type ProgressionSettings } from "@/utils/progression";
 
 interface ProgressionSettingsModalProps {
   initial: ProgressionRange & Pick<ProgressionSettings, "defaultSets">;
@@ -16,12 +17,30 @@ const COUNTED: Array<{ value: CountedSets; label: string }> = [
 const SET_CHOICES = [2, 3, 4, 5];
 
 /** "Ustawienia sugestii": which sets count and the extra set (ADR 020). */
+/** Summary in normal secondary text, the example (and an optional note) below it, smaller and muted. */
+function Describe({ d, note }: { d: SettingDescription; note?: string }) {
+  return (
+    <>
+      <p className="text-[12px] m-0 leading-snug" style={{ color: "var(--gg-text-sub)" }}>{d.summary}</p>
+      {d.example && <p className="text-label m-0 mt-0.5 leading-snug opacity-80" style={{ color: "var(--gg-text-muted)" }}>{d.example}</p>}
+      {note && <p className="text-label m-0 mt-0.5 leading-snug opacity-80" style={{ color: "var(--gg-text-muted)" }}>{note}</p>}
+    </>
+  );
+}
+
 export function ProgressionSettingsModal({ initial, onSave, onClose }: ProgressionSettingsModalProps) {
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
   const [extraSets, setExtraSets] = useState(initial.extraSets);
   const [defaultSets, setDefaultSets] = useState(initial.defaultSets);
+  const { isDirty } = useFormDirty(
+    { countedSets: initial.countedSets, extraSets: initial.extraSets, defaultSets: initial.defaultSets },
+    { countedSets, extraSets, defaultSets },
+  );
   // A stored count outside the chips (e.g. 6) stays visible and selected.
   const setChoices = SET_CHOICES.includes(initial.defaultSets) ? SET_CHOICES : [...SET_CHOICES, initial.defaultSets].sort((a, b) => a - b);
+
+  const describe = (key: Parameters<typeof progressionSettingDescription>[0]) =>
+    progressionSettingDescription(key, { enabled: true, useBodyWeight: true, countedSets, defaultSets, extraSets });
 
   // The range is per exercise now (#137); the stored device-wide one is kept as it was.
   const submit = (e: FormEvent) => {
@@ -33,7 +52,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
     <Modal
       isOpen
       onClose={onClose}
-      dirty={countedSets !== initial.countedSets || extraSets !== initial.extraSets || defaultSets !== initial.defaultSets}
+      dirty={isDirty}
       title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom" maxWidth="md">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
@@ -63,9 +82,9 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
               </button>
             ))}
           </div>
-          <span className="text-label" style={{ color: "var(--gg-text-muted)" }}>
-            „Największy ciężar” pomija lżejsze serie, np. rozgrzewkę.
-          </span>
+          <div data-testid="desc-countedSets">
+            <Describe d={describe("countedSets")} />
+          </div>
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
@@ -89,17 +108,18 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
               </button>
             ))}
           </div>
-          <span className="text-label" style={{ color: "var(--gg-text-muted)" }}>
-            Możesz to zmienić przy każdym ćwiczeniu.
-          </span>
+          <div data-testid="desc-defaultSets">
+            <Describe d={describe("defaultSets")} note="Możesz to zmienić przy każdym ćwiczeniu." />
+          </div>
         </div>
         <Switch
           checked={extraSets}
           onChange={setExtraSets}
           label="Proponuj dodatkową serię"
-          description="Gdy wynik stoi w miejscu. Wyłączone: tylko ciężar i powtórzenia."
+          description={describe("extraSets").summary}
+          example={describe("extraSets").example}
         />
-        <Button type="submit" fullWidth>
+        <Button type="submit" fullWidth disabled={!isDirty}>
           Zapisz
         </Button>
       </form>

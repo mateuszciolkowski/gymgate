@@ -165,6 +165,7 @@
         {"name": "POST /api/auth/change-email", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{authToken}}"}], "url": {"raw": "{{baseUrl}}/api/auth/change-email", "host": ["{{baseUrl}}"], "path": ["api", "auth", "change-email"]}, "body": {"mode": "raw", "raw": "{\n  \"password\": \"Haslo123\",\n  \"newEmail\": \"nowy@example.com\"\n}"}}},
         {"name": "POST /api/auth/confirm-email", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/auth/confirm-email", "host": ["{{baseUrl}}"], "path": ["api", "auth", "confirm-email"]}, "body": {"mode": "raw", "raw": "{\n  \"token\": \"<token z maila>\"\n}"}}},
         {"name": "PATCH /api/auth/me", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{authToken}}"}], "url": {"raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"]}, "body": {"mode": "raw", "raw": "{\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Kowalski\",\n  \"phone\": null\n}"}}},
+        {"name": "PATCH /api/auth/me – waga ciała (ADR 038)", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{authToken}}"}], "url": {"raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"]}, "body": {"mode": "raw", "raw": "{\n  \"bodyWeight\": { \"date\": \"2026-12-18\", \"kg\": 80.4 }\n}"}}},
         {"name": "POST /api/auth/renew", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{authToken}}"}], "url": {"raw": "{{baseUrl}}/api/auth/renew", "host": ["{{baseUrl}}"], "path": ["api", "auth", "renew"]}, "body": {"mode": "raw", "raw": "{}"}}},
         {"name": "GET /api/auth/export", "request": {"method": "GET", "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{authToken}}"}], "url": {"raw": "{{baseUrl}}/api/auth/export", "host": ["{{baseUrl}}"], "path": ["api", "auth", "export"]}}}
       ]
@@ -484,6 +485,117 @@
       ]
     },
     {
+      "name": "Gym Machines",
+      "item": [
+        {
+          "name": "GET /gym-machines",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-machines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-machines"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /gym-machines",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-machines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-machines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gymId\": \"{{gymId}}\",\n  \"name\": \"Brama wąska\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH /gym-machines/{{gymMachineId}}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-machines/{{gymMachineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-machines",
+                "{{gymMachineId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Brama szeroka\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /gym-machines/{{gymMachineId}}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-machines/{{gymMachineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-machines",
+                "{{gymMachineId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Plans",
       "item": [
         {
@@ -622,7 +734,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"exerciseId\": \"{{exerciseId}}\",\n  \"orderInWorkout\": 1,\n  \"notes\": \"Notatka do ćwiczenia\"\n}"
+              "raw": "{\n  \"exerciseId\": \"{{exerciseId}}\",\n  \"orderInWorkout\": 1,\n  \"notes\": \"Notatka do ćwiczenia\",\n  \"gymMachineId\": \"{{gymMachineId}}\",\n  \"usualRatio\": false\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/workouts/{{workoutId}}/exercises",
@@ -641,7 +753,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"orderInWorkout\": 1,\n  \"notes\": \"Zaktualizowane notatki\"\n}"
+              "raw": "{\n  \"orderInWorkout\": 1,\n  \"notes\": \"Zaktualizowane notatki\",\n  \"gymMachineId\": \"{{gymMachineId}}\",\n  \"usualRatio\": true\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/workouts/items/{{workoutItemId}}",

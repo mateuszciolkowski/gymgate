@@ -17,6 +17,8 @@ interface SetEditorProps {
   defaultReps: string;
   /** Screen-reader label of "Anuluj". */
   cancelLabel?: string;
+  /** Bodyweight exercise (ADR 039): the field holds the added load only; 0 = body weight only. */
+  bodyweight?: boolean;
   onConfirm: (weight: number, reps: number) => void;
   onCancel: () => void;
 }
@@ -27,6 +29,7 @@ export function SetEditor({
   defaultWeight,
   defaultReps,
   cancelLabel = "Anuluj",
+  bodyweight = false,
   onConfirm,
   onCancel,
 }: SetEditorProps) {
@@ -43,13 +46,19 @@ export function SetEditor({
   const [touch] = useState(() => window.matchMedia?.("(any-pointer: coarse)").matches ?? false);
   const padOpen = touch && focused !== null;
 
-  // Room under the page, so the last exercise can also scroll above the pad.
+  // Room under the content, so the last exercise can also scroll above the pad. It goes on the element that scrolls
+  // (MainLayout's <main>); the body does not scroll, so padding it gave no room (#345). The action bar is hidden
+  // while a field has focus, so its scroll padding is dropped meanwhile (the editor's scroll margin covers the pad).
   useEffect(() => {
     if (!padOpen) return;
-    document.body.style.paddingBottom = `${NUM_PAD_HEIGHT}px`;
+    const scroller = root.current?.closest("main") ?? document.body;
+    const { paddingBottom, scrollPaddingBottom } = scroller.style;
+    scroller.style.paddingBottom = `calc(${NUM_PAD_HEIGHT + 12}px + env(safe-area-inset-bottom, 0px))`;
+    scroller.style.scrollPaddingBottom = "0px";
     root.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
     return () => {
-      document.body.style.paddingBottom = "";
+      scroller.style.paddingBottom = paddingBottom;
+      scroller.style.scrollPaddingBottom = scrollPaddingBottom;
     };
   }, [padOpen]);
 
@@ -125,7 +134,7 @@ export function SetEditor({
         {/* Weight column */}
         <div className="flex-1 min-w-0 flex flex-col">
           <label htmlFor={weightId} className="text-label font-bold text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
-            Ciężar (kg)
+            {bodyweight ? "+ obciążenie (kg)" : "Ciężar (kg)"}
           </label>
           <input
             id={weightId}

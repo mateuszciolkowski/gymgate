@@ -16,9 +16,9 @@ describe("generated themes", () => {
     ).not.toThrow();
   });
 
-  it("contains the 7 classic PWA themes, then the 18 crazy ones (ADR 032)", () => {
+  it("contains the 7 classic PWA themes, then the 8 crazy ones (ADR 032)", () => {
     expect(THEME_NAMES.slice(0, 7)).toEqual(["dark", "steel", "ember", "violet", "light", "sky", "blossom"]);
-    const crazy = ["grafit", "bursztyn", "lupek", "zeszyt", "beton", "kontrast", "granat", "szwajcar", "talerze"];
+    const crazy = ["grafit", "bursztyn", "granat", "talerze"];
     expect(THEME_NAMES.slice(7)).toEqual(crazy.flatMap((n) => [`${n}-dark`, `${n}-light`]));
     expect(Object.keys(themes).sort()).toEqual([...THEME_NAMES].sort());
   });
@@ -59,18 +59,28 @@ describe("generated themes", () => {
     }
   });
 
-  it("carries the crazy shape tokens, a hard shadow, the band and the texture", () => {
-    expect(themes["kontrast-light"].shadow).toEqual([{ offsetX: 2, offsetY: 2, blurRadius: 0, spreadRadius: 0, color: "rgba(0, 0, 0, 1)" }]);
-    expect(themes["kontrast-light"].display).toEqual({ family: "Inter Tight", weight: 800, transform: "none" });
-    expect(themes["kontrast-light"].cardBorderWidth).toBe(1.5);
+  it("carries the crazy shape tokens, the band and the texture", () => {
+    expect(themes["grafit-light"].display).toEqual({ family: "Barlow Condensed", weight: 800, transform: "uppercase" });
+    expect(themes["grafit-light"].cardBorderWidth).toBe(1);
     expect(themes["granat-dark"].band).toEqual(["#FF6FB5", "#4FE3C1", "#FFD34E"]);
     expect(themes["granat-dark"].radii.sm).toBe(999);
     expect(THEME_NAMES.some((n) => themes[n].textureDot !== null)).toBe(true);
-    expect(themes["beton-dark"].button.shadow).toEqual([{ offsetX: 0, offsetY: -3, blurRadius: 0, spreadRadius: 0, color: "rgba(0, 0, 0, 0.35)", inset: true }]);
-    expect(themes["kontrast-light"].button).toMatchObject({ radius: 10, borderWidth: 1.5, font: "display" });
-    expect(themes["lupek-dark"]).toMatchObject({ icon: { stroke: 2, cap: "round" }, nav: { style: "float", indicator: "dot" }, tabs: "underline" });
+    expect(themes["grafit-dark"].button).toMatchObject({ radius: 10, borderWidth: 0, font: "display" });
+    expect(themes["granat-dark"]).toMatchObject({ icon: { stroke: 2.25, cap: "round" }, nav: { style: "float", indicator: "dot" }, tabs: "pill" });
     expect(themes["talerze-light"].nav.indicator).toBe("plates");
-    expect(["grafit", "bursztyn", "zeszyt", "beton", "lupek", "szwajcar"].map((n) => themes[`${n}-dark` as GeneratedThemeName].iconSet)).toEqual(["default", "pixel", "sketch", "solid", "duotone", "geometric"]);
+    expect(["grafit", "bursztyn", "talerze", "granat"].map((n) => themes[`${n}-dark` as GeneratedThemeName].iconSet)).toEqual(["default", "pixel", "solid", "duotone"]);
+  });
+
+  it("has no glow and no gradient-like effects in Bursztyn (ADR 042)", () => {
+    for (const n of ["bursztyn-dark", "bursztyn-light"] as const) {
+      expect(themes[n].shadow).toEqual([]);
+      expect(themes[n].button.shadow).toEqual([]);
+      expect(themes[n].colors.activeGlow).toMatch(/, 0\)$/);
+    }
+  });
+
+  it("keeps Grafit dark near black (ADR 042)", () => {
+    expect(themes["grafit-dark"].colors).toMatchObject({ bg: "#0A0A0A", surface: "#121212", surface2: "#1A1A1A", surface3: "#232323" });
   });
 
   it("maps every display font to a loaded font asset", () => {

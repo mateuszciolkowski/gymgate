@@ -1,10 +1,13 @@
 import { z } from "zod";
 
 const email = z.string().trim().email("Nieprawidłowy email").max(254);
+// A NEW password (sign up, reset, change; #344): 8+ characters with a letter and a digit. Login and account
+// deletion accept existing passwords. Rule and texts: shared/parity/newPassword.json.
 // bcrypt reads only the first 72 bytes, so longer passwords are refused instead of silently cut.
 const newPassword = z
   .string()
-  .min(6, "Hasło musi mieć minimum 6 znaków")
+  .min(8, "Hasło musi mieć co najmniej 8 znaków")
+  .refine((v) => /\p{L}/u.test(v) && /\d/.test(v), "Hasło musi zawierać literę i cyfrę")
   .refine((v) => Buffer.byteLength(v, "utf8") <= 72, "Hasło jest za długie (maksymalnie 72 bajty)");
 const emailToken = z.string().min(20).max(200);
 const name = (label: string) => z.string().trim().min(2, `${label} musi mieć minimum 2 znaki`).max(100);
@@ -55,6 +58,19 @@ export const weeklyGoals = z
   .min(1)
   .max(500)
   .refine((list) => list.every((p, i) => i === 0 || p.week > list[i - 1]!.week), "Tygodnie muszą być rosnące");
+/** One body weight change (ADR 038): `kg` sets the entry of that calendar day, null removes it. */
+export const bodyWeight = z.object({
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Data w formacie RRRR-MM-DD")
+    .refine((d) => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d), "Nieprawidłowa data"),
+  kg: z
+    .number()
+    .min(20, "Waga od 20 kg")
+    .max(400, "Waga do 400 kg")
+    .refine((kg) => Math.abs(kg * 10 - Math.round(kg * 10)) < 1e-9, "Waga z dokładnością do 0,1 kg")
+    .nullable(),
+});
 export const updateProfileSchema = z.object({
   body: z.object({
     firstName: name("Imię").optional(),
@@ -62,6 +78,7 @@ export const updateProfileSchema = z.object({
     phone: z.string().trim().max(30).nullable().optional(),
     defaultGymId: z.string().uuid().nullable().optional(),
     weeklyGoals: weeklyGoals.optional(),
+    bodyWeight: bodyWeight.optional(),
   }),
 });
 

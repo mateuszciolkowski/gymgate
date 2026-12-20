@@ -1,41 +1,30 @@
-/* Skin of the "bursztyn" crazy theme: an amber terminal / LED console. Bezel panels with an inner glow, amber
-   scanlines behind the app, [BRACKETED] labels, a glowing LCD timer window, square tags and outlined keys, set rows
-   and menu rows as terminal lines with a ">" prompt. Every rule is scoped to .bursztyn-dark / .bursztyn-light. */
+/* Skin of the "bursztyn" crazy theme: an amber terminal console. Flat solid bezel panels (ADR 042: no glow, no
+   gradients, no scanlines), [BRACKETED] labels, a flat dark LCD timer window, square tags and outlined keys, set
+   rows and menu rows as terminal lines with a ">" prompt. Every rule is scoped to .bursztyn-dark / .bursztyn-light. */
 
 .bursztyn-dark,
 .bursztyn-light {
   --bz-amber: #FFB000;
   --bz-ink: var(--gg-a1);
-  --bz-glow: rgba(255, 176, 0, 0.45);
-  --bz-inner: rgba(255, 176, 0, 0.07);
-  --bz-scan: rgba(255, 176, 0, 0.045);
   --bz-bezel: #000000;
-  --bz-edge: rgba(255, 255, 255, 0.07);
   --bz-frame: color-mix(in srgb, var(--bz-amber) 26%, var(--gg-border));
   /* The LCD window stays dark in both variants. */
   --bz-lcd: #120C00;
   --bz-lcd-text: #FFC23D;
   --bz-lcd-sub: #C9A35A;
-  --gg-btn-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 176, 0, 0.35);
+  --gg-btn-shadow: none;
 }
 .bursztyn-light {
-  --bz-glow: rgba(180, 83, 9, 0.25);
-  --bz-inner: rgba(180, 83, 9, 0.06);
-  --bz-scan: rgba(180, 83, 9, 0.06);
   --bz-bezel: #CDBF9F;
-  --bz-edge: rgba(255, 255, 255, 0.9);
   --bz-frame: #D9C9A6;
   --gg-btn-shadow: 0 2px 0 #7A3A06;
 }
 
-/* App background: amber scanlines with a soft glow from the top. */
+/* App background: flat. */
 .bursztyn-dark .gg-texture,
 .bursztyn-light .gg-texture {
   background-color: var(--gg-bg);
-  background-image:
-    repeating-linear-gradient(0deg, var(--bz-scan) 0 1px, transparent 1px 3px),
-    radial-gradient(120% 60% at 50% -10%, var(--bz-inner), transparent 70%);
-  background-size: auto;
+  background-image: none;
 }
 :is(.bursztyn-dark, .bursztyn-light) .gg-tabs.sticky { background: var(--gg-bg); }
 
@@ -44,7 +33,6 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.bursztyn-dark .gg-screen-title { text-shadow: 0 0 18px rgba(255, 176, 0, 0.25); }
 :is(.bursztyn-dark, .bursztyn-light) h1.gg-screen-title {
   position: relative;
   width: fit-content;
@@ -59,7 +47,6 @@
   width: 0.5em;
   height: 0.12em;
   background: var(--bz-ink);
-  box-shadow: 0 0 8px var(--bz-glow);
   animation: bz-blink 1.1s steps(1) infinite;
 }
 @keyframes bz-blink { 50% { opacity: 0; } }
@@ -75,17 +62,17 @@
 :is(.bursztyn-dark, .bursztyn-light) .gg-section-label::before { content: "[" / ""; color: var(--bz-ink); margin-right: 4px; }
 :is(.bursztyn-dark, .bursztyn-light) .gg-section-label::after { content: "]" / ""; color: var(--bz-ink); margin-left: 4px; }
 
-/* Cards: bezel panels, a dark outer ring, a light top edge and an amber glow inside. */
+/* Cards: flat bezel panels with a dark outer ring. */
 :is(.bursztyn-dark, .bursztyn-light) :is(.gg-card, .gg-look-plan) {
   border-radius: 6px;
   border: 1px solid var(--bz-frame);
-  background: radial-gradient(140% 100% at 50% 0%, var(--bz-inner), transparent 60%), var(--gg-surface);
-  box-shadow: 0 0 0 2px var(--bz-bezel), inset 0 1px 0 var(--bz-edge), inset 0 0 18px var(--bz-inner);
+  background: var(--gg-surface);
+  box-shadow: 0 0 0 2px var(--bz-bezel);
 }
 :is(.bursztyn-dark, .bursztyn-light) .gg-card-active {
   border-color: var(--gg-active-border);
-  background: linear-gradient(var(--gg-active-bg), var(--gg-active-bg)), var(--gg-surface);
-  box-shadow: 0 0 0 2px var(--bz-bezel), 0 0 14px var(--gg-active-glow), inset 0 0 18px var(--gg-active-glow);
+  background: color-mix(in srgb, var(--gg-active-border) 8%, var(--gg-surface));
+  box-shadow: 0 0 0 2px var(--bz-bezel);
 }
 
 /* Index numbers: LED digits. */
@@ -95,7 +82,6 @@
   color: var(--bz-ink) !important;
   letter-spacing: 0.04em;
 }
-.bursztyn-dark .gg-index { text-shadow: 0 0 6px var(--bz-glow); }
 :is(.bursztyn-dark, .bursztyn-light) .gg-index.gg-look-fill {
   background: transparent;
   border: 1px solid var(--bz-ink);
@@ -154,17 +140,13 @@
   font-size: 19px;
   color: var(--bz-ink);
 }
-.bursztyn-dark :is(.gg-set-weight, .gg-set-reps) { text-shadow: 0 0 8px var(--bz-glow); }
 :is(.bursztyn-dark, .bursztyn-light) .gg-set-unit { text-transform: uppercase; letter-spacing: 0.06em; font-size: 10.5px; }
 
-/* Timer: a dark LCD window with scanlines and glowing 7-segment-like digits, in both variants. */
+/* Timer: a flat dark LCD window with amber digits, in both variants. */
 :is(.bursztyn-dark, .bursztyn-light) .gg-timer-card {
-  background:
-    repeating-linear-gradient(0deg, rgba(255, 176, 0, 0.07) 0 1px, transparent 1px 3px),
-    radial-gradient(120% 120% at 30% 40%, rgba(255, 176, 0, 0.12), transparent 60%),
-    var(--bz-lcd);
+  background: var(--bz-lcd);
   border: 1px solid #4A3500;
-  box-shadow: 0 0 0 3px var(--bz-bezel), inset 0 0 26px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 176, 0, 0.12);
+  box-shadow: 0 0 0 3px var(--bz-bezel);
 }
 :is(.bursztyn-dark, .bursztyn-light) .gg-timer-card .gg-section-label { color: var(--bz-lcd-sub) !important; }
 :is(.bursztyn-dark, .bursztyn-light) .gg-timer-card .gg-section-label::before,
@@ -176,7 +158,6 @@
   letter-spacing: 0.08em;
   font-style: italic;
   color: var(--bz-lcd-text) !important;
-  text-shadow: 0 0 6px rgba(255, 176, 0, 0.8), 0 0 22px rgba(255, 176, 0, 0.45);
 }
 :is(.bursztyn-dark, .bursztyn-light) .gg-timer-card .gg-chip { color: var(--bz-lcd-text); border-color: #6B4D00; }
 :is(.bursztyn-dark, .bursztyn-light) .gg-timer-card .gg-btn-secondary {
@@ -192,13 +173,12 @@
   font-weight: 700;
   color: var(--bz-ink) !important;
 }
-.bursztyn-dark .gg-stat-value { text-shadow: 0 0 8px var(--bz-glow); }
 
 /* Banners: a warning strip "!" with a dashed amber frame. */
 :is(.bursztyn-dark, .bursztyn-light) .gg-banner {
   border-radius: 2px;
   border: 1px dashed var(--bz-ink);
-  background: repeating-linear-gradient(0deg, var(--bz-scan) 0 1px, transparent 1px 3px), var(--gg-surface);
+  background: var(--gg-surface);
 }
 
 /* Inputs: a command line. */
@@ -206,9 +186,8 @@
   border-radius: 3px;
   border: 1px solid var(--bz-frame);
   background: var(--gg-surface2);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
 }
-:is(.bursztyn-dark, .bursztyn-light) .gg-input:focus-within { border-color: var(--bz-ink); box-shadow: 0 0 0 1px var(--bz-ink), 0 0 12px var(--bz-glow); }
+:is(.bursztyn-dark, .bursztyn-light) .gg-input:focus-within { border-color: var(--bz-ink); box-shadow: 0 0 0 1px var(--bz-ink); }
 
 :is(.bursztyn-dark, .bursztyn-light) .gg-thumb { border-radius: 3px; border: 1px solid var(--bz-frame); }
 :is(.bursztyn-dark, .bursztyn-light) .gg-record {
@@ -216,11 +195,10 @@
   border: 1px solid var(--bz-ink);
   background: var(--gg-record-bg);
 }
-.bursztyn-dark .gg-record { box-shadow: 0 0 10px rgba(255, 176, 0, 0.2); }
 :is(.bursztyn-dark, .bursztyn-light) .gg-empty {
   border-radius: 4px;
   border: 1px dashed var(--bz-frame) !important;
-  background: repeating-linear-gradient(0deg, var(--bz-scan) 0 1px, transparent 1px 3px), var(--gg-surface);
+  background: var(--gg-surface);
 }
 
 /* Rows in lists, menus and sheets: terminal menu lines "> FBW TRENING A_". */
@@ -253,8 +231,8 @@
 :is(.bursztyn-dark, .bursztyn-light) .gg-modal {
   border-radius: 6px;
   border: 1px solid var(--bz-frame);
-  background: repeating-linear-gradient(0deg, var(--bz-scan) 0 1px, transparent 1px 3px), var(--gg-surface);
-  box-shadow: 0 0 0 3px var(--bz-bezel), 0 0 40px var(--bz-inner), 0 24px 60px rgba(0, 0, 0, 0.5);
+  background: var(--gg-surface);
+  box-shadow: 0 0 0 3px var(--bz-bezel), 0 24px 60px rgba(0, 0, 0, 0.5);
 }
 :is(.bursztyn-dark, .bursztyn-light) .gg-modal-title {
   font-family: 'Chakra Petch', sans-serif !important;
@@ -270,16 +248,15 @@
   color: var(--bz-ink) !important;
 }
 
-/* Side menu: scanlines and a glowing amber edge. */
+/* Side menu: flat, with an amber edge. */
 :is(.bursztyn-dark, .bursztyn-light) .gg-drawer {
-  background: repeating-linear-gradient(0deg, var(--bz-scan) 0 1px, transparent 1px 3px), var(--gg-bg);
+  background: var(--gg-bg);
   border-right: 2px solid var(--bz-ink);
-  box-shadow: 0 0 24px var(--bz-glow) !important;
+  box-shadow: none !important;
 }
 
-/* Bottom bar: an amber rule with a glow on top. */
+/* Bottom bar: an amber rule on top. */
 :is(.bursztyn-dark, .bursztyn-light) .gg-nav-shell { border-top: 2px solid var(--bz-ink); }
-.bursztyn-dark .gg-nav-shell { box-shadow: 0 -6px 18px rgba(255, 176, 0, 0.12); }
 :is(.bursztyn-dark, .bursztyn-light) .gg-tab { font-family: 'Chakra Petch', sans-serif; text-transform: uppercase; letter-spacing: 0.06em; }
 :is(.bursztyn-dark, .bursztyn-light) .gg-action-bar { border-radius: 6px; }
 

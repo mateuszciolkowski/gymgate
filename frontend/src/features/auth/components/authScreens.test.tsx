@@ -44,11 +44,11 @@ describe("ResetPasswordScreen", () => {
   it("sets the password, shows the login link and clears the token from the URL", async () => {
     const fetchMock = stubFetch(() => json(200, { success: true, data: null }));
     open();
-    submit("secret1");
+    submit("secret12");
 
     await screen.findByText(/Hasło zostało zmienione/);
     expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/auth\/reset-password$/);
-    expect(sentBody(fetchMock)).toEqual({ token: TOKEN, password: "secret1" });
+    expect(sentBody(fetchMock)).toEqual({ token: TOKEN, password: "secret12" });
     expect(screen.getByRole("link", { name: "Przejdź do logowania" }).getAttribute("href")).toBe("/");
     expect(window.location.search).toBe("");
     expect(window.location.pathname).toBe("/reset-password");
@@ -57,7 +57,7 @@ describe("ResetPasswordScreen", () => {
   it("shows the API's error for a bad or expired link and keeps the form", async () => {
     stubFetch(() => json(400, { success: false, error: "Link jest nieprawidłowy lub wygasł" }));
     open();
-    submit("secret1");
+    submit("secret12");
 
     expect((await screen.findByRole("alert")).textContent).toBe("Link jest nieprawidłowy lub wygasł");
     expect(screen.queryByText(/Hasło zostało zmienione/)).toBeNull();
@@ -67,10 +67,12 @@ describe("ResetPasswordScreen", () => {
     const fetchMock = stubFetch(() => json(200, { success: true, data: null }));
     open();
 
-    submit("secret1", "secret2");
+    submit("secret12", "secret21");
     expect(screen.getByRole("alert").textContent).toBe("Hasła nie są identyczne");
-    submit("12345");
-    expect(screen.getByRole("alert").textContent).toBe("Hasło musi mieć minimum 6 znaków");
+    submit("abc12");
+    expect(screen.getByRole("alert").textContent).toBe("Hasło musi mieć co najmniej 8 znaków");
+    submit("abcdefghij");
+    expect(screen.getByRole("alert").textContent).toBe("Hasło musi zawierać literę i cyfrę");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -133,7 +135,7 @@ describe("ForgotPasswordScreen", () => {
 
 describe("RegisterScreen terms checkbox", () => {
   const fill = (container: HTMLElement) => {
-    const values = ["Jan", "jan@example.com", "secret1"];
+    const values = ["Jan", "jan@example.com", "secret12"];
     container
       .querySelectorAll("input:not([type=checkbox])")
       .forEach((input, i) => fireEvent.change(input, { target: { value: values[i] } }));
@@ -157,7 +159,7 @@ describe("RegisterScreen terms checkbox", () => {
     await waitFor(() => expect(onRegister).toHaveBeenCalledTimes(1));
     expect(onRegister).toHaveBeenCalledWith({
       email: "jan@example.com",
-      password: "secret1",
+      password: "secret12",
       firstName: "Jan",
       termsVersion: TERMS_VERSION,
     });

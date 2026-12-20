@@ -1,12 +1,14 @@
 import { useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createPlan, getPlan, getProfile, updatePlan } from "@/db/repositories";
+import { createPlan, getPlan, getProfile, startPlanVersion, updatePlan } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { mainPartLabels } from "@/domain/exerciseFilter";
 import { PLAN_FULL, planMuscleLoad } from "@/domain/muscleLoad";
+import { supersetCandidates, supersetRole } from "@/domain/superset";
+import { SupersetPill, useFrameStyle } from "@/features/workouts/SupersetFrame";
 import { loadBodyGender } from "@/features/settings/progressionStore";
 import { MAX_PLAN_EXERCISES, planDraftError } from "@/domain/planDraft";
 import { ValidationError } from "@/domain/validation";
@@ -18,24 +20,88 @@ import {
   FormField,
   Icon,
   IconButton,
+  Modal,
   MuscleMapToggle,
   Switch,
   TextField,
   useBarClearance,
+  useFormDirty,
+  useLeaveGuard,
 } from "@/ui";
 import {
   MAX_ALTERNATIVES,
   clearDraft,
   draftAlternatives,
+  draftGroups,
+  draftSupersetGroups,
   draftWithAlternatives,
   ensureDraft,
+  linkDraftWith,
+  moveDraftItem,
+  normalizeDraft,
   removeAlternativeFromDraft,
+  unlinkDraftSuperset,
   updateDraft,
   usePlanDraft,
 } from "./draftStore";
-import { PlanHistoryModal } from "./PlanHistoryModal";
-import { ReorderList, ROW_HEIGHT, moveItem } from "./ReorderList";
+import { NewVersionConfirm } from "./NewVersionConfirm";
+import { PlanVersionsModal } from "./PlanVersionsModal";
+import { ReorderList, ROW_HEIGHT } from "./ReorderList";
 import { HIT_SLOP } from "@/ui/touch";
+
+/** What the form edits, for the unsaved-changes check: order, alternatives and superset pairs of the exercises count. */
+function planFormValues(d: ReturnType<typeof draftWithAlternatives>) {
+  return {
+    name: d.name,
+    shortName: d.shortName,
+    isPublic: d.isPublic,
+    isGlobal: d.isGlobal,
+    items: d.items.map((i, n) => ({
+      id: i.exerciseId,
+      alternatives: (i.alternatives ?? []).map((a) => a.id),
+      superset: draftGroups(d)[n],
+    })),
+  };
+}
+
+/**
+ * One row slot of the plan list. The two slots of a superset pair (#341) are drawn as one accent frame: "top" and
+ * "bottom" halves (the top one reaches over the gap between the slots), with the pills on the top edge.
+ */
+function FrameSegment({
+  part,
+  testID,
+  onUnlink,
+  children,
+}: {
+  part: "top" | "bottom" | null;
+  testID: string;
+  onUnlink: () => void;
+  children: ReactNode;
+}) {
+  const frame = useFrameStyle(part ?? "all");
+  if (!part) return <View style={styles.slot}>{children}</View>;
+  return (
+    <View testID={testID} style={[part === "top" ? styles.frameTop : styles.frameBottom, frame]}>
+      {part === "top" ? (
+        <>
+          <View style={styles.pillLeft}>
+            <SupersetPill label="⇄ SUPERSERIA" />
+          </View>
+          <View style={styles.pillRight}>
+            <SupersetPill
+              label="Rozłącz"
+              accessibilityLabel="Rozłącz superserię"
+              testID={`plan-superset-unlink-${testID.replace("plan-superset-frame-", "")}`}
+              onPress={onUnlink}
+            />
+          </View>
+        </>
+      ) : null}
+      {children}
+    </View>
+  );
+}
 
 /** PWA PlanFormScreen: create (no `editId`) or edit a plan. The unsaved form lives in `draftStore`. */
 export function PlanFormScreen({ editId }: { editId?: string }) {
@@ -56,10 +122,22 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
   const set = (patch: Partial<typeof draft>) => updateDraft(key, (d) => ({ ...d, ...patch }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The exercise whose "⋯" menu is open, and the one a superset partner is being picked for (ADR 051). */
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [linkFor, setLinkFor] = useState<string | null>(null);
   const [history, setHistory] = useState(false);
+  const [newVersionOpen, setNewVersionOpen] = useState(false);
+
+  // Compared with the saved plan (or an empty one), not with the draft that came back from the picker.
+  const { isDirty, markSaved, dirtyRef } = useFormDirty(
+    planFormValues(draftWithAlternatives(plan)),
+    planFormValues(draft),
+  );
+  // The draft goes when the screen is left, so "Zostań" in the unsaved-changes question keeps it.
+  useLeaveGuard(dirtyRef, isDirty, clearDraft);
 
   const back = () => {
-    clearDraft();
+    if (!dirtyRef.current) clearDraft();
     if (router.canGoBack()) router.back();
     else router.replace("/plans");
   };
@@ -78,6 +156,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
         shortName: draft.shortName.trim() || null,
         exerciseIds: draft.items.map((i) => i.exerciseId),
         alternatives: draftAlternatives(draft),
+        supersetGroups: draftSupersetGroups(draft), // only valid pairs in the saved order (#341)
         isPublic: draft.isGlobal ? true : draft.isPublic,
       };
       if (plan) {
@@ -89,6 +168,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
       } else {
         act((ctx) => createPlan(ctx, { ...base, isGlobal: isAdmin ? draft.isGlobal : undefined }));
       }
+      markSaved();
       back();
     } catch (e) {
       setBusy(false);
@@ -99,8 +179,12 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
   const openPicker = () => router.push({ pathname: "/exercise-picker", params: { planKey: key } });
   const openAlternativePicker = (alternativeFor: string) =>
     router.push({ pathname: "/exercise-picker", params: { planKey: key, alternativeFor } });
-  const move = (from: number, to: number) =>
-    updateDraft(key, (d) => ({ ...d, items: moveItem(d.items, from, to) }));
+  const role = draft.items.map((_, n) => supersetRole(draft.items, n));
+  const move = (from: number, to: number) => moveDraftItem(key, from, to);
+  // A pair is one drag block: both rows share the index of the first one.
+  const blockStart = role.map((r, n) => (r === "second" ? n - 1 : n));
+  const menuIndex = menuFor ? draft.items.findIndex((i) => i.exerciseId === menuFor) : -1;
+  const linkIndex = linkFor ? draft.items.findIndex((i) => i.exerciseId === linkFor) : -1;
 
   return (
     <>
@@ -123,19 +207,34 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
             <Text style={[styles.overline, { color: c.textMuted }]}>
               {editing ? "Edycja" : "Nowy plan"}
             </Text>
-            <Text accessibilityRole="header" style={[styles.title, display(900, true), { color: c.text }]}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.title, display(900, true), { color: c.text }]}
+            >
               {editing ? "Edytuj plan" : "Tworzenie planu"}
             </Text>
           </View>
           {editing ? (
-            <Button variant="ghost" testID="plan-history-open" onPress={() => setHistory(true)}>
-              Historia
+            <Button variant="ghost" testID="plan-versions-open" onPress={() => setHistory(true)}>
+              Wersje
             </Button>
           ) : null}
           <Button variant="ghost" testID="plan-form-cancel" onPress={back}>
             Anuluj
           </Button>
         </View>
+
+        {editing ? (
+          <View style={styles.versionRow}>
+            <Text testID="plan-form-version" style={[styles.versionText, display(700), { color: c.text }]}>
+              Wersja {plan?.currentVersion ?? 1}
+            </Text>
+            <Button variant="secondary" testID="plan-new-version-open" disabled={isDirty} onPress={() => setNewVersionOpen(true)}>
+              Utwórz nową wersję
+            </Button>
+            {isDirty ? <Text style={[styles.versionHint, { color: c.textMuted }]}>Najpierw zapisz zmiany</Text> : null}
+          </View>
+        ) : null}
 
         {error ? (
           <View style={[styles.error, { borderColor: "rgba(239,68,68,0.25)" }]}>
@@ -211,8 +310,13 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           items={draft.items}
           keyOf={(i) => i.exerciseId}
           onMove={move}
+          blockStart={blockStart}
           renderRow={(item, index, handle) => (
-            <View style={styles.slot}>
+            <FrameSegment
+              part={role[index] === "first" ? "top" : role[index] === "second" ? "bottom" : null}
+              testID={`plan-superset-frame-${item.exerciseId}`}
+              onUnlink={() => unlinkDraftSuperset(key, index)}
+            >
               <View
                 testID={`plan-row-${item.exerciseId}`}
                 accessible={false}
@@ -236,7 +340,10 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   </View>,
                 )}
                 <View style={styles.flex}>
-                  <Text numberOfLines={1} style={[styles.rowName, display(700, true), { color: c.text }]}>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.rowName, display(700, true), { color: c.text }]}
+                  >
                     {item.name}
                   </Text>
                   {item.muscleGroups.length > 0 ? (
@@ -246,15 +353,26 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   ) : null}
                 </View>
                 <IconButton
+                  label="Więcej opcji"
+                  variant="ghost"
+                  size={32}
+                  testID={`plan-row-more-${item.exerciseId}`}
+                  onPress={() => setMenuFor(item.exerciseId)}
+                >
+                  <Icon name="more" size={16} color={c.textMuted} />
+                </IconButton>
+                <IconButton
                   label="Usuń ćwiczenie z planu"
                   variant="ghost"
                   size={32}
                   testID={`plan-row-remove-${item.exerciseId}`}
                   onPress={() =>
-                    updateDraft(key, (d) => ({
-                      ...d,
-                      items: d.items.filter((i) => i.exerciseId !== item.exerciseId),
-                    }))
+                    updateDraft(key, (d) =>
+                      normalizeDraft({
+                        ...d,
+                        items: d.items.filter((i) => i.exerciseId !== item.exerciseId),
+                      }),
+                    )
                   }
                 >
                   <Icon name="close" size={16} strokeWidth={2} color={c.textMuted} />
@@ -263,7 +381,10 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
               {/* One fixed-height line (ReorderList rows have a fixed height): a "lub <name>" chip per alternative. */}
               <View testID={`plan-alternatives-${item.exerciseId}`} style={styles.alts}>
                 {(item.alternatives ?? []).map((a) => (
-                  <View key={a.id} style={[styles.altChip, { backgroundColor: c.surface2, borderColor: c.border }]}>
+                  <View
+                    key={a.id}
+                    style={[styles.altChip, { backgroundColor: c.surface2, borderColor: c.border }]}
+                  >
                     <Text style={[styles.altOr, { color: c.a2 }]}>lub</Text>
                     <Text numberOfLines={1} style={[styles.altName, { color: c.textSub }]}>
                       {a.name}
@@ -290,7 +411,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   </Pressable>
                 ) : null}
               </View>
-            </View>
+            </FrameSegment>
           )}
         />
 
@@ -320,6 +441,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           size="lg"
           fullWidth
           loading={busy}
+          disabled={!isDirty}
           loadingText="Zapisywanie..."
           onPress={submit}
           style={styles.submit}
@@ -327,8 +449,79 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           {editing ? "Zapisz zmiany" : "Zapisz plan"}
         </Button>
       </KeyboardAwareScrollView>
+      <NewVersionConfirm
+        isOpen={newVersionOpen && editing}
+        onClose={() => setNewVersionOpen(false)}
+        onConfirm={() => {
+          setNewVersionOpen(false);
+          try {
+            act((ctx) => startPlanVersion(ctx, editId!));
+          } catch (e) {
+            setError(e instanceof ValidationError ? e.message : "Nie udało się utworzyć nowej wersji");
+          }
+        }}
+      />
+      <Modal isOpen={menuIndex >= 0} onClose={() => setMenuFor(null)} title={draft.items[menuIndex]?.name ?? ""} maxWidth="sm">
+        <View testID="plan-row-menu" style={styles.menu}>
+          {role[menuIndex] ? (
+            <Button
+              fullWidth
+              size="lg"
+              variant="secondary"
+              testID={`plan-row-superset-unlink-${menuFor}`}
+              onPress={() => {
+                unlinkDraftSuperset(key, menuIndex);
+                setMenuFor(null);
+              }}
+            >
+              Rozłącz superserię
+            </Button>
+          ) : supersetCandidates(draft.items, menuIndex).length > 0 ? (
+            <Button
+              fullWidth
+              size="lg"
+              variant="secondary"
+              testID={`plan-row-superset-link-${menuFor}`}
+              onPress={() => {
+                setLinkFor(menuFor);
+                setMenuFor(null);
+              }}
+            >
+              ⇄ Połącz w superserię
+            </Button>
+          ) : (
+            <Text style={[styles.menuHint, { color: c.textMuted }]}>Dodaj drugie ćwiczenie, żeby połączyć je w superserię.</Text>
+          )}
+          <Button fullWidth size="lg" variant="ghost" testID="plan-row-menu-cancel" onPress={() => setMenuFor(null)}>
+            Anuluj
+          </Button>
+        </View>
+      </Modal>
+      <Modal isOpen={linkIndex >= 0} onClose={() => setLinkFor(null)} title="Superseria" maxWidth="sm">
+        <View testID="plan-superset-dialog" style={styles.menu}>
+          <Text style={[styles.menuHint, { color: c.textSub }]}>{`Z czym połączyć ${draft.items[linkIndex]?.name ?? ""}?`}</Text>
+          {supersetCandidates(draft.items, linkIndex).map((n) => (
+            <Button
+              key={draft.items[n]!.exerciseId}
+              fullWidth
+              size="lg"
+              variant="secondary"
+              testID={`plan-superset-pick-${draft.items[n]!.exerciseId}`}
+              onPress={() => {
+                linkDraftWith(key, linkIndex, n);
+                setLinkFor(null);
+              }}
+            >
+              {draft.items[n]!.name}
+            </Button>
+          ))}
+          <Button fullWidth size="lg" variant="ghost" testID="plan-superset-cancel" onPress={() => setLinkFor(null)}>
+            Anuluj
+          </Button>
+        </View>
+      </Modal>
       {history && editId ? (
-        <PlanHistoryModal planId={editId} onClose={() => setHistory(false)} />
+        <PlanVersionsModal planId={editId} onClose={() => setHistory(false)} />
       ) : null}
     </>
   );
@@ -338,6 +531,9 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 24 },
   flex: { flex: 1, minWidth: 0 },
+  versionRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 16 },
+  versionText: { fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 22 },
+  versionHint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   overline: {
     fontFamily: fonts.dmSans[700],
     fontSize: 12,
@@ -370,6 +566,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   count: { fontFamily: fonts.dmSans[400], textTransform: "none" },
+  menu: { gap: 10 },
+  menuHint: { fontFamily: fonts.dmSans[500], fontSize: 14, lineHeight: 21 },
+  frameTop: { height: ROW_HEIGHT, paddingHorizontal: 8, paddingTop: 12 },
+  frameBottom: { height: ROW_HEIGHT - 8, paddingHorizontal: 8 },
+  pillLeft: { position: "absolute", top: -9, left: 14, zIndex: 2 },
+  pillRight: { position: "absolute", top: -9, right: 14, zIndex: 2 },
   slot: { height: ROW_HEIGHT - 8 },
   alts: {
     height: 34,

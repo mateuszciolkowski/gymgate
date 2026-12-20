@@ -1,33 +1,41 @@
 import { useCallback, type RefObject } from "react";
 import { WorkoutNotFoundError } from "@/contexts/data";
 import type { Workout } from "@/types";
+import { startsRestAfterSet } from "@/utils/superset";
+import { startRest } from "./restTimerStore";
 import { useUndoableSetDelete } from "./useUndoableSetDelete";
 
 interface Params {
   workoutRef: RefObject<Workout | null | undefined>;
+  workoutId: string;
   onBack: () => void;
   addSet: (itemId: string, data: { weight: number; repetitions: number; setNumber: number }) => Promise<unknown>;
   updateSet: (setId: string, data: { weight?: number; repetitions?: number }) => Promise<unknown>;
   deleteSet: (itemId: string, setId: string) => Promise<unknown>;
   deleteExercise: (itemId: string) => Promise<unknown>;
-  addExercise: (data: { exerciseId: string }) => Promise<unknown>;
+  addExercise: (data: { exerciseId: string; supersetGroup?: string | null }) => Promise<unknown>;
+  /** What adding an exercise adds (#341): the exercise and, when the plan pairs it, its partner; default just the exercise. */
+  entriesFor?: (exerciseId: string, inWorkoutExerciseIds: string[]) => Array<{ exerciseId: string; supersetGroup?: string | null }>;
 }
 
 /** Set and exercise handlers of the workout screen; a vanished workout sends the user back. */
-export function useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise }: Params) {
+export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise, entriesFor }: Params) {
   const handleAddSet = useCallback(
     async (itemId: string, data: { weight: number; repetitions: number }) => {
       const targetItem = workoutRef.current?.items.find((i) => i.id === itemId);
       const nextSetNumber = (targetItem?.sets.length ?? 0) + 1;
       try {
         await addSet(itemId, { ...data, setNumber: nextSetNumber });
+        // A saved set starts the rest countdown (#339), except after the first exercise of a superset pair (#341).
+        const sorted = [...(workoutRef.current?.items ?? [])].sort((a, b) => a.orderInWorkout - b.orderInWorkout);
+        if (startsRestAfterSet(sorted, sorted.findIndex((i) => i.id === itemId))) startRest(workoutId);
       } catch (error) {
         if (error instanceof WorkoutNotFoundError) {
           onBack();
         }
       }
     },
-    [addSet, onBack],
+    [addSet, onBack, workoutId],
   );
 
   const commitDeleteSet = useCallback(
@@ -62,14 +70,17 @@ export function useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, d
   const handleSwapExercise = useCallback(
     async (itemId: string, exerciseId: string) => {
       try {
-        await Promise.all([deleteExercise(itemId), addExercise({ exerciseId })]);
+        const others = (workoutRef.current?.items ?? []).filter((i) => i.id !== itemId).map((i) => i.exerciseId);
+        const entries = entriesFor?.(exerciseId, others) ?? [{ exerciseId }];
+        const addAll = async () => { for (const entry of entries) await addExercise(entry.supersetGroup ? entry : { exerciseId: entry.exerciseId }); };
+        await Promise.all([deleteExercise(itemId), addAll()]);
       } catch (error) {
         if (error instanceof WorkoutNotFoundError) {
           onBack();
         }
       }
     },
-    [addExercise, deleteExercise, onBack],
+    [addExercise, deleteExercise, onBack, entriesFor, workoutRef],
   );
 
   return {

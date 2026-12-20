@@ -240,6 +240,13 @@ const defs = {
       ["circle", { cx: 15, cy: 19, r: 1 }],
     ],
   },
+  /** Bathroom scale of the body weight button (#304). */
+  scale: {
+    size: 18,
+    stroke: 2,
+    round: true,
+    nodes: [rect(3, 3, 18, 18, 4), ["path", { d: "M7.5 10a4.5 4.5 0 019 0" }], line(12, 10, 13.5, 7.5)],
+  },
   chevronDown: { size: 14, stroke: 2, round: true, nodes: [["polyline", { points: "6 9 12 15 18 9" }]] },
   search: { size: 15, stroke: 2, round: true, nodes: [["circle", { cx: 11, cy: 11, r: 7 }], ["path", { d: "M20 20l-4-4" }]] },
   calendar: {

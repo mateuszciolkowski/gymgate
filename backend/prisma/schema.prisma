@@ -139,6 +139,8 @@ model User {
   defaultGymId    String?
   // Weekly workout goals over time, `[{ week, goal }]` ordered by week (ADR 022). Null = never set.
   weeklyGoals     Json?
+  // Body weight log, `[{ date: "YYYY-MM-DD", kg }]` ordered by date, one entry a day (ADR 038). Null = never logged.
+  bodyWeights     Json?
 
   exercises      Exercise[]
   workouts       Workout[]
@@ -151,6 +153,7 @@ model User {
   authTokens     AuthToken[]
   activeWorkout  Workout?               @relation("ActiveWorkout", fields: [activeWorkoutId], references: [id], onDelete: SetNull)
   gyms           Gym[]                  @relation("GymCreator")
+  gymMachines    GymMachine[]
   defaultGym     Gym?                   @relation("DefaultGym", fields: [defaultGymId], references: [id], onDelete: SetNull)
 
   @@map("users")
@@ -169,6 +172,8 @@ model Workout {
   workoutNotes           String?
   durationSeconds        Int?
   workoutPlanId          String?
+  /// Plan version this workout was done on (ADR 046). NULL = derived from the plan's version dates.
+  workoutPlanVersion     Int?
   skippedPlanExerciseIds String[]       @default([])
   // ID wygenerowany po stronie klienta (offline-sync), używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi. Nullable — nie backfillowany.
@@ -206,9 +211,28 @@ model Gym {
   creator      User?     @relation("GymCreator", fields: [creatorUserId], references: [id], onDelete: Cascade)
   workouts     Workout[]
   defaultUsers User[]    @relation("DefaultGym")
+  machines     GymMachine[]
 
   @@index([creatorUserId])
   @@map("gyms")
+}
+
+/// A user's own machine in a gym ("Brama szeroka"); ratios between machines are computed on the devices (ADR 035).
+model GymMachine {
+  id        String   @id @default(uuid())
+  userId    String
+  gymId     String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gym   Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  items WorkoutItem[]
+
+  @@index([userId])
+  @@index([gymId])
+  @@map("gym_machines")
 }
 
 model WorkoutPlan {
@@ -217,6 +241,8 @@ model WorkoutPlan {
   shortName     String?
   creatorUserId String?
   isPublic      Boolean  @default(false)
+  /// Version the plan is on now; bumped only by an explicit "new version" (ADR 046).
+  currentVersion Int     @default(1)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -230,7 +256,7 @@ model WorkoutPlan {
   @@map("workout_plans")
 }
 
-// Read-only snapshot of a plan after each change (plan history).
+// Snapshot of one plan version (ADR 046): the row of the current version follows normal edits, older rows stay as they were.
 // `exercises` = [{ exerciseId, name }] in plan order; names are copied so history
 // stays readable after an exercise is renamed or deleted.
 model WorkoutPlanVersion {
@@ -257,6 +283,8 @@ model WorkoutPlanItem {
   // Up to two exercises to do instead, e.g. when the machine is taken (#295). Not foreign keys:
   // an id of a deleted exercise stays here and the clients skip it.
   alternativeExerciseIds String[] @default([])
+  // Superset (#341): the two exercises of a pair share this id; null = not in a pair.
+  supersetGroup          String?
 
   plan     WorkoutPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
   exercise Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
@@ -277,13 +305,21 @@ model WorkoutItem {
   clientId       String?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
+  // Machine variant used for this exercise in this workout (#304); null = unspecified.
+  gymMachineId   String?
+  // The user confirmed "same ratio as usual" for this item.
+  usualRatio     Boolean     @default(false)
+  // Superset (#341): the two exercises of a pair share this id; null = not in a pair.
+  supersetGroup  String?
 
-  workout  Workout      @relation(fields: [workoutId], references: [id], onDelete: Cascade)
-  exercise Exercise     @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
-  sets     WorkoutSet[]
+  workout    Workout      @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise   Exercise     @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  gymMachine GymMachine?  @relation(fields: [gymMachineId], references: [id], onDelete: SetNull)
+  sets       WorkoutSet[]
 
   @@unique([workoutId, clientId])
   @@index([exerciseId])
+  @@index([gymMachineId])
   @@map("workout_items")
 }
 
@@ -428,4 +464,14 @@ model AuthToken {
 
   @@index([userId, type])
   @@map("auth_tokens")
+}
+
+/// Shared counters of the auth rate limiters (issue #344). Server-only: not synced to the app.
+model RateLimitHit {
+  key     String   @id
+  hits    Int
+  resetAt DateTime @db.Timestamptz(6)
+
+  @@index([resetAt])
+  @@map("rate_limit_hits")
 }

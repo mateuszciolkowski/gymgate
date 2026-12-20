@@ -25,7 +25,7 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("workout-summary")).toBeNull();
   });
 
-  it("shows duration, reps and exercises, without set/volume totals or muscle groups; Gotowe closes", () => {
+  it("shows duration, reps and exercises, without set totals or muscle groups; Gotowe closes", () => {
     const onClose = vi.fn();
     render(<WorkoutSummaryModal summary={summary} onClose={onClose} />);
     expect(screen.getByTestId("summary-duration").textContent).toContain("1h 2min");
@@ -33,8 +33,8 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("summary-sets")).toBeNull();
     expect(screen.queryByTestId("summary-volume")).toBeNull();
     expect(screen.getByText("Wyciskanie leżąc")).toBeTruthy();
-    expect(screen.getByText(/najlepsza 82,5 kg × 4/)).toBeTruthy();
-    expect(screen.getByText(/2 serie · 730 kg/)).toBeTruthy();
+    expect(screen.queryByText(/730/)).toBeNull();
+    expect(screen.getByText(/2 serie · najlepsza 82,5 kg × 4/)).toBeTruthy();
     expect(screen.queryByText("Grupy mięśniowe")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -48,14 +48,14 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("summary-cheer")).toBeNull();
   });
 
-  it("marks a record and the volume change vs last time (#203)", () => {
+  it("marks a record and shows no volume change (#203)", () => {
     const last = [{ id: "w0", status: "COMPLETED", workoutDate: "2026-03-01T10:00:00.000Z", items: [{ exerciseId: "e1", sets: [{ weight: "80", repetitions: 8 }] }] }];
     render(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, last, "now") }} onClose={vi.fn()} />);
     expect(screen.getByTestId("summary-record-e1").textContent).toBe("Rekord");
-    expect(screen.getByTestId("summary-change-e1").textContent).toBe("+14% objętości vs ostatnio");
+    expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });
 
-  it("shows neither without history", () => {
+  it("shows no record without history", () => {
     render(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, [], "now") }} onClose={vi.fn()} />);
     expect(screen.queryByTestId("summary-record-e1")).toBeNull();
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();

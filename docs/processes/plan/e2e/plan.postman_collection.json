@@ -131,6 +131,7 @@
                   "pm.test(\"nazwa i skrót zapisane\", () => { pm.expect(p.name).to.eql(\"Plan E2E od zera\"); pm.expect(p.shortName).to.eql(\"E2E\"); });",
                   "pm.test(\"ćwiczenia w podanej kolejności\", () => pm.expect(p.items.map((i) => i.exerciseId)).to.eql([pm.collectionVariables.get(\"ex1\"), pm.collectionVariables.get(\"ex2\")]));",
                   "pm.test(\"alternatywa zapisana przy pierwszym ćwiczeniu (#295)\", () => { pm.expect(p.items.find((i) => i.exerciseId === pm.collectionVariables.get(\"ex1\")).alternativeExerciseIds).to.eql([pm.collectionVariables.get(\"ex3\")]); pm.expect(p.items.find((i) => i.exerciseId === pm.collectionVariables.get(\"ex2\")).alternativeExerciseIds).to.eql([]); });",
+                  "pm.test(\"oba ćwiczenia w jednej superserii (#341)\", () => pm.expect(p.items.map((i) => i.supersetGroup)).to.eql([\"e2e-para\", \"e2e-para\"]));",
                   "pm.collectionVariables.set(\"plan_id\", p.id);"
                 ]
               }
@@ -155,7 +156,7 @@
             "url": "{{base_url}}/api/plans",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Plan E2E od zera\",\n  \"shortName\": \"E2E\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{ex2}}\"],\n  \"alternatives\": { \"{{ex1}}\": [\"{{ex3}}\"] }\n}"
+              "raw": "{\n  \"name\": \"Plan E2E od zera\",\n  \"shortName\": \"E2E\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{ex2}}\"],\n  \"alternatives\": { \"{{ex1}}\": [\"{{ex3}}\"] },\n  \"supersetGroups\": { \"{{ex1}}\": \"e2e-para\", \"{{ex2}}\": \"e2e-para\" }\n}"
             }
           }
         },
@@ -230,7 +231,7 @@
           }
         },
         {
-          "name": "[plan.history] Historia ma dwie wersje, najnowsza pierwsza",
+          "name": "[plan.history] Zmiana poprawia bieżącą wersję: nadal jedna wersja",
           "event": [
             {
               "listen": "test",
@@ -239,9 +240,8 @@
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const v = pm.response.json().data;",
-                  "pm.test(\"dwie wersje: 2, potem 1\", () => pm.expect(v.map((x) => x.version)).to.eql([2, 1]));",
-                  "pm.test(\"wersja 2 to stan po zmianie\", () => { pm.expect(v[0].name).to.eql(\"Plan E2E po zmianie\"); pm.expect(v[0].exercises.map((e) => e.exerciseId)).to.eql([pm.collectionVariables.get(\"ex3\"), pm.collectionVariables.get(\"ex1\"), pm.collectionVariables.get(\"ex2\")]); pm.expect(v[0].exercises[0].name).to.be.a(\"string\"); });",
-                  "pm.test(\"wersja 1 to stan z utworzenia\", () => { pm.expect(v[1].name).to.eql(\"Plan E2E od zera\"); pm.expect(v[1].exercises.length).to.eql(2); });"
+                  "pm.test(\"jedna wersja: 1\", () => pm.expect(v.map((x) => x.version)).to.eql([1]));",
+                  "pm.test(\"wersja 1 jest bieżąca i ma stan po zmianie\", () => { pm.expect(v[0].isCurrent).to.eql(true); pm.expect(v[0].name).to.eql(\"Plan E2E po zmianie\"); pm.expect(v[0].exercises.map((e) => e.exerciseId)).to.eql([pm.collectionVariables.get(\"ex3\"), pm.collectionVariables.get(\"ex1\"), pm.collectionVariables.get(\"ex2\")]); pm.expect(v[0].exercises[0].name).to.be.a(\"string\"); pm.expect(v[0].workouts).to.eql([]); });"
                 ]
               }
             }
@@ -299,7 +299,7 @@
           }
         },
         {
-          "name": "[plan.history] Po zapisie bez zmian nadal dwie wersje",
+          "name": "[plan.history] Po zapisie bez zmian nadal jedna wersja",
           "event": [
             {
               "listen": "test",
@@ -307,7 +307,144 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"nadal wersje 2 i 1\", () => pm.expect(pm.response.json().data.map((x) => x.version)).to.eql([2, 1]));"
+                  "pm.test(\"nadal wersja 1\", () => pm.expect(pm.response.json().data.map((x) => x.version)).to.eql([1]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}/history"
+          }
+        },
+        {
+          "name": "[plan.new-version] Użytkownik tworzy nową wersję → 201, numer 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json().data;",
+                  "pm.test(\"bieżąca wersja 2\", () => pm.expect(p.currentVersion).to.eql(2));",
+                  "pm.test(\"ćwiczenia przechodzą do nowej wersji\", () => pm.expect(p.items.map((i) => i.exerciseId)).to.eql([pm.collectionVariables.get(\"ex3\"), pm.collectionVariables.get(\"ex1\"), pm.collectionVariables.get(\"ex2\")]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}/versions"
+          }
+        },
+        {
+          "name": "[plan.new-version] Trening z planu zapisuje bieżącą wersję planu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"trening jest na wersji 2\", () => pm.expect(pm.response.json().data.workoutPlanVersion).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/workouts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workoutPlanId\": \"{{plan_id}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.update] Zmiana po nowej wersji poprawia tylko wersję 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"bieżąca wersja nadal 2\", () => pm.expect(pm.response.json().data.currentVersion).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{plan_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan E2E po zmianie\",\n  \"exerciseIds\": [\"{{ex3}}\", \"{{ex1}}\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "[plan.history] Dwie wersje, bieżąca pierwsza; wersja 1 zostaje jak była",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const v = pm.response.json().data;",
+                  "pm.test(\"wersje 2, potem 1\", () => pm.expect(v.map((x) => x.version)).to.eql([2, 1]));",
+                  "pm.test(\"tylko wersja 2 jest bieżąca\", () => pm.expect(v.map((x) => x.isCurrent)).to.eql([true, false]));",
+                  "pm.test(\"wersja 1 ma trzy ćwiczenia, wersja 2 dwa\", () => { pm.expect(v[1].exercises.length).to.eql(3); pm.expect(v[0].exercises.length).to.eql(2); });"
                 ]
               }
             }
@@ -1301,6 +1438,44 @@
           }
         },
         {
+          "name": "[plan.create] Superseria z jednym ćwiczeniem → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"błąd: Nieprawidłowe dane\", () => pm.expect(pm.response.json().error).to.eql(\"Nieprawidłowe dane\"));",
+                  "pm.test(\"szczegół walidacji: Superseria łączy dokładnie dwa ćwiczenia\", () => pm.expect(pm.response.json().details.map((d) => d.message)).to.include(\"Superseria łączy dokładnie dwa ćwiczenia\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plan E2E superseria\",\n  \"exerciseIds\": [\"{{ex1}}\", \"{{ex2}}\"],\n  \"supersetGroups\": { \"{{ex1}}\": \"sama\" }\n}"
+            }
+          }
+        },
+        {
           "name": "[plan.create] Nieistniejące ćwiczenie → 400",
           "event": [
             {
@@ -1694,6 +1869,35 @@
           }
         },
         {
+          "name": "[plan.new-version] Nowa wersja planu wbudowanego bez uprawnień admina → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"błąd: Możesz tworzyć wersje tylko własnych planów\", () => pm.expect(pm.response.json().error).to.eql(\"Możesz tworzyć wersje tylko własnych planów\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{builtin_id}}/versions"
+          }
+        },
+        {
           "name": "[plan.list] Id planu, które nie jest UUID → 400",
           "event": [
             {
@@ -2052,6 +2256,35 @@
             ],
             "url": "{{base_url}}/api/plans/{{public_plan_id}}/history"
           }
+        },
+        {
+          "name": "[plan.new-version] Nowa wersja cudzego planu publicznego → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"błąd: Możesz tworzyć wersje tylko własnych planów\", () => pm.expect(pm.response.json().error).to.eql(\"Możesz tworzyć wersje tylko własnych planów\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token2}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{public_plan_id}}/versions"
+          }
         }
       ]
     },
@@ -2332,7 +2565,7 @@
           }
         },
         {
-          "name": "[app.plan.history] Aplikacja pobiera historię wersji",
+          "name": "[app.plan.history] Aplikacja pobiera wersje: edycja poprawiła bieżącą",
           "event": [
             {
               "listen": "test",
@@ -2341,8 +2574,90 @@
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const v = pm.response.json().data;",
-                  "pm.test(\"dwie wersje: 2, potem 1\", () => pm.expect(v.map((x) => x.version)).to.eql([2, 1]));",
-                  "pm.test(\"wersja 2 ma nową nazwę i kolejność\", () => { pm.expect(v[0].name).to.eql(\"Plan aplikacji E2E po zmianie\"); pm.expect(v[0].exercises.map((e) => e.exerciseId)).to.eql([pm.collectionVariables.get(\"ex3\"), pm.collectionVariables.get(\"ex2\"), pm.collectionVariables.get(\"ex1\")]); });"
+                  "pm.test(\"jedna wersja: 1\", () => pm.expect(v.map((x) => x.version)).to.eql([1]));",
+                  "pm.test(\"wersja 1 ma nową nazwę i kolejność\", () => { pm.expect(v[0].isCurrent).to.eql(true); pm.expect(v[0].name).to.eql(\"Plan aplikacji E2E po zmianie\"); pm.expect(v[0].exercises.map((e) => e.exerciseId)).to.eql([pm.collectionVariables.get(\"ex3\"), pm.collectionVariables.get(\"ex2\"), pm.collectionVariables.get(\"ex1\")]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{app_plan_id}}/history"
+          }
+        },
+        {
+          "name": "[app.plan.new-version] Aplikacja tworzy nową wersję (plan.newVersion)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ops = [{ opId: pm.variables.replaceIn(\"{{$guid}}\"), type: \"plan.newVersion\", at: new Date().toISOString(), id: pm.collectionVariables.get(\"app_plan_id\") }];",
+                  "pm.variables.set(\"push_body\", JSON.stringify({ deviceId: \"e2e-plan-device\", ops }));",
+                  "pm.variables.set(\"push_op_ids\", JSON.stringify(ops.map((o) => o.opId)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json().data.results;",
+                  "const opIds = JSON.parse(pm.variables.get(\"push_op_ids\"));",
+                  "pm.test(\"wynik dla każdej operacji, w kolejności\", () => pm.expect(res.map((r) => r.opId)).to.eql(opIds));",
+                  "pm.test(\"operacja 1: applied\", () => { pm.expect(res[0].status).to.eql(\"applied\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{app_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sync/push",
+            "body": {
+              "mode": "raw",
+              "raw": "{{push_body}}"
+            }
+          }
+        },
+        {
+          "name": "[app.plan.history] Po nowej wersji: dwie wersje, bieżąca pierwsza",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const v = pm.response.json().data;",
+                  "pm.test(\"wersje 2, potem 1\", () => pm.expect(v.map((x) => x.version)).to.eql([2, 1]));",
+                  "pm.test(\"bieżąca to 2\", () => pm.expect(v.map((x) => x.isCurrent)).to.eql([true, false]));"
                 ]
               }
             }

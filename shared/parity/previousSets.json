@@ -1,15 +1,309 @@
 {
   "excludeWorkoutId": "current",
   "workouts": [
-    { "id": "current", "workoutDate": "2026-01-10T10:00:00.000Z", "items": [{ "exerciseId": "bench", "sets": [{ "setNumber": 1, "weight": "100", "repetitions": 5 }] }] },
-    { "id": "draft-older", "workoutDate": "2026-01-08T10:00:00.000Z", "items": [{ "exerciseId": "bench", "sets": [{ "setNumber": 2, "weight": "72.5", "repetitions": 6 }, { "setNumber": 1, "weight": "70", "repetitions": 8 }] }, { "exerciseId": "squat", "sets": [] }] },
-    { "id": "oldest", "workoutDate": "2026-01-01T10:00:00.000Z", "items": [{ "exerciseId": "bench", "sets": [{ "setNumber": 1, "weight": "60", "repetitions": 10 }] }, { "exerciseId": "squat", "sets": [{ "setNumber": 1, "weight": "90", "repetitions": 5 }] }] }
+    {
+      "id": "current",
+      "workoutDate": "2026-01-10T10:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "sets": [
+            {
+              "setNumber": 1,
+              "weight": "100",
+              "repetitions": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "draft-older",
+      "workoutDate": "2026-01-08T10:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "sets": [
+            {
+              "setNumber": 2,
+              "weight": "72.5",
+              "repetitions": 6
+            },
+            {
+              "setNumber": 1,
+              "weight": "70",
+              "repetitions": 8
+            }
+          ]
+        },
+        {
+          "exerciseId": "squat",
+          "sets": []
+        }
+      ]
+    },
+    {
+      "id": "oldest",
+      "workoutDate": "2026-01-01T10:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "bench",
+          "sets": [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            }
+          ]
+        },
+        {
+          "exerciseId": "squat",
+          "sets": [
+            {
+              "setNumber": 1,
+              "weight": "90",
+              "repetitions": 5
+            }
+          ]
+        }
+      ]
+    }
   ],
   "expected": {
     "previous": {
-      "bench": [{ "setNumber": 1, "weight": "70", "repetitions": 8 }, { "setNumber": 2, "weight": "72.5", "repetitions": 6 }],
-      "squat": [{ "setNumber": 1, "weight": "90", "repetitions": 5 }]
+      "bench": [
+        {
+          "setNumber": 1,
+          "weight": "70",
+          "repetitions": 8
+        },
+        {
+          "setNumber": 2,
+          "weight": "72.5",
+          "repetitions": 6
+        }
+      ],
+      "squat": [
+        {
+          "setNumber": 1,
+          "weight": "90",
+          "repetitions": 5
+        }
+      ]
     },
-    "latestKeys": ["bench", "squat"]
-  }
+    "latestKeys": [
+      "bench",
+      "squat"
+    ]
+  },
+  "_doc": "Cases with callbacks: JSON holds no functions, so every workout item carries `setup` = its EFFECTIVE setup key (an item on the usual machine states the usual setup's key, e.g. \"home\", even when it was logged at another gym) and `currentSetups` maps exerciseId -> the setup key of the current workout. The runners build setupOf = (w, item) => item.setup and currentSetupOf = id => currentSetups[id]; only items with setup === currentSetups[id] count.",
+  "setupCases": [
+    {
+      "name": "two gyms, current on gym B: previous sets from B only",
+      "excludeWorkoutId": "current",
+      "currentSetups": {
+        "bench": "B",
+        "squat": "B"
+      },
+      "workouts": [
+        {
+          "id": "current",
+          "workoutDate": "2026-01-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "setup": "B",
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "100",
+                  "repetitions": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "at-b",
+          "workoutDate": "2026-01-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "setup": "B",
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "at-a",
+          "workoutDate": "2026-01-08T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "setup": "A",
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "70",
+                  "repetitions": 8
+                }
+              ]
+            },
+            {
+              "exerciseId": "squat",
+              "setup": "A",
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "90",
+                  "repetitions": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "previous": {
+          "bench": [
+            {
+              "setNumber": 1,
+              "weight": "50",
+              "repetitions": 10
+            }
+          ]
+        },
+        "latestKeys": [
+          "bench"
+        ]
+      }
+    },
+    {
+      "name": "current on gym B with no history there: nothing",
+      "excludeWorkoutId": "current",
+      "currentSetups": {
+        "bench": "B"
+      },
+      "workouts": [
+        {
+          "id": "current",
+          "workoutDate": "2026-01-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "setup": "B",
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "100",
+                  "repetitions": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "at-a",
+          "workoutDate": "2026-01-08T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "setup": "A",
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "70",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "previous": {},
+        "latestKeys": []
+      }
+    },
+    {
+      "name": "usual machine used at gym B still counts for a standard-home current",
+      "excludeWorkoutId": "current",
+      "currentSetups": {
+        "bench": "home"
+      },
+      "workouts": [
+        {
+          "id": "current",
+          "workoutDate": "2026-01-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "setup": "home",
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "100",
+                  "repetitions": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "usual-at-b",
+          "workoutDate": "2026-01-09T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "setup": "home",
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "65",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "other-machine",
+          "workoutDate": "2026-01-08T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "setup": "B",
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "40",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "previous": {
+          "bench": [
+            {
+              "setNumber": 1,
+              "weight": "65",
+              "repetitions": 8
+            }
+          ]
+        },
+        "latestKeys": [
+          "bench"
+        ]
+      }
+    }
+  ]
 }

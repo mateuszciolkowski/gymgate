@@ -28,6 +28,9 @@ const MAX_VALUE_LABELS = 15;
 // Press and hold this long before a drag scrubs, so a vertical swipe still scrolls the screen and a tap still opens the chart.
 const SCRUB_HOLD_MS = 200;
 
+/** A workout on a setup whose ratio is unknown (ADR 037): drawn unconverted as a hollow dot, off the line. */
+export type UnknownTrendPoint = SessionPoint & { label: string };
+
 const tickLabel = (value: number, suffix: string) => `${formatNumber(value, 2)}${suffix}`;
 const anchor = (i: number, n: number) =>
   n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle";
@@ -35,6 +38,7 @@ const anchor = (i: number, n: number) =>
 /** Same geometry as the PWA StatsProgressChart: time-proportional X axis, round Y ticks. */
 function ChartSvg({
   points,
+  unknown,
   label,
   height,
   ySuffix,
@@ -43,6 +47,7 @@ function ChartSvg({
   c,
 }: {
   points: SessionPoint[];
+  unknown: UnknownTrendPoint[];
   label: string;
   height: number;
   ySuffix: string;
@@ -54,20 +59,23 @@ function ChartSvg({
   const [box, setBox] = useState({ width: 0, height });
   const viewHeight = expanded ? 80 : 60;
   const bottom = viewHeight - 14;
-  const values = points.map((p) => p.value);
+  // Unknown points only widen the axes; the line and its dots are the converted points.
+  const shown: (SessionPoint & { label?: string })[] = [...points, ...unknown];
+  const values = shown.map((p) => p.value);
   const yTicks = niceTicks(Math.min(...values), Math.max(...values));
   const yMin = yTicks[0]!;
   const yMax = yTicks[yTicks.length - 1]!;
-  const times = points.map((p) => Date.parse(p.workoutDate));
-  const t0 = times[0]!;
-  const t1 = times[times.length - 1]!;
+  const allTimes = shown.map((p) => Date.parse(p.workoutDate));
+  const times = allTimes.slice(0, points.length);
+  const t0 = Math.min(...allTimes);
+  const t1 = Math.max(...allTimes);
   const xTicks = timeTicks(t0, t1, expanded ? 5 : 4);
   const dateFormat = dateLabelFormat(t1 - t0);
   const plotY = (v: number) => bottom - ((v - yMin) / (yMax - yMin || 1)) * (bottom - TOP);
   const plotX = (t: number) =>
     t0 === t1 ? (LEFT + RIGHT) / 2 : LEFT + ((t - t0) / (t1 - t0)) * (RIGHT - LEFT);
 
-  const xs = times.map(plotX);
+  const xs = allTimes.map(plotX);
   const scrubTo = (localX: number) =>
     setScrub(nearestPointIndex(xs, toViewX(localX, box.width, box.height, viewHeight)));
   const pan = usePanGesture({
@@ -77,7 +85,7 @@ function ChartSvg({
     onUpdate: (e) => scrubTo(e.x),
     onFinalize: () => setScrub(null),
   });
-  const scrubPoint = scrub === null ? null : points[scrub]!;
+  const scrubPoint = scrub === null ? null : shown[scrub]!;
   const scrubX = scrub === null ? 0 : xs[scrub]!;
 
   return (
@@ -155,6 +163,18 @@ function ChartSvg({
                 fill={c.a2}
               />
             ))}
+            {unknown.map((p) => (
+              <Circle
+                key={`${p.workoutId}-unknown`}
+                testID="chart-unknown-point"
+                cx={plotX(Date.parse(p.workoutDate))}
+                cy={plotY(p.value)}
+                r={1.4}
+                fill={c.surface}
+                stroke={c.textMuted}
+                strokeWidth={0.5}
+              />
+            ))}
             {expanded && points.length <= MAX_VALUE_LABELS
               ? points.map((p, i) => (
                   <SvgText
@@ -191,8 +211,21 @@ function ChartSvg({
                   fontFamily={fonts.dmSans[700]}
                   textAnchor={scrubX > 57 ? "end" : "start"}
                 >
-                  {`${formatScrubDate(times[scrub!]!)} · ${formatValue(scrubPoint.value)}`}
+                  {`${formatScrubDate(allTimes[scrub!]!)} · ${formatValue(scrubPoint.value)}`}
                 </SvgText>
+                {scrubPoint.label ? (
+                  <SvgText
+                    testID="chart-scrub-unknown"
+                    x={scrubX}
+                    y={8.5}
+                    fontSize={3}
+                    fill={c.textMuted}
+                    fontFamily={fonts.dmSans[400]}
+                    textAnchor={scrubX > 57 ? "end" : "start"}
+                  >
+                    {`${scrubPoint.label} · przelicznik nieznany`}
+                  </SvgText>
+                ) : null}
               </G>
             ) : null}
           </Svg>
@@ -205,12 +238,15 @@ function ChartSvg({
 /** Port of StatsProgressChart.tsx; tapping the chart opens it enlarged in a Modal. */
 export const StatsProgressChart = memo(function StatsProgressChart({
   points,
+  unknown = [],
   label,
   height = 180,
   ySuffix = " kg",
   emptyText = "Wykres pojawi się po zrealizowaniu sesji treningowych",
 }: {
   points: SessionPoint[];
+  /** Points on a setup without a known ratio (ADR 037). */
+  unknown?: UnknownTrendPoint[];
   label: string;
   height?: number;
   ySuffix?: string;
@@ -219,7 +255,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
   const { theme, display } = useTheme();
   const c = theme.colors;
   const [expanded, setExpanded] = useState(false);
-  if (points.length === 0) {
+  if (points.length === 0 && unknown.length === 0) {
     return (
       <View
         testID="chart-empty"
@@ -229,7 +265,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
       </View>
     );
   }
-  const latest = points[points.length - 1]!.value;
+  const latest = points.at(-1)?.value;
   const formatValue = (value: number) => `${formatNumber(value, 1)}${ySuffix}`;
   return (
     <View
@@ -240,10 +276,12 @@ export const StatsProgressChart = memo(function StatsProgressChart({
     >
       <View style={styles.top}>
         <Text style={[styles.label, { color: c.textMuted }]}>{label}</Text>
-        <Text
-          testID="chart-latest"
-          style={[styles.latest, display(800), { color: c.a2 }, tabularNums]}
-        >{`${formatNumber(latest, 1)}${ySuffix}`}</Text>
+        {latest !== undefined ? (
+          <Text
+            testID="chart-latest"
+            style={[styles.latest, display(800), { color: c.a2 }, tabularNums]}
+          >{`${formatNumber(latest, 1)}${ySuffix}`}</Text>
+        ) : null}
       </View>
       <Pressable
         testID="chart-open"
@@ -253,6 +291,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
       >
         <ChartSvg
           points={points}
+          unknown={unknown}
           label={label}
           height={height}
           ySuffix={ySuffix}
@@ -264,6 +303,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
       <Modal isOpen={expanded} onClose={() => setExpanded(false)} title={label} maxWidth="xl">
         <ChartSvg
           points={points}
+          unknown={unknown}
           label={label}
           height={320}
           ySuffix={ySuffix}

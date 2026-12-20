@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { TERMS_VERSION } from "@/api/config";
 import { AuthField, AuthLayout, ErrorBanner, SubmitButton, SwitchFooter, TermsCheckbox } from "./AuthParts";
+import { PASSWORD_PLACEHOLDER } from "@/domain/newPassword";
 import { TERMS_REQUIRED, validateRegister, type RegisterField } from "./validation";
 
 export interface RegisterData {
@@ -54,7 +55,7 @@ export function RegisterScreen({ onSubmit, onSwitchToLogin }: RegisterScreenProp
       <View style={{ gap: 12 }}>
         <AuthField label="Imię" testID="register-firstName" value={v.firstName} onChangeText={set("firstName")} error={errors.firstName} editable={!loading} placeholder="Jan" autoComplete="given-name" />
         <AuthField label="Email" testID="register-email" value={v.email} onChangeText={set("email")} error={errors.email} editable={!loading} placeholder="twoj@email.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" />
-        <AuthField label="Hasło" testID="register-password" value={v.password} onChangeText={set("password")} error={errors.password} editable={!loading} placeholder="Min. 6 znaków" secureTextEntry autoComplete="new-password" onSubmitEditing={() => void submit()} />
+        <AuthField label="Hasło" testID="register-password" value={v.password} onChangeText={set("password")} error={errors.password} editable={!loading} placeholder={PASSWORD_PLACEHOLDER} secureTextEntry autoComplete="new-password" onSubmitEditing={() => void submit()} />
         <TermsCheckbox
           checked={accepted}
           disabled={loading}

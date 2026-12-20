@@ -1,4 +1,6 @@
 import prisma from "../src/config/database.js";
+import { builtinEquipmentForName } from "../src/modules/exercise/builtinEquipment.js";
+import { loadBuiltinSnapshot, type SnapshotExercise, type SnapshotPhoto } from "./builtinSnapshot.js";
 
 /**
  * Single source of truth for all built-in exercises.
@@ -547,12 +549,18 @@ export const exercises = [
 export async function seedExercises() {
   console.log("🌱 Seeding exercises...");
 
+  // The catalogue generated from the real database (#365) wins over the hard-coded list below.
+  const snapshot = loadBuiltinSnapshot();
+  if (snapshot) return seedFromSnapshot(snapshot);
+
   // Exercise.name has no unique constraint, so createMany({ skipDuplicates })
   // cannot de-dupe by name — it only avoids PK collisions, and every run gets
   // a fresh UUID. Filter against existing names to keep the seed idempotent.
   const existing = await prisma.exercise.findMany({ select: { name: true } });
   const existingNames = new Set(existing.map((e) => e.name));
   const toCreate = exercises.filter((e) => !existingNames.has(e.name));
+
+  await fillMissingEquipment();
 
   if (toCreate.length === 0) {
     console.log("✓ All exercises already exist, skipping");
@@ -561,9 +569,89 @@ export async function seedExercises() {
 
   const result = await prisma.exercise.createMany({
     // Same default as exercise.service: the first group is primary when the seed names none (ADR 017).
-    data: toCreate.map((e) => ({ ...e, muscleGroups: [...e.muscleGroups], primaryMuscleGroups: e.muscleGroups.slice(0, 1) })),
+    data: toCreate.map((e) => ({ ...e, muscleGroups: [...e.muscleGroups], primaryMuscleGroups: e.muscleGroups.slice(0, 1), equipment: builtinEquipmentForName(e.name) })),
   });
   console.log(
     `✓ Created ${result.count} exercises (skipped ${exercises.length - toCreate.length} existing)`,
   );
+}
+
+/** Sets `equipment` on built-in exercises where it is still NULL (#304); never overwrites a value. */
+async function fillMissingEquipment() {
+  let filled = 0;
+  for (const e of exercises) {
+    const equipment = builtinEquipmentForName(e.name);
+    if (!equipment) continue;
+    const r = await prisma.exercise.updateMany({
+      where: { name: e.name, equipment: null, OR: [{ creatorUserId: null }, { creatorUserId: "1" }] },
+      data: { equipment },
+    });
+    filled += r.count;
+  }
+  if (filled > 0) console.log(`✓ Set equipment on ${filled} built-in exercises`);
+}
+
+const isBuiltin = (creatorUserId: string | null) => creatorUserId === null || creatorUserId === "1";
+
+const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+
+type ExistingRow = Omit<SnapshotExercise, "photos">;
+
+function differs(row: ExistingRow, e: SnapshotExercise): boolean {
+  return (
+    row.name !== e.name ||
+    row.equipment !== e.equipment ||
+    row.familyId !== e.familyId ||
+    row.compound !== e.compound ||
+    row.description !== e.description ||
+    !sameSet(row.muscleGroups, e.muscleGroups) ||
+    !sameSet(row.primaryMuscleGroups, e.primaryMuscleGroups) ||
+    !sameSet(row.muscles, e.muscles) ||
+    !sameSet(row.primaryMuscles, e.primaryMuscles)
+  );
+}
+
+/**
+ * Upserts the snapshot built-ins by id (#365). Idempotent: unchanged rows are not written. An id that belongs to a
+ * user exercise is skipped; plans, workouts and every exercise outside the snapshot are never touched.
+ */
+async function seedFromSnapshot(snapshot: SnapshotExercise[]) {
+  const existing = (await prisma.exercise.findMany({
+    where: { id: { in: snapshot.map((e) => e.id) } },
+    select: {
+      id: true, name: true, muscleGroups: true, primaryMuscleGroups: true, muscles: true, primaryMuscles: true,
+      equipment: true, familyId: true, compound: true, description: true, creatorUserId: true,
+      photos: { select: { id: true, photoStage: true, photoUrl: true } },
+    },
+  })) as unknown as (ExistingRow & { id: string; photos: SnapshotPhoto[] })[];
+  const byId = new Map(existing.map((r) => [r.id, r]));
+
+  let created = 0, updated = 0, skipped = 0;
+  for (const e of snapshot) {
+    const { photos, ...fields } = e;
+    const row = byId.get(e.id);
+    if (row && !isBuiltin(row.creatorUserId)) {
+      skipped++;
+      continue;
+    }
+    if (!row) {
+      await prisma.exercise.create({ data: fields as never });
+      created++;
+    } else if (differs(row, e)) {
+      const { id, creatorUserId, ...data } = fields;
+      await prisma.exercise.update({ where: { id }, data: data as never });
+      updated++;
+    }
+    const havePhotos = new Map((row?.photos ?? []).map((p) => [p.id, p]));
+    for (const p of photos) {
+      const have = havePhotos.get(p.id);
+      if (have && have.photoStage === p.photoStage && have.photoUrl === p.photoUrl) continue;
+      await prisma.exercisePhoto.upsert({
+        where: { id: p.id },
+        create: { id: p.id, exerciseId: e.id, photoStage: p.photoStage as never, photoUrl: p.photoUrl },
+        update: { photoStage: p.photoStage as never, photoUrl: p.photoUrl },
+      });
+    }
+  }
+  console.log(`✓ Snapshot: created ${created}, updated ${updated}, skipped ${skipped} user-owned, ${snapshot.length - created - updated - skipped} unchanged`);
 }

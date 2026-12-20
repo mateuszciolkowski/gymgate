@@ -4,14 +4,14 @@ All responses use `{ success, data }` / `{ success: false, error }`. Error messa
 
 ## PWA endpoints
 
-- `POST /api/auth/register` `{ email, password (min 6), firstName (min 2), lastName? (empty or min 2, stored as `""` when missing, #171), phone?, termsVersion? }` -> `201 { user, token }` (JWT, 90 days, renewable). `409` when the e-mail exists (compared case-insensitively; stored lower-case). `termsVersion` records the accepted terms (`user.termsVersion`, `user.termsAcceptedAt`). Password: min 6 characters, max 72 bytes.
+- `POST /api/auth/register` `{ email, password (min 8, a letter and a digit), firstName (min 2), lastName? (empty or min 2, stored as `""` when missing, #171), phone?, termsVersion? }` -> `201 { user, token }` (JWT, 90 days, renewable). `409` when the e-mail exists (compared case-insensitively; stored lower-case). `termsVersion` records the accepted terms (`user.termsVersion`, `user.termsAcceptedAt`). Password: min 8 characters with at least one letter and one digit (the same rule for reset-password and change-password; login and account deletion accept existing passwords), max 72 bytes. Wrong password: `400` with `Hasło musi mieć co najmniej 8 znaków` or `Hasło musi zawierać literę i cyfrę`.
 - `POST /api/auth/login` `{ email, password }` -> `{ user, token }`. `401 "Nieprawidłowy email lub hasło"`.
 - `GET /api/auth/me` (Bearer) -> user without password.
 - `POST /api/auth/renew` (Bearer) -> `{ token }`: a fresh 90-day token for a still-valid session. The PWA calls it when online so an active user is never logged out by expiry.
 
 Login matches the e-mail case-insensitively (exact match first).
 
-Rate limit on register/login (and the mobile variants below): 10 attempts / 15 min / IP (`429`).
+Rate limit on register/login (and the mobile variants below): 10 attempts / 15 min / IP (`429`). The counters are stored in Postgres (`rate_limit_hits`), so the limits hold across all serverless instances (#344); if the database is unreachable the limiter lets the request through.
 
 ## Mobile sessions
 
@@ -68,5 +68,5 @@ Sending happens in the background: a mail failure never changes the HTTP answer.
 - `POST /api/auth/change-password` (Bearer) `{ currentPassword, newPassword, refreshToken? }` -> `200 { token }`; `403 "Nieprawidłowe hasło"`. Logs out every OTHER session. The returned token replaces the caller's: 90 days for the PWA; when the app sends its `refreshToken`, that login's refresh tokens stay valid and the returned token is a 1-hour access token.
 - `POST /api/auth/change-email` (Bearer) `{ password, newEmail }` -> `200`; `403` wrong password, `409` address taken, `400` same as the current one. Mails a confirmation link (24 h) to the NEW address; nothing changes until it is opened.
 - `POST /api/auth/confirm-email` `{ token }` -> `200 { email }`; `400` bad or expired link, `409` address taken meanwhile. The old address gets a notice. Sessions stay valid.
-- `PATCH /api/auth/me` (Bearer) `{ firstName?, lastName?, phone?, defaultGymId?, weeklyGoals? }` (`weeklyGoals` = `[{ week, goal }]`, weeks ascending, goal 1-7; the server merges it by week: the last entry wins for its week, every other week keeps the stored goal, ADR 026; `phone: null` or `""` clears it; `lastName: ""` clears it; `defaultGymId: null` clears the default gym, one the user cannot see answers `404`) -> the updated user. The change reaches the app through sync pull (`profile`).
-- `GET /api/auth/export` (Bearer) -> one JSON document with everything the account owns: profile, own exercises, workouts with items and sets, own plans, favourites, stats, pending notes. No password hash.
+- `PATCH /api/auth/me` (Bearer) `{ firstName?, lastName?, phone?, defaultGymId?, weeklyGoals?, bodyWeight? }` (`bodyWeight` = `{ date: "YYYY-MM-DD", kg }`, one day of the body weight log, kg 20–400 in 0.1 steps, `kg: null` removes that day; the server merges it into `bodyWeights`, ADR 038; `weeklyGoals` = `[{ week, goal }]`, weeks ascending, goal 1-7; the server merges it by week: the last entry wins for its week, every other week keeps the stored goal, ADR 026; `phone: null` or `""` clears it; `lastName: ""` clears it; `defaultGymId: null` clears the default gym, one the user cannot see answers `404`) -> the updated user. The change reaches the app through sync pull (`profile`).
+- `GET /api/auth/export` (Bearer) -> one JSON document with everything the account owns: profile, own exercises, own gyms and machines, workouts with items and sets, own plans, favourites, stats, pending notes. No password hash.

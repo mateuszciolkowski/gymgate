@@ -2,13 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { completedStatsKey, getActiveWorkout, getProfile, getPlan, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { computePreviousSets } from "@/domain/previousSets";
+import { parseBodyWeights, weightOn } from "@/domain/bodyWeight";
 import { exerciseHistory } from "@/domain/progression";
+import { localDayString } from "@/domain/workoutDates";
 import { computeWorkoutElapsed } from "@/domain/workoutTimer";
 import type { Workout } from "@/domain/types";
 import { useDb, useDbQuery } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { initialPullDone } from "@/sync";
 import { deviceGoals } from "@/features/settings/progressionStore";
+import { machineKeyOf, readMachineContext, type ItemMachineView } from "./machineContext";
 
 /** Trainings tab: every workout (newest first), the weekly goals for the summary card and the built-in plans for the empty list (#209). */
 export function useTrainings(active = true) {
@@ -37,7 +40,10 @@ export function useAllStats() {
   return useMemo(() => statsMapForKey(db, key), [db, key]);
 }
 
-/** Everything the workout screen needs besides the workout: previous sessions' sets and the stats of every exercise. */
+/**
+ * Everything the workout screen needs besides the workout: previous sessions' sets and the stats of every exercise,
+ * and the machine of each machine-type item (#304), whose setup also narrows "Ostatnio" and the assistant.
+ */
 export function useWorkoutScreen(id: string) {
   const read = useCallback(
     (db: Db) => {
@@ -45,22 +51,31 @@ export function useWorkoutScreen(id: string) {
       return {
         workout,
         plan: workout?.workoutPlanId ? getPlan(db, workout.workoutPlanId) : null,
+        machineKey: machineKeyOf(db, workout?.gymId),
+        /** Today's body weight from the account log, for bodyweight exercises' suggestions (ADR 039). */
+        bodyKg: weightOn(parseBodyWeights(getProfile(db)?.bodyWeights), localDayString(new Date()))?.kg ?? null,
       };
     },
     [id],
   );
-  const data = useDbQuery(read);
+  const { machineKey, ...data } = useDbQuery(read);
   const stats = useAllStats();
-  // Previous sessions only change when this workout's exercises do: not re-hydrating the whole history on every set.
+  // Previous sessions only change when this workout's exercises (or their machines) do: not re-hydrating the whole history on every set.
   const { db } = useDb();
-  const exerciseKey = data.workout?.items.map((i) => i.exerciseId).join(",") ?? "";
-  const workoutDate = data.workout?.status === "DRAFT" ? data.workout.workoutDate : null;
-  const { previous, history } = useMemo(() => {
+  const w = data.workout;
+  const exerciseKey = w?.items.map((i) => `${i.id}:${i.exerciseId}:${i.gymMachineId ?? ""}:${i.usualRatio ? 1 : 0}`).join(",") ?? "";
+  const workoutDate = w?.status === "DRAFT" ? w.workoutDate : null;
+  const { previous, history, machineViews } = useMemo(() => {
     const all = listWorkouts(db);
-    return { previous: computePreviousSets(all, id), history: workoutDate ? exerciseHistory(all, { id, workoutDate }) : null };
+    const m = w ? readMachineContext(db, w, all) : null;
+    return {
+      previous: computePreviousSets(all, id, m?.setupOf, m?.currentSetupOf),
+      history: workoutDate ? exerciseHistory(all, { id, workoutDate }, m?.setupOf, m?.currentSetupOf) : null,
+      machineViews: m?.items ?? new Map<string, ItemMachineView>(),
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [db, id, exerciseKey, workoutDate]);
-  return { ...data, stats, previous, history };
+  }, [db, id, exerciseKey, machineKey, workoutDate]);
+  return { ...data, stats, previous, history, machineViews };
 }
 
 export function usePlansForNewWorkout(userId: string) {

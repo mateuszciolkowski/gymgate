@@ -2,7 +2,9 @@ import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "./mus
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings, type RepRange } from "./progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
-import { parseSummaryStats, SUMMARY_STATS_STORAGE_KEY, type SummaryStatId } from "./summaryStats";
+import { parseRestSound, REST_SOUND_STORAGE_KEY } from "./restSound";
+import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY } from "./restTimer";
+import { migrateSummaryStats, parseSummaryStats, SUMMARY_STATS_MIGRATED_KEY, SUMMARY_STATS_STORAGE_KEY, type SummaryStatId } from "./summaryStats";
 
 /** Progression settings live on the device, like the theme (ADR 011). */
 export function loadProgressionSettings(): ProgressionSettings {
@@ -66,8 +68,62 @@ export function saveBodyGender(gender: BodyGender): void {
 }
 
 /** The 3 stats of the Treningi summary card, on the device. */
-export const loadSummaryStats = (): SummaryStatId[] => parseSummaryStats(localStorage.getItem(SUMMARY_STATS_STORAGE_KEY));
+export function loadSummaryStats(): SummaryStatId[] {
+  try {
+    if (localStorage.getItem(SUMMARY_STATS_MIGRATED_KEY) !== "1") {
+      const raw = localStorage.getItem(SUMMARY_STATS_STORAGE_KEY);
+      if (raw !== null) localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(migrateSummaryStats(parseSummaryStats(raw))));
+      localStorage.setItem(SUMMARY_STATS_MIGRATED_KEY, "1");
+    }
+  } catch {
+    // storage unavailable: the choice is read as it is
+  }
+  return parseSummaryStats(localStorage.getItem(SUMMARY_STATS_STORAGE_KEY));
+}
 
 export function saveSummaryStats(ids: SummaryStatId[]): void {
   localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(ids));
+}
+
+/** A one-off answer kept on the device, e.g. `machineAsked:<item>` (#304). */
+export const loadDeviceFlag = (key: string): boolean => localStorage.getItem(key) === "1";
+
+export function saveDeviceFlag(key: string): void {
+  localStorage.setItem(key, "1");
+}
+
+/** A one-off choice kept on the device, e.g. `machineDecision:<item>` (#333). */
+export const loadDeviceValue = (key: string): string | null => localStorage.getItem(key);
+
+export function saveDeviceValue(key: string, value: string): void {
+  localStorage.setItem(key, value);
+}
+
+const WEIGHT_BUTTON_STORAGE_KEY = "gymgate-weight-button";
+
+/** The body weight card on Treningi (ADR 038), on the device; shown unless switched off. */
+export const loadWeightButton = (): boolean => localStorage.getItem(WEIGHT_BUTTON_STORAGE_KEY) !== "0";
+
+export function saveWeightButton(shown: boolean): void {
+  localStorage.setItem(WEIGHT_BUTTON_STORAGE_KEY, shown ? "1" : "0");
+}
+
+/** Rest timer between sets (#339), on the device: on/off and the default length. */
+export const loadRestEnabled = (): boolean => parseRestEnabled(localStorage.getItem(REST_TIMER_STORAGE_KEY));
+
+export function saveRestEnabled(on: boolean): void {
+  localStorage.setItem(REST_TIMER_STORAGE_KEY, on ? "1" : "0");
+}
+
+export const loadRestSeconds = (): number => parseRestSeconds(localStorage.getItem(REST_SECONDS_STORAGE_KEY));
+
+export function saveRestSeconds(seconds: number): void {
+  localStorage.setItem(REST_SECONDS_STORAGE_KEY, String(seconds));
+}
+
+/** Beep at the end of the rest (#339), on the device, on by default; it only plays while the timer is on. */
+export const loadRestSound = (): boolean => parseRestSound(localStorage.getItem(REST_SOUND_STORAGE_KEY));
+
+export function saveRestSound(on: boolean): void {
+  localStorage.setItem(REST_SOUND_STORAGE_KEY, on ? "1" : "0");
 }

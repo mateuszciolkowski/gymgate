@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import type { BodyWeight } from "../domain/bodyWeight";
 import type { GoalPeriod } from "../domain/weeklyStreak";
 
 // Timestamps are ISO-8601 UTC strings with milliseconds (what the server sends), so text order == time order.
@@ -20,6 +21,8 @@ export const workouts = sqliteTable(
     workoutNotes: text("workout_notes"),
     durationSeconds: integer("duration_seconds"),
     workoutPlanId: text("workout_plan_id"),
+    /** Plan version the workout was done on (ADR 046); null = derived from the version dates (`workoutPlanVersionOf`). */
+    workoutPlanVersion: integer("workout_plan_version"),
     skippedPlanExerciseIds: text("skipped_plan_exercise_ids", { mode: "json" })
       .$type<string[]>()
       .notNull()
@@ -39,6 +42,12 @@ export const workoutItems = sqliteTable(
     orderInWorkout: integer("order_in_workout").notNull(),
     notes: text("notes"),
     previousNote: text("previous_note"),
+    /** The user's machine the exercise was done on (#304); null = the standard one of the workout's gym. */
+    gymMachineId: text("gym_machine_id"),
+    /** "Takie samo przełożenie jak zwykle": the user said this machine weighs like the reference (#304). */
+    usualRatio: integer("usual_ratio", { mode: "boolean" }).notNull().default(false),
+    /** Superset pair id (#341): two neighbouring exercises with the same value are a pair; null = not in a pair. */
+    supersetGroup: text("superset_group"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },
@@ -90,6 +99,8 @@ export const plans = sqliteTable("plans", {
   creatorUserId: text("creator_user_id"),
   isPublic: integer("is_public", { mode: "boolean" }).notNull(),
   isFavorite: integer("is_favorite", { mode: "boolean" }).notNull().default(false),
+  /** Version the plan is on (ADR 046); only "Utwórz nową wersję" raises it. */
+  currentVersion: integer("current_version").notNull().default(1),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
@@ -103,6 +114,8 @@ export const planItems = sqliteTable(
     orderInPlan: integer("order_in_plan").notNull(),
     /** Up to 2 exercises to do instead (#295); ids of deleted exercises may stay, readers skip them. */
     alternativeExerciseIds: text("alternative_exercise_ids", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    /** Superset pair id (#341), copied to the workout item when the exercise is added from the plan. */
+    supersetGroup: text("superset_group"),
   },
   (t) => [uniqueIndex("plan_items_plan_exercise_uq").on(t.planId, t.exerciseId)],
 );
@@ -131,6 +144,15 @@ export const gyms = sqliteTable("gyms", {
   updatedAt: text("updated_at").notNull(),
 });
 
+/** The user's own named machines inside a gym (#304), e.g. "Brama wąska". */
+export const gymMachines = sqliteTable("gym_machines", {
+  id: text("id").primaryKey(),
+  gymId: text("gym_id").notNull(),
+  name: text("name").notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
 /** One row: the signed-in user (id = user id). */
 export const profile = sqliteTable("profile", {
   id: text("id").primaryKey(),
@@ -144,6 +166,8 @@ export const profile = sqliteTable("profile", {
   defaultGymId: text("default_gym_id"),
   /** Weekly goals over time (ADR 022); null = never set. */
   weeklyGoals: text("weekly_goals", { mode: "json" }).$type<GoalPeriod[]>(),
+  /** Body weight log (ADR 038), `[{ date, kg }]` by date; null = never set. */
+  bodyWeights: text("body_weights", { mode: "json" }).$type<BodyWeight[]>(),
 });
 
 // ---- sync tables (PLAN 4.2) ----
@@ -156,7 +180,7 @@ export const outbox = sqliteTable(
     type: text("type").notNull(),
     /** Full flat wire operation `{ opId, type, at, ...fields }` as JSON. */
     payload: text("payload").notNull(),
-    entity: text("entity", { enum: ["workout", "item", "set", "exercise", "plan", "gym", "profile"] }).notNull(),
+    entity: text("entity", { enum: ["workout", "item", "set", "exercise", "plan", "gym", "gymMachine", "profile"] }).notNull(),
     entityId: text("entity_id").notNull(),
     createdAt: text("created_at").notNull(),
     attempts: integer("attempts").notNull().default(0),

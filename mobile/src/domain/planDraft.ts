@@ -8,6 +8,8 @@ export interface PlanExerciseItem {
   muscleGroups: string[];
   /** Up to 2 exercises to do instead (#295); kept by the plan form (features/plans/draftStore), not by these helpers. */
   alternatives?: Array<{ id: string; name: string }>;
+  /** Superset pair id (#341); two neighbouring exercises with the same value are a pair. Normalized when the plan is saved. */
+  supersetGroup?: string | null;
 }
 
 /** Unsaved state of the plan form — kept above the form so it survives leaving the screen. */
@@ -41,6 +43,7 @@ export function draftFromPlan(plan: WorkoutPlan | null | undefined): PlanDraft {
         exerciseId: item.exerciseId,
         name: item.exercise.name,
         muscleGroups: item.exercise.muscleGroups,
+        supersetGroup: item.supersetGroup ?? null,
       })),
   };
 }

@@ -18,6 +18,9 @@ export interface StatsItemRow {
   exerciseId: string;
   notes?: string | null;
   orderInWorkout?: number;
+  /** Machine of the item (#304, Maszyny and the converted Trend). */
+  gymMachineId?: string | null;
+  usualRatio?: boolean;
   sets: StatsSetRow[];
 }
 
@@ -26,6 +29,7 @@ export interface StatsWorkoutRow {
   status: "DRAFT" | "COMPLETED";
   workoutDate: string;
   createdAt: string;
+  gymId?: string | null;
   items: StatsItemRow[];
 }
 
@@ -167,7 +171,7 @@ export function allExerciseStats(workouts: StatsWorkoutRow[]): ExerciseStatsResu
 
 /**
  * Month/year windows use the same calendar arithmetic as the server (`setMonth(-1)`, `setFullYear(-1)` from now).
- * Sets and volume cover all completed workouts.
+ * Sets cover all completed workouts.
  */
 export function overview(workouts: StatsWorkoutRow[], now: Date = new Date()): StatsOverview {
   const monthAgo = new Date(now);
@@ -178,20 +182,14 @@ export function overview(workouts: StatsWorkoutRow[], now: Date = new Date()): S
   let workoutsLastMonth = 0;
   let workoutsLastYear = 0;
   let totalSets = 0;
-  let volumeH = 0;
   for (const w of workouts) {
     if (w.status !== "COMPLETED") continue;
     const t = time(w.workoutDate);
     if (t >= monthAgo.getTime()) workoutsLastMonth += 1;
     if (t >= yearAgo.getTime()) workoutsLastYear += 1;
-    for (const i of w.items) {
-      for (const s of i.sets) {
-        totalSets += 1;
-        volumeH += toHundredths(s.weight) * s.repetitions;
-      }
-    }
+    for (const i of w.items) totalSets += i.sets.length;
   }
-  return { workoutsLastMonth, workoutsLastYear, totalSets, totalVolume: volumeH / 100 };
+  return { workoutsLastMonth, workoutsLastYear, totalSets };
 }
 
 /**

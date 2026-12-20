@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import { buttonVariantStyle } from "@/components/ui/buttonStyles";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
+import { FORWARD_WHEEL_ATTR } from "@/components/layouts/bottomBar";
+import { RestTimerChip } from "./RestTimerChip";
 
 interface WorkoutActionBarProps {
   isCompleted: boolean;
   isEditMode: boolean;
+  /** Active workout: the rest timer (#339) shows above the bar for this workout. */
+  workoutId?: string;
   onAddExercise: () => void;
   onComplete: () => void;
 }
@@ -43,7 +47,7 @@ const secondary = { background: "var(--gg-surface)", border: "1px solid var(--gg
  * Active workout: a bar stuck to the bottom of the screen with "Dodaj ćwiczenie" / "Zakończ trening", in place of the tab
  * bar and hidden while the keyboard is open (#206). Edit mode of a completed workout: "Dodaj ćwiczenie" under the list.
  */
-export function WorkoutActionBar({ isCompleted, isEditMode, onAddExercise, onComplete }: WorkoutActionBarProps) {
+export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, onAddExercise, onComplete }: WorkoutActionBarProps) {
   const fieldFocused = useFieldFocused();
 
   if (isCompleted) {
@@ -62,11 +66,14 @@ export function WorkoutActionBar({ isCompleted, isEditMode, onAddExercise, onCom
 
   if (fieldFocused) return null;
   // Positioned against the app frame like the tab bar (MainLayout), so it stays at the bottom whatever the list length.
+  // The content keeps room for it (BOTTOM_BAR_SPACE) and a wheel over it scrolls the content (#345).
   return (
     <div
-      className="absolute bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none"
+      {...{ [FORWARD_WHEEL_ATTR]: "" }}
+      className="absolute bottom-0 left-0 right-0 z-30 flex flex-col items-center gap-2 pointer-events-none"
       style={{ padding: "0.5rem 1rem max(1rem, env(safe-area-inset-bottom, 1rem))" }}
     >
+      {workoutId && <RestTimerChip workoutId={workoutId} />}
       <div
         data-testid="workout-action-bar"
         className="gg-action-bar grid grid-cols-2 gap-2 w-full max-w-md rounded-full p-1.5 pointer-events-auto"

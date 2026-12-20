@@ -36,5 +36,7 @@ appId: com.gymgate.app
     id: "picker-search"
 - inputText: "wyciskanie sztangi"
 - tapOn: "Wyciskanie sztangi na ławce płaskiej"
+- tapOn:
+    id: "add-set-1"
 - assertVisible:
     id: "draft-confirm"

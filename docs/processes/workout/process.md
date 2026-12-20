@@ -63,16 +63,20 @@ first and sends its changes when it is online.
    later in editing. Everything except the map works offline.
 2. **The plan.** A workout from a plan starts empty. The client suggests the next exercise of
    the plan (in plan order, without the ones already added or skipped). You do it or skip it;
-   a skipped exercise is remembered on the workout. When nothing is left, the plan is done. You
+   a skipped exercise is remembered on the workout. „Dodaj wszystkie” (only on the empty workout at the
+   start, never once an exercise is in) adds every remaining exercise in plan order, one by one as if
+   added singly; skipped ones stay out (#337, #383, #384). When nothing is left, the plan is done. You
    can always add any other exercise from the catalogue as well. When the plan gives an exercise
    alternatives, its card's „⋯” menu offers „Zamień na alternatywę” while it has no sets: the exercise
-   is removed and the chosen one added (#295). The same menu holds „Usuń ćwiczenie” (#304).
+   is removed and the chosen one added (#295). The same menu holds „Usuń ćwiczenie” (#304). Adding an exercise that the plan pairs in a superset adds both, framed as „⇄ ZALECANA SUPERSERIA” with A1/A2 instead of the numbers. The menu also holds „⇄ Połącz w superserię” (pick an exercise of this workout, one of the plan, or „+ Dodaj nowe ćwiczenie”; the pair belongs to this workout only, never to the plan) and „Rozłącz superserię” (#341, ADR 043). The rest timer (when on) starts only after a set of the second exercise of a pair; sets are saved as usual.
 3. **Exercises and sets.** You add an exercise from the catalogue; it starts without sets. You
    add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) on digits shown at
    the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). "+ Dodaj serię"
    saves a set with the values of the last one at once, and a tap on a number corrects it (#167); without known
    values it opens the editor. With "Sugestie progresu" switched on, the exercise also says when
-   to add weight, a set or a rep, and stays silent otherwise (ADR 020). A finished workout has
+   to add weight, a set or a rep, and stays silent otherwise (ADR 020). For a bodyweight exercise the
+   weight field is "+ obciążenie (kg)" (0 = body weight only), and with "Sugestie korzystają z wagi" on the
+   advice counts the logged body weight, so it can propose a first added load (ADR 039). A finished workout has
    a small "Partie mięśni" button that opens a body map with the sets per muscle group; the workout
    in progress does not show it (D-58). The body
    (male or female) is picked in the training settings and kept on the device (#147). A wrong set can be corrected or deleted, and a whole exercise can
@@ -84,8 +88,8 @@ first and sends its changes when it is online.
    offers to delete them and finish at once. When the workout in progress has had no activity for over two
    hours, the client asks whether it is over; finishing it there skips that check and records
    the time from the start to the last activity. Finishing makes the workout finished. After
-   a normal finish both clients show a summary (time, exercises with sets, volume and best
-   set, a body map of the trained muscle groups behind a small button, totals) computed on the device from the workout's own data; "Gotowe"
+   a normal finish both clients show a summary (time, exercises with sets and best
+   set (with a „Rekord” badge for a heaviest set), a body map of the trained muscle groups behind a small button, totals) computed on the device from the workout's own data; "Gotowe"
    goes back to where finishing used to go. The abandoned-workout dialog shows no summary.
 6. **What the system does by itself.** On finishing, it recounts the records and stats of
    every exercise of the workout, keeps every exercise's note for next time and frees the
@@ -172,6 +176,8 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   the exercise itself (#295). The plan is read live, not copied.
 - „Zamień” is an ordinary delete of the item and add of the chosen exercise (`item.delete` and
   `item.add` in the app, the item routes in the PWA); no new endpoint.
+- A superset is `supersetGroup` on both items (`item.update` with only that field in the app,
+  `PATCH /api/workouts/items/:itemId` in the PWA; null unlinks); no new endpoint.
 - Skipping adds the exercise to `skippedPlanExerciseIds`; skipping it again changes nothing.
 - Refusals: `400 Trening nie jest powiązany z planem` (no plan), `400 Ćwiczenie nie należy do planu tego treningu`.
 
@@ -183,6 +189,22 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   `details`. Without `setNumber` (PWA) it gets the next number; the app sends its own.
 - Every change of `notes` sets the pending note of the exercise (trimmed; an empty note clears
   it). Finishing does the same for every exercise of the workout.
+- An item may carry the gym machine it was done on (`gymMachineId`) and `usualRatio` (#304), on
+  add and on update. Only the user's own machine is linked; another user's or a missing one is
+  stored as no machine and the item is still saved. A change that does not carry these fields
+  leaves them as they are. Deleting the machine leaves the item without a machine.
+- A new item of a machine-type exercise (MACHINE, PLATE_LOADED, CABLE) starts on the machine,
+  and with the `usualRatio`, of the newest item of that exercise at the workout's gym (a workout
+  without a gym counts as the default gym), on every create path: adding, the plan, "Zamień". In
+  the workout the user changes it with the chip or "⋯" → "Zmień maszynę"; after a set far off the
+  last session on that machine the client asks once per item "Zmieniłeś maszynę?".
+- The exercise card in a running workout shows the choice before the next set (#333, ADR 047):
+  "Jak ostatnio", "Sugerowane" (only when the progression assistant proposes something different)
+  and "Wpisz sam"; the first two save in one tap, nothing is pre-selected (client-side only,
+  `setChoices`, fixture `shared/parity/readySet.json`). For a machine item with a weight hint the
+  client asks once per item, right after the exercise is added, "Inna maszyna niż ostatnio"
+  (convert / "jak zwykle" / choose myself); the answer stays on the device and no server field
+  changes.
 - Refusals: `404 Trening nie znaleziony`, `404 Pozycja treningowa nie znaleziona`,
   `404 Nie znaleziono serii`; another user's workout `403 Brak uprawnień do tego treningu`,
   another user's exercise or set `403 Brak uprawnień`. The app gets the same as a rejected
@@ -285,15 +307,19 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    sieci działa wszystko poza mapą.
 2. **Plan.** Trening z planu zaczyna się pusty. Klient podpowiada kolejne ćwiczenie planu
    (w kolejności planu, bez już dodanych i pominiętych). Robisz je albo pomijasz; pominięte
-   ćwiczenie trening zapamiętuje. Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
+   ćwiczenie trening zapamiętuje. „Dodaj wszystkie” (tylko na pustym treningu na starcie, nigdy gdy
+   jest już ćwiczenie) dodaje wszystkie pozostałe ćwiczenia w kolejności planu, jedno po drugim jak
+   pojedynczo; pominięte zostają poza (#337, #383, #384). Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
    dodać dowolne inne ćwiczenie z katalogu. Gdy plan daje ćwiczeniu alternatywy, menu „⋯” jego karty ma
-   „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane zostaje dodane (#295). To samo menu ma „Usuń ćwiczenie” (#304).
+   „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane zostaje dodane (#295). To samo menu ma „Usuń ćwiczenie” (#304). Dodanie ćwiczenia, które plan łączy w superserię, dodaje oba, w ramce „⇄ ZALECANA SUPERSERIA”, ze znacznikami A1/A2 zamiast numerów. Menu ma też „⇄ Połącz w superserię” (ćwiczenie z tego treningu, z planu albo „+ Dodaj nowe ćwiczenie”; para jest tylko w tym treningu, nigdy w planie) i „Rozłącz superserię” (#341, ADR 043). Timer przerwy (gdy włączony) startuje dopiero po serii drugiego ćwiczenia pary; serie zapisują się jak zwykle.
 3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
    z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je na cyfrach
    na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). „+ Dodaj serię”
    od razu zapisuje serię z wartościami ostatniej, a dotknięcie liczby ją poprawia (#167); bez znanych
    wartości otwiera edytor. Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
-   kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Zakończony trening
+   kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Przy ćwiczeniu z masą
+   ciała pole ciężaru to „+ obciążenie (kg)” (0 = sama masa ciała), a przy włączonym „Sugestie korzystają z wagi”
+   rada liczy wpisaną wagę ciała, więc może zaproponować pierwsze obciążenie (ADR 039). Zakończony trening
    ma mały przycisk „Partie mięśni”, który otwiera sylwetkę z liczbą serii na partię; trwający
    trening go nie pokazuje (D-58). Sylwetkę
    (mężczyzna albo kobieta) wybiera się w ustawieniach treningu i zostaje na urządzeniu (#147). Błędną serię można poprawić albo usunąć, a całe ćwiczenie
@@ -306,7 +332,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    proponuje je usunąć i od razu zakończyć trening. Gdy trwający trening nie ma żadnej aktywności od ponad dwóch godzin, klient pyta,
    czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
    ostatniej aktywności. Zakończenie zmienia trening w zakończony. Po zwykłym zakończeniu oba
-   klienty pokazują podsumowanie (czas, ćwiczenia z seriami, objętością i najlepszą serią,
+   klienty pokazują podsumowanie (czas, ćwiczenia z seriami i najlepszą serią,
    sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
    wcześniej prowadziło zakończenie. Okno porzuconego treningu nie pokazuje podsumowania.
 6. **Co system robi sam.** Przy zakończeniu przelicza rekordy i statystyki każdego ćwiczenia
@@ -394,6 +420,8 @@ brakujący 404.
   ćwiczenie (#295). Plan jest czytany na żywo, nie kopiowany.
 - „Zamień” to zwykłe usunięcie pozycji i dodanie wybranego ćwiczenia (`item.delete` i `item.add`
   w aplikacji, trasy pozycji w PWA); bez nowego endpointu.
+- Superseria to `supersetGroup` na obu pozycjach (`item.update` tylko z tym polem w aplikacji,
+  `PATCH /api/workouts/items/:itemId` w PWA; null rozłącza); bez nowego endpointu.
 - Pominięcie dodaje ćwiczenie do `skippedPlanExerciseIds`; ponowne pominięcie niczego nie zmienia.
 - Odmowy: `400 Trening nie jest powiązany z planem` (brak planu), `400 Ćwiczenie nie należy do planu tego treningu`.
 
@@ -405,6 +433,22 @@ brakujący 404.
   `details`. Bez `setNumber` (PWA) dostaje kolejny numer; aplikacja wysyła własny.
 - Każda zmiana `notes` ustawia odłożoną notatkę ćwiczenia (przyciętą; pusta notatka ją czyści).
   Zakończenie robi to samo dla każdego ćwiczenia treningu.
+- Pozycja może nieść maszynę, na której ją zrobiono (`gymMachineId`), i `usualRatio` (#304),
+  przy dodaniu i przy zmianie. Wiązana jest tylko własna maszyna użytkownika; cudza albo
+  nieistniejąca zapisuje się jako brak maszyny, a pozycja i tak się zapisuje. Zmiana bez tych pól
+  zostawia je bez zmian. Usunięcie maszyny zostawia pozycję bez maszyny.
+- Nowa pozycja ćwiczenia maszynowego (MACHINE, PLATE_LOADED, CABLE) zaczyna na maszynie, razem
+  z `usualRatio`, najnowszej pozycji tego ćwiczenia na siłowni treningu (trening bez siłowni
+  liczy się jako domyślna siłownia), na każdej ścieżce tworzenia: dodanie, plan, „Zamień”. Na
+  treningu użytkownik zmienia ją chipem albo „⋯” → „Zmień maszynę”; po serii mocno innej niż
+  ostatnia sesja na tej maszynie klient pyta raz na pozycję „Zmieniłeś maszynę?”.
+- Karta ćwiczenia w trwającym treningu pokazuje wybór przed następną serią (#333, ADR 047):
+  „Jak ostatnio”, „Sugerowane” (tylko gdy asystent progresji proponuje coś innego) i „Wpisz
+  sam”; pierwsze dwa zapisują jednym dotknięciem, nic nie jest zaznaczone (tylko po stronie
+  klienta, `setChoices`, fixture `shared/parity/readySet.json`). Przy pozycji maszynowej z
+  podpowiedzią ciężaru klient pyta raz na pozycję, zaraz po dodaniu ćwiczenia, „Inna maszyna niż
+  ostatnio” (przelicz / „jak zwykle” / dobiorę sam); odpowiedź zostaje na urządzeniu, żadne pole
+  na serwerze się nie zmienia.
 - Odmowy: `404 Trening nie znaleziony`, `404 Pozycja treningowa nie znaleziona`,
   `404 Nie znaleziono serii`; cudzy trening `403 Brak uprawnień do tego treningu`,
   cudze ćwiczenie albo seria `403 Brak uprawnień`. Aplikacja dostaje to samo jako odrzuconą

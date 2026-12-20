@@ -133,7 +133,6 @@ describe("overview", () => {
       workoutsLastMonth: 2,
       workoutsLastYear: 4,
       totalSets: 6,
-      totalVolume: 500 + 500 + 100 + 100 + 10 + 10,
     });
   });
 });

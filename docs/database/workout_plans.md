@@ -1,6 +1,6 @@
 # workout_plans
 
-Purpose: One row is one workout plan: a named, ordered list of exercises. Built-in plans come from the seed; user plans from the plan API or from sync push.
+Purpose: One row is one workout plan: a named, ordered list of exercises. Built-in plans come from the seed (one plan per series, older versions in `workout_plan_versions`); user plans from the plan API or from sync push.
 
 ## Columns
 
@@ -9,6 +9,7 @@ Purpose: One row is one workout plan: a named, ordered list of exercises. Built-
 - `shortName` — optional short label.
 - `creatorUserId` — owner (`users.id`); NULL means a built-in plan.
 - `isPublic` — true when other users can see and use the plan; default false.
+- `currentVersion` — the version the plan is on now, starting at 1; raised only by "Utwórz nową wersję" (ADR 046); default 1.
 - `createdAt` — when the row was created.
 - `updatedAt` — when the row was last changed; set by Prisma.
 
@@ -17,8 +18,29 @@ Purpose: One row is one workout plan: a named, ordered list of exercises. Built-
 - `creatorUserId` with `name` is unique: one user cannot have two plans with the same name (unique index).
 - A public plan may contain only global exercises (`exercises.creatorUserId` NULL or `"1"`): application code, the API answers 400 with the offending names.
 - Deleting a plan deletes its rows in `workout_plan_items`, `workout_plan_versions` and `user_favorite_plans`; workouts stay, with `workouts.workoutPlanId` set to NULL.
-- Every change of a plan adds a snapshot to `workout_plan_versions`: application code.
+- A normal edit rewrites the `workout_plan_versions` row of `currentVersion` (created when missing); only a new version adds a row and raises `currentVersion`: application code (ADR 046).
 - Every insert, update and delete is written to `sync_changes` by a trigger.
+- A built-in series is ONE plan ("FBW Mężczyzna - Trening A"); its earlier versions are rows of `workout_plan_versions`, not plans named "… - v1" (migration `20261218120000_merge_builtin_plan_versions`, #338).
+
+## Migration merge_builtin_plan_versions: backup and undo
+
+The migration merged the built-in plans named `<series> - vN` into one plan per series (details in its header). Before changing anything it copied the affected rows into plain tables the app never reads (not in `schema.prisma`; `prisma migrate diff` lists them as extra): `_backup_338_workout_plans`, `_backup_338_workout_plan_items`, `_backup_338_workout_plan_versions`, `_backup_338_workout_refs` (workout id and its old `workoutPlanId`), `_backup_338_favorites`. They can be dropped once the result is accepted (`DROP TABLE _backup_338_*`). To undo, run in one transaction (favourites added or changed after the merge are replaced by the copies):
+
+```sql
+BEGIN;
+DELETE FROM "workout_plan_versions" WHERE "planId" IN (SELECT id FROM "_backup_338_workout_plans");
+INSERT INTO "workout_plans" SELECT * FROM "_backup_338_workout_plans" b
+  WHERE NOT EXISTS (SELECT 1 FROM "workout_plans" p WHERE p.id = b.id);
+UPDATE "workout_plans" p SET name = b.name FROM "_backup_338_workout_plans" b WHERE p.id = b.id;
+INSERT INTO "workout_plan_items" SELECT * FROM "_backup_338_workout_plan_items" ON CONFLICT (id) DO NOTHING;
+INSERT INTO "workout_plan_versions" SELECT * FROM "_backup_338_workout_plan_versions";
+UPDATE "workouts" w SET "workoutPlanId" = r."workoutPlanId" FROM "_backup_338_workout_refs" r WHERE w.id = r.id;
+DELETE FROM "user_favorite_plans" WHERE "planId" IN (SELECT id FROM "_backup_338_workout_plans");
+INSERT INTO "user_favorite_plans" SELECT * FROM "_backup_338_favorites";
+COMMIT;
+```
+
+Tested on a throwaway database: after the undo the five tables were identical to the state before the migration.
 
 ---
 
@@ -26,7 +48,7 @@ Purpose: One row is one workout plan: a named, ordered list of exercises. Built-
 
 # workout_plans
 
-Cel: Jeden wiersz to jeden plan treningowy: nazwana, uporządkowana lista ćwiczeń. Plany wbudowane pochodzą z seeda, a plany użytkowników z API planów albo z sync push.
+Cel: Jeden wiersz to jeden plan treningowy: nazwana, uporządkowana lista ćwiczeń. Plany wbudowane pochodzą z seeda (jeden plan na serię, starsze wersje w `workout_plan_versions`), a plany użytkowników z API planów albo z sync push.
 
 ## Kolumny
 
@@ -35,6 +57,7 @@ Cel: Jeden wiersz to jeden plan treningowy: nazwana, uporządkowana lista ćwicz
 - `shortName` — opcjonalna krótka etykieta.
 - `creatorUserId` — właściciel (`users.id`); NULL oznacza plan wbudowany.
 - `isPublic` — true, gdy inni użytkownicy widzą plan i mogą z niego korzystać; domyślnie false.
+- `currentVersion` — wersja, na której plan jest teraz, od 1; podnosi ją tylko „Utwórz nową wersję” (ADR 046); domyślnie 1.
 - `createdAt` — kiedy wiersz został utworzony.
 - `updatedAt` — kiedy wiersz został ostatnio zmieniony; ustawia Prisma.
 
@@ -43,5 +66,26 @@ Cel: Jeden wiersz to jeden plan treningowy: nazwana, uporządkowana lista ćwicz
 - `creatorUserId` razem z `name` jest unikalne: jeden użytkownik nie może mieć dwóch planów o tej samej nazwie (indeks unikalny).
 - Plan publiczny może zawierać tylko ćwiczenia globalne (`exercises.creatorUserId` NULL albo `"1"`): kod aplikacji, API odpowiada 400 z nazwami niepasujących ćwiczeń.
 - Usunięcie planu usuwa jego wiersze w `workout_plan_items`, `workout_plan_versions` i `user_favorite_plans`; treningi zostają, a `workouts.workoutPlanId` dostaje NULL.
-- Każda zmiana planu dopisuje migawkę do `workout_plan_versions`: kod aplikacji.
+- Zwykła edycja przepisuje wiersz `workout_plan_versions` o numerze `currentVersion` (tworzy go, gdy brak); tylko nowa wersja dopisuje wiersz i podnosi `currentVersion`: kod aplikacji (ADR 046).
 - Każde dodanie, zmianę i usunięcie wyzwalacz zapisuje do `sync_changes`.
+- Wbudowana seria to JEDEN plan („FBW Mężczyzna - Trening A”); jej wcześniejsze wersje to wiersze `workout_plan_versions`, a nie plany „… - v1” (migracja `20261218120000_merge_builtin_plan_versions`, #338).
+
+## Migracja merge_builtin_plan_versions: kopia i cofnięcie
+
+Migracja scaliła wbudowane plany o nazwach `<series> - vN` w jeden plan na serię (szczegóły w jej nagłówku). Zanim cokolwiek zmieniła, skopiowała dotknięte wiersze do zwykłych tabel, których aplikacja nie czyta (nie ma ich w `schema.prisma`; `prisma migrate diff` pokaże je jako nadmiarowe): `_backup_338_workout_plans`, `_backup_338_workout_plan_items`, `_backup_338_workout_plan_versions`, `_backup_338_workout_refs` (id treningu i jego dawne `workoutPlanId`), `_backup_338_favorites`. Po zaakceptowaniu wyniku można je usunąć (`DROP TABLE _backup_338_*`). Cofnięcie, w jednej transakcji (ulubione dodane lub zmienione po scaleniu są zastępowane kopiami):
+
+```sql
+BEGIN;
+DELETE FROM "workout_plan_versions" WHERE "planId" IN (SELECT id FROM "_backup_338_workout_plans");
+INSERT INTO "workout_plans" SELECT * FROM "_backup_338_workout_plans" b
+  WHERE NOT EXISTS (SELECT 1 FROM "workout_plans" p WHERE p.id = b.id);
+UPDATE "workout_plans" p SET name = b.name FROM "_backup_338_workout_plans" b WHERE p.id = b.id;
+INSERT INTO "workout_plan_items" SELECT * FROM "_backup_338_workout_plan_items" ON CONFLICT (id) DO NOTHING;
+INSERT INTO "workout_plan_versions" SELECT * FROM "_backup_338_workout_plan_versions";
+UPDATE "workouts" w SET "workoutPlanId" = r."workoutPlanId" FROM "_backup_338_workout_refs" r WHERE w.id = r.id;
+DELETE FROM "user_favorite_plans" WHERE "planId" IN (SELECT id FROM "_backup_338_workout_plans");
+INSERT INTO "user_favorite_plans" SELECT * FROM "_backup_338_favorites";
+COMMIT;
+```
+
+Sprawdzone na jednorazowej bazie: po cofnięciu pięć tabel było identycznych ze stanem sprzed migracji.

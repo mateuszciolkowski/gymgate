@@ -1,5 +1,5 @@
 import { PlanRepository } from "./plan.repository.js";
-import { alternativesIssue, type CreatePlanDto, type UpdatePlanDto, type PlanTab } from "./plan.schema.js";
+import { alternativesIssue, supersetGroupsIssue, type CreatePlanDto, type UpdatePlanDto, type PlanTab } from "./plan.schema.js";
 import {
   BadRequestError,
   ConflictError,
@@ -7,7 +7,7 @@ import {
   NotFoundError,
 } from "../../common/errors.js";
 import { isGlobalCreatorId } from "../../config/constants.js";
-import { toSnapshot } from "./plan.history.js";
+import { toSnapshot, workoutPlanVersionOf } from "./plan.history.js";
 import type { WriteStamp } from "../workout/workout.repository.js";
 
 const MAX_COPY_SUFFIX = 999;
@@ -59,7 +59,7 @@ export class PlanService {
     const creatorUserId = data.isGlobal && isAdmin ? null : userId;
     const isPublic = data.isGlobal ? true : data.isPublic;
 
-    const issue = alternativesIssue(data.alternatives, data.exerciseIds);
+    const issue = alternativesIssue(data.alternatives, data.exerciseIds) ?? supersetGroupsIssue(data.supersetGroups, data.exerciseIds);
     if (issue) throw new BadRequestError(issue);
     await this.assertExercisesExistAndPublic(data.exerciseIds, isPublic);
     await this.assertAlternativesExistAndPublic(data.alternatives, isPublic);
@@ -72,6 +72,7 @@ export class PlanService {
       isPublic,
       exerciseIds: data.exerciseIds,
       alternatives: data.alternatives,
+      supersetGroups: data.supersetGroups,
     };
     return this.runCreateWithUniqueGuard(() =>
       stamp ? this.repository.create(input, stamp) : this.repository.create(input),
@@ -104,7 +105,9 @@ export class PlanService {
 
     const nextIsPublic = data.isGlobal ? true : (data.isPublic ?? plan.isPublic);
 
-    const issue = alternativesIssue(data.alternatives, data.exerciseIds ?? plan.items.map((i) => i.exerciseId));
+    const planExerciseIds = data.exerciseIds ?? plan.items.map((i) => i.exerciseId);
+    const issue =
+      alternativesIssue(data.alternatives, planExerciseIds) ?? supersetGroupsIssue(data.supersetGroups, planExerciseIds);
     if (issue) throw new BadRequestError(issue);
     if (data.exerciseIds) {
       await this.assertExercisesExistAndPublic(data.exerciseIds, nextIsPublic);
@@ -127,6 +130,7 @@ export class PlanService {
     if (data.shortName !== undefined) updateData.shortName = data.shortName;
     if (data.exerciseIds !== undefined) updateData.exerciseIds = data.exerciseIds;
     if (data.alternatives !== undefined) updateData.alternatives = data.alternatives;
+    if (data.supersetGroups !== undefined) updateData.supersetGroups = data.supersetGroups;
     if (data.isPublic !== undefined) updateData.isPublic = data.isPublic;
     if (data.isGlobal !== undefined) {
       updateData.creatorUserId = data.isGlobal && isAdmin ? null : userId;
@@ -154,7 +158,24 @@ export class PlanService {
     await this.repository.delete(id);
   }
 
-  /** Versions newest first; visible only to whoever can edit the plan. */
+  /** Starts the next version of a plan (ADR 046); same permission as editing it. */
+  async startNewVersion(id: string, userId: string, isAdmin = false, stamp?: Pick<WriteStamp, "updatedAt">) {
+    const plan = await this.repository.findById(id);
+
+    if (!plan) {
+      throw new NotFoundError("Nie znaleziono planu");
+    }
+
+    if (!canModify(plan, userId, isAdmin)) {
+      throw new ForbiddenError("Możesz tworzyć wersje tylko własnych planów");
+    }
+
+    return this.runCreateWithUniqueGuard(() =>
+      stamp ? this.repository.startNewVersion(id, userId, stamp) : this.repository.startNewVersion(id, userId),
+    );
+  }
+
+  /** Versions newest first, each with the user's completed workouts done on it; visible only to whoever can edit the plan. */
   async getPlanHistory(id: string, userId: string, isAdmin = false) {
     const plan = await this.repository.findById(id);
 
@@ -166,11 +187,23 @@ export class PlanService {
       throw new ForbiddenError("Możesz przeglądać historię tylko własnych planów");
     }
 
-    const versions = await this.repository.findVersions(id);
-    // Plan untouched since history was introduced: its current state is v1.
-    return versions.length > 0
-      ? versions
-      : [{ version: 1, ...toSnapshot(plan), createdAt: plan.updatedAt }];
+    const stored = await this.repository.findVersions(id);
+    // A plan without a row for its current version (never saved since versions): its present state stands in.
+    const versions = stored.some((v) => v.version === plan.currentVersion)
+      ? stored
+      : [{ version: plan.currentVersion, ...toSnapshot(plan), createdAt: plan.updatedAt }, ...stored];
+    const workouts = await this.repository.findPlanWorkouts(id, userId);
+    const dated = versions.map((v) => ({ version: v.version, createdAt: v.createdAt.toISOString() }));
+    const versionOf = (w: (typeof workouts)[number]) =>
+      workoutPlanVersionOf({ workoutPlanVersion: w.workoutPlanVersion, workoutDate: w.workoutDate.toISOString() }, dated);
+
+    return versions.map((v) => ({
+      ...v,
+      isCurrent: v.version === plan.currentVersion,
+      workouts: workouts
+        .filter((w) => versionOf(w) === v.version)
+        .map((w) => ({ id: w.id, workoutDate: w.workoutDate, workoutName: w.workoutName, setCount: w.setCount })),
+    }));
   }
 
   async duplicatePlan(id: string, userId: string, nameOverride?: string, stamp?: WriteStamp) {
@@ -193,6 +226,9 @@ export class PlanService {
         .sort((a, b) => a.orderInPlan - b.orderInPlan)
         .map((i) => i.exerciseId),
       alternatives: Object.fromEntries(source.items.map((i) => [i.exerciseId, i.alternativeExerciseIds])),
+      supersetGroups: Object.fromEntries(
+        source.items.flatMap((i) => (i.supersetGroup ? [[i.exerciseId, i.supersetGroup] as const] : [])),
+      ),
     };
     return this.runCreateWithUniqueGuard(() =>
       stamp ? this.repository.create(input, stamp) : this.repository.create(input),

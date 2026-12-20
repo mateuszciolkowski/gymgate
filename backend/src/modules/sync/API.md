@@ -8,9 +8,11 @@ Auth: Bearer JWT. Limits: 100 operations per request, 60 requests/min per user (
 
 Request: `{ deviceId: string, ops: Op[] }`. Each op is flat: `{ opId, type, at, ...fields }` (`at` = ISO time of the change on the device; the server clamps future values to its own time).
 
-Types and fields (see `sync.schema.ts`): `workout.create` (`id, workoutDate, workoutName?, gymName?, gymId?, workoutPlanId?, startedAt`), `workout.update`, `workout.complete`, `workout.delete`, `workout.skipPlanExercise`, `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete` (create/update take optional `muscles`, `primaryMuscles`, `equipment`, ADR 029, and `compound`, ADR 030), `plan.create|update|delete|duplicate|favorite|unfavorite` (create/update take optional `alternatives`, as `POST/PUT /api/plans`), `gym.create|update|delete`, `profile.setDefaultGym` (`id` = the account, `gymId` or null), `profile.setWeeklyGoals` (`id` = the account, `weeklyGoals` = `[{ week, goal }]`, the whole list, merged by week on the server, ADR 026).
+Types and fields (see `sync.schema.ts`): `workout.create` (`id, workoutDate, workoutName?, gymName?, gymId?, workoutPlanId?, workoutPlanVersion?, startedAt`; with a plan the server stores `workoutPlanVersion` (capped at the plan's `currentVersion`) or else the plan's `currentVersion`, ADR 046), `workout.update`, `workout.complete`, `workout.delete`, `workout.skipPlanExercise`, `item.add|update|delete` (`item.add`/`item.update` take optional `gymMachineId` (uuid or null) and `usualRatio` (boolean), #304, and `supersetGroup` (1–64 chars or null), #341; `item.update` changes only the fields it carries, `notes` included), `set.add|update|delete`, `exercise.create|update|delete` (create/update take optional `muscles`, `primaryMuscles`, `equipment`, ADR 029, and `compound`, ADR 030), `plan.create|update|delete|duplicate|favorite|unfavorite` and `plan.newVersion` (`id`; starts version `currentVersion`+1, same permission as `plan.update`, never `superseded`; ADR 046) (create/update take optional `alternatives` and `supersetGroups`, as `POST/PUT /api/plans`), `gym.create|update|delete`, `gymMachine.create` (`id, gymId, name`), `gymMachine.update` (`id, name`), `gymMachine.delete` (`id`) (#304; name trimmed, 1–40 chars; only the user's own machines, another user's is `not_found`), `profile.setDefaultGym` (`id` = the account, `gymId` or null), `profile.setWeeklyGoals` (`id` = the account, `weeklyGoals` = `[{ week, goal }]`, the whole list, merged by week on the server, ADR 026), `profile.setBodyWeight` (`id` = the account, `date` = `YYYY-MM-DD`, `kg` 20–400 in 0.1 steps or null to remove that day; merged into `bodyWeights` by day, ADR 038).
 
 `gymId` in `workout.create|update` links a gym the user can see; another one is dropped and the workout is still applied (ADR 018).
+
+`gymMachineId` in `item.add|update` links the user's own machine; another user's or a missing one is stored as null and the item is still applied (same as REST).
 
 Response `data`: `{ serverTime, results: [{ opId, status, code?, error?, current? }] }`.
 
@@ -37,7 +39,7 @@ Response `data` (same shape for every mode):
   "hasMore": false,
   "resyncRequired": false,
   "snapshotToken": null,
-  "upserts": { "workouts": [], "workoutItems": [], "workoutSets": [], "exercises": [], "plans": [], "pendingNotes": [], "gyms": [], "profile": null },
+  "upserts": { "workouts": [], "workoutItems": [], "workoutSets": [], "exercises": [], "plans": [], "pendingNotes": [], "gyms": [], "gymMachines": [], "profile": null },
   "deletes": [{ "entity": "workout", "id": "..." }],
   "serverTime": "2026-11-15T10:00:00.000Z"
 }
@@ -45,9 +47,9 @@ Response `data` (same shape for every mode):
 
 `snapshotToken` is present only on snapshot pages. `cursor` is opaque.
 
-**Snapshot** (no params): page 1 = all visible exercises, all visible gyms, plans (with `items` and `isFavorite`), pending notes, `profile` and the first 200 workouts (ordered by id) with their items and sets; `snapshotToken` (non-null while more workouts remain) requests the next page, which carries only workouts/items/sets. `cursor` is taken BEFORE anything is read and is identical on all pages; the client stores it only after the last page (`hasMore: false`). Writes that land while paging are delivered by the first incremental pull.
+**Snapshot** (no params): page 1 = all visible exercises, all visible gyms, the user's own gym machines, plans (with `items` and `isFavorite`), pending notes, `profile` and the first 200 workouts (ordered by id) with their items and sets; `snapshotToken` (non-null while more workouts remain) requests the next page, which carries only workouts/items/sets. `cursor` is taken BEFORE anything is read and is identical on all pages; the client stores it only after the last page (`hasMore: false`). Writes that land while paging are delivered by the first incremental pull.
 
-**Incremental** (`cursor`): at most 500 changes. The journal (`sync_changes`, filled by DB triggers) only says which record changed; for each changed record the server returns its CURRENT state as seen by the requester: visible -> `upserts` (full flat row), otherwise -> `deletes`. Visibility: own workouts (items, sets); global + own exercises; global + own gyms; own, built-in and public plans; pending notes of the user; `profile` is the user's own row. A public plan made private, or deleted, therefore arrives as a delete for everyone else. Children removed by a parent's cascade (items and sets of a deleted workout) are not guaranteed to get their own delete: the client applies the cascade for the parent delete (workout -> items -> sets; exercise -> its workout items with sets, plan items, pending note; plan -> plan items, and `workoutPlanId` of workouts becomes null, which arrives as a workout upsert). Plan items removed by an exercise delete arrive as a plan upsert with the shorter `items` list.
+**Incremental** (`cursor`): at most 500 changes. The journal (`sync_changes`, filled by DB triggers) only says which record changed; for each changed record the server returns its CURRENT state as seen by the requester: visible -> `upserts` (full flat row), otherwise -> `deletes`. Visibility: own workouts (items, sets); global + own exercises; global + own gyms; own gym machines; own, built-in and public plans; pending notes of the user; `profile` is the user's own row. A public plan made private, or deleted, therefore arrives as a delete for everyone else. Children removed by a parent's cascade (items and sets of a deleted workout) are not guaranteed to get their own delete: the client applies the cascade for the parent delete (workout -> items -> sets; exercise -> its workout items with sets, plan items, pending note; plan -> plan items, and `workoutPlanId` of workouts becomes null, which arrives as a workout upsert). Plan items removed by an exercise delete arrive as a plan upsert with the shorter `items` list.
 
 Cursor safety: a cursor is `(txid, seq)`; only journal rows from transactions older than the xmin of the statement's PostgreSQL snapshot (`pg_snapshot_xmin(pg_current_snapshot())`) are returned, so a transaction that is still open is never skipped: its rows are returned by a later pull once it commits. With no further pages the cursor jumps to `xmin:0`.
 
@@ -57,13 +59,14 @@ Row shapes (all dates ISO strings, `weight` a decimal string):
 
 | entity | fields |
 |---|---|
-| workout | id, userId, workoutDate, status, workoutName, gymName, gymId, location, workoutNotes, durationSeconds, workoutPlanId, skippedPlanExerciseIds, createdAt, updatedAt |
-| workoutItem | id, workoutId, exerciseId, orderInWorkout, notes, previousNote, createdAt, updatedAt |
+| workout | id, userId, workoutDate, status, workoutName, gymName, gymId, location, workoutNotes, durationSeconds, workoutPlanId, workoutPlanVersion, skippedPlanExerciseIds, createdAt, updatedAt |
+| workoutItem | id, workoutId, exerciseId, orderInWorkout, notes, previousNote, gymMachineId, usualRatio, supersetGroup, createdAt, updatedAt |
 | workoutSet | id, itemId, setNumber, weight, repetitions, createdAt, updatedAt |
 | exercise | id, name, muscleGroups, primaryMuscleGroups, muscles, primaryMuscles, equipment, familyId, compound, description, creatorUserId, createdAt, updatedAt, photos `[{ id, photoStage, photoUrl }]` |
-| plan | id, name, shortName, creatorUserId, isPublic, isFavorite, createdAt, updatedAt, items `[{ id, exerciseId, orderInPlan, alternativeExerciseIds }]` |
+| plan | id, name, shortName, creatorUserId, isPublic, currentVersion, isFavorite, createdAt, updatedAt, items `[{ id, exerciseId, orderInPlan, alternativeExerciseIds, supersetGroup }]` |
 | pendingNote | exerciseId (the id of the note), note, updatedAt |
-| profile | id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals (never the password) |
+| profile | id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights (never the password) |
 | gym | id, name, street, city, latitude, longitude, creatorUserId, createdAt, updatedAt |
+| gymMachine | id, gymId, name, createdAt, updatedAt |
 
-`deletes[].entity` is one of workout, workoutItem, workoutSet, exercise, plan, pendingNote, gym (id = exercise id for pendingNote).
+`deletes[].entity` is one of workout, workoutItem, workoutSet, exercise, plan, pendingNote, gym, gymMachine (id = exercise id for pendingNote).

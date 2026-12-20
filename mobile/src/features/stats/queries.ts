@@ -1,11 +1,17 @@
 import { useCallback } from "react";
-import { getProfile, listExercises, loadCompletedForStats } from "@/db/repositories";
+import { getProfile, listExercises, listGyms, listMachines, loadCompletedForStats } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { allExerciseStats, currentFirstSets, overview, progression, setSummaries } from "@/domain/stats";
 import { MUSCLE_PERIODS, recentMuscleLoad } from "@/domain/muscleLoad";
+import { weeklyMuscleSets } from "@/domain/weeklyCharts";
 import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
-import { goalHistory } from "@/features/settings/progressionStore";
-import { bestE1RM, sessionSeries } from "@/domain/strengthMetrics";
+import { goalHistory, loadWeightStep } from "@/features/settings/progressionStore";
+import { exerciseMachines } from "@/features/workouts/machineContext";
+import { convertSeries, homeGymId, isMachineExercise } from "@/domain/machineRatio";
+import { exerciseGyms, gymSetupResults, workoutsAtGym } from "@/domain/gymResults";
+import { bestE1RM, bodyweightRecord, sessionSeries } from "@/domain/strengthMetrics";
+import { parseBodyWeights, weightOn } from "@/domain/bodyWeight";
+import { localDayString } from "@/domain/workoutDates";
 import { useDbQuery } from "@/providers";
 
 /** Everything the stats list needs, computed from the local database (no network). */
@@ -24,35 +30,89 @@ export function useStats(active = true) {
       }));
       const muscles = MUSCLE_PERIODS.map((p) => recentMuscleLoad(withExercises, new Date(), p.days));
       const goals = goalHistory(getProfile(db)?.weeklyGoals);
-      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats: allExerciseStats(rows), current: currentFirstSets(rows), names, muscles };
+      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats: allExerciseStats(rows), current: currentFirstSets(rows), names, muscles, muscleSets: weeklyMuscleSets(withExercises, new Date()) };
     }, []),
     active,
   );
 }
 
-export function useExerciseHistory(exerciseId: string) {
+/**
+ * The exercise screen's data. `pickedGym` (null = "Wszystkie") narrows the chart, records and history to the sessions at
+ * that gym (#304); the "Maszyny" tab and "Na siłowniach" always read every session.
+ */
+export function useExerciseHistory(exerciseId: string, pickedGym: string | null = null) {
   return useDbQuery(
     useCallback(
       (db: Db) => {
-        const rows = loadCompletedForStats(db);
+        const allRows = loadCompletedForStats(db);
+        const gymMachineList = listMachines(db);
+        const gymList = listGyms(db);
+        const machineGym = Object.fromEntries(gymMachineList.map((m) => [m.id, m.gymId]));
+        const home = homeGymId(getProfile(db)?.defaultGymId ?? null, allRows);
+        const gymKeys = exerciseGyms(allRows, exerciseId, home, machineGym);
+        const gym = pickedGym !== null && gymKeys.includes(pickedGym) ? pickedGym : null;
+        const rows = workoutsAtGym(allRows, exerciseId, gym, home, machineGym);
         const stat = allExerciseStats(rows).find((s) => s.exerciseId === exerciseId) ?? null;
-        const exercise = listExercises(db).find((e) => e.id === exerciseId) ?? null;
+        const all = listExercises(db);
+        const exercise = all.find((e) => e.id === exerciseId) ?? null;
+        // Bodyweight exercise (ADR 039): 1RM counts the logged body weight of each workout's day.
+        const log = exercise?.equipment === "BODYWEIGHT" ? parseBodyWeights(getProfile(db)?.bodyWeights) : null;
+        const bodyOn = (iso: string) => weightOn(log ?? [], localDayString(new Date(iso)));
+        const bodyKgOn = log ? (iso: string) => bodyOn(iso)?.kg ?? null : undefined;
+        const series = {
+          weight: sessionSeries(rows, exerciseId, "weight"),
+          e1rm: sessionSeries(rows, exerciseId, "e1rm", bodyKgOn),
+        };
+        const equipment = new Map(all.map((e) => [e.id, e.equipment]));
+        const gymNames = Object.fromEntries(gymList.map((g) => [g.id, g.name]));
+        const machinesOf = (list: typeof rows) =>
+          exerciseMachines({
+            exerciseId,
+            equipmentOf: (id) => equipment.get(id),
+            workouts: list,
+            machines: gymMachineList,
+            gymNames,
+            defaultGymId: getProfile(db)?.defaultGymId ?? null,
+            step: loadWeightStep(),
+            now: new Date().toISOString(),
+          });
+        // The Trend converts within the picked gym; the "Maszyny" tab compares every machine.
+        const machinesAll = machinesOf(allRows);
+        const machines = gym === null ? machinesAll : machinesOf(rows);
+        // Trend chart (#304): every point converted to the usual machine; points on an unknown machine stay unconverted
+        // and are drawn apart, named after their machine (ADR 037).
+        const label = (key: string) => machines?.cards.find((c) => c.key === key)?.label ?? key;
+        const convert = (points: typeof series.weight) => {
+          const out = machines ? convertSeries(points, machines.sessions, machines.ratios) : { points, unknown: [], skipped: 0 };
+          return { ...out, unknown: out.unknown.map((p) => ({ ...p, label: label(p.setup) })) };
+        };
+        const trend = { weight: convert(series.weight), e1rm: convert(series.e1rm) };
         return {
           stat,
           exercise,
           name: exercise?.name ?? null,
           isAdmin: getProfile(db)?.isAdmin ?? false,
           points: progression(rows, exerciseId),
+          series,
+          trend: { weight: trend.weight.points, e1rm: trend.e1rm.points },
+          unknown: { weight: trend.weight.unknown, e1rm: trend.e1rm.unknown },
+          skipped: trend.weight.skipped,
+          machines,
+          machinesAll,
+          gym,
+          gymKeys,
+          gymNames,
+          machineNames: Object.fromEntries(gymMachineList.map((m) => [m.id, m.name])),
+          gymResults: gymSetupResults(allRows, home, machineGym, (id) => isMachineExercise(equipment.get(id))).filter((r) => r.exerciseId === exerciseId),
           summaries: setSummaries(rows, exerciseId),
-          series: {
-            weight: sessionSeries(rows, exerciseId, "weight"),
-            e1rm: sessionSeries(rows, exerciseId, "e1rm"),
-            volume: sessionSeries(rows, exerciseId, "volume"),
-          },
-          e1rm: bestE1RM(rows, exerciseId),
+          e1rm: bestE1RM(rows, exerciseId, bodyKgOn),
+          // The newest session's body weight says how rough the 1RM is; `empty` hides it.
+          bodyweight: log
+            ? { empty: log.length === 0, latest: series.weight.length > 0 ? bodyOn(series.weight.at(-1)!.workoutDate) : null, record: bodyweightRecord(rows, exerciseId) }
+            : null,
         };
       },
-      [exerciseId],
+      [exerciseId, pickedGym],
     ),
   );
 }

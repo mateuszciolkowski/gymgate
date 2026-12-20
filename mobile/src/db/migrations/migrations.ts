@@ -90,5 +90,47 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797414198125,
     "hash": "0007_exercise_equipment_muscles"
+  },
+  {
+    "sql": [
+      "CREATE TABLE `gym_machines` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`gym_id` text NOT NULL,\n\t`name` text NOT NULL,\n\t`created_at` text NOT NULL,\n\t`updated_at` text NOT NULL\n);",
+      "ALTER TABLE `workout_items` ADD `gym_machine_id` text;",
+      "ALTER TABLE `workout_items` ADD `usual_ratio` integer DEFAULT false NOT NULL;",
+      "-- An older build may have moved its cursor past the gym machines and dropped the machine of workout items (#304): without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797452596005,
+    "hash": "0008_gym_machines"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `profile` ADD `body_weights` text;",
+      "-- An older build may have moved its cursor past a body weight logged in the PWA (#304): without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797576357881,
+    "hash": "0009_body_weights"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `plan_items` ADD `superset_group` text;",
+      "ALTER TABLE `workout_items` ADD `superset_group` text;",
+      "-- An older build may have moved its cursor past a pair set in the PWA (#341): without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797672744843,
+    "hash": "0010_superset_group"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `plans` ADD `current_version` integer DEFAULT 1 NOT NULL;",
+      "ALTER TABLE `workouts` ADD `workout_plan_version` integer;"
+    ],
+    "folderMillis": 1797700017991,
+    "hash": "0011_plan_versions"
+  },
+  {
+    "sql": [
+      "-- A build that already ran 0010 dropped the plans' currentVersion it pulled (#338): without a cursor the next sync\n-- takes a full snapshot, so local plans get their current version and new workouts their right one.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797755958708,
+    "hash": "0012_reset_cursor_plan_versions"
   }
 ];

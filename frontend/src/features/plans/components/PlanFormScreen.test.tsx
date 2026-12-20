@@ -5,8 +5,11 @@ import { PlanFormScreen } from "./PlanFormScreen";
 import type { PlanDraft } from "../planDraft";
 
 const data = vi.hoisted(() => ({
-  createPlan: vi.fn(() => Promise.resolve()),
+  createPlan: vi.fn((...args: [Record<string, unknown>]) => Promise.resolve(args.length)),
   updatePlan: vi.fn(),
+  createPlanVersion: vi.fn(() => Promise.resolve({})),
+  getPlanHistory: vi.fn(() => Promise.resolve([])),
+  plans: [] as { id: string; currentVersion?: number }[],
   exercises: [
     { id: "bench", name: "Wyciskanie", muscleGroups: ["CHEST"], creatorUserId: null },
     { id: "dbpress", name: "Wyciskanie hantli", muscleGroups: ["CHEST"], creatorUserId: null },
@@ -84,5 +87,117 @@ describe("PlanFormScreen alternatives (#295)", () => {
     fireEvent.click(screen.getByText("Zapisz plan"));
     await waitFor(() => expect(data.createPlan).toHaveBeenCalledTimes(2));
     expect(data.createPlan.mock.calls[1]).toEqual([expect.objectContaining({ alternatives: { bench: [] } })]);
+  });
+});
+
+describe("PlanFormScreen supersets (#341)", () => {
+  afterEach(cleanup);
+  const three: PlanDraft = {
+    ...draft,
+    items: [
+      { exerciseId: "bench", name: "Wyciskanie", muscleGroups: ["CHEST"] },
+      { exerciseId: "dbpress", name: "Wyciskanie hantli", muscleGroups: ["CHEST"] },
+      { exerciseId: "squat", name: "Przysiad", muscleGroups: ["LEGS"] },
+    ],
+  };
+
+  it("links two neighbours into one frame (A1/A2), sends supersetGroups, and unlinks with Rozłącz", async () => {
+    render(<PlanFormScreen initialDraft={three} onBack={noop} onSaved={noop} />);
+    expect(screen.queryByText("⇄ SUPERSERIA")).toBeNull();
+    expect(screen.queryByText("⇄ Połącz w superserię z następnym")).toBeNull(); // no link buttons between rows (ADR 051)
+
+    fireEvent.click(screen.getByTestId("plan-row-more-bench"));
+    fireEvent.click(screen.getByTestId("plan-row-superset-link-bench"));
+    expect(screen.getByText("Z czym połączyć Wyciskanie?")).toBeTruthy();
+    expect(screen.queryByTestId("plan-superset-pick-bench")).toBeNull(); // not itself
+    fireEvent.click(screen.getByTestId("plan-superset-pick-dbpress"));
+    expect(screen.getByText("⇄ SUPERSERIA")).toBeTruthy();
+    expect(screen.getByTestId("plan-superset-frame-0")).toBeTruthy();
+    expect(screen.getByTestId("plan-item-superset-bench").textContent).toBe("A1");
+    expect(screen.getByTestId("plan-item-superset-dbpress").textContent).toBe("A2");
+
+    fireEvent.click(screen.getByText("Zapisz plan"));
+    await waitFor(() => expect(data.createPlan).toHaveBeenCalled());
+    const sent = data.createPlan.mock.calls.at(-1)?.[0] as { supersetGroups: Record<string, string> };
+    expect(Object.keys(sent.supersetGroups)).toEqual(["bench", "dbpress"]);
+    expect(sent.supersetGroups.bench).toBe(sent.supersetGroups.dbpress);
+    expect(sent.supersetGroups.bench).toBeTruthy();
+
+    fireEvent.click(screen.getByText("Rozłącz"));
+    expect(screen.queryByText("⇄ SUPERSERIA")).toBeNull();
+    expect(screen.queryByTestId("plan-item-superset-bench")).toBeNull();
+    const before = data.createPlan.mock.calls.length;
+    fireEvent.click(screen.getByText("Zapisz plan"));
+    await waitFor(() => expect(data.createPlan.mock.calls.length).toBeGreaterThan(before));
+    expect((data.createPlan.mock.calls.at(-1)?.[0] as { supersetGroups: object }).supersetGroups).toEqual({});
+  });
+
+  it("pairs with a non-adjacent exercise: the partner moves right after, and the menu unlinks", () => {
+    render(<PlanFormScreen initialDraft={three} onBack={noop} onSaved={noop} />);
+    fireEvent.click(screen.getByTestId("plan-row-more-bench"));
+    fireEvent.click(screen.getByTestId("plan-row-superset-link-bench"));
+    fireEvent.click(screen.getByTestId("plan-superset-pick-squat"));
+    expect(screen.getByTestId("plan-item-superset-bench").textContent).toBe("A1");
+    expect(screen.getByTestId("plan-item-superset-squat").textContent).toBe("A2");
+    const names = screen.getAllByLabelText("Usuń ćwiczenie z planu").map((b) => b.closest("div")?.textContent ?? "");
+    expect(names[0]).toContain("Wyciskanie");
+    expect(names[1]).toContain("Przysiad");
+    expect(names[2]).toContain("Wyciskanie hantli");
+
+    fireEvent.click(screen.getByTestId("plan-row-more-squat"));
+    expect(screen.queryByTestId("plan-row-superset-link-squat")).toBeNull();
+    fireEvent.click(screen.getByTestId("plan-row-superset-unlink-squat"));
+    expect(screen.queryByText("⇄ SUPERSERIA")).toBeNull();
+  });
+
+  it("removing one exercise of a pair drops the pair", async () => {
+    render(<PlanFormScreen initialDraft={{ ...three, items: three.items.map((i, n) => (n < 2 ? { ...i, supersetGroup: "g1" } : i)) }} onBack={noop} onSaved={noop} />);
+    expect(screen.getByText("⇄ SUPERSERIA")).toBeTruthy();
+    fireEvent.click(screen.getAllByLabelText("Usuń ćwiczenie z planu")[0]);
+    expect(screen.queryByText("⇄ SUPERSERIA")).toBeNull();
+    expect(screen.queryByTestId("plan-item-superset-dbpress")).toBeNull();
+  });
+});
+
+describe("PlanFormScreen plan versions (ADR 046)", () => {
+  afterEach(() => {
+    cleanup();
+    data.plans = [];
+    data.createPlanVersion.mockClear();
+  });
+
+  const plan = {
+    id: "p1", name: "Moj plan", shortName: "MP", creatorUserId: "u1", isPublic: false, isFavorite: false, currentVersion: 2,
+    items: [{ id: "i1", planId: "p1", exerciseId: "bench", orderInPlan: 0, exercise: { id: "bench", name: "Wyciskanie", muscleGroups: ["CHEST"] } }],
+    createdAt: "", updatedAt: "",
+  };
+
+  it("an existing plan shows its version; a new plan shows none", () => {
+    render(<PlanFormScreen editingPlan={plan as never} onBack={noop} onSaved={noop} />);
+    expect(screen.getByTestId("plan-form-version").textContent).toBe("Wersja 2");
+    cleanup();
+    render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
+    expect(screen.queryByTestId("plan-form-version")).toBeNull();
+  });
+
+  it("the version follows the plan in the store after a new version", () => {
+    data.plans = [{ id: "p1", currentVersion: 3 }];
+    render(<PlanFormScreen editingPlan={plan as never} onBack={noop} onSaved={noop} />);
+    expect(screen.getByTestId("plan-form-version").textContent).toBe("Wersja 3");
+  });
+
+  it("'Utwórz nową wersję' asks first and then creates the version", async () => {
+    render(<PlanFormScreen editingPlan={plan as never} onBack={noop} onSaved={noop} />);
+    fireEvent.click(screen.getByRole("button", { name: "Utwórz nową wersję" }));
+    expect(screen.getByText("Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.")).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Utwórz nową wersję" }).at(-1)!);
+    await waitFor(() => expect(data.createPlanVersion).toHaveBeenCalledExactlyOnceWith("p1"));
+  });
+
+  it("is disabled while the form has unsaved changes", () => {
+    render(<PlanFormScreen editingPlan={plan as never} onBack={noop} onSaved={noop} />);
+    fireEvent.change(screen.getByDisplayValue("Moj plan"), { target: { value: "Zmieniony" } });
+    expect((screen.getByRole("button", { name: "Utwórz nową wersję" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText("Najpierw zapisz zmiany")).toBeTruthy();
   });
 });

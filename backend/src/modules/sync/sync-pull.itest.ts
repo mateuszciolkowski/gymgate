@@ -41,7 +41,7 @@ const pullPage = async (u: User, qs = ""): Promise<Page> => {
   return res.body.data;
 };
 
-const emptyUpserts = () => ({ workouts: [], workoutItems: [], workoutSets: [], exercises: [], plans: [], pendingNotes: [], gyms: [], profile: null }) as Page["upserts"];
+const emptyUpserts = () => ({ workouts: [], workoutItems: [], workoutSets: [], exercises: [], plans: [], pendingNotes: [], gyms: [], gymMachines: [], profile: null }) as Page["upserts"];
 const merge = (into: Page, page: Page) => {
   for (const k of ["workouts", "workoutItems", "workoutSets", "exercises", "plans", "pendingNotes"] as const) {
     into.upserts[k].push(...page.upserts[k]);
@@ -161,7 +161,7 @@ describe("GET /api/sync/pull", () => {
       expect(snap.upserts.plans.find((p) => p.id === builtin.id)!.isFavorite).toBe(false);
 
       expect(snap.upserts.profile).toEqual({
-        id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, phone: null, isAdmin: false, activeWorkoutId: workout.id, defaultGymId: null, weeklyGoals: null,
+        id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, phone: null, isAdmin: false, activeWorkoutId: workout.id, defaultGymId: null, weeklyGoals: null, bodyWeights: null,
       });
       expect(snap.upserts.profile).not.toHaveProperty("password");
 
@@ -452,6 +452,36 @@ describe("GET /api/sync/pull", () => {
       await api.post(user, "/api/sync/push", { deviceId: "dev-1", ops: [op("workout.delete", { id: wId })] });
       const del = await incremental(user, again.cursor);
       expect(del.deletes).toContainEqual({ entity: "workout", id: wId });
+    });
+  });
+
+  describe("maszyny na siłowni (#304)", () => {
+    it("snapshot i pobranie przyrostowe dają tylko własne maszyny oraz maszynę na pozycji", async () => {
+      const ex = await createTestExercise(null);
+      const gymId = (await prisma.gym.create({ data: { name: "Wspólna" } })).id;
+      const mine = await api.post(user, "/api/gym-machines", { gymId, name: "Brama wąska" });
+      await api.post(other, "/api/gym-machines", { gymId, name: "Cudza" });
+      const w = await createWorkout(user);
+      const item = await api.post(user, `/api/workouts/${w.id}/exercises`, { exerciseId: ex.id, gymMachineId: mine.body.data.id, usualRatio: true });
+
+      const first = (await pullPage(user)) as Page & { upserts: { gymMachines: Row[] } };
+      expect(first.upserts.gymMachines).toEqual([
+        { id: mine.body.data.id, gymId, name: "Brama wąska", createdAt: expect.any(String), updatedAt: expect.any(String) },
+      ]);
+      expect(first.upserts.workoutItems).toEqual([expect.objectContaining({ id: item.body.data.id, gymMachineId: mine.body.data.id, usualRatio: true })]);
+
+      const added = await api.post(user, "/api/gym-machines", { gymId, name: "Brama szeroka" });
+      await api.post(other, "/api/gym-machines", { gymId, name: "Cudza 2" });
+      await api.patch(user, `/api/workouts/items/${item.body.data.id}`, { usualRatio: false });
+      const inc = (await pullPage(user, `?cursor=${first.cursor}`)) as Page & { upserts: { gymMachines: Row[] } };
+      expect(inc.upserts.gymMachines.map((m) => m.id)).toEqual([added.body.data.id]);
+      expect(inc.upserts.workoutItems).toEqual([expect.objectContaining({ id: item.body.data.id, usualRatio: false })]);
+
+      await api.del(user, `/api/gym-machines/${mine.body.data.id}`);
+      const del = (await pullPage(user, `?cursor=${inc.cursor}`)) as Page & { upserts: { gymMachines: Row[] } };
+      expect(del.deletes).toContainEqual({ entity: "gymMachine", id: mine.body.data.id });
+      // SetNull on the item reaches the client as an item upsert.
+      expect(del.upserts.workoutItems).toEqual([expect.objectContaining({ id: item.body.data.id, gymMachineId: null })]);
     });
   });
 

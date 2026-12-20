@@ -47,6 +47,7 @@ interface WorkoutPlanItem {
   exerciseId: string
   orderInPlan: number
   alternativeExerciseIds: string[]  // up to 2 exercises to do instead (#295); ids of deleted exercises may stay, clients skip them
+  supersetGroup: string | null      // superset (#341): the two exercises of a pair share this id
   exercise: Exercise         // full object from exercise/API.md
 }
 ```
@@ -73,6 +74,7 @@ Creates a plan belonging to the current user.
   name: string              // 3-100 characters, unique name per user
   exerciseIds: string[]     // 1-50 UUIDs, no duplicates
   alternatives?: Record<string, string[]>  // plan exerciseId -> up to 2 other exercise ids (#295)
+  supersetGroups?: Record<string, string>  // plan exerciseId -> group id (1-64 chars); each group holds exactly 2 exercises (#341)
   isPublic?: boolean        // default false
 }
 ```
@@ -83,6 +85,7 @@ Creates a plan belonging to the current user.
 - `409` — `Plan o tej nazwie już istnieje` (duplicate name; resilient to race conditions: server catches unique violation from DB)
 - `400` — `Nie znaleziono ćwiczeń: <id>, ...` (at least one exercise or alternative does not exist)
 - `400` — `Ćwiczenie nie może być swoją alternatywą` / `Alternatywa dotyczy ćwiczenia spoza planu` / more than 2 alternatives
+- `400` — `Superseria dotyczy ćwiczenia spoza planu` / `Superseria łączy dokładnie dwa ćwiczenia` (#341)
 - `400` — `Nie można udostępnić planu: zawiera prywatne ćwiczenia (<name>, ...)` (when `isPublic=true` with private exercises)
 
 ---
@@ -97,11 +100,12 @@ Updates a plan. Owner only.
   name?: string             // 3-100
   exerciseIds?: string[]    // if provided: replace-all, order = orderInPlan
   alternatives?: Record<string, string[]>  // omitted: exercises that stay keep their alternatives (older clients)
+  supersetGroups?: Record<string, string>  // omitted: exercises that stay keep their group (older clients); {} unlinks all
   isPublic?: boolean
 }
 ```
 
-**Response:** `{ success: true, data: WorkoutPlan }`
+**Response:** `{ success: true, data: WorkoutPlan }`. A `PUT` never creates a version; it corrects the current one.
 
 **Errors:** `403` (not owner), `404` (not found), `400` (exercise validation / public), `409` (duplicate name).
 
@@ -151,13 +155,14 @@ Removes a plan from the current user's favorites. Idempotent — removing a non-
 
 ## GET /api/plans/:id/history
 
-Read-only change history of a plan, newest version first.
+Versions of a plan, newest first, each with the caller's completed workouts done on it (ADR 046).
 Accessible only to whoever can edit the plan: the author, or an admin for built-in plans.
 
-A version is a full snapshot written in the same transaction as plan create (v1) / update
-(only when name, short name, visibility or the ordered exercise list actually changed).
-Plans created before history existed get their pre-edit state stored as v1 on their first edit;
-until then this endpoint returns the current state as a synthetic v1.
+A version is a snapshot of the plan. Create writes v1; a normal edit (`PUT`, `plan.update`) corrects the
+snapshot of the current version and adds none; `POST /api/plans/:id/versions` adds the next one.
+A plan without a row for its current version returns its present state as that version.
+A workout belongs to its stored `workoutPlanVersion`; one without it (done before versions) belongs to the version
+current at its `workoutDate` (`workoutPlanVersionOf`, `shared/parity/planWorkoutVersion.json`).
 
 **Response (200):**
 
@@ -171,11 +176,25 @@ until then this endpoint returns the current state as a synthetic v1.
     isPublic: boolean;
     exercises: { exerciseId: string; name: string }[]; // plan order; name copied at change time
     createdAt: string;
+    isCurrent: boolean; // true for `WorkoutPlan.currentVersion`
+    workouts: { id: string; workoutDate: string; workoutName: string | null; setCount: number }[]; // newest first
   }>
 }
 ```
 
 **Errors:** `403` (caller can't edit the plan), `404` (plan does not exist).
+
+---
+
+## POST /api/plans/:id/versions
+
+Starts the next version (ADR 046): raises `currentVersion` by one and writes the snapshot of the plan as it is now (the
+exercises carry over and can be edited afterwards). Same permission as `PUT`: the author, or an admin for a built-in plan.
+Older versions and their workouts stay as they were. No body.
+
+**Response (201):** `{ success: true, data: WorkoutPlan }` (with the new `currentVersion`).
+
+**Errors:** `403` (not owner), `404` (not found), `409` (the plan changed at the same moment elsewhere, try again).
 
 ---
 

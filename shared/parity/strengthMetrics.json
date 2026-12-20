@@ -1,27 +1,272 @@
 {
   "estimate": [
-    { "weight": 100, "reps": 1, "expected": 100 },
-    { "weight": 100, "reps": 5, "expected": 116.7 },
-    { "weight": 80, "reps": 10, "expected": 106.7 },
-    { "weight": 62.5, "reps": 8, "expected": 79.2 },
-    { "weight": "60", "reps": 12, "expected": 84 },
-    { "weight": 0, "reps": 5, "expected": 0 }
+    {
+      "weight": 100,
+      "reps": 1,
+      "expected": 100
+    },
+    {
+      "weight": 100,
+      "reps": 5,
+      "expected": 116.7
+    },
+    {
+      "weight": 80,
+      "reps": 10,
+      "expected": 106.7
+    },
+    {
+      "weight": 62.5,
+      "reps": 8,
+      "expected": 79.2
+    },
+    {
+      "weight": "60",
+      "reps": 12,
+      "expected": 84
+    },
+    {
+      "weight": 0,
+      "reps": 5,
+      "expected": 0
+    }
   ],
   "exerciseId": "ex1",
   "workouts": [
-    { "id": "w1", "status": "COMPLETED", "workoutDate": "2026-03-01T12:00:00.000Z", "createdAt": "2026-03-01T10:00:00.000Z", "items": [{ "exerciseId": "ex1", "sets": [{ "weight": "100", "repetitions": 5 }, { "weight": "80", "repetitions": 10 }] }] },
-    { "id": "w2", "status": "COMPLETED", "workoutDate": "2026-03-08T12:00:00.000Z", "createdAt": "2026-03-08T10:00:00.000Z", "items": [{ "exerciseId": "ex1", "sets": [{ "weight": "102.5", "repetitions": 1 }] }] },
-    { "id": "w3", "status": "COMPLETED", "workoutDate": "2026-03-08T12:00:00.000Z", "createdAt": "2026-03-08T09:00:00.000Z", "items": [{ "exerciseId": "ex1", "sets": [{ "weight": "60", "repetitions": 12 }] }] },
-    { "id": "w4", "status": "DRAFT", "workoutDate": "2026-03-09T12:00:00.000Z", "createdAt": "2026-03-09T09:00:00.000Z", "items": [{ "exerciseId": "ex1", "sets": [{ "weight": "200", "repetitions": 10 }] }] },
-    { "id": "w5", "status": "COMPLETED", "workoutDate": "2026-03-10T12:00:00.000Z", "createdAt": "2026-03-10T09:00:00.000Z", "items": [{ "exerciseId": "ex2", "sets": [{ "weight": "300", "repetitions": 3 }] }] },
-    { "id": "w6", "status": "COMPLETED", "workoutDate": "2026-03-15T12:00:00.000Z", "createdAt": "2026-03-15T09:00:00.000Z", "items": [{ "exerciseId": "ex1", "sets": [{ "weight": "62.5", "repetitions": 8 }, { "weight": "62.5", "repetitions": 6 }] }] }
+    {
+      "id": "w1",
+      "status": "COMPLETED",
+      "workoutDate": "2026-03-01T12:00:00.000Z",
+      "createdAt": "2026-03-01T10:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "ex1",
+          "sets": [
+            {
+              "weight": "100",
+              "repetitions": 5
+            },
+            {
+              "weight": "80",
+              "repetitions": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "status": "COMPLETED",
+      "workoutDate": "2026-03-08T12:00:00.000Z",
+      "createdAt": "2026-03-08T10:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "ex1",
+          "sets": [
+            {
+              "weight": "102.5",
+              "repetitions": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "status": "COMPLETED",
+      "workoutDate": "2026-03-08T12:00:00.000Z",
+      "createdAt": "2026-03-08T09:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "ex1",
+          "sets": [
+            {
+              "weight": "60",
+              "repetitions": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "status": "DRAFT",
+      "workoutDate": "2026-03-09T12:00:00.000Z",
+      "createdAt": "2026-03-09T09:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "ex1",
+          "sets": [
+            {
+              "weight": "200",
+              "repetitions": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w5",
+      "status": "COMPLETED",
+      "workoutDate": "2026-03-10T12:00:00.000Z",
+      "createdAt": "2026-03-10T09:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "ex2",
+          "sets": [
+            {
+              "weight": "300",
+              "repetitions": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w6",
+      "status": "COMPLETED",
+      "workoutDate": "2026-03-15T12:00:00.000Z",
+      "createdAt": "2026-03-15T09:00:00.000Z",
+      "items": [
+        {
+          "exerciseId": "ex1",
+          "sets": [
+            {
+              "weight": "62.5",
+              "repetitions": 8
+            },
+            {
+              "weight": "62.5",
+              "repetitions": 6
+            }
+          ]
+        }
+      ]
+    }
   ],
   "expected": {
-    "order": ["w1", "w3", "w2", "w6"],
-    "weight": [100, 60, 102.5, 62.5],
-    "e1rm": [116.7, 84, 102.5, 79.2],
-    "volume": [1300, 720, 102.5, 875],
+    "order": [
+      "w1",
+      "w3",
+      "w2",
+      "w6"
+    ],
+    "weight": [
+      100,
+      60,
+      102.5,
+      62.5
+    ],
+    "e1rm": [
+      116.7,
+      84,
+      102.5,
+      79.2
+    ],
     "best": 116.7,
     "bestWithoutData": 0
+  },
+  "bodyweight": {
+    "_doc": "ADR 039: e1rm of a bodyweight exercise = estimate1RM(body weight on the workout date + added load); a session whose body weight is unknown (bodyKg[workoutDate] missing) has no point. record = heaviest added load, more reps on a tie.",
+    "exerciseId": "pull",
+    "workouts": [
+      {
+        "id": "b1",
+        "status": "COMPLETED",
+        "workoutDate": "2026-11-01T12:00:00.000Z",
+        "createdAt": "2026-11-01T12:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "pull",
+            "sets": [
+              {
+                "weight": "0",
+                "repetitions": 8
+              },
+              {
+                "weight": "0",
+                "repetitions": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "status": "COMPLETED",
+        "workoutDate": "2026-11-10T12:00:00.000Z",
+        "createdAt": "2026-11-10T12:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "pull",
+            "sets": [
+              {
+                "weight": "10",
+                "repetitions": 6
+              },
+              {
+                "weight": "0",
+                "repetitions": 12
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "status": "COMPLETED",
+        "workoutDate": "2026-11-20T12:00:00.000Z",
+        "createdAt": "2026-11-20T12:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "pull",
+            "sets": [
+              {
+                "weight": "10",
+                "repetitions": 8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b4",
+        "status": "IN_PROGRESS",
+        "workoutDate": "2026-11-25T12:00:00.000Z",
+        "createdAt": "2026-11-25T12:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "pull",
+            "sets": [
+              {
+                "weight": "20",
+                "repetitions": 3
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "bodyKg": {
+      "2026-11-01T12:00:00.000Z": 80,
+      "2026-11-20T12:00:00.000Z": 79
+    },
+    "expectedE1rm": [
+      {
+        "workoutId": "b1",
+        "workoutDate": "2026-11-01T12:00:00.000Z",
+        "value": 106.7
+      },
+      {
+        "workoutId": "b3",
+        "workoutDate": "2026-11-20T12:00:00.000Z",
+        "value": 112.7
+      }
+    ],
+    "expectedBest": 112.7,
+    "expectedRecord": {
+      "weight": 10,
+      "reps": 8
+    }
   }
 }

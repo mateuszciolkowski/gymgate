@@ -75,12 +75,11 @@ describe("stats parity with the local backend", () => {
   });
 
   it("/stats/overview equals overview()", async () => {
-    const server = await get<{ workoutsLastMonth: number; workoutsLastYear: number; totalSets: number; totalVolume: number }>("/api/workouts/stats/overview");
+    const server = await get<{ workoutsLastMonth: number; workoutsLastYear: number; totalSets: number }>("/api/workouts/stats/overview");
     expect(overview(rows, new Date())).toEqual({
       workoutsLastMonth: server.workoutsLastMonth,
       workoutsLastYear: server.workoutsLastYear,
       totalSets: Number(server.totalSets),
-      totalVolume: Number(server.totalVolume),
     });
   });
 

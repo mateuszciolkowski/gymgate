@@ -18,7 +18,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] A8 Przejście logowanie ↔ rejestracja — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [~] A9 Rejestracja: układ, sześć pól, placeholdery, stan „Tworzenie konta...” — układ: zrzut vs wzorzec; „Tworzenie konta...” niewidziane
 - [x] A10 Rejestracja: „Hasła nie są identyczne” — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
-- [x] A11 Rejestracja: „Hasło musi mieć minimum 6 znaków” — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
+- [x] A11 Rejestracja: hasło min. 8 znaków, litera i cyfra („Hasło musi mieć co najmniej 8 znaków”, „Hasło musi zawierać literę i cyfrę”, #344; wcześniej min. 6) — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] A12 Rejestracja: imię i nazwisko minimum 2 znaki (teksty serwera, walidacja lokalna) — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] A13 Rejestracja: „Nieprawidłowy email” — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] A14 Rejestracja: „Użytkownik z tym emailem już istnieje” — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
@@ -99,6 +99,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] E10 Baner „Kolejne z planu” z dodaniem ćwiczenia — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] E11 „Pomiń” ćwiczenie z planu (także offline; naprawa B4) — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] E12 „Wszystkie ćwiczenia z planu zostały dodane” — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
+- [x] E12b „Dodaj wszystkie (N)” w banerze, „Dodaj pozostałe (N)” na liście planu, „Dodaj cały plan (N)” / „Dodaj następne” w pustym treningu (#337) — testy jednostkowe + fixture planNext
 - [x] E13 Algorytm następnego ćwiczenia: kolejność planu, bez dodanych i pominiętych — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] E14 Przyciski „Dodaj ćwiczenie” i „Zakończ trening” — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] E15 Stan „Brak ćwiczeń w tej sesji” z podpowiedzią — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
@@ -126,6 +127,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] F13 Wartości domyślne szkicu automatycznego (poprzednia seria o tym numerze → statystyki → 0/1) — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] F14 Wartości domyślne po „+ Dodaj serię” (ostatnia seria → poprzedni trening → statystyki → 0/1) — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] F15 „+ Dodaj serię” nieaktywny przy otwartym szkicu — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
+- [~] F16 Nowa seria dodana dotknięciem „+ Dodaj serię” (lub zatwierdzeniem edytora) przewija się nad dolny pasek i klawiaturę numeryczną, tylko gdy jest zasłonięta; serie z synchronizacji nie przewijają (#345) — testy jednostkowe w obu klientach; na urządzeniu niesprawdzone
 - [ ] F16 Numer serii = największy numer + 1
 - [x] F17 Walidacja serii i komunikat; pusty ciężar = 0 — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
 - [x] F18 Klawiatura numeryczna z separatorem dziesiętnym dla ciężaru, bez separatora dla powtórzeń; krok 0,5 — Maestro na symulatorze iOS + zrzut vs wzorzec (Etap 9, wg raportu agenta)
@@ -193,11 +195,11 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## J. Plany (5)
 
-- [x] J1 Nagłówek, podpowiedź o gwiazdce, „Stwórz nowy plan” — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
-- [x] J2 Cztery zakładki i ich zawartość; domyślnie „Ulubione” — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
+- [x] J1 (zastąpione przez CA1) Nagłówek, podpowiedź o gwiazdce, „Stwórz nowy plan” — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
+- [x] J2 (zastąpione przez CA2) Cztery zakładki i ich zawartość; domyślnie „Ulubione” — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J3 Wyszukiwarka rozmyta z czyszczeniem — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J4 „Sortuj”: cztery opcje, domyślnie A–Z — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
-- [x] J5 Puste stany czterech zakładek — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
+- [x] J5 (zmienione przez CA4) Puste stany czterech zakładek — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J6 Karta: nazwa, liczba ćwiczeń z odmianą, „• Publiczny”, do trzech grup — zrzut vs wzorzec + test komponentu (wg raportu agenta)
 - [x] J7 Karta: rozwijana lista ćwiczeń — Maestro na symulatorze iOS (Etap 8, wg raportu agenta)
 - [x] J8 „Edytuj” i „Usuń” tylko dla uprawnionych — test jednostkowy/komponentu
@@ -393,13 +395,14 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] AB12 Karta ćwiczenia w treningu (#304): „Zamień na alternatywę” i „Usuń ćwiczenie” w menu „⋯”; alternatywy w edycji planu jako „lub <ćwiczenie>” (PWA wiersze, apka jedna linia — wiersze ReorderList mają stałą wysokość)
 - [x] AB13 Planowana liczba serii (#304, ADR 031): „Domyślna liczba serii” 2/3/4/5 w ustawieniach sugestii, własna dla ćwiczenia w oknie „Zmień” (PWA stepper −/+, apka chipy 1–6), „3 serie × 6–8 powt.” na ekranie ćwiczenia, „1/3 serie” / „✓ 3/3 serie” na karcie w treningu; asystent proponuje serię najwyżej do planu+1; miniaturka zdjęcia na karcie ćwiczenia w katalogu
 - [x] AB14 Dokładniejsze mięśnie ramion i łydek i krótszy wybór partii (#304, ADR 034): głowy bicepsa i tricepsa, ramienny, ramienno-promieniowy, zginacze/prostowniki nadgarstka, brzuchaty, płaszczkowaty, piszczelowy; ogólne BICEPS/TRICEPS/FOREARMS/CALVES tylko dla starych wersji i rozwijane przy odczycie; partie jako chipy, jedna otwarta naraz, „Wszystkie mięśnie: <partia>” — fixture `muscles.json`, testy wyboru w obu klientach
-- [x] AB15 „Crazy themes” (ADR 032): dziewięć motywów (Grafit, Bursztyn, Łupek, Zeszyt, Beton, Kontrast, Granat, Szwajcar, Talerze), każdy ciemny i jasny (`<nazwa>-dark`/`-light`), pod klasycznymi z przełącznikiem „Ciemny | Jasny” na karcie; motyw ustawia też krój nagłówków i liczb, zaokrąglenia, ramkę i cień kart, kolory kafli „Twoje ustawienia treningowe”, trzy paski nad kartą (Granat) i kropkowane tło
+- [x] AB15 „Crazy themes” (ADR 032): cztery motywy po ADR 042 (Grafit, Bursztyn, Granat, Talerze; Łupek, Zeszyt, Beton, Kontrast i Szwajcar usunięte, zapisany usunięty motyw przechodzi na `dark`/`light`, fixture `themeFallback.json`), każdy ciemny i jasny (`<nazwa>-dark`/`-light`), pod klasycznymi z przełącznikiem „Ciemny | Jasny” na karcie; motyw ustawia też krój nagłówków i liczb, zaokrąglenia, ramkę i cień kart, kolory kafli „Twoje ustawienia treningowe”, trzy paski nad kartą (Granat) i kropkowane tło
 - [x] AB16 Motyw „Własny” (ADR 033): ciemny lub jasny, 12 kolorów akcentu, przełącznik „Tło w kolorze akcentu”; wszystkie kolory liczone z akcentu (`customThemeColors`, PWA `utils/customTheme.ts`, apka `domain/customTheme.ts`, fixture `shared/parity/customTheme.json`), czytelne z założenia (4,5:1); cienie i kształt z klasycznego motywu tego trybu; sekcja „Własny” między „Jasne” a „Crazy themes”, zmiana od razu włącza i zapisuje motyw (PWA `localStorage` `customTheme`, kolory jako `--gg-*` na `<html>`)
 - [x] AB17 Crazy themes stylizują kontrolki (ADR 032, uzupełnienie): grubość i zakończenia linii ikon, przyciski (zaokrąglenie, wielkie litery, krój, cień, ramka), dolny pasek (pływający lub płaski; wskaźnik: wypełnienie, kropka, kreska, talerze na pozycjach 1/2/4/5) i zakładki ekranu ćwiczenia (pigułki, podkreślenie, ramki); klasyczne motywy i „Własny” bez zmian
 - [x] AB18 „Własny” motyw: dowolny kolor (ADR 033, uzupełnienie) — karta „Własny” jako pierwsza w części klasycznej (nad „Ciemne”/„Jasne”, pełna szerokość, obwódka w kolorze akcentu, gdy aktywny); paleta: kwadrat nasycenia/jasności i tęczowy pasek odcienia z uchwytami (przeciąganie i dotknięcie, podgląd na żywo, zapis po puszczeniu; arkusz nie przewija się w trakcie), pole „Kod koloru” (#RRGGBB), „Szybki wybór” 12 kolorów, „Ciemny | Jasny” i „Tło w kolorze akcentu”; arkusz „Wybierz motyw” mieści się w ekranie (maks. wysokość = okno minus górny margines bezpieczny, treść przewija się w środku, nagłówek zawsze widoczny)
-- [x] AB19 Zestawy ikon motywów: każdy crazy motyw rysuje ikony po swojemu (`--gg-icon-set` / `theme.iconSet`: Bursztyn piksele, Zeszyt szkic, Beton/Kontrast/Talerze pełne, Łupek/Granat duotone z akcentem, Szwajcar geometryczne; klasyczne, „Własny” i Grafit domyślne) — dolny pasek, menu, plus, edycja, strzałki wstecz/dalej i zamknij; rysunki ze wspólnego `shared/icons/iconSets.json` (apka: kopia `src/ui/iconSets.generated.ts` z `npm run gen:themes`); własna grubość linii zestawu (nadpisanie grubości z AB16 tylko dla domyślnych ikon); poniżej 16 px bez bladego tła duotone; każdy podgląd w „Wybierz motyw” (Własny, klasyczne, crazy) pokazuje 4 ikony paska w kolorach motywu
+- [x] AB19 Zestawy ikon motywów: każdy crazy motyw rysuje ikony po swojemu (`--gg-icon-set` / `theme.iconSet`: Bursztyn piksele, Talerze pełne, Granat duotone z akcentem; klasyczne, „Własny” i Grafit domyślne) — dolny pasek, menu, plus, edycja, strzałki wstecz/dalej i zamknij; rysunki ze wspólnego `shared/icons/iconSets.json` (apka: kopia `src/ui/iconSets.generated.ts` z `npm run gen:themes`); własna grubość linii zestawu (nadpisanie grubości z AB16 tylko dla domyślnych ikon); poniżej 16 px bez bladego tła duotone; każdy podgląd w „Wybierz motyw” (Własny, klasyczne, crazy) pokazuje 4 ikony paska w kolorach motywu
 - [x] AB20 Talerze: trzy kafelki „Twoje ustawienia treningowe” to okrągłe talerze z obręczą (`--gg-tile-aspect`, `--gg-tile-ring`; apka `theme.tileShape`), karty mocniej zaokrąglone, chipy jako pastylki
 - [ ] AB21 Crazy themes: wygląd całych ekranów, okien i menu (`frontend/src/styles/skins/<motyw>.css`) — w aplikacji jeszcze nie ma (D-86, zaczęte na gałęzi `wip/app-skins`)
+- [x] AB22 Sekcja „Z ostatniego treningu · pon. 14.12” (z dniem tego treningu, `lastWorkoutLabel`) na górze „Wybierz ćwiczenie” (#340), nad „Ostatnio używane”: ćwiczenia z ostatniego zakończonego treningu z zapisanymi seriami bez słowa „Ostatnio:” w wierszu („60 kg × 8 × 3”, przy masie ciała „+10 kg × 8” albo „12 powt.”, ADR 039), bez już dodanych; ukryta przy wyszukiwaniu, filtrze „Partia”/„Wykonywane” i przy wyborze alternatywy (`lastWorkoutPicks`, `shared/parity/recentExercises.json`)
 
 ## AC. Ekran pierwszego pobierania danych (#195, #192)
 
@@ -600,3 +603,119 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## BO. Karta podsumowania na „Treningi” do wyboru (16 grudnia)
 
 - [~] BO1 Karta nad listą treningów pokazuje 3 statystyki wybrane na urządzeniu (domyślnie „Ten tydzień”, „Seria”, „Ten rok”; zastępuje pasek z C2/C3); dotknięcie otwiera „Wybierz statystyki” z 8 opcjami i podglądem wartości, wybór dokładnie 3 w kolejności dotknięć, „Gotowe” przy 3; liczone lokalnie z treningów (fixture `summaryStats.json`) — testy w obu klientach, Chrome
+
+## BP. Maszyny na siłowni i przełożenie (16 grudnia)
+
+- [~] BP1 Własne maszyny w siłowni („Brama wąska”), „Zmień maszynę” w ćwiczeniu treningu, domyślna maszyna z ostatniej sesji, pytanie „Zmieniłeś maszynę?” po nietypowym ciężarze, podpowiedź ciężaru na nowej maszynie, „Takie samo przełożenie jak zwykle”, karta „Maszyny” w ćwiczeniu i Trend przeliczony na zwykłą maszynę; „Ostatnio” i progres tylko z tego samego ustawienia (ADR 035) — fixture `machineRatio.json`, `previousSets.json`, `progression.json` w obu klientach
+
+## BQ. Waga ciała (18 grudnia)
+
+- [~] BQ1 Karta „Dodaj dzisiejszą wagę” / „Dziś: 80,4 kg” na „Treningi” (pod kartą podsumowania, do ukrycia przełącznikiem „Przycisk wagi na ekranie Treningi”, domyślnie włączona), okno „Waga ciała” (20–400 kg co 0,1), ekran „Waga” (Ustawienia → Waga, „Historia” na karcie) z wykresem tylko z dni z wpisem, listą, edycją i usuwaniem z „Cofnij” oraz informacją o wpisie starszym niż 30 dni; dziennik na koncie, zapis jednego dnia (PWA `PATCH /api/auth/me`, aplikacja `profile.setBodyWeight` offline; ADR 038) — fixture `bodyWeight.json`, testy w obu klientach
+- [~] BQ2 Ćwiczenia z masą ciała: pole „+ obciążenie (kg)”, 1RM z wagi ciała z dnia treningu + obciążenia (bez dziennika „—” i „Dodaj wagę ciała, żeby liczyć 1RM”, stara waga: „1RM liczone z wagi sprzed N dni”), „Rekord” = największe obciążenie, potem powtórzenia, sugestie z wagą za przełącznikiem „Sugestie korzystają z wagi” (ADR 039) — fixture `progression.json`, `strengthMetrics.json`, testy w obu klientach
+
+## BR. Opisy ustawień sugestii (#331)
+
+- [x] BR1 Przy każdym ustawieniu sugestii (Sugestie progresu, Liczone serie, Domyślna liczba serii, Dodatkowa seria, Sugestie korzystają z wagi) jedno krótkie zdanie skutku i opcjonalny przykład liczbowy (mniejszą czcionką), zmieniające się razem z wybraną wartością — `progressionSettingDescription` w obu klientach, fixture `progression.json` (`settingDescriptions`), testy modala i ekranu Trening w obu klientach
+
+## BS. Wersje planów w „Gotowe” (18 grudnia)
+
+- [x] BS1 „Gotowe” plany FBW to po jednym planie na serię („FBW Mężczyzna - Trening A”, bez „ - v1”…„ - v4” w nazwie); poprzednie wersje są w „Historii planu” (dane w bazie, migracja `merge_builtin_plan_versions`, #338), więc klienty nie mają już własnego grupowania po nazwie
+
+## BT. Timer przerwy (#339)
+
+- [~] BT1 Po zapisaniu serii w aktywnym treningu odlicza się przerwa (mały pasek nad dolnym paskiem akcji: czas m:ss, −15, +15, zamknij); kolejna seria zaczyna od nowa; na 0 wibracja i „Koniec przerwy”, potem pasek znika; czas liczony z chwili końca, więc działa po powrocie z tła; Ustawienia → Trening: „Timer przerwy” (domyślnie wyłączony) i „Czas przerwy” 60/90/120/180 s (domyślnie 90), na urządzeniu; seria dodana z Live Activity też uruchamia przerwę; sygnał dźwiękowy na końcu (ustawienie „Dźwięk na koniec przerwy”, domyślnie włączony) tylko w PWA, bo apka nie ma modułu audio (D: Timer przerwy) — fixture `restTimer.json`, testy w obu klientach
+
+## BU. Wykresy tygodniowe w Statystykach (18 grudnia)
+
+- [~] BU1 Statystyki: karta „Partie w tygodniu” (bez wykresu tonażu: wcześniejsza „Objętość tygodniowa” usunięta, patrz BX) (serie na główną partię z ostatnich 4 tygodni); bez treningów komunikat zamiast wykresu — fixture `weeklyCharts.json`, testy statystyk w obu klientach, Chrome, symulator iOS
+
+## BV. Formularze: nieaktywny zapis bez zmian i pytanie przed porzuceniem danych (#330)
+
+- [x] BV1 Przycisk zapisu jest wyszarzony, dopóki formularz nie różni się od stanu początkowego (wpisanie, wybór, przestawienie); po cofnięciu zmian znów jest nieaktywny. Porównanie (spacje na brzegach i puste pola się nie liczą) jest w `shared/parity/formDirty.json`, wspólny wzorzec to hook `useFormDirty` w obu klientach: formularze ćwiczenia, planu, profilu, hasła, e-maila, wagi ciała, treningu (szczegóły i notatki), serii i powtórzeń, ustawień sugestii, uwag; PWA dodatkowo zmiana nazwy i dodanie maszyny.
+- [x] BV2 Wyjście z formularza pełnoekranowego (ćwiczenie, plan) z niezapisanymi danymi pyta „Niezapisane zmiany” („Zostań” / „Wyjdź”): w apce przy każdym sposobie cofnięcia (`useLeaveGuard`, `usePreventRemove`), w PWA przy „Wróć”, „Anuluj”, zmianie zakładki lub szuflady (`useLeaveGuard`) oraz przy zamknięciu karty przeglądarki; okna dialogowe pytają od #291. Bez zmian wychodzi się bez pytania; po zapisie też.
+- [x] BV3 Logowanie i rejestracja bez zmian (zapis nie ma sensu bez wypełnienia, a pola wypełnia menedżer haseł).
+
+## BW. Nowe hasło: min. 8 znaków, litera i cyfra (#344)
+
+- [x] BW1 Rejestracja, reset hasła (strona w PWA, link z maila) i zmiana hasła wymagają co najmniej 8 znaków z literą i cyfrą; logowanie i usunięcie konta przyjmują istniejące hasła. Ta sama reguła i teksty: `shared/parity/newPassword.json` (PWA `utils/newPassword.ts`, apka `domain/newPassword.ts`, backend `auth.schema.ts`); placeholder „Min. 8 znaków, litera i cyfra”. Starsze wersje apki sprawdzają lokalnie tylko 6 znaków, ale pokazują komunikat serwera z `details` (400), więc słabe hasło dostaje czytelny błąd.
+
+## BX. Brak „ile kg podniosłem” w aplikacji
+
+- [x] BX1 Łączny tonaż/objętość w kg (suma ciężar × powtórzenia) nie jest nigdzie pokazywany w obu klientach: usunięty wykres „Objętość tygodniowa” (karta zostaje jako „Partie w tygodniu”, 4 tygodnie), kafelek „Objętość” podsumowania Treningów (stary wybór kafelka w pamięci urządzenia wraca do domyślnych), kg i „+N% objętości vs ostatnio” przy ćwiczeniu w oknie „Trening zakończony” (znaczek „Rekord” zostaje, liczony z najcięższej serii); z kodu klientów zniknęły `weeklyVolume`, `formatTonnage`, metryka `volume` sesji ćwiczenia i `totalVolume` przeglądu — fixtures `weeklyCharts.json`, `summaryStats.json`, `workoutSummary.json`, `strengthMetrics.json`, testy w obu klientach.
+
+## BY. Wyniki per siłownia (#304, #335, #351)
+
+- [x] BY1 Ekran ćwiczenia: przy treningach na 2+ siłowniach chipy „Wszystkie” i po jednej na siłownię nad zakładkami; siłownia zawęża kafelki, wykres Trendu (przeliczony w obrębie siłowni) i historię do treningów tam, „Wszystkie” bez zmian; filtr działa dla każdego ćwiczenia, także z wolnym ciężarem; zakładka „Maszyny” zawsze czyta wszystkie treningi (ADR 040)
+- [x] BY2 Strona „Osiągnięcia” ćwiczenia: sekcja „Na siłowniach” z kartą na siłownię (i na nazwaną maszynę przy ćwiczeniu maszynowym) z ostatnią i najlepszą serią, także przy jednej siłowni; seria bez ciężaru to „N powt.” (#351)
+- [x] BY3 Zakładka Ćwiczenia: wpis „Ciężary na siłowniach” na dole listy otwiera ekran z wyborem siłowni i ćwiczeniami tam robionymi (ostatnia i najlepsza seria, wiersz na maszynę); w apce czyta lokalną bazę, więc działa offline (#335) — fixture `gymResults.json`, testy w obu klientach
+
+## BZ. Menu ćwiczenia w treningu (18 grudnia)
+
+- [x] BZ1 Menu „…” przy ćwiczeniu w treningu zbiera „Dodaj notatkę” / „Edytuj notatkę” (zwinięta karta rozwija się i otwiera edytor), „Wybierz maszynę” z nazwą bieżącej maszyny pod spodem (ćwiczenia maszynowe), „Zamień na alternatywę” i „Usuń ćwiczenie”; przycisk „Notatki” pod seriami i klikalny chip maszyny usunięte (#334) — testy `machineUi.test.tsx` i `WorkoutItemCard.test.tsx` w obu klientach
+- [x] BZ2 Chip maszyny pod nazwą ćwiczenia jest tylko podpisem i tylko dla nazwanej maszyny albo „jak zwykle”; maszyna standardowa („Standardowa · FitFabric”) nie zajmuje miejsca na karcie, widać ją w menu (#332) — te same testy
+- [x] BZ3 Pierwszy trening na nowym ustawieniu (maszyna lub siłownia bez własnej historii, a ćwiczenie ma historię na innym): pierwsza zapisana seria ma znacznik „Punkt wyjścia”; to tylko wyświetlanie, odniesienie przy kolejnym treningu wynika już z historii liczonej per ustawienie (ADR 035 pkt 7), bez nowych danych (#332) — `newSetup` w `machineContext`, testy w obu klientach
+
+## CA. Ekran planów i wybór planu (#123)
+
+- [~] CA1 Nagłówek: „Plany” po lewej, przycisk „+ Nowy plan” po prawej (44 px); duży przycisk „Stwórz nowy plan” i baner o gwiazdce usunięte — testy `PlansScreen` w obu klientach, Maestro `plans-crud.yaml`; apka na urządzeniu niesprawdzona
+- [~] CA2 Trzy zakładki: „Moje · N”, „Gotowe · N”, „Społeczność” (licznik tylko przy dwóch pierwszych); zakładka „Ulubione” zniknęła; domyślnie pierwsza niepusta (Moje, jeśli są własne plany), nic nie jest zapamiętywane — fixture `planTabs.json`, testy w obu klientach
+- [~] CA3 W „Moje” i „Gotowe” ulubione na górze pod nagłówkiem „Ulubione”, reszta pod „Pozostałe”; nagłówki tylko gdy są obie grupy; sortowanie i wyszukiwanie działają w obrębie grup — fixture `planTabs.json` (`sections`)
+- [~] CA4 Karta planu: gwiazdka 44 px w prawym górnym rogu, „Rozpocznij trening” + przycisk „⋯” („Więcej”) z oknem: „Edytuj” (autor), „Duplikuj” (cudze i wbudowane), „Usuń plan” (autor, z cofnięciem, ADR 023); historia planu zostaje w formularzu edycji, jak dotąd; puste stany: „Brak planów” / „Stwórz swój pierwszy plan treningowy”, „Gotowe” i „Społeczność” bez zmian, „Brak ulubionych” zniknęło
+- [x] CA5 Wybór planu przy starcie treningu pokazuje własne plany bez gwiazdki (już od BL1: ulubione na górze, reszta pod „Pozostałe plany (N)”); gwiazdka tylko sortuje — fixture `startPlans.json`
+
+## CB. Gotowa seria na karcie ćwiczenia (19 grudnia)
+
+- [x] CB1 Karta ćwiczenia w treningu pokazuje „gotową serię” (przerywana ramka, numer, ciężar × powt., ✓ „Zapisz serię” zapisuje jednym dotknięciem, liczby otwierają edytor), pod nią „+ Inna seria”; znika po zaplanowanej liczbie serii, bez znanych wartości zostaje „+ Dodaj serię”; jedna linia „dlaczego” tylko gdy asystent proponuje inaczej niż ostatnio; usunięte chipy „Jak ostatnio” / „Sugerowane”, linie „Ostatnio” / „Rekord” na karcie (są na górze menu „⋯”), „Brak zapisanych serii.” i ramka podpowiedzi maszyny (#333, ADR 041) — `readySet` + fixture `readySet.json`, testy `WorkoutItemCard.test.tsx` w obu klientach
+- [x] CB2 Raz na pozycję okno „Inna maszyna niż ostatnio” (Przelicz / Przełożenie jak zwykle / Dobiorę sam), odpowiedź tylko na urządzeniu (klucz `machineDecision:<id pozycji>`), po usunięciu i ponownym dodaniu ćwiczenia pyta znowu; edytor nie otwiera się już sam przy świeżo dodanym ćwiczeniu (w obu klientach) — testy `machineUi.test.tsx` w obu klientach
+
+## CC. Motywy po przeglądzie (ADR 042)
+
+- [x] CC1 Motywy po ADR 042: Grafit ciemny prawie czarny, Bursztyn bez poświaty i gradientów (płaskie powierzchnie, `activeGlow` przezroczysty), Talerze spokojniejsze (stonowane kolory talerzy, cienki rant timera); apka bierze kolory z `npm run gen:themes`, bez własnej skórki — testy w obu klientach
+
+## CD. Superserie (#341, ADR 043)
+
+- [~] CD1 Edytor planu: „⇄ Połącz w superserię z następnym” między sąsiednimi ćwiczeniami, para w ramce (kolor akcentu, pigułki „⇄ SUPERSERIA” i „Rozłącz”), zapis w `supersetGroups`; przeciągnięcie rozdzielające parę ją usuwa — testy formularza planu w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CD2 Trening z planu: dodanie ćwiczenia z pary planu (każdą drogą: kolejne z planu, „Dodaj wszystkie”, katalog, „Zamień”) dodaje oba, ramka „⇄ ZALECANA SUPERSERIA”, znaczniki A1/A2 zamiast numerów — `exercisesToAdd`, fixture `superset.json`, testy w obu klientach
+- [~] CD3 W treningu „⇄ Połącz w superserię” w menu „⋯” otwiera „Superseria” („W tym treningu”, „Z planu …”, „+ Dodaj nowe ćwiczenie”); „Rozłącz superserię”; para z treningu nigdy nie zmienia planu — testy w obu klientach
+- [~] CD4 Timer przerwy startuje dopiero po serii drugiego ćwiczenia pary (apka: także po serii z Live Activity); zapis serii bez zmian — `startsRestAfterSet`, testy w obu klientach
+
+## CE. Filtr siłowni jako lista rozwijana (ADR 044)
+
+- [x] CE1 Ekran ćwiczenia (Statystyki): filtr siłowni to jeden przycisk z bieżącym wyborem („Wszystkie siłownie” / nazwa siłowni) i strzałką, który otwiera pod sobą listę opcji; wybór zamyka listę; zachowanie filtra bez zmian (ADR 040); „Ciężary na siłowniach” zostają przy chipach — testy `gymResults.test.tsx` (PWA) i `stats.test.tsx` (apka)
+
+## CF. Waga jako kafelek podsumowania (ADR 045)
+
+- [~] CF1 Trzeci domyślny kafelek karty podsumowania na Treningach to „Waga”: ostatnio wpisana waga i „dziś” albo „ostatnio 17 gru”, bez wpisu „Dodaj” / „dzisiejszą wagę”; dotknięcie otwiera okno „Waga ciała” (z ostatnią wagą), pozostałe kafelki nadal otwierają wybór statystyk; osobny przycisk „Dodaj dzisiejszą wagę” z linkiem „Historia” zniknął (historia: Ustawienia → Waga); „Ten rok” nie jest już domyślny, ale zostaje do wyboru — `weightTile` + fixture `bodyWeight.json` (`tile`) i `summaryStats.json`, testy `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## CG. Wersje planu (ADR 046)
+
+- [~] CG1 „Utwórz nową wersję” w menu „⋯” planu (autor, admin dla wbudowanego) i w edytorze, po pytaniu „Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.”; edytor pokazuje „Wersja N”, przycisk czeka na zapisanie zmian formularza — testy `PlansScreen` / `PlanFormScreen` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CG2 Karta planu pokazuje „Wersja N” od drugiej wersji — `planVersionLabel`, testy w obu klientach
+- [~] CG3 „Historia” wypisuje wersje od najnowszej, bieżąca z napisem „Bieżąca”, każda z ćwiczeniami i treningami zrobionymi na niej (data, nazwa, liczba serii; dotknięcie otwiera trening); apka liczy treningi z własnej bazy (także niewysłane) i zna wersję założoną bez sieci, PWA bierze je z serwera — fixture `planWorkoutVersion.json` (`workoutPlanVersionOf`), testy w obu klientach
+- [x] CG4 Zwykła edycja planu poprawia bieżącą wersję i nie zakłada nowej; trening z planu zapisuje `workoutPlanVersion` (PWA: serwer uzupełnia bieżącą) — testy backendu i apki
+
+## CH. Trzy wybory przed serią (ADR 047)
+
+- [~] CH1 Karta ćwiczenia w treningu: zamiast gotowej serii z ✓ trzy równe przyciski „Jak ostatnio” (wartości pod spodem), „Sugerowane” (tylko gdy asystent proponuje coś innego niż ostatnio i progresja jest włączona) i „Wpisz sam”; nic nie jest zaznaczone; „Jak ostatnio” i „Sugerowane” zapisują jednym dotknięciem, „Wpisz sam” otwiera edytor z pustym ciężarem i powtórzeniami z ostatniego razu; bez znanych wartości tylko „Wpisz sam”; przeliczony ciężar z okna maszyny to „Jak ostatnio” pierwszej serii; zniknęła linia „dlaczego” i „+ Inna seria” — `setChoices`, fixture `readySet.json`, testy `WorkoutItemCard.test.tsx` i `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## CK. „Dodaj wszystkie” tylko raz, na pustym treningu
+
+- [~] CK1 „Dodaj wszystkie (N)” jest tylko na pustym ekranie treningu z planu (bez żadnego ćwiczenia, od 2 pozostałych); zniknęło z banera „Kolejne z planu” i z listy planu („Dodaj pozostałe”); gdy jest choć jedno ćwiczenie, ćwiczenia z planu dodaje się pojedynczo z podpowiedzi „Kolejne z planu” (para planu nadal dodaje oba) — `canAddAllFromPlan`, fixture `planNext.json` (`addAll`), testy w obu klientach; apka na urządzeniu niesprawdzona
+
+## CI. Dopracowanie po uwagach właściciela (#380, #381, #385, #386)
+
+- [~] CI1 Kafelek „Waga” na karcie podsumowania ma mały okrągły znak „+” przy etykiecie, żeby było widać, że dotknięcie dodaje wagę (rozmiar kafelka bez zmian) — testy `SummaryStatsCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CI2 Wybór siłowni na ekranie ćwiczenia w statystykach jest w jednym rzędzie z zakładkami sekcji: mały przycisk „Wszystkie” albo nazwa siłowni (przycinana) i strzałka w dół; lista otwiera się pod rzędem, z pełnymi nazwami — `gymResults.test.tsx`, `stats.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CI3 „Wpisz sam” ma drugą linię „kg × powt.” w tym samym wyciszonym stylu, więc trzy przyciski wyboru mają jednakową budowę i wysokość — `WorkoutItemCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CI4 „Takie samo przełożenie jak zwykle” nazywa się „Te same ciężary co na zwykłej maszynie” i ma pod spodem zdanie zmieniające się ze stanem (zaznaczone: liczy się 1:1 do tej samej historii i trendu; odznaczone: własna historia i przelicznik wyliczany przez aplikację); dane i działanie bez zmian — `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## CM. Superseria z menu ćwiczenia w edytorze planu (ADR 051)
+
+- [~] CM1 Przycisk „⇄ Połącz w superserię z następnym” między ćwiczeniami zniknął; każdy wiersz planu ma „⋯” z „⇄ Połącz w superserię” (okno „Superseria”, „Z czym połączyć <nazwa>?”, dowolne inne ćwiczenie bez pary; partner trafia tuż pod wybrane) albo „Rozłącz superserię” — `linkWithPartner`, fixture `superset.json` (`linkWith`), testy `PlanFormScreen.test.tsx` i `plans.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CM2 Para to jeden blok w przeciąganiu (uchwyt któregokolwiek wiersza przesuwa oba, A1/A2 zostaje, pojedynczy wiersz przeskakuje całą parę; w apce także akcje dostępności „Przesuń wyżej/niżej”) — `moveSupersetBlock`, fixture `superset.json` (`moveBlock`), testy w obu klientach; przeciąganie palcem w apce niesprawdzone na urządzeniu
+- [x] CM3 Ramka i pigułki „⇄ SUPERSERIA” / „Rozłącz” bez zmian; kontrakt backendu (`supersetGroups`) bez zmian
+
+## CN. Przeglądarka wersji planu (ADR 052)
+
+- [~] CN1 „Historia” w edytorze planu zastąpiona przez „Wersje”: lista wersji (bieżąca pierwsza i obrysowana, „Wersja N”, „Bieżąca”, zakres dat, liczba treningów), dotknięcie otwiera szczegóły wersji (wyniki: treningi, serie, ostatni trening; ćwiczenia; treningi, dotknięcie otwiera trening), „‹ Wersje” wraca do listy — `versionSummaries`, `versionRangeLabel`, `workoutCountLabel`, `setCountLabel`, fixture `planVersionSummary.json`, testy `PlanVersionsModal.test.tsx` (PWA) i `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CN2 „Historia zmian” (różnice między wersjami) to osobny widok, z listy („Historia zmian ›”) i ze szczegółów („Co się zmieniło ›”) — te same testy; apka na urządzeniu niesprawdzona

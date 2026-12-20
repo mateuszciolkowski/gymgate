@@ -27,7 +27,7 @@ function Stat({ label, value, testId }: { label: string; value: string; testId: 
   );
 }
 
-/** Shown right after a workout is finished (#154): praise (#225), time, reps and the exercises with their sets and volume. */
+/** Shown right after a workout is finished (#154): praise (#225), time, reps and the exercises with their sets and best set. */
 export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, onClose }: WorkoutSummaryModalProps) {
   if (!summary) return null;
   const { totals } = summary;
@@ -73,18 +73,9 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
                   )}
                 </div>
                 <div className="text-[12px]" style={{ color: "var(--gg-text-sub)" }}>
-                  {e.sets} {setsWord(e.sets)} · {kg(e.volume)}
+                  {e.sets} {setsWord(e.sets)}
                   {e.bestWeight !== null && ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}`}
                 </div>
-                {cmp?.change != null && (
-                  <div
-                    data-testid={`summary-change-${e.exerciseId}`}
-                    className="text-[12px]"
-                    style={{ color: cmp.change > 0 ? "var(--gg-a1)" : "var(--gg-text-muted)" }}
-                  >
-                    {`${cmp.change > 0 ? "+" : ""}${cmp.change}% objętości vs ostatnio`}
-                  </div>
-                )}
               </li>
               );
             })}

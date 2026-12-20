@@ -16,7 +16,7 @@ describe("progression settings (#125)", () => {
   it("defaults without a store, and round-trips through the device store", () => {
     expect(loadProgressionSettings()).toEqual(DEFAULT_PROGRESSION);
     memoryStore();
-    const saved = { enabled: true, repMin: 5, repMax: 8, countedSets: "all" as const, extraSets: false, ranges: { a: { repMin: 3, repMax: 5 } }, defaultSets: 4, sets: { a: 2 } };
+    const saved = { enabled: true, repMin: 5, repMax: 8, countedSets: "all" as const, extraSets: false, ranges: { a: { repMin: 3, repMax: 5 } }, defaultSets: 4, sets: { a: 2 }, useBodyWeight: false };
     saveProgressionSettings(saved);
     expect(loadProgressionSettings()).toEqual(saved);
   });
@@ -50,11 +50,25 @@ describe("progression settings (#125)", () => {
     expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", extraSets: false, defaultSets: 3 });
   });
 
+  it("modal describes each setting and updates the text when the value changes (#331)", async () => {
+    await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={jest.fn()} onClose={jest.fn()} />);
+    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent(/rozgrzewka nie blokuje podwyżki/);
+    expect(screen.getByText(/^Np\. rozgrzewka 40 kg × 5/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("progression-counted-all"));
+    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent(/Liczą się wszystkie serie/);
+    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/najwyżej 4/);
+    await fireEvent.press(screen.getByTestId("progression-sets-5"));
+    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/najwyżej 6/);
+    expect(screen.getByText(/podpowie 1 serię więcej/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("progression-extra-sets"));
+    expect(screen.getByText(/zamiast serii/)).toBeOnTheScreen();
+  });
+
   it("modal saves the default number of sets; a stored count outside the chips shows selected (#304)", async () => {
     const onSave = jest.fn();
     await renderThemed(<ProgressionSettingsModal initial={{ ...DEFAULT_PROGRESSION, defaultSets: 7 }} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.getByText("Domyślna liczba serii")).toBeOnTheScreen();
-    expect(screen.getByText("Możesz to zmienić przy każdym ćwiczeniu.")).toBeOnTheScreen();
+    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/Możesz to zmienić przy każdym ćwiczeniu\./);
     expect(screen.getByTestId("progression-sets-7").props.accessibilityState).toEqual({ selected: true });
     await fireEvent.press(screen.getByTestId("progression-sets-4"));
     await fireEvent.press(screen.getByTestId("progression-save"));
@@ -79,12 +93,13 @@ describe("RepRangeModal (#137)", () => {
     const onSave = jest.fn();
     await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.getByTestId("rep-range-sets")).toBeOnTheScreen();
+    expect(screen.getByTestId("rep-range-save")).toBeDisabled();
     await fireEvent.press(screen.getByTestId("rep-range-sets-4"));
     await fireEvent.press(screen.getByTestId("rep-range-save"));
     expect(onSave).toHaveBeenLastCalledWith(null, 4);
+    // Back to the start: nothing to save again (#330); the default count saves none.
     await fireEvent.press(screen.getByTestId("rep-range-sets-3"));
-    await fireEvent.press(screen.getByTestId("rep-range-save"));
-    expect(onSave).toHaveBeenLastCalledWith(null, null);
+    expect(screen.getByTestId("rep-range-save")).toBeDisabled();
   });
 
   it("the default range, typed or by the button, clears the own one", async () => {

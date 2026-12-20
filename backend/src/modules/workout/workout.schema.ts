@@ -7,6 +7,14 @@ const weight = z.number().nonnegative().max(9999.99);
 const reps = z.number().int().positive().max(10_000);
 const order = z.number().int().positive().max(INT4_MAX);
 
+/** Gym machine link of a workout item (#304); shared by REST and sync push. */
+export const itemMachineFields = {
+  gymMachineId: z.string().uuid().nullable().optional(),
+  usualRatio: z.boolean().optional(),
+  // Superset (#341): the two exercises of a pair share this id; null unlinks.
+  supersetGroup: z.string().min(1).max(64).nullable().optional(),
+};
+
 const createWorkoutBody = z.object({
   workoutDate: z.string().datetime().optional(),
   workoutName: z.string().optional(),
@@ -15,6 +23,8 @@ const createWorkoutBody = z.object({
   location: z.string().optional(),
   workoutNotes: z.string().optional(),
   workoutPlanId: z.string().uuid().optional(),
+  // Plan version the workout is done on; the server fills the plan's current one when omitted (ADR 046).
+  workoutPlanVersion: z.number().int().positive().max(2_147_483_647).optional(),
   // ID wygenerowany po stronie klienta (offline-sync) — używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi.
   clientId: z.string().max(64).optional(),
@@ -49,6 +59,7 @@ const addExerciseToWorkoutBody = z.object({
   // ID wygenerowany po stronie klienta (offline-sync) — używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi.
   clientId: z.string().max(64).optional(),
+  ...itemMachineFields,
 });
 
 export const addExerciseToWorkoutSchema = z.object({
@@ -61,6 +72,7 @@ export const addExerciseToWorkoutSchema = z.object({
 const updateWorkoutItemBody = z.object({
   orderInWorkout: order.optional(),
   notes: z.string().optional(),
+  ...itemMachineFields,
 });
 
 export const updateWorkoutItemSchema = z.object({

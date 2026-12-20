@@ -11,7 +11,7 @@ import { seedExercise, setupWorld } from "@/db/testing";
 import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositories";
 import { shareWorkoutsCsv, DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
 import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "./AccountModals";
-import { loadBodyGender, setProgressionStore } from "./progressionStore";
+import { loadBodyGender, loadRestEnabled, loadRestSeconds, loadWeightButton, setProgressionStore } from "./progressionStore";
 import { subscribeToast } from "@/ui/toast";
 import { ACCOUNT_OFFLINE, SettingsScreen, versionText } from "./SettingsScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
@@ -98,6 +98,49 @@ describe("SettingsScreen", () => {
     expect(mockRouter.push).toHaveBeenCalledWith("/training-settings");
   });
 
+  it("the Waga row opens the body weight screen (#304)", async () => {
+    await renderThemed(<SettingsScreen />);
+    expect(screen.getByText("Dziennik wagi ciała i wykres")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("settings-weight"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/weight");
+  });
+
+  it("rest timer (#339): off by default, switching on shows the length (90 s) and it is chosen from 60/90/120/180 and kept, switching off hides the row", async () => {
+    const data = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      await renderThemed(<TrainingSettingsScreen />);
+      expect(screen.getByTestId("settings-rest-timer").props.accessibilityState.checked).toBe(false);
+      expect(screen.queryByTestId("settings-rest-seconds")).toBeNull();
+      await fireEvent.press(screen.getByTestId("settings-rest-timer"));
+      expect(loadRestEnabled()).toBe(true);
+      expect(screen.getByText("Domyślnie 90 s")).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId("settings-rest-seconds"));
+      await fireEvent.press(screen.getByTestId("rest-seconds-180"));
+      expect(loadRestSeconds()).toBe(180);
+      expect(screen.getByText("Domyślnie 180 s")).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId("settings-rest-timer"));
+      expect(loadRestEnabled()).toBe(false);
+      expect(screen.queryByTestId("settings-rest-seconds")).toBeNull();
+    } finally {
+      setProgressionStore(null);
+    }
+  });
+
+  it("the weight button switch on the Trening screen is on by default and remembered (#304)", async () => {
+    const data = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      await renderThemed(<TrainingSettingsScreen />);
+      expect(screen.getByTestId("settings-weight-button").props.accessibilityState.checked).toBe(true);
+      await fireEvent.press(screen.getByTestId("settings-weight-button"));
+      expect(loadWeightButton()).toBe(false);
+      expect(screen.getByTestId("settings-weight-button").props.accessibilityState.checked).toBe(false);
+    } finally {
+      setProgressionStore(null);
+    }
+  });
+
   it("the Trening screen lists the switch, weekly goal and weight step; Wróć goes back", async () => {
     await renderThemed(<TrainingSettingsScreen />);
     expect(screen.getByTestId("settings-suggestions")).toBeOnTheScreen();
@@ -117,6 +160,24 @@ describe("SettingsScreen", () => {
       await fireEvent.press(screen.getByTestId("settings-suggestions"));
       expect(screen.getByTestId("settings-progression")).toBeOnTheScreen();
       expect(JSON.parse(data.get("progression") as string).enabled).toBe(true);
+    } finally {
+      setProgressionStore(null);
+    }
+  });
+
+  it("'Sugestie korzystają z wagi' shows with suggestions on, is on by default and saves useBodyWeight (ADR 039)", async () => {
+    const data = new Map<string, string>([["progression", JSON.stringify({ enabled: true })]]);
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    try {
+      await renderThemed(<TrainingSettingsScreen />);
+      expect(screen.getByText(/do ciężaru wlicza się Twoja waga/)).toBeOnTheScreen();
+      expect(screen.getByTestId("settings-suggestions-body-weight").props.accessibilityState.checked).toBe(true);
+      await fireEvent.press(screen.getByTestId("settings-suggestions-body-weight"));
+      expect(screen.getByText(/liczy się tylko dodany ciężar/)).toBeOnTheScreen();
+      const saved = JSON.parse(data.get("progression") as string);
+      expect(saved).toEqual(expect.objectContaining({ enabled: true, useBodyWeight: false }));
+      await fireEvent.press(screen.getByTestId("settings-suggestions"));
+      expect(screen.queryByTestId("settings-suggestions-body-weight")).toBeNull();
     } finally {
       setProgressionStore(null);
     }
@@ -154,7 +215,7 @@ describe("SettingsScreen", () => {
     expect(screen.getByTestId("theme-option-dark").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
   });
 
-  it("shows the 9 crazy themes below the classic ones; the switch picks a variant, the card picks and closes", async () => {
+  it("shows the 4 crazy themes below the classic ones; the switch picks a variant, the card picks and closes", async () => {
     await renderThemed(
       <>
         <ThemeProbe />
@@ -163,9 +224,9 @@ describe("SettingsScreen", () => {
     );
     await fireEvent.press(screen.getByTestId("settings-theme"));
     expect(screen.getByText("Crazy themes")).toBeOnTheScreen();
-    expect(CRAZY_THEMES.map((o) => o.label)).toEqual(["Grafit", "Bursztyn", "Łupek", "Zeszyt", "Beton", "Kontrast", "Granat", "Szwajcar", "Talerze"]);
+    expect(CRAZY_THEMES.map((o) => o.label)).toEqual(["Grafit", "Bursztyn", "Granat", "Talerze"]);
     for (const o of CRAZY_THEMES) expect(screen.getByTestId(`crazy-theme-${o.base}`)).toBeOnTheScreen();
-    // Every preview (Własny, 7 classic, 9 crazy) shows its theme's four nav icons.
+    // Every preview (Własny, 7 classic, 4 crazy) shows its theme's four nav icons.
     const rows = screen.getAllByTestId("theme-preview-icons");
     expect(rows).toHaveLength(1 + THEME_OPTIONS.length + CRAZY_THEMES.length);
     for (const row of rows) expect(row.children).toHaveLength(4);
@@ -174,10 +235,10 @@ describe("SettingsScreen", () => {
     expect(screen.getByText("granat-light")).toBeOnTheScreen();
     expect(screen.getByTestId("theme-sheet")).toBeOnTheScreen();
     expect(screen.getAllByTestId("theme-active")).toHaveLength(1);
-    // The card picks the variant on its switch (Zeszyt starts light) and closes.
-    await fireEvent.press(screen.getByTestId("crazy-theme-pick-zeszyt"));
-    expect(screen.getByText("zeszyt-light")).toBeOnTheScreen();
-    expect(screen.getByText("Aktualny: Zeszyt")).toBeOnTheScreen();
+    // The card picks the variant on its switch (Talerze starts dark) and closes.
+    await fireEvent.press(screen.getByTestId("crazy-theme-pick-talerze"));
+    expect(screen.getByText("talerze-dark")).toBeOnTheScreen();
+    expect(screen.getByText("Aktualny: Talerze")).toBeOnTheScreen();
     expect(screen.queryByTestId("theme-sheet")).toBeNull();
   });
 
@@ -391,20 +452,23 @@ describe("SettingsScreen account self-service", () => {
     await fireEvent.changeText(screen.getByTestId("password-current"), "zle");
     await fireEvent.changeText(screen.getByTestId("password-new"), "12345");
     await fireEvent.press(screen.getByTestId("password-submit"));
-    expect(screen.getByText("Hasło musi mieć minimum 6 znaków")).toBeOnTheScreen();
-    await fireEvent.changeText(screen.getByTestId("password-new"), "nowe-haslo");
+    expect(screen.getByText("Hasło musi mieć co najmniej 8 znaków")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("password-new"), "samehasloxx");
+    await fireEvent.press(screen.getByTestId("password-submit"));
+    expect(screen.getByText("Hasło musi zawierać literę i cyfrę")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("password-new"), "nowe-haslo1");
     await fireEvent.changeText(screen.getByTestId("password-confirm"), "inne-haslo");
     await fireEvent.press(screen.getByTestId("password-submit"));
     expect(screen.getByText("Hasła nie są identyczne")).toBeOnTheScreen();
     expect(mockSession.session.changePassword).not.toHaveBeenCalled();
-    await fireEvent.changeText(screen.getByTestId("password-confirm"), "nowe-haslo");
+    await fireEvent.changeText(screen.getByTestId("password-confirm"), "nowe-haslo1");
     await fireEvent.press(screen.getByTestId("password-submit"));
     expect(await screen.findByText("Nieprawidłowe hasło")).toBeOnTheScreen();
     expect(mockSession.logout).not.toHaveBeenCalled();
     await fireEvent.changeText(screen.getByTestId("password-current"), "dobre");
     await fireEvent.press(screen.getByTestId("password-submit"));
     expect(await screen.findByText(PASSWORD_CHANGED_TEXT)).toBeOnTheScreen();
-    expect(mockSession.session.changePassword).toHaveBeenLastCalledWith("dobre", "nowe-haslo");
+    expect(mockSession.session.changePassword).toHaveBeenLastCalledWith("dobre", "nowe-haslo1");
     await fireEvent.press(screen.getByTestId("password-close"));
     expect(screen.queryByText(PASSWORD_CHANGED_TEXT)).toBeNull();
   });

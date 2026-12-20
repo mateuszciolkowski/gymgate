@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { WorkoutSet } from "@/types";
+import { clientKey, type WorkoutSet } from "@/types";
 import { SetEditor } from "./SetEditor";
 import { formatNumber } from "@/utils/numberFormat";
 import { SwipeToDelete } from "./SwipeToDelete";
@@ -9,9 +9,11 @@ interface SetRowEditableProps {
   itemId: string;
   onSave: (setId: string, data: { weight?: number; repetitions?: number }) => void;
   onDelete: (itemId: string, setId: string) => void;
+  /** Bodyweight exercise: the weight is the added load (ADR 039). */
+  bodyweight?: boolean;
 }
 
-export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditableProps) {
+export function SetRowEditable({ set, itemId, onSave, onDelete, bodyweight }: SetRowEditableProps) {
   const [isEditing, setIsEditing] = useState(false);
 
   const handleSave = (weight: number, reps: number) => {
@@ -29,6 +31,7 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
         defaultWeight={set.weight}
         defaultReps={set.repetitions.toString()}
         cancelLabel="Anuluj edycję serii"
+        bodyweight={bodyweight}
         onConfirm={handleSave}
         onCancel={() => setIsEditing(false)}
       />
@@ -39,6 +42,7 @@ export function SetRowEditable({ set, itemId, onSave, onDelete }: SetRowEditable
   return (
     <SwipeToDelete onDelete={() => onDelete(itemId, set.id)}>
     <div
+      data-set-key={clientKey(set)}
       className="gg-set-row gg-look-row flex items-center gap-2 w-full rounded-xl px-3 py-2.5 transition-colors group"
     >
       <span

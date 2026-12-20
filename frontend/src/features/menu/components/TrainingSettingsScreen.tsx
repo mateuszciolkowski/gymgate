@@ -5,15 +5,18 @@ import { GymPicker } from "@/features/gyms/GymPicker";
 import { accountRequest, isRetryable } from "@/utils/account";
 import { sendQueuedGym, useGyms } from "@/utils/gyms";
 import { showRetryToast, showToast } from "@/utils/toast";
-import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
+import { goalHistory, loadBodyGender, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestSound, loadWeightButton, loadWeightStep, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestSound, saveWeightButton, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
+import { progressionSettingDescription } from "@/utils/progression";
 import { workoutsWord } from "@/utils/plural";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
+import { REST_DURATIONS } from "@/utils/restTimer";
 import { WEIGHT_STEPS } from "@/utils/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/utils/muscleLoad";
 import { formatNumber } from "@/utils/numberFormat";
 import { ChoiceModal } from "./ChoiceModal";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { SettingsRow } from "./SettingsRow";
+import { scaleIcon } from "@/features/bodyWeight";
 
 const icon = (children: React.ReactNode, color = "currentColor") => (
   <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -27,8 +30,12 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [showProgression, setShowProgression] = useState(false);
   const [weightStep, setWeightStep] = useState(loadWeightStep);
-  const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | null>(null);
+  const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | "rest" | null>(null);
   const [bodyGender, setBodyGender] = useState(loadBodyGender);
+  const [weightButton, setWeightButton] = useState(loadWeightButton);
+  const [restEnabled, setRestEnabled] = useState(loadRestEnabled);
+  const [restSound, setRestSound] = useState(loadRestSound);
+  const [restSeconds, setRestSeconds] = useState(loadRestSeconds);
   const { user, refreshUser } = useAuth();
   const goals = goalHistory(user?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
@@ -46,8 +53,8 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
     }
   };
 
-  const setSuggestionsEnabled = (enabled: boolean) => {
-    const next = { ...progression, enabled };
+  const saveProgression = (change: Partial<typeof progression>) => {
+    const next = { ...progression, ...change };
     saveProgressionSettings(next);
     setProgression(next);
   };
@@ -58,14 +65,34 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
       <div className="flex flex-col gap-2.5">
         <Switch
           checked={progression.enabled}
-          onChange={setSuggestionsEnabled}
+          onChange={(enabled) => saveProgression({ enabled })}
           label="Sugestie progresu"
-          description="Podpowiedź tylko wtedy, gdy warto dołożyć"
+          description={progressionSettingDescription("enabled", progression).summary}
+          example={progressionSettingDescription("enabled", progression).example}
           icon={trendIcon(progression.enabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
         />
         {progression.enabled && (
-          <SettingsRow icon={trendIcon()} label="Ustawienia sugestii" desc={progressionSummary(progression)} onClick={() => setShowProgression(true)} />
+          <>
+            <SettingsRow icon={trendIcon()} label="Ustawienia sugestii" desc={progressionSummary(progression)} onClick={() => setShowProgression(true)} />
+            <Switch
+              checked={progression.useBodyWeight}
+              onChange={(useBodyWeight) => saveProgression({ useBodyWeight })}
+              label="Sugestie korzystają z wagi"
+              description={progressionSettingDescription("useBodyWeight", progression).summary}
+              example={progressionSettingDescription("useBodyWeight", progression).example}
+              icon={<span style={{ color: progression.useBodyWeight ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
+            />
+          </>
         )}
+        <Switch
+          checked={weightButton}
+          onChange={(shown) => {
+            saveWeightButton(shown);
+            setWeightButton(shown);
+          }}
+          label="Przycisk wagi na ekranie Treningi"
+          icon={<span style={{ color: weightButton ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
+        />
         <SettingsRow
           icon={icon(<path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>)}
           label="Cel tygodniowy"
@@ -78,6 +105,36 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
           desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`}
           onClick={() => setChoice("step")}
         />
+        <Switch
+          checked={restEnabled}
+          onChange={(on) => {
+            saveRestEnabled(on);
+            setRestEnabled(on);
+          }}
+          label="Timer przerwy"
+          description="Po zapisaniu serii odlicza przerwę i na końcu wibruje i piszczy"
+          icon={icon(<><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/><line x1="9" y1="2" x2="15" y2="2"/></>, restEnabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+        />
+        {restEnabled && (
+          <Switch
+            checked={restSound}
+            onChange={(on) => {
+              saveRestSound(on);
+              setRestSound(on);
+            }}
+            label="Dźwięk na koniec przerwy"
+            description="Krótki sygnał, gdy przerwa się kończy"
+            icon={icon(<><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></>, restSound ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+          />
+        )}
+        {restEnabled && (
+          <SettingsRow
+            icon={icon(<><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/></>)}
+            label="Czas przerwy"
+            desc={`Domyślnie ${restSeconds} s`}
+            onClick={() => setChoice("rest")}
+          />
+        )}
         <SettingsRow
           icon={icon(<><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></>)}
           label="Sylwetka"
@@ -97,9 +154,7 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
           initial={progression}
           onClose={() => setShowProgression(false)}
           onSave={(next) => {
-            const merged = { ...progression, ...next };
-            saveProgressionSettings(merged);
-            setProgression(merged);
+            saveProgression(next);
             setShowProgression(false);
           }}
         />
@@ -134,6 +189,21 @@ export function TrainingSettingsScreen({ onBack }: { onBack: () => void }) {
           onSave={(step) => {
             saveWeightStep(step);
             setWeightStep(step);
+            setChoice(null);
+          }}
+        />
+      )}
+
+      {choice === "rest" && (
+        <ChoiceModal
+          title="Czas przerwy"
+          subtitle="Jak długo trwa przerwa po zapisaniu serii. W trakcie odliczania zmienisz ją przyciskami −15 i +15."
+          options={REST_DURATIONS.map((s) => ({ value: s, label: `${s} s` }))}
+          value={restSeconds}
+          onClose={() => setChoice(null)}
+          onSave={(seconds) => {
+            saveRestSeconds(seconds);
+            setRestSeconds(seconds);
             setChoice(null);
           }}
         />

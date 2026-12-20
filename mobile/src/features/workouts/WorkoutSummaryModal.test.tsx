@@ -24,7 +24,7 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("workout-summary")).toBeNull();
   });
 
-  it("shows duration, reps and exercises, without set/volume totals or muscle groups; Gotowe closes", async () => {
+  it("shows duration, reps and exercises, without set totals or muscle groups; Gotowe closes", async () => {
     const onClose = jest.fn();
     await renderThemed(<WorkoutSummaryModal summary={summary} onClose={onClose} />);
     expect(screen.getByText("1h 2min")).toBeOnTheScreen();
@@ -32,8 +32,8 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("summary-sets")).toBeNull();
     expect(screen.queryByTestId("summary-volume")).toBeNull();
     expect(screen.getByText("Wyciskanie leżąc")).toBeOnTheScreen();
-    expect(screen.getByText(/najlepsza 82,5 kg × 4/)).toBeOnTheScreen();
-    expect(screen.getByText(/2 serie · 730 kg/)).toBeOnTheScreen();
+    expect(screen.queryByText(/730/)).toBeNull();
+    expect(screen.getByText(/2 serie · najlepsza 82,5 kg × 4/)).toBeOnTheScreen();
     expect(screen.queryByText("Grupy mięśniowe")).toBeNull();
     await fireEvent.press(screen.getByTestId("workout-summary-done"));
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -47,14 +47,14 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("summary-cheer")).toBeNull();
   });
 
-  it("marks a record and the volume change vs last time (#203)", async () => {
+  it("marks a record and shows no volume change (#203)", async () => {
     const last = [{ id: "w0", status: "COMPLETED", workoutDate: "2026-03-01T10:00:00.000Z", items: [{ exerciseId: "e1", sets: [{ weight: "80", repetitions: 8 }] }] }];
     await renderThemed(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, last, "now") }} onClose={jest.fn()} />);
     expect(screen.getByTestId("summary-record-e1")).toHaveTextContent("Rekord");
-    expect(screen.getByTestId("summary-change-e1")).toHaveTextContent("+14% objętości vs ostatnio");
+    expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });
 
-  it("shows neither without history", async () => {
+  it("shows no record without history", async () => {
     await renderThemed(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, [], "now") }} onClose={jest.fn()} />);
     expect(screen.queryByTestId("summary-record-e1")).toBeNull();
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();

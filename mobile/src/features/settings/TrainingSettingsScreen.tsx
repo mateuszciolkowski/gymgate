@@ -8,10 +8,12 @@ import { useAction, useDbQuery } from "@/providers";
 import { Icon, Modal, ScreenContainer, ScreenHeader, Switch } from "@/ui";
 import { workoutsWord } from "@/domain/formatters";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
+import { REST_DURATIONS } from "@/domain/restTimer";
 import { WEIGHT_STEPS } from "@/domain/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/domain/muscleLoad";
 import { formatNumber } from "@/domain/numberFormat";
-import { goalHistory, loadBodyGender, loadProgressionSettings, loadWeightStep, saveBodyGender, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
+import { progressionSettingDescription } from "@/domain/progression";
+import { goalHistory, loadBodyGender, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadWeightButton, loadWeightStep, saveBodyGender, saveRestEnabled, saveRestSeconds, saveWeightButton, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { ChoiceModal } from "./ChoiceModal";
 import { Row } from "./SettingsRow";
@@ -24,14 +26,17 @@ export function TrainingSettingsScreen() {
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [progressionOpen, setProgressionOpen] = useState(false);
   const [weightStep, setWeightStep] = useState(loadWeightStep);
-  const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | null>(null);
+  const [choice, setChoice] = useState<"goal" | "step" | "gym" | "body" | "rest" | null>(null);
   const [bodyGender, setBodyGender] = useState(loadBodyGender);
+  const [weightButton, setWeightButton] = useState(loadWeightButton);
+  const [restEnabled, setRestEnabled] = useState(loadRestEnabled);
+  const [restSeconds, setRestSeconds] = useState(loadRestSeconds);
   const act = useAction();
   const goals = goalHistory(useDbQuery(getProfile)?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
   const defaultGym = useDbQuery(getDefaultGym);
-  const setSuggestionsEnabled = (enabled: boolean) => {
-    const next = { ...progression, enabled };
+  const updateProgression = (change: Partial<typeof progression>) => {
+    const next = { ...progression, ...change };
     saveProgressionSettings(next);
     setProgression(next);
   };
@@ -43,17 +48,53 @@ export function TrainingSettingsScreen() {
         <Switch
           testID="settings-suggestions"
           checked={progression.enabled}
-          onChange={setSuggestionsEnabled}
+          onChange={(enabled) => updateProgression({ enabled })}
           label="Sugestie progresu"
-          description="Podpowiedź tylko wtedy, gdy warto dołożyć"
+          description={progressionSettingDescription("enabled", progression).summary}
+          example={progressionSettingDescription("enabled", progression).example}
           icon={<Icon name="stats" color={progression.enabled ? c.a1 : c.textMuted} />}
         />
         {progression.enabled ? (
           <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Ustawienia sugestii" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
         ) : null}
+        {progression.enabled ? (
+          <Switch
+            testID="settings-suggestions-body-weight"
+            checked={progression.useBodyWeight}
+            onChange={(useBodyWeight) => updateProgression({ useBodyWeight })}
+            label="Sugestie korzystają z wagi"
+            description={progressionSettingDescription("useBodyWeight", progression).summary}
+            example={progressionSettingDescription("useBodyWeight", progression).example}
+            icon={<Icon name="scale" color={progression.useBodyWeight ? c.a1 : c.textMuted} />}
+          />
+        ) : null}
         <Row testID="settings-weekly-goal" icon={<Icon name="statFlame" color={c.textSub} />} label="Cel tygodniowy" desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`} onPress={() => setChoice("goal")} />
         <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
+        <Switch
+          testID="settings-rest-timer"
+          checked={restEnabled}
+          onChange={(on) => {
+            saveRestEnabled(on);
+            setRestEnabled(on);
+          }}
+          label="Timer przerwy"
+          description="Po zapisaniu serii odlicza przerwę i na końcu wibruje"
+          icon={<Icon name="clock" color={restEnabled ? c.a1 : c.textMuted} />}
+        />
+        {restEnabled ? (
+          <Row testID="settings-rest-seconds" icon={<Icon name="clock" color={c.textSub} />} label="Czas przerwy" desc={`Domyślnie ${restSeconds} s`} onPress={() => setChoice("rest")} />
+        ) : null}
         <Row testID="settings-body-gender" icon={<Icon name="user" color={c.textSub} />} label="Sylwetka" desc={`Mapa partii mięśni: ${bodyGenderLabel(bodyGender)}`} onPress={() => setChoice("body")} />
+        <Switch
+          testID="settings-weight-button"
+          checked={weightButton}
+          onChange={(on) => {
+            saveWeightButton(on);
+            setWeightButton(on);
+          }}
+          label="Przycisk wagi na ekranie Treningi"
+          icon={<Icon name="scale" color={weightButton ? c.a1 : c.textMuted} />}
+        />
         <Row testID="settings-default-gym" icon={<Icon name="dumbbell" color={c.textSub} />} label="Siłownia domyślna" desc={defaultGym?.name ?? "Brak"} onPress={() => setChoice("gym")} />
       </View>
 
@@ -105,6 +146,21 @@ export function TrainingSettingsScreen() {
           onSave={(step) => {
             saveWeightStep(step);
             setWeightStep(step);
+            setChoice(null);
+          }}
+        />
+      ) : null}
+      {choice === "rest" ? (
+        <ChoiceModal
+          title="Czas przerwy"
+          subtitle="Jak długo trwa przerwa po zapisaniu serii. W trakcie odliczania zmienisz ją przyciskami −15 i +15."
+          options={REST_DURATIONS.map((s) => ({ value: s, label: `${s} s` }))}
+          value={restSeconds}
+          testIDPrefix="rest-seconds"
+          onClose={() => setChoice(null)}
+          onSave={(seconds) => {
+            saveRestSeconds(seconds);
+            setRestSeconds(seconds);
             setChoice(null);
           }}
         />

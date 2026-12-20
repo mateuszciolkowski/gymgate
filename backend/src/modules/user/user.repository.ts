@@ -58,7 +58,9 @@ export const findUserExport = (id: string) => {
       termsAcceptedAt: true,
       defaultGymId: true,
       weeklyGoals: true,
+      bodyWeights: true,
       gyms: true,
+      gymMachines: true,
       exercises: true,
       workouts: { include: { items: { include: { sets: true } } }, orderBy: { workoutDate: 'asc' } },
       workoutPlans: { include: { items: true } },
@@ -75,3 +77,9 @@ export const findWeeklyGoals = async (id: string) =>
 
 export const updateWeeklyGoals = (id: string, weeklyGoals: Prisma.InputJsonValue) =>
   db().user.update({ where: { id }, data: { weeklyGoals } });
+
+export const findBodyWeights = async (id: string) =>
+  (await db().user.findUnique({ where: { id }, select: { bodyWeights: true } }))?.bodyWeights ?? null;
+
+export const updateBodyWeights = (id: string, bodyWeights: Prisma.InputJsonValue) =>
+  db().user.update({ where: { id }, data: { bodyWeights } });

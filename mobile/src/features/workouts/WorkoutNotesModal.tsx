@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Keyboard, StyleSheet, TextInput, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { fonts, useTheme } from "@/theme";
-import { Button, Modal, showToast } from "@/ui";
+import { Button, Modal, showToast, useFormDirty } from "@/ui";
 
 interface Props {
   isOpen: boolean;
@@ -17,6 +17,7 @@ export function WorkoutNotesModal({ isOpen, initialNotes, onClose, onSave }: Pro
   const c = theme.colors;
   const [notes, setNotes] = useState(initialNotes ?? "");
   const [wasOpen, setWasOpen] = useState(false);
+  const { isDirty } = useFormDirty({ notes: initialNotes ?? "" }, { notes });
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen);
     if (isOpen) setNotes(initialNotes ?? "");
@@ -33,7 +34,7 @@ export function WorkoutNotesModal({ isOpen, initialNotes, onClose, onSave }: Pro
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} dirty={notes !== (initialNotes ?? "")} title="Notatki do treningu" subtitle="Sesja treningowa">
+    <Modal isOpen={isOpen} onClose={onClose} dirty={isDirty} title="Notatki do treningu" subtitle="Sesja treningowa">
       <Text style={[styles.label, { color: c.textMuted }]}>Treść notatki</Text>
       <TextInput
         testID="workout-notes-input"
@@ -51,7 +52,7 @@ export function WorkoutNotesModal({ isOpen, initialNotes, onClose, onSave }: Pro
         <Button variant="secondary" testID="workout-notes-cancel" onPress={onClose}>
           Anuluj
         </Button>
-        <Button style={styles.grow} testID="workout-notes-save" onPress={save}>
+        <Button style={styles.grow} disabled={!isDirty} testID="workout-notes-save" onPress={save}>
           Zapisz notatki
         </Button>
       </View>

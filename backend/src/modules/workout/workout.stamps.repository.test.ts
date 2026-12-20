@@ -11,8 +11,7 @@ const m = vi.hoisted(() => ({
   planUpdate: vi.fn(),
   planFindOrThrow: vi.fn(),
   versionCreate: vi.fn(),
-  versionFindFirst: vi.fn(),
-  versionCreateMany: vi.fn(),
+  versionUpsert: vi.fn(),
   transaction: vi.fn(),
 }));
 
@@ -37,7 +36,7 @@ const tx = () => ({
   exercisePendingNote: { findUnique: m.pendingFind, delete: vi.fn() },
   workoutPlan: { create: m.planCreate, update: m.planUpdate, findUniqueOrThrow: m.planFindOrThrow },
   workoutPlanItem: { deleteMany: vi.fn(), createMany: vi.fn() },
-  workoutPlanVersion: { create: m.versionCreate, findFirst: m.versionFindFirst, createMany: m.versionCreateMany },
+  workoutPlanVersion: { create: m.versionCreate, upsert: m.versionUpsert },
 });
 
 describe("repository write stamps (id / createdAt / updatedAt)", () => {
@@ -133,7 +132,6 @@ describe("repository write stamps (id / createdAt / updatedAt)", () => {
     it("update without stamp: no updatedAt; with stamp: updatedAt set", async () => {
       m.planFindOrThrow.mockResolvedValue(plan);
       m.planUpdate.mockResolvedValue({ ...plan, favoritedBy: [] });
-      m.versionFindFirst.mockResolvedValue(null);
       await new PlanRepository().update("p1", { name: "Pull" }, "u1");
       expect(m.planUpdate.mock.calls[0]![0].data).toEqual({ name: "Pull" });
       await new PlanRepository().update("p1", { name: "Pull" }, "u1", { updatedAt: at });

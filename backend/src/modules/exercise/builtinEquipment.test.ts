@@ -1,0 +1,92 @@
+import { Equipment } from "@prisma/client";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { exercises } from "../../../prisma/seedExercises.js";
+import { builtinEquipmentForName, ID_KINDS, NAME_OVERRIDES } from "./builtinEquipment.js";
+
+const migration = readFileSync(
+  new URL("../../../prisma/migrations/20261218140000_fill_builtin_exercise_equipment/migration.sql", import.meta.url),
+  "utf8",
+);
+
+describe("builtinEquipmentForName rules", () => {
+  it.each([
+    ["Wyciskanie sztangi na ławce płaskiej", "FREE_WEIGHT"],
+    ["Rozpiętki hantlami na ławce skośnej", "FREE_WEIGHT"],
+    ["Wyciskanie na maszynie", "MACHINE"],
+    ["Ściąganie na maszynie (lat pulldown)", "MACHINE"], // "maszyn" before "pulldown"
+    ["Krzyżowanie linek wyciągu", "CABLE"],
+    ["Unoszenie na linie bokiem", "CABLE"],
+    ["Hack squats", "PLATE_LOADED"],
+    ["Wypychanie nóg na suwnicy", "PLATE_LOADED"],
+    ["Przysiad Smith", "PLATE_LOADED"],
+    ["Smith machine bulgarian split squat", "PLATE_LOADED"], // Smith beats "machine"
+    ["Podciąganie na drążku nachwytem", "BODYWEIGHT"],
+    ["Pompki klasyczne", "BODYWEIGHT"],
+    ["Dipy na poręczach", "BODYWEIGHT"],
+    ["Zakrok kettlebell", "FREE_WEIGHT"],
+  ] as const)("%s -> %s", (name, kind) => {
+    expect(builtinEquipmentForName(name)).toBe(kind);
+  });
+
+  it("returns null for an unknown name", () => {
+    expect(builtinEquipmentForName("Coś zupełnie innego")).toBeNull();
+  });
+
+  it("uses an override, including a deliberate null", () => {
+    expect(builtinEquipmentForName("Martwy ciąg klasyczny")).toBe("FREE_WEIGHT");
+    expect(builtinEquipmentForName("Glute bridge")).toBeNull();
+  });
+});
+
+describe("built-in catalogue", () => {
+  it("leaves only the documented ambiguous exercises without equipment", () => {
+    const unset = exercises.filter((e) => builtinEquipmentForName(e.name) === null).map((e) => e.name);
+    expect(unset).toEqual(["Glute bridge"]);
+  });
+
+  it("uses valid Equipment values and names that exist in the seed", () => {
+    const valid = new Set<string>(Object.values(Equipment));
+    for (const k of Object.values(ID_KINDS)) expect(valid.has(k)).toBe(true);
+    const names = new Set(exercises.map((e) => e.name));
+    for (const [n, k] of Object.entries(NAME_OVERRIDES)) {
+      expect(names.has(n), n).toBe(true);
+      if (k) expect(valid.has(k)).toBe(true);
+    }
+  });
+
+  it("pins the kind of representative exercises", () => {
+    const by = (n: string) => builtinEquipmentForName(n);
+    expect(by("Wiosłowanie na maszynie")).toBe("PLATE_LOADED");
+    expect(by("Wypychanie łydek na suwnicy")).toBe("PLATE_LOADED");
+    expect(by("Uginanie nóg leżąc")).toBe("MACHINE");
+    expect(by("Face pulls")).toBe("CABLE");
+    expect(by("Unoszenie nóg w zwisie")).toBe("BODYWEIGHT");
+  });
+});
+
+describe("migration fill_builtin_exercise_equipment", () => {
+  const pairs = (sql: string) => [...sql.matchAll(/\('((?:[^']|'')*)', '([A-Z_]+)'\)/g)].map((m) => [m[1]!.replace(/''/g, "'"), m[2]!]);
+
+  it("matches the module (names and ids)", () => {
+    const got = new Map(pairs(migration));
+    for (const [id, kind] of Object.entries(ID_KINDS)) expect(got.get(id), id).toBe(kind);
+    for (const e of exercises) {
+      const kind = builtinEquipmentForName(e.name);
+      if (kind) expect(got.get(e.name), e.name).toBe(kind);
+      else expect(got.has(e.name), e.name).toBe(false);
+    }
+    expect(got.size).toBe(Object.keys(ID_KINDS).length + exercises.filter((e) => builtinEquipmentForName(e.name)).length);
+  });
+
+  it("only fills NULL equipment of built-in rows and keeps a backup", () => {
+    expect(migration).toContain('CREATE TABLE IF NOT EXISTS "_backup_304_equipment"');
+    const updates = migration.split(/^UPDATE /m).slice(1);
+    expect(updates).toHaveLength(2);
+    for (const u of updates) {
+      expect(u).toContain('e."equipment" IS NULL');
+      expect(u).toContain('(e."creatorUserId" IS NULL OR e."creatorUserId" = \'1\')');
+    }
+    expect(migration.replace(/^--.*$/gm, "")).not.toMatch(/\b(DELETE|DROP|TRUNCATE|ALTER)\b/);
+  });
+});

@@ -11,6 +11,10 @@ const workouts = [
   workout("w1", "2026-03-01T12:00:00.000Z", "COMPLETED", [set("100", 5, 1), set("80", 10, 2)]),
   workout("w2", "2026-03-08T12:00:00.000Z", "COMPLETED", [set("60", 12, 1)]),
   workout("w3", "2026-03-09T12:00:00.000Z", "DRAFT", [set("200", 10, 1)]),
+  // Bodyweight exercises (ADR 039): the weight is the added load.
+  { ...workout("b1", "2026-03-01T12:00:00.000Z", "COMPLETED", [set("0", 8, 1)]), items: [{ exerciseId: "pu", sets: [set("0", 8, 1)] }] },
+  { ...workout("b2", "2026-03-08T12:00:00.000Z", "COMPLETED", []), items: [{ exerciseId: "pu", sets: [set("10", 8, 1), set("0", 12, 2)] }] },
+  { ...workout("b3", "2026-03-08T12:00:00.000Z", "COMPLETED", []), items: [{ exerciseId: "dip", sets: [set("0", 8, 1), set("0", 12, 2)] }] },
 ];
 
 const exercises = [
@@ -19,9 +23,15 @@ const exercises = [
   { id: "ex4", name: "Cudze wyciskanie", muscleGroups: ["CHEST"], familyId: "bench", creator: { id: "u2" }, photos: [] },
   { id: "ex2", name: "Przysiad", muscleGroups: ["QUADS"], primaryMuscleGroups: ["QUADS"], description: null, creatorUserId: null, photos: [] },
   { id: "ex5", name: "Rozpiętki", muscleGroups: ["CHEST"], photos: [] },
+  { id: "pu", name: "Podciąganie", muscleGroups: ["BACK"], equipment: "BODYWEIGHT", photos: [] },
+  { id: "dip", name: "Pompki na poręczach", muscleGroups: ["TRICEPS"], equipment: "BODYWEIGHT", photos: [] },
 ];
-const auth = { user: { id: "u1", isAdmin: false } };
+const auth: { user: { id: string; isAdmin: boolean; bodyWeights?: Array<{ date: string; kg: number }> } } = { user: { id: "u1", isAdmin: false } };
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
+// Gyms and machines of the "Maszyny" tests (#304); empty elsewhere.
+const machineWorld: { gyms: Array<{ id: string; name: string }>; machines: Array<{ id: string; gymId: string; name: string }> } = { gyms: [], machines: [] };
+vi.mock("@/utils/gyms", () => ({ useGyms: () => machineWorld.gyms }));
+vi.mock("@/utils/gymMachines", () => ({ useGymMachines: () => machineWorld.machines }));
 vi.mock("@/contexts/data", () => ({
   useData: () => ({ workouts, exercises }),
   useStatsData: () => ({
@@ -159,7 +169,8 @@ describe("StatsExerciseDetailScreen", () => {
 
   it("lists the last sessions from the workouts on the device (offline), drafts left out", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
-    expect(screen.getAllByText("60 kg × 12")).toHaveLength(2); // "Ostatnio" tile + session row (the server progression mock is empty)
+    // "Ostatnio" tile + session row + the last set in "Na siłowniach" (#351); the server progression mock is empty
+    expect(screen.getAllByText("60 kg × 12")).toHaveLength(3);
     expect(screen.getByText("100 kg × 5, 80 kg × 10")).toBeTruthy();
     expect(screen.queryByText("200 kg × 10")).toBeNull(); // draft
   });
@@ -284,5 +295,127 @@ describe("StatsExerciseDetailScreen", () => {
         expect(screen.queryByTestId("chart-scrub")).toBeNull();
       });
     });
+  });
+});
+
+describe("StatsExerciseDetailScreen machines (#304)", () => {
+  const cable = { id: "cable", name: "Wyciąg", muscleGroups: ["BACK"], equipment: "CABLE", photos: [] };
+  const onMachine = (id: string, date: string, gymMachineId: string | null, weight: number, usualRatio = false) => ({
+    id,
+    status: "COMPLETED",
+    gymId: "home",
+    workoutDate: `${date}T12:00:00.000Z`,
+    createdAt: `${date}T12:00:00.000Z`,
+    items: [{ exerciseId: "cable", orderInWorkout: 1, gymMachineId, usualRatio, sets: [set(String(weight), 10, 1)] }],
+  });
+  const original = { workouts: [...workouts], exercises: [...exercises] };
+  const use = (rows: ReturnType<typeof onMachine>[]) => {
+    workouts.splice(0, workouts.length, ...(rows as never[]));
+    exercises.splice(0, exercises.length, cable as never);
+    machineWorld.gyms = [{ id: "home", name: "Dom" }];
+    machineWorld.machines = [
+      { id: "gate", gymId: "home", name: "Brama szeroka" },
+      { id: "narrow", gymId: "home", name: "Brama wąska" },
+    ];
+  };
+  afterEach(() => {
+    workouts.splice(0, workouts.length, ...original.workouts);
+    exercises.splice(0, exercises.length, ...original.exercises);
+    machineWorld.gyms = [];
+    machineWorld.machines = [];
+  });
+
+  it("one machine: no 'Maszyny' tab and the Trend as before", () => {
+    use([onMachine("a", "2026-03-01", null, 40), onMachine("b", "2026-03-08", null, 42.5)]);
+    render(<StatsExerciseDetailScreen exerciseId="cable" onBack={() => {}} />);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Osiągnięcia", "Trend", "Historia", "Wersje"]);
+    expect(screen.queryByTestId("trend-skipped")).toBeNull();
+  });
+
+  it("every session 'same as usual': no 'Maszyny' tab and no crash", () => {
+    use([onMachine("a", "2026-03-01", null, 40, true), onMachine("b", "2026-03-08", "gate", 40, true)]);
+    render(<StatsExerciseDetailScreen exerciseId="cable" onBack={() => {}} />);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Osiągnięcia", "Trend", "Historia", "Wersje"]);
+  });
+
+  it("cards per machine with their status, and the Trend converted to the usual machine", () => {
+    // Standard 30 kg (4 sessions, the usual one); the gate 15 kg next to it 3 times: factor 2, known; the narrow gate
+    // far from any standard session: no ratio yet.
+    use([
+      ...["2026-03-01", "2026-03-22", "2026-04-12", "2026-05-10"].map((d, i) => onMachine(`s${i}`, d, null, 30)),
+      ...["2026-03-11", "2026-04-01", "2026-05-20"].map((d, i) => onMachine(`g${i}`, d, "gate", 15)),
+      onMachine("n", "2026-01-01", "narrow", 30),
+    ]);
+    render(<StatsExerciseDetailScreen exerciseId="cable" onBack={() => {}} />);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Osiągnięcia", "Trend", "Historia", "Wersje", "Maszyny"]);
+    const page = screen.getByRole("region", { name: "Maszyny" });
+    expect(Array.from(page.querySelectorAll("[data-testid^='machine-card-']")).map((c) => c.getAttribute("data-testid"))).toEqual([
+      "machine-card-g:home",
+      "machine-card-m:gate",
+      "machine-card-m:narrow",
+    ]);
+    expect(screen.getByTestId("machine-badge-g:home").textContent).toBe("Twoja zwykła");
+    expect(screen.getByTestId("machine-badge-m:gate").textContent).toBe("Przełożenie znane");
+    expect(screen.getByTestId("machine-badge-m:narrow").textContent).toBe("Przełożenie jeszcze nieznane");
+    expect(screen.getByTestId("machine-card-m:gate").textContent).toBe(
+      "Brama szeroka · DomPrzełożenie znane≈ 2,0× względem Standardowa · DomTreningi: 3Ostatnio: 15 kg × 10Najlepszy szacowany 1RM: 20 kg30 kg na Standardowa · Dom ≈ 15 kg tutaj",
+    );
+    expect(screen.getByTestId("machine-card-m:narrow").textContent).not.toContain("tutaj");
+    expect(screen.getByTestId("machine-card-g:home").textContent).not.toContain("względem");
+    expect(page.textContent).toContain("Apka uczy się przełożenia z Twoich treningów");
+
+    // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is shown unconverted as a hollow dot (ADR 037).
+    expect(screen.getByTestId("chart-latest").textContent).toContain("30 kg");
+    expect(screen.getAllByTestId("chart-unknown-point")).toHaveLength(1);
+    expect(screen.getByTestId("trend-unknown").textContent).toBe(
+      "Puste kropki: 1 trening na maszynach bez znanego przełożenia, bez przeliczenia — patrz Maszyny.",
+    );
+    expect(screen.queryByTestId("trend-skipped")).toBeNull();
+    // Hovering it (the oldest point, at the left edge) names the machine.
+    const svg = screen.getByRole("img", { name: "Ciężar podnoszony w czasie" });
+    svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 300, height: 180, right: 300, bottom: 180, x: 0, y: 0, toJSON: () => ({}) });
+    fireEvent.pointerMove(svg, { pointerId: 1, pointerType: "mouse", clientX: 54 });
+    expect(screen.getByTestId("chart-scrub-readout").textContent).toBe("1 sty 2026 · 30 kg");
+    expect(screen.getByTestId("chart-scrub-unknown").textContent).toBe("Brama wąska · Dom · przelicznik nieznany");
+    // Tiles follow the converted line: the record is the first standard session, not the unknown machine's.
+    expect(screen.getByTestId("insight-since-record").textContent).toContain("6 sesji");
+  });
+});
+
+describe("StatsExerciseDetailScreen bodyweight exercise (ADR 039)", () => {
+  afterEach(() => {
+    cleanup();
+    delete auth.user.bodyWeights;
+  });
+  const tile = (label: string) => screen.getByText(label).nextElementSibling?.textContent;
+
+  it("1RM counts the body weight of the workout's day; record is the heaviest added load", () => {
+    auth.user.bodyWeights = [{ date: "2026-03-08", kg: 80 }];
+    render(<StatsExerciseDetailScreen exerciseId="pu" onBack={() => {}} />);
+    // Epley(80 + 10, 8) = 114
+    expect(tile("Szac. 1RM")).toBe("114 kg");
+    expect(tile("Rekord")).toBe("+10 kg × 8");
+    expect(screen.queryByTestId("body-weight-hint")).toBeNull();
+    expect(screen.queryByTestId("body-weight-stale")).toBeNull();
+  });
+
+  it("record without an added load reads as reps", () => {
+    auth.user.bodyWeights = [{ date: "2026-03-08", kg: 80 }];
+    render(<StatsExerciseDetailScreen exerciseId="dip" onBack={() => {}} />);
+    expect(tile("Rekord")).toBe("12 powt.");
+  });
+
+  it("an empty log: 1RM '—' and a hint that opens Waga", () => {
+    const onOpenBodyWeight = vi.fn();
+    render(<StatsExerciseDetailScreen exerciseId="pu" onBack={() => {}} onOpenBodyWeight={onOpenBodyWeight} />);
+    expect(tile("Szac. 1RM")).toBe("—");
+    fireEvent.click(screen.getByRole("button", { name: "Dodaj wagę ciała, żeby liczyć 1RM" }));
+    expect(onOpenBodyWeight).toHaveBeenCalled();
+  });
+
+  it("an old body weight for the newest session: a note on how old it is", () => {
+    auth.user.bodyWeights = [{ date: "2026-01-01", kg: 80 }];
+    render(<StatsExerciseDetailScreen exerciseId="pu" onBack={() => {}} />);
+    expect(screen.getByTestId("body-weight-stale").textContent).toBe("1RM liczone z wagi sprzed 66 dni");
   });
 });

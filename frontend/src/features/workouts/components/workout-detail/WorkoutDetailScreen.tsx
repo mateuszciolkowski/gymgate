@@ -11,6 +11,7 @@ import { PlanChecklistModal } from "./PlanChecklistModal";
 import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
 import { useWorkoutTimer } from "./useWorkoutTimer";
 import { useWorkoutPlan } from "./useWorkoutPlan";
+import { remainingPlanExerciseIds } from "@/utils/planChecklist";
 import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
 import { useWorkoutCompletion } from "./useWorkoutCompletion";
 import { useWorkoutHistory } from "./useWorkoutHistory";
@@ -18,6 +19,10 @@ import { ConfirmModal } from "@/components/ui";
 import { showToast } from "@/utils/toast";
 import { UndoToast } from "./UndoToast";
 import { EmptyExercisesModal } from "./EmptyExercisesModal";
+import { useBodyWeight } from "@/features/bodyWeight/useBodyWeight";
+import { weightOn } from "@/utils/bodyWeight";
+import { exercisesToAdd, supersetCandidates, unlinkSuperset } from "@/utils/superset";
+import { SupersetDialog } from "./SupersetDialog";
 
 interface WorkoutDetailScreenProps {
   workoutId: string;
@@ -43,6 +48,8 @@ export function WorkoutDetailScreen({
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
 
   const { deleteWorkout, stats: allStats, workouts, plans, exercises, skipPlanExercise } = useData();
+  const bodyWeight = useBodyWeight();
+  const bodyKgToday = weightOn(bodyWeight.log, bodyWeight.today)?.kg ?? null;
 
   const {
     workout,
@@ -54,6 +61,7 @@ export function WorkoutDetailScreen({
     deleteSet,
     deleteExercise,
     updateExerciseNotes,
+    setItemsSuperset,
     updateWorkout,
     completeWorkout,
   } = useWorkoutData(workoutId);
@@ -64,6 +72,11 @@ export function WorkoutDetailScreen({
   // Seconds elapsed since the workout was created
   const elapsed = useWorkoutTimer(workout);
   const { activePlan, nextFromPlan, planProgress, swapOptionsByExerciseId } = useWorkoutPlan(workout, plans, exercises);
+  const remainingFromPlanCount = planProgress ? planProgress.total - planProgress.done : 0;
+  const entriesFor = useCallback(
+    (exerciseId: string, inWorkout: string[]) => exercisesToAdd(activePlan?.items, exerciseId, inWorkout),
+    [activePlan],
+  );
   const {
     pendingSetDelete,
     undoDeleteSet,
@@ -73,7 +86,7 @@ export function WorkoutDetailScreen({
     handleUpdateSet,
     handleDeleteExercise,
     handleSwapExercise,
-  } = useWorkoutSetHandlers({ workoutRef, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise });
+  } = useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise, entriesFor });
   const { summary, emptyExercises, finishing, closeEmptyExercises, handleCompleteWorkout, handleRemoveEmptyAndComplete } =
     useWorkoutCompletion({
       workout,
@@ -87,17 +100,46 @@ export function WorkoutDetailScreen({
       onBack,
     });
 
+  // Adds the exercise and, when the plan pairs it, its partner right after it with the same group (#341).
+  const addWithPartner = useCallback(
+    async (exerciseId: string, present: Set<string>) => {
+      for (const entry of entriesFor(exerciseId, [...present])) {
+        await addExercise(entry.supersetGroup ? entry : { exerciseId: entry.exerciseId });
+        present.add(entry.exerciseId);
+      }
+    },
+    [addExercise, entriesFor],
+  );
+
   const handleAddFromPlan = useCallback(
     (exerciseId: string) => {
-      if (!workoutRef.current) return;
-      addExercise({ exerciseId }).catch((error) => {
+      const current = workoutRef.current;
+      if (!current) return;
+      addWithPartner(exerciseId, new Set(current.items.map((i) => i.exerciseId))).catch((error) => {
         if (error instanceof WorkoutNotFoundError) {
           onBack();
         }
       });
     },
-    [addExercise, onBack],
+    [addWithPartner, onBack],
   );
+
+  // "Dodaj wszystkie": the remaining plan exercises one after another, in plan order, through the same path as one (skipped ones stay out).
+  // A partner added with its pair is not added again.
+  const handleAddAllFromPlan = useCallback(async () => {
+    const current = workoutRef.current;
+    if (!current || !activePlan) return;
+    const present = new Set(current.items.map((i) => i.exerciseId));
+    const ids = remainingPlanExerciseIds(activePlan, [...present], current.skippedPlanExerciseIds ?? []);
+    try {
+      for (const exerciseId of ids) {
+        if (present.has(exerciseId)) continue;
+        await addWithPartner(exerciseId, present);
+      }
+    } catch (error) {
+      if (error instanceof WorkoutNotFoundError) onBack();
+    }
+  }, [activePlan, addWithPartner, onBack]);
 
   const handleAddExercise = useCallback(
     (exerciseId: string) => {
@@ -130,11 +172,49 @@ export function WorkoutDetailScreen({
     if (!loading && !workout) onBack();
   }, [loading, workout, onBack]);
 
-  const { latestSetsByExerciseId, previousSetsByExerciseId, historyByExerciseId } = useWorkoutHistory(workouts, workoutId, workout);
+  const { latestSetsByExerciseId, previousSetsByExerciseId, historyByExerciseId, machineByItemId } = useWorkoutHistory(workouts, workoutId, workout);
   const orderedWorkoutItems = useMemo(
     () => (workout ? [...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout) : []),
     [workout?.items],
   );
+
+  // Superset (#341): a pair made here lives on the two workout items only; the plan is never written.
+  const [supersetForId, setSupersetForId] = useState<string | null>(null);
+  const [supersetPickerFor, setSupersetPickerFor] = useState<string | null>(null);
+  const failSuperset = useCallback(
+    (error: unknown) => {
+      if (error instanceof WorkoutNotFoundError) onBack();
+      else showToast("Nie udało się zapisać zmian");
+    },
+    [onBack],
+  );
+  const handleUnlinkSuperset = useCallback(
+    (itemId: string) => {
+      const before = orderedWorkoutItems.map((i) => i.supersetGroup ?? null);
+      const after = unlinkSuperset(before, orderedWorkoutItems.findIndex((i) => i.id === itemId));
+      const changes = orderedWorkoutItems.flatMap((item, i) => (after[i] !== before[i] ? [{ itemId: item.id, supersetGroup: after[i] ?? null }] : []));
+      if (changes.length > 0) setItemsSuperset(changes).catch(failSuperset);
+    },
+    [orderedWorkoutItems, setItemsSuperset, failSuperset],
+  );
+  const pairWithItem = (otherId: string) => {
+    const id = supersetForId;
+    setSupersetForId(null);
+    if (!id) return;
+    const group = crypto.randomUUID();
+    setItemsSuperset([{ itemId: id, supersetGroup: group }, { itemId: otherId, supersetGroup: group }]).catch(failSuperset);
+  };
+  // A plan or a new exercise: added with the new group, the current item gets it too.
+  const pairWithNewExercise = (exerciseId: string) => {
+    const id = supersetForId ?? supersetPickerFor;
+    setSupersetForId(null);
+    setSupersetPickerFor(null);
+    if (!id) return;
+    const group = crypto.randomUUID();
+    setItemsSuperset([{ itemId: id, supersetGroup: group }])
+      .then(() => addExercise({ exerciseId, supersetGroup: group }))
+      .catch(failSuperset);
+  };
 
   const handleToggleExpand = useCallback((itemId: string) => {
     setExpandedItemId((prev) => (prev === itemId ? null : itemId));
@@ -227,14 +307,22 @@ export function WorkoutDetailScreen({
           latestSetsByExerciseId={latestSetsByExerciseId}
           previousSetsByExerciseId={previousSetsByExerciseId}
           historyByExerciseId={historyByExerciseId}
+          machineByItemId={machineByItemId}
           swapOptionsByExerciseId={swapOptionsByExerciseId}
           onSwapExercise={handleSwapExercise}
+          bodyKgToday={bodyKgToday}
           onToggleExpand={handleToggleExpand}
           onUpdateSet={handleUpdateSet}
           onDeleteSet={handleDeleteSet}
           onAddSet={handleAddSet}
           onDeleteExercise={handleDeleteExercise}
           onUpdateExerciseNotes={updateExerciseNotes}
+          onOpenSuperset={setSupersetForId}
+          onUnlinkSuperset={handleUnlinkSuperset}
+          planItems={activePlan?.items}
+          planRemaining={activePlan ? { count: remainingFromPlanCount, nextName: nextFromPlan?.exercise.name ?? null } : undefined}
+          onAddNextFromPlan={() => nextFromPlan && handleAddFromPlan(nextFromPlan.exerciseId)}
+          onAddAllFromPlan={handleAddAllFromPlan}
         />
         {isCompleted && (
           <WorkoutActionBar isCompleted isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
@@ -243,7 +331,7 @@ export function WorkoutDetailScreen({
 
       {/* Outside the animated screen div (its transform would become the bar's containing block). */}
       {!isCompleted && (
-        <WorkoutActionBar isCompleted={false} isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
+        <WorkoutActionBar isCompleted={false} workoutId={workoutId} isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
       )}
 
       <ConfirmModal
@@ -259,6 +347,39 @@ export function WorkoutDetailScreen({
         <ExerciseSelectionModal
           onClose={() => setIsExerciseModalOpen(false)}
           onSelectExercise={handleAddExercise}
+          existingExerciseIds={workout.items.map((item) => item.exerciseId)}
+          onCreateNewExercise={onCreateNewExercise}
+        />
+      )}
+
+      {(() => {
+        const current = supersetForId ? orderedWorkoutItems.find((i) => i.id === supersetForId) : undefined;
+        const currentIndex = current ? orderedWorkoutItems.indexOf(current) : -1;
+        const inWorkout = workout.items.map((i) => i.exerciseId);
+        const planChoices = activePlan
+          ? remainingPlanExerciseIds(activePlan, inWorkout, workout.skippedPlanExerciseIds ?? []).flatMap((id) => {
+              const name = activePlan.items.find((i) => i.exerciseId === id)?.exercise.name;
+              return name ? [{ exerciseId: id, name }] : [];
+            })
+          : [];
+        return (
+          <SupersetDialog
+            isOpen={!!current}
+            exerciseName={current?.exercise.name ?? ""}
+            workoutChoices={supersetCandidates(orderedWorkoutItems, currentIndex).map((i) => ({ itemId: orderedWorkoutItems[i]!.id, name: orderedWorkoutItems[i]!.exercise.name }))}
+            planName={activePlan?.name ?? null}
+            planChoices={planChoices}
+            onPickItem={pairWithItem}
+            onPickPlanExercise={pairWithNewExercise}
+            onAddNew={() => { setSupersetPickerFor(supersetForId); setSupersetForId(null); }}
+            onClose={() => setSupersetForId(null)}
+          />
+        );
+      })()}
+      {supersetPickerFor && (
+        <ExerciseSelectionModal
+          onClose={() => setSupersetPickerFor(null)}
+          onSelectExercise={pairWithNewExercise}
           existingExerciseIds={workout.items.map((item) => item.exerciseId)}
           onCreateNewExercise={onCreateNewExercise}
         />

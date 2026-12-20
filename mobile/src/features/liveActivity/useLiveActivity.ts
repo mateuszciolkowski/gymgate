@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Platform } from "react-native";
 import { useActiveWorkout, useAllStats } from "@/features/workouts/queries";
-import { addItem, addSet, getActiveWorkout, getPlan, getStatsMap, listWorkouts } from "@/db/repositories";
+import { addExerciseWithPair, addSet, getActiveWorkout, getPlan, getStatsMap, listWorkouts } from "@/db/repositories";
 import type { Workout } from "@/domain/types";
+import { startsRestAfterSet } from "@/domain/superset";
 import { computePreviousSets } from "@/domain/previousSets";
 import type { Db } from "@/db/types";
 import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
+import { machineKeyOf, readMachineContext, statsForDefaults, type ItemMachineView } from "@/features/workouts/machineContext";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
+import { startRest } from "@/features/workouts/restTimerStore";
 import { guardWrite } from "@/ui/alerts";
 import { proposedSet, reconcile, staleDateOf, workoutToActivity, type ActivityApi, type ActivityProps, type Reconciler } from "./content";
 
@@ -28,8 +31,16 @@ function iosApi(): ActivityApi {
 
 type Plan = ReturnType<typeof getPlan>;
 type Previous = ReturnType<typeof computePreviousSets> | null;
+type Machines = Map<string, ItemMachineView>;
 
-function buildGuide(workout: Workout, plan: Plan, previous: Previous, stats: Map<string, { lastWeight: string; lastReps: number }>) {
+/** Previous sets on each item's own machine setup and the machine views (#304), as on the workout screen. */
+export function readPrevious(db: Db, workout: Workout): { previous: Previous; machines: Machines } {
+  const all = listWorkouts(db);
+  const m = readMachineContext(db, workout, all);
+  return { previous: computePreviousSets(all, workout.id, m.setupOf, m.currentSetupOf), machines: m.items };
+}
+
+export function buildGuide(workout: Workout, plan: Plan, previous: Previous, stats: Map<string, { lastWeight: string; lastReps: number }>, machines: Machines) {
   const added = workout.items.map((i) => i.exerciseId);
   const skipped = workout.skippedPlanExerciseIds ?? [];
   const n = nextFromPlan(plan, added, skipped);
@@ -38,7 +49,8 @@ function buildGuide(workout: Workout, plan: Plan, previous: Previous, stats: Map
     proposal: proposedSet(
       workout,
       (id) => previous?.previousSetsByExerciseId.get(id),
-      (id) => stats.get(id),
+      // The first item of the exercise decides its setup, as `currentSetupOf`.
+      (id) => statsForDefaults(stats.get(id), previous?.previousSetsByExerciseId.get(id), machines.get(workout.items.find((i) => i.exerciseId === id)?.id ?? "")),
     ),
     nextExerciseId: n?.exerciseId ?? null,
     nextName: (n && plan?.items.find((i) => i.exerciseId === n.exerciseId)?.exercise.name) || null,
@@ -52,7 +64,30 @@ function readActivity(db: Db, accent: string): ActivityProps | null {
   if (!w) return null;
   const plan = w.workoutPlanId ? getPlan(db, w.workoutPlanId) : null;
   const stats = getStatsMap(db);
-  return workoutToActivity(w, getClockOffset(db), accent, undefined, buildGuide(w, plan, computePreviousSets(listWorkouts(db), w.id), stats));
+  const { previous, machines } = readPrevious(db, w);
+  return workoutToActivity(w, getClockOffset(db), accent, undefined, buildGuide(w, plan, previous, stats, machines));
+}
+
+type Guide = ReturnType<typeof buildGuide>;
+
+/** A button on the activity: "add-set" saves the proposed set and starts the rest timer like a tap in the app (#339). False when there is nothing to do. */
+export function runActivityButton(target: string, w: Workout, g: Guide, act: ReturnType<typeof useAction>): boolean {
+  if (target === "add-set" && g.proposal) {
+    const { itemId, weight, repetitions } = g.proposal;
+    guardWrite(() => {
+      act((ctx) => addSet(ctx, itemId, { weight, repetitions }));
+      // No rest after the first exercise of a superset pair (#341).
+      const ordered = [...w.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout);
+      if (startsRestAfterSet(ordered, ordered.findIndex((i) => i.id === itemId))) startRest(w.id);
+    });
+    return true;
+  }
+  if (target === "next-exercise" && g.nextExerciseId) {
+    const exerciseId = g.nextExerciseId;
+    guardWrite(() => act((ctx) => addExerciseWithPair(ctx, w.id, exerciseId)));
+    return true;
+  }
+  return false;
 }
 
 /**
@@ -67,15 +102,18 @@ export function useLiveActivity(): void {
   const planId = workout?.workoutPlanId ?? null;
   const plan = useDbQuery(useCallback((d: Db) => (planId ? getPlan(d, planId) : null), [planId]));
   const stats = useAllStats();
-  // Previous sessions only change with this workout's exercises (same rule as the workout screen).
-  const exerciseKey = workout?.items.map((i) => i.exerciseId).join(",") ?? "";
+  // Previous sessions only change with this workout's exercises and their machines (same rule as the workout screen).
+  const exerciseKey = workout?.items.map((i) => `${i.id}:${i.exerciseId}:${i.gymMachineId ?? ""}:${i.usualRatio ? 1 : 0}`).join(",") ?? "";
   const workoutId = workout?.id ?? null;
-  const previous = useMemo(
-    () => (workoutId ? computePreviousSets(listWorkouts(db), workoutId) : null),
+  // A machine renamed or the default gym changed mid-workout changes the setups and labels too.
+  const gymId = workout?.gymId ?? null;
+  const machineKey = useDbQuery(useCallback((d: Db) => machineKeyOf(d, gymId), [gymId]));
+  const read = useMemo(
+    () => (workout ? readPrevious(db, workout) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [db, workoutId, exerciseKey],
+    [db, workoutId, exerciseKey, machineKey],
   );
-  const guide = useMemo(() => (workout ? buildGuide(workout, plan, previous, stats) : null), [workout, plan, previous, stats]);
+  const guide = useMemo(() => (workout && read ? buildGuide(workout, plan, read.previous, stats, read.machines) : null), [workout, plan, read, stats]);
   const next = useMemo(
     () => workoutToActivity(workout, getClockOffset(db), theme.colors.a1, undefined, guide ?? {}),
     [workout, db, theme.colors.a1, guide],
@@ -96,13 +134,7 @@ export function useLiveActivity(): void {
       const sub = onActivityButton((target) => {
         const { workout: w, guide: g } = latest.current;
         if (!w || !g) return;
-        if (target === "add-set" && g.proposal) {
-          const { itemId, weight, repetitions } = g.proposal;
-          guardWrite(() => act((ctx) => addSet(ctx, itemId, { weight, repetitions })));
-        } else if (target === "next-exercise" && g.nextExerciseId) {
-          const exerciseId = g.nextExerciseId;
-          guardWrite(() => act((ctx) => addItem(ctx, w.id, exerciseId)));
-        } else return;
+        if (!runActivityButton(target, w, g, act)) return;
         // The app may be in the background (no React render until it is opened): push the new content now.
         api.current ??= iosApi();
         reconcile(state.current, readActivity(db, latest.current.accent), api.current);

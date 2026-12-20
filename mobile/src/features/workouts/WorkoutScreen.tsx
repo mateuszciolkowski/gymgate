@@ -4,8 +4,12 @@ import { Keyboard, StyleSheet, useWindowDimensions, View } from "react-native";
 import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  addItem,
+  addExerciseWithPair,
+  addExercisesWithPairs,
+  addItemPairedWith,
   addSet,
+  linkItems,
+  unlinkItemSuperset,
   deleteItem,
   deleteSet,
   deleteWorkout,
@@ -15,7 +19,8 @@ import {
   updateSet,
   updateWorkout,
 } from "@/db/repositories";
-import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
+import { supersetCandidates, startsRestAfterSet } from "@/domain/superset";
+import { nextFromPlan, remainingFromPlan, remainingPlanExerciseIds } from "@/domain/planNext";
 import { useAction } from "@/providers";
 import { useTheme } from "@/theme";
 import { ConfirmModal, guardWrite, LoadingBlock, showToast, tapHaptic, useBarClearance } from "@/ui";
@@ -26,7 +31,11 @@ import { UndoToast } from "./UndoToast";
 import { useUndoableSetDelete, withoutPendingSet } from "./useUndoableSetDelete";
 import { useWorkoutCompletion } from "./useWorkoutCompletion";
 import { WorkoutActionBar } from "./WorkoutActionBar";
+import { startRest } from "./restTimerStore";
+import { revealDelta } from "./revealDelta";
+import { SupersetDialog } from "./SupersetDialog";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
+import type { ViewHandle } from "./WorkoutItemCard";
 import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutTopBar } from "./WorkoutTopBar";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
@@ -42,7 +51,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const clearance = useBarClearance();
   const router = useRouter();
   const act = useAction();
-  const { workout, plan, previous, history, stats } = useWorkoutScreen(id);
+  const { workout, plan, previous, history, stats, machineViews, bodyKg } = useWorkoutScreen(id);
   // Deleting a set or an exercise (button or swipe) is deferred for the undo window; the row is hidden meanwhile.
   const {
     pending: pendingDelete,
@@ -53,12 +62,20 @@ export function WorkoutScreen({ id }: { id: string }) {
     guardWrite(() => act((ctx) => (p.item ? deleteItem(ctx, p.id) : deleteSet(ctx, p.id)))),
   );
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [fresh, setFresh] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // The item whose "⇄ Połącz w superserię" dialog is open (#341).
+  const [pairingId, setPairingId] = useState<string | null>(null);
+  // "+ Dodaj nowe ćwiczenie": the picker opens once the dialog is gone (iOS cannot present during the fade-out).
+  const pendingPicker = useRef<string | null>(null);
+  const openPairPicker = () => {
+    const itemId = pendingPicker.current;
+    pendingPicker.current = null;
+    if (itemId) router.push({ pathname: "/exercise-picker", params: { workoutId: id, pairWith: itemId } });
+  };
   const known = useRef<Set<string> | null>(null);
   const leaving = useRef(false);
   const scroll = useRef<KeyboardAwareScrollViewRef>(null);
@@ -87,6 +104,16 @@ export function WorkoutScreen({ id }: { id: string }) {
     return () => cancelAnimationFrame(frame);
   }, [pad, padTop]);
 
+  // A set added by a tap scrolls above the bottom bar (or the number pad) when it would land under it (#345).
+  const revealRow = (row: ViewHandle) => {
+    requestAnimationFrame(() =>
+      row.measureInWindow((_x, y, _w, h) => {
+        const covered = revealDelta(y, h, pad ? padTop : windowHeight - clearance);
+        if (covered > 0) scroll.current?.scrollTo({ y: scrollY.current + covered, animated: true });
+      }),
+    );
+  };
+
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/trainings"));
 
   // The workout vanished (deleted elsewhere): back to the list.
@@ -102,7 +129,6 @@ export function WorkoutScreen({ id }: { id: string }) {
       const added = workout.items.find((i) => !known.current?.has(i.id));
       if (added) {
         setExpanded(added.id);
-        setFresh(added.id);
       }
     }
     known.current = ids;
@@ -119,7 +145,24 @@ export function WorkoutScreen({ id }: { id: string }) {
     ? (plan?.items.find((i) => i.exerciseId === next.exerciseId)?.exercise.name ?? "")
     : null;
   const planTotal = plan?.items.length ?? 0;
-  const planDone = planTotal - remainingFromPlan(plan, added, skipped);
+  const planRemainingCount = remainingFromPlan(plan, added, skipped);
+  const planDone = planTotal - planRemainingCount;
+  // "Dodaj wszystkie": the same local write as adding one (addItem), in plan order, skipped ones left out; one sync request.
+  // An exercise the plan pairs brings its partner along (#341): every add path goes through addExerciseWithPair.
+  const addNextFromPlan = () => next && guardWrite(() => act((ctx) => addExerciseWithPair(ctx, id, next.exerciseId)));
+  const addAllFromPlan = () =>
+    guardWrite(() =>
+      act((ctx) => addExercisesWithPairs(ctx, id, remainingPlanExerciseIds(plan, added, skipped))),
+    );
+
+  // Pair dialog (#341): workout exercises that can be paired, and plan exercises not added yet. A pair made here is kept
+  // on the workout items only, never written to the plan.
+  const pairingIndex = pairingId ? items.findIndex((i) => i.id === pairingId) : -1;
+  const pairingItem = pairingIndex >= 0 ? items[pairingIndex] : undefined;
+  const pairingCandidates = supersetCandidates(items, pairingIndex).map((i) => ({ id: items[i]!.id, name: items[i]!.exercise.name }));
+  const planRemainingForPair = plan?.items
+    .filter((p) => !added.includes(p.exerciseId) && !(p.alternativeExerciseIds ?? []).some((a) => added.includes(a)))
+    .map((p) => ({ id: p.exerciseId, name: p.exercise.name }));
 
   const remove = () => {
     setConfirmDelete(false);
@@ -174,7 +217,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         nextName={nextName}
         onOpenNotes={() => setNotesOpen(true)}
         onOpenPlanChecklist={() => setPlanOpen(true)}
-        onAddNext={() => next && guardWrite(() => act((ctx) => addItem(ctx, id, next.exerciseId)))}
+        onAddNext={addNextFromPlan}
         onSkipNext={() => {
           try {
             if (next) act((ctx) => skipPlanExercise(ctx, id, next.exerciseId));
@@ -189,21 +232,27 @@ export function WorkoutScreen({ id }: { id: string }) {
         isCompleted={isCompleted}
         canEdit={canEdit}
         expanded={expanded}
-        fresh={fresh}
         stats={stats}
         latestSetsByExerciseId={previous.latestSetsByExerciseId}
         previousSetsByExerciseId={previous.previousSetsByExerciseId}
         historyByExerciseId={history}
+        bodyKg={bodyKg}
+        machineByItemId={machineViews}
         swapPlan={isCompleted ? null : plan}
         onSwap={(itemId, exerciseId) => guardWrite(() => act((ctx) => swapItem(ctx, itemId, exerciseId)))}
         onToggle={(itemId) => {
-          setFresh(null);
           setExpanded((cur) => (cur === itemId ? null : itemId));
         }}
+        onRevealRow={revealRow}
+        onLinkSuperset={setPairingId}
+        plan={plan}
+        onUnlink={(itemId) => guardWrite(() => act((ctx) => unlinkItemSuperset(ctx, itemId)))}
         onAddSet={(itemId, data) =>
           guardWrite(() => {
             act((ctx) => addSet(ctx, itemId, data));
             tapHaptic();
+            // A saved set starts the rest countdown (#339), except after the first exercise of a superset pair (#341).
+            if (startsRestAfterSet(items, items.findIndex((i) => i.id === itemId))) startRest(id);
           })
         }
         onUpdateSet={(setId, data) =>
@@ -215,6 +264,9 @@ export function WorkoutScreen({ id }: { id: string }) {
         onDeleteSet={(setId) => requestDelete({ id: setId })}
         onDeleteItem={(itemId) => requestDelete({ id: itemId, item: true })}
         onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
+        planRemaining={plan && !isCompleted ? { count: planRemainingCount, nextName } : undefined}
+        onAddNext={addNextFromPlan}
+        onAddAll={addAllFromPlan}
       />
       {isCompleted ? (
         <WorkoutActionBar isCompleted editMode={editMode} onAddExercise={addExercise} onFinish={finish} />
@@ -225,7 +277,29 @@ export function WorkoutScreen({ id }: { id: string }) {
         addedExerciseIds={added}
         skippedExerciseIds={skipped}
         onClose={() => setPlanOpen(false)}
-        onAdd={(exerciseId) => guardWrite(() => act((ctx) => addItem(ctx, id, exerciseId)))}
+        onAdd={(exerciseId) => guardWrite(() => act((ctx) => addExerciseWithPair(ctx, id, exerciseId)))}
+      />
+      <SupersetDialog
+        isOpen={pairingId !== null && pairingItem !== undefined}
+        exerciseName={pairingItem?.exercise.name ?? ""}
+        inWorkout={pairingCandidates}
+        fromPlan={plan ? (planRemainingForPair ?? []) : null}
+        planName={plan?.name}
+        onClose={() => setPairingId(null)}
+        onDismiss={openPairPicker}
+        onPickWorkout={(otherId) => {
+          if (pairingId) guardWrite(() => act((ctx) => linkItems(ctx, pairingId, otherId)));
+          setPairingId(null);
+        }}
+        onPickPlan={(exerciseId) => {
+          if (pairingId) guardWrite(() => act((ctx) => addItemPairedWith(ctx, pairingId, exerciseId)));
+          setPairingId(null);
+        }}
+        onAddNew={() => {
+          pendingPicker.current = pairingId;
+          setPairingId(null);
+          setTimeout(openPairPicker, 400);
+        }}
       />
       <EmptyExercisesModal
         names={emptyExercises ? emptyExercises.map((e) => e.name) : null}
@@ -253,7 +327,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onSave={(patch) => act((ctx) => updateWorkout(ctx, id, patch))}
       />
     </KeyboardAwareScrollView>
-    {!isCompleted ? <WorkoutActionBar isCompleted={false} editMode={editMode} onAddExercise={addExercise} onFinish={finish} /> : null}
+    {!isCompleted ? <WorkoutActionBar isCompleted={false} workoutId={id} editMode={editMode} onAddExercise={addExercise} onFinish={finish} /> : null}
     {pendingDelete ? <UndoToast message={pendingDelete.item ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undoDeleteSet} bottom={clearance + 8} /> : null}
     </View>
   );

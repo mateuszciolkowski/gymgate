@@ -4,7 +4,8 @@ import { Keyboard, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  addItem,
+  addExerciseWithPair,
+  addItemPairedWith,
   createExercise,
   deleteExercise,
   exerciseDeleteImpact,
@@ -18,7 +19,7 @@ import { ValidationError } from "@/domain/validation";
 import { addAlternativeToDraft, appendToDraft } from "@/features/plans/draftStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, ConfirmModal, FormField, Icon, IconButton, showToast, Switch, TextField, useBarClearance } from "@/ui";
+import { Button, ConfirmModal, FormField, Icon, IconButton, showToast, Switch, TextField, useBarClearance, useFormDirty, useLeaveGuard } from "@/ui";
 import { ExerciseMusclesFields } from "./ExerciseMusclesFields";
 
 interface Props {
@@ -30,6 +31,7 @@ interface Props {
   planKey?: string;
   /** With `planKey`: the new exercise becomes an alternative of this plan exercise (#295). */
   alternativeFor?: string;
+  pairWith?: string;
 }
 
 /** PWA confirm text plus what the cascade takes with it (D-10). */
@@ -40,7 +42,7 @@ export function deleteMessage(name: string, impact: { workouts: number; plans: n
 }
 
 /** PWA AddExerciseScreen / EditExerciseScreen in one form; editing also deletes (the list has no bin). */
-export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor }: Props) {
+export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor, pairWith }: Props) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
@@ -66,6 +68,10 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { db } = useDb();
+  // What the form opened with; the form is dirty only while it differs from this.
+  const [initialForm] = useState(() => ({ name, main, secondary, compound, equipment, description, isGlobal }));
+  const { isDirty, markSaved, dirtyRef } = useFormDirty(initialForm, { name, main, secondary, compound, equipment, description, isGlobal });
+  useLeaveGuard(dirtyRef, isDirty);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/exercises"));
   if (editing && !existing) return null;
@@ -121,10 +127,11 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
             isGlobal: isAdmin ? isGlobal : undefined,
           }),
         );
-        if (workoutId) act((ctx) => addItem(ctx, workoutId, created.id));
+        if (workoutId) act((ctx) => (pairWith ? addItemPairedWith(ctx, pairWith, created.id) : addExerciseWithPair(ctx, workoutId, created.id)));
         if (planKey && alternativeFor) addAlternativeToDraft(planKey, alternativeFor, created);
         else if (planKey) appendToDraft(planKey, created);
       }
+      markSaved();
       back();
     } catch (e) {
       setBusy(false);
@@ -230,6 +237,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor 
         size="lg"
         fullWidth
         loading={busy}
+        disabled={!isDirty}
         loadingText={editing ? "Zapisywanie..." : "Dodawanie..."}
         onPress={submit}
         style={styles.submit}

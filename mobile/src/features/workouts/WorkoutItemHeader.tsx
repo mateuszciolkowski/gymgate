@@ -9,7 +9,10 @@ import { fonts, typeScale, pwaBarlow, useTheme } from "@/theme";
 import { Button, Icon, Modal } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 
-/** The exercise card's tappable header: number, name, muscle tags, carry-over note, photo, "⋯" (sheet with swap and delete) and chevron. */
+/**
+ * The exercise card's tappable header: number, name, machine chip (#304), muscle tags, carry-over note, photo, "⋯"
+ * (sheet with note, machine, swap and delete; #334) and chevron.
+ */
 export function WorkoutItemHeader({
   item,
   number,
@@ -19,6 +22,15 @@ export function WorkoutItemHeader({
   onToggle,
   onOpenSwap,
   onDelete,
+  machineChip,
+  onOpenMachine,
+  machineLabel,
+  hasNote = false,
+  onEditNote,
+  info,
+  supersetLabel = null,
+  onLinkSuperset,
+  onUnlink,
 }: {
   item: WorkoutItem;
   number: number;
@@ -28,6 +40,24 @@ export function WorkoutItemHeader({
   onToggle: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
+  /** "Brama szeroka · Dom", only for a non-standard machine; plain text, the action is in the menu (#332). */
+  machineChip?: string | null;
+  /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
+  onOpenMachine?: () => void;
+  /** Current machine shown under "Wybierz maszynę", e.g. "Standardowa · FitFabric". */
+  machineLabel?: string;
+  /** The exercise already has a note: the menu says "Edytuj notatkę", else "Dodaj notatkę" (#334). */
+  hasNote?: boolean;
+  /** Opens the note editor (expanding the card); undefined hides the menu entry. */
+  onEditNote?: () => void;
+  /** "Ostatnio" and "Rekord" moved off the card (#333): one tap away, at the top of the menu. */
+  info?: { last?: string; record?: string };
+  /** "A1"/"A2" of the exercise's superset pair (#341), shown in place of "#n"; null outside a pair. */
+  supersetLabel?: string | null;
+  /** "⇄ Połącz w superserię": opens the pair dialog; set only for an exercise outside a pair. */
+  onLinkSuperset?: () => void;
+  /** "Rozłącz superserię": set only for an exercise in a pair. */
+  onUnlink?: () => void;
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -40,17 +70,17 @@ export function WorkoutItemHeader({
     setMoreOpen(false);
     action();
   };
-  // The swap window opens only once this one is gone (iOS cannot present it during the fade-out); at the latest after 400 ms.
-  const pendingSwap = useRef<(() => void) | null>(null);
-  const flushSwap = () => {
-    const open = pendingSwap.current;
-    pendingSwap.current = null;
+  // The next window (swap, machine) opens only once this one is gone (iOS cannot present it during the fade-out); at the latest after 400 ms.
+  const pendingOpen = useRef<(() => void) | null>(null);
+  const flushOpen = () => {
+    const open = pendingOpen.current;
+    pendingOpen.current = null;
     open?.();
   };
-  const swapAfterClose = () => {
-    pendingSwap.current = onOpenSwap;
+  const openAfterClose = (open: () => void) => {
+    pendingOpen.current = open;
     setMoreOpen(false);
-    setTimeout(flushSwap, 400);
+    setTimeout(flushOpen, 400);
   };
   return (
     <>
@@ -62,12 +92,19 @@ export function WorkoutItemHeader({
       >
         <View style={styles.nameRow}>
           <Text style={[styles.numberChip, { backgroundColor: c.surface2, color: c.textSub }]}>
-            #{number}
+            {supersetLabel ?? `#${number}`}
           </Text>
           <Text numberOfLines={2} style={[styles.name, display(700, true), { color: c.text }]}>
             {item.exercise.name}
           </Text>
         </View>
+        {machineChip ? (
+          <View testID={`item-machine-chip-${number}`} style={[styles.machineChip, { backgroundColor: c.surface2, borderColor: c.border }]}>
+            <Text numberOfLines={1} style={[styles.machineChipText, { color: c.textSub }]}>
+              {machineChip}
+            </Text>
+          </View>
+        ) : null}
         <View style={styles.row2}>
           <View style={styles.tags}>
             {mainPartLabels(item.exercise).map((p) => (
@@ -122,16 +159,62 @@ export function WorkoutItemHeader({
         onClose={() => setMoreOpen(false)}
         title={item.exercise.name}
         maxWidth="sm"
-        onDismiss={flushSwap}
+        onDismiss={flushOpen}
       >
         <View style={styles.actions}>
+          {info?.last || info?.record ? (
+            <View testID={`item-info-${number}`} style={styles.info}>
+              {info.last ? (
+                <Text style={[styles.infoLine, { color: c.textMuted }]}>
+                  Ostatnio: <Text style={[styles.infoValue, { color: c.textSub }]}>{info.last}</Text>
+                </Text>
+              ) : null}
+              {info.record ? (
+                <Text style={[styles.infoLine, { color: c.textMuted }]}>
+                  Rekord: <Text style={[styles.infoValue, { color: c.a2 }]}>{info.record}</Text>
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
+          {canEdit && onEditNote ? (
+            <Button
+              fullWidth
+              size="lg"
+              variant="secondary"
+              testID={`item-note-${number}`}
+              onPress={run(onEditNote)}
+            >
+              {hasNote ? "Edytuj notatkę" : "Dodaj notatkę"}
+            </Button>
+          ) : null}
+          {onOpenMachine ? (
+            <Button
+              fullWidth
+              size="lg"
+              variant="secondary"
+              testID={`item-machine-${number}`}
+              onPress={() => openAfterClose(onOpenMachine)}
+            >
+              {machineLabel ? `Wybierz maszynę\n${machineLabel}` : "Wybierz maszynę"}
+            </Button>
+          ) : null}
+          {canEdit && onLinkSuperset ? (
+            <Button fullWidth size="lg" variant="secondary" testID={`item-superset-link-${number}`} onPress={() => openAfterClose(onLinkSuperset)}>
+              ⇄ Połącz w superserię
+            </Button>
+          ) : null}
+          {canEdit && onUnlink ? (
+            <Button fullWidth size="lg" variant="secondary" testID={`item-superset-unlink-${number}`} onPress={run(onUnlink)}>
+              Rozłącz superserię
+            </Button>
+          ) : null}
           {canSwap ? (
             <Button
               fullWidth
               size="lg"
               variant="secondary"
               testID={`item-swap-${number}`}
-              onPress={swapAfterClose}
+              onPress={() => openAfterClose(onOpenSwap)}
             >
               Zamień na alternatywę
             </Button>
@@ -165,6 +248,8 @@ export function WorkoutItemHeader({
 const styles = StyleSheet.create({
   header: { padding: 16 },
   nameRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  machineChip: { alignSelf: "flex-start", maxWidth: "100%", marginTop: 6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, borderWidth: 1 },
+  machineChipText: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5 },
   row2: {
     flexDirection: "row",
     alignItems: "center",
@@ -225,6 +310,9 @@ const styles = StyleSheet.create({
   },
   headerButtons: { flexDirection: "row", alignItems: "center", gap: 6 },
   actions: { gap: 10 },
+  info: { paddingHorizontal: 4, gap: 2 },
+  infoLine: { fontFamily: fonts.dmSans[400], fontSize: typeScale.label, lineHeight: 16.5, fontVariant: ["tabular-nums"] },
+  infoValue: { fontFamily: fonts.dmSans[600] },
   headerButton: {
     width: 32,
     height: 32,

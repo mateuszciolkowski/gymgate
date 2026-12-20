@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { Equipment, MuscleGroup } from "@prisma/client";
-import { weeklyGoals } from "../auth/auth.schema.js";
+import { bodyWeight, weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
-import { alternativesSchema } from "../plan/plan.schema.js";
+import { alternativesSchema, supersetGroupsSchema } from "../plan/plan.schema.js";
+import { gymMachineFields } from "../gym-machine/gymMachine.schema.js";
+import { itemMachineFields } from "../workout/workout.schema.js";
 
 /** Max operations per push request (PLAN 5.3). */
 export const MAX_PUSH_OPS = 100;
@@ -65,6 +67,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     gymName: z.string().nullish(),
     gymId: id.nullish(),
     workoutPlanId: id.nullish(),
+    workoutPlanVersion: int4.positive().nullish(),
     startedAt: iso,
   }),
   op("workout.update", {
@@ -79,8 +82,9 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("workout.complete", { id, durationSeconds: int4.nonnegative() }),
   op("workout.delete", { id }),
   op("workout.skipPlanExercise", { id, exerciseId: id }),
-  op("item.add", { id, workoutId: id, exerciseId: id, orderInWorkout: int4.positive() }),
-  op("item.update", { id, notes: z.string().nullable() }),
+  op("item.add", { id, workoutId: id, exerciseId: id, orderInWorkout: int4.positive(), ...itemMachineFields }),
+  // Only the fields sent change (#304: older builds always send notes, newer may send only the machine).
+  op("item.update", { id, notes: z.string().nullable().optional(), ...itemMachineFields }),
   op("item.delete", { id }),
   op("set.add", { id, itemId: id, setNumber: int4.positive(), weight, repetitions: reps }),
   op("set.update", { id, weight: weight.optional(), repetitions: reps.optional() }),
@@ -121,6 +125,7 @@ export const operationSchema = z.discriminatedUnion("type", [
       .max(50, "Plan może zawierać co najwyżej 50 ćwiczeń")
       .refine((ids) => new Set(ids).size === ids.length, "Ćwiczenia w planie nie mogą się powtarzać"),
     alternatives: alternativesSchema.optional(),
+    supersetGroups: supersetGroupsSchema.optional(),
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
   }),
@@ -135,9 +140,12 @@ export const operationSchema = z.discriminatedUnion("type", [
       .refine((ids) => new Set(ids).size === ids.length, "Ćwiczenia w planie nie mogą się powtarzać")
       .optional(),
     alternatives: alternativesSchema.optional(),
+    supersetGroups: supersetGroupsSchema.optional(),
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
   }),
+  // ADR 046: starts version currentVersion+1 (same permission as plan.update).
+  op("plan.newVersion", { id }),
   op("plan.delete", { id }),
   op("plan.duplicate", { id, sourceId: id, name: z.string().min(3).max(100) }),
   op("plan.favorite", { id }),
@@ -145,9 +153,13 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("gym.create", { id, ...gymFields, isGlobal: z.boolean().optional() }),
   op("gym.update", { id, ...gymPatchFields }),
   op("gym.delete", { id }),
+  op("gymMachine.create", { id, gymId: id, ...gymMachineFields }),
+  op("gymMachine.update", { id, ...gymMachineFields }),
+  op("gymMachine.delete", { id }),
   // `id` = the account itself, so a rejection can return the current profile.
   op("profile.setDefaultGym", { id, gymId: id.nullable() }),
   op("profile.setWeeklyGoals", { id, weeklyGoals }),
+  op("profile.setBodyWeight", { id, ...bodyWeight.shape }),
 ]);
 
 export type Operation = z.infer<typeof operationSchema>;

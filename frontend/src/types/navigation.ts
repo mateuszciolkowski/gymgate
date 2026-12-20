@@ -7,7 +7,9 @@ export type Screen =
   | "stats-exercise-detail"
   | "plan-form"
   | "account"
-  | "training-settings";
+  | "training-settings"
+  | "body-weight"
+  | "gym-weights";
 
 export interface NavItem {
   id: TabType;

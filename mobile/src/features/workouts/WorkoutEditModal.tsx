@@ -4,7 +4,7 @@ import { ScaledText as Text } from "@/ui/ScaledText";
 import { durationBetween, fmtTotal, hhmm, initialTimes, movedWorkoutDate } from "@/domain/workoutEdit";
 import type { Workout } from "@/domain/types";
 import { fonts, tabularNums, useTheme } from "@/theme";
-import { Button, FormField, Modal, showToast } from "@/ui";
+import { Button, FormField, Modal, showToast, useFormDirty } from "@/ui";
 import { GymField } from "@/features/gyms/GymField";
 import { PickerField } from "./PickerField";
 
@@ -44,6 +44,8 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
   });
   const [form, setForm] = useState(load);
   const [wasOpen, setWasOpen] = useState(false);
+  // The dates become text, so a changed day or time counts.
+  const { isDirty } = useFormDirty(JSON.parse(JSON.stringify(load())), JSON.parse(JSON.stringify(form)));
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen);
     if (isOpen) setForm(load());
@@ -67,7 +69,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
 
   const input = [styles.input, { backgroundColor: c.surface2, borderColor: c.borderMed, color: c.text }];
   return (
-    <Modal isOpen={isOpen} onClose={onClose} dirty={JSON.stringify(form) !== JSON.stringify(load())} title="Szczegóły treningu" subtitle={completed ? "Zakończony trening" : "Aktywny trening"}>
+    <Modal isOpen={isOpen} onClose={onClose} dirty={isDirty} title="Szczegóły treningu" subtitle={completed ? "Zakończony trening" : "Aktywny trening"}>
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={styles.scroll}>
         <FormField label="Nazwa treningu">
           <TextInput testID="edit-name" value={form.name} onChangeText={(name) => setForm((f) => ({ ...f, name }))} placeholder="Nazwa treningu" placeholderTextColor={c.textMuted} selectionColor={c.a1} style={input} />
@@ -102,7 +104,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
           <Button variant="secondary" testID="edit-cancel" onPress={onClose}>
             Anuluj
           </Button>
-          <Button style={styles.grow} testID="edit-save" onPress={save}>
+          <Button style={styles.grow} disabled={!isDirty} testID="edit-save" onPress={save}>
             Zapisz zmiany
           </Button>
         </View>

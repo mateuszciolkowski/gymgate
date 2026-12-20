@@ -1,8 +1,9 @@
 import { desc, eq, isNotNull } from "drizzle-orm";
 import { ValidationError } from "../../domain/validation";
-import { gyms, profile, workouts } from "../schema";
+import { gymMachines, gyms, profile, workouts } from "../schema";
 import { act, type Ctx, type Db } from "../types";
 import { emit } from "./common";
+import { deleteMachineRows } from "./gymMachines";
 import { getProfile } from "./profile";
 
 export type Gym = typeof gyms.$inferSelect;
@@ -55,8 +56,9 @@ export function setDefaultGym(ctx: Ctx, gymId: string | null): void {
   });
 }
 
-/** Removes a gym like the server does: workouts keep `gymName` and lose the link. */
+/** Removes a gym like the server does: workouts keep `gymName` and lose the link; its machines go (items lose theirs). */
 export function deleteGymRows(tx: Db, id: string): void {
+  for (const m of tx.select({ id: gymMachines.id }).from(gymMachines).where(eq(gymMachines.gymId, id)).all()) deleteMachineRows(tx, m.id);
   tx.update(workouts).set({ gymId: null }).where(eq(workouts.gymId, id)).run();
   tx.update(profile).set({ defaultGymId: null }).where(eq(profile.defaultGymId, id)).run();
   tx.delete(gyms).where(eq(gyms.id, id)).run();

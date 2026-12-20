@@ -2,8 +2,10 @@ import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } fr
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { Button, ConfirmModal, FormField, PasswordField, ScreenHeader, TextField } from "@/components/ui";
+import { useFormDirty } from "@/hooks/useFormDirty";
 import { PRIVACY_URL, TERMS_URL } from "@/constants";
-import { accountRequest, downloadAccountExport, MIN_PASSWORD_LENGTH } from "@/utils/account";
+import { accountRequest, downloadAccountExport } from "@/utils/account";
+import { MIN_PASSWORD_LENGTH, newPasswordError, PASSWORD_PLACEHOLDER } from "@/utils/newPassword";
 
 function Field({ label, optional, type, ...input }: { label: string; optional?: boolean } & InputHTMLAttributes<HTMLInputElement>) {
   const isEmail = type === "email";
@@ -76,15 +78,22 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
   const [lastName, setLastName] = useState(user?.lastName ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
   const profile = useAction();
+  // Compared with the saved profile, so after a save (the user is refreshed) the form is clean again.
+  const profileDirty = useFormDirty(
+    { firstName: user?.firstName, lastName: user?.lastName, phone: user?.phone },
+    { firstName, lastName, phone },
+  ).isDirty;
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
   const password = useAction();
+  const passwordDirty = useFormDirty({}, { currentPassword, newPassword, repeatPassword }).isDirty;
 
   const [emailPassword, setEmailPassword] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const email = useAction();
+  const emailDirty = useFormDirty({}, { emailPassword, newEmail }).isDirty;
 
   const exportData = useAction();
 
@@ -108,7 +117,8 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
   const savePassword = (e: FormEvent) => {
     e.preventDefault();
     if (newPassword !== repeatPassword) return password.fail("Hasła nie są identyczne");
-    if (newPassword.length < MIN_PASSWORD_LENGTH) return password.fail("Hasło musi mieć minimum 6 znaków");
+    const weak = newPasswordError(newPassword);
+    if (weak) return password.fail(weak);
     void password.run(async () => {
       await changePassword(currentPassword, newPassword);
       setCurrentPassword("");
@@ -162,7 +172,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
           <Field label="Imię" value={firstName} onChange={(e) => setFirstName(e.target.value)} required minLength={2} maxLength={100} />
           <Field label="Nazwisko" optional value={lastName} onChange={(e) => setLastName(e.target.value)} minLength={2} maxLength={100} />
           <Field label="Telefon" optional type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
-          <Button type="submit" fullWidth disabled={!isOnline} loading={profile.loading}>Zapisz profil</Button>
+          <Button type="submit" fullWidth disabled={!isOnline || !profileDirty} loading={profile.loading}>Zapisz profil</Button>
           <Result {...profile} />
         </form>
       </Section>
@@ -170,9 +180,9 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
       <Section title="Zmiana hasła">
         <form onSubmit={savePassword}>
           <Field label="Obecne hasło" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
-          <Field label="Nowe hasło" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={MIN_PASSWORD_LENGTH} placeholder="Min. 6 znaków" />
+          <Field label="Nowe hasło" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={MIN_PASSWORD_LENGTH} placeholder={PASSWORD_PLACEHOLDER} />
           <Field label="Powtórz nowe hasło" type="password" autoComplete="new-password" value={repeatPassword} onChange={(e) => setRepeatPassword(e.target.value)} required minLength={MIN_PASSWORD_LENGTH} />
-          <Button type="submit" fullWidth disabled={!isOnline} loading={password.loading}>Zmień hasło</Button>
+          <Button type="submit" fullWidth disabled={!isOnline || !passwordDirty} loading={password.loading}>Zmień hasło</Button>
           <Result {...password} />
         </form>
       </Section>
@@ -181,7 +191,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
         <form onSubmit={saveEmail}>
           <Field label="Nowy adres e-mail" type="email" autoComplete="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} required />
           <Field label="Hasło" type="password" autoComplete="current-password" value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} required />
-          <Button type="submit" fullWidth disabled={!isOnline} loading={email.loading}>Zmień adres e-mail</Button>
+          <Button type="submit" fullWidth disabled={!isOnline || !emailDirty} loading={email.loading}>Zmień adres e-mail</Button>
           <Result {...email} />
         </form>
       </Section>

@@ -5,12 +5,7 @@ import { CUSTOM_THEME_STORAGE_KEY, customThemeColors, parseCustomTheme, type Cus
 export const CRAZY_THEMES = [
   "grafit-dark", "grafit-light",
   "bursztyn-dark", "bursztyn-light",
-  "lupek-dark", "lupek-light",
-  "zeszyt-dark", "zeszyt-light",
-  "beton-dark", "beton-light",
-  "kontrast-dark", "kontrast-light",
   "granat-dark", "granat-light",
-  "szwajcar-dark", "szwajcar-light",
   "talerze-dark", "talerze-light",
 ] as const;
 
@@ -42,13 +37,8 @@ export type IconSet = "default" | "pixel" | "sketch" | "solid" | "duotone" | "ge
 /** `--gg-icon-set` per crazy theme base; index.css holds the same values (ThemedIcon.test keeps them in sync). */
 const SET_BY_BASE: Record<string, IconSet> = {
   bursztyn: "pixel",
-  zeszyt: "sketch",
-  beton: "solid",
-  kontrast: "solid",
   talerze: "solid",
-  lupek: "duotone",
   granat: "duotone",
-  szwajcar: "geometric",
 };
 /** The icon set of a theme, for previews of a theme that is not the current one. */
 export const iconSetFor = (theme: Theme): IconSet => (theme.includes("-") ? SET_BY_BASE[theme.split("-")[0]] : undefined) ?? "default";
@@ -63,6 +53,17 @@ const REPLACED_THEMES: Record<string, Theme> = {
   sand: "light",
   sage: "light",
   slate: "sky",
+  // Crazy themes retired in ADR 042: the dark ones become the default dark theme, the light ones the default light.
+  "lupek-dark": "dark",
+  "zeszyt-dark": "dark",
+  "beton-dark": "dark",
+  "kontrast-dark": "dark",
+  "szwajcar-dark": "dark",
+  "lupek-light": "light",
+  "zeszyt-light": "light",
+  "beton-light": "light",
+  "kontrast-light": "light",
+  "szwajcar-light": "light",
 };
 
 export function resolveTheme(stored: string | null): Theme {

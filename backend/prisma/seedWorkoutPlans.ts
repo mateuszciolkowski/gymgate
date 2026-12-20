@@ -6,149 +6,142 @@ const planRepository = new PlanRepository();
 const SEED_USER_ID = "seed";
 
 /**
- * Single source of truth for built-in workout plans.
+ * Single source of truth for built-in workout plans: one plan per series, `versions` oldest first
+ * (the last one is the plan itself, the earlier ones become its history, #338).
  * Requires all referenced exercises to exist already (see seedExercises.ts).
  */
-const planDefinitions: { name: string; shortName: string; exerciseNames: string[] }[] = [
+export const planDefinitions: { name: string; shortName: string; versions: string[][] }[] = [
   {
-    name: "FBW Mężczyzna - Trening A - v1",
+    name: "FBW Mężczyzna - Trening A",
     shortName: "FBW Trening A",
-    exerciseNames: [
-      "Podciąganie na drążku nachwytem",
-      "Przysiady bułgarskie",
-      "Glute bridge",
-      "Wyciskanie hantli na ławce skośnej",
-      "Uginanie na modlitewniku",
-      "Wyciskanie francuskie hantlem",
+    versions: [
+      [
+        "Podciąganie na drążku nachwytem",
+        "Przysiady bułgarskie",
+        "Glute bridge",
+        "Wyciskanie hantli na ławce skośnej",
+        "Uginanie na modlitewniku",
+        "Wyciskanie francuskie hantlem",
+      ],
+      [
+        "Przysiady bułgarskie",
+        "Hip thrust ze sztangą",
+        "Wyciskanie hantli na ławce skośnej",
+        "Podciąganie na drążku nachwytem",
+        "Bayesian curl",
+        "Face pulls",
+        "Wyprosty ramion z linkami wyciągu dolnego nad głową",
+      ],
     ],
   },
   {
-    name: "FBW Mężczyzna - Trening B - v1",
+    name: "FBW Mężczyzna - Trening B",
     shortName: "FBW Trening B",
-    exerciseNames: [
-      "Wyciskanie sztangi nad głowę (OHP)",
-      "Wiosłowanie focze hantlami na ławce skośnej",
-      "Dipy na poręczach",
-      "Uginanie na ławce skośnej",
-      "Wspięcia na palce siedząc",
-      "Wznosy tułowia na ławce rzymskiej",
-      "Rozpiętki na maszynie",
+    versions: [
+      [
+        "Wyciskanie sztangi nad głowę (OHP)",
+        "Wiosłowanie focze hantlami na ławce skośnej",
+        "Dipy na poręczach",
+        "Uginanie na ławce skośnej",
+        "Wspięcia na palce siedząc",
+        "Wznosy tułowia na ławce rzymskiej",
+        "Rozpiętki na maszynie",
+      ],
+      [
+        "Martwy ciąg rumuński",
+        "Wypychanie nóg na suwnicy",
+        "Wiosłowanie na maszynie",
+        "Wyciskanie hantli nad głowę",
+        "Uginanie hantli siedząc",
+        "Rozpiętki na maszynie",
+        "Rozpiętki odwrotne na maszynie",
+        "Wypychanie łydek na suwnicy",
+      ],
     ],
   },
   {
-    name: "FBW Mężczyzna - Trening C - v1",
+    name: "FBW Mężczyzna - Trening C",
     shortName: "FBW Trening C",
-    exerciseNames: [
-      "Wyciskanie sztangi na ławce płaskiej",
-      "Martwy ciąg klasyczny",
-      "Wypychanie nóg na suwnicy",
-      "Prostowanie ramienia na wyciągu jednorącz",
-      "Uginanie sztangi łamanej",
-      "Uginanie hantli młotkowe",
-      "Odwodzenie linki wyciągu jednorącz na tył barku",
+    versions: [
+      [
+        "Wyciskanie sztangi na ławce płaskiej",
+        "Martwy ciąg klasyczny",
+        "Wypychanie nóg na suwnicy",
+        "Prostowanie ramienia na wyciągu jednorącz",
+        "Uginanie sztangi łamanej",
+        "Uginanie hantli młotkowe",
+        "Odwodzenie linki wyciągu jednorącz na tył barku",
+      ],
+      [
+        "Wyciskanie sztangi na ławce skośnej",
+        "Ściąganie drążka wyciągu górnego",
+        "Unoszenie hantli bokiem",
+        "Prostowanie nóg na maszynie",
+        "Prostowanie ramienia na wyciągu jednorącz",
+        "Uginanie hantli młotkowe",
+      ],
     ],
   },
   {
-    name: "FBW Kobieta - Trening A - v1",
+    name: "FBW Kobieta - Trening A",
     shortName: "FBW Trening A",
-    exerciseNames: [
-      "Przysiady bułgarskie",
-      "Glute bridge",
-      "Ściąganie drążka wyciągu górnego",
-      "Wznosy tułowia na ławce rzymskiej",
-      "Uginanie hantli młotkowe",
-      "Francuskie wyciskanie hantli nad głowę",
-      "Unoszenie hantli bokiem",
+    versions: [
+      [
+        "Przysiady bułgarskie",
+        "Glute bridge",
+        "Ściąganie drążka wyciągu górnego",
+        "Wznosy tułowia na ławce rzymskiej",
+        "Uginanie hantli młotkowe",
+        "Francuskie wyciskanie hantli nad głowę",
+        "Unoszenie hantli bokiem",
+      ],
+      [
+        "Przysiady bułgarskie",
+        "Glute bridge",
+        "Podciągnie na maszynie",
+        "Wznosy tułowia na ławce rzymskiej",
+        "Prostowanie ramion na wyciągu z liną",
+        "Uginanie hantli młotkowe",
+        "Face pulls",
+      ],
     ],
   },
   {
-    name: "FBW Kobieta - Trening B - v1",
+    name: "FBW Kobieta - Trening B",
     shortName: "FBW Trening B",
-    exerciseNames: [
-      "Martwy ciąg rumuński",
-      "Przysiad sumo",
-      "Wiosłowanie na wyciągu dolnym",
-      "Odwodzenie nogi na maszynie",
-      "Wspięcia na palce siedząc",
-      "Prostowanie ramion na wyciągu z liną",
+    versions: [
+      [
+        "Martwy ciąg rumuński",
+        "Przysiad sumo",
+        "Wiosłowanie na wyciągu dolnym",
+        "Odwodzenie nogi na maszynie",
+        "Wspięcia na palce siedząc",
+        "Prostowanie ramion na wyciągu z liną",
+      ],
+      [
+        "Przysiad sumo",
+        "Wypychanie nóg na suwnicy",
+        "Kickback na wyciągu",
+        "Ściąganie drążka wyciągu górnego",
+        "Wyciskanie hantli na ławce skośnej",
+        "Francuskie wyciskanie hantli nad głowę",
+        "Prostowanie nóg na maszynie",
+        "Wypychanie łydek na suwnicy",
+      ],
     ],
   },
   {
-    name: "FBW Kobieta - Trening A - v2",
-    shortName: "FBW Trening A",
-    exerciseNames: [
-      "Przysiady bułgarskie",
-      "Glute bridge",
-      "Podciągnie na maszynie",
-      "Wznosy tułowia na ławce rzymskiej",
-      "Prostowanie ramion na wyciągu z liną",
-      "Uginanie hantli młotkowe",
-      "Face pulls",
-    ],
-  },
-  {
-    name: "FBW Kobieta - Trening B - v2",
-    shortName: "FBW Trening B",
-    exerciseNames: [
-      "Przysiad sumo",
-      "Wypychanie nóg na suwnicy",
-      "Kickback na wyciągu",
-      "Ściąganie drążka wyciągu górnego",
-      "Wyciskanie hantli na ławce skośnej",
-      "Francuskie wyciskanie hantli nad głowę",
-      "Prostowanie nóg na maszynie",
-      "Wypychanie łydek na suwnicy",
-    ],
-  },
-  {
-    name: "FBW Kobieta - Trening C - v2",
+    name: "FBW Kobieta - Trening C",
     shortName: "FBW Trening C",
-    exerciseNames: [
-      "Martwy ciąg rumuński",
-      "Step up",
-      "Wiosłowanie hantlem",
-      "Prostowanie nóg na maszynie",
-      "Wyciskanie hantli nad głowę",
-      "Uginanie na modlitewniku",
-    ],
-  },
-  {
-    name: "FBW Mężczyzna - Trening A - v2",
-    shortName: "FBW Trening A",
-    exerciseNames: [
-      "Przysiady bułgarskie",
-      "Hip thrust ze sztangą",
-      "Wyciskanie hantli na ławce skośnej",
-      "Podciąganie na drążku nachwytem",
-      "Bayesian curl",
-      "Face pulls",
-      "Wyprosty ramion z linkami wyciągu dolnego nad głową",
-    ],
-  },
-  {
-    name: "FBW Mężczyzna - Trening B - v2",
-    shortName: "FBW Trening B",
-    exerciseNames: [
-      "Martwy ciąg rumuński",
-      "Wypychanie nóg na suwnicy",
-      "Wiosłowanie na maszynie",
-      "Wyciskanie hantli nad głowę",
-      "Uginanie hantli siedząc",
-      "Rozpiętki na maszynie",
-      "Rozpiętki odwrotne na maszynie",
-      "Wypychanie łydek na suwnicy",
-    ],
-  },
-  {
-    name: "FBW Mężczyzna - Trening C - v2",
-    shortName: "FBW Trening C",
-    exerciseNames: [
-      "Wyciskanie sztangi na ławce skośnej",
-      "Ściąganie drążka wyciągu górnego",
-      "Unoszenie hantli bokiem",
-      "Prostowanie nóg na maszynie",
-      "Prostowanie ramienia na wyciągu jednorącz",
-      "Uginanie hantli młotkowe",
+    versions: [
+      [
+        "Martwy ciąg rumuński",
+        "Step up",
+        "Wiosłowanie hantlem",
+        "Prostowanie nóg na maszynie",
+        "Wyciskanie hantli nad głowę",
+        "Uginanie na modlitewniku",
+      ],
     ],
   },
 ];
@@ -157,7 +150,7 @@ export async function seedWorkoutPlans() {
   console.log("🌱 Seeding built-in workout plans...");
 
   const allNames = Array.from(
-    new Set(planDefinitions.flatMap((p) => p.exerciseNames)),
+    new Set(planDefinitions.flatMap((p) => p.versions.flat())),
   );
   const dbExercises = await prisma.exercise.findMany({
     where: { name: { in: allNames } },
@@ -178,11 +171,10 @@ export async function seedWorkoutPlans() {
     );
   }
 
-  // Upsert: preserve existing plan IDs to avoid invalidating frontend caches
   const existingPlans = await prisma.workoutPlan.findMany({
     where: { creatorUserId: null },
   });
-  const existingByName = new Map(existingPlans.map((p) => [p.name, p]));
+  const existingNames = new Set(existingPlans.map((p) => p.name));
   const definitionNames = new Set(planDefinitions.map((p) => p.name));
 
   // Delete plans no longer in definitions
@@ -194,24 +186,27 @@ export async function seedWorkoutPlans() {
   }
 
   for (const plan of planDefinitions) {
-    const existing = existingByName.get(plan.name);
-    if (existing) {
-      // Keep existing plan ID; go through the repository so plan history records the change.
-      await planRepository.update(
-        existing.id,
-        { shortName: plan.shortName, exerciseIds: plan.exerciseNames.map((name) => byName.get(name)!) },
-        SEED_USER_ID,
-      );
-      console.log(`✓ Updated built-in plan: ${plan.name}`);
-    } else {
-      await planRepository.create({
-        name: plan.name,
-        shortName: plan.shortName,
-        creatorUserId: null,
-        isPublic: true,
-        exerciseIds: plan.exerciseNames.map((name) => byName.get(name)!),
-      });
-      console.log(`✓ Created built-in plan: ${plan.name}`);
+    // An existing plan is never rewritten: its content is the newest version and may be newer than
+    // this file (the history lives in the database, #338), and its ID must stay stable for clients.
+    if (existingNames.has(plan.name)) {
+      console.log(`✓ Built-in plan already there: ${plan.name}`);
+      continue;
     }
+    const idsOf = (names: string[]) => names.map((name) => byName.get(name)!);
+    // The oldest version is created, every later one is "new version" plus an edit through the repository
+    // (update alone only rewrites the current version, ADR 046), so the plan gets versions 1..N.
+    const [first, ...later] = plan.versions;
+    const created = await planRepository.create({
+      name: plan.name,
+      shortName: plan.shortName,
+      creatorUserId: null,
+      isPublic: true,
+      exerciseIds: idsOf(first!),
+    });
+    for (const names of later) {
+      await planRepository.startNewVersion(created.id, SEED_USER_ID);
+      await planRepository.update(created.id, { exerciseIds: idsOf(names) }, SEED_USER_ID);
+    }
+    console.log(`✓ Created built-in plan: ${plan.name} (${plan.versions.length} version(s))`);
   }
 }

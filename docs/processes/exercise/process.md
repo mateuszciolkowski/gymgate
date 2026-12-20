@@ -62,6 +62,21 @@ exercises, which only their author sees.
    counted from the workouts on the device, so they show offline too (never done shows
    "Brak treningów z tym ćwiczeniem."), and "Wersje": "Inne wersje" (the same movement on other
    equipment, ADR 029) and "Alternatywy" (other exercises for the same main muscles, ADR 030).
+   A machine-type exercise (machine, plate-loaded, cable) done on 2+ machines (#304) also gets
+   "Maszyny": one card per machine ("<machine> · <gym>") with how sure its ratio is, the ratio to the
+   usual machine, sessions, last sets, best estimated 1RM and "40 kg na <usual> ≈ <x> kg tutaj"; its
+   "Trend" chart is then converted to the usual machine, and sessions on a machine without a ratio yet
+   are shown unconverted as hollow dots off the line, with a note (ADR 037).
+   Under the tiles, "Na siłowniach" (#351) lists each gym where the exercise was done (and each named machine, e.g.
+   "Wyciąg 1", for a machine-type exercise) with the last set and the best set, also with a single gym. With sessions at
+   2+ gyms, chips "Wszystkie" and one per gym (#304, ADR 040) sit above the tabs: a gym narrows the tiles, the chart and
+   the history to the sessions there (the gym of a session is its machine's gym, else the workout's, else the default
+   gym); "Wszystkie" keeps everything, converted as above. At the bottom of the catalogue an entry "Ciężary na
+   siłowniach" (#335) opens a screen where the user picks a gym and sees the exercises done there, each with its last
+   and best set (one row per machine for machine-type exercises); it reads the workouts on the device, so it works offline.
+   A bodyweight exercise counts its 1RM from the logged body weight of each workout's date plus the added
+   load; without a log it shows "—" and "Dodaj wagę ciała, żeby liczyć 1RM", with an old entry "1RM liczone
+   z wagi sprzed N dni"; its "Rekord" is the heaviest added load, more reps on a tie ("+10 kg × 8", "12 powt.") (ADR 039).
 2. **Picking.** If the exercise is there, the user picks it into a workout or a plan (those are
    the workout and plan processes).
 3. **Adding.** If it is missing, the user adds their own: a name, the equipment if they want, the kind
@@ -207,7 +222,8 @@ Cache Storage that its service worker serves images from first
 ## ADRs
 
 [006](../../adr/006-two-clients-one-backend.md) (two clients on one backend),
-[010](../../adr/010-business-processes-bpmn-and-postman.md) (this folder).
+[010](../../adr/010-business-processes-bpmn-and-postman.md) (this folder),
+[040](../../adr/040-results-per-gym-filter.md) (gym filter and results per gym).
 
 <!-- PL -->
 
@@ -236,6 +252,21 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    „Trend” (trend i wykres), „Historia” (ostatnie sesje), liczone z treningów na urządzeniu, więc działają
    też bez sieci (nierobione pokazuje „Brak treningów z tym ćwiczeniem.”), oraz „Wersje”: „Inne wersje”
    (ten sam ruch na innym sprzęcie, ADR 029) i „Alternatywy” (inne ćwiczenia na te same mięśnie główne, ADR 030).
+   Ćwiczenie maszynowe (maszyna, maszyna na talerze, wyciąg) robione na 2+ maszynach (#304) ma też
+   „Maszyny”: kartę na maszynę („<maszyna> · <siłownia>”) z pewnością przełożenia, przełożeniem do
+   zwykłej maszyny, liczbą treningów, ostatnimi seriami, najlepszym szacowanym 1RM i „40 kg na <zwykła> ≈ <x> kg tutaj”;
+   wykres „Trend” jest wtedy przeliczony na zwykłą maszynę, a treningi na maszynie bez znanego jeszcze
+   przełożenia są pokazane bez przeliczenia jako puste kropki poza linią, z notką (ADR 037).
+   Pod kafelkami „Na siłowniach” (#351) wylicza każdą siłownię, na której robiono ćwiczenie (i każdą nazwaną maszynę,
+   np. „Wyciąg 1”, przy ćwiczeniu maszynowym), z ostatnią i najlepszą serią, także przy jednej siłowni. Przy treningach
+   na 2+ siłowniach nad zakładkami są chipy „Wszystkie” i po jednym na siłownię (#304, ADR 040): siłownia zawęża kafelki,
+   wykres i historię do treningów tam (siłownia treningu to siłownia maszyny, inaczej siłownia treningu, inaczej
+   domyślna); „Wszystkie” zostawia wszystko, przeliczone jak wyżej. Na dole katalogu wpis „Ciężary na siłowniach” (#335)
+   otwiera ekran, na którym wybiera się siłownię i widzi ćwiczenia tam robione, każde z ostatnią i najlepszą serią (przy
+   ćwiczeniach maszynowych wiersz na maszynę); czyta treningi z urządzenia, więc działa offline.
+   Ćwiczenie z masą ciała liczy 1RM z wpisanej wagi ciała z dnia każdego treningu plus obciążenia;
+   bez dziennika pokazuje „—” i „Dodaj wagę ciała, żeby liczyć 1RM”, przy starym wpisie „1RM liczone
+   z wagi sprzed N dni”; jego „Rekord” to największe obciążenie, przy remisie więcej powtórzeń („+10 kg × 8”, „12 powt.”) (ADR 039).
 2. **Wybór.** Jeśli ćwiczenie jest, użytkownik wybiera je do treningu albo planu (to procesy
    treningu i planów).
 3. **Dodanie.** Jeśli go brakuje, użytkownik dodaje własne: nazwę, sprzęt jeśli chce, rodzaj
@@ -381,4 +412,5 @@ planów i z aktywnego treningu do pamięci dyskowej expo-image
 ## ADR-y
 
 [006](../../adr/006-two-clients-one-backend.md) (dwa klienty na jednym backendzie),
-[010](../../adr/010-business-processes-bpmn-and-postman.md) (ten folder).
+[010](../../adr/010-business-processes-bpmn-and-postman.md) (ten folder),
+[040](../../adr/040-results-per-gym-filter.md) (filtr siłowni i wyniki per siłownia).

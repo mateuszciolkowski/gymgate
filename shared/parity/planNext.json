@@ -28,7 +28,13 @@
    "added": [],
    "skipped": [],
    "expectedNext": "a",
-   "expectedRemaining": 4
+   "expectedRemaining": 4,
+   "expectedRemainingIds": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ]
   },
   {
    "added": [
@@ -38,7 +44,11 @@
     "b"
    ],
    "expectedNext": "c",
-   "expectedRemaining": 2
+   "expectedRemaining": 2,
+   "expectedRemainingIds": [
+    "c",
+    "d"
+   ]
   },
   {
    "added": [
@@ -47,7 +57,11 @@
    ],
    "skipped": [],
    "expectedNext": "b",
-   "expectedRemaining": 2
+   "expectedRemaining": 2,
+   "expectedRemainingIds": [
+    "b",
+    "c"
+   ]
   },
   {
    "added": [
@@ -59,7 +73,8 @@
     "d"
    ],
    "expectedNext": null,
-   "expectedRemaining": 0
+   "expectedRemaining": 0,
+   "expectedRemainingIds": []
   },
   {
    "added": [
@@ -71,7 +86,10 @@
     "c"
    ],
    "expectedNext": "d",
-   "expectedRemaining": 1
+   "expectedRemaining": 1,
+   "expectedRemainingIds": [
+    "d"
+   ]
   },
   {
    "added": [
@@ -79,7 +97,13 @@
    ],
    "skipped": [],
    "expectedNext": "a",
-   "expectedRemaining": 4
+   "expectedRemaining": 4,
+   "expectedRemainingIds": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ]
   },
   {
    "added": [
@@ -88,7 +112,11 @@
    ],
    "skipped": [],
    "expectedNext": "c",
-   "expectedRemaining": 2
+   "expectedRemaining": 2,
+   "expectedRemainingIds": [
+    "c",
+    "d"
+   ]
   },
   {
    "added": [
@@ -98,11 +126,67 @@
     "a"
    ],
    "expectedNext": "c",
-   "expectedRemaining": 2
+   "expectedRemaining": 2,
+   "expectedRemainingIds": [
+    "c",
+    "d"
+   ]
   }
  ],
  "noPlan": {
   "expectedNext": null,
-  "expectedRemaining": 0
- }
+  "expectedRemaining": 0,
+  "expectedRemainingIds": []
+ },
+ "addAll": [
+  {
+   "name": "empty workout, 3 left",
+   "itemCount": 0,
+   "remaining": 3,
+   "completed": false,
+   "expected": true
+  },
+  {
+   "name": "empty workout, 2 left",
+   "itemCount": 0,
+   "remaining": 2,
+   "completed": false,
+   "expected": true
+  },
+  {
+   "name": "empty workout, 1 left (nothing to add in bulk)",
+   "itemCount": 0,
+   "remaining": 1,
+   "completed": false,
+   "expected": false
+  },
+  {
+   "name": "empty workout, plan done",
+   "itemCount": 0,
+   "remaining": 0,
+   "completed": false,
+   "expected": false
+  },
+  {
+   "name": "one exercise already in",
+   "itemCount": 1,
+   "remaining": 3,
+   "completed": false,
+   "expected": false
+  },
+  {
+   "name": "several exercises in",
+   "itemCount": 4,
+   "remaining": 5,
+   "completed": false,
+   "expected": false
+  },
+  {
+   "name": "completed empty workout",
+   "itemCount": 0,
+   "remaining": 3,
+   "completed": true,
+   "expected": false
+  }
+ ]
 }

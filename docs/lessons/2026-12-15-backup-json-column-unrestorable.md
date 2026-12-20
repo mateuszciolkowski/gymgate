@@ -20,7 +20,7 @@ The backup reads rows with raw `SELECT *` and writes each value through `escapeS
 
 ## How to detect next time
 
-When a migration adds a `Json` column, add it to the explicit `json(...)` mapping in `backup-db-sql.ts`. A backup is proven only by a restore: apply the migrations to a throwaway Postgres and load the file with `psql -v ON_ERROR_STOP=1`.
+When a migration adds a `Json` column, add it to the explicit `json(...)` mapping in `backup-db-sql.ts`. When it adds a table, add the table to the dump before every table that references it: it happened again with `gym_machines` (#304), whose rows `workout_items.gymMachineId` points at. A backup is proven only by a restore: apply the migrations to a throwaway Postgres and load the file with `psql -v ON_ERROR_STOP=1`.
 
 ---
 
@@ -42,4 +42,4 @@ Backup czyta wiersze surowym `SELECT *` i zapisuje każdą wartość przez `esca
 
 ## Jak wykryć następnym razem
 
-Gdy migracja dodaje kolumnę `Json`, dopisz ją do jawnego mapowania `json(...)` w `backup-db-sql.ts`. Backup jest potwierdzony dopiero przez odtworzenie: zastosuj migracje na jednorazowym Postgresie i wczytaj plik przez `psql -v ON_ERROR_STOP=1`.
+Gdy migracja dodaje kolumnę `Json`, dopisz ją do jawnego mapowania `json(...)` w `backup-db-sql.ts`. Gdy dodaje tabelę, dopisz ją do zrzutu przed każdą tabelą, która na nią wskazuje: zdarzyło się to ponownie z `gym_machines` (#304), na którą wskazuje `workout_items.gymMachineId`. Backup jest potwierdzony dopiero przez odtworzenie: zastosuj migracje na jednorazowym Postgresie i wczytaj plik przez `psql -v ON_ERROR_STOP=1`.

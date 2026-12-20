@@ -13,9 +13,8 @@ export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
     <>
       {/* Plan banner — next exercise */}
       {next && (
-        <div
-          className="gg-banner gg-look-banner mb-3 flex rounded-xl overflow-hidden"
-        >
+        <div className="gg-banner gg-look-banner mb-3 flex flex-col rounded-xl overflow-hidden">
+          <div className="flex">
           <button
             onClick={() => onAdd(next.exerciseId)}
             className="flex-1 flex items-center gap-2.5 p-3.5 text-left border-none cursor-pointer min-w-0"
@@ -37,6 +36,7 @@ export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
             </svg>
             <span>Pomiń</span>
           </button>
+          </div>
         </div>
       )}
 

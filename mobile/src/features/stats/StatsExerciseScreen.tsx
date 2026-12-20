@@ -24,6 +24,9 @@ import { EquipmentBadge } from "@/features/exercises/EquipmentBadge";
 import { ExerciseMuscles, ExerciseVersions } from "./ExerciseMuscles";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { useDb } from "@/providers";
+import { ExerciseGymResults } from "./ExerciseGymResults";
+import { GymDropdown, GymDropdownList } from "./GymDropdown";
+import { MachinesTab } from "./MachinesTab";
 import { useExerciseHistory } from "./queries";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/domain/numberFormat";
@@ -44,9 +47,14 @@ const TABS = [
   { key: "history", label: "Historia" },
   { key: "versions", label: "Wersje" },
 ] as const;
+/** Only for a machine-type exercise done on 2+ machines (#304). */
+const MACHINES_TAB = { key: "machines", label: "Maszyny" } as const;
 
 const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
 const daysAgo = (d: number) => (d === 0 ? "dziś" : d === 1 ? "wczoraj" : `${d} dni temu`);
+/** Record set of a bodyweight exercise (ADR 039): "+10 kg × 8" with an added load, "8 powt." without. */
+export const bodyweightRecordText = (r: { weight: number; reps: number } | null): string =>
+  !r ? "—" : r.weight > 0 ? `+${formatNumber(r.weight)} kg × ${r.reps}` : `${r.reps} powt.`;
 
 /** Trend tiles (same labels and texts as the PWA's StatsExerciseDetailScreen). */
 function insightCards(i: ExerciseInsights) {
@@ -74,7 +82,7 @@ function insightCards(i: ExerciseInsights) {
 /**
  * Exercise screen (PWA StatsExerciseDetailScreen), opened from Ćwiczenia and Statystyki: a card with photo, name, equipment,
  * description, "Twoje ustawienia treningowe" with "Zmień" over tiles "Serie" / "Powtórzenia" / "Rodzaj" (both open the edit window), main/secondary muscles, then swipeable sections "Osiągnięcia" | "Trend" | "Historia" | "Wersje"
- * (#304); "Edytuj" for the author or an admin.
+ * (+ "Maszyny" for a machine-type exercise done on 2+ machines; Trend then converted to the usual machine) (#304); "Edytuj" for the author or an admin.
  */
 export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const { theme, display } = useTheme();
@@ -82,19 +90,28 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { stat, exercise, name, isAdmin, points, summaries, series, e1rm } =
-    useExerciseHistory(exerciseId);
+  // Gym filter (#304): null = "Wszystkie"; a gym narrows the chart, records and history to the sessions there.
+  const [pickedGym, setPickedGym] = useState<string | null>(null);
+  const { stat, exercise, name, isAdmin, points, summaries, series, trend, unknown, skipped, machinesAll, gym, gymKeys, gymNames, machineNames, gymResults, e1rm, bodyweight } =
+    useExerciseHistory(exerciseId, pickedGym);
+  // The "Maszyny" tab compares every machine whatever the gym filter says.
+  const tabs = machinesAll ? [...TABS, MACHINES_TAB] : TABS;
   const { userId } = useDb();
   const canEdit = !!exercise && (isAdmin || exercise.creatorUserId === userId);
   const hasHistory = series.weight.length > 0;
+  const [gymOpen, setGymOpen] = useState(false);
   const [metric, setMetric] = useState<StrengthMetric>("weight");
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({
     key: "ALL",
     now: Date.now(),
   }));
   const chartPoints = useMemo(
-    () => filterByRange(series[metric], range.key, range.now),
-    [series, metric, range],
+    () => filterByRange(trend[metric], range.key, range.now),
+    [trend, metric, range],
+  );
+  const chartUnknown = useMemo(
+    () => filterByRange(unknown[metric], range.key, range.now),
+    [unknown, metric, range],
   );
   const [order, setOrder] = useState<"desc" | "asc">("desc");
   const [progression, setProgression] = useState(loadProgressionSettings);
@@ -115,12 +132,18 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     setTab(i);
     pager.current?.scrollTo({ x: i * pageWidth, animated: true });
   };
-  const insights = useMemo(() => insightCards(exerciseInsights(series.e1rm, new Date())), [series]);
+  // Converted like the chart (#304); "Ostatni raz" counts every session, also one on a machine without a ratio.
+  const insights = useMemo(() => {
+    const now = new Date();
+    return insightCards({ ...exerciseInsights(trend.e1rm, now), daysSinceLast: exerciseInsights(series.weight, now).daysSinceLast });
+  }, [series, trend]);
 
   const cards = [
-    { label: "Maks. ciężar", value: `${formatNumber(stat?.maxWeight ?? 0)} kg`, hi: true },
-    { label: "Szac. 1RM", value: `${formatNumber(e1rm)} kg` },
-    { label: "Powt. przy PR", value: String(stat?.maxWeightReps ?? 0) },
+    bodyweight
+      ? { label: "Rekord", value: bodyweightRecordText(bodyweight.record), hi: true }
+      : { label: "Maks. ciężar", value: `${formatNumber(stat?.maxWeight ?? 0)} kg`, hi: true },
+    { label: "Szac. 1RM", value: bodyweight?.empty ? "—" : `${formatNumber(e1rm)} kg` },
+    { label: "Powt. przy PR", value: String((bodyweight ? bodyweight.record?.reps : stat?.maxWeightReps) ?? 0) },
     { label: "Sesje", value: String(stat?.totalWorkouts ?? 0) },
     {
       label: "Ostatnio",
@@ -135,7 +158,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     </Text>
   );
   const pages = [
-    hasHistory ? (
+    <>
+    {hasHistory ? (
       <View style={styles.grid}>
         {cards.map((card) => (
           <View
@@ -153,10 +177,27 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             </Text>
           </View>
         ))}
+        {bodyweight?.empty ? (
+          <Pressable
+            hitSlop={HIT_SLOP_Y}
+            accessibilityRole="button"
+            testID="e1rm-body-weight-hint"
+            onPress={() => router.push("/weight")}
+            style={styles.cardWide}
+          >
+            <Text style={[styles.note, { color: c.a2 }]}>Dodaj wagę ciała, żeby liczyć 1RM</Text>
+          </Pressable>
+        ) : bodyweight?.latest?.stale ? (
+          <Text testID="e1rm-body-weight-stale" style={[styles.note, styles.cardWide, { color: c.textMuted }]}>
+            1RM liczone z wagi sprzed {bodyweight.latest.gapDays} dni
+          </Text>
+        ) : null}
       </View>
     ) : (
       noHistory("exercise-no-history")
-    ),
+    )}
+    {gymResults.length > 0 ? <ExerciseGymResults results={gymResults} gymNames={gymNames} machineNames={machineNames} /> : null}
+    </>,
     hasHistory ? (
       <>
         <View style={styles.grid}>
@@ -226,10 +267,21 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           </View>
           <StatsProgressChart
             points={chartPoints}
+            unknown={chartUnknown}
             label={METRICS.find((m) => m.key === metric)!.label}
             height={180}
-            emptyText={series[metric].length > 0 ? "Brak sesji w wybranym okresie" : undefined}
+            emptyText={trend[metric].length + unknown[metric].length > 0 ? "Brak sesji w wybranym okresie" : undefined}
           />
+          {unknown.weight.length > 0 ? (
+            <Text testID="trend-unknown" style={[styles.note, { color: c.textMuted }]}>
+              Puste kropki: {unknown.weight.length} {plural(unknown.weight.length, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia, bez przeliczenia — patrz Maszyny.
+            </Text>
+          ) : null}
+          {skipped > 0 ? (
+            <Text testID="trend-skipped" style={[styles.note, { color: c.textMuted }]}>
+              {skipped} {plural(skipped, "trening", "treningi", "treningów")} pominięto: ćwiczenie na kilku maszynach w jednym treningu.
+            </Text>
+          ) : null}
         </View>
       </>
     ) : (
@@ -290,6 +342,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
       noHistory()
     ),
     <ExerciseVersions key="versions" exercise={exercise} />,
+    ...(machinesAll ? [<MachinesTab key="machines" machines={machinesAll} />] : []),
   ];
 
   return (
@@ -437,6 +490,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           </View>
         ) : null}
 
+        <View style={styles.tabsRow}>
         <View
           accessibilityRole="tablist"
           testID={`exercise-tabs-${theme.tabs}`}
@@ -446,7 +500,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             theme.tabs === "pill" ? { backgroundColor: c.surface2 } : theme.tabs === "boxed" ? styles.tabsBoxed : styles.tabsUnderline,
           ]}
         >
-          {TABS.map((t, i) => {
+          {tabs.map((t, i) => {
             const on = tab === i;
             // Tabs style (crazy themes): today's pill, an accent underline, or outlined boxes.
             const look =
@@ -471,6 +525,19 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             );
           })}
         </View>
+          {gymKeys.length > 1 ? <GymDropdown gyms={gymKeys} names={gymNames} selected={gym} open={gymOpen} onToggle={() => setGymOpen((o) => !o)} /> : null}
+        </View>
+        {gymKeys.length > 1 && gymOpen ? (
+          <GymDropdownList
+            gyms={gymKeys}
+            names={gymNames}
+            selected={gym}
+            onSelect={(g) => {
+              setPickedGym(g);
+              setGymOpen(false);
+            }}
+          />
+        ) : null}
         <View onLayout={(e) => setPageWidth(e.nativeEvent.layout.width)}>
           <ScrollView
             ref={pager}
@@ -487,8 +554,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           >
             {pages.map((page, i) => (
               <View
-                key={TABS[i]!.key}
-                testID={`exercise-page-${TABS[i]!.key}`}
+                key={tabs[i]!.key}
+                testID={`exercise-page-${tabs[i]!.key}`}
                 style={{ width: pageWidth }}
                 onLayout={(e) => {
                   const h = e.nativeEvent.layout.height;
@@ -543,7 +610,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  tabs: { marginBottom: 16 },
+  tabs: { flex: 1, minWidth: 0 },
+  tabsRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 },
   tabsBoxed: { padding: 0, gap: 6 },
   tabsUnderline: { padding: 0, borderRadius: 0 },
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
@@ -563,6 +631,7 @@ const styles = StyleSheet.create({
   cardValue: { fontFamily: pwaBarlow[900], fontSize: 20, lineHeight: 25 },
   cardWide: { width: "100%" },
   chart: { marginBottom: 16 },
+  note: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 8 },
   metricSwitch: { marginBottom: 8 },
   metricBtn: { flex: 1, alignItems: "center", paddingVertical: 6 },
   table: { borderRadius: 16, borderWidth: 1, marginBottom: 24, overflow: "hidden" },

@@ -60,6 +60,26 @@ components:
         phone: { type: string, nullable: true }
         defaultGymId: { type: string, format: uuid, nullable: true }
         weeklyGoals: { allOf: [{ $ref: "#/components/schemas/WeeklyGoals" }], nullable: true }
+        bodyWeights:
+          type: array
+          nullable: true
+          description: "Dziennik wagi ciała, daty rosnąco, jeden wpis na dzień (ADR 038); null = nigdy nie wpisano"
+          items: { $ref: "#/components/schemas/BodyWeightEntry" }
+
+    BodyWeightEntry:
+      type: object
+      required: [date, kg]
+      properties:
+        date: { type: string, format: date, description: "Dzień kalendarzowy RRRR-MM-DD" }
+        kg: { type: number, minimum: 20, maximum: 400, description: "Krok 0,1 kg" }
+
+    BodyWeightChange:
+      type: object
+      required: [date, kg]
+      description: "Zmiana jednego dnia: kg ustawia wpis, null go usuwa; serwer scala z zapisanym dziennikiem (ADR 038)"
+      properties:
+        date: { type: string, format: date }
+        kg: { type: number, minimum: 20, maximum: 400, nullable: true }
 
     WeeklyGoals:
       type: array
@@ -84,6 +104,17 @@ components:
         latitude: { type: number, nullable: true }
         longitude: { type: number, nullable: true }
         creatorUserId: { type: string, format: uuid, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    GymMachine:
+      type: object
+      description: A named variant of equipment at a gym, owned by one user (#304).
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        gymId: { type: string, format: uuid }
+        name: { type: string, maxLength: 40 }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
@@ -164,6 +195,9 @@ components:
         orderInWorkout: { type: integer }
         notes: { type: string, nullable: true }
         previousNote: { type: string, nullable: true }
+        gymMachineId: { type: string, format: uuid, nullable: true, description: "Własna maszyna użytkownika (#304)" }
+        usualRatio: { type: boolean, description: "Takie samo przełożenie jak zwykle (#304)" }
+        supersetGroup: { type: string, nullable: true, description: "Superseria (#341): dwa ćwiczenia pary mają to samo id; null = poza parą" }
         exercise: { $ref: "#/components/schemas/Exercise" }
         sets:
           type: array
@@ -223,6 +257,7 @@ components:
           items: { type: string, format: uuid }
           maxItems: 2
           description: "Do dwóch ćwiczeń zamiennych (#295); id usuniętego ćwiczenia może zostać, klienci je pomijają"
+        supersetGroup: { type: string, nullable: true, description: "Superseria (#341): dwa ćwiczenia pary mają to samo id; null = poza parą" }
         exercise: { $ref: "#/components/schemas/Exercise" }
 
     WorkoutPlan:
@@ -232,6 +267,7 @@ components:
         name: { type: string }
         creatorUserId: { type: string, format: uuid, nullable: true }
         isPublic: { type: boolean }
+        currentVersion: { type: integer, minimum: 1, description: "Wersja, na której jest plan (ADR 046); podnosi ją tylko `POST /api/plans/{id}/versions`" }
         isFavorite: { type: boolean, description: "True when the authenticated user has favorited this plan" }
         items:
           type: array
@@ -244,7 +280,7 @@ components:
       required: [email, password, firstName]
       properties:
         email: { type: string, format: email }
-        password: { type: string, minLength: 6 }
+        password: { type: string, minLength: 8, pattern: "^(?=.*\\p{L})(?=.*\\d).+$", description: "Nowe hasło: min. 8 znaków, litera i cyfra, najwyżej 72 bajty" }
         firstName: { type: string, minLength: 2 }
         lastName: { type: string, description: "Opcjonalne: puste albo min. 2 znaki; brak zapisuje pusty tekst" }
         phone: { type: string }
@@ -268,10 +304,11 @@ components:
       type: object
       description: |
         Płaska operacja `{ opId, type, at, ...pola }`. `at` = czas zmiany na urządzeniu (serwer obcina
-        przyszłość do własnego czasu). Typy i pola: `workout.create|update|complete|delete|skipPlanExercise`,
+        przyszłość do własnego czasu). Typy i pola: `workout.create` (z opcjonalnym `workoutPlanVersion`, ADR 046)`|update|complete|delete|skipPlanExercise`,
         `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`,
-        `plan.create|update|delete|duplicate|favorite|unfavorite` (create/update przyjmują opcjonalne `alternatives`), `gym.create|update|delete`,
-        `profile.setDefaultGym`, `profile.setWeeklyGoals` (szczegóły: `backend/src/modules/sync/API.md`).
+        `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives` i `supersetGroups`), `gym.create|update|delete`,
+        `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId`, `usualRatio` i `supersetGroup` (#341),
+        `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038) (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
       additionalProperties: true
       properties:
@@ -297,10 +334,11 @@ components:
         workoutItems: { type: array, items: { type: object } }
         workoutSets: { type: array, items: { type: object } }
         exercises: { type: array, items: { type: object } }
-        plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds }]` i `isFavorite`" }
+        plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds, supersetGroup }]` i `isFavorite`" }
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
         gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
-        profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals" }
+        gymMachines: { type: array, items: { type: object }, description: "Własne maszyny: id, gymId, name, createdAt, updatedAt (#304)" }
+        profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights" }
 
     SyncPullResponse:
       type: object
@@ -315,7 +353,7 @@ components:
           items:
             type: object
             properties:
-              entity: { type: string, enum: [workout, workoutItem, workoutSet, exercise, plan, pendingNote, gym] }
+              entity: { type: string, enum: [workout, workoutItem, workoutSet, exercise, plan, pendingNote, gym, gymMachine] }
               id: { type: string }
         serverTime: { type: string, format: date-time }
 
@@ -353,7 +391,7 @@ paths:
               required: [email, password, firstName]
               properties:
                 email: { type: string, format: email }
-                password: { type: string, minLength: 6 }
+                password: { type: string, minLength: 8, pattern: "^(?=.*\\p{L})(?=.*\\d).+$", description: "Nowe hasło: min. 8 znaków, litera i cyfra, najwyżej 72 bajty" }
                 firstName: { type: string }
                 lastName: { type: string, description: "Opcjonalne: puste albo min. 2 znaki; brak zapisuje pusty tekst" }
                 phone: { type: string }
@@ -442,6 +480,7 @@ paths:
                 phone: { type: string, nullable: true }
                 defaultGymId: { type: string, format: uuid, nullable: true }
                 weeklyGoals: { $ref: "#/components/schemas/WeeklyGoals" }
+                bodyWeight: { $ref: "#/components/schemas/BodyWeightChange" }
       responses:
         "200": { description: Zaktualizowany użytkownik }
         "404": { description: Nie znaleziono siłowni }
@@ -578,7 +617,7 @@ paths:
               required: [token, password]
               properties:
                 token: { type: string }
-                password: { type: string, minLength: 6 }
+                password: { type: string, minLength: 8, pattern: "^(?=.*\\p{L})(?=.*\\d).+$", description: "Nowe hasło: min. 8 znaków, litera i cyfra, najwyżej 72 bajty" }
       responses:
         "200": { description: Hasło zmienione, wszystkie sesje wylogowane }
         "400": { description: Link nieprawidłowy lub wygasły }
@@ -596,7 +635,7 @@ paths:
               required: [currentPassword, newPassword]
               properties:
                 currentPassword: { type: string }
-                newPassword: { type: string, minLength: 6 }
+                newPassword: { type: string, minLength: 8, pattern: "^(?=.*\\p{L})(?=.*\\d).+$", description: "Nowe hasło: min. 8 znaków, litera i cyfra, najwyżej 72 bajty" }
                 refreshToken: { type: string, description: "Aplikacja: zachowuje jej własną sesję" }
       responses:
         "200": { description: "{ token }: nowy token dla wywołującego; pozostałe sesje wylogowane" }
@@ -921,6 +960,84 @@ paths:
         "403": { description: Siłownię wspólną usuwa tylko admin }
         "404": { description: Nie znaleziono }
 
+  # ── GYM MACHINES ─────────────────────────────────────────────────────────
+
+  /api/gym-machines:
+    get:
+      tags: [Gym machines]
+      summary: Maszyny użytkownika
+      responses:
+        "200":
+          description: Lista maszyn
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: array, items: { $ref: "#/components/schemas/GymMachine" } }
+    post:
+      tags: [Gym machines]
+      summary: Dodaj maszynę
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [gymId, name]
+              properties:
+                id: { type: string, format: uuid, description: "Id nadane przez klienta; powtórka zwraca tę samą maszynę" }
+                gymId: { type: string, format: uuid }
+                name: { type: string, minLength: 1, maxLength: 40 }
+      responses:
+        "201":
+          description: Dodana maszyna
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/GymMachine" }
+        "403": { description: Id należy do innego użytkownika }
+        "404": { description: Nie znaleziono siłowni }
+
+  /api/gym-machines/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      tags: [Gym machines]
+      summary: Zmień nazwę maszyny
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 1, maxLength: 40 }
+      responses:
+        "200":
+          description: Zaktualizowana maszyna
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/GymMachine" }
+        "404": { description: Nie znaleziono maszyny }
+    delete:
+      tags: [Gym machines]
+      summary: Usuń maszynę
+      responses:
+        "204": { description: Usunięto }
+        "404": { description: Nie znaleziono maszyny }
+
   # ── WORKOUTS ──────────────────────────────────────────────────────────────
 
   /api/workouts:
@@ -966,6 +1083,10 @@ paths:
                 location: { type: string }
                 workoutNotes: { type: string }
                 workoutPlanId: { type: string, format: uuid }
+                workoutPlanVersion:
+                  type: integer
+                  minimum: 1
+                  description: Wersja planu, na której jest trening; bez niej serwer wpisuje `currentVersion` planu (ADR 046)
                 clientId:
                   type: string
                   maxLength: 64
@@ -1165,6 +1286,18 @@ paths:
                     Opcjonalny ID wygenerowany po stronie klienta (offline-sync).
                     Dedupe po (workoutId, clientId) — retry po timeout/utracie
                     odpowiedzi zwraca istniejący item zamiast tworzyć duplikat.
+                gymMachineId:
+                  type: string
+                  format: uuid
+                  nullable: true
+                  description: Własna maszyna użytkownika (#304); cudza albo nieistniejąca zapisuje się jako null.
+                usualRatio: { type: boolean }
+                supersetGroup:
+                  type: string
+                  nullable: true
+                  minLength: 1
+                  maxLength: 64
+                  description: Superseria (#341); null rozłącza, pole niewysłane zostaje bez zmian.
       responses:
         "201":
           description: WorkoutItem z pierwszą serią
@@ -1193,6 +1326,18 @@ paths:
               properties:
                 orderInWorkout: { type: integer }
                 notes: { type: string, nullable: true }
+                gymMachineId:
+                  type: string
+                  format: uuid
+                  nullable: true
+                  description: Jak przy dodaniu; pole niewysłane zostaje bez zmian (#304).
+                usualRatio: { type: boolean }
+                supersetGroup:
+                  type: string
+                  nullable: true
+                  minLength: 1
+                  maxLength: 64
+                  description: Superseria (#341); null rozłącza, pole niewysłane zostaje bez zmian.
       responses:
         "200":
           description: Zaktualizowany item
@@ -1462,6 +1607,10 @@ paths:
                     type: array
                     items: { type: string, format: uuid }
                     maxItems: 2
+                supersetGroups:
+                  type: object
+                  description: "Superserie (#341): exerciseId z planu -> id grupy; każda grupa ma dokładnie 2 ćwiczenia. Pominięte przy edycji: ćwiczenia, które zostają, zachowują swoje; {} rozłącza wszystkie"
+                  additionalProperties: { type: string, minLength: 1, maxLength: 64 }
                 isPublic: { type: boolean, default: false }
       responses:
         "201":
@@ -1525,6 +1674,10 @@ paths:
                     type: array
                     items: { type: string, format: uuid }
                     maxItems: 2
+                supersetGroups:
+                  type: object
+                  description: "Superserie (#341): exerciseId z planu -> id grupy; każda grupa ma dokładnie 2 ćwiczenia. Pominięte przy edycji: ćwiczenia, które zostają, zachowują swoje; {} rozłącza wszystkie"
+                  additionalProperties: { type: string, minLength: 1, maxLength: 64 }
                 isPublic: { type: boolean }
       responses:
         "200":
@@ -1614,10 +1767,12 @@ paths:
   /api/plans/{id}/history:
     get:
       tags: [Plans]
-      summary: Historia zmian planu (wersje od najnowszej)
+      summary: Wersje planu od najnowszej, z treningami zrobionymi na każdej
       description: >
         Dostępne tylko dla osoby, która może edytować plan: autor, a dla planu wbudowanego admin.
-        Plan bez zapisanych wersji zwraca swój obecny stan jako wersję 1.
+        Zwykła edycja poprawia bieżącą wersję, nowa powstaje przez `POST /api/plans/{id}/versions` (ADR 046).
+        Trening należy do swojego `workoutPlanVersion`; bez niego do wersji bieżącej w jego dniu.
+        Plan bez wiersza bieżącej wersji zwraca swój obecny stan jako tę wersję.
       security:
         - bearerAuth: []
       parameters:
@@ -1652,8 +1807,39 @@ paths:
                               exerciseId: { type: string, format: uuid }
                               name: { type: string }
                         createdAt: { type: string, format: date-time }
+                        isCurrent: { type: boolean, description: Czy to bieżąca wersja planu }
+                        workouts:
+                          type: array
+                          description: Zakończone treningi użytkownika zrobione na tej wersji (najnowszy pierwszy)
+                          items:
+                            type: object
+                            properties:
+                              id: { type: string, format: uuid }
+                              workoutDate: { type: string, format: date-time }
+                              workoutName: { type: string, nullable: true }
+                              setCount: { type: integer }
         "403": { description: Brak uprawnień do edycji planu }
         "404": { description: Nie znaleziono }
+
+  /api/plans/{id}/versions:
+    post:
+      tags: [Plans]
+      summary: Utwórz nową wersję planu
+      description: >
+        Podnosi `currentVersion` o 1 i zapisuje migawkę planu w obecnym stanie (ćwiczenia przechodzą dalej
+        i można je potem edytować). Te same uprawnienia co `PUT`: autor, a dla planu wbudowanego admin (ADR 046).
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Plan z nowym `currentVersion` }
+        "403": { description: Brak uprawnień do edycji planu }
+        "404": { description: Nie znaleziono }
+        "409": { description: Plan zmieniony w tym samym czasie gdzie indziej }
 
   # ── SYNC (aplikacja mobilna) ──────────────────────────────────────────────
 

@@ -1,6 +1,8 @@
 import { fuzzyMatch } from "./fuzzyMatch";
 import { MUSCLE_GROUPS } from "./muscleGroups";
 import { bodyPartLabel, bodyPartOf, bodyParts, exerciseMuscles, exercisePrimaryMuscles, muscleLabel } from "./muscles";
+import { formatNumber } from "./numberFormat";
+import { localDayString } from "./workoutDates";
 
 export interface FilterableExercise {
   id: string;
@@ -68,4 +70,70 @@ export function splitRecent<T extends { id: string }>(list: T[], lastUsed: Reado
 export function doneExercises<T extends { id: string }>(list: T[], lastUsed: ReadonlyMap<string, string>): T[] {
   const time = (e: T) => new Date(lastUsed.get(e.id) ?? 0).getTime();
   return list.filter((e) => lastUsed.has(e.id)).sort((a, b) => time(b) - time(a));
+}
+
+export interface LastWorkoutPick {
+  exerciseId: string;
+  /** Compact sets of the exercise: "60 kg × 8 × 3", "+10 kg × 8", "12 powt." (ADR 039). */
+  summary: string;
+}
+
+interface PickWorkout {
+  status: string;
+  workoutDate: string;
+  items: Array<{ exerciseId: string; orderInWorkout: number; sets: Array<{ setNumber: number; weight: string | number; repetitions: number }> }>;
+}
+
+const WEEKDAYS = ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."];
+
+function newestCompleted(workouts: readonly PickWorkout[]): PickWorkout | undefined {
+  let last: PickWorkout | undefined;
+  for (const w of workouts) {
+    if (w.status === "COMPLETED" && (!last || new Date(w.workoutDate).getTime() > new Date(last.workoutDate).getTime())) last = w;
+  }
+  return last;
+}
+
+/**
+ * Header of the picker section with the last workout's exercises: "Z ostatniego treningu · pon. 14.12" (the workout's
+ * local day, `timeZone` is for tests). Empty when there is no completed workout. Fixture `shared/parity/recentExercises.json`.
+ */
+export function lastWorkoutLabel(workouts: readonly PickWorkout[], timeZone?: string): string {
+  const last = newestCompleted(workouts);
+  if (!last) return "";
+  const [y, m, d] = localDayString(new Date(last.workoutDate), timeZone).split("-").map(Number);
+  const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `Z ostatniego treningu · ${weekday} ${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")}`;
+}
+
+/**
+ * Exercises of the newest COMPLETED workout in workout order, each with a summary of its sets (section "Z ostatniego treningu" in the picker,
+ * #340); equal consecutive sets are grouped ("60 kg × 8 × 3"). Excluded exercises and ones without sets are skipped.
+ * A bodyweight exercise (ADR 039) shows the added load ("+10 kg × 8") or just the reps ("8 powt."). Fixture `shared/parity/recentExercises.json`.
+ */
+export function lastWorkoutPicks(
+  workouts: readonly PickWorkout[],
+  bodyweight: ReadonlySet<string>,
+  exclude: ReadonlySet<string>,
+): LastWorkoutPick[] {
+  const last = newestCompleted(workouts);
+  const picks: LastWorkoutPick[] = [];
+  for (const item of [...(last?.items ?? [])].sort((a, b) => a.orderInWorkout - b.orderInWorkout)) {
+    if (exclude.has(item.exerciseId) || item.sets.length === 0 || picks.some((p) => p.exerciseId === item.exerciseId)) continue;
+    const groups: Array<{ weight: number; reps: number; count: number }> = [];
+    for (const s of [...item.sets].sort((a, b) => a.setNumber - b.setNumber)) {
+      const prev = groups[groups.length - 1];
+      if (prev && prev.weight === Number(s.weight) && prev.reps === s.repetitions) prev.count++;
+      else groups.push({ weight: Number(s.weight), reps: s.repetitions, count: 1 });
+    }
+    const body = bodyweight.has(item.exerciseId);
+    const summary = groups
+      .map((g) => {
+        const set = body ? (g.weight > 0 ? `+${formatNumber(g.weight)} kg × ${g.reps}` : `${g.reps} powt.`) : `${formatNumber(g.weight)} kg × ${g.reps}`;
+        return g.count > 1 ? `${set} × ${g.count}` : set;
+      })
+      .join(", ");
+    picks.push({ exerciseId: item.exerciseId, summary });
+  }
+  return picks;
 }

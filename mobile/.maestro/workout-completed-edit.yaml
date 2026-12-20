@@ -40,7 +40,9 @@ appId: com.gymgate.app
       - tapOn:
           id: "exercise-561bf2fe-106b-4af1-a1d1-f36132863cc4"
       - assertVisible:
-          id: "draft-weight"
+          id: "add-set-1"
+- tapOn:
+    id: "add-set-1"
 - tapOn:
     id: "draft-weight"
 - eraseText: 10
@@ -71,7 +73,7 @@ appId: com.gymgate.app
 - takeScreenshot: ${OUT}/30-trening-zakonczony
 - tapOn:
     id: "item-header-1"
-- assertVisible: ".*Ostatnio.*"
+- assertVisible: ".*powt\\..*"
 - assertNotVisible: "Edytuj serię 1"
 - takeScreenshot: ${OUT}/31-trening-zakonczony-cwiczenie-rozwiniete
 # edit mode
@@ -86,7 +88,12 @@ appId: com.gymgate.app
 - inputText: "100"
 - tapOn:
     id: "set-1-confirm"
+# "Rekord" lives in the exercise menu now (#333)
+- tapOn:
+    id: "item-more-1"
 - assertVisible: ".*Rekord:.*100 kg × 6.*"
+- tapOn:
+    id: "item-more-cancel-1"
 - tapOn:
     id: "add-exercise"
 - tapOn:
@@ -94,6 +101,8 @@ appId: com.gymgate.app
 - inputText: "martwy ciąg klasyczny"
 - tapOn:
     id: "exercise-0185a8a6-4015-457a-9eb3-c3102ce338e3"
+- tapOn:
+    id: "add-set-2"
 - tapOn:
     id: "draft-confirm"
 - assertVisible: ".*Martwy ciąg klasyczny.*"
@@ -116,9 +125,11 @@ appId: com.gymgate.app
     id: "picker-search"
 - inputText: "wyciskanie sztangi"
 - tapOn: "Wyciskanie sztangi na ławce płaskiej"
+- tapOn:
+    id: "item-more-1"
 - assertVisible: ".*Rekord:.*77.5 kg × 5.*"
 - tapOn:
-    id: "draft-cancel"
+    id: "item-more-cancel-1"
 - tapOn:
     id: "workout-delete"
 - tapOn: "Usuń"

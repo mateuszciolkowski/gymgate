@@ -44,6 +44,12 @@ export interface WorkoutItem {
   orderInWorkout: number;
   notes?: string | null;
   previousNote?: string | null;
+  /** Named machine of the set (#304); null or missing = the standard machine of the gym. */
+  gymMachineId?: string | null;
+  /** "Takie samo przełożenie jak zwykle" (#304): the machine counts as the reference setup. */
+  usualRatio?: boolean;
+  /** Superset (#341): two neighbouring exercises share a group id (see utils/superset.ts); null or missing = none. */
+  supersetGroup?: string | null;
   createdAt: string;
   updatedAt: string;
   exercise: {
@@ -111,7 +117,6 @@ export interface StatsOverview {
   workoutsLastMonth: number;
   workoutsLastYear: number;
   totalSets: number;
-  totalVolume: number;
 }
 
 export type StatsProgressMetric = "maxSetWeight" | "volume";
@@ -138,6 +143,8 @@ export interface WorkoutPlanItem {
   orderInPlan: number;
   /** Up to 2 exercises that may replace this one in a workout (#295); ids of deleted exercises may remain. */
   alternativeExerciseIds?: string[];
+  /** Superset (#341): the two exercises of a pair share a group id; null or missing = none. */
+  supersetGroup?: string | null;
   exercise: {
     id: string;
     name: string;
@@ -152,12 +159,22 @@ export interface WorkoutPlan {
   creatorUserId: string | null;
   isPublic: boolean;
   isFavorite: boolean;
+  /** Version the plan is on (ADR 046); missing in plans cached before versions = 1. */
+  currentVersion?: number;
   items: WorkoutPlanItem[];
   createdAt: string;
   updatedAt: string;
 }
 
-/** Snapshot of a plan after one change (GET /api/plans/:id/history). */
+/** A completed workout done on one plan version (GET /api/plans/:id/history). */
+export interface PlanVersionWorkout {
+  id: string;
+  workoutDate: string;
+  workoutName: string | null;
+  setCount: number;
+}
+
+/** Snapshot of one plan version with the workouts done on it (GET /api/plans/:id/history, ADR 046). */
 export interface WorkoutPlanVersion {
   version: number;
   name: string;
@@ -165,6 +182,8 @@ export interface WorkoutPlanVersion {
   isPublic: boolean;
   exercises: { exerciseId: string; name: string }[];
   createdAt: string;
+  isCurrent: boolean;
+  workouts: PlanVersionWorkout[];
 }
 
 export interface CreateWorkoutDto {

@@ -1,6 +1,7 @@
 import { cloneElement, memo, useCallback, useEffect, useState, type ReactElement, type SVGProps } from "react";
 import type { TabType } from "@/types";
 import { ThemedIcon, type IconId } from "@/components/icons/ThemedIcon";
+import { FORWARD_WHEEL_ATTR } from "@/components/layouts/bottomBar";
 import type { IconSet } from "@/hooks/useTheme";
 
 interface BottomNavigationProps {
@@ -162,6 +163,7 @@ export const BottomNavigation = memo(function BottomNavigation({
 
   return (
     <nav
+      {...{ [FORWARD_WHEEL_ATTR]: "" }}
       className="gg-nav absolute bottom-0 left-0 right-0 z-30 flex items-center justify-center pointer-events-none"
       role="navigation"
       aria-label="Nawigacja główna"

@@ -15,6 +15,7 @@ const planRow = (exerciseIds: string[], name = "Push") => ({
   isPublic: false,
   creatorUserId: "u1",
   updatedAt: new Date("2026-01-01"),
+  currentVersion: 1,
   favoritedBy: [],
   items: exerciseIds.map((id, i) => ({ exerciseId: id, orderInPlan: i, exercise: { name: `n-${id}` } })),
 });
@@ -29,8 +30,7 @@ function makeTx(opts: { before?: ReturnType<typeof planRow>; after: ReturnType<t
     workoutPlanItem: { deleteMany: vi.fn(), createMany: vi.fn(), update: vi.fn() },
     workoutPlanVersion: {
       create: vi.fn(),
-      createMany: vi.fn(),
-      findFirst: vi.fn().mockResolvedValue(opts.latest ?? null),
+      upsert: vi.fn(),
     },
   };
 }
@@ -54,32 +54,36 @@ describe("PlanRepository version writes", () => {
     });
   });
 
-  it("first edit of a plan without history writes pre-edit v1 (dated) and new v2", async () => {
-    const tx = makeTx({ before: planRow(["a"]), after: planRow(["a", "b"]) });
+  it("a normal edit corrects the row of the current version and never adds a version", async () => {
+    const tx = makeTx({ before: planRow(["a"]), after: { ...planRow(["a", "b"]), currentVersion: 3 } });
     run(tx);
 
     await repo.update("p1", { exerciseIds: ["a", "b"] }, "u1");
 
-    const rows = tx.workoutPlanVersion.createMany.mock.calls[0]![0].data;
-    expect(rows.map((r: { version: number }) => r.version)).toEqual([1, 2]);
-    expect(rows[0].createdAt).toEqual(new Date("2026-01-01"));
-    expect(rows[1].createdAt).toBeUndefined();
+    expect(tx.workoutPlanVersion.create).not.toHaveBeenCalled();
+    expect(tx.workoutPlanVersion.upsert).toHaveBeenCalledTimes(1);
+    const arg = tx.workoutPlanVersion.upsert.mock.calls[0]![0];
+    expect(arg.where).toEqual({ planId_version: { planId: "p1", version: 3 } });
+    expect(arg.create).toMatchObject({ planId: "p1", version: 3 });
+    expect(arg.update.exercises).toEqual([
+      { exerciseId: "a", name: "n-a" },
+      { exerciseId: "b", name: "n-b" },
+    ]);
   });
 
-  it("no-op save with existing history writes nothing", async () => {
-    const latest = {
-      version: 3,
-      name: "Push",
-      shortName: null,
-      isPublic: false,
-      exercises: [{ exerciseId: "a", name: "n-a" }],
-    };
-    const tx = makeTx({ before: planRow(["a"]), after: planRow(["a"]), latest });
+  it("startNewVersion bumps currentVersion and writes the new version's snapshot", async () => {
+    const tx = makeTx({ before: planRow(["a"]), after: { ...planRow(["a", "b"]), currentVersion: 2 } });
     run(tx);
 
-    await repo.update("p1", {}, "u1");
+    const plan = await repo.startNewVersion("p1", "u1");
 
-    expect(tx.workoutPlanVersion.createMany).not.toHaveBeenCalled();
+    expect(tx.workoutPlan.update.mock.calls[0]![0].data).toEqual({ currentVersion: { increment: 1 } });
+    // the present version keeps a row (created when missing) before moving on
+    expect(tx.workoutPlanVersion.upsert.mock.calls[0]![0]).toMatchObject({ where: { planId_version: { planId: "p1", version: 1 } }, update: {} });
+    expect(tx.workoutPlanVersion.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ planId: "p1", version: 2, exercises: [{ exerciseId: "a", name: "n-a" }, { exerciseId: "b", name: "n-b" }] }),
+    });
+    expect(plan.currentVersion).toBe(2);
   });
 });
 
@@ -88,7 +92,7 @@ describe("PlanRepository alternatives (#295)", () => {
   beforeEach(() => vi.clearAllMocks());
   const withAlternatives = () => {
     const row = planRow(["a", "b"]);
-    return { ...row, items: row.items.map((i, n) => ({ ...i, id: `i${n}`, alternativeExerciseIds: i.exerciseId === "a" ? ["x"] : [] })) };
+    return { ...row, items: row.items.map((i, n) => ({ ...i, id: `i${n}`, alternativeExerciseIds: i.exerciseId === "a" ? ["x"] : [], supersetGroup: i.exerciseId === "a" ? "g" : null })) };
   };
 
   it("an update without alternatives keeps those of the exercises that stay (older app builds)", async () => {
@@ -99,9 +103,9 @@ describe("PlanRepository alternatives (#295)", () => {
 
     expect(tx.workoutPlanItem.createMany).toHaveBeenCalledWith({
       data: [
-        { planId: "p1", exerciseId: "b", orderInPlan: 0, alternativeExerciseIds: [] },
-        { planId: "p1", exerciseId: "a", orderInPlan: 1, alternativeExerciseIds: ["x"] },
-        { planId: "p1", exerciseId: "c", orderInPlan: 2, alternativeExerciseIds: [] },
+        { planId: "p1", exerciseId: "b", orderInPlan: 0, alternativeExerciseIds: [], supersetGroup: null },
+        { planId: "p1", exerciseId: "a", orderInPlan: 1, alternativeExerciseIds: ["x"], supersetGroup: "g" },
+        { planId: "p1", exerciseId: "c", orderInPlan: 2, alternativeExerciseIds: [], supersetGroup: null },
       ],
     });
   });
@@ -113,7 +117,7 @@ describe("PlanRepository alternatives (#295)", () => {
     await repo.update("p1", { alternatives: { b: ["y", "z"] } }, "u1");
 
     expect(tx.workoutPlanItem.deleteMany).not.toHaveBeenCalled();
-    expect(tx.workoutPlanItem.update).toHaveBeenCalledWith({ where: { id: "i0" }, data: { alternativeExerciseIds: [] } });
-    expect(tx.workoutPlanItem.update).toHaveBeenCalledWith({ where: { id: "i1" }, data: { alternativeExerciseIds: ["y", "z"] } });
+    expect(tx.workoutPlanItem.update).toHaveBeenCalledWith({ where: { id: "i0" }, data: { alternativeExerciseIds: [], supersetGroup: "g" } });
+    expect(tx.workoutPlanItem.update).toHaveBeenCalledWith({ where: { id: "i1" }, data: { alternativeExerciseIds: ["y", "z"], supersetGroup: null } });
   });
 });

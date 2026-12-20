@@ -44,6 +44,7 @@
     "prisma:deploy": "prisma migrate deploy",
     "prisma:migrate": "prisma migrate dev",
     "seed": "tsx prisma/seed.ts",
+    "exercises:snapshot": "tsx scripts/exercises-snapshot.ts",
     "seed:plans": "tsx prisma/seed-plans.ts",
     "seed:local": "tsx prisma/seed-local.ts",
     "db:local:up": "docker-compose -f docker-compose.local.yml up -d",

@@ -3,15 +3,27 @@ import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { API_BASE } from "@/config/api";
 import type { WorkoutItem } from "@/types";
+import { machineGymMap, refreshGymMachines, sendQueuedGymMachine, type GymMachine } from "@/utils/gymMachines";
+import { homeGymId, isMachineExercise, lastSetupFor } from "@/utils/machineRatio";
 import { WorkoutNotFoundError } from "./types";
 import type { DataStore } from "./useDataStore";
 
+/** How long a new item waits for the first machines refresh on a fresh device before it starts on standard. */
+const MACHINES_WAIT_MS = 3000;
+
+/** The machine an item was done on and whether it is "the same ratio as usual" (#304). */
+export interface ItemMachine {
+  gymMachineId: string | null;
+  usualRatio: boolean;
+}
+
 /**
- * Exercise actions of a workout (add, remove, notes) - optimistic UI + IndexedDB
+ * Exercise actions of a workout (add, remove, notes, machine) - optimistic UI + IndexedDB
  * updates and an offline sync queue.
  */
 export function useWorkoutExerciseActions(store: DataStore) {
   const {
+    user,
     workoutsRef,
     exercisesRef,
     idMappingRef,
@@ -25,8 +37,31 @@ export function useWorkoutExerciseActions(store: DataStore) {
     refreshWorkout,
   } = store;
 
+  /**
+   * The machine a new item of a machine-type exercise starts on (#304): the one of the newest item of the exercise at
+   * the workout's gym (lastSetupFor), as the app's insertItem. Undefined for the standard machine, so the request keeps
+   * its old shape.
+   */
+  const lastMachineFor = useCallback(
+    async (workoutId: string, exerciseId: string, equipment: string | null | undefined): Promise<ItemMachine | undefined> => {
+      if (!isMachineExercise(equipment)) return undefined;
+      const all = workoutsRef.current;
+      let machines = await localStore.getAll<GymMachine>("gymMachines").catch(() => []);
+      // A fresh device has no machines until the first refresh lands: wait for it (bounded) when this exercise used one.
+      if (machines.length === 0 && navigator.onLine && all.some((w) => w.items.some((i) => i.exerciseId === exerciseId && i.gymMachineId))) {
+        await Promise.race([refreshGymMachines().catch(() => false), new Promise((resolve) => setTimeout(resolve, MACHINES_WAIT_MS))]);
+        machines = await localStore.getAll<GymMachine>("gymMachines").catch(() => []);
+      }
+      const home = homeGymId(user?.defaultGymId ?? null, all);
+      const gymKey = all.find((w) => w.id === workoutId)?.gymId ?? home;
+      const last = lastSetupFor(all, exerciseId, gymKey, workoutId, machineGymMap(machines), home);
+      return last.gymMachineId !== null || last.usualRatio ? last : undefined;
+    },
+    [user?.defaultGymId, workoutsRef],
+  );
+
   const addExerciseToWorkout = useCallback(
-    async (workoutId: string, exerciseId: string) => {
+    async (workoutId: string, exerciseId: string, given?: ItemMachine, supersetGroup?: string | null) => {
       const realWorkoutId = getRealId(workoutId);
       const shouldRefreshStats =
         workoutsRef.current.find((workout) => workout.id === workoutId)?.status ===
@@ -36,6 +71,8 @@ export function useWorkoutExerciseActions(store: DataStore) {
       // Read the exercise from the ref (not from state, to avoid creating a dependency)
       const exercise = exercisesRef.current.find((e) => e.id === exerciseId);
       if (!exercise) throw new Error("Nie znaleziono ćwiczenia");
+      // Without a given machine every create path (add, plan, swap) starts on the one last used here (#304).
+      const machine = given ?? (await lastMachineFor(workoutId, exerciseId, exercise.equipment));
 
       // Optimistic update - add to the UI immediately, with no sets (the first set is a draftSet in the UI)
       const newItem = {
@@ -54,8 +91,11 @@ export function useWorkoutExerciseActions(store: DataStore) {
           muscleGroups: exercise.muscleGroups,
           description: exercise.description,
           photos: exercise.photos,
+          equipment: exercise.equipment,
         },
         sets: [],
+        ...machine,
+        ...(supersetGroup ? { supersetGroup } : {}),
       };
 
       const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
@@ -72,6 +112,8 @@ export function useWorkoutExerciseActions(store: DataStore) {
       const syncPayload = {
         exerciseId,
         clientTempItemId: tempItemId,
+        ...machine,
+        ...(supersetGroup ? { supersetGroup } : {}),
       };
 
       const rollbackOptimisticItem = async () => {
@@ -97,12 +139,13 @@ export function useWorkoutExerciseActions(store: DataStore) {
       }
 
       try {
+        await sendQueuedGymMachine(machine?.gymMachineId).catch(() => {});
         const response = await authFetch(
           `${API_BASE}/api/workouts/${realWorkoutId}/exercises`,
           {
             method: "POST",
             headers: getAuthHeaders(),
-            body: JSON.stringify({ exerciseId, clientId: tempItemId }),
+            body: JSON.stringify({ exerciseId, clientId: tempItemId, ...machine, ...(supersetGroup ? { supersetGroup } : {}) }),
           },
         );
         if (response.status === 404) {
@@ -166,6 +209,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
       idMappingRef,
       invalidateProgressionCache,
       isOfflineError,
+      lastMachineFor,
       mustQueue,
       queueSyncOperation,
       refreshStatsData,
@@ -287,7 +331,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
   );
 
   const updateWorkoutItem = useCallback(
-    async (workoutId: string, itemId: string, data: { notes?: string | null }) => {
+    async (workoutId: string, itemId: string, data: { notes?: string | null } | ItemMachine | { supersetGroup: string | null }) => {
       const realWorkoutId = getRealId(workoutId);
       const originalWorkout = workoutsRef.current.find((w) => w.id === workoutId);
       const originalItem = originalWorkout?.items.find((i) => i.id === itemId);
@@ -298,7 +342,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
           if (item.id !== itemId) return item;
           return {
             ...item,
-            notes: data.notes ?? null,
+            ...data,
             updatedAt: new Date().toISOString(),
           };
         }),
@@ -325,6 +369,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
       }
 
       try {
+        if ("gymMachineId" in data) await sendQueuedGymMachine(data.gymMachineId).catch(() => {});
         const response = await authFetch(`${API_BASE}/api/workouts/items/${realItemId}`, {
           method: "PATCH",
           headers: getAuthHeaders(),
@@ -371,8 +416,31 @@ export function useWorkoutExerciseActions(store: DataStore) {
     [applyWorkoutUpdate, getRealId, isOfflineError, mustQueue, queueSyncOperation, refreshWorkout, workoutsRef],
   );
 
+  /** Changes the machine of an item wherever it is; a PATCH of just these fields leaves the rest unchanged. */
+  const setItemMachine = useCallback(
+    async (itemId: string, machine: ItemMachine) => {
+      const workout = workoutsRef.current.find((w) => w.items.some((i) => i.id === itemId));
+      if (!workout) return;
+      await updateWorkoutItem(workout.id, itemId, { gymMachineId: machine.gymMachineId, usualRatio: machine.usualRatio });
+    },
+    [updateWorkoutItem, workoutsRef],
+  );
+
+  /** Links or unlinks items of a workout (#341); each item is its own optimistic PATCH of just `supersetGroup`. */
+  const setItemsSuperset = useCallback(
+    async (workoutId: string, changes: Array<{ itemId: string; supersetGroup: string | null }>) => {
+      for (const { itemId, supersetGroup } of changes) {
+        await updateWorkoutItem(workoutId, itemId, { supersetGroup });
+        // updateWorkoutItem rolls a server error back without throwing: stop, so the caller shows its error.
+        const item = workoutsRef.current.find((w) => w.id === workoutId)?.items.find((i) => i.id === itemId);
+        if (item && (item.supersetGroup ?? null) !== supersetGroup) throw new Error("Nie udało się zapisać superserii");
+      }
+    },
+    [updateWorkoutItem, workoutsRef],
+  );
+
   return useMemo(
-    () => ({ addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem }),
-    [addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem],
+    () => ({ addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem, setItemMachine, setItemsSuperset }),
+    [addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem, setItemMachine, setItemsSuperset],
   );
 }

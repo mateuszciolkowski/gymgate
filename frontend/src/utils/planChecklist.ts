@@ -30,6 +30,19 @@ export function remainingFromPlan(plan: PlanItems | null | undefined, addedExerc
   return plan.items.filter((i) => !isPlanItemAdded(i, added) && !skipped.has(i.exerciseId)).length;
 }
 
+/** Ids of the plan exercises still to add, in plan order: what "Dodaj wszystkie" adds (skipped ones are left out; same rule as the app's `remainingPlanExerciseIds`). */
+export function remainingPlanExerciseIds(plan: PlanItems | null | undefined, addedExerciseIds: Iterable<string>, skippedExerciseIds: Iterable<string>): string[] {
+  if (!plan) return [];
+  const added = new Set(addedExerciseIds);
+  const skipped = new Set(skippedExerciseIds);
+  return [...plan.items].sort((a, b) => a.orderInPlan - b.orderInPlan).filter((i) => !isPlanItemAdded(i, added) && !skipped.has(i.exerciseId)).map((i) => i.exerciseId);
+}
+
+/** "Dodaj wszystkie" is offered once, on the empty workout at the start: nothing added yet, at least 2 plan exercises left, not completed (#383, #384; app `canAddAllFromPlan`). */
+export function canAddAllFromPlan(itemCount: number, remaining: number, isCompleted: boolean): boolean {
+  return !isCompleted && itemCount === 0 && remaining > 1;
+}
+
 /** Every plan exercise in plan order with its state in the workout (same rule as the app's `planChecklist`). */
 export function planChecklist(plan: WorkoutPlan | undefined, addedExerciseIds: string[], skippedExerciseIds: string[]) {
   if (!plan) return [];

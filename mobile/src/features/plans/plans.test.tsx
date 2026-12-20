@@ -1,30 +1,35 @@
 import { Alert } from "react-native";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { HttpError, NetworkError } from "@/api";
-import { planItems, plans, workouts } from "@/db/schema";
-import { createPlan, createWorkout, getActiveWorkout, getPlan, listAllPlans } from "@/db/repositories";
+import { planItems, plans, workoutItems, workoutSets, workouts } from "@/db/schema";
+import { createPlan, createWorkout, getActiveWorkout, getPlan, listAllPlans, setPlanFavorite, startPlanVersion } from "@/db/repositories";
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
+import { operationSchema } from "@/sync/wireFixture";
 import { renderThemed } from "@/ui/testUtils";
 import { addAlternativeToDraft, clearDraft, getDraft, appendToDraft } from "./draftStore";
 import { HISTORY_UNAVAILABLE_TEXT, loadPlanHistory, type KvStore } from "./planHistoryData";
 import { PlanFormScreen } from "./PlanFormScreen";
+import { PlanVersionsModal } from "./PlanVersionsModal";
 import { PlansScreen } from "./PlansScreen";
-import { moveItem } from "./ReorderList";
 
 jest.mock("react-native-keyboard-controller", () => jest.requireActual("react-native-keyboard-controller/jest"));
 jest.mock("@shopify/flash-list", () => ({ FlashList: jest.requireActual("react-native").FlatList }));
 // Dragging itself is covered by the Maestro flow; here the grip is a plain view.
 jest.mock("react-native-gesture-handler", () => ({ GestureDetector: ({ children }: { children: unknown }) => children, usePanGesture: () => ({}) }));
 jest.mock("expo-sqlite/kv-store", () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined } }));
+let mockUuid = 0;
+jest.mock("expo-crypto", () => ({ randomUUID: () => `bbbbbbbb-0000-4000-8000-${String(++mockUuid).padStart(12, "0")}` }));
 const mockRouter = { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true }));
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true, usePreventRemove: jest.fn() }));
+const mockApi = { get: jest.fn(), post: jest.fn() };
+const mockSession = { session: { api: mockApi } }; // stable: the history effect depends on it
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
 jest.mock("@/providers", () => ({
   useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
   useAction: () => (run: (ctx: Ctx) => unknown) => run(mockWorld.ctx),
-  useSession: () => ({ session: { api: {} } }),
+  useSession: () => mockSession,
 }));
 
 function world(isAdmin = false) {
@@ -40,49 +45,39 @@ function world(isAdmin = false) {
 }
 const alertSpy = () => jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
 
-describe("moveItem", () => {
-  it("moves one item and ignores bad indexes", () => {
-    expect(moveItem(["a", "b", "c"], 0, 2)).toEqual(["b", "c", "a"]);
-    expect(moveItem(["a", "b", "c"], 2, 0)).toEqual(["c", "a", "b"]);
-    expect(moveItem(["a", "b"], 1, 5)).toEqual(["a", "b"]);
-  });
-});
-
 describe("PlansScreen", () => {
   it("shows the empty state of each tab", async () => {
     world();
     await renderThemed(<PlansScreen />);
-    expect(screen.getByText("Brak ulubionych")).toBeOnTheScreen();
-    expect(screen.getByTestId("plans-tab-builtin")).toHaveTextContent("Gotowe"); // Polish label, not "Built-in"
-    await fireEvent.press(screen.getByTestId("plans-tab-mine"));
-    expect(screen.getByText("Stwórz swój pierwszy plan treningowy")).toBeOnTheScreen();
+    expect(screen.getByText("Stwórz swój pierwszy plan treningowy")).toBeOnTheScreen(); // nothing at all: opens on Moje
+    expect(screen.getByTestId("plans-tab-builtin")).toHaveTextContent("Gotowe · 0"); // Polish label, not "Built-in"
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
     expect(screen.getByText("Brak wbudowanych planów")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("plans-tab-community"));
     expect(screen.getByText("Brak publicznych planów społeczności")).toBeOnTheScreen();
   });
 
-  it("favorites an own plan, finds it in 'Ulubione', searches and deletes it with undo", async () => {
+  it("favorites an own plan, searches and deletes it from the '⋯' menu with undo", async () => {
     const { ctx } = world();
     const plan = createPlan(ctx, { name: "Push dzień", exerciseIds: ["e1", "e2"], isPublic: false });
     await renderThemed(<PlansScreen />);
-    await fireEvent.press(screen.getByTestId("plans-tab-mine"));
-    expect(screen.getByText("2 ćwiczenia")).toBeOnTheScreen();
+    expect(screen.getByText("2 ćwiczenia")).toBeOnTheScreen(); // opens on Moje
     await fireEvent.press(screen.getByTestId(`plan-favorite-${plan.id}`));
     expect(getPlan(ctx.db, plan.id)?.isFavorite).toBe(true);
     expect(outboxOps(ctx.db).map((o) => o.type)).toEqual(["plan.create", "plan.favorite"]);
-    await fireEvent.press(screen.getByTestId("plans-tab-favorites"));
     await fireEvent.changeText(screen.getByTestId("plans-search"), "zzz");
     expect(screen.queryByTestId(`plan-${plan.id}`)).toBeNull();
     await fireEvent.press(screen.getByTestId("plans-search-clear"));
     expect(screen.getByTestId(`plan-${plan.id}`)).toBeOnTheScreen();
 
     // No question: the card goes at once, "Cofnij" brings it back, leaving the screen writes the delete (ADR 023).
+    await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
     await fireEvent.press(screen.getByTestId(`plan-delete-${plan.id}`));
     expect(screen.queryByTestId(`plan-${plan.id}`)).toBeNull();
     expect(listAllPlans(ctx.db)).toHaveLength(1);
     await fireEvent.press(screen.getByTestId("undo-toast-undo"));
     expect(screen.getByTestId(`plan-${plan.id}`)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
     await fireEvent.press(screen.getByTestId(`plan-delete-${plan.id}`));
     await screen.unmount();
     expect(listAllPlans(ctx.db)).toHaveLength(0);
@@ -96,10 +91,10 @@ describe("PlansScreen", () => {
     ctx.db.insert(planItems).values({ id: "pi-1", planId: w.id, exerciseId: "e1", orderInPlan: 0 }).run();
     await renderThemed(<PlansScreen />);
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
+    await fireEvent.press(screen.getByTestId(`plan-more-${w.id}`));
     expect(screen.queryByTestId(`plan-edit-${w.id}`)).toBeNull();
     expect(screen.queryByTestId(`plan-delete-${w.id}`)).toBeNull();
     expect(screen.getByLabelText("Duplikuj do moich")).toBeOnTheScreen();
-    expect(screen.getByText("Duplikuj").props.numberOfLines).toBe(1);
     await fireEvent.press(screen.getByTestId(`plan-duplicate-${w.id}`));
     expect(listAllPlans(ctx.db).map((p) => p.name).sort()).toEqual(["Wbudowany", "Wbudowany (kopia)"]);
   });
@@ -109,6 +104,7 @@ describe("PlansScreen", () => {
     const p = createPlan(ctx, { name: "Globalny", exerciseIds: ["e1"], isPublic: true, isGlobal: true });
     await renderThemed(<PlansScreen />);
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
+    await fireEvent.press(screen.getByTestId(`plan-more-${p.id}`));
     expect(screen.getByTestId(`plan-edit-${p.id}`)).toBeOnTheScreen();
     expect(screen.getByTestId(`plan-delete-${p.id}`)).toBeOnTheScreen();
   });
@@ -157,6 +153,16 @@ describe("PlansScreen", () => {
     expect(screen.getByText("Martwy ciąg")).toBeOnTheScreen();
   });
 
+  it("marks a superset pair with A1/A2 in the preview (#341)", async () => {
+    const { ctx } = world();
+    const plan = createPlan(ctx, { name: "Alfa", exerciseIds: ["e1", "e2", "mine"], supersetGroups: { e2: "g", mine: "g" }, isPublic: false });
+    await renderThemed(<PlansScreen />);
+    await fireEvent.press(screen.getAllByText("Alfa")[0]!);
+    expect(screen.queryByTestId(`plan-item-superset-${plan.items[0]!.id}`)).toBeNull();
+    expect(screen.getByTestId(`plan-item-superset-${plan.items[1]!.id}`)).toHaveTextContent("A1");
+    expect(screen.getByTestId(`plan-item-superset-${plan.items[2]!.id}`)).toHaveTextContent("A2");
+  });
+
   it("lists an exercise's known alternatives under it (#295)", async () => {
     const { ctx } = world();
     const plan = createPlan(ctx, { name: "Alfa", exerciseIds: ["e1"], alternatives: { e1: ["e2", "mine"] }, isPublic: false });
@@ -168,10 +174,62 @@ describe("PlansScreen", () => {
   });
 });
 
+describe("PlansScreen layout (#123)", () => {
+  it("has '+ Nowy plan' in the header, no star banner, and three tabs with counts on Moje and Gotowe", async () => {
+    const { ctx } = world();
+    createPlan(ctx, { name: "Push dzień", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByTestId("plan-create")).toHaveTextContent("+ Nowy plan");
+    expect(screen.queryByText("Stwórz nowy plan")).toBeNull();
+    expect(screen.queryByText(/Zaznacz gwiazdkę/)).toBeNull();
+    expect(screen.queryByTestId("plans-tab-favorites")).toBeNull();
+    expect(screen.getByTestId("plans-tab-mine")).toHaveTextContent("Moje · 1");
+    expect(screen.getByTestId("plans-tab-builtin")).toHaveTextContent("Gotowe · 0");
+    expect(screen.getByTestId("plans-tab-community")).toHaveTextContent("Społeczność");
+    await fireEvent.press(screen.getByTestId("plan-create"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/plan-form");
+  });
+
+  it("opens on the first non-empty tab", async () => {
+    const { ctx } = world();
+    const at = "2026-01-01T00:00:00.000Z";
+    ctx.db.insert(plans).values({ id: "builtin-1", name: "Wbudowany", shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByTestId("plan-builtin-1")).toBeOnTheScreen();
+  });
+
+  it("splits a tab into 'Ulubione' and 'Pozostałe' only when both are non-empty", async () => {
+    const { ctx } = world();
+    createPlan(ctx, { name: "Alfa", exerciseIds: ["e1"], isPublic: false });
+    const beta = createPlan(ctx, { name: "Beta", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlansScreen />);
+    expect(screen.queryByText("Ulubione")).toBeNull();
+    await screen.unmount();
+    setPlanFavorite(ctx, beta.id, true);
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByText("Ulubione")).toBeOnTheScreen();
+    expect(screen.getByText("Pozostałe")).toBeOnTheScreen();
+    const order = screen.getAllByText(/^(Ulubione|Pozostałe|Alfa|Beta)$/).map((n) => n.props.children);
+    expect(order).toEqual(["Ulubione", "Beta", "Pozostałe", "Alfa"]);
+  });
+
+  it("offers edit in the '⋯' menu of an own plan", async () => {
+    const { ctx } = world();
+    const plan = createPlan(ctx, { name: "Alfa", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlansScreen />);
+    expect(screen.queryByTestId(`plan-edit-${plan.id}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
+    await fireEvent.press(screen.getByTestId(`plan-edit-${plan.id}`));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/plan-form", params: { id: plan.id } });
+  });
+});
+
 describe("PlanFormScreen", () => {
   it("validates in the PWA order and shows the error", async () => {
     const { db } = world();
     await renderThemed(<PlanFormScreen />);
+    expect(screen.getByTestId("plan-submit")).toBeDisabled();
+    await fireEvent.changeText(screen.getByTestId("plan-name"), "Pl");
     await fireEvent.press(screen.getByTestId("plan-submit"));
     expect(screen.getByText("Nazwa planu musi mieć co najmniej 3 znaki")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("plan-name"), "Plan A");
@@ -243,7 +301,7 @@ describe("PlanFormScreen", () => {
     await first.unmount();
     await renderThemed(<PlanFormScreen editId={plan.id} />);
     expect(screen.getByTestId("plan-name").props.value).toBe("Plan B");
-    expect(screen.getByTestId("plan-history-open")).toBeOnTheScreen();
+    expect(screen.getByTestId("plan-versions-open")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("plan-submit"));
     expect(getPlan(db, plan.id)?.name).toBe("Plan B");
     expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", name: "Plan B" });
@@ -286,6 +344,73 @@ describe("PlanFormScreen alternatives (#295)", () => {
   });
 });
 
+describe("PlanFormScreen supersets (#341)", () => {
+  const addThree = async () => {
+    await act(async () => appendToDraft("new", { id: "e1", name: "Wyciskanie", muscleGroups: [] }));
+    await act(async () => appendToDraft("new", { id: "e2", name: "Martwy ciąg", muscleGroups: [] }));
+    await act(async () => appendToDraft("new", { id: "mine", name: "Moje własne", muscleGroups: [] }));
+  };
+
+  it("the row menu pairs with any exercise (partner moves after it), 'Rozłącz' unlinks; the pair is saved as supersetGroups", async () => {
+    const { db } = world();
+    await renderThemed(<PlanFormScreen />);
+    await fireEvent.changeText(screen.getByTestId("plan-name"), "Klatka");
+    await addThree();
+    expect(screen.queryByText("⇄ Połącz w superserię z następnym")).toBeNull(); // no link buttons between rows (ADR 051)
+    await fireEvent.press(screen.getByTestId("plan-row-more-e1"));
+    await fireEvent.press(screen.getByTestId("plan-row-superset-link-e1"));
+    expect(screen.getByText("Z czym połączyć Wyciskanie?")).toBeOnTheScreen();
+    expect(screen.queryByTestId("plan-superset-pick-e1")).toBeNull(); // not itself
+    await fireEvent.press(screen.getByTestId("plan-superset-pick-mine")); // not a neighbour: it moves right after e1
+    expect(screen.getByTestId("plan-superset-frame-e1")).toBeOnTheScreen();
+    expect(screen.getByTestId("plan-superset-frame-mine")).toBeOnTheScreen();
+    expect(screen.getByText("⇄ SUPERSERIA")).toBeOnTheScreen();
+    expect(screen.getByText("Rozłącz")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("plan-row-more-e2"));
+    expect(screen.queryByTestId("plan-row-superset-link-e2")).toBeNull(); // nobody unpaired left to pair with
+    await fireEvent.press(screen.getByTestId("plan-row-menu-cancel"));
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    const ops = outboxOps(db).filter((o) => o.type === "plan.create");
+    const groups = (ops[0]!.supersetGroups ?? {}) as Record<string, string>;
+    expect(Object.keys(groups).sort()).toEqual(["e1", "mine"]);
+    expect(groups.e1).toBe(groups.mine);
+    expect(listAllPlans(db)[0]!.items.map((i) => [i.exerciseId, !!i.supersetGroup])).toEqual([["e1", true], ["mine", true], ["e2", false]]);
+  });
+
+  it("the menu of a paired row unlinks the pair", async () => {
+    const { ctx } = world();
+    const plan = createPlan(ctx, { name: "Plan M", exerciseIds: ["e1", "e2", "mine"], supersetGroups: { e1: "g", e2: "g" }, isPublic: false });
+    await renderThemed(<PlanFormScreen editId={plan.id} />);
+    await fireEvent.press(screen.getByTestId("plan-row-more-e2"));
+    expect(screen.queryByTestId("plan-row-superset-link-e2")).toBeNull();
+    await fireEvent.press(screen.getByTestId("plan-row-superset-unlink-e2"));
+    expect(screen.queryByTestId("plan-superset-frame-e1")).toBeNull();
+  });
+
+  it("unlinking sends an empty map on update; a reorder moves the pair as one block", async () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1", "e2", "mine"], supersetGroups: { e1: "g", e2: "g" }, isPublic: false });
+    await renderThemed(<PlanFormScreen editId={plan.id} />);
+    expect(screen.getByTestId("plan-superset-frame-e1")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("plan-superset-unlink-e1"));
+    expect(screen.queryByTestId("plan-superset-frame-e1")).toBeNull();
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", supersetGroups: {} });
+
+    clearDraft();
+    const second = createPlan(ctx, { name: "Plan B", exerciseIds: ["e1", "e2", "mine"], supersetGroups: { e1: "h", e2: "h" }, isPublic: false });
+    await renderThemed(<PlanFormScreen editId={second.id} />);
+    await act(async () => {
+      screen.getByTestId("plan-row-e2").props.onAccessibilityAction({ nativeEvent: { actionName: "increment" } }); // the e1+e2 block moves below "mine"
+    });
+    expect(screen.getByTestId("plan-superset-frame-e1")).toBeOnTheScreen(); // the pair stays together
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    const last = outboxOps(db).at(-1) as { exerciseIds: string[]; supersetGroups: Record<string, string> };
+    expect(last.exerciseIds).toEqual(["mine", "e1", "e2"]);
+    expect(Object.keys(last.supersetGroups).sort()).toEqual(["e1", "e2"]);
+  });
+});
+
 describe("loadPlanHistory", () => {
   const versions = [{ version: 1, name: "A", shortName: null, isPublic: false, exercises: [], createdAt: "2026-01-01T00:00:00.000Z" }];
   const memory = (): KvStore & { data: Map<string, string> } => {
@@ -305,5 +430,172 @@ describe("loadPlanHistory", () => {
     await expect(loadPlanHistory(offline, memory(), "u1", "p1")).rejects.toThrow(HISTORY_UNAVAILABLE_TEXT);
     const refused = { get: async () => { throw new HttpError(403, "Brak dostępu", null); }, post: async () => undefined } as never;
     await expect(loadPlanHistory(refused, memory(), "u1", "p1")).rejects.toThrow("Brak dostępu");
+  });
+});
+
+describe("plan versions (ADR 046)", () => {
+  const serverVersion = (version: number, createdAt: string, ids: string[]) => ({
+    version,
+    name: "Plan A",
+    shortName: null,
+    isPublic: false,
+    exercises: ids.map((id) => ({ exerciseId: id, name: id })),
+    createdAt,
+  });
+  const done = (db: Db, id: string, planId: string, workoutDate: string, workoutPlanVersion: number | null, sets: number, name: string | null = null) => {
+    db.insert(workouts).values({ id, userId: "u1", workoutDate, status: "COMPLETED", workoutName: name, workoutPlanId: planId, workoutPlanVersion, skippedPlanExerciseIds: [], createdAt: workoutDate, updatedAt: workoutDate }).run();
+    db.insert(workoutItems).values({ id: `${id}-i`, workoutId: id, exerciseId: "e1", orderInWorkout: 1, createdAt: workoutDate, updatedAt: workoutDate }).run();
+    for (let n = 1; n <= sets; n++) {
+      db.insert(workoutSets).values({ id: `${id}-s${n}`, itemId: `${id}-i`, setNumber: n, weight: "50", repetitions: 5, createdAt: workoutDate, updatedAt: workoutDate }).run();
+    }
+  };
+
+  it("startPlanVersion raises the version, queues plan.newVersion, and a workout started from the plan stores the version", () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    expect(plan.currentVersion).toBe(1);
+    const w1 = createWorkout(ctx, { workoutPlanId: plan.id });
+    expect(w1.workoutPlanVersion).toBe(1);
+    expect(startPlanVersion(ctx, plan.id).currentVersion).toBe(2);
+    const w2 = createWorkout(ctx, { workoutPlanId: plan.id });
+    expect(w2.workoutPlanVersion).toBe(2);
+    expect(createWorkout(ctx, {}).workoutPlanVersion).toBeNull();
+    const ops = outboxOps(db);
+    expect(ops.filter((o) => o.type === "plan.newVersion")).toEqual([expect.objectContaining({ id: plan.id })]);
+    expect(ops.filter((o) => o.type === "workout.create").map((o) => o.workoutPlanVersion)).toEqual([1, 2, undefined]);
+    for (const op of ops.filter((o) => o.type === "plan.newVersion" || o.type === "workout.create")) expect({ type: op.type, issues: operationSchema.safeParse(op).error?.issues }).toEqual({ type: op.type, issues: undefined });
+  });
+
+  it("a normal edit keeps the version; only the owner (or an admin for a built-in plan) can start one", () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    expect(getPlan(db, plan.id)?.currentVersion).toBe(1);
+    db.insert(plans).values({ id: "builtin", name: "Gotowy", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }).run();
+    db.insert(plans).values({ id: "other", name: "Cudzy", creatorUserId: "u2", isPublic: true, isFavorite: false, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }).run();
+    expect(() => startPlanVersion(ctx, "builtin")).toThrow("Możesz tworzyć wersje tylko własnych planów");
+    expect(() => startPlanVersion(ctx, "other")).toThrow("Możesz tworzyć wersje tylko własnych planów");
+    expect(() => startPlanVersion(ctx, "missing")).toThrow("Nie znaleziono planu");
+    expect(outboxOps(db).filter((o) => o.type === "plan.newVersion")).toEqual([]);
+  });
+
+  it("an admin can start a version of a built-in plan", () => {
+    const { ctx, db } = world(true);
+    db.insert(plans).values({ id: "builtin", name: "Gotowy", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }).run();
+    expect(startPlanVersion(ctx, "builtin").currentVersion).toBe(2);
+  });
+
+  it("the plan card shows 'Wersja N' from the second version; the '⋯' menu asks before creating one", async () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    const first = await renderThemed(<PlansScreen />);
+    expect(screen.queryByTestId(`plan-version-label-${plan.id}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
+    await fireEvent.press(screen.getByTestId(`plan-new-version-${plan.id}`));
+    expect(screen.getByText("Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("new-version-cancel"));
+    expect(getPlan(db, plan.id)?.currentVersion).toBe(1);
+
+    await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
+    await fireEvent.press(screen.getByTestId(`plan-new-version-${plan.id}`));
+    await fireEvent.press(screen.getByTestId("new-version-confirm"));
+    expect(getPlan(db, plan.id)?.currentVersion).toBe(2);
+    await first.unmount();
+    await renderThemed(<PlansScreen />); // the app re-reads the database; the test mock does not subscribe
+    expect(screen.getByTestId(`plan-version-label-${plan.id}`)).toHaveTextContent(/Wersja 2/);
+  });
+
+  it("a plan the user cannot edit has no 'Utwórz nową wersję' in its menu", async () => {
+    const { db } = world();
+    db.insert(plans).values({ id: "builtin", name: "Gotowy", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }).run();
+    await renderThemed(<PlansScreen />);
+    await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
+    await fireEvent.press(screen.getByTestId("plan-more-builtin"));
+    expect(screen.queryByTestId("plan-new-version-builtin")).toBeNull();
+  });
+
+  it("the editor shows the version, starts a new one after the question, and waits for unsaved changes", async () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlanFormScreen editId={plan.id} />);
+    expect(screen.getByTestId("plan-form-version")).toHaveTextContent("Wersja 1");
+    await fireEvent.press(screen.getByTestId("plan-new-version-open"));
+    await fireEvent.press(screen.getByTestId("new-version-confirm"));
+    expect(getPlan(db, plan.id)?.currentVersion).toBe(2);
+
+    await fireEvent.changeText(screen.getByTestId("plan-name"), "Plan B");
+    expect(screen.getByText("Najpierw zapisz zmiany")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("plan-new-version-open"));
+    expect(screen.queryByTestId("new-version-confirm")).toBeNull();
+    expect(getPlan(db, plan.id)?.currentVersion).toBe(2);
+  });
+
+  it("a new plan has no version row", async () => {
+    world();
+    await renderThemed(<PlanFormScreen />);
+    expect(screen.queryByTestId("plan-form-version")).toBeNull();
+  });
+
+  const versionsWorld = async () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    startPlanVersion(ctx, plan.id);
+    done(db, "w1", plan.id, "2026-01-10T10:00:00.000Z", 1, 3, "Push A");
+    done(db, "w0", plan.id, "2026-01-05T10:00:00.000Z", null, 2); // before v2 was created: derived version 1
+    done(db, "w2", plan.id, "2026-12-01T10:00:00.000Z", 2, 4, "Push B");
+    mockApi.get.mockResolvedValue({ data: [serverVersion(2, "2026-01-08T10:00:00.000Z", ["e1", "e3"]), serverVersion(1, "2026-01-01T00:00:00.000Z", ["e1", "e2"])].map((v) => ({ ...v, isCurrent: v.version === 2, workouts: [] })) });
+    const onClose = jest.fn();
+    await renderThemed(<PlanVersionsModal planId={plan.id} onClose={onClose} />);
+    await screen.findByTestId("plan-version-2");
+    return { onClose };
+  };
+
+  it("'Wersje' lists versions current first with the workout count, without workouts", async () => {
+    await versionsWorld();
+    expect(screen.getAllByText(/^Wersja \d/).map((n) => n.props.children[0] + n.props.children[1])).toEqual(["Wersja 2", "Wersja 1"]);
+    expect(screen.getAllByText(/Bieżąca/)).toHaveLength(1);
+    expect(screen.getByText("1 trening")).toBeOnTheScreen();
+    expect(screen.getByText("2 treningi")).toBeOnTheScreen();
+    expect(screen.queryByText("Push B")).toBeNull();
+  });
+
+  it("a version opens its detail with the phone's workouts per version; back returns to the list", async () => {
+    await versionsWorld();
+    await fireEvent.press(screen.getByTestId("plan-version-1"));
+    expect(screen.getByText("Treningi na tej wersji (2)")).toBeOnTheScreen();
+    expect(screen.getByText("5 serii łącznie")).toBeOnTheScreen();
+    expect(screen.getByText(/Ostatni trening/)).toBeOnTheScreen();
+    expect(screen.getByText("Push A")).toBeOnTheScreen();
+    expect(screen.getByText(/3 serie/)).toBeOnTheScreen();
+    expect(screen.queryByText("Push B")).toBeNull();
+    await fireEvent.press(screen.getByTestId("plan-versions-back"));
+    expect(screen.getByTestId("plan-version-2")).toBeOnTheScreen();
+  });
+
+  it("'Historia zmian' is its own view, reachable from the list and from a detail", async () => {
+    await versionsWorld();
+    await fireEvent.press(screen.getByTestId("plan-changes-open"));
+    expect(screen.getByText("Co zmieniło się między wersjami")).toBeOnTheScreen();
+    expect(screen.getByText(/Wersja początkowa/)).toBeOnTheScreen();
+    expect(screen.queryByText("Push B")).toBeNull();
+    await fireEvent.press(screen.getByTestId("plan-versions-back"));
+    await fireEvent.press(screen.getByTestId("plan-version-2"));
+    await fireEvent.press(screen.getByTestId("plan-changes-open"));
+    expect(screen.getByText("Co zmieniło się między wersjami")).toBeOnTheScreen();
+  });
+
+  it("stands in the phone's plan for a version the server has not heard of, and a tap on a workout opens it", async () => {
+    const { ctx, db } = world();
+    const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    startPlanVersion(ctx, plan.id); // created offline: the server's history still ends at version 1
+    done(db, "w2", plan.id, "2026-12-01T10:00:00.000Z", 2, 1, "Push B");
+    mockApi.get.mockResolvedValue({ data: [{ ...serverVersion(1, "2026-01-01T00:00:00.000Z", ["e1"]), isCurrent: true, workouts: [] }] });
+    const onClose = jest.fn();
+    await renderThemed(<PlanVersionsModal planId={plan.id} onClose={onClose} />);
+    await fireEvent.press(await screen.findByTestId("plan-version-2"));
+    expect(screen.getByText("1 seria łącznie")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId("plan-history-workout-w2"));
+    expect(onClose).toHaveBeenCalled();
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: "w2" } });
   });
 });

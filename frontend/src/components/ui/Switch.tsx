@@ -6,6 +6,8 @@ export interface SwitchProps {
   disabled?: boolean;
   label?: string;
   description?: string;
+  /** Smaller, muted line under the description (e.g. a numeric example). */
+  example?: string;
   badge?: string;
   variant?: "accent" | "admin" | "default";
   icon?: React.ReactNode;
@@ -18,6 +20,7 @@ export const Switch = memo(function Switch({
   disabled = false,
   label,
   description,
+  example,
   badge,
   variant = "accent",
   icon,
@@ -46,6 +49,7 @@ export const Switch = memo(function Switch({
       type="button"
       role="switch"
       aria-checked={checked}
+      aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className="hit-44 relative flex-shrink-0 rounded-full border-none cursor-pointer transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -118,6 +122,11 @@ export const Switch = memo(function Switch({
           {description && (
             <p className="text-[12px] m-0 mt-0.5 leading-snug" style={{ color: "var(--gg-text-muted)" }}>
               {description}
+            </p>
+          )}
+          {example && (
+            <p className="text-label m-0 mt-0.5 leading-snug opacity-80" style={{ color: "var(--gg-text-muted)" }}>
+              {example}
             </p>
           )}
         </div>

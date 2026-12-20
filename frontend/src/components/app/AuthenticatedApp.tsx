@@ -25,10 +25,12 @@ import {
   exerciseDeleteImpact,
   useOfflinePhotos,
 } from "@/features/exercises";
-import { StatsScreen, StatsExerciseDetailScreen } from "@/features/stats";
+import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
 import { PlansScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
+import { BodyWeightScreen } from "@/features/bodyWeight";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { showToast } from "@/utils/toast";
 import { ToastHost } from "./ToastHost";
 import { SyncFailureBanner } from "./SyncFailureBanner";
@@ -57,6 +59,8 @@ export function AuthenticatedApp({
   theme,
   setTheme,
 }: AuthenticatedAppProps) {
+  const { requestLeave, dialog: leaveDialog } = useLeaveGuard();
+  const changeTab = (tab: TabType) => requestLeave(() => setActiveTab(tab));
   const { user: authUser } = useAuth();
   const {
     createWorkout,
@@ -109,6 +113,13 @@ export function AuthenticatedApp({
     setSelectedStatsExerciseId(exerciseId);
     setExerciseDetailOrigin(origin);
     setScreen("stats-exercise-detail");
+  };
+  // Waga opens from Treningi, Ustawienia and an exercise's stats (ADR 039); back returns there.
+  type BodyWeightOrigin = "trainings" | "menu" | "stats-exercise-detail";
+  const [bodyWeightOrigin, setBodyWeightOrigin] = useState<BodyWeightOrigin>("trainings");
+  const openBodyWeight = (origin: BodyWeightOrigin) => {
+    setBodyWeightOrigin(origin);
+    setScreen("body-weight");
   };
   const [isWorkoutFormOpen, setIsWorkoutFormOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -249,7 +260,7 @@ export function AuthenticatedApp({
       return (
         <AddExerciseScreen
           isAdmin={authUser?.isAdmin}
-          onBack={() => setScreen(addExerciseOrigin)}
+          onBack={() => requestLeave(() => setScreen(addExerciseOrigin))}
           // A failure propagates so the form stays open with the server's text (DataContext rolls back).
           onAddExercise={async (data) => {
             const newExercise = await createExercise(data);
@@ -268,10 +279,12 @@ export function AuthenticatedApp({
       return (
         <EditExerciseScreen
           exercise={editingExercise}
-          onBack={() => {
-            setEditingExercise(null);
-            setScreen("stats-exercise-detail");
-          }}
+          onBack={() =>
+            requestLeave(() => {
+              setEditingExercise(null);
+              setScreen("stats-exercise-detail");
+            })
+          }
           // A failure propagates so the form stays open with the server's text (DataContext rolls back).
           onUpdate={async (id, data) => {
             await updateExercise(id, data);
@@ -309,16 +322,25 @@ export function AuthenticatedApp({
             setScreen("edit-exercise");
           }}
           onOpenExercise={(id) => openExercise(id, exerciseDetailOrigin)}
+          onOpenBodyWeight={() => openBodyWeight("stats-exercise-detail")}
         />
       );
     }
 
+    if (screen === "gym-weights") {
+      return <GymWeightsScreen onBack={() => setScreen("exercises")} onOpenExercise={(id) => openExercise(id, "exercises")} />;
+    }
+
     if (screen === "account") {
-      return <AccountScreen onBack={() => setScreen("menu")} />;
+      return <AccountScreen onBack={() => requestLeave(() => setScreen("menu"))} />;
     }
 
     if (screen === "training-settings") {
       return <TrainingSettingsScreen onBack={() => setScreen("menu")} />;
+    }
+
+    if (screen === "body-weight") {
+      return <BodyWeightScreen onBack={() => setScreen(bodyWeightOrigin)} />;
     }
 
     if (screen === "plan-form") {
@@ -326,12 +348,14 @@ export function AuthenticatedApp({
         <PlanFormScreen
           editingPlan={editingPlan}
           initialDraft={planDraft}
-          onBack={() => {
-            setPlanDraft(null);
-            setEditingPlan(null);
-            setScreen("plans");
-            setActiveTab("plans");
-          }}
+          onBack={() =>
+            requestLeave(() => {
+              setPlanDraft(null);
+              setEditingPlan(null);
+              setScreen("plans");
+              setActiveTab("plans");
+            })
+          }
           onSaved={() => {
             setPlanDraft(null);
             setEditingPlan(null);
@@ -342,6 +366,12 @@ export function AuthenticatedApp({
             setPlanDraft(draft);
             setAddExerciseOrigin("plan-form");
             setScreen("add-exercise");
+          }}
+          onOpenWorkout={(workoutId) => {
+            setPlanDraft(null);
+            setEditingPlan(null);
+            setSelectedWorkoutId(workoutId);
+            setScreen("workout-detail");
           }}
         />
       );
@@ -358,6 +388,7 @@ export function AuthenticatedApp({
               setScreen("add-exercise");
             }}
             onOpenExercise={(id) => openExercise(id, "exercises")}
+            onOpenGymWeights={() => setScreen("gym-weights")}
           />
         );
       case "stats":
@@ -389,6 +420,7 @@ export function AuthenticatedApp({
             setTheme={setTheme}
             onOpenAccount={() => setScreen("account")}
             onOpenTraining={() => setScreen("training-settings")}
+            onOpenBodyWeight={() => openBodyWeight("menu")}
           />
         );
       default:
@@ -426,7 +458,7 @@ export function AuthenticatedApp({
           onClose={() => setIsDrawerOpen(false)}
           onOpen={() => setIsDrawerOpen(true)}
           activeTab={activeTab}
-          onNavigate={setActiveTab}
+          onNavigate={changeTab}
           theme={theme}
           setTheme={setTheme}
         />
@@ -439,7 +471,7 @@ export function AuthenticatedApp({
         (selectedWorkoutId === activeWorkoutId || getWorkout(selectedWorkoutId)?.id === activeWorkoutId) ? null : (
         <BottomNavigation
           activeTab={activeTab}
-          onTabChange={setActiveTab}
+          onTabChange={changeTab}
           onAddWorkout={handleAddWorkoutClick}
           isWorkoutDetail={screen === "workout-detail"}
           hasActiveWorkout={!!workoutStartedAt}
@@ -449,6 +481,7 @@ export function AuthenticatedApp({
       }
     >
       {renderScreen()}
+      {leaveDialog}
 
       {isWorkoutFormOpen && (
         <WorkoutFormModal

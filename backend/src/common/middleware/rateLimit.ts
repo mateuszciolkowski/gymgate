@@ -1,4 +1,5 @@
 import rateLimit from "express-rate-limit";
+import { PostgresRateLimitStore } from "./postgresRateLimitStore.js";
 
 const isTestEnv = process.env.NODE_ENV === "test";
 
@@ -13,6 +14,8 @@ export const authRateLimiter = rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
   skip: () => isTestEnv,
+  store: new PostgresRateLimitStore("auth:"), // shared across serverless instances (#344)
+  passOnStoreError: true, // fail open: a DB error must not lock users out
   message: {
     success: false,
     error: "Zbyt wiele prób. Spróbuj ponownie później.",
@@ -29,6 +32,8 @@ export const emailRateLimiter = rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
   skip: () => isTestEnv,
+  store: new PostgresRateLimitStore("email:"),
+  passOnStoreError: true,
   keyGenerator: (req) => String((req.body as { email?: unknown } | undefined)?.email ?? "").toLowerCase(),
   message: { success: false, error: "Zbyt wiele prób. Spróbuj ponownie później." },
 });

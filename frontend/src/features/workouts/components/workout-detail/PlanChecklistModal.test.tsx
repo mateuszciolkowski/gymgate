@@ -36,4 +36,9 @@ describe("PlanChecklistModal", () => {
     expect(onAdd).toHaveBeenCalledWith("c");
     expect(onClose).toHaveBeenCalled();
   });
+
+  it("has no add-all button (#383)", () => {
+    render(<PlanChecklistModal isOpen plan={plan} addedExerciseIds={["a"]} skippedExerciseIds={["b"]} onClose={vi.fn()} onAdd={vi.fn()} />);
+    expect(screen.queryByText(/Dodaj pozostałe|Dodaj wszystkie/)).toBeNull();
+  });
 });

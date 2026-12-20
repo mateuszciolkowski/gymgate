@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { planChecklist, type PlanItemState } from "@/domain/planNext";
 import { fonts, useTheme } from "@/theme";
-import { Icon, Modal } from "@/ui";
+import { Button, Icon, Modal } from "@/ui";
 import { planLabel } from "@/domain/workoutDates";
 
 interface PlanLike {

@@ -10,35 +10,38 @@ import {
   getProfile,
   listAllPlans,
   setPlanFavorite,
+  startPlanVersion,
 } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import {
   canEditPlan,
+  defaultPlanTab,
   exerciseCountLabel,
   planMuscles,
+  planSections,
   planTabs,
   visiblePlans,
   type PlanListTab,
   type PlanSort,
 } from "@/domain/planList";
 import { bodyPartLabel } from "@/domain/muscles";
+import { planVersionLabel } from "@/domain/planVersion";
+import { supersetLabels } from "@/domain/superset";
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
-import { Button, guardWrite, Icon, IconButton, showToast, useBarClearance } from "@/ui";
+import { Button, guardWrite, Icon, IconButton, Modal, showToast, useBarClearance } from "@/ui";
 import { useActiveWorkout } from "@/features/workouts/queries";
+import { SupersetChip } from "@/features/workouts/SupersetChip";
 import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { clearDraft } from "./draftStore";
+import { NewVersionConfirm } from "./NewVersionConfirm";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
 import { planLabel } from "@/domain/workoutDates";
 
-const TABS: { id: PlanListTab; label: string }[] = [
-  { id: "favorites", label: "Ulubione" },
-  { id: "mine", label: "Moje" },
-  { id: "builtin", label: "Gotowe" },
-  { id: "community", label: "Społeczność" },
-];
+type Row = { plan: WorkoutPlan } | { label: string };
+
 const SORTS: [PlanSort, string][] = [
   ["az", "A–Z"],
   ["za", "Z–A"],
@@ -54,6 +57,7 @@ interface CardProps {
   onStart: (p: WorkoutPlan) => void;
   onDelete: (p: WorkoutPlan) => void;
   onDuplicate: (p: WorkoutPlan) => void;
+  onNewVersion: (p: WorkoutPlan) => void;
   onFavorite: (p: WorkoutPlan) => void;
 }
 
@@ -65,11 +69,16 @@ const PlanCard = memo(function PlanCard({
   onStart,
   onDelete,
   onDuplicate,
+  onNewVersion,
   onFavorite,
 }: CardProps) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const [expanded, setExpanded] = useState(false);
+  const labels = supersetLabels(plan.items);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [versionOpen, setVersionOpen] = useState(false);
+  const versionLabel = planVersionLabel(plan.currentVersion);
   const muscles = planMuscles(plan);
   return (
     <View
@@ -79,43 +88,49 @@ const PlanCard = memo(function PlanCard({
         { backgroundColor: c.surface, borderColor: c.borderMed, borderRadius: theme.radii.lg, boxShadow: toBoxShadow(theme.cardShadow) },
       ]}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
-        testID={`plan-toggle-${plan.id}`}
-        onPress={() => setExpanded((v) => !v)}
-      >
-        <View style={styles.cardTop}>
-          <View style={styles.flex}>
-            <Text numberOfLines={2} style={[styles.name, display(700, true), { color: c.text }]}>
-              {plan.name}
+      <View style={styles.cardTop}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          testID={`plan-toggle-${plan.id}`}
+          onPress={() => setExpanded((v) => !v)}
+          style={styles.flex}
+        >
+          <Text numberOfLines={2} style={[styles.name, display(700, true), { color: c.text }]}>
+            {plan.name}
+          </Text>
+          <Text style={[styles.meta, { color: c.textMuted }]}>
+            {exerciseCountLabel(plan.items.length)}
+            {versionLabel ? <Text testID={`plan-version-label-${plan.id}`}>{"  "}• {versionLabel}</Text> : null}
+            {plan.isPublic ? <Text style={{ color: c.a1 }}>{"  "}• Publiczny</Text> : null}
+            {plan.shortName && plan.shortName !== plan.name ? `  • Skrót: ${plan.shortName}` : null}
+          </Text>
+        </Pressable>
+        <IconButton
+          label={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
+          variant="ghost"
+          size={44}
+          testID={`plan-favorite-${plan.id}`}
+          onPress={() => onFavorite(plan)}
+          style={styles.star}
+        >
+          <Text style={{ color: plan.isFavorite ? c.a1 : c.textMuted, fontSize: 22 }}>
+            {plan.isFavorite ? "★" : "☆"}
+          </Text>
+        </IconButton>
+      </View>
+      {muscles.length > 0 ? (
+        <View style={styles.tags}>
+          {muscles.map((m) => (
+            <Text
+              key={m}
+              style={[styles.tag, { color: c.textSub, backgroundColor: c.surface2, borderColor: c.border }]}
+            >
+              {bodyPartLabel(m)}
             </Text>
-            <Text style={[styles.meta, { color: c.textMuted }]}>
-              {exerciseCountLabel(plan.items.length)}
-              {plan.isPublic ? <Text style={{ color: c.a1 }}>{"  "}• Publiczny</Text> : null}
-              {plan.shortName && plan.shortName !== plan.name ? `  • Skrót: ${plan.shortName}` : null}
-            </Text>
-          </View>
-          <View style={{ transform: [{ rotate: expanded ? "180deg" : "0deg" }], marginTop: 3 }}>
-            <Icon name="chevronDown" size={16} strokeWidth={2.5} color={c.textMuted} />
-          </View>
+          ))}
         </View>
-        {muscles.length > 0 ? (
-          <View style={styles.tags}>
-            {muscles.map((m) => (
-              <Text
-                key={m}
-                style={[
-                  styles.tag,
-                  { color: c.textSub, backgroundColor: c.surface2, borderColor: c.border },
-                ]}
-              >
-                {bodyPartLabel(m)}
-              </Text>
-            ))}
-          </View>
-        ) : null}
-      </Pressable>
+      ) : null}
 
       {expanded && plan.items.length > 0 ? (
         <View testID={`plan-items-${plan.id}`} style={[styles.items, { borderTopColor: c.border }]}>
@@ -123,7 +138,10 @@ const PlanCard = memo(function PlanCard({
             <View key={item.id} style={styles.itemRow}>
               <Text style={[styles.itemNo, { color: c.textMuted }]}>{i + 1}.</Text>
               <View style={styles.itemBody}>
-                <Text style={[styles.itemName, { color: c.textSub }]}>{item.exercise.name}</Text>
+                <View style={styles.itemNameLine}>
+                  <Text style={[styles.itemName, styles.itemNameText, { color: c.textSub }]}>{item.exercise.name}</Text>
+                  {labels[i] ? <SupersetChip label={labels[i]} testID={`plan-item-superset-${item.id}`} /> : null}
+                </View>
                 {item.alternatives?.length ? (
                   <Text testID={`plan-item-alts-${item.id}`} style={[styles.itemAlts, { color: c.textMuted }]}>
                     Zamiennie: {item.alternatives.map((a) => a.name).join(", ")}
@@ -135,54 +153,85 @@ const PlanCard = memo(function PlanCard({
         </View>
       ) : null}
 
-      <Button
-        testID={`plan-start-${plan.id}`}
-        fullWidth
-        onPress={() => onStart(plan)}
-        style={styles.start}
-      >
-        Rozpocznij trening
-      </Button>
-
       <View style={styles.actions}>
-        {canEdit ? (
-          <Button variant="secondary" size="sm" testID={`plan-edit-${plan.id}`} onPress={() => onEdit(plan)} style={styles.wide}>
-            Edytuj
-          </Button>
-        ) : null}
-        {!isOwner ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            accessibilityLabel="Duplikuj do moich"
-            testID={`plan-duplicate-${plan.id}`}
-            onPress={() => onDuplicate(plan)}
-            style={styles.wide}
-          >
-            Duplikuj
-          </Button>
-        ) : null}
-        <IconButton
-          label={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
-          size={38}
-          testID={`plan-favorite-${plan.id}`}
-          onPress={() => onFavorite(plan)}
-        >
-          <Text style={{ color: plan.isFavorite ? c.a1 : c.textMuted, fontSize: 18 }}>
-            {plan.isFavorite ? "★" : "☆"}
-          </Text>
+        <Button testID={`plan-start-${plan.id}`} onPress={() => onStart(plan)} style={styles.wide}>
+          Rozpocznij trening
+        </Button>
+        <IconButton label="Więcej" size={44} testID={`plan-more-${plan.id}`} onPress={() => setMenuOpen(true)}>
+          <Icon name="more" size={18} color={c.textSub} />
         </IconButton>
-        {canEdit ? (
-          <IconButton label="Usuń plan" size={38} testID={`plan-delete-${plan.id}`} onPress={() => onDelete(plan)}>
-            <Icon name="bin" size={15} color={c.error} />
-          </IconButton>
-        ) : null}
       </View>
+
+      <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={plan.name} maxWidth="sm">
+        <View style={styles.menu}>
+          {canEdit ? (
+            <Button
+              variant="secondary"
+              fullWidth
+              testID={`plan-edit-${plan.id}`}
+              onPress={() => {
+                setMenuOpen(false);
+                onEdit(plan);
+              }}
+            >
+              Edytuj
+            </Button>
+          ) : null}
+          {canEdit ? (
+            <Button
+              variant="secondary"
+              fullWidth
+              testID={`plan-new-version-${plan.id}`}
+              onPress={() => {
+                setMenuOpen(false);
+                setVersionOpen(true);
+              }}
+            >
+              Utwórz nową wersję
+            </Button>
+          ) : null}
+          {!isOwner ? (
+            <Button
+              variant="secondary"
+              fullWidth
+              accessibilityLabel="Duplikuj do moich"
+              testID={`plan-duplicate-${plan.id}`}
+              onPress={() => {
+                setMenuOpen(false);
+                onDuplicate(plan);
+              }}
+            >
+              Duplikuj
+            </Button>
+          ) : null}
+          {canEdit ? (
+            <Button
+              variant="danger"
+              fullWidth
+              testID={`plan-delete-${plan.id}`}
+              onPress={() => {
+                setMenuOpen(false);
+                onDelete(plan);
+              }}
+            >
+              Usuń plan
+            </Button>
+          ) : null}
+        </View>
+      </Modal>
+      <NewVersionConfirm
+        isOpen={versionOpen}
+        onClose={() => setVersionOpen(false)}
+        onConfirm={() => {
+          setVersionOpen(false);
+          onNewVersion(plan);
+        }}
+      />
     </View>
   );
 });
 
-/** Plans tab (PWA PlansScreen): tabs, fuzzy search, sort, cards with edit / delete / duplicate / favorite. */
+/** Plans tab (PWA PlansScreen): three tabs, fuzzy search, sort, cards with start, favorite star and a "⋯" menu (edit / duplicate / delete). */
 export function PlansScreen() {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -198,13 +247,26 @@ export function PlansScreen() {
   const remove = useCallback((p: WorkoutPlan) => request({ id: p.id }), [request]);
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
   const active = useActiveWorkout();
-  const [tab, setTab] = useState<PlanListTab>("favorites");
+  const [pickedTab, setPickedTab] = useState<PlanListTab | null>(null);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<PlanSort>("az");
   const [showSort, setShowSort] = useState(false);
 
   const tabbed = useMemo(() => planTabs(plans, userId), [plans, userId]);
-  const list = useMemo(() => visiblePlans(tabbed[tab], search, sort), [tabbed, tab, search, sort]);
+  // No tab picked yet: open on the first non-empty one (#123). Nothing is remembered.
+  const tab = pickedTab ?? defaultPlanTab({ mine: tabbed.mine.length, builtin: tabbed.builtin.length, community: tabbed.community.length });
+  const tabs: { id: PlanListTab; label: string }[] = [
+    { id: "mine", label: `Moje · ${tabbed.mine.length}` },
+    { id: "builtin", label: `Gotowe · ${tabbed.builtin.length}` },
+    { id: "community", label: "Społeczność" },
+  ];
+  const rows = useMemo<Row[]>(() => {
+    const list = visiblePlans(tabbed[tab], search, sort);
+    const { favorites, others } = planSections(list);
+    // Section labels only when there is something to tell apart.
+    if (favorites.length === 0 || others.length === 0) return list.map((plan) => ({ plan }));
+    return [{ label: "Ulubione" }, ...favorites.map((plan) => ({ plan })), { label: "Pozostałe" }, ...others.map((plan) => ({ plan }))];
+  }, [tabbed, tab, search, sort]);
 
   const create = () => {
     clearDraft();
@@ -251,6 +313,16 @@ export function PlansScreen() {
     },
     [act],
   );
+  const newVersion = useCallback(
+    (p: WorkoutPlan) => {
+      try {
+        act((ctx) => startPlanVersion(ctx, p.id));
+      } catch {
+        showToast("Nie udało się utworzyć nowej wersji");
+      }
+    },
+    [act],
+  );
   const favorite = useCallback(
     (p: WorkoutPlan) => {
       try {
@@ -264,35 +336,22 @@ export function PlansScreen() {
 
   const header = (
     <View style={styles.top}>
-      <View style={styles.titleBlock}>
+      <View style={styles.titleRow}>
         <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
           Plany
         </Text>
+        <Button testID="plan-create" onPress={create}>
+          + Nowy plan
+        </Button>
       </View>
-      <View style={[styles.hint, { backgroundColor: c.surface2, borderColor: c.border }]}>
-        <Text style={{ color: c.a1, fontSize: 16 }}>★</Text>
-        <Text style={[styles.hintText, { color: c.textSub }]}>
-          Zaznacz gwiazdkę przy planie, aby móc wybrać go podczas tworzenia treningu
-        </Text>
-      </View>
-      <Button
-        testID="plan-create"
-        size="lg"
-        fullWidth
-        icon={<Icon name="plusLines" size={18} strokeWidth={2.5} color={c.onAccent} />}
-        onPress={create}
-        style={styles.cta}
-      >
-        Stwórz nowy plan
-      </Button>
       <View style={[styles.tabs, { backgroundColor: c.surface2, borderColor: c.border }]}>
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <Pressable hitSlop={HIT_SLOP_Y}
             key={t.id}
             accessibilityRole="button"
             accessibilityState={{ selected: tab === t.id }}
             testID={`plans-tab-${t.id}`}
-            onPress={() => setTab(t.id)}
+            onPress={() => setPickedTab(t.id)}
             style={[styles.tab, tab === t.id && { backgroundColor: c.surface }]}
           >
             <Text style={[styles.tabText, { color: tab === t.id ? c.text : c.textMuted }]}>
@@ -366,8 +425,9 @@ export function PlansScreen() {
   return (
     <View style={styles.flex}>
     <FlashList
-      data={list}
-      keyExtractor={(p) => p.id}
+      data={rows}
+      keyExtractor={(r) => ("plan" in r ? r.plan.id : r.label)}
+      getItemType={(r) => ("plan" in r ? "plan" : "label")}
       extraData={userId}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
@@ -377,18 +437,23 @@ export function PlansScreen() {
       }}
       ListHeaderComponent={header}
       ListEmptyComponent={<EmptyTab tab={tab} />}
-      renderItem={({ item: p }) => (
-        <PlanCard
-          plan={p}
-          isOwner={p.creatorUserId === userId}
-          canEdit={canEditPlan(p, userId, isAdmin)}
-          onEdit={edit}
-          onStart={start}
-          onDelete={remove}
-          onDuplicate={duplicate}
-          onFavorite={favorite}
-        />
-      )}
+      renderItem={({ item: r }) =>
+        "plan" in r ? (
+          <PlanCard
+            plan={r.plan}
+            isOwner={r.plan.creatorUserId === userId}
+            canEdit={canEditPlan(r.plan, userId, isAdmin)}
+            onEdit={edit}
+            onStart={start}
+            onDelete={remove}
+            onDuplicate={duplicate}
+            onNewVersion={newVersion}
+            onFavorite={favorite}
+          />
+        ) : (
+          <Text style={[styles.sectionLabel, { color: c.textMuted }]}>{r.label}</Text>
+        )
+      }
     />
     {pending ? <UndoToast message="Usunięto plan" onUndo={undo} bottom={clearance + 8} /> : null}
     </View>
@@ -399,7 +464,6 @@ function EmptyTab({ tab }: { tab: PlanListTab }) {
   const { theme } = useTheme();
   const c = theme.colors;
   const [title, hint] = {
-    favorites: ["Brak ulubionych", "Kliknij ★ przy planie, aby dodać do ulubionych"],
     mine: ["Brak planów", "Stwórz swój pierwszy plan treningowy"],
     builtin: ["Brak wbudowanych planów", null],
     community: ["Brak publicznych planów społeczności", null],
@@ -415,20 +479,11 @@ function EmptyTab({ tab }: { tab: PlanListTab }) {
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   top: { marginBottom: 0 },
-  titleBlock: { marginBottom: 20 },
 title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },
-  hint: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginBottom: 16,
-  },
-  hintText: { flex: 1, fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
-  cta: { marginBottom: 16 },
+  titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 20 },
+  sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, letterSpacing: 1, textTransform: "uppercase", marginBottom: 8 },
+  menu: { gap: 8 },
+  star: { marginTop: -8, marginRight: -10 },
   tabs: { flexDirection: "row", padding: 4, borderRadius: 12, borderWidth: 1, marginBottom: 16 },
   tab: { flex: 1, alignItems: "center", paddingVertical: 8, borderRadius: 12 },
   tabText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
@@ -492,9 +547,10 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
   itemRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
   itemNo: { width: 20, textAlign: "right", fontFamily: fonts.dmSans[700], fontSize: 12 },
   itemBody: { flex: 1 },
+  itemNameLine: { flexDirection: "row", alignItems: "center", gap: 6 },
+  itemNameText: { flexShrink: 1 },
   itemName: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
   itemAlts: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
-  start: { marginTop: 8 },
-  actions: { flexDirection: "row", gap: 8, marginTop: 8 },
+  actions: { flexDirection: "row", gap: 8, marginTop: 8, alignItems: "center" },
   wide: { flex: 1, minWidth: 0 },
 });

@@ -3,8 +3,11 @@ import { Button, Modal } from "@/components/ui";
 import { loadSummaryStats, saveSummaryStats } from "@/utils/progressionStore";
 import { SUMMARY_STAT_IDS, SUMMARY_STAT_NAMES, SUMMARY_STATS_COUNT, type SummaryStat, type SummaryStatId } from "@/utils/summaryStats";
 
-/** Summary card on top of Treningi: the 3 stats chosen on this device; a tap opens the picker. Same as the app's SummaryStatsCard. */
-export function SummaryStatsCard({ stats }: { stats: Record<SummaryStatId, SummaryStat> }) {
+/**
+ * Summary card on top of Treningi: the 3 stats chosen on this device; a tap on a tile opens the picker, except on the
+ * "Waga" tile, which opens the body weight entry when `onAddWeight` is given. Same as the app's SummaryStatsCard.
+ */
+export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<SummaryStatId, SummaryStat>; onAddWeight?: () => void }) {
   const [chosen, setChosen] = useState(loadSummaryStats);
   const [picking, setPicking] = useState<SummaryStatId[] | null>(null);
 
@@ -19,22 +22,31 @@ export function SummaryStatsCard({ stats }: { stats: Record<SummaryStatId, Summa
 
   return (
     <>
-      <button
-        type="button"
-        data-testid="summary-stats"
-        aria-label="Zmień statystyki"
-        onClick={() => setPicking(chosen)}
-        className="gg-card gg-look-card w-full text-left cursor-pointer p-3.5 mb-5 flex items-stretch transition-transform active:scale-[0.99]"
-      >
+      <div data-testid="summary-stats" className="gg-card gg-look-card w-full p-3.5 mb-5 flex items-stretch">
         {chosen.map((id, i) => (
-          <span
+          <button
             key={id}
+            type="button"
             data-testid={`summary-stat-${id}`}
-            className={`gg-stat flex-1 min-w-0 num-tabular ${i > 0 ? "pl-3 ml-3 border-l" : ""}`}
+            aria-label={id === "bodyWeight" && onAddWeight ? "Dodaj dzisiejszą wagę" : "Zmień statystyki"}
+            onClick={id === "bodyWeight" && onAddWeight ? onAddWeight : () => setPicking(chosen)}
+            className={`gg-stat flex-1 min-w-0 num-tabular text-left cursor-pointer bg-transparent border-0 p-0 transition-transform active:scale-[0.98] ${i > 0 ? "pl-3 ml-3 border-l" : ""}`}
             style={{ borderColor: "var(--gg-border)" }}
           >
-            <span className="text-label font-bold block truncate" style={{ color: "var(--gg-text-muted)" }}>
-              {stats[id].label}
+            <span className="flex items-center justify-between gap-1">
+              <span className="text-label font-bold block truncate" style={{ color: "var(--gg-text-muted)" }}>
+                {stats[id].label}
+              </span>
+              {id === "bodyWeight" && onAddWeight && (
+                <span
+                  aria-hidden="true"
+                  data-testid="weight-add-badge"
+                  className="shrink-0 w-[18px] h-[18px] rounded-full flex items-center justify-center text-[14px] font-bold leading-none"
+                  style={{ background: "var(--gg-a1)", color: "var(--gg-on-accent)" }}
+                >
+                  +
+                </span>
+              )}
             </span>
             <strong className="gg-stat-value font-extrabold text-[16px] block truncate" style={{ color: "var(--gg-text)" }}>
               {stats[id].value}
@@ -42,9 +54,9 @@ export function SummaryStatsCard({ stats }: { stats: Record<SummaryStatId, Summa
             <span className="text-label block truncate" style={{ color: "var(--gg-text-muted)" }}>
               {stats[id].unit || "\u00a0"}
             </span>
-          </span>
+          </button>
         ))}
-      </button>
+      </div>
 
       <Modal isOpen={picking !== null} onClose={() => setPicking(null)} title="Wybierz statystyki" subtitle="Zaznacz 3, w kolejności na karcie">
         <div className="flex flex-col gap-2 max-h-[60vh] overflow-y-auto">

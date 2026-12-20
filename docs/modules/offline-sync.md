@@ -56,7 +56,7 @@ interface SyncOperation {
 ## Sync Flow
 
 ```
-syncNow()
+syncNow()   (a pass already running → waits for it and returns)
   1. processPendingOperations()
      ├─ sort by timestamp (FIFO)
      ├─ for each operation:

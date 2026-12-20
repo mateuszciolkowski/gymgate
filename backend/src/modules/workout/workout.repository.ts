@@ -17,6 +17,13 @@ export interface WriteStamp {
   updatedAt?: Date;
 }
 
+/** Gym machine link (#304) and superset group (#341) of a workout item; only the fields to write. */
+export interface ItemMachineData {
+  gymMachineId?: string | null;
+  usualRatio?: boolean;
+  supersetGroup?: string | null;
+}
+
 const stampData = (stamp?: WriteStamp) => ({
   ...(stamp?.id !== undefined && { id: stamp.id }),
   ...(stamp?.createdAt !== undefined && { createdAt: stamp.createdAt }),
@@ -243,6 +250,7 @@ export const addExerciseToWorkoutWithPendingNote = (
   notes?: string,
   clientId?: string,
   stamp?: WriteStamp,
+  machine?: ItemMachineData,
 ) => {
   return runInTx(async (tx) => {
     if (clientId) {
@@ -282,6 +290,7 @@ export const addExerciseToWorkoutWithPendingNote = (
         notes: notes ?? null,
         previousNote: pendingNote?.note ?? null,
         clientId: clientId ?? null,
+        ...machine,
         ...stampData(stamp),
       },
       include: {

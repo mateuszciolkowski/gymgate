@@ -9,9 +9,12 @@ import { ExerciseService } from "../exercise/exercise.service.js";
 import { PlanService, canModify } from "../plan/plan.service.js";
 import * as gymService from "../gym/gym.service.js";
 import { findById as findGymHead } from "../gym/gym.repository.js";
+import * as gymMachineService from "../gym-machine/gymMachine.service.js";
+import { findById as findGymMachineHead } from "../gym-machine/gymMachine.repository.js";
 import type { UpdateWorkoutDto } from "../workout/workout.schema.js";
 import * as repo from "./sync.repository.js";
 import { saveWeeklyGoals } from "../user/weeklyGoals.js";
+import { saveBodyWeight } from "../user/bodyWeights.js";
 import {
   operationSchema,
   type OpOf,
@@ -107,9 +110,13 @@ const workoutHandlers = {
     }
     const createdAt = clampAt(startedAt, c.serverNow);
 
+    let planVersion: number | null = null;
     if (op.workoutPlanId) {
       // Throws NotFoundError when the plan is not visible to the user (same as POST /api/workouts).
-      await planService.getPlanById(op.workoutPlanId, c.userId);
+      const plan = await planService.getPlanById(op.workoutPlanId, c.userId);
+      // A version the server does not have yet (its plan.newVersion was rejected) would hide the workout from
+      // the plan history: clamp it to the current one.
+      planVersion = Math.min(op.workoutPlanVersion ?? plan.currentVersion, plan.currentVersion);
     }
 
     const gym = await gymService.resolveGymLink(c.userId, op);
@@ -122,7 +129,7 @@ const workoutHandlers = {
       location: null,
       workoutNotes: null,
       user: { connect: { id: c.userId } },
-      ...(op.workoutPlanId && { plan: { connect: { id: op.workoutPlanId } } }),
+      ...(op.workoutPlanId && { plan: { connect: { id: op.workoutPlanId } }, workoutPlanVersion: planVersion }),
       createdAt,
       updatedAt: c.at,
     });
@@ -205,7 +212,13 @@ const itemHandlers = {
     await workoutService.addExerciseToWorkout(
       op.workoutId,
       c.userId,
-      { exerciseId: op.exerciseId, orderInWorkout: op.orderInWorkout },
+      {
+        exerciseId: op.exerciseId,
+        orderInWorkout: op.orderInWorkout,
+        ...(op.gymMachineId !== undefined && { gymMachineId: op.gymMachineId }),
+        ...(op.usualRatio !== undefined && { usualRatio: op.usualRatio }),
+        ...(op.supersetGroup !== undefined && { supersetGroup: op.supersetGroup }),
+      },
       { id: op.id, createdAt: c.at, updatedAt: c.at },
     );
     return "applied";
@@ -217,7 +230,17 @@ const itemHandlers = {
     if (head.workout.userId !== c.userId) throw new ForbiddenError("Brak uprawnień");
     if (isSuperseded(c.at, head.updatedAt)) return "superseded";
     // Pending-note sync and stats rebuild (completed workout) happen inside the service.
-    await workoutService.updateWorkoutItem(op.id, c.userId, { notes: op.notes } as never, wo(c.at));
+    await workoutService.updateWorkoutItem(
+      op.id,
+      c.userId,
+      {
+        ...(op.notes !== undefined && { notes: op.notes }),
+        ...(op.gymMachineId !== undefined && { gymMachineId: op.gymMachineId }),
+        ...(op.usualRatio !== undefined && { usualRatio: op.usualRatio }),
+        ...(op.supersetGroup !== undefined && { supersetGroup: op.supersetGroup }),
+      } as never,
+      wo(c.at),
+    );
     return "applied";
   },
 
@@ -347,6 +370,7 @@ const planHandlers = {
         ...(op.shortName !== undefined && { shortName: op.shortName }),
         exerciseIds: op.exerciseIds,
         ...(op.alternatives !== undefined && { alternatives: op.alternatives }),
+        ...(op.supersetGroups !== undefined && { supersetGroups: op.supersetGroups }),
         isPublic: op.isPublic,
         ...(op.isGlobal !== undefined && { isGlobal: op.isGlobal }),
       },
@@ -369,6 +393,7 @@ const planHandlers = {
         ...(op.shortName !== undefined && { shortName: op.shortName }),
         ...(op.exerciseIds !== undefined && { exerciseIds: op.exerciseIds }),
         ...(op.alternatives !== undefined && { alternatives: op.alternatives }),
+        ...(op.supersetGroups !== undefined && { supersetGroups: op.supersetGroups }),
         ...(op.isPublic !== undefined && { isPublic: op.isPublic }),
         ...(op.isGlobal !== undefined && { isGlobal: op.isGlobal }),
       },
@@ -376,6 +401,15 @@ const planHandlers = {
       c.isAdmin,
       wo(c.at),
     );
+    return "applied";
+  },
+
+  "plan.newVersion": async (op: OpOf<"plan.newVersion">, c: Ctx): Promise<Outcome> => {
+    const head = await repo.findPlanHead(op.id);
+    if (!head) throw new NotFoundError("Nie znaleziono planu");
+    // updatedAt never moves back: a later queued plan.update keeps winning over this one.
+    const updatedAt = isSuperseded(c.at, head.updatedAt) ? head.updatedAt : c.at;
+    await planService.startNewVersion(op.id, c.userId, c.isAdmin, { updatedAt });
     return "applied";
   },
 
@@ -435,6 +469,26 @@ const gymHandlers = {
   },
 };
 
+const gymMachineHandlers = {
+  "gymMachine.create": async (op: OpOf<"gymMachine.create">, c: Ctx): Promise<Outcome> => {
+    await gymMachineService.createMachine(op, c.userId, { createdAt: c.at, updatedAt: c.at });
+    return "applied";
+  },
+
+  "gymMachine.update": async (op: OpOf<"gymMachine.update">, c: Ctx): Promise<Outcome> => {
+    const head = await findGymMachineHead(op.id);
+    if (head?.userId === c.userId && isSuperseded(c.at, head.updatedAt)) return "superseded";
+    await gymMachineService.updateMachine(op.id, op, c.userId, wo(c.at)); // missing / foreign: not found
+    return "applied";
+  },
+
+  "gymMachine.delete": async (op: OpOf<"gymMachine.delete">, c: Ctx): Promise<Outcome> => {
+    if (!(await findGymMachineHead(op.id))) return "applied"; // deleting a missing record succeeds
+    await gymMachineService.deleteMachine(op.id, c.userId);
+    return "applied";
+  },
+};
+
 const profileHandlers = {
   // Last write wins: `users.updatedAt` also moves with the active workout, so it cannot order this change.
   "profile.setDefaultGym": async (op: OpOf<"profile.setDefaultGym">, c: Ctx): Promise<Outcome> => {
@@ -445,6 +499,12 @@ const profileHandlers = {
   "profile.setWeeklyGoals": async (op: OpOf<"profile.setWeeklyGoals">, c: Ctx): Promise<Outcome> => {
     if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
     await saveWeeklyGoals(c.userId, op.weeklyGoals);
+    return "applied";
+  },
+  // One day per op, merged into the log (ADR 038).
+  "profile.setBodyWeight": async (op: OpOf<"profile.setBodyWeight">, c: Ctx): Promise<Outcome> => {
+    if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
+    await saveBodyWeight(c.userId, { date: op.date, kg: op.kg });
     return "applied";
   },
 };
@@ -458,6 +518,7 @@ const handlers: Handlers = {
   ...exerciseHandlers,
   ...planHandlers,
   ...gymHandlers,
+  ...gymMachineHandlers,
   ...profileHandlers,
 };
 
