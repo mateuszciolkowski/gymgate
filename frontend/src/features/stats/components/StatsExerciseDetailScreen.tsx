@@ -18,7 +18,7 @@ import { exerciseRepRange, exerciseTargetSets } from "@/utils/progression";
 import { loadProgressionSettings, saveExerciseRange, saveExerciseSets } from "@/utils/progressionStore";
 import { RepRangeModal } from "@/features/menu/components/RepRangeModal";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
-import { exerciseMachines } from "@/features/workouts/components/workout-detail/machineContext";
+import { exerciseMachines } from "@/utils/machineSetups";
 import { useGymMachines } from "@/utils/gymMachines";
 import { useGyms } from "@/utils/gyms";
 import { convertSeries, homeGymId, isMachineExercise } from "@/utils/machineRatio";

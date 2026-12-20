@@ -11,7 +11,8 @@ import { useDb, useDbQuery } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { initialPullDone } from "@/sync";
 import { deviceGoals } from "@/features/settings/progressionStore";
-import { machineKeyOf, readMachineContext, type ItemMachineView } from "./machineContext";
+import type { ItemMachineView } from "@/domain/machineSetups";
+import { machineKeyOf, readMachineContext } from "./machineContext";
 
 /** Trainings tab: every workout (newest first), the weekly goals for the summary card and the built-in plans for the empty list (#209). */
 export function useTrainings(active = true) {

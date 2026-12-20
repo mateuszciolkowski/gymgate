@@ -4,7 +4,8 @@ import { Button, IconButton, Modal, TextField } from "@/components/ui";
 import { EditIcon, TrashIcon } from "@/components/icons";
 import { addGymMachine, deleteGymMachine, renameGymMachine } from "@/utils/gymMachines";
 import { showToast } from "@/utils/toast";
-import { useSetItemMachine, WRITE_FAILED, type ItemMachineView, type MachineChoice } from "./machineContext";
+import { useSetItemMachine, WRITE_FAILED } from "./machineContext";
+import type { ItemMachineView, MachineChoice } from "@/utils/machineSetups";
 
 // Validation and server refusals carry a Polish message; anything else gets the generic one.
 const errorText = (e: unknown) => (e instanceof Error && e.message && !(e instanceof TypeError) ? e.message : WRITE_FAILED);

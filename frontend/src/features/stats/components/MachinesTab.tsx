@@ -1,6 +1,6 @@
 import type { RatioStatus } from "@/utils/machineRatio";
 import { formatNumber } from "@/utils/numberFormat";
-import type { exerciseMachines } from "@/features/workouts/components/workout-detail/machineContext";
+import type { exerciseMachines } from "@/utils/machineSetups";
 
 const BADGE: Record<RatioStatus, string> = {
   reference: "Twoja zwykła",

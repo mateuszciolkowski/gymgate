@@ -9,7 +9,7 @@ import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { fonts, useTheme } from "@/theme";
 import { Button } from "@/ui";
 import { canAddAllFromPlan } from "@/domain/planNext";
-import type { ItemMachineView } from "./machineContext";
+import type { ItemMachineView } from "@/domain/machineSetups";
 import { SupersetFrame } from "./SupersetFrame";
 import { WorkoutItemCard, type ItemCardProps } from "./WorkoutItemCard";
 

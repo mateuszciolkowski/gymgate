@@ -47,6 +47,7 @@ import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTime
 import { bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HEAVIER, JUMP_LIGHTER, lastSetupFor, machineHint, machineRatios, OUTLIER_SHARE, OWN_HISTORY_DAYS, RATIO_WINDOW_DAYS, ratioSessions, REFERENCE_RECENT_DAYS, ROUGH_RANGE, setupKey, SURE_SAMPLES, SURE_SPREAD, weightJump, withMachinePriors, type RatioResult } from "./machineRatio";
 import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn, weightTile } from "./bodyWeight";
+import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
 
 // Vite bundles the JSON at test time (the app tsconfig has no Node types).
 const fixtures = import.meta.glob("../../../shared/parity/*.json", { eager: true, import: "default" });
@@ -558,5 +559,34 @@ describe("gymResults (#304, #335, #351)", () => {
     const isMachine = (id: string) => f.machineExercises.includes(id);
     const out = gymSetupResults(f.workouts, f.noHome.home, f.machineGym, isMachine).filter((r) => r.exerciseId === "press" || r.exerciseId === "squat");
     expect(out.map((r) => ({ exerciseId: r.exerciseId, gym: r.gym, setup: r.setup }))).toEqual(f.noHome.expected);
+  });
+});
+
+describe("machineSetups (#304)", () => {
+  const f = fixture("machineSetups");
+  const { input } = f;
+  const round4 = (x: number | null) => (x === null ? null : Math.round(x * 1e4) / 1e4);
+  it("machineContext: item views and setups", () => {
+    const ctx = machineContext({ ...input, workout: input.workout, workouts: input.workouts });
+    const views = Object.fromEntries([...ctx.items].map(([id, view]) => [id, Object.fromEntries(Object.entries(view).filter(([k]) => k !== "ratios"))]));
+    expect(views).toEqual(f.machineContext.items);
+    const byId = new Map(input.workouts.map((w: { id: string }) => [w.id, w]));
+    for (const [workoutId, itemId, expected] of f.machineContext.setupOf) {
+      const w = byId.get(workoutId) as { items: Array<{ id: string }> };
+      expect([itemId, ctx.setupOf(w as never, w.items.find((i) => i.id === itemId) as never)]).toEqual([itemId, expected]);
+    }
+    for (const [id, expected] of f.machineContext.currentSetupOf) expect([id, ctx.currentSetupOf(id)]).toEqual([id, expected]);
+  });
+  it("exerciseMachines: cards of the Maszyny tab", () => {
+    for (const c of f.exerciseMachines) {
+      const r = exerciseMachines({ ...input, step: c.step, exerciseId: c.exerciseId, equipmentOf: (id: string) => input.equipment[id], workouts: input.workouts });
+      const got = r && { cards: r.cards.map((card) => ({ ...card, factor: round4(card.factor) })), referenceLabel: r.referenceLabel };
+      expect([c.exerciseId, c.step, got]).toEqual([c.exerciseId, c.step, c.expected]);
+    }
+  });
+  it("statsForDefaults", () => {
+    for (const c of f.statsForDefaults) {
+      expect([c.name, statsForDefaults(c.stats, c.previousSets, c.view ? ({ hint: c.view } as never) : undefined) ?? null]).toEqual([c.name, c.expected]);
+    }
   });
 });

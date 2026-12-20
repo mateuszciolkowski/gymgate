@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { RatioStatus } from "@/domain/machineRatio";
 import { formatNumber } from "@/domain/numberFormat";
-import type { exerciseMachines } from "@/features/workouts/machineContext";
+import type { exerciseMachines } from "@/domain/machineSetups";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 
 const BADGE: Record<RatioStatus, string> = {

@@ -14,7 +14,7 @@ import { formatNumber } from "@/utils/numberFormat";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseNotes } from "./ExerciseNotes";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
-import { statsForDefaults, type ItemMachineView } from "./machineContext";
+import { statsForDefaults, type ItemMachineView } from "@/utils/machineSetups";
 import { MachineSheet } from "./MachineSheet";
 import { WeightJumpSheet } from "./WeightJumpSheet";
 

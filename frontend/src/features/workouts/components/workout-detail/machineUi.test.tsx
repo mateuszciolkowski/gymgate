@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ExerciseStats, Workout, WorkoutItem } from "@/types/workout";
-import { exerciseMachines, machineContext, type ItemMachineView } from "./machineContext";
+import { exerciseMachines, machineContext, type ItemMachineView } from "@/utils/machineSetups";
 import { MachineSheet } from "./MachineSheet";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
