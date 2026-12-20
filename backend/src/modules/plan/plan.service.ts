@@ -92,6 +92,7 @@ export class PlanService {
       alternatives: data.alternatives,
       supersetGroups: data.supersetGroups,
       ...(data.audience !== undefined && { audience: data.audience }),
+      ...dayFieldsOf(data),
     };
     return this.runCreateWithUniqueGuard(() =>
       stamp ? this.repository.create(input, stamp) : this.repository.create(input),
@@ -157,6 +158,7 @@ export class PlanService {
     }
     // Absent (older app builds) keeps the stored value (ADR 060).
     if (data.audience !== undefined) updateData.audience = data.audience;
+    Object.assign(updateData, dayFieldsOf(data));
 
     return this.runCreateWithUniqueGuard(() =>
       stamp
@@ -227,7 +229,13 @@ export class PlanService {
     }));
   }
 
-  async duplicatePlan(id: string, userId: string, nameOverride?: string, stamp?: WriteStamp) {
+  async duplicatePlan(
+    id: string,
+    userId: string,
+    nameOverride?: string,
+    stamp?: WriteStamp,
+    group?: { programId?: string | undefined; programName?: string | null | undefined },
+  ) {
     const source = await this.getPlanById(id, userId);
 
     // nameOverride: sync passes the copy name computed on the device.
@@ -245,6 +253,13 @@ export class PlanService {
       isPublic: false,
       // The copy keeps who the plan is for (ADR 060).
       ...(source.audience != null && { audience: source.audience }),
+      // Copying a whole plan with days (ADR 065): the copy joins the new group and keeps its day name and order.
+      ...(group?.programId !== undefined && {
+        programId: group.programId,
+        programName: group.programName ?? source.programName,
+        dayName: source.dayName,
+        dayOrder: source.dayOrder,
+      }),
       exerciseIds: source.items
         .sort((a, b) => a.orderInPlan - b.orderInPlan)
         .map((i) => i.exerciseId),
@@ -350,4 +365,19 @@ export class PlanService {
       throw err;
     }
   }
+}
+
+/** Day fields of a plan with days (ADR 065) that the request sent; an absent field keeps the stored value. */
+export function dayFieldsOf(data: {
+  programId?: string | null | undefined;
+  programName?: string | null | undefined;
+  dayName?: string | null | undefined;
+  dayOrder?: number | null | undefined;
+}) {
+  return {
+    ...(data.programId !== undefined && { programId: data.programId }),
+    ...(data.programName !== undefined && { programName: data.programName }),
+    ...(data.dayName !== undefined && { dayName: data.dayName }),
+    ...(data.dayOrder !== undefined && { dayOrder: data.dayOrder }),
+  };
 }

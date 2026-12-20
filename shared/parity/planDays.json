@@ -1,0 +1,49 @@
+{
+  "_doc": "Plans with days (ADR 065). groupPlanDays keeps the order of the input (first member decides a group's place), days sorted by dayOrder then name; dayTitle is the day name inside a plan with days; dayRowName joins plan and day; programChoice finds the own plan a day joins (same name, case and spaces ignored; its own spelling wins) or a new one; programCopyName offers a plan name whose every day name is free.",
+  "group": {
+    "plans": [
+      { "id": "solo", "name": "Push", "programId": null, "programName": null, "dayName": null, "dayOrder": null },
+      { "id": "fk-b", "name": "FBW Kobieta - Trening B", "programId": "g1", "programName": "FBW Kobieta", "dayName": "Trening B", "dayOrder": 1 },
+      { "id": "fk-a", "name": "FBW Kobieta - Trening A", "programId": "g1", "programName": "FBW Kobieta", "dayName": "Trening A", "dayOrder": 0 },
+      { "id": "x", "name": "Nogi" },
+      { "id": "fk-c", "name": "FBW Kobieta - Trening C", "programId": "g1", "programName": "FBW Kobieta", "dayName": "Trening C", "dayOrder": 2 }
+    ],
+    "expected": [
+      { "programId": null, "name": "Push", "days": ["solo"] },
+      { "programId": "g1", "name": "FBW Kobieta", "days": ["fk-a", "fk-b", "fk-c"] },
+      { "programId": null, "name": "Nogi", "days": ["x"] }
+    ]
+  },
+  "title": [
+    { "plan": { "name": "FBW Kobieta - Trening A", "programId": "g1", "dayName": "Trening A" }, "expected": "Trening A" },
+    { "plan": { "name": "Push", "programId": null, "dayName": null }, "expected": "Push" },
+    { "plan": { "name": "Stary", "programId": "g1", "dayName": null }, "expected": "Stary" }
+  ],
+  "rowName": [
+    { "program": " FBW ", "day": " Dzień 1 ", "expected": "FBW - Dzień 1" }
+  ],
+  "choice": {
+    "own": [
+      { "id": "a", "name": "Split - Góra", "programId": "s1", "programName": "Split", "dayName": "Góra", "dayOrder": 0 },
+      { "id": "b", "name": "Split - Dół", "programId": "s1", "programName": "Split", "dayName": "Dół", "dayOrder": 3 },
+      { "id": "c", "name": "Push" }
+    ],
+    "cases": [
+      { "programName": "split", "planId": null, "expected": { "programId": "s1", "programName": "Split", "dayOrder": 4 } },
+      { "programName": "Split", "planId": "b", "expected": { "programId": "s1", "programName": "Split", "dayOrder": 3 } },
+      { "programName": " Nowy ", "planId": "c", "expected": { "programId": "NEW", "programName": "Nowy", "dayOrder": 0 } },
+      { "programName": "  ", "planId": "a", "expected": null }
+    ]
+  },
+  "programs": { "expected": ["Split"] },
+  "copyName": [
+    { "program": "FBW Kobieta", "days": ["Trening A", "Trening B"], "own": ["Push"], "expected": "FBW Kobieta" },
+    { "program": "FBW Kobieta", "days": ["Trening A", "Trening B"], "own": ["FBW Kobieta - Trening B"], "expected": "FBW Kobieta (kopia)" },
+    { "program": "FBW Kobieta", "days": ["Trening A"], "own": ["FBW Kobieta - Trening A", "FBW Kobieta (kopia) - Trening A"], "expected": "FBW Kobieta (kopia 2)" }
+  ],
+  "copyError": [
+    { "name": "FB", "days": ["Trening A"], "own": [], "expected": "Nazwa planu musi mieć co najmniej 3 znaki" },
+    { "name": "FBW", "days": ["Trening A"], "own": ["FBW - Trening A"], "expected": "Masz już plan o tej nazwie" },
+    { "name": "FBW", "days": ["Trening A"], "own": [], "expected": null }
+  ]
+}

@@ -6,7 +6,7 @@ import { runInUserTx } from "../../config/txContext.js";
 import * as workoutService from "../workout/workout.service.js";
 import * as workoutRepo from "../workout/workout.repository.js";
 import { ExerciseService } from "../exercise/exercise.service.js";
-import { PlanService, canModify } from "../plan/plan.service.js";
+import { PlanService, canModify, dayFieldsOf } from "../plan/plan.service.js";
 import * as gymService from "../gym/gym.service.js";
 import { findById as findGymHead } from "../gym/gym.repository.js";
 import * as gymMachineService from "../gym-machine/gymMachine.service.js";
@@ -368,6 +368,7 @@ const planHandlers = {
         isPublic: op.isPublic,
         ...(op.isGlobal !== undefined && { isGlobal: op.isGlobal }),
         ...(op.audience !== undefined && { audience: op.audience }),
+        ...dayFieldsOf(op),
       },
       c.userId,
       c.isAdmin,
@@ -392,6 +393,7 @@ const planHandlers = {
         ...(op.isPublic !== undefined && { isPublic: op.isPublic }),
         ...(op.isGlobal !== undefined && { isGlobal: op.isGlobal }),
         ...(op.audience !== undefined && { audience: op.audience }),
+        ...dayFieldsOf(op),
       },
       c.userId,
       c.isAdmin,
@@ -422,11 +424,13 @@ const planHandlers = {
       if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
       return "applied";
     }
-    await planService.duplicatePlan(op.sourceId, c.userId, op.name, {
-      id: op.id,
-      createdAt: c.at,
-      updatedAt: c.at,
-    });
+    await planService.duplicatePlan(
+      op.sourceId,
+      c.userId,
+      op.name,
+      { id: op.id, createdAt: c.at, updatedAt: c.at },
+      { programId: op.programId, programName: op.programName },
+    );
     return "applied";
   },
 

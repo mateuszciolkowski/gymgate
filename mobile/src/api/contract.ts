@@ -48,6 +48,11 @@ export interface WirePlan {
   currentVersion?: number;
   /** Built-in plans' audience (ADR 058); absent from older servers (the local value then stays). */
   audience?: "MALE" | "FEMALE" | "UNISEX" | null;
+  /** Plan with days (ADR 065): rows sharing programId are the days of one plan; absent/null = a one-day plan. */
+  programId?: string | null;
+  programName?: string | null;
+  dayName?: string | null;
+  dayOrder?: number | null;
   createdAt: string;
   updatedAt: string;
   /** alternativeExerciseIds: absent from servers older than #295 (the column default then stays); supersetGroup: older than #341 (null). */

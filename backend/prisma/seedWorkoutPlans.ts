@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import prisma from "../src/config/database.js";
 import { PlanRepository } from "../src/modules/plan/plan.repository.js";
 
@@ -146,6 +147,22 @@ export const planDefinitions: { name: string; shortName: string; versions: strin
   },
 ];
 
+/**
+ * Day fields of a built-in "<plan> - Trening <letter>" (ADR 065); same rule and same programId as migration
+ * 20261220150000_add_plan_days (md5 of the prefix read as a UUID), so a fresh database matches the migrated one.
+ */
+export function builtinDay(name: string) {
+  const match = /^(FBW (?:Mężczyzna|Kobieta)) - (Trening ([A-Z]))$/.exec(name);
+  if (!match) return {};
+  const hex = createHash("md5").update(`gymgate-builtin-program:${match[1]}`).digest("hex");
+  return {
+    programId: `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`,
+    programName: match[1]!,
+    dayName: match[2]!,
+    dayOrder: match[3]!.charCodeAt(0) - 65,
+  };
+}
+
 export async function seedWorkoutPlans() {
   console.log("🌱 Seeding built-in workout plans...");
 
@@ -204,6 +221,7 @@ export async function seedWorkoutPlans() {
       // Same rule as migration 20261220120000_add_plan_audience (ADR 058).
       audience: plan.name.includes("Kobieta") ? "FEMALE" : plan.name.includes("Mężczyzna") ? "MALE" : "UNISEX",
       exerciseIds: idsOf(first!),
+      ...builtinDay(plan.name),
     });
     for (const names of later) {
       await planRepository.startNewVersion(created.id, SEED_USER_ID);

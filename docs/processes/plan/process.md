@@ -45,20 +45,23 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    favourites come first under „Ulubione”. Edit, new version and delete are in the card's „⋯” menu
    (only on plans the user may change). „Gotowe” has chips „Wszystkie / Mężczyzna / Kobieta /
    Uniseks” (#402, ADR 058): each built-in plan has an audience, shown on its card; „Mężczyzna” and
-   „Kobieta” also show unisex plans.
+   „Kobieta” also show unisex plans. A plan with days (ADR 065) is one card: its name, „N dni”
+   and its days in order, each with its own card; an own one has „+ Dzień”.
    The PWA asks the server each time; the app shows the plans it downloaded to the phone with the
    last sync, so it works offline.
 2. **Getting an own plan.** Built-in plans are templates (ADR 058): their card's main button is
-   „Utwórz własny plan”, which asks for a name (prefilled with the plan's name, or "<name> (kopia)"
+   „Zacznij z tym planem”, which asks for a name (prefilled with the plan's name, or "<name> (kopia)"
    when the user already has it; 3–100 characters, not one of the user's plan names) and makes a
-   private copy with the same exercises, order, alternatives and supersets; the user lands on
+   private copy (of every day, for a plan with days) with the same exercises, order, alternatives and supersets; the user lands on
    „Moje” with „Utworzono plan „…””. Or the user creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
    to 50 different exercises in the order they will be done. Each exercise can get up to two
    alternatives („Alternatywy”), to do instead when, say, the machine is taken (#295); the picker lists the exercise's other
    versions (the same movement on other equipment, ADR 029) first, under „Inne wersje”, then other
    exercises for the same main muscles under „Alternatywy” (ADR 030), titled „Alternatywa dla: …”; in a
    workout from the plan the exercise card then offers „Zamień na alternatywę” in its „⋯” menu. Each exercise row has a „⋯” menu with „⇄ Połącz w superserię” (pick any other unpaired exercise; the partner moves right after it) or „Rozłącz superserię”; the pair stands in a frame marked „⇄ SUPERSERIA” with „Rozłącz”, and is dragged as one block (ADR 051). Adding either of them to a workout from the plan adds both (#341, ADR 043). Under the exercises, „Partie
-   mięśni” shows the body with the muscle groups the plan loads (#151).
+   mięśni” shows the body with the muscle groups the plan loads (#151). An optional „Plan z dniami”
+   makes the plan a day of that plan (ADR 065): the name field becomes „Nazwa dnia”, the day joins
+   the user's plan of that name, last, or starts a new one, and is listed as "<plan> - <day>".
 3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
    administrator. A change can rename the plan, change its short name, the exercises and their
    order. There is no „Publiczny plan” switch any more (#403); saving an own plan from the form
@@ -77,7 +80,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
 6. **Deleting.** The author deletes the plan; it goes at once and "Cofnij" brings it back for 5 s (ADR 023). Workouts done with it stay; they only lose the
    link to the plan.
 7. **Starting a workout.** Every own plan card has a primary „Rozpocznij trening” button above the
-   other actions (a built-in one has „Utwórz własny plan” instead, and the new-workout sheet lists
+   other actions, a day of a plan with days too (a built-in one has „Zacznij z tym planem” instead, and the new-workout sheet lists
    only own plans; „Zacznij z gotowego planu” on the Start screen before the first workout copies the built-in plan
    under its name, or reuses that copy, and starts on it): one tap creates a draft workout with the plan and its short name, or the full one when there is no
    short one (ADR 024; date = now, no gym) and opens it. If a workout is already in progress, that one is opened instead.
@@ -166,6 +169,9 @@ the plan). A missing plan answers 404 `Nie znaleziono planu`; an id that is not 
 - `audience` (`MALE` / `FEMALE` / `UNISEX`, ADR 060) is optional on create and change, for any plan
   the caller may edit. Omitted, the stored value stays (older app builds never send it). Both forms
   show "Dla kogo" chips (Uniseks by default) for every plan; a copy keeps the source's audience.
+- `programId`, `programName`, `dayName`, `dayOrder` (ADR 065) are optional on create and change;
+  omitted keeps the stored value, `null` clears it. Rows sharing `programId` are the days of one
+  plan; each is named "<programName> - <dayName>" by the clients.
 
 ### New version
 
@@ -186,6 +192,8 @@ the plan). A missing plan answers 404 `Nie znaleziono planu`; an id that is not 
   `Nie można utworzyć unikalnej nazwy kopii planu — zmień nazwę ręcznie`).
 - The app computes the copy name on the phone and sends it as `name`; the server does not rename
   it, a taken name is rejected `conflict`.
+- A plan with days (ADR 065) is copied day by day with the same new `programId` and `programName`
+  in the body (`plan.duplicate` carries them too); each copy keeps its `dayName` and `dayOrder`.
 
 ### Favourites
 
@@ -243,6 +251,8 @@ pull brings the server's state back.
   the API; the app's outbox is in the [sync process](../sync/process.md).
 - **The race** `Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie` and the 999-copies
   limit: cannot be reached reliably through the API.
+- **Plans with days** (`programId`, `programName`, `dayName`, `dayOrder`, ADR 065): not in the
+  collection yet; covered by `plan.service.test.ts`, `plan.controller.test.ts` and the clients' tests.
 
 ## Open questions and findings
 
@@ -272,12 +282,14 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    ulubione są na górze pod „Ulubione”. Edycja, nowa wersja i usuwanie są w menu „⋯” karty
    (tylko przy planach, które użytkownik może zmieniać). „Gotowe” ma chipy „Wszystkie / Mężczyzna /
    Kobieta / Uniseks” (#402, ADR 058): każdy plan wbudowany ma odbiorcę, widocznego na karcie;
-   „Mężczyzna” i „Kobieta” pokazują też plany uniseks.
+   „Mężczyzna” i „Kobieta” pokazują też plany uniseks. Plan z dniami (ADR 065) to jedna karta:
+   nazwa, „N dni” i dni po kolei, każdy z własną kartą; własny ma „+ Dzień”.
    PWA pyta serwer za każdym razem; aplikacja pokazuje plany pobrane na telefon
    przy ostatniej synchronizacji, więc działa bez sieci.
 2. **Własny plan.** Plany wbudowane to szablony (ADR 058): główny przycisk ich karty to
-   „Utwórz własny plan”, który pyta o nazwę (wpisana nazwa planu albo „<nazwa> (kopia)”, gdy
+   „Zacznij z tym planem”, który pyta o nazwę (wpisana nazwa planu albo „<nazwa> (kopia)”, gdy
    użytkownik już ją ma; 3–100 znaków, nie nazwa innego planu użytkownika) i robi prywatną kopię
+   (wszystkich dni, gdy to plan z dniami)
    z tymi samymi ćwiczeniami, kolejnością, alternatywami i superseriami; użytkownik ląduje w „Moje”
    z „Utworzono plan „…””. Albo użytkownik tworzy plan od zera: nazwa od 3 do 100 znaków, opcjonalny skrót i od 1 do 50 różnych ćwiczeń
    w kolejności wykonywania. Każde ćwiczenie może dostać do dwóch alternatyw („Alternatywy”),
@@ -285,7 +297,9 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    wersje ćwiczenia (ten sam ruch na innym sprzęcie, ADR 029) pod „Inne wersje”, potem inne ćwiczenia
    na te same mięśnie główne pod „Alternatywy” (ADR 030), z tytułem „Alternatywa dla: …”; w treningu z planu karta
    ćwiczenia ma wtedy w menu „⋯” „Zamień na alternatywę”. Każdy wiersz ćwiczenia ma menu „⋯” z „⇄ Połącz w superserię” (wybierasz dowolne inne ćwiczenie bez pary, partner trafia tuż pod nie) albo „Rozłącz superserię”; para stoi w ramce „⇄ SUPERSERIA” z „Rozłącz” i przeciąga się ją jako jeden blok (ADR 051). Dodanie któregokolwiek z nich do treningu z planu dodaje oba (#341, ADR 043). Pod ćwiczeniami
-   przycisk „Partie mięśni” pokazuje sylwetkę z partiami, które plan obciąża (#151).
+   przycisk „Partie mięśni” pokazuje sylwetkę z partiami, które plan obciąża (#151). Opcjonalne
+   „Plan z dniami” robi z planu dzień tego planu (ADR 065): pole nazwy staje się „Nazwa dnia”, dzień
+   dołącza na koniec do planu użytkownika o tej nazwie albo zaczyna nowy i widnieje jako „<plan> - <dzień>”.
 3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
    może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności. Przełącznika „Publiczny plan” już nie ma
    (#403); zapis własnego planu z formularza robi go prywatnym.
@@ -303,7 +317,7 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
 6. **Usunięcie.** Autor usuwa plan; znika od razu, a „Cofnij” przywraca go przez 5 s (ADR 023). Treningi zrobione z nim zostają; tracą tylko powiązanie z
    planem.
 7. **Rozpoczęcie treningu.** Każda karta własnego planu ma główny przycisk „Rozpocznij trening” nad
-   pozostałymi akcjami (wbudowany ma zamiast niego „Utwórz własny plan”, a arkusz nowego treningu
+   pozostałymi akcjami, także dzień planu z dniami (wbudowany ma zamiast niego „Zacznij z tym planem”, a arkusz nowego treningu
    pokazuje tylko własne plany; „Zacznij z gotowego planu” na ekranie Start przed pierwszym treningiem kopiuje plan
    wbudowany pod jego nazwą albo używa tej kopii i zaczyna na niej): jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
    skrótu z pełną nazwą (ADR 024; data = teraz, bez siłowni) i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
@@ -395,6 +409,9 @@ id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
   każdego planu, który wołający może edytować. Pominięte zostawia zapisaną wartość (starsze wersje
   aplikacji go nie wysyłają). Oba formularze pokazują chipy „Dla kogo” (domyślnie Uniseks) przy
   każdym planie; kopia zachowuje odbiorcę źródła.
+- `programId`, `programName`, `dayName`, `dayOrder` (ADR 065) są opcjonalne przy tworzeniu i
+  zmianie; pominięte zostawia zapisaną wartość, `null` ją czyści. Wiersze z tym samym `programId` to
+  dni jednego planu; klienty nazywają każdy „<programName> - <dayName>”.
 
 ### Nowa wersja
 
@@ -415,6 +432,8 @@ id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
   `Nie można utworzyć unikalnej nazwy kopii planu — zmień nazwę ręcznie`).
 - Aplikacja liczy nazwę kopii na telefonie i wysyła ją jako `name`; serwer jej nie zmienia, zajęta
   nazwa jest odrzucana z `conflict`.
+- Plan z dniami (ADR 065) kopiuje się dzień po dniu z tym samym nowym `programId` i `programName`
+  w ciele (`plan.duplicate` też je niesie); każda kopia zachowuje swoje `dayName` i `dayOrder`.
 
 ### Ulubione
 
@@ -473,6 +492,8 @@ przywraca stan serwera.
   kolejka wysyłki aplikacji jest w [procesie synchronizacji](../sync/process.md).
 - **Wyścig** `Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie` i limit 999 kopii: nie da
   się ich niezawodnie osiągnąć przez API.
+- **Plany z dniami** (`programId`, `programName`, `dayName`, `dayOrder`, ADR 065): jeszcze nie w
+  kolekcji; pokrywają je `plan.service.test.ts`, `plan.controller.test.ts` i testy klientów.
 
 ## Otwarte pytania i ustalenia
 

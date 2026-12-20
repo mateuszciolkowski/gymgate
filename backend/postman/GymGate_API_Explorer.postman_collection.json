@@ -700,6 +700,24 @@
           }
         },
         {
+          "name": "POST /plans/:id/duplicate – Kopia dnia do nowego planu z dniami (ADR 065)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"name\": \"Mój FBW - Trening A\", \"programId\": \"22222222-2222-4222-8222-222222222222\", \"programName\": \"Mój FBW\" }" },
+            "url": { "raw": "{{baseUrl}}/api/plans/{{planId}}/duplicate", "host": ["{{baseUrl}}"], "path": ["api", "plans", "{{planId}}", "duplicate"] }
+          }
+        },
+        {
+          "name": "PUT /plans/:id – Zrób z planu dzień planu z dniami (ADR 065)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"name\": \"Split - Góra\", \"programId\": \"11111111-1111-4111-8111-111111111111\", \"programName\": \"Split\", \"dayName\": \"Góra\", \"dayOrder\": 0 }" },
+            "url": { "raw": "{{baseUrl}}/api/plans/{{planId}}", "host": ["{{baseUrl}}"], "path": ["api", "plans", "{{planId}}"] }
+          }
+        },
+        {
           "name": "DELETE /plans/:id – Usuń plan",
           "request": {
             "method": "DELETE",

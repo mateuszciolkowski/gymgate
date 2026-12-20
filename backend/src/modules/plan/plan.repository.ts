@@ -116,6 +116,11 @@ export class PlanRepository {
     supersetGroups?: Record<string, string> | undefined;
     /** Who the plan is for (ADR 058, ADR 060); null reads as UNISEX. */
     audience?: PlanAudience | undefined;
+    /** Plan with days (ADR 065); undefined keeps the stored value. */
+    programId?: string | null | undefined;
+    programName?: string | null | undefined;
+    dayName?: string | null | undefined;
+    dayOrder?: number | null | undefined;
   }, stamp?: WriteStamp) {
     const plan = await runInTx(async (tx) => {
       const created = await tx.workoutPlan.create({
@@ -125,6 +130,10 @@ export class PlanRepository {
           creatorUserId: data.creatorUserId,
           isPublic: data.isPublic,
           ...(data.audience !== undefined && { audience: data.audience }),
+          ...(data.programId !== undefined && { programId: data.programId }),
+          ...(data.programName !== undefined && { programName: data.programName }),
+          ...(data.dayName !== undefined && { dayName: data.dayName }),
+          ...(data.dayOrder !== undefined && { dayOrder: data.dayOrder }),
           ...(stamp?.id !== undefined && { id: stamp.id }),
           ...(stamp?.createdAt !== undefined && { createdAt: stamp.createdAt }),
           ...(stamp?.updatedAt !== undefined && { updatedAt: stamp.updatedAt }),
@@ -158,6 +167,11 @@ export class PlanRepository {
       alternatives?: Record<string, string[]> | undefined;
       supersetGroups?: Record<string, string> | undefined;
       audience?: PlanAudience | undefined;
+      /** Plan with days (ADR 065); undefined keeps the stored value. */
+      programId?: string | null | undefined;
+      programName?: string | null | undefined;
+      dayName?: string | null | undefined;
+      dayOrder?: number | null | undefined;
     },
     userId: string,
     stamp?: WriteStamp,
@@ -201,6 +215,10 @@ export class PlanRepository {
           ...(data.creatorUserId !== undefined && { creatorUserId: data.creatorUserId }),
           ...(data.isPublic !== undefined && { isPublic: data.isPublic }),
           ...(data.audience !== undefined && { audience: data.audience }),
+          ...(data.programId !== undefined && { programId: data.programId }),
+          ...(data.programName !== undefined && { programName: data.programName }),
+          ...(data.dayName !== undefined && { dayName: data.dayName }),
+          ...(data.dayOrder !== undefined && { dayOrder: data.dayOrder }),
           ...(stamp?.updatedAt !== undefined && { updatedAt: stamp.updatedAt }),
         },
         include: { ...itemsInclude, ...favoritedByInclude(userId) },

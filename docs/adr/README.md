@@ -71,8 +71,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 062 | ["Twoje osiągnięcia" on Start: achievement stats and a gentle note on a drop](062-start-achievements.md) |
 | 063 | [The second tab is "Historia" with "Treningi | Statystyki", and the workout list has filters](063-historia-tab-and-filters.md) (partly supersedes 057) |
 | 064 | ["Ostatnie sesje" of an exercise is a month timeline](064-exercise-session-timeline.md) |
+| 065 | [Plans with days](065-plans-with-days.md) (the copy button of 058 reads "Zacznij z tym planem") |
 
-Next free number: 065
+Next free number: 066
 
 ---
 
@@ -152,5 +153,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 062 | [„Twoje osiągnięcia” na Start: statystyki osiągnięć i łagodna notka przy spadku](062-start-achievements.md) |
 | 063 | [Druga zakładka to „Historia” z „Treningi | Statystyki”, a lista treningów ma filtry](063-historia-tab-and-filters.md) (częściowo zastępuje 057) |
 | 064 | [„Ostatnie sesje” ćwiczenia to oś czasu z miesiącami](064-exercise-session-timeline.md) |
+| 065 | [Plany z dniami](065-plans-with-days.md) (przycisk kopii z 058 brzmi „Zacznij z tym planem”) |
 
-Następny wolny numer: 065
+Następny wolny numer: 066

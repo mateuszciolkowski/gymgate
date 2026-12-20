@@ -25,6 +25,7 @@ import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { PLAN_FULL, planMuscleLoad } from "@/utils/muscleLoad";
 import { Switch, Button, FilterChip, FormField, IconButton, Modal, TextField } from "@/components/ui";
 import { AUDIENCE_FILTERS } from "@/utils/planTabs";
+import { dayRowName, ownProgramNames, programChoice } from "@/utils/planDays";
 import {
   MAX_PLAN_ALTERNATIVES,
   MAX_PLAN_EXERCISES,
@@ -76,8 +77,9 @@ function SortableBlock({ id, children }: { id: string; children: (dragProps: Dra
 }
 
 /** What the form edits, for the unsaved-changes check: order and alternatives of the exercises count. */
-function formValues(d: Pick<PlanDraft, "name" | "shortName" | "isPublic" | "isGlobal" | "audience" | "items">) {
+function formValues(d: Pick<PlanDraft, "programName" | "name" | "shortName" | "isPublic" | "isGlobal" | "audience" | "items">) {
   return {
+    programName: d.programName?.trim() ?? "",
     name: d.name,
     shortName: d.shortName,
     isPublic: d.isPublic,
@@ -234,7 +236,10 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const version = (editingPlan && plans.find((p) => p.id === editingPlan.id)?.currentVersion) ?? editingPlan?.currentVersion ?? 1;
 
   const [initial] = useState(() => initialDraft ?? draftFromPlan(editingPlan));
+  const [programName, setProgramName] = useState(initial.programName ?? "");
   const [name, setName] = useState(initial.name);
+  // Plan with days (ADR 065): with a plan name this one is its day, and `name` is the day's name.
+  const isDay = programName.trim() !== "";
   const [shortName, setShortName] = useState(initial.shortName);
   const [isPublic] = useState(initial.isPublic);
   const [isGlobal, setIsGlobal] = useState(initial.isGlobal);
@@ -251,7 +256,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const [saving, setSaving] = useState(false);
   // Compared with the saved plan (or an empty one), not with a draft carried back from "new exercise".
   const [baseline] = useState(() => formValues(draftFromPlan(editingPlan)));
-  const { isDirty, markSaved } = useFormDirty(baseline, formValues({ name, shortName, isPublic, isGlobal, audience, items }));
+  const { isDirty, markSaved } = useFormDirty(baseline, formValues({ programName, name, shortName, isPublic, isGlobal, audience, items }));
   const [error, setError] = useState<string | null>(null);
 
   const sensors = useSensors(
@@ -296,8 +301,15 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       return ex ? [{ id, name: ex.name }] : [];
     });
 
+  const ownPlans = plans.filter((p) => p.creatorUserId === (isGlobal ? null : (user?.id ?? "")));
+  // Plan with days (ADR 065): the plan this day joins (its spelling) or a new one; the id is fixed when the form opens.
+  const [newProgramId] = useState(() => crypto.randomUUID());
+  const choice = programChoice(ownPlans, programName, editingPlan?.id ?? null, () => newProgramId);
+  const fullName = choice ? dayRowName(choice.programName, name) : name;
+
   const validate = (): string | null =>
-    planDraftError({ name, isPublic, isGlobal, items }, (id) => {
+    (isDay && !name.trim() ? "Podaj nazwę dnia" : null) ??
+    planDraftError({ name: fullName, isPublic, isGlobal, items }, (id) => {
       const ex = exercises.find((e) => e.id === id);
       return ex ? (ex.creator?.id ?? ex.creatorUserId) : undefined;
     });
@@ -313,8 +325,14 @@ export const PlanFormScreen = memo(function PlanFormScreen({
     setError(null);
 
     try {
+      const days = choice
+        ? { programId: choice.programId, programName: choice.programName, dayName: name.trim(), dayOrder: choice.dayOrder }
+        : editingPlan?.programId
+          ? { programId: null, programName: null, dayName: null, dayOrder: null }
+          : {};
       const payload = {
-        name: name.trim(),
+        ...days,
+        name: fullName.trim(),
         shortName: shortName.trim() || null,
         exerciseIds: items.map((i) => i.exerciseId),
         alternatives: alternativesPayload(items, (id) => exercises.some((e) => e.id === id)),
@@ -402,13 +420,32 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         </div>
       )}
 
+      {/* Plan with days (ADR 065) */}
+      <FormField label="Plan z dniami" optional hint="Wpisz nazwę planu, a ten trening będzie jego dniem (np. FBW → Trening A, B, C)">
+        <TextField
+          value={programName}
+          onChange={(e) => setProgramName(e.target.value)}
+          placeholder="np. FBW"
+          maxLength={60}
+          list="gg-plan-programs"
+          aria-label="Plan z dniami"
+        />
+        <datalist id="gg-plan-programs">
+          {ownProgramNames(ownPlans).map((n) => <option key={n} value={n} />)}
+        </datalist>
+      </FormField>
+
       {/* Name field */}
-      <FormField label="Nazwa planu" hint="Po niej rozpoznasz plan na liście planów">
+      <FormField
+        label={isDay ? "Nazwa dnia" : "Nazwa planu"}
+        hint={choice ? `Na liście: ${choice.programName} → ${name.trim() || "…"}` : "Po niej rozpoznasz plan na liście planów"}
+      >
         <TextField
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="np. Push – klatka, barki i triceps"
-          maxLength={100}
+          placeholder={isDay ? "np. Trening A, Nogi" : "np. Push – klatka, barki i triceps"}
+          maxLength={isDay ? 40 : 100}
+          aria-label={isDay ? "Nazwa dnia" : "Nazwa planu"}
         />
       </FormField>
 
@@ -625,7 +662,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           existingExerciseIds={existingIds}
           onCreateNewExercise={
             onCreateNewExercise &&
-            (() => onCreateNewExercise({ name, shortName, isPublic, isGlobal, audience, items }))
+            (() => onCreateNewExercise({ programName, name, shortName, isPublic, isGlobal, audience, items }))
           }
         />
       )}

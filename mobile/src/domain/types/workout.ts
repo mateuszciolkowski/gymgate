@@ -167,6 +167,11 @@ export interface WorkoutPlan {
   currentVersion?: number;
   /** Built-in plans only (ADR 058); missing/null = UNISEX. */
   audience?: PlanAudience | null;
+  /** Plan with days (ADR 065): rows sharing programId are the days of one plan; absent/null = a one-day plan. */
+  programId?: string | null;
+  programName?: string | null;
+  dayName?: string | null;
+  dayOrder?: number | null;
   items: WorkoutPlanItem[];
   createdAt: string;
   updatedAt: string;

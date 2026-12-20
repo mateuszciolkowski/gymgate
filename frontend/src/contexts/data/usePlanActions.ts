@@ -13,7 +13,7 @@ export function usePlanActions(store: DataStore) {
   const { plansRef, setPlans, fetchAllFromServer } = store;
 
   const createPlan = useCallback(
-    async (data: { name: string; shortName?: string | null; exerciseIds: string[]; isPublic: boolean; isGlobal?: boolean; audience?: PlanAudience; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string> }): Promise<WorkoutPlan> => {
+    async (data: { name: string; shortName?: string | null; exerciseIds: string[]; isPublic: boolean; isGlobal?: boolean; audience?: PlanAudience; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string>; programId?: string | null; programName?: string | null; dayName?: string | null; dayOrder?: number | null }): Promise<WorkoutPlan> => {
       if (!navigator.onLine) throw new Error(OFFLINE_MESSAGE);
 
       const response = await authFetch(`${API_BASE}/api/plans`, {
@@ -39,7 +39,7 @@ export function usePlanActions(store: DataStore) {
   );
 
   const updatePlan = useCallback(
-    async (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; isGlobal?: boolean; audience?: PlanAudience; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string> }) => {
+    async (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; isGlobal?: boolean; audience?: PlanAudience; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string>; programId?: string | null; programName?: string | null; dayName?: string | null; dayOrder?: number | null }) => {
       if (!navigator.onLine) throw new Error(OFFLINE_MESSAGE);
 
       const response = await authFetch(`${API_BASE}/api/plans/${id}`, {
@@ -79,14 +79,16 @@ export function usePlanActions(store: DataStore) {
   );
 
   const duplicatePlan = useCallback(
-    async (id: string, name?: string): Promise<WorkoutPlan> => {
+    async (id: string, name?: string, group?: { programId: string; programName: string }): Promise<WorkoutPlan> => {
       if (!navigator.onLine) throw new Error(OFFLINE_MESSAGE);
 
       // `name` (#402): the user's own name for a copy of a built-in plan; without it "(kopia)".
+      // `group` (ADR 065): a day copied with its whole plan joins the copy's new group.
+      const body = { ...(name !== undefined && { name }), ...group };
       const response = await authFetch(`${API_BASE}/api/plans/${id}/duplicate`, {
         method: "POST",
         headers: getAuthHeaders(),
-        ...(name !== undefined && { body: JSON.stringify({ name }) }),
+        ...(Object.keys(body).length > 0 && { body: JSON.stringify(body) }),
       });
 
       if (!response.ok) {
