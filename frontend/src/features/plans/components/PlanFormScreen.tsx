@@ -234,7 +234,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const [initial] = useState(() => initialDraft ?? draftFromPlan(editingPlan));
   const [name, setName] = useState(initial.name);
   const [shortName, setShortName] = useState(initial.shortName);
-  const [isPublic, setIsPublic] = useState(initial.isPublic);
+  const [isPublic] = useState(initial.isPublic);
   const [isGlobal, setIsGlobal] = useState(initial.isGlobal);
   const [items, setItems] = useState<PlanExerciseItem[]>(initial.items);
   const [showExerciseModal, setShowExerciseModal] = useState(false);
@@ -431,21 +431,10 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           badge="ADMIN"
           label="Globalny plan treningowy"
           description="Widoczny dla wszystkich użytkowników w zakładce „Gotowe”"
-          className="mb-4"
-        />
-      )}
-
-      {/* isPublic toggle (only when not global) */}
-      {!isGlobal && (
-        <Switch
-          checked={isPublic}
-          onChange={setIsPublic}
-          variant="accent"
-          label="Publiczny plan"
-          description="Widoczny dla innych użytkowników"
           className="mb-5"
         />
       )}
+
 
       {/* Exercise list */}
       <div className="mb-2">

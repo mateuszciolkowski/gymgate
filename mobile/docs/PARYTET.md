@@ -730,3 +730,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] CP1 Wybór siłowni na ekranie ćwiczenia w statystykach jest węższy (do 96 px) i ma wysokość i wygląd paska zakładek w każdym motywie (pigułka, ramki, podkreślenie) — `gymResults.test.tsx` (PWA), `stats.test.tsx` (apka); apka na urządzeniu niesprawdzona
 - [~] CP2 „Ciężary na siłowniach” zniknęły z listy Ćwiczeń; są cichym wierszem na dole Statystyk z opisem „Ostatnie ciężary na każdej siłowni i maszynie”; sam ekran bez zmian, „‹” wraca do Statystyk — `StatsScreen.test.tsx`, `gymResults.test.tsx` (PWA), `stats.test.tsx`, `exercises.test.tsx` (apka); apka na urządzeniu niesprawdzona
+
+## CQ. Bez planów społeczności (#403, ADR 055)
+
+- [x] CQ1 Ekran Plany ma dwie zakładki: „Moje · N” i „Gotowe · N”; zakładka „Społeczność”, oznaczenie „• Publiczny” i przełącznik „Publiczny plan” w formularzu zniknęły; zapis własnego planu robi go prywatnym — fixture `planTabs.json`, testy `PlansScreen.test.tsx`, `PlanFormScreen.test.tsx` (PWA) i `plans.test.tsx` (apka)
+- [x] CQ2 „Nowy trening” pokazuje tylko plany własne i wbudowane, także wśród ulubionych (cudzy plan z gwiazdką już się nie pojawia) — fixture `startPlans.json` w obu runnerach; backend bez zmian

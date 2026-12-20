@@ -34,7 +34,8 @@ export function draftFromPlan(plan: WorkoutPlan | null | undefined): PlanDraft {
   return {
     name: plan.name,
     shortName: plan.shortName ?? "",
-    isPublic: plan.isPublic,
+    // No "public" switch any more (#403): saving an own plan makes it private; a global plan is public by isGlobal.
+    isPublic: false,
     isGlobal: plan.creatorUserId === null,
     items: plan.items
       .slice()

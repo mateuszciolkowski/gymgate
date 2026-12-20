@@ -61,8 +61,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 052 | [Plan Versions and Change History Are Separate Views, Each Version Has a Detail](052-plan-versions-browser.md) (partly supersedes 046) |
 | 053 | [Settings in Sections, Weight Tracking as One Opt-In Switch](053-settings-sections-and-weight-tracking.md) (partly supersedes 038, 045) |
 | 054 | [Settings Grouped by What the User Is Doing](054-settings-grouping-by-task.md) (partly supersedes 053) |
+| 055 | [No Community Plans: Clients Show Only Own and Built-in Plans](055-no-community-plans.md) |
 
-Next free number: 054
+Next free number: 056
 
 ---
 
@@ -131,5 +132,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 052 | [Wersje planu i historia zmian to osobne widoki, każda wersja ma szczegóły](052-plan-versions-browser.md) (częściowo zastępuje 046) |
 | 053 | [Ustawienia w sekcjach, śledzenie wagi jako jeden przełącznik do włączenia](053-settings-sections-and-weight-tracking.md) (częściowo zastępuje 038, 045) |
 | 054 | [Ustawienia pogrupowane według tego, co robi użytkownik](054-settings-grouping-by-task.md) (częściowo zastępuje 053) |
+| 055 | [Bez planów społeczności: klienci pokazują tylko plany własne i wbudowane](055-no-community-plans.md) |
 
-Następny wolny numer: 054
+Następny wolny numer: 056

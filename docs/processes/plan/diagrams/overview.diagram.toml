@@ -9,7 +9,7 @@ lanes = [
 
 nodes = [
   # PWA: every step is a REST call
-  { id = "plan.list", kind = "task", label = { pl = "Przeglądaj plany: własne, wbudowane, społeczności", en = "Browse plans: own, built-in, community" }, lane = "lane.pwa", col = 0, endpoint = "GET /api/plans" },
+  { id = "plan.list", kind = "task", label = { pl = "Przeglądaj plany: własne i wbudowane", en = "Browse plans: own and built-in" }, lane = "lane.pwa", col = 0, endpoint = "GET /api/plans" },
   { id = "gw.source", kind = "gateway", label = { pl = "Bierzesz gotowy plan?", en = "Start from a ready plan?" }, lane = "lane.pwa", col = 1 },
   { id = "plan.duplicate", kind = "task", label = { pl = "Skopiuj gotowy plan do własnych", en = "Copy a ready plan to your own" }, lane = "lane.pwa", col = 2, endpoint = "POST /api/plans/{id}/duplicate" },
   { id = "plan.create", kind = "task", label = { pl = "Utwórz plan: podaj nazwę i ćwiczenia", en = "Create a plan: give a name and exercises" }, lane = "lane.pwa", col = 2, row = 1, endpoint = "POST /api/plans" },

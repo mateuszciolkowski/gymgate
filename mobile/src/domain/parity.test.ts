@@ -428,8 +428,8 @@ describe("shared parity fixtures", () => {
 
   it("planTabs", () => {
     const f = fixture("planTabs");
-    const t = planTabs(f.tabs.plans as never[], f.tabs.userId) as unknown as Record<"mine" | "builtin" | "community", { id: string }[]>;
-    expect({ mine: t.mine.map((p) => p.id), builtin: t.builtin.map((p) => p.id), community: t.community.map((p) => p.id) }).toEqual(f.tabs.expected);
+    const t = planTabs(f.tabs.plans as never[], f.tabs.userId) as unknown as Record<"mine" | "builtin", { id: string }[]>;
+    expect({ mine: t.mine.map((p) => p.id), builtin: t.builtin.map((p) => p.id) }).toEqual(f.tabs.expected);
     for (const c of f.defaultTab) expect([c.name, defaultPlanTab(c.counts)]).toEqual([c.name, c.expected]);
     for (const c of f.sections) {
       const s = planSections(c.ids.map((id: string) => ({ id, isFavorite: c.favorites.includes(id) as boolean })) as { id: string; isFavorite: boolean }[]);

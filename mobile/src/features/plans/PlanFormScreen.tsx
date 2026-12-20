@@ -272,7 +272,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
         </FormField>
 
         {isAdmin ? (
-          <View style={styles.switch}>
+          <View style={[styles.switch, { marginBottom: 20 }]}>
             <Switch
               testID="plan-global"
               checked={draft.isGlobal}
@@ -282,19 +282,6 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
               badge="ADMIN"
               label="Globalny plan treningowy"
               description="Widoczny dla wszystkich użytkowników w zakładce „Gotowe”"
-            />
-          </View>
-        ) : null}
-        {!draft.isGlobal ? (
-          <View style={[styles.switch, { marginBottom: 20 }]}>
-            <Switch
-              testID="plan-public"
-              checked={draft.isPublic}
-              onChange={(isPublic) => set({ isPublic })}
-              disabled={busy}
-              variant="accent"
-              label="Publiczny plan"
-              description="Widoczny dla innych użytkowników"
             />
           </View>
         ) : null}

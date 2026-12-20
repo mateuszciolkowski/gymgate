@@ -55,6 +55,11 @@ describe("PlanFormScreen draft handling", () => {
     expect(screen.getByText("Klatka")).toBeTruthy(); // main body part of the row (#304)
   });
 
+  it("has no 'Publiczny plan' switch: community plans were removed (#403)", () => {
+    render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
+    expect(screen.queryByText("Publiczny plan")).toBeNull();
+  });
+
   it("hands the current unsaved form state to onCreateNewExercise", () => {
     const onCreate = vi.fn();
     render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} onCreateNewExercise={onCreate} />);

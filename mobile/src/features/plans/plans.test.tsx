@@ -53,8 +53,7 @@ describe("PlansScreen", () => {
     expect(screen.getByTestId("plans-tab-builtin")).toHaveTextContent("Gotowe · 0"); // Polish label, not "Built-in"
     await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
     expect(screen.getByText("Brak wbudowanych planów")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("plans-tab-community"));
-    expect(screen.getByText("Brak publicznych planów społeczności")).toBeOnTheScreen();
+    expect(screen.queryByTestId("plans-tab-community")).toBeNull(); // community plans removed (#403)
   });
 
   it("favorites an own plan, searches and deletes it from the '⋯' menu with undo", async () => {
@@ -175,7 +174,7 @@ describe("PlansScreen", () => {
 });
 
 describe("PlansScreen layout (#123)", () => {
-  it("has '+ Nowy plan' in the header, no star banner, and three tabs with counts on Moje and Gotowe", async () => {
+  it("has '+ Nowy plan' in the header, no star banner, and two tabs with counts on Moje and Gotowe", async () => {
     const { ctx } = world();
     createPlan(ctx, { name: "Push dzień", exerciseIds: ["e1"], isPublic: false });
     await renderThemed(<PlansScreen />);
@@ -185,7 +184,7 @@ describe("PlansScreen layout (#123)", () => {
     expect(screen.queryByTestId("plans-tab-favorites")).toBeNull();
     expect(screen.getByTestId("plans-tab-mine")).toHaveTextContent("Moje · 1");
     expect(screen.getByTestId("plans-tab-builtin")).toHaveTextContent("Gotowe · 0");
-    expect(screen.getByTestId("plans-tab-community")).toHaveTextContent("Społeczność");
+    expect(screen.queryByTestId("plans-tab-community")).toBeNull();
     await fireEvent.press(screen.getByTestId("plan-create"));
     expect(mockRouter.push).toHaveBeenCalledWith("/plan-form");
   });
@@ -268,16 +267,15 @@ describe("PlanFormScreen", () => {
     expect(screen.queryByTestId("muscle-map-toggle")).toBeNull();
   });
 
-  it("removes an exercise and refuses a public plan with a private exercise", async () => {
+  it("removes an exercise; there is no public switch, so a private exercise is fine (#403)", async () => {
     world();
     await renderThemed(<PlanFormScreen />);
+    expect(screen.queryByTestId("plan-public")).toBeNull();
+    expect(screen.queryByText("Publiczny plan")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("plan-name"), "Plan A");
     await act(async () => appendToDraft("new", { id: "e1", name: "Wyciskanie", muscleGroups: [] }));
     await act(async () => appendToDraft("new", { id: "mine", name: "Moje własne", muscleGroups: [] }));
-    await fireEvent.press(screen.getByTestId("plan-public"));
-    await fireEvent.press(screen.getByTestId("plan-submit"));
-    expect(screen.getByText("Plan publiczny lub globalny nie może zawierać prywatnych ćwiczeń")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("plan-row-remove-mine"));
+    await fireEvent.press(screen.getByTestId("plan-row-remove-e1"));
     expect(screen.getByTestId("plan-count")).toHaveTextContent("(1/50)");
     await fireEvent.press(screen.getByTestId("plan-submit"));
     expect(screen.queryByTestId("plan-error")).toBeNull();
