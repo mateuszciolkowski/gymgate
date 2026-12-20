@@ -20,7 +20,7 @@ import { SetRow } from "./SetRow";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseNotes } from "./ExerciseNotes";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
-import { statsForDefaults, type ItemMachineView } from "./machineContext";
+import { statsForDefaults, type ItemMachineView } from "@/domain/machineSetups";
 import { MachineSheet } from "./MachineSheet";
 import { WeightJumpSheet } from "./WeightJumpSheet";
 

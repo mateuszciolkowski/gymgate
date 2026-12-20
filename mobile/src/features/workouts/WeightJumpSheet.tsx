@@ -4,7 +4,7 @@ import { bestMatchingSetup } from "@/domain/machineRatio";
 import { useAction } from "@/providers";
 import { fonts, useTheme } from "@/theme";
 import { guardWrite, Modal } from "@/ui";
-import type { ItemMachineView } from "./machineContext";
+import type { ItemMachineView } from "@/domain/machineSetups";
 import { AddMachine, MachineRow } from "./MachineSheet";
 
 /**

@@ -6,7 +6,7 @@ import { MUSCLE_PERIODS, recentMuscleLoad } from "@/domain/muscleLoad";
 import { weeklyMuscleSets } from "@/domain/weeklyCharts";
 import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
 import { goalHistory, loadWeightStep } from "@/features/settings/progressionStore";
-import { exerciseMachines } from "@/features/workouts/machineContext";
+import { exerciseMachines } from "@/domain/machineSetups";
 import { convertSeries, homeGymId, isMachineExercise } from "@/domain/machineRatio";
 import { exerciseGyms, gymSetupResults, workoutsAtGym } from "@/domain/gymResults";
 import { bestE1RM, bodyweightRecord, sessionSeries } from "@/domain/strengthMetrics";

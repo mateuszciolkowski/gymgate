@@ -1,6 +1,7 @@
 import { Modal } from "@/components/ui";
 import { bestMatchingSetup } from "@/utils/machineRatio";
-import { useSetItemMachine, type ItemMachineView } from "./machineContext";
+import { useSetItemMachine } from "./machineContext";
+import type { ItemMachineView } from "@/utils/machineSetups";
 import { AddMachine, MachineRow } from "./MachineSheet";
 
 /**

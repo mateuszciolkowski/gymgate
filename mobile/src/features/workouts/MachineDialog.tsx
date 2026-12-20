@@ -5,7 +5,7 @@ import type { MachineDecision } from "@/domain/readySet";
 import { useAction } from "@/providers";
 import { fonts, useTheme } from "@/theme";
 import { Button, guardWrite, Modal } from "@/ui";
-import type { ItemMachineView } from "./machineContext";
+import type { ItemMachineView } from "@/domain/machineSetups";
 
 /**
  * "Inna maszyna niż ostatnio" (#333, PWA MachineDialog): asked once per item, right after an exercise with a weight
