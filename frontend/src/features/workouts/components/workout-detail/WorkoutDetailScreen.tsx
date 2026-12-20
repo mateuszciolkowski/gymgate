@@ -295,8 +295,6 @@ export function WorkoutDetailScreen({
           onOpenPlanChecklist={() => setIsPlanChecklistOpen(true)}
           onAddFromPlan={handleAddFromPlan}
           onSkipPlanExercise={handleSkipPlanExercise}
-          remainingFromPlan={remainingFromPlanCount}
-          onAddAllFromPlan={handleAddAllFromPlan}
         />
 
         <WorkoutExerciseList
@@ -402,7 +400,6 @@ export function WorkoutDetailScreen({
         skippedExerciseIds={workout.skippedPlanExerciseIds ?? []}
         onClose={() => setIsPlanChecklistOpen(false)}
         onAdd={handleAddFromPlan}
-        onAddAll={handleAddAllFromPlan}
       />
       <WorkoutNotesModal
         isOpen={isWorkoutNotesModalOpen}

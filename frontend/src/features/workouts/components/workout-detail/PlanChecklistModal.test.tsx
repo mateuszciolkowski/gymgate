@@ -37,14 +37,8 @@ describe("PlanChecklistModal", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("adds all remaining plan exercises with one button, hidden when nothing is left", () => {
-    const onAddAll = vi.fn();
-    const onClose = vi.fn();
-    const { rerender } = render(<PlanChecklistModal isOpen plan={plan} addedExerciseIds={["a"]} skippedExerciseIds={["b"]} onClose={onClose} onAdd={vi.fn()} onAddAll={onAddAll} />);
-    fireEvent.click(screen.getByRole("button", { name: "Dodaj pozostałe (1)" }));
-    expect(onAddAll).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalled();
-    rerender(<PlanChecklistModal isOpen plan={plan} addedExerciseIds={["a", "c"]} skippedExerciseIds={["b"]} onClose={onClose} onAdd={vi.fn()} onAddAll={onAddAll} />);
-    expect(screen.queryByText(/Dodaj pozostałe/)).toBeNull();
+  it("has no add-all button (#383)", () => {
+    render(<PlanChecklistModal isOpen plan={plan} addedExerciseIds={["a"]} skippedExerciseIds={["b"]} onClose={vi.fn()} onAdd={vi.fn()} />);
+    expect(screen.queryByText(/Dodaj pozostałe|Dodaj wszystkie/)).toBeNull();
   });
 });

@@ -425,10 +425,14 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
     const onAddNext = jest.fn();
     await renderThemed(list({ planRemaining: { count: 6, nextName: "Przysiad" }, onAddAll, onAddNext }));
     expect(screen.getByText("Kolejne z planu: Przysiad")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByText("Dodaj cały plan (6)"));
+    await fireEvent.press(screen.getByText("Dodaj wszystkie (6)"));
     await fireEvent.press(screen.getByText("Dodaj następne"));
     expect(onAddAll).toHaveBeenCalledTimes(1);
     expect(onAddNext).toHaveBeenCalledTimes(1);
+  });
+  it("offers add-all only on the empty workout, not for one left or once an exercise is in (#383, #384)", async () => {
+    await renderThemed(list({ planRemaining: { count: 1, nextName: "Przysiad" }, onAddAll: jest.fn(), onAddNext: jest.fn() }));
+    expect(screen.queryByText(/Dodaj wszystkie/)).toBeNull();
   });
   it("keeps the hint without a plan", async () => {
     await renderThemed(list({}));

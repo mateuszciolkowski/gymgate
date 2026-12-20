@@ -218,8 +218,6 @@ export function WorkoutScreen({ id }: { id: string }) {
         onOpenNotes={() => setNotesOpen(true)}
         onOpenPlanChecklist={() => setPlanOpen(true)}
         onAddNext={addNextFromPlan}
-        remainingCount={planRemainingCount}
-        onAddAll={addAllFromPlan}
         onSkipNext={() => {
           try {
             if (next) act((ctx) => skipPlanExercise(ctx, id, next.exerciseId));
@@ -280,7 +278,6 @@ export function WorkoutScreen({ id }: { id: string }) {
         skippedExerciseIds={skipped}
         onClose={() => setPlanOpen(false)}
         onAdd={(exerciseId) => guardWrite(() => act((ctx) => addExerciseWithPair(ctx, id, exerciseId)))}
-        onAddAll={addAllFromPlan}
       />
       <SupersetDialog
         isOpen={pairingId !== null && pairingItem !== undefined}
