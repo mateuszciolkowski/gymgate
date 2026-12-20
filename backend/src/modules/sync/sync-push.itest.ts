@@ -336,6 +336,23 @@ describe("POST /api/sync/push", () => {
       expect((await prisma.workout.findUnique({ where: { id } }))?.skippedPlanExerciseIds).toEqual([e1.id]);
     });
 
+    it("trening z kolejki offline ze starym planem „- vN” scalonym przez #338 trafia do scalonego planu i jego wersji", async () => {
+      const e1 = await createTestExercise(null, "A");
+      const merged = await prisma.workoutPlan.create({
+        data: { name: "FBW X", creatorUserId: null, isPublic: true, currentVersion: 3, items: { create: [{ exerciseId: e1.id, orderInPlan: 0 }] } },
+      });
+      const oldId = uuid();
+      await prisma.$executeRaw`INSERT INTO "_backup_338_workout_plans" (id, name, "createdAt") VALUES
+        (${oldId}, 'FBW X - v1', now() - interval '2 days'), (${merged.id}, 'FBW X - v2', now() - interval '1 day')`;
+      const { id, create } = workoutOps();
+      create.workoutPlanId = oldId;
+
+      const r = await pushOk(user, [create]);
+      expect(statuses(r)).toEqual(["applied"]);
+      const w = await prisma.workout.findUnique({ where: { id } });
+      expect([w?.workoutPlanId, w?.workoutPlanVersion]).toEqual([merged.id, 1]);
+    });
+
     it("odrzuca: nazwa zajęta, plan publiczny z prywatnym ćwiczeniem, brak planu", async () => {
       const pub = await createTestExercise(null, "Global");
       const priv = await createTestExercise(user.id, "Moje");

@@ -74,6 +74,25 @@ export class PlanRepository {
     return plans.map(toDto);
   }
 
+  /**
+   * A built-in "<series> - vN" row that migration 20261218120000 merged away (#338): the plan it became and its
+   * version there (same order as the migration), or null. For workouts still queued offline with the old id.
+   */
+  async findMergedPlan(oldId: string): Promise<{ planId: string; version: number } | null> {
+    const rows = await db().$queryRaw<{ planId: string; version: bigint }[]>`
+      SELECT p.id AS "planId", s.rn AS version
+      FROM (
+        SELECT id, regexp_replace(name, ' - v[0-9]+$', '') AS base,
+               row_number() OVER (PARTITION BY regexp_replace(name, ' - v[0-9]+$', '')
+                                  ORDER BY substring(name from ' - v([0-9]+)$')::numeric, "createdAt", id) AS rn
+        FROM "_backup_338_workout_plans"
+      ) s
+      JOIN "workout_plans" p ON p."creatorUserId" IS NULL AND p.name = s.base
+      WHERE s.id = ${oldId}`;
+    const row = rows[0];
+    return row ? { planId: row.planId, version: Number(row.version) } : null;
+  }
+
   async findById(id: string, userId?: string) {
     const plan = await db().workoutPlan.findUnique({
       where: { id },

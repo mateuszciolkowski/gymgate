@@ -110,14 +110,8 @@ const workoutHandlers = {
     }
     const createdAt = clampAt(startedAt, c.serverNow);
 
-    let planVersion: number | null = null;
-    if (op.workoutPlanId) {
-      // Throws NotFoundError when the plan is not visible to the user (same as POST /api/workouts).
-      const plan = await planService.getPlanById(op.workoutPlanId, c.userId);
-      // A version the server does not have yet (its plan.newVersion was rejected) would hide the workout from
-      // the plan history: clamp it to the current one.
-      planVersion = Math.min(op.workoutPlanVersion ?? plan.currentVersion, plan.currentVersion);
-    }
+    // Throws NotFoundError when the plan is not visible to the user (same as POST /api/workouts).
+    const plan = op.workoutPlanId ? await planService.planForNewWorkout(op.workoutPlanId, c.userId, op.workoutPlanVersion) : null;
 
     const gym = await gymService.resolveGymLink(c.userId, op);
     await workoutRepo.createWorkout({
@@ -129,7 +123,7 @@ const workoutHandlers = {
       location: null,
       workoutNotes: null,
       user: { connect: { id: c.userId } },
-      ...(op.workoutPlanId && { plan: { connect: { id: op.workoutPlanId } }, workoutPlanVersion: planVersion }),
+      ...(plan && { plan: { connect: { id: plan.planId } }, workoutPlanVersion: plan.version }),
       createdAt,
       updatedAt: c.at,
     });

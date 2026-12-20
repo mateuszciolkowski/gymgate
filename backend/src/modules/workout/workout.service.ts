@@ -29,15 +29,11 @@ const isUniqueConstraintViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 
 export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
-  let planVersion: number | null = null;
-  if (data.workoutPlanId) {
-    // Throws NotFoundError when the plan does not exist or is not visible to the user.
-    // Prevents attaching a workout to another user's private plan.
-    const plan = await new PlanService().getPlanById(data.workoutPlanId, userId);
-    // A version the server does not have yet (its plan.newVersion was rejected) would hide the workout from
-    // the plan history: clamp it to the current one.
-    planVersion = Math.min(data.workoutPlanVersion ?? plan.currentVersion, plan.currentVersion);
-  }
+  // Throws NotFoundError when the plan does not exist or is not visible to the user.
+  // Prevents attaching a workout to another user's private plan.
+  const plan = data.workoutPlanId
+    ? await new PlanService().planForNewWorkout(data.workoutPlanId, userId, data.workoutPlanVersion)
+    : null;
 
   const gym = await resolveGymLink(userId, data);
   const workoutData: Prisma.WorkoutCreateInput = {
@@ -48,10 +44,7 @@ export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
     location: data.location ?? null,
     workoutNotes: data.workoutNotes ?? null,
     user: { connect: { id: userId } },
-    ...(data.workoutPlanId && {
-      plan: { connect: { id: data.workoutPlanId } },
-      workoutPlanVersion: planVersion,
-    }),
+    ...(plan && { plan: { connect: { id: plan.planId } }, workoutPlanVersion: plan.version }),
     ...(data.clientId && { clientId: data.clientId }),
   };
 

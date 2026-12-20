@@ -28,6 +28,24 @@ export class PlanService {
     return this.repository.findAll(tab, userId);
   }
 
+  /**
+   * The plan and version a new workout links to. A version the server does not have yet (its plan.newVersion was
+   * rejected) is capped at the current one, so the workout stays in the plan history. An id of a built-in
+   * "- vN" plan merged away by #338 (a workout queued offline before the deploy) resolves to the merged plan
+   * and that version. Otherwise throws NotFoundError like getPlanById.
+   */
+  async planForNewWorkout(id: string, userId: string, sentVersion?: number | null): Promise<{ planId: string; version: number }> {
+    try {
+      const plan = await this.getPlanById(id, userId);
+      return { planId: plan.id, version: Math.min(sentVersion ?? plan.currentVersion, plan.currentVersion) };
+    } catch (error) {
+      if (!(error instanceof NotFoundError)) throw error;
+      const merged = await this.repository.findMergedPlan(id);
+      if (!merged) throw error;
+      return merged;
+    }
+  }
+
   async getPlanById(id: string, userId: string) {
     const plan = await this.repository.findById(id, userId);
 

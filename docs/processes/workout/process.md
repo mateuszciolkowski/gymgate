@@ -160,6 +160,9 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   `DRAFT` and makes it the one in progress.
 - `workoutPlanId` must name a plan the user can see: own, built-in or public; else
   `404 Nie znaleziono planu`.
+  The id of a built-in `<series> - vN` plan merged into one plan by #338 (a workout queued
+  offline before that deploy) links to the merged plan and that plan's version N instead.
+  A sent `workoutPlanVersion` above the plan's `currentVersion` is capped at it.
 - `gymId` links a gym the user can see and copies its name to `gymName`; any other gym is not
   linked, but the workout is saved. A changed `gymName` without `gymId` drops the link (ADR 018).
 - `GET /api/workouts/active` clears a pointer to a missing or `COMPLETED` workout and answers
@@ -404,6 +407,9 @@ brakujący 404.
   i czyni go trwającym.
 - `workoutPlanId` musi wskazywać plan, który użytkownik widzi: własny, wbudowany albo
   publiczny; inaczej `404 Nie znaleziono planu`.
+  Id wbudowanego planu `<series> - vN` scalonego w jeden plan przez #338 (trening czekający
+  offline z sprzed tego wdrożenia) wiąże trening ze scalonym planem i jego wersją N.
+  Wysłane `workoutPlanVersion` wyższe niż `currentVersion` planu jest do niego przycinane.
 - `gymId` wiąże trening z siłownią widoczną dla użytkownika i kopiuje jej nazwę do `gymName`; inna
   siłownia nie jest podpinana, ale trening się zapisuje. Zmienione `gymName` bez `gymId` usuwa
   powiązanie (ADR 018).
