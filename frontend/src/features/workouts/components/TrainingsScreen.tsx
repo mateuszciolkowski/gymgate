@@ -3,6 +3,7 @@ import { EmptyState } from "@/components/ui";
 import { useData } from "@/contexts/data";
 import type { Workout } from "@/types";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
+import { exercisesWord, setsWord } from "@/utils/plural";
 
 interface TrainingsScreenProps {
   onSelectWorkout: (workoutId: string) => void;
@@ -78,7 +79,7 @@ const WorkoutCard = memo(function WorkoutCard({
             {exercisesCount} <span className="text-label font-normal text-muted-foreground" style={{ color: "var(--gg-text-muted)" }}>ćw.</span>
           </div>
           <div className="text-label font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-            {setsCount} serii
+            {setsCount} {setsWord(setsCount)}
           </div>
         </div>
 
@@ -99,6 +100,7 @@ const WorkoutCard = memo(function WorkoutCard({
 
 /** The workout in progress: a prominent card that goes back to it (Start and Treningi). */
 export function DraftWorkoutCard({ workout, onClick }: { workout: Workout; onClick: () => void }) {
+  const loggedSets = workout.items.reduce((s, i) => s + i.sets.length, 0);
   return (
     <button
       onClick={onClick}
@@ -112,8 +114,8 @@ export function DraftWorkoutCard({ workout, onClick }: { workout: Workout; onCli
           {workout.workoutName || "Aktywny trening"}
         </div>
         <div className="text-[12px] font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-          {workout.items.length} ćwiczeń ·{" "}
-          {workout.items.reduce((s, i) => s + i.sets.length, 0)} zalogowanych serii
+          {workout.items.length} {exercisesWord(workout.items.length)} ·{" "}
+          {loggedSets} {setsWord(loggedSets)}
         </div>
       </div>
 
