@@ -11,8 +11,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/domain/chartScale";
-import { fmtListDate, plural } from "@/domain/formatters";
-import { recentPoints } from "@/domain/stats";
+import { plural } from "@/domain/formatters";
+import { sessionTimeline } from "@/domain/sessionTimeline";
 import {
   exerciseInsights,
   type ExerciseInsights,
@@ -41,6 +41,8 @@ const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
 ];
 
 /** Swipeable sections under the exercise card (#304). */
+/** Sessions of "Ostatnie sesje" per page; "Pokaż więcej" adds another page. */
+const SESSIONS_PAGE = 12;
 const TABS = [
   { key: "records", label: "Osiągnięcia" },
   { key: "trend", label: "Trend" },
@@ -92,7 +94,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const router = useRouter();
   // Gym filter (#304): null = "Wszystkie"; a gym narrows the chart, records and history to the sessions there.
   const [pickedGym, setPickedGym] = useState<string | null>(null);
-  const { stat, exercise, name, isAdmin, points, summaries, series, trend, unknown, skipped, machinesAll, gym, gymKeys, gymNames, machineNames, gymResults, e1rm, bodyweight } =
+  const { stat, exercise, name, isAdmin, rows, sessionGyms, series, trend, unknown, skipped, machinesAll, gym, gymKeys, gymNames, machineNames, gymResults, e1rm, bodyweight } =
     useExerciseHistory(exerciseId, pickedGym);
   // The "Maszyny" tab compares every machine whatever the gym filter says.
   const tabs = machinesAll ? [...TABS, MACHINES_TAB] : TABS;
@@ -119,7 +121,12 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const repRange = exercise ? exerciseRepRange(exercise, progression.ranges) : null;
   // Planned working sets (#304): shown with the range and edited in the same window.
   const targetSets = exercise ? exerciseTargetSets(exercise.id, progression) : null;
-  const recent = recentPoints(points, order);
+  // "Ostatnie sesje" as a month timeline (ADR 064); "Pokaż więcej" adds a page.
+  const [shownSessions, setShownSessions] = useState(SESSIONS_PAGE);
+  const timeline = useMemo(
+    () => sessionTimeline(rows, exerciseId, { order, limit: shownSessions, gymOf: (id) => sessionGyms[id] ?? null }),
+    [rows, exerciseId, order, shownSessions, sessionGyms],
+  );
   const shadow = toBoxShadow(theme.shadow);
   const { width: windowWidth } = useWindowDimensions();
   // Measured on layout; until then the content width (screen minus padding, capped like `content`).
@@ -316,27 +323,57 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             ))}
           </View>
         </View>
-        {recent.length === 0 ? (
-          <Text style={[styles.none, { color: c.textMuted }]}>
-            Brak historii dla tego ćwiczenia.
-          </Text>
-        ) : (
-          recent.map((p, i) => (
-            <View
-              key={p.workoutId}
-              testID="stats-session"
-              style={[styles.session, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}
-            >
-              <Text style={[styles.sessionDate, { color: c.textMuted }]}>
-                {fmtListDate(p.workoutDate)}
-              </Text>
-              <Text style={[styles.sessionSets, { color: c.text }, tabularNums]}>
-                {summaries.get(p.workoutId) ??
-                  `${formatNumber(p.maxSetWeight)} kg × ${p.repetitionsAtMaxSet}`}
-              </Text>
+        {timeline.months.map((month) => (
+          <View key={month.key} testID="session-month">
+            <View style={styles.monthHead}>
+              <Text style={[styles.monthLabel, { color: c.textSub }]}>{month.label}</Text>
+              <View style={[styles.monthRule, { backgroundColor: c.border }]} />
             </View>
-          ))
-        )}
+            {month.sessions.map((session, i) => (
+              <View key={session.workoutId} testID="stats-session" style={styles.session}>
+                <View style={styles.rail}>
+                  <View style={[styles.railLine, { backgroundColor: i === 0 ? "transparent" : c.borderMed }]} />
+                  <View
+                    style={[
+                      styles.dot,
+                      { backgroundColor: session.change === "up" ? c.a1 : session.change === "down" ? c.error : c.borderMed },
+                    ]}
+                  />
+                  <View style={[styles.railLine, { backgroundColor: i === month.sessions.length - 1 ? "transparent" : c.borderMed }]} />
+                </View>
+                <View style={styles.sessionBody}>
+                  <View style={styles.sessionHead}>
+                    <Text style={[styles.sessionDate, { color: c.textMuted }]}>{session.day}</Text>
+                    {session.change === "up" || session.change === "down" ? (
+                      <Text
+                        accessibilityLabel={session.change === "up" ? "cięższa niż poprzednio" : "lżejsza niż poprzednio"}
+                        style={[styles.change, { color: session.change === "up" ? c.a1 : c.error }]}
+                      >
+                        {session.change === "up" ? "▲" : "▼"}
+                      </Text>
+                    ) : null}
+                    {session.gym ? (
+                      <Text testID="session-gym" numberOfLines={1} style={[styles.gymBadge, { backgroundColor: c.surface2, color: c.textSub }]}>
+                        {session.gym}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <Text style={[styles.sessionSets, { color: c.text }, tabularNums]}>{session.sets}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        ))}
+        {timeline.total > shownSessions ? (
+          <Pressable
+            accessibilityRole="button"
+            testID="sessions-more"
+            onPress={() => setShownSessions((n) => n + SESSIONS_PAGE)}
+            style={[styles.more, { borderTopColor: c.border }]}
+          >
+            <Text style={[styles.moreText, { color: c.a1 }]}>Pokaż więcej ({timeline.total - shownSessions})</Text>
+          </Pressable>
+        ) : null}
       </View>
     ) : (
       noHistory()
@@ -659,20 +696,19 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingVertical: 24,
   },
-  session: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  sessionDate: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18 },
-  sessionSets: {
-    flex: 1,
-    textAlign: "right",
-    fontFamily: fonts.dmSans[700],
-    fontSize: 13,
-    lineHeight: 19.5,
-  },
+  session: { flexDirection: "row", gap: 12, paddingHorizontal: 16 },
+  rail: { width: 12, alignItems: "center" },
+  railLine: { width: 1, flex: 1 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  sessionBody: { flex: 1, minWidth: 0, paddingVertical: 8 },
+  sessionHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+  sessionDate: { fontFamily: fonts.dmSans[600], fontSize: 12, lineHeight: 18 },
+  change: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16 },
+  gymBadge: { fontFamily: fonts.dmSans[600], fontSize: 11, lineHeight: 16, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: "hidden", flexShrink: 1 },
+  monthHead: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
+  monthLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
+  monthRule: { flex: 1, height: 1 },
+  more: { borderTopWidth: 1, paddingVertical: 12, alignItems: "center" },
+  moreText: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18 },
+  sessionSets: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 20 },
 });

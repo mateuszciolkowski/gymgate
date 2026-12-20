@@ -250,10 +250,13 @@ describe("StatsExerciseScreen", () => {
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("72,5 kg");
     const sessions = () => screen.getAllByTestId("stats-session");
     expect(sessions()).toHaveLength(2);
-    expect(sessions()[0]).toHaveTextContent(/7 wrz 2026/);
-    expect(sessions()[0]).toHaveTextContent(/62.5 kg × 8, 67.5 kg × 6, 72.5 kg × 5/);
+    // Month timeline (ADR 064): month headers, the day, the sets.
+    expect(screen.getAllByTestId("session-month")).toHaveLength(2);
+    expect(screen.getByText("Wrzesień 2026")).toBeOnTheScreen();
+    expect(sessions()[0]).toHaveTextContent(/7 wrz/);
+    expect(sessions()[0]).toHaveTextContent(/62,5 kg × 8, 67,5 kg × 6, 72,5 kg × 5/);
     await fireEvent.press(screen.getByTestId("stats-order-asc"));
-    expect(sessions()[0]).toHaveTextContent(/14 sie 2026/);
+    expect(sessions()[0]).toHaveTextContent(/14 sie/);
     await fireEvent.press(screen.getByTestId("stats-back"));
     expect(mockRouter.back).toHaveBeenCalled();
   });
@@ -356,13 +359,16 @@ describe("StatsExerciseScreen", () => {
       jest.useRealTimers();
     }
   });
-  it("shows only 8 sessions", async () => {
+  it("shows 12 sessions, Pokaż więcej adds the rest (ADR 064)", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");
-    for (let d = 1; d <= 10; d++)
+    for (let d = 1; d <= 14; d++)
       day(ctx, `2026-03-${String(d).padStart(2, "0")}`, BENCH, [[50 + d, 5]]);
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
-    expect(screen.getAllByTestId("stats-session")).toHaveLength(8);
+    expect(screen.getAllByTestId("stats-session")).toHaveLength(12);
+    await fireEvent.press(screen.getByTestId("sessions-more"));
+    expect(screen.getAllByTestId("stats-session")).toHaveLength(14);
+    expect(screen.queryByTestId("sessions-more")).toBeNull();
   });
   it("empty history: one line instead of tiles and chart, fallback title", async () => {
     world();

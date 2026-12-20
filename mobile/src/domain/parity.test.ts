@@ -51,6 +51,7 @@ import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { activeFilterCount, filterHistory, historyOptions, visibleOptions } from "./historyFilter";
+import { foldSets, sessionTimeline } from "./sessionTimeline";
 import { DEFAULT_PROGRESSION } from "./progression";
 
  
@@ -449,6 +450,15 @@ describe("shared parity fixtures", () => {
       const s = planSections(c.ids.map((id: string) => ({ id, isFavorite: c.favorites.includes(id) as boolean })) as { id: string; isFavorite: boolean }[]);
       expect([c.name, { favorites: s.favorites.map((p) => p.id), others: s.others.map((p) => p.id) }]).toEqual([c.name, c.expected]);
     }
+  });
+
+  it("sessionTimeline", () => {
+    const f = fixture("sessionTimeline");
+    for (const c of f.cases) {
+      const gymOf = (id: string) => (c.oneGym ? "Zdrofit" : (f.gyms[id] ?? null));
+      expect([c.name, sessionTimeline(f.workouts, f.exerciseId, { order: c.order, limit: c.limit, gymOf, timeZone: f.timeZone })]).toEqual([c.name, c.expected]);
+    }
+    for (const c of f.fold) expect([c.sets, foldSets(c.sets)]).toEqual([c.sets, c.expected]);
   });
 
   it("historyFilter", () => {

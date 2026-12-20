@@ -8,7 +8,7 @@ import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
 import { goalHistory, loadWeightStep } from "@/features/settings/progressionStore";
 import { exerciseMachines } from "@/domain/machineSetups";
 import { convertSeries, homeGymId, isMachineExercise } from "@/domain/machineRatio";
-import { exerciseGyms, gymSetupResults, workoutsAtGym } from "@/domain/gymResults";
+import { exerciseGyms, gymLabel, gymSetupResults, itemGym, workoutsAtGym } from "@/domain/gymResults";
 import { bestE1RM, bodyweightRecord, sessionSeries } from "@/domain/strengthMetrics";
 import { parseBodyWeights, weightOn } from "@/domain/bodyWeight";
 import { localDayString } from "@/domain/workoutDates";
@@ -105,6 +105,14 @@ export function useExerciseHistory(exerciseId: string, pickedGym: string | null 
           machineNames: Object.fromEntries(gymMachineList.map((m) => [m.id, m.name])),
           gymResults: gymSetupResults(allRows, home, machineGym, (id) => isMachineExercise(equipment.get(id))).filter((r) => r.exerciseId === exerciseId),
           summaries: setSummaries(rows, exerciseId),
+          // "Ostatnie sesje" timeline (ADR 064): the rows and each session's gym name.
+          rows,
+          sessionGyms: Object.fromEntries(
+            rows.flatMap((w) => {
+              const item = w.items.find((i) => i.exerciseId === exerciseId);
+              return item ? [[w.id, gymLabel(itemGym(item, w.gymId, home, machineGym), gymNames)]] : [];
+            }),
+          ) as Record<string, string>,
           e1rm: bestE1RM(rows, exerciseId, bodyKgOn),
           // The newest session's body weight says how rough the 1RM is; `empty` hides it.
           bodyweight: log

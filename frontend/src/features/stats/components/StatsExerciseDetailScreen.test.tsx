@@ -202,6 +202,25 @@ describe("StatsExerciseDetailScreen", () => {
     }
   });
 
+  it("Ostatnie sesje: a timeline by month, identical sets folded, a gym badge only with several gyms (ADR 064)", () => {
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    expect(screen.getAllByTestId("session-month").length).toBeGreaterThan(0);
+    expect(screen.queryAllByTestId("session-gym")).toHaveLength(0);
+    cleanup();
+    const elsewhere = { ...workout("w9", "2026-03-20T12:00:00.000Z", "COMPLETED", [set("70", 8, 1), set("70", 8, 2)]), gymId: "g9" };
+    const home = { ...workout("w8", "2026-03-15T12:00:00.000Z", "COMPLETED", [set("65", 8, 1)]), gymId: "g8" };
+    machineWorld.gyms = [{ id: "g9", name: "Zdrofit" }, { id: "g8", name: "Osiedlowa" }];
+    workouts.push(home as never, elsewhere as never);
+    try {
+      render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+      expect(screen.getByText("2 × 8 · 70 kg")).toBeTruthy();
+      expect(screen.getAllByTestId("session-gym").map((b) => b.textContent)).toContain("Zdrofit");
+    } finally {
+      workouts.splice(-2);
+      machineWorld.gyms = [];
+    }
+  });
+
   it("back button and the history sort are accessible", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     expect(screen.getByRole("button", { name: "Wróć" })).toBeTruthy();
