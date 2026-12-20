@@ -19,7 +19,7 @@ import { useTrainings } from "./queries";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
-import { loadWeightButton } from "@/features/settings/progressionStore";
+import { loadWeightTracking } from "@/features/settings/progressionStore";
 import { summaryStats } from "@/domain/summaryStats";
 import { HIT_SLOP } from "@/ui/touch";
 import { weightOn } from "@/domain/bodyWeight";
@@ -175,7 +175,7 @@ export function TrainingsScreen() {
         </Text>
       </View>
 
-      <SummaryStatsCard stats={stats} onAddWeight={loadWeightButton() ? () => setWeighing(true) : undefined} />
+      <SummaryStatsCard stats={stats} onAddWeight={loadWeightTracking(weights.length > 0) ? () => setWeighing(true) : undefined} />
       {weighing ? <BodyWeightDialog date={localDayString(new Date())} initialKg={weightOn(weights, localDayString(new Date()))?.kg ?? null} onClose={() => setWeighing(false)} /> : null}
 
       {workouts.length === 0 ? (

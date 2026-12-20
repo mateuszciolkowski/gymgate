@@ -1,22 +1,28 @@
 import { useState } from "react";
 import { Button, Modal } from "@/components/ui";
 import { loadSummaryStats, saveSummaryStats } from "@/utils/progressionStore";
-import { SUMMARY_STAT_IDS, SUMMARY_STAT_NAMES, SUMMARY_STATS_COUNT, type SummaryStat, type SummaryStatId } from "@/utils/summaryStats";
+import { cardStats, pickedStatsCount, SUMMARY_STAT_IDS, SUMMARY_STAT_NAMES, type SummaryStat, type SummaryStatId } from "@/utils/summaryStats";
+
+const PICKABLE = SUMMARY_STAT_IDS.filter((id) => id !== "bodyWeight");
 
 /**
- * Summary card on top of Treningi: the 3 stats chosen on this device; a tap on a tile opens the picker, except on the
- * "Waga" tile, which opens the body weight entry when `onAddWeight` is given. Same as the app's SummaryStatsCard.
+ * Summary card on top of Treningi: 3 tiles; a tap opens the picker. With weight tracking (`onAddWeight` given, ADR 053)
+ * the third tile is always "Waga" and opens the body weight entry, so the user picks two. Same as the app's SummaryStatsCard.
  */
 export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<SummaryStatId, SummaryStat>; onAddWeight?: () => void }) {
-  const [chosen, setChosen] = useState(loadSummaryStats);
+  const tracking = onAddWeight !== undefined;
+  const [stored, setStored] = useState(loadSummaryStats);
+  const chosen = cardStats(stored, tracking);
+  const count = pickedStatsCount(tracking);
   const [picking, setPicking] = useState<SummaryStatId[] | null>(null);
 
   const toggle = (id: SummaryStatId) =>
-    setPicking((p) => (!p ? p : p.includes(id) ? p.filter((x) => x !== id) : p.length < SUMMARY_STATS_COUNT ? [...p, id] : p));
+    setPicking((p) => (!p ? p : p.includes(id) ? p.filter((x) => x !== id) : p.length < count ? [...p, id] : p));
   const done = () => {
-    if (picking?.length !== SUMMARY_STATS_COUNT) return;
-    saveSummaryStats(picking);
-    setChosen(picking);
+    if (picking?.length !== count) return;
+    const next = tracking ? [...picking, "bodyWeight" as const] : picking;
+    saveSummaryStats(next);
+    setStored(next);
     setPicking(null);
   };
 
@@ -28,8 +34,8 @@ export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<Summary
             key={id}
             type="button"
             data-testid={`summary-stat-${id}`}
-            aria-label={id === "bodyWeight" && onAddWeight ? "Dodaj dzisiejszą wagę" : "Zmień statystyki"}
-            onClick={id === "bodyWeight" && onAddWeight ? onAddWeight : () => setPicking(chosen)}
+            aria-label={id === "bodyWeight" ? "Dodaj dzisiejszą wagę" : "Zmień statystyki"}
+            onClick={id === "bodyWeight" ? onAddWeight : () => setPicking(chosen.filter((x) => x !== "bodyWeight"))}
             className={`gg-stat flex-1 min-w-0 num-tabular text-left cursor-pointer bg-transparent border-0 p-0 transition-transform active:scale-[0.98] ${i > 0 ? "pl-3 ml-3 border-l" : ""}`}
             style={{ borderColor: "var(--gg-border)" }}
           >
@@ -37,7 +43,7 @@ export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<Summary
               <span className="text-label font-bold block truncate" style={{ color: "var(--gg-text-muted)" }}>
                 {stats[id].label}
               </span>
-              {id === "bodyWeight" && onAddWeight && (
+              {id === "bodyWeight" && (
                 <span
                   aria-hidden="true"
                   data-testid="weight-add-badge"
@@ -58,11 +64,11 @@ export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<Summary
         ))}
       </div>
 
-      <Modal isOpen={picking !== null} onClose={() => setPicking(null)} title="Wybierz statystyki" subtitle="Zaznacz 3, w kolejności na karcie">
+      <Modal isOpen={picking !== null} onClose={() => setPicking(null)} title="Wybierz statystyki" subtitle={tracking ? "Zaznacz 2, w kolejności na karcie. Trzecia jest zawsze waga." : "Zaznacz 3, w kolejności na karcie"}>
         <div className="flex flex-col gap-2 max-h-[60vh] overflow-y-auto">
-          {SUMMARY_STAT_IDS.map((id) => {
+          {PICKABLE.map((id) => {
             const order = picking?.indexOf(id) ?? -1;
-            const full = (picking?.length ?? 0) >= SUMMARY_STATS_COUNT;
+            const full = (picking?.length ?? 0) >= count;
             return (
               <button
                 key={id}
@@ -99,7 +105,7 @@ export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<Summary
             );
           })}
         </div>
-        <Button className="mt-4" fullWidth disabled={picking?.length !== SUMMARY_STATS_COUNT} onClick={done}>
+        <Button className="mt-4" fullWidth disabled={picking?.length !== count} onClick={done}>
           Gotowe
         </Button>
       </Modal>

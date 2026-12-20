@@ -33,8 +33,23 @@ export function Row({ icon, label, desc, onPress, testID, danger, disabled, chev
   );
 }
 
+/** A titled group of settings rows (PWA SettingsSection). */
+export function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
+  const { theme } = useTheme();
+  return (
+    <View style={styles.section}>
+      <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.colors.textMuted }]}>
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  section: { gap: 10, marginTop: 8 },
+  sectionTitle: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 44, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
   rowIcon: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   rowLabel: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
