@@ -1,5 +1,4 @@
 import { memo, useMemo, useState } from "react";
-import { Button } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
@@ -55,13 +54,12 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         Start
       </h1>
 
-      <SummaryStatsCard stats={stats} onAddWeight={tracking ? () => setWeighing(true) : undefined} />
-      {/* With an empty log the tile itself reads "Dodaj dzisiejszą wagę"; the button covers a day without an entry. */}
-      {tracking && weightLog.length > 0 && !weightLog.some((e) => e.date === today) && (
-        <Button variant="secondary" fullWidth className="mb-5 -mt-2" onClick={() => setWeighing(true)}>
-          Dodaj dzisiejszą wagę
-        </Button>
-      )}
+      <SummaryStatsCard
+        stats={stats}
+        tracking={tracking}
+        weightDue={!weightLog.some((e) => e.date === today)}
+        onAddWeight={() => setWeighing(true)}
+      />
       {weighing && (
         <BodyWeightDialog
           initialKg={weightOn(weightLog, today)?.kg ?? null}

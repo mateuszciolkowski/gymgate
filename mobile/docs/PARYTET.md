@@ -742,6 +742,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CR2 Start: karta podsumowania, „Dodaj dzisiejszą wagę” bez dzisiejszego wpisu, trwający trening albo szybki start tylko z ulubionych planów, najdawniej robiony pierwszy, bez ulubionych bez sekcji (ADR 059) — `HomeScreen.test.tsx` w obu klientach
 - [~] CR3 Podpowiedzi celu (asystent progresji, tylko przy włączonych sugestiach) i postępu (rekord e1RM w ostatniej sesji) — fixture `homeHints.json` w obu zestawach parytetu
 
+## CU. Kafelek „Waga” na Start (ADR 061)
+
+- [~] CU1 Brak przycisku „Dodaj dzisiejszą wagę” pod kartą; kafelek „Waga” wyróżniony akcentem przy włączonym śledzeniu i braku dzisiejszego wpisu; przy wyłączonym śledzeniu „Waga” to opcjonalny wybór, domyślnie bez niej — fixture `summaryStats.json` (`card`, `parse`), testy `SummaryStatsCard.test.tsx` i `HomeScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
 ## CS. Treningi: Historia i Statystyki (#404, ADR 057)
 
 - [~] CS1 Zakładka Treningi ma przełącznik „Historia | Statystyki”; oba widoki podświetlają Treningi w pasku; „Statystyki” w szufladzie działają — `TrainingsSwitch.test.tsx`, `BottomNavigation.test.tsx` (PWA), `TrainingsSwitch.test.tsx`, `BottomBar.test.tsx` (apka); apka na urządzeniu niesprawdzona

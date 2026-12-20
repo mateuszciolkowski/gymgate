@@ -14,7 +14,7 @@ import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/features/settings/progressionStore";
 import { useAction, useDb } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Button, PulseDot, showToast, useBarClearance } from "@/ui";
+import { PulseDot, showToast, useBarClearance } from "@/ui";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
@@ -76,15 +76,7 @@ export function HomeScreen() {
         Start
       </Text>
 
-      <SummaryStatsCard stats={stats} onAddWeight={tracking ? () => setWeighing(true) : undefined} />
-      {/* With an empty log the tile itself reads "Dodaj dzisiejszą wagę"; the button covers a day without an entry. */}
-      {tracking && weights.length > 0 && !weights.some((e) => e.date === today) ? (
-        <View style={styles.weight}>
-          <Button variant="secondary" fullWidth testID="home-add-weight" onPress={() => setWeighing(true)}>
-            Dodaj dzisiejszą wagę
-          </Button>
-        </View>
-      ) : null}
+      <SummaryStatsCard stats={stats} tracking={tracking} weightDue={!weights.some((e) => e.date === today)} onAddWeight={() => setWeighing(true)} />
       {weighing ? <BodyWeightDialog date={today} initialKg={weightOn(weights, today)?.kg ?? null} onClose={() => setWeighing(false)} /> : null}
 
       {draft ? (
@@ -145,7 +137,6 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75, marginBottom: 16 },
-  weight: { marginTop: -8, marginBottom: 20 },
   section: { marginBottom: 24 },
   labelRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },

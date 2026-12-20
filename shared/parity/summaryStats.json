@@ -92,13 +92,13 @@
     "bodyWeight": "Waga ciała"
   },
   "parse": [
-    { "raw": null, "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
+    { "raw": null, "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
     { "raw": "[\"lastWorkout\",\"weekStreak\",\"setsThisYear\"]", "expected": ["lastWorkout", "weekStreak", "setsThisYear"] },
-    { "raw": "[\"lastWorkout\",\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
-    { "raw": "[\"lastWorkout\",\"volumeThisMonth\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
-    { "raw": "[\"lastWorkout\",\"nope\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
-    { "raw": "[\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
-    { "raw": "garbage", "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] }
+    { "raw": "[\"lastWorkout\",\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
+    { "raw": "[\"lastWorkout\",\"volumeThisMonth\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
+    { "raw": "[\"lastWorkout\",\"nope\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
+    { "raw": "[\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
+    { "raw": "garbage", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] }
   ],
   "migrate": [
     { "name": "Ten rok is swapped in place", "ids": ["weekThisGoal", "weekStreak", "workoutsThisYear"], "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
@@ -106,7 +106,7 @@
     { "name": "neither: unchanged", "ids": ["lastWorkout", "timeThisMonth", "setsThisYear"], "expected": ["lastWorkout", "timeThisMonth", "setsThisYear"] },
     { "name": "Waga already chosen: unchanged", "ids": ["workoutsThisYear", "bodyWeight", "setsThisYear"], "expected": ["workoutsThisYear", "bodyWeight", "setsThisYear"] }
   ],
-  "_trackingDoc": "ADR 053: parseWeightTracking(raw, hasLog) reads the 'Śledzenie wagi' switch ('1' on, '0' off, unset = hasLog). cardStats(chosen, tracking) drops 'bodyWeight' from the pick, keeps pickedStatsCount (2 with tracking, else 3) of the rest, fills gaps in SUMMARY_STAT_IDS order, and appends 'bodyWeight' when tracking.",
+  "_trackingDoc": "ADR 053: parseWeightTracking(raw, hasLog) reads the 'Śledzenie wagi' switch ('1' on, '0' off, unset = hasLog). cardStats(chosen, tracking) drops 'bodyWeight' from the pick, keeps pickedStatsCount (2 with tracking, else 3) of the rest, fills gaps in SUMMARY_STAT_IDS order, and appends 'bodyWeight' when tracking. ADR 061: without tracking 'bodyWeight' is an ordinary optional pick (kept where chosen, never used to fill a gap).",
   "tracking": [
     { "raw": "1", "hasLog": false, "expected": true },
     { "raw": "0", "hasLog": true, "expected": false },
@@ -118,8 +118,9 @@
     { "name": "tracking: weight moves to the end", "chosen": ["bodyWeight", "lastWorkout", "setsThisYear"], "tracking": true, "expected": ["lastWorkout", "setsThisYear", "bodyWeight"] },
     { "name": "tracking: a third pick is dropped", "chosen": ["lastWorkout", "setsThisYear", "timeThisMonth"], "tracking": true, "expected": ["lastWorkout", "setsThisYear", "bodyWeight"] },
     { "name": "tracking: default choice", "chosen": ["weekThisGoal", "weekStreak", "bodyWeight"], "tracking": true, "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },
-    { "name": "off: weight gap filled in list order", "chosen": ["weekThisGoal", "weekStreak", "bodyWeight"], "tracking": false, "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
-    { "name": "off: fill skips what is picked", "chosen": ["bodyWeight", "weekThisGoal", "lastWorkout"], "tracking": false, "expected": ["weekThisGoal", "lastWorkout", "weekStreak"] },
+    { "name": "off: chosen weight stays where picked", "chosen": ["bodyWeight", "weekThisGoal", "lastWorkout"], "tracking": false, "expected": ["bodyWeight", "weekThisGoal", "lastWorkout"] },
+    { "name": "off: default choice has no weight", "chosen": ["weekThisGoal", "weekStreak", "workoutsThisYear"], "tracking": false, "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
+    { "name": "off: fill skips what is picked and never adds weight", "chosen": ["lastWorkout", "weekThisGoal"], "tracking": false, "expected": ["lastWorkout", "weekThisGoal", "weekStreak"] },
     { "name": "off: three picks unchanged", "chosen": ["lastWorkout", "setsThisYear", "timeThisMonth"], "tracking": false, "expected": ["lastWorkout", "setsThisYear", "timeThisMonth"] }
   ]
 }

@@ -39,7 +39,8 @@ export const SUMMARY_STAT_NAMES: Record<SummaryStatId, string> = {
 };
 
 export const SUMMARY_STATS_COUNT = 3;
-export const DEFAULT_SUMMARY_STATS: SummaryStatId[] = ["weekThisGoal", "weekStreak", "bodyWeight"];
+/** Without "Waga" (ADR 061): with tracking it is appended by `cardStats`, without it only an explicit pick shows it. */
+export const DEFAULT_SUMMARY_STATS: SummaryStatId[] = ["weekThisGoal", "weekStreak", "workoutsThisYear"];
 export const SUMMARY_STATS_STORAGE_KEY = "gymgate-summary-stats";
 /** Set once the saved choice went through `migrateSummaryStats` on this device. */
 export const SUMMARY_STATS_MIGRATED_KEY = "gymgate-summary-stats-migrated";
@@ -68,10 +69,13 @@ export const parseWeightTracking = (raw: string | null, hasLog: boolean): boolea
 /** How many tiles the user picks (ADR 053): with weight tracking "Waga" is always the third, so two. */
 export const pickedStatsCount = (tracking: boolean): number => (tracking ? SUMMARY_STATS_COUNT - 1 : SUMMARY_STATS_COUNT);
 
-/** The tiles on the card (ADR 053): the picked stats without "Waga", gaps filled in list order, then "Waga" last when tracking. */
+/**
+ * The tiles on the card (ADR 053, 061): with tracking the picked stats without "Waga", then "Waga" last; without it
+ * "Waga" is an ordinary pick. Gaps are filled in list order, never with "Waga".
+ */
 export function cardStats(chosen: readonly SummaryStatId[], tracking: boolean): SummaryStatId[] {
   const n = pickedStatsCount(tracking);
-  const picked = chosen.filter((id) => id !== "bodyWeight").slice(0, n);
+  const picked = (tracking ? chosen.filter((id) => id !== "bodyWeight") : [...chosen]).slice(0, n);
   for (const id of SUMMARY_STAT_IDS) if (picked.length < n && id !== "bodyWeight" && !picked.includes(id)) picked.push(id);
   return tracking ? [...picked, "bodyWeight"] : picked;
 }

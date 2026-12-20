@@ -9,6 +9,8 @@ const stats = summaryStats(
   new Date("2026-12-16T10:00:00Z"),
   { goals: [{ week: 0, goal: 3 }], timeZone: "Europe/Warsaw" },
 );
+const card = (tracking: boolean, { weightDue = false, onAddWeight = vi.fn() } = {}) =>
+  render(<SummaryStatsCard stats={stats} tracking={tracking} weightDue={weightDue} onAddWeight={onAddWeight} />);
 const slots = () => screen.getAllByTestId(/^summary-stat-/).map((el) => el.dataset.testid);
 const option = (label: string) => within(screen.getByRole("dialog")).getByText(label).closest("button") as HTMLButtonElement;
 
@@ -16,16 +18,16 @@ describe("SummaryStatsCard", () => {
   beforeEach(() => localStorage.clear());
 
   it("shows the default three stats with their values; Waga third only with weight tracking (ADR 053)", () => {
-    const first = render(<SummaryStatsCard stats={stats} onAddWeight={vi.fn()} />);
+    const first = card(true);
     expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-bodyWeight"]);
     first.unmount();
-    render(<SummaryStatsCard stats={stats} />);
+    card(false);
     expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-workoutsThisYear"]);
     expect(screen.getByTestId("summary-stat-weekThisGoal").textContent).toBe("Ten tydzień1/3treningi");
   });
 
   it("picks exactly 3 in tap order, saves them on the device", () => {
-    render(<SummaryStatsCard stats={stats} />);
+    card(false);
     fireEvent.click(screen.getByTestId("summary-stat-weekStreak"));
     const done = screen.getByText("Gotowe").closest("button") as HTMLButtonElement;
     for (const label of ["Treningi w tym tygodniu", "Seria tygodni", "Treningi w tym roku"]) fireEvent.click(option(label));
@@ -44,30 +46,55 @@ describe("SummaryStatsCard", () => {
 
   it("reads the stored choice", () => {
     localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["recordsThisMonth", "timeThisMonth", "setsThisYear"]));
-    render(<SummaryStatsCard stats={stats} />);
+    card(false);
     expect(slots()).toEqual(["summary-stat-recordsThisMonth", "summary-stat-timeThisMonth", "summary-stat-setsThisYear"]);
   });
 
   it("swaps a saved Ten rok for Waga once; a later pick of Ten rok is kept", () => {
     localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["weekThisGoal", "workoutsThisYear", "setsThisYear"]));
-    const first = render(<SummaryStatsCard stats={stats} onAddWeight={vi.fn()} />);
+    const first = card(true);
     expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-setsThisYear", "summary-stat-bodyWeight"]);
     first.unmount();
     localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["weekThisGoal", "workoutsThisYear", "setsThisYear"]));
-    render(<SummaryStatsCard stats={stats} />);
+    card(false);
     expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-workoutsThisYear", "summary-stat-setsThisYear"]);
   });
 
-  it("with weight tracking the Waga tile has a '+' badge and opens the entry; without it there is no tile (#380, ADR 053)", () => {
+  it("with weight tracking the Waga tile has a '+' badge and opens the entry; without it there is no tile by default (#380, ADR 053)", () => {
     const onAddWeight = vi.fn();
-    const first = render(<SummaryStatsCard stats={stats} onAddWeight={onAddWeight} />);
+    const first = card(true, { onAddWeight });
     expect(within(screen.getByTestId("summary-stat-bodyWeight")).getByTestId("weight-add-badge").textContent).toBe("+");
     expect(screen.getAllByTestId("weight-add-badge")).toHaveLength(1);
     fireEvent.click(screen.getByTestId("summary-stat-bodyWeight"));
     expect(onAddWeight).toHaveBeenCalledTimes(1);
     first.unmount();
-    render(<SummaryStatsCard stats={stats} />);
+    card(false);
     expect(screen.queryByTestId("weight-add-badge")).toBeNull();
     expect(screen.queryByTestId("summary-stat-bodyWeight")).toBeNull();
+  });
+
+  it("highlights the Waga tile only with tracking and no weight for today (ADR 061)", () => {
+    const first = card(true, { weightDue: true });
+    expect(screen.getByTestId("summary-stat-bodyWeight").dataset.due).toBe("true");
+    first.unmount();
+    const second = card(true);
+    expect(screen.getByTestId("summary-stat-bodyWeight").dataset.due).toBeUndefined();
+    second.unmount();
+    localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["weekThisGoal", "weekStreak", "bodyWeight"]));
+    card(false, { weightDue: true });
+    expect(screen.getByTestId("summary-stat-bodyWeight").dataset.due).toBeUndefined();
+  });
+
+  it("without tracking Waga is an optional pick that opens the entry (ADR 061)", () => {
+    const onAddWeight = vi.fn();
+    card(false, { onAddWeight });
+    fireEvent.click(screen.getByTestId("summary-stat-weekStreak"));
+    fireEvent.click(option("Treningi w tym roku"));
+    fireEvent.click(option("Waga ciała"));
+    fireEvent.click(screen.getByText("Gotowe"));
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-bodyWeight"]);
+    expect(screen.getByTestId("summary-stat-bodyWeight").dataset.due).toBeUndefined();
+    fireEvent.click(screen.getByTestId("summary-stat-bodyWeight"));
+    expect(onAddWeight).toHaveBeenCalledTimes(1);
   });
 });
