@@ -42,7 +42,7 @@ describe("theme icon sets", () => {
   it("a crazy theme draws the tab icons from its set", () => {
     withTheme("bursztyn-dark");
     render(<BottomNavigation activeTab="trainings" onTabChange={() => {}} onAddWorkout={() => {}} />);
-    const home = navIcon("Treningi");
+    const home = navIcon("Start");
     expect(home.classList.contains("gg-iconset")).toBe(true);
     expect(home.querySelector("path")!.getAttribute("d")).toBe((iconSets.pixel.home.nodes[0][1] as { d: string }).d);
   });
@@ -50,7 +50,7 @@ describe("theme icon sets", () => {
   it("a classic theme keeps the default icons", () => {
     withTheme("steel");
     render(<BottomNavigation activeTab="trainings" onTabChange={() => {}} onAddWorkout={() => {}} />);
-    const home = navIcon("Treningi");
+    const home = navIcon("Start");
     expect(home.classList.contains("gg-iconset")).toBe(false);
     expect(home.classList.contains("gg-icon")).toBe(true);
   });
@@ -75,7 +75,7 @@ describe("theme icon sets", () => {
     const rows = screen.getAllByTestId("theme-preview-icons");
     for (const row of rows) expect(row.querySelectorAll("svg")).toHaveLength(4);
     const bursztyn = within(screen.getByTestId("crazy-theme-bursztyn")).getByTestId("theme-preview-icons");
-    expect([...bursztyn.querySelectorAll("svg")].map((s) => s.dataset.icon)).toEqual(["home", "workouts", "plans", "stats"]);
+    expect([...bursztyn.querySelectorAll("svg")].map((s) => s.dataset.icon)).toEqual(["home", "stats", "workouts", "plans"]);
     const custom = within(screen.getByTestId("custom-theme")).getByTestId("theme-preview-icons");
     expect(custom.querySelector(".gg-iconset")).toBeNull();
   });

@@ -38,7 +38,7 @@ export function NewWorkoutSheet() {
   const [showOptions, setShowOptions] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/trainings"));
+  const close = () => (router.canGoBack() ? router.back() : router.replace("/home"));
   const startDay = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const dirty = !busy && (name.trim() !== "" || pickedGym !== null || day.getTime() !== startDay);
   /** A tap outside asks first when the options were filled in (#291). */

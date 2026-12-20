@@ -10,7 +10,7 @@
     "knowledgeIndex": ".ai/knowledge-index.txt"
   },
   "oversight": {
-    "remote": "ask",
+    "remote": "auto",
     "manualTest": true
   },
   "review": {

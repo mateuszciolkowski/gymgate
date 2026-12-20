@@ -8,7 +8,9 @@ appId: com.gymgate.app
     text: "Open"
     optional: true
 - tapOn:
-    id: "bar-tab-stats"
+    id: "top-menu"
+- tapOn:
+    id: "drawer-item-stats"
 - assertVisible: "Statystyki"
 - takeScreenshot: ${OUT}/50-statystyki
 - tapOn:

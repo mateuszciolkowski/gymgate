@@ -22,11 +22,11 @@ appId: com.gymgate.app
 - tapOn:
     id: "drawer-item-trainings"
 - assertVisible: "Cache pending.*"
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 # Clean up.
 - tapOn:
     id: "bar-continue-workout"
 - tapOn:
     id: "workout-delete"
 - tapOn: "Usuń"
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"

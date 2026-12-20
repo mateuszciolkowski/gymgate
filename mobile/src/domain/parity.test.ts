@@ -49,6 +49,8 @@ import { bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HE
 import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn, weightTile } from "./bodyWeight";
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
+import { homeHints, quickStartPlans } from "./homeHints";
+import { DEFAULT_PROGRESSION } from "./progression";
 
  
 const fixture = (name: string): any => JSON.parse(readFileSync(join(__dirname, "../../../shared/parity", `${name}.json`), "utf8"));
@@ -445,6 +447,16 @@ describe("shared parity fixtures", () => {
     for (const c of f.sections) {
       const s = planSections(c.ids.map((id: string) => ({ id, isFavorite: c.favorites.includes(id) as boolean })) as { id: string; isFavorite: boolean }[]);
       expect([c.name, { favorites: s.favorites.map((p) => p.id), others: s.others.map((p) => p.id) }]).toEqual([c.name, c.expected]);
+    }
+  });
+
+  it("homeHints", () => {
+    const f = fixture("homeHints");
+    for (const c of f.quickStart) expect([c.name, quickStartPlans(c.plans, c.workouts, c.userId).map((p: { id: string }) => p.id)]).toEqual([c.name, c.expected]);
+    for (const c of f.hints.cases) {
+      const workouts = c.workoutIds ? f.hints.workouts.filter((w: { id: string }) => c.workoutIds.includes(w.id)) : f.hints.workouts;
+      const hints = homeHints(workouts, new Date(c.now), c.withPlan ? f.hints.plan : null, { ...DEFAULT_PROGRESSION, enabled: c.progression }, f.hints.step, null);
+      expect([c.name, hints]).toEqual([c.name, c.expected]);
     }
   });
 

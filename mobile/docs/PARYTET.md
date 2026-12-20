@@ -685,7 +685,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## CF. Waga jako kafelek podsumowania (ADR 045)
 
-- [~] CF1 Trzeci domyślny kafelek karty podsumowania na Treningach to „Waga”: ostatnio wpisana waga i „dziś” albo „ostatnio 17 gru”, bez wpisu „Dodaj” / „dzisiejszą wagę”; dotknięcie otwiera okno „Waga ciała” (z ostatnią wagą), pozostałe kafelki nadal otwierają wybór statystyk; osobny przycisk „Dodaj dzisiejszą wagę” z linkiem „Historia” zniknął (historia: Ustawienia → Waga); „Ten rok” nie jest już domyślny, ale zostaje do wyboru — `weightTile` + fixture `bodyWeight.json` (`tile`) i `summaryStats.json`, testy `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CF1 Trzeci domyślny kafelek karty podsumowania na Treningach to „Waga”: ostatnio wpisana waga i „dziś” albo „ostatnio 17 gru”, bez wpisu „Dodaj” / „dzisiejszą wagę”; dotknięcie otwiera okno „Waga ciała” (z ostatnią wagą), pozostałe kafelki nadal otwierają wybór statystyk; osobny przycisk „Dodaj dzisiejszą wagę” z linkiem „Historia” zniknął (historia: Ustawienia → Waga); „Ten rok” nie jest już domyślny, ale zostaje do wyboru — `weightTile` + fixture `bodyWeight.json` (`tile`) i `summaryStats.json`, testy `HomeScreen.test.tsx` (dawniej `TrainingsScreen.test.tsx`, ADR 056) w obu klientach; apka na urządzeniu niesprawdzona
 
 ## CG. Wersje planu (ADR 046)
 
@@ -724,7 +724,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] CO1 Główny ekran Ustawień w sekcjach „Preferencje” (Trening, Motyw), „Twoje dane” (eksport CSV, odświeżenie), „Aplikacja” (wersja/aktualizacja, w apce też dokumenty); w PWA karta profilu otwiera Konto, w apce sekcja „Konto” z wierszami (ADR 054); bez osobnego wiersza „Waga” — `MenuScreen.test.tsx` (PWA), `settings.test.tsx` (apka); apka na urządzeniu niesprawdzona
 - [~] CO2 Ekran Trening w sekcjach „Podpowiedzi”, „Przerwa”, „Cel i waga”, „Domyślne” (ADR 054), każdy wiersz z krótkim opisem; dźwięk na koniec przerwy tylko w PWA (D z #339) — te same testy
-- [~] CO3 „Śledzenie wagi” (klucz `gymgate-weight-button`, domyślnie wyłączone, chyba że konto ma wagę): włączone = „Waga” stałym trzecim kafelkiem, wybór dwóch statystyk, „Dziennik wagi” i waga w sugestiach; wyłączone = bez kafelka, trzy statystyki, sugestie bez wagi — `parseWeightTracking`, `cardStats`, fixture `summaryStats.json` (`tracking`, `card`), testy `SummaryStatsCard`, `TrainingsScreen`, `WorkoutItemCard` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CO3 „Śledzenie wagi” (klucz `gymgate-weight-button`, domyślnie wyłączone, chyba że konto ma wagę): włączone = „Waga” stałym trzecim kafelkiem, wybór dwóch statystyk, „Dziennik wagi” i waga w sugestiach; wyłączone = bez kafelka, trzy statystyki, sugestie bez wagi — `parseWeightTracking`, `cardStats`, fixture `summaryStats.json` (`tracking`, `card`), testy `SummaryStatsCard`, `HomeScreen`, `WorkoutItemCard` w obu klientach; apka na urządzeniu niesprawdzona
 
 ## CP. Filtr siłowni i „Ciężary na siłowniach” (#400, #401)
 
@@ -736,9 +736,19 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] CQ1 Ekran Plany ma dwie zakładki: „Moje · N” i „Gotowe · N”; zakładka „Społeczność”, oznaczenie „• Publiczny” i przełącznik „Publiczny plan” w formularzu zniknęły; zapis własnego planu robi go prywatnym — fixture `planTabs.json`, testy `PlansScreen.test.tsx`, `PlanFormScreen.test.tsx` (PWA) i `plans.test.tsx` (apka)
 - [x] CQ2 „Nowy trening” pokazuje tylko plany własne i wbudowane, także wśród ulubionych (cudzy plan z gwiazdką już się nie pojawia) — fixture `startPlans.json` w obu runnerach; backend bez zmian
 
-## CR. Plany wbudowane to szablony z odbiorcą (#402, ADR 058)
+## CR. Zakładka Start (#404, ADR 056)
 
-- [~] CR1 „Gotowe” ma chipy „Wszystkie / Mężczyzna / Kobieta / Uniseks” (kobieta i mężczyzna widzą też uniseks), karta planu wbudowanego pokazuje odbiorcę — `byAudience`, fixture `planTemplates.json`, testy `PlansScreen.test.tsx` (PWA) i `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
-- [~] CR2 Plan wbudowany ma tylko „Utwórz własny plan”: okno z nazwą (wpisana nazwa planu albo „(kopia)”, gdy zajęta; walidacja 3–100 znaków i zajętej nazwy), kopia z ćwiczeniami, alternatywami i superseriami, potem zakładka „Moje” i toast — `copyName`, `copyNameError`, te same testy; apka na urządzeniu niesprawdzona
-- [x] CR3 „Nowy trening” pokazuje tylko własne plany (podpowiedź, gdy brak); „Zacznij z gotowego planu” kopiuje plan pod jego nazwą (albo używa tej kopii) i zaczyna na niej — fixture `startPlans.json`, `starterPlans.json` (`ownCopyOf`), testy `TrainingsScreen.test.tsx` i `WorkoutFormModal.test.tsx` / `newWorkoutSheet.test.tsx`
-- [x] CR4 `audience` w pull i w lokalnej tabeli `plans` (migracja 0013 czyści kursor) — `pull.test.ts`, `migrations.test.ts`; backend `plan-templates.itest.ts`
+- [~] CR1 Start pierwszą zakładką i ekranem po otwarciu; pasek: Start, Treningi, Trenuj, Ćwiczenia, Plany; Statystyki w szufladzie — testy `BottomNavigation` (PWA), `BottomBar` (apka), touchTargets w obu; apka na urządzeniu niesprawdzona
+- [~] CR2 Start: karta podsumowania, „Dodaj dzisiejszą wagę” bez dzisiejszego wpisu, trwający trening albo szybki start (ulubione plany, najdawniej robiony pierwszy, „Pusty trening”, „Wszystkie plany”) — `HomeScreen.test.tsx` w obu klientach
+- [~] CR3 Podpowiedzi celu (asystent progresji, tylko przy włączonych sugestiach) i postępu (rekord e1RM w ostatniej sesji) — fixture `homeHints.json` w obu zestawach parytetu
+
+## CS. Treningi: Historia i Statystyki (#404, ADR 057)
+
+- [~] CS1 Zakładka Treningi ma przełącznik „Historia | Statystyki”; oba widoki podświetlają Treningi w pasku; „Statystyki” w szufladzie działają — `TrainingsSwitch.test.tsx`, `BottomNavigation.test.tsx` (PWA), `TrainingsSwitch.test.tsx`, `BottomBar.test.tsx` (apka); apka na urządzeniu niesprawdzona
+
+## CT. Plany wbudowane to szablony z odbiorcą (#402, ADR 058)
+
+- [~] CT1 „Gotowe” ma chipy „Wszystkie / Mężczyzna / Kobieta / Uniseks” (kobieta i mężczyzna widzą też uniseks), karta planu wbudowanego pokazuje odbiorcę — `byAudience`, fixture `planTemplates.json`, testy `PlansScreen.test.tsx` (PWA) i `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CT2 Plan wbudowany ma tylko „Utwórz własny plan”: okno z nazwą (wpisana nazwa planu albo „(kopia)”, gdy zajęta; walidacja 3–100 znaków i zajętej nazwy), kopia z ćwiczeniami, alternatywami i superseriami, potem zakładka „Moje” i toast — `copyName`, `copyNameError`, te same testy; apka na urządzeniu niesprawdzona
+- [x] CT3 „Nowy trening” pokazuje tylko własne plany (podpowiedź, gdy brak); „Zacznij z gotowego planu” kopiuje plan pod jego nazwą (albo używa tej kopii) i zaczyna na niej — fixture `startPlans.json`, `starterPlans.json` (`ownCopyOf`), testy `startFromPlan.test.ts` i `WorkoutFormModal.test.tsx` (PWA), `HomeScreen.test.tsx` i `newWorkoutSheet.test.tsx` (apka)
+- [x] CT4 `audience` w pull i w lokalnej tabeli `plans` (migracja 0013 czyści kursor) — `pull.test.ts`, `migrations.test.ts`; backend `plan-templates.itest.ts`

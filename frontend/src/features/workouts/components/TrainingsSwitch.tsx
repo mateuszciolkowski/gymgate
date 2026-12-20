@@ -1,0 +1,29 @@
+const VIEWS = [
+  { id: "trainings", label: "Historia" },
+  { id: "stats", label: "Statystyki" },
+] as const;
+
+/**
+ * "Historia | Statystyki" on top of the Treningi tab (ADR 057): the two screens stay separate and this strip
+ * switches between them, in the theme's tab look (`gg-tabs`). Same as the app's TrainingsSwitch.
+ */
+export function TrainingsSwitch({ value, onChange }: { value: "trainings" | "stats"; onChange: (view: "trainings" | "stats") => void }) {
+  return (
+    <div className="px-5 pt-4 max-w-2xl mx-auto">
+      <div role="tablist" aria-label="Treningi" className="gg-tabs flex" data-testid="trainings-switch">
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            role="tab"
+            aria-selected={v.id === value}
+            onClick={() => v.id !== value && onChange(v.id)}
+            className="gg-tab flex-1 min-h-9 px-2 text-[13px] font-bold cursor-pointer transition-all"
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

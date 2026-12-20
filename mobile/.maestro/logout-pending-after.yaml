@@ -8,6 +8,6 @@ appId: com.gymgate.app
       EMAIL: "test@gymgate.com"
       PASSWORD: "Test1234!"
 - extendedWaitUntil:
-    visible: "Historia sesji"
+    visible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
     timeout: 30000
 - assertNotVisible: "Pending discard.*"

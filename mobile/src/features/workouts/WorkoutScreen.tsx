@@ -114,11 +114,11 @@ export function WorkoutScreen({ id }: { id: string }) {
     );
   };
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/trainings"));
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/home"));
 
   // The workout vanished (deleted elsewhere): back to the list.
   useEffect(() => {
-    if (!workout && !leaving.current) router.replace("/trainings");
+    if (!workout && !leaving.current) router.replace("/home");
   }, [workout, router]);
 
   // A newly added exercise opens by itself (and with it its pre-filled draft set).

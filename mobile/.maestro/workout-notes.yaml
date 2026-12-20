@@ -7,7 +7,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - runFlow:
     when:
       visible:
@@ -18,7 +18,7 @@ appId: com.gymgate.app
       - tapOn:
           id: "workout-delete"
       - tapOn: "Usuń"
-      - assertVisible: "Historia sesji"
+      - assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - tapOn:
     id: "bar-new-workout"
 - tapOn:
@@ -72,7 +72,7 @@ appId: com.gymgate.app
     direction: UP
 - tapOn:
     id: "finish-workout"
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 # next workout with the same exercise shows the carried-over note
 - tapOn:
     id: "bar-new-workout"
@@ -99,4 +99,4 @@ appId: com.gymgate.app
 - tapOn:
     id: "workout-delete"
 - tapOn: "Usuń"
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"

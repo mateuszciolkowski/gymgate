@@ -78,7 +78,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    link to the plan.
 7. **Starting a workout.** Every own plan card has a primary „Rozpocznij trening” button above the
    other actions (a built-in one has „Utwórz własny plan” instead, and the new-workout sheet lists
-   only own plans; „Zacznij z gotowego planu” on an empty trainings list copies the built-in plan
+   only own plans; „Zacznij z gotowego planu” on the Start screen before the first workout copies the built-in plan
    under its name, or reuses that copy, and starts on it): one tap creates a draft workout with the plan and its short name, or the full one when there is no
    short one (ADR 024; date = now, no gym) and opens it. If a workout is already in progress, that one is opened instead.
 
@@ -301,7 +301,7 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    planem.
 7. **Rozpoczęcie treningu.** Każda karta własnego planu ma główny przycisk „Rozpocznij trening” nad
    pozostałymi akcjami (wbudowany ma zamiast niego „Utwórz własny plan”, a arkusz nowego treningu
-   pokazuje tylko własne plany; „Zacznij z gotowego planu” na pustej liście treningów kopiuje plan
+   pokazuje tylko własne plany; „Zacznij z gotowego planu” na ekranie Start przed pierwszym treningiem kopiuje plan
    wbudowany pod jego nazwą albo używa tej kopii i zaczyna na niej): jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
    skrótu z pełną nazwą (ADR 024; data = teraz, bez siłowni) i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
    właśnie on.

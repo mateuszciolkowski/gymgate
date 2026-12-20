@@ -54,7 +54,7 @@ first and sends its changes when it is online.
 
 1. **Start.** You start a workout, empty or from a training plan you can see (your own, a
    built-in one or a public one). "Nowy trening" lists "Pusty trening" and your starred plans;
-   "Pozostałe plany" shows your other plans and the built-in ones; one tap starts, and name, gym and date wait under "Więcej opcji". In the PWA, a workout that is still in progress comes back
+   "Pozostałe plany" shows your other plans and the built-in ones; one tap starts, and name, gym and date wait under "Więcej opcji". The Start tab (ADR 056) also starts one with one tap: up to three starred plans (else your own), the one done longest ago first, then "Pusty trening" (opens "Nowy trening"); with a workout in progress it shows that workout instead, and leaving a workout goes back to the tab it was opened from. In the PWA, a workout that is still in progress comes back
    instead: the PWA opens it, and the server also answers a second start with that same
    workout. The app always starts a new one on the phone, even offline; when it reaches the
    server, the later start is the one in progress and an earlier one stays in progress too.
@@ -302,7 +302,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
 
 1. **Start.** Zaczynasz trening, pusty albo z planu treningowego, który widzisz (własnego,
    wbudowanego albo publicznego). „Nowy trening” pokazuje „Pusty trening” oraz plany z gwiazdką;
-   „Pozostałe plany” pokazuje resztę własnych i wbudowane; jedno dotknięcie zaczyna, a nazwa, siłownia i data czekają pod „Więcej opcji”. W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
+   „Pozostałe plany” pokazuje resztę własnych i wbudowane; jedno dotknięcie zaczyna, a nazwa, siłownia i data czekają pod „Więcej opcji”. Zakładka Start (ADR 056) też zaczyna jednym dotknięciem: do trzech planów z gwiazdką (bez nich własne), najdawniej robiony pierwszy, potem „Pusty trening” (otwiera „Nowy trening”); gdy trening trwa, pokazuje go zamiast tego, a wyjście z treningu wraca do zakładki, z której go otwarto. W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
    otwiera, a serwer też odpowiada na drugi start tym samym treningiem. Aplikacja zawsze
    zaczyna nowy na telefonie, także bez sieci; gdy dotrze do serwera, trwającym jest późniejszy
    start, a wcześniejszy też zostaje w trakcie. Trening dostaje Twoją siłownię domyślną; możesz

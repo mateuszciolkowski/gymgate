@@ -14,7 +14,9 @@ import {
   NavigationDrawer,
 } from "@/components";
 import {
+  HomeScreen,
   TrainingsScreen,
+  TrainingsSwitch,
   WorkoutDetailScreen,
   WorkoutFormModal,
 } from "@/features/workouts";
@@ -49,7 +51,7 @@ interface AuthenticatedAppProps {
 }
 
 /** Main (tab) screens show the ☰ button in the top strip (#141); sub-screens have their back button. */
-const MAIN_SCREENS: readonly Screen[] = ["trainings", "exercises", "stats", "plans", "menu"];
+const MAIN_SCREENS: readonly Screen[] = ["home", "trainings", "exercises", "stats", "plans", "menu"];
 
 export function AuthenticatedApp({
   activeTab,
@@ -81,6 +83,7 @@ export function AuthenticatedApp({
     exercises,
     workouts,
     lastSync,
+    duplicatePlan,
   } = useData();
   useFeedbackQueue(isOnline, lastSync);
   useOfflinePhotos({
@@ -114,9 +117,9 @@ export function AuthenticatedApp({
     setExerciseDetailOrigin(origin);
     setScreen("stats-exercise-detail");
   };
-  // Waga opens from Treningi, Ustawienia → Trening and an exercise's stats (ADR 039, 053); back returns there.
-  type BodyWeightOrigin = "trainings" | "training-settings" | "stats-exercise-detail";
-  const [bodyWeightOrigin, setBodyWeightOrigin] = useState<BodyWeightOrigin>("trainings");
+  // Waga opens from Start, Ustawienia → Trening and an exercise's stats (ADR 039, 053); back returns there.
+  type BodyWeightOrigin = "home" | "training-settings" | "stats-exercise-detail";
+  const [bodyWeightOrigin, setBodyWeightOrigin] = useState<BodyWeightOrigin>("home");
   const openBodyWeight = (origin: BodyWeightOrigin) => {
     setBodyWeightOrigin(origin);
     setScreen("body-weight");
@@ -212,9 +215,14 @@ export function AuthenticatedApp({
 
   // One tap from a plan card. Same rule as the "new workout" button: a workout in progress
   // is opened instead of starting a second one. Default date = now, no gym.
+  // A built-in plan (the starter card) is a template: the workout runs on the user's own copy (ADR 058).
   const handleStartFromPlan = async (plan: WorkoutPlan) => {
     try {
-      const id = await startWorkoutFromPlan(plan, { activeWorkout: activeWorkout ?? null, createWorkout });
+      const id = await startWorkoutFromPlan(plan, {
+        activeWorkout: activeWorkout ?? null,
+        createWorkout,
+        copy: { plans, userId: authUser?.id ?? "", duplicatePlan },
+      });
       setSelectedWorkoutId(id);
       setScreen("workout-detail");
     } catch {
@@ -245,9 +253,10 @@ export function AuthenticatedApp({
       return (
         <WorkoutDetailScreen
           workoutId={selectedWorkout.id}
+          // Back to the tab the workout was opened from (Start, Treningi, Plany).
           onBack={() => {
             setSelectedWorkoutId(null);
-            setScreen("trainings");
+            setScreen(activeTab);
           }}
           onCreateNewExercise={() => {
             setAddExerciseOrigin("workout-detail");
@@ -381,8 +390,26 @@ export function AuthenticatedApp({
     }
 
     switch (screen) {
+      case "home":
+        return (
+          <HomeScreen
+            onSelectWorkout={(workoutId) => {
+              setSelectedWorkoutId(workoutId);
+              setScreen("workout-detail");
+            }}
+            onNewWorkout={handleAddWorkoutClick}
+            onStartPlan={(plan) => void handleStartFromPlan(plan)}
+            onOpenPlans={() => changeTab("plans")}
+          />
+        );
+      // Historia and Statystyki are two views of the Treningi tab (ADR 057).
       case "trainings":
-        return renderTrainingsScreen();
+        return (
+          <>
+            <TrainingsSwitch value="trainings" onChange={changeTab} />
+            {renderTrainingsScreen()}
+          </>
+        );
       case "exercises":
         return (
           <ExercisesScreen
@@ -395,10 +422,13 @@ export function AuthenticatedApp({
         );
       case "stats":
         return (
-          <StatsScreen
-            onOpenExerciseDetails={(exerciseId) => openExercise(exerciseId, "stats")}
-            onOpenGymWeights={() => setScreen("gym-weights")}
-          />
+          <>
+            <TrainingsSwitch value="stats" onChange={changeTab} />
+            <StatsScreen
+              onOpenExerciseDetails={(exerciseId) => openExercise(exerciseId, "stats")}
+              onOpenGymWeights={() => setScreen("gym-weights")}
+            />
+          </>
         );
       case "plans":
         return (
