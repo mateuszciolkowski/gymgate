@@ -119,5 +119,6 @@ describe("describeIssue", () => {
     expect(describeIssue({ type: "workout.complete", entity: "workout" })).toBe("Zapisanie treningu");
     expect(describeIssue({ type: "profile.setWeeklyGoals", entity: "profile" })).toBe("Zapisanie celu tygodniowego");
     expect(describeIssue({ type: "profile.setDefaultGym", entity: "profile" })).toBe("Zapisanie siłowni domyślnej");
+    expect(describeIssue({ type: "profile.setBodyWeight", entity: "profile" })).toBe("Zapisanie wagi ciała");
   });
 });
