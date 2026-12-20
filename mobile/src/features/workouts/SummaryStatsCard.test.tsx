@@ -56,4 +56,15 @@ describe("SummaryStatsCard", () => {
     await renderThemed(<SummaryStatsCard stats={stats} />);
     expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-workoutsThisYear", "summary-stat-setsThisYear"]);
   });
+
+  it("the weight tile shows a '+' badge only when it opens the weight entry (#380)", async () => {
+    const onAddWeight = jest.fn();
+    const first = await renderThemed(<SummaryStatsCard stats={stats} onAddWeight={onAddWeight} />);
+    expect(screen.getAllByTestId("weight-add-badge")).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId("summary-stat-bodyWeight"));
+    expect(onAddWeight).toHaveBeenCalledTimes(1);
+    await first.unmount();
+    await renderThemed(<SummaryStatsCard stats={stats} />);
+    expect(screen.queryByTestId("weight-add-badge")).toBeNull();
+  });
 });

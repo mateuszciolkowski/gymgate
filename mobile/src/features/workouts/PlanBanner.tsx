@@ -8,13 +8,10 @@ interface Props {
   nextName: string | null;
   onAdd: () => void;
   onSkip: () => void;
-  /** Plan exercises still to add (not added, not skipped). "Dodaj wszystkie" shows from 2. */
-  remainingCount?: number;
-  onAddAll?: () => void;
 }
 
 /** "Kolejne z planu" banner with "Pomiń", or the "all added" indicator (PWA WorkoutDetailScreen). */
-export function PlanBanner({ nextName, onAdd, onSkip, remainingCount = 0, onAddAll }: Props) {
+export function PlanBanner({ nextName, onAdd, onSkip }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
   if (nextName === null) {
@@ -39,11 +36,6 @@ export function PlanBanner({ nextName, onAdd, onSkip, remainingCount = 0, onAddA
           <Text style={[styles.skipText, { color: c.textMuted }]}>Pomiń</Text>
         </Pressable>
       </View>
-      {onAddAll && remainingCount > 1 ? (
-        <Pressable accessibilityRole="button" testID="plan-add-all" onPress={onAddAll} style={[styles.all, { backgroundColor: c.surface2, borderTopColor: c.border }]}>
-          <Text style={[styles.skipText, { color: c.textMuted }]}>{`Dodaj wszystkie (${remainingCount})`}</Text>
-        </Pressable>
-      ) : null}
     </View>
   );
 }
@@ -51,7 +43,6 @@ export function PlanBanner({ nextName, onAdd, onSkip, remainingCount = 0, onAddA
 const styles = StyleSheet.create({
   banner: { borderRadius: 12, borderWidth: 1, overflow: "hidden", marginBottom: 12 },
   row: { flexDirection: "row" },
-  all: { alignItems: "center", paddingVertical: 10, borderTopWidth: 1 },
   add: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10, padding: 14 },
   badge: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
   name: { flexShrink: 1, fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },

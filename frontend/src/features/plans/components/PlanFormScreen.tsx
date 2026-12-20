@@ -9,7 +9,6 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import {
-  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
@@ -24,16 +23,17 @@ import { mainParts } from "@/features/exercises/musclePick";
 import { bodyPartLabel } from "@/utils/muscles";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { PLAN_FULL, planMuscleLoad } from "@/utils/muscleLoad";
-import { Switch, Button, FormField, IconButton, TextField } from "@/components/ui";
+import { Switch, Button, FormField, IconButton, Modal, TextField } from "@/components/ui";
 import {
   MAX_PLAN_ALTERNATIVES,
   MAX_PLAN_EXERCISES,
   addAlternative,
   alternativesPayload,
-  canLinkPlanItem,
   draftFromPlan,
-  linkPlanItem,
+  linkPlanItemWith,
+  movePlanItem,
   normalizePlanItems,
+  planLinkChoices,
   planDraftError,
   removeAlternative,
   supersetGroupsPayload,
@@ -59,6 +59,19 @@ interface SortableExerciseRowProps {
   onRemoveAlternative: (exerciseId: string) => void;
   /** "A1", "B2", … when in a superset pair (#341). */
   supersetLabel: string | null;
+  /** Drag handle props of the block the row sits in (a pair is dragged as one block, ADR 051). */
+  dragProps: DragProps;
+  /** Opens the row's "⋯" menu (superset link / unlink). */
+  onOpenMenu: () => void;
+}
+
+type DragProps = Pick<ReturnType<typeof useSortable>, "attributes" | "listeners">;
+
+/** One sortable block of the plan list: a single exercise or a superset pair (ADR 051), dragged as a whole. */
+function SortableBlock({ id, children }: { id: string; children: (dragProps: DragProps) => React.ReactNode }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const style: React.CSSProperties = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 };
+  return <div ref={setNodeRef} style={style}>{children({ attributes, listeners })}</div>;
 }
 
 /** What the form edits, for the unsaved-changes check: order and alternatives of the exercises count. */
@@ -73,14 +86,10 @@ function formValues(d: Pick<PlanDraft, "name" | "shortName" | "isPublic" | "isGl
   };
 }
 
-function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlternative, onRemoveAlternative, supersetLabel }: SortableExerciseRowProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: item.exerciseId });
+function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlternative, onRemoveAlternative, supersetLabel, dragProps, onOpenMenu }: SortableExerciseRowProps) {
+  const { attributes, listeners } = dragProps;
 
   const style: React.CSSProperties = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.4 : 1,
     background: "var(--gg-surface2)",
     border: "1px solid var(--gg-border)",
     borderRadius: 12,
@@ -92,7 +101,7 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
   };
 
   return (
-    <div ref={setNodeRef} style={style}>
+    <div style={style}>
       {/* Drag handle */}
       <button
         {...attributes}
@@ -175,6 +184,15 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
         )}
       </div>
 
+      {/* More options: superset link / unlink (ADR 051) */}
+      <IconButton label="Więcej opcji" data-testid={`plan-row-more-${item.exerciseId}`} variant="ghost" size={32} onClick={onOpenMenu} style={{ color: "var(--gg-text-muted)" }}>
+        <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="2"/>
+          <circle cx="12" cy="12" r="2"/>
+          <circle cx="19" cy="12" r="2"/>
+        </svg>
+      </IconButton>
+
       {/* Remove button */}
       <IconButton label="Usuń ćwiczenie z planu" variant="ghost" size={32} onClick={onRemove} style={{ color: "var(--gg-text-muted)" }}>
         <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -222,6 +240,9 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const [showExerciseModal, setShowExerciseModal] = useState(false);
   /** The plan exercise whose alternative is being picked; null = picker closed. */
   const [alternativeFor, setAlternativeFor] = useState<string | null>(null);
+  /** The exercise whose "⋯" menu is open, and the one a superset partner is being picked for. */
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [linkFor, setLinkFor] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [showNewVersion, setShowNewVersion] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -238,11 +259,13 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const handleDragEnd = useCallback((event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
-    setItems((prev) => {
-      const oldIndex = prev.findIndex((i) => i.exerciseId === active.id);
-      const newIndex = prev.findIndex((i) => i.exerciseId === over.id);
-      return normalizePlanItems(arrayMove(prev, oldIndex, newIndex));
-    });
+    setItems((prev) =>
+      movePlanItem(
+        prev,
+        prev.findIndex((i) => i.exerciseId === active.id),
+        prev.findIndex((i) => i.exerciseId === over.id),
+      ),
+    );
   }, []);
 
   const handleAddExercise = useCallback((exerciseId: string) => {
@@ -447,44 +470,36 @@ export const PlanFormScreen = memo(function PlanFormScreen({
               strategy={verticalListSortingStrategy}
             >
               {segments.map((segment) => {
-                const rows = segment.map((index) => {
-                  const item = items[index]!;
-                  return (
-                    <SortableExerciseRow
-                      key={item.exerciseId}
-                      item={item}
-                      parts={item.muscleGroups.length > 0 ? mainParts(exercises.find((e) => e.id === item.exerciseId) ?? item) : []}
-                      alternatives={resolveAlternatives(item)}
-                      onRemove={() => handleRemove(item.exerciseId)}
-                      onAddAlternative={() => setAlternativeFor(item.exerciseId)}
-                      onRemoveAlternative={(id) => setItems((prev) => removeAlternative(prev, item.exerciseId, id))}
-                      supersetLabel={labels[index] ?? null}
-                    />
-                  );
-                });
                 const first = segment[0]!;
-                if (segment.length === 2) {
-                  return (
-                    <SupersetFrame key={items[first]!.exerciseId} label="⇄ SUPERSERIA" testId={`plan-superset-frame-${first}`} onUnlink={() => setItems((prev) => unlinkPlanItem(prev, first))}>
-                      {rows}
-                    </SupersetFrame>
-                  );
-                }
                 return (
-                  <div key={items[first]!.exerciseId}>
-                    {rows}
-                    {canLinkPlanItem(items, first) && (
-                      <button
-                        type="button"
-                        data-testid={`plan-superset-link-${first}`}
-                        onClick={() => setItems((prev) => linkPlanItem(prev, first, crypto.randomUUID()))}
-                        className="block mx-auto mb-2 bg-transparent cursor-pointer text-label font-bold rounded-full px-3 py-1"
-                        style={{ border: "1.5px dashed var(--gg-border-med)", color: "var(--gg-text-muted)" }}
-                      >
-                        ⇄ Połącz w superserię z następnym
-                      </button>
-                    )}
-                  </div>
+                  <SortableBlock key={items[first]!.exerciseId} id={items[first]!.exerciseId}>
+                    {(dragProps) => {
+                      const rows = segment.map((index) => {
+                        const item = items[index]!;
+                        return (
+                          <SortableExerciseRow
+                            key={item.exerciseId}
+                            item={item}
+                            parts={item.muscleGroups.length > 0 ? mainParts(exercises.find((e) => e.id === item.exerciseId) ?? item) : []}
+                            alternatives={resolveAlternatives(item)}
+                            onRemove={() => handleRemove(item.exerciseId)}
+                            onAddAlternative={() => setAlternativeFor(item.exerciseId)}
+                            onRemoveAlternative={(id) => setItems((prev) => removeAlternative(prev, item.exerciseId, id))}
+                            supersetLabel={labels[index] ?? null}
+                            dragProps={dragProps}
+                            onOpenMenu={() => setMenuFor(item.exerciseId)}
+                          />
+                        );
+                      });
+                      return segment.length === 2 ? (
+                        <SupersetFrame label="⇄ SUPERSERIA" testId={`plan-superset-frame-${first}`} onUnlink={() => setItems((prev) => unlinkPlanItem(prev, first))}>
+                          {rows}
+                        </SupersetFrame>
+                      ) : (
+                        rows
+                      );
+                    }}
+                  </SortableBlock>
                 );
               })}
             </SortableContext>
@@ -538,6 +553,58 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       {showHistory && editingPlan && (
         <PlanVersionsModal planId={editingPlan.id} onClose={() => setShowHistory(false)} onOpenWorkout={onOpenWorkout} />
       )}
+
+      {menuFor && (() => {
+        const index = items.findIndex((i) => i.exerciseId === menuFor);
+        const item = items[index];
+        if (!item) return null;
+        const paired = labels[index] !== null;
+        const canPair = planLinkChoices(items, index).length > 0;
+        return (
+          <Modal isOpen onClose={() => setMenuFor(null)} title={item.name} maxWidth="sm">
+            <div className="flex flex-col gap-2.5" data-testid="plan-row-menu">
+              {paired ? (
+                <Button variant="secondary" size="lg" fullWidth data-testid={`plan-row-superset-unlink-${item.exerciseId}`} onClick={() => { setItems((prev) => unlinkPlanItem(prev, index)); setMenuFor(null); }}>
+                  Rozłącz superserię
+                </Button>
+              ) : canPair ? (
+                <Button variant="secondary" size="lg" fullWidth data-testid={`plan-row-superset-link-${item.exerciseId}`} onClick={() => { setLinkFor(item.exerciseId); setMenuFor(null); }}>
+                  ⇄ Połącz w superserię
+                </Button>
+              ) : (
+                <p className="m-0 text-[14px]" style={{ color: "var(--gg-text-muted)" }}>Dodaj drugie ćwiczenie, żeby połączyć je w superserię.</p>
+              )}
+              <Button variant="ghost" size="lg" fullWidth onClick={() => setMenuFor(null)}>Anuluj</Button>
+            </div>
+          </Modal>
+        );
+      })()}
+
+      {linkFor && (() => {
+        const index = items.findIndex((i) => i.exerciseId === linkFor);
+        const item = items[index];
+        if (!item) return null;
+        return (
+          <Modal isOpen onClose={() => setLinkFor(null)} title="Superseria" maxWidth="sm">
+            <div className="flex flex-col gap-2.5" data-testid="plan-superset-dialog">
+              <p className="m-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>Z czym połączyć {item.name}?</p>
+              {planLinkChoices(items, index).map((n) => (
+                <Button
+                  key={items[n]!.exerciseId}
+                  variant="secondary"
+                  size="lg"
+                  fullWidth
+                  data-testid={`plan-superset-pick-${items[n]!.exerciseId}`}
+                  onClick={() => { setItems((prev) => linkPlanItemWith(prev, index, n, crypto.randomUUID())); setLinkFor(null); }}
+                >
+                  {items[n]!.name}
+                </Button>
+              ))}
+              <Button variant="ghost" size="lg" fullWidth onClick={() => setLinkFor(null)}>Anuluj</Button>
+            </div>
+          </Modal>
+        );
+      })()}
 
       {alternativeFor && (
         <ExerciseSelectionModal

@@ -13,7 +13,7 @@ import { validateSet } from "./validation";
 import { formatNumber } from "./numberFormat";
 import { isFormDirty } from "./formDirty";
 import { newPasswordError } from "./newPassword";
-import { nextFromPlan, planChecklist, remainingFromPlan, remainingPlanExerciseIds } from "./planNext";
+import { canAddAllFromPlan, nextFromPlan, planChecklist, remainingFromPlan, remainingPlanExerciseIds } from "./planNext";
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "./planDraft";
 import { diffVersions } from "./planHistory";
 import { setCountLabel, versionRangeLabel, versionSummaries, workoutCountLabel, workoutPlanVersionOf } from "./planVersion";
@@ -36,7 +36,7 @@ import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
 import { weeklyMuscleSets } from "./weeklyCharts";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
-import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, normalizeSupersets, planSupersetGroup, startsRestAfterSet, supersetCandidates, supersetDisplayOrder, supersetLabels, supersetPartner, unlinkSuperset } from "./superset";
+import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, linkWithPartner, moveSupersetBlock, normalizeSupersets, planSupersetGroup, startsRestAfterSet, supersetCandidates, supersetDisplayOrder, supersetLabels, supersetPartner, unlinkSuperset } from "./superset";
 import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining } from "./restTimer";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
@@ -127,6 +127,11 @@ describe("shared parity fixtures", () => {
       expect(remainingPlanExerciseIds(f.plan, c.added, c.skipped)).toEqual(c.expectedRemainingIds);
     }
     expect([nextFromPlan(null, [], []), remainingFromPlan(undefined, [], []), remainingPlanExerciseIds(undefined, [], [])]).toEqual([f.noPlan.expectedNext, f.noPlan.expectedRemaining, f.noPlan.expectedRemainingIds]);
+  });
+
+  it("planNext addAll", () => {
+    const f = fixture("planNext");
+    for (const c of f.addAll) expect([c.name, canAddAllFromPlan(c.itemCount, c.remaining, c.completed)]).toEqual([c.name, c.expected]);
   });
 
   it("planDraft", () => {
@@ -340,6 +345,8 @@ describe("shared parity fixtures", () => {
     for (const c of f.rest) expect([c.name, startsRestAfterSet(items(c.groups), c.index)]).toEqual([c.name, c.expected]);
     for (const c of f.canLink) expect([c.name, canLinkWithNext(items(c.groups), c.index)]).toEqual([c.name, c.expected]);
     for (const c of f.link) expect([c.name, linkWithNext(c.groups, c.index, c.group)]).toEqual([c.name, c.expected]);
+    for (const c of f.linkWith) expect([c.name, linkWithPartner(c.groups, c.index, c.partner, c.group)]).toEqual([c.name, { order: c.expectedOrder, groups: c.expectedGroups }]);
+    for (const c of f.moveBlock) expect([c.name, moveSupersetBlock(c.groups, c.from, c.to)]).toEqual([c.name, c.expected]);
     for (const c of f.unlink) expect([c.name, unlinkSuperset(c.groups, c.index)]).toEqual([c.name, c.expected]);
     for (const c of f.normalize) expect([c.name, normalizeSupersets(c.groups)]).toEqual([c.name, c.expected]);
     for (const c of f.fromPlan)

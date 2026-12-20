@@ -135,12 +135,17 @@ export function MachineSheet({ isOpen, onClose, itemId, view }: { isOpen: boolea
           ),
         )}
         {view.canUsual ? (
-          <MachineRow
-            label="Takie samo przełożenie jak zwykle"
-            selected={view.usualRatio}
-            testID="machine-usual"
-            onPress={() => setMachine({ gymMachineId: view.gymMachineId, usualRatio: !view.usualRatio })}
-          />
+          <>
+            <MachineRow
+              label="Te same ciężary co na zwykłej maszynie"
+              selected={view.usualRatio}
+              testID="machine-usual"
+              onPress={() => setMachine({ gymMachineId: view.gymMachineId, usualRatio: !view.usualRatio })}
+            />
+            <Text testID="machine-usual-hint" style={[styles.hint, { color: c.textMuted }]}>
+              {view.usualRatio ? "Ciężary na tej maszynie liczą się 1:1 jak na zwykłej: serie trafiają do tej samej historii i trendu, bez pytania „Inna maszyna niż ostatnio”." : "Ta maszyna ma własną historię, a aplikacja sama wylicza przelicznik między maszynami."}
+            </Text>
+          </>
         ) : null}
         <AddMachine
           gymId={view.gymId}
@@ -164,6 +169,7 @@ const styles = StyleSheet.create({
   badge: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16, borderWidth: 1, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 },
   inline: { gap: 8 },
   inlineField: { minHeight: 44 },
+  hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, paddingHorizontal: 4, marginTop: -4 },
   error: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 16 },
   confirm: { gap: 10, borderWidth: 1, borderRadius: 12, padding: 12 },
   confirmText: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19 },

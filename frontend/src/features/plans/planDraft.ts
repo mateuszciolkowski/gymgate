@@ -1,5 +1,5 @@
 import type { Exercise, WorkoutPlan } from "@/types";
-import { canLinkWithNext, linkWithNext, normalizeSupersets, unlinkSuperset } from "@/utils/superset";
+import { linkWithPartner, moveSupersetBlock, normalizeSupersets, supersetCandidates, unlinkSuperset } from "@/utils/superset";
 
 export const MAX_PLAN_EXERCISES = 50;
 export const MAX_PLAN_ALTERNATIVES = 2;
@@ -84,14 +84,19 @@ export function normalizePlanItems(items: PlanExerciseItem[]): PlanExerciseItem[
   return items.map((i, n) => ({ ...i, supersetGroup: groups[n] ?? null }));
 }
 
-/** Whether the exercise at `index` can be linked with the next one (#341). */
-export const canLinkPlanItem = (items: PlanExerciseItem[], index: number): boolean => canLinkWithNext(items, index);
+/** Indexes of the exercises `index` can be paired with: every other one outside a pair (ADR 051). */
+export const planLinkChoices = (items: PlanExerciseItem[], index: number): number[] => supersetCandidates(items, index);
 
-/** Links the exercise with the next one under `group` (#341); items stay as they are when not allowed. */
-export function linkPlanItem(items: PlanExerciseItem[], index: number, group: string): PlanExerciseItem[] {
-  if (!canLinkWithNext(items, index)) return items;
-  const groups = linkWithNext(items.map((i) => i.supersetGroup ?? null), index, group);
-  return items.map((i, n) => ({ ...i, supersetGroup: groups[n] ?? null }));
+/** Pairs the exercise at `index` with the one at `partner` under `group`; the partner moves right after it (ADR 051). */
+export function linkPlanItemWith(items: PlanExerciseItem[], index: number, partner: number, group: string): PlanExerciseItem[] {
+  const res = linkWithPartner(items.map((i) => i.supersetGroup ?? null), index, partner, group);
+  return res.order.map((from, n) => ({ ...items[from]!, supersetGroup: res.groups[n] ?? null }));
+}
+
+/** Drags the row `from` onto the row `to`; a pair moves as one block (ADR 051). */
+export function movePlanItem(items: PlanExerciseItem[], from: number, to: number): PlanExerciseItem[] {
+  const order = moveSupersetBlock(items.map((i) => i.supersetGroup ?? null), from, to);
+  return normalizePlanItems(order.map((n) => items[n]!));
 }
 
 /** Unlinks the pair the exercise at `index` belongs to (#341). */

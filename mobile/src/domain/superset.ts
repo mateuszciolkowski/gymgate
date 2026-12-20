@@ -110,6 +110,55 @@ export function normalizeSupersets(groups: Groups): Array<string | null> {
   return out;
 }
 
+/**
+ * Plan editor (ADR 051): pairs `index` with any other unpaired exercise. The partner moves right after `index`, so the
+ * pair is two neighbours. Returns the new order (old indexes) and the groups in that order; unchanged when not allowed.
+ */
+export function linkWithPartner(
+  groups: Groups,
+  index: number,
+  partner: number,
+  group: string,
+): { order: number[]; groups: Array<string | null> } {
+  const current = groups.map((g) => g ?? null);
+  const identity = { order: current.map((_, i) => i), groups: current };
+  const valid = (i: number) => i >= 0 && i < current.length;
+  if (!valid(index) || !valid(partner) || index === partner) return identity;
+  const paired = new Set(supersetPairs(groups).flat());
+  if (paired.has(index) || paired.has(partner)) return identity;
+  const order: number[] = [];
+  current.forEach((_, i) => {
+    if (i === partner) return;
+    order.push(i);
+    if (i === index) order.push(partner);
+  });
+  const next = order.map((i) => (i === index || i === partner ? group : current[i]!));
+  return { order, groups: normalizeSupersets(next) };
+}
+
+/**
+ * Plan editor: order (old indexes) after dragging the row `from` onto the row `to`. A pair is one block: dragging
+ * either row moves both (order A1/A2 kept) and the block lands where a single row would (arrayMove over blocks).
+ */
+export function moveSupersetBlock(groups: Groups, from: number, to: number): number[] {
+  const n = groups.length;
+  const identity = groups.map((_, i) => i);
+  if (from === to || from < 0 || to < 0 || from >= n || to >= n) return identity;
+  const blocks: number[][] = [];
+  const seconds = new Set(supersetPairs(groups).filter(([a, b]) => b === a + 1).map(([, b]) => b));
+  groups.forEach((_, i) => {
+    if (seconds.has(i)) blocks[blocks.length - 1]!.push(i);
+    else blocks.push([i]);
+  });
+  const blockOf = (i: number) => blocks.findIndex((b) => b.includes(i));
+  const a = blockOf(from);
+  const b = blockOf(to);
+  if (a === b) return identity;
+  const moved = blocks.slice();
+  moved.splice(b, 0, ...moved.splice(a, 1));
+  return moved.flat();
+}
+
 interface PlanItemLike {
   exerciseId: string;
   orderInPlan: number;

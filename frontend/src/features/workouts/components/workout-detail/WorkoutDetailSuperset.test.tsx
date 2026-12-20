@@ -112,10 +112,10 @@ describe("adding a paired plan exercise (#341)", () => {
     expect(screen.getByText("A2")).toBeTruthy();
   });
 
-  it("'Dodaj cały plan' adds the pair once and then the rest", async () => {
+  it("'Dodaj wszystkie' adds the pair once and then the rest", async () => {
     seed([], "p1");
     renderScreen();
-    fireEvent.click(screen.getByText("Dodaj cały plan (3)"));
+    fireEvent.click(screen.getByText("Dodaj wszystkie (3)"));
     await waitFor(() => expect(fake.addExercise).toHaveBeenCalledTimes(3));
     expect(fake.addExercise.mock.calls.map(([d]) => d)).toEqual([
       { exerciseId: "bench", supersetGroup: "gp" },

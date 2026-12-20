@@ -83,10 +83,15 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
     const onNext = vi.fn();
     render(<WorkoutExerciseList {...base} items={[]} planRemaining={{ count: 6, nextName: "Przysiad" }} onAddAllFromPlan={onAll} onAddNextFromPlan={onNext} />);
     expect(screen.getByText("Kolejne z planu: Przysiad")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Dodaj cały plan (6)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dodaj wszystkie (6)" }));
     fireEvent.click(screen.getByRole("button", { name: "Dodaj następne" }));
     expect(onAll).toHaveBeenCalledTimes(1);
     expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers add-all only on the empty workout, not once an exercise is in (#383, #384)", () => {
+    render(<WorkoutExerciseList {...base} items={[]} planRemaining={{ count: 1, nextName: "Przysiad" }} onAddAllFromPlan={vi.fn()} onAddNextFromPlan={vi.fn()} />);
+    expect(screen.queryByText(/Dodaj wszystkie/)).toBeNull();
   });
 
   it("falls back to the hint without a plan", () => {

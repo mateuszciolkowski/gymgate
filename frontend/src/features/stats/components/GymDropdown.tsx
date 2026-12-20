@@ -2,8 +2,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { gymLabel } from "@/utils/gymResults";
 
 /**
- * Gym filter of the exercise screen (ADR 044): one slightly narrow button with the current choice that opens a list
- * underneath ("Wszystkie siłownie" plus one option per gym). `selected` null = all. Picking an option closes the list.
+ * Gym filter of the exercise screen (ADR 044, compact since #381): one small button with the current choice ("Wszystkie"
+ * or the gym name, truncated) and a chevron, sitting in the row of the section tabs; it opens a list underneath
+ * ("Wszystkie siłownie" plus one option per gym). `selected` null = all. Picking an option closes the list.
  */
 export function GymDropdown({
   gyms,
@@ -40,7 +41,7 @@ export function GymDropdown({
   return (
     <div
       ref={root}
-      className="relative inline-block max-w-[75%]"
+      className="relative shrink-0 max-w-[112px]"
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
           e.stopPropagation();
@@ -56,13 +57,13 @@ export function GymDropdown({
         aria-label={`Siłownia: ${current.label}`}
         data-testid={testId}
         onClick={() => setOpen((o) => !o)}
-        className="gg-chip hit-44 flex items-center gap-2 max-w-full py-1.5 pl-3.5 pr-3 rounded-lg text-[13px] font-bold cursor-pointer transition-colors"
+        className="gg-chip hit-44 flex items-center gap-1.5 max-w-full min-h-9 pl-2.5 pr-2 rounded-lg text-label font-bold cursor-pointer transition-colors"
         style={{ background: "var(--gg-surface2)", color: "var(--gg-text)", border: "1px solid var(--gg-border)" }}
       >
-        <span className="truncate">{current.label}</span>
-        <span aria-hidden="true" className="text-[12px]" style={{ color: "var(--gg-text-sub)" }}>
-          {open ? "▴" : "▾"}
-        </span>
+        <span className="truncate">{current.key === null ? "Wszystkie" : current.label}</span>
+        <svg aria-hidden="true" data-testid={`${testId}-chevron`} className="shrink-0 w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-sub)", transform: open ? "rotate(180deg)" : undefined }}>
+          <path d="M2.5 4.5 6 8l3.5-3.5" />
+        </svg>
       </button>
       {open && (
         <ul
@@ -70,7 +71,7 @@ export function GymDropdown({
           role="listbox"
           aria-label="Siłownia"
           data-testid={`${testId}-list`}
-          className="absolute left-0 top-full mt-1 z-20 min-w-full w-max max-w-[80vw] max-h-64 overflow-auto rounded-lg p-1 m-0 list-none"
+          className="absolute right-0 top-full mt-1 z-20 min-w-full w-max max-w-[80vw] max-h-64 overflow-auto rounded-lg p-1 m-0 list-none"
           style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}
         >
           {options.map((o) => {

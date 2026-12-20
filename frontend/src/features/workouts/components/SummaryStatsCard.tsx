@@ -33,8 +33,20 @@ export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<Summary
             className={`gg-stat flex-1 min-w-0 num-tabular text-left cursor-pointer bg-transparent border-0 p-0 transition-transform active:scale-[0.98] ${i > 0 ? "pl-3 ml-3 border-l" : ""}`}
             style={{ borderColor: "var(--gg-border)" }}
           >
-            <span className="text-label font-bold block truncate" style={{ color: "var(--gg-text-muted)" }}>
-              {stats[id].label}
+            <span className="flex items-center justify-between gap-1">
+              <span className="text-label font-bold block truncate" style={{ color: "var(--gg-text-muted)" }}>
+                {stats[id].label}
+              </span>
+              {id === "bodyWeight" && onAddWeight && (
+                <span
+                  aria-hidden="true"
+                  data-testid="weight-add-badge"
+                  className="shrink-0 w-[18px] h-[18px] rounded-full flex items-center justify-center text-[14px] font-bold leading-none"
+                  style={{ background: "var(--gg-a1)", color: "var(--gg-on-accent)" }}
+                >
+                  +
+                </span>
+              )}
             </span>
             <strong className="gg-stat-value font-extrabold text-[16px] block truncate" style={{ color: "var(--gg-text)" }}>
               {stats[id].value}

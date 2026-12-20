@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { SUMMARY_STATS_STORAGE_KEY, summaryStats } from "@/utils/summaryStats";
 import { SummaryStatsCard } from "./SummaryStatsCard";
@@ -54,5 +54,17 @@ describe("SummaryStatsCard", () => {
     localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(["weekThisGoal", "workoutsThisYear", "setsThisYear"]));
     render(<SummaryStatsCard stats={stats} />);
     expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-workoutsThisYear", "summary-stat-setsThisYear"]);
+  });
+
+  it("the weight tile shows a '+' badge only when it opens the weight entry (#380)", () => {
+    const onAddWeight = vi.fn();
+    const first = render(<SummaryStatsCard stats={stats} onAddWeight={onAddWeight} />);
+    expect(within(screen.getByTestId("summary-stat-bodyWeight")).getByTestId("weight-add-badge").textContent).toBe("+");
+    expect(screen.getAllByTestId("weight-add-badge")).toHaveLength(1);
+    fireEvent.click(screen.getByTestId("summary-stat-bodyWeight"));
+    expect(onAddWeight).toHaveBeenCalledTimes(1);
+    first.unmount();
+    render(<SummaryStatsCard stats={stats} />);
+    expect(screen.queryByTestId("weight-add-badge")).toBeNull();
   });
 });

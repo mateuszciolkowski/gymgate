@@ -36,7 +36,7 @@ export function SetChoiceRow({ last, suggested, onPickLast, onPickSuggested, onO
     <div data-testid="set-choices" className="flex gap-2 w-full">
       {last && button("set-choice-last", "Jak ostatnio", values(last), onPickLast)}
       {suggested && button("set-choice-suggested", "Sugerowane", values(suggested), onPickSuggested)}
-      {button("set-choice-own", "Wpisz sam", null, onOwn)}
+      {button("set-choice-own", "Wpisz sam", "kg × powt.", onOwn)}
     </div>
   );
 }

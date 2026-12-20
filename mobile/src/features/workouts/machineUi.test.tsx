@@ -206,6 +206,15 @@ describe("machine UI in the workout (#304)", () => {
     expect(requireItem(db, item.id).gymMachineId).not.toBeNull();
   }, 15000);
 
+  it("'Te same ciężary co na zwykłej maszynie' explains what checked and unchecked mean (#386)", async () => {
+    const { unmount } = await renderThemed(<MachineSheet isOpen onClose={jest.fn()} itemId="i1" view={baseView({ canUsual: true, usualRatio: false })} />);
+    expect(screen.getByTestId("machine-usual")).toHaveTextContent("Te same ciężary co na zwykłej maszynie");
+    expect(screen.getByTestId("machine-usual-hint")).toHaveTextContent(/własną historię.*przelicznik/);
+    await unmount();
+    await renderThemed(<MachineSheet isOpen onClose={jest.fn()} itemId="i1" view={baseView({ canUsual: true, usualRatio: true })} />);
+    expect(screen.getByTestId("machine-usual-hint")).toHaveTextContent(/1:1.*tej samej historii i trendu/);
+  });
+
   it("without a gym the sheet says how to add a machine instead of hiding it", async () => {
     await renderThemed(<MachineSheet isOpen onClose={jest.fn()} itemId="i1" view={baseView({ gymId: null })} />);
     expect(screen.getByText("Wybierz siłownię treningu, żeby dodać maszynę.")).toBeOnTheScreen();

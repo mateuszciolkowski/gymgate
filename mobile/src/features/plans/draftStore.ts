@@ -1,6 +1,6 @@
 import { randomUUID } from "expo-crypto";
 import { useSyncExternalStore } from "react";
-import { linkWithNext, normalizeSupersets, unlinkSuperset } from "@/domain/superset";
+import { linkWithPartner, moveSupersetBlock, normalizeSupersets, unlinkSuperset } from "@/domain/superset";
 import { EMPTY_PLAN_DRAFT, appendExercise, draftFromPlan, type PlanDraft } from "@/domain/planDraft";
 import type { Exercise, WorkoutPlan } from "@/domain/types";
 
@@ -88,9 +88,20 @@ export const normalizeDraft = (draft: PlanDraft): PlanDraft => withGroups(draft,
 /** The draft's superset groups in display order, only valid pairs (two neighbours, nobody else with the group). */
 export const draftGroups = (draft: PlanDraft): Array<string | null> => normalizeSupersets(draft.items.map((i) => i.supersetGroup));
 
-/** Links the exercise at `index` with the next one in a new pair (#341). */
-export function linkDraftWithNext(key: string, index: number): void {
-  updateDraft(key, (d) => withGroups(d, linkWithNext(draftGroups(d), index, randomUUID())));
+/** Pairs the exercise at `index` with the one at `partner`; the partner moves right after it (ADR 051). */
+export function linkDraftWith(key: string, index: number, partner: number): void {
+  updateDraft(key, (d) => {
+    const res = linkWithPartner(draftGroups(d), index, partner, randomUUID());
+    return withGroups({ ...d, items: res.order.map((n) => d.items[n]!) }, res.groups);
+  });
+}
+
+/** Drags the row `from` onto the row `to`; a pair moves as one block (ADR 051). */
+export function moveDraftItem(key: string, from: number, to: number): void {
+  updateDraft(key, (d) => {
+    const order = moveSupersetBlock(draftGroups(d), from, to);
+    return normalizeDraft({ ...d, items: order.map((n) => d.items[n]!) });
+  });
 }
 
 /** Unlinks the pair the exercise at `index` belongs to (#341). */

@@ -12,7 +12,6 @@ import { HISTORY_UNAVAILABLE_TEXT, loadPlanHistory, type KvStore } from "./planH
 import { PlanFormScreen } from "./PlanFormScreen";
 import { PlanVersionsModal } from "./PlanVersionsModal";
 import { PlansScreen } from "./PlansScreen";
-import { moveItem } from "./ReorderList";
 
 jest.mock("react-native-keyboard-controller", () => jest.requireActual("react-native-keyboard-controller/jest"));
 jest.mock("@shopify/flash-list", () => ({ FlashList: jest.requireActual("react-native").FlatList }));
@@ -45,14 +44,6 @@ function world(isAdmin = false) {
   return w;
 }
 const alertSpy = () => jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
-
-describe("moveItem", () => {
-  it("moves one item and ignores bad indexes", () => {
-    expect(moveItem(["a", "b", "c"], 0, 2)).toEqual(["b", "c", "a"]);
-    expect(moveItem(["a", "b", "c"], 2, 0)).toEqual(["c", "a", "b"]);
-    expect(moveItem(["a", "b"], 1, 5)).toEqual(["a", "b"]);
-  });
-});
 
 describe("PlansScreen", () => {
   it("shows the empty state of each tab", async () => {
@@ -360,29 +351,43 @@ describe("PlanFormScreen supersets (#341)", () => {
     await act(async () => appendToDraft("new", { id: "mine", name: "Moje własne", muscleGroups: [] }));
   };
 
-  it("a link button between neighbours makes a frame with both pills; 'Rozłącz' unlinks; the pair is saved as supersetGroups", async () => {
+  it("the row menu pairs with any exercise (partner moves after it), 'Rozłącz' unlinks; the pair is saved as supersetGroups", async () => {
     const { db } = world();
     await renderThemed(<PlanFormScreen />);
     await fireEvent.changeText(screen.getByTestId("plan-name"), "Klatka");
     await addThree();
-    expect(screen.getAllByText("⇄ Połącz w superserię z następnym")).toHaveLength(2); // none after the last
-    expect(screen.queryByTestId("plan-superset-link-mine")).toBeNull();
-    await fireEvent.press(screen.getByTestId("plan-superset-link-e1"));
+    expect(screen.queryByText("⇄ Połącz w superserię z następnym")).toBeNull(); // no link buttons between rows (ADR 051)
+    await fireEvent.press(screen.getByTestId("plan-row-more-e1"));
+    await fireEvent.press(screen.getByTestId("plan-row-superset-link-e1"));
+    expect(screen.getByText("Z czym połączyć Wyciskanie?")).toBeOnTheScreen();
+    expect(screen.queryByTestId("plan-superset-pick-e1")).toBeNull(); // not itself
+    await fireEvent.press(screen.getByTestId("plan-superset-pick-mine")); // not a neighbour: it moves right after e1
     expect(screen.getByTestId("plan-superset-frame-e1")).toBeOnTheScreen();
-    expect(screen.getByTestId("plan-superset-frame-e2")).toBeOnTheScreen();
+    expect(screen.getByTestId("plan-superset-frame-mine")).toBeOnTheScreen();
     expect(screen.getByText("⇄ SUPERSERIA")).toBeOnTheScreen();
     expect(screen.getByText("Rozłącz")).toBeOnTheScreen();
-    expect(screen.queryByTestId("plan-superset-link-e1")).toBeNull();
-    expect(screen.queryByTestId("plan-superset-link-e2")).toBeNull(); // e2 is in the pair
+    await fireEvent.press(screen.getByTestId("plan-row-more-e2"));
+    expect(screen.queryByTestId("plan-row-superset-link-e2")).toBeNull(); // nobody unpaired left to pair with
+    await fireEvent.press(screen.getByTestId("plan-row-menu-cancel"));
     await fireEvent.press(screen.getByTestId("plan-submit"));
     const ops = outboxOps(db).filter((o) => o.type === "plan.create");
     const groups = (ops[0]!.supersetGroups ?? {}) as Record<string, string>;
-    expect(Object.keys(groups).sort()).toEqual(["e1", "e2"]);
-    expect(groups.e1).toBe(groups.e2);
-    expect(listAllPlans(db)[0]!.items.map((i) => !!i.supersetGroup)).toEqual([true, true, false]);
+    expect(Object.keys(groups).sort()).toEqual(["e1", "mine"]);
+    expect(groups.e1).toBe(groups.mine);
+    expect(listAllPlans(db)[0]!.items.map((i) => [i.exerciseId, !!i.supersetGroup])).toEqual([["e1", true], ["mine", true], ["e2", false]]);
   });
 
-  it("unlinking sends an empty map on update; a reorder that splits the pair drops it", async () => {
+  it("the menu of a paired row unlinks the pair", async () => {
+    const { ctx } = world();
+    const plan = createPlan(ctx, { name: "Plan M", exerciseIds: ["e1", "e2", "mine"], supersetGroups: { e1: "g", e2: "g" }, isPublic: false });
+    await renderThemed(<PlanFormScreen editId={plan.id} />);
+    await fireEvent.press(screen.getByTestId("plan-row-more-e2"));
+    expect(screen.queryByTestId("plan-row-superset-link-e2")).toBeNull();
+    await fireEvent.press(screen.getByTestId("plan-row-superset-unlink-e2"));
+    expect(screen.queryByTestId("plan-superset-frame-e1")).toBeNull();
+  });
+
+  it("unlinking sends an empty map on update; a reorder moves the pair as one block", async () => {
     const { ctx, db } = world();
     const plan = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1", "e2", "mine"], supersetGroups: { e1: "g", e2: "g" }, isPublic: false });
     await renderThemed(<PlanFormScreen editId={plan.id} />);
@@ -396,11 +401,13 @@ describe("PlanFormScreen supersets (#341)", () => {
     const second = createPlan(ctx, { name: "Plan B", exerciseIds: ["e1", "e2", "mine"], supersetGroups: { e1: "h", e2: "h" }, isPublic: false });
     await renderThemed(<PlanFormScreen editId={second.id} />);
     await act(async () => {
-      screen.getByTestId("plan-row-e2").props.onAccessibilityAction({ nativeEvent: { actionName: "increment" } }); // e2 moves below "mine"
+      screen.getByTestId("plan-row-e2").props.onAccessibilityAction({ nativeEvent: { actionName: "increment" } }); // the e1+e2 block moves below "mine"
     });
-    expect(screen.queryByTestId("plan-superset-frame-e1")).toBeNull();
+    expect(screen.getByTestId("plan-superset-frame-e1")).toBeOnTheScreen(); // the pair stays together
     await fireEvent.press(screen.getByTestId("plan-submit"));
-    expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", exerciseIds: ["e1", "mine", "e2"], supersetGroups: {} });
+    const last = outboxOps(db).at(-1) as { exerciseIds: string[]; supersetGroups: Record<string, string> };
+    expect(last.exerciseIds).toEqual(["mine", "e1", "e2"]);
+    expect(Object.keys(last.supersetGroups).sort()).toEqual(["e1", "e2"]);
   });
 });
 

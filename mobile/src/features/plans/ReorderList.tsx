@@ -4,15 +4,8 @@ import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-/** Height of one slot: the row (62), its alternatives line (34, #295), the superset link line (24, #341) and the gap (8). Rows must be exactly this tall for the drag maths. */
-export const ROW_HEIGHT = 128;
-
-export function moveItem<T>(list: T[], from: number, to: number): T[] {
-  if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return list;
-  const next = list.slice();
-  next.splice(to, 0, ...next.splice(from, 1));
-  return next;
-}
+/** Height of one slot: the row (62), its alternatives line (34, #295) and the gap (8). Rows must be exactly this tall for the drag maths. */
+export const ROW_HEIGHT = 104;
 
 interface Drag {
   /** Index of the row being dragged, -1 when idle. */
@@ -20,6 +13,10 @@ interface Drag {
   /** Slot the dragged row would land in. */
   over: SharedValue<number>;
   dy: SharedValue<number>;
+  /** Per row: index of the first row of its block (a superset pair is one block of two rows, ADR 051). */
+  blockStart: number[];
+  /** Per row: how many rows its block has. */
+  blockSize: number[];
 }
 
 interface RowProps {
@@ -35,6 +32,30 @@ interface RowProps {
 function put<T>(sv: SharedValue<T>, value: T) {
   "worklet";
   sv.value = value;
+}
+
+/** Slots the block that starts at row `from` moves when dropped on row `to` (blocks move as units; 0 inside its own block). */
+function dragOffset(drag: Drag, from: number, to: number): number {
+  "worklet";
+  const { blockStart, blockSize } = drag;
+  const fs = blockStart[from]!;
+  const ts = blockStart[to]!;
+  if (fs === ts) return 0;
+  const fn = blockSize[from]!;
+  return ts > fs ? ts + blockSize[to]! - fs - fn : ts - fs;
+}
+
+/** Slots a row that is not in the dragged block moves while the dragged one hovers over `over`. */
+function shiftOf(drag: Drag, index: number, from: number, over: number): number {
+  "worklet";
+  const { blockStart, blockSize } = drag;
+  const fs = blockStart[from]!;
+  const ts = blockStart[over]!;
+  const is = blockStart[index]!;
+  const fn = blockSize[from]!;
+  if (ts > fs && is > fs && is <= ts) return -fn;
+  if (ts < fs && is >= ts && is < fs) return fn;
+  return 0;
 }
 
 function Row({ index, count, drag, onMove, children }: RowProps) {
@@ -58,7 +79,7 @@ function Row({ index, count, drag, onMove, children }: RowProps) {
       if (from.value !== index) return;
       const to = over.value;
       // The drag state is cleared by the list once React shows the new order (no flash of the old one).
-      put(dy, withTiming((to - index) * ROW_HEIGHT, { duration: 120 }, () => {
+      put(dy, withTiming(dragOffset(drag, index, to) * ROW_HEIGHT, { duration: 120 }, () => {
         "worklet";
         scheduleOnRN(onMove, index, to);
       }));
@@ -66,13 +87,10 @@ function Row({ index, count, drag, onMove, children }: RowProps) {
   });
 
   const style = useAnimatedStyle(() => {
-    if (from.value === index) return { transform: [{ translateY: dy.value }, { scale: 1.02 }], zIndex: 10, opacity: 0.9 };
-    let shift = 0;
-    if (from.value >= 0) {
-      if (from.value < index && index <= over.value) shift = -ROW_HEIGHT;
-      else if (over.value <= index && index < from.value) shift = ROW_HEIGHT;
-    }
-    return { transform: [{ translateY: from.value < 0 ? 0 : withTiming(shift, { duration: 120 }) }, { scale: 1 }], zIndex: 0, opacity: 1 };
+    const f = from.value;
+    // Every row of the dragged block follows the finger (a pair moves as one).
+    if (f >= 0 && drag.blockStart[f] === drag.blockStart[index]) return { transform: [{ translateY: dy.value }, { scale: 1.02 }], zIndex: 10, opacity: 0.9 };
+    return { transform: [{ translateY: f < 0 ? 0 : withTiming(shiftOf(drag, index, f, over.value) * ROW_HEIGHT, { duration: 120 }) }, { scale: 1 }], zIndex: 0, opacity: 1 };
   });
 
   return (
@@ -90,8 +108,11 @@ export function ReorderList<T>({
   keyOf,
   onMove,
   renderRow,
+  blockStart,
 }: {
   items: T[];
+  /** Per row: index of the first row of its block; omitted = every row is its own block. */
+  blockStart?: number[];
   keyOf: (item: T) => string;
   onMove: (from: number, to: number) => void;
   renderRow: (item: T, index: number, handle: (grip: ReactNode) => ReactNode) => ReactNode;
@@ -99,7 +120,9 @@ export function ReorderList<T>({
   const from = useSharedValue(-1);
   const over = useSharedValue(-1);
   const dy = useSharedValue(0);
-  const drag: Drag = { from, over, dy };
+  const starts = blockStart ?? items.map((_, i) => i);
+  const sizes = starts.map((st) => starts.filter((x) => x === st).length);
+  const drag: Drag = { from, over, dy, blockStart: starts, blockSize: sizes };
   const reset = () => {
     from.value = -1;
     dy.value = 0;
