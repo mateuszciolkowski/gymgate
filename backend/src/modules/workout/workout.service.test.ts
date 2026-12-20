@@ -65,7 +65,7 @@ describe("workout.service", () => {
   });
 
   it("createWorkout: a plan version the server does not have is clamped to the current one", async () => {
-    vi.spyOn(PlanService.prototype, "getPlanById").mockResolvedValue({ currentVersion: 2 } as any);
+    vi.spyOn(PlanService.prototype, "getPlanById").mockResolvedValue({ id: "p1", currentVersion: 2 } as any);
     vi.mocked(workoutRepo.createWorkoutWithActiveGuard).mockResolvedValue({ workout: { id: "w" } as any, reused: false });
 
     await workoutService.createWorkout("u1", { workoutPlanId: "p1", workoutPlanVersion: 5 });
