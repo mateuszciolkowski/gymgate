@@ -1,7 +1,8 @@
 import { Button, Modal } from "@/components/ui";
 import { formatNumber } from "@/utils/numberFormat";
 import type { MachineDecision } from "@/utils/readySet";
-import { useSetItemMachine, type ItemMachineView } from "./machineContext";
+import { useSetItemMachine } from "./machineContext";
+import type { ItemMachineView } from "@/utils/machineSetups";
 
 /** One full-width button with a small second line, like the machine entry of the "⋯" menu. */
 function Choice({ label, sub, primary = false, testId, onClick }: { label: string; sub?: string; primary?: boolean; testId: string; onClick: () => void }) {

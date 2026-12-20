@@ -6,7 +6,7 @@ import { useAction } from "@/providers";
 import { fonts, useTheme } from "@/theme";
 import { Button, guardWrite, Icon, IconButton, Modal, TextField } from "@/ui";
 import { WRITE_FAILED } from "@/ui/alerts";
-import type { ItemMachineView, MachineChoice } from "./machineContext";
+import type { ItemMachineView, MachineChoice } from "@/domain/machineSetups";
 
 const errorText = (e: unknown) => (e instanceof ValidationError ? e.message : WRITE_FAILED);
 

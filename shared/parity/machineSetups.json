@@ -1,0 +1,721 @@
+{
+  "_doc": [
+    "Machine logic of the workout and the 'Maszyny' tab (#304) on top of machineRatio. Clients: frontend/src/utils/machineSetups.ts, mobile/src/domain/machineSetups.ts.",
+    "machineContext.items: the item view per workout item id, without 'ratios' (covered by machineRatio.json). setupOf: the effective setup of each listed workout item. exerciseMachines: cards and referenceLabel, null when the exercise is not a machine one or its sessions span one setup. Card factors are compared rounded to 4 decimals.",
+    "statsForDefaults: stats pass through with own previous sets or without a view; a 'sure' hint replaces lastWeight; otherwise undefined (null in JSON)."
+  ],
+  "input": {
+    "machines": [
+      {
+        "id": "mA",
+        "gymId": "gHome",
+        "name": "Brama wąska"
+      },
+      {
+        "id": "mB",
+        "gymId": "gHome",
+        "name": "Brama szeroka"
+      },
+      {
+        "id": "mX",
+        "gymId": "gOther",
+        "name": "Inna"
+      }
+    ],
+    "gymNames": {
+      "gHome": "Dom"
+    },
+    "defaultGymId": "gHome",
+    "step": 2.5,
+    "now": "2026-06-10T12:00:00.000Z",
+    "workout": {
+      "id": "wNow",
+      "status": "DRAFT",
+      "gymId": "gHome",
+      "gymName": "Dom",
+      "workoutDate": "2026-06-10T12:00:00.000Z",
+      "items": [
+        {
+          "id": "i10",
+          "exerciseId": "ex1",
+          "gymMachineId": "mB",
+          "usualRatio": false,
+          "orderInWorkout": 10,
+          "exercise": {
+            "equipment": "CABLE"
+          },
+          "sets": []
+        },
+        {
+          "id": "i11",
+          "exerciseId": "ex1",
+          "gymMachineId": null,
+          "usualRatio": false,
+          "orderInWorkout": 11,
+          "exercise": {
+            "equipment": "CABLE"
+          },
+          "sets": []
+        },
+        {
+          "id": "i12",
+          "exerciseId": "ex2",
+          "gymMachineId": "mA",
+          "usualRatio": true,
+          "orderInWorkout": 12,
+          "exercise": {
+            "equipment": "CABLE"
+          },
+          "sets": []
+        },
+        {
+          "id": "i13",
+          "exerciseId": "row",
+          "gymMachineId": null,
+          "usualRatio": false,
+          "orderInWorkout": 13,
+          "exercise": {
+            "equipment": "BARBELL"
+          },
+          "sets": []
+        }
+      ]
+    },
+    "workouts": [
+      {
+        "id": "w1",
+        "status": "COMPLETED",
+        "gymId": "gHome",
+        "gymName": "Dom",
+        "workoutDate": "2026-06-01T12:00:00.000Z",
+        "items": [
+          {
+            "id": "i1",
+            "exerciseId": "ex1",
+            "gymMachineId": "mA",
+            "usualRatio": false,
+            "orderInWorkout": 1,
+            "exercise": {
+              "equipment": "CABLE"
+            },
+            "sets": [
+              {
+                "weight": "20",
+                "repetitions": 10,
+                "setNumber": 1
+              },
+              {
+                "weight": "25",
+                "repetitions": 8,
+                "setNumber": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "status": "COMPLETED",
+        "gymId": "gHome",
+        "gymName": "Dom",
+        "workoutDate": "2026-06-03T12:00:00.000Z",
+        "items": [
+          {
+            "id": "i2",
+            "exerciseId": "ex1",
+            "gymMachineId": "mB",
+            "usualRatio": false,
+            "orderInWorkout": 2,
+            "exercise": {
+              "equipment": "CABLE"
+            },
+            "sets": [
+              {
+                "weight": "30",
+                "repetitions": 10,
+                "setNumber": 1
+              }
+            ]
+          },
+          {
+            "id": "i3",
+            "exerciseId": "ex2",
+            "gymMachineId": "mB",
+            "usualRatio": false,
+            "orderInWorkout": 3,
+            "exercise": {
+              "equipment": "CABLE"
+            },
+            "sets": [
+              {
+                "weight": "40",
+                "repetitions": 10,
+                "setNumber": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w3",
+        "status": "COMPLETED",
+        "gymId": "gHome",
+        "gymName": "Dom",
+        "workoutDate": "2026-06-05T12:00:00.000Z",
+        "items": [
+          {
+            "id": "i4",
+            "exerciseId": "ex1",
+            "gymMachineId": "mA",
+            "usualRatio": false,
+            "orderInWorkout": 4,
+            "exercise": {
+              "equipment": "CABLE"
+            },
+            "sets": [
+              {
+                "weight": "22.5",
+                "repetitions": 10,
+                "setNumber": 1
+              }
+            ]
+          },
+          {
+            "id": "i5",
+            "exerciseId": "ex2",
+            "gymMachineId": "mA",
+            "usualRatio": false,
+            "orderInWorkout": 5,
+            "exercise": {
+              "equipment": "CABLE"
+            },
+            "sets": [
+              {
+                "weight": "30",
+                "repetitions": 10,
+                "setNumber": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w4",
+        "status": "COMPLETED",
+        "gymId": "gHome",
+        "gymName": "Dom",
+        "workoutDate": "2026-06-07T12:00:00.000Z",
+        "items": [
+          {
+            "id": "i6",
+            "exerciseId": "ex1",
+            "gymMachineId": "mB",
+            "usualRatio": false,
+            "orderInWorkout": 6,
+            "exercise": {
+              "equipment": "CABLE"
+            },
+            "sets": [
+              {
+                "weight": "32.5",
+                "repetitions": 8,
+                "setNumber": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w5",
+        "status": "COMPLETED",
+        "gymId": "gHome",
+        "gymName": "Dom",
+        "workoutDate": "2026-06-09T12:00:00.000Z",
+        "items": [
+          {
+            "id": "i7",
+            "exerciseId": "ex1",
+            "gymMachineId": "mA",
+            "usualRatio": false,
+            "orderInWorkout": 7,
+            "exercise": {
+              "equipment": "CABLE"
+            },
+            "sets": [
+              {
+                "weight": "25",
+                "repetitions": 8,
+                "setNumber": 1
+              }
+            ]
+          },
+          {
+            "id": "i8",
+            "exerciseId": "row",
+            "gymMachineId": null,
+            "usualRatio": false,
+            "orderInWorkout": 8,
+            "exercise": {
+              "equipment": "BARBELL"
+            },
+            "sets": [
+              {
+                "weight": "60",
+                "repetitions": 5,
+                "setNumber": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w6",
+        "status": "COMPLETED",
+        "gymId": "gHome",
+        "gymName": "Dom",
+        "workoutDate": "2026-06-02T12:00:00.000Z",
+        "items": [
+          {
+            "id": "i9",
+            "exerciseId": "ex1",
+            "gymMachineId": "mA",
+            "usualRatio": false,
+            "orderInWorkout": 9,
+            "exercise": {
+              "equipment": "CABLE"
+            },
+            "sets": [
+              {
+                "weight": "21",
+                "repetitions": 10,
+                "setNumber": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wNow",
+        "status": "DRAFT",
+        "gymId": "gHome",
+        "gymName": "Dom",
+        "workoutDate": "2026-06-10T12:00:00.000Z",
+        "items": [
+          {
+            "id": "i10",
+            "exerciseId": "ex1",
+            "gymMachineId": "mB",
+            "usualRatio": false,
+            "orderInWorkout": 10,
+            "exercise": {
+              "equipment": "CABLE"
+            },
+            "sets": []
+          },
+          {
+            "id": "i11",
+            "exerciseId": "ex1",
+            "gymMachineId": null,
+            "usualRatio": false,
+            "orderInWorkout": 11,
+            "exercise": {
+              "equipment": "CABLE"
+            },
+            "sets": []
+          },
+          {
+            "id": "i12",
+            "exerciseId": "ex2",
+            "gymMachineId": "mA",
+            "usualRatio": true,
+            "orderInWorkout": 12,
+            "exercise": {
+              "equipment": "CABLE"
+            },
+            "sets": []
+          },
+          {
+            "id": "i13",
+            "exerciseId": "row",
+            "gymMachineId": null,
+            "usualRatio": false,
+            "orderInWorkout": 13,
+            "exercise": {
+              "equipment": "BARBELL"
+            },
+            "sets": []
+          }
+        ]
+      }
+    ],
+    "equipment": {
+      "ex1": "CABLE",
+      "ex2": "CABLE",
+      "row": "BARBELL"
+    }
+  },
+  "machineContext": {
+    "items": {
+      "i10": {
+        "setup": "m:mB",
+        "gymMachineId": "mB",
+        "usualRatio": false,
+        "label": "Brama szeroka · Dom",
+        "showChip": true,
+        "choices": [
+          {
+            "key": "g:gHome",
+            "gymMachineId": null,
+            "label": "Standardowa · Dom",
+            "name": null
+          },
+          {
+            "key": "m:mA",
+            "gymMachineId": "mA",
+            "label": "Brama wąska · Dom",
+            "name": "Brama wąska"
+          },
+          {
+            "key": "m:mB",
+            "gymMachineId": "mB",
+            "label": "Brama szeroka · Dom",
+            "name": "Brama szeroka"
+          }
+        ],
+        "gymId": "gHome",
+        "canUsual": true,
+        "hint": null,
+        "referenceWeight": 25,
+        "referenceLabel": "Brama wąska · Dom",
+        "lastBest": 41.2,
+        "referenceLevel": 31.7,
+        "newSetup": false
+      },
+      "i11": {
+        "setup": "g:gHome",
+        "gymMachineId": null,
+        "usualRatio": false,
+        "label": "Standardowa · Dom",
+        "showChip": true,
+        "choices": [
+          {
+            "key": "g:gHome",
+            "gymMachineId": null,
+            "label": "Standardowa · Dom",
+            "name": null
+          },
+          {
+            "key": "m:mA",
+            "gymMachineId": "mA",
+            "label": "Brama wąska · Dom",
+            "name": "Brama wąska"
+          },
+          {
+            "key": "m:mB",
+            "gymMachineId": "mB",
+            "label": "Brama szeroka · Dom",
+            "name": "Brama szeroka"
+          }
+        ],
+        "gymId": "gHome",
+        "canUsual": true,
+        "hint": {
+          "kind": "unknown"
+        },
+        "referenceWeight": 25,
+        "referenceLabel": "Brama wąska · Dom",
+        "lastBest": null,
+        "referenceLevel": 31.7,
+        "newSetup": true
+      },
+      "i12": {
+        "setup": "m:mA",
+        "gymMachineId": "mA",
+        "usualRatio": true,
+        "label": "Brama wąska · Dom",
+        "showChip": true,
+        "choices": [
+          {
+            "key": "g:gHome",
+            "gymMachineId": null,
+            "label": "Standardowa · Dom",
+            "name": null
+          },
+          {
+            "key": "m:mA",
+            "gymMachineId": "mA",
+            "label": "Brama wąska · Dom",
+            "name": "Brama wąska"
+          },
+          {
+            "key": "m:mB",
+            "gymMachineId": "mB",
+            "label": "Brama szeroka · Dom",
+            "name": "Brama szeroka"
+          }
+        ],
+        "gymId": "gHome",
+        "canUsual": true,
+        "hint": null,
+        "referenceWeight": 30,
+        "referenceLabel": "Brama wąska · Dom",
+        "lastBest": 40,
+        "referenceLevel": 40,
+        "newSetup": false
+      }
+    },
+    "setupOf": [
+      [
+        "w1",
+        "i1",
+        "m:mA"
+      ],
+      [
+        "w2",
+        "i2",
+        "m:mB"
+      ],
+      [
+        "w2",
+        "i3",
+        "m:mB"
+      ],
+      [
+        "w3",
+        "i4",
+        "m:mA"
+      ],
+      [
+        "w3",
+        "i5",
+        "m:mA"
+      ],
+      [
+        "w4",
+        "i6",
+        "m:mB"
+      ],
+      [
+        "w5",
+        "i7",
+        "m:mA"
+      ],
+      [
+        "w5",
+        "i8",
+        "all"
+      ],
+      [
+        "w6",
+        "i9",
+        "m:mA"
+      ],
+      [
+        "wNow",
+        "i10",
+        "m:mB"
+      ],
+      [
+        "wNow",
+        "i11",
+        "g:gHome"
+      ],
+      [
+        "wNow",
+        "i12",
+        "m:mA"
+      ],
+      [
+        "wNow",
+        "i13",
+        "all"
+      ]
+    ],
+    "currentSetupOf": [
+      [
+        "ex1",
+        "m:mB"
+      ],
+      [
+        "ex2",
+        "m:mA"
+      ],
+      [
+        "row",
+        "all"
+      ],
+      [
+        "missing",
+        "all"
+      ]
+    ]
+  },
+  "exerciseMachines": [
+    {
+      "exerciseId": "ex1",
+      "step": 2.5,
+      "expected": {
+        "cards": [
+          {
+            "key": "m:mA",
+            "label": "Brama wąska · Dom",
+            "status": "reference",
+            "factor": 1,
+            "sessions": 4,
+            "last": "25 kg × 8",
+            "best": 31.7,
+            "equivalence": null
+          },
+          {
+            "key": "m:mB",
+            "label": "Brama szeroka · Dom",
+            "status": "rough",
+            "factor": 0.76,
+            "sessions": 2,
+            "last": "32,5 kg × 8",
+            "best": 41.2,
+            "equivalence": {
+              "reference": 25,
+              "here": 32.5
+            }
+          }
+        ],
+        "referenceLabel": "Brama wąska · Dom"
+      }
+    },
+    {
+      "exerciseId": "ex2",
+      "step": 2.5,
+      "expected": {
+        "cards": [
+          {
+            "key": "m:mA",
+            "label": "Brama wąska · Dom",
+            "status": "reference",
+            "factor": 1,
+            "sessions": 1,
+            "last": "30 kg × 10",
+            "best": 40,
+            "equivalence": null
+          },
+          {
+            "key": "m:mB",
+            "label": "Brama szeroka · Dom",
+            "status": "rough",
+            "factor": 0.7505,
+            "sessions": 1,
+            "last": "40 kg × 10",
+            "best": 53.3,
+            "equivalence": {
+              "reference": 30,
+              "here": 40
+            }
+          }
+        ],
+        "referenceLabel": "Brama wąska · Dom"
+      }
+    },
+    {
+      "exerciseId": "row",
+      "step": 2.5,
+      "expected": null
+    },
+    {
+      "exerciseId": "missing",
+      "step": 2.5,
+      "expected": null
+    },
+    {
+      "exerciseId": "ex1",
+      "step": 0.5,
+      "expected": {
+        "cards": [
+          {
+            "key": "m:mA",
+            "label": "Brama wąska · Dom",
+            "status": "reference",
+            "factor": 1,
+            "sessions": 4,
+            "last": "25 kg × 8",
+            "best": 31.7,
+            "equivalence": null
+          },
+          {
+            "key": "m:mB",
+            "label": "Brama szeroka · Dom",
+            "status": "rough",
+            "factor": 0.76,
+            "sessions": 2,
+            "last": "32,5 kg × 8",
+            "best": 41.2,
+            "equivalence": {
+              "reference": 25,
+              "here": 33
+            }
+          }
+        ],
+        "referenceLabel": "Brama wąska · Dom"
+      }
+    }
+  ],
+  "statsForDefaults": [
+    {
+      "name": "no view",
+      "stats": {
+        "lastWeight": "50",
+        "lastReps": 8
+      },
+      "previousSets": [],
+      "view": null,
+      "expected": {
+        "lastWeight": "50",
+        "lastReps": 8
+      }
+    },
+    {
+      "name": "own previous sets",
+      "stats": {
+        "lastWeight": "50",
+        "lastReps": 8
+      },
+      "previousSets": [
+        {}
+      ],
+      "view": null,
+      "expected": {
+        "lastWeight": "50",
+        "lastReps": 8
+      }
+    },
+    {
+      "name": "sure hint gives the weight",
+      "stats": {
+        "lastWeight": "50",
+        "lastReps": 8
+      },
+      "previousSets": [],
+      "view": {
+        "kind": "sure",
+        "weight": 27.5
+      },
+      "expected": {
+        "lastWeight": "27.5",
+        "lastReps": 8
+      }
+    },
+    {
+      "name": "rough hint gives nothing",
+      "stats": {
+        "lastWeight": "50",
+        "lastReps": 8
+      },
+      "previousSets": [],
+      "view": {
+        "kind": "rough",
+        "low": 25,
+        "high": 30
+      },
+      "expected": null
+    }
+  ]
+}

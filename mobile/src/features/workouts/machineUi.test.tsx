@@ -10,7 +10,8 @@ import type { Ctx, Db } from "@/db/types";
 import type { Workout, WorkoutItem } from "@/domain/types";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
-import { exerciseMachines, machineContext, machineKeyOf, statsForDefaults, type ItemMachineView } from "./machineContext";
+import { exerciseMachines, machineContext, statsForDefaults, type ItemMachineView } from "@/domain/machineSetups";
+import { machineKeyOf } from "./machineContext";
 import { MachineSheet } from "./MachineSheet";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 

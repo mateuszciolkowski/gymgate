@@ -6,7 +6,7 @@ import { useGyms } from "@/utils/gyms";
 import { computePreviousSets } from "@/utils/previousSets";
 import { exerciseHistory } from "@/utils/progression";
 import { loadWeightStep } from "@/utils/progressionStore";
-import { machineContext, type ItemMachineView } from "./machineContext";
+import { machineContext, type ItemMachineView } from "@/utils/machineSetups";
 
 /**
  * Earlier sessions of this workout's exercises: last sets, same-numbered previous sets and, while in progress, the
