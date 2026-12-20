@@ -22,7 +22,7 @@ interface PlanLike {
 }
 
 /**
- * Plans on the start screen: the favourites, else the user's own plans; the one done longest ago first (the next one
+ * Plans on the start screen: only the favourites (none = no section, owner #404); the one done longest ago first (the next one
  * in a rotation such as A/B), never-done ones after them in list order; at most QUICK_START_MAX.
  */
 export function quickStartPlans<P extends PlanLike>(
@@ -30,8 +30,7 @@ export function quickStartPlans<P extends PlanLike>(
   workouts: readonly { workoutPlanId?: string | null; workoutDate: string; status: string }[],
   userId: string | undefined,
 ): P[] {
-  const { favorites } = startPlans(plans, userId);
-  const pool = favorites.length > 0 ? favorites : plans.filter((p) => userId !== undefined && p.creatorUserId === userId);
+  const pool = startPlans(plans, userId).favorites;
   const lastDone = new Map<string, number>();
   for (const w of workouts) {
     if (w.status !== "COMPLETED" || !w.workoutPlanId) continue;
