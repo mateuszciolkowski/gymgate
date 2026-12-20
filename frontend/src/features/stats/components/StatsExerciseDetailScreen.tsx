@@ -554,7 +554,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                             </span>
                             {session.change && session.change !== "same" && (
                               <span
-                                className="text-[11px] font-bold"
+                                className="text-[12px] font-bold"
                                 aria-label={session.change === "up" ? "cięższa niż poprzednio" : "lżejsza niż poprzednio"}
                                 style={{ color: session.change === "up" ? "var(--gg-a1)" : "var(--gg-error)" }}
                               >
@@ -562,7 +562,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                               </span>
                             )}
                             {session.gym && (
-                              <span data-testid="session-gym" className="gg-chip text-[11px] font-semibold px-2 py-0.5 rounded-full truncate" style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}>
+                              <span data-testid="session-gym" className="gg-chip text-[12px] font-semibold px-2 py-0.5 rounded-full truncate" style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}>
                                 {session.gym}
                               </span>
                             )}
