@@ -40,7 +40,7 @@ Status: existing code — run `/mc-groundkeeper:audit`; reports land in docs/aud
 - Product principles are in `PRODUCT.md`; read it before a user-facing change.
 - Docs written with the agent layer (`docs/areas/`, `docs/adr/` from 006, `docs/lessons/`, `docs/database/`, `docs/open-questions.md`) are bilingual: English first, then the same content in Polish below `<!-- PL -->`; change both halves in the same commit (`make docs-check`).
 - Branches start from the latest `dev`, and PRs/MRs target `dev`.
-- Push, opening a PR/MR, posting comments or reviews and merging need the user's explicit confirmation in that moment (e.g. the user writes "push").
+- Pushing a branch, opening a PR to `dev` and merging it into `dev` after green CI need no confirmation (owner, 2026-12-20). Anything aimed at `main` (push, PR, merge) needs the user's explicit confirmation in that moment; the push-guard hook asks.
 - Before handing off, walk the manual test steps yourself wherever you can (run the command, the request, the page) and report what you saw; mark the steps only a person can do.
 - Start each task by writing 3–7 checkable acceptance criteria to `$(git rev-parse --absolute-git-dir)/TASK.md`; finish-task ticks each one with its evidence.
 - Run `make check` before proposing a PR/MR, and keep PRs small.
