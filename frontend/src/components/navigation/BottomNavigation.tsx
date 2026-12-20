@@ -14,7 +14,7 @@ interface BottomNavigationProps {
 }
 
 /**
- * Start, Treningi | Trenuj | Ćwiczenia, Plany (ADR 056); Statystyki live in the drawer.
+ * Start, Treningi | Trenuj | Ćwiczenia, Plany (ADR 056); Statystyki are the second view of Treningi (ADR 057).
  * Tab icons; the theme may restyle their stroke (.gg-icon), swap them for its icon set (ThemedIcon) and restyle the
  * active marker (--gg-nav-indicator, index.css).
  */
@@ -147,7 +147,8 @@ export const BottomNavigation = memo(function BottomNavigation({
 
   // `data-pos` is the slot in the bar (the centre action is 3), for the plate colours of the Talerze theme.
   const renderTab = (tab: (typeof navTabs)[number], i: number) => {
-    const isActive = !isWorkoutDetail && activeTab === tab.id;
+    // Statystyki are a view of Treningi (ADR 057).
+    const isActive = !isWorkoutDetail && (activeTab === tab.id || (tab.id === "trainings" && activeTab === "stats"));
     return (
       <button
         key={tab.id}

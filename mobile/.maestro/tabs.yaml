@@ -12,6 +12,12 @@ appId: com.gymgate.app
     id: "bar-tab-trainings"
 - assertVisible: "Historia sesji"
 - tapOn:
+    id: "trainings-switch-stats"
+- assertVisible: "Statystyki"
+- tapOn:
+    id: "trainings-switch-trainings"
+- assertVisible: "Historia sesji"
+- tapOn:
     id: "bar-tab-exercises"
 - assertVisible: "Ćwiczenia"
 - tapOn:

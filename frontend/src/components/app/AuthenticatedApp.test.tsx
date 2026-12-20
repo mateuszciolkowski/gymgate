@@ -64,6 +64,7 @@ vi.mock("@/features/workouts", () => ({
   )),
   WorkoutDetailScreen: stub("workout-detail"),
   WorkoutFormModal: () => null,
+  TrainingsSwitch: () => null,
 }));
 vi.mock("@/features/exercises", () => ({
   ExercisesScreen: stub("exercises"),

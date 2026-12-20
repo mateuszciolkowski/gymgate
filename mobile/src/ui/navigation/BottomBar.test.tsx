@@ -56,4 +56,9 @@ describe("BottomBar (#248)", () => {
     await renderThemed(<BottomBar {...props} onAddWorkout={jest.fn()} />, "granat-dark");
     expect(screen.getAllByTestId("bar-indicator-dot")).toHaveLength(1);
   });
+
+  it("Statystyki light up Treningi: they are its second view (ADR 057)", async () => {
+    await renderThemed(<BottomBar {...props} activeTab="stats" onAddWorkout={jest.fn()} />);
+    expect(screen.getByTestId("bar-tab-trainings").props.accessibilityState).toEqual({ selected: true });
+  });
 });
