@@ -5,9 +5,10 @@ import {
   addAlternative,
   alternativesPayload,
   appendExercise,
-  canLinkPlanItem,
   draftFromPlan,
-  linkPlanItem,
+  linkPlanItemWith,
+  movePlanItem,
+  planLinkChoices,
   normalizePlanItems,
   removeAlternative,
   supersetGroupsPayload,
@@ -124,17 +125,24 @@ describe("plan supersets (#341)", () => {
   const row = (exerciseId: string, supersetGroup: string | null = null) => ({ exerciseId, name: exerciseId, muscleGroups: [], supersetGroup });
   const rows = [row("a"), row("b"), row("c")];
 
-  it("links an exercise with the next one and unlinks the pair", () => {
-    expect(canLinkPlanItem(rows, 0)).toBe(true);
-    expect(canLinkPlanItem(rows, 2)).toBe(false); // the last one has no next
-    const linked = linkPlanItem(rows, 0, "g1");
-    expect(linked.map((i) => i.supersetGroup)).toEqual(["g1", "g1", null]);
-    expect(canLinkPlanItem(linked, 1)).toBe(false); // already in a pair
+  it("pairs with any exercise, the partner follows right after, and unlinks", () => {
+    expect(planLinkChoices(rows, 0)).toEqual([1, 2]);
+    const linked = linkPlanItemWith(rows, 0, 2, "g1");
+    expect(linked.map((i) => [i.exerciseId, i.supersetGroup])).toEqual([["a", "g1"], ["c", "g1"], ["b", null]]);
+    expect(planLinkChoices(linked, 0)).toEqual([]); // already in a pair
+    expect(planLinkChoices(linked, 2)).toEqual([]); // nobody unpaired left
     expect(unlinkPlanItem(linked, 1).map((i) => i.supersetGroup)).toEqual([null, null, null]);
   });
 
+  it("moves a pair as one block keeping A1/A2", () => {
+    const four = [row("a", "g"), row("b", "g"), row("c"), row("d")];
+    expect(movePlanItem(four, 1, 3).map((i) => i.exerciseId)).toEqual(["c", "d", "a", "b"]);
+    expect(movePlanItem(four, 1, 3).map((i) => i.supersetGroup)).toEqual([null, null, "g", "g"]);
+    expect(movePlanItem(four, 3, 0).map((i) => i.exerciseId)).toEqual(["d", "a", "b", "c"]);
+  });
+
   it("the payload holds only valid pairs: a reorder that split one drops it", () => {
-    expect(supersetGroupsPayload(linkPlanItem(rows, 0, "g1"))).toEqual({ a: "g1", b: "g1" });
+    expect(supersetGroupsPayload(linkPlanItemWith(rows, 0, 1, "g1"))).toEqual({ a: "g1", b: "g1" });
     const split = [row("a", "g1"), row("c"), row("b", "g1")];
     expect(supersetGroupsPayload(split)).toEqual({});
     expect(supersetGroupsPayload(rows)).toEqual({});

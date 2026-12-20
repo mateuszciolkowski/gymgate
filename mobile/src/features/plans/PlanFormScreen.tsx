@@ -7,7 +7,7 @@ import { createPlan, getPlan, getProfile, startPlanVersion, updatePlan } from "@
 import type { Db } from "@/db/types";
 import { mainPartLabels } from "@/domain/exerciseFilter";
 import { PLAN_FULL, planMuscleLoad } from "@/domain/muscleLoad";
-import { canLinkWithNext, supersetRole } from "@/domain/superset";
+import { supersetCandidates, supersetRole } from "@/domain/superset";
 import { SupersetPill, useFrameStyle } from "@/features/workouts/SupersetFrame";
 import { loadBodyGender } from "@/features/settings/progressionStore";
 import { MAX_PLAN_EXERCISES, planDraftError } from "@/domain/planDraft";
@@ -20,6 +20,7 @@ import {
   FormField,
   Icon,
   IconButton,
+  Modal,
   MuscleMapToggle,
   Switch,
   TextField,
@@ -35,7 +36,8 @@ import {
   draftSupersetGroups,
   draftWithAlternatives,
   ensureDraft,
-  linkDraftWithNext,
+  linkDraftWith,
+  moveDraftItem,
   normalizeDraft,
   removeAlternativeFromDraft,
   unlinkDraftSuperset,
@@ -44,7 +46,7 @@ import {
 } from "./draftStore";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 import { PlanHistoryModal } from "./PlanHistoryModal";
-import { ReorderList, ROW_HEIGHT, moveItem } from "./ReorderList";
+import { ReorderList, ROW_HEIGHT } from "./ReorderList";
 import { HIT_SLOP } from "@/ui/touch";
 
 /** What the form edits, for the unsaved-changes check: order, alternatives and superset pairs of the exercises count. */
@@ -120,6 +122,9 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
   const set = (patch: Partial<typeof draft>) => updateDraft(key, (d) => ({ ...d, ...patch }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The exercise whose "⋯" menu is open, and the one a superset partner is being picked for (ADR 051). */
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [linkFor, setLinkFor] = useState<string | null>(null);
   const [history, setHistory] = useState(false);
   const [newVersionOpen, setNewVersionOpen] = useState(false);
 
@@ -175,8 +180,11 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
   const openAlternativePicker = (alternativeFor: string) =>
     router.push({ pathname: "/exercise-picker", params: { planKey: key, alternativeFor } });
   const role = draft.items.map((_, n) => supersetRole(draft.items, n));
-  const move = (from: number, to: number) =>
-    updateDraft(key, (d) => normalizeDraft({ ...d, items: moveItem(d.items, from, to) }));
+  const move = (from: number, to: number) => moveDraftItem(key, from, to);
+  // A pair is one drag block: both rows share the index of the first one.
+  const blockStart = role.map((r, n) => (r === "second" ? n - 1 : n));
+  const menuIndex = menuFor ? draft.items.findIndex((i) => i.exerciseId === menuFor) : -1;
+  const linkIndex = linkFor ? draft.items.findIndex((i) => i.exerciseId === linkFor) : -1;
 
   return (
     <>
@@ -302,6 +310,7 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           items={draft.items}
           keyOf={(i) => i.exerciseId}
           onMove={move}
+          blockStart={blockStart}
           renderRow={(item, index, handle) => (
             <FrameSegment
               part={role[index] === "first" ? "top" : role[index] === "second" ? "bottom" : null}
@@ -343,6 +352,15 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                     </Text>
                   ) : null}
                 </View>
+                <IconButton
+                  label="Więcej opcji"
+                  variant="ghost"
+                  size={32}
+                  testID={`plan-row-more-${item.exerciseId}`}
+                  onPress={() => setMenuFor(item.exerciseId)}
+                >
+                  <Icon name="more" size={16} color={c.textMuted} />
+                </IconButton>
                 <IconButton
                   label="Usuń ćwiczenie z planu"
                   variant="ghost"
@@ -393,25 +411,6 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
                   </Pressable>
                 ) : null}
               </View>
-              {/* The superset link line has a fixed height too; a pair needs no link. */}
-              {role[index] === null ? (
-                <View style={styles.linkLine}>
-                  {canLinkWithNext(draft.items, index) ? (
-                    <Pressable
-                      hitSlop={HIT_SLOP}
-                      accessibilityRole="button"
-                      accessibilityLabel="⇄ Połącz w superserię z następnym"
-                      testID={`plan-superset-link-${item.exerciseId}`}
-                      onPress={() => linkDraftWithNext(key, index)}
-                      style={[styles.linkButton, { borderColor: c.borderStrong }]}
-                    >
-                      <Text style={[styles.linkText, { color: c.textSub }]}>
-                        ⇄ Połącz w superserię z następnym
-                      </Text>
-                    </Pressable>
-                  ) : null}
-                </View>
-              ) : null}
             </FrameSegment>
           )}
         />
@@ -462,6 +461,65 @@ export function PlanFormScreen({ editId }: { editId?: string }) {
           }
         }}
       />
+      <Modal isOpen={menuIndex >= 0} onClose={() => setMenuFor(null)} title={draft.items[menuIndex]?.name ?? ""} maxWidth="sm">
+        <View testID="plan-row-menu" style={styles.menu}>
+          {role[menuIndex] ? (
+            <Button
+              fullWidth
+              size="lg"
+              variant="secondary"
+              testID={`plan-row-superset-unlink-${menuFor}`}
+              onPress={() => {
+                unlinkDraftSuperset(key, menuIndex);
+                setMenuFor(null);
+              }}
+            >
+              Rozłącz superserię
+            </Button>
+          ) : supersetCandidates(draft.items, menuIndex).length > 0 ? (
+            <Button
+              fullWidth
+              size="lg"
+              variant="secondary"
+              testID={`plan-row-superset-link-${menuFor}`}
+              onPress={() => {
+                setLinkFor(menuFor);
+                setMenuFor(null);
+              }}
+            >
+              ⇄ Połącz w superserię
+            </Button>
+          ) : (
+            <Text style={[styles.menuHint, { color: c.textMuted }]}>Dodaj drugie ćwiczenie, żeby połączyć je w superserię.</Text>
+          )}
+          <Button fullWidth size="lg" variant="ghost" testID="plan-row-menu-cancel" onPress={() => setMenuFor(null)}>
+            Anuluj
+          </Button>
+        </View>
+      </Modal>
+      <Modal isOpen={linkIndex >= 0} onClose={() => setLinkFor(null)} title="Superseria" maxWidth="sm">
+        <View testID="plan-superset-dialog" style={styles.menu}>
+          <Text style={[styles.menuHint, { color: c.textSub }]}>{`Z czym połączyć ${draft.items[linkIndex]?.name ?? ""}?`}</Text>
+          {supersetCandidates(draft.items, linkIndex).map((n) => (
+            <Button
+              key={draft.items[n]!.exerciseId}
+              fullWidth
+              size="lg"
+              variant="secondary"
+              testID={`plan-superset-pick-${draft.items[n]!.exerciseId}`}
+              onPress={() => {
+                linkDraftWith(key, linkIndex, n);
+                setLinkFor(null);
+              }}
+            >
+              {draft.items[n]!.name}
+            </Button>
+          ))}
+          <Button fullWidth size="lg" variant="ghost" testID="plan-superset-cancel" onPress={() => setLinkFor(null)}>
+            Anuluj
+          </Button>
+        </View>
+      </Modal>
       {history && editId ? (
         <PlanHistoryModal planId={editId} onClose={() => setHistory(false)} />
       ) : null}
@@ -508,16 +566,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   count: { fontFamily: fonts.dmSans[400], textTransform: "none" },
-  linkLine: { height: 24, alignItems: "center", justifyContent: "center" },
-  linkButton: {
-    borderWidth: 1.5,
-    borderStyle: "dashed",
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    height: 22,
-    justifyContent: "center",
-  },
-  linkText: { fontFamily: fonts.dmSans[600], fontSize: 12, lineHeight: 16 },
+  menu: { gap: 10 },
+  menuHint: { fontFamily: fonts.dmSans[500], fontSize: 14, lineHeight: 21 },
   frameTop: { height: ROW_HEIGHT, paddingHorizontal: 8, paddingTop: 12 },
   frameBottom: { height: ROW_HEIGHT - 8, paddingHorizontal: 8 },
   pillLeft: { position: "absolute", top: -9, left: 14, zIndex: 2 },

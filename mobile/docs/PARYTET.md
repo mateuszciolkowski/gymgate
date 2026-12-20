@@ -708,3 +708,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CI2 Wybór siłowni na ekranie ćwiczenia w statystykach jest w jednym rzędzie z zakładkami sekcji: mały przycisk „Wszystkie” albo nazwa siłowni (przycinana) i strzałka w dół; lista otwiera się pod rzędem, z pełnymi nazwami — `gymResults.test.tsx`, `stats.test.tsx`; apka na urządzeniu niesprawdzona
 - [~] CI3 „Wpisz sam” ma drugą linię „kg × powt.” w tym samym wyciszonym stylu, więc trzy przyciski wyboru mają jednakową budowę i wysokość — `WorkoutItemCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [~] CI4 „Takie samo przełożenie jak zwykle” nazywa się „Te same ciężary co na zwykłej maszynie” i ma pod spodem zdanie zmieniające się ze stanem (zaznaczone: liczy się 1:1 do tej samej historii i trendu; odznaczone: własna historia i przelicznik wyliczany przez aplikację); dane i działanie bez zmian — `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## CM. Superseria z menu ćwiczenia w edytorze planu (ADR 051)
+
+- [~] CM1 Przycisk „⇄ Połącz w superserię z następnym” między ćwiczeniami zniknął; każdy wiersz planu ma „⋯” z „⇄ Połącz w superserię” (okno „Superseria”, „Z czym połączyć <nazwa>?”, dowolne inne ćwiczenie bez pary; partner trafia tuż pod wybrane) albo „Rozłącz superserię” — `linkWithPartner`, fixture `superset.json` (`linkWith`), testy `PlanFormScreen.test.tsx` i `plans.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CM2 Para to jeden blok w przeciąganiu (uchwyt któregokolwiek wiersza przesuwa oba, A1/A2 zostaje, pojedynczy wiersz przeskakuje całą parę; w apce także akcje dostępności „Przesuń wyżej/niżej”) — `moveSupersetBlock`, fixture `superset.json` (`moveBlock`), testy w obu klientach; przeciąganie palcem w apce niesprawdzone na urządzeniu
+- [x] CM3 Ramka i pigułki „⇄ SUPERSERIA” / „Rozłącz” bez zmian; kontrakt backendu (`supersetGroups`) bez zmian
