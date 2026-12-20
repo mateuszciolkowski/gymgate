@@ -91,6 +91,7 @@ export class PlanService {
       exerciseIds: data.exerciseIds,
       alternatives: data.alternatives,
       supersetGroups: data.supersetGroups,
+      ...(data.audience !== undefined && { audience: data.audience }),
     };
     return this.runCreateWithUniqueGuard(() =>
       stamp ? this.repository.create(input, stamp) : this.repository.create(input),
@@ -154,6 +155,8 @@ export class PlanService {
       updateData.creatorUserId = data.isGlobal && isAdmin ? null : userId;
       updateData.isPublic = true;
     }
+    // Absent (older app builds) keeps the stored value (ADR 060).
+    if (data.audience !== undefined) updateData.audience = data.audience;
 
     return this.runCreateWithUniqueGuard(() =>
       stamp
@@ -240,6 +243,8 @@ export class PlanService {
       name,
       creatorUserId: userId,
       isPublic: false,
+      // The copy keeps who the plan is for (ADR 060).
+      ...(source.audience != null && { audience: source.audience }),
       exerciseIds: source.items
         .sort((a, b) => a.orderInPlan - b.orderInPlan)
         .map((i) => i.exerciseId),

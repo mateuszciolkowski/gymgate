@@ -1,4 +1,4 @@
-import type { Exercise, WorkoutPlan } from "@/types";
+import type { Exercise, PlanAudience, WorkoutPlan } from "@/types";
 import { linkWithPartner, moveSupersetBlock, normalizeSupersets, supersetCandidates, unlinkSuperset } from "@/utils/superset";
 
 export const MAX_PLAN_EXERCISES = 50;
@@ -20,6 +20,8 @@ export interface PlanDraft {
   shortName: string;
   isPublic: boolean;
   isGlobal: boolean;
+  /** "Dla kogo" of the plan (ADR 060); a plan without one reads as UNISEX. */
+  audience: PlanAudience;
   items: PlanExerciseItem[];
 }
 
@@ -28,6 +30,7 @@ export const EMPTY_PLAN_DRAFT: PlanDraft = {
   shortName: "",
   isPublic: false,
   isGlobal: false,
+  audience: "UNISEX",
   items: [],
 };
 
@@ -39,6 +42,7 @@ export function draftFromPlan(plan: WorkoutPlan | null | undefined): PlanDraft {
     // No "public" switch any more (#403): saving an own plan makes it private; a global plan is public by isGlobal.
     isPublic: false,
     isGlobal: plan.creatorUserId === null,
+    audience: plan.audience ?? "UNISEX",
     items: plan.items
       .slice()
       .sort((a, b) => a.orderInPlan - b.orderInPlan)

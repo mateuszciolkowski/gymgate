@@ -1,8 +1,12 @@
 import { z } from "zod";
+import { PlanAudience } from "@prisma/client";
 
 export const planTabSchema = z.enum(["mine", "builtin", "community"]);
 
 export const MAX_ALTERNATIVES = 2;
+
+/** "Dla kogo" of a plan (ADR 058, ADR 060); omitted on an update, the stored value stays. */
+export const planAudienceSchema = z.nativeEnum(PlanAudience);
 
 /**
  * Alternatives per plan exercise (#295): plan exerciseId -> up to two other exercise ids. Omitted on an update, the
@@ -78,7 +82,6 @@ const refinePlanItems = (
   refineSupersets(body, ctx);
 };
 
-// TODO(OQ-5): no `audience` here; only the migration and the seed set it (ADR 058).
 export const createPlanSchema = z.object({
   body: z.object({
     name: z
@@ -98,6 +101,7 @@ export const createPlanSchema = z.object({
     supersetGroups: supersetGroupsSchema.optional(),
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
+    audience: planAudienceSchema.optional(),
   }).superRefine(refinePlanItems),
 });
 
@@ -118,6 +122,7 @@ export const updatePlanSchema = z.object({
     supersetGroups: supersetGroupsSchema.optional(),
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
+    audience: planAudienceSchema.optional(),
   }).superRefine(refinePlanItems),
 });
 

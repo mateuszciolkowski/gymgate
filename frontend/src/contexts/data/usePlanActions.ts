@@ -3,7 +3,7 @@ import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { API_BASE } from "@/config/api";
 import { serverErrorText } from "@/utils/serverMessages";
-import type { WorkoutPlan, WorkoutPlanVersion } from "@/types";
+import type { PlanAudience, WorkoutPlan, WorkoutPlanVersion } from "@/types";
 import type { DataStore } from "./useDataStore";
 
 const OFFLINE_MESSAGE = "Brak połączenia z serwerem — spróbuj ponownie gdy będziesz online.";
@@ -13,7 +13,7 @@ export function usePlanActions(store: DataStore) {
   const { plansRef, setPlans, fetchAllFromServer } = store;
 
   const createPlan = useCallback(
-    async (data: { name: string; shortName?: string | null; exerciseIds: string[]; isPublic: boolean; isGlobal?: boolean; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string> }): Promise<WorkoutPlan> => {
+    async (data: { name: string; shortName?: string | null; exerciseIds: string[]; isPublic: boolean; isGlobal?: boolean; audience?: PlanAudience; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string> }): Promise<WorkoutPlan> => {
       if (!navigator.onLine) throw new Error(OFFLINE_MESSAGE);
 
       const response = await authFetch(`${API_BASE}/api/plans`, {
@@ -39,7 +39,7 @@ export function usePlanActions(store: DataStore) {
   );
 
   const updatePlan = useCallback(
-    async (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; isGlobal?: boolean; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string> }) => {
+    async (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; isGlobal?: boolean; audience?: PlanAudience; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string> }) => {
       if (!navigator.onLine) throw new Error(OFFLINE_MESSAGE);
 
       const response = await authFetch(`${API_BASE}/api/plans/${id}`, {

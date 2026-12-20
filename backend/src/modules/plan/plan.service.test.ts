@@ -140,6 +140,40 @@ describe("PlanService", () => {
     });
   });
 
+  describe("audience (ADR 060)", () => {
+    beforeEach(() => {
+      mockRepo.findExercisesByIds.mockResolvedValue([exerciseStub("e1", null)]);
+      mockRepo.findByCreatorAndName.mockResolvedValue(null);
+      mockRepo.create.mockResolvedValue({ id: "p1" });
+      mockRepo.update.mockResolvedValue({ id: "p1" });
+    });
+
+    it("stores it on a built-in plan an admin creates", async () => {
+      await service.createPlan({ name: "Plan", exerciseIds: ["e1"], isPublic: true, isGlobal: true, audience: "FEMALE" }, "admin", true);
+      expect(mockRepo.create).toHaveBeenCalledWith(expect.objectContaining({ creatorUserId: null, audience: "FEMALE" }));
+    });
+
+    it("stores it on an own plan too", async () => {
+      await service.createPlan({ name: "Plan", exerciseIds: ["e1"], isPublic: false, audience: "FEMALE" }, "user-1");
+      expect(mockRepo.create).toHaveBeenCalledWith(expect.objectContaining({ creatorUserId: "user-1", audience: "FEMALE" }));
+    });
+
+    it("updates a built-in plan's audience for an admin, and keeps it when absent", async () => {
+      mockRepo.findById.mockResolvedValue({ id: "p1", creatorUserId: null, isPublic: true, name: "p", items: [] });
+      await service.updatePlan("p1", { audience: "MALE" }, "admin", true);
+      expect(mockRepo.update).toHaveBeenLastCalledWith("p1", { audience: "MALE" }, "admin");
+      await service.updatePlan("p1", {}, "admin", true);
+      expect(mockRepo.update).toHaveBeenLastCalledWith("p1", {}, "admin");
+    });
+
+    it("the owner changes it on an own plan; nobody else can", async () => {
+      mockRepo.findById.mockResolvedValue({ id: "p1", creatorUserId: "owner", isPublic: false, name: "p", items: [] });
+      await service.updatePlan("p1", { audience: "MALE" }, "owner");
+      expect(mockRepo.update).toHaveBeenCalledWith("p1", { audience: "MALE" }, "owner");
+      await expect(service.updatePlan("p1", { audience: "MALE" }, "intruder")).rejects.toThrow(/własne/);
+    });
+  });
+
   describe("updatePlan", () => {
     it("rejects when caller is not the owner", async () => {
       mockRepo.findById.mockResolvedValue({
@@ -229,12 +263,13 @@ describe("PlanService", () => {
   });
 
   describe("duplicatePlan", () => {
-    it("creates a private copy with the same items in order", async () => {
+    it("creates a private copy with the same items in order and the same audience (ADR 060)", async () => {
       mockRepo.findById.mockResolvedValue({
         id: "p1",
         creatorUserId: null,
         isPublic: true,
         name: "FBW",
+        audience: "FEMALE",
         items: [
           { exerciseId: "e2", orderInPlan: 1, alternativeExerciseIds: ["e3"], supersetGroup: "g" },
           { exerciseId: "e1", orderInPlan: 0, alternativeExerciseIds: [], supersetGroup: "g" },
@@ -249,6 +284,7 @@ describe("PlanService", () => {
         name: "FBW (kopia)",
         creatorUserId: "user-1",
         isPublic: false,
+        audience: "FEMALE",
         exerciseIds: ["e1", "e2"],
         alternatives: { e1: [], e2: ["e3"] },
         supersetGroups: { e1: "g", e2: "g" },

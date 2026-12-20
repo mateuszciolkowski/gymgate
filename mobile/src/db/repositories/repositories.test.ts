@@ -384,6 +384,21 @@ describe("exercises", () => {
 });
 
 describe("plans", () => {
+  it("audience: set on any plan, untouched when an update omits it, kept by a copy (ADR 060)", () => {
+    const { db, ctx } = world({ isAdmin: true });
+    const plain = createPlan(ctx, { name: "Bez odbiorcy", exerciseIds: [EX_A], isPublic: false });
+    expect(plain.audience).toBeNull();
+    const own = createPlan(ctx, { name: "Mój plan", exerciseIds: [EX_A], isPublic: false, audience: "MALE" });
+    expect(own.audience).toBe("MALE");
+    updatePlan(ctx, own.id, { name: "Mój plan 2" });
+    expect(getPlan(db, own.id)?.audience).toBe("MALE");
+    updatePlan(ctx, own.id, { audience: "FEMALE" });
+    expect(getPlan(db, own.id)?.audience).toBe("FEMALE");
+    expect(duplicatePlan(ctx, own.id, "Kopia planu").audience).toBe("FEMALE");
+    expect(outboxOps(db).map((o) => o.audience)).toEqual([undefined, "MALE", undefined, "FEMALE", undefined]);
+    expectWireValid(db);
+  });
+
   it("create: validations (name, ids, existing exercises, public needs global ones, unique name)", () => {
     const { db, ctx } = world();
     expect(() => createPlan(ctx, { name: "ab", exerciseIds: [EX_A], isPublic: false })).toThrow("Nazwa planu musi mieć co najmniej 3 znaki");

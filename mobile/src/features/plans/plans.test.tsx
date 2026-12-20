@@ -328,6 +328,28 @@ describe("PlanFormScreen", () => {
   });
 });
 
+describe("PlanFormScreen audience (ADR 060)", () => {
+  it("every user picks 'Dla kogo' (Uniseks by default); it is stored and sent with plan.create and plan.update", async () => {
+    const { db } = world();
+    await renderThemed(<PlanFormScreen />);
+    expect(screen.getByTestId("plan-audience-UNISEX")).toHaveProp("accessibilityState", { selected: true });
+    await fireEvent.press(screen.getByTestId("plan-audience-FEMALE"));
+    await fireEvent.changeText(screen.getByTestId("plan-name"), "Plan K");
+    await act(async () => appendToDraft("new", { id: "e1", name: "Wyciskanie", muscleGroups: ["CHEST"] }));
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    const [plan] = listAllPlans(db);
+    expect(plan).toMatchObject({ creatorUserId: "u1", audience: "FEMALE" });
+    expect(outboxOps(db)[0]).toMatchObject({ type: "plan.create", audience: "FEMALE" });
+
+    await renderThemed(<PlanFormScreen editId={plan!.id} />);
+    expect(screen.getByTestId("plan-audience-FEMALE")).toHaveProp("accessibilityState", { selected: true });
+    await fireEvent.press(screen.getByTestId("plan-audience-MALE"));
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    expect(getPlan(db, plan!.id)?.audience).toBe("MALE");
+    expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", audience: "MALE" });
+  });
+});
+
 describe("PlanFormScreen alternatives (#295)", () => {
   it("adds up to 2 through the picker, never the exercise itself or twice, removes them and saves the map", async () => {
     const { db } = world();

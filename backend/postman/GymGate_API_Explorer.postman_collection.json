@@ -677,6 +677,7 @@
         {
           "name": "PUT /plans/:id – Zaktualizuj plan",
           "request": {
+            "description": "Opcjonalne `audience` (MALE/FEMALE/UNISEX, „Dla kogo”, ADR 060); pominięte zostawia obecną wartość. To samo w POST /plans; kopia planu je zachowuje.",
             "method": "PUT",
             "header": [
               { "key": "Content-Type", "value": "application/json" },

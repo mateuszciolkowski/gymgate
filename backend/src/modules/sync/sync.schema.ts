@@ -2,7 +2,7 @@ import { z } from "zod";
 import { Equipment, MuscleGroup } from "@prisma/client";
 import { bodyWeight, weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
-import { alternativesSchema, supersetGroupsSchema } from "../plan/plan.schema.js";
+import { alternativesSchema, planAudienceSchema, supersetGroupsSchema } from "../plan/plan.schema.js";
 import { gymMachineFields } from "../gym-machine/gymMachine.schema.js";
 import { itemMachineFields } from "../workout/workout.schema.js";
 
@@ -128,6 +128,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     supersetGroups: supersetGroupsSchema.optional(),
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
+    audience: planAudienceSchema.optional(),
   }),
   op("plan.update", {
     id,
@@ -143,6 +144,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     supersetGroups: supersetGroupsSchema.optional(),
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
+    audience: planAudienceSchema.optional(),
   }),
   // ADR 046: starts version currentVersion+1 (same permission as plan.update).
   op("plan.newVersion", { id }),
