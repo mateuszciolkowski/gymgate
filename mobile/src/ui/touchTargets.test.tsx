@@ -46,7 +46,7 @@ describe("touch targets (#168)", () => {
   it("bottom bar tabs are at least 44x44; the menu button left the bar for the top strip (#141)", async () => {
     await renderThemed(<BottomBar activeTab="trainings" onTabPress={jest.fn()} onAddWorkout={jest.fn()} />);
     expect(screen.queryByTestId("top-menu")).toBeNull();
-    for (const id of ["bar-tab-trainings", "bar-tab-exercises", "bar-tab-plans", "bar-tab-stats"]) {
+    for (const id of ["bar-tab-home", "bar-tab-trainings", "bar-tab-exercises", "bar-tab-plans"]) {
       expect(StyleSheet.flatten(screen.getByTestId(id).props.style).minWidth).toBeGreaterThanOrEqual(MIN_TOUCH);
       expectTouchable(id);
     }

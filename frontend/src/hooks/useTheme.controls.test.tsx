@@ -89,7 +89,7 @@ describe("theme controls (ADR 032)", () => {
 
   it("every nav tab carries its slot for the Talerze plates, the centre action being 3", () => {
     render(<BottomNavigation activeTab="trainings" onTabChange={() => {}} onAddWorkout={() => {}} />);
-    const slots = ["Treningi", "Ćwiczenia", "Plany", "Statystyki"].map(
+    const slots = ["Start", "Treningi", "Ćwiczenia", "Plany"].map(
       (name) => screen.getByRole("button", { name }).getAttribute("data-pos"),
     );
     expect(slots).toEqual(["1", "2", "4", "5"]);

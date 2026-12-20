@@ -12,7 +12,7 @@ describe("BottomNavigation (#248)", () => {
   it("shows a labelled plus between two pairs of labelled tabs", () => {
     const onAddWorkout = vi.fn();
     render(<BottomNavigation {...props} onAddWorkout={onAddWorkout} />);
-    expect(order()).toEqual(["Treningi", "Ćwiczenia", "Trenuj", "Plany", "Statystyki"]);
+    expect(order()).toEqual(["Start", "Treningi", "Trenuj", "Ćwiczenia", "Plany"]);
     fireEvent.click(screen.getByRole("button", { name: /nowy trening/ }));
     expect(onAddWorkout).toHaveBeenCalledTimes(1);
   });

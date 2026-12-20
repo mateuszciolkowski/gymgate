@@ -36,7 +36,7 @@ export function NavShell({ children, user = null, onLogout, workoutPill, onFeedb
   // Bottom sheets cover the bar.
   const onSheet = segments[1] === "workout-new" || segments[1] === "exercise-picker";
   const currentTab = onTabScreen && isTabId(segments[2]) ? segments[2] : null;
-  const [lastTab, setLastTab] = useState<TabId>("trainings");
+  const [lastTab, setLastTab] = useState<TabId>("home");
   if (currentTab && currentTab !== lastTab) setLastTab(currentTab);
   // Sub-screens keep the tab they came from highlighted; the workout screen highlights none.
   const activeTab = onTabScreen ? currentTab : segments[1] === "workout" ? null : lastTab;
@@ -60,8 +60,8 @@ export function NavShell({ children, user = null, onLogout, workoutPill, onFeedb
     [router],
   );
 
-  // Android back (PLAN section 3): drawer first, then any tab other than Treningi goes to Treningi.
-  // Sub-screens pop through the stack and Treningi leaves the app (default handling).
+  // Android back (PLAN section 3): drawer first, then any tab other than Start goes to Start.
+  // Sub-screens pop through the stack and Start leaves the app (default handling).
   useEffect(() => {
     if (Platform.OS !== "android") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -69,8 +69,8 @@ export function NavShell({ children, user = null, onLogout, workoutPill, onFeedb
         closeDrawer();
         return true;
       }
-      if (onTabScreen && currentTab && currentTab !== "trainings") {
-        goToTab("trainings");
+      if (onTabScreen && currentTab && currentTab !== "home") {
+        goToTab("home");
         return true;
       }
       return false;

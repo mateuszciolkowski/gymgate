@@ -8,7 +8,7 @@ interface UseNavigationReturn {
   setScreen: (screen: Screen) => void
 }
 
-export function useNavigation(initialTab: TabType = 'trainings'): UseNavigationReturn {
+export function useNavigation(initialTab: TabType = 'home'): UseNavigationReturn {
   const [activeTab, setActiveTab] = useState<TabType>(initialTab)
   const [screen, setScreen] = useState<Screen>(initialTab)
 

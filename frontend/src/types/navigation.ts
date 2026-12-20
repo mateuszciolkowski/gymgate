@@ -1,4 +1,4 @@
-export type TabType = "trainings" | "exercises" | "stats" | "plans" | "menu";
+export type TabType = "home" | "trainings" | "exercises" | "stats" | "plans" | "menu";
 export type Screen =
   | TabType
   | "add-exercise"

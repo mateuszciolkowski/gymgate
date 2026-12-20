@@ -685,7 +685,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## CF. Waga jako kafelek podsumowania (ADR 045)
 
-- [~] CF1 Trzeci domyślny kafelek karty podsumowania na Treningach to „Waga”: ostatnio wpisana waga i „dziś” albo „ostatnio 17 gru”, bez wpisu „Dodaj” / „dzisiejszą wagę”; dotknięcie otwiera okno „Waga ciała” (z ostatnią wagą), pozostałe kafelki nadal otwierają wybór statystyk; osobny przycisk „Dodaj dzisiejszą wagę” z linkiem „Historia” zniknął (historia: Ustawienia → Waga); „Ten rok” nie jest już domyślny, ale zostaje do wyboru — `weightTile` + fixture `bodyWeight.json` (`tile`) i `summaryStats.json`, testy `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CF1 Trzeci domyślny kafelek karty podsumowania na Treningach to „Waga”: ostatnio wpisana waga i „dziś” albo „ostatnio 17 gru”, bez wpisu „Dodaj” / „dzisiejszą wagę”; dotknięcie otwiera okno „Waga ciała” (z ostatnią wagą), pozostałe kafelki nadal otwierają wybór statystyk; osobny przycisk „Dodaj dzisiejszą wagę” z linkiem „Historia” zniknął (historia: Ustawienia → Waga); „Ten rok” nie jest już domyślny, ale zostaje do wyboru — `weightTile` + fixture `bodyWeight.json` (`tile`) i `summaryStats.json`, testy `HomeScreen.test.tsx` (dawniej `TrainingsScreen.test.tsx`, ADR 056) w obu klientach; apka na urządzeniu niesprawdzona
 
 ## CG. Wersje planu (ADR 046)
 
@@ -724,7 +724,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] CO1 Główny ekran Ustawień w sekcjach „Preferencje” (Trening, Motyw), „Twoje dane” (eksport CSV, odświeżenie), „Aplikacja” (wersja/aktualizacja, w apce też dokumenty); w PWA karta profilu otwiera Konto, w apce sekcja „Konto” z wierszami (ADR 054); bez osobnego wiersza „Waga” — `MenuScreen.test.tsx` (PWA), `settings.test.tsx` (apka); apka na urządzeniu niesprawdzona
 - [~] CO2 Ekran Trening w sekcjach „Podpowiedzi”, „Przerwa”, „Cel i waga”, „Domyślne” (ADR 054), każdy wiersz z krótkim opisem; dźwięk na koniec przerwy tylko w PWA (D z #339) — te same testy
-- [~] CO3 „Śledzenie wagi” (klucz `gymgate-weight-button`, domyślnie wyłączone, chyba że konto ma wagę): włączone = „Waga” stałym trzecim kafelkiem, wybór dwóch statystyk, „Dziennik wagi” i waga w sugestiach; wyłączone = bez kafelka, trzy statystyki, sugestie bez wagi — `parseWeightTracking`, `cardStats`, fixture `summaryStats.json` (`tracking`, `card`), testy `SummaryStatsCard`, `TrainingsScreen`, `WorkoutItemCard` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CO3 „Śledzenie wagi” (klucz `gymgate-weight-button`, domyślnie wyłączone, chyba że konto ma wagę): włączone = „Waga” stałym trzecim kafelkiem, wybór dwóch statystyk, „Dziennik wagi” i waga w sugestiach; wyłączone = bez kafelka, trzy statystyki, sugestie bez wagi — `parseWeightTracking`, `cardStats`, fixture `summaryStats.json` (`tracking`, `card`), testy `SummaryStatsCard`, `HomeScreen`, `WorkoutItemCard` w obu klientach; apka na urządzeniu niesprawdzona
 
 ## CP. Filtr siłowni i „Ciężary na siłowniach” (#400, #401)
 
@@ -735,3 +735,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [x] CQ1 Ekran Plany ma dwie zakładki: „Moje · N” i „Gotowe · N”; zakładka „Społeczność”, oznaczenie „• Publiczny” i przełącznik „Publiczny plan” w formularzu zniknęły; zapis własnego planu robi go prywatnym — fixture `planTabs.json`, testy `PlansScreen.test.tsx`, `PlanFormScreen.test.tsx` (PWA) i `plans.test.tsx` (apka)
 - [x] CQ2 „Nowy trening” pokazuje tylko plany własne i wbudowane, także wśród ulubionych (cudzy plan z gwiazdką już się nie pojawia) — fixture `startPlans.json` w obu runnerach; backend bez zmian
+
+## CR. Zakładka Start (#404, ADR 056)
+
+- [~] CR1 Start pierwszą zakładką i ekranem po otwarciu; pasek: Start, Treningi, Trenuj, Ćwiczenia, Plany; Statystyki w szufladzie — testy `BottomNavigation` (PWA), `BottomBar` (apka), touchTargets w obu; apka na urządzeniu niesprawdzona
+- [~] CR2 Start: karta podsumowania, „Dodaj dzisiejszą wagę” bez dzisiejszego wpisu, trwający trening albo szybki start (ulubione plany, najdawniej robiony pierwszy, „Pusty trening”, „Wszystkie plany”) — `HomeScreen.test.tsx` w obu klientach
+- [~] CR3 Podpowiedzi celu (asystent progresji, tylko przy włączonych sugestiach) i postępu (rekord e1RM w ostatniej sesji) — fixture `homeHints.json` w obu zestawach parytetu

@@ -6,6 +6,8 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
+- tapOn:
+    id: "bar-tab-trainings"
 - assertVisible: "Historia sesji"
 - assertVisible: "Od najnowszych"
 - assertVisible: "Barki i ramiona.*"

@@ -1,0 +1,495 @@
+{
+ "_doc": "Start screen (#404, ADR 056). quickStart: favourite plans (else the user's own), the one done longest ago first (next in the rotation), never-done ones last in list order, drafts ignored, at most 3. hints (suggestion settings = defaults with `enabled` from the case, step 2.5 kg, no body weight): 'target' = the progression advice (ADR 020) for the plan's exercises in plan order, a weight step preferred, named machines skipped, only with suggestions on; 'progress' = an exercise whose last session (within 14 days, 3+ sessions) set an e1RM record with a 4-week gain, the biggest gain wins, not the target's exercise. Only completed workouts count.",
+ "quickStart": [
+  {
+   "name": "favourites, next in rotation first",
+   "userId": "u1",
+   "plans": [
+    {
+     "id": "fA",
+     "creatorUserId": "u1",
+     "isFavorite": true
+    },
+    {
+     "id": "own1",
+     "creatorUserId": "u1",
+     "isFavorite": false
+    },
+    {
+     "id": "fB",
+     "creatorUserId": null,
+     "isFavorite": true
+    },
+    {
+     "id": "fC",
+     "creatorUserId": "u1",
+     "isFavorite": true
+    },
+    {
+     "id": "other",
+     "creatorUserId": "u2",
+     "isFavorite": true
+    }
+   ],
+   "workouts": [
+    {
+     "workoutPlanId": "fA",
+     "workoutDate": "2026-12-17T10:00:00.000Z",
+     "status": "COMPLETED"
+    },
+    {
+     "workoutPlanId": "fB",
+     "workoutDate": "2026-12-10T10:00:00.000Z",
+     "status": "COMPLETED"
+    },
+    {
+     "workoutPlanId": "fA",
+     "workoutDate": "2026-12-01T10:00:00.000Z",
+     "status": "COMPLETED"
+    },
+    {
+     "workoutPlanId": "fC",
+     "workoutDate": "2026-12-19T10:00:00.000Z",
+     "status": "DRAFT"
+    }
+   ],
+   "expected": [
+    "fB",
+    "fA",
+    "fC"
+   ]
+  },
+  {
+   "name": "no favourites: own plans",
+   "userId": "u1",
+   "plans": [
+    {
+     "id": "own1",
+     "creatorUserId": "u1",
+     "isFavorite": false
+    },
+    {
+     "id": "builtin",
+     "creatorUserId": null,
+     "isFavorite": false
+    },
+    {
+     "id": "own2",
+     "creatorUserId": "u1",
+     "isFavorite": false
+    },
+    {
+     "id": "other",
+     "creatorUserId": "u2",
+     "isFavorite": false
+    }
+   ],
+   "workouts": [
+    {
+     "workoutPlanId": "own2",
+     "workoutDate": "2026-12-01T10:00:00.000Z",
+     "status": "COMPLETED"
+    }
+   ],
+   "expected": [
+    "own2",
+    "own1"
+   ]
+  },
+  {
+   "name": "at most three",
+   "userId": "u1",
+   "plans": [
+    {
+     "id": "a",
+     "creatorUserId": "u1",
+     "isFavorite": true
+    },
+    {
+     "id": "b",
+     "creatorUserId": "u1",
+     "isFavorite": true
+    },
+    {
+     "id": "c",
+     "creatorUserId": "u1",
+     "isFavorite": true
+    },
+    {
+     "id": "d",
+     "creatorUserId": "u1",
+     "isFavorite": true
+    }
+   ],
+   "workouts": [],
+   "expected": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  {
+   "name": "nothing to offer",
+   "userId": "u1",
+   "plans": [
+    {
+     "id": "builtin",
+     "creatorUserId": null,
+     "isFavorite": false
+    }
+   ],
+   "workouts": [],
+   "expected": []
+  }
+ ],
+ "hints": {
+  "workouts": [
+   {
+    "id": "w1",
+    "status": "COMPLETED",
+    "workoutDate": "2026-11-01T10:00:00.000Z",
+    "createdAt": "2026-11-01T10:00:00.000Z",
+    "workoutPlanId": "planA",
+    "items": [
+     {
+      "exerciseId": "bench",
+      "exercise": {
+       "id": "bench",
+       "name": "Wyciskanie leżąc",
+       "muscleGroups": [
+        "CHEST",
+        "TRICEPS",
+        "SHOULDERS"
+       ],
+       "equipment": "FREE_WEIGHT"
+      },
+      "sets": [
+       {
+        "setNumber": 1,
+        "weight": "60",
+        "repetitions": 8
+       }
+      ]
+     },
+     {
+      "exerciseId": "squat",
+      "exercise": {
+       "id": "squat",
+       "name": "Przysiad",
+       "muscleGroups": [
+        "QUADRICEPS",
+        "GLUTES"
+       ],
+       "equipment": "FREE_WEIGHT"
+      },
+      "sets": [
+       {
+        "setNumber": 1,
+        "weight": "80",
+        "repetitions": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "w2",
+    "status": "COMPLETED",
+    "workoutDate": "2026-12-10T10:00:00.000Z",
+    "createdAt": "2026-12-10T10:00:00.000Z",
+    "workoutPlanId": "planA",
+    "items": [
+     {
+      "exerciseId": "row",
+      "exercise": {
+       "id": "row",
+       "name": "Wiosłowanie na maszynie",
+       "muscleGroups": [
+        "BACK",
+        "BICEPS"
+       ],
+       "equipment": "MACHINE"
+      },
+      "sets": [
+       {
+        "setNumber": 1,
+        "weight": "50",
+        "repetitions": 12
+       },
+       {
+        "setNumber": 2,
+        "weight": "50",
+        "repetitions": 12
+       },
+       {
+        "setNumber": 3,
+        "weight": "50",
+        "repetitions": 12
+       }
+      ],
+      "gymMachineId": "m1"
+     },
+     {
+      "exerciseId": "bench",
+      "exercise": {
+       "id": "bench",
+       "name": "Wyciskanie leżąc",
+       "muscleGroups": [
+        "CHEST",
+        "TRICEPS",
+        "SHOULDERS"
+       ],
+       "equipment": "FREE_WEIGHT"
+      },
+      "sets": [
+       {
+        "setNumber": 1,
+        "weight": "62.5",
+        "repetitions": 8
+       },
+       {
+        "setNumber": 2,
+        "weight": "62.5",
+        "repetitions": 8
+       },
+       {
+        "setNumber": 3,
+        "weight": "62.5",
+        "repetitions": 8
+       }
+      ]
+     },
+     {
+      "exerciseId": "squat",
+      "exercise": {
+       "id": "squat",
+       "name": "Przysiad",
+       "muscleGroups": [
+        "QUADRICEPS",
+        "GLUTES"
+       ],
+       "equipment": "FREE_WEIGHT"
+      },
+      "sets": [
+       {
+        "setNumber": 1,
+        "weight": "85",
+        "repetitions": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "w3",
+    "status": "COMPLETED",
+    "workoutDate": "2026-12-17T10:00:00.000Z",
+    "createdAt": "2026-12-17T10:00:00.000Z",
+    "workoutPlanId": "planA",
+    "items": [
+     {
+      "exerciseId": "row",
+      "exercise": {
+       "id": "row",
+       "name": "Wiosłowanie na maszynie",
+       "muscleGroups": [
+        "BACK",
+        "BICEPS"
+       ],
+       "equipment": "MACHINE"
+      },
+      "sets": [
+       {
+        "setNumber": 1,
+        "weight": "50",
+        "repetitions": 12
+       },
+       {
+        "setNumber": 2,
+        "weight": "50",
+        "repetitions": 12
+       },
+       {
+        "setNumber": 3,
+        "weight": "50",
+        "repetitions": 12
+       }
+      ],
+      "gymMachineId": "m1"
+     },
+     {
+      "exerciseId": "bench",
+      "exercise": {
+       "id": "bench",
+       "name": "Wyciskanie leżąc",
+       "muscleGroups": [
+        "CHEST",
+        "TRICEPS",
+        "SHOULDERS"
+       ],
+       "equipment": "FREE_WEIGHT"
+      },
+      "sets": [
+       {
+        "setNumber": 1,
+        "weight": "62.5",
+        "repetitions": 8
+       },
+       {
+        "setNumber": 2,
+        "weight": "62.5",
+        "repetitions": 8
+       },
+       {
+        "setNumber": 3,
+        "weight": "62.5",
+        "repetitions": 8
+       }
+      ]
+     },
+     {
+      "exerciseId": "squat",
+      "exercise": {
+       "id": "squat",
+       "name": "Przysiad",
+       "muscleGroups": [
+        "QUADRICEPS",
+        "GLUTES"
+       ],
+       "equipment": "FREE_WEIGHT"
+      },
+      "sets": [
+       {
+        "setNumber": 1,
+        "weight": "90",
+        "repetitions": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "draft",
+    "status": "DRAFT",
+    "workoutDate": "2026-12-20T09:00:00.000Z",
+    "createdAt": "2026-12-20T09:00:00.000Z",
+    "workoutPlanId": "planA",
+    "items": [
+     {
+      "exerciseId": "squat",
+      "exercise": {
+       "id": "squat",
+       "name": "Przysiad",
+       "muscleGroups": [
+        "QUADRICEPS",
+        "GLUTES"
+       ],
+       "equipment": "FREE_WEIGHT"
+      },
+      "sets": [
+       {
+        "setNumber": 1,
+        "weight": "200",
+        "repetitions": 5
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "plan": {
+   "items": [
+    {
+     "exerciseId": "squat",
+     "orderInPlan": 2,
+     "exercise": {
+      "name": "Przysiad"
+     }
+    },
+    {
+     "exerciseId": "bench",
+     "orderInPlan": 3,
+     "exercise": {
+      "name": "Wyciskanie leżąc"
+     }
+    },
+    {
+     "exerciseId": "row",
+     "orderInPlan": 1,
+     "exercise": {
+      "name": "Wiosłowanie na maszynie"
+     }
+    }
+   ]
+  },
+  "step": 2.5,
+  "cases": [
+   {
+    "name": "suggestions on: a weight step for the next plan, then the best progress",
+    "now": "2026-12-20T12:00:00.000Z",
+    "progression": true,
+    "withPlan": true,
+    "expected": [
+     {
+      "kind": "target",
+      "exerciseId": "bench",
+      "title": "Dziś spróbuj 65 kg",
+      "detail": "Wyciskanie leżąc · 3 × 6 powt."
+     },
+     {
+      "kind": "progress",
+      "exerciseId": "squat",
+      "title": "Ostatnio dobrze Ci idzie: Przysiad",
+      "detail": "Rekord w ostatnim treningu, +12,5% siły w 4 tygodnie"
+     }
+    ]
+   },
+   {
+    "name": "suggestions off: only the progress hint",
+    "now": "2026-12-20T12:00:00.000Z",
+    "progression": false,
+    "withPlan": true,
+    "expected": [
+     {
+      "kind": "progress",
+      "exerciseId": "squat",
+      "title": "Ostatnio dobrze Ci idzie: Przysiad",
+      "detail": "Rekord w ostatnim treningu, +12,5% siły w 4 tygodnie"
+     }
+    ]
+   },
+   {
+    "name": "thin data: two sessions give no progress hint",
+    "now": "2026-12-20T12:00:00.000Z",
+    "progression": false,
+    "withPlan": true,
+    "workoutIds": [
+     "w2",
+     "w3"
+    ],
+    "expected": []
+   },
+   {
+    "name": "no plan, suggestions on: only progress",
+    "now": "2026-12-20T12:00:00.000Z",
+    "progression": true,
+    "withPlan": false,
+    "expected": [
+     {
+      "kind": "progress",
+      "exerciseId": "squat",
+      "title": "Ostatnio dobrze Ci idzie: Przysiad",
+      "detail": "Rekord w ostatnim treningu, +12,5% siły w 4 tygodnie"
+     }
+    ]
+   },
+   {
+    "name": "long break: no hints",
+    "now": "2027-01-25T12:00:00.000Z",
+    "progression": true,
+    "withPlan": true,
+    "expected": []
+   }
+  ]
+ }
+}

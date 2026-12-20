@@ -44,7 +44,7 @@ export function ExercisePickerSheet({
   const altName = planKey && alternativeFor ? all.find((e) => e.id === alternativeFor)?.name : undefined;
 
   const close = () =>
-    router.canGoBack() ? router.back() : router.replace(planKey ? "/plans" : "/trainings");
+    router.canGoBack() ? router.back() : router.replace(planKey ? "/plans" : "/home");
   const select = (exerciseId: string) => {
     if (planKey) {
       const exercise = all.find((e) => e.id === exerciseId);

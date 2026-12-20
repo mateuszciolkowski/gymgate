@@ -27,9 +27,9 @@ appId: com.gymgate.app
 - inputText: "Test1234!"
 - pressKey: Enter
 - extendedWaitUntil:
-    visible: "Historia sesji"
+    visible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
     timeout: 30000
-- assertVisible: "Historia sesji"
+- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - assertVisible: "Od najnowszych"
 - scrollUntilVisible:
     element: "Barki i ramiona.*"
