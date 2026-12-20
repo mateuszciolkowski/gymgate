@@ -63,6 +63,11 @@ describe("gym filter on the exercise screen (#304)", () => {
     // #381: same row as the section tabs, with a chevron showing it opens downward
     expect(button.closest('[data-testid="exercise-tabs-row"]')).toBe(screen.getByRole("tablist").parentElement);
     expect(screen.getByTestId("gym-filter-chevron")).toBeTruthy();
+    // #400: a narrow strip of its own with the tab bar's classes, so every theme gives it the tabs' height and look
+    expect(button.classList.contains("gg-tab")).toBe(true);
+    expect(button.classList.contains("min-h-9")).toBe(true);
+    expect(button.parentElement!.classList.contains("gg-tabs")).toBe(true);
+    expect(button.parentElement!.className).toContain("max-w-[96px]");
     expect(button.getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByRole("listbox")).toBeNull();
     fireEvent.click(button);
@@ -187,14 +192,10 @@ describe("GymWeightsScreen (#335)", () => {
   });
 });
 
-describe("entry in the Ćwiczenia tab (#335)", () => {
-  it("'Ciężary na siłowniach' sits under the list and opens the screen", () => {
+describe("entry 'Ciężary na siłowniach' (#335; in Statystyki since #401)", () => {
+  it("is gone from the Ćwiczenia list", () => {
     setup([]);
-    const open = vi.fn();
-    render(<ExercisesScreen onAddExercise={() => {}} onOpenExercise={() => {}} onOpenGymWeights={open} />);
-    const entry = screen.getByTestId("open-gym-weights");
-    expect(screen.getByRole("button", { name: "Podciąganie" }).compareDocumentPosition(entry) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    fireEvent.click(entry);
-    expect(open).toHaveBeenCalled();
+    render(<ExercisesScreen onAddExercise={() => {}} onOpenExercise={() => {}} />);
+    expect(screen.queryByTestId("open-gym-weights")).toBeNull();
   });
 });

@@ -179,6 +179,21 @@ export function StatsScreen() {
           })}
         </View>
       )}
+
+      {/* "Ciężary na siłowniach" (#335): a quiet row under the list since #401 (PWA StatsScreen). */}
+      <Pressable
+        accessibilityRole="button"
+        testID="open-gym-weights"
+        hitSlop={HIT_SLOP_Y}
+        onPress={() => router.push("/gym-weights")}
+        style={styles.gymWeights}
+      >
+        <View style={styles.gymWeightsText}>
+          <Text style={[styles.gymWeightsTitle, { color: c.textSub }]}>Ciężary na siłowniach</Text>
+          <Text style={[styles.gymWeightsHint, { color: c.textMuted }]}>Ostatnie ciężary na każdej siłowni i maszynie</Text>
+        </View>
+        <Icon name="chevronRight" size={14} strokeWidth={2} color={c.textMuted} />
+      </Pressable>
     </ScrollView>
   );
 }
@@ -264,5 +279,9 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
     paddingVertical: 40,
     paddingHorizontal: 16,
   },
+  gymWeights: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 24, paddingHorizontal: 4, paddingVertical: 8, minHeight: 44 },
+  gymWeightsText: { flex: 1, minWidth: 0 },
+  gymWeightsTitle: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 19 },
+  gymWeightsHint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   emptyText: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
 });

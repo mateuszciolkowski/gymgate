@@ -14,8 +14,6 @@ interface ExerciseListProps {
   excludeExerciseIds?: string[];
   /** Picking an alternative for this exercise: its other versions (same family), then similar exercises come first (#304). */
   familyOf?: string;
-  /** Under the last card of the list (the "Ciężary na siłowniach" entry in the Ćwiczenia tab, #335). */
-  footer?: ReactNode;
 }
 
 export function ExerciseList({
@@ -23,7 +21,6 @@ export function ExerciseList({
   onSelectExercise,
   excludeExerciseIds = [],
   familyOf,
-  footer,
 }: ExerciseListProps) {
   const [picked, setPicked] = useState<string[]>([]);
   const [groupsOpen, setGroupsOpen] = useState(false);
@@ -188,7 +185,6 @@ export function ExerciseList({
             {rest.map((e) => renderItem(e))}
           </>
         )}
-        {!loading && footer}
       </div>
     </div>
   );

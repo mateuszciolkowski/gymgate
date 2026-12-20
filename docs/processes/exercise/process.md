@@ -69,10 +69,11 @@ exercises, which only their author sees.
    are shown unconverted as hollow dots off the line, with a note (ADR 037).
    Under the tiles, "Na siłowniach" (#351) lists each gym where the exercise was done (and each named machine, e.g.
    "Wyciąg 1", for a machine-type exercise) with the last set and the best set, also with a single gym. With sessions at
-   2+ gyms, chips "Wszystkie" and one per gym (#304, ADR 040) sit above the tabs: a gym narrows the tiles, the chart and
+   2+ gyms, a narrow gym dropdown (#304, ADR 040; compact since #381, styled as the tab strip since #400) sits in the
+   row of the section tabs: a gym narrows the tiles, the chart and
    the history to the sessions there (the gym of a session is its machine's gym, else the workout's, else the default
-   gym); "Wszystkie" keeps everything, converted as above. At the bottom of the catalogue an entry "Ciężary na
-   siłowniach" (#335) opens a screen where the user picks a gym and sees the exercises done there, each with its last
+   gym); "Wszystkie" keeps everything, converted as above. A quiet row "Ciężary na siłowniach" at the bottom of the
+   Statystyki screen (#335; moved there from the catalogue in #401) opens a screen where the user picks a gym and sees the exercises done there, each with its last
    and best set (one row per machine for machine-type exercises); it reads the workouts on the device, so it works offline.
    A bodyweight exercise counts its 1RM from the logged body weight of each workout's date plus the added
    load; without a log it shows "—" and "Dodaj wagę ciała, żeby liczyć 1RM", with an old entry "1RM liczone
@@ -259,10 +260,11 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    przełożenia są pokazane bez przeliczenia jako puste kropki poza linią, z notką (ADR 037).
    Pod kafelkami „Na siłowniach” (#351) wylicza każdą siłownię, na której robiono ćwiczenie (i każdą nazwaną maszynę,
    np. „Wyciąg 1”, przy ćwiczeniu maszynowym), z ostatnią i najlepszą serią, także przy jednej siłowni. Przy treningach
-   na 2+ siłowniach nad zakładkami są chipy „Wszystkie” i po jednym na siłownię (#304, ADR 040): siłownia zawęża kafelki,
+   na 2+ siłowniach w rzędzie zakładek sekcji jest wąska lista wyboru siłowni (#304, ADR 040; zwarta od #381, w stylu
+   paska zakładek od #400): siłownia zawęża kafelki,
    wykres i historię do treningów tam (siłownia treningu to siłownia maszyny, inaczej siłownia treningu, inaczej
-   domyślna); „Wszystkie” zostawia wszystko, przeliczone jak wyżej. Na dole katalogu wpis „Ciężary na siłowniach” (#335)
-   otwiera ekran, na którym wybiera się siłownię i widzi ćwiczenia tam robione, każde z ostatnią i najlepszą serią (przy
+   domyślna); „Wszystkie” zostawia wszystko, przeliczone jak wyżej. Cichy wiersz „Ciężary na siłowniach” na dole ekranu
+   Statystyki (#335; przeniesiony tam z katalogu w #401) otwiera ekran, na którym wybiera się siłownię i widzi ćwiczenia tam robione, każde z ostatnią i najlepszą serią (przy
    ćwiczeniach maszynowych wiersz na maszynę); czyta treningi z urządzenia, więc działa offline.
    Ćwiczenie z masą ciała liczy 1RM z wpisanej wagi ciała z dnia każdego treningu plus obciążenia;
    bez dziennika pokazuje „—” i „Dodaj wagę ciała, żeby liczyć 1RM”, przy starym wpisie „1RM liczone

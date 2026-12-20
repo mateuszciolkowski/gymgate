@@ -611,7 +611,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tabs: { flex: 1, minWidth: 0 },
-  tabsRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 },
+  // stretch: the gym filter takes the tab strip's height (#400)
+  tabsRow: { flexDirection: "row", alignItems: "stretch", gap: 8, marginBottom: 16 },
   tabsBoxed: { padding: 0, gap: 6 },
   tabsUnderline: { padding: 0, borderRadius: 0 },
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
