@@ -62,3 +62,8 @@ export function planChecklist<T extends { exerciseId: string; orderInPlan: numbe
     .sort((a, b) => a.orderInPlan - b.orderInPlan)
     .map((i) => ({ ...i, state: isPlanItemAdded(i, added) ? "added" : i.exerciseId === next ? "next" : skipped.has(i.exerciseId) ? "skipped" : "todo" }));
 }
+
+/** "Dodaj wszystkie" is offered once, on the empty workout at the start: nothing added yet, at least 2 plan exercises left, not completed (#383, #384; app `canAddAllFromPlan`). */
+export function canAddAllFromPlan(itemCount: number, remaining: number, isCompleted: boolean): boolean {
+  return !isCompleted && itemCount === 0 && remaining > 1;
+}

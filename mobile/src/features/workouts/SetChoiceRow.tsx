@@ -30,7 +30,7 @@ export function SetChoiceRow({
       key={testID}
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={sub ? `${label}, ${sub}` : label}
+      accessibilityLabel={`${label}, ${sub}`}
       onPress={onPress}
       style={[styles.button, { backgroundColor: c.surface2, borderColor: c.borderMed }]}
     >
@@ -42,7 +42,7 @@ export function SetChoiceRow({
     <View testID="set-choices" style={styles.row}>
       {last ? button("set-choice-last", "Jak ostatnio", values(last), onPickLast) : null}
       {suggested ? button("set-choice-suggested", "Sugerowane", values(suggested), onPickSuggested) : null}
-      {button(ownTestID, "Wpisz sam", null, onOwn)}
+      {button(ownTestID, "Wpisz sam", "kg × powt.", onOwn)}
     </View>
   );
 }

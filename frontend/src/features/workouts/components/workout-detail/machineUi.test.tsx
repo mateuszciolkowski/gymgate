@@ -243,6 +243,15 @@ describe("machine UI in the workout (#304)", () => {
     expect(addGymMachine).toHaveBeenCalledWith({ gymId: "home", name: "Brama wąska" });
   });
 
+  it("'Te same ciężary co na zwykłej maszynie' explains what checked and unchecked mean (#386)", () => {
+    const { unmount } = render(<MachineSheet isOpen onClose={noop} itemId="i1" view={baseView({ canUsual: true, usualRatio: false })} />);
+    expect(screen.getByTestId("machine-usual").textContent).toContain("Te same ciężary co na zwykłej maszynie");
+    expect(screen.getByTestId("machine-usual-hint").textContent).toMatch(/własną historię.*przelicznik/);
+    unmount();
+    render(<MachineSheet isOpen onClose={noop} itemId="i1" view={baseView({ canUsual: true, usualRatio: true })} />);
+    expect(screen.getByTestId("machine-usual-hint").textContent).toMatch(/1:1.*tej samej historii i trendu/);
+  });
+
   it("without a gym the sheet says how to add a machine instead of hiding it", () => {
     render(<MachineSheet isOpen onClose={noop} itemId="i1" view={baseView({ gymId: null })} />);
     expect(screen.getByText("Wybierz siłownię treningu, żeby dodać maszynę.")).toBeTruthy();

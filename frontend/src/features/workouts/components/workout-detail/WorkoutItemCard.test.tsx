@@ -144,8 +144,10 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     renderCard([{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }]);
     expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 × 12");
     expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Sugerowane62,5 × 8");
-    expect(screen.getByTestId("set-choice-own").textContent).toBe("Wpisz sam");
+    expect(screen.getByTestId("set-choice-own").textContent).toBe("Wpisz samkg × powt.");
     expect(screen.getByTestId("set-choices").children).toHaveLength(3);
+    // #385: all three buttons have the same two-line structure (label + muted second line)
+    for (const id of ["set-choice-last", "set-choice-suggested", "set-choice-own"]) expect(screen.getByTestId(id).children).toHaveLength(2);
   });
 
   it("follows the exercise's default range: an exercise without muscles is single-joint, 8–12 (#137)", () => {

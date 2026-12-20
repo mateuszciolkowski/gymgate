@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import type { ExerciseHistory } from "@/utils/progression";
 import { Button } from "@/components/ui";
+import { canAddAllFromPlan } from "@/utils/planChecklist";
 import { isPlanSuperset, supersetDisplayOrder, supersetLabels } from "@/utils/superset";
 import { SupersetFrame } from "@/components/SupersetFrame";
 import { WorkoutItemCard } from "./WorkoutItemCard";
@@ -124,8 +125,8 @@ export function WorkoutExerciseList({
                 </p>
               )}
               <div className="flex flex-col gap-2 w-full max-w-[280px]">
-                {planRemaining.count > 1 && (
-                  <Button onClick={onAddAllFromPlan}>Dodaj cały plan ({planRemaining.count})</Button>
+                {canAddAllFromPlan(items.length, planRemaining.count, !!isCompleted) && (
+                  <Button onClick={onAddAllFromPlan}>Dodaj wszystkie ({planRemaining.count})</Button>
                 )}
                 <Button variant="secondary" onClick={onAddNextFromPlan}>
                   Dodaj następne

@@ -698,6 +698,17 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] CH1 Karta ćwiczenia w treningu: zamiast gotowej serii z ✓ trzy równe przyciski „Jak ostatnio” (wartości pod spodem), „Sugerowane” (tylko gdy asystent proponuje coś innego niż ostatnio i progresja jest włączona) i „Wpisz sam”; nic nie jest zaznaczone; „Jak ostatnio” i „Sugerowane” zapisują jednym dotknięciem, „Wpisz sam” otwiera edytor z pustym ciężarem i powtórzeniami z ostatniego razu; bez znanych wartości tylko „Wpisz sam”; przeliczony ciężar z okna maszyny to „Jak ostatnio” pierwszej serii; zniknęła linia „dlaczego” i „+ Inna seria” — `setChoices`, fixture `readySet.json`, testy `WorkoutItemCard.test.tsx` i `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 
+## CK. „Dodaj wszystkie” tylko raz, na pustym treningu
+
+- [~] CK1 „Dodaj wszystkie (N)” jest tylko na pustym ekranie treningu z planu (bez żadnego ćwiczenia, od 2 pozostałych); zniknęło z banera „Kolejne z planu” i z listy planu („Dodaj pozostałe”); gdy jest choć jedno ćwiczenie, ćwiczenia z planu dodaje się pojedynczo z podpowiedzi „Kolejne z planu” (para planu nadal dodaje oba) — `canAddAllFromPlan`, fixture `planNext.json` (`addAll`), testy w obu klientach; apka na urządzeniu niesprawdzona
+
+## CI. Dopracowanie po uwagach właściciela (#380, #381, #385, #386)
+
+- [~] CI1 Kafelek „Waga” na karcie podsumowania ma mały okrągły znak „+” przy etykiecie, żeby było widać, że dotknięcie dodaje wagę (rozmiar kafelka bez zmian) — testy `SummaryStatsCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CI2 Wybór siłowni na ekranie ćwiczenia w statystykach jest w jednym rzędzie z zakładkami sekcji: mały przycisk „Wszystkie” albo nazwa siłowni (przycinana) i strzałka w dół; lista otwiera się pod rzędem, z pełnymi nazwami — `gymResults.test.tsx`, `stats.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CI3 „Wpisz sam” ma drugą linię „kg × powt.” w tym samym wyciszonym stylu, więc trzy przyciski wyboru mają jednakową budowę i wysokość — `WorkoutItemCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CI4 „Takie samo przełożenie jak zwykle” nazywa się „Te same ciężary co na zwykłej maszynie” i ma pod spodem zdanie zmieniające się ze stanem (zaznaczone: liczy się 1:1 do tej samej historii i trendu; odznaczone: własna historia i przelicznik wyliczany przez aplikację); dane i działanie bez zmian — `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
 ## CM. Superseria z menu ćwiczenia w edytorze planu (ADR 051)
 
 - [~] CM1 Przycisk „⇄ Połącz w superserię z następnym” między ćwiczeniami zniknął; każdy wiersz planu ma „⋯” z „⇄ Połącz w superserię” (okno „Superseria”, „Z czym połączyć <nazwa>?”, dowolne inne ćwiczenie bez pary; partner trafia tuż pod wybrane) albo „Rozłącz superserię” — `linkWithPartner`, fixture `superset.json` (`linkWith`), testy `PlanFormScreen.test.tsx` i `plans.test.tsx`; apka na urządzeniu niesprawdzona

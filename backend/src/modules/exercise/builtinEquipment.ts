@@ -50,6 +50,8 @@ export const NAME_OVERRIDES: Record<string, Equipment | null> = {
  * Stable ids of exercises that have photos in `backend/uploads/exercise-photos` (production catalogue, which has
  * renamed and extra exercises compared with the seed). The comment is the photo slug.
  */
+// TODO(#365): drop this id map once the owner has generated prisma/data/builtinExercises.json (npm run exercises:snapshot) and the
+// snapshot carries `equipment` for every built-in; the seed then no longer needs the name/id inference.
 export const ID_KINDS: Record<string, Equipment> = {
   "8ee6653a-f690-49c3-a848-f44297e90258": "FREE_WEIGHT", // alternating-dumbbell-curl
   "be30d020-d45d-469c-813a-1e6a016a6745": "BODYWEIGHT", // assisted-pull-up-band

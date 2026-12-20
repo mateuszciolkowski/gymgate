@@ -15,8 +15,6 @@ interface WorkoutOverviewProps {
   onOpenPlanChecklist: () => void;
   onAddFromPlan: (exerciseId: string) => void;
   onSkipPlanExercise: (exerciseId: string) => void;
-  remainingFromPlan: number;
-  onAddAllFromPlan: () => void;
 }
 
 /** Under the top bar: timer and plan banner while in progress; summary card and muscle map once finished. */
@@ -30,8 +28,6 @@ export function WorkoutOverview({
   onOpenPlanChecklist,
   onAddFromPlan,
   onSkipPlanExercise,
-  remainingFromPlan,
-  onAddAllFromPlan,
 }: WorkoutOverviewProps) {
   if (workout.status === "COMPLETED") {
     return (
@@ -51,7 +47,7 @@ export function WorkoutOverview({
         onOpenNotes={onOpenNotes}
         onOpenPlanChecklist={onOpenPlanChecklist}
       />
-      {hasPlan && <PlanBanner next={nextFromPlan} onAdd={onAddFromPlan} onSkip={onSkipPlanExercise} remainingCount={remainingFromPlan} onAddAll={onAddAllFromPlan} />}
+      {hasPlan && <PlanBanner next={nextFromPlan} onAdd={onAddFromPlan} onSkip={onSkipPlanExercise} />}
     </>
   );
 }

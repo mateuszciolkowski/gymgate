@@ -5,13 +5,10 @@ interface PlanBannerProps {
   next: WorkoutPlanItem | null;
   onAdd: (exerciseId: string) => void;
   onSkip: (exerciseId: string) => void;
-  /** Plan exercises still to add (not added, not skipped). "Dodaj wszystkie" shows from 2. */
-  remainingCount?: number;
-  onAddAll?: () => void;
 }
 
 /** "Kolejne z planu" banner with "Pomiń", or the "all added" indicator. */
-export function PlanBanner({ next, onAdd, onSkip, remainingCount = 0, onAddAll }: PlanBannerProps) {
+export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
   return (
     <>
       {/* Plan banner — next exercise */}
@@ -40,15 +37,6 @@ export function PlanBanner({ next, onAdd, onSkip, remainingCount = 0, onAddAll }
             <span>Pomiń</span>
           </button>
           </div>
-          {onAddAll && remainingCount > 1 && (
-            <button
-              onClick={onAddAll}
-              className="gg-btn-secondary border-none cursor-pointer py-2 text-[12px] font-bold"
-              style={{ background: "var(--gg-surface2)", borderTop: "1px solid var(--gg-border)", color: "var(--gg-text-muted)" }}
-            >
-              Dodaj wszystkie ({remainingCount})
-            </button>
-          )}
         </div>
       )}
 
