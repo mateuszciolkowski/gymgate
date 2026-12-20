@@ -429,9 +429,14 @@ export function useWorkoutExerciseActions(store: DataStore) {
   /** Links or unlinks items of a workout (#341); each item is its own optimistic PATCH of just `supersetGroup`. */
   const setItemsSuperset = useCallback(
     async (workoutId: string, changes: Array<{ itemId: string; supersetGroup: string | null }>) => {
-      for (const { itemId, supersetGroup } of changes) await updateWorkoutItem(workoutId, itemId, { supersetGroup });
+      for (const { itemId, supersetGroup } of changes) {
+        await updateWorkoutItem(workoutId, itemId, { supersetGroup });
+        // updateWorkoutItem rolls a server error back without throwing: stop, so the caller shows its error.
+        const item = workoutsRef.current.find((w) => w.id === workoutId)?.items.find((i) => i.id === itemId);
+        if (item && (item.supersetGroup ?? null) !== supersetGroup) throw new Error("Nie udało się zapisać superserii");
+      }
     },
-    [updateWorkoutItem],
+    [updateWorkoutItem, workoutsRef],
   );
 
   return useMemo(
