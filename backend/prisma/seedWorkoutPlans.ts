@@ -10,7 +10,7 @@ const SEED_USER_ID = "seed";
  * (the last one is the plan itself, the earlier ones become its history, #338).
  * Requires all referenced exercises to exist already (see seedExercises.ts).
  */
-const planDefinitions: { name: string; shortName: string; versions: string[][] }[] = [
+export const planDefinitions: { name: string; shortName: string; versions: string[][] }[] = [
   {
     name: "FBW Mężczyzna - Trening A",
     shortName: "FBW Trening A",
@@ -193,8 +193,8 @@ export async function seedWorkoutPlans() {
       continue;
     }
     const idsOf = (names: string[]) => names.map((name) => byName.get(name)!);
-    // The oldest version is created, every later one is an edit through the repository,
-    // so "Historia planu" gets versions 1..N exactly as after real edits.
+    // The oldest version is created, every later one is "new version" plus an edit through the repository
+    // (update alone only rewrites the current version, ADR 046), so the plan gets versions 1..N.
     const [first, ...later] = plan.versions;
     const created = await planRepository.create({
       name: plan.name,
@@ -204,6 +204,7 @@ export async function seedWorkoutPlans() {
       exerciseIds: idsOf(first!),
     });
     for (const names of later) {
+      await planRepository.startNewVersion(created.id, SEED_USER_ID);
       await planRepository.update(created.id, { exerciseIds: idsOf(names) }, SEED_USER_ID);
     }
     console.log(`✓ Created built-in plan: ${plan.name} (${plan.versions.length} version(s))`);

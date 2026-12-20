@@ -181,7 +181,8 @@ export function planSupersetGroup(planItems: readonly PlanItemLike[] | null | un
 /**
  * What adding `exerciseId` to a workout of this plan adds (#341): the exercise with its plan group, and, when the plan
  * pairs it, the partner too (unless the partner or one of its alternatives is already in the workout). The partner
- * goes right after it.
+ * goes right after it. When its own plan slot is already filled (the exercise or an alternative is in the workout), it
+ * is added as a single: a third member would break the pair.
  */
 export function exercisesToAdd(
   planItems: readonly PlanItemLike[] | null | undefined,
@@ -191,6 +192,10 @@ export function exercisesToAdd(
   const group = planSupersetGroup(planItems, exerciseId);
   if (!group || !planItems) return [{ exerciseId, supersetGroup: null }];
   const present = new Set(inWorkoutExerciseIds);
+  const slot = planItems.find((i) => i.supersetGroup === group && matches(i, exerciseId));
+  if (slot && [slot.exerciseId, ...(slot.alternativeExerciseIds ?? [])].some((id) => present.has(id))) {
+    return [{ exerciseId, supersetGroup: null }];
+  }
   const partner = planItems.find((i) => i.supersetGroup === group && !matches(i, exerciseId));
   const out = [{ exerciseId, supersetGroup: group }];
   if (partner && !present.has(partner.exerciseId) && !(partner.alternativeExerciseIds ?? []).some((id) => present.has(id))) {

@@ -114,7 +114,9 @@ const workoutHandlers = {
     if (op.workoutPlanId) {
       // Throws NotFoundError when the plan is not visible to the user (same as POST /api/workouts).
       const plan = await planService.getPlanById(op.workoutPlanId, c.userId);
-      planVersion = op.workoutPlanVersion ?? plan.currentVersion;
+      // A version the server does not have yet (its plan.newVersion was rejected) would hide the workout from
+      // the plan history: clamp it to the current one.
+      planVersion = Math.min(op.workoutPlanVersion ?? plan.currentVersion, plan.currentVersion);
     }
 
     const gym = await gymService.resolveGymLink(c.userId, op);

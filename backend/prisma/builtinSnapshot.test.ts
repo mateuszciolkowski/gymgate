@@ -40,6 +40,14 @@ describe("parseSnapshot / loadBuiltinSnapshot", () => {
     expect(() => parseSnapshot(JSON.stringify([{ ...e, creatorUserId: "x" }]))).toThrow(/not a built-in/);
     expect(() => parseSnapshot("{}")).toThrow(/array/);
   });
+  it("drops keys outside the whitelist and rejects a missing or malformed photos list", () => {
+    const e = snapshotFromRows([row({ id: "a" })])[0]!;
+    const [parsed] = parseSnapshot(JSON.stringify([{ ...e, workoutItems: { deleteMany: {} } }]));
+    expect(Object.keys(parsed!)).not.toContain("workoutItems");
+    const { photos: _photos, ...noPhotos } = e;
+    expect(() => parseSnapshot(JSON.stringify([noPhotos]))).toThrow(/invalid entry/);
+    expect(() => parseSnapshot(JSON.stringify([{ ...e, photos: [{ id: 1 }] }]))).toThrow(/invalid entry/);
+  });
   it("returns null when the file does not exist", () => {
     expect(loadBuiltinSnapshot(path.join(os.tmpdir(), "nope-builtin.json"))).toBeNull();
   });

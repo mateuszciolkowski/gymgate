@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { queryRaw, executeRaw } = vi.hoisted(() => ({ queryRaw: vi.fn(), executeRaw: vi.fn() }));
@@ -5,6 +6,7 @@ vi.mock("../../config/database.js", () => ({ default: { $queryRaw: queryRaw, $ex
 
 import { PostgresRateLimitStore } from "./postgresRateLimitStore.js";
 
+const hashed = (prefix: string, key: string) => `${prefix}${createHash("sha256").update(key).digest("hex")}`;
 const sqlOf = (call: unknown[]) => (call[0] as TemplateStringsArray).join("?");
 
 describe("PostgresRateLimitStore", () => {
@@ -13,7 +15,7 @@ describe("PostgresRateLimitStore", () => {
     executeRaw.mockReset().mockResolvedValue(0);
   });
 
-  it("increment: one parameterized upsert with the prefixed key and the window", async () => {
+  it("increment: one parameterized upsert with the prefixed, hashed key and the window", async () => {
     const resetAt = new Date("2026-12-18T12:00:00Z");
     queryRaw.mockResolvedValue([{ hits: 3, resetAt }]);
     const store = new PostgresRateLimitStore("auth:");
@@ -25,9 +27,10 @@ describe("PostgresRateLimitStore", () => {
     expect(queryRaw).toHaveBeenCalledTimes(1);
     const call = queryRaw.mock.calls[0]!;
     expect(sqlOf(call)).toContain("ON CONFLICT");
-    expect(call.slice(1)).toContain("auth:1.2.3.4");
+    expect(call.slice(1)).toContain(hashed("auth:", "1.2.3.4"));
+    expect(JSON.stringify(call.slice(1))).not.toContain("1.2.3.4");
     expect(call.slice(1)).toContain(900_000);
-    expect(call.slice(1).every((v) => typeof v !== "string" || v === "auth:1.2.3.4")).toBe(true);
+    expect(call.slice(1).every((v) => typeof v !== "string" || v === hashed("auth:", "1.2.3.4"))).toBe(true);
   });
 
   it("increment: rejects (so passOnStoreError can fail open) when the DB fails", async () => {
@@ -56,12 +59,12 @@ describe("PostgresRateLimitStore", () => {
     expect(await store.get("k")).toEqual({ totalHits: 2, resetTime: resetAt });
   });
 
-  it("decrement and resetKey use the prefixed key", async () => {
+  it("decrement and resetKey use the prefixed, hashed key", async () => {
     const store = new PostgresRateLimitStore("email:");
     await store.decrement("a@b.pl");
     await store.resetKey("a@b.pl");
-    expect(executeRaw.mock.calls[0]!.slice(1)).toContain("email:a@b.pl");
-    expect(executeRaw.mock.calls[1]!.slice(1)).toContain("email:a@b.pl");
+    expect(executeRaw.mock.calls[0]!.slice(1)).toContain(hashed("email:", "a@b.pl"));
+    expect(executeRaw.mock.calls[1]!.slice(1)).toContain(hashed("email:", "a@b.pl"));
     expect(sqlOf(executeRaw.mock.calls[1]!)).toContain("DELETE");
   });
 });

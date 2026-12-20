@@ -19,7 +19,7 @@ Base URL: `/api/workouts`
   "location": "Warszawa", // optional
   "workoutNotes": "Dobra forma dzisiaj", // optional
   "workoutPlanId": "uuid", // optional, UUID widocznego planu (mine/builtin/community public)
-  "workoutPlanVersion": 2, // optional, positive int; with workoutPlanId the server fills the plan's currentVersion when omitted (ADR 046)
+  "workoutPlanVersion": 2, // optional, positive int; with workoutPlanId the server fills the plan's currentVersion when omitted and caps a higher value at it (ADR 046)
   "clientId": "temp_workout_1700000000000" // optional, max 64 chars — see "Idempotency (clientId)" below
 }
 ```

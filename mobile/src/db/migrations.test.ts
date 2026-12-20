@@ -114,6 +114,14 @@ describe("migrations", () => {
     expect(db.all(sql`SELECT superset_group AS g FROM workout_items`)).toEqual([{ g: null }]);
   });
 
+  it("0012 clears the cursor again for builds that ran 0010 before the plan versions (#338)", () => {
+    const db = drizzle(new Database(":memory:"));
+    for (const m of migrations.slice(0, 12)) for (const s of m.sql) db.run(sql.raw(s));
+    db.run(sql`INSERT INTO sync_state (id, cursor, initial_pull_at) VALUES (1, 'c9', 't')`);
+    for (const s of migrations[12]!.sql) db.run(sql.raw(s));
+    expect(db.all(sql`SELECT cursor, initial_pull_at AS at FROM sync_state`)).toEqual([{ cursor: null, at: "t" }]);
+  });
+
   it("upgrades a database of the build on main (0000-0001): rows kept, new columns defaulted", () => {
     const db = drizzle(new Database(":memory:"), { schema });
     applyMigrations(db, migrations.slice(0, 2)); // what main ships, recorded in __drizzle_migrations like on a phone

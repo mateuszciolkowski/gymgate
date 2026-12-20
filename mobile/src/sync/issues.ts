@@ -75,14 +75,14 @@ export function retryIssue(ctx: Ctx, issueId: number, patch: Record<string, unkn
 export interface IssueGroup {
   /** `parentDeleted`: the record was deleted elsewhere (not_found, nothing on the server); several ops collapse into one notice. */
   kind: "parentDeleted" | "single";
-  /** workout (also items and sets), exercise, plan, gym (also the default gym), gymMachine or profile (weekly goals). */
+  /** workout (also items and sets), exercise, plan, gym (also the default gym), gymMachine or profile (weekly goals, body weight). */
   subject: "workout" | "exercise" | "plan" | "gym" | "gymMachine" | "profile";
   issues: SyncIssue[];
   message: string;
 }
 
 const SUBJECT: Record<string, IssueGroup["subject"]> = { workout: "workout", item: "workout", set: "workout", exercise: "exercise", plan: "plan", gym: "gym", gymMachine: "gymMachine" };
-/** The `profile` outbox entity carries both the default gym and the weekly goals: the op type tells them apart. */
+/** The `profile` outbox entity carries the default gym, the weekly goals and the body weight: the op type tells them apart. */
 const subjectOf = (issue: Pick<SyncIssue, "type" | "entity">): IssueGroup["subject"] =>
   issue.entity === "profile" ? (issue.type === "profile.setDefaultGym" ? "gym" : "profile") : (SUBJECT[issue.entity] ?? "workout");
 const DELETED_TEXT: Record<IssueGroup["subject"], string> = {
@@ -118,8 +118,9 @@ const ACTION = (type: string): string => {
   return "Zapisanie";
 };
 const OBJECT: Record<string, string> = { workout: "treningu", item: "ćwiczenia w treningu", set: "serii", exercise: "ćwiczenia", plan: "planu", gym: "siłowni", gymMachine: "maszyny" };
+const PROFILE_OBJECT: Record<string, string> = { "profile.setDefaultGym": "siłowni domyślnej", "profile.setBodyWeight": "wagi ciała" };
 const objectOf = (issue: Pick<SyncIssue, "type" | "entity">): string =>
-  issue.entity === "profile" ? (issue.type === "profile.setDefaultGym" ? "siłowni domyślnej" : "celu tygodniowego") : (OBJECT[issue.entity] ?? "treningu");
+  issue.entity === "profile" ? (PROFILE_OBJECT[issue.type] ?? "celu tygodniowego") : (OBJECT[issue.entity] ?? "treningu");
 
 /** "{akcja} {obiekt}" line of the rejected-changes banner (PWA SyncFailureBanner wording), e.g. "Aktualizacja planu". */
 export const describeIssue = (issue: Pick<SyncIssue, "type" | "entity">): string => `${ACTION(issue.type)} ${objectOf(issue)}`;

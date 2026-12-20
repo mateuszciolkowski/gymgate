@@ -621,6 +621,31 @@ describe("DataContext.addExerciseToWorkout", () => {
     expect((await localStore.get<{ items: object[] }>("workouts", "w1"))?.items[0]).toMatchObject({ supersetGroup: null });
   });
 
+  it("linking stops and rejects when the server refuses an item, so the screen can show its error (#341)", async () => {
+    const paired = { ...workout, items: ["i1", "i2"].map((id, n) => ({ ...(workout.items[0] as object), id, orderInWorkout: n + 1, supersetGroup: "g" })) };
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      const u = String(url);
+      const method = (opts as RequestInit | undefined)?.method ?? "GET";
+      if (method === "PATCH") return Promise.resolve(makeRes(500, { error: "x" }));
+      if (u.endsWith("/api/workouts/active")) return Promise.resolve(makeRes(200, { data: { activeWorkoutId: "w1" } }));
+      if (u.endsWith("/api/workouts/w1")) return Promise.resolve(makeRes(200, { data: paired }));
+      if (u.endsWith("/api/workouts")) return Promise.resolve(makeRes(200, { data: [paired] }));
+      if (u.includes("/api/exercises")) return Promise.resolve(makeRes(200, { data: [exercise] }));
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts[0]?.items.length).toBe(2));
+
+    let error: unknown;
+    await act(async () => {
+      await result.current.setItemsSuperset("w1", [{ itemId: "i1", supersetGroup: null }, { itemId: "i2", supersetGroup: null }]).catch((e) => (error = e));
+    });
+    expect(error).toBeInstanceOf(Error);
+    const patches = mockedFetch.mock.calls.filter(([, opts]) => (opts as RequestInit | undefined)?.method === "PATCH");
+    expect(patches).toHaveLength(1);
+    expect(result.current.workouts[0].items.map((i: { supersetGroup?: string | null }) => i.supersetGroup)).toEqual(["g", "g"]);
+  });
+
   it("a machine-type exercise starts on the machine last used for it at the workout's gym (#304)", async () => {
     const cable = { ...exercise, equipment: "CABLE" };
     const day = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();

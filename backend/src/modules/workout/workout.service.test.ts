@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Prisma } from "@prisma/client";
 import * as workoutService from "./workout.service.js";
 import * as workoutRepo from "./workout.repository.js";
+import { PlanService } from "../plan/plan.service.js";
 
 vi.mock("./workout.repository.js", () => ({
   getActiveWorkout: vi.fn(),
@@ -61,6 +62,18 @@ describe("workout.service", () => {
     // Legacy non-atomic path must not be used anymore.
     expect(workoutRepo.createWorkout).not.toHaveBeenCalled();
     expect(workoutRepo.setActiveWorkout).not.toHaveBeenCalled();
+  });
+
+  it("createWorkout: a plan version the server does not have is clamped to the current one", async () => {
+    vi.spyOn(PlanService.prototype, "getPlanById").mockResolvedValue({ currentVersion: 2 } as any);
+    vi.mocked(workoutRepo.createWorkoutWithActiveGuard).mockResolvedValue({ workout: { id: "w" } as any, reused: false });
+
+    await workoutService.createWorkout("u1", { workoutPlanId: "p1", workoutPlanVersion: 5 });
+    await workoutService.createWorkout("u1", { workoutPlanId: "p1", workoutPlanVersion: 1 });
+
+    const sent = vi.mocked(workoutRepo.createWorkoutWithActiveGuard).mock.calls.map((c) => JSON.stringify(c));
+    expect(sent[0]).toContain('"workoutPlanVersion":2');
+    expect(sent[1]).toContain('"workoutPlanVersion":1');
   });
 
   it("createWorkout: creates a new workout via the race-safe guard when none is active", async () => {
