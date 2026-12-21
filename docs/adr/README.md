@@ -78,6 +78,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 069 | [A plan with days has one version; a day's history stays inside a version](069-plan-level-versions.md) (versions of 046/052 for plans with days) |
 | 070 | [Days are created only inside a plan; extra days](070-days-only-inside-a-plan.md) (the form part of 065) |
 | 071 | [Start hints follow the recommended plan](071-start-hints-follow-the-plan.md) (partly supersedes 056) |
+| 072 | [One common rep range can replace the defaults by exercise](072-common-rep-range.md) (partly supersedes 028, 030) |
 
 Next free number: 071
 
@@ -166,5 +167,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 069 | [Plan z dniami ma jedną wersję; historia dnia zostaje w obrębie wersji](069-plan-level-versions.md) (wersje z 046/052 dla planów z dniami) |
 | 070 | [Dni tworzy się tylko w planie; dni dodatkowe](070-days-only-inside-a-plan.md) (część formularza z 065) |
 | 071 | [Podpowiedzi na Starcie dotyczą zalecanego planu](071-start-hints-follow-the-plan.md) (częściowo zastępuje 056) |
+| 072 | [Jeden wspólny zakres powtórzeń może zastąpić domyślne zakresy ćwiczeń](072-common-rep-range.md) (częściowo zastępuje 028, 030) |
 
 Następny wolny numer: 071

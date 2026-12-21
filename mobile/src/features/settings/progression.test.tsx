@@ -16,7 +16,7 @@ describe("progression settings (#125)", () => {
   it("defaults without a store, and round-trips through the device store", () => {
     expect(loadProgressionSettings()).toEqual(DEFAULT_PROGRESSION);
     memoryStore();
-    const saved = { enabled: true, repMin: 5, repMax: 8, countedSets: "all" as const, extraSets: false, ranges: { a: { repMin: 3, repMax: 5 } }, defaultSets: 4, sets: { a: 2 }, useBodyWeight: false };
+    const saved = { enabled: true, repMin: 5, repMax: 8, countedSets: "all" as const, extraSets: false, ranges: { a: { repMin: 3, repMax: 5 } }, defaultSets: 4, sets: { a: 2 }, commonRange: { repMin: 6, repMax: 8 }, useBodyWeight: false };
     saveProgressionSettings(saved);
     expect(loadProgressionSettings()).toEqual(saved);
   });
@@ -47,7 +47,17 @@ describe("progression settings (#125)", () => {
     await fireEvent.press(screen.getByTestId("progression-counted-all"));
     await fireEvent.press(screen.getByTestId("progression-extra-sets"));
     await fireEvent.press(screen.getByTestId("progression-save"));
-    expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", extraSets: false, defaultSets: 3 });
+    expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", extraSets: false, defaultSets: 3, commonRange: null });
+  });
+
+  it("modal: 'Wg ćwiczenia' by default; a picked common range is described and saved (#432)", async () => {
+    const onSave = jest.fn();
+    await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={jest.fn()} />);
+    expect(screen.getByTestId("progression-range-exercise").props.accessibilityState).toEqual({ selected: true });
+    await fireEvent.press(screen.getByTestId("progression-range-8–12"));
+    expect(screen.getByTestId("progression-desc-commonRange")).toHaveTextContent(/Każde ćwiczenie w zakresie 8–12 powtórzeń\./);
+    await fireEvent.press(screen.getByTestId("progression-save"));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ commonRange: { repMin: 8, repMax: 12 } }));
   });
 
   it("modal describes each setting and updates the text when the value changes (#331)", async () => {

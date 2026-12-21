@@ -32,6 +32,8 @@ export interface ProgressionSettings extends ProgressionRange {
   enabled: boolean;
   /** Rep ranges the user set for single exercises (#137), by exercise id; the rest use the default of their kind. */
   ranges: Record<string, RepRange>;
+  /** One range for every exercise without its own (#432, ADR 072); null = the default of each exercise. */
+  commonRange: RepRange | null;
   /** The user's usual number of working sets (#304), 1–`MAX_SETS_SETTING`. */
   defaultSets: number;
   /** Set counts the user set for single exercises (#304), by exercise id; the rest use `defaultSets`. */
@@ -53,7 +55,7 @@ interface LoggedSet {
 
 export const DEFAULT_SETS = 3;
 export const MAX_SETS_SETTING = 10;
-export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true, ranges: {}, defaultSets: DEFAULT_SETS, sets: {}, useBodyWeight: true };
+export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true, ranges: {}, commonRange: null, defaultSets: DEFAULT_SETS, sets: {}, useBodyWeight: true };
 export const MAX_REPS_SETTING = 50;
 /** Device-level key (localStorage in the PWA, expo-sqlite/kv-store in the app), like the theme. */
 export const PROGRESSION_STORAGE_KEY = "progression";
@@ -75,13 +77,23 @@ export function isValidProgressionSettings(s: ProgressionRange): boolean {
 export const isValidRepRange = (r: RepRange): boolean =>
   Number.isInteger(r.repMin) && Number.isInteger(r.repMax) && r.repMin >= 1 && r.repMax >= r.repMin && r.repMax <= MAX_REPS_SETTING;
 
+/** Choices of "Zakres powtórzeń" in "Ustawienia sugestii" (#432); null = "Wg ćwiczenia". */
+export const COMMON_RANGES: Array<RepRange | null> = [null, { repMin: 4, repMax: 6 }, { repMin: 6, repMax: 8 }, { repMin: 8, repMax: 12 }, { repMin: 12, repMax: 15 }];
+export const rangeLabel = (r: RepRange | null): string => (r ? `${r.repMin}–${r.repMax}` : "Wg ćwiczenia");
+
+function parseRange(raw: unknown): RepRange | null {
+  const r = raw as Partial<RepRange> | null | undefined;
+  const range = { repMin: Number(r?.repMin), repMax: Number(r?.repMax) };
+  return isValidRepRange(range) ? range : null;
+}
+
 /** Only valid entries survive: a broken one falls back to the exercise's default. */
 function parseRanges(raw: unknown): Record<string, RepRange> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const ranges: Record<string, RepRange> = {};
   for (const [id, r] of Object.entries(raw as Record<string, Partial<RepRange> | null>)) {
-    const range = { repMin: Number(r?.repMin), repMax: Number(r?.repMax) };
-    if (isValidRepRange(range)) ranges[id] = range;
+    const range = parseRange(r);
+    if (range) ranges[id] = range;
   }
   return ranges;
 }
@@ -102,11 +114,12 @@ export function parseProgressionSettings(raw: string | null): ProgressionSetting
     const enabled = parsed.enabled === true;
     const extraSets = parsed.extraSets !== false;
     const ranges = parseRanges(parsed.ranges);
+    const commonRange = parseRange(parsed.commonRange);
     const defaultSets = isValidSetCount(Number(parsed.defaultSets)) ? Number(parsed.defaultSets) : DEFAULT_SETS;
     const sets = parseSets(parsed.sets);
     const useBodyWeight = parsed.useBodyWeight !== false;
-    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, enabled, extraSets, ranges, defaultSets, sets, useBodyWeight };
-    return { ...parsed, enabled, extraSets, ranges, defaultSets, sets, useBodyWeight };
+    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, enabled, extraSets, ranges, commonRange, defaultSets, sets, useBodyWeight };
+    return { ...parsed, enabled, extraSets, ranges, commonRange, defaultSets, sets, useBodyWeight };
   } catch {
     return DEFAULT_PROGRESSION;
   }
@@ -125,16 +138,16 @@ const HELPER_MUSCLES = new Set(["FOREARMS", "NECK", "HIP_FLEXORS", "OBLIQUES", "
 export const isCompound = (muscleGroups: readonly string[]): boolean =>
   muscleGroups.filter((m) => !HELPER_MUSCLES.has(m)).length >= 2;
 
-/** The range the assistant uses for one exercise: the user's own, else the default by equipment, then by kind (stored, else derived). */
+/** The range the assistant uses for one exercise: the user's own, else their common one (ADR 072), else the default by equipment, then by kind (stored, else derived). */
 export function exerciseRepRange(
   exercise: { id: string; muscleGroups: readonly string[]; compound?: boolean | null; equipment?: string | null },
-  ranges: Record<string, RepRange>,
+  { ranges, commonRange }: Pick<ProgressionSettings, "ranges" | "commonRange">,
 ): RepRange & { compound: boolean; custom: boolean } {
   const compound = exercise.compound ?? isCompound(exercise.muscleGroups);
   const equipment = exercise.equipment ?? "";
   const heavy = HEAVY_EQUIPMENT.has(equipment) || (!LIGHT_EQUIPMENT.has(equipment) && compound);
   const own = ranges[exercise.id];
-  return { ...(own ?? (heavy ? COMPOUND_RANGE : ISOLATION_RANGE)), compound, custom: own !== undefined };
+  return { ...(own ?? commonRange ?? (heavy ? COMPOUND_RANGE : ISOLATION_RANGE)), compound, custom: own !== undefined };
 }
 
 /** Planned working sets of one exercise (#304): the user's own count, else their default. */
@@ -309,7 +322,7 @@ export function adviceText(advice: ProgressionAdvice, weeklySets: number | null)
   return { title: "Dołóż 1 powtórzenie", text: `Ostatnie dwa treningi dały podobny wynik. ${stay} o 1 powtórzenie więcej.` };
 }
 
-export type ProgressionSettingKey = "enabled" | "countedSets" | "defaultSets" | "extraSets" | "useBodyWeight";
+export type ProgressionSettingKey = "commonRange" | "enabled" | "countedSets" | "defaultSets" | "extraSets" | "useBodyWeight";
 
 export interface SettingDescription {
   /** One short sentence: what the app does at this value. */
@@ -324,9 +337,16 @@ export interface SettingDescription {
  */
 export function progressionSettingDescription(
   key: ProgressionSettingKey,
-  settings: Pick<ProgressionSettings, "enabled" | "countedSets" | "defaultSets" | "extraSets" | "useBodyWeight">,
+  settings: Pick<ProgressionSettings, "enabled" | "countedSets" | "defaultSets" | "extraSets" | "useBodyWeight" | "commonRange">,
 ): SettingDescription {
   switch (key) {
+    case "commonRange":
+      return {
+        summary: settings.commonRange
+          ? `Każde ćwiczenie w zakresie ${rangeLabel(settings.commonRange)} powtórzeń.`
+          : "Zakres według sprzętu: wolny ciężar i talerze 6–8, stos i wyciąg 8–12, masa ciała 6–8 (wielostawowe) lub 8–12.",
+        example: "Własny zakres ustawiony przy ćwiczeniu zawsze ma pierwszeństwo.",
+      };
     case "enabled":
       return settings.enabled
         ? { summary: "Aplikacja podpowie ciężar, serię lub powtórzenie, gdy wynik na to pozwala." }

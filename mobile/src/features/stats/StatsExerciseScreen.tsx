@@ -118,7 +118,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const [order, setOrder] = useState<"desc" | "asc">("desc");
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [editRange, setEditRange] = useState(false);
-  const repRange = exercise ? exerciseRepRange(exercise, progression.ranges) : null;
+  const repRange = exercise ? exerciseRepRange(exercise, progression) : null;
   // Planned working sets (#304): shown with the range and edited in the same window.
   const targetSets = exercise ? exerciseTargetSets(exercise.id, progression) : null;
   // "Ostatnie sesje" as a month timeline (ADR 064); "Pokaż więcej" adds a page.
@@ -608,7 +608,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
       {editRange && exercise && repRange && targetSets ? (
         <RepRangeModal
           initial={repRange}
-          fallback={exerciseRepRange(exercise, {})}
+          fallback={exerciseRepRange(exercise, { ...progression, ranges: {} })}
           initialSets={targetSets.sets}
           defaultSets={progression.defaultSets}
           onClose={() => setEditRange(false)}

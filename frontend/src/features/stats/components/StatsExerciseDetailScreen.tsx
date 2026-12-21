@@ -146,8 +146,8 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [editRange, setEditRange] = useState(false);
-  const repRange = exercise ? exerciseRepRange(exercise, progression.ranges) : null;
-  const defaultRange = exercise ? exerciseRepRange(exercise, {}) : null;
+  const repRange = exercise ? exerciseRepRange(exercise, progression) : null;
+  const defaultRange = exercise ? exerciseRepRange(exercise, { ...progression, ranges: {} }) : null;
   const target = exerciseTargetSets(exerciseId, progression);
 
   // Bodyweight exercise (ADR 039): 1RM counts the body weight logged for the workout's day; sets hold the added load.

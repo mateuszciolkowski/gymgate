@@ -142,7 +142,7 @@ export const WorkoutItemCard = memo(
     const targetSets = exerciseTargetSets(item.exerciseId, settings).sets;
     const stored = isExpanded && canEdit ? settings : null;
     // The exercise's own rep range (#137) and set count (#304) replace the device-wide ones.
-    const progression = stored && { ...stored, ...exerciseRepRange(item.exercise, stored.ranges), targetSets };
+    const progression = stored && { ...stored, ...exerciseRepRange(item.exercise, stored), targetSets };
     // Bodyweight exercises count today's body weight when both switches are on (ADR 039, 053); a weight means the log has one.
     const bodyweight = item.exercise.equipment === "BODYWEIGHT";
     const bodyKg = bodyweight && progression?.useBodyWeight && loadWeightTracking(true) ? bodyKgToday : null;

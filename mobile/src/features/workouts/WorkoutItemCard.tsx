@@ -136,7 +136,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   // The exercise's own rep range (#137) replaces the device-wide one; its planned sets (#304) cap the extra-set advice.
   const progression = stored && {
     ...stored,
-    ...exerciseRepRange(item.exercise, stored.ranges),
+    ...exerciseRepRange(item.exercise, stored),
     targetSets: exerciseTargetSets(item.exercise.id, stored).sets,
   };
   // Bodyweight exercises count the body weight when both switches are on (ADR 039, 053); a weight means the log has one.
