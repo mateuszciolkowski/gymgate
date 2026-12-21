@@ -88,10 +88,14 @@ function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, setti
   return { kind: "target", exerciseId, title: "Dziś 1 powtórzenie więcej", detail: Number(advice.weight) > 0 ? `${name} · ${kg}` : name };
 }
 
-/** The exercise whose last session (recent, with a trend behind it) set an e1RM record, the biggest 4-week gain first. */
-function progressHint(done: HintWorkout[], now: Date): HomeHint | null {
+/**
+ * The exercise whose last session (recent, with a trend behind it) set an e1RM record, the biggest 4-week gain first.
+ * With a next plan only its exercises count (ADR 071).
+ */
+function progressHint(done: HintWorkout[], now: Date, plan: HintPlan | null): HomeHint | null {
   const names = new Map<string, string>();
-  for (const w of done) for (const i of w.items) names.set(i.exerciseId, i.exercise.name);
+  const inPlan = plan && new Set(plan.items.map((i) => i.exerciseId));
+  for (const w of done) for (const i of w.items) if (!inPlan || inPlan.has(i.exerciseId)) names.set(i.exerciseId, i.exercise.name);
   let best: { exerciseId: string; name: string; change: number } | null = null;
   for (const [exerciseId, name] of names) {
     const series = sessionSeries(done, exerciseId, "e1rm");
@@ -111,13 +115,13 @@ function progressHint(done: HintWorkout[], now: Date): HomeHint | null {
 
 /**
  * Up to two hints for the start screen: the target for the next plan (only with suggestions on), then the recent
- * progress on another exercise. Only completed workouts count; nothing is said when the data is thin.
+ * progress on another exercise of that plan (of any exercise when there is no next plan). Only completed workouts count; nothing is said when the data is thin.
  * `bodyKg`: today's body weight when weight tracking and "Sugestie korzystają z wagi" are both on (ADR 039, 053).
  */
 export function homeHints(workouts: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null): HomeHint[] {
   const done = workouts.filter((w) => w.status === "COMPLETED");
   const target = targetHint(done, now, plan, settings, step, bodyKg);
-  const progress = progressHint(done, now);
+  const progress = progressHint(done, now, plan);
   return [target, progress?.exerciseId === target?.exerciseId ? null : progress].filter((h): h is HomeHint => h !== null);
 }
 

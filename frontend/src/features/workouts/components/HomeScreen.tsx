@@ -186,6 +186,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         <section className="flex flex-col gap-2" data-testid="home-hints">
           <div className={sectionLabel} style={{ color: "var(--gg-text-sub)", marginBottom: 0 }}>
             Podpowiedzi
+            {active && nextPlan && <span className="font-normal" style={{ color: "var(--gg-text-muted)" }}> · {dayTitle(nextPlan)}</span>}
           </div>
           {hints.map((h) => (
             <div key={h.kind} className="rounded-2xl px-4 py-3" style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}>

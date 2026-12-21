@@ -48,11 +48,12 @@ export function HomeScreen() {
   const activeKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
   const active = useMemo(() => activeGroup(plans.filter((p) => p.creatorUserId === userId), activeKey), [plans, userId, activeKey]);
   const recommended = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
+  const nextPlan = active ? (active.days.find((d) => d.id === recommended) ?? null) : (quick[0] ?? null);
   const hints = useMemo(() => {
     const settings = loadProgressionSettings();
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weights, today)?.kg ?? null) : null;
-    return homeHints(workouts, new Date(), quick[0] ?? null, settings, loadWeightStep(), bodyKg);
-  }, [workouts, quick, tracking, weights, today]);
+    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg);
+  }, [workouts, nextPlan, tracking, weights, today]);
   const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
 
   const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
@@ -165,7 +166,9 @@ export function HomeScreen() {
 
       {hints.length > 0 ? (
         <View style={styles.list} testID="home-hints">
-          <Text style={[styles.label, { color: c.textSub }]}>Podpowiedzi</Text>
+          <Text style={[styles.label, { color: c.textSub }]}>
+            Podpowiedzi{active && nextPlan ? <Text style={[styles.labelQuiet, { color: c.textMuted }]}> · {dayTitle(nextPlan)}</Text> : null}
+          </Text>
           {hints.map((h) => (
             <View key={h.kind} style={[styles.hint, { backgroundColor: c.surface, borderColor: c.border }]}>
               <Text style={[styles.hintTitle, { color: c.text }]}>{h.title}</Text>

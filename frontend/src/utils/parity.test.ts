@@ -500,7 +500,9 @@ describe("shared parity fixtures", () => {
     for (const c of f.dip) expect([c.name, dipNote(c.workouts, new Date(c.now))]).toEqual([c.name, c.expected]);
     for (const c of f.hints.cases) {
       const workouts = c.workoutIds ? f.hints.workouts.filter((w: { id: string }) => c.workoutIds.includes(w.id)) : f.hints.workouts;
-      const hints = homeHints(workouts, new Date(c.now), c.withPlan ? f.hints.plan : null, { ...DEFAULT_PROGRESSION, enabled: c.progression }, f.hints.step, null);
+      const items = f.hints.plan.items.filter((i: { exerciseId: string }) => !c.planItems || c.planItems.includes(i.exerciseId));
+      const plan = c.withPlan ? { items } : null;
+      const hints = homeHints(workouts, new Date(c.now), plan, { ...DEFAULT_PROGRESSION, enabled: c.progression }, f.hints.step, null);
       expect([c.name, hints]).toEqual([c.name, c.expected]);
     }
   });

@@ -1,5 +1,5 @@
 {
- "_doc": "Start screen (#404, ADR 056). quickStart: the user's own favourite plans only (built-in ones are templates, ADR 058; none = section hidden), the one done longest ago first (next in the rotation), never-done ones last in list order, drafts ignored, at most 3. hints (suggestion settings = defaults with `enabled` from the case, step 2.5 kg, no body weight): 'target' = the progression advice (ADR 020) for the plan's exercises in plan order, a weight step preferred, named machines skipped, only with suggestions on; 'progress' = an exercise whose last session (within 14 days, 3+ sessions) set an e1RM record with a 4-week gain, the biggest gain wins, not the target's exercise. Only completed workouts count.",
+ "_doc": "Start screen (#404, ADR 056). quickStart: the user's own favourite plans only (built-in ones are templates, ADR 058; none = section hidden), the one done longest ago first (next in the rotation), never-done ones last in list order, drafts ignored, at most 3. hints (suggestion settings = defaults with `enabled` from the case, step 2.5 kg, no body weight): 'target' = the progression advice (ADR 020) for the plan's exercises in plan order, a weight step preferred, named machines skipped, only with suggestions on; 'progress' = an exercise whose last session (within 14 days, 3+ sessions) set an e1RM record with a 4-week gain, the biggest gain wins, not the target's exercise; with a next plan only its exercises count, none of them = no progress hint (ADR 071, `planItems` = the plan cut to these exercises). Only completed workouts count.",
  "quickStart": [
   {
    "name": "favourites, next in rotation first",
@@ -491,7 +491,9 @@
     "progression": true,
     "withPlan": true,
     "expected": []
-   }
+   },
+    {"name": "the best progress is outside the plan: only the plan's target", "now": "2026-12-20T12:00:00.000Z", "progression": true, "withPlan": true, "planItems": ["row", "bench"], "expected": [{"kind": "target", "exerciseId": "bench", "title": "Dziś spróbuj 65 kg", "detail": "Wyciskanie leżąc · 3 × 6 powt."}]},
+    {"name": "suggestions off, the best progress is outside the plan: nothing about another day", "now": "2026-12-20T12:00:00.000Z", "progression": false, "withPlan": true, "planItems": ["row"], "expected": []}
   ]
  },
  "_dipDoc": "ADR 062: dipNote(workouts, now) -> the exercise of the newest COMPLETED workout (within 14 days) whose heaviest set is lighter than in its previous session, the biggest relative drop first; null otherwise.",
