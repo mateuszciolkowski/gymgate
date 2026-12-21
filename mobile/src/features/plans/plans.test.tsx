@@ -431,7 +431,7 @@ describe("'Edytuj plan' (ADR 068)", () => {
     expect(order).toEqual(["Góra", "Dół"]);
   });
 
-  it("'Zapisz nazwę' renames every day and queues plan.update ops, without a new version", async () => {
+  it("'Zapisz zmiany' renames every day and queues plan.update ops, without a new version", async () => {
     const { ctx } = world();
     const [a, b] = split(ctx);
     const before = outboxOps(ctx.db).length;
@@ -464,6 +464,9 @@ describe("'Edytuj plan' (ADR 068)", () => {
     await fireEvent.press(screen.getByTestId("program-name-save"));
     expect(screen.getByText("Nazwa planu musi mieć co najmniej 3 znaki")).toBeOnTheScreen();
     expect(outboxOps(ctx.db)).toHaveLength(before);
+    await fireEvent.changeText(screen.getByTestId("program-name"), "Split");
+    expect(screen.getByTestId("program-name-save")).toBeDisabled(); // back to the saved name
+    hideToast();
   });
 
   it("a day's 'Edytuj' opens the form for that day; '+ Dodaj dzień' opens it for a new day of the plan", async () => {
@@ -1059,8 +1062,7 @@ describe("new plan and extra days (ADR 070)", () => {
     expect(screen.queryByTestId("program-delete")).toBeNull();
     expect(mockRouter.back).not.toHaveBeenCalled();
     await fireEvent.changeText(screen.getByTestId("program-name"), "Split 2");
-    await fireEvent.press(screen.getByTestId("program-name-save"));
-    expect(screen.getByTestId("program-name-save")).toBeDisabled();
+    expect(screen.queryByTestId("program-name-save")).toBeNull();
     await fireEvent.press(screen.getByTestId("program-add-day"));
     expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: "/plan-form", params: { programId: G, programName: "Split 2" } });
     expect(outboxOps(ctx.db)).toHaveLength(0);

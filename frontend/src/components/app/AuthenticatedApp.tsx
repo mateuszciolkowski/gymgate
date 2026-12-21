@@ -372,21 +372,21 @@ export function AuthenticatedApp({
         <PlanEditScreen
           programId={editingProgramId}
           draftName={draftProgramName}
-          onBack={closePlanEdit}
-          onCreatePlan={(day) => {
+          onBack={() => requestLeave(closePlanEdit)}
+          onCreatePlan={(day) => requestLeave(() => {
             // "+ Dodaj dzień" (ADR 070): a new day of that plan; a draft plan keeps its (renamed) name.
             if (draftProgramName !== null) setDraftProgramName(day.programName);
             setNewDayOf(day);
             setPlanDraft(null);
             setEditingPlan(null);
             setScreen("plan-form");
-          }}
-          onEditPlan={(plan) => {
+          })}
+          onEditPlan={(plan) => requestLeave(() => {
             setNewDayOf(null);
             setPlanDraft(null);
             setEditingPlan(plan);
             setScreen("plan-form");
-          }}
+          })}
         />
       );
     }
