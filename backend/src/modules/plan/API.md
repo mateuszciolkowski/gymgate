@@ -192,6 +192,10 @@ current at its `workoutDate` (`workoutPlanVersionOf`, `shared/parity/planWorkout
     shortName: string | null;
     isPublic: boolean;
     exercises: { exerciseId: string; name: string }[]; // plan order; name copied at change time
+    // ADR 069: the version's exercise lists over time, oldest first: the first entry is the list since the version
+    // started, each next one the list after an edit that changed exercises (ids or order). Empty when never edited
+    // since the log exists. At most 50 entries.
+    edits: { at: string; exercises: { exerciseId: string; name: string }[] }[];
     createdAt: string;
     isCurrent: boolean; // true for `WorkoutPlan.currentVersion`
     workouts: { id: string; workoutDate: string; workoutName: string | null; setCount: number }[]; // newest first

@@ -152,3 +152,77 @@ export function programRename(days: readonly DayFields[], name: string, ownNames
   const programName = name.trim();
   return { error: null, changes: days.map((d) => ({ id: d.id, name: dayRowName(programName, dayTitle(d)), programName })) };
 }
+
+/** A plan with days has one version (ADR 069): its days' highest version. */
+export function programVersion(days: readonly { currentVersion?: number | null }[]): number {
+  return Math.max(1, ...days.map((d) => d.currentVersion ?? 1));
+}
+
+/** How many "new version" steps each day needs to reach version `target` (ADR 069); days already there are left out. */
+export function versionBumps(days: readonly { id: string; currentVersion?: number | null }[], target: number): { id: string; times: number }[] {
+  return days.flatMap((d) => (target > (d.currentVersion ?? 1) ? [{ id: d.id, times: target - (d.currentVersion ?? 1) }] : []));
+}
+
+interface VersionExercise {
+  exerciseId: string;
+  name: string;
+}
+
+interface DayVersion {
+  version: number;
+  exercises: VersionExercise[];
+}
+
+export interface ExerciseChange {
+  added: string[];
+  removed: string[];
+  reordered: boolean;
+}
+
+function exerciseChange(before: readonly VersionExercise[], after: readonly VersionExercise[]): ExerciseChange {
+  const had = new Set(before.map((e) => e.exerciseId));
+  const has = new Set(after.map((e) => e.exerciseId));
+  const kept = (list: readonly VersionExercise[], other: Set<string>) => list.filter((e) => other.has(e.exerciseId)).map((e) => e.exerciseId);
+  return {
+    added: after.filter((e) => !had.has(e.exerciseId)).map((e) => e.name),
+    removed: before.filter((e) => !has.has(e.exerciseId)).map((e) => e.name),
+    reordered: kept(before, has).join() !== kept(after, had).join(),
+  };
+}
+
+export interface ProgramVersionDay {
+  id: string;
+  title: string;
+  /** The day's exercises in this version; null = the day had no row for it. */
+  exercises: string[] | null;
+  /** Against the day's previous version; null for version 1 or when the day had no previous version. */
+  change: ExerciseChange | null;
+}
+
+/** The versions of a plan with days, newest first, each day with its exercises and what changed against the version before (ADR 069). */
+export function programVersionHistory(
+  days: readonly { id: string; title: string }[],
+  histories: Readonly<Record<string, readonly DayVersion[]>>,
+): { version: number; days: ProgramVersionDay[] }[] {
+  const top = Math.max(1, ...Object.values(histories).flatMap((h) => h.map((v) => v.version)));
+  const at = (id: string, v: number) => histories[id]?.find((h) => h.version === v) ?? null;
+  const out: { version: number; days: ProgramVersionDay[] }[] = [];
+  for (let v = top; v >= 1; v--) {
+    out.push({
+      version: v,
+      days: days.map((d) => {
+        const row = at(d.id, v);
+        const prev = v > 1 ? at(d.id, v - 1) : null;
+        return { id: d.id, title: d.title, exercises: row ? row.exercises.map((e) => e.name) : null, change: row && prev ? exerciseChange(prev.exercises, row.exercises) : null };
+      }),
+    });
+  }
+  return out;
+}
+
+/** Changes of a day inside one version (ADR 069), newest first, from the version's edit log `[{ at, exercises }]`. */
+export function editSteps(edits: readonly { at: string; exercises: VersionExercise[] }[]): ({ at: string } & ExerciseChange)[] {
+  const steps: ({ at: string } & ExerciseChange)[] = [];
+  for (let i = 1; i < edits.length; i++) steps.push({ at: edits[i]!.at, ...exerciseChange(edits[i - 1]!.exercises, edits[i]!.exercises) });
+  return steps.reverse();
+}

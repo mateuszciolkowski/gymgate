@@ -1,9 +1,9 @@
 import { useIsFocused, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { deletePlan, listAllPlans, updatePlan } from "@/db/repositories";
+import { deletePlan, listAllPlans, startPlanVersion, updatePlan } from "@/db/repositories";
 import type { Ctx, Db } from "@/db/types";
-import { dayOrderChanges, dayTitle, groupPlanDays, programRename } from "@/domain/planDays";
+import { dayOrderChanges, dayTitle, groupPlanDays, programRename, programVersion, versionBumps } from "@/domain/planDays";
 import { exerciseCountLabel } from "@/domain/planList";
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
@@ -12,6 +12,8 @@ import { Button, ConfirmModal, FormField, guardWrite, Icon, ScreenContainer, Scr
 import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { clearDraft } from "./draftStore";
+import { NewVersionConfirm } from "./NewVersionConfirm";
+import { DayHistoryModal, ProgramVersionsModal } from "./ProgramVersionsModal";
 import { ReorderList } from "./ReorderList";
 
 /** One day row: the name line and the buttons (116) and the gap (8). */
@@ -39,6 +41,10 @@ export function ProgramEditScreen({ programId }: { programId: string }) {
   const [name, setName] = useState(savedName);
   const [nameError, setNameError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [newVersionOpen, setNewVersionOpen] = useState(false);
+  const [versionsOpen, setVersionsOpen] = useState(false);
+  const [historyOf, setHistoryOf] = useState<WorkoutPlan | null>(null);
+  const version = programVersion(allDays);
 
   // The plan is gone (its last day deleted here or elsewhere): nothing left to edit.
   const gone = allDays.length === 0;
@@ -69,6 +75,16 @@ export function ProgramEditScreen({ programId }: { programId: string }) {
     clearDraft();
     router.push({ pathname: "/plan-form", params });
   };
+  // The whole plan moves to the next version (ADR 069): every day is raised to it, a day behind takes several steps.
+  const newVersion = () => {
+    setNewVersionOpen(false);
+    guardWrite(() => {
+      act((ctx) => inOneTx(ctx, (tx) => {
+        for (const b of versionBumps(allDays, version + 1)) for (let n = 0; n < b.times; n++) startPlanVersion(tx, b.id);
+      }));
+      showToast(`Utworzono wersję ${version + 1}`);
+    });
+  };
   const deleteAll = () => {
     setConfirmDelete(false);
     undo(); // a day waiting for "Cofnij" goes with the rest
@@ -97,6 +113,15 @@ export function ProgramEditScreen({ programId }: { programId: string }) {
           </FormField>
           <Button testID="program-name-save" variant="secondary" disabled={name.trim() === savedName} onPress={saveName}>
             Zapisz nazwę
+          </Button>
+          <Text testID="program-version" style={[styles.version, display(700), { color: c.text }]}>
+            Wersja {version}
+          </Text>
+          <Button testID="program-new-version" variant="secondary" fullWidth onPress={() => setNewVersionOpen(true)}>
+            Utwórz nową wersję planu
+          </Button>
+          <Button testID="program-versions" variant="ghost" fullWidth onPress={() => setVersionsOpen(true)}>
+            Wersje planu
           </Button>
         </View>
 
@@ -134,6 +159,9 @@ export function ProgramEditScreen({ programId }: { programId: string }) {
                   </Text>
                   <Text style={[styles.meta, { color: c.textMuted }]}>{exerciseCountLabel(d.items.length)}</Text>
                 </View>
+                <Button variant="ghost" testID={`program-day-history-${d.id}`} onPress={() => setHistoryOf(d)}>
+                  Historia dnia
+                </Button>
               </View>
               <View style={styles.dayActions}>
                 <Button variant="secondary" testID={`program-day-edit-${d.id}`} onPress={() => openForm({ id: d.id })} style={styles.flex}>
@@ -156,6 +184,9 @@ export function ProgramEditScreen({ programId }: { programId: string }) {
         </View>
       </ScreenContainer>
       {pending ? <UndoToast message="Usunięto dzień" onUndo={undo} bottom={clearance + 8} /> : null}
+      <NewVersionConfirm isOpen={newVersionOpen} onConfirm={newVersion} onClose={() => setNewVersionOpen(false)} />
+      {versionsOpen ? <ProgramVersionsModal days={allDays} onClose={() => setVersionsOpen(false)} /> : null}
+      {historyOf ? <DayHistoryModal day={historyOf} onClose={() => setHistoryOf(null)} /> : null}
       <ConfirmModal
         title="Usuń plan"
         message={confirmDelete ? `Usunąć plan „${savedName}” ze wszystkimi dniami?` : null}
@@ -175,6 +206,7 @@ const styles = StyleSheet.create({
   dayTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   grip: { width: 28, height: 44, alignItems: "center", justifyContent: "center" },
   dayName: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 21 },
+  version: { fontFamily: pwaBarlow[700], fontSize: 16, lineHeight: 22, marginTop: 4 },
   meta: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
   dayActions: { flexDirection: "row", gap: 8 },
 });

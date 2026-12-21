@@ -25,7 +25,7 @@ import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { PLAN_FULL, planMuscleLoad } from "@/utils/muscleLoad";
 import { Switch, Button, FilterChip, FormField, IconButton, Modal, TextField } from "@/components/ui";
 import { AUDIENCE_FILTERS } from "@/utils/planTabs";
-import { dayRowName, ownProgramNames, programChoice } from "@/utils/planDays";
+import { dayRowName, ownProgramNames, programChoice, programVersion, versionBumps } from "@/utils/planDays";
 import {
   MAX_PLAN_ALTERNATIVES,
   MAX_PLAN_EXERCISES,
@@ -232,6 +232,8 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const { user } = useAuth();
   const isAdmin = !!user?.isAdmin;
   const isEditing = !!editingPlan;
+  // A day of a plan with days has no versions of its own: the plan owns them on "Edytuj plan" (ADR 069).
+  const ownVersions = isEditing && !editingPlan.programId;
   // The store's copy follows a new version; the prop is the plan as it was when the form opened.
   const version = (editingPlan && plans.find((p) => p.id === editingPlan.id)?.currentVersion) ?? editingPlan?.currentVersion ?? 1;
 
@@ -345,7 +347,14 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       if (isEditing && editingPlan) {
         await updatePlan(editingPlan.id, payload);
       } else {
-        await createPlan(payload);
+        // A new day joins at its plan's version (ADR 069): the other days are at M, so the new one is raised M-1 times.
+        const others = choice ? ownPlans.filter((p) => p.programId === choice.programId) : [];
+        const created = await createPlan(payload);
+        if (others.length > 0) {
+          for (const bump of versionBumps([created], programVersion(others))) {
+            for (let i = 0; i < bump.times; i++) await createPlanVersion(bump.id);
+          }
+        }
       }
 
       markSaved();
@@ -386,17 +395,17 @@ export const PlanFormScreen = memo(function PlanFormScreen({
             {isEditing ? "Edytuj plan" : "Tworzenie planu"}
           </h1>
         </div>
-        {isEditing && (
+        {ownVersions && (
           <Button variant="ghost" className="ml-auto" onClick={() => setShowHistory(true)}>
             Wersje
           </Button>
         )}
-        <Button variant="ghost" className={isEditing ? "" : "ml-auto"} onClick={onBack}>
+        <Button variant="ghost" className={ownVersions ? "" : "ml-auto"} onClick={onBack}>
           Anuluj
         </Button>
       </div>
 
-      {isEditing && (
+      {ownVersions && (
         <div className="mb-4 flex items-center gap-3">
           <span data-testid="plan-form-version" className="font-barlow font-bold text-[15px]" style={{ color: "var(--gg-text)" }}>
             Wersja {version}

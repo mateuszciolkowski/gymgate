@@ -46,7 +46,7 @@ import { clearDraft } from "./draftStore";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
 import { planLabel } from "@/domain/workoutDates";
-import { dayTitle, groupPlanDays, planKey, programCopyError, programCopyName, type PlanGroup } from "@/domain/planDays";
+import { dayTitle, groupPlanDays, planKey, programCopyError, programCopyName, programVersion, type PlanGroup } from "@/domain/planDays";
 
 type Row = { group: PlanGroup<WorkoutPlan> } | { label: string };
 
@@ -122,7 +122,8 @@ const PlanCard = memo(function PlanCard({
   const labels = supersetLabels(plan.items);
   const [menuOpen, setMenuOpen] = useState(false);
   const [versionOpen, setVersionOpen] = useState(false);
-  const versionLabel = planVersionLabel(plan.currentVersion);
+  // A day of a plan with days has no version of its own (ADR 069): the plan card shows it.
+  const versionLabel = inGroup ? null : planVersionLabel(plan.currentVersion);
   const muscles = planMuscles(plan);
   const isTemplate = plan.creatorUserId === null;
   return (
@@ -507,6 +508,7 @@ export function PlansScreen() {
                   <Text style={[styles.programName, display(700, true), { color: c.text }]}>{r.group.name}</Text>
                   <Text style={[styles.meta, { color: c.textMuted }]}>
                     {r.group.days.length} {r.group.days.length === 1 ? "dzień" : "dni"}
+                    {programVersion(r.group.days) > 1 ? <Text testID={`program-version-label-${r.group.programId}`}>{"  "}• Wersja {programVersion(r.group.days)}</Text> : null}
                     {tab === "builtin" ? `  • ${AUDIENCE_LABEL[r.group.days[0]?.audience ?? "UNISEX"]}` : ""}
                   </Text>
                 </View>

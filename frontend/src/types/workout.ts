@@ -194,6 +194,8 @@ export interface WorkoutPlanVersion {
   createdAt: string;
   isCurrent: boolean;
   workouts: PlanVersionWorkout[];
+  /** The version's edit log, oldest first (ADR 069); missing from older servers. */
+  edits?: { at: string; exercises: { exerciseId: string; name: string }[] }[];
 }
 
 export interface CreateWorkoutDto {

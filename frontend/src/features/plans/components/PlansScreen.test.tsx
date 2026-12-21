@@ -291,6 +291,20 @@ describe("PlansScreen plans with days (ADR 065)", () => {
     expect(within(screen.getByRole("heading", { name: "Push" }).closest(".gg-card") as HTMLElement).getByRole("button", { name: "Więcej" })).toBeTruthy();
   });
 
+  it("the plan card shows the plan's version (ADR 069); its day cards show none", () => {
+    data.plans = [day("a", "g", "Split", "Góra", 0, { currentVersion: 3 }), day("b", "g", "Split", "Dół", 1, { currentVersion: 2 })] as never;
+    renderScreen();
+    const card = within(screen.getByTestId("program-g"));
+    expect(card.getByTestId("program-version-g").textContent).toBe("• Wersja 3");
+    expect(card.queryByTestId("plan-version-a")).toBeNull();
+    expect(card.queryByTestId("plan-version-b")).toBeNull();
+    cleanup();
+
+    data.plans = [day("a", "g", "Split", "Góra", 0), day("b", "g", "Split", "Dół", 1)] as never;
+    renderScreen();
+    expect(screen.queryByTestId("program-version-g")).toBeNull();
+  });
+
   it("'Zacznij z tym planem' on a built-in plan with days copies every day into one new plan", async () => {
     data.duplicatePlan.mockClear();
     const builtin = { creatorUserId: null, audience: "FEMALE" };

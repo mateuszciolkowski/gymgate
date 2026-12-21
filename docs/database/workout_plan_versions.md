@@ -11,6 +11,7 @@ Purpose: One row is the snapshot of one version of a plan (ADR 046): name, short
 - `shortName` — short label at that moment.
 - `isPublic` — visibility at that moment.
 - `exercises` — JSON array `[{ exerciseId, name }]` in plan order; names are copied so the history stays readable after an exercise is renamed or deleted.
+- `edits` — JSON array `[{ at, exercises }]`, oldest first (ADR 069): the version's exercise lists over time; an edit that changes the exercises (ids or order) appends the new list, the first entry is the list the version had since it started; at most 50 entries; NULL when never edited since the log was added.
 - `createdAt` — when the version started; it dates the workouts that have no `workoutPlanVersion`.
 
 ## Invariants
@@ -39,6 +40,7 @@ Cel: Jeden wiersz to migawka jednej wersji planu (ADR 046): nazwa, skrót, widoc
 - `shortName` — krótka etykieta w tamtym momencie.
 - `isPublic` — widoczność w tamtym momencie.
 - `exercises` — tablica JSON `[{ exerciseId, name }]` w kolejności planu; nazwy są kopiowane, żeby historia była czytelna po zmianie nazwy albo usunięciu ćwiczenia.
+- `edits` — tablica JSON `[{ at, exercises }]`, od najstarszego (ADR 069): listy ćwiczeń wersji w czasie; edycja, która zmienia ćwiczenia (identyfikatory albo kolejność), dopisuje nową listę, pierwszy wpis to lista od początku wersji; najwyżej 50 wpisów; NULL, gdy wersji nie edytowano od dodania dziennika.
 - `createdAt` — kiedy wersja się zaczęła; datuje treningi bez `workoutPlanVersion`.
 
 ## Niezmienniki

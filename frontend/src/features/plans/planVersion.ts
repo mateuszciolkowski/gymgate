@@ -79,3 +79,8 @@ export function versionRangeLabel(from: string, to: string | null, fmt: (iso: st
   const end = fmt(to);
   return start === end ? start : `${start} do ${end}`;
 }
+
+/** A version or edit date, e.g. "9 gru 2026". */
+export function formatDay(iso: string): string {
+  return new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
+}

@@ -470,6 +470,7 @@ describe("PlanService", () => {
           shortName: null,
           isPublic: true,
           exercises: [{ exerciseId: "e1", name: "Bench" }],
+          edits: [],
           createdAt: new Date("2026-01-01"),
           isCurrent: true,
           workouts: [],

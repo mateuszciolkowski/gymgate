@@ -51,6 +51,18 @@ describe("plan versions", () => {
     expect((row.exercises as { exerciseId: string }[]).map((e) => e.exerciseId)).toEqual([b.id, a.id]);
   });
 
+  it("an exercise change is logged in the version's edits; a rename is not; GET history returns them (ADR 069)", async () => {
+    const planId = await createPlan();
+    await request(app).put(`/api/plans/${planId}`).set(auth(user)).send({ name: "Push day B" });
+    let row = await prisma.workoutPlanVersion.findFirstOrThrow({ where: { planId } });
+    expect(row.edits).toBeNull();
+    await request(app).put(`/api/plans/${planId}`).set(auth(user)).send({ exerciseIds: [a.id] });
+    row = await prisma.workoutPlanVersion.findFirstOrThrow({ where: { planId } });
+    expect((row.edits as { exercises: { exerciseId: string }[] }[]).map((e) => e.exercises.map((x) => x.exerciseId))).toEqual([[a.id, b.id], [a.id]]);
+    const history = await request(app).get(`/api/plans/${planId}/history`).set(auth(user));
+    expect(history.body.data[0].edits).toHaveLength(2);
+  });
+
   it("POST /api/plans/:id/versions starts N+1 with the present snapshot, then edits only touch N+1", async () => {
     const planId = await createPlan();
     const res = await request(app).post(`/api/plans/${planId}/versions`).set(auth(user));
