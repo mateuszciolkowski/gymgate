@@ -162,6 +162,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   it("hints: progress only with suggestions off, the plan target first with them on", () => {
     renderHome();
     expect(within(screen.getByTestId("home-hints")).getAllByText(/./).map((el) => el.textContent)).toEqual([
+      "Podpowiedzi",
       "Ostatnio dobrze Ci idzie: Przysiad",
       "Rekord w ostatnim treningu, +12,5% siły w 4 tygodnie",
     ]);
@@ -205,7 +206,7 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     auth.activePlanKey = "g";
     const p = renderHome();
     const section = within(screen.getByTestId("active-plan"));
-    expect(section.getByText("Split")).toBeTruthy();
+    expect(section.getByText(/^Szybki trening/).textContent).toBe("Szybki trening · Split");
     expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Push", "Pull", "NogiZalecany dziś"]);
     expect(screen.getAllByTestId("home-recommended")).toHaveLength(1);
     expect(screen.queryByTestId("quick-start")).toBeNull();

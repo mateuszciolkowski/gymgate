@@ -193,7 +193,7 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
     const section = screen.getByTestId("home-active-plan");
-    expect(section).toHaveTextContent(/^Split.*Góra.*Dół.*Ręce/);
+    expect(section).toHaveTextContent(/^Szybki trening · Split.*Góra.*Dół.*Ręce/);
     expect(screen.getAllByTestId("home-recommended")).toHaveLength(1);
     expect(screen.getByTestId("quick-plan-d3")).toContainElement(screen.getByTestId("home-recommended"));
     expect(screen.getByTestId("home-recommended")).toHaveTextContent("Zalecany dziś");
