@@ -6,6 +6,7 @@ export type Screen =
   | "workout-detail"
   | "stats-exercise-detail"
   | "plan-form"
+  | "plan-edit"
   | "account"
   | "training-settings"
   | "body-weight"

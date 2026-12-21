@@ -139,3 +139,16 @@ export function recommendedDayId(days: readonly { id: string }[], workouts: read
 export function dayOrderChanges(days: readonly DayFields[], orderedIds: readonly string[]): { id: string; dayOrder: number }[] {
   return orderedIds.flatMap((id, i) => (days.find((d) => d.id === id)?.dayOrder === i ? [] : [{ id, dayOrder: i }]));
 }
+
+/**
+ * Renaming a plan with days (ADR 068): every day row gets the new plan name and "<name> - <day>". `error` says why the
+ * name cannot be used (`programCopyError` against the user's other plans; the plan's own rows do not count).
+ */
+export function programRename(days: readonly DayFields[], name: string, ownNames: readonly string[]): { error: string | null; changes: { id: string; name: string; programName: string }[] } {
+  const mine = new Set(days.map((d) => d.name));
+  const dayNames = days.map(dayTitle);
+  const error = programCopyError(name, dayNames, ownNames.filter((n) => !mine.has(n)));
+  if (error) return { error, changes: [] };
+  const programName = name.trim();
+  return { error: null, changes: days.map((d) => ({ id: d.id, name: dayRowName(programName, dayTitle(d)), programName })) };
+}

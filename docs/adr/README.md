@@ -74,8 +74,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 065 | [Plans with days](065-plans-with-days.md) (the copy button of 058 reads "Zacznij z tym planem") |
 | 066 | [The workout list has no visible "Historia" title](066-history-list-without-title.md) (partly supersedes 063) |
 | 067 | [Active plan, recommended day and whole-plan favourites](067-active-plan.md) |
+| 068 | [A plan with days is edited on its own screen](068-plan-edit-screen.md) (the card of 065/067 loses its day actions) |
 
-Next free number: 068
+Next free number: 069
 
 ---
 
@@ -158,5 +159,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 065 | [Plany z dniami](065-plans-with-days.md) (przycisk kopii z 058 brzmi „Zacznij z tym planem”) |
 | 066 | [Lista treningów nie ma widocznego tytułu „Historia”](066-history-list-without-title.md) (częściowo zastępuje 063) |
 | 067 | [Aktywny plan, zalecany dzień i ulubione całe plany](067-active-plan.md) |
+| 068 | [Plan z dniami edytuje się na osobnym ekranie](068-plan-edit-screen.md) (karta z 065/067 traci akcje dni) |
 
-Następny wolny numer: 068
+Następny wolny numer: 069

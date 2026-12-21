@@ -13,7 +13,6 @@ import {
   setActivePlan,
   setPlanFavorite,
   startPlanVersion,
-  updatePlan,
 } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import {
@@ -47,13 +46,9 @@ import { clearDraft } from "./draftStore";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
 import { planLabel } from "@/domain/workoutDates";
-import { dayOrderChanges, dayTitle, groupPlanDays, planKey, programCopyError, programCopyName, type PlanGroup } from "@/domain/planDays";
-import { ReorderList } from "./ReorderList";
+import { dayTitle, groupPlanDays, planKey, programCopyError, programCopyName, type PlanGroup } from "@/domain/planDays";
 
 type Row = { group: PlanGroup<WorkoutPlan> } | { label: string };
-
-/** One day row while the days are reordered: the row (56) and the gap (8). */
-const DAY_ROW_HEIGHT = 64;
 
 const SORTS: [PlanSort, string][] = [
   ["az", "A–Z"],
@@ -284,8 +279,6 @@ export function PlansScreen() {
   const remove = useCallback((p: WorkoutPlan) => request({ id: p.id }), [request]);
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
   const activePlanKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
-  /** The plan with days whose day order is being changed by drag (ADR 067). */
-  const [reordering, setReordering] = useState<string | null>(null);
   const active = useActiveWorkout();
   const [pickedTab, setPickedTab] = useState<PlanListTab | null>(null);
   const [search, setSearch] = useState("");
@@ -314,14 +307,10 @@ export function PlansScreen() {
     return [{ label: "Ulubione" }, ...favorites, { label: "Pozostałe" }, ...others];
   }, [tabbed, tab, search, sort, audience]);
 
-  const create = useCallback(
-    (programName?: string) => {
-      clearDraft();
-      // "+ Dzień" (ADR 065): a new day of that plan.
-      router.push(programName ? { pathname: "/plan-form", params: { programName } } : "/plan-form");
-    },
-    [router],
-  );
+  const create = useCallback(() => {
+    clearDraft();
+    router.push("/plan-form");
+  }, [router]);
   const edit = useCallback(
     (p: WorkoutPlan) => {
       clearDraft();
@@ -395,14 +384,6 @@ export function PlansScreen() {
     }
   };
   const activate = useCallback((key: string | null) => guardWrite(() => act((ctx) => setActivePlan(ctx, key))), [act]);
-  // Drag and drop sets the days' order; only the days whose dayOrder changes are saved (ADR 067).
-  const reorderDays = (g: PlanGroup<WorkoutPlan>, from: number, to: number) => {
-    const ids = g.days.map((d) => d.id);
-    ids.splice(to, 0, ids.splice(from, 1)[0]!);
-    guardWrite(() => act((ctx) => {
-      for (const ch of dayOrderChanges(g.days, ids)) updatePlan(ctx, ch.id, { dayOrder: ch.dayOrder });
-    }));
-  };
 
   const header = (
     <View style={styles.top}>
@@ -505,7 +486,7 @@ export function PlansScreen() {
       data={rows}
       keyExtractor={(r) => ("group" in r ? r.group.key : r.label)}
       getItemType={(r) => ("group" in r ? (r.group.programId ? "program" : "plan") : "label")}
-      extraData={[userId, activePlanKey, reordering]}
+      extraData={[userId, activePlanKey]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
         paddingTop: insets.top + 20,
@@ -534,8 +515,8 @@ export function PlansScreen() {
                     Zacznij z tym planem
                   </Button>
                 ) : (
-                  <Button variant="secondary" testID={`program-add-day-${r.group.programId}`} onPress={() => create(r.group.name)}>
-                    + Dzień
+                  <Button variant="secondary" testID={`program-edit-${r.group.programId}`} onPress={() => router.push({ pathname: "/program-edit", params: { programId: r.group.programId! } })}>
+                    Edytuj
                   </Button>
                 )}
                 <FavoriteStar
@@ -545,53 +526,25 @@ export function PlansScreen() {
                 />
               </View>
               {tab === "mine" ? (
-                <View style={styles.programTools}>
-                  <ActiveToggle planKey={r.group.key} isActive={activePlanKey === r.group.key} onActivate={activate} />
-                  {r.group.days.length > 1 ? (
-                    <Pressable
-                      hitSlop={HIT_SLOP_Y}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: reordering === r.group.key }}
-                      testID={`program-reorder-${r.group.programId}`}
-                      onPress={() => setReordering((k) => (k === r.group.key ? null : r.group.key))}
-                      style={[styles.sortChip, { backgroundColor: c.surface2, borderColor: c.border }]}
-                    >
-                      <Text style={[styles.sortText, { color: c.textSub }]}>{reordering === r.group.key ? "Gotowe" : "Kolejność dni"}</Text>
-                    </Pressable>
-                  ) : null}
-                </View>
-              ) : null}
-              {reordering === r.group.key && tab === "mine" ? (
-                <ReorderList
-                  items={r.group.days}
-                  keyOf={(d) => d.id}
-                  rowHeight={DAY_ROW_HEIGHT}
-                  onMove={(from, to) => reorderDays(r.group, from, to)}
-                  renderRow={(d, index, handle) => (
-                    <View
-                      testID={`program-day-row-${d.id}`}
-                      accessible={false}
-                      accessibilityActions={[
-                        { name: "decrement", label: "Przesuń wyżej" },
-                        { name: "increment", label: "Przesuń niżej" },
-                      ]}
-                      onAccessibilityAction={(e) => {
-                        const to = index + (e.nativeEvent.actionName === "decrement" ? -1 : 1);
-                        if (to >= 0 && to < r.group.days.length) reorderDays(r.group, index, to);
-                      }}
-                      style={[styles.dayRow, { backgroundColor: c.surface2, borderColor: c.border }]}
-                    >
-                      {handle(
-                        <View accessible accessibilityLabel="Przeciągnij aby zmienić kolejność" style={styles.grip}>
-                          <Icon name="grip" color={c.textMuted} />
-                        </View>,
-                      )}
-                      <Text numberOfLines={1} style={[styles.name, styles.flex, display(700, true), { color: c.text }]}>
-                        {dayTitle(d)}
-                      </Text>
+                <>
+                  <View style={styles.programTools}>
+                    <ActiveToggle planKey={r.group.key} isActive={activePlanKey === r.group.key} onActivate={activate} />
+                  </View>
+                  {/* Editing, ordering and deleting the days is on "Edytuj plan" (ADR 068); the card only starts them. */}
+                  {r.group.days.map((d) => (
+                    <View key={d.id} testID={`plan-${d.id}`} style={[styles.dayRow, { backgroundColor: c.surface2, borderColor: c.border }]}>
+                      <View style={styles.flex}>
+                        <Text numberOfLines={1} style={[styles.name, display(700, true), { color: c.text }]}>
+                          {dayTitle(d)}
+                        </Text>
+                        <Text style={[styles.meta, { color: c.textMuted }]}>{exerciseCountLabel(d.items.length)}</Text>
+                      </View>
+                      <Button testID={`plan-start-${d.id}`} onPress={() => start(d)}>
+                        Rozpocznij
+                      </Button>
                     </View>
-                  )}
-                />
+                  ))}
+                </>
               ) : r.group.days.map((d) => (
                 <PlanCard
                   key={d.id}
@@ -794,6 +747,5 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
   programName: { fontFamily: pwaBarlow[700], fontSize: 19, lineHeight: 23 },
   programTools: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12, paddingHorizontal: 4 },
   activeChip: { alignSelf: "flex-start", marginBottom: 4 },
-  dayRow: { height: DAY_ROW_HEIGHT - 8, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 8, borderRadius: 12, borderWidth: 1 },
-  grip: { width: 28, height: 44, alignItems: "center", justifyContent: "center" },
+  dayRow: { flexDirection: "row", alignItems: "center", gap: 8, padding: 10, marginBottom: 8, borderRadius: 12, borderWidth: 1 },
 });

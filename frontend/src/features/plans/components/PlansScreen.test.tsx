@@ -14,25 +14,11 @@ const data = vi.hoisted(() => ({
   updatePlan: vi.fn<(id: string, data: object) => Promise<void>>(() => Promise.resolve()),
 }));
 const auth = vi.hoisted(() => ({ user: { id: "u1", activePlanKey: null as string | null }, setActivePlanKey: vi.fn<(key: string | null) => Promise<void>>(() => Promise.resolve()) }));
-/** The day list's drop handler by program, captured from DndContext (jsdom has no layout to drag in). */
-const drops = vi.hoisted(() => [] as ((e: { active: { id: string }; over: { id: string } | null }) => void)[]);
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
-vi.mock("@dnd-kit/core", async (importOriginal) => {
-  const real = await importOriginal<typeof import("@dnd-kit/core")>();
-  const { createElement } = await import("react");
-  return {
-    ...real,
-    DndContext: (props: Parameters<typeof real.DndContext>[0]) => {
-      drops.push(props.onDragEnd as never);
-      return createElement(real.DndContext, props);
-    },
-  };
-});
-
 const plan = (id: string, name: string, over: Record<string, unknown> = {}) => ({ id, name, shortName: null, creatorUserId: "u1", isPublic: false, isFavorite: false, items: [], createdAt: "", updatedAt: "", ...over });
 const renderScreen = (props: Partial<Parameters<typeof PlansScreen>[0]> = {}) =>
-  render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} {...props} />);
+  render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onEditProgram={vi.fn()} onStartWorkout={vi.fn()} {...props} />);
 const openMenu = () => fireEvent.click(screen.getByRole("button", { name: "Więcej" }));
 
 describe("PlansScreen delete with undo (ADR 023)", () => {
@@ -43,7 +29,7 @@ describe("PlansScreen delete with undo (ADR 023)", () => {
 
   it("hides the plan at once, 'Cofnij' brings it back, and the delete is written after the undo window", () => {
     vi.useFakeTimers();
-    render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    renderScreen();
     openMenu();
     fireEvent.click(screen.getByRole("button", { name: "Usuń plan" }));
     expect(screen.queryByText("Push dzień")).toBeNull();
@@ -62,7 +48,7 @@ describe("PlansScreen delete with undo (ADR 023)", () => {
     vi.useFakeTimers();
     data.deletePlan.mockClear();
     const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
-    render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    renderScreen();
     openMenu();
     fireEvent.click(screen.getByRole("button", { name: "Usuń plan" }));
     expect(screen.getByText("Push dzień")).toBeTruthy();
@@ -77,7 +63,7 @@ describe("PlansScreen names (ADR 024)", () => {
   afterEach(cleanup);
 
   it("titles the card with the full name, shows the short one beside and finds the plan by either", () => {
-    render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    renderScreen();
     expect(screen.getByRole("heading", { name: "Push dzień" })).toBeTruthy();
     expect(screen.getByText("• Skrót: Push")).toBeTruthy();
     const search = screen.getByPlaceholderText(/Szukaj/);
@@ -98,7 +84,7 @@ describe("PlansScreen alternatives (#295)", () => {
       items: [{ id: "i1", planId: "p1", exerciseId: "bench", orderInPlan: 0, alternativeExerciseIds: ["dbpress", "gone"], exercise: { id: "bench", name: "Wyciskanie", muscleGroups: [] } }],
     }] as never;
     data.exercises = [{ id: "dbpress", name: "Wyciskanie hantli" }];
-    render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    renderScreen();
     fireEvent.click(screen.getByRole("heading", { name: "Push dzień" }));
     expect(screen.getByText("Zamiennie: Wyciskanie hantli")).toBeTruthy();
     data.plans = original;
@@ -113,7 +99,7 @@ describe("PlansScreen supersets (#341)", () => {
     const original = data.plans;
     const item = (id: string, order: number, name: string, group: string | null) => ({ id, planId: "p1", exerciseId: id, orderInPlan: order, supersetGroup: group, exercise: { id, name, muscleGroups: [] } });
     data.plans = [{ ...original[0], items: [item("a", 0, "Wyciskanie", "g1"), item("b", 1, "Rozpiętki", "g1"), item("c", 2, "Przysiad", null)] }] as never;
-    render(<PlansScreen onCreatePlan={vi.fn()} onEditPlan={vi.fn()} onStartWorkout={vi.fn()} />);
+    renderScreen();
     fireEvent.click(screen.getByRole("heading", { name: "Push dzień" }));
     expect(screen.getByTestId("plan-preview-superset-a").textContent).toBe("A1");
     expect(screen.getByTestId("plan-preview-superset-b").textContent).toBe("A2");
@@ -284,19 +270,25 @@ describe("PlansScreen plans with days (ADR 065)", () => {
   const day = (id: string, programId: string, programName: string, dayName: string, dayOrder: number, over: Record<string, unknown> = {}) =>
     plan(id, `${programName} - ${dayName}`, { programId, programName, dayName, dayOrder, ...over });
 
-  it("shows a plan with days as one card with its days in order; each day starts its own workout; '+ Dzień' adds one", () => {
+  it("shows a plan with days as one card with its days in order; each day starts its own workout; 'Edytuj' opens the plan's edit screen", () => {
     data.plans = [day("b", "g", "Split", "Dół", 1), plan("solo", "Push"), day("a", "g", "Split", "Góra", 0)] as never;
     const onStartWorkout = vi.fn();
-    const onCreatePlan = vi.fn();
-    renderScreen({ onStartWorkout, onCreatePlan });
+    const onEditProgram = vi.fn();
+    renderScreen({ onStartWorkout, onEditProgram });
     expect(screen.getByRole("button", { name: "Moje · 2" })).toBeTruthy();
     const card = within(screen.getByTestId("program-g"));
     expect(card.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Split", "Góra", "Dół"]);
     expect(card.getByText("2 dni")).toBeTruthy();
     fireEvent.click(card.getAllByRole("button", { name: "Rozpocznij trening" })[1]!);
     expect(onStartWorkout).toHaveBeenCalledWith(expect.objectContaining({ id: "b" }));
-    fireEvent.click(card.getByRole("button", { name: "+ Dzień" }));
-    expect(onCreatePlan).toHaveBeenCalledWith("Split");
+    // ADR 068: the days are edited from the plan's screen, so the card has no handles, no day menus and no "+ Dzień".
+    expect(card.queryByRole("button", { name: "Przeciągnij, aby zmienić kolejność" })).toBeNull();
+    expect(card.queryByRole("button", { name: "Więcej" })).toBeNull();
+    expect(card.queryByRole("button", { name: "+ Dzień" })).toBeNull();
+    fireEvent.click(card.getByTestId("program-edit-g"));
+    expect(onEditProgram).toHaveBeenCalledExactlyOnceWith("g");
+    // A one-day plan keeps its own menu.
+    expect(within(screen.getByRole("heading", { name: "Push" }).closest(".gg-card") as HTMLElement).getByRole("button", { name: "Więcej" })).toBeTruthy();
   });
 
   it("'Zacznij z tym planem' on a built-in plan with days copies every day into one new plan", async () => {
@@ -307,6 +299,7 @@ describe("PlansScreen plans with days (ADR 065)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
     const card = within(screen.getByTestId("program-fk"));
     expect(card.queryByRole("button", { name: "Rozpocznij trening" })).toBeNull();
+    expect(card.queryByTestId("program-edit-fk")).toBeNull();
     fireEvent.click(card.getByRole("button", { name: "Zacznij z tym planem" }));
     expect(screen.getByDisplayValue("FBW Kobieta (kopia)")).toBeTruthy();
     fireEvent.change(screen.getByDisplayValue("FBW Kobieta (kopia)"), { target: { value: "Mój FBW" } });
@@ -319,7 +312,7 @@ describe("PlansScreen plans with days (ADR 065)", () => {
   });
 });
 
-describe("PlansScreen favourite and active plan, day order (ADR 067)", () => {
+describe("PlansScreen favourite and active plan (ADR 067)", () => {
   afterEach(() => {
     cleanup();
     auth.user.activePlanKey = null;
@@ -360,17 +353,5 @@ describe("PlansScreen favourite and active plan, day order (ADR 067)", () => {
     expect(auth.setActivePlanKey).toHaveBeenLastCalledWith(null);
     fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
     expect(screen.queryByTestId("plan-active-b1")).toBeNull();
-  });
-
-  it("dropping a day saves the new order as dayOrder of the days that moved; built-in plans have no handle", async () => {
-    data.updatePlan.mockClear();
-    data.plans = [day("a", "A", 0), day("b", "B", 1), day("c", "C", 2), day("x", "X", 0, { creatorUserId: null, programId: "bx" })] as never;
-    renderScreen();
-    expect(within(screen.getByTestId("program-g")).getAllByRole("button", { name: "Przeciągnij, aby zmienić kolejność" })).toHaveLength(3);
-    act(() => drops.at(-1)!({ active: { id: "c" }, over: { id: "a" } }));
-    expect(within(screen.getByTestId("program-g")).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Split", "C", "A", "B"]);
-    await vi.waitFor(() => expect(data.updatePlan.mock.calls).toEqual([["c", { dayOrder: 0 }], ["a", { dayOrder: 1 }], ["b", { dayOrder: 2 }]]));
-    fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
-    expect(screen.queryByRole("button", { name: "Przeciągnij, aby zmienić kolejność" })).toBeNull();
   });
 });
