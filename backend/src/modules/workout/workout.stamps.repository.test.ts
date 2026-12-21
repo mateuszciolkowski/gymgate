@@ -36,7 +36,7 @@ const tx = () => ({
   exercisePendingNote: { findUnique: m.pendingFind, delete: vi.fn() },
   workoutPlan: { create: m.planCreate, update: m.planUpdate, findUniqueOrThrow: m.planFindOrThrow },
   workoutPlanItem: { deleteMany: vi.fn(), createMany: vi.fn() },
-  workoutPlanVersion: { create: m.versionCreate, upsert: m.versionUpsert },
+  workoutPlanVersion: { create: m.versionCreate, upsert: m.versionUpsert, findUnique: async () => null },
 });
 
 describe("repository write stamps (id / createdAt / updatedAt)", () => {

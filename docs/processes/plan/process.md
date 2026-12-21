@@ -78,6 +78,10 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    of workouts; a tap opens the version: results (workouts, sets, last workout), its exercises and
    its workouts (a tap opens the workout). „Historia zmian” is a separate view (from the list or
    from a version, „Co się zmieniło”) with what changed between versions.
+   A plan with days has one version (ADR 069): „Wersja N” on its card and on „Edytuj plan”, where
+   „Utwórz nową wersję planu” moves every day to N+1, „Wersje planu” shows each day's exercises
+   per version with what changed, and a day's „Historia dnia” lists the changes of its exercises
+   inside the current version (the server logs them in `workout_plan_versions.edits`).
 5. **Favourites.** Any plan the user can see, a built-in one too, can be starred; the star is
    the user's own and can be removed at any time.
 6. **Deleting.** The author deletes the plan; it goes at once and "Cofnij" brings it back for 5 s (ADR 023). Workouts done with it stay; they only lose the
@@ -316,6 +320,10 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    (treningi, serie, ostatni trening), jej ćwiczenia i treningi (dotknięcie otwiera trening).
    „Historia zmian” to osobny widok (z listy albo z wersji, „Co się zmieniło”) z tym, co zmieniło
    się między wersjami.
+   Plan z dniami ma jedną wersję (ADR 069): „Wersja N” na karcie i na „Edytuj plan”, gdzie
+   „Utwórz nową wersję planu” przenosi każdy dzień na N+1, „Wersje planu” pokazuje ćwiczenia każdego
+   dnia w każdej wersji ze zmianami, a „Historia dnia” wylicza zmiany jego ćwiczeń
+   w obrębie bieżącej wersji (serwer zapisuje je w `workout_plan_versions.edits`).
 5. **Ulubione.** Każdy plan, który użytkownik widzi, także wbudowany, można oznaczyć gwiazdką;
    gwiazdka należy do użytkownika i w każdej chwili można ją zdjąć.
 6. **Usunięcie.** Autor usuwa plan; znika od razu, a „Cofnij” przywraca go przez 5 s (ADR 023). Treningi zrobione z nim zostają; tracą tylko powiązanie z

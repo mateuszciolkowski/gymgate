@@ -12,7 +12,7 @@ import { useUndoableSetDelete } from "@/features/workouts/components/workout-det
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
 import { supersetLabels } from "@/utils/superset";
 import { planVersionLabel } from "../planVersion";
-import { dayRowName, dayTitle, groupPlanDays, planKey, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
+import { dayRowName, dayTitle, groupPlanDays, planKey, programVersion, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
@@ -58,7 +58,8 @@ const PlanCard = memo(function PlanCard({ plan, title, exercisesById, canEdit, o
   const [starting, setStarting] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [versionOpen, setVersionOpen] = useState(false);
-  const versionLabel = planVersionLabel(plan.currentVersion);
+  // A day inside a plan with days (has a title) shows no version: the plan owns it (ADR 069).
+  const versionLabel = title === undefined ? planVersionLabel(plan.currentVersion) : null;
 
   const handleStart = async () => {
     if (starting || !onStart) return;
@@ -519,6 +520,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                         <h3 className="font-barlow font-bold leading-tight m-0" style={{ fontSize: 19, color: "var(--gg-text)" }}>{g.name}</h3>
                         <p className="text-[12px] m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
                           {g.days.length} {g.days.length === 1 ? "dzień" : "dni"}
+                          {programVersion(g.days) > 1 && <span className="ml-2" data-testid={`program-version-${g.programId}`}>• Wersja {programVersion(g.days)}</span>}
                           {activeTab === "builtin" && <span className="ml-2">• {AUDIENCE_LABEL[g.days[0]?.audience ?? "UNISEX"]}</span>}
                         </p>
                       </div>

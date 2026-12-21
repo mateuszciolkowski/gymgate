@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { showToast } from "@/utils/toast";
 import { PlanEditScreen } from "./PlanEditScreen";
 
 const plan = (id: string, name: string, over: Record<string, unknown> = {}) => ({ id, name, shortName: null, creatorUserId: "u1", isPublic: false, isFavorite: false, items: [], createdAt: "", updatedAt: "", ...over });
@@ -10,10 +11,12 @@ const day = (id: string, dayName: string, dayOrder: number, over: Record<string,
 const data = vi.hoisted(() => ({
   plans: [] as unknown[],
   deletePlan: vi.fn<(id: string) => Promise<void>>(() => Promise.resolve()),
-  createPlanVersion: vi.fn(() => Promise.resolve()),
+  createPlanVersion: vi.fn<(id: string) => Promise<void>>(() => Promise.resolve()),
+  getPlanHistory: vi.fn<(id: string) => Promise<unknown[]>>(() => Promise.resolve([])),
   updatePlan: vi.fn<(id: string, data: object) => Promise<void>>(() => Promise.resolve()),
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
+vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
 /** The day list's drop handler, captured from DndContext (jsdom has no layout to drag in). */
 const drops = vi.hoisted(() => [] as ((e: { active: { id: string }; over: { id: string } | null }) => void)[]);
@@ -111,5 +114,88 @@ describe("PlanEditScreen (ADR 068)", () => {
     const onBack = vi.fn();
     renderScreen({ onBack });
     expect(onBack).toHaveBeenCalled();
+  });
+
+  describe("plan versions (ADR 069)", () => {
+    const ex = (exerciseId: string) => ({ exerciseId, name: exerciseId.toUpperCase() });
+    const ver = (version: number, ids: string[], over: Record<string, unknown> = {}) => ({ version, exercises: ids.map(ex), isCurrent: false, workouts: [], ...over });
+
+    it("shows the plan's version; a day row shows none", () => {
+      data.plans = [day("a", "Góra", 0, { currentVersion: 3 }), day("b", "Dół", 1, { currentVersion: 2 })];
+      renderScreen();
+      expect(screen.getByTestId("plan-edit-version").textContent).toBe("Wersja 3");
+      expect(within(screen.getByTestId("plan-edit-day-a")).queryByText(/Wersja/)).toBeNull();
+    });
+
+    it("'Utwórz nową wersję planu' asks first, then raises every day to the next version, one step at a time", async () => {
+      data.plans = [day("a", "Góra", 0, { currentVersion: 3 }), day("b", "Dół", 1, { currentVersion: 1 })];
+      renderScreen();
+      fireEvent.click(screen.getByRole("button", { name: "Utwórz nową wersję planu" }));
+      expect(screen.getByText("Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.")).toBeTruthy();
+      expect(data.createPlanVersion).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: "Utwórz nową wersję" }));
+      await vi.waitFor(() => expect(data.createPlanVersion.mock.calls).toEqual([["a"], ["b"], ["b"], ["b"]]));
+      await vi.waitFor(() => expect(showToast).toHaveBeenCalledWith("Utworzono wersję 4"));
+    });
+
+    it("the day menu has no version of its own", () => {
+      data.plans = [day("a", "Góra", 0)];
+      renderScreen();
+      fireEvent.click(within(screen.getByTestId("plan-edit-day-a")).getByRole("button", { name: "Więcej" }));
+      expect(screen.queryByRole("button", { name: "Utwórz nową wersję" })).toBeNull();
+      expect(screen.getByRole("button", { name: "Historia dnia" })).toBeTruthy();
+    });
+
+    it("'Wersje planu' lists the versions newest first; a version shows each day's exercises and the change", async () => {
+      data.plans = [day("a", "Góra", 0, { currentVersion: 2 }), day("b", "Dół", 1, { currentVersion: 2 })];
+      data.getPlanHistory.mockImplementation((id) =>
+        Promise.resolve(id === "a" ? [ver(2, ["y", "x", "z"], { isCurrent: true }), ver(1, ["x", "y", "w"])] : [ver(2, ["q"], { isCurrent: true })]),
+      );
+      renderScreen();
+      fireEvent.click(screen.getByRole("button", { name: "Wersje planu" }));
+      expect(screen.getByText("Wczytywanie…")).toBeTruthy();
+      const v2 = await screen.findByRole("button", { name: /Wersja 2/ });
+      expect(v2.textContent).toContain("Bieżąca");
+      expect(screen.getAllByRole("button", { name: /^Wersja \d/ }).map((b) => b.textContent?.slice(0, 8))).toEqual(["Wersja 2", "Wersja 1"]);
+      expect(data.getPlanHistory.mock.calls).toEqual([["a"], ["b"]]);
+      fireEvent.click(v2);
+      const a = screen.getByTestId("program-version-2-day-a");
+      expect(within(a).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Y", "X", "Z", "+ Z", "− W", "Zmieniona kolejność"]);
+      expect(within(screen.getByTestId("program-version-2-day-b")).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Q"]);
+      fireEvent.click(screen.getByRole("button", { name: /Wersja 1/ }));
+      expect(within(screen.getByTestId("program-version-1-day-b")).getByText("Brak tego dnia w tej wersji")).toBeTruthy();
+    });
+
+    it("'Wersje planu' shows the error when the history cannot be loaded", async () => {
+      data.plans = [day("a", "Góra", 0)];
+      data.getPlanHistory.mockImplementation(() => Promise.reject(new Error("Nie udało się pobrać historii planu")));
+      renderScreen();
+      fireEvent.click(screen.getByRole("button", { name: "Wersje planu" }));
+      expect(await screen.findByText("Nie udało się pobrać historii planu")).toBeTruthy();
+    });
+
+    it("'Historia dnia' shows the changes inside the day's current version, newest first, or that there were none", async () => {
+      data.plans = [day("a", "Góra", 0, { currentVersion: 2 })];
+      const edits = [
+        { at: "2026-12-01T10:00:00Z", exercises: [ex("x"), ex("y")] },
+        { at: "2026-12-05T10:00:00Z", exercises: [ex("x"), ex("y"), ex("z")] },
+        { at: "2026-12-09T10:00:00Z", exercises: [ex("y"), ex("x")] },
+      ];
+      data.getPlanHistory.mockImplementation(() => Promise.resolve([ver(2, ["y", "x"], { isCurrent: true, edits }), ver(1, ["x"], { edits: [] })]));
+      renderScreen();
+      fireEvent.click(within(screen.getByTestId("plan-edit-day-a")).getByRole("button", { name: "Więcej" }));
+      fireEvent.click(screen.getByRole("button", { name: "Historia dnia" }));
+      expect(screen.getByText("Historia dnia – Góra (wersja 2)")).toBeTruthy();
+      await screen.findByText("9 gru 2026");
+      expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["− Z", "Zmieniona kolejność", "+ Z"]);
+      expect(screen.getByText("5 gru 2026")).toBeTruthy();
+      cleanup();
+
+      data.getPlanHistory.mockImplementation(() => Promise.resolve([ver(2, ["x"], { isCurrent: true, edits: [] })]));
+      renderScreen();
+      fireEvent.click(within(screen.getByTestId("plan-edit-day-a")).getByRole("button", { name: "Więcej" }));
+      fireEvent.click(screen.getByRole("button", { name: "Historia dnia" }));
+      expect(await screen.findByText("Brak zmian w tej wersji")).toBeTruthy();
+    });
   });
 });

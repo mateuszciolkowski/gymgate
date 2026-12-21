@@ -12,7 +12,7 @@ import { exercises, planItems, plans, workouts } from "../schema";
 import { act, type Ctx, type Db } from "../types";
 import { emit, inChunks, NotFoundLocalError } from "./common";
 import { getProfile } from "./profile";
-import { dayRowName, dayTitle } from "../../domain/planDays";
+import { dayRowName, dayTitle, programVersion, versionBumps } from "../../domain/planDays";
 
 export type PlanTab = "mine" | "builtin" | "community";
 type PlanRow = typeof plans.$inferSelect;
@@ -210,6 +210,12 @@ export function createPlan(ctx: Ctx, input: CreatePlanInput): WorkoutPlan {
       ...(input.audience && { audience: input.audience }),
       ...dayFields(input),
     });
+    // A new day joins its plan at the plan's version (ADR 069): v1 plus one "new version" step per version above it.
+    if (input.programId) {
+      const days = tx.select({ id: plans.id, currentVersion: plans.currentVersion }).from(plans).where(and(eq(plans.programId, input.programId), ne(plans.id, id))).all();
+      const txCtx = { ...ctx, db: tx };
+      for (const b of versionBumps([{ id, currentVersion: 1 }], programVersion(days))) for (let n = 0; n < b.times; n++) startPlanVersion(txCtx, id);
+    }
     return getPlan(tx, id)!;
   });
 }

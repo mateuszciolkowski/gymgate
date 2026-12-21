@@ -6,7 +6,7 @@ import { createPlan, createWorkout, getActiveWorkout, getPlan, getProfile, listA
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { operationSchema } from "@/sync/wireFixture";
-import { hideToast } from "@/ui/toast";
+import { hideToast, subscribeToast, type Toast } from "@/ui/toast";
 import { renderThemed } from "@/ui/testUtils";
 import { addAlternativeToDraft, clearDraft, getDraft, appendToDraft } from "./draftStore";
 import { HISTORY_UNAVAILABLE_TEXT, loadPlanHistory, type KvStore } from "./planHistoryData";
@@ -883,5 +883,122 @@ describe("plan versions (ADR 046)", () => {
     await fireEvent.press(screen.getByTestId("plan-history-workout-w2"));
     expect(onClose).toHaveBeenCalled();
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: "w2" } });
+  });
+});
+
+describe("versions of a plan with days (ADR 069)", () => {
+  const G = "cccccccc-0000-4000-8000-000000000069";
+  const split = (ctx: Ctx) => [
+    createPlan(ctx, { name: "Split - Góra", exerciseIds: ["e1"], isPublic: false, programId: G, programName: "Split", dayName: "Góra", dayOrder: 0 }),
+    createPlan(ctx, { name: "Split - Dół", exerciseIds: ["e2"], isPublic: false, programId: G, programName: "Split", dayName: "Dół", dayOrder: 1 }),
+  ] as const;
+  const ex = (...names: string[]) => names.map((name) => ({ exerciseId: name, name }));
+  const ver = (version: number, exercises: { exerciseId: string; name: string }[], edits: { at: string; exercises: { exerciseId: string; name: string }[] }[] = []) => ({
+    version, name: "x", shortName: null, isPublic: false, exercises, createdAt: "2026-01-01T00:00:00.000Z", edits,
+  });
+  const newVersionOps = (db: Db) => outboxOps(db).filter((o) => o.type === "plan.newVersion");
+
+  it("the plan card shows the plan's version, its day rows none; 'Edytuj plan' shows it too", async () => {
+    const { ctx } = world();
+    const [a] = split(ctx);
+    startPlanVersion(ctx, a.id);
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByTestId(`program-${G}`)).toHaveTextContent(/2 dni.*Wersja 2/);
+    expect(screen.queryByTestId(`plan-version-label-${a.id}`)).toBeNull();
+  });
+
+  it("'Edytuj plan' shows 'Wersja N'", async () => {
+    const { ctx } = world();
+    const [a] = split(ctx);
+    startPlanVersion(ctx, a.id);
+    await renderThemed(<ProgramEditScreen programId={G} />);
+    expect(screen.getByTestId("program-version")).toHaveTextContent("Wersja 2");
+  });
+
+  it("'Utwórz nową wersję planu' asks, then raises every day to the next version", async () => {
+    const { ctx, db } = world();
+    const [a, b] = split(ctx);
+    startPlanVersion(ctx, a.id); // plan v2: Góra v2, Dół v1
+    const before = newVersionOps(db).length;
+    const toasts: (Toast | null)[] = [];
+    const stop = subscribeToast((t) => toasts.push(t));
+    await renderThemed(<ProgramEditScreen programId={G} />);
+    await fireEvent.press(screen.getByTestId("program-new-version"));
+    expect(screen.getByText("Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("new-version-confirm"));
+    expect([a, b].map((d) => getPlan(db, d.id)?.currentVersion)).toEqual([3, 3]);
+    const ops = newVersionOps(db).slice(before);
+    expect(ops.map((o) => o.id)).toEqual([a.id, b.id, b.id]);
+    for (const op of ops) expect(operationSchema.safeParse(op).error).toBeUndefined();
+    expect(toasts).toEqual([expect.objectContaining({ message: "Utworzono wersję 3" })]);
+    hideToast();
+    stop();
+  });
+
+  it("a new day of a v3 plan joins at version 3", () => {
+    const { ctx, db } = world();
+    const [a] = split(ctx);
+    startPlanVersion(ctx, a.id);
+    startPlanVersion(ctx, a.id);
+    const before = newVersionOps(db).length;
+    const c = createPlan(ctx, { name: "Split - Nogi", exerciseIds: ["e1"], isPublic: false, programId: G, programName: "Split", dayName: "Nogi", dayOrder: 2 });
+    expect(getPlan(db, c.id)?.currentVersion).toBe(3);
+    const ops = newVersionOps(db).slice(before);
+    expect(ops.map((o) => o.id)).toEqual([c.id, c.id]);
+    for (const op of ops) expect(operationSchema.safeParse(op).error).toBeUndefined();
+    // A plan of its own starts at v1.
+    expect(createPlan(ctx, { name: "Solo", exerciseIds: ["e1"], isPublic: false }).currentVersion).toBe(1);
+  });
+
+  it("'Wersje planu' lists versions newest first and shows each day's exercises and changes", async () => {
+    const { ctx } = world();
+    const [a, b] = split(ctx);
+    startPlanVersion(ctx, a.id);
+    startPlanVersion(ctx, b.id);
+    const histories: Record<string, unknown[]> = {
+      [a.id]: [ver(1, ex("Wyciskanie")), ver(2, ex("Wyciskanie", "Pompki"))],
+      [b.id]: [ver(2, ex("Przysiad"))],
+    };
+    mockApi.get.mockImplementation(async (url: string) => ({ data: histories[url.split("/")[3]!] }));
+    await renderThemed(<ProgramEditScreen programId={G} />);
+    await fireEvent.press(screen.getByTestId("program-versions"));
+    await waitFor(() => expect(screen.getByTestId("program-version-2")).toHaveTextContent(/Wersja 2.*Bieżąca/));
+    const order = screen.getAllByText(/^Wersja \d/).map((n) => n.props.children[1]);
+    expect(order.slice(-2)).toEqual([2, 1]);
+    await fireEvent.press(screen.getByTestId("program-version-2"));
+    expect(screen.getByTestId(`program-version-2-day-${a.id}`)).toHaveTextContent(/Góra.*1\. Wyciskanie.*2\. Pompki.*\+ Pompki/);
+    expect(screen.getByTestId(`program-version-2-day-${b.id}`)).toHaveTextContent(/Dół.*1\. Przysiad/);
+    expect(screen.getByTestId(`program-version-2-day-${b.id}`)).not.toHaveTextContent(/[+−]/);
+    await fireEvent.press(screen.getByTestId("program-version-1"));
+    expect(screen.getByTestId(`program-version-1-day-${b.id}`)).toHaveTextContent(/Dół.*Brak tego dnia w tej wersji/);
+    mockApi.get.mockReset();
+  });
+
+  it("'Historia dnia' shows the changes inside the current version, or that there were none", async () => {
+    const { ctx } = world();
+    const [a, b] = split(ctx);
+    const edits = [
+      { at: "2026-12-01T10:00:00.000Z", exercises: ex("Wyciskanie", "Pompki") },
+      { at: "2026-12-02T10:00:00.000Z", exercises: ex("Pompki", "Wiosłowanie") },
+    ];
+    const histories: Record<string, unknown[]> = { [a.id]: [ver(1, ex("Pompki", "Wiosłowanie"), edits)], [b.id]: [ver(1, ex("Przysiad"))] };
+    mockApi.get.mockImplementation(async (url: string) => ({ data: histories[url.split("/")[3]!] }));
+    await renderThemed(<ProgramEditScreen programId={G} />);
+    await fireEvent.press(screen.getByTestId(`program-day-history-${a.id}`));
+    expect(screen.getByText("Historia dnia – Góra (wersja 1)")).toBeOnTheScreen();
+    await waitFor(() => expect(screen.getByTestId("program-day-history")).toHaveTextContent(/2 grudnia 2026.*\+ Wiosłowanie.*− Wyciskanie/));
+    await fireEvent.press(screen.getByLabelText("Zamknij"));
+    await fireEvent.press(screen.getByTestId(`program-day-history-${b.id}`));
+    await waitFor(() => expect(screen.getByText("Brak zmian w tej wersji")).toBeOnTheScreen());
+    mockApi.get.mockReset();
+  });
+
+  it("the form of a day of a plan with days has no version buttons", async () => {
+    const { ctx } = world();
+    const [a] = split(ctx);
+    await renderThemed(<PlanFormScreen editId={a.id} />);
+    expect(screen.queryByTestId("plan-versions-open")).toBeNull();
+    expect(screen.queryByTestId("plan-new-version-open")).toBeNull();
+    expect(screen.queryByTestId("plan-form-version")).toBeNull();
   });
 });

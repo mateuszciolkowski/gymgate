@@ -3,7 +3,9 @@ import type { PlanAudience, Prisma, WorkoutPlanVersion } from "@prisma/client";
 import type { PlanTab } from "./plan.schema.js";
 import type { WriteStamp } from "../workout/workout.repository.js";
 import {
+  appendEdit,
   toSnapshot,
+  type PlanEdit,
   type PlanSnapshot,
   type PlanSnapshotExercise,
 } from "./plan.history.js";
@@ -42,9 +44,10 @@ function versionData(snapshot: PlanSnapshot) {
   return { ...snapshot, exercises: snapshot.exercises as unknown as Prisma.InputJsonValue };
 }
 
-function fromVersionRow(row: WorkoutPlanVersion): PlanSnapshot & { version: number } {
+function fromVersionRow(row: WorkoutPlanVersion): PlanSnapshot & { version: number; edits: PlanEdit[] } {
   return {
     version: row.version,
+    edits: (row.edits as unknown as PlanEdit[] | null) ?? [],
     name: row.name,
     shortName: row.shortName,
     isPublic: row.isPublic,
@@ -225,11 +228,24 @@ export class PlanRepository {
       });
 
       // A normal edit corrects the current version (ADR 046): its snapshot row follows the plan.
-      const snapshot = versionData(toSnapshot(updated));
+      // ADR 069: a change of its exercises is also logged in the version's edit log.
+      const key = { planId_version: { planId: id, version: updated.currentVersion } };
+      const current = await tx.workoutPlanVersion.findUnique({ where: key });
+      const after = toSnapshot(updated);
+      const edits = current
+        ? appendEdit(
+            current.edits as unknown as PlanEdit[] | null,
+            current.exercises as unknown as PlanSnapshotExercise[],
+            after.exercises,
+            current.createdAt,
+            stamp?.updatedAt ?? new Date(),
+          )
+        : null;
+      const snapshot = versionData(after);
       await tx.workoutPlanVersion.upsert({
-        where: { planId_version: { planId: id, version: updated.currentVersion } },
+        where: key,
         create: { planId: id, version: updated.currentVersion, ...snapshot },
-        update: snapshot,
+        update: { ...snapshot, ...(edits && { edits: edits as unknown as Prisma.InputJsonValue }) },
       });
 
       return updated;

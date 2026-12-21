@@ -156,6 +156,8 @@ export function PlanFormScreen({ editId, programName: newDayOf }: { editId?: str
     else router.replace("/plans");
   };
   if (editing && !plan) return null;
+  // A day of a plan with days is versioned with its plan on "Edytuj plan" (ADR 069).
+  const ownVersions = editing && !plan?.programId;
 
   const submit = () => {
     Keyboard.dismiss();
@@ -235,7 +237,7 @@ export function PlanFormScreen({ editId, programName: newDayOf }: { editId?: str
               {editing ? "Edytuj plan" : "Tworzenie planu"}
             </Text>
           </View>
-          {editing ? (
+          {ownVersions ? (
             <Button variant="ghost" testID="plan-versions-open" onPress={() => setHistory(true)}>
               Wersje
             </Button>
@@ -245,7 +247,7 @@ export function PlanFormScreen({ editId, programName: newDayOf }: { editId?: str
           </Button>
         </View>
 
-        {editing ? (
+        {ownVersions ? (
           <View style={styles.versionRow}>
             <Text testID="plan-form-version" style={[styles.versionText, display(700), { color: c.text }]}>
               Wersja {plan?.currentVersion ?? 1}
