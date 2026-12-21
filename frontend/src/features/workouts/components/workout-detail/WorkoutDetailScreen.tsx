@@ -320,7 +320,7 @@ export function WorkoutDetailScreen({
           onOpenSuperset={setSupersetForId}
           onUnlinkSuperset={handleUnlinkSuperset}
           planItems={activePlan?.items}
-          planRemaining={activePlan ? { count: remainingFromPlanCount, nextName: nextFromPlan?.exercise.name ?? null } : undefined}
+          planRemaining={activePlan ? { count: remainingFromPlanCount } : undefined}
           onAddNextFromPlan={() => nextFromPlan && handleAddFromPlan(nextFromPlan.exerciseId)}
           onAddAllFromPlan={handleAddAllFromPlan}
         />

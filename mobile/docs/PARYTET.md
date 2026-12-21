@@ -705,6 +705,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CK. „Dodaj wszystkie” tylko raz, na pustym treningu
 
 - [~] CK1 „Dodaj wszystkie (N)” jest tylko na pustym ekranie treningu z planu (bez żadnego ćwiczenia, od 2 pozostałych); zniknęło z banera „Kolejne z planu” i z listy planu („Dodaj pozostałe”); gdy jest choć jedno ćwiczenie, ćwiczenia z planu dodaje się pojedynczo z podpowiedzi „Kolejne z planu” (para planu nadal dodaje oba) — `canAddAllFromPlan`, fixture `planNext.json` (`addAll`), testy w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CK2 Pusty trening nie powtarza nazwy następnego ćwiczenia (jest w banerze); nazwa treningu i nazwa ćwiczenia w banerze do dwóch linii; „Ustawienia sugestii” zaczynają się trzema krótkimi punktami — testy listy w obu klientach; apka na urządzeniu niesprawdzona
 
 ## CI. Dopracowanie po uwagach właściciela (#380, #381, #385, #386)
 

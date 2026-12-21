@@ -81,8 +81,8 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
   it("offers the whole plan and the next exercise", () => {
     const onAll = vi.fn();
     const onNext = vi.fn();
-    render(<WorkoutExerciseList {...base} items={[]} planRemaining={{ count: 6, nextName: "Przysiad" }} onAddAllFromPlan={onAll} onAddNextFromPlan={onNext} />);
-    expect(screen.getByText("Kolejne z planu: Przysiad")).toBeTruthy();
+    render(<WorkoutExerciseList {...base} items={[]} planRemaining={{ count: 6 }} onAddAllFromPlan={onAll} onAddNextFromPlan={onNext} />);
+    expect(screen.queryByText(/Kolejne z planu/)).toBeNull(); // only the banner names it
     fireEvent.click(screen.getByRole("button", { name: "Dodaj wszystkie (6)" }));
     fireEvent.click(screen.getByRole("button", { name: "Dodaj następne" }));
     expect(onAll).toHaveBeenCalledTimes(1);
@@ -90,7 +90,7 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
   });
 
   it("offers add-all only on the empty workout, not once an exercise is in (#383, #384)", () => {
-    render(<WorkoutExerciseList {...base} items={[]} planRemaining={{ count: 1, nextName: "Przysiad" }} onAddAllFromPlan={vi.fn()} onAddNextFromPlan={vi.fn()} />);
+    render(<WorkoutExerciseList {...base} items={[]} planRemaining={{ count: 1 }} onAddAllFromPlan={vi.fn()} onAddNextFromPlan={vi.fn()} />);
     expect(screen.queryByText(/Dodaj wszystkie/)).toBeNull();
   });
 

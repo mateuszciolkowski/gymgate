@@ -268,21 +268,22 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         aria-hidden={hidden || undefined}
         inert={hidden}
       >
-        {/* Close button */}
-        <IconButton
-          label="Zamknij menu"
-          size={40}
-          onClick={onClose}
-          className="absolute top-4 right-4"
-          style={{ borderRadius: "var(--gg-radius-full)", color: "var(--gg-text-muted)" }}
-        >
-          <ThemedIcon id="close" size={16}>
-            <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </ThemedIcon>
-        </IconButton>
+        {/* Close button. The wrapper is positioned, not the button: `.hit-44` makes every IconButton position: relative. */}
+        <div className="absolute top-4 right-4">
+          <IconButton
+            label="Zamknij menu"
+            size={40}
+            onClick={onClose}
+            style={{ borderRadius: "var(--gg-radius-full)", color: "var(--gg-text-muted)" }}
+          >
+            <ThemedIcon id="close" size={16}>
+              <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </ThemedIcon>
+          </IconButton>
+        </div>
 
         {/* User profile */}
         <div className="px-6 pt-14 pb-6 border-b" style={{ borderColor: "var(--gg-border)" }}>

@@ -40,7 +40,7 @@ interface WorkoutExerciseListProps {
   /** Items of the plan the workout was started from: a pair it recommends is framed "ZALECANA SUPERSERIA". */
   planItems?: Array<{ exerciseId: string; orderInPlan: number; alternativeExerciseIds?: string[]; supersetGroup?: string | null }>;
   /** Plan exercises still to add; with a plan the empty state offers to add them. */
-  planRemaining?: { count: number; nextName: string | null };
+  planRemaining?: { count: number };
   onAddNextFromPlan?: () => void;
   onAddAllFromPlan?: () => void;
 }
@@ -119,12 +119,8 @@ export function WorkoutExerciseList({
           </p>
           {!isCompleted && planRemaining && planRemaining.count > 0 && (
             <>
-              {planRemaining.nextName && (
-                <p className="text-[13px] mb-3" style={{ color: "var(--gg-text-muted)" }}>
-                  Kolejne z planu: {planRemaining.nextName}
-                </p>
-              )}
-              <div className="flex flex-col gap-2 w-full max-w-[280px]">
+              {/* The banner above already names the next exercise. */}
+              <div className="flex flex-col gap-2 mt-2 w-full max-w-[280px]">
                 {canAddAllFromPlan(items.length, planRemaining.count, !!isCompleted) && (
                   <Button onClick={onAddAllFromPlan}>Dodaj wszystkie ({planRemaining.count})</Button>
                 )}

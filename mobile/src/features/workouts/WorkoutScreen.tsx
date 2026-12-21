@@ -264,7 +264,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onDeleteSet={(setId) => requestDelete({ id: setId })}
         onDeleteItem={(itemId) => requestDelete({ id: itemId, item: true })}
         onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
-        planRemaining={plan && !isCompleted ? { count: planRemainingCount, nextName } : undefined}
+        planRemaining={plan && !isCompleted ? { count: planRemainingCount } : undefined}
         onAddNext={addNextFromPlan}
         onAddAll={addAllFromPlan}
       />

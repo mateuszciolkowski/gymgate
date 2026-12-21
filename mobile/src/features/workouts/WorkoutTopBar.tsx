@@ -42,7 +42,7 @@ export function WorkoutTopBar({
         </IconButton>
         <View style={styles.titles}>
           <Text
-            numberOfLines={1}
+            numberOfLines={2}
             accessibilityRole="header"
             style={[styles.title, display(800, true), { color: c.text }]}
           >
