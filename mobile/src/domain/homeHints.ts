@@ -75,7 +75,7 @@ function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, setti
       const last = newestFirst.flatMap((w) => w.items).find((i) => i.exerciseId === item.exerciseId && i.sets.length > 0);
       // ponytail: a named machine's setups are compared only on the workout screen (#304); here it is skipped.
       if (!last || last.gymMachineId) return [];
-      const progression = { ...settings, ...exerciseRepRange(last.exercise, settings.ranges), targetSets: exerciseTargetSets(item.exerciseId, settings).sets };
+      const progression = { ...settings, ...exerciseRepRange(last.exercise, settings), targetSets: exerciseTargetSets(item.exerciseId, settings).sets };
       const advice = progressionAdvice(history.get(item.exerciseId), progression, step, last.exercise.equipment === "BODYWEIGHT" ? bodyKg : null);
       return advice ? [{ name: item.exercise.name, exerciseId: item.exerciseId, advice }] : [];
     });

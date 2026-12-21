@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FilterChip } from "@/components/ui";
 import { EQUIPMENT, muscleLabel, toLegacy } from "@/utils/muscles";
 import { exerciseRepRange } from "@/utils/progression";
+import { loadProgressionSettings } from "@/utils/progressionStore";
 import { MusclePickerModal } from "./MusclePickerModal";
 
 interface ExerciseMuscleFieldsProps {
@@ -75,7 +76,7 @@ function MuscleBlock({ label, muscles, onChange, onAdd, disabled }: MuscleBlockP
 export function ExerciseMuscleFields({ equipment, onEquipment, compound, onCompound, main, onMain, secondary, onSecondary, disabled }: ExerciseMuscleFieldsProps) {
   const [picking, setPicking] = useState<"main" | "secondary" | null>(null);
   const options = [...EQUIPMENT, { value: null, label: "Nie podano" }];
-  const range = exerciseRepRange({ id: "", muscleGroups: toLegacy([...main, ...secondary]), compound, equipment }, {});
+  const range = exerciseRepRange({ id: "", muscleGroups: toLegacy([...main, ...secondary]), compound, equipment }, loadProgressionSettings());
   // A muscle picked as main leaves the helpers.
   const setMain = (next: string[]) => {
     onMain(next);

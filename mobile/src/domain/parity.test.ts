@@ -303,7 +303,7 @@ describe("shared parity fixtures", () => {
     for (const c of f.settingDescriptions) expect([c.name, progressionSettingDescription(c.key, c.settings)]).toEqual([c.name, c.expected]);
     for (const c of f.parse) expect([c.raw, parseProgressionSettings(c.raw)]).toEqual([c.raw, c.expected]);
     for (const c of f.targetSets) expect([c.name, exerciseTargetSets(c.exerciseId, c.settings)]).toEqual([c.name, c.expected]);
-    for (const c of f.repRange) expect([c.name, exerciseRepRange(c.exercise, c.ranges)]).toEqual([c.name, c.expected]);
+    for (const c of f.repRange) expect([c.name, exerciseRepRange(c.exercise, { ranges: c.ranges, commonRange: c.commonRange ?? null })]).toEqual([c.name, c.expected]);
   });
 
   it("chartScale", () => {
