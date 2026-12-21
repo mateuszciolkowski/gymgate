@@ -5,6 +5,7 @@ import { GymField } from "@/features/gyms/GymField";
 import { useGyms, type GymChoice } from "@/utils/gyms";
 import { FormField, Modal, TextField } from "@/components/ui";
 import type { WorkoutPlan } from "@/types";
+import { activeGroup, dayTitle, recommendedDayId, startDays } from "@/utils/planDays";
 import { localDayString, nextWorkoutName, parseDay, planLabel, startPlans, workoutDateIso } from "@/utils/workoutDates";
 
 interface WorkoutFormModalProps {
@@ -29,8 +30,11 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
   const [showOptions, setShowOptions] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { plans } = useData();
-  const { favorites, others } = useMemo(() => startPlans(plans, user?.id), [plans, user?.id]);
+  const { plans, workouts } = useData();
+  // The active plan's days come first, the next one marked as on Start (ADR 073); the rest without them.
+  const active = useMemo(() => activeGroup(plans.filter((p) => p.creatorUserId === user?.id), user?.activePlanKey), [plans, user?.id, user?.activePlanKey]);
+  const recommendedId = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
+  const { favorites, others } = useMemo(() => startPlans(plans.filter((p) => !active?.days.includes(p)), user?.id), [plans, active, user?.id]);
   const [showOthers, setShowOthers] = useState(false);
 
   /** One tap starts the workout (#166), with the plan or empty; the options are used when filled in. */
@@ -126,8 +130,16 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
         )}
 
         <div className="flex flex-col gap-2">
+          {active && (
+            <div className="flex flex-col gap-2 mb-2" data-testid="sheet-active-plan">
+              <div className="text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>{active.name}</div>
+              {startDays(active.days).map((day) => (
+                <StartRow key={day.id} label={dayTitle(day)} subLabel={day.id === recommendedId ? "Zalecany dziś" : day.dayOptional ? "Dodatkowy" : undefined} recommended={day.id === recommendedId} detail={`${day.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(day)} />
+              ))}
+            </div>
+          )}
           <StartRow label="Pusty trening" disabled={isSubmitting} onClick={() => void start()} />
-          {favorites.length + others.length === 0 && (
+          {!active && favorites.length + others.length === 0 && (
             <p className="text-[13px] m-0 text-center" style={{ color: "var(--gg-text-muted)" }}>
               Nie masz jeszcze planów. Gotowy plan skopiujesz w zakładce Plany → Gotowe.
             </p>
@@ -162,23 +174,25 @@ interface StartRowProps {
   subLabel?: string;
   detail?: string;
   favorite?: boolean;
+  /** The active plan's next day: accent border and note. */
+  recommended?: boolean;
   disabled: boolean;
   onClick: () => void;
 }
 
-function StartRow({ label, subLabel, detail, favorite, disabled, onClick }: StartRowProps) {
+function StartRow({ label, subLabel, detail, favorite, recommended, disabled, onClick }: StartRowProps) {
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
       className="gg-list-row gg-look-row w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-left flex items-center gap-2 cursor-pointer transition-transform active:scale-[0.98] disabled:opacity-50"
-      style={{ color: "var(--gg-text)" }}
+      style={{ color: "var(--gg-text)", ...(recommended && { borderColor: "var(--gg-a1)" }) }}
     >
       {favorite && <span role="img" aria-label="Ulubiony" className="gg-row-marker" style={{ color: "var(--gg-a1)" }}>★</span>}
       <span className="flex-1 min-w-0 leading-snug">
         <span className="block text-[15px] font-bold">{label}</span>
-        {subLabel && <span className="block text-[12px]" style={{ color: "var(--gg-text-muted)" }}>{subLabel}</span>}
+        {subLabel && <span className="block text-[12px]" style={{ color: recommended ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{subLabel}</span>}
       </span>
       {detail && <span className="text-[12px] shrink-0 num-tabular" style={{ color: "var(--gg-text-muted)" }}>{detail}</span>}
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="gg-icon gg-row-chevron shrink-0" style={{ color: "var(--gg-a2)" }}>

@@ -120,6 +120,9 @@ export function activeGroup<P extends DayFields>(plans: readonly P[], key: strin
   return groupPlanDays(plans).find((g) => g.key === key) ?? null;
 }
 
+/** The active plan's days as they are offered for starting (Start and "Nowy trening"): the rotation in day order, then extra days (ADR 070). */
+export const startDays = <P extends { dayOptional?: boolean | null }>(days: readonly P[]): P[] => [...days.filter((d) => !d.dayOptional), ...days.filter((d) => d.dayOptional)];
+
 interface DoneWorkout {
   workoutPlanId?: string | null;
   workoutDate: string;

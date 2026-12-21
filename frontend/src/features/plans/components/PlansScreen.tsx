@@ -177,7 +177,8 @@ const PlanCard = memo(function PlanCard({ plan, title, exercisesById, canEdit, o
             Zacznij z tym planem
           </Button>
         ) : onStart ? (
-          <Button className="flex-1 min-w-0" onClick={handleStart} disabled={starting}>
+          // A day inside a plan is one of several: only a one-day plan has a primary button here (ADR 073).
+          <Button variant={title === undefined ? "primary" : "secondary"} className="flex-1 min-w-0" onClick={handleStart} disabled={starting}>
             Rozpocznij trening
           </Button>
         ) : (
@@ -231,11 +232,11 @@ function FavoriteStar({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   );
 }
 
-/** "Ustaw jako aktywny" (ADR 067): the active plan's days show on Start; tapping "Aktywny" clears it. */
+/** "Ustaw jako aktywny" (ADR 067): the active plan's days show on Start; tapping "✓ Aktywny" clears it. A state, not the main action, so never filled (ADR 073). */
 function ActiveButton({ planKey, active, onToggle, className }: { planKey: string; active: boolean; onToggle: () => void; className?: string }) {
   return (
-    <Button variant={active ? "primary" : "secondary"} aria-pressed={active} data-testid={`plan-active-${planKey}`} onClick={onToggle} className={className}>
-      {active ? "Aktywny" : "Ustaw jako aktywny"}
+    <Button variant="secondary" style={active ? { color: "var(--gg-a1)", borderColor: "var(--gg-a1)" } : undefined} aria-pressed={active} data-testid={`plan-active-${planKey}`} onClick={onToggle} className={className}>
+      {active ? "✓ Aktywny" : "Ustaw jako aktywny"}
     </Button>
   );
 }

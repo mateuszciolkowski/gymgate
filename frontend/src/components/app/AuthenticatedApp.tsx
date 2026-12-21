@@ -435,6 +435,7 @@ export function AuthenticatedApp({
             }}
             onNewWorkout={handleAddWorkoutClick}
             onStartPlan={(plan) => void handleStartFromPlan(plan)}
+            onOpenPlans={() => changeTab("plans")}
           />
         );
       // Historia and Statystyki are two views of the Treningi tab (ADR 057).

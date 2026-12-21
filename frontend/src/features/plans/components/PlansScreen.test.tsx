@@ -400,7 +400,7 @@ describe("PlansScreen favourite and active plan (ADR 067)", () => {
     auth.user.activePlanKey = "solo";
     renderScreen();
     const active = screen.getByTestId("plan-active-solo");
-    expect([active.textContent, active.getAttribute("aria-pressed")]).toEqual(["Aktywny", "true"]);
+    expect([active.textContent, active.getAttribute("aria-pressed")]).toEqual(["✓ Aktywny", "true"]);
     fireEvent.click(active);
     expect(auth.setActivePlanKey).toHaveBeenLastCalledWith(null);
     fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));

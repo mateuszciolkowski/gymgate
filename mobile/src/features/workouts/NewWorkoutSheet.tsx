@@ -1,10 +1,12 @@
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useRouter } from "expo-router";
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createWorkout, getDefaultGym } from "@/db/repositories";
+import { createWorkout, getDefaultGym, getProfile, listWorkouts } from "@/db/repositories";
+import type { Db } from "@/db/types";
+import { activeGroup, dayTitle, recommendedDayId, startDays } from "@/domain/planDays";
 import { GymField } from "@/features/gyms/GymField";
 import type { GymChoice } from "@/features/gyms/GymPicker";
 import { useAction, useDb, useDbQuery } from "@/providers";
@@ -26,7 +28,12 @@ export function NewWorkoutSheet() {
   const act = useAction();
   const { userId } = useDb();
   const plans = usePlansForNewWorkout(userId);
-  const { favorites, others } = useMemo(() => startPlans(plans, userId), [plans, userId]);
+  // The active plan's days come first, the next one marked as on Start (ADR 073); the rest without them.
+  const activeKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
+  const active = useMemo(() => activeGroup(plans.filter((p) => p.creatorUserId === userId), activeKey), [plans, userId, activeKey]);
+  const workouts = useDbQuery(useCallback((db: Db) => (activeKey ? listWorkouts(db, { status: "COMPLETED" }) : []), [activeKey]));
+  const recommendedId = active ? recommendedDayId(active.days, workouts) : null;
+  const { favorites, others } = useMemo(() => startPlans(plans.filter((p) => !active?.days.includes(p)), userId), [plans, active, userId]);
   const [showOthers, setShowOthers] = useState(false);
   const today = new Date();
   const [name, setName] = useState("");
@@ -124,8 +131,16 @@ export function NewWorkoutSheet() {
             ) : null}
 
             <View style={styles.rows}>
+              {active ? (
+                <View testID="sheet-active-plan" style={styles.activePlan}>
+                  <Text style={[styles.label, styles.activeName, { color: c.textSub }]}>{active.name}</Text>
+                  {startDays(active.days).map((d) => (
+                    <StartRow key={d.id} testID={`plan-option-${d.id}`} label={dayTitle(d)} subLabel={d.id === recommendedId ? "Zalecany dziś" : d.dayOptional ? "Dodatkowy" : undefined} recommended={d.id === recommendedId} detail={`${d.items.length} ćw.`} disabled={busy} onPress={() => start(d)} />
+                  ))}
+                </View>
+              ) : null}
               <StartRow testID="workout-submit" label="Pusty trening" disabled={busy} onPress={() => start()} />
-              {favorites.length + others.length === 0 ? (
+              {!active && favorites.length + others.length === 0 ? (
                 <Text testID="no-own-plans" style={[styles.subtitle, { color: c.textMuted, textAlign: "center" }]}>
                   Nie masz jeszcze planów. Gotowy plan skopiujesz w zakładce Plany → Gotowe.
                 </Text>
@@ -158,11 +173,13 @@ interface StartRowProps {
   subLabel?: string;
   detail?: string;
   favorite?: boolean;
+  /** The active plan's next day: accent border and note. */
+  recommended?: boolean;
   disabled: boolean;
   onPress: () => void;
 }
 
-function StartRow({ testID, label, subLabel, detail, favorite, disabled, onPress }: StartRowProps) {
+function StartRow({ testID, label, subLabel, detail, favorite, recommended, disabled, onPress }: StartRowProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   return (
@@ -171,12 +188,12 @@ function StartRow({ testID, label, subLabel, detail, favorite, disabled, onPress
       testID={testID}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.surface3 : c.surface2, borderColor: c.border, opacity: disabled ? 0.5 : 1 }]}
+      style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.surface3 : c.surface2, borderColor: recommended ? c.a1 : c.border, opacity: disabled ? 0.5 : 1 }]}
     >
       {favorite ? <Text accessibilityLabel="Ulubiony" style={{ color: c.a1 }}>★</Text> : null}
       <View style={styles.flex}>
         <Text style={[styles.rowLabel, { color: c.text }]}>{label}</Text>
-        {subLabel ? <Text style={[styles.rowDetail, { color: c.textMuted }]}>{subLabel}</Text> : null}
+        {subLabel ? <Text style={[styles.rowDetail, { color: recommended ? c.a1 : c.textMuted }]}>{subLabel}</Text> : null}
       </View>
       {detail ? <Text style={[styles.rowDetail, { color: c.textMuted }]}>{detail}</Text> : null}
       <View style={styles.rowArrow}>
@@ -219,6 +236,8 @@ const styles = StyleSheet.create({
   options: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6 },
   optionsText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
   rows: { gap: 8 },
+  activePlan: { gap: 8, marginBottom: 8 },
+  activeName: { marginBottom: 0 },
   row: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
   flex: { flex: 1 },
   rowLabel: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },

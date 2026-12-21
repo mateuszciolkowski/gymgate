@@ -7,7 +7,7 @@ import type { Db } from "@/db/types";
 import { ownCopyOf } from "@/domain/starterPlans";
 import { weightOn } from "@/domain/bodyWeight";
 import { exercisesWord } from "@/domain/formatters";
-import { activeGroup, dayTitle, recommendedDayId } from "@/domain/planDays";
+import { activeGroup, dayTitle, recommendedDayId, startDays } from "@/domain/planDays";
 import { dipNote, homeHints, quickStartPlans } from "@/domain/homeHints";
 import { summaryStats } from "@/domain/summaryStats";
 import type { WorkoutPlan } from "@/domain/types";
@@ -16,7 +16,7 @@ import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/features/settings/progressionStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { PulseDot, showToast, useBarClearance } from "@/ui";
+import { Button, PulseDot, showToast, useBarClearance } from "@/ui";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
@@ -76,8 +76,9 @@ export function HomeScreen() {
   };
 
   // Extra days (ADR 070) come after the plan's regular days, in their own order.
-  const activeDays = active ? [...active.days.filter((d) => !d.dayOptional), ...active.days.filter((d) => d.dayOptional)] : [];
-  const planRow = (plan: WorkoutPlan, title: string, isRecommended = false) => (
+  // `quiet`: another row is the recommended one, so its "Zacznij" stands out alone (ADR 073).
+  const activeDays = active ? startDays(active.days) : [];
+  const planRow = (plan: WorkoutPlan, title: string, isRecommended = false, quiet = false) => (
     <Pressable
       key={plan.id}
       accessibilityRole="button"
@@ -106,7 +107,7 @@ export function HomeScreen() {
           Dodatkowy
         </Text>
       ) : null}
-      <Text style={[styles.go, { backgroundColor: c.btnBg, color: c.onAccent }]}>Zacznij</Text>
+      <Text style={[styles.go, quiet ? { backgroundColor: c.surface2, color: c.text } : { backgroundColor: c.btnBg, color: c.onAccent }]}>Zacznij</Text>
     </Pressable>
   );
 
@@ -143,7 +144,7 @@ export function HomeScreen() {
           <Text numberOfLines={1} style={[styles.label, styles.labelRow, { color: c.textSub }]}>
             Szybki trening<Text style={[styles.labelQuiet, { color: c.textMuted }]}> · {active.name}</Text>
           </Text>
-          <View style={styles.list}>{activeDays.map((day) => planRow(day, dayTitle(day), day.id === recommended))}</View>
+          <View style={styles.list}>{activeDays.map((day) => planRow(day, dayTitle(day), day.id === recommended, recommended !== null && day.id !== recommended))}</View>
         </View>
       ) : workouts.length === 0 ? (
         <View style={styles.section}>
@@ -152,9 +153,12 @@ export function HomeScreen() {
       ) : (
         <View style={styles.section}>
           {/* No active plan (or it was deleted): the favourites as before, with a pointer to the active plan (ADR 067). */}
-          <Text testID="home-active-hint" style={[styles.planMeta, styles.labelRow, { color: c.textMuted }]}>
-            Ustaw plan jako aktywny w Planach, a tu zobaczysz jego dni.
-          </Text>
+          <View testID="home-active-hint" style={[styles.plan, styles.activeHint, { backgroundColor: c.surface, borderColor: c.border }]}>
+            <Text style={[styles.planMeta, styles.flex, { color: c.textSub }]}>Ustaw plan jako aktywny, a tu zobaczysz jego dni.</Text>
+            <Button variant="secondary" testID="home-open-plans" onPress={() => router.navigate("/plans")}>
+              Wybierz plan
+            </Button>
+          </View>
           {quick.length > 0 ? (
             <View testID="quick-start">
               <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Zacznij trening</Text>
@@ -200,6 +204,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 12,
   },
+  activeHint: { marginBottom: 24 },
   planMain: { flex: 1, minWidth: 0 },
   planName: { fontFamily: pwaBarlow[700], fontSize: 16, lineHeight: 22 },
   planMeta: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },

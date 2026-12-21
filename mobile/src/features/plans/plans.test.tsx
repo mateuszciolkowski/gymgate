@@ -388,7 +388,7 @@ describe("whole plans: favourite, active, day order (ADR 067)", () => {
     setActivePlan(ctx, G);
     await renderThemed(<PlansScreen />);
     const button = screen.getByTestId(`plan-active-${G}`);
-    expect(button).toHaveTextContent("Aktywny");
+    expect(button).toHaveTextContent("✓ Aktywny");
     expect(button).toBeSelected();
     await fireEvent.press(button);
     expect(getProfile(ctx.db)?.activePlanKey).toBeNull();

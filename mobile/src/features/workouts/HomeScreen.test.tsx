@@ -232,7 +232,9 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     setActivePlan(mockWorld.ctx, "deleted-plan");
     await renderThemed(<HomeScreen />);
     expect(screen.queryByTestId("home-active-plan")).toBeNull();
-    expect(screen.getByTestId("home-active-hint")).toHaveTextContent("Ustaw plan jako aktywny w Planach, a tu zobaczysz jego dni.");
+    expect(screen.getByTestId("home-active-hint")).toHaveTextContent(/Ustaw plan jako aktywny, a tu zobaczysz jego dni\./);
+    await fireEvent.press(screen.getByTestId("home-open-plans"));
+    expect(mockRouter.navigate).toHaveBeenCalledWith("/plans");
     expect(screen.getByTestId("quick-start")).toBeOnTheScreen();
     expect(screen.getByTestId("quick-plan-fav")).toBeOnTheScreen();
   });
