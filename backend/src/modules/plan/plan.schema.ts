@@ -18,6 +18,8 @@ export const planDayFields = {
   programName: z.string().trim().min(1).max(60, "Nazwa planu może mieć co najwyżej 60 znaków").nullable().optional(),
   dayName: z.string().trim().min(1).max(40, "Nazwa dnia może mieć co najwyżej 40 znaków").nullable().optional(),
   dayOrder: z.number().int().min(0).max(50).nullable().optional(),
+  // ADR 070: an extra day, outside the rotation; omitted keeps the stored value.
+  dayOptional: z.boolean().optional(),
 };
 
 /**

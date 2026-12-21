@@ -28,7 +28,7 @@ import {
   useOfflinePhotos,
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
-import { EMPTY_PLAN_DRAFT, PlansScreen, PlanEditScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
+import { PlansScreen, PlanEditScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
 import { BodyWeightScreen } from "@/features/bodyWeight";
@@ -97,6 +97,10 @@ export function AuthenticatedApp({
   const [editingPlan, setEditingPlan] = useState<WorkoutPlan | null>(null);
   // The plan with days open in "Edytuj plan" (ADR 068); the plan form returns there instead of to Plany.
   const [editingProgramId, setEditingProgramId] = useState<string | null>(null);
+  // A new plan still without days (ADR 070): its name, until its first day is saved.
+  const [draftProgramName, setDraftProgramName] = useState<string | null>(null);
+  // The plan a new day is added to, for the plan form (ADR 070).
+  const [newDayOf, setNewDayOf] = useState<{ programId: string; programName: string } | null>(null);
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(
     null,
   );
@@ -116,6 +120,7 @@ export function AuthenticatedApp({
   const [exerciseDetailOrigin, setExerciseDetailOrigin] = useState<"exercises" | "stats">("stats");
   const closePlanEdit = () => {
     setEditingProgramId(null);
+    setDraftProgramName(null);
     setScreen("plans");
     setActiveTab("plans");
   };
@@ -366,14 +371,18 @@ export function AuthenticatedApp({
       return (
         <PlanEditScreen
           programId={editingProgramId}
+          draftName={draftProgramName}
           onBack={closePlanEdit}
-          onCreatePlan={(programName) => {
-            // "+ Dodaj dzień" (ADR 065): a new day of that plan.
-            setPlanDraft({ ...EMPTY_PLAN_DRAFT, programName });
+          onCreatePlan={(day) => {
+            // "+ Dodaj dzień" (ADR 070): a new day of that plan; a draft plan keeps its (renamed) name.
+            if (draftProgramName !== null) setDraftProgramName(day.programName);
+            setNewDayOf(day);
+            setPlanDraft(null);
             setEditingPlan(null);
             setScreen("plan-form");
           }}
           onEditPlan={(plan) => {
+            setNewDayOf(null);
             setPlanDraft(null);
             setEditingPlan(plan);
             setScreen("plan-form");
@@ -386,6 +395,7 @@ export function AuthenticatedApp({
       const closePlanForm = () => {
         setPlanDraft(null);
         setEditingPlan(null);
+        setNewDayOf(null);
         setScreen(editingProgramId ? "plan-edit" : "plans");
         if (!editingProgramId) setActiveTab("plans");
       };
@@ -393,8 +403,13 @@ export function AuthenticatedApp({
         <PlanFormScreen
           editingPlan={editingPlan}
           initialDraft={planDraft}
+          newDayOf={newDayOf}
           onBack={() => requestLeave(closePlanForm)}
-          onSaved={closePlanForm}
+          onSaved={() => {
+            // The first day saved makes a new plan a real one (ADR 070).
+            setDraftProgramName(null);
+            closePlanForm();
+          }}
           onCreateNewExercise={(draft) => {
             setPlanDraft(draft);
             setAddExerciseOrigin("plan-form");
@@ -454,11 +469,11 @@ export function AuthenticatedApp({
         return (
           <PlansScreen
             onStartWorkout={handleStartFromPlan}
-            onCreatePlan={() => {
-              setPlanDraft(null);
-              setEditingPlan(null);
-              setEditingProgramId(null);
-              setScreen("plan-form");
+            onCreatePlan={(name) => {
+              // "+ Nowy plan" (ADR 070): "Edytuj plan" of a new plan without days; nothing is saved until its first day.
+              setEditingProgramId(crypto.randomUUID());
+              setDraftProgramName(name);
+              setScreen("plan-edit");
             }}
             onEditPlan={(plan) => {
               setPlanDraft(null);
@@ -468,6 +483,7 @@ export function AuthenticatedApp({
             }}
             onEditProgram={(programId) => {
               setEditingProgramId(programId);
+              setDraftProgramName(null);
               setScreen("plan-edit");
             }}
           />

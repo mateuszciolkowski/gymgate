@@ -256,3 +256,18 @@ describe("plan days (ADR 065)", () => {
     expect(stored()).toEqual([days]);
   });
 });
+
+describe("extra day (ADR 070)", () => {
+  it("stores dayOptional; an older server without it leaves the local value", async () => {
+    const { db } = setupWorld();
+    const plan = (over: object = {}) => ({ id: "b1", name: "FBW - Trening C", shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, createdAt: stamp, updatedAt: stamp, items: [], programId: "g1", programName: "FBW", dayName: "Trening C", dayOrder: 2, ...over });
+    const pull = (planRow: object) => emptyPull({ upserts: { ...emptyPull().upserts, plans: [planRow] } as never });
+    const stored = () => db.select().from(plans).all().map((p) => p.dayOptional);
+    await pullAll({ db, api: fakeApi(() => pull(plan())) });
+    expect(stored()).toEqual([false]);
+    await pullAll({ db, api: fakeApi(() => pull(plan({ dayOptional: true }))) });
+    expect(stored()).toEqual([true]);
+    await pullAll({ db, api: fakeApi(() => pull(plan())) });
+    expect(stored()).toEqual([true]);
+  });
+});

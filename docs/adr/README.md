@@ -76,8 +76,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 067 | [Active plan, recommended day and whole-plan favourites](067-active-plan.md) |
 | 068 | [A plan with days is edited on its own screen](068-plan-edit-screen.md) (the card of 065/067 loses its day actions) |
 | 069 | [A plan with days has one version; a day's history stays inside a version](069-plan-level-versions.md) (versions of 046/052 for plans with days) |
+| 070 | [Days are created only inside a plan; extra days](070-days-only-inside-a-plan.md) (the form part of 065) |
 
-Next free number: 070
+Next free number: 071
 
 ---
 
@@ -162,5 +163,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 067 | [Aktywny plan, zalecany dzień i ulubione całe plany](067-active-plan.md) |
 | 068 | [Plan z dniami edytuje się na osobnym ekranie](068-plan-edit-screen.md) (karta z 065/067 traci akcje dni) |
 | 069 | [Plan z dniami ma jedną wersję; historia dnia zostaje w obrębie wersji](069-plan-level-versions.md) (wersje z 046/052 dla planów z dniami) |
+| 070 | [Dni tworzy się tylko w planie; dni dodatkowe](070-days-only-inside-a-plan.md) (część formularza z 065) |
 
-Następny wolny numer: 070
+Następny wolny numer: 071

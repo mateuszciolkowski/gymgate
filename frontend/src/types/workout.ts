@@ -171,6 +171,8 @@ export interface WorkoutPlan {
   programName?: string | null;
   dayName?: string | null;
   dayOrder?: number | null;
+  /** Extra day (ADR 070): skipped in the rotation, never "Zalecany dziś"; absent = a regular day. */
+  dayOptional?: boolean;
   items: WorkoutPlanItem[];
   createdAt: string;
   updatedAt: string;

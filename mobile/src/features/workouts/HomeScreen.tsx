@@ -74,6 +74,8 @@ export function HomeScreen() {
     }
   };
 
+  // Extra days (ADR 070) come after the plan's regular days, in their own order.
+  const activeDays = active ? [...active.days.filter((d) => !d.dayOptional), ...active.days.filter((d) => d.dayOptional)] : [];
   const planRow = (plan: WorkoutPlan, title: string, isRecommended = false) => (
     <Pressable
       key={plan.id}
@@ -96,6 +98,11 @@ export function HomeScreen() {
       {isRecommended ? (
         <Text testID="home-recommended" style={[styles.chip, { color: c.a1, borderColor: c.a1 }]}>
           Zalecany dziś
+        </Text>
+      ) : null}
+      {plan.dayOptional ? (
+        <Text testID={`home-extra-${plan.id}`} style={[styles.chip, { color: c.textMuted, borderColor: c.borderMed }]}>
+          Dodatkowy
         </Text>
       ) : null}
       <Text style={[styles.go, { backgroundColor: c.btnBg, color: c.onAccent }]}>Zacznij</Text>
@@ -135,7 +142,7 @@ export function HomeScreen() {
           <Text numberOfLines={1} style={[styles.label, styles.labelRow, { color: c.textSub }]}>
             Szybki trening<Text style={[styles.labelQuiet, { color: c.textMuted }]}> · {active.name}</Text>
           </Text>
-          <View style={styles.list}>{active.days.map((day) => planRow(day, dayTitle(day), day.id === recommended))}</View>
+          <View style={styles.list}>{activeDays.map((day) => planRow(day, dayTitle(day), day.id === recommended))}</View>
         </View>
       ) : workouts.length === 0 ? (
         <View style={styles.section}>

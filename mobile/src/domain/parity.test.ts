@@ -41,7 +41,7 @@ import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, pars
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { byAudience, copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planList";
-import { activeGroup, dayOrderChanges, dayRowName, dayTitle, editSteps, groupPlanDays, planKey, programRename, programVersion, programVersionHistory, versionBumps, recommendedDayId, ownProgramNames, programChoice, programCopyError, programCopyName, type DayFields } from "./planDays";
+import { activeGroup, dayOrderChanges, dayRowName, dayTitle, editSteps, groupPlanDays, planKey, programRename, programVersion, programVersionHistory, versionBumps, recommendedDayId, ownProgramNames, programChoice, programCopyError, programCopyName, newProgramError, type DayFields } from "./planDays";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
 import { cardStats, parseWeightTracking, migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
@@ -455,7 +455,8 @@ describe("shared parity fixtures", () => {
     const a = f.active;
     for (const c of a.keys) expect(activeGroup(a.plans as DayFields[], c.key)?.days.map((d) => d.id) ?? null).toEqual(c.expected);
     for (const c of a.planKey) expect(planKey(c.plan)).toBe(c.expected);
-    for (const c of a.recommended) expect([c.note, recommendedDayId(c.days.map((id: string) => ({ id })), c.workouts)]).toEqual([c.note, c.expected]);
+    for (const c of a.recommended) expect([c.note, recommendedDayId(c.days.map((d: string | { id: string }) => (typeof d === "string" ? { id: d } : d)), c.workouts)]).toEqual([c.note, c.expected]);
+    for (const c of f.newProgram) expect([c.name, newProgramError(c.name, c.own)]).toEqual([c.name, c.expected]);
     for (const c of a.orderChanges) expect(dayOrderChanges(a.plans as DayFields[], c.order)).toEqual(c.expected);
     for (const c of f.rename.cases) expect(programRename(f.rename.days as DayFields[], c.name, c.own)).toEqual(c.expected);
     const v = f.versions;

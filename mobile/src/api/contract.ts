@@ -53,6 +53,8 @@ export interface WirePlan {
   programName?: string | null;
   dayName?: string | null;
   dayOrder?: number | null;
+  /** Extra day (ADR 070); absent from older servers (the local value then stays). */
+  dayOptional?: boolean;
   createdAt: string;
   updatedAt: string;
   /** alternativeExerciseIds: absent from servers older than #295 (the column default then stays); supersetGroup: older than #341 (null). */

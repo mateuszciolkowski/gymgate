@@ -109,6 +109,8 @@ export const plans = sqliteTable("plans", {
   programName: text("program_name"),
   dayName: text("day_name"),
   dayOrder: integer("day_order"),
+  /** Extra day (ADR 070): left out of the rotation, never "Zalecany dziś". */
+  dayOptional: integer("day_optional", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });

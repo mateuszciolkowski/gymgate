@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
 import { Button, ConfirmModal, FormField, IconButton, Modal, ScreenHeader, TextField } from "@/components/ui";
 import { planTabs } from "@/utils/planTabs";
-import { dayOrderChanges, dayTitle, groupPlanDays, programRename, programVersion, versionBumps } from "@/utils/planDays";
+import { dayOrderChanges, dayTitle, groupPlanDays, newProgramError, programRename, programVersion, versionBumps } from "@/utils/planDays";
 import { showRetryToast, showToast } from "@/utils/toast";
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
@@ -16,11 +16,13 @@ import { DayHistoryModal, ProgramVersionsModal } from "./ProgramVersionsModal";
 
 interface PlanEditScreenProps {
   programId: string;
+  /** A new plan still without days (ADR 070): its name; nothing is saved until its first day is. */
+  draftName?: string | null;
   onBack: () => void;
   /** Opens the plan form for one day. */
   onEditPlan: (plan: WorkoutPlan) => void;
-  /** "+ Dodaj dzień": the form as a new day of this plan (ADR 065). */
-  onCreatePlan: (programName: string) => void;
+  /** "+ Dodaj dzień": the form as a new day of this plan (ADR 070). */
+  onCreatePlan: (plan: { programId: string; programName: string }) => void;
 }
 
 const exerciseCount = (n: number) => `${n} ${n === 1 ? "ćwiczenie" : n < 5 ? "ćwiczenia" : "ćwiczeń"}`;
@@ -47,7 +49,7 @@ function SortableDay({ id, children }: { id: string; children: (handle: ReactNod
   );
 }
 
-function DayRow({ day, handle, onEdit, onDelete }: { day: WorkoutPlan; handle: ReactNode; onEdit: () => void; onDelete: () => void }) {
+function DayRow({ day, handle, onEdit, onDelete, onToggleOptional }: { day: WorkoutPlan; handle: ReactNode; onEdit: () => void; onDelete: () => void; onToggleOptional: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   return (
@@ -55,7 +57,14 @@ function DayRow({ day, handle, onEdit, onDelete }: { day: WorkoutPlan; handle: R
       {handle}
       <div className="flex-1 min-w-0">
         <h3 className="font-barlow font-bold leading-tight m-0 line-clamp-2" style={{ fontSize: 16, color: "var(--gg-text)" }}>{dayTitle(day)}</h3>
-        <p className="text-[12px] m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>{exerciseCount(day.items.length)}</p>
+        <p className="text-[12px] m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
+          {exerciseCount(day.items.length)}
+          {day.dayOptional && (
+            <span data-testid={`plan-edit-extra-${day.id}`} className="gg-chip text-label font-bold px-2 py-0.5 rounded-full ml-2" style={{ color: "var(--gg-text-muted)" }}>
+              Dodatkowy
+            </span>
+          )}
+        </p>
       </div>
       <Button variant="secondary" size="sm" onClick={onEdit}>Edytuj</Button>
       <IconButton label="Więcej" size={44} onClick={() => setMenuOpen(true)} aria-haspopup="dialog">
@@ -65,6 +74,9 @@ function DayRow({ day, handle, onEdit, onDelete }: { day: WorkoutPlan; handle: R
         <div className="flex flex-col gap-2">
           <Button variant="secondary" fullWidth onClick={() => { setMenuOpen(false); setHistoryOpen(true); }}>
             Historia dnia
+          </Button>
+          <Button variant="secondary" fullWidth onClick={() => { setMenuOpen(false); onToggleOptional(); }}>
+            {day.dayOptional ? "Oznacz jako zwykły" : "Oznacz jako dodatkowy"}
           </Button>
           <Button variant="danger" fullWidth onClick={() => { setMenuOpen(false); onDelete(); }}>
             Usuń dzień
@@ -77,11 +89,14 @@ function DayRow({ day, handle, onEdit, onDelete }: { day: WorkoutPlan; handle: R
 }
 
 /** "Edytuj plan" (ADR 068): a plan with days' name, its days' order, and each day edited on its own. */
-export function PlanEditScreen({ programId, onBack, onEditPlan, onCreatePlan }: PlanEditScreenProps) {
+export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCreatePlan }: PlanEditScreenProps) {
   const { plans: allPlans, deletePlan, createPlanVersion, updatePlan } = useData();
   const { user } = useAuth();
   const own = planTabs(allPlans, user?.id ?? "").mine;
-  const group = groupPlanDays(own.filter((p) => p.programId === programId))[0] ?? null;
+  const saved = groupPlanDays(own.filter((p) => p.programId === programId))[0] ?? null;
+  // A new plan without days yet (ADR 070) shows as an empty plan; renaming it only changes the name kept here.
+  const isDraft = !saved && draftName != null;
+  const group = saved ?? (isDraft ? { key: programId, programId, name: draftName, days: [] as WorkoutPlan[] } : null);
 
   // A day deleted with undo hides at once and is deleted when "Cofnij" goes away (ADR 023); online only in the PWA.
   const removePlan = (planId: string) => {
@@ -103,15 +118,17 @@ export function PlanEditScreen({ programId, onBack, onEditPlan, onCreatePlan }: 
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  // Every day is gone (deleted here or elsewhere): nothing left to edit.
+  // Every day is gone (deleted here or elsewhere): nothing left to edit. A new plan waits for its first day.
+  const gone = !group;
   useEffect(() => {
-    if (!group) onBack();
-  }, [group, onBack]);
+    if (gone) onBack();
+  }, [gone, onBack]);
   if (!group) return null;
 
   const days = (orderShown ? orderShown.flatMap((id) => group.days.find((d) => d.id === id) ?? []) : group.days).filter((d) => d.id !== pending?.itemId);
 
   const saveName = async () => {
+    if (isDraft) return;
     const { error, changes } = programRename(group.days, name, own.map((p) => p.name));
     if (error) return setNameError(error);
     setSavingName(true);
@@ -137,6 +154,17 @@ export function PlanEditScreen({ programId, onBack, onEditPlan, onCreatePlan }: 
   };
 
   const version = programVersion(group.days);
+
+  const toggleOptional = function toggle(day: WorkoutPlan) {
+    updatePlan(day.id, { dayOptional: !day.dayOptional }).catch(() => showRetryToast("Nie udało się zmienić dnia", () => toggle(day)));
+  };
+
+  const addDay = () => {
+    if (!isDraft) return onCreatePlan({ programId, programName: group.name });
+    const error = newProgramError(name, own);
+    if (error) return setNameError(error);
+    onCreatePlan({ programId, programName: name.trim() });
+  };
 
   /** A new plan version (ADR 069): every day is raised to the target, one version step at a time. */
   const createVersion = async () => {
@@ -175,20 +203,25 @@ export function PlanEditScreen({ programId, onBack, onEditPlan, onCreatePlan }: 
               maxLength={60}
             />
           </FormField>
-          <Button type="submit" variant="secondary" disabled={savingName || name.trim() === group.name}>
-            Zapisz nazwę
-          </Button>
+          {!isDraft && (
+            <Button type="submit" variant="secondary" disabled={savingName || name.trim() === group.name}>
+              Zapisz nazwę
+            </Button>
+          )}
         </form>
 
-        <div className="flex flex-wrap items-center gap-2 mb-6">
+        {!isDraft && <div className="flex flex-wrap items-center gap-2 mb-6">
           <span data-testid="plan-edit-version" className="font-barlow font-bold text-[15px] mr-auto" style={{ color: "var(--gg-text)" }}>
             Wersja {version}
           </span>
           <Button variant="secondary" onClick={() => setVersionsOpen(true)}>Wersje planu</Button>
           <Button variant="secondary" onClick={() => setVersionTarget(version + 1)}>Utwórz nową wersję planu</Button>
-        </div>
+        </div>}
 
         <h2 className="text-label font-bold uppercase tracking-wider mb-2" style={{ color: "var(--gg-text-muted)" }}>Dni</h2>
+        {days.length === 0 && (
+          <p className="text-[14px] mb-3" style={{ color: "var(--gg-text-muted)" }}>Plan nie ma jeszcze dni. Dodaj pierwszy dzień.</p>
+        )}
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -209,6 +242,7 @@ export function PlanEditScreen({ programId, onBack, onEditPlan, onCreatePlan }: 
                     handle={handle}
                     onEdit={() => onEditPlan(d)}
                     onDelete={() => (navigator.onLine ? request(d.id, null) : showToast("Usuwanie planu wymaga internetu."))}
+                    onToggleOptional={() => toggleOptional(d)}
                   />
                 )}
               </SortableDay>
@@ -216,10 +250,12 @@ export function PlanEditScreen({ programId, onBack, onEditPlan, onCreatePlan }: 
           </SortableContext>
         </DndContext>
 
-        <Button variant="secondary" fullWidth onClick={() => onCreatePlan(group.name)}>+ Dodaj dzień</Button>
-        <div className="mt-8">
-          <Button variant="danger" fullWidth onClick={() => setDeleteOpen(true)}>Usuń plan</Button>
-        </div>
+        <Button variant="secondary" fullWidth onClick={addDay}>+ Dodaj dzień</Button>
+        {!isDraft && (
+          <div className="mt-8">
+            <Button variant="danger" fullWidth onClick={() => setDeleteOpen(true)}>Usuń plan</Button>
+          </div>
+        )}
       </div>
       <NewVersionConfirm isOpen={versionTarget !== null} onConfirm={createVersion} onClose={() => setVersionTarget(null)} />
       {versionsOpen && <ProgramVersionsModal days={group.days} onClose={() => setVersionsOpen(false)} />}

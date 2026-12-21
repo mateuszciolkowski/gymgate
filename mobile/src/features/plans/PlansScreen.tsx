@@ -46,7 +46,8 @@ import { clearDraft } from "./draftStore";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
 import { planLabel } from "@/domain/workoutDates";
-import { dayTitle, groupPlanDays, planKey, programCopyError, programCopyName, programVersion, type PlanGroup } from "@/domain/planDays";
+import { dayTitle, groupPlanDays, newProgramError, planKey, programCopyError, programCopyName, programVersion, type PlanGroup } from "@/domain/planDays";
+import { randomUUID } from "expo-crypto";
 
 type Row = { group: PlanGroup<WorkoutPlan> } | { label: string };
 
@@ -75,7 +76,7 @@ interface CardProps {
 }
 
 /** "Ustaw jako aktywny" / "Aktywny" (ADR 067): tapping the active one clears it. */
-function ActiveToggle({ planKey: key, isActive, onActivate }: { planKey: string; isActive: boolean; onActivate: (key: string | null) => void }) {
+function ActiveToggle({ planKey: key, isActive, onActivate, wide }: { planKey: string; isActive: boolean; onActivate: (key: string | null) => void; wide?: boolean }) {
   const { theme } = useTheme();
   const c = theme.colors;
   return (
@@ -85,9 +86,15 @@ function ActiveToggle({ planKey: key, isActive, onActivate }: { planKey: string;
       accessibilityState={{ selected: isActive }}
       testID={`plan-active-${key}`}
       onPress={() => onActivate(isActive ? null : key)}
-      style={[styles.sortChip, styles.activeChip, { backgroundColor: isActive ? c.a1 : c.surface2, borderColor: c.border }]}
+      style={[
+        styles.sortChip,
+        wide ? [styles.wideControl, { borderRadius: theme.radii.md }] : styles.activeChip,
+        { backgroundColor: isActive ? c.a1 : c.surface2, borderColor: isActive ? c.a1 : c.borderMed },
+      ]}
     >
-      <Text style={[styles.sortText, { color: isActive ? c.onAccent : c.textSub }]}>{isActive ? "Aktywny" : "Ustaw jako aktywny"}</Text>
+      <Text numberOfLines={1} style={[styles.sortText, wide && styles.wideText, { color: isActive ? c.onAccent : c.textSub }]}>
+        {isActive ? "Aktywny" : "Ustaw jako aktywny"}
+      </Text>
     </Pressable>
   );
 }
@@ -308,10 +315,12 @@ export function PlansScreen() {
     return [{ label: "Ulubione" }, ...favorites, { label: "Pozostałe" }, ...others];
   }, [tabbed, tab, search, sort, audience]);
 
-  const create = useCallback(() => {
-    clearDraft();
-    router.push("/plan-form");
-  }, [router]);
+  // "+ Nowy plan" (ADR 070): a plan is named first and gets its days on "Edytuj plan"; nothing is saved before its first day.
+  const [creating, setCreating] = useState(false);
+  const createProgram = (name: string) => {
+    setCreating(false);
+    router.push({ pathname: "/program-edit", params: { programId: randomUUID(), programName: name } });
+  };
   const edit = useCallback(
     (p: WorkoutPlan) => {
       clearDraft();
@@ -392,7 +401,7 @@ export function PlansScreen() {
         <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
           Plany
         </Text>
-        <Button testID="plan-create" onPress={() => create()}>
+        <Button testID="plan-create" onPress={() => setCreating(true)}>
           + Nowy plan
         </Button>
       </View>
@@ -516,11 +525,7 @@ export function PlansScreen() {
                   <Button testID={`program-copy-${r.group.programId}`} onPress={() => setCopyFrom(r.group)}>
                     Zacznij z tym planem
                   </Button>
-                ) : (
-                  <Button variant="secondary" testID={`program-edit-${r.group.programId}`} onPress={() => router.push({ pathname: "/program-edit", params: { programId: r.group.programId! } })}>
-                    Edytuj
-                  </Button>
-                )}
+                ) : null}
                 <FavoriteStar
                   on={r.group.days.some((d) => d.isFavorite)}
                   testID={`program-favorite-${r.group.programId}`}
@@ -529,8 +534,17 @@ export function PlansScreen() {
               </View>
               {tab === "mine" ? (
                 <>
+                  {/* "Aktywny" and "Edytuj plan" share one row, equal width and height (owner, 21.12.2026). */}
                   <View style={styles.programTools}>
-                    <ActiveToggle planKey={r.group.key} isActive={activePlanKey === r.group.key} onActivate={activate} />
+                    <ActiveToggle wide planKey={r.group.key} isActive={activePlanKey === r.group.key} onActivate={activate} />
+                    <Button
+                      variant="secondary"
+                      testID={`program-edit-${r.group.programId}`}
+                      onPress={() => router.push({ pathname: "/program-edit", params: { programId: r.group.programId! } })}
+                      style={styles.wideControl}
+                    >
+                      ✎ Edytuj plan
+                    </Button>
                   </View>
                   {/* Editing, ordering and deleting the days is on "Edytuj plan" (ADR 068); the card only starts them. */}
                   {r.group.days.map((d) => (
@@ -541,6 +555,11 @@ export function PlansScreen() {
                         </Text>
                         <Text style={[styles.meta, { color: c.textMuted }]}>{exerciseCountLabel(d.items.length)}</Text>
                       </View>
+                      {d.dayOptional ? (
+                        <Text testID={`plan-extra-${d.id}`} style={[styles.extraChip, { color: c.textMuted, borderColor: c.borderMed }]}>
+                          Dodatkowy
+                        </Text>
+                      ) : null}
                       <Button testID={`plan-start-${d.id}`} onPress={() => start(d)}>
                         Rozpocznij
                       </Button>
@@ -581,6 +600,7 @@ export function PlansScreen() {
         )
       }
     />
+    {creating ? <NewPlanModal own={tabbed.mine} onCreate={createProgram} onClose={() => setCreating(false)} /> : null}
     {pending ? <UndoToast message="Usunięto plan" onUndo={undo} bottom={clearance + 8} /> : null}
     {copyFrom ? (
       <CopyPlanModal
@@ -646,6 +666,41 @@ function CopyPlanModal({
         </FormField>
         <Button testID="plan-copy-submit" fullWidth onPress={submit}>
           Utwórz plan
+        </Button>
+      </View>
+    </Modal>
+  );
+}
+
+/** "+ Nowy plan" (ADR 070): the name of a new plan with days; its days are added on "Edytuj plan". */
+function NewPlanModal({ own, onCreate, onClose }: { own: WorkoutPlan[]; onCreate: (name: string) => void; onClose: () => void }) {
+  const [name, setName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const submit = () => {
+    const invalid = newProgramError(name, own);
+    if (invalid) return setError(invalid);
+    onCreate(name.trim());
+  };
+  return (
+    <Modal isOpen onClose={onClose} title="Nowy plan" maxWidth="sm">
+      <View style={styles.menu}>
+        <FormField label="Nazwa planu" error={error} hint="Dni (np. Trening A, B) dodasz w następnym kroku">
+          <TextField
+            testID="new-plan-name"
+            value={name}
+            onChangeText={(v) => {
+              setName(v);
+              setError(null);
+            }}
+            placeholder="np. FBW"
+            maxLength={60}
+            autoFocus
+            returnKeyType="done"
+            onSubmitEditing={submit}
+          />
+        </FormField>
+        <Button testID="new-plan-submit" fullWidth onPress={submit}>
+          Utwórz
         </Button>
       </View>
     </Modal>
@@ -747,7 +802,10 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
   program: { borderWidth: 1.5, paddingTop: 16, paddingHorizontal: 12, paddingBottom: 4, marginBottom: 12 },
   programTop: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginBottom: 12, paddingHorizontal: 4 },
   programName: { fontFamily: pwaBarlow[700], fontSize: 19, lineHeight: 23 },
-  programTools: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12, paddingHorizontal: 4 },
+  programTools: { flexDirection: "row", gap: 8, marginBottom: 12, paddingHorizontal: 4 },
   activeChip: { alignSelf: "flex-start", marginBottom: 4 },
+  wideControl: { flex: 1, minWidth: 0, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  wideText: { fontSize: 14, lineHeight: 21 },
+  extraChip: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1, overflow: "hidden" },
   dayRow: { flexDirection: "row", alignItems: "center", gap: 8, padding: 10, marginBottom: 8, borderRadius: 12, borderWidth: 1 },
 });

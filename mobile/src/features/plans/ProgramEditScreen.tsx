@@ -1,9 +1,9 @@
 import { useIsFocused, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { deletePlan, listAllPlans, startPlanVersion, updatePlan } from "@/db/repositories";
 import type { Ctx, Db } from "@/db/types";
-import { dayOrderChanges, dayTitle, groupPlanDays, programRename, programVersion, versionBumps } from "@/domain/planDays";
+import { dayOrderChanges, dayTitle, groupPlanDays, newProgramError, programRename, programVersion, versionBumps } from "@/domain/planDays";
 import { exerciseCountLabel } from "@/domain/planList";
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
@@ -22,8 +22,12 @@ const DAY_ROW_HEIGHT = 124;
 /** Runs every write in one transaction (the repository calls nest as savepoints). */
 const inOneTx = (ctx: Ctx, run: (ctx: Ctx) => void) => ctx.db.transaction((tx) => run({ ...ctx, db: tx as unknown as Db }));
 
-/** "Edytuj plan" (ADR 068): the plan's name, its days (order by drag, edit, delete), a new day and deleting the whole plan. */
-export function ProgramEditScreen({ programId }: { programId: string }) {
+/**
+ * "Edytuj plan" (ADR 068): the plan's name, its days (order by drag, edit, extra, delete), a new day and deleting the
+ * whole plan. `draftName` (ADR 070): a plan just named in "+ Nowy plan" with no day yet; nothing is saved until its
+ * first day is, so leaving it leaves nothing behind.
+ */
+export function ProgramEditScreen({ programId, draftName }: { programId: string; draftName?: string }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const router = useRouter();
@@ -37,7 +41,8 @@ export function ProgramEditScreen({ programId }: { programId: string }) {
   const allDays = groupPlanDays(own).find((g) => g.programId === programId)?.days ?? [];
   const { pending, request, undo } = useUndoableSetDelete((p) => guardWrite(() => act((ctx) => deletePlan(ctx, p.id))));
   const days = pending ? allDays.filter((d) => d.id !== pending.id) : allDays;
-  const savedName = allDays[0]?.programName ?? "";
+  const [draftLabel, setDraftLabel] = useState(draftName?.trim() ?? "");
+  const savedName = allDays[0]?.programName ?? draftLabel;
   const [name, setName] = useState(savedName);
   const [nameError, setNameError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -46,13 +51,23 @@ export function ProgramEditScreen({ programId }: { programId: string }) {
   const [historyOf, setHistoryOf] = useState<WorkoutPlan | null>(null);
   const version = programVersion(allDays);
 
-  // The plan is gone (its last day deleted here or elsewhere): nothing left to edit.
+  // The plan is gone (its last day deleted here or elsewhere): nothing left to edit. A draft has no days yet: it stays.
   const gone = allDays.length === 0;
+  const [hadDays, setHadDays] = useState(!gone);
+  if (!gone && !hadDays) setHadDays(true);
+  const isDraft = gone && draftName !== undefined && !hadDays;
   useEffect(() => {
-    if (gone) router.back();
-  }, [gone, router]);
+    if (gone && !isDraft) router.back();
+  }, [gone, isDraft, router]);
 
   const saveName = () => {
+    if (isDraft) {
+      // No rows yet: the name only lives here until the first day is saved.
+      const error = newProgramError(name, own);
+      setNameError(error);
+      if (!error) setDraftLabel(name.trim());
+      return;
+    }
     const { error, changes } = programRename(allDays, name, own.map((p) => p.name));
     setNameError(error);
     if (error) return;
@@ -71,7 +86,7 @@ export function ProgramEditScreen({ programId }: { programId: string }) {
       for (const ch of dayOrderChanges(days, ids)) updatePlan(tx, ch.id, { dayOrder: ch.dayOrder });
     })));
   };
-  const openForm = (params: { id: string } | { programName: string }) => {
+  const openForm = (params: { id: string } | { programId: string; programName: string }) => {
     clearDraft();
     router.push({ pathname: "/plan-form", params });
   };
@@ -85,6 +100,8 @@ export function ProgramEditScreen({ programId }: { programId: string }) {
       showToast(`Utworzono wersję ${version + 1}`);
     });
   };
+  // Extra day (ADR 070): out of the rotation; a plain plan.update, no new version.
+  const toggleOptional = (d: WorkoutPlan) => guardWrite(() => act((ctx) => updatePlan(ctx, d.id, { dayOptional: !d.dayOptional })));
   const deleteAll = () => {
     setConfirmDelete(false);
     undo(); // a day waiting for "Cofnij" goes with the rest
@@ -114,20 +131,29 @@ export function ProgramEditScreen({ programId }: { programId: string }) {
           <Button testID="program-name-save" variant="secondary" disabled={name.trim() === savedName} onPress={saveName}>
             Zapisz nazwę
           </Button>
-          <Text testID="program-version" style={[styles.version, display(700), { color: c.text }]}>
-            Wersja {version}
-          </Text>
-          <Button testID="program-new-version" variant="secondary" fullWidth onPress={() => setNewVersionOpen(true)}>
-            Utwórz nową wersję planu
-          </Button>
-          <Button testID="program-versions" variant="ghost" fullWidth onPress={() => setVersionsOpen(true)}>
-            Wersje planu
-          </Button>
+          {isDraft ? null : (
+            <>
+              <Text testID="program-version" style={[styles.version, display(700), { color: c.text }]}>
+                Wersja {version}
+              </Text>
+              <Button testID="program-new-version" variant="secondary" fullWidth onPress={() => setNewVersionOpen(true)}>
+                Utwórz nową wersję planu
+              </Button>
+              <Button testID="program-versions" variant="ghost" fullWidth onPress={() => setVersionsOpen(true)}>
+                Wersje planu
+              </Button>
+            </>
+          )}
         </View>
 
         <Text accessibilityRole="header" style={[styles.sectionLabel, { color: c.textMuted }]}>
           Dni
         </Text>
+        {days.length === 0 ? (
+          <Text testID="program-days-empty" style={[styles.empty, { color: c.textMuted }]}>
+            Plan nie ma jeszcze dni. Dodaj pierwszy dzień.
+          </Text>
+        ) : null}
         <ReorderList
           items={days}
           keyOf={(d) => d.id}
@@ -167,6 +193,16 @@ export function ProgramEditScreen({ programId }: { programId: string }) {
                 <Button variant="secondary" testID={`program-day-edit-${d.id}`} onPress={() => openForm({ id: d.id })} style={styles.flex}>
                   Edytuj
                 </Button>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Dzień dodatkowy (poza kolejnością)"
+                  accessibilityState={{ selected: !!d.dayOptional }}
+                  testID={`program-day-optional-${d.id}`}
+                  onPress={() => toggleOptional(d)}
+                  style={[styles.optional, d.dayOptional ? { backgroundColor: c.a1, borderColor: c.a1 } : { backgroundColor: c.surface2, borderColor: c.borderMed }]}
+                >
+                  <Text style={[styles.optionalText, { color: d.dayOptional ? c.onAccent : c.textSub }]}>Dodatkowy</Text>
+                </Pressable>
                 <Button variant="ghost" testID={`program-day-delete-${d.id}`} onPress={() => request({ id: d.id })} style={styles.flex}>
                   Usuń dzień
                 </Button>
@@ -175,12 +211,14 @@ export function ProgramEditScreen({ programId }: { programId: string }) {
           )}
         />
         <View style={styles.section}>
-          <Button testID="program-add-day" variant="secondary" fullWidth onPress={() => openForm({ programName: savedName })}>
+          <Button testID="program-add-day" variant="secondary" fullWidth onPress={() => openForm({ programId, programName: savedName })}>
             + Dodaj dzień
           </Button>
-          <Button testID="program-delete" variant="danger" fullWidth onPress={() => setConfirmDelete(true)}>
-            Usuń plan
-          </Button>
+          {isDraft ? null : (
+            <Button testID="program-delete" variant="danger" fullWidth onPress={() => setConfirmDelete(true)}>
+              Usuń plan
+            </Button>
+          )}
         </View>
       </ScreenContainer>
       {pending ? <UndoToast message="Usunięto dzień" onUndo={undo} bottom={clearance + 8} /> : null}
@@ -209,4 +247,7 @@ const styles = StyleSheet.create({
   version: { fontFamily: pwaBarlow[700], fontSize: 16, lineHeight: 22, marginTop: 4 },
   meta: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
   dayActions: { flexDirection: "row", gap: 8 },
+  optional: { minHeight: 44, justifyContent: "center", paddingHorizontal: 10, borderRadius: 12, borderWidth: 1 },
+  optionalText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
+  empty: { fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21, marginBottom: 12 },
 });
