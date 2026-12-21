@@ -119,6 +119,8 @@ describe("HomeScreen: Waga tile (ADR 038, 053)", () => {
 });
 
 const plan = (id: string, name: string, isFavorite: boolean) => ({ id, name, creatorUserId: "u1", isFavorite, items: [{ id: "i", exerciseId: "bench", orderInPlan: 1, exercise: { name: "Wyciskanie leżąc" } }] });
+/** The same plan with a squat too, the exercise with the best recent progress in the fixture. */
+const withSquat = <P extends { items: unknown[] }>(p: P): P => ({ ...p, items: [...p.items, { id: "i2", exerciseId: "squat", orderInPlan: 2, exercise: { name: "Przysiad" } }] });
 
 describe("HomeScreen: quick start and hints (#404)", () => {
   beforeEach(() => {
@@ -160,6 +162,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   });
 
   it("hints: progress only with suggestions off, the plan target first with them on", () => {
+    data.plans = (data.plans as ReturnType<typeof plan>[]).map(withSquat);
     renderHome();
     expect(within(screen.getByTestId("home-hints")).getAllByText(/./).map((el) => el.textContent)).toEqual([
       "Podpowiedzi",
@@ -191,6 +194,18 @@ describe("HomeScreen: quick start and hints (#404)", () => {
 });
 
 describe("HomeScreen: active plan (ADR 067)", () => {
+  it("the hints are about the recommended day only, named in the heading (ADR 071)", () => {
+    auth.activePlanKey = "g";
+    data.plans = [day("a", "Push", 0), withSquat(day("b", "Nogi", 1)), withSquat(plan("fav", "Ulubiony", true))];
+    data.workouts = fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
+    renderHome();
+    expect(screen.queryByTestId("home-hints")).toBeNull(); // the progress is on a squat, not in Push
+    cleanup();
+    data.workouts = [...data.workouts, done("a", "2026-12-18T10:00:00.000Z")];
+    renderHome();
+    expect(screen.getByTestId("home-hints").textContent).toMatch(/^Podpowiedzi · NogiOstatnio dobrze Ci idzie: Przysiad/);
+  });
+
   const day = (id: string, dayName: string, dayOrder: number, over: Record<string, unknown> = {}) => ({ ...plan(id, `Split - ${dayName}`, false), programId: "g", programName: "Split", dayName, dayOrder, ...over });
   const done = (planId: string, date: string) => ({ id: `w-${planId}-${date}`, status: "COMPLETED", workoutPlanId: planId, workoutDate: date, createdAt: date, items: [] });
   beforeEach(() => {

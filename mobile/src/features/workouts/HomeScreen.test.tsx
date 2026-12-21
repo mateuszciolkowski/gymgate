@@ -170,6 +170,8 @@ describe("HomeScreen: Waga tile", () => {
 });
 
 const plan = (id: string, name: string, isFavorite: boolean) => ({ id, name, creatorUserId: "u1", isFavorite, items: [{ id: "i", exerciseId: "bench", orderInPlan: 1, exercise: { name: "Wyciskanie leżąc" } }] });
+/** The same plan with a squat too, the exercise with the best recent progress in the fixture. */
+const withSquat = <P extends { items: unknown[] }>(p: P): P => ({ ...p, items: [...p.items, { id: "i2", exerciseId: "squat", orderInPlan: 2, exercise: { name: "Przysiad" } }] });
 const done = () => fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
 
 // Before the suites that unmount and render again in one test: that breaks the tests after them.
@@ -203,6 +205,14 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     mockWorld.ctx.db.insert(plans).values({ id: "d3", name: "Split - Ręce", creatorUserId: "u1", isPublic: false, isFavorite: false, createdAt: at, updatedAt: at }).run();
     await fireEvent.press(screen.getByTestId("quick-plan-d3"));
     expect(listWorkouts(mockWorld.ctx.db).map((w) => w.workoutPlanId)).toEqual(["d3"]);
+  });
+
+  it("the hints are about the recommended day only, not a favourite plan, and name it (ADR 071)", async () => {
+    mockData.plans = [day("d1", "Góra", 0), withSquat(day("d2", "Nogi", 1)), plan("fav", "Ulubiony", true)];
+    mockData.workouts = [...done(), doneOn("d1", "2026-12-18T10:00:00.000Z")];
+    setActivePlan(mockWorld.ctx, "split");
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByTestId("home-hints")).toHaveTextContent(/^Podpowiedzi · Nogi.*Ostatnio dobrze Ci idzie: Przysiad/);
   });
 
   it("an extra day (ADR 070) comes last with 'Dodatkowy' and is never 'Zalecany dziś'", async () => {
@@ -278,6 +288,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   });
 
   it("hints: progress only with suggestions off, the plan target first with them on", async () => {
+    mockData.plans = mockData.plans.map(withSquat as never);
     await renderThemed(<HomeScreen />);
     expect(screen.getByText("Ostatnio dobrze Ci idzie: Przysiad")).toBeOnTheScreen();
     expect(screen.queryByText("Dziś spróbuj 65 kg")).toBeNull();
