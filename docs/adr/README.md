@@ -73,8 +73,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 064 | ["Ostatnie sesje" of an exercise is a month timeline](064-exercise-session-timeline.md) |
 | 065 | [Plans with days](065-plans-with-days.md) (the copy button of 058 reads "Zacznij z tym planem") |
 | 066 | [The workout list has no visible "Historia" title](066-history-list-without-title.md) (partly supersedes 063) |
+| 067 | [Active plan, recommended day and whole-plan favourites](067-active-plan.md) |
 
-Next free number: 067
+Next free number: 068
 
 ---
 
@@ -156,5 +157,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 064 | [„Ostatnie sesje” ćwiczenia to oś czasu z miesiącami](064-exercise-session-timeline.md) |
 | 065 | [Plany z dniami](065-plans-with-days.md) (przycisk kopii z 058 brzmi „Zacznij z tym planem”) |
 | 066 | [Lista treningów nie ma widocznego tytułu „Historia”](066-history-list-without-title.md) (częściowo zastępuje 063) |
+| 067 | [Aktywny plan, zalecany dzień i ulubione całe plany](067-active-plan.md) |
 
-Następny wolny numer: 067
+Następny wolny numer: 068

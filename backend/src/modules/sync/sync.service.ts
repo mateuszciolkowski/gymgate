@@ -501,6 +501,11 @@ const profileHandlers = {
     await saveWeeklyGoals(c.userId, op.weeklyGoals);
     return "applied";
   },
+  "profile.setActivePlan": async (op: OpOf<"profile.setActivePlan">, c: Ctx): Promise<Outcome> => {
+    if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
+    await repo.updateUser(c.userId, { activePlanKey: op.planKey });
+    return "applied";
+  },
   // One day per op, merged into the log (ADR 038).
   "profile.setBodyWeight": async (op: OpOf<"profile.setBodyWeight">, c: Ctx): Promise<Outcome> => {
     if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");

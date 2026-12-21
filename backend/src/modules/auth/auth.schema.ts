@@ -79,6 +79,8 @@ export const updateProfileSchema = z.object({
     defaultGymId: z.string().uuid().nullable().optional(),
     weeklyGoals: weeklyGoals.optional(),
     bodyWeight: bodyWeight.optional(),
+    // ADR 067: the active plan (programId of a plan with days, or a plan id); null clears it.
+    activePlanKey: z.string().min(1).max(64).nullable().optional(),
   }),
 });
 

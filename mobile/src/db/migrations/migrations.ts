@@ -151,5 +151,13 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797801734397,
     "hash": "0014_plan_days"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `profile` ADD `active_plan_key` text;",
+      "-- Builds before ADR 067 dropped the profile's activePlanKey: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797835016453,
+    "hash": "0015_active_plan"
   }
 ];

@@ -170,6 +170,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   // `id` = the account itself, so a rejection can return the current profile.
   op("profile.setDefaultGym", { id, gymId: id.nullable() }),
   op("profile.setWeeklyGoals", { id, weeklyGoals }),
+  // ADR 067: the active plan (programId of a plan with days, or a plan id); null clears it.
+  op("profile.setActivePlan", { id, planKey: z.string().min(1).max(64).nullable() }),
   op("profile.setBodyWeight", { id, ...bodyWeight.shape }),
 ]);
 

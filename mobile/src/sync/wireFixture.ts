@@ -148,6 +148,7 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("gymMachine.update", { id, name: machineName }),
   op("gymMachine.delete", { id }),
   op("profile.setDefaultGym", { id, gymId: id.nullable() }),
+  op("profile.setActivePlan", { id, planKey: z.string().min(1).max(64).nullable() }),
   op("profile.setBodyWeight", {
     id,
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

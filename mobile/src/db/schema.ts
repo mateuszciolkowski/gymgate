@@ -176,6 +176,8 @@ export const profile = sqliteTable("profile", {
   weeklyGoals: text("weekly_goals", { mode: "json" }).$type<GoalPeriod[]>(),
   /** Body weight log (ADR 038), `[{ date, kg }]` by date; null = never set. */
   bodyWeights: text("body_weights", { mode: "json" }).$type<BodyWeight[]>(),
+  /** Active plan (ADR 067): programId of a plan with days or the id of a one-day plan; null = none. */
+  activePlanKey: text("active_plan_key"),
 });
 
 // ---- sync tables (PLAN 4.2) ----

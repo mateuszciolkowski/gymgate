@@ -83,6 +83,11 @@ describe("auth.schema", () => {
       expect([parse(""), parse("Nowak"), parse("N"), parse("x".repeat(101))]).toEqual([true, true, false, false]);
     });
 
+    it("activePlanKey: a key up to 64 characters or null (ADR 067)", () => {
+      const parse = (activePlanKey: unknown) => updateProfileSchema.safeParse({ body: { activePlanKey } }).success;
+      expect([parse("f82ec937-e918-e8c4-3deb-1e2e402ead4f"), parse(null), parse(""), parse("x".repeat(65))]).toEqual([true, true, false, false]);
+    });
+
     it("odrzuca brak wymaganych pól", () => {
       const res = registerSchema.safeParse({ body: { email: "user@example.com" } });
       expect(res.success).toBe(false);
