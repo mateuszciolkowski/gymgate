@@ -27,7 +27,7 @@ export function PlanBanner({ nextName, onAdd, onSkip }: Props) {
       <View style={styles.row}>
         <Pressable accessibilityRole="button" testID="plan-add-next" onPress={onAdd} style={styles.add}>
           <Text style={[styles.badge, { backgroundColor: c.activeBg, color: c.activeBorder }]}>Kolejne z planu</Text>
-          <Text numberOfLines={1} style={[styles.name, { color: c.text }]}>
+          <Text numberOfLines={2} style={[styles.name, { color: c.text }]}>
             {nextName}
           </Text>
         </Pressable>
@@ -43,7 +43,7 @@ export function PlanBanner({ nextName, onAdd, onSkip }: Props) {
 const styles = StyleSheet.create({
   banner: { borderRadius: 12, borderWidth: 1, overflow: "hidden", marginBottom: 12 },
   row: { flexDirection: "row" },
-  add: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10, padding: 14 },
+  add: { flex: 1, minWidth: 0, alignItems: "flex-start", gap: 4, paddingHorizontal: 14, paddingVertical: 10 },
   badge: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
   name: { flexShrink: 1, fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
   skip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, borderLeftWidth: 1 },

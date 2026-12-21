@@ -59,9 +59,11 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
       dirty={isDirty}
       title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom" maxWidth="md">
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-          Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Po co najmniej 10 dniach bez treningu nic nie dokładaj. Poza tym trzymaj ten sam poziom.
-        </p>
+        <ul className="m-0 pl-4 list-disc flex flex-col gap-1 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
+          <li>Więcej kg: dwa treningi z rzędu na górze zakresu albo jeden ponad nim.</li>
+          <li>Seria lub powtórzenie więcej: gdy wynik stoi w miejscu.</li>
+          <li>Po 10 dniach bez treningu: bez dokładania.</li>
+        </ul>
         <div className="flex flex-col gap-1.5">
           <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
             Zakres powtórzeń

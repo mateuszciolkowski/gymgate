@@ -17,13 +17,13 @@ export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
           <div className="flex">
           <button
             onClick={() => onAdd(next.exerciseId)}
-            className="flex-1 flex items-center gap-2.5 p-3.5 text-left border-none cursor-pointer min-w-0"
+            className="flex-1 flex flex-col items-start gap-1 px-3.5 py-2.5 text-left border-none cursor-pointer min-w-0"
             style={{ background: "transparent", color: "var(--gg-text)" }}
           >
             <span className="gg-chip gg-look-active-fill text-label font-bold px-2 py-0.5 rounded-lg" style={{ color: "var(--gg-active-border)" }}>
               Kolejne z planu
             </span>
-            <span className="font-bold text-[14px] truncate">{next.exercise.name}</span>
+            <span className="font-bold text-[14px] leading-snug line-clamp-2">{next.exercise.name}</span>
           </button>
           <button
             onClick={() => onSkip(next.exerciseId)}

@@ -38,7 +38,7 @@ export function WorkoutTopBar({
           </ThemedIcon>
         </IconButton>
         <div className="min-w-0">
-          <h1 className="gg-screen-title text-[20px] sm:text-[22px] font-extrabold font-barlow tracking-tight truncate m-0" style={{ color: "var(--gg-text)" }}>
+          <h1 className="gg-screen-title text-[20px] sm:text-[22px] font-extrabold font-barlow tracking-tight leading-tight line-clamp-2 m-0" style={{ color: "var(--gg-text)" }}>
             {workoutName || "Trening"}
           </h1>
           <span className="text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>

@@ -54,7 +54,7 @@ interface Props {
   onDeleteItem: ItemCardProps["onDeleteItem"];
   onUpdateNotes: ItemCardProps["onUpdateNotes"];
   /** Plan exercises still to add; with a plan the empty state offers to add them. */
-  planRemaining?: { count: number; nextName: string | null };
+  planRemaining?: { count: number };
   onAddNext?: () => void;
   onAddAll?: () => void;
 }
@@ -97,9 +97,7 @@ export function WorkoutExerciseList({
           <Text style={[styles.noneTitle, { color: c.text }]}>Brak ćwiczeń w tej sesji</Text>
           {!isCompleted && planRemaining && planRemaining.count > 0 ? (
             <>
-              {planRemaining.nextName ? (
-                <Text style={[styles.noneHint, styles.noneNext, { color: c.textMuted }]}>{`Kolejne z planu: ${planRemaining.nextName}`}</Text>
-              ) : null}
+              {/* The banner above already names the next exercise. */}
               <View style={styles.noneActions}>
                 {canAddAllFromPlan(items.length, planRemaining.count, isCompleted) ? (
                   <Button fullWidth testID="plan-empty-add-all" onPress={onAddAll}>
@@ -187,7 +185,6 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
   },
   noneTitle: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 22.5, marginBottom: 4 },
-  noneNext: { marginBottom: 12 },
-  noneActions: { alignSelf: "stretch", gap: 8, paddingHorizontal: 16 },
+  noneActions: { alignSelf: "stretch", gap: 8, marginTop: 8, paddingHorizontal: 16 },
   noneHint: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
 });
