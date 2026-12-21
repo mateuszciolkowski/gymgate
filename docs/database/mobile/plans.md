@@ -12,6 +12,10 @@ Purpose: One row is one workout plan the user can see; the local copy of the ser
 - `is_favorite` — true when the signed-in user marked the plan as a favourite; default false.
 - `current_version` — the version the plan is on (ADR 046), from 1; raised only by "Utwórz nową wersję" (`plan.newVersion`), or taken from the server; default 1.
 - `audience` — who a built-in plan is for (`MALE`, `FEMALE`, `UNISEX`, ADR 058); NULL on own plans and read as `UNISEX`; comes only from pull (migration 0013 clears the cursor so a full snapshot fills it).
+- `program_id` — plan with days (ADR 065): rows sharing it are the days of one plan; NULL on a one-day plan. From pull or written by the plan form; migration 0014 clears the cursor so a full snapshot fills it.
+- `program_name` — the name of the plan the day belongs to; NULL on a one-day plan.
+- `day_name` — the day's own name ("Trening A"); NULL on a one-day plan.
+- `day_order` — 0-based order of the day in its plan; NULL on a one-day plan.
 - `created_at` — when the row was created; ISO-8601 UTC text.
 - `updated_at` — when the row was last changed; ISO-8601 UTC text.
 
@@ -38,6 +42,10 @@ Cel: Jeden wiersz to jeden plan treningowy widoczny dla użytkownika; lokalna ko
 - `is_favorite` — true, gdy zalogowany użytkownik oznaczył plan jako ulubiony; domyślnie false.
 - `current_version` — wersja, na której plan jest (ADR 046), od 1; podnosi ją tylko „Utwórz nową wersję” (`plan.newVersion`) albo przychodzi z serwera; domyślnie 1.
 - `audience` — dla kogo jest plan wbudowany (`MALE`, `FEMALE`, `UNISEX`, ADR 058); NULL przy planach własnych i czytane jako `UNISEX`; przychodzi tylko z pull (migracja 0013 czyści kursor, więc pełny snapshot je uzupełnia).
+- `program_id` — plan z dniami (ADR 065): wiersze z tym samym identyfikatorem to dni jednego planu; NULL w planie jednodniowym. Z pull albo z formularza planu; migracja 0014 czyści kursor, żeby pełny snapshot je wypełnił.
+- `program_name` — nazwa planu, do którego należy dzień; NULL w planie jednodniowym.
+- `day_name` — własna nazwa dnia („Trening A”); NULL w planie jednodniowym.
+- `day_order` — kolejność dnia w planie, od 0; NULL w planie jednodniowym.
 - `created_at` — kiedy wiersz został utworzony; tekst ISO-8601 UTC.
 - `updated_at` — kiedy wiersz został ostatnio zmieniony; tekst ISO-8601 UTC.
 

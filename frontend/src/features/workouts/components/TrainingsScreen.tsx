@@ -4,6 +4,8 @@ import { useData } from "@/contexts/data";
 import type { Workout } from "@/types";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { exercisesWord, setsWord } from "@/utils/plural";
+import { EMPTY_HISTORY_FILTER, filterHistory, historyOptions } from "@/utils/historyFilter";
+import { HistoryFilters } from "./HistoryFilters";
 
 interface TrainingsScreenProps {
   onSelectWorkout: (workoutId: string) => void;
@@ -140,8 +142,10 @@ export function DraftWorkoutCard({ workout, onClick }: { workout: Workout; onCli
 export const TrainingsScreen = memo(function TrainingsScreen({
   onSelectWorkout,
 }: TrainingsScreenProps) {
-  const { workouts, isLoading: loading } = useData();
+  const { workouts, plans, isLoading: loading } = useData();
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
+  const [filter, setFilter] = useState(EMPTY_HISTORY_FILTER);
+  const options = useMemo(() => historyOptions(workouts, Object.fromEntries(plans.map((p) => [p.id, p.name]))), [workouts, plans]);
 
   const sortFn = (a: Workout, b: Workout) => {
     const diff = new Date(b.workoutDate).getTime() - new Date(a.workoutDate).getTime();
@@ -152,9 +156,10 @@ export const TrainingsScreen = memo(function TrainingsScreen({
     () => workouts.filter((w) => w.status === "DRAFT").sort(sortFn),
     [workouts, dateSort],
   );
+  const allCompleted = useMemo(() => workouts.filter((w) => w.status === "COMPLETED").length, [workouts]);
   const completedWorkouts = useMemo(
-    () => workouts.filter((w) => w.status === "COMPLETED").sort(sortFn),
-    [workouts, dateSort],
+    () => filterHistory(workouts, filter, new Date()).sort(sortFn),
+    [workouts, dateSort, filter],
   );
 
   if (loading) {
@@ -175,15 +180,8 @@ export const TrainingsScreen = memo(function TrainingsScreen({
 
   return (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
-      {/* Top Header */}
-      <div className="mb-4">
-        <h1
-          className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none"
-          style={{ color: "var(--gg-text)" }}
-        >
-          Treningi
-        </h1>
-      </div>
+      {/* No visible title: the "Treningi | Statystyki" switch above names the screen (owner, 20.12.2026). */}
+      <h1 className="sr-only">Historia</h1>
 
       {/* Active draft workouts */}
       {draftWorkouts.length > 0 && (
@@ -232,7 +230,18 @@ export const TrainingsScreen = memo(function TrainingsScreen({
           )}
         </div>
 
-        {completedWorkouts.length === 0 ? (
+        {allCompleted > 0 && <HistoryFilters filter={filter} onChange={setFilter} options={options} />}
+
+        {allCompleted > 0 && completedWorkouts.length === 0 ? (
+          <div className="gg-empty rounded-2xl p-6 text-center" data-testid="history-no-match" style={{ background: "var(--gg-surface)", border: "1px dashed var(--gg-border-med)" }}>
+            <p className="text-[14px] font-semibold mb-2" style={{ color: "var(--gg-text)" }}>
+              Brak treningów dla tych filtrów
+            </p>
+            <button type="button" onClick={() => setFilter(EMPTY_HISTORY_FILTER)} className="text-[13px] font-semibold bg-transparent border-none cursor-pointer" style={{ color: "var(--gg-a1)" }}>
+              Wyczyść filtry
+            </button>
+          </div>
+        ) : completedWorkouts.length === 0 ? (
           <div
             className="gg-empty rounded-2xl p-8 text-center"
             style={{ background: "var(--gg-surface)", border: "1px dashed var(--gg-border-med)" }}

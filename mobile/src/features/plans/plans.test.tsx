@@ -2,16 +2,18 @@ import { Alert } from "react-native";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { HttpError, NetworkError } from "@/api";
 import { planItems, plans, workoutItems, workoutSets, workouts } from "@/db/schema";
-import { createPlan, createWorkout, getActiveWorkout, getPlan, listAllPlans, setPlanFavorite, startPlanVersion } from "@/db/repositories";
+import { createPlan, createWorkout, getActiveWorkout, getPlan, getProfile, listAllPlans, setActivePlan, setPlanFavorite, startPlanVersion } from "@/db/repositories";
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { operationSchema } from "@/sync/wireFixture";
+import { hideToast } from "@/ui/toast";
 import { renderThemed } from "@/ui/testUtils";
 import { addAlternativeToDraft, clearDraft, getDraft, appendToDraft } from "./draftStore";
 import { HISTORY_UNAVAILABLE_TEXT, loadPlanHistory, type KvStore } from "./planHistoryData";
 import { PlanFormScreen } from "./PlanFormScreen";
 import { PlanVersionsModal } from "./PlanVersionsModal";
 import { PlansScreen } from "./PlansScreen";
+import { ProgramEditScreen } from "./ProgramEditScreen";
 
 jest.mock("react-native-keyboard-controller", () => jest.requireActual("react-native-keyboard-controller/jest"));
 jest.mock("@shopify/flash-list", () => ({ FlashList: jest.requireActual("react-native").FlatList }));
@@ -82,7 +84,7 @@ describe("PlansScreen", () => {
     expect(listAllPlans(ctx.db)).toHaveLength(0);
   });
 
-  it("a built-in plan is a template: no menu, 'Utwórz własny plan' names the copy, which lands in 'Moje' (#402)", async () => {
+  it("a built-in plan is a template: no menu, 'Zacznij z tym planem' names the copy, which lands in 'Moje' (#402)", async () => {
     const { ctx } = world();
     const w = { id: "builtin-1" };
     const at = "2026-01-01T00:00:00.000Z";
@@ -242,6 +244,248 @@ describe("PlansScreen layout (#123)", () => {
     await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
     await fireEvent.press(screen.getByTestId(`plan-edit-${plan.id}`));
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/plan-form", params: { id: plan.id } });
+  });
+});
+
+describe("plans with days (ADR 065)", () => {
+  const G = "cccccccc-0000-4000-8000-000000000001";
+  it("one card per plan with days, days in order; each day starts its own workout; 'Edytuj' opens 'Edytuj plan'", async () => {
+    const { ctx } = world();
+    const b = createPlan(ctx, { name: "Split - Dół", exerciseIds: ["e1"], isPublic: false, programId: G, programName: "Split", dayName: "Dół", dayOrder: 1 });
+    const a = createPlan(ctx, { name: "Split - Góra", exerciseIds: ["e2"], isPublic: false, programId: G, programName: "Split", dayName: "Góra", dayOrder: 0 });
+    createPlan(ctx, { name: "Push", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByTestId("plans-tab-mine")).toHaveTextContent("Moje · 2");
+    expect(screen.getByTestId(`program-${G}`)).toHaveTextContent(/Split.*2 dni.*Góra.*Dół/);
+    await fireEvent.press(screen.getByTestId(`plan-start-${b.id}`));
+    expect(mockRouter.push).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: "/workout/[id]" }));
+    expect(screen.getByTestId(`plan-start-${a.id}`)).toBeOnTheScreen();
+    expect(screen.getByTestId(`plan-${a.id}`)).toHaveTextContent(/Góra.*1 ćwiczenie/);
+    // The card only starts days (ADR 068): no "⋯", "+ Dzień" or "Kolejność dni" on it.
+    for (const d of [a, b]) expect(screen.queryByTestId(`plan-more-${d.id}`)).toBeNull();
+    expect(screen.queryByTestId(`program-add-day-${G}`)).toBeNull();
+    expect(screen.queryByTestId(`program-reorder-${G}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId(`program-edit-${G}`));
+    expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: "/program-edit", params: { programId: G } });
+  });
+
+  it("'Zacznij z tym planem' on a built-in plan with days copies every day into one new plan", async () => {
+    const { ctx } = world();
+    const at = "2026-01-01T00:00:00.000Z";
+    for (const [id, day, order] of [["fb", "Trening B", 1], ["fa", "Trening A", 0]] as const) {
+      ctx.db.insert(plans).values({ id, name: `FBW - ${day}`, shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, programId: "fbw", programName: "FBW", dayName: day, dayOrder: order, createdAt: at, updatedAt: at }).run();
+      ctx.db.insert(planItems).values({ id: `pi-${id}`, planId: id, exerciseId: "e1", orderInPlan: 0 }).run();
+    }
+    await renderThemed(<PlansScreen />);
+    expect(screen.queryByTestId("plan-copy-fa")).toBeNull(); // the plan copies, not a day
+    expect(screen.queryByTestId("program-edit-fbw")).toBeNull(); // built-in plans are not edited
+    expect(screen.getByTestId("plan-toggle-fa")).toBeOnTheScreen(); // the built-in day keeps its full (expandable) card
+    await fireEvent.press(screen.getByTestId("program-copy-fbw"));
+    expect(screen.getByTestId("plan-copy-name").props.value).toBe("FBW");
+    await fireEvent.changeText(screen.getByTestId("plan-copy-name"), "Mój FBW");
+    await fireEvent.press(screen.getByTestId("plan-copy-submit"));
+    const mine = listAllPlans(ctx.db).filter((p) => p.creatorUserId === ctx.userId);
+    expect(mine.map((p) => [p.name, p.dayName, p.dayOrder]).sort()).toEqual([["Mój FBW - Trening A", "Trening A", 0], ["Mój FBW - Trening B", "Trening B", 1]]);
+    expect(new Set(mine.map((p) => p.programId)).size).toBe(1);
+    expect(screen.getByTestId(`program-${mine[0]!.programId}`)).toBeOnTheScreen(); // "Moje"
+  });
+
+  it("the form: a plan name makes it a day of the user's plan of that name, last, named '<plan> - <day>'", async () => {
+    const { ctx, db } = world();
+    createPlan(ctx, { name: "Split - Góra", exerciseIds: ["e1"], isPublic: false, programId: G, programName: "Split", dayName: "Góra", dayOrder: 0 });
+    await renderThemed(<PlanFormScreen />);
+    await fireEvent.press(screen.getByTestId("plan-program-Split"));
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    expect(screen.getByText("Podaj nazwę dnia")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("plan-name"), "Dół");
+    expect(screen.getByText("Na liście: Split → Dół")).toBeOnTheScreen();
+    await act(async () => appendToDraft("new", { id: "e2", name: "Martwy ciąg", muscleGroups: [] }));
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    expect(listAllPlans(db).find((p) => p.dayName === "Dół")).toMatchObject({ name: "Split - Dół", programId: G, programName: "Split", dayOrder: 1 });
+  });
+
+  it("the form opened by '+ Dzień' starts as a day of that plan", async () => {
+    world();
+    await renderThemed(<PlanFormScreen programName="Split" />);
+    expect(screen.getByTestId("plan-program").props.value).toBe("Split");
+  });
+
+  it("editing a day shows its plan and day name", async () => {
+    const { ctx } = world();
+    const d = createPlan(ctx, { name: "Split - Góra", exerciseIds: ["e1"], isPublic: false, programId: G, programName: "Split", dayName: "Góra", dayOrder: 0 });
+    await renderThemed(<PlanFormScreen editId={d.id} />);
+    expect(screen.getByTestId("plan-program").props.value).toBe("Split");
+    expect(screen.getByTestId("plan-name").props.value).toBe("Góra");
+  });
+});
+
+describe("whole plans: favourite, active, day order (ADR 067)", () => {
+  const G = "cccccccc-0000-4000-8000-000000000002";
+  const split = (ctx: Ctx) => {
+    const a = createPlan(ctx, { name: "Split - Góra", exerciseIds: ["e1"], isPublic: false, programId: G, programName: "Split", dayName: "Góra", dayOrder: 0 });
+    const b = createPlan(ctx, { name: "Split - Dół", exerciseIds: ["e2"], isPublic: false, programId: G, programName: "Split", dayName: "Dół", dayOrder: 1 });
+    const c = createPlan(ctx, { name: "Split - Ręce", exerciseIds: ["e1"], isPublic: false, programId: G, programName: "Split", dayName: "Ręce", dayOrder: 2 });
+    return [a, b, c] as const;
+  };
+
+  it("one star per plan with days: no star on its days; it favourites every day", async () => {
+    const { ctx } = world();
+    const days = split(ctx);
+    await renderThemed(<PlansScreen />);
+    for (const d of days) expect(screen.queryByTestId(`plan-favorite-${d.id}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId(`program-favorite-${G}`));
+    expect(days.map((d) => getPlan(ctx.db, d.id)?.isFavorite)).toEqual([true, true, true]);
+    expect(outboxOps(ctx.db).filter((o) => o.type === "plan.favorite")).toHaveLength(3);
+  });
+
+  it("the star of a plan with one favourite day unfavourites just that day; the plan is one unit in 'Ulubione'", async () => {
+    const { ctx } = world();
+    const [a] = split(ctx);
+    createPlan(ctx, { name: "Alfa", exerciseIds: ["e1"], isPublic: false });
+    setPlanFavorite(ctx, a.id, true);
+    await renderThemed(<PlansScreen />);
+    const order = screen.getAllByText(/^(Ulubione|Pozostałe|Split|Alfa)$/).map((n) => n.props.children);
+    expect(order).toEqual(["Ulubione", "Split", "Pozostałe", "Alfa"]);
+    await fireEvent.press(screen.getByTestId(`program-favorite-${G}`));
+    expect(listAllPlans(ctx.db).filter((p) => p.isFavorite)).toEqual([]);
+    expect(outboxOps(ctx.db).map((o) => String(o.type)).filter((t) => t.includes("favorite"))).toEqual(["plan.favorite", "plan.unfavorite"]);
+  });
+
+  it("'Ustaw jako aktywny' in 'Moje' stores the plan's key and queues profile.setActivePlan", async () => {
+    const { ctx } = world();
+    split(ctx);
+    const lone = createPlan(ctx, { name: "Push", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByTestId(`plan-active-${lone.id}`)).toHaveTextContent("Ustaw jako aktywny");
+    await fireEvent.press(screen.getByTestId(`plan-active-${G}`));
+    expect(getProfile(ctx.db)?.activePlanKey).toBe(G);
+    expect(outboxOps(ctx.db).at(-1)).toMatchObject({ type: "profile.setActivePlan", planKey: G });
+  });
+
+  it("the active plan reads 'Aktywny' and tapping it clears it; built-in plans have no button", async () => {
+    const { ctx } = world();
+    split(ctx);
+    setActivePlan(ctx, G);
+    await renderThemed(<PlansScreen />);
+    const button = screen.getByTestId(`plan-active-${G}`);
+    expect(button).toHaveTextContent("Aktywny");
+    expect(button).toBeSelected();
+    await fireEvent.press(button);
+    expect(getProfile(ctx.db)?.activePlanKey).toBeNull();
+    await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
+    expect(screen.queryByTestId(/^plan-active-/)).toBeNull();
+  });
+
+  it("'Edytuj plan': dragging a day saves the new order as dayOrder-only plan.update ops, without a new version", async () => {
+    const { ctx } = world();
+    const [a, b, c] = split(ctx);
+    await renderThemed(<ProgramEditScreen programId={G} />);
+    const before = outboxOps(ctx.db).length;
+    await fireEvent(screen.getByTestId(`program-day-row-${c.id}`), "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
+    expect([a, b, c].map((d) => getPlan(ctx.db, d.id)?.dayOrder)).toEqual([0, 2, 1]);
+    expect([a, b, c].map((d) => getPlan(ctx.db, d.id)?.currentVersion)).toEqual([1, 1, 1]);
+    const ops = outboxOps(ctx.db).slice(before);
+    expect(ops.map((o) => ({ ...o, opId: undefined, at: undefined }))).toEqual([
+      { type: "plan.update", id: c.id, dayOrder: 1, opId: undefined, at: undefined },
+      { type: "plan.update", id: b.id, dayOrder: 2, opId: undefined, at: undefined },
+    ]);
+    for (const op of ops) expect(operationSchema.safeParse(op).error).toBeUndefined();
+  });
+});
+
+describe("'Edytuj plan' (ADR 068)", () => {
+  const G = "cccccccc-0000-4000-8000-000000000003";
+  const split = (ctx: Ctx) => [
+    createPlan(ctx, { name: "Split - Góra", exerciseIds: ["e1"], isPublic: false, programId: G, programName: "Split", dayName: "Góra", dayOrder: 0 }),
+    createPlan(ctx, { name: "Split - Dół", exerciseIds: ["e2", "e1"], isPublic: false, programId: G, programName: "Split", dayName: "Dół", dayOrder: 1 }),
+  ] as const;
+
+  it("lists the days in order with their exercise count", async () => {
+    const { ctx } = world();
+    const [a, b] = split(ctx);
+    await renderThemed(<ProgramEditScreen programId={G} />);
+    expect(screen.getByTestId("program-name").props.value).toBe("Split");
+    expect(screen.getByTestId(`program-day-row-${a.id}`)).toHaveTextContent(/Góra.*1 ćwiczenie/);
+    expect(screen.getByTestId(`program-day-row-${b.id}`)).toHaveTextContent(/Dół.*2 ćwiczenia/);
+    const order = screen.getAllByText(/^(Góra|Dół)$/).map((n) => n.props.children);
+    expect(order).toEqual(["Góra", "Dół"]);
+  });
+
+  it("'Zapisz nazwę' renames every day and queues plan.update ops, without a new version", async () => {
+    const { ctx } = world();
+    const [a, b] = split(ctx);
+    const before = outboxOps(ctx.db).length;
+    await renderThemed(<ProgramEditScreen programId={G} />);
+    await fireEvent.changeText(screen.getByTestId("program-name"), " Nowy split ");
+    await fireEvent.press(screen.getByTestId("program-name-save"));
+    expect([a, b].map((d) => getPlan(ctx.db, d.id))).toEqual([
+      expect.objectContaining({ name: "Nowy split - Góra", programName: "Nowy split", dayName: "Góra", currentVersion: 1 }),
+      expect.objectContaining({ name: "Nowy split - Dół", programName: "Nowy split", dayName: "Dół", currentVersion: 1 }),
+    ]);
+    const ops = outboxOps(ctx.db).slice(before);
+    expect(ops.map((o) => [o.type, o.id, o.name, o.programName])).toEqual([
+      ["plan.update", a.id, "Nowy split - Góra", "Nowy split"],
+      ["plan.update", b.id, "Nowy split - Dół", "Nowy split"],
+    ]);
+    for (const op of ops) expect(operationSchema.safeParse(op).error).toBeUndefined();
+    hideToast(); // "Zapisano nazwę planu": no timer left behind
+  });
+
+  it("shows why the name cannot be used and writes nothing", async () => {
+    const { ctx } = world();
+    split(ctx);
+    createPlan(ctx, { name: "Push - Góra", exerciseIds: ["e1"], isPublic: false });
+    const before = outboxOps(ctx.db).length;
+    await renderThemed(<ProgramEditScreen programId={G} />);
+    await fireEvent.changeText(screen.getByTestId("program-name"), "Push");
+    await fireEvent.press(screen.getByTestId("program-name-save"));
+    expect(screen.getByText("Masz już plan o tej nazwie")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("program-name"), "Pu");
+    await fireEvent.press(screen.getByTestId("program-name-save"));
+    expect(screen.getByText("Nazwa planu musi mieć co najmniej 3 znaki")).toBeOnTheScreen();
+    expect(outboxOps(ctx.db)).toHaveLength(before);
+  });
+
+  it("a day's 'Edytuj' opens the form for that day; '+ Dodaj dzień' opens it for a new day of the plan", async () => {
+    const { ctx } = world();
+    const [, b] = split(ctx);
+    await renderThemed(<ProgramEditScreen programId={G} />);
+    await fireEvent.press(screen.getByTestId(`program-day-edit-${b.id}`));
+    expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: "/plan-form", params: { id: b.id } });
+    await fireEvent.press(screen.getByTestId("program-add-day"));
+    expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: "/plan-form", params: { programName: "Split" } });
+  });
+
+  it("'Usuń dzień' hides the day with undo and deletes it when the toast goes", async () => {
+    jest.useFakeTimers();
+    try {
+      const { ctx } = world();
+      const [a, b] = split(ctx);
+      await renderThemed(<ProgramEditScreen programId={G} />);
+      await fireEvent.press(screen.getByTestId(`program-day-delete-${a.id}`));
+      expect(screen.queryByTestId(`program-day-row-${a.id}`)).toBeNull();
+      await fireEvent.press(screen.getByTestId("undo-toast-undo"));
+      expect(screen.getByTestId(`program-day-row-${a.id}`)).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId(`program-day-delete-${a.id}`));
+      await act(async () => jest.advanceTimersByTime(5000));
+      expect(listAllPlans(ctx.db).map((p) => p.id)).toEqual([b.id]);
+      expect(mockRouter.back).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("'Usuń plan' asks, deletes every day and goes back", async () => {
+    const { ctx } = world();
+    split(ctx);
+    createPlan(ctx, { name: "Push", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<ProgramEditScreen programId={G} />);
+    await fireEvent.press(screen.getByTestId("program-delete"));
+    expect(screen.getByText("Usunąć plan „Split” ze wszystkimi dniami?")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("confirm-yes"));
+    expect(listAllPlans(ctx.db).map((p) => p.name)).toEqual(["Push"]);
+    expect(outboxOps(ctx.db).filter((o) => o.type === "plan.delete")).toHaveLength(2);
+    expect(mockRouter.back).toHaveBeenCalled();
   });
 });
 

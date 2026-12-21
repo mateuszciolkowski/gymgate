@@ -104,6 +104,11 @@ export const plans = sqliteTable("plans", {
   currentVersion: integer("current_version").notNull().default(1),
   /** Who a built-in plan is for (ADR 058); null on own plans. Comes only from the pull. */
   audience: text("audience").$type<PlanAudience>(),
+  /** Plan with days (ADR 065): rows sharing programId are the days of one plan; all null on a one-day plan. */
+  programId: text("program_id"),
+  programName: text("program_name"),
+  dayName: text("day_name"),
+  dayOrder: integer("day_order"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
@@ -171,6 +176,8 @@ export const profile = sqliteTable("profile", {
   weeklyGoals: text("weekly_goals", { mode: "json" }).$type<GoalPeriod[]>(),
   /** Body weight log (ADR 038), `[{ date, kg }]` by date; null = never set. */
   bodyWeights: text("body_weights", { mode: "json" }).$type<BodyWeight[]>(),
+  /** Active plan (ADR 067): programId of a plan with days or the id of a one-day plan; null = none. */
+  activePlanKey: text("active_plan_key"),
 });
 
 // ---- sync tables (PLAN 4.2) ----

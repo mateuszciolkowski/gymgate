@@ -9,6 +9,18 @@ export const MAX_ALTERNATIVES = 2;
 export const planAudienceSchema = z.nativeEnum(PlanAudience);
 
 /**
+ * A plan with days (ADR 065): rows sharing `programId` are the days of one plan named `programName`; each row is a day
+ * (`dayName`, `dayOrder`). All optional and nullable; omitted on update keeps the stored value (old clients send none).
+ */
+export const planDayFields = {
+  // A group key, not necessarily a v4 UUID: built-in plans use md5 of the name (migration 20261220150000).
+  programId: z.string().min(1).max(64).nullable().optional(),
+  programName: z.string().trim().min(1).max(60, "Nazwa planu może mieć co najwyżej 60 znaków").nullable().optional(),
+  dayName: z.string().trim().min(1).max(40, "Nazwa dnia może mieć co najwyżej 40 znaków").nullable().optional(),
+  dayOrder: z.number().int().min(0).max(50).nullable().optional(),
+};
+
+/**
  * Alternatives per plan exercise (#295): plan exerciseId -> up to two other exercise ids. Omitted on an update, the
  * alternatives of the exercises that stay in the plan are kept, so older app builds never wipe them.
  */
@@ -102,6 +114,7 @@ export const createPlanSchema = z.object({
     isPublic: z.boolean().default(false),
     isGlobal: z.boolean().optional(),
     audience: planAudienceSchema.optional(),
+    ...planDayFields,
   }).superRefine(refinePlanItems),
 });
 
@@ -123,6 +136,7 @@ export const updatePlanSchema = z.object({
     isPublic: z.boolean().optional(),
     isGlobal: z.boolean().optional(),
     audience: planAudienceSchema.optional(),
+    ...planDayFields,
   }).superRefine(refinePlanItems),
 });
 
@@ -145,6 +159,9 @@ export const duplicatePlanSchema = z.object({
         .min(3, "Nazwa musi mieć co najmniej 3 znaki")
         .max(100, "Nazwa może mieć co najwyżej 100 znaków")
         .optional(),
+      /** Copying a whole plan with days (ADR 065): the copy's group and its name; the day name and order are copied. */
+      programId: z.string().min(1).max(64).optional(),
+      programName: planDayFields.programName,
     })
     .optional(),
 });

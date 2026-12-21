@@ -291,6 +291,45 @@ describe("PlanService", () => {
       });
     });
 
+    it("a day copied with the whole plan keeps its day name and order in the new group (ADR 065)", async () => {
+      mockRepo.findById.mockResolvedValue({
+        id: "p1",
+        creatorUserId: null,
+        isPublic: true,
+        name: "FBW Kobieta - Trening B",
+        programId: "old-group",
+        programName: "FBW Kobieta",
+        dayName: "Trening B",
+        dayOrder: 1,
+        items: [{ exerciseId: "e1", orderInPlan: 0, alternativeExerciseIds: [], supersetGroup: null }],
+      });
+      mockRepo.findByCreatorAndName.mockResolvedValue(null);
+      mockRepo.create.mockResolvedValue({ id: "copy" });
+
+      await service.duplicatePlan("p1", "user-1", "Mój FBW - Trening B", undefined, { programId: "new-group", programName: "Mój FBW" });
+
+      expect(mockRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: "Mój FBW - Trening B",
+          programId: "new-group",
+          programName: "Mój FBW",
+          dayName: "Trening B",
+          dayOrder: 1,
+        }),
+      );
+    });
+
+    it("a single copy without a group leaves the day fields out", async () => {
+      mockRepo.findById.mockResolvedValue({
+        id: "p1", creatorUserId: null, isPublic: true, name: "FBW Kobieta - Trening B", programId: "g", dayName: "Trening B",
+        items: [],
+      });
+      mockRepo.findByCreatorAndName.mockResolvedValue(null);
+      mockRepo.create.mockResolvedValue({ id: "copy" });
+      await service.duplicatePlan("p1", "user-1", "Kopia");
+      expect(mockRepo.create.mock.calls[0][0]).not.toHaveProperty("programId");
+    });
+
     it("rejects when source plan is not visible", async () => {
       mockRepo.findById.mockResolvedValue({
         id: "p1",

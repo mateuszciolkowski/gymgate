@@ -10,7 +10,7 @@ const { prismaMock, repo } = vi.hoisted(() => ({
 vi.mock("../src/config/database.js", () => ({ default: prismaMock }));
 vi.mock("../src/modules/plan/plan.repository.js", () => ({ PlanRepository: class { constructor() { return repo; } } }));
 
-import { planDefinitions, seedWorkoutPlans } from "./seedWorkoutPlans.js";
+import { builtinDay, planDefinitions, seedWorkoutPlans } from "./seedWorkoutPlans.js";
 
 describe("seedWorkoutPlans", () => {
   beforeEach(() => {
@@ -26,6 +26,18 @@ describe("seedWorkoutPlans", () => {
     const audience = Object.fromEntries(repo.create.mock.calls.map(([d]) => [d.name, d.audience]));
     expect(audience["FBW Mężczyzna - Trening A"]).toBe("MALE");
     expect(audience["FBW Kobieta - Trening A"]).toBe("FEMALE");
+  });
+
+  it("groups FBW plans into two plans with days A/B/C, same programId as the migration (ADR 065)", async () => {
+    await seedWorkoutPlans();
+    const rows = repo.create.mock.calls.map(([d]) => d);
+    const women = rows.filter((d) => d.programName === "FBW Kobieta");
+    expect(women.map((d) => [d.dayName, d.dayOrder])).toEqual([["Trening A", 0], ["Trening B", 1], ["Trening C", 2]]);
+    expect(new Set(women.map((d) => d.programId)).size).toBe(1);
+    // md5('gymgate-builtin-program:FBW Kobieta')::uuid, as in migration 20261220150000_add_plan_days
+    expect(builtinDay("FBW Kobieta - Trening B").programId).toBe(women[0].programId);
+    expect(rows.find((d) => d.programName === "FBW Mężczyzna")!.programId).not.toBe(women[0].programId);
+    expect(builtinDay("Mój plan")).toEqual({});
   });
 
   it("starts a new version before each later version, so a fresh plan has versions 1..N", async () => {

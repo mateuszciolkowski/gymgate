@@ -83,8 +83,11 @@ export class PlanController {
   async duplicate(req: AuthRequest, res: Response) {
     try {
       const { id } = req.params as { id: string };
-      const name = (req.body as { name?: string } | undefined)?.name;
-      const plan = await this.service.duplicatePlan(id, req.userId!, name);
+      const body = req.body as { name?: string; programId?: string; programName?: string | null } | undefined;
+      const plan = await this.service.duplicatePlan(id, req.userId!, body?.name, undefined, {
+        programId: body?.programId,
+        programName: body?.programName,
+      });
 
       res.status(201).json({ success: true, data: plan });
     } catch (error) {

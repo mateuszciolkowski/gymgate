@@ -1,0 +1,260 @@
+{
+  "_doc": "Plans with days (ADR 065). groupPlanDays keeps the order of the input (first member decides a group's place), days sorted by dayOrder then name; dayTitle is the day name inside a plan with days; dayRowName joins plan and day; programChoice finds the own plan a day joins (same name, case and spaces ignored; its own spelling wins) or a new one; programCopyName offers a plan name whose every day name is free. Active plan (ADR 067): planKey is a plan with days' programId, else the plan id; activeGroup finds that plan's group (null when gone); recommendedDayId is the day after the plan's latest completed day, in day order, wrapping round, the first day when none is done; dayOrderChanges gives the days whose dayOrder must change for a new order. programRename gives every day row the new plan name, or the reason the name cannot be used (other own plans only).",
+  "group": {
+    "plans": [
+      { "id": "solo", "name": "Push", "programId": null, "programName": null, "dayName": null, "dayOrder": null },
+      { "id": "fk-b", "name": "FBW Kobieta - Trening B", "programId": "g1", "programName": "FBW Kobieta", "dayName": "Trening B", "dayOrder": 1 },
+      { "id": "fk-a", "name": "FBW Kobieta - Trening A", "programId": "g1", "programName": "FBW Kobieta", "dayName": "Trening A", "dayOrder": 0 },
+      { "id": "x", "name": "Nogi" },
+      { "id": "fk-c", "name": "FBW Kobieta - Trening C", "programId": "g1", "programName": "FBW Kobieta", "dayName": "Trening C", "dayOrder": 2 }
+    ],
+    "expected": [
+      { "programId": null, "name": "Push", "days": ["solo"] },
+      { "programId": "g1", "name": "FBW Kobieta", "days": ["fk-a", "fk-b", "fk-c"] },
+      { "programId": null, "name": "Nogi", "days": ["x"] }
+    ]
+  },
+  "title": [
+    { "plan": { "name": "FBW Kobieta - Trening A", "programId": "g1", "dayName": "Trening A" }, "expected": "Trening A" },
+    { "plan": { "name": "Push", "programId": null, "dayName": null }, "expected": "Push" },
+    { "plan": { "name": "Stary", "programId": "g1", "dayName": null }, "expected": "Stary" }
+  ],
+  "rowName": [
+    { "program": " FBW ", "day": " Dzień 1 ", "expected": "FBW - Dzień 1" }
+  ],
+  "choice": {
+    "own": [
+      { "id": "a", "name": "Split - Góra", "programId": "s1", "programName": "Split", "dayName": "Góra", "dayOrder": 0 },
+      { "id": "b", "name": "Split - Dół", "programId": "s1", "programName": "Split", "dayName": "Dół", "dayOrder": 3 },
+      { "id": "c", "name": "Push" }
+    ],
+    "cases": [
+      { "programName": "split", "planId": null, "expected": { "programId": "s1", "programName": "Split", "dayOrder": 4 } },
+      { "programName": "Split", "planId": "b", "expected": { "programId": "s1", "programName": "Split", "dayOrder": 3 } },
+      { "programName": " Nowy ", "planId": "c", "expected": { "programId": "NEW", "programName": "Nowy", "dayOrder": 0 } },
+      { "programName": "  ", "planId": "a", "expected": null }
+    ]
+  },
+  "programs": { "expected": ["Split"] },
+  "copyName": [
+    { "program": "FBW Kobieta", "days": ["Trening A", "Trening B"], "own": ["Push"], "expected": "FBW Kobieta" },
+    { "program": "FBW Kobieta", "days": ["Trening A", "Trening B"], "own": ["FBW Kobieta - Trening B"], "expected": "FBW Kobieta (kopia)" },
+    { "program": "FBW Kobieta", "days": ["Trening A"], "own": ["FBW Kobieta - Trening A", "FBW Kobieta (kopia) - Trening A"], "expected": "FBW Kobieta (kopia 2)" }
+  ],
+  "copyError": [
+    { "name": "FB", "days": ["Trening A"], "own": [], "expected": "Nazwa planu musi mieć co najmniej 3 znaki" },
+    { "name": "FBW", "days": ["Trening A"], "own": ["FBW - Trening A"], "expected": "Masz już plan o tej nazwie" },
+    { "name": "FBW", "days": ["Trening A"], "own": [], "expected": null }
+  ],
+  "active": {
+    "plans": [
+      {
+        "id": "a",
+        "name": "S - A",
+        "programId": "p",
+        "programName": "S",
+        "dayName": "A",
+        "dayOrder": 0
+      },
+      {
+        "id": "b",
+        "name": "S - B",
+        "programId": "p",
+        "programName": "S",
+        "dayName": "B",
+        "dayOrder": 1
+      },
+      {
+        "id": "c",
+        "name": "S - C",
+        "programId": "p",
+        "programName": "S",
+        "dayName": "C",
+        "dayOrder": 2
+      },
+      {
+        "id": "solo",
+        "name": "Push",
+        "programId": null,
+        "programName": null,
+        "dayName": null,
+        "dayOrder": null
+      }
+    ],
+    "keys": [
+      {
+        "key": "p",
+        "expected": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      {
+        "key": "solo",
+        "expected": [
+          "solo"
+        ]
+      },
+      {
+        "key": "gone",
+        "expected": null
+      },
+      {
+        "key": null,
+        "expected": null
+      }
+    ],
+    "planKey": [
+      {
+        "plan": {
+          "id": "b",
+          "name": "S - B",
+          "programId": "p",
+          "programName": "S",
+          "dayName": "B",
+          "dayOrder": 1
+        },
+        "expected": "p"
+      },
+      {
+        "plan": {
+          "id": "solo",
+          "name": "Push",
+          "programId": null
+        },
+        "expected": "solo"
+      }
+    ],
+    "recommended": [
+      {
+        "note": "nothing done: the first day",
+        "days": [
+          "a",
+          "b",
+          "c"
+        ],
+        "workouts": [],
+        "expected": "a"
+      },
+      {
+        "note": "after B comes C",
+        "days": [
+          "a",
+          "b",
+          "c"
+        ],
+        "workouts": [
+          {
+            "workoutPlanId": "a",
+            "workoutDate": "2026-12-01T10:00:00Z",
+            "status": "COMPLETED"
+          },
+          {
+            "workoutPlanId": "b",
+            "workoutDate": "2026-12-03T10:00:00Z",
+            "status": "COMPLETED"
+          }
+        ],
+        "expected": "c"
+      },
+      {
+        "note": "after the last day: the first again",
+        "days": [
+          "a",
+          "b",
+          "c"
+        ],
+        "workouts": [
+          {
+            "workoutPlanId": "c",
+            "workoutDate": "2026-12-05T10:00:00Z",
+            "status": "COMPLETED"
+          },
+          {
+            "workoutPlanId": "a",
+            "workoutDate": "2026-12-01T10:00:00Z",
+            "status": "COMPLETED"
+          }
+        ],
+        "expected": "a"
+      },
+      {
+        "note": "a draft and another plan's workout do not count",
+        "days": [
+          "a",
+          "b",
+          "c"
+        ],
+        "workouts": [
+          {
+            "workoutPlanId": "a",
+            "workoutDate": "2026-12-01T10:00:00Z",
+            "status": "COMPLETED"
+          },
+          {
+            "workoutPlanId": "b",
+            "workoutDate": "2026-12-06T10:00:00Z",
+            "status": "DRAFT"
+          },
+          {
+            "workoutPlanId": "x",
+            "workoutDate": "2026-12-07T10:00:00Z",
+            "status": "COMPLETED"
+          }
+        ],
+        "expected": "b"
+      },
+      {
+        "note": "order is the day order, not the list order",
+        "days": [
+          "c",
+          "a",
+          "b"
+        ],
+        "workouts": [
+          {
+            "workoutPlanId": "c",
+            "workoutDate": "2026-12-01T10:00:00Z",
+            "status": "COMPLETED"
+          }
+        ],
+        "expected": "a"
+      },
+      {
+        "note": "no days",
+        "days": [],
+        "workouts": [],
+        "expected": null
+      }
+    ],
+    "orderChanges": [
+      {
+        "order": [
+          "b",
+          "a",
+          "c"
+        ],
+        "expected": [
+          {
+            "id": "b",
+            "dayOrder": 0
+          },
+          {
+            "id": "a",
+            "dayOrder": 1
+          }
+        ]
+      },
+      {
+        "order": [
+          "a",
+          "b",
+          "c"
+        ],
+        "expected": []
+      }
+    ]
+  },
+  "rename": {"days": [{"id": "a", "name": "S - A", "programId": "p", "programName": "S", "dayName": "A", "dayOrder": 0}, {"id": "b", "name": "S - B", "programId": "p", "programName": "S", "dayName": "B", "dayOrder": 1}], "cases": [{"name": " Split ", "own": ["S - A", "S - B", "Push"], "expected": {"error": null, "changes": [{"id": "a", "name": "Split - A", "programName": "Split"}, {"id": "b", "name": "Split - B", "programName": "Split"}]}}, {"name": "Sx", "own": [], "expected": {"error": "Nazwa planu musi mieć co najmniej 3 znaki", "changes": []}}, {"name": "Inny", "own": ["Inny - B"], "expected": {"error": "Masz już plan o tej nazwie", "changes": []}}, {"name": "S", "own": ["S - A", "S - B"], "expected": {"error": "Nazwa planu musi mieć co najmniej 3 znaki", "changes": []}}]}
+}

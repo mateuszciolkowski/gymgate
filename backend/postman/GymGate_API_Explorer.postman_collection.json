@@ -166,6 +166,7 @@
         {"name": "POST /api/auth/confirm-email", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/auth/confirm-email", "host": ["{{baseUrl}}"], "path": ["api", "auth", "confirm-email"]}, "body": {"mode": "raw", "raw": "{\n  \"token\": \"<token z maila>\"\n}"}}},
         {"name": "PATCH /api/auth/me", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{authToken}}"}], "url": {"raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"]}, "body": {"mode": "raw", "raw": "{\n  \"firstName\": \"Jan\",\n  \"lastName\": \"Kowalski\",\n  \"phone\": null\n}"}}},
         {"name": "PATCH /api/auth/me – waga ciała (ADR 038)", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{authToken}}"}], "url": {"raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"]}, "body": {"mode": "raw", "raw": "{\n  \"bodyWeight\": { \"date\": \"2026-12-18\", \"kg\": 80.4 }\n}"}}},
+        {"name": "PATCH /api/auth/me – aktywny plan (ADR 067)", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{authToken}}"}], "url": {"raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"]}, "body": {"mode": "raw", "raw": "{\n  \"activePlanKey\": \"{{planId}}\"\n}"}}},
         {"name": "POST /api/auth/renew", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{authToken}}"}], "url": {"raw": "{{baseUrl}}/api/auth/renew", "host": ["{{baseUrl}}"], "path": ["api", "auth", "renew"]}, "body": {"mode": "raw", "raw": "{}"}}},
         {"name": "GET /api/auth/export", "request": {"method": "GET", "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{authToken}}"}], "url": {"raw": "{{baseUrl}}/api/auth/export", "host": ["{{baseUrl}}"], "path": ["api", "auth", "export"]}}}
       ]
@@ -697,6 +698,24 @@
             "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }, { "key": "Content-Type", "value": "application/json" }],
             "body": { "mode": "raw", "raw": "{ \"name\": \"Mój plan\" }" },
             "url": { "raw": "{{baseUrl}}/api/plans/{{planId}}/duplicate", "host": ["{{baseUrl}}"], "path": ["api", "plans", "{{planId}}", "duplicate"] }
+          }
+        },
+        {
+          "name": "POST /plans/:id/duplicate – Kopia dnia do nowego planu z dniami (ADR 065)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"name\": \"Mój FBW - Trening A\", \"programId\": \"22222222-2222-4222-8222-222222222222\", \"programName\": \"Mój FBW\" }" },
+            "url": { "raw": "{{baseUrl}}/api/plans/{{planId}}/duplicate", "host": ["{{baseUrl}}"], "path": ["api", "plans", "{{planId}}", "duplicate"] }
+          }
+        },
+        {
+          "name": "PUT /plans/:id – Zrób z planu dzień planu z dniami (ADR 065)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"name\": \"Split - Góra\", \"programId\": \"11111111-1111-4111-8111-111111111111\", \"programName\": \"Split\", \"dayName\": \"Góra\", \"dayOrder\": 0 }" },
+            "url": { "raw": "{{baseUrl}}/api/plans/{{planId}}", "host": ["{{baseUrl}}"], "path": ["api", "plans", "{{planId}}"] }
           }
         },
         {

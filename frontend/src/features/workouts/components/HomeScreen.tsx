@@ -1,14 +1,14 @@
 import { memo, useMemo, useState } from "react";
-import { Button } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
 import type { WorkoutPlan } from "@/types";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
-import { homeHints, quickStartPlans } from "@/utils/homeHints";
+import { dipNote, homeHints, quickStartPlans } from "@/utils/homeHints";
 import { exercisesWord } from "@/utils/plural";
 import { deviceGoals, loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/utils/progressionStore";
 import { summaryStats } from "@/utils/summaryStats";
+import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
 import { planLabel } from "@/utils/workoutDates";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
@@ -23,10 +23,41 @@ interface HomeScreenProps {
 
 const sectionLabel = "gg-section-label text-label font-bold mb-2.5";
 
+/** One plan (or day) to start with one tap. */
+function StartRow({ plan, title, recommended, onStart }: { plan: WorkoutPlan; title: string; recommended?: boolean; onStart: (plan: WorkoutPlan) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onStart(plan)}
+      className="gg-card gg-look-card w-full min-h-14 p-4 flex items-center justify-between gap-3 text-left cursor-pointer transition-transform active:scale-[0.99]"
+    >
+      <span className="min-w-0">
+        <span className="flex items-center gap-2">
+          <span className="font-barlow font-bold text-[16px] truncate" style={{ color: "var(--gg-text)" }}>
+            {title}
+          </span>
+          {recommended && (
+            <span data-testid="home-recommended" className="gg-chip shrink-0 text-label font-bold px-2 py-0.5 rounded-full" style={{ color: "var(--gg-a1)" }}>
+              Zalecany dziś
+            </span>
+          )}
+        </span>
+        <span className="block text-[12px] num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+          {plan.items.length} {exercisesWord(plan.items.length)}
+        </span>
+      </span>
+      <span className="shrink-0 px-3 py-1.5 rounded-xl font-bold text-[12px]" style={{ background: "var(--gg-btn-bg)", color: "var(--gg-on-accent)" }}>
+        Zacznij
+      </span>
+    </button>
+  );
+}
+
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app: the summary card, today's weight when it is
  * missing, the workout in progress or a one-tap start (favourite plans, next in rotation first, and an empty workout),
  * and up to two quiet hints from the user's own data. The app's HomeScreen shows the same.
+ * With an active plan (ADR 067) its days replace the favourites, the next one marked "Zalecany dziś".
  */
 export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan }: HomeScreenProps) {
   const { workouts, plans, isLoading } = useData();
@@ -41,11 +72,18 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   );
   const draft = workouts.find((w) => w.status === "DRAFT");
   const quick = useMemo(() => quickStartPlans(plans, workouts, user?.id), [plans, workouts, user?.id]);
+  const active = useMemo(
+    () => activeGroup(plans.filter((p) => p.creatorUserId === user?.id), user?.activePlanKey),
+    [plans, user?.id, user?.activePlanKey],
+  );
+  const recommendedId = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
+  const nextPlan = active ? (active.days.find((d) => d.id === recommendedId) ?? null) : (quick[0] ?? null);
   const hints = useMemo(() => {
     const settings = loadProgressionSettings();
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weightLog, today)?.kg ?? null) : null;
-    return homeHints(workouts, new Date(), quick[0] ?? null, settings, loadWeightStep(), bodyKg);
-  }, [workouts, quick, tracking, weightLog, today]);
+    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg);
+  }, [workouts, nextPlan, tracking, weightLog, today]);
+  const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
 
   if (isLoading) return null;
 
@@ -55,13 +93,31 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         Start
       </h1>
 
-      <SummaryStatsCard stats={stats} onAddWeight={tracking ? () => setWeighing(true) : undefined} />
-      {/* With an empty log the tile itself reads "Dodaj dzisiejszą wagę"; the button covers a day without an entry. */}
-      {tracking && weightLog.length > 0 && !weightLog.some((e) => e.date === today) && (
-        <Button variant="secondary" fullWidth className="mb-5 -mt-2" onClick={() => setWeighing(true)}>
-          Dodaj dzisiejszą wagę
-        </Button>
-      )}
+      <section data-testid="achievements">
+        <div className={sectionLabel} style={{ color: "var(--gg-text-sub)" }}>
+          Twoje osiągnięcia
+        </div>
+        <SummaryStatsCard
+          stats={stats}
+          tracking={tracking}
+          weightDue={!weightLog.some((e) => e.date === today)}
+          onAddWeight={() => setWeighing(true)}
+        />
+        {dip && (
+          <div
+            data-testid="dip-note"
+            className="rounded-2xl px-4 py-3 -mt-2 mb-5"
+            style={{ background: "color-mix(in srgb, var(--gg-error) 12%, transparent)", border: "1px solid color-mix(in srgb, var(--gg-error) 40%, transparent)" }}
+          >
+            <div className="text-[14px] font-semibold" style={{ color: "var(--gg-error)" }}>
+              {dip.title}
+            </div>
+            <div className="text-[12px] mt-0.5" style={{ color: "var(--gg-text-sub)" }}>
+              {dip.detail}
+            </div>
+          </div>
+        )}
+      </section>
       {weighing && (
         <BodyWeightDialog
           initialKg={weightOn(weightLog, today)?.kg ?? null}
@@ -83,42 +139,48 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           </div>
           <DraftWorkoutCard workout={draft} onClick={() => onSelectWorkout(draft.id)} />
         </section>
+      ) : active ? (
+        <section className="mb-6" data-testid="active-plan">
+          {/* "Szybki trening" names the section; the active plan's name is the quiet part (owner, 21.12.2026). */}
+          <div className={sectionLabel} style={{ color: "var(--gg-text-sub)" }}>
+            Szybki trening
+            <span className="font-normal" style={{ color: "var(--gg-text-muted)" }}> · {active.name}</span>
+          </div>
+          <div className="flex flex-col gap-2.5">
+            {active.days.map((day) => (
+              <StartRow key={day.id} plan={day} title={dayTitle(day)} recommended={day.id === recommendedId} onStart={onStartPlan} />
+            ))}
+          </div>
+        </section>
       ) : workouts.length === 0 ? (
         <div className="mb-6">
           <StarterPlanCard plans={plans} onStart={onStartPlan} onEmptyWorkout={onNewWorkout} />
         </div>
-      ) : quick.length > 0 && (
-        <section className="mb-6" data-testid="quick-start">
-          <div className={sectionLabel} style={{ color: "var(--gg-text-sub)" }}>
-            Zacznij trening
-          </div>
-          <div className="flex flex-col gap-2.5">
-            {quick.map((plan) => (
-              <button
-                key={plan.id}
-                type="button"
-                onClick={() => onStartPlan(plan)}
-                className="gg-card gg-look-card w-full min-h-14 p-4 flex items-center justify-between gap-3 text-left cursor-pointer transition-transform active:scale-[0.99]"
-              >
-                <span className="min-w-0">
-                  <span className="block font-barlow font-bold text-[16px] truncate" style={{ color: "var(--gg-text)" }}>
-                    {planLabel(plan)}
-                  </span>
-                  <span className="block text-[12px] num-tabular" style={{ color: "var(--gg-text-muted)" }}>
-                    {plan.items.length} {exercisesWord(plan.items.length)}
-                  </span>
-                </span>
-                <span className="shrink-0 px-3 py-1.5 rounded-xl font-bold text-[12px]" style={{ background: "var(--gg-btn-bg)", color: "var(--gg-on-accent)" }}>
-                  Zacznij
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
+      ) : (
+        <>
+          <p data-testid="active-plan-hint" className="text-[12px] mb-3" style={{ color: "var(--gg-text-muted)" }}>
+            Ustaw plan jako aktywny w Planach, a tu zobaczysz jego dni.
+          </p>
+          {quick.length > 0 && (
+            <section className="mb-6" data-testid="quick-start">
+              <div className={sectionLabel} style={{ color: "var(--gg-text-sub)" }}>
+                Zacznij trening
+              </div>
+              <div className="flex flex-col gap-2.5">
+                {quick.map((plan) => (
+                  <StartRow key={plan.id} plan={plan} title={planLabel(plan)} onStart={onStartPlan} />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       )}
 
       {hints.length > 0 && (
         <section className="flex flex-col gap-2" data-testid="home-hints">
+          <div className={sectionLabel} style={{ color: "var(--gg-text-sub)", marginBottom: 0 }}>
+            Podpowiedzi
+          </div>
           {hints.map((h) => (
             <div key={h.kind} className="rounded-2xl px-4 py-3" style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}>
               <div className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>

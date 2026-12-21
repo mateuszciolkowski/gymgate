@@ -33,7 +33,7 @@ const navTabs: { id: TabType; iconId: IconId; label: string; icon: (active: bool
   {
     id: "trainings",
     iconId: "stats",
-    label: "Treningi",
+    label: "Historia",
     icon: (active) => (
       <svg className="gg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.3 : 1.8} strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="13" width="4" height="7" rx="1"/>

@@ -1,20 +1,22 @@
 import { useIsFocused, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createWorkout, duplicatePlan, listPlans } from "@/db/repositories";
+import { createWorkout, duplicatePlan, getProfile, listPlans } from "@/db/repositories";
+import type { Db } from "@/db/types";
 import { ownCopyOf } from "@/domain/starterPlans";
 import { weightOn } from "@/domain/bodyWeight";
 import { exercisesWord } from "@/domain/formatters";
-import { homeHints, quickStartPlans } from "@/domain/homeHints";
+import { activeGroup, dayTitle, recommendedDayId } from "@/domain/planDays";
+import { dipNote, homeHints, quickStartPlans } from "@/domain/homeHints";
 import { summaryStats } from "@/domain/summaryStats";
 import type { WorkoutPlan } from "@/domain/types";
 import { localDayString, planLabel } from "@/domain/workoutDates";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/features/settings/progressionStore";
-import { useAction, useDb } from "@/providers";
+import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Button, PulseDot, showToast, useBarClearance } from "@/ui";
+import { PulseDot, showToast, useBarClearance } from "@/ui";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
@@ -23,7 +25,8 @@ import { ActiveCard } from "./TrainingsScreen";
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app: the summary card, today's weight when it is
  * missing, the workout in progress or a one-tap start (favourite plans, next in rotation first, and an empty workout),
- * and up to two quiet hints from the user's own data. Same as the PWA's HomeScreen.
+ * and up to two quiet hints from the user's own data. With an active plan (ADR 067) the start lists that plan's days
+ * in order, the recommended one marked "Zalecany dziś", instead of the favourites. Same as the PWA's HomeScreen.
  */
 export function HomeScreen() {
   const { theme, display } = useTheme();
@@ -42,11 +45,15 @@ export function HomeScreen() {
   const stats = useMemo(() => summaryStats(workouts, new Date(), { goals, bodyWeights: weights }), [workouts, goals, weights]);
   const draft = workouts.find((w) => w.status === "DRAFT");
   const quick = useMemo(() => quickStartPlans(plans, workouts, userId), [plans, workouts, userId]);
+  const activeKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
+  const active = useMemo(() => activeGroup(plans.filter((p) => p.creatorUserId === userId), activeKey), [plans, userId, activeKey]);
+  const recommended = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
   const hints = useMemo(() => {
     const settings = loadProgressionSettings();
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weights, today)?.kg ?? null) : null;
     return homeHints(workouts, new Date(), quick[0] ?? null, settings, loadWeightStep(), bodyKg);
   }, [workouts, quick, tracking, weights, today]);
+  const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
 
   const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
   const newWorkout = () => router.push("/workout-new");
@@ -67,6 +74,34 @@ export function HomeScreen() {
     }
   };
 
+  const planRow = (plan: WorkoutPlan, title: string, isRecommended = false) => (
+    <Pressable
+      key={plan.id}
+      accessibilityRole="button"
+      testID={`quick-plan-${plan.id}`}
+      onPress={() => startPlan(plan)}
+      style={({ pressed }) => [
+        styles.plan,
+        { backgroundColor: c.surface, borderColor: isRecommended ? c.a1 : c.border, transform: [{ scale: pressed ? 0.99 : 1 }] },
+      ]}
+    >
+      <View style={styles.planMain}>
+        <Text numberOfLines={1} style={[styles.planName, display(700, true), { color: c.text }]}>
+          {title}
+        </Text>
+        <Text style={[styles.planMeta, tabularNums, { color: c.textMuted }]}>
+          {plan.items.length} {exercisesWord(plan.items.length)}
+        </Text>
+      </View>
+      {isRecommended ? (
+        <Text testID="home-recommended" style={[styles.chip, { color: c.a1, borderColor: c.a1 }]}>
+          Zalecany dziś
+        </Text>
+      ) : null}
+      <Text style={[styles.go, { backgroundColor: c.btnBg, color: c.onAccent }]}>Zacznij</Text>
+    </Pressable>
+  );
+
   return (
     <ScrollView
       contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: clearance }}
@@ -76,13 +111,12 @@ export function HomeScreen() {
         Start
       </Text>
 
-      <SummaryStatsCard stats={stats} onAddWeight={tracking ? () => setWeighing(true) : undefined} />
-      {/* With an empty log the tile itself reads "Dodaj dzisiejszą wagę"; the button covers a day without an entry. */}
-      {tracking && weights.length > 0 && !weights.some((e) => e.date === today) ? (
-        <View style={styles.weight}>
-          <Button variant="secondary" fullWidth testID="home-add-weight" onPress={() => setWeighing(true)}>
-            Dodaj dzisiejszą wagę
-          </Button>
+      <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Twoje osiągnięcia</Text>
+      <SummaryStatsCard stats={stats} tracking={tracking} weightDue={!weights.some((e) => e.date === today)} onAddWeight={() => setWeighing(true)} />
+      {dip ? (
+        <View testID="dip-note" style={[styles.hint, styles.dip, { backgroundColor: `${c.error}1F`, borderColor: `${c.error}66` }]}>
+          <Text style={[styles.hintTitle, { color: c.error }]}>{dip.title}</Text>
+          <Text style={[styles.hintDetail, { color: c.textSub }]}>{dip.detail}</Text>
         </View>
       ) : null}
       {weighing ? <BodyWeightDialog date={today} initialKg={weightOn(weights, today)?.kg ?? null} onClose={() => setWeighing(false)} /> : null}
@@ -95,42 +129,36 @@ export function HomeScreen() {
           </View>
           <ActiveCard workout={draft} onPress={open} />
         </View>
+      ) : active ? (
+        <View style={styles.section} testID="home-active-plan">
+          {/* "Szybki trening" names the section; the active plan's name is the quiet part (owner, 21.12.2026). */}
+          <Text numberOfLines={1} style={[styles.label, styles.labelRow, { color: c.textSub }]}>
+            Szybki trening<Text style={[styles.labelQuiet, { color: c.textMuted }]}> · {active.name}</Text>
+          </Text>
+          <View style={styles.list}>{active.days.map((day) => planRow(day, dayTitle(day), day.id === recommended))}</View>
+        </View>
       ) : workouts.length === 0 ? (
         <View style={styles.section}>
           <StarterPlanCard plans={builtinPlans} onStart={startPlan} onEmptyWorkout={newWorkout} />
         </View>
-      ) : quick.length > 0 ? (
-        <View style={styles.section} testID="quick-start">
-          <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Zacznij trening</Text>
-          <View style={styles.list}>
-            {quick.map((plan) => (
-              <Pressable
-                key={plan.id}
-                accessibilityRole="button"
-                testID={`quick-plan-${plan.id}`}
-                onPress={() => startPlan(plan)}
-                style={({ pressed }) => [
-                  styles.plan,
-                  { backgroundColor: c.surface, borderColor: c.border, transform: [{ scale: pressed ? 0.99 : 1 }] },
-                ]}
-              >
-                <View style={styles.planMain}>
-                  <Text numberOfLines={1} style={[styles.planName, display(700, true), { color: c.text }]}>
-                    {planLabel(plan)}
-                  </Text>
-                  <Text style={[styles.planMeta, tabularNums, { color: c.textMuted }]}>
-                    {plan.items.length} {exercisesWord(plan.items.length)}
-                  </Text>
-                </View>
-                <Text style={[styles.go, { backgroundColor: c.btnBg, color: c.onAccent }]}>Zacznij</Text>
-              </Pressable>
-            ))}
-          </View>
+      ) : (
+        <View style={styles.section}>
+          {/* No active plan (or it was deleted): the favourites as before, with a pointer to the active plan (ADR 067). */}
+          <Text testID="home-active-hint" style={[styles.planMeta, styles.labelRow, { color: c.textMuted }]}>
+            Ustaw plan jako aktywny w Planach, a tu zobaczysz jego dni.
+          </Text>
+          {quick.length > 0 ? (
+            <View testID="quick-start">
+              <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Zacznij trening</Text>
+              <View style={styles.list}>{quick.map((plan) => planRow(plan, planLabel(plan)))}</View>
+            </View>
+          ) : null}
         </View>
-      ) : null}
+      )}
 
       {hints.length > 0 ? (
         <View style={styles.list} testID="home-hints">
+          <Text style={[styles.label, { color: c.textSub }]}>Podpowiedzi</Text>
           {hints.map((h) => (
             <View key={h.kind} style={[styles.hint, { backgroundColor: c.surface, borderColor: c.border }]}>
               <Text style={[styles.hintTitle, { color: c.text }]}>{h.title}</Text>
@@ -145,10 +173,10 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75, marginBottom: 16 },
-  weight: { marginTop: -8, marginBottom: 20 },
   section: { marginBottom: 24 },
   labelRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
+  labelQuiet: { fontFamily: fonts.dmSans[400] },
   list: { gap: 10 },
   row: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
@@ -174,7 +202,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: "hidden",
   },
+  chip: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, borderWidth: 1 },
   hint: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12 },
+  dip: { marginTop: -8, marginBottom: 20 },
   hintTitle: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
   hintDetail: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
 });

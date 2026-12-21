@@ -28,7 +28,7 @@ import {
   useOfflinePhotos,
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
-import { PlansScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
+import { EMPTY_PLAN_DRAFT, PlansScreen, PlanEditScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
 import { BodyWeightScreen } from "@/features/bodyWeight";
@@ -95,6 +95,8 @@ export function AuthenticatedApp({
 
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
   const [editingPlan, setEditingPlan] = useState<WorkoutPlan | null>(null);
+  // The plan with days open in "Edytuj plan" (ADR 068); the plan form returns there instead of to Plany.
+  const [editingProgramId, setEditingProgramId] = useState<string | null>(null);
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(
     null,
   );
@@ -112,6 +114,11 @@ export function AuthenticatedApp({
   >(null);
   // The exercise screen opens from Ćwiczenia and from Statystyki; back returns there.
   const [exerciseDetailOrigin, setExerciseDetailOrigin] = useState<"exercises" | "stats">("stats");
+  const closePlanEdit = () => {
+    setEditingProgramId(null);
+    setScreen("plans");
+    setActiveTab("plans");
+  };
   const openExercise = (exerciseId: string, origin: "exercises" | "stats") => {
     setSelectedStatsExerciseId(exerciseId);
     setExerciseDetailOrigin(origin);
@@ -355,25 +362,39 @@ export function AuthenticatedApp({
       return <BodyWeightScreen onBack={() => setScreen(bodyWeightOrigin)} />;
     }
 
+    if (screen === "plan-edit" && editingProgramId) {
+      return (
+        <PlanEditScreen
+          programId={editingProgramId}
+          onBack={closePlanEdit}
+          onCreatePlan={(programName) => {
+            // "+ Dodaj dzień" (ADR 065): a new day of that plan.
+            setPlanDraft({ ...EMPTY_PLAN_DRAFT, programName });
+            setEditingPlan(null);
+            setScreen("plan-form");
+          }}
+          onEditPlan={(plan) => {
+            setPlanDraft(null);
+            setEditingPlan(plan);
+            setScreen("plan-form");
+          }}
+        />
+      );
+    }
+
     if (screen === "plan-form") {
+      const closePlanForm = () => {
+        setPlanDraft(null);
+        setEditingPlan(null);
+        setScreen(editingProgramId ? "plan-edit" : "plans");
+        if (!editingProgramId) setActiveTab("plans");
+      };
       return (
         <PlanFormScreen
           editingPlan={editingPlan}
           initialDraft={planDraft}
-          onBack={() =>
-            requestLeave(() => {
-              setPlanDraft(null);
-              setEditingPlan(null);
-              setScreen("plans");
-              setActiveTab("plans");
-            })
-          }
-          onSaved={() => {
-            setPlanDraft(null);
-            setEditingPlan(null);
-            setScreen("plans");
-            setActiveTab("plans");
-          }}
+          onBack={() => requestLeave(closePlanForm)}
+          onSaved={closePlanForm}
           onCreateNewExercise={(draft) => {
             setPlanDraft(draft);
             setAddExerciseOrigin("plan-form");
@@ -436,12 +457,18 @@ export function AuthenticatedApp({
             onCreatePlan={() => {
               setPlanDraft(null);
               setEditingPlan(null);
+              setEditingProgramId(null);
               setScreen("plan-form");
             }}
             onEditPlan={(plan) => {
               setPlanDraft(null);
               setEditingPlan(plan);
+              setEditingProgramId(null);
               setScreen("plan-form");
+            }}
+            onEditProgram={(programId) => {
+              setEditingProgramId(programId);
+              setScreen("plan-edit");
             }}
           />
         );

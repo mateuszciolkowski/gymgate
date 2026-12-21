@@ -191,7 +191,9 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
 - `PATCH /api/auth/me` with any of `firstName`, `lastName` (trimmed, at least 2 characters:
   "Imię musi mieć minimum 2 znaki", "Nazwisko musi mieć minimum 2 znaki"; an empty `lastName` clears it) and `phone` (`null` or
   an empty text clears it) and `defaultGymId` (a gym the user can see, else
-  `404 Nie znaleziono siłowni`; `null` clears it) and `weeklyGoals` (`[{ week, goal }]`, weeks
+  `404 Nie znaleziono siłowni`; `null` clears it) and `activePlanKey` (the active plan, a plan with days'
+  `programId` or a plan id, 1–64 characters; `null` clears it, ADR 067; the app sends it as the sync op
+  `profile.setActivePlan`) and `weeklyGoals` (`[{ week, goal }]`, weeks
   ascending, goal 1-7, merged into the stored goals by week, ADR 026) and `bodyWeight`
   (`{ date, kg }`, kg 20–400 in 0.1 steps, "Waga od 20 kg" / "Waga do 400 kg" / "Waga z dokładnością do 0,1 kg",
   `kg: null` removes that day; merged into `bodyWeights` by day, ADR 038; the app sends it as the sync op
@@ -410,7 +412,9 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
 - `PATCH /api/auth/me` z dowolnym z pól `firstName`, `lastName` (przycięte, co najmniej 2 znaki:
   „Imię musi mieć minimum 2 znaki”, „Nazwisko musi mieć minimum 2 znaki”; puste `lastName` je czyści) i `phone` (`null`
   albo pusty tekst go czyści) i `defaultGymId` (siłownia widoczna dla użytkownika, inaczej
-  `404 Nie znaleziono siłowni`; `null` ją czyści) i `weeklyGoals` (`[{ week, goal }]`, tygodnie
+  `404 Nie znaleziono siłowni`; `null` ją czyści) i `activePlanKey` (aktywny plan, `programId` planu z dniami
+  albo id planu, 1–64 znaki; `null` go czyści, ADR 067; apka wysyła to jako operację sync
+  `profile.setActivePlan`) i `weeklyGoals` (`[{ week, goal }]`, tygodnie
   rosnąco, cel 1–7, scalane z zapisanymi celami po tygodniach, ADR 026) i `bodyWeight`
   (`{ date, kg }`, kg 20–400 co 0,1, „Waga od 20 kg” / „Waga do 400 kg” / „Waga z dokładnością do 0,1 kg”,
   `kg: null` usuwa ten dzień; scalane z `bodyWeights` po dniach, ADR 038; apka wysyła to jako operację sync

@@ -20,6 +20,7 @@ import {
   deleteSet,
   deleteWorkout,
   duplicatePlan,
+  duplicateProgram,
   exerciseDeleteImpact,
   getActiveWorkout,
   getActiveWorkoutId,
@@ -461,6 +462,42 @@ describe("plans", () => {
     expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.duplicate", id: c.id, sourceId: p.id, name: "Mój plan" });
     expect(() => duplicatePlan(ctx, p.id, "Mój plan")).toThrow();
     expect(() => duplicatePlan(ctx, p.id, "ab")).toThrow();
+    expectWireValid(db);
+  });
+
+  it("plan with days (ADR 065): create and edit carry the day fields; null ungroups; the ops pass the wire schema", () => {
+    const { db, ctx } = world();
+    const g = "bbbbbbbb-0000-4000-8000-000000000001";
+    const d = createPlan(ctx, { name: "Split - Góra", exerciseIds: [EX_A], isPublic: false, programId: g, programName: "Split", dayName: "Góra", dayOrder: 0 });
+    expect(d).toMatchObject({ programId: g, programName: "Split", dayName: "Góra", dayOrder: 0 });
+    updatePlan(ctx, d.id, { name: "Góra" , programId: null, programName: null, dayName: null, dayOrder: null });
+    expect(getPlan(db, d.id)).toMatchObject({ name: "Góra", programId: null, dayName: null });
+    updatePlan(ctx, d.id, { shortName: "G" });
+    expect(outboxOps(db).at(-1)).not.toHaveProperty("programId");
+    expect(outboxOps(db).at(-2)).toMatchObject({ type: "plan.update", programId: null, dayOrder: null });
+    expectWireValid(db);
+  });
+
+  it("duplicateProgram copies every day into one new plan, named '<plan> - <day>', days and order kept", () => {
+    const { db, ctx } = world();
+    const g = "bbbbbbbb-0000-4000-8000-000000000002";
+    const a = createPlan(ctx, { name: "FBW - Trening A", exerciseIds: [EX_A], isPublic: false, programId: g, programName: "FBW", dayName: "Trening A", dayOrder: 0 });
+    const b = createPlan(ctx, { name: "FBW - Trening B", exerciseIds: [EX_B], isPublic: false, programId: g, programName: "FBW", dayName: "Trening B", dayOrder: 1 });
+    const copies = duplicateProgram(ctx, [a.id, b.id], " Mój FBW ");
+    expect(copies.map((c) => [c.name, c.dayName, c.dayOrder, c.programName])).toEqual([
+      ["Mój FBW - Trening A", "Trening A", 0, "Mój FBW"],
+      ["Mój FBW - Trening B", "Trening B", 1, "Mój FBW"],
+    ]);
+    expect(copies[0]!.programId).toBe(copies[1]!.programId);
+    expect(copies[0]!.programId).not.toBe(g);
+    expect(outboxOps(db).slice(-2)).toEqual([
+      expect.objectContaining({ type: "plan.duplicate", sourceId: a.id, programId: copies[0]!.programId, programName: "Mój FBW" }),
+      expect.objectContaining({ type: "plan.duplicate", sourceId: b.id, programId: copies[0]!.programId }),
+    ]);
+    // A taken day name stops the whole copy.
+    const before = countOf(db, plans);
+    expect(() => duplicateProgram(ctx, [a.id, b.id], "Mój FBW")).toThrow();
+    expect(countOf(db, plans)).toBe(before);
     expectWireValid(db);
   });
 

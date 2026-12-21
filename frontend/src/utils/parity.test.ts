@@ -39,6 +39,7 @@ import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, pars
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { byAudience, copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planTabs";
+import { activeGroup, dayOrderChanges, dayRowName, dayTitle, groupPlanDays, planKey, programRename, recommendedDayId, ownProgramNames, programChoice, programCopyError, programCopyName, type DayFields } from "./planDays";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
 import { resolveTheme } from "@/hooks/useTheme";
 import { cardStats, parseWeightTracking, migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
@@ -48,7 +49,9 @@ import { bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HE
 import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn, weightTile } from "./bodyWeight";
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
-import { homeHints, quickStartPlans } from "./homeHints";
+import { dipNote, homeHints, quickStartPlans } from "./homeHints";
+import { activeFilterCount, filterHistory, historyOptions, visibleOptions } from "./historyFilter";
+import { foldSets, sessionTimeline } from "./sessionTimeline";
 import { DEFAULT_PROGRESSION } from "./progression";
 
 // Vite bundles the JSON at test time (the app tsconfig has no Node types).
@@ -437,6 +440,24 @@ describe("shared parity fixtures", () => {
     for (const c of fixture("themeFallback").cases) expect([c.stored, resolveTheme(c.stored)]).toEqual([c.stored, c.expected]);
   });
 
+  it("planDays", () => {
+    const f = fixture("planDays");
+    const groups = groupPlanDays(f.group.plans as DayFields[]).map((g) => ({ programId: g.programId, name: g.name, days: g.days.map((d) => d.id) }));
+    expect(groups).toEqual(f.group.expected);
+    for (const c of f.title) expect(dayTitle(c.plan)).toBe(c.expected);
+    for (const c of f.rowName) expect(dayRowName(c.program, c.day)).toBe(c.expected);
+    for (const c of f.choice.cases) expect([c.programName, programChoice(f.choice.own, c.programName, c.planId, () => "NEW")]).toEqual([c.programName, c.expected]);
+    expect(ownProgramNames(f.choice.own)).toEqual(f.programs.expected);
+    for (const c of f.copyName) expect(programCopyName(c.program, c.days, c.own)).toBe(c.expected);
+    for (const c of f.copyError) expect(programCopyError(c.name, c.days, c.own)).toBe(c.expected);
+    const a = f.active;
+    for (const c of a.keys) expect(activeGroup(a.plans as DayFields[], c.key)?.days.map((d) => d.id) ?? null).toEqual(c.expected);
+    for (const c of a.planKey) expect(planKey(c.plan)).toBe(c.expected);
+    for (const c of a.recommended) expect([c.note, recommendedDayId(c.days.map((id: string) => ({ id })), c.workouts)]).toEqual([c.note, c.expected]);
+    for (const c of a.orderChanges) expect(dayOrderChanges(a.plans as DayFields[], c.order)).toEqual(c.expected);
+    for (const c of f.rename.cases) expect(programRename(f.rename.days as DayFields[], c.name, c.own)).toEqual(c.expected);
+  });
+
   it("planTabs", () => {
     const f = fixture("planTabs");
     const t = planTabs(f.tabs.plans as { id: string; creatorUserId: string | null }[], f.tabs.userId);
@@ -448,9 +469,29 @@ describe("shared parity fixtures", () => {
     }
   });
 
+  it("sessionTimeline", () => {
+    const f = fixture("sessionTimeline");
+    for (const c of f.cases) {
+      const gymOf = (id: string) => (c.oneGym ? "Zdrofit" : (f.gyms[id] ?? null));
+      expect([c.name, sessionTimeline(f.workouts, f.exerciseId, { order: c.order, limit: c.limit, gymOf, timeZone: f.timeZone })]).toEqual([c.name, c.expected]);
+    }
+    for (const c of f.fold) expect([c.sets, foldSets(c.sets)]).toEqual([c.sets, c.expected]);
+  });
+
+  it("historyFilter", () => {
+    const f = fixture("historyFilter");
+    for (const c of f.cases)
+      expect([c.name, filterHistory<{ id: string; status: string; workoutDate: string; items: [] }>(f.workouts, c.filter, new Date(f.now), f.timeZone).map((w) => w.id)]).toEqual([c.name, c.expected]);
+    expect(historyOptions(f.workouts, f.planNames)).toEqual(f.options);
+    for (const c of f.activeCount) expect([c.filter, activeFilterCount(c.filter)]).toEqual([c.filter, c.expected]);
+    for (const c of f.visible.cases)
+      expect([c.name, visibleOptions(f.visible.items, c.query, c.selected).map((o) => o.id)]).toEqual([c.name, c.expected]);
+  });
+
   it("homeHints", () => {
     const f = fixture("homeHints");
     for (const c of f.quickStart) expect([c.name, quickStartPlans(c.plans, c.workouts, c.userId).map((p: { id: string }) => p.id)]).toEqual([c.name, c.expected]);
+    for (const c of f.dip) expect([c.name, dipNote(c.workouts, new Date(c.now))]).toEqual([c.name, c.expected]);
     for (const c of f.hints.cases) {
       const workouts = c.workoutIds ? f.hints.workouts.filter((w: { id: string }) => c.workoutIds.includes(w.id)) : f.hints.workouts;
       const hints = homeHints(workouts, new Date(c.now), c.withPlan ? f.hints.plan : null, { ...DEFAULT_PROGRESSION, enabled: c.progression }, f.hints.step, null);

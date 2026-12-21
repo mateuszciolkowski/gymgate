@@ -3,14 +3,22 @@ import { Button, Modal } from "@/components/ui";
 import { loadSummaryStats, saveSummaryStats } from "@/utils/progressionStore";
 import { cardStats, pickedStatsCount, SUMMARY_STAT_IDS, SUMMARY_STAT_NAMES, type SummaryStat, type SummaryStatId } from "@/utils/summaryStats";
 
-const PICKABLE = SUMMARY_STAT_IDS.filter((id) => id !== "bodyWeight");
+interface Props {
+  stats: Record<SummaryStatId, SummaryStat>;
+  /** "Śledzenie wagi" (ADR 053): "Waga" is the fixed third tile. */
+  tracking: boolean;
+  /** No weight logged for today: with tracking the "Waga" tile is highlighted (ADR 061). */
+  weightDue: boolean;
+  onAddWeight: () => void;
+}
 
 /**
- * Summary card on top of Treningi: 3 tiles; a tap opens the picker. With weight tracking (`onAddWeight` given, ADR 053)
- * the third tile is always "Waga" and opens the body weight entry, so the user picks two. Same as the app's SummaryStatsCard.
+ * Summary card on Start: 3 tiles; a tap opens the picker, a tap on "Waga" the body weight entry. With weight tracking
+ * (ADR 053) "Waga" is always the third tile, so the user picks two; without it "Waga" is an optional pick (ADR 061).
+ * Same as the app's SummaryStatsCard.
  */
-export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<SummaryStatId, SummaryStat>; onAddWeight?: () => void }) {
-  const tracking = onAddWeight !== undefined;
+export function SummaryStatsCard({ stats, tracking, weightDue, onAddWeight }: Props) {
+  const pickable = tracking ? SUMMARY_STAT_IDS.filter((id) => id !== "bodyWeight") : SUMMARY_STAT_IDS;
   const [stored, setStored] = useState(loadSummaryStats);
   const chosen = cardStats(stored, tracking);
   const count = pickedStatsCount(tracking);
@@ -29,44 +37,51 @@ export function SummaryStatsCard({ stats, onAddWeight }: { stats: Record<Summary
   return (
     <>
       <div data-testid="summary-stats" className="gg-card gg-look-card w-full p-3.5 mb-5 flex items-stretch">
-        {chosen.map((id, i) => (
-          <button
-            key={id}
-            type="button"
-            data-testid={`summary-stat-${id}`}
-            aria-label={id === "bodyWeight" ? "Dodaj dzisiejszą wagę" : "Zmień statystyki"}
-            onClick={id === "bodyWeight" ? onAddWeight : () => setPicking(chosen.filter((x) => x !== "bodyWeight"))}
-            className={`gg-stat flex-1 min-w-0 num-tabular text-left cursor-pointer bg-transparent border-0 p-0 transition-transform active:scale-[0.98] ${i > 0 ? "pl-3 ml-3 border-l" : ""}`}
-            style={{ borderColor: "var(--gg-border)" }}
-          >
-            <span className="flex items-center justify-between gap-1">
-              <span className="text-label font-bold block truncate" style={{ color: "var(--gg-text-muted)" }}>
-                {stats[id].label}
-              </span>
+        {chosen.map((id, i) => {
+          const due = id === "bodyWeight" && tracking && weightDue;
+          const muted = due ? "var(--gg-a1)" : "var(--gg-text-muted)";
+          return (
+            <button
+              key={id}
+              type="button"
+              data-testid={`summary-stat-${id}`}
+              data-due={due || undefined}
+              aria-label={id === "bodyWeight" ? "Dodaj dzisiejszą wagę" : "Zmień statystyki"}
+              onClick={id === "bodyWeight" ? onAddWeight : () => setPicking(tracking ? chosen.filter((x) => x !== "bodyWeight") : chosen)}
+              className={`gg-stat relative flex-1 min-w-0 num-tabular text-center cursor-pointer bg-transparent border-0 p-0 transition-transform active:scale-[0.98] ${i > 0 ? "ml-3 border-l" : ""} ${due ? "rounded-xl -my-1.5 px-2.5 py-1.5" : i > 0 ? "pl-3" : ""}`}
+              style={
+                due
+                  ? { background: "color-mix(in srgb, var(--gg-a1) 16%, transparent)", boxShadow: "inset 0 0 0 1.5px var(--gg-a1)", borderColor: "transparent" }
+                  : { borderColor: "var(--gg-border)" }
+              }
+            >
               {id === "bodyWeight" && (
                 <span
                   aria-hidden="true"
                   data-testid="weight-add-badge"
-                  className="shrink-0 w-[18px] h-[18px] rounded-full flex items-center justify-center text-[14px] font-bold leading-none"
+                  className={`absolute w-[18px] h-[18px] rounded-full flex items-center justify-center text-[14px] font-bold leading-none ${due ? "top-1 right-1" : "top-0 right-0"}`}
                   style={{ background: "var(--gg-a1)", color: "var(--gg-on-accent)" }}
                 >
                   +
                 </span>
               )}
-            </span>
-            <strong className="gg-stat-value font-extrabold text-[16px] block truncate" style={{ color: "var(--gg-text)" }}>
-              {stats[id].value}
-            </strong>
-            <span className="text-label block truncate" style={{ color: "var(--gg-text-muted)" }}>
-              {stats[id].unit || "\u00a0"}
-            </span>
-          </button>
-        ))}
+              <span className={`text-label font-bold block truncate ${id === "bodyWeight" ? "px-5" : ""}`} style={{ color: muted }}>
+                {stats[id].label}
+              </span>
+              <strong className="gg-stat-value font-extrabold text-[16px] block truncate" style={{ color: "var(--gg-text)" }}>
+                {stats[id].value}
+              </strong>
+              <span className={`text-label block truncate ${due ? "font-bold" : ""}`} style={{ color: muted }}>
+                {stats[id].unit || "\u00a0"}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <Modal isOpen={picking !== null} onClose={() => setPicking(null)} title="Wybierz statystyki" subtitle={tracking ? "Zaznacz 2, w kolejności na karcie. Trzecia jest zawsze waga." : "Zaznacz 3, w kolejności na karcie"}>
         <div className="flex flex-col gap-2 max-h-[60vh] overflow-y-auto">
-          {PICKABLE.map((id) => {
+          {pickable.map((id) => {
             const order = picking?.indexOf(id) ?? -1;
             const full = (picking?.length ?? 0) >= count;
             return (

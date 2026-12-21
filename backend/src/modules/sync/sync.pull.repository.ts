@@ -81,7 +81,8 @@ const exerciseSelect = {
 } as const;
 
 const planSelect = {
-  id: true, name: true, shortName: true, creatorUserId: true, isPublic: true, currentVersion: true, audience: true, createdAt: true, updatedAt: true,
+  id: true, name: true, shortName: true, creatorUserId: true, isPublic: true, currentVersion: true, audience: true,
+  programId: true, programName: true, dayName: true, dayOrder: true, createdAt: true, updatedAt: true,
   items: { select: { id: true, exerciseId: true, orderInPlan: true, alternativeExerciseIds: true, supersetGroup: true }, orderBy: { orderInPlan: "asc" } },
 } as const;
 
@@ -144,7 +145,7 @@ export const findGymMachines = (userId: string, ids?: string[]) =>
 export const findProfile = (userId: string) =>
   db().user.findUnique({
     where: { id: userId },
-    select: { id: true, email: true, firstName: true, lastName: true, phone: true, isAdmin: true, activeWorkoutId: true, defaultGymId: true, weeklyGoals: true, bodyWeights: true },
+    select: { id: true, email: true, firstName: true, lastName: true, phone: true, isAdmin: true, activeWorkoutId: true, defaultGymId: true, weeklyGoals: true, bodyWeights: true, activePlanKey: true },
   });
 
 /** One page of the initial snapshot: own workouts ordered by id, strictly after `afterId`. */

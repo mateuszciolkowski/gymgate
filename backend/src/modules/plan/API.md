@@ -37,6 +37,10 @@ interface WorkoutPlan {
   creatorUserId: string | null
   isPublic: boolean
   audience: "MALE" | "FEMALE" | "UNISEX" | null  // built-in plans only (#402, ADR 058); null = UNISEX; set in the plan form by whoever edits the plan, kept by a copy (ADR 060)
+  programId: string | null    // plan with days (ADR 065): rows sharing it are the days of one plan; null = one-day plan
+  programName: string | null  // the plan's name when it has days
+  dayName: string | null      // the day's own name ("Trening A", "Nogi")
+  dayOrder: number | null     // 0-based order of the day in its plan
   items: WorkoutPlanItem[]   // sorted by orderInPlan asc
   createdAt: string
   updatedAt: string
@@ -78,6 +82,10 @@ Creates a plan belonging to the current user.
   supersetGroups?: Record<string, string>  // plan exerciseId -> group id (1-64 chars); each group holds exactly 2 exercises (#341)
   isPublic?: boolean        // default false
   audience?: "MALE" | "FEMALE" | "UNISEX"  // "Dla kogo" (ADR 060); omitted = null (reads as UNISEX)
+  programId?: string | null     // ADR 065: day fields, all optional (see WorkoutPlan)
+  programName?: string | null   // 1-60 chars
+  dayName?: string | null       // 1-40 chars
+  dayOrder?: number | null      // 0-50
 }
 ```
 
@@ -105,6 +113,10 @@ Updates a plan. Owner only.
   supersetGroups?: Record<string, string>  // omitted: exercises that stay keep their group (older clients); {} unlinks all
   isPublic?: boolean
   audience?: "MALE" | "FEMALE" | "UNISEX"  // "Dla kogo" (ADR 060); omitted keeps the stored value (older app builds)
+  programId?: string | null     // ADR 065: day fields; each omitted one keeps the stored value, null clears it
+  programName?: string | null
+  dayName?: string | null
+  dayOrder?: number | null
 }
 ```
 
@@ -129,7 +141,7 @@ Deletes a plan (cascades `WorkoutPlanItem`). Related `Workout.workoutPlanId` is 
 Creates a private copy of a visible plan (built-in, own, or another user's public).
 Copy name: `<original> (kopia)` or `<original> (kopia N)` on conflict.
 
-**Body (optional, #402):** `{ name?: string }` — 3-100 chars, trimmed; the copy gets this name ("Utwórz własny plan" from a built-in plan, ADR 058).
+**Body (optional, #402):** `{ name?: string, programId?: string, programName?: string | null }` — `name` 3-100 chars, trimmed; the copy gets this name ("Zacznij z tym planem" from a built-in plan, ADR 058, ADR 065). A plan with days is copied day by day: the client sends one request per day with the same new `programId` (a group key of 1-64 chars; clients send a UUID) and `programName`; each copy keeps its source's `dayName` and `dayOrder`. Without `programId` the copy has no day fields.
 
 **Response (201):** `{ success: true, data: WorkoutPlan }` — `isPublic=false`, `creatorUserId=<userId>`.
 

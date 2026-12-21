@@ -1,0 +1,180 @@
+import { useIsFocused, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { deletePlan, listAllPlans, updatePlan } from "@/db/repositories";
+import type { Ctx, Db } from "@/db/types";
+import { dayOrderChanges, dayTitle, groupPlanDays, programRename } from "@/domain/planDays";
+import { exerciseCountLabel } from "@/domain/planList";
+import type { WorkoutPlan } from "@/domain/types";
+import { useAction, useDb, useDbQuery } from "@/providers";
+import { fonts, pwaBarlow, useTheme } from "@/theme";
+import { Button, ConfirmModal, FormField, guardWrite, Icon, ScreenContainer, ScreenHeader, showToast, TextField, useBarClearance } from "@/ui";
+import { UndoToast } from "@/features/workouts/UndoToast";
+import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
+import { clearDraft } from "./draftStore";
+import { ReorderList } from "./ReorderList";
+
+/** One day row: the name line and the buttons (116) and the gap (8). */
+const DAY_ROW_HEIGHT = 124;
+
+/** Runs every write in one transaction (the repository calls nest as savepoints). */
+const inOneTx = (ctx: Ctx, run: (ctx: Ctx) => void) => ctx.db.transaction((tx) => run({ ...ctx, db: tx as unknown as Db }));
+
+/** "Edytuj plan" (ADR 068): the plan's name, its days (order by drag, edit, delete), a new day and deleting the whole plan. */
+export function ProgramEditScreen({ programId }: { programId: string }) {
+  const { theme, display } = useTheme();
+  const c = theme.colors;
+  const router = useRouter();
+  const act = useAction();
+  const { userId } = useDb();
+  const clearance = useBarClearance();
+  const own = useDbQuery(
+    useCallback((db: Db) => listAllPlans(db).filter((p) => p.creatorUserId === userId), [userId]),
+    useIsFocused(),
+  );
+  const allDays = groupPlanDays(own).find((g) => g.programId === programId)?.days ?? [];
+  const { pending, request, undo } = useUndoableSetDelete((p) => guardWrite(() => act((ctx) => deletePlan(ctx, p.id))));
+  const days = pending ? allDays.filter((d) => d.id !== pending.id) : allDays;
+  const savedName = allDays[0]?.programName ?? "";
+  const [name, setName] = useState(savedName);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // The plan is gone (its last day deleted here or elsewhere): nothing left to edit.
+  const gone = allDays.length === 0;
+  useEffect(() => {
+    if (gone) router.back();
+  }, [gone, router]);
+
+  const saveName = () => {
+    const { error, changes } = programRename(allDays, name, own.map((p) => p.name));
+    setNameError(error);
+    if (error) return;
+    guardWrite(() => {
+      act((ctx) => inOneTx(ctx, (tx) => {
+        for (const ch of changes) updatePlan(tx, ch.id, { name: ch.name, programName: ch.programName });
+      }));
+      showToast("Zapisano nazwę planu");
+    });
+  };
+  // Drag and drop sets the days' order; only the days whose dayOrder changes are saved (ADR 067).
+  const reorder = (from: number, to: number) => {
+    const ids = days.map((d) => d.id);
+    ids.splice(to, 0, ids.splice(from, 1)[0]!);
+    guardWrite(() => act((ctx) => inOneTx(ctx, (tx) => {
+      for (const ch of dayOrderChanges(days, ids)) updatePlan(tx, ch.id, { dayOrder: ch.dayOrder });
+    })));
+  };
+  const openForm = (params: { id: string } | { programName: string }) => {
+    clearDraft();
+    router.push({ pathname: "/plan-form", params });
+  };
+  const deleteAll = () => {
+    setConfirmDelete(false);
+    undo(); // a day waiting for "Cofnij" goes with the rest
+    guardWrite(() => act((ctx) => inOneTx(ctx, (tx) => {
+      for (const d of allDays) deletePlan(tx, d.id);
+    })));
+  };
+
+  return (
+    <View style={styles.flex}>
+      <ScreenContainer>
+        <ScreenHeader label="Plany" title="Edytuj plan" onBack={() => router.back()} />
+        <View style={styles.section}>
+          <FormField label="Nazwa planu" error={nameError}>
+            <TextField
+              testID="program-name"
+              value={name}
+              onChangeText={(v) => {
+                setName(v);
+                setNameError(null);
+              }}
+              maxLength={60}
+              returnKeyType="done"
+              onSubmitEditing={saveName}
+            />
+          </FormField>
+          <Button testID="program-name-save" variant="secondary" disabled={name.trim() === savedName} onPress={saveName}>
+            Zapisz nazwę
+          </Button>
+        </View>
+
+        <Text accessibilityRole="header" style={[styles.sectionLabel, { color: c.textMuted }]}>
+          Dni
+        </Text>
+        <ReorderList
+          items={days}
+          keyOf={(d) => d.id}
+          rowHeight={DAY_ROW_HEIGHT}
+          onMove={reorder}
+          renderRow={(d: WorkoutPlan, index, handle) => (
+            <View
+              testID={`program-day-row-${d.id}`}
+              accessible={false}
+              accessibilityActions={[
+                { name: "decrement", label: "Przesuń wyżej" },
+                { name: "increment", label: "Przesuń niżej" },
+              ]}
+              onAccessibilityAction={(e) => {
+                const to = index + (e.nativeEvent.actionName === "decrement" ? -1 : 1);
+                if (to >= 0 && to < days.length) reorder(index, to);
+              }}
+              style={[styles.dayRow, { backgroundColor: c.surface, borderColor: c.borderMed }]}
+            >
+              <View style={styles.dayTop}>
+                {handle(
+                  <View accessible accessibilityLabel="Przeciągnij aby zmienić kolejność" style={styles.grip}>
+                    <Icon name="grip" color={c.textMuted} />
+                  </View>,
+                )}
+                <View style={styles.flex}>
+                  <Text numberOfLines={1} style={[styles.dayName, display(700, true), { color: c.text }]}>
+                    {dayTitle(d)}
+                  </Text>
+                  <Text style={[styles.meta, { color: c.textMuted }]}>{exerciseCountLabel(d.items.length)}</Text>
+                </View>
+              </View>
+              <View style={styles.dayActions}>
+                <Button variant="secondary" testID={`program-day-edit-${d.id}`} onPress={() => openForm({ id: d.id })} style={styles.flex}>
+                  Edytuj
+                </Button>
+                <Button variant="ghost" testID={`program-day-delete-${d.id}`} onPress={() => request({ id: d.id })} style={styles.flex}>
+                  Usuń dzień
+                </Button>
+              </View>
+            </View>
+          )}
+        />
+        <View style={styles.section}>
+          <Button testID="program-add-day" variant="secondary" fullWidth onPress={() => openForm({ programName: savedName })}>
+            + Dodaj dzień
+          </Button>
+          <Button testID="program-delete" variant="danger" fullWidth onPress={() => setConfirmDelete(true)}>
+            Usuń plan
+          </Button>
+        </View>
+      </ScreenContainer>
+      {pending ? <UndoToast message="Usunięto dzień" onUndo={undo} bottom={clearance + 8} /> : null}
+      <ConfirmModal
+        title="Usuń plan"
+        message={confirmDelete ? `Usunąć plan „${savedName}” ze wszystkimi dniami?` : null}
+        confirmLabel="Usuń plan"
+        onConfirm={deleteAll}
+        onClose={() => setConfirmDelete(false)}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, minWidth: 0 },
+  section: { gap: 8, marginTop: 8, marginBottom: 20 },
+  sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, letterSpacing: 1, textTransform: "uppercase", marginBottom: 8 },
+  dayRow: { height: DAY_ROW_HEIGHT - 8, justifyContent: "center", gap: 6, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1.5 },
+  dayTop: { flexDirection: "row", alignItems: "center", gap: 8 },
+  grip: { width: 28, height: 44, alignItems: "center", justifyContent: "center" },
+  dayName: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 21 },
+  meta: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
+  dayActions: { flexDirection: "row", gap: 8 },
+});

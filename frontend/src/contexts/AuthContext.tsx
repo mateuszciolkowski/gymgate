@@ -28,6 +28,8 @@ interface User {
   weeklyGoals?: GoalPeriod[] | null;
   /** Body weight log (ADR 038); null = none, absent on an older server. */
   bodyWeights?: BodyWeight[] | null;
+  /** The active plan's key (ADR 067, `planKey`): its days show on Start; null = none, absent on an older server. */
+  activePlanKey?: string | null;
 }
 
 interface AuthContextType {
@@ -52,6 +54,8 @@ interface AuthContextType {
    * day is put back when the request fails; the error is rethrown for the caller's retry toast.
    */
   saveBodyWeight: (change: { date: string; kg: number | null }) => Promise<void>;
+  /** Sets the active plan (null clears it). Optimistic like saveBodyWeight: put back and rethrown when the request fails. */
+  setActivePlanKey: (key: string | null) => Promise<void>;
   /** Changes the password; this session continues on the token the server returns. */
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   /** Deletes the account on the server, then wipes local data and logs out. */
@@ -274,6 +278,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const changeActivePlanKey = (activePlanKey: string | null) =>
+    setUser((current) => {
+      if (!current) return current;
+      const next = { ...current, activePlanKey };
+      localStorage.setItem(USER_KEY, JSON.stringify(next));
+      return next;
+    });
+
+  const setActivePlanKey = async (key: string | null) => {
+    const previous = user?.activePlanKey ?? null;
+    changeActivePlanKey(key);
+    try {
+      const fresh = await accountRequest<User>("/me", "PATCH", { activePlanKey: key });
+      localStorage.setItem(USER_KEY, JSON.stringify(fresh));
+      setUser(fresh);
+    } catch (error) {
+      changeActivePlanKey(previous);
+      throw error;
+    }
+  };
+
   const changePassword = async (currentPassword: string, newPassword: string) => {
     setToken(await requestPasswordChange(currentPassword, newPassword));
   };
@@ -294,6 +319,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout,
         refreshUser,
         saveBodyWeight,
+        setActivePlanKey,
         changePassword,
         deleteAccount,
         isLoading,

@@ -4,12 +4,12 @@ import { fonts, useTheme } from "@/theme";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
 const VIEWS = [
-  { id: "trainings", label: "Historia" },
+  { id: "trainings", label: "Treningi" },
   { id: "stats", label: "Statystyki" },
 ] as const;
 
 /**
- * "Historia | Statystyki" on top of the Treningi tab (ADR 057): the two screens stay separate routes and this strip
+ * "Treningi | Statystyki" on top of the Historia tab (ADR 057, 063): the two screens stay separate routes and this strip
  * switches between them, in the theme's tab look (pill, underline or boxes) like the exercise tabs. Same as the PWA's TrainingsSwitch.
  */
 export function TrainingsSwitch({ value }: { value: "trainings" | "stats" }) {

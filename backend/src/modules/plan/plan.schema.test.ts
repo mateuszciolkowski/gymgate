@@ -148,3 +148,14 @@ describe("plan.schema", () => {
     });
   });
 });
+
+describe("plan day fields (ADR 065)", () => {
+  const base = { name: "FBW Kobieta - Trening A", exerciseIds: ["11111111-1111-4111-8111-111111111111"] };
+  it("takes the md5 group key of a built-in plan (not a v4 UUID), clears with null, caps the names", () => {
+    const programId = "f82ec937-e918-e8c4-3deb-1e2e402ead4f";
+    expect(updatePlanSchema.safeParse({ params: { id: base.exerciseIds[0] }, body: { programId, programName: "FBW Kobieta", dayName: "Trening A", dayOrder: 0 } }).success).toBe(true);
+    expect(updatePlanSchema.safeParse({ params: { id: base.exerciseIds[0] }, body: { programId: null, programName: null, dayName: null, dayOrder: null } }).success).toBe(true);
+    expect(createPlanSchema.safeParse({ body: { ...base, dayName: "x".repeat(41) } }).success).toBe(false);
+    expect(createPlanSchema.safeParse({ body: { ...base, programId: "" } }).success).toBe(false);
+  });
+});

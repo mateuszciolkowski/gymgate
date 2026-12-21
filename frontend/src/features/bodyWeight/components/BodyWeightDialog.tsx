@@ -46,7 +46,7 @@ export function BodyWeightDialog({ initialKg, onSave, onClose }: { initialKg: nu
           <Button type="button" variant="secondary" fullWidth onClick={onClose}>
             Anuluj
           </Button>
-          <Button type="submit" fullWidth disabled={!isDirty}>
+          <Button type="submit" fullWidth>
             Zapisz
           </Button>
         </div>

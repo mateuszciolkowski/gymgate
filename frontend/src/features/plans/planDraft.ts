@@ -16,6 +16,8 @@ export interface PlanExerciseItem {
 
 /** Unsaved state of the plan form — kept above the form so it survives leaving the screen. */
 export interface PlanDraft {
+  /** Plan with days (ADR 065): the plan this one is a day of, "" = a one-day plan; then `name` is the day's name. */
+  programName?: string;
   name: string;
   shortName: string;
   isPublic: boolean;
@@ -26,6 +28,7 @@ export interface PlanDraft {
 }
 
 export const EMPTY_PLAN_DRAFT: PlanDraft = {
+  programName: "",
   name: "",
   shortName: "",
   isPublic: false,
@@ -36,8 +39,10 @@ export const EMPTY_PLAN_DRAFT: PlanDraft = {
 
 export function draftFromPlan(plan: WorkoutPlan | null | undefined): PlanDraft {
   if (!plan) return EMPTY_PLAN_DRAFT;
+  const isDay = !!plan.programId && !!plan.dayName;
   return {
-    name: plan.name,
+    programName: isDay ? (plan.programName ?? "") : "",
+    name: isDay ? plan.dayName! : plan.name,
     shortName: plan.shortName ?? "",
     // No "public" switch any more (#403): saving an own plan makes it private; a global plan is public by isGlobal.
     isPublic: false,

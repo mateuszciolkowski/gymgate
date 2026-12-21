@@ -661,6 +661,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CA2 Trzy zakładki: „Moje · N”, „Gotowe · N”, „Społeczność” (licznik tylko przy dwóch pierwszych); zakładka „Ulubione” zniknęła; domyślnie pierwsza niepusta (Moje, jeśli są własne plany), nic nie jest zapamiętywane — fixture `planTabs.json`, testy w obu klientach
 - [~] CA3 W „Moje” i „Gotowe” ulubione na górze pod nagłówkiem „Ulubione”, reszta pod „Pozostałe”; nagłówki tylko gdy są obie grupy; sortowanie i wyszukiwanie działają w obrębie grup — fixture `planTabs.json` (`sections`)
 - [~] CA4 Karta planu: gwiazdka 44 px w prawym górnym rogu, „Rozpocznij trening” + przycisk „⋯” („Więcej”) z oknem: „Edytuj” (autor), „Duplikuj” (cudze i wbudowane), „Usuń plan” (autor, z cofnięciem, ADR 023); historia planu zostaje w formularzu edycji, jak dotąd; puste stany: „Brak planów” / „Stwórz swój pierwszy plan treningowy”, „Gotowe” i „Społeczność” bez zmian, „Brak ulubionych” zniknęło
+- [~] CA5 Karta planu z dniami w „Moje”: nazwa, liczba dni, gwiazdka, aktywny i „Edytuj”; dni tylko rozpoczynają trening. „Edytuj plan”: nazwa (zmienia nazwę każdego dnia, `programRename`), dni z przeciąganiem, przy dniu „Edytuj” i usuwanie, „+ Dodaj dzień”, „Usuń plan” (ADR 068) — fixture `planDays.json` (`rename`), testy obu klientów; apka na urządzeniu niesprawdzona
 - [x] CA5 Wybór planu przy starcie treningu pokazuje własne plany bez gwiazdki (już od BL1: ulubione na górze, reszta pod „Pozostałe plany (N)”); gwiazdka tylko sortuje — fixture `startPlans.json`
 
 ## CB. Gotowa seria na karcie ćwiczenia (19 grudnia)
@@ -742,14 +743,36 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CR2 Start: karta podsumowania, „Dodaj dzisiejszą wagę” bez dzisiejszego wpisu, trwający trening albo szybki start tylko z ulubionych planów, najdawniej robiony pierwszy, bez ulubionych bez sekcji (ADR 059) — `HomeScreen.test.tsx` w obu klientach
 - [~] CR3 Podpowiedzi celu (asystent progresji, tylko przy włączonych sugestiach) i postępu (rekord e1RM w ostatniej sesji) — fixture `homeHints.json` w obu zestawach parytetu
 
+## CU. Kafelek „Waga” na Start (ADR 061)
+
+- [~] CU1 Brak przycisku „Dodaj dzisiejszą wagę” pod kartą; kafelek „Waga” wyróżniony akcentem przy włączonym śledzeniu i braku dzisiejszego wpisu; przy wyłączonym śledzeniu „Waga” to opcjonalny wybór, domyślnie bez niej — fixture `summaryStats.json` (`card`, `parse`), testy `SummaryStatsCard.test.tsx` i `HomeScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CU2 Nowa statystyka „Do celu” (ile treningów do celu tygodnia, ✓ po osiągnięciu, – bez celu); kafelki karty wyśrodkowane — fixture `summaryStats.json` (`weekToGoal`, `names`), te same testy; apka na urządzeniu niesprawdzona
+- [~] CU3 „Twoje osiągnięcia” na Start: statystyki „Rekord”, „Rekord serii”, „Ulubione”, zmiana wagi z 30 dni, czerwonawa notka o spadku w ostatnim treningu (ADR 062) — fixture `summaryStats.json`, `homeHints.json` (`dip`), testy `HomeScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
 ## CS. Treningi: Historia i Statystyki (#404, ADR 057)
 
 - [~] CS1 Zakładka Treningi ma przełącznik „Historia | Statystyki”; oba widoki podświetlają Treningi w pasku; „Statystyki” w szufladzie działają — `TrainingsSwitch.test.tsx`, `BottomNavigation.test.tsx` (PWA), `TrainingsSwitch.test.tsx`, `BottomBar.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CS2 Zakładka w pasku to „Historia”, przełącznik „Treningi | Statystyki”; nad listą tylko „Filtruj” (panel: szukanie, okres, plan, ćwiczenie, siłownia z własnym szukaniem przy długiej liście) — fixture `historyFilter.json`, `TrainingsScreen.test.tsx` w obu klientach (ADR 063); apka na urządzeniu niesprawdzona
+- [~] CS3 „Ostatnie sesje” ćwiczenia: oś czasu z miesiącami, zwinięte serie („3 × 8 · 90 kg”), ▲/▼ względem poprzedniej sesji, badge siłowni przy kilku siłowniach, 12 + „Pokaż więcej” — fixture `sessionTimeline.json`, `StatsExerciseDetailScreen.test.tsx` (PWA), `stats.test.tsx` (apka) (ADR 064); apka na urządzeniu niesprawdzona
 
 ## CT. Plany wbudowane to szablony z odbiorcą (#402, ADR 058)
 
 - [~] CT1 „Gotowe” ma chipy „Wszystkie / Mężczyzna / Kobieta / Uniseks” (kobieta i mężczyzna widzą też uniseks), karta planu wbudowanego pokazuje odbiorcę — `byAudience`, fixture `planTemplates.json`, testy `PlansScreen.test.tsx` (PWA) i `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
-- [~] CT2 Plan wbudowany ma tylko „Utwórz własny plan”: okno z nazwą (wpisana nazwa planu albo „(kopia)”, gdy zajęta; walidacja 3–100 znaków i zajętej nazwy), kopia z ćwiczeniami, alternatywami i superseriami, potem zakładka „Moje” i toast — `copyName`, `copyNameError`, te same testy; apka na urządzeniu niesprawdzona
+- [~] CT2 Plan wbudowany ma tylko „Zacznij z tym planem” (ADR 065; wcześniej „Utwórz własny plan”): okno z nazwą (wpisana nazwa planu albo „(kopia)”, gdy zajęta; walidacja 3–100 znaków i zajętej nazwy), kopia z ćwiczeniami, alternatywami i superseriami, potem zakładka „Moje” i toast — `copyName`, `copyNameError`, te same testy; apka na urządzeniu niesprawdzona
 - [x] CT3 „Nowy trening” pokazuje tylko własne plany (podpowiedź, gdy brak); „Zacznij z gotowego planu” kopiuje plan pod jego nazwą (albo używa tej kopii) i zaczyna na niej — fixture `startPlans.json`, `starterPlans.json` (`ownCopyOf`), testy `startFromPlan.test.ts` i `WorkoutFormModal.test.tsx` (PWA), `HomeScreen.test.tsx` i `newWorkoutSheet.test.tsx` (apka)
 - [x] CT4 `audience` w pull i w lokalnej tabeli `plans` (migracja 0013 czyści kursor) — `pull.test.ts`, `migrations.test.ts`; backend `plan-templates.itest.ts`
 - [~] CT5 Formularz każdego planu ma „Dla kogo: Mężczyzna / Kobieta / Uniseks” (domyślnie Uniseks; ADR 060, OQ-5); `audience` w `POST/PUT /api/plans` i `plan.create/update`, pominięte zostawia zapisaną wartość; kopia („Utwórz własny plan”) zachowuje odbiorcę — testy `PlanFormScreen.test.tsx` (PWA), `plans.test.tsx`, `repositories.test.ts` (apka), `plan-templates.itest.ts` (backend); apka na urządzeniu niesprawdzona
+
+## CP. Plany z dniami (ADR 065)
+
+- [~] CP1 Plan z dniami to jedna karta: nazwa, „N dni”, dni po kolei (każdy z „Rozpocznij trening” i „⋯”), „+ Dzień” otwiera formularz dnia tego planu; liczniki zakładek liczą plany — fixture `planDays.json` (`groupPlanDays`, `dayTitle`), `PlansScreen.test.tsx` (PWA), `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CP2 Formularz: „Plan z dniami” + „Nazwa dnia”; dzień dołącza do planu o tej nazwie na koniec albo zaczyna nowy, wiersz nazywa się „<plan> - <dzień>”; wyczyszczenie pola rozgrupowuje — `programChoice`, `dayRowName`, `PlanFormScreen.test.tsx` (PWA), `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CP3 „Zacznij z tym planem” na wbudowanym planie z dniami kopiuje wszystkie dni do jednego nowego planu (nazwa wolna dla każdego dnia) — `programCopyName`, `programCopyError`, `duplicateProgram` (apka, jedna transakcja), te same testy; apka na urządzeniu niesprawdzona
+- [x] CP4 Pola dni w `POST/PUT /api/plans`, `duplicate`, `plan.create/update/duplicate`, pull i lokalnej tabeli `plans` (migracja 0014 czyści kursor); migracja backendu grupuje wbudowane FBW — `plan.service.test.ts`, `plan.controller.test.ts`, `seedWorkoutPlans.test.ts`, `repositories.test.ts`, `pull.test.ts`
+
+## CA. Aktywny plan i ulubione całe plany (ADR 067)
+
+- [~] CA1 Plan z dniami ma jedną gwiazdkę (całego planu), dni jej nie mają; przełącza wszystkie dni; plan nie rozpada się między „Ulubione” i „Pozostałe” — `PlansScreen.test.tsx` (PWA), `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] CA2 „Moje”: „Ustaw jako aktywny” na każdym planie, aktywny ma „Aktywny” (ponowne dotknięcie czyści); zapis na koncie: `PATCH /api/auth/me` `activePlanKey` (PWA), `profile.setActivePlan` przez kolejkę (apka), pull i lokalny profil — testy obu klientów, `auth.schema.test.ts`, `sync.service.test.ts`; apka na urządzeniu niesprawdzona
+- [~] CA3 Start z aktywnym planem pokazuje tylko ten plan ze wszystkimi dniami, „Zalecany dziś” na dniu po ostatnio zrobionym; bez aktywnego zostaje szybki start i podpowiedź — fixture `planDays.json` (`active`), testy Startu w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CA4 Dni własnego planu przeciąga się na ekranie „Edytuj plan” (ADR 068; PWA: za uchwyt „⠿”; apka: `ReorderList`); nowa kolejność zapisuje się jako `dayOrder` — `dayOrderChanges`, testy obu klientów; przeciąganie na urządzeniu niesprawdzone

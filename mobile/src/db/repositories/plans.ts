@@ -12,6 +12,7 @@ import { exercises, planItems, plans, workouts } from "../schema";
 import { act, type Ctx, type Db } from "../types";
 import { emit, inChunks, NotFoundLocalError } from "./common";
 import { getProfile } from "./profile";
+import { dayRowName, dayTitle } from "../../domain/planDays";
 
 export type PlanTab = "mine" | "builtin" | "community";
 type PlanRow = typeof plans.$inferSelect;
@@ -146,7 +147,25 @@ function writeItems(
   });
 }
 
-export interface CreatePlanInput {
+/** Plan with days (ADR 065): every field optional; on an edit an omitted one keeps the stored value, null clears it. */
+export interface PlanDayInput {
+  programId?: string | null;
+  programName?: string | null;
+  dayName?: string | null;
+  dayOrder?: number | null;
+}
+
+/** The day fields the caller set, for the row and for the queued op. */
+function dayFields(input: PlanDayInput) {
+  return {
+    ...(input.programId !== undefined && { programId: input.programId }),
+    ...(input.programName !== undefined && { programName: input.programName }),
+    ...(input.dayName !== undefined && { dayName: input.dayName }),
+    ...(input.dayOrder !== undefined && { dayOrder: input.dayOrder }),
+  };
+}
+
+export interface CreatePlanInput extends PlanDayInput {
   name: string;
   shortName?: string | null;
   exerciseIds: string[];
@@ -177,7 +196,7 @@ export function createPlan(ctx: Ctx, input: CreatePlanInput): WorkoutPlan {
 
     const id = ctx.newId();
     const shortName = input.shortName?.trim() || null;
-    tx.insert(plans).values({ id, name, shortName, creatorUserId, isPublic, isFavorite: false, audience: input.audience ?? null, createdAt: at, updatedAt: at }).run();
+    tx.insert(plans).values({ id, name, shortName, creatorUserId, isPublic, isFavorite: false, audience: input.audience ?? null, ...dayFields(input), createdAt: at, updatedAt: at }).run();
     writeItems(tx, ctx, id, input.exerciseIds, input.alternatives, input.supersetGroups);
     emit(ctx, tx, at, "plan.create", "plan", id, {
       id,
@@ -189,12 +208,13 @@ export function createPlan(ctx: Ctx, input: CreatePlanInput): WorkoutPlan {
       isPublic: input.isPublic,
       ...(input.isGlobal && { isGlobal: true }),
       ...(input.audience && { audience: input.audience }),
+      ...dayFields(input),
     });
     return getPlan(tx, id)!;
   });
 }
 
-export interface UpdatePlanInput {
+export interface UpdatePlanInput extends PlanDayInput {
   name?: string;
   shortName?: string | null;
   exerciseIds?: string[];
@@ -240,6 +260,7 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
       ...(patch.shortName !== undefined && { shortName: patch.shortName?.trim() || null }),
       ...(patch.isPublic !== undefined && { isPublic: patch.isPublic }),
       ...(patch.isGlobal !== undefined && { creatorUserId: nextCreator, isPublic: true }),
+      ...dayFields(patch),
       updatedAt: at,
     };
     tx.update(plans).set(set).where(eq(plans.id, id)).run();
@@ -264,6 +285,7 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
       ...(patch.isPublic !== undefined && { isPublic: patch.isPublic }),
       ...(patch.isGlobal !== undefined && { isGlobal: patch.isGlobal }),
       ...(patch.audience && { audience: patch.audience }),
+      ...dayFields(patch),
     });
     return getPlan(tx, id)!;
   });
@@ -301,33 +323,51 @@ export function deletePlanRows(tx: Db, id: string): void {
   tx.delete(plans).where(eq(plans.id, id)).run();
 }
 
-/** Private copy named `chosenName` ("Utwórz własny plan", ADR 058) or "X (kopia)", "X (kopia 2)", ...; sent as `name`. */
+/** Private copy named `chosenName` ("Zacznij z tym planem", ADR 058) or "X (kopia)", "X (kopia 2)", ...; sent as `name`. */
 export function duplicatePlan(ctx: Ctx, sourceId: string, chosenName?: string): WorkoutPlan {
+  return act(ctx, (tx, at) => copyPlan(tx, ctx, at, sourceId, chosenName));
+}
+
+/**
+ * "Zacznij z tym planem" on a plan with days (ADR 065): every day copied into one new plan `programName`, each named
+ * "<programName> - <day>" and keeping its day name and order. One transaction: all days or none.
+ */
+export function duplicateProgram(ctx: Ctx, dayIds: string[], programName: string): WorkoutPlan[] {
   return act(ctx, (tx, at) => {
-    const source = getPlan(tx, sourceId);
-    if (!source) throw new NotFoundLocalError("Nie znaleziono planu");
-    const taken = new Set(tx.select({ n: plans.name }).from(plans).where(eq(plans.creatorUserId, ctx.userId)).all().map((r) => r.n));
-    const name = chosenName === undefined ? freeCopyName(source.name, taken) : chosenName.trim();
-    if (chosenName !== undefined) {
-      if (name.length < 3 || name.length > 100) throw new ValidationError("Nazwa planu musi mieć od 3 do 100 znaków");
-      if (taken.has(name)) throw new ValidationError(planNameTakenMessage(false));
-    }
-    const id = ctx.newId();
-    // The copy keeps who the plan is for, like the server (ADR 060).
-    tx.insert(plans).values({ id, name, shortName: null, creatorUserId: ctx.userId, isPublic: false, isFavorite: false, audience: source.audience ?? null, createdAt: at, updatedAt: at }).run();
-    const items = [...source.items].sort((a, b) => a.orderInPlan - b.orderInPlan);
-    // The server copies the alternatives too (plan.service.ts duplicate).
-    writeItems(
-      tx,
-      ctx,
-      id,
-      items.map((i) => i.exerciseId),
-      Object.fromEntries(items.map((i) => [i.exerciseId, i.alternativeExerciseIds ?? []])),
-      Object.fromEntries(items.flatMap((i) => (i.supersetGroup ? [[i.exerciseId, i.supersetGroup]] : []))),
-    );
-    emit(ctx, tx, at, "plan.duplicate", "plan", id, { id, sourceId, name });
-    return getPlan(tx, id)!;
+    const group = { programId: ctx.newId(), programName: programName.trim() };
+    return dayIds.map((id) => {
+      const source = getPlan(tx, id);
+      if (!source) throw new NotFoundLocalError("Nie znaleziono planu");
+      return copyPlan(tx, ctx, at, id, dayRowName(group.programName, dayTitle(source)), group);
+    });
   });
+}
+
+function copyPlan(tx: Db, ctx: Ctx, at: string, sourceId: string, chosenName?: string, group?: { programId: string; programName: string }): WorkoutPlan {
+  const source = getPlan(tx, sourceId);
+  if (!source) throw new NotFoundLocalError("Nie znaleziono planu");
+  const taken = new Set(tx.select({ n: plans.name }).from(plans).where(eq(plans.creatorUserId, ctx.userId)).all().map((r) => r.n));
+  const name = chosenName === undefined ? freeCopyName(source.name, taken) : chosenName.trim();
+  if (chosenName !== undefined) {
+    if (name.length < 3 || name.length > 100) throw new ValidationError("Nazwa planu musi mieć od 3 do 100 znaków");
+    if (taken.has(name)) throw new ValidationError(planNameTakenMessage(false));
+  }
+  const id = ctx.newId();
+  // The copy keeps who the plan is for, like the server (ADR 060).
+  const day = group ? { ...group, dayName: source.dayName ?? null, dayOrder: source.dayOrder ?? null } : {};
+  tx.insert(plans).values({ id, name, shortName: null, creatorUserId: ctx.userId, isPublic: false, isFavorite: false, audience: source.audience ?? null, ...day, createdAt: at, updatedAt: at }).run();
+  const items = [...source.items].sort((a, b) => a.orderInPlan - b.orderInPlan);
+  // The server copies the alternatives too (plan.service.ts duplicate).
+  writeItems(
+    tx,
+    ctx,
+    id,
+    items.map((i) => i.exerciseId),
+    Object.fromEntries(items.map((i) => [i.exerciseId, i.alternativeExerciseIds ?? []])),
+    Object.fromEntries(items.flatMap((i) => (i.supersetGroup ? [[i.exerciseId, i.supersetGroup]] : []))),
+  );
+  emit(ctx, tx, at, "plan.duplicate", "plan", id, { id, sourceId, name, ...group });
+  return getPlan(tx, id)!;
 }
 
 export function setPlanFavorite(ctx: Ctx, id: string, favorite: boolean): void {
