@@ -6,10 +6,10 @@ import { DEFAULT_PROGRESSION } from "@/utils/progression";
 import fixture from "../../../../../shared/parity/homeHints.json";
 import { HomeScreen } from "./HomeScreen";
 
-const auth = vi.hoisted(() => ({ bodyWeights: null as Array<{ date: string; kg: number }> | null, save: vi.fn() }));
+const auth = vi.hoisted(() => ({ bodyWeights: null as Array<{ date: string; kg: number }> | null, save: vi.fn(), activePlanKey: null as string | null }));
 const data = vi.hoisted(() => ({ workouts: [] as unknown[], plans: [] as unknown[] }));
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { id: "u1", weeklyGoals: null, bodyWeights: auth.bodyWeights }, saveBodyWeight: auth.save }),
+  useAuth: () => ({ user: { id: "u1", weeklyGoals: null, bodyWeights: auth.bodyWeights, activePlanKey: auth.activePlanKey }, saveBodyWeight: auth.save }),
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: data.workouts, plans: data.plans, isLoading: false }) }));
 
@@ -186,5 +186,42 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     data.workouts = fixture.dip[2].workouts as never;
     renderHome();
     expect(screen.queryByTestId("dip-note")).toBeNull();
+  });
+});
+
+describe("HomeScreen: active plan (ADR 067)", () => {
+  const day = (id: string, dayName: string, dayOrder: number) => ({ ...plan(id, `Split - ${dayName}`, false), programId: "g", programName: "Split", dayName, dayOrder });
+  const done = (planId: string, date: string) => ({ id: `w-${planId}-${date}`, status: "COMPLETED", workoutPlanId: planId, workoutDate: date, createdAt: date, items: [] });
+  beforeEach(() => {
+    data.plans = [day("c", "Nogi", 2), day("a", "Push", 0), day("b", "Pull", 1), plan("fav", "Ulubiony", true)];
+    data.workouts = [done("a", "2026-12-10T10:00:00.000Z"), done("b", "2026-12-12T10:00:00.000Z"), done("a", "2026-12-08T10:00:00.000Z")];
+  });
+  afterEach(() => {
+    cleanup();
+    auth.activePlanKey = null;
+  });
+
+  it("shows every day of the active plan in day order, the one after the last done marked 'Zalecany dziś'; each starts its day", () => {
+    auth.activePlanKey = "g";
+    const p = renderHome();
+    const section = within(screen.getByTestId("active-plan"));
+    expect(section.getByText("Split")).toBeTruthy();
+    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Push", "Pull", "NogiZalecany dziś"]);
+    expect(screen.getAllByTestId("home-recommended")).toHaveLength(1);
+    expect(screen.queryByTestId("quick-start")).toBeNull();
+    expect(screen.queryByTestId("active-plan-hint")).toBeNull();
+    fireEvent.click(section.getByText("Pull"));
+    expect(p.onStartPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "b" }));
+  });
+
+  it("no active plan, or it was deleted: the hint above the favourites' quick start", () => {
+    for (const key of [null, "gone"]) {
+      auth.activePlanKey = key;
+      renderHome();
+      expect(screen.queryByTestId("active-plan")).toBeNull();
+      expect(screen.getByTestId("active-plan-hint").textContent).toBe("Ustaw plan jako aktywny w Planach, a tu zobaczysz jego dni.");
+      expect(within(screen.getByTestId("quick-start")).getByText("Ulubiony")).toBeTruthy();
+      cleanup();
+    }
   });
 });

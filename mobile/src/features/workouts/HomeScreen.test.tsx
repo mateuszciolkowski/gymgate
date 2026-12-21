@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { getProfile, listPlans, listWorkouts, setBodyWeight } from "@/db/repositories";
+import { getProfile, listPlans, listWorkouts, setActivePlan, setBodyWeight } from "@/db/repositories";
 import { planItems, plans } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
@@ -171,6 +171,49 @@ describe("HomeScreen: Waga tile", () => {
 
 const plan = (id: string, name: string, isFavorite: boolean) => ({ id, name, creatorUserId: "u1", isFavorite, items: [{ id: "i", exerciseId: "bench", orderInPlan: 1, exercise: { name: "Wyciskanie leżąc" } }] });
 const done = () => fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
+
+// Before the suites that unmount and render again in one test: that breaks the tests after them.
+describe("HomeScreen: the active plan (ADR 067)", () => {
+  const day = (id: string, dayName: string, dayOrder: number) => ({ ...plan(id, `Split - ${dayName}`, false), programId: "split", programName: "Split", dayName, dayOrder });
+  const doneOn = (workoutPlanId: string, workoutDate: string) => ({ id: `w-${workoutPlanId}-${workoutDate}`, workoutPlanId, workoutDate, status: "COMPLETED", items: [] });
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date("2026-12-20T12:00:00.000Z") });
+    mockWorld.ctx = setupWorld().ctx;
+    setProgressionStore({ getItemSync: () => null, setItemSync: () => undefined });
+    mockData.plans = [day("d2", "Dół", 1), day("d1", "Góra", 0), day("d3", "Ręce", 2), plan("fav", "Ulubiony", true)];
+    // Góra, then Dół last: Ręce is next.
+    mockData.workouts = [doneOn("d1", "2026-12-15T10:00:00.000Z"), doneOn("d2", "2026-12-18T10:00:00.000Z")];
+  });
+  afterEach(() => {
+    setProgressionStore(null);
+    jest.useRealTimers();
+  });
+
+  it("shows the plan's days in order, the next one 'Zalecany dziś', instead of the favourites; a day starts a workout", async () => {
+    setActivePlan(mockWorld.ctx, "split");
+    await renderThemed(<HomeScreen />);
+    const section = screen.getByTestId("home-active-plan");
+    expect(section).toHaveTextContent(/^Split.*Góra.*Dół.*Ręce/);
+    expect(screen.getAllByTestId("home-recommended")).toHaveLength(1);
+    expect(screen.getByTestId("quick-plan-d3")).toContainElement(screen.getByTestId("home-recommended"));
+    expect(screen.getByTestId("home-recommended")).toHaveTextContent("Zalecany dziś");
+    expect(screen.queryByTestId("quick-start")).toBeNull();
+    expect(screen.queryByTestId("home-active-hint")).toBeNull();
+    const at = "2026-12-01T10:00:00.000Z";
+    mockWorld.ctx.db.insert(plans).values({ id: "d3", name: "Split - Ręce", creatorUserId: "u1", isPublic: false, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    await fireEvent.press(screen.getByTestId("quick-plan-d3"));
+    expect(listWorkouts(mockWorld.ctx.db).map((w) => w.workoutPlanId)).toEqual(["d3"]);
+  });
+
+  it("no active plan (or it is gone): the hint above the favourites' quick start", async () => {
+    setActivePlan(mockWorld.ctx, "deleted-plan");
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("home-active-plan")).toBeNull();
+    expect(screen.getByTestId("home-active-hint")).toHaveTextContent("Ustaw plan jako aktywny w Planach, a tu zobaczysz jego dni.");
+    expect(screen.getByTestId("quick-start")).toBeOnTheScreen();
+    expect(screen.getByTestId("quick-plan-fav")).toBeOnTheScreen();
+  });
+});
 
 describe("HomeScreen: quick start and hints (#404)", () => {
   beforeEach(() => {

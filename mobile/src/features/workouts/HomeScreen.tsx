@@ -1,18 +1,20 @@
 import { useIsFocused, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createWorkout, duplicatePlan, listPlans } from "@/db/repositories";
+import { createWorkout, duplicatePlan, getProfile, listPlans } from "@/db/repositories";
+import type { Db } from "@/db/types";
 import { ownCopyOf } from "@/domain/starterPlans";
 import { weightOn } from "@/domain/bodyWeight";
 import { exercisesWord } from "@/domain/formatters";
+import { activeGroup, dayTitle, recommendedDayId } from "@/domain/planDays";
 import { dipNote, homeHints, quickStartPlans } from "@/domain/homeHints";
 import { summaryStats } from "@/domain/summaryStats";
 import type { WorkoutPlan } from "@/domain/types";
 import { localDayString, planLabel } from "@/domain/workoutDates";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/features/settings/progressionStore";
-import { useAction, useDb } from "@/providers";
+import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { PulseDot, showToast, useBarClearance } from "@/ui";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
@@ -23,7 +25,8 @@ import { ActiveCard } from "./TrainingsScreen";
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app: the summary card, today's weight when it is
  * missing, the workout in progress or a one-tap start (favourite plans, next in rotation first, and an empty workout),
- * and up to two quiet hints from the user's own data. Same as the PWA's HomeScreen.
+ * and up to two quiet hints from the user's own data. With an active plan (ADR 067) the start lists that plan's days
+ * in order, the recommended one marked "Zalecany dziś", instead of the favourites. Same as the PWA's HomeScreen.
  */
 export function HomeScreen() {
   const { theme, display } = useTheme();
@@ -42,6 +45,9 @@ export function HomeScreen() {
   const stats = useMemo(() => summaryStats(workouts, new Date(), { goals, bodyWeights: weights }), [workouts, goals, weights]);
   const draft = workouts.find((w) => w.status === "DRAFT");
   const quick = useMemo(() => quickStartPlans(plans, workouts, userId), [plans, workouts, userId]);
+  const activeKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
+  const active = useMemo(() => activeGroup(plans.filter((p) => p.creatorUserId === userId), activeKey), [plans, userId, activeKey]);
+  const recommended = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
   const hints = useMemo(() => {
     const settings = loadProgressionSettings();
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weights, today)?.kg ?? null) : null;
@@ -67,6 +73,34 @@ export function HomeScreen() {
       showToast("Błąd tworzenia treningu");
     }
   };
+
+  const planRow = (plan: WorkoutPlan, title: string, isRecommended = false) => (
+    <Pressable
+      key={plan.id}
+      accessibilityRole="button"
+      testID={`quick-plan-${plan.id}`}
+      onPress={() => startPlan(plan)}
+      style={({ pressed }) => [
+        styles.plan,
+        { backgroundColor: c.surface, borderColor: isRecommended ? c.a1 : c.border, transform: [{ scale: pressed ? 0.99 : 1 }] },
+      ]}
+    >
+      <View style={styles.planMain}>
+        <Text numberOfLines={1} style={[styles.planName, display(700, true), { color: c.text }]}>
+          {title}
+        </Text>
+        <Text style={[styles.planMeta, tabularNums, { color: c.textMuted }]}>
+          {plan.items.length} {exercisesWord(plan.items.length)}
+        </Text>
+      </View>
+      {isRecommended ? (
+        <Text testID="home-recommended" style={[styles.chip, { color: c.a1, borderColor: c.a1 }]}>
+          Zalecany dziś
+        </Text>
+      ) : null}
+      <Text style={[styles.go, { backgroundColor: c.btnBg, color: c.onAccent }]}>Zacznij</Text>
+    </Pressable>
+  );
 
   return (
     <ScrollView
@@ -95,39 +129,29 @@ export function HomeScreen() {
           </View>
           <ActiveCard workout={draft} onPress={open} />
         </View>
+      ) : active ? (
+        <View style={styles.section} testID="home-active-plan">
+          <Text numberOfLines={1} style={[styles.label, styles.labelRow, { color: c.textSub }]}>{active.name}</Text>
+          <View style={styles.list}>{active.days.map((day) => planRow(day, dayTitle(day), day.id === recommended))}</View>
+        </View>
       ) : workouts.length === 0 ? (
         <View style={styles.section}>
           <StarterPlanCard plans={builtinPlans} onStart={startPlan} onEmptyWorkout={newWorkout} />
         </View>
-      ) : quick.length > 0 ? (
-        <View style={styles.section} testID="quick-start">
-          <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Zacznij trening</Text>
-          <View style={styles.list}>
-            {quick.map((plan) => (
-              <Pressable
-                key={plan.id}
-                accessibilityRole="button"
-                testID={`quick-plan-${plan.id}`}
-                onPress={() => startPlan(plan)}
-                style={({ pressed }) => [
-                  styles.plan,
-                  { backgroundColor: c.surface, borderColor: c.border, transform: [{ scale: pressed ? 0.99 : 1 }] },
-                ]}
-              >
-                <View style={styles.planMain}>
-                  <Text numberOfLines={1} style={[styles.planName, display(700, true), { color: c.text }]}>
-                    {planLabel(plan)}
-                  </Text>
-                  <Text style={[styles.planMeta, tabularNums, { color: c.textMuted }]}>
-                    {plan.items.length} {exercisesWord(plan.items.length)}
-                  </Text>
-                </View>
-                <Text style={[styles.go, { backgroundColor: c.btnBg, color: c.onAccent }]}>Zacznij</Text>
-              </Pressable>
-            ))}
-          </View>
+      ) : (
+        <View style={styles.section}>
+          {/* No active plan (or it was deleted): the favourites as before, with a pointer to the active plan (ADR 067). */}
+          <Text testID="home-active-hint" style={[styles.planMeta, styles.labelRow, { color: c.textMuted }]}>
+            Ustaw plan jako aktywny w Planach, a tu zobaczysz jego dni.
+          </Text>
+          {quick.length > 0 ? (
+            <View testID="quick-start">
+              <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Zacznij trening</Text>
+              <View style={styles.list}>{quick.map((plan) => planRow(plan, planLabel(plan)))}</View>
+            </View>
+          ) : null}
         </View>
-      ) : null}
+      )}
 
       {hints.length > 0 ? (
         <View style={styles.list} testID="home-hints">
@@ -173,6 +197,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: "hidden",
   },
+  chip: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, borderWidth: 1 },
   hint: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12 },
   dip: { marginTop: -8, marginBottom: 20 },
   hintTitle: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },

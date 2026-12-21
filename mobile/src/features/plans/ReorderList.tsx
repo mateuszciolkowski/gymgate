@@ -1,5 +1,5 @@
 import { useLayoutEffect, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -17,6 +17,8 @@ interface Drag {
   blockStart: number[];
   /** Per row: how many rows its block has. */
   blockSize: number[];
+  /** Height of one slot. */
+  rowHeight: number;
 }
 
 interface RowProps {
@@ -72,14 +74,14 @@ function Row({ index, count, drag, onMove, children }: RowProps) {
     onUpdate: (e) => {
       "worklet";
       put(dy, e.translationY);
-      put(over, Math.min(count - 1, Math.max(0, Math.round(index + e.translationY / ROW_HEIGHT))));
+      put(over, Math.min(count - 1, Math.max(0, Math.round(index + e.translationY / drag.rowHeight))));
     },
     onFinalize: () => {
       "worklet";
       if (from.value !== index) return;
       const to = over.value;
       // The drag state is cleared by the list once React shows the new order (no flash of the old one).
-      put(dy, withTiming(dragOffset(drag, index, to) * ROW_HEIGHT, { duration: 120 }, () => {
+      put(dy, withTiming(dragOffset(drag, index, to) * drag.rowHeight, { duration: 120 }, () => {
         "worklet";
         scheduleOnRN(onMove, index, to);
       }));
@@ -90,11 +92,11 @@ function Row({ index, count, drag, onMove, children }: RowProps) {
     const f = from.value;
     // Every row of the dragged block follows the finger (a pair moves as one).
     if (f >= 0 && drag.blockStart[f] === drag.blockStart[index]) return { transform: [{ translateY: dy.value }, { scale: 1.02 }], zIndex: 10, opacity: 0.9 };
-    return { transform: [{ translateY: f < 0 ? 0 : withTiming(shiftOf(drag, index, f, over.value) * ROW_HEIGHT, { duration: 120 }) }, { scale: 1 }], zIndex: 0, opacity: 1 };
+    return { transform: [{ translateY: f < 0 ? 0 : withTiming(shiftOf(drag, index, f, over.value) * drag.rowHeight, { duration: 120 }) }, { scale: 1 }], zIndex: 0, opacity: 1 };
   });
 
   return (
-    <Animated.View style={[styles.row, style]}>
+    <Animated.View style={[{ height: drag.rowHeight }, style]}>
       {children((grip) => (
         <GestureDetector gesture={pan}>{grip}</GestureDetector>
       ))}
@@ -109,8 +111,11 @@ export function ReorderList<T>({
   onMove,
   renderRow,
   blockStart,
+  rowHeight = ROW_HEIGHT,
 }: {
   items: T[];
+  /** Height of every row (default: the plan form's exercise row). */
+  rowHeight?: number;
   /** Per row: index of the first row of its block; omitted = every row is its own block. */
   blockStart?: number[];
   keyOf: (item: T) => string;
@@ -122,7 +127,7 @@ export function ReorderList<T>({
   const dy = useSharedValue(0);
   const starts = blockStart ?? items.map((_, i) => i);
   const sizes = starts.map((st) => starts.filter((x) => x === st).length);
-  const drag: Drag = { from, over, dy, blockStart: starts, blockSize: sizes };
+  const drag: Drag = { from, over, dy, blockStart: starts, blockSize: sizes, rowHeight };
   const reset = () => {
     from.value = -1;
     dy.value = 0;
@@ -134,7 +139,7 @@ export function ReorderList<T>({
     if (a === b) reset();
   };
   return (
-    <View style={{ height: items.length * ROW_HEIGHT }}>
+    <View style={{ height: items.length * rowHeight }}>
       {items.map((item, i) => (
         <Row key={keyOf(item)} index={i} count={items.length} drag={drag} onMove={move}>
           {(handle) => renderRow(item, i, handle)}
@@ -143,7 +148,3 @@ export function ReorderList<T>({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { height: ROW_HEIGHT },
-});

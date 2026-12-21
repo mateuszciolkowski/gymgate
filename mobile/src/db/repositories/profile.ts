@@ -8,21 +8,21 @@ import { emit } from "./common";
 export type Profile = typeof profile.$inferSelect;
 
 /** Columns a login response does not decide. */
-type AccountSetting = "activeWorkoutId" | "defaultGymId" | "weeklyGoals" | "bodyWeights";
+type AccountSetting = "activeWorkoutId" | "defaultGymId" | "weeklyGoals" | "bodyWeights" | "activePlanKey";
 
 export function getProfile(db: Db): Profile | null {
   return db.select().from(profile).limit(1).get() ?? null;
 }
 
-/** Upserts the signed-in user (from login or pull). Keeps the local active-workout pointer, default gym, weekly goals and body weights unless given. */
+/** Upserts the signed-in user (from login or pull). Keeps the local active-workout pointer, default gym, weekly goals, body weights and active plan unless given. */
 export function saveProfile(db: Db, p: Omit<Profile, AccountSetting> & Partial<Pick<Profile, AccountSetting>>): void {
-  const { activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, ...rest } = p;
+  const { activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, activePlanKey, ...rest } = p;
   db.insert(profile)
-    .values({ ...rest, activeWorkoutId: activeWorkoutId ?? null, defaultGymId: defaultGymId ?? null, weeklyGoals: weeklyGoals ?? null, bodyWeights: bodyWeights ?? null })
+    .values({ ...rest, activeWorkoutId: activeWorkoutId ?? null, defaultGymId: defaultGymId ?? null, weeklyGoals: weeklyGoals ?? null, bodyWeights: bodyWeights ?? null, activePlanKey: activePlanKey ?? null })
     .onConflictDoUpdate({
       target: profile.id,
       set: { ...rest, ...(activeWorkoutId !== undefined && { activeWorkoutId }), ...(defaultGymId !== undefined && { defaultGymId }), ...(weeklyGoals !== undefined && { weeklyGoals }),
-        ...(bodyWeights !== undefined && { bodyWeights }),
+        ...(bodyWeights !== undefined && { bodyWeights }), ...(activePlanKey !== undefined && { activePlanKey }),
       },
     })
     .run();
@@ -46,5 +46,13 @@ export function setBodyWeight(ctx: Ctx, date: string, kg: number | null): void {
     const current = parseBodyWeights(getProfile(tx)?.bodyWeights);
     tx.update(profile).set({ bodyWeights: applyBodyWeight(current, { date, kg }) }).where(eq(profile.id, ctx.userId)).run();
     emit(ctx, tx, at, "profile.setBodyWeight", "profile", ctx.userId, { id: ctx.userId, date, kg });
+  });
+}
+
+/** The active plan (ADR 067): a `planKey` (programId or one-day plan id); null clears it. */
+export function setActivePlan(ctx: Ctx, planKey: string | null): void {
+  act(ctx, (tx, at) => {
+    tx.update(profile).set({ activePlanKey: planKey }).where(eq(profile.id, ctx.userId)).run();
+    emit(ctx, tx, at, "profile.setActivePlan", "profile", ctx.userId, { id: ctx.userId, planKey });
   });
 }

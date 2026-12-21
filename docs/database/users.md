@@ -18,6 +18,7 @@ Purpose: One row is one account. Created by registration in the `auth` module; c
 - `termsAcceptedAt` — when the terms were accepted; NULL together with `termsVersion`.
 - `defaultGymId` — the gym a new workout gets by itself (`gyms.id`); becomes NULL when the gym is deleted.
 - `weeklyGoals` — the weekly workout goals over time, `[{ week, goal }]` ordered by week (ADR 022); the server merges a client's change into it by week (ADR 026); NULL when never set.
+- `activePlanKey` — the plan the user trains on now (ADR 067): a plan with days' `programId`, or a one-day plan's id; the Start screen shows its days. No foreign key (a `programId` is not a row); a deleted plan leaves a stale key, which the clients treat as none. NULL when none.
 - `bodyWeights` — the body weight log, `[{ date, kg }]` ordered by date, one entry a calendar day (ADR 038); a client changes one day at a time and the server merges it; NULL when never logged.
 
 ## Invariants
@@ -52,6 +53,7 @@ Cel: Jeden wiersz to jedno konto. Tworzy je rejestracja w module `auth`; zmienia
 - `termsAcceptedAt` — kiedy zaakceptowano regulamin; NULL razem z `termsVersion`.
 - `defaultGymId` — siłownia, którą nowy trening dostaje sam (`gyms.id`); staje się NULL, gdy siłownia zostanie usunięta.
 - `weeklyGoals` — cele tygodniowe w czasie, `[{ week, goal }]` uporządkowane według tygodni (ADR 022); serwer scala zmianę klienta po tygodniach (ADR 026); NULL, gdy nigdy nieustawione.
+- `activePlanKey` — plan, na którym użytkownik teraz trenuje (ADR 067): `programId` planu z dniami albo id planu jednodniowego; ekran Start pokazuje jego dni. Bez klucza obcego (`programId` nie jest wierszem); usunięty plan zostawia nieaktualny klucz, który klienty traktują jak brak. NULL, gdy brak.
 - `bodyWeights` — dziennik wagi ciała, `[{ date, kg }]` uporządkowany według dat, jeden wpis na dzień kalendarzowy (ADR 038); klient zmienia jeden dzień naraz, a serwer go scala; NULL, gdy nigdy nie wpisano.
 
 ## Niezmienniki

@@ -24,7 +24,7 @@ export interface PushResponse {
   data: { serverTime: string; results: PushResult[] };
 }
 
-// gymId, gyms and defaultGymId: absent from servers older than ADR 018; weeklyGoals: older than ADR 022; bodyWeights: older than ADR 038.
+// gymId, gyms and defaultGymId: absent from servers older than ADR 018; weeklyGoals: older than ADR 022; bodyWeights: older than ADR 038; activePlanKey: older than ADR 067.
 // workoutPlanVersion: older than ADR 046 (the local value then stays).
 export type WireWorkout = Omit<typeof workouts.$inferSelect, "gymId" | "workoutPlanVersion"> & { gymId?: string | null; workoutPlanVersion?: number | null };
 export type WireGym = typeof gyms.$inferSelect;
@@ -63,7 +63,8 @@ export interface WirePendingNote {
   note: string;
   updatedAt: string;
 }
-export type WireProfile = Omit<Profile, "defaultGymId" | "weeklyGoals" | "bodyWeights"> & Partial<Pick<Profile, "defaultGymId" | "weeklyGoals" | "bodyWeights">>;
+type ProfileSetting = "defaultGymId" | "weeklyGoals" | "bodyWeights" | "activePlanKey";
+export type WireProfile = Omit<Profile, ProfileSetting> & Partial<Pick<Profile, ProfileSetting>>;
 
 export type DeleteEntity = "workout" | "workoutItem" | "workoutSet" | "exercise" | "plan" | "pendingNote" | "gym" | "gymMachine";
 

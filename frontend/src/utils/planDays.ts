@@ -97,3 +97,45 @@ export function programCopyError(name: string, dayNames: readonly string[], ownN
   if (trimmed.length > 60) return "Nazwa planu może mieć maksymalnie 60 znaków";
   return dayNames.some((d) => ownNames.includes(dayRowName(trimmed, d))) ? "Masz już plan o tej nazwie" : null;
 }
+
+/** The key the account keeps for its active plan (ADR 067): a plan with days by its programId, a one-day plan by its id. */
+export function planKey(plan: Pick<DayFields, "id" | "programId">): string {
+  return plan.programId || plan.id;
+}
+
+/** The active plan's group among the plans; null when no plan is active or the plan is gone. */
+export function activeGroup<P extends DayFields>(plans: readonly P[], key: string | null | undefined): PlanGroup<P> | null {
+  if (!key) return null;
+  return groupPlanDays(plans).find((g) => g.key === key) ?? null;
+}
+
+interface DoneWorkout {
+  workoutPlanId?: string | null;
+  workoutDate: string;
+  status: string;
+}
+
+/**
+ * "Zalecany dziś" (ADR 067): the day after the plan's latest completed day, in the given (day) order, wrapping round;
+ * the first day when none is done. Null for a plan without days.
+ */
+export function recommendedDayId(days: readonly { id: string }[], workouts: readonly DoneWorkout[]): string | null {
+  if (days.length === 0) return null;
+  let last = -1;
+  let lastAt = -Infinity;
+  for (const w of workouts) {
+    if (w.status !== "COMPLETED" || !w.workoutPlanId) continue;
+    const i = days.findIndex((d) => d.id === w.workoutPlanId);
+    const at = Date.parse(w.workoutDate);
+    if (i >= 0 && at > lastAt) {
+      last = i;
+      lastAt = at;
+    }
+  }
+  return days[(last + 1) % days.length]!.id;
+}
+
+/** The days whose dayOrder changes when the plan's days take the order `orderedIds` (drag and drop, ADR 067). */
+export function dayOrderChanges(days: readonly DayFields[], orderedIds: readonly string[]): { id: string; dayOrder: number }[] {
+  return orderedIds.flatMap((id, i) => (days.find((d) => d.id === id)?.dayOrder === i ? [] : [{ id, dayOrder: i }]));
+}

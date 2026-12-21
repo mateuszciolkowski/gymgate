@@ -148,6 +148,8 @@ model User {
   weeklyGoals     Json?
   // Body weight log, `[{ date: "YYYY-MM-DD", kg }]` ordered by date, one entry a day (ADR 038). Null = never logged.
   bodyWeights     Json?
+  // The plan the user trains on now (ADR 067): a plan with days' programId, or a one-day plan's id. Null = none.
+  activePlanKey   String?
 
   exercises      Exercise[]
   workouts       Workout[]

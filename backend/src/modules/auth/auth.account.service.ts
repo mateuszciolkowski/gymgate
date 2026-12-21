@@ -160,6 +160,7 @@ export const updateProfile = async (userId: string, data: UpdateProfileDto) => {
       ...(data.firstName !== undefined && { firstName: data.firstName }),
       ...(data.lastName !== undefined && { lastName: data.lastName }),
       ...(data.phone !== undefined && { phone: data.phone || null }),
+      ...(data.activePlanKey !== undefined && { activePlanKey: data.activePlanKey }),
       ...(data.defaultGymId !== undefined && (await defaultGymRelation(userId, data.defaultGymId))),
     }),
   );

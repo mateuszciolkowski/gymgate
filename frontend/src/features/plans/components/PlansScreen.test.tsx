@@ -9,9 +9,26 @@ const data = vi.hoisted(() => ({
   createPlanVersion: vi.fn(() => Promise.resolve()),
   duplicatePlan: vi.fn((_id: string, name?: string) => Promise.resolve({ id: "copy", name })),
   exercises: [] as { id: string; name: string }[],
+  favoritePlan: vi.fn<(id: string) => Promise<void>>(() => Promise.resolve()),
+  unfavoritePlan: vi.fn<(id: string) => Promise<void>>(() => Promise.resolve()),
+  updatePlan: vi.fn<(id: string, data: object) => Promise<void>>(() => Promise.resolve()),
 }));
+const auth = vi.hoisted(() => ({ user: { id: "u1", activePlanKey: null as string | null }, setActivePlanKey: vi.fn<(key: string | null) => Promise<void>>(() => Promise.resolve()) }));
+/** The day list's drop handler by program, captured from DndContext (jsdom has no layout to drag in). */
+const drops = vi.hoisted(() => [] as ((e: { active: { id: string }; over: { id: string } | null }) => void)[]);
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("@dnd-kit/core", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@dnd-kit/core")>();
+  const { createElement } = await import("react");
+  return {
+    ...real,
+    DndContext: (props: Parameters<typeof real.DndContext>[0]) => {
+      drops.push(props.onDragEnd as never);
+      return createElement(real.DndContext, props);
+    },
+  };
+});
 
 const plan = (id: string, name: string, over: Record<string, unknown> = {}) => ({ id, name, shortName: null, creatorUserId: "u1", isPublic: false, isFavorite: false, items: [], createdAt: "", updatedAt: "", ...over });
 const renderScreen = (props: Partial<Parameters<typeof PlansScreen>[0]> = {}) =>
@@ -299,5 +316,61 @@ describe("PlansScreen plans with days (ADR 065)", () => {
     expect([idA, nameA, idB, nameB]).toEqual(["fa", "Mój FBW - Trening A", "fb", "Mój FBW - Trening B"]);
     expect(groupA).toEqual(groupB);
     expect(groupA.programName).toBe("Mój FBW");
+  });
+});
+
+describe("PlansScreen favourite and active plan, day order (ADR 067)", () => {
+  afterEach(() => {
+    cleanup();
+    auth.user.activePlanKey = null;
+  });
+  const day = (id: string, dayName: string, dayOrder: number, over: Record<string, unknown> = {}) =>
+    plan(id, `Split - ${dayName}`, { programId: "g", programName: "Split", dayName, dayOrder, ...over });
+
+  it("a plan with days has one star that toggles every day; its day cards have none; it never splits across sections", async () => {
+    data.favoritePlan.mockClear();
+    data.unfavoritePlan.mockClear();
+    data.plans = [day("a", "Góra", 0, { isFavorite: true }), day("b", "Dół", 1), plan("solo", "Push")] as never;
+    renderScreen();
+    const card = within(screen.getByTestId("program-g"));
+    expect(card.getAllByRole("button", { name: /z ulubionych/ })).toHaveLength(1);
+    expect(within(screen.getByRole("region", { name: "Ulubione" })).getByTestId("program-g")).toBeTruthy();
+    fireEvent.click(card.getByRole("button", { name: "Usuń z ulubionych" }));
+    await vi.waitFor(() => expect(data.unfavoritePlan.mock.calls).toEqual([["a"]]));
+    cleanup();
+    data.plans = [day("a", "Góra", 0), day("b", "Dół", 1)] as never;
+    renderScreen();
+    fireEvent.click(within(screen.getByTestId("program-g")).getByRole("button", { name: "Dodaj do ulubionych" }));
+    await vi.waitFor(() => expect(data.favoritePlan.mock.calls).toEqual([["a"], ["b"]]));
+  });
+
+  it("'Ustaw jako aktywny' in Moje sets the plan's key; on the active one it reads 'Aktywny' and clears it", () => {
+    auth.setActivePlanKey.mockClear();
+    data.plans = [day("a", "Góra", 0), plan("solo", "Push"), plan("b1", "Wbudowany", { creatorUserId: null })] as never;
+    renderScreen();
+    fireEvent.click(screen.getByTestId("plan-active-g"));
+    expect(auth.setActivePlanKey).toHaveBeenLastCalledWith("g");
+    expect(screen.getByTestId("plan-active-solo").textContent).toBe("Ustaw jako aktywny");
+    cleanup();
+    auth.user.activePlanKey = "solo";
+    renderScreen();
+    const active = screen.getByTestId("plan-active-solo");
+    expect([active.textContent, active.getAttribute("aria-pressed")]).toEqual(["Aktywny", "true"]);
+    fireEvent.click(active);
+    expect(auth.setActivePlanKey).toHaveBeenLastCalledWith(null);
+    fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
+    expect(screen.queryByTestId("plan-active-b1")).toBeNull();
+  });
+
+  it("dropping a day saves the new order as dayOrder of the days that moved; built-in plans have no handle", async () => {
+    data.updatePlan.mockClear();
+    data.plans = [day("a", "A", 0), day("b", "B", 1), day("c", "C", 2), day("x", "X", 0, { creatorUserId: null, programId: "bx" })] as never;
+    renderScreen();
+    expect(within(screen.getByTestId("program-g")).getAllByRole("button", { name: "Przeciągnij, aby zmienić kolejność" })).toHaveLength(3);
+    act(() => drops.at(-1)!({ active: { id: "c" }, over: { id: "a" } }));
+    expect(within(screen.getByTestId("program-g")).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Split", "C", "A", "B"]);
+    await vi.waitFor(() => expect(data.updatePlan.mock.calls).toEqual([["c", { dayOrder: 0 }], ["a", { dayOrder: 1 }], ["b", { dayOrder: 2 }]]));
+    fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
+    expect(screen.queryByRole("button", { name: "Przeciągnij, aby zmienić kolejność" })).toBeNull();
   });
 });

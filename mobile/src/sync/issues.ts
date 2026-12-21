@@ -118,7 +118,7 @@ const ACTION = (type: string): string => {
   return "Zapisanie";
 };
 const OBJECT: Record<string, string> = { workout: "treningu", item: "ćwiczenia w treningu", set: "serii", exercise: "ćwiczenia", plan: "planu", gym: "siłowni", gymMachine: "maszyny" };
-const PROFILE_OBJECT: Record<string, string> = { "profile.setDefaultGym": "siłowni domyślnej", "profile.setBodyWeight": "wagi ciała" };
+const PROFILE_OBJECT: Record<string, string> = { "profile.setDefaultGym": "siłowni domyślnej", "profile.setBodyWeight": "wagi ciała", "profile.setActivePlan": "aktywnego planu" };
 const objectOf = (issue: Pick<SyncIssue, "type" | "entity">): string =>
   issue.entity === "profile" ? (PROFILE_OBJECT[issue.type] ?? "celu tygodniowego") : (OBJECT[issue.entity] ?? "treningu");
 

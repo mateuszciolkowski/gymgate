@@ -10,8 +10,10 @@ import {
   duplicateProgram,
   getProfile,
   listAllPlans,
+  setActivePlan,
   setPlanFavorite,
   startPlanVersion,
+  updatePlan,
 } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import {
@@ -24,7 +26,6 @@ import {
   defaultPlanTab,
   exerciseCountLabel,
   planMuscles,
-  planSections,
   planTabs,
   visiblePlans,
   type AudienceFilter,
@@ -46,9 +47,13 @@ import { clearDraft } from "./draftStore";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
 import { planLabel } from "@/domain/workoutDates";
-import { dayTitle, groupPlanDays, programCopyError, programCopyName, type PlanGroup } from "@/domain/planDays";
+import { dayOrderChanges, dayTitle, groupPlanDays, planKey, programCopyError, programCopyName, type PlanGroup } from "@/domain/planDays";
+import { ReorderList } from "./ReorderList";
 
 type Row = { group: PlanGroup<WorkoutPlan> } | { label: string };
+
+/** One day row while the days are reordered: the row (56) and the gap (8). */
+const DAY_ROW_HEIGHT = 64;
 
 const SORTS: [PlanSort, string][] = [
   ["az", "A–Z"],
@@ -69,6 +74,38 @@ interface CardProps {
   onDelete: (p: WorkoutPlan) => void;
   onNewVersion: (p: WorkoutPlan) => void;
   onFavorite: (p: WorkoutPlan) => void;
+  /** "Moje" only (ADR 067): whether this one-day plan is the active one; undefined = no button. */
+  isActive?: boolean;
+  onActivate?: (key: string | null) => void;
+}
+
+/** "Ustaw jako aktywny" / "Aktywny" (ADR 067): tapping the active one clears it. */
+function ActiveToggle({ planKey: key, isActive, onActivate }: { planKey: string; isActive: boolean; onActivate: (key: string | null) => void }) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  return (
+    <Pressable
+      hitSlop={HIT_SLOP_Y}
+      accessibilityRole="button"
+      accessibilityState={{ selected: isActive }}
+      testID={`plan-active-${key}`}
+      onPress={() => onActivate(isActive ? null : key)}
+      style={[styles.sortChip, styles.activeChip, { backgroundColor: isActive ? c.a1 : c.surface2, borderColor: c.border }]}
+    >
+      <Text style={[styles.sortText, { color: isActive ? c.onAccent : c.textSub }]}>{isActive ? "Aktywny" : "Ustaw jako aktywny"}</Text>
+    </Pressable>
+  );
+}
+
+/** The star of a plan: a one-day plan, or a whole plan with days (ADR 067). */
+function FavoriteStar({ on, testID, onPress }: { on: boolean; testID: string; onPress: () => void }) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  return (
+    <IconButton label={on ? "Usuń z ulubionych" : "Dodaj do ulubionych"} variant="ghost" size={44} testID={testID} onPress={onPress} style={styles.star}>
+      <Text style={{ color: on ? c.a1 : c.textMuted, fontSize: 22 }}>{on ? "★" : "☆"}</Text>
+    </IconButton>
+  );
 }
 
 const PlanCard = memo(function PlanCard({
@@ -81,6 +118,8 @@ const PlanCard = memo(function PlanCard({
   onDelete,
   onNewVersion,
   onFavorite,
+  isActive,
+  onActivate,
 }: CardProps) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -117,19 +156,10 @@ const PlanCard = memo(function PlanCard({
             {plan.shortName && plan.shortName !== plan.name ? `  • Skrót: ${plan.shortName}` : null}
           </Text>
         </Pressable>
-        <IconButton
-          label={plan.isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
-          variant="ghost"
-          size={44}
-          testID={`plan-favorite-${plan.id}`}
-          onPress={() => onFavorite(plan)}
-          style={styles.star}
-        >
-          <Text style={{ color: plan.isFavorite ? c.a1 : c.textMuted, fontSize: 22 }}>
-            {plan.isFavorite ? "★" : "☆"}
-          </Text>
-        </IconButton>
+        {/* A day's favourite is its plan's (ADR 067): the star is on the plan card. */}
+        {inGroup ? null : <FavoriteStar on={plan.isFavorite} testID={`plan-favorite-${plan.id}`} onPress={() => onFavorite(plan)} />}
       </View>
+      {isActive !== undefined && onActivate ? <ActiveToggle planKey={planKey(plan)} isActive={isActive} onActivate={onActivate} /> : null}
       {muscles.length > 0 ? (
         <View style={styles.tags}>
           {muscles.map((m) => (
@@ -253,6 +283,9 @@ export function PlansScreen() {
   const plans = useMemo(() => (pending ? allPlans.filter((p) => p.id !== pending.id) : allPlans), [allPlans, pending]);
   const remove = useCallback((p: WorkoutPlan) => request({ id: p.id }), [request]);
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
+  const activePlanKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
+  /** The plan with days whose day order is being changed by drag (ADR 067). */
+  const [reordering, setReordering] = useState<string | null>(null);
   const active = useActiveWorkout();
   const [pickedTab, setPickedTab] = useState<PlanListTab | null>(null);
   const [search, setSearch] = useState("");
@@ -272,11 +305,13 @@ export function PlansScreen() {
   ];
   const rows = useMemo<Row[]>(() => {
     const list = visiblePlans(tab === "builtin" ? byAudience(tabbed.builtin, audience) : tabbed.mine, search, sort);
-    const { favorites, others } = planSections(list);
+    // A plan with days is one unit: a favourite when any of its days is (ADR 067).
+    const groups = groupPlanDays(list).map((group) => ({ group }));
+    const favorites = groups.filter((r) => r.group.days.some((d) => d.isFavorite));
+    const others = groups.filter((r) => !r.group.days.some((d) => d.isFavorite));
     // Section labels only when there is something to tell apart.
-    const groups = (l: WorkoutPlan[]) => groupPlanDays(l).map((group) => ({ group }));
-    if (favorites.length === 0 || others.length === 0) return groups(list);
-    return [{ label: "Ulubione" }, ...groups(favorites), { label: "Pozostałe" }, ...groups(others)];
+    if (favorites.length === 0 || others.length === 0) return groups;
+    return [{ label: "Ulubione" }, ...favorites, { label: "Pozostałe" }, ...others];
   }, [tabbed, tab, search, sort, audience]);
 
   const create = useCallback(
@@ -348,6 +383,26 @@ export function PlansScreen() {
     },
     [act],
   );
+  // The whole plan with days: favourites every day, or unfavourites every favourite one (ADR 067).
+  const favoriteGroup = (g: PlanGroup<WorkoutPlan>) => {
+    const on = g.days.some((d) => d.isFavorite);
+    try {
+      act((ctx) => {
+        for (const d of g.days) if (d.isFavorite === on) setPlanFavorite(ctx, d.id, !on);
+      });
+    } catch {
+      showToast("Nie udało się zmienić ulubionego");
+    }
+  };
+  const activate = useCallback((key: string | null) => guardWrite(() => act((ctx) => setActivePlan(ctx, key))), [act]);
+  // Drag and drop sets the days' order; only the days whose dayOrder changes are saved (ADR 067).
+  const reorderDays = (g: PlanGroup<WorkoutPlan>, from: number, to: number) => {
+    const ids = g.days.map((d) => d.id);
+    ids.splice(to, 0, ids.splice(from, 1)[0]!);
+    guardWrite(() => act((ctx) => {
+      for (const ch of dayOrderChanges(g.days, ids)) updatePlan(ctx, ch.id, { dayOrder: ch.dayOrder });
+    }));
+  };
 
   const header = (
     <View style={styles.top}>
@@ -450,7 +505,7 @@ export function PlansScreen() {
       data={rows}
       keyExtractor={(r) => ("group" in r ? r.group.key : r.label)}
       getItemType={(r) => ("group" in r ? (r.group.programId ? "program" : "plan") : "label")}
-      extraData={userId}
+      extraData={[userId, activePlanKey, reordering]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
         paddingTop: insets.top + 20,
@@ -483,8 +538,61 @@ export function PlansScreen() {
                     + Dzień
                   </Button>
                 )}
+                <FavoriteStar
+                  on={r.group.days.some((d) => d.isFavorite)}
+                  testID={`program-favorite-${r.group.programId}`}
+                  onPress={() => favoriteGroup(r.group)}
+                />
               </View>
-              {r.group.days.map((d) => (
+              {tab === "mine" ? (
+                <View style={styles.programTools}>
+                  <ActiveToggle planKey={r.group.key} isActive={activePlanKey === r.group.key} onActivate={activate} />
+                  {r.group.days.length > 1 ? (
+                    <Pressable
+                      hitSlop={HIT_SLOP_Y}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: reordering === r.group.key }}
+                      testID={`program-reorder-${r.group.programId}`}
+                      onPress={() => setReordering((k) => (k === r.group.key ? null : r.group.key))}
+                      style={[styles.sortChip, { backgroundColor: c.surface2, borderColor: c.border }]}
+                    >
+                      <Text style={[styles.sortText, { color: c.textSub }]}>{reordering === r.group.key ? "Gotowe" : "Kolejność dni"}</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              ) : null}
+              {reordering === r.group.key && tab === "mine" ? (
+                <ReorderList
+                  items={r.group.days}
+                  keyOf={(d) => d.id}
+                  rowHeight={DAY_ROW_HEIGHT}
+                  onMove={(from, to) => reorderDays(r.group, from, to)}
+                  renderRow={(d, index, handle) => (
+                    <View
+                      testID={`program-day-row-${d.id}`}
+                      accessible={false}
+                      accessibilityActions={[
+                        { name: "decrement", label: "Przesuń wyżej" },
+                        { name: "increment", label: "Przesuń niżej" },
+                      ]}
+                      onAccessibilityAction={(e) => {
+                        const to = index + (e.nativeEvent.actionName === "decrement" ? -1 : 1);
+                        if (to >= 0 && to < r.group.days.length) reorderDays(r.group, index, to);
+                      }}
+                      style={[styles.dayRow, { backgroundColor: c.surface2, borderColor: c.border }]}
+                    >
+                      {handle(
+                        <View accessible accessibilityLabel="Przeciągnij aby zmienić kolejność" style={styles.grip}>
+                          <Icon name="grip" color={c.textMuted} />
+                        </View>,
+                      )}
+                      <Text numberOfLines={1} style={[styles.name, styles.flex, display(700, true), { color: c.text }]}>
+                        {dayTitle(d)}
+                      </Text>
+                    </View>
+                  )}
+                />
+              ) : r.group.days.map((d) => (
                 <PlanCard
                   key={d.id}
                   plan={d}
@@ -509,6 +617,8 @@ export function PlansScreen() {
               onDelete={remove}
               onNewVersion={newVersion}
               onFavorite={favorite}
+              isActive={tab === "mine" ? activePlanKey === r.group.key : undefined}
+              onActivate={activate}
             />
           )
         ) : (
@@ -682,4 +792,8 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
   program: { borderWidth: 1.5, paddingTop: 16, paddingHorizontal: 12, paddingBottom: 4, marginBottom: 12 },
   programTop: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginBottom: 12, paddingHorizontal: 4 },
   programName: { fontFamily: pwaBarlow[700], fontSize: 19, lineHeight: 23 },
+  programTools: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12, paddingHorizontal: 4 },
+  activeChip: { alignSelf: "flex-start", marginBottom: 4 },
+  dayRow: { height: DAY_ROW_HEIGHT - 8, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 8, borderRadius: 12, borderWidth: 1 },
+  grip: { width: 28, height: 44, alignItems: "center", justifyContent: "center" },
 });

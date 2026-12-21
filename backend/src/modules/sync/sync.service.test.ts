@@ -20,6 +20,12 @@ describe("sync integer bounds (no 500 on out-of-range values)", () => {
     expect(operationSchema.safeParse(setAdd({ repetitions: 1e10 })).success).toBe(false);
     expect(operationSchema.safeParse(setAdd({ repetitions: 10_001 })).success).toBe(false);
   });
+  it("profile.setActivePlan takes a plan key or null (ADR 067)", () => {
+    const op = (planKey: unknown) => ({ opId: "o1", at: now.toISOString(), type: "profile.setActivePlan", id: uuid, planKey });
+    expect(operationSchema.safeParse(op(uuid)).success).toBe(true);
+    expect(operationSchema.safeParse(op(null)).success).toBe(true);
+    expect(operationSchema.safeParse(op("")).success).toBe(false);
+  });
 });
 
 describe("sync pure rules", () => {
