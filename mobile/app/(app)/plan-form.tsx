@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { PlanFormScreen } from "@/features/plans";
 
 export default function PlanForm() {
-  // `programName` (ADR 065): "+ Dzień" on a plan with days opens the form as its new day.
-  const { id, programName } = useLocalSearchParams<{ id?: string; programName?: string }>();
-  return <PlanFormScreen editId={id} programName={programName} />;
+  // `programId` + `programName` (ADR 070): "+ Dodaj dzień" on "Edytuj plan" opens the form as a new day of that plan.
+  const { id, programId, programName } = useLocalSearchParams<{ id?: string; programId?: string; programName?: string }>();
+  return <PlanFormScreen editId={id} newDayOf={programId && programName ? { programId, programName } : undefined} />;
 }

@@ -478,6 +478,19 @@ describe("plans", () => {
     expectWireValid(db);
   });
 
+  it("extra day (ADR 070): dayOptional is stored and queued with plan.update, without a new version", () => {
+    const { db, ctx } = world();
+    const g = "bbbbbbbb-0000-4000-8000-000000000002";
+    const d = createPlan(ctx, { name: "FBW - C", exerciseIds: [EX_A], isPublic: false, programId: g, programName: "FBW", dayName: "C", dayOrder: 2 });
+    expect(d.dayOptional).toBe(false);
+    updatePlan(ctx, d.id, { dayOptional: true });
+    expect(getPlan(db, d.id)).toMatchObject({ dayOptional: true, currentVersion: 1 });
+    expect(outboxOps(db).at(-1)).toEqual(expect.objectContaining({ type: "plan.update", id: d.id, dayOptional: true }));
+    expect(outboxOps(db).at(-1)).not.toHaveProperty("name");
+    expect(operationSchema.safeParse(outboxOps(db).at(-1)).error).toBeUndefined();
+    expectWireValid(db);
+  });
+
   it("duplicateProgram copies every day into one new plan, named '<plan> - <day>', days and order kept", () => {
     const { db, ctx } = world();
     const g = "bbbbbbbb-0000-4000-8000-000000000002";

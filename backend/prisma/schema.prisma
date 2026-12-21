@@ -259,6 +259,8 @@ model WorkoutPlan {
   programName   String?
   dayName       String?
   dayOrder      Int?
+  /// An extra day of a plan with days (ADR 070): never recommended and it does not move the rotation.
+  dayOptional   Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

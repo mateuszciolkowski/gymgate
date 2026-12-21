@@ -62,9 +62,11 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    versions (the same movement on other equipment, ADR 029) first, under „Inne wersje”, then other
    exercises for the same main muscles under „Alternatywy” (ADR 030), titled „Alternatywa dla: …”; in a
    workout from the plan the exercise card then offers „Zamień na alternatywę” in its „⋯” menu. Each exercise row has a „⋯” menu with „⇄ Połącz w superserię” (pick any other unpaired exercise; the partner moves right after it) or „Rozłącz superserię”; the pair stands in a frame marked „⇄ SUPERSERIA” with „Rozłącz”, and is dragged as one block (ADR 051). Adding either of them to a workout from the plan adds both (#341, ADR 043). Under the exercises, „Partie
-   mięśni” shows the body with the muscle groups the plan loads (#151). An optional „Plan z dniami”
-   makes the plan a day of that plan (ADR 065): the name field becomes „Nazwa dnia”, the day joins
-   the user's plan of that name, last, or starts a new one, and is listed as "<plan> - <day>".
+   mięśni” shows the body with the muscle groups the plan loads (#151). „+ Nowy plan” asks for the
+   plan's name and opens „Edytuj plan” of the new, still empty plan (ADR 070); days are added only
+   there with „+ Dodaj dzień”, whose form edits one day („Nazwa dnia”, listed as "<plan> - <day>").
+   Leaving a new plan without a day saves nothing. A day can be marked „Dodatkowy”: outside the
+   rotation, never „Zalecany dziś”, last on Start.
 3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
    administrator. A change can rename the plan, change its short name, the exercises and their
    order. There is no „Publiczny plan” switch any more (#403); saving an own plan from the form
@@ -178,7 +180,8 @@ the plan). A missing plan answers 404 `Nie znaleziono planu`; an id that is not 
   show "Dla kogo" chips (Uniseks by default) for every plan; a copy keeps the source's audience.
 - `programId`, `programName`, `dayName`, `dayOrder` (ADR 065) are optional on create and change;
   omitted keeps the stored value, `null` clears it. Rows sharing `programId` are the days of one
-  plan; each is named "<programName> - <dayName>" by the clients.
+  plan; each is named "<programName> - <dayName>" by the clients. `dayOptional` (ADR 070) marks an
+  extra day: outside the rotation, never „Zalecany dziś”.
 
 ### New version
 
@@ -305,9 +308,11 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    wersje ćwiczenia (ten sam ruch na innym sprzęcie, ADR 029) pod „Inne wersje”, potem inne ćwiczenia
    na te same mięśnie główne pod „Alternatywy” (ADR 030), z tytułem „Alternatywa dla: …”; w treningu z planu karta
    ćwiczenia ma wtedy w menu „⋯” „Zamień na alternatywę”. Każdy wiersz ćwiczenia ma menu „⋯” z „⇄ Połącz w superserię” (wybierasz dowolne inne ćwiczenie bez pary, partner trafia tuż pod nie) albo „Rozłącz superserię”; para stoi w ramce „⇄ SUPERSERIA” z „Rozłącz” i przeciąga się ją jako jeden blok (ADR 051). Dodanie któregokolwiek z nich do treningu z planu dodaje oba (#341, ADR 043). Pod ćwiczeniami
-   przycisk „Partie mięśni” pokazuje sylwetkę z partiami, które plan obciąża (#151). Opcjonalne
-   „Plan z dniami” robi z planu dzień tego planu (ADR 065): pole nazwy staje się „Nazwa dnia”, dzień
-   dołącza na koniec do planu użytkownika o tej nazwie albo zaczyna nowy i widnieje jako „<plan> - <dzień>”.
+   przycisk „Partie mięśni” pokazuje sylwetkę z partiami, które plan obciąża (#151). „+ Nowy plan”
+   pyta o nazwę planu i otwiera „Edytuj plan” nowego, jeszcze pustego planu (ADR 070); dni dodaje się
+   tylko tam przez „+ Dodaj dzień”, którego formularz edytuje jeden dzień („Nazwa dnia”, widnieje jako
+   „<plan> - <dzień>”). Wyjście z nowego planu bez dnia niczego nie zapisuje. Dzień można oznaczyć
+   jako „Dodatkowy”: poza kolejką, nigdy „Zalecany dziś”, na Starcie na końcu.
 3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
    może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności. Przełącznika „Publiczny plan” już nie ma
    (#403); zapis własnego planu z formularza robi go prywatnym.
@@ -423,7 +428,8 @@ id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
   każdym planie; kopia zachowuje odbiorcę źródła.
 - `programId`, `programName`, `dayName`, `dayOrder` (ADR 065) są opcjonalne przy tworzeniu i
   zmianie; pominięte zostawia zapisaną wartość, `null` ją czyści. Wiersze z tym samym `programId` to
-  dni jednego planu; klienty nazywają każdy „<programName> - <dayName>”.
+  dni jednego planu; klienty nazywają każdy „<programName> - <dayName>”. `dayOptional` (ADR 070)
+  oznacza dzień dodatkowy: poza kolejką, nigdy „Zalecany dziś”.
 
 ### Nowa wersja
 

@@ -226,53 +226,83 @@ describe("PlanFormScreen audience (ADR 060)", () => {
   });
 });
 
-describe("PlanFormScreen plan with days (ADR 065)", () => {
-  beforeEach(() => data.createPlan.mockClear());
+describe("PlanFormScreen days of a plan (ADR 065, ADR 070)", () => {
+  beforeEach(() => {
+    data.createPlan.mockClear();
+    data.updatePlan.mockClear();
+  });
   afterEach(() => {
     cleanup();
     data.plans = [];
     data.createPlan.mockClear();
   });
+  const split = { programId: "g", programName: "Split" };
+  const góra = { id: "s1", name: "Split - Góra", shortName: null, creatorUserId: "", programId: "g", programName: "Split", dayName: "Góra", dayOrder: 0, items: [] };
 
-  it("a plan name makes this a day: it joins the user's plan of that name, last, named '<plan> - <day>'", async () => {
-    data.plans = [
-      { id: "s1", name: "Split - Góra", creatorUserId: "", programId: "g", programName: "Split", dayName: "Góra", dayOrder: 0 },
-    ] as never;
+  it("has no 'Plan z dniami' field: a plan with days is only made from 'Nowy plan'", () => {
     render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
-    fireEvent.change(screen.getByLabelText("Plan z dniami"), { target: { value: "split" } });
-    fireEvent.change(screen.getByLabelText("Nazwa dnia"), { target: { value: "Dół" } });
-    expect(screen.getByText("Na liście: Split → Dół")).toBeTruthy();
-    fireEvent.click(screen.getByText("Zapisz plan"));
+    expect(screen.queryByLabelText("Plan z dniami")).toBeNull();
+    expect(screen.queryByText("Plan z dniami")).toBeNull();
+    expect(screen.getByLabelText("Nazwa planu")).toBeTruthy();
+  });
+
+  it("a new day of a plan: 'Nazwa dnia', saved last in its plan as '<plan> - <day>'", async () => {
+    data.plans = [góra, { ...góra, id: "s2", name: "Split - Dół", dayName: "Dół", dayOrder: 4 }] as never;
+    render(<PlanFormScreen initialDraft={draft} newDayOf={split} onBack={noop} onSaved={noop} />);
+    expect(screen.queryByLabelText("Plan z dniami")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Nazwa dnia"), { target: { value: "Barki" } });
+    fireEvent.click(screen.getByText("Zapisz dzień"));
     await waitFor(() => expect(data.createPlan).toHaveBeenCalledTimes(1));
     expect(data.createPlan.mock.calls[0]![0]).toEqual(
-      expect.objectContaining({ name: "Split - Dół", programId: "g", programName: "Split", dayName: "Dół", dayOrder: 1 }),
+      expect.objectContaining({ name: "Split - Barki", programId: "g", programName: "Split", dayName: "Barki", dayOrder: 5 }),
     );
+  });
+
+  it("the first day of a new plan has order 0", async () => {
+    render(<PlanFormScreen initialDraft={{ ...draft, name: "A" }} newDayOf={{ programId: "new", programName: "FBW" }} onBack={noop} onSaved={noop} />);
+    fireEvent.click(screen.getByText("Zapisz dzień"));
+    await waitFor(() => expect(data.createPlan).toHaveBeenCalledTimes(1));
+    expect(data.createPlan.mock.calls[0]![0]).toEqual(expect.objectContaining({ name: "FBW - A", programId: "new", programName: "FBW", dayName: "A", dayOrder: 0 }));
+  });
+
+  it("a day name already used in the plan is refused", async () => {
+    data.plans = [góra] as never;
+    render(<PlanFormScreen initialDraft={{ ...draft, name: "góra" }} newDayOf={split} onBack={noop} onSaved={noop} />);
+    fireEvent.change(screen.getByLabelText("Nazwa dnia"), { target: { value: "Góra" } });
+    fireEvent.click(screen.getByText("Zapisz dzień"));
+    expect(await screen.findByText("Masz już plan o tej nazwie")).toBeTruthy();
+    expect(data.createPlan).not.toHaveBeenCalled();
+  });
+
+  it("editing a day renames the day and its row, keeping its plan and place", async () => {
+    data.plans = [góra] as never;
+    render(<PlanFormScreen editingPlan={{ ...góra, items: [{ id: "i", exerciseId: "bench", order: 0, exercise: { id: "bench", name: "Wyciskanie", muscleGroups: ["CHEST"] } }] } as never} onBack={noop} onSaved={noop} />);
+    fireEvent.change(screen.getByLabelText("Nazwa dnia"), { target: { value: "Klatka" } });
+    fireEvent.click(screen.getByText("Zapisz zmiany"));
+    await waitFor(() => expect(data.updatePlan).toHaveBeenCalledTimes(1));
+    expect(data.updatePlan.mock.calls[0]).toEqual(["s1", expect.objectContaining({ name: "Split - Klatka", programId: "g", programName: "Split", dayName: "Klatka", dayOrder: 0 })]);
   });
 
   it("a new day joins at its plan's version (ADR 069): raised to the plan's version right after it is created", async () => {
     data.createPlanVersion.mockClear();
     data.createPlan.mockImplementationOnce(() => Promise.resolve({ id: "new", currentVersion: 1 } as never));
-    data.plans = [
-      { id: "s1", name: "Split - Góra", creatorUserId: "", programId: "g", programName: "Split", dayName: "Góra", dayOrder: 0, currentVersion: 3 },
-    ] as never;
-    render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
-    fireEvent.change(screen.getByLabelText("Plan z dniami"), { target: { value: "Split" } });
+    data.plans = [{ ...góra, currentVersion: 3 }] as never;
+    render(<PlanFormScreen initialDraft={draft} newDayOf={split} onBack={noop} onSaved={noop} />);
     fireEvent.change(screen.getByLabelText("Nazwa dnia"), { target: { value: "Dół" } });
-    fireEvent.click(screen.getByText("Zapisz plan"));
+    fireEvent.click(screen.getByText("Zapisz dzień"));
     await waitFor(() => expect(data.createPlanVersion.mock.calls).toEqual([["new"], ["new"]]));
   });
 
   it("a day of a plan with days has no version of its own in the form (ADR 069)", () => {
-    const day = { id: "s1", name: "Split - Góra", shortName: null, creatorUserId: "", programId: "g", programName: "Split", dayName: "Góra", dayOrder: 0, currentVersion: 2, items: [] };
-    render(<PlanFormScreen editingPlan={day as never} onBack={noop} onSaved={noop} />);
+    render(<PlanFormScreen editingPlan={{ ...góra, currentVersion: 2 } as never} onBack={noop} onSaved={noop} />);
     expect(screen.queryByTestId("plan-form-version")).toBeNull();
     expect(screen.queryByRole("button", { name: "Utwórz nową wersję" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Wersje" })).toBeNull();
   });
 
   it("a day needs its own name", async () => {
-    render(<PlanFormScreen initialDraft={{ ...draft, programName: "FBW", name: "" }} onBack={noop} onSaved={noop} />);
-    fireEvent.click(screen.getByText("Zapisz plan"));
+    render(<PlanFormScreen initialDraft={{ ...draft, name: "" }} newDayOf={split} onBack={noop} onSaved={noop} />);
+    fireEvent.click(screen.getByText("Zapisz dzień"));
     expect(await screen.findByText("Podaj nazwę dnia")).toBeTruthy();
     expect(data.createPlan).not.toHaveBeenCalled();
   });

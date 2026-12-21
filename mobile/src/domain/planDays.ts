@@ -98,6 +98,17 @@ export function programCopyError(name: string, dayNames: readonly string[], ownN
   return dayNames.some((d) => ownNames.includes(dayRowName(trimmed, d))) ? "Masz już plan o tej nazwie" : null;
 }
 
+/**
+ * Why a new plan with days (ADR 070, "+ Nowy plan") cannot take this name, null = OK: 3-60 characters, and no own plan
+ * with days of that name nor own one-day plan of that name (case and spaces ignored).
+ */
+export function newProgramError(name: string, own: readonly DayFields[]): string | null {
+  const trimmed = name.trim();
+  if (trimmed.length < 3) return "Nazwa planu musi mieć co najmniej 3 znaki";
+  if (trimmed.length > 60) return "Nazwa planu może mieć maksymalnie 60 znaków";
+  return own.some((p) => same(p.programId ? (p.programName ?? "") : p.name, trimmed)) ? "Masz już plan o tej nazwie" : null;
+}
+
 /** The key the account keeps for its active plan (ADR 067): a plan with days by its programId, a one-day plan by its id. */
 export function planKey(plan: Pick<DayFields, "id" | "programId">): string {
   return plan.programId || plan.id;
@@ -117,22 +128,24 @@ interface DoneWorkout {
 
 /**
  * "Zalecany dziś" (ADR 067): the day after the plan's latest completed day, in the given (day) order, wrapping round;
- * the first day when none is done. Null for a plan without days.
+ * the first day when none is done. Extra days (`dayOptional`, ADR 070) are skipped. Null when no day is in the rotation.
  */
-export function recommendedDayId(days: readonly { id: string }[], workouts: readonly DoneWorkout[]): string | null {
-  if (days.length === 0) return null;
+export function recommendedDayId(days: readonly { id: string; dayOptional?: boolean | null }[], workouts: readonly DoneWorkout[]): string | null {
+  // Extra days (ADR 070) are never recommended and a workout on one does not move the rotation.
+  const rotation = days.filter((d) => !d.dayOptional);
+  if (rotation.length === 0) return null;
   let last = -1;
   let lastAt = -Infinity;
   for (const w of workouts) {
     if (w.status !== "COMPLETED" || !w.workoutPlanId) continue;
-    const i = days.findIndex((d) => d.id === w.workoutPlanId);
+    const i = rotation.findIndex((d) => d.id === w.workoutPlanId);
     const at = Date.parse(w.workoutDate);
     if (i >= 0 && at > lastAt) {
       last = i;
       lastAt = at;
     }
   }
-  return days[(last + 1) % days.length]!.id;
+  return rotation[(last + 1) % rotation.length]!.id;
 }
 
 /** The days whose dayOrder changes when the plan's days take the order `orderedIds` (drag and drop, ADR 067). */

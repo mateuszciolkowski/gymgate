@@ -259,6 +259,7 @@ export class PlanService {
         programName: group.programName ?? source.programName,
         dayName: source.dayName,
         dayOrder: source.dayOrder,
+        dayOptional: source.dayOptional,
       }),
       exerciseIds: source.items
         .sort((a, b) => a.orderInPlan - b.orderInPlan)
@@ -373,11 +374,13 @@ export function dayFieldsOf(data: {
   programName?: string | null | undefined;
   dayName?: string | null | undefined;
   dayOrder?: number | null | undefined;
+  dayOptional?: boolean | undefined;
 }) {
   return {
     ...(data.programId !== undefined && { programId: data.programId }),
     ...(data.programName !== undefined && { programName: data.programName }),
     ...(data.dayName !== undefined && { dayName: data.dayName }),
     ...(data.dayOrder !== undefined && { dayOrder: data.dayOrder }),
+    ...(data.dayOptional !== undefined && { dayOptional: data.dayOptional }),
   };
 }

@@ -153,6 +153,8 @@ export interface PlanDayInput {
   programName?: string | null;
   dayName?: string | null;
   dayOrder?: number | null;
+  /** Extra day (ADR 070): left out of the rotation. */
+  dayOptional?: boolean;
 }
 
 /** The day fields the caller set, for the row and for the queued op. */
@@ -162,6 +164,7 @@ function dayFields(input: PlanDayInput) {
     ...(input.programName !== undefined && { programName: input.programName }),
     ...(input.dayName !== undefined && { dayName: input.dayName }),
     ...(input.dayOrder !== undefined && { dayOrder: input.dayOrder }),
+    ...(input.dayOptional !== undefined && { dayOptional: input.dayOptional }),
   };
 }
 

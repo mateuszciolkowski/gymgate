@@ -24,7 +24,7 @@ interface HomeScreenProps {
 const sectionLabel = "gg-section-label text-label font-bold mb-2.5";
 
 /** One plan (or day) to start with one tap. */
-function StartRow({ plan, title, recommended, onStart }: { plan: WorkoutPlan; title: string; recommended?: boolean; onStart: (plan: WorkoutPlan) => void }) {
+function StartRow({ plan, title, recommended, extra, onStart }: { plan: WorkoutPlan; title: string; recommended?: boolean; extra?: boolean; onStart: (plan: WorkoutPlan) => void }) {
   return (
     <button
       type="button"
@@ -39,6 +39,11 @@ function StartRow({ plan, title, recommended, onStart }: { plan: WorkoutPlan; ti
           {recommended && (
             <span data-testid="home-recommended" className="gg-chip shrink-0 text-label font-bold px-2 py-0.5 rounded-full" style={{ color: "var(--gg-a1)" }}>
               Zalecany dziś
+            </span>
+          )}
+          {extra && (
+            <span data-testid={`home-extra-${plan.id}`} className="gg-chip shrink-0 text-label font-bold px-2 py-0.5 rounded-full" style={{ color: "var(--gg-text-muted)" }}>
+              Dodatkowy
             </span>
           )}
         </span>
@@ -147,8 +152,9 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
             <span className="font-normal" style={{ color: "var(--gg-text-muted)" }}> · {active.name}</span>
           </div>
           <div className="flex flex-col gap-2.5">
-            {active.days.map((day) => (
-              <StartRow key={day.id} plan={day} title={dayTitle(day)} recommended={day.id === recommendedId} onStart={onStartPlan} />
+            {/* Extra days (ADR 070) after the regular ones. */}
+            {[...active.days.filter((d) => !d.dayOptional), ...active.days.filter((d) => d.dayOptional)].map((day) => (
+              <StartRow key={day.id} plan={day} title={dayTitle(day)} recommended={day.id === recommendedId} extra={!!day.dayOptional} onStart={onStartPlan} />
             ))}
           </div>
         </section>

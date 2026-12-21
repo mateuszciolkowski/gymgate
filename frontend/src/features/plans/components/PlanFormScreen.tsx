@@ -1,3 +1,4 @@
+import { showToast } from "@/utils/toast";
 import { useState, useCallback, memo } from "react";
 import {
   DndContext,
@@ -25,7 +26,7 @@ import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { PLAN_FULL, planMuscleLoad } from "@/utils/muscleLoad";
 import { Switch, Button, FilterChip, FormField, IconButton, Modal, TextField } from "@/components/ui";
 import { AUDIENCE_FILTERS } from "@/utils/planTabs";
-import { dayRowName, ownProgramNames, programChoice, programVersion, versionBumps } from "@/utils/planDays";
+import { dayRowName, programVersion, versionBumps } from "@/utils/planDays";
 import {
   MAX_PLAN_ALTERNATIVES,
   MAX_PLAN_EXERCISES,
@@ -218,6 +219,8 @@ interface PlanFormScreenProps {
   onCreateNewExercise?: (draft: PlanDraft) => void;
   /** Opens a workout listed in the plan versions. */
   onOpenWorkout?: (workoutId: string) => void;
+  /** A new day of this plan with days (ADR 070), opened from "Edytuj plan". */
+  newDayOf?: { programId: string; programName: string } | null;
 }
 
 export const PlanFormScreen = memo(function PlanFormScreen({
@@ -227,6 +230,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   onSaved,
   onCreateNewExercise,
   onOpenWorkout,
+  newDayOf,
 }: PlanFormScreenProps) {
   const { createPlan, updatePlan, createPlanVersion, plans, exercises } = useData();
   const { user } = useAuth();
@@ -238,10 +242,11 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const version = (editingPlan && plans.find((p) => p.id === editingPlan.id)?.currentVersion) ?? editingPlan?.currentVersion ?? 1;
 
   const [initial] = useState(() => initialDraft ?? draftFromPlan(editingPlan));
-  const [programName, setProgramName] = useState(initial.programName ?? "");
   const [name, setName] = useState(initial.name);
-  // Plan with days (ADR 065): with a plan name this one is its day, and `name` is the day's name.
-  const isDay = programName.trim() !== "";
+  // A day of a plan with days (ADR 070): a new one of the plan it was opened from, or the day being edited; `name` is the day's name.
+  const dayOf = newDayOf ?? (editingPlan?.programId ? { programId: editingPlan.programId, programName: editingPlan.programName || editingPlan.name } : null);
+  const isDay = !!dayOf;
+  const programName = initial.programName ?? "";
   const [shortName, setShortName] = useState(initial.shortName);
   const [isPublic] = useState(initial.isPublic);
   const [isGlobal, setIsGlobal] = useState(initial.isGlobal);
@@ -304,13 +309,14 @@ export const PlanFormScreen = memo(function PlanFormScreen({
     });
 
   const ownPlans = plans.filter((p) => p.creatorUserId === (isGlobal ? null : (user?.id ?? "")));
-  // Plan with days (ADR 065): the plan this day joins (its spelling) or a new one; the id is fixed when the form opens.
-  const [newProgramId] = useState(() => crypto.randomUUID());
-  const choice = programChoice(ownPlans, programName, editingPlan?.id ?? null, () => newProgramId);
-  const fullName = choice ? dayRowName(choice.programName, name) : name;
+  const fullName = dayOf ? dayRowName(dayOf.programName, name) : name;
+  const siblings = dayOf ? ownPlans.filter((p) => p.programId === dayOf.programId && p.id !== editingPlan?.id) : [];
+  // A new day goes last in its plan; an edited day keeps its place.
+  const dayOrder = editingPlan?.programId ? (editingPlan.dayOrder ?? 0) : siblings.length > 0 ? Math.max(...siblings.map((p) => p.dayOrder ?? 0)) + 1 : 0;
 
   const validate = (): string | null =>
     (isDay && !name.trim() ? "Podaj nazwę dnia" : null) ??
+    (isDay && ownPlans.some((p) => p.id !== editingPlan?.id && p.name === fullName.trim()) ? "Masz już plan o tej nazwie" : null) ??
     planDraftError({ name: fullName, isPublic, isGlobal, items }, (id) => {
       const ex = exercises.find((e) => e.id === id);
       return ex ? (ex.creator?.id ?? ex.creatorUserId) : undefined;
@@ -327,11 +333,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
     setError(null);
 
     try {
-      const days = choice
-        ? { programId: choice.programId, programName: choice.programName, dayName: name.trim(), dayOrder: choice.dayOrder }
-        : editingPlan?.programId
-          ? { programId: null, programName: null, dayName: null, dayOrder: null }
-          : {};
+      const days = dayOf ? { programId: dayOf.programId, programName: dayOf.programName, dayName: name.trim(), dayOrder } : {};
       const payload = {
         ...days,
         name: fullName.trim(),
@@ -344,16 +346,23 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         audience, // "Dla kogo" (ADR 060)
       };
 
+      let saved: { id: string; currentVersion?: number | null };
       if (isEditing && editingPlan) {
         await updatePlan(editingPlan.id, payload);
+        saved = editingPlan;
       } else {
-        // A new day joins at its plan's version (ADR 069): the other days are at M, so the new one is raised M-1 times.
-        const others = choice ? ownPlans.filter((p) => p.programId === choice.programId) : [];
-        const created = await createPlan(payload);
-        if (others.length > 0) {
-          for (const bump of versionBumps([created], programVersion(others))) {
+        saved = await createPlan(payload);
+      }
+      // A new day catches up to its plan's version (ADR 069); an edited day is already there (no steps).
+      const others = siblings.filter((p) => p.id !== saved.id);
+      if (others.length > 0) {
+        try {
+          for (const bump of versionBumps([saved], programVersion(others))) {
             for (let i = 0; i < bump.times; i++) await createPlanVersion(bump.id);
           }
+        } catch {
+          // The day is saved: never fail the save (a retry would create it twice); the next plan version aligns it.
+          showToast("Dzień zapisany. Wersja wyrówna się przy następnej nowej wersji planu.");
         }
       }
 
@@ -389,10 +398,10 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         </IconButton>
         <div>
           <p className="text-label font-bold m-0" style={{ color: "var(--gg-text-muted)" }}>
-            {isEditing ? "Edycja" : "Nowy plan"}
+            {dayOf ? dayOf.programName : isEditing ? "Edycja" : "Nowy plan"}
           </p>
           <h1 className="gg-screen-title font-barlow font-black leading-none m-0 mt-0.5" style={{ fontSize: 28, letterSpacing: "-0.02em", color: "var(--gg-text)" }}>
-            {isEditing ? "Edytuj plan" : "Tworzenie planu"}
+            {dayOf ? (isEditing ? "Edytuj dzień" : "Nowy dzień") : isEditing ? "Edytuj plan" : "Tworzenie planu"}
           </h1>
         </div>
         {ownVersions && (
@@ -429,25 +438,10 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         </div>
       )}
 
-      {/* Plan with days (ADR 065) */}
-      <FormField label="Plan z dniami" optional hint="Wpisz nazwę planu, a ten trening będzie jego dniem (np. FBW → Trening A, B, C)">
-        <TextField
-          value={programName}
-          onChange={(e) => setProgramName(e.target.value)}
-          placeholder="np. FBW"
-          maxLength={60}
-          list="gg-plan-programs"
-          aria-label="Plan z dniami"
-        />
-        <datalist id="gg-plan-programs">
-          {ownProgramNames(ownPlans).map((n) => <option key={n} value={n} />)}
-        </datalist>
-      </FormField>
-
       {/* Name field */}
       <FormField
         label={isDay ? "Nazwa dnia" : "Nazwa planu"}
-        hint={choice ? `Na liście: ${choice.programName} → ${name.trim() || "…"}` : "Po niej rozpoznasz plan na liście planów"}
+        hint={isDay ? undefined : "Po niej rozpoznasz plan na liście planów"}
       >
         <TextField
           value={name}
@@ -589,7 +583,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           variant="primary"
           fullWidth
         >
-          {isEditing ? "Zapisz zmiany" : "Zapisz plan"}
+          {isEditing ? "Zapisz zmiany" : isDay ? "Zapisz dzień" : "Zapisz plan"}
         </Button>
       </div>
 

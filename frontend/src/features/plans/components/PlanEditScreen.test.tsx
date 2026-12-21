@@ -85,7 +85,40 @@ describe("PlanEditScreen (ADR 068)", () => {
     fireEvent.click(within(screen.getByTestId("plan-edit-day-b")).getByRole("button", { name: "Edytuj" }));
     expect(onEditPlan).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: "b" }));
     fireEvent.click(screen.getByRole("button", { name: "+ Dodaj dzień" }));
-    expect(onCreatePlan).toHaveBeenCalledExactlyOnceWith("Split");
+    expect(onCreatePlan).toHaveBeenCalledExactlyOnceWith({ programId: "g", programName: "Split" });
+  });
+
+  it("a new plan without days (ADR 070): the empty text, no auto-back, a local rename, '+ Dodaj dzień' with its id and name", () => {
+    data.plans = [plan("other", "Push")];
+    const onBack = vi.fn();
+    const onCreatePlan = vi.fn();
+    renderScreen({ programId: "new", draftName: "FBW", onBack, onCreatePlan });
+    expect(onBack).not.toHaveBeenCalled();
+    expect(screen.getByText("Plan nie ma jeszcze dni. Dodaj pierwszy dzień.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Zapisz nazwę" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Usuń plan" })).toBeNull();
+    expect(screen.queryByTestId("plan-edit-version")).toBeNull();
+    const input = screen.getByDisplayValue("FBW");
+    fireEvent.change(input, { target: { value: "push" } });
+    fireEvent.click(screen.getByRole("button", { name: "+ Dodaj dzień" }));
+    expect(screen.getByText("Masz już plan o tej nazwie")).toBeTruthy();
+    expect(onCreatePlan).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "FBW 2 " } });
+    fireEvent.click(screen.getByRole("button", { name: "+ Dodaj dzień" }));
+    expect(onCreatePlan).toHaveBeenCalledExactlyOnceWith({ programId: "new", programName: "FBW 2" });
+    expect(data.updatePlan).not.toHaveBeenCalled();
+  });
+
+  it("'⋯' marks a day as extra and back (ADR 070); an extra day shows 'Dodatkowy'", async () => {
+    data.plans = [day("a", "Góra", 0), day("c", "Ekstra", 1, { dayOptional: true })];
+    renderScreen();
+    expect(within(screen.getByTestId("plan-edit-day-c")).getByText("Dodatkowy")).toBeTruthy();
+    expect(within(screen.getByTestId("plan-edit-day-a")).queryByText("Dodatkowy")).toBeNull();
+    fireEvent.click(within(screen.getByTestId("plan-edit-day-a")).getByRole("button", { name: "Więcej" }));
+    fireEvent.click(screen.getByRole("button", { name: "Oznacz jako dodatkowy" }));
+    fireEvent.click(within(screen.getByTestId("plan-edit-day-c")).getByRole("button", { name: "Więcej" }));
+    fireEvent.click(screen.getByRole("button", { name: "Oznacz jako zwykły" }));
+    await vi.waitFor(() => expect(data.updatePlan.mock.calls).toEqual([["a", { dayOptional: true }], ["c", { dayOptional: false }]]));
   });
 
   it("'Usuń plan' asks first, then deletes every day", async () => {
