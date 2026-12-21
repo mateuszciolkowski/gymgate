@@ -16,10 +16,12 @@ code:
   - frontend/src/contexts/data/usePlanActions.ts
   - frontend/src/contexts/data/useDataStore.ts
   - frontend/src/features/plans/components/PlansScreen.tsx
+  - frontend/src/features/plans/components/PlanEditScreen.tsx
   - frontend/src/features/plans/components/PlanFormScreen.tsx
   - frontend/src/features/plans/components/PlanVersionsModal.tsx
   - mobile/src/db/repositories/plans.ts
   - mobile/src/features/plans/PlansScreen.tsx
+  - mobile/src/features/plans/ProgramEditScreen.tsx
   - mobile/src/features/plans/PlanFormScreen.tsx
   - mobile/src/features/plans/PlanVersionsModal.tsx
   - mobile/src/features/plans/planHistoryData.ts
@@ -46,7 +48,8 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    (only on plans the user may change). „Gotowe” has chips „Wszystkie / Mężczyzna / Kobieta /
    Uniseks” (#402, ADR 058): each built-in plan has an audience, shown on its card; „Mężczyzna” and
    „Kobieta” also show unisex plans. A plan with days (ADR 065) is one card: its name, „N dni”
-   and its days in order, each with its own card; an own one has „+ Dzień”.
+   and its days in order, each with its own card; an own one has „Edytuj”, which opens „Edytuj plan”
+   (the name, the days with drag and drop, each day's form, „+ Dodaj dzień”, „Usuń plan”; ADR 068).
    The PWA asks the server each time; the app shows the plans it downloaded to the phone with the
    last sync, so it works offline.
 2. **Getting an own plan.** Built-in plans are templates (ADR 058): their card's main button is
@@ -283,7 +286,8 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    (tylko przy planach, które użytkownik może zmieniać). „Gotowe” ma chipy „Wszystkie / Mężczyzna /
    Kobieta / Uniseks” (#402, ADR 058): każdy plan wbudowany ma odbiorcę, widocznego na karcie;
    „Mężczyzna” i „Kobieta” pokazują też plany uniseks. Plan z dniami (ADR 065) to jedna karta:
-   nazwa, „N dni” i dni po kolei, każdy z własną kartą; własny ma „+ Dzień”.
+   nazwa, „N dni” i dni po kolei, każdy z własną kartą; własny ma „Edytuj”, które otwiera „Edytuj plan”
+   (nazwa, dni z przeciąganiem, formularz każdego dnia, „+ Dodaj dzień”, „Usuń plan”; ADR 068).
    PWA pyta serwer za każdym razem; aplikacja pokazuje plany pobrane na telefon
    przy ostatniej synchronizacji, więc działa bez sieci.
 2. **Własny plan.** Plany wbudowane to szablony (ADR 058): główny przycisk ich karty to

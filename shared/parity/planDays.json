@@ -1,5 +1,5 @@
 {
-  "_doc": "Plans with days (ADR 065). groupPlanDays keeps the order of the input (first member decides a group's place), days sorted by dayOrder then name; dayTitle is the day name inside a plan with days; dayRowName joins plan and day; programChoice finds the own plan a day joins (same name, case and spaces ignored; its own spelling wins) or a new one; programCopyName offers a plan name whose every day name is free. Active plan (ADR 067): planKey is a plan with days' programId, else the plan id; activeGroup finds that plan's group (null when gone); recommendedDayId is the day after the plan's latest completed day, in day order, wrapping round, the first day when none is done; dayOrderChanges gives the days whose dayOrder must change for a new order.",
+  "_doc": "Plans with days (ADR 065). groupPlanDays keeps the order of the input (first member decides a group's place), days sorted by dayOrder then name; dayTitle is the day name inside a plan with days; dayRowName joins plan and day; programChoice finds the own plan a day joins (same name, case and spaces ignored; its own spelling wins) or a new one; programCopyName offers a plan name whose every day name is free. Active plan (ADR 067): planKey is a plan with days' programId, else the plan id; activeGroup finds that plan's group (null when gone); recommendedDayId is the day after the plan's latest completed day, in day order, wrapping round, the first day when none is done; dayOrderChanges gives the days whose dayOrder must change for a new order. programRename gives every day row the new plan name, or the reason the name cannot be used (other own plans only).",
   "group": {
     "plans": [
       { "id": "solo", "name": "Push", "programId": null, "programName": null, "dayName": null, "dayOrder": null },
@@ -255,5 +255,6 @@
         "expected": []
       }
     ]
-  }
+  },
+  "rename": {"days": [{"id": "a", "name": "S - A", "programId": "p", "programName": "S", "dayName": "A", "dayOrder": 0}, {"id": "b", "name": "S - B", "programId": "p", "programName": "S", "dayName": "B", "dayOrder": 1}], "cases": [{"name": " Split ", "own": ["S - A", "S - B", "Push"], "expected": {"error": null, "changes": [{"id": "a", "name": "Split - A", "programName": "Split"}, {"id": "b", "name": "Split - B", "programName": "Split"}]}}, {"name": "Sx", "own": [], "expected": {"error": "Nazwa planu musi mieć co najmniej 3 znaki", "changes": []}}, {"name": "Inny", "own": ["Inny - B"], "expected": {"error": "Masz już plan o tej nazwie", "changes": []}}, {"name": "S", "own": ["S - A", "S - B"], "expected": {"error": "Nazwa planu musi mieć co najmniej 3 znaki", "changes": []}}]}
 }

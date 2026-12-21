@@ -39,7 +39,7 @@ import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, pars
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { byAudience, copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planTabs";
-import { activeGroup, dayOrderChanges, dayRowName, dayTitle, groupPlanDays, planKey, recommendedDayId, ownProgramNames, programChoice, programCopyError, programCopyName, type DayFields } from "./planDays";
+import { activeGroup, dayOrderChanges, dayRowName, dayTitle, groupPlanDays, planKey, programRename, recommendedDayId, ownProgramNames, programChoice, programCopyError, programCopyName, type DayFields } from "./planDays";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
 import { resolveTheme } from "@/hooks/useTheme";
 import { cardStats, parseWeightTracking, migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
@@ -455,6 +455,7 @@ describe("shared parity fixtures", () => {
     for (const c of a.planKey) expect(planKey(c.plan)).toBe(c.expected);
     for (const c of a.recommended) expect([c.note, recommendedDayId(c.days.map((id: string) => ({ id })), c.workouts)]).toEqual([c.note, c.expected]);
     for (const c of a.orderChanges) expect(dayOrderChanges(a.plans as DayFields[], c.order)).toEqual(c.expected);
+    for (const c of f.rename.cases) expect(programRename(f.rename.days as DayFields[], c.name, c.own)).toEqual(c.expected);
   });
 
   it("planTabs", () => {

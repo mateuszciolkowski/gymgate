@@ -1,0 +1,212 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { useData } from "@/contexts/data";
+import { useAuth } from "@/contexts/AuthContext";
+import type { WorkoutPlan } from "@/types";
+import { Button, ConfirmModal, FormField, IconButton, Modal, ScreenHeader, TextField } from "@/components/ui";
+import { planTabs } from "@/utils/planTabs";
+import { dayOrderChanges, dayTitle, groupPlanDays, programRename } from "@/utils/planDays";
+import { showRetryToast, showToast } from "@/utils/toast";
+import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
+import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
+import { NewVersionConfirm } from "./NewVersionConfirm";
+
+interface PlanEditScreenProps {
+  programId: string;
+  onBack: () => void;
+  /** Opens the plan form for one day. */
+  onEditPlan: (plan: WorkoutPlan) => void;
+  /** "+ Dodaj dzień": the form as a new day of this plan (ADR 065). */
+  onCreatePlan: (programName: string) => void;
+}
+
+const exerciseCount = (n: number) => `${n} ${n === 1 ? "ćwiczenie" : n < 5 ? "ćwiczenia" : "ćwiczeń"}`;
+
+/** A day row, reordered by its handle (ADR 067). */
+function SortableDay({ id, children }: { id: string; children: (handle: ReactNode) => ReactNode }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const handle = (
+    <button
+      type="button"
+      {...attributes}
+      {...listeners}
+      aria-label="Przeciągnij, aby zmienić kolejność"
+      className="hit-44 flex items-center justify-center border-none bg-transparent cursor-grab p-0 flex-shrink-0"
+      style={{ color: "var(--gg-text-muted)", touchAction: "none", fontSize: 18, lineHeight: 1 }}
+    >
+      ⠿
+    </button>
+  );
+  return (
+    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 }}>
+      {children(handle)}
+    </div>
+  );
+}
+
+function DayRow({ day, handle, onEdit, onDelete, onNewVersion }: { day: WorkoutPlan; handle: ReactNode; onEdit: () => void; onDelete: () => void; onNewVersion: () => Promise<unknown> }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [versionOpen, setVersionOpen] = useState(false);
+  return (
+    <div className="gg-card gg-look-plan flex items-center gap-2" style={{ padding: "10px 12px", marginBottom: 10 }} data-testid={`plan-edit-day-${day.id}`}>
+      {handle}
+      <div className="flex-1 min-w-0">
+        <h3 className="font-barlow font-bold leading-tight m-0 line-clamp-2" style={{ fontSize: 16, color: "var(--gg-text)" }}>{dayTitle(day)}</h3>
+        <p className="text-[12px] m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>{exerciseCount(day.items.length)}</p>
+      </div>
+      <Button variant="secondary" size="sm" onClick={onEdit}>Edytuj</Button>
+      <IconButton label="Więcej" size={44} onClick={() => setMenuOpen(true)} aria-haspopup="dialog">
+        <span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1, fontWeight: 700 }}>⋯</span>
+      </IconButton>
+      <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={dayTitle(day)} maxWidth="sm">
+        <div className="flex flex-col gap-2">
+          <Button variant="secondary" fullWidth onClick={() => { setMenuOpen(false); setVersionOpen(true); }}>
+            Utwórz nową wersję
+          </Button>
+          <Button variant="danger" fullWidth onClick={() => { setMenuOpen(false); onDelete(); }}>
+            Usuń dzień
+          </Button>
+        </div>
+      </Modal>
+      <NewVersionConfirm isOpen={versionOpen} onConfirm={onNewVersion} onClose={() => setVersionOpen(false)} />
+    </div>
+  );
+}
+
+/** "Edytuj plan" (ADR 068): a plan with days' name, its days' order, and each day edited on its own. */
+export function PlanEditScreen({ programId, onBack, onEditPlan, onCreatePlan }: PlanEditScreenProps) {
+  const { plans: allPlans, deletePlan, createPlanVersion, updatePlan } = useData();
+  const { user } = useAuth();
+  const own = planTabs(allPlans, user?.id ?? "").mine;
+  const group = groupPlanDays(own.filter((p) => p.programId === programId))[0] ?? null;
+
+  // A day deleted with undo hides at once and is deleted when "Cofnij" goes away (ADR 023); online only in the PWA.
+  const removePlan = (planId: string) => {
+    deletePlan(planId).catch(() => showRetryToast("Nie udało się usunąć dnia", () => removePlan(planId)));
+  };
+  const { pending, request, undo } = useUndoableSetDelete(removePlan);
+
+  const [name, setName] = useState(group?.name ?? "");
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [savingName, setSavingName] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  /** Day order shown while a drag's new order is being saved (the plan update is not optimistic). */
+  const [orderShown, setOrderShown] = useState<string[] | null>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  // Every day is gone (deleted here or elsewhere): nothing left to edit.
+  useEffect(() => {
+    if (!group) onBack();
+  }, [group, onBack]);
+  if (!group) return null;
+
+  const days = (orderShown ? orderShown.flatMap((id) => group.days.find((d) => d.id === id) ?? []) : group.days).filter((d) => d.id !== pending?.itemId);
+
+  const saveName = async () => {
+    const { error, changes } = programRename(group.days, name, own.map((p) => p.name));
+    if (error) return setNameError(error);
+    setSavingName(true);
+    try {
+      await Promise.all(changes.map((c) => updatePlan(c.id, { name: c.name, programName: c.programName })));
+      showToast("Zapisano nazwę planu");
+    } catch (e) {
+      setNameError(e instanceof Error ? e.message : "Nie udało się zmienić nazwy");
+    } finally {
+      setSavingName(false);
+    }
+  };
+
+  /** Saves the days' new order after a drop (ADR 067); only the days whose dayOrder changes are written. */
+  const saveOrder = function save(ids: string[]) {
+    setOrderShown(ids);
+    Promise.all(dayOrderChanges(group.days, ids).map((c) => updatePlan(c.id, { dayOrder: c.dayOrder })))
+      .then(() => setOrderShown(null))
+      .catch(() => {
+        setOrderShown(null);
+        showRetryToast("Nie udało się zmienić kolejności dni", () => save(ids));
+      });
+  };
+
+  const deleteAll = function remove() {
+    setDeleteOpen(false);
+    if (!navigator.onLine) return showToast("Usuwanie planu wymaga internetu.");
+    Promise.all(group.days.map((d) => deletePlan(d.id))).catch(() => showRetryToast("Nie udało się usunąć planu", remove));
+  };
+
+  return (
+    <>
+      <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+        <ScreenHeader title="Edytuj plan" onBack={onBack} />
+
+        <form
+          className="flex flex-col gap-3 mb-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void saveName();
+          }}
+        >
+          <FormField label="Nazwa planu" error={nameError}>
+            <TextField
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setNameError(null);
+              }}
+              maxLength={60}
+            />
+          </FormField>
+          <Button type="submit" variant="secondary" disabled={savingName || name.trim() === group.name}>
+            Zapisz nazwę
+          </Button>
+        </form>
+
+        <h2 className="text-label font-bold uppercase tracking-wider mb-2" style={{ color: "var(--gg-text-muted)" }}>Dni</h2>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={({ active, over }: DragEndEvent) => {
+            const ids = days.map((d) => d.id);
+            const from = ids.indexOf(String(active.id));
+            const to = over ? ids.indexOf(String(over.id)) : -1;
+            if (from < 0 || to < 0 || from === to) return;
+            saveOrder(arrayMove(ids, from, to));
+          }}
+        >
+          <SortableContext items={days.map((d) => d.id)} strategy={verticalListSortingStrategy}>
+            {days.map((d) => (
+              <SortableDay key={d.id} id={d.id}>
+                {(handle) => (
+                  <DayRow
+                    day={d}
+                    handle={handle}
+                    onEdit={() => onEditPlan(d)}
+                    onDelete={() => (navigator.onLine ? request(d.id, null) : showToast("Usuwanie planu wymaga internetu."))}
+                    onNewVersion={() => createPlanVersion(d.id)}
+                  />
+                )}
+              </SortableDay>
+            ))}
+          </SortableContext>
+        </DndContext>
+
+        <Button variant="secondary" fullWidth onClick={() => onCreatePlan(group.name)}>+ Dodaj dzień</Button>
+        <div className="mt-8">
+          <Button variant="danger" fullWidth onClick={() => setDeleteOpen(true)}>Usuń plan</Button>
+        </div>
+      </div>
+      {pending && <UndoToast message="Usunięto dzień" onUndo={undo} />}
+      <ConfirmModal
+        title="Usuń plan"
+        message={deleteOpen ? `Usunąć plan „${group.name}” ze wszystkimi dniami?` : null}
+        confirmLabel="Usuń plan"
+        onConfirm={deleteAll}
+        onClose={() => setDeleteOpen(false)}
+      />
+    </>
+  );
+}

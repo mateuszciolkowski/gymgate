@@ -1,8 +1,5 @@
 import { showRetryToast, showToast } from "@/utils/toast";
 import { memo, useMemo, useState, type ReactNode } from "react";
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Exercise, WorkoutPlan } from "@/types";
@@ -15,15 +12,16 @@ import { useUndoableSetDelete } from "@/features/workouts/components/workout-det
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
 import { supersetLabels } from "@/utils/superset";
 import { planVersionLabel } from "../planVersion";
-import { dayOrderChanges, dayRowName, dayTitle, groupPlanDays, planKey, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
+import { dayRowName, dayTitle, groupPlanDays, planKey, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
 
 interface PlansScreenProps {
-  /** `programName` (ADR 065): "+ Dodaj dzień" opens the form as a new day of that plan. */
-  onCreatePlan: (programName?: string) => void;
+  onCreatePlan: () => void;
   onEditPlan: (plan: WorkoutPlan) => void;
+  /** "Edytuj" on an own plan with days (ADR 068): its name, day order and each day. */
+  onEditProgram: (programId: string) => void;
   /** Starts a workout from the plan (or opens the one already in progress). */
   onStartWorkout: (plan: WorkoutPlan) => void | Promise<void>;
 }
@@ -50,13 +48,11 @@ interface PlanCardProps {
   onNewVersion: () => Promise<unknown>;
   /** Missing on a day inside a plan with days: the plan's card has the one star (ADR 067). */
   onFavoriteToggle?: () => void;
-  /** Before the title: the drag handle of a day in "Moje" (ADR 067). */
-  leading?: ReactNode;
   /** Beside the main action: "Ustaw jako aktywny" in "Moje" (ADR 067). */
   extra?: ReactNode;
 }
 
-const PlanCard = memo(function PlanCard({ plan, title, exercisesById, canEdit, onEdit, onStart, onCopy, onDelete, onNewVersion, onFavoriteToggle, leading, extra }: PlanCardProps) {
+const PlanCard = memo(function PlanCard({ plan, title, exercisesById, canEdit, onEdit, onStart, onCopy, onDelete, onNewVersion, onFavoriteToggle, extra }: PlanCardProps) {
   const muscles = getPlanMuscles(plan, exercisesById);
   const [expanded, setExpanded] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -85,7 +81,6 @@ const PlanCard = memo(function PlanCard({ plan, title, exercisesById, canEdit, o
       }}
     >
       <div className="flex items-start gap-2 mb-2">
-        {leading}
         <button
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
@@ -238,28 +233,6 @@ function ActiveButton({ planKey, active, onToggle }: { planKey: string; active: 
   );
 }
 
-/** A day of an own plan with days, reordered by its handle (ADR 067). */
-function SortableDay({ id, children }: { id: string; children: (handle: ReactNode) => ReactNode }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
-  const handle = (
-    <button
-      type="button"
-      {...attributes}
-      {...listeners}
-      aria-label="Przeciągnij, aby zmienić kolejność"
-      className="hit-44 flex items-center justify-center border-none bg-transparent cursor-grab p-0 flex-shrink-0"
-      style={{ color: "var(--gg-text-muted)", touchAction: "none", fontSize: 18, lineHeight: 1 }}
-    >
-      ⠿
-    </button>
-  );
-  return (
-    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 }}>
-      {children(handle)}
-    </div>
-  );
-}
-
 const isFavoriteGroup = (g: PlanGroup<WorkoutPlan>) => g.days.some((d) => d.isFavorite);
 
 interface CopyPlanModalProps {
@@ -321,16 +294,10 @@ function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: 
   );
 }
 
-export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onStartWorkout }: PlansScreenProps) {
-  const { plans: allPlans, exercises, deletePlan, duplicatePlan, createPlanVersion, favoritePlan, unfavoritePlan, updatePlan } = useData();
+export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onEditProgram, onStartWorkout }: PlansScreenProps) {
+  const { plans: allPlans, exercises, deletePlan, duplicatePlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const { user, setActivePlanKey } = useAuth();
-  /** Day order shown while a drag's new order is being saved (the plan update is not optimistic). */
-  const [dayOrderShown, setDayOrderShown] = useState<Record<string, string[]>>({});
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
   const [pickedTab, setPickedTab] = useState<PlanTab | null>(null);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("az");
@@ -398,31 +365,9 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
     />
   );
 
-  /** Saves the days' new order after a drop (ADR 067); only the days whose dayOrder changes are written. */
-  const saveDayOrder = function save(group: PlanGroup<WorkoutPlan>, ids: string[]) {
-    const programId = group.programId!;
-    setDayOrderShown((shown) => ({ ...shown, [programId]: ids }));
-    const done = () =>
-      setDayOrderShown((shown) => {
-        const rest = { ...shown };
-        delete rest[programId];
-        return rest;
-      });
-    Promise.all(dayOrderChanges(group.days, ids).map((c) => updatePlan(c.id, { dayOrder: c.dayOrder })))
-      .then(done)
-      .catch(() => {
-        done();
-        showRetryToast("Nie udało się zmienić kolejności dni", () => save(group, ids));
-      });
-  };
-
-  const orderedDays = (g: PlanGroup<WorkoutPlan>) => {
-    const ids = g.programId ? dayOrderShown[g.programId] : undefined;
-    return ids ? ids.flatMap((id) => g.days.find((d) => d.id === id) ?? []) : g.days;
-  };
-
-  const renderCard = (plan: WorkoutPlan, inGroup?: boolean, leading?: ReactNode) => {
-    const canEdit = plan.creatorUserId === userId || (!!user?.isAdmin && plan.creatorUserId === null);
+  const renderCard = (plan: WorkoutPlan, inGroup?: boolean) => {
+    // A day of an own plan with days is edited from the plan's "Edytuj" screen (ADR 068), so its card has no menu.
+    const canEdit = !(inGroup && activeTab === "mine") && (plan.creatorUserId === userId || (!!user?.isAdmin && plan.creatorUserId === null));
     const builtin = plan.creatorUserId === null;
     return (
       <PlanCard
@@ -440,7 +385,6 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         }
         onNewVersion={() => createPlanVersion(plan.id)}
         onFavoriteToggle={inGroup ? undefined : () => toggleGroupFavorite([plan])}
-        leading={leading}
         extra={activeTab === "mine" && !inGroup ? activeButton(planKey(plan)) : undefined}
       />
     );
@@ -586,33 +530,11 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                       ) : (
                         <>
                           {activeButton(g.programId)}
-                          <Button variant="secondary" onClick={() => onCreatePlan(g.name)}>+ Dzień</Button>
+                          <Button variant="secondary" data-testid={`program-edit-${g.programId}`} onClick={() => onEditProgram(g.programId!)}>Edytuj</Button>
                         </>
                       )}
                     </div>
-                    {activeTab === "builtin" ? (
-                      g.days.map((d) => renderCard(d, true))
-                    ) : (
-                      <DndContext
-                        sensors={sensors}
-                        collisionDetection={closestCenter}
-                        onDragEnd={({ active, over }: DragEndEvent) => {
-                          const ids = orderedDays(g).map((d) => d.id);
-                          const from = ids.indexOf(String(active.id));
-                          const to = over ? ids.indexOf(String(over.id)) : -1;
-                          if (from < 0 || to < 0 || from === to) return;
-                          saveDayOrder(g, arrayMove(ids, from, to));
-                        }}
-                      >
-                        <SortableContext items={orderedDays(g).map((d) => d.id)} strategy={verticalListSortingStrategy}>
-                          {orderedDays(g).map((d) => (
-                            <SortableDay key={d.id} id={d.id}>
-                              {(handle) => renderCard(d, true, handle)}
-                            </SortableDay>
-                          ))}
-                        </SortableContext>
-                      </DndContext>
-                    )}
+                    {g.days.map((d) => renderCard(d, true))}
                   </section>
                 ) : (
                   renderCard(g.days[0]!)
