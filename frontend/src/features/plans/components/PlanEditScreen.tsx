@@ -7,11 +7,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
 import { Button, ConfirmModal, FormField, IconButton, Modal, ScreenHeader, TextField } from "@/components/ui";
 import { planTabs } from "@/utils/planTabs";
-import { dayOrderChanges, dayTitle, groupPlanDays, programRename } from "@/utils/planDays";
+import { dayOrderChanges, dayTitle, groupPlanDays, programRename, programVersion, versionBumps } from "@/utils/planDays";
 import { showRetryToast, showToast } from "@/utils/toast";
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
 import { NewVersionConfirm } from "./NewVersionConfirm";
+import { DayHistoryModal, ProgramVersionsModal } from "./ProgramVersionsModal";
 
 interface PlanEditScreenProps {
   programId: string;
@@ -46,9 +47,9 @@ function SortableDay({ id, children }: { id: string; children: (handle: ReactNod
   );
 }
 
-function DayRow({ day, handle, onEdit, onDelete, onNewVersion }: { day: WorkoutPlan; handle: ReactNode; onEdit: () => void; onDelete: () => void; onNewVersion: () => Promise<unknown> }) {
+function DayRow({ day, handle, onEdit, onDelete }: { day: WorkoutPlan; handle: ReactNode; onEdit: () => void; onDelete: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [versionOpen, setVersionOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   return (
     <div className="gg-card gg-look-plan flex items-center gap-2" style={{ padding: "10px 12px", marginBottom: 10 }} data-testid={`plan-edit-day-${day.id}`}>
       {handle}
@@ -62,15 +63,15 @@ function DayRow({ day, handle, onEdit, onDelete, onNewVersion }: { day: WorkoutP
       </IconButton>
       <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={dayTitle(day)} maxWidth="sm">
         <div className="flex flex-col gap-2">
-          <Button variant="secondary" fullWidth onClick={() => { setMenuOpen(false); setVersionOpen(true); }}>
-            Utwórz nową wersję
+          <Button variant="secondary" fullWidth onClick={() => { setMenuOpen(false); setHistoryOpen(true); }}>
+            Historia dnia
           </Button>
           <Button variant="danger" fullWidth onClick={() => { setMenuOpen(false); onDelete(); }}>
             Usuń dzień
           </Button>
         </div>
       </Modal>
-      <NewVersionConfirm isOpen={versionOpen} onConfirm={onNewVersion} onClose={() => setVersionOpen(false)} />
+      {historyOpen && <DayHistoryModal day={day} onClose={() => setHistoryOpen(false)} />}
     </div>
   );
 }
@@ -92,6 +93,9 @@ export function PlanEditScreen({ programId, onBack, onEditPlan, onCreatePlan }: 
   const [nameError, setNameError] = useState<string | null>(null);
   const [savingName, setSavingName] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [versionsOpen, setVersionsOpen] = useState(false);
+  /** The version "Utwórz nową wersję planu" aims at, fixed when asked so a retry after a partial failure finishes it. */
+  const [versionTarget, setVersionTarget] = useState<number | null>(null);
   /** Day order shown while a drag's new order is being saved (the plan update is not optimistic). */
   const [orderShown, setOrderShown] = useState<string[] | null>(null);
   const sensors = useSensors(
@@ -132,6 +136,17 @@ export function PlanEditScreen({ programId, onBack, onEditPlan, onCreatePlan }: 
       });
   };
 
+  const version = programVersion(group.days);
+
+  /** A new plan version (ADR 069): every day is raised to the target, one version step at a time. */
+  const createVersion = async () => {
+    if (versionTarget === null) return;
+    for (const bump of versionBumps(group.days, versionTarget)) {
+      for (let i = 0; i < bump.times; i++) await createPlanVersion(bump.id);
+    }
+    showToast(`Utworzono wersję ${versionTarget}`);
+  };
+
   const deleteAll = function remove() {
     setDeleteOpen(false);
     if (!navigator.onLine) return showToast("Usuwanie planu wymaga internetu.");
@@ -165,6 +180,14 @@ export function PlanEditScreen({ programId, onBack, onEditPlan, onCreatePlan }: 
           </Button>
         </form>
 
+        <div className="flex flex-wrap items-center gap-2 mb-6">
+          <span data-testid="plan-edit-version" className="font-barlow font-bold text-[15px] mr-auto" style={{ color: "var(--gg-text)" }}>
+            Wersja {version}
+          </span>
+          <Button variant="secondary" onClick={() => setVersionsOpen(true)}>Wersje planu</Button>
+          <Button variant="secondary" onClick={() => setVersionTarget(version + 1)}>Utwórz nową wersję planu</Button>
+        </div>
+
         <h2 className="text-label font-bold uppercase tracking-wider mb-2" style={{ color: "var(--gg-text-muted)" }}>Dni</h2>
         <DndContext
           sensors={sensors}
@@ -186,7 +209,6 @@ export function PlanEditScreen({ programId, onBack, onEditPlan, onCreatePlan }: 
                     handle={handle}
                     onEdit={() => onEditPlan(d)}
                     onDelete={() => (navigator.onLine ? request(d.id, null) : showToast("Usuwanie planu wymaga internetu."))}
-                    onNewVersion={() => createPlanVersion(d.id)}
                   />
                 )}
               </SortableDay>
@@ -199,6 +221,8 @@ export function PlanEditScreen({ programId, onBack, onEditPlan, onCreatePlan }: 
           <Button variant="danger" fullWidth onClick={() => setDeleteOpen(true)}>Usuń plan</Button>
         </div>
       </div>
+      <NewVersionConfirm isOpen={versionTarget !== null} onConfirm={createVersion} onClose={() => setVersionTarget(null)} />
+      {versionsOpen && <ProgramVersionsModal days={group.days} onClose={() => setVersionsOpen(false)} />}
       {pending && <UndoToast message="Usunięto dzień" onUndo={undo} />}
       <ConfirmModal
         title="Usuń plan"

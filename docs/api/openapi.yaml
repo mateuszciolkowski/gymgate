@@ -1834,6 +1834,14 @@ paths:
                             properties:
                               exerciseId: { type: string, format: uuid }
                               name: { type: string }
+                        edits:
+                          type: array
+                          description: "Dziennik zmian ćwiczeń w tej wersji, od najstarszego (ADR 069): pierwszy wpis to lista od początku wersji, każdy kolejny lista po edycji; pusty, gdy wersji nie zmieniano od wprowadzenia dziennika"
+                          items:
+                            type: object
+                            properties:
+                              at: { type: string, format: date-time }
+                              exercises: { type: array, items: { type: object, properties: { exerciseId: { type: string, format: uuid }, name: { type: string } } } }
                         createdAt: { type: string, format: date-time }
                         isCurrent: { type: boolean, description: Czy to bieżąca wersja planu }
                         workouts:

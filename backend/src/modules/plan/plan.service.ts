@@ -214,7 +214,7 @@ export class PlanService {
     // A plan without a row for its current version (never saved since versions): its present state stands in.
     const versions = stored.some((v) => v.version === plan.currentVersion)
       ? stored
-      : [{ version: plan.currentVersion, ...toSnapshot(plan), createdAt: plan.updatedAt }, ...stored];
+      : [{ version: plan.currentVersion, ...toSnapshot(plan), edits: [], createdAt: plan.updatedAt }, ...stored];
     const workouts = await this.repository.findPlanWorkouts(id, userId);
     const dated = versions.map((v) => ({ version: v.version, createdAt: v.createdAt.toISOString() }));
     const versionOf = (w: (typeof workouts)[number]) =>

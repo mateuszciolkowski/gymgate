@@ -3,7 +3,7 @@ import { useData } from "@/contexts/data";
 import { Modal } from "@/components/ui";
 import type { WorkoutPlanVersion } from "@/types";
 import { diffVersions, type PlanChange } from "../planHistory";
-import { setCountLabel, versionRangeLabel, versionSummaries, workoutCountLabel } from "../planVersion";
+import { formatDay, setCountLabel, versionRangeLabel, versionSummaries, workoutCountLabel } from "../planVersion";
 
 interface PlanVersionsModalProps {
   planId: string;
@@ -36,10 +36,6 @@ function describeChange(c: PlanChange): string {
     case "public":
       return c.to ? "Plan stał się publiczny" : "Plan stał się prywatny";
   }
-}
-
-function formatDay(iso: string): string {
-  return new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
 }
 
 type Screen = { kind: "list" } | { kind: "detail"; version: number } | { kind: "changes" };

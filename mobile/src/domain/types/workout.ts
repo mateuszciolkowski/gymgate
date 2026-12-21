@@ -195,6 +195,8 @@ export interface WorkoutPlanVersion {
   createdAt: string;
   /** Absent from servers older than ADR 046. */
   isCurrent?: boolean;
+  /** Edit log of this version, oldest first (ADR 069); absent from older servers. */
+  edits?: { at: string; exercises: { exerciseId: string; name: string }[] }[];
 }
 
 export interface CreateWorkoutDto {

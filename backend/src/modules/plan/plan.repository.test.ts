@@ -31,6 +31,8 @@ function makeTx(opts: { before?: ReturnType<typeof planRow>; after: ReturnType<t
     workoutPlanVersion: {
       create: vi.fn(),
       upsert: vi.fn(),
+      // No stored row: an edit has nothing to log against (ADR 069).
+      findUnique: vi.fn().mockResolvedValue(null),
     },
   };
 }

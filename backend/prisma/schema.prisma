@@ -284,6 +284,8 @@ model WorkoutPlanVersion {
   shortName String?
   isPublic  Boolean
   exercises Json
+  // Exercise lists of this version over time, `[{ at, exercises }]` oldest first (ADR 069); null = never edited since #427.
+  edits     Json?
   createdAt DateTime @default(now())
 
   plan WorkoutPlan @relation(fields: [planId], references: [id], onDelete: Cascade)

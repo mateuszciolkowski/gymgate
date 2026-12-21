@@ -249,6 +249,27 @@ describe("PlanFormScreen plan with days (ADR 065)", () => {
     );
   });
 
+  it("a new day joins at its plan's version (ADR 069): raised to the plan's version right after it is created", async () => {
+    data.createPlanVersion.mockClear();
+    data.createPlan.mockImplementationOnce(() => Promise.resolve({ id: "new", currentVersion: 1 } as never));
+    data.plans = [
+      { id: "s1", name: "Split - Góra", creatorUserId: "", programId: "g", programName: "Split", dayName: "Góra", dayOrder: 0, currentVersion: 3 },
+    ] as never;
+    render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
+    fireEvent.change(screen.getByLabelText("Plan z dniami"), { target: { value: "Split" } });
+    fireEvent.change(screen.getByLabelText("Nazwa dnia"), { target: { value: "Dół" } });
+    fireEvent.click(screen.getByText("Zapisz plan"));
+    await waitFor(() => expect(data.createPlanVersion.mock.calls).toEqual([["new"], ["new"]]));
+  });
+
+  it("a day of a plan with days has no version of its own in the form (ADR 069)", () => {
+    const day = { id: "s1", name: "Split - Góra", shortName: null, creatorUserId: "", programId: "g", programName: "Split", dayName: "Góra", dayOrder: 0, currentVersion: 2, items: [] };
+    render(<PlanFormScreen editingPlan={day as never} onBack={noop} onSaved={noop} />);
+    expect(screen.queryByTestId("plan-form-version")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Utwórz nową wersję" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Wersje" })).toBeNull();
+  });
+
   it("a day needs its own name", async () => {
     render(<PlanFormScreen initialDraft={{ ...draft, programName: "FBW", name: "" }} onBack={noop} onSaved={noop} />);
     fireEvent.click(screen.getByText("Zapisz plan"));
