@@ -79,6 +79,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 070 | [Days are created only inside a plan; extra days](070-days-only-inside-a-plan.md) (the form part of 065) |
 | 071 | [Start hints follow the recommended plan](071-start-hints-follow-the-plan.md) (partly supersedes 056) |
 | 072 | [One common rep range can replace the defaults by exercise](072-common-rep-range.md) (partly supersedes 028, 030) |
+| 073 | [One clear way to start: the active plan first, one primary button](073-one-clear-start.md) |
 
 Next free number: 071
 
@@ -168,5 +169,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 070 | [Dni tworzy się tylko w planie; dni dodatkowe](070-days-only-inside-a-plan.md) (część formularza z 065) |
 | 071 | [Podpowiedzi na Starcie dotyczą zalecanego planu](071-start-hints-follow-the-plan.md) (częściowo zastępuje 056) |
 | 072 | [Jeden wspólny zakres powtórzeń może zastąpić domyślne zakresy ćwiczeń](072-common-rep-range.md) (częściowo zastępuje 028, 030) |
+| 073 | [Jeden jasny sposób na start: najpierw aktywny plan, jeden główny przycisk](073-one-clear-start.md) |
 
 Następny wolny numer: 071

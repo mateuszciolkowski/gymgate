@@ -1,6 +1,7 @@
 import { memo, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
+import { Button } from "@/components/ui";
 import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
 import type { WorkoutPlan } from "@/types";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
@@ -8,7 +9,7 @@ import { dipNote, homeHints, quickStartPlans } from "@/utils/homeHints";
 import { exercisesWord } from "@/utils/plural";
 import { deviceGoals, loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/utils/progressionStore";
 import { summaryStats } from "@/utils/summaryStats";
-import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
+import { activeGroup, dayTitle, recommendedDayId, startDays } from "@/utils/planDays";
 import { planLabel } from "@/utils/workoutDates";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
@@ -19,12 +20,14 @@ interface HomeScreenProps {
   /** Opens the new-workout sheet (the "Trenuj" flow). */
   onNewWorkout: () => void;
   onStartPlan: (plan: WorkoutPlan) => void;
+  /** The Plany tab, where a plan is set as active. */
+  onOpenPlans: () => void;
 }
 
 const sectionLabel = "gg-section-label text-label font-bold mb-2.5";
 
-/** One plan (or day) to start with one tap. */
-function StartRow({ plan, title, recommended, extra, onStart }: { plan: WorkoutPlan; title: string; recommended?: boolean; extra?: boolean; onStart: (plan: WorkoutPlan) => void }) {
+/** One plan (or day) to start with one tap. `quiet`: another row is the recommended one, so its "Zacznij" stands out alone (ADR 073). */
+function StartRow({ plan, title, recommended, extra, quiet, onStart }: { plan: WorkoutPlan; title: string; recommended?: boolean; extra?: boolean; quiet?: boolean; onStart: (plan: WorkoutPlan) => void }) {
   return (
     <button
       type="button"
@@ -51,7 +54,7 @@ function StartRow({ plan, title, recommended, extra, onStart }: { plan: WorkoutP
           {plan.items.length} {exercisesWord(plan.items.length)}
         </span>
       </span>
-      <span className="shrink-0 px-3 py-1.5 rounded-xl font-bold text-[12px]" style={{ background: "var(--gg-btn-bg)", color: "var(--gg-on-accent)" }}>
+      <span className="shrink-0 px-3 py-1.5 rounded-xl font-bold text-[12px]" style={quiet ? { background: "var(--gg-surface2)", color: "var(--gg-text)" } : { background: "var(--gg-btn-bg)", color: "var(--gg-on-accent)" }}>
         Zacznij
       </span>
     </button>
@@ -64,7 +67,7 @@ function StartRow({ plan, title, recommended, extra, onStart }: { plan: WorkoutP
  * and up to two quiet hints from the user's own data. The app's HomeScreen shows the same.
  * With an active plan (ADR 067) its days replace the favourites, the next one marked "Zalecany dziś".
  */
-export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan }: HomeScreenProps) {
+export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onOpenPlans }: HomeScreenProps) {
   const { workouts, plans, isLoading } = useData();
   const { user } = useAuth();
   const { today, save: saveWeight } = useBodyWeight();
@@ -153,8 +156,8 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           </div>
           <div className="flex flex-col gap-2.5">
             {/* Extra days (ADR 070) after the regular ones. */}
-            {[...active.days.filter((d) => !d.dayOptional), ...active.days.filter((d) => d.dayOptional)].map((day) => (
-              <StartRow key={day.id} plan={day} title={dayTitle(day)} recommended={day.id === recommendedId} extra={!!day.dayOptional} onStart={onStartPlan} />
+            {startDays(active.days).map((day) => (
+              <StartRow key={day.id} plan={day} title={dayTitle(day)} recommended={day.id === recommendedId} extra={!!day.dayOptional} quiet={recommendedId !== null && day.id !== recommendedId} onStart={onStartPlan} />
             ))}
           </div>
         </section>
@@ -164,9 +167,14 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         </div>
       ) : (
         <>
-          <p data-testid="active-plan-hint" className="text-[12px] mb-3" style={{ color: "var(--gg-text-muted)" }}>
-            Ustaw plan jako aktywny w Planach, a tu zobaczysz jego dni.
-          </p>
+          <div className="gg-card gg-look-card p-4 mb-6 flex items-center justify-between gap-3" data-testid="active-plan-hint">
+            <p className="text-[13px] m-0" style={{ color: "var(--gg-text-sub)" }}>
+              Ustaw plan jako aktywny, a tu zobaczysz jego dni.
+            </p>
+            <Button variant="secondary" size="sm" className="hit-44 shrink-0" onClick={onOpenPlans}>
+              Wybierz plan
+            </Button>
+          </div>
           {quick.length > 0 && (
             <section className="mb-6" data-testid="quick-start">
               <div className={sectionLabel} style={{ color: "var(--gg-text-sub)" }}>

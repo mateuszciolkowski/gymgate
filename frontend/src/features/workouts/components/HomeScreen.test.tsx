@@ -13,7 +13,7 @@ vi.mock("@/contexts/AuthContext", () => ({
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: data.workouts, plans: data.plans, isLoading: false }) }));
 
-const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn() });
+const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn(), onOpenPlans: vi.fn() });
 const renderHome = (p = props()) => {
   render(<HomeScreen {...p} />);
   return p;
@@ -246,9 +246,11 @@ describe("HomeScreen: active plan (ADR 067)", () => {
   it("no active plan, or it was deleted: the hint above the favourites' quick start", () => {
     for (const key of [null, "gone"]) {
       auth.activePlanKey = key;
-      renderHome();
+      const p = renderHome();
       expect(screen.queryByTestId("active-plan")).toBeNull();
-      expect(screen.getByTestId("active-plan-hint").textContent).toBe("Ustaw plan jako aktywny w Planach, a tu zobaczysz jego dni.");
+      expect(screen.getByTestId("active-plan-hint").textContent).toBe("Ustaw plan jako aktywny, a tu zobaczysz jego dni.Wybierz plan");
+      fireEvent.click(screen.getByRole("button", { name: "Wybierz plan" }));
+      expect(p.onOpenPlans).toHaveBeenCalledOnce();
       expect(within(screen.getByTestId("quick-start")).getByText("Ulubiony")).toBeTruthy();
       cleanup();
     }

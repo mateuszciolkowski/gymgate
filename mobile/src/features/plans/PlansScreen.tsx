@@ -75,7 +75,7 @@ interface CardProps {
   onActivate?: (key: string | null) => void;
 }
 
-/** "Ustaw jako aktywny" / "Aktywny" (ADR 067): tapping the active one clears it. */
+/** "Ustaw jako aktywny" / "✓ Aktywny" (ADR 067): tapping the active one clears it. A state, not the main action, so never filled (ADR 073). */
 function ActiveToggle({ planKey: key, isActive, onActivate, wide }: { planKey: string; isActive: boolean; onActivate: (key: string | null) => void; wide?: boolean }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -89,11 +89,11 @@ function ActiveToggle({ planKey: key, isActive, onActivate, wide }: { planKey: s
       style={[
         styles.sortChip,
         wide ? [styles.wideControl, { borderRadius: theme.radii.md }] : styles.activeChip,
-        { backgroundColor: isActive ? c.a1 : c.surface2, borderColor: isActive ? c.a1 : c.borderMed },
+        { backgroundColor: c.surface2, borderColor: isActive ? c.a1 : c.borderMed },
       ]}
     >
-      <Text numberOfLines={1} style={[styles.sortText, wide && styles.wideText, { color: isActive ? c.onAccent : c.textSub }]}>
-        {isActive ? "Aktywny" : "Ustaw jako aktywny"}
+      <Text numberOfLines={1} style={[styles.sortText, wide && styles.wideText, { color: isActive ? c.a1 : c.textSub }]}>
+        {isActive ? "✓ Aktywny" : "Ustaw jako aktywny"}
       </Text>
     </Pressable>
   );
@@ -205,7 +205,8 @@ const PlanCard = memo(function PlanCard({
             Zacznij z tym planem
           </Button>
         ) : (
-          <Button testID={`plan-start-${plan.id}`} onPress={() => onStart(plan)} style={styles.wide}>
+          // A day inside a plan is one of several: only a one-day plan has a primary button here (ADR 073).
+          <Button variant={inGroup ? "secondary" : "primary"} testID={`plan-start-${plan.id}`} onPress={() => onStart(plan)} style={styles.wide}>
             Rozpocznij trening
           </Button>
         )}

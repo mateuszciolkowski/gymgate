@@ -126,6 +126,7 @@
         "expected": "solo"
       }
     ],
+    "startDays": [{ "days": [{ "id": "x", "dayOptional": true }, { "id": "a" }, { "id": "b", "dayOptional": false }], "expected": ["a", "b", "x"] }],
     "recommended": [
       {
         "note": "nothing done: the first day",
