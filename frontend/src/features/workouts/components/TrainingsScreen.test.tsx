@@ -22,7 +22,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     vi.useRealTimers();
   });
 
-  it("titled Historia; everything sits behind Filtruj: search, period, plan, exercise (ADR 063)", () => {
+  it("no visible title (the switch names it); everything sits behind Filtruj: search, period, plan, exercise (ADR 063)", () => {
     render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Historia" })).toBeTruthy();
     expect(cards()).toHaveLength(5);

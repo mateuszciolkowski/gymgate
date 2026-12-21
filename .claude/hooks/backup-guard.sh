@@ -10,12 +10,12 @@ root="${CLAUDE_PROJECT_DIR:-.}"
 cd "$root" || exit 0
 
 reason=""
-# Look only at the start of each command in a chain (after env assignments and npx), never inside echo or a message.
+# Look only at the start of each command in a chain (after env assignments, npx and the rtk wrapper), never inside echo or a message.
 schema='^backend/prisma/(migrations/|schema\.prisma)'
 while IFS= read -r seg; do
   # Explicit local database: only a DATABASE_URL assignment pointing at localhost exempts the segment.
   grep -qE '(^|[[:space:]])(DATABASE_URL|DIRECT_URL)=[^ ]*(localhost|127\.0\.0\.1)' <<<"$seg" && continue
-  seg=$(sed -E 's/^[[:space:]]+//; s/^([A-Z_][A-Z0-9_]*=[^ ]* +)+//; s/^npx +//' <<<"$seg")
+  seg=$(sed -E 's/^[[:space:]]+//; s/^([A-Z_][A-Z0-9_]*=[^ ]* +)+//; s/^npx +//; s/^rtk +(proxy +)?//' <<<"$seg")
   if [[ $seg =~ ^gh\ +pr\ +merge ]]; then
     # The PR: a number or URL anywhere in the arguments, else the first non-flag word (a branch), else the current branch.
     n=$(grep -oE '(^| )([0-9]+|https?://[^ ]+/pull/[0-9]+)( |$)' <<<"${seg#gh*merge}" | head -1 | tr -d ' ')
