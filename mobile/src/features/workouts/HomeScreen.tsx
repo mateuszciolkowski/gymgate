@@ -131,7 +131,10 @@ export function HomeScreen() {
         </View>
       ) : active ? (
         <View style={styles.section} testID="home-active-plan">
-          <Text numberOfLines={1} style={[styles.label, styles.labelRow, { color: c.textSub }]}>{active.name}</Text>
+          {/* "Szybki trening" names the section; the active plan's name is the quiet part (owner, 21.12.2026). */}
+          <Text numberOfLines={1} style={[styles.label, styles.labelRow, { color: c.textSub }]}>
+            Szybki trening<Text style={[styles.labelQuiet, { color: c.textMuted }]}> · {active.name}</Text>
+          </Text>
           <View style={styles.list}>{active.days.map((day) => planRow(day, dayTitle(day), day.id === recommended))}</View>
         </View>
       ) : workouts.length === 0 ? (
@@ -155,6 +158,7 @@ export function HomeScreen() {
 
       {hints.length > 0 ? (
         <View style={styles.list} testID="home-hints">
+          <Text style={[styles.label, { color: c.textSub }]}>Podpowiedzi</Text>
           {hints.map((h) => (
             <View key={h.kind} style={[styles.hint, { backgroundColor: c.surface, borderColor: c.border }]}>
               <Text style={[styles.hintTitle, { color: c.text }]}>{h.title}</Text>
@@ -172,6 +176,7 @@ const styles = StyleSheet.create({
   section: { marginBottom: 24 },
   labelRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
+  labelQuiet: { fontFamily: fonts.dmSans[400] },
   list: { gap: 10 },
   row: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },

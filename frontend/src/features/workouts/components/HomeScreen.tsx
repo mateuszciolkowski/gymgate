@@ -141,8 +141,10 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         </section>
       ) : active ? (
         <section className="mb-6" data-testid="active-plan">
+          {/* "Szybki trening" names the section; the active plan's name is the quiet part (owner, 21.12.2026). */}
           <div className={sectionLabel} style={{ color: "var(--gg-text-sub)" }}>
-            {active.name}
+            Szybki trening
+            <span className="font-normal" style={{ color: "var(--gg-text-muted)" }}> · {active.name}</span>
           </div>
           <div className="flex flex-col gap-2.5">
             {active.days.map((day) => (
@@ -176,6 +178,9 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
 
       {hints.length > 0 && (
         <section className="flex flex-col gap-2" data-testid="home-hints">
+          <div className={sectionLabel} style={{ color: "var(--gg-text-sub)", marginBottom: 0 }}>
+            Podpowiedzi
+          </div>
           {hints.map((h) => (
             <div key={h.kind} className="rounded-2xl px-4 py-3" style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}>
               <div className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>
