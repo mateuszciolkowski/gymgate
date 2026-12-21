@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: "hidden",
   },
-  chip: { fontFamily: fonts.dmSans[700], fontSize: 11, lineHeight: 16, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, borderWidth: 1 },
+  chip: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, borderWidth: 1 },
   hint: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12 },
   dip: { marginTop: -8, marginBottom: 20 },
   hintTitle: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
