@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { showToast } from "@/utils/toast";
+import { hasUnsavedForm } from "@/utils/leaveGuard";
 import { PlanEditScreen } from "./PlanEditScreen";
 
 const plan = (id: string, name: string, over: Record<string, unknown> = {}) => ({ id, name, shortName: null, creatorUserId: "u1", isPublic: false, isFavorite: false, items: [], createdAt: "", updatedAt: "", ...over });
@@ -46,7 +47,7 @@ describe("PlanEditScreen (ADR 068)", () => {
     data.plans = [day("b", "Dół", 1), day("a", "Góra", 0), plan("other", "Push")];
     renderScreen();
     fireEvent.change(screen.getByDisplayValue("Split"), { target: { value: "  Mój split " } });
-    fireEvent.click(screen.getByRole("button", { name: "Zapisz nazwę" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz zmiany" }));
     await vi.waitFor(() =>
       expect(data.updatePlan.mock.calls).toEqual([
         ["a", { name: "Mój split - Góra", programName: "Mój split" }],
@@ -60,12 +61,29 @@ describe("PlanEditScreen (ADR 068)", () => {
     renderScreen();
     const input = screen.getByDisplayValue("Split");
     fireEvent.change(input, { target: { value: "Pu" } });
-    fireEvent.click(screen.getByRole("button", { name: "Zapisz nazwę" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz zmiany" }));
     expect(screen.getByText("Nazwa planu musi mieć co najmniej 3 znaki")).toBeTruthy();
     fireEvent.change(input, { target: { value: "Push" } });
-    fireEvent.click(screen.getByRole("button", { name: "Zapisz nazwę" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz zmiany" }));
     expect(screen.getByText("Masz już plan o tej nazwie")).toBeTruthy();
+    expect(document.activeElement).toBe(input);
     expect(data.updatePlan).not.toHaveBeenCalled();
+  });
+
+  it("'Zapisz zmiany' sits below the days and is on only for a changed name, which the leave guard then asks about", () => {
+    data.plans = [day("a", "Góra", 0)];
+    renderScreen();
+    const save = screen.getByRole<HTMLButtonElement>("button", { name: "Zapisz zmiany" });
+    expect(screen.getByRole("button", { name: "+ Dodaj dzień" }).compareDocumentPosition(save)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(save.disabled).toBe(true);
+    expect(hasUnsavedForm()).toBe(false);
+    const input = screen.getByDisplayValue("Split");
+    fireEvent.change(input, { target: { value: "Mój split" } });
+    expect(save.disabled).toBe(false);
+    expect(hasUnsavedForm()).toBe(true);
+    fireEvent.change(input, { target: { value: "Split" } });
+    expect(save.disabled).toBe(true);
+    expect(hasUnsavedForm()).toBe(false);
   });
 
   it("dropping a day saves the new order as dayOrder of the days that moved", async () => {
@@ -95,7 +113,7 @@ describe("PlanEditScreen (ADR 068)", () => {
     renderScreen({ programId: "new", draftName: "FBW", onBack, onCreatePlan });
     expect(onBack).not.toHaveBeenCalled();
     expect(screen.getByText("Plan nie ma jeszcze dni. Dodaj pierwszy dzień.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Zapisz nazwę" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Zapisz zmiany" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Usuń plan" })).toBeNull();
     expect(screen.queryByTestId("plan-edit-version")).toBeNull();
     const input = screen.getByDisplayValue("FBW");

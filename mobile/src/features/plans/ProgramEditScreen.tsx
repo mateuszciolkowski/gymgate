@@ -8,7 +8,7 @@ import { exerciseCountLabel } from "@/domain/planList";
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, ConfirmModal, FormField, guardWrite, Icon, ScreenContainer, ScreenHeader, showToast, TextField, useBarClearance } from "@/ui";
+import { Button, ConfirmModal, FormField, guardWrite, Icon, ScreenContainer, ScreenHeader, showToast, TextField, useBarClearance, useFormDirty, useLeaveGuard } from "@/ui";
 import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { clearDraft } from "./draftStore";
@@ -41,8 +41,7 @@ export function ProgramEditScreen({ programId, draftName }: { programId: string;
   const allDays = groupPlanDays(own).find((g) => g.programId === programId)?.days ?? [];
   const { pending, request, undo } = useUndoableSetDelete((p) => guardWrite(() => act((ctx) => deletePlan(ctx, p.id))));
   const days = pending ? allDays.filter((d) => d.id !== pending.id) : allDays;
-  const [draftLabel, setDraftLabel] = useState(draftName?.trim() ?? "");
-  const savedName = allDays[0]?.programName ?? draftLabel;
+  const savedName = allDays[0]?.programName ?? draftName?.trim() ?? "";
   const [name, setName] = useState(savedName);
   const [nameError, setNameError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -60,17 +59,15 @@ export function ProgramEditScreen({ programId, draftName }: { programId: string;
     if (gone && !isDraft) router.back();
   }, [gone, isDraft, router]);
 
+  // The save button is at the bottom, so leaving with an unsaved name asks first (#330). A draft's name goes with its first day.
+  const { isDirty, dirtyRef } = useFormDirty(gone ? "" : savedName, gone ? "" : name.trim());
+  useLeaveGuard(dirtyRef, isDirty);
+
   const saveName = () => {
-    if (isDraft) {
-      // No rows yet: the name only lives here until the first day is saved.
-      const error = newProgramError(name, own);
-      setNameError(error);
-      if (!error) setDraftLabel(name.trim());
-      return;
-    }
+    if (isDraft) return;
     const { error, changes } = programRename(allDays, name, own.map((p) => p.name));
     setNameError(error);
-    if (error) return;
+    if (error) return showToast(error); // the field may be scrolled away from the button
     guardWrite(() => {
       act((ctx) => inOneTx(ctx, (tx) => {
         for (const ch of changes) updatePlan(tx, ch.id, { name: ch.name, programName: ch.programName });
@@ -89,6 +86,12 @@ export function ProgramEditScreen({ programId, draftName }: { programId: string;
   const openForm = (params: { id: string } | { programId: string; programName: string }) => {
     clearDraft();
     router.push({ pathname: "/plan-form", params });
+  };
+  /** "+ Dodaj dzień": a draft has no rows yet, so its name is checked here and saved with its first day (ADR 070). */
+  const addDay = () => {
+    const error = isDraft ? newProgramError(name, own) : null;
+    setNameError(error);
+    if (!error) openForm({ programId, programName: isDraft ? name.trim() : savedName });
   };
   // The whole plan moves to the next version (ADR 069): every day is raised to it, a day behind takes several steps.
   const newVersion = () => {
@@ -128,19 +131,18 @@ export function ProgramEditScreen({ programId, draftName }: { programId: string;
               onSubmitEditing={saveName}
             />
           </FormField>
-          <Button testID="program-name-save" variant="secondary" disabled={name.trim() === savedName} onPress={saveName}>
-            Zapisz nazwę
-          </Button>
           {isDraft ? null : (
             <>
-              <Text testID="program-version" style={[styles.version, display(700), { color: c.text }]}>
-                Wersja {version}
-              </Text>
+              <View style={styles.versionRow}>
+                <Text testID="program-version" style={[styles.version, display(700), { color: c.text }]}>
+                  Wersja {version}
+                </Text>
+                <Button testID="program-versions" variant="secondary" onPress={() => setVersionsOpen(true)}>
+                  Wersje planu
+                </Button>
+              </View>
               <Button testID="program-new-version" variant="secondary" fullWidth onPress={() => setNewVersionOpen(true)}>
                 Utwórz nową wersję planu
-              </Button>
-              <Button testID="program-versions" variant="ghost" fullWidth onPress={() => setVersionsOpen(true)}>
-                Wersje planu
               </Button>
             </>
           )}
@@ -211,13 +213,18 @@ export function ProgramEditScreen({ programId, draftName }: { programId: string;
           )}
         />
         <View style={styles.section}>
-          <Button testID="program-add-day" variant="secondary" fullWidth onPress={() => openForm({ programId, programName: savedName })}>
+          <Button testID="program-add-day" variant="secondary" fullWidth onPress={addDay}>
             + Dodaj dzień
           </Button>
           {isDraft ? null : (
-            <Button testID="program-delete" variant="danger" fullWidth onPress={() => setConfirmDelete(true)}>
-              Usuń plan
-            </Button>
+            <>
+              <Button testID="program-name-save" size="lg" fullWidth disabled={!isDirty} onPress={saveName}>
+                Zapisz zmiany
+              </Button>
+              <Button testID="program-delete" variant="danger" fullWidth onPress={() => setConfirmDelete(true)}>
+                Usuń plan
+              </Button>
+            </>
           )}
         </View>
       </ScreenContainer>
@@ -244,7 +251,8 @@ const styles = StyleSheet.create({
   dayTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   grip: { width: 28, height: 44, alignItems: "center", justifyContent: "center" },
   dayName: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 21 },
-  version: { fontFamily: pwaBarlow[700], fontSize: 16, lineHeight: 22, marginTop: 4 },
+  versionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 4 },
+  version: { fontFamily: pwaBarlow[700], fontSize: 16, lineHeight: 22 },
   meta: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
   dayActions: { flexDirection: "row", gap: 8 },
   optional: { minHeight: 44, justifyContent: "center", paddingHorizontal: 10, borderRadius: 12, borderWidth: 1 },

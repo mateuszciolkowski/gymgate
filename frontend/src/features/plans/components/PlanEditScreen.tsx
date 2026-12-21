@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -6,6 +6,7 @@ import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
 import { Button, ConfirmModal, FormField, IconButton, Modal, ScreenHeader, TextField } from "@/components/ui";
+import { useFormDirty } from "@/hooks/useFormDirty";
 import { planTabs } from "@/utils/planTabs";
 import { dayOrderChanges, dayTitle, groupPlanDays, newProgramError, programRename, programVersion, versionBumps } from "@/utils/planDays";
 import { showRetryToast, showToast } from "@/utils/toast";
@@ -107,6 +108,9 @@ export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCre
   const [name, setName] = useState(group?.name ?? "");
   const [nameError, setNameError] = useState<string | null>(null);
   const [savingName, setSavingName] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  // The save button is at the bottom, so leaving with an unsaved name asks first (#330). A draft's name goes with its first day.
+  const { isDirty } = useFormDirty(saved?.name ?? "", saved ? name.trim() : "");
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [versionsOpen, setVersionsOpen] = useState(false);
   /** The version "Utwórz nową wersję planu" aims at, fixed when asked so a retry after a partial failure finishes it. */
@@ -130,7 +134,11 @@ export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCre
   const saveName = async () => {
     if (isDraft) return;
     const { error, changes } = programRename(group.days, name, own.map((p) => p.name));
-    if (error) return setNameError(error);
+    if (error) {
+      setNameError(error);
+      nameRef.current?.focus(); // the field may be scrolled away from the button
+      return;
+    }
     setSavingName(true);
     try {
       await Promise.all(changes.map((c) => updatePlan(c.id, { name: c.name, programName: c.programName })));
@@ -187,7 +195,8 @@ export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCre
         <ScreenHeader title="Edytuj plan" onBack={onBack} />
 
         <form
-          className="flex flex-col gap-3 mb-6"
+          id="plan-name-form"
+          className="mb-6"
           onSubmit={(e) => {
             e.preventDefault();
             void saveName();
@@ -195,6 +204,7 @@ export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCre
         >
           <FormField label="Nazwa planu" error={nameError}>
             <TextField
+              ref={nameRef}
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -203,20 +213,19 @@ export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCre
               maxLength={60}
             />
           </FormField>
-          {!isDraft && (
-            <Button type="submit" variant="secondary" disabled={savingName || name.trim() === group.name}>
-              Zapisz nazwę
-            </Button>
-          )}
         </form>
 
-        {!isDraft && <div className="flex flex-wrap items-center gap-2 mb-6">
-          <span data-testid="plan-edit-version" className="font-barlow font-bold text-[15px] mr-auto" style={{ color: "var(--gg-text)" }}>
-            Wersja {version}
-          </span>
-          <Button variant="secondary" onClick={() => setVersionsOpen(true)}>Wersje planu</Button>
-          <Button variant="secondary" onClick={() => setVersionTarget(version + 1)}>Utwórz nową wersję planu</Button>
-        </div>}
+        {!isDraft && (
+          <div className="flex flex-col gap-3 mb-6">
+            <div className="flex items-center justify-between gap-3">
+              <span data-testid="plan-edit-version" className="font-barlow font-bold text-[15px]" style={{ color: "var(--gg-text)" }}>
+                Wersja {version}
+              </span>
+              <Button variant="secondary" onClick={() => setVersionsOpen(true)}>Wersje planu</Button>
+            </div>
+            <Button variant="secondary" fullWidth onClick={() => setVersionTarget(version + 1)}>Utwórz nową wersję planu</Button>
+          </div>
+        )}
 
         <h2 className="text-label font-bold uppercase tracking-wider mb-2" style={{ color: "var(--gg-text-muted)" }}>Dni</h2>
         {days.length === 0 && (
@@ -252,7 +261,10 @@ export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCre
 
         <Button variant="secondary" fullWidth onClick={addDay}>+ Dodaj dzień</Button>
         {!isDraft && (
-          <div className="mt-8">
+          <div className="mt-8 flex flex-col gap-3">
+            <Button type="submit" form="plan-name-form" size="lg" fullWidth loading={savingName} loadingText="Zapisywanie..." disabled={!isDirty}>
+              Zapisz zmiany
+            </Button>
             <Button variant="danger" fullWidth onClick={() => setDeleteOpen(true)}>Usuń plan</Button>
           </div>
         )}

@@ -50,6 +50,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    „Kobieta” also show unisex plans. A plan with days (ADR 065) is one card: its name, „N dni”
    and its days in order, each with its own card; an own one has „Edytuj”, which opens „Edytuj plan”
    (the name, the days with drag and drop, each day's form, „+ Dodaj dzień”, „Usuń plan”; ADR 068).
+   „Zapisz zmiany” at the bottom saves the name; everything else there is saved at once.
    The PWA asks the server each time; the app shows the plans it downloaded to the phone with the
    last sync, so it works offline.
 2. **Getting an own plan.** Built-in plans are templates (ADR 058): their card's main button is
