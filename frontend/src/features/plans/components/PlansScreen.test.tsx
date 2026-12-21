@@ -120,7 +120,9 @@ describe("PlansScreen layout (#123)", () => {
     const onCreatePlan = vi.fn();
     renderScreen({ onCreatePlan });
     fireEvent.click(screen.getByRole("button", { name: "+ Nowy plan" }));
-    expect(onCreatePlan).toHaveBeenCalledOnce();
+    expect(screen.getByRole("dialog", { name: "Nowy plan" })).toBeTruthy();
+    expect(onCreatePlan).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Zamknij" }));
     expect(screen.queryByText("Stwórz nowy plan")).toBeNull();
     expect(screen.queryByText(/Zaznacz gwiazdkę/)).toBeNull();
     expect(screen.getAllByRole("button").filter((b) => /^(Moje|Gotowe|Społeczność|Ulubione)/.test(b.textContent ?? "")).map((b) => b.textContent)).toEqual([
@@ -285,10 +287,46 @@ describe("PlansScreen plans with days (ADR 065)", () => {
     expect(card.queryByRole("button", { name: "Przeciągnij, aby zmienić kolejność" })).toBeNull();
     expect(card.queryByRole("button", { name: "Więcej" })).toBeNull();
     expect(card.queryByRole("button", { name: "+ Dzień" })).toBeNull();
-    fireEvent.click(card.getByTestId("program-edit-g"));
+    // ADR 070: a full "✎ Edytuj plan" button sharing the row with the active button.
+    const edit = card.getByTestId("program-edit-g");
+    expect(card.getByRole("button", { name: "Edytuj plan" })).toBe(edit);
+    expect(edit.className).toContain("flex-1");
+    expect(edit.style.minHeight).toBe("44px");
+    expect(card.getByTestId("plan-active-g").className).toContain("flex-1");
+    fireEvent.click(edit);
     expect(onEditProgram).toHaveBeenCalledExactlyOnceWith("g");
     // A one-day plan keeps its own menu.
     expect(within(screen.getByRole("heading", { name: "Push" }).closest(".gg-card") as HTMLElement).getByRole("button", { name: "Więcej" })).toBeTruthy();
+  });
+
+  it("'+ Nowy plan' asks for the name only (ADR 070): 3–60 characters, free among own plans, then opens the plan", () => {
+    data.plans = [day("a", "g", "Split", "Góra", 0), plan("solo", "Push")] as never;
+    const onCreatePlan = vi.fn();
+    renderScreen({ onCreatePlan });
+    fireEvent.click(screen.getByRole("button", { name: "+ Nowy plan" }));
+    const input = screen.getByLabelText("Nazwa planu");
+    const create = screen.getByRole("button", { name: "Utwórz" });
+    fireEvent.change(input, { target: { value: "FB" } });
+    fireEvent.click(create);
+    expect(screen.getByText("Nazwa planu musi mieć co najmniej 3 znaki")).toBeTruthy();
+    for (const taken of ["split", "Push"]) {
+      fireEvent.change(input, { target: { value: taken } });
+      fireEvent.click(create);
+      expect(screen.getByText("Masz już plan o tej nazwie")).toBeTruthy();
+    }
+    expect(onCreatePlan).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: " FBW " } });
+    fireEvent.click(create);
+    expect(onCreatePlan).toHaveBeenCalledExactlyOnceWith("FBW");
+    expect(screen.queryByRole("dialog", { name: "Nowy plan" })).toBeNull();
+  });
+
+  it("an extra day's card shows 'Dodatkowy' (ADR 070)", () => {
+    data.plans = [day("a", "g", "Split", "Góra", 0), day("c", "g", "Split", "Ekstra", 1, { dayOptional: true })] as never;
+    renderScreen();
+    const card = within(screen.getByTestId("program-g"));
+    expect(card.getByTestId("plan-extra-c").textContent).toBe("Dodatkowy");
+    expect(card.queryByTestId("plan-extra-a")).toBeNull();
   });
 
   it("the plan card shows the plan's version (ADR 069); its day cards show none", () => {

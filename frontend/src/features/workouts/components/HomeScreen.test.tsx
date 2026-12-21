@@ -191,7 +191,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
 });
 
 describe("HomeScreen: active plan (ADR 067)", () => {
-  const day = (id: string, dayName: string, dayOrder: number) => ({ ...plan(id, `Split - ${dayName}`, false), programId: "g", programName: "Split", dayName, dayOrder });
+  const day = (id: string, dayName: string, dayOrder: number, over: Record<string, unknown> = {}) => ({ ...plan(id, `Split - ${dayName}`, false), programId: "g", programName: "Split", dayName, dayOrder, ...over });
   const done = (planId: string, date: string) => ({ id: `w-${planId}-${date}`, status: "COMPLETED", workoutPlanId: planId, workoutDate: date, createdAt: date, items: [] });
   beforeEach(() => {
     data.plans = [day("c", "Nogi", 2), day("a", "Push", 0), day("b", "Pull", 1), plan("fav", "Ulubiony", true)];
@@ -213,6 +213,19 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     expect(screen.queryByTestId("active-plan-hint")).toBeNull();
     fireEvent.click(section.getByText("Pull"));
     expect(p.onStartPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "b" }));
+  });
+
+  it("an extra day (ADR 070) comes last, marked 'Dodatkowy', and is never 'Zalecany dziś'", () => {
+    auth.activePlanKey = "g";
+    data.plans = [day("x", "Ekstra", 0, { dayOptional: true }), day("a", "Push", 1), day("b", "Pull", 2)];
+    // The extra day was done last: the rotation goes on from Pull to Push.
+    data.workouts = [done("b", "2026-12-10T10:00:00.000Z"), done("x", "2026-12-12T10:00:00.000Z")];
+    renderHome();
+    const section = within(screen.getByTestId("active-plan"));
+    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["PushZalecany dziś", "Pull", "EkstraDodatkowy"]);
+    expect(screen.getByTestId("home-extra-x").textContent).toBe("Dodatkowy");
+    expect(within(section.getByText("Ekstra").closest("button")!).queryByTestId("home-recommended")).toBeNull();
+    expect(screen.queryByTestId("home-extra-a")).toBeNull();
   });
 
   it("no active plan, or it was deleted: the hint above the favourites' quick start", () => {

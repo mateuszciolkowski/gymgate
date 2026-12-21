@@ -41,6 +41,7 @@ interface WorkoutPlan {
   programName: string | null  // the plan's name when it has days
   dayName: string | null      // the day's own name ("Trening A", "Nogi")
   dayOrder: number | null     // 0-based order of the day in its plan
+  dayOptional: boolean        // an extra day (ADR 070): outside the rotation, never recommended
   items: WorkoutPlanItem[]   // sorted by orderInPlan asc
   createdAt: string
   updatedAt: string
@@ -86,6 +87,7 @@ Creates a plan belonging to the current user.
   programName?: string | null   // 1-60 chars
   dayName?: string | null       // 1-40 chars
   dayOrder?: number | null      // 0-50
+  dayOptional?: boolean         // an extra day (ADR 070); omitted keeps the stored value (false on create)
 }
 ```
 
@@ -117,6 +119,7 @@ Updates a plan. Owner only.
   programName?: string | null
   dayName?: string | null
   dayOrder?: number | null
+  dayOptional?: boolean
 }
 ```
 

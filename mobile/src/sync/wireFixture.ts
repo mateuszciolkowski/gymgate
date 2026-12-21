@@ -110,6 +110,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     programName: z.string().trim().min(1).max(60).nullable().optional(),
     dayName: z.string().trim().min(1).max(40).nullable().optional(),
     dayOrder: z.number().int().min(0).max(50).nullable().optional(),
+    dayOptional: z.boolean().optional(),
   }),
   op("plan.update", {
     id,
@@ -125,6 +126,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     programName: z.string().trim().min(1).max(60).nullable().optional(),
     dayName: z.string().trim().min(1).max(40).nullable().optional(),
     dayOrder: z.number().int().min(0).max(50).nullable().optional(),
+    dayOptional: z.boolean().optional(),
   }),
   op("plan.newVersion", { id }),
   op("plan.delete", { id }),

@@ -159,5 +159,13 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797835016453,
     "hash": "0015_active_plan"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `plans` ADD `day_optional` integer DEFAULT false NOT NULL;",
+      "-- Builds before ADR 070 dropped the dayOptional of pulled plans: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1797841848820,
+    "hash": "0016_day_optional"
   }
 ];

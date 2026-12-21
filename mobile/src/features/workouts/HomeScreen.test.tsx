@@ -205,6 +205,19 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     expect(listWorkouts(mockWorld.ctx.db).map((w) => w.workoutPlanId)).toEqual(["d3"]);
   });
 
+  it("an extra day (ADR 070) comes last with 'Dodatkowy' and is never 'Zalecany dziś'", async () => {
+    // Ręce is extra and first in day order: Góra, Dół, then Ręce; after Dół the rotation wraps to Góra.
+    mockData.plans = [{ ...day("d3", "Ręce", 0), dayOptional: true }, day("d1", "Góra", 1), day("d2", "Dół", 2)];
+    setActivePlan(mockWorld.ctx, "split");
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByTestId("home-active-plan")).toHaveTextContent(/Góra.*Dół.*Ręce.*Dodatkowy/);
+    expect(screen.getByTestId("quick-plan-d3")).toContainElement(screen.getByTestId("home-extra-d3"));
+    expect(screen.getByTestId("home-extra-d3")).toHaveTextContent("Dodatkowy");
+    expect(screen.queryByTestId("home-extra-d1")).toBeNull();
+    expect(screen.getAllByTestId("home-recommended")).toHaveLength(1);
+    expect(screen.getByTestId("quick-plan-d1")).toContainElement(screen.getByTestId("home-recommended"));
+  });
+
   it("no active plan (or it is gone): the hint above the favourites' quick start", async () => {
     setActivePlan(mockWorld.ctx, "deleted-plan");
     await renderThemed(<HomeScreen />);

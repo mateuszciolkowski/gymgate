@@ -158,4 +158,10 @@ describe("plan day fields (ADR 065)", () => {
     expect(createPlanSchema.safeParse({ body: { ...base, dayName: "x".repeat(41) } }).success).toBe(false);
     expect(createPlanSchema.safeParse({ body: { ...base, programId: "" } }).success).toBe(false);
   });
+  it("dayOptional is a boolean, never null (ADR 070)", () => {
+    const id = base.exerciseIds[0];
+    expect(updatePlanSchema.safeParse({ params: { id }, body: { dayOptional: true } }).success).toBe(true);
+    expect(updatePlanSchema.safeParse({ params: { id }, body: { dayOptional: null } }).success).toBe(false);
+    expect(createPlanSchema.safeParse({ body: { ...base, dayOptional: false } }).success).toBe(true);
+  });
 });

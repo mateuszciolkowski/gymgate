@@ -12,13 +12,14 @@ import { useUndoableSetDelete } from "@/features/workouts/components/workout-det
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
 import { supersetLabels } from "@/utils/superset";
 import { planVersionLabel } from "../planVersion";
-import { dayRowName, dayTitle, groupPlanDays, planKey, programVersion, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
+import { dayRowName, dayTitle, groupPlanDays, newProgramError, planKey, programVersion, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
 
 interface PlansScreenProps {
-  onCreatePlan: () => void;
+  /** "+ Nowy plan" (ADR 070): the name from the "Nowy plan" dialog; the plan's days are added on "Edytuj plan". */
+  onCreatePlan: (name: string) => void;
   onEditPlan: (plan: WorkoutPlan) => void;
   /** "Edytuj" on an own plan with days (ADR 068): its name, day order and each day. */
   onEditProgram: (programId: string) => void;
@@ -98,6 +99,11 @@ const PlanCard = memo(function PlanCard({ plan, title, exercisesById, canEdit, o
             {versionLabel && <span className="ml-2" data-testid={`plan-version-${plan.id}`}>• {versionLabel}</span>}
             {onCopy && <span className="ml-2" data-testid={`plan-audience-${plan.id}`}>• {AUDIENCE_LABEL[plan.audience ?? "UNISEX"]}</span>}
             {plan.shortName && plan.shortName !== plan.name && <span className="ml-2">• Skrót: {plan.shortName}</span>}
+            {title !== undefined && plan.dayOptional && (
+              <span data-testid={`plan-extra-${plan.id}`} className="gg-chip gg-look-row text-label font-bold px-2 py-0.5 rounded-full ml-2" style={{ color: "var(--gg-text-muted)" }}>
+                Dodatkowy
+              </span>
+            )}
           </p>
         </button>
         {onFavoriteToggle && <FavoriteStar on={!!plan.isFavorite} onToggle={onFavoriteToggle} />}
@@ -226,11 +232,45 @@ function FavoriteStar({ on, onToggle }: { on: boolean; onToggle: () => void }) {
 }
 
 /** "Ustaw jako aktywny" (ADR 067): the active plan's days show on Start; tapping "Aktywny" clears it. */
-function ActiveButton({ planKey, active, onToggle }: { planKey: string; active: boolean; onToggle: () => void }) {
+function ActiveButton({ planKey, active, onToggle, className }: { planKey: string; active: boolean; onToggle: () => void; className?: string }) {
   return (
-    <Button variant={active ? "primary" : "secondary"} aria-pressed={active} data-testid={`plan-active-${planKey}`} onClick={onToggle}>
+    <Button variant={active ? "primary" : "secondary"} aria-pressed={active} data-testid={`plan-active-${planKey}`} onClick={onToggle} className={className}>
       {active ? "Aktywny" : "Ustaw jako aktywny"}
     </Button>
+  );
+}
+
+/** "+ Nowy plan" (ADR 070): only the plan's name; its days are added on "Edytuj plan". */
+function NewPlanModal({ own, onCreate, onClose }: { own: WorkoutPlan[]; onCreate: (name: string) => void; onClose: () => void }) {
+  const [name, setName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Modal isOpen onClose={onClose} title="Nowy plan" maxWidth="sm">
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const invalid = newProgramError(name, own);
+          if (invalid) return setError(invalid);
+          onCreate(name.trim());
+        }}
+      >
+        <FormField label="Nazwa planu" error={error}>
+          <TextField
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setError(null);
+            }}
+            placeholder="np. FBW"
+            maxLength={60}
+            aria-label="Nazwa planu"
+            autoFocus
+          />
+        </FormField>
+        <Button type="submit" fullWidth>Utwórz</Button>
+      </form>
+    </Modal>
   );
 }
 
@@ -306,6 +346,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   const [audience, setAudience] = useState<AudienceFilter>("all");
   /** The built-in plan being copied: one plan, or every day of a plan with days (ADR 065). */
   const [copyFrom, setCopyFrom] = useState<PlanGroup<WorkoutPlan> | null>(null);
+  const [newPlanOpen, setNewPlanOpen] = useState(false);
 
   // The plan disappears at once and is deleted when "Cofnij" goes away (ADR 023), like a set in a workout.
   // Plans are online-only in the PWA (no offline queue), so a failed action offers "Ponów".
@@ -355,9 +396,10 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   };
 
   const activeKey = user?.activePlanKey ?? null;
-  const activeButton = (key: string) => (
+  const activeButton = (key: string, className?: string) => (
     <ActiveButton
       planKey={key}
+      className={className}
       active={key === activeKey}
       onToggle={function toggle() {
         const next = key === activeKey ? null : key;
@@ -402,7 +444,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         >
           Plany
         </h1>
-        <Button onClick={() => onCreatePlan()}>
+        <Button onClick={() => setNewPlanOpen(true)}>
           + Nowy plan
         </Button>
       </div>
@@ -526,13 +568,16 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                       </div>
                       <FavoriteStar on={isFavoriteGroup(g)} onToggle={() => toggleGroupFavorite(g.days)} />
                     </div>
-                    <div className="flex flex-wrap gap-2 mb-3 px-1">
+                    <div className="flex gap-2 mb-3 px-1">
                       {activeTab === "builtin" ? (
                         <Button onClick={() => setCopyFrom(g)}>Zacznij z tym planem</Button>
                       ) : (
                         <>
-                          {activeButton(g.programId)}
-                          <Button variant="secondary" data-testid={`program-edit-${g.programId}`} onClick={() => onEditProgram(g.programId!)}>Edytuj</Button>
+                          {activeButton(g.programId, "flex-1 min-w-0")}
+                          <Button variant="secondary" className="flex-1 min-w-0" data-testid={`program-edit-${g.programId}`} onClick={() => onEditProgram(g.programId!)}>
+                            <span aria-hidden="true" className="mr-1.5">✎</span>
+                            Edytuj plan
+                          </Button>
                         </>
                       )}
                     </div>
@@ -550,6 +595,16 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
       <div className="h-6" />
     </div>
     {pending && <UndoToast message="Usunięto plan" onUndo={undo} />}
+    {newPlanOpen && (
+      <NewPlanModal
+        own={tabPlans.mine}
+        onClose={() => setNewPlanOpen(false)}
+        onCreate={(name) => {
+          setNewPlanOpen(false);
+          onCreatePlan(name);
+        }}
+      />
+    )}
     {copyFrom && <CopyPlanModal
       key={copyFrom.key}
       templateName={copyFrom.name}

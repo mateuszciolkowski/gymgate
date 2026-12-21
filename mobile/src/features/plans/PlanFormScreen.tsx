@@ -4,8 +4,7 @@ import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createPlan, getPlan, getProfile, listAllPlans, startPlanVersion, updatePlan } from "@/db/repositories";
-import { randomUUID } from "expo-crypto";
-import { dayRowName, ownProgramNames, programChoice } from "@/domain/planDays";
+import { dayRowName } from "@/domain/planDays";
 import type { Db } from "@/db/types";
 import { mainPartLabels } from "@/domain/exerciseFilter";
 import { PLAN_FULL, planMuscleLoad } from "@/domain/muscleLoad";
@@ -56,7 +55,6 @@ import { HIT_SLOP } from "@/ui/touch";
 /** What the form edits, for the unsaved-changes check: order, alternatives and superset pairs of the exercises count. */
 function planFormValues(d: ReturnType<typeof draftWithAlternatives>) {
   return {
-    programName: d.programName?.trim() ?? "",
     name: d.name,
     shortName: d.shortName,
     isPublic: d.isPublic,
@@ -109,8 +107,11 @@ function FrameSegment({
   );
 }
 
-/** PWA PlanFormScreen: create (no `editId`) or edit a plan. The unsaved form lives in `draftStore`. */
-export function PlanFormScreen({ editId, programName: newDayOf }: { editId?: string; programName?: string }) {
+/**
+ * PWA PlanFormScreen: create (no `editId`) or edit a plan. The unsaved form lives in `draftStore`. A day of a plan with
+ * days (ADR 070) is created only from "Edytuj plan": `newDayOf` names the plan; editing a day keeps it in its plan.
+ */
+export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf?: { programId: string; programName: string } }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
@@ -123,16 +124,14 @@ export function PlanFormScreen({ editId, programName: newDayOf }: { editId?: str
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
   const exercises = useExercises();
   const byId = new Map(exercises.map((e) => [e.id, e]));
-  useState(() => ensureDraft(key, () => ({ ...draftWithAlternatives(plan), ...(newDayOf && { programName: newDayOf }) })));
+  useState(() => ensureDraft(key, () => draftWithAlternatives(plan)));
   const draft = usePlanDraft(key);
   const { userId } = useDb();
   const allPlans = useDbQuery(useCallback((db: Db) => listAllPlans(db), []));
   const ownPlans = allPlans.filter((p) => p.creatorUserId === (draft.isGlobal ? null : userId));
-  // Plan with days (ADR 065): with a plan name this one is its day; the id of a new plan is fixed when the form opens.
-  const [newProgramId] = useState(() => randomUUID());
-  const choice = programChoice(ownPlans, draft.programName ?? "", editId ?? null, () => newProgramId);
-  const fullName = choice ? dayRowName(choice.programName, draft.name) : draft.name;
-  const programNames = ownProgramNames(ownPlans);
+  // The plan this one is a day of (ADR 065, ADR 070): a new day of `newDayOf`, or the edited day's own plan.
+  const program = newDayOf ?? (plan?.programId && plan.programName ? { programId: plan.programId, programName: plan.programName } : null);
+  const fullName = program ? dayRowName(program.programName, draft.name) : draft.name;
   const set = (patch: Partial<typeof draft>) => updateDraft(key, (d) => ({ ...d, ...patch }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -162,15 +161,19 @@ export function PlanFormScreen({ editId, programName: newDayOf }: { editId?: str
   const submit = () => {
     Keyboard.dismiss();
     const creators = new Map(exercises.map((e) => [e.id, e.creatorUserId]));
-    const invalid = (choice && !draft.name.trim() ? "Podaj nazwę dnia" : null) ?? planDraftError({ ...draft, name: fullName }, (id) => creators.get(id));
+    const nameTaken = program && ownPlans.some((p) => p.id !== editId && p.name === fullName.trim()) ? "Masz już plan o tej nazwie" : null;
+    const invalid =
+      (program && !draft.name.trim() ? "Podaj nazwę dnia" : null) ?? nameTaken ?? planDraftError({ ...draft, name: fullName }, (id) => creators.get(id));
     if (invalid) return setError(invalid);
     setBusy(true);
     setError(null);
     try {
-      const days = choice
-        ? { programId: choice.programId, programName: choice.programName, dayName: draft.name.trim(), dayOrder: choice.dayOrder }
-        : plan?.programId
-          ? { programId: null, programName: null, dayName: null, dayOrder: null }
+      // A new day goes last in its plan; an edited day keeps its plan and order and only gets the new day name.
+      const nextOrder = () => Math.max(-1, ...ownPlans.filter((p) => p.programId === newDayOf!.programId).map((p) => p.dayOrder ?? 0)) + 1;
+      const days = newDayOf
+        ? { ...newDayOf, dayName: draft.name.trim(), dayOrder: nextOrder() }
+        : program
+          ? { dayName: draft.name.trim() }
           : {};
       const base = {
         ...days,
@@ -228,13 +231,13 @@ export function PlanFormScreen({ editId, programName: newDayOf }: { editId?: str
           </IconButton>
           <View style={styles.flex}>
             <Text style={[styles.overline, { color: c.textMuted }]}>
-              {editing ? "Edycja" : "Nowy plan"}
+              {program ? program.programName : editing ? "Edycja" : "Nowy plan"}
             </Text>
             <Text
               accessibilityRole="header"
               style={[styles.title, display(900, true), { color: c.text }]}
             >
-              {editing ? "Edytuj plan" : "Tworzenie planu"}
+              {program ? (editing ? "Edytuj dzień" : "Nowy dzień") : editing ? "Edytuj plan" : "Tworzenie planu"}
             </Text>
           </View>
           {ownVersions ? (
@@ -267,34 +270,16 @@ export function PlanFormScreen({ editId, programName: newDayOf }: { editId?: str
           </View>
         ) : null}
 
-        <FormField label="Plan z dniami" optional hint="Wpisz nazwę planu, a ten trening będzie jego dniem (np. FBW → Trening A, B, C)">
-          <TextField
-            testID="plan-program"
-            value={draft.programName ?? ""}
-            onChangeText={(programName) => set({ programName })}
-            placeholder="np. FBW"
-            maxLength={60}
-            editable={!busy}
-            style={styles.field}
-          />
-          {programNames.length > 0 ? (
-            <View style={styles.programChips}>
-              {programNames.map((n) => (
-                <FilterChip key={n} testID={`plan-program-${n}`} label={n} isActive={choice?.programName === n} onPress={() => set({ programName: n })} />
-              ))}
-            </View>
-          ) : null}
-        </FormField>
         <FormField
-          label={choice ? "Nazwa dnia" : "Nazwa planu"}
-          hint={choice ? `Na liście: ${choice.programName} → ${draft.name.trim() || "…"}` : "Po niej rozpoznasz plan na liście planów"}
+          label={program ? "Nazwa dnia" : "Nazwa planu"}
+          hint={program ? `Na liście: ${program.programName} → ${draft.name.trim() || "…"}` : "Po niej rozpoznasz plan na liście planów"}
         >
           <TextField
             testID="plan-name"
             value={draft.name}
             onChangeText={(name) => set({ name })}
-            placeholder={choice ? "np. Trening A, Nogi" : "np. Push – klatka, barki i triceps"}
-            maxLength={choice ? 40 : 100}
+            placeholder={program ? "np. Trening A, Nogi" : "np. Push – klatka, barki i triceps"}
+            maxLength={program ? 40 : 100}
             editable={!busy}
             style={styles.field}
           />
@@ -489,7 +474,7 @@ export function PlanFormScreen({ editId, programName: newDayOf }: { editId?: str
           onPress={submit}
           style={styles.submit}
         >
-          {editing ? "Zapisz zmiany" : "Zapisz plan"}
+          {editing ? "Zapisz zmiany" : program ? "Zapisz dzień" : "Zapisz plan"}
         </Button>
       </KeyboardAwareScrollView>
       <NewVersionConfirm
@@ -571,7 +556,6 @@ export function PlanFormScreen({ editId, programName: newDayOf }: { editId?: str
 }
 
 const styles = StyleSheet.create({
-  programChips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
   content: { paddingHorizontal: 20, width: "100%", maxWidth: 672, alignSelf: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 24 },
   flex: { flex: 1, minWidth: 0 },

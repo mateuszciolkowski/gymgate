@@ -124,6 +124,7 @@ export class PlanRepository {
     programName?: string | null | undefined;
     dayName?: string | null | undefined;
     dayOrder?: number | null | undefined;
+    dayOptional?: boolean | undefined;
   }, stamp?: WriteStamp) {
     const plan = await runInTx(async (tx) => {
       const created = await tx.workoutPlan.create({
@@ -137,6 +138,7 @@ export class PlanRepository {
           ...(data.programName !== undefined && { programName: data.programName }),
           ...(data.dayName !== undefined && { dayName: data.dayName }),
           ...(data.dayOrder !== undefined && { dayOrder: data.dayOrder }),
+          ...(data.dayOptional !== undefined && { dayOptional: data.dayOptional }),
           ...(stamp?.id !== undefined && { id: stamp.id }),
           ...(stamp?.createdAt !== undefined && { createdAt: stamp.createdAt }),
           ...(stamp?.updatedAt !== undefined && { updatedAt: stamp.updatedAt }),
@@ -175,6 +177,7 @@ export class PlanRepository {
       programName?: string | null | undefined;
       dayName?: string | null | undefined;
       dayOrder?: number | null | undefined;
+      dayOptional?: boolean | undefined;
     },
     userId: string,
     stamp?: WriteStamp,
@@ -222,6 +225,7 @@ export class PlanRepository {
           ...(data.programName !== undefined && { programName: data.programName }),
           ...(data.dayName !== undefined && { dayName: data.dayName }),
           ...(data.dayOrder !== undefined && { dayOrder: data.dayOrder }),
+          ...(data.dayOptional !== undefined && { dayOptional: data.dayOptional }),
           ...(stamp?.updatedAt !== undefined && { updatedAt: stamp.updatedAt }),
         },
         include: { ...itemsInclude, ...favoritedByInclude(userId) },

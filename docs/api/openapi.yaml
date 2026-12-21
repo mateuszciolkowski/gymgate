@@ -274,6 +274,7 @@ components:
         programName: { type: string, nullable: true, description: "Nazwa planu z dniami (ADR 065)" }
         dayName: { type: string, nullable: true, description: "Nazwa dnia, np. „Trening A” (ADR 065)" }
         dayOrder: { type: integer, nullable: true, description: "Kolejność dnia w planie, od 0 (ADR 065)" }
+        dayOptional: { type: boolean, description: "Dzień dodatkowy (ADR 070): poza kolejką, nigdy zalecany" }
         isFavorite: { type: boolean, description: "True when the authenticated user has favorited this plan" }
         items:
           type: array
@@ -312,7 +313,7 @@ components:
         Płaska operacja `{ opId, type, at, ...pola }`. `at` = czas zmiany na urządzeniu (serwer obcina
         przyszłość do własnego czasu). Typy i pola: `workout.create` (z opcjonalnym `workoutPlanVersion`, ADR 046)`|update|complete|delete|skipPlanExercise`,
         `item.add|update|delete`, `set.add|update|delete`, `exercise.create|update|delete`,
-        `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives`, `supersetGroups`, `audience`, ADR 060, oraz pola dni `programId`, `programName`, `dayName`, `dayOrder`, ADR 065; `plan.duplicate` też `programId` i `programName`), `gym.create|update|delete`,
+        `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives`, `supersetGroups`, `audience`, ADR 060, oraz pola dni `programId`, `programName`, `dayName`, `dayOrder`, ADR 065, i `dayOptional`, ADR 070; `plan.duplicate` też `programId` i `programName`), `gym.create|update|delete`,
         `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId`, `usualRatio` i `supersetGroup` (#341),
         `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038), `profile.setActivePlan` (`id`, `planKey` albo null, ADR 067) (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
@@ -340,7 +341,7 @@ components:
         workoutItems: { type: array, items: { type: object } }
         workoutSets: { type: array, items: { type: object } }
         exercises: { type: array, items: { type: object } }
-        plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds, supersetGroup }]`, `isFavorite`, `audience` (ADR 058) i pola dni `programId`, `programName`, `dayName`, `dayOrder` (ADR 065)" }
+        plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds, supersetGroup }]`, `isFavorite`, `audience` (ADR 058) i pola dni `programId`, `programName`, `dayName`, `dayOrder` (ADR 065), `dayOptional` (ADR 070)" }
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
         gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
         gymMachines: { type: array, items: { type: object }, description: "Własne maszyny: id, gymId, name, createdAt, updatedAt (#304)" }
@@ -1624,6 +1625,7 @@ paths:
                 programName: { type: string, minLength: 1, maxLength: 60, nullable: true, description: "Nazwa planu z dniami (ADR 065)" }
                 dayName: { type: string, minLength: 1, maxLength: 40, nullable: true, description: "Nazwa dnia (ADR 065)" }
                 dayOrder: { type: integer, minimum: 0, maximum: 50, nullable: true, description: "Kolejność dnia, od 0 (ADR 065)" }
+                dayOptional: { type: boolean, description: "Dzień dodatkowy (ADR 070); pominięte zostawia zapisaną wartość" }
       responses:
         "201":
           description: Plan utworzony
@@ -1696,6 +1698,7 @@ paths:
                 programName: { type: string, minLength: 1, maxLength: 60, nullable: true, description: "Nazwa planu z dniami (ADR 065)" }
                 dayName: { type: string, minLength: 1, maxLength: 40, nullable: true, description: "Nazwa dnia (ADR 065)" }
                 dayOrder: { type: integer, minimum: 0, maximum: 50, nullable: true, description: "Kolejność dnia, od 0 (ADR 065)" }
+                dayOptional: { type: boolean, description: "Dzień dodatkowy (ADR 070); pominięte zostawia zapisaną wartość" }
       responses:
         "200":
           description: Plan zaktualizowany
