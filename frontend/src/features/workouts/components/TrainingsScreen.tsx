@@ -180,15 +180,8 @@ export const TrainingsScreen = memo(function TrainingsScreen({
 
   return (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
-      {/* Top Header */}
-      <div className="mb-4">
-        <h1
-          className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none"
-          style={{ color: "var(--gg-text)" }}
-        >
-          Historia
-        </h1>
-      </div>
+      {/* No visible title: the "Treningi | Statystyki" switch above names the screen (owner, 20.12.2026). */}
+      <h1 className="sr-only">Historia</h1>
 
       {/* Active draft workouts */}
       {draftWorkouts.length > 0 && (

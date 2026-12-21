@@ -22,9 +22,9 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
   beforeEach(() => jest.useFakeTimers({ now: new Date(fixture.now) }));
   afterEach(() => jest.useRealTimers());
 
-  it("titled Historia; everything sits behind Filtruj: search, period, plan, exercise (ADR 063)", async () => {
+  it("no visible title (the switch names it); everything sits behind Filtruj: search, period, plan, exercise (ADR 063)", async () => {
     await renderThemed(<TrainingsScreen />);
-    expect(screen.getByText("Historia")).toBeOnTheScreen();
+    expect(screen.queryByText("Historia")).toBeNull();
     expect(cards()).toHaveLength(5);
     expect(screen.queryByTestId("history-search")).toBeNull();
     await fireEvent.press(screen.getByTestId("history-filters-toggle"));

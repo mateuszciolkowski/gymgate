@@ -132,7 +132,7 @@ export function ActiveCard({ workout, onPress }: { workout: Workout; onPress: (i
 
 /** Treningi tab: in-progress drafts and the history with the sort toggle (PWA TrainingsScreen); the summary card is on Start (ADR 056). */
 export function TrainingsScreen() {
-  const { theme, display } = useTheme();
+  const { theme } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
@@ -156,12 +156,7 @@ export function TrainingsScreen() {
 
   const header = (
     <View>
-      <View style={styles.header}>
-        <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
-          Historia
-        </Text>
-      </View>
-
+      {/* No visible title: the "Treningi | Statystyki" switch above names the screen (owner, 20.12.2026). */}
       {drafts.length > 0 ? (
         <View style={styles.drafts}>
           <View style={styles.draftsHeader}>
@@ -243,10 +238,8 @@ export function TrainingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { marginBottom: 16 },
   noMatch: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20, textAlign: "center", marginBottom: 8 },
   noMatchClear: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18, textAlign: "center" },
-title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },
   tag: {
     fontFamily: fonts.dmSans[700],
     fontSize: 12,

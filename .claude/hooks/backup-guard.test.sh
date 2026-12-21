@@ -12,6 +12,8 @@ check_gh() { # expected-exit fake-gh command: the PR file list comes from a stan
 }
 mig="backend/prisma/migrations/2026_x/migration.sql"
 check 2 "$mig" "gh pr merge 246 --merge"
+check 2 "$mig" "rtk proxy gh pr merge 421 --merge" # the rtk wrapper must not hide a merge
+check 2 "$mig" "rtk gh pr merge 421"
 check 2 "backend/prisma/schema.prisma" "gh pr merge 7"
 check 0 "frontend/src/App.tsx" "gh pr merge 7 --merge"
 check 2 "" "npx prisma migrate deploy"
