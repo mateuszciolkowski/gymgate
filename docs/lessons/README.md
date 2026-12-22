@@ -9,6 +9,7 @@ One file per mistake worth not repeating: `YYYY-MM-DD-kebab-title.md`, started f
 | 2026-12-12 | [PWA UI state keyed by a temp id is lost when sync swaps the id](2026-12-12-pwa-ui-state-keyed-by-temp-id.md) |
 | 2026-12-15 | [A new Json column made every SQL backup unrestorable while the hook reported success](2026-12-15-backup-json-column-unrestorable.md) |
 | 2026-12-18 | [PWA bars laid over the content: the scroll container is <main>, not the page](2026-12-18-pwa-overlay-bars-and-the-scroll-container.md) |
+| 2026-12-22 | [A guard on creating the workout did not stop a double tap from adding its exercises twice](2026-12-22-double-tap-reuses-the-workout-not-its-exercises.md) |
 | 2026-12-22 | [A PWA gesture at the screen edge fights the system's back and gets no touchend](2026-12-22-pwa-edge-gesture-and-touchcancel.md) |
 
 ---
@@ -26,4 +27,5 @@ Jeden plik na błąd, którego nie warto powtarzać: `YYYY-MM-DD-kebab-title.md`
 | 2026-12-12 | [Stan UI w PWA trzymany po tymczasowym id ginie, gdy synchronizacja podmienia id](2026-12-12-pwa-ui-state-keyed-by-temp-id.md) |
 | 2026-12-15 | [Nowa kolumna Json sprawiła, że żadnego backupu SQL nie dało się odtworzyć, a hook zgłaszał sukces](2026-12-15-backup-json-column-unrestorable.md) |
 | 2026-12-18 | [Paski PWA nałożone na treść: przewija się <main>, nie strona](2026-12-18-pwa-overlay-bars-and-the-scroll-container.md) |
+| 2026-12-22 | [Blokada na tworzeniu treningu nie zatrzymała podwójnego dodania jego ćwiczeń](2026-12-22-double-tap-reuses-the-workout-not-its-exercises.md) |
 | 2026-12-22 | [Gest PWA przy krawędzi ekranu walczy z cofaniem systemu i nie dostaje touchend](2026-12-22-pwa-edge-gesture-and-touchcancel.md) |

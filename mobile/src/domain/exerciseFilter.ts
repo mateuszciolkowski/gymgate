@@ -1,4 +1,4 @@
-import { fuzzyMatch } from "./fuzzyMatch";
+import { exactMatch, fuzzyMatch } from "./fuzzyMatch";
 import { MUSCLE_GROUPS } from "./muscleGroups";
 import { bodyPartLabel, bodyPartOf, bodyParts, exerciseMuscles, exercisePrimaryMuscles, muscleLabel } from "./muscles";
 import { formatNumber } from "./numberFormat";
@@ -33,10 +33,10 @@ export const mainPartLabels = (e: Parameters<typeof exercisePrimaryMuscles>[0]):
 /** The query matches a detailed muscle by enum value, Polish label or its body part's label (ADR 029). */
 const muscleMatches = (m: string, q: string) => fuzzyMatch(m, q) || fuzzyMatch(muscleLabel(m), q) || fuzzyMatch(bodyPartLabel(bodyPartOf(m)), q);
 
-/** 0 when listed for a primary muscle (or the name), 1 when only for a secondary one, per query and muscle filter (PWA exerciseRank). */
+/** Lowest first: the name holds the query's words, a primary muscle (or the name with a typo), a secondary one; the muscle filter adds one for a secondary match (PWA exerciseRank). */
 function rank(e: FilterableExercise, q: string, muscles: readonly string[]): number {
   const primary = exercisePrimaryMuscles(e);
-  const byQuery = q && !fuzzyMatch(e.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 1 : 0;
+  const byQuery = q && !fuzzyMatch(e.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 2 : q && !exactMatch(e.name, q) ? 1 : 0;
   const byMuscle = muscles.length > 0 && !primary.some((m) => muscles.includes(m)) ? 1 : 0;
   return byQuery + byMuscle;
 }

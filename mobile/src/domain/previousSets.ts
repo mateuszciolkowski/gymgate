@@ -40,8 +40,8 @@ export function computePreviousSets(
       if (setupOf && currentSetupOf && setupOf(w, item) !== currentSetupOf(item.exerciseId)) return;
       const sortedSets = [...item.sets]
         .sort((a, b) => a.setNumber - b.setNumber)
-        .map((set) => ({
-          setNumber: set.setNumber,
+        .map((set, i) => ({
+          setNumber: i + 1,
           weight: set.weight,
           repetitions: set.repetitions,
         }));

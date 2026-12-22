@@ -18,7 +18,7 @@ import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, PulseDot, showToast, useBarClearance } from "@/ui";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
-import { startFromPlan } from "./startFromPlan";
+import { openOrStartFromPlan } from "./startFromPlan";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { TodayPlan } from "./TodayPlan";
@@ -57,12 +57,12 @@ export function HomeScreen() {
   }, [workouts, nextPlan, tracking, weights, today]);
   const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
 
-  const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
+  const open = (id: string) => router.navigate({ pathname: "/workout/[id]", params: { id } });
   const newWorkout = () => router.push("/workout-new");
   // One tap, as from a plan card: the plan's short name, date now, no gym, the plan's exercises already in it.
   const startPlan = (plan: WorkoutPlan) => {
     try {
-      open(act((ctx) => startFromPlan(ctx, plan)).id);
+      open(act((ctx) => openOrStartFromPlan(ctx, plan)).id);
     } catch {
       showToast("Błąd tworzenia treningu");
     }

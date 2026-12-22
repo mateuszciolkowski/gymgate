@@ -1,5 +1,5 @@
 {
-  "_doc": "CSV export of finished workouts (#210). input: workouts as the clients hold them, timeZone for the local day; expected: the whole file, rows joined with CRLF. fileName: export day -> file name.",
+  "_doc": "CSV export of finished workouts (#210). input: workouts as the clients hold them, timeZone for the local day (sets are numbered by place: the stored 3 after a deleted 2 is 2); expected: the whole file, rows joined with CRLF. fileName: export day -> file name.",
   "cases": [
     {
       "name": "one row per set, oldest first, drafts left out, decimal comma, quoting",
@@ -7,7 +7,7 @@
       "workouts": [
         { "workoutDate": "2026-12-10T17:00:00.000Z", "status": "COMPLETED", "workoutName": "Push", "workoutNotes": "Dobry dzień; mocno",
           "items": [
-            { "notes": null, "exercise": { "name": "Wyciskanie" }, "sets": [ { "setNumber": 1, "weight": "60.00", "repetitions": 8 }, { "setNumber": 2, "weight": "62.5", "repetitions": 6 } ] },
+            { "notes": null, "exercise": { "name": "Wyciskanie" }, "sets": [ { "setNumber": 1, "weight": "60.00", "repetitions": 8 }, { "setNumber": 3, "weight": "62.5", "repetitions": 6 } ] },
             { "notes": "Łokcie \"blisko\"", "exercise": { "name": "Pompki" }, "sets": [] }
           ] },
         { "workoutDate": "2026-12-08T23:30:00.000Z", "status": "COMPLETED", "workoutName": null, "workoutNotes": null, "items": [] },

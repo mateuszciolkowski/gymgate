@@ -106,7 +106,7 @@ export function SetEditor({
       validateSet(w, r);
     } catch (e) {
       setError(
-        e instanceof ValidationError ? e.message : "Wpisz poprawny ciężar (≥0) i powtórzenia (≥1)",
+        e instanceof ValidationError ? e.message : "Wpisz ciężar od 0 do 9999,99 kg i co najmniej 1 powtórzenie",
       );
       return;
     }

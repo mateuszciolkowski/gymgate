@@ -141,7 +141,8 @@ export const WorkoutItemCard = memo(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [setKeys.join()]);
 
-    const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
+    // The place on the list, not the stored number: a deleted middle set leaves a gap in the stored ones.
+    const nextSetNumber = item.sets.length + 1;
     const matchingPreviousForDraft = previousSets?.find((ps) => ps.setNumber === nextSetNumber);
 
     // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight (#304).
@@ -249,18 +250,19 @@ export const WorkoutItemCard = memo(
           <div className="px-3.5 pb-4">
             {(item.sets.length > 0 || showChoices || draftSet) && (
               <div ref={listRef} className="gg-sets flex flex-col">
-                {item.sets.map((set) => {
+                {item.sets.map((set, i) => {
                   const row = canEdit ? (
                     <SetRowEditable
                       key={clientKey(set)}
                       set={set}
+                      position={i + 1}
                       itemId={item.id}
                       onSave={onUpdateSet}
                       onDelete={onDeleteSet}
                       bodyweight={bodyweight}
                     />
                   ) : (
-                    <SetRowReadOnly key={clientKey(set)} set={set} />
+                    <SetRowReadOnly key={clientKey(set)} set={set} position={i + 1} />
                   );
                   return set === firstSet && machine?.newSetup ? (
                     <div key={clientKey(set)} className="flex flex-col">

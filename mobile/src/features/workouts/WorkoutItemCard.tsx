@@ -146,7 +146,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     if (isExpanded && root.current) onExpanded?.(item.id, root.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isExpanded]);
-  const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
+  // The place on the list, not the stored number: a deleted middle set leaves a gap in the stored ones.
+  const nextSetNumber = item.sets.length + 1;
   // First logged set of a first session on a new machine: the reference for the next one (#332, display only).
   const firstSet = item.sets.length ? item.sets.reduce((a, b) => (b.setNumber < a.setNumber ? b : a)) : null;
   // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight.
@@ -266,6 +267,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   ) : null}
                   <SetRow
                     set={s}
+                    position={i + 1}
                     canEdit={canEdit}
                     bodyweight={bodyweight}
                     onSave={onUpdateSet}

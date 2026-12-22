@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { getProfile, listPlans, listWorkouts, setActivePlan, setBodyWeight } from "@/db/repositories";
+import { deleteWorkout, getProfile, listPlans, listWorkouts, setActivePlan, setBodyWeight } from "@/db/repositories";
 import { planItems, plans } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
@@ -56,16 +56,22 @@ describe("HomeScreen: the starter plan runs on the user's own copy (#402, ADR 05
     ctx.db.insert(plans).values({ id: "b1", name: "FBW Mężczyzna - Trening A", shortName: "FBW A", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
     ctx.db.insert(planItems).values({ id: "pi1", planId: "b1", exerciseId: "e1", orderInPlan: 0 }).run();
     mockData.builtin = listPlans(ctx.db, "builtin", "");
-    mockRouter.push.mockClear();
+    mockRouter.navigate.mockClear();
     await renderThemed(<HomeScreen />);
     await fireEvent.press(screen.getByTestId("starter-men"));
     await fireEvent.press(screen.getByTestId("starter-start"));
     const copy = listPlans(ctx.db, "mine", ctx.userId);
     expect(copy.map((p) => p.name)).toEqual(["FBW Mężczyzna - Trening A"]);
     expect(listWorkouts(ctx.db).map((w) => w.workoutPlanId)).toEqual([copy[0]!.id]);
-    expect(mockRouter.push).toHaveBeenCalled();
+    expect(mockRouter.navigate).toHaveBeenCalled();
 
+    // A second quick tap opens the same workout.
     await fireEvent.press(screen.getByTestId("starter-start"));
+    expect(listWorkouts(ctx.db)).toHaveLength(1);
+
+    deleteWorkout(ctx, listWorkouts(ctx.db)[0]!.id);
+    await fireEvent.press(screen.getByTestId("starter-start"));
+    expect(listWorkouts(ctx.db)).toHaveLength(1);
     expect(listPlans(ctx.db, "mine", ctx.userId)).toHaveLength(1);
   });
 });
@@ -270,7 +276,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     await renderThemed(<HomeScreen />);
     expect(screen.queryByText("Plan B")).toBeNull();
     await fireEvent.press(screen.getByTestId("quick-plan-c"));
-    expect(mockRouter.push).toHaveBeenCalledWith(expect.objectContaining({ pathname: "/workout/[id]" }));
+    expect(mockRouter.navigate).toHaveBeenCalledWith(expect.objectContaining({ pathname: "/workout/[id]" }));
     expect(screen.queryByText("Pusty trening")).toBeNull();
     expect(screen.queryByText("Wszystkie plany")).toBeNull();
   });

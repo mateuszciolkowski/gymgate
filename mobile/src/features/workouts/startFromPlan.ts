@@ -1,4 +1,4 @@
-import { addExercisesWithPairs, createWorkout, duplicatePlan, duplicateProgram, getPlan, getProfile, listAllPlans, setActivePlan } from "@/db/repositories";
+import { addExercisesWithPairs, createWorkout, duplicatePlan, duplicateProgram, getActiveWorkout, getPlan, getProfile, listAllPlans, setActivePlan } from "@/db/repositories";
 import type { Ctx } from "@/db/types";
 import { activeGroup, planKey } from "@/domain/planDays";
 import { remainingPlanExerciseIds } from "@/domain/planNext";
@@ -24,6 +24,11 @@ function ownStarterDay(ctx: Ctx, template: WorkoutPlan): WorkoutPlan {
   const result = copy ?? template;
   if (!activeGroup(own, getProfile(ctx.db)?.activePlanKey)) setActivePlan(ctx, planKey(result));
   return result;
+}
+
+/** One tap on a plan: opens the workout in progress, if any (also the one a first of two quick taps just made), else starts a new one. */
+export function openOrStartFromPlan(ctx: Ctx, plan: WorkoutPlan): Pick<Workout, "id"> {
+  return getActiveWorkout(ctx.db) ?? startFromPlan(ctx, plan);
 }
 
 /** A new workout from a plan, with the plan's exercises already in it (ADR 076). A built-in plan runs on the user's own copy (ADR 058). */

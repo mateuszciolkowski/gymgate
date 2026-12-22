@@ -23,7 +23,8 @@ export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, u
   const handleAddSet = useCallback(
     async (itemId: string, data: { weight: number; repetitions: number }) => {
       const targetItem = workoutRef.current?.items.find((i) => i.id === itemId);
-      const nextSetNumber = (targetItem?.sets.length ?? 0) + 1;
+      // Like the server: the highest number + 1, not the count, so a deleted middle set leaves no duplicate.
+      const nextSetNumber = Math.max(0, ...(targetItem?.sets.map((s) => s.setNumber) ?? [])) + 1;
       try {
         await addSet(itemId, { ...data, setNumber: nextSetNumber });
         // A saved set starts the rest countdown (#339), except after the first exercise of a superset pair (#341).

@@ -1,5 +1,5 @@
 {
-  "_comment": "Exercise search box: the query matches the name, a detailed muscle's enum value or Polish label, or its body part's label (D-18, ADR 029); rows without detailed muscles use fromLegacy(muscleGroups). ranking: the listed exercises, A-Z, but those found by a primary muscle (or by name) before those found only by a secondary one, for the query and for the muscle filter alike. The muscle filter ('muscles', a set of detailed muscles; tapping a body part selects all of its muscles) lists an exercise that has any of them.",
+  "_comment": "Exercise search box: the query matches the name, a detailed muscle's enum value or Polish label, or its body part's label (D-18, ADR 029); rows without detailed muscles use fromLegacy(muscleGroups). ranking: the listed exercises, A-Z, but those whose name holds the query's words come first, then those found by a primary muscle (or by a name with a typo) before those found only by a secondary one, for the query and for the muscle filter alike. The muscle filter ('muscles', a set of detailed muscles; tapping a body part selects all of its muscles) lists an exercise that has any of them.",
   "cases": [
     {
       "name": "Podciąganie",
@@ -283,6 +283,28 @@
         "Arnoldki (stary wiersz)",
         "Wznosy bokiem",
         "Wyciskanie nad głowę"
+      ]
+    },
+    {
+      "name": "the name holds the word before a name that only looks like it (typo)",
+      "query": "wioslowanie",
+      "exercises": [
+        {
+          "name": "Prostowanie nóg",
+          "muscleGroups": [
+            "QUADS"
+          ]
+        },
+        {
+          "name": "Wiosłowanie sztangą",
+          "muscleGroups": [
+            "BACK"
+          ]
+        }
+      ],
+      "expected": [
+        "Wiosłowanie sztangą",
+        "Prostowanie nóg"
       ]
     }
   ]

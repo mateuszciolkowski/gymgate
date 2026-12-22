@@ -226,6 +226,25 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
     expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 62.5, repetitions: 8, setNumber: 1 });
   });
 
+  it("after a deleted middle set the rows and the next set are numbered without a gap", () => {
+    render(
+      <WorkoutItemCard
+        item={makeItem({ sets: [set("60", 8), { ...set("60", 8), id: "s3", setNumber: 3 }] })}
+        isCompleted={false}
+        exerciseNumber={1}
+        isExpanded
+        onToggleExpand={vi.fn()}
+        onAddSet={vi.fn()}
+        onUpdateSet={vi.fn()}
+        onDeleteSet={vi.fn()}
+        onDeleteExercise={vi.fn()}
+        onUpdateExerciseNotes={vi.fn()}
+      />,
+    );
+    for (const n of [1, 2, 3]) expect(screen.getByText(`Seria ${n}`)).toBeTruthy();
+    expect(screen.queryByText("Seria 4")).toBeNull();
+  });
+
   it("a saved set can still be edited", () => {
     const onUpdateSet = vi.fn();
     render(

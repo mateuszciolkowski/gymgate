@@ -4,7 +4,7 @@
  * `shared/parity/setValidation.json`. The app also requires 0.5 kg steps; that is an open product
  * decision (OQ-4) and not applied here.
  */
-export const SET_MESSAGE = "Wpisz poprawny ciężar (≥0) i powtórzenia (≥1)";
+export const SET_MESSAGE = "Wpisz ciężar od 0 do 9999,99 kg i co najmniej 1 powtórzenie";
 
 export const MAX_WEIGHT = 9999.99; // Decimal(6,2)
 export const MAX_REPS = 10_000;
