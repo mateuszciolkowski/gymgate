@@ -51,12 +51,16 @@ async function createSqlBackup() {
   const exercisePendingNotes = await all("exercise_pending_notes");
   const userFavoritePlans = await all("user_favorite_plans");
   const workoutPlanVersions = await all("workout_plan_versions");
+  // Missing until the coach migration (ADR 074) runs, and the backup is made before migrations.
+  const [coach] = await prisma.$queryRawUnsafe<{ exists: boolean }[]>(`SELECT to_regclass('coach_plan_notices') IS NOT NULL AS "exists"`);
+  const coachLinks = coach?.exists ? await all("coach_links") : [];
+  const coachPlanNotices = coach?.exists ? await all("coach_plan_notices") : [];
 
   const sqlStatements: string[] = [
     `-- ==========================================================`,
     `-- GymGate Supabase PostgreSQL Backup`,
     `-- Exported at: ${new Date().toISOString()}`,
-    `-- Total tables: 14`,
+    `-- Total tables: 16`,
     `-- ==========================================================`,
     ``,
     `SET statement_timeout = 0;`,
@@ -88,6 +92,8 @@ async function createSqlBackup() {
       "workout_plan_versions",
       workoutPlanVersions.map((v) => ({ ...v, exercises: json(v.exercises) })),
     ),
+    ...generateTableInserts("coach_links", coachLinks),
+    ...generateTableInserts("coach_plan_notices", coachPlanNotices.map((n) => ({ ...n, changes: json(n.changes) }))),
     ...users
       .filter((u) => u.activeWorkoutId)
       .map((u) => `UPDATE "users" SET "activeWorkoutId" = ${escapeSqlValue(u.activeWorkoutId)} WHERE "id" = ${escapeSqlValue(u.id)};`),
@@ -113,6 +119,8 @@ async function createSqlBackup() {
   console.log(`   - workout_sets: ${workoutSets.length}`);
   console.log(`   - workout_plans: ${workoutPlans.length}`);
   console.log(`   - exercise_user_stats: ${exerciseUserStats.length}`);
+  console.log(`   - coach_links: ${coachLinks.length}`);
+  console.log(`   - coach_plan_notices: ${coachPlanNotices.length}`);
 }
 
 createSqlBackup()

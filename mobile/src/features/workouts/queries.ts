@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { completedStatsKey, getActiveWorkout, getProfile, getPlan, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
+import { completedStatsKey, getActiveWorkout, getProfile, planOfWorkout, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { computePreviousSets } from "@/domain/previousSets";
 import { parseBodyWeights, weightOn } from "@/domain/bodyWeight";
@@ -51,7 +51,7 @@ export function useWorkoutScreen(id: string) {
       const workout = getWorkout(db, id);
       return {
         workout,
-        plan: workout?.workoutPlanId ? getPlan(db, workout.workoutPlanId) : null,
+        plan: planOfWorkout(db, id),
         machineKey: machineKeyOf(db, workout?.gymId),
         /** Today's body weight from the account log, for bodyweight exercises' suggestions (ADR 039). */
         bodyKg: weightOn(parseBodyWeights(getProfile(db)?.bodyWeights), localDayString(new Date()))?.kg ?? null,

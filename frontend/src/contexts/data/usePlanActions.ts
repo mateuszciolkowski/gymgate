@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { API_BASE } from "@/config/api";
+import { refreshStartPlan } from "@/utils/workoutPlanSnapshot";
 import { serverErrorText } from "@/utils/serverMessages";
 import type { PlanAudience, WorkoutPlan, WorkoutPlanVersion } from "@/types";
 import type { DataStore } from "./useDataStore";
@@ -56,6 +57,7 @@ export function usePlanActions(store: DataStore) {
       const result = await response.json();
       const updatedPlan: WorkoutPlan = result.data;
 
+      refreshStartPlan(updatedPlan);
       setPlans((prev) => prev.map((p) => (p.id === id ? updatedPlan : p)));
       await localStore.put("plans", updatedPlan);
     },

@@ -1,5 +1,5 @@
 import { asc, eq, max } from "drizzle-orm";
-import { planItems, workoutItems, workoutSets, exercises, workouts } from "../schema";
+import { workoutItems, workoutSets, exercises, workouts } from "../schema";
 import { act, type Ctx, type Db } from "../types";
 import { exercisesToAdd, supersetCandidates, supersetRole } from "../../domain/superset";
 import { homeGymId, isMachineExercise, lastSetupFor } from "../../domain/machineRatio";
@@ -7,7 +7,7 @@ import { emit, NotFoundLocalError } from "./common";
 import { machineGymMap } from "./gymMachines";
 import { getProfile } from "./profile";
 import { syncPendingNote, takePendingNote } from "./notes";
-import { requireWorkout } from "./workouts";
+import { planOfWorkout, requireWorkout } from "./workouts";
 import { ValidationError } from "../../domain/validation";
 
 type ItemRow = typeof workoutItems.$inferSelect;
@@ -177,8 +177,8 @@ export function unlinkItemSuperset(ctx: Ctx, itemId: string): void {
 
 /** The plan of a workout as plan items (with groups and alternatives), or null without a plan. */
 function workoutPlanItems(tx: Db, workoutId: string) {
-  const planId = requireWorkout(tx, workoutId).workoutPlanId;
-  return planId ? tx.select().from(planItems).where(eq(planItems.planId, planId)).all() : null;
+  requireWorkout(tx, workoutId);
+  return planOfWorkout(tx, workoutId)?.items ?? null;
 }
 
 /**

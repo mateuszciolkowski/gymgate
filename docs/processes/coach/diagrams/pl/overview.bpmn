@@ -6,7 +6,7 @@
   </bpmn:collaboration>
   <bpmn:process id="process.overview" isExecutable="false">
     <bpmn:laneSet id="lanes">
-      <bpmn:lane id="lane.pwa" name="Użytkownik (PWA)">
+      <bpmn:lane id="lane.pwa" name="PWA (podopieczny też w apce)">
         <bpmn:flowNodeRef>coach.invite</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>coach.preview</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>gw.consent</bpmn:flowNodeRef>

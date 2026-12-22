@@ -6,7 +6,7 @@
 <rect x="20" y="15" width="1276" height="420" fill="#fff" stroke="#22242a" stroke-width="1.5"/>
 <text font-size="12" fill="#22242a" text-anchor="middle" transform="translate(39 225) rotate(-90)">Coach and trainee — overview</text>
 <rect x="50" y="15" width="1246" height="420" fill="none" stroke="#22242a" stroke-width="1.5"/>
-<text font-size="12" fill="#22242a" text-anchor="middle" transform="translate(69 225) rotate(-90)">User (PWA)</text>
+<text font-size="12" fill="#22242a" text-anchor="middle" transform="translate(69 225) rotate(-90)">PWA (trainee also in the app)</text>
 <polyline points="237,85 251,85" fill="none" stroke="#22242a" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <polyline points="401,85 431,85" fill="none" stroke="#22242a" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <polyline points="481,85 511,85" fill="none" stroke="#22242a" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
