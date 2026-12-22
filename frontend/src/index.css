@@ -1037,6 +1037,8 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 .gg-look-drawer { background: var(--gg-bg); border-right: 1px solid var(--gg-border-med); }
 /* Plan card (PlansScreen). */
 .gg-look-plan { background: var(--gg-surface); border: 1.5px solid var(--gg-border-med); border-radius: var(--gg-radius-lg); box-shadow: var(--gg-card-shadow); }
+/* The active plan (ADR 081); one class of weight, so a skin's .gg-card-active still wins. */
+:where(.gg-look-plan).gg-item-open { border-color: var(--gg-a1); }
 .gg-look-radius-md { border-radius: var(--gg-radius-md); }
 .gg-look-radius-sm { border-radius: var(--gg-radius-sm); }
 .gg-look-tag { color: var(--gg-tag-text); background: var(--gg-tag-bg); border-radius: var(--gg-radius-sm); }

@@ -85,13 +85,19 @@ appId: com.gymgate.app
     id: "plan-toggle-.*"
 - assertVisible: "Martwy ciąg klasyczny"
 - assertVisible: "Wyciskanie sztangi na ławce płaskiej"
-# favorite: the star only toggles (no Ulubione tab, a lone plan has no section labels)
+# favorite: from the "⋯" menu, the plan then has a star by its name (ADR 081)
+- tapOn:
+    id: "plan-more-.*"
 - tapOn:
     id: "plan-favorite-.*"
-- assertVisible: "Usuń z ulubionych"
+- assertVisible:
+    id: "plan-starred-.*"
+- tapOn:
+    id: "plan-more-.*"
 - tapOn:
     id: "plan-favorite-.*"
-- assertVisible: "Dodaj do ulubionych"
+- assertNotVisible:
+    id: "plan-starred-.*"
 # edit + history, from the "⋯" menu
 - tapOn:
     id: "plan-more-.*"

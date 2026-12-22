@@ -32,8 +32,8 @@ export const AUDIENCE_LABEL: Record<PlanAudience, string> = { MALE: "Mężczyzna
 
 export const AUDIENCE_FILTERS: [AudienceFilter, string][] = [
   ["all", "Wszystkie"],
-  ["MALE", AUDIENCE_LABEL.MALE],
   ["FEMALE", AUDIENCE_LABEL.FEMALE],
+  ["MALE", AUDIENCE_LABEL.MALE],
   ["UNISEX", AUDIENCE_LABEL.UNISEX],
 ];
 

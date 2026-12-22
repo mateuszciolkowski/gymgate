@@ -33,6 +33,8 @@ appId: com.gymgate.app
 - assertVisible: ".*Offline Plan.*"
 - assertVisible: ".*Oczekujące zmiany: 1.*"
 - tapOn:
+    id: "plan-more-.*"
+- tapOn:
     id: "plan-edit-.*"
 - tapOn:
     id: "plan-short-name"

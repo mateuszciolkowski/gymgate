@@ -30,6 +30,7 @@ import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleL
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { doneCount, nextOpenItem, progressParts } from "./nextExercise";
 import { workoutLine } from "./workoutLine";
+import { openPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays, starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
@@ -400,6 +401,14 @@ describe("shared parity fixtures", () => {
 
   it("workoutLine", () => {
     for (const c of fixture("workoutLine").cases) expect([c.name, workoutLine(c.in)]).toEqual([c.name, c.expected]);
+  });
+
+  it("planShelf", () => {
+    const f = fixture("planShelf");
+    for (const c of f.order) expect([c.note, shelfOrder(c.groups as { key: string; days: { isFavorite?: boolean }[] }[], c.activeKey).map((g) => g.key)]).toEqual([c.note, c.expected]);
+    for (const c of f.open) expect([c.note, openPlans(c.keys, c.activeKey, c.picked)]).toEqual([c.note, c.expected]);
+    for (const c of f.tools) expect([c.count, planToolsShown(c.count)]).toEqual([c.count, c.expected]);
+    for (const c of f.lastDone) expect(programLastDone(c.days.map((id: string) => ({ id })), c.workouts)).toBe(c.expected);
   });
 
   it("restTimer", () => {

@@ -87,8 +87,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 078 | [Ćwiczenia and Historia are compact lists, filters are one window](078-compact-lists-and-filter-window.md) (partly supersedes 063) |
 | 079 | [A coach's change is a card on Start, without phone notifications](079-coach-change-is-a-card-on-start.md) (supersedes 075, and 074 in part) |
 | 080 | [In a workout the current exercise stands out, the others are rows](080-current-exercise-stands-out.md) (partly supersedes 076) |
+| 081 | [On Plany the active plan is first and open, the others are rows](081-active-plan-first-others-are-rows.md) (partly supersedes 067, 070, 073, 076) |
 
-Next free number: 081
+Next free number: 082
 
 ---
 
@@ -184,5 +185,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 078 | [Ćwiczenia i Historia to zwarte listy, filtry to jedno okno](078-compact-lists-and-filter-window.md) (częściowo zastępuje 063) |
 | 079 | [Zmiana trenera to karta na Starcie, bez powiadomień na telefon](079-coach-change-is-a-card-on-start.md) (zastępuje 075 i część 074) |
 | 080 | [W treningu bieżące ćwiczenie się wyróżnia, pozostałe to wiersze](080-current-exercise-stands-out.md) (częściowo zastępuje 076) |
+| 081 | [W Planach aktywny plan jest pierwszy i otwarty, pozostałe to wiersze](081-active-plan-first-others-are-rows.md) (częściowo zastępuje 067, 070, 073, 076) |
 
-Następny wolny numer: 081
+Następny wolny numer: 082

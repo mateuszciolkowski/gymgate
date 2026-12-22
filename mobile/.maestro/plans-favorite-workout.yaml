@@ -1,5 +1,5 @@
-# Favorite a built-in plan -> it shows in "Ulubione" and (with a badge) in the new-workout plan dropdown; the workout
-# is created from it (its exercises are in it). Unfavorites and deletes the workout at the end.
+# Copy a built-in plan -> favourite it in "Moje" (ADR 081) -> it is in the new-workout sheet and starts a workout with its
+# exercises. Deletes the workout and the copy at the end. Needs a one-day built-in plan "E2E mini plan" (2 exercises).
 appId: com.gymgate.app
 ---
 - launchApp
@@ -27,13 +27,19 @@ appId: com.gymgate.app
     id: "drawer-item-plans"
 - tapOn:
     id: "plans-tab-builtin"
+- scrollUntilVisible:
+    element: "E2E mini plan"
+- tapOn: "E2E mini plan"
 - tapOn:
-    id: "plans-search"
-- inputText: "E2E mini"
-- hideKeyboard
+    id: "plan-copy-.*"
+- tapOn:
+    id: "plan-copy-submit"
+- tapOn:
+    id: "plan-more-.*"
 - tapOn:
     id: "plan-favorite-.*"
-- assertVisible: "Usuń z ulubionych"
+- assertVisible:
+    id: "plan-starred-.*"
 - tapOn:
     id: "top-menu"
 - tapOn:
@@ -57,12 +63,9 @@ appId: com.gymgate.app
 - tapOn:
     id: "drawer-item-plans"
 - assertVisible: ".*E2E mini plan.*"
+- tapOn: ".*E2E mini plan.*"
 - tapOn:
-    id: "plans-tab-builtin"
+    id: "plan-more-.*"
 - tapOn:
-    id: "plans-search"
-- inputText: "E2E mini"
-- hideKeyboard
-- tapOn:
-    id: "plan-favorite-.*"
-- assertVisible: "Dodaj do ulubionych"
+    id: "plan-delete-.*"
+- assertVisible: "Usunięto plan"
