@@ -6,17 +6,17 @@ import { useGymMachines } from "@/utils/gymMachines";
 import { useGyms } from "@/utils/gyms";
 import { gymLabel, gymSetText, gymSetupResults, resultGyms } from "@/utils/gymResults";
 import { homeGymId, isMachineExercise } from "@/utils/machineRatio";
-import { formatNumber } from "@/utils/numberFormat";
 import { GymChips } from "./GymChips";
+import { useStatsUnit } from "@/utils/weightUnitStore";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
-const text = (set: { weight: number; reps: number }) => gymSetText(set, formatNumber);
 
 /**
  * "Ciężary na siłowniach" (#335, opened at the bottom of Ćwiczenia): pick a gym, see the exercises done there with the
  * last set and the best set; a machine exercise on named machines has one row per machine. Same as the app's GymWeightsScreen.
  */
 export function GymWeightsScreen({ onBack, onOpenExercise }: { onBack: () => void; onOpenExercise?: (exerciseId: string) => void }) {
+  const unit = useStatsUnit();
   const { workouts, exercises } = useData();
   const { user } = useAuth();
   const gyms = useGyms();
@@ -71,8 +71,8 @@ export function GymWeightsScreen({ onBack, onOpenExercise }: { onBack: () => voi
                   {names.get(r.exerciseId)}
                   {r.machineId && machineNames[r.machineId] ? ` · ${machineNames[r.machineId]}` : ""}
                 </span>
-                <span>Ostatnio: <b style={{ color: "var(--gg-text)" }}>{text(r.last)}</b> · {day(r.last.date)}</span>
-                <span>Najlepsza seria: <b style={{ color: "var(--gg-a2)" }}>{text(r.best)}</b> · {day(r.best.date)}</span>
+                <span>Ostatnio: <b style={{ color: "var(--gg-text)" }}>{gymSetText(r.last, unit)}</b> · {day(r.last.date)}</span>
+                <span>Najlepsza seria: <b style={{ color: "var(--gg-a2)" }}>{gymSetText(r.best, unit)}</b> · {day(r.best.date)}</span>
               </button>
             ))}
           </div>

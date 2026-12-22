@@ -1,6 +1,6 @@
 import type { Workout } from "@/types";
-import { formatNumber } from "@/utils/numberFormat";
 import { bodyweightRecord, localExerciseStats, sessionSeries, type SessionPoint } from "@/utils/strengthMetrics";
+import { weightText, type WeightUnit } from "@/utils/weightUnit";
 
 export interface TrainedExercise {
   id: string;
@@ -18,13 +18,13 @@ export function trainedExercises(workouts: Workout[]): TrainedExercise[] {
   return [...found.values()];
 }
 
-export function recordText(workouts: Workout[], { id, bodyweight }: TrainedExercise): string {
+export function recordText(workouts: Workout[], { id, bodyweight }: TrainedExercise, unit: WeightUnit = "kg"): string {
   const stats = localExerciseStats(workouts, id);
   if (bodyweight || !stats?.maxWeight) {
     const best = bodyweightRecord(workouts, id);
-    return !best ? "—" : best.weight > 0 ? `+${formatNumber(best.weight)} kg × ${best.reps}` : `${best.reps} powt.`;
+    return !best ? "—" : best.weight > 0 ? `+${weightText(best.weight, unit)} × ${best.reps}` : `${best.reps} powt.`;
   }
-  return `${formatNumber(stats.maxWeight)} kg × ${stats.maxWeightReps}`;
+  return `${weightText(stats.maxWeight, unit)} × ${stats.maxWeightReps}`;
 }
 
 /** Most repetitions in one set per workout, oldest first: the chart of a bodyweight exercise done without added load. */

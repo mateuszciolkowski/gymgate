@@ -4,8 +4,9 @@ import type { Workout } from "@/types/workout";
 import { MusclesCard } from "./MusclesCard";
 import { WeeklyChartsCard } from "./WeeklyChartsCard";
 import { StreakButton } from "./StreakButton";
-import { formatNumber } from "@/utils/numberFormat";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
+import { useStatsUnit } from "@/utils/weightUnitStore";
+import { weightText } from "@/utils/weightUnit";
 
 interface StatsScreenProps {
   onOpenExerciseDetails: (exerciseId: string) => void;
@@ -36,6 +37,7 @@ export const StatsScreen = memo(function StatsScreen({
   onOpenGymWeights,
 }: StatsScreenProps) {
   const { stats, overview, workouts } = useStatsData();
+  const unit = useStatsUnit();
   const [showCurrent, setShowCurrent] = useState(false);
 
   const firstSetMap = useMemo(() => computeFirstSetWeightMap(workouts), [workouts]);
@@ -186,8 +188,8 @@ export const StatsScreen = memo(function StatsScreen({
           sortedStats.map((entry) => {
             const current = firstSetMap.get(entry.exerciseId);
             const displayWeight = showCurrent
-              ? (current ? formatNumber(current.weight) : "—")
-              : formatNumber(entry.maxWeight);
+              ? (current ? weightText(current.weight, unit) : "—")
+              : weightText(entry.maxWeight, unit);
             const hasData = !showCurrent || !!current;
 
             return (
@@ -208,7 +210,7 @@ export const StatsScreen = memo(function StatsScreen({
                     className={`font-bold text-[15px] num-tabular${showCurrent ? "" : " gg-record"}`}
                     style={{ color: !showCurrent ? "var(--gg-a2)" : "var(--gg-text)" }}
                   >
-                    {displayWeight} kg
+                    {displayWeight}
                   </span>
                   <div
                     className="gg-icon-btn gg-row-chevron gg-look-fill w-7 h-7 rounded-lg flex items-center justify-center transition-colors group-hover:bg-[var(--gg-surface3)]"

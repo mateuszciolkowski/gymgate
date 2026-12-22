@@ -146,7 +146,7 @@ describe("SettingsScreen", () => {
 
   it("the Trening screen groups its settings in sections (ADR 054); Wróć goes back", async () => {
     await renderThemed(<TrainingSettingsScreen />);
-    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Trening", "Podpowiedzi", "Przerwa", "Cel i waga", "Domyślne"]);
+    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Trening", "Podpowiedzi", "Przerwa", "Cel i waga", "Jednostki", "Domyślne"]);
     expect(screen.getByTestId("settings-suggestions")).toBeOnTheScreen();
     expect(screen.getByTestId("settings-weekly-goal")).toBeOnTheScreen();
     expect(screen.getByTestId("settings-weight-step")).toBeOnTheScreen();

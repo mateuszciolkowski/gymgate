@@ -13,6 +13,7 @@ import { ClientExercise } from "./ClientExercise";
 import { recordText, trainedExercises } from "./trainedExercises";
 import { coachApi, type CoachClient } from "./coachApi";
 import { message } from "./coachText";
+import { useStatsUnit } from "@/utils/weightUnitStore";
 
 const WEEKS = 8;
 const PAGE = 10;
@@ -34,6 +35,7 @@ export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; 
   const clientId = client.userId;
   const [workouts, setWorkouts] = useState<Workout[] | null>(null);
   const [error, setError] = useState("");
+  const unit = useStatsUnit();
   const [exerciseId, setExerciseId] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
   const [allExercises, setAllExercises] = useState(false);
@@ -102,7 +104,7 @@ export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; 
               {(allExercises ? exercises : exercises.slice(0, PAGE)).map((e) => (
                 <button key={e.id} type="button" onClick={() => setExerciseId(e.id)} className="gg-card gg-look-card w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer">
                   <span className="min-w-0 text-[14px] font-semibold line-clamp-2" style={text}>{e.name}</span>
-                  <span className="shrink-0 text-[14px] font-bold num-tabular" style={{ color: "var(--gg-a2)" }}>{recordText(workouts, e)}</span>
+                  <span className="shrink-0 text-[14px] font-bold num-tabular" style={{ color: "var(--gg-a2)" }}>{recordText(workouts, e, unit)}</span>
                 </button>
               ))}
               {!allExercises && exercises.length > PAGE && (
@@ -124,7 +126,7 @@ export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; 
                       <li key={item.id} className="text-[13px]">
                         <span className="block" style={{ color: "var(--gg-text-sub)" }}>{item.exercise.name}</span>
                         <span className="block font-bold num-tabular" style={text}>
-                          {foldSets(item.sets.map((s) => ({ weight: Number(s.weight), reps: s.repetitions }))) || "bez serii"}
+                          {foldSets(item.sets.map((s) => ({ weight: Number(s.weight), reps: s.repetitions })), unit) || "bez serii"}
                         </span>
                       </li>
                     ))}

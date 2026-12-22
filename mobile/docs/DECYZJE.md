@@ -384,3 +384,7 @@ Format: numer, data, decyzja, powód, skutek.
 **D-116 (2026-12-22) Telefon w profilu musi wyglądać jak numer.** Oba klienty zapisywały dowolny tekst. Teraz pole przyjmuje 7–15 cyfr ze spacjami, myślnikami, nawiasami i „+” na początku (fixture `phone.json`) i dalej może zostać puste. Od siebie: serwer sprawdza tylko długość jak dotąd, bo starsze wersje apki mogą wysłać wcześniej zapisany tekst, a niezmieniony stary numer nie blokuje zapisu imienia.
 
 **D-117 (2026-12-22) Pytanie o nową wersję planu czeka, aż zamknie się menu (tylko apka).** iOS nie pokazuje okna otwartego w trakcie znikania poprzedniego, więc „Utwórz nową wersję” z „⋯” na Planach mogło nic nie zrobić. Reguła jest teraz w jednym miejscu (`useOpenAfterClose`), wspólnym z menu treningu i ćwiczenia. PWA nie ma tego ograniczenia.
+
+**D-118 (2026-12-22) Jednostki w ustawieniach, statystyki w kg albo lb.** Prośba właściciela, oba klienty tak samo (ADR 086). Od siebie: lista pokazuje tylko ćwiczenia, które gdzieś są w lb, za to ze wszystkimi ich siłowniami; jednostkę statystyk zmienia też przełącznik przy wykresie; historia treningów i waga ciała zostają w kg.
+
+**D-119 (2026-12-22) „Wpisz sam” z wpisanym ostatnim ciężarem i „0 z 3 serii” na zwiniętym ćwiczeniu.** Prośby właściciela, oba klienty tak samo (ADR 087). Od siebie: po „Dobiorę sam” na innej maszynie pole ciężaru dalej jest puste.

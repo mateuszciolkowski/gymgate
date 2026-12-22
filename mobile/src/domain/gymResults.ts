@@ -3,6 +3,8 @@
  * shared/parity/gymResults.json). The gym of an item is its machine's gym, else the workout's gym, else the home gym
  * (the same rule as the machine setups of ADR 035), else "none". Only COMPLETED workouts count.
  */
+import { weightText, type WeightUnit } from "./weightUnit";
+
 export const NO_GYM = "none";
 
 interface WorkoutLike {
@@ -117,8 +119,8 @@ export function resultGyms(results: GymSetupResult[]): string[] {
 }
 
 /** "50 kg × 8", or "8 powt." for a set without added weight (bodyweight exercise). */
-export function gymSetText(set: { weight: number; reps: number }, formatWeight: (weight: number) => string): string {
-  return set.weight > 0 ? `${formatWeight(set.weight)} kg × ${set.reps}` : `${set.reps} powt.`;
+export function gymSetText(set: { weight: number; reps: number }, unit: WeightUnit): string {
+  return set.weight > 0 ? `${weightText(set.weight, unit)} × ${set.reps}` : `${set.reps} powt.`;
 }
 
 /** Name of a gym key for the screens: the gym's name, "Bez siłowni" for none, "Inna siłownia" for one that is gone. */

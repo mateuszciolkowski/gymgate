@@ -53,13 +53,16 @@ describe("WorkoutItemCard", () => {
     expect(p.onAddSet).toHaveBeenLastCalledWith("i1", { weight: 60, repetitions: 8 });
     expect(screen.queryByTestId("draft-weight")).toBeNull();
   });
-  it("'Wpisz sam' opens the editor with an empty weight and the last reps, then saves what is typed", async () => {
+  it("'Wpisz sam' opens the editor with the last values: saved as they are, or what is typed (ADR 087)", async () => {
     const p = props();
     await renderThemed(<WorkoutItemCard {...p} />);
     await fireEvent.press(screen.getByTestId("add-set-1"));
-    expect(screen.getByTestId("draft-weight").props.value).toBe("");
+    expect(screen.getByTestId("draft-weight").props.value).toBe("60");
     expect(screen.getByTestId("draft-reps").props.value).toBe("8");
     expect(screen.queryByTestId("set-choices")).toBeNull();
+    await fireEvent.press(screen.getByTestId("draft-confirm"));
+    expect(p.onAddSet).toHaveBeenLastCalledWith("i1", { weight: 60, repetitions: 8 });
+    await fireEvent.press(screen.getByTestId("add-set-1"));
     await fireEvent.changeText(screen.getByTestId("draft-weight"), "62,5");
     await fireEvent.press(screen.getByTestId("draft-confirm"));
     expect(p.onAddSet).toHaveBeenCalledWith("i1", { weight: 62.5, repetitions: 8 });

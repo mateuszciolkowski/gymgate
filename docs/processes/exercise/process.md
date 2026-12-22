@@ -66,7 +66,8 @@ exercises, which only their author sees.
    "Maszyny": one card per machine ("<machine> · <gym>") with how sure its ratio is, the ratio to the
    usual machine, sessions, last sets, best estimated 1RM and "40 kg na <usual> ≈ <x> kg tutaj"; its
    "Trend" chart is then converted to the usual machine, and sessions on a machine without a ratio yet
-   are shown unconverted as hollow dots off the line, with a note (ADR 037).
+   are shown unconverted as hollow dots off the line, with a note (ADR 037). "kg | lb" beside the chart
+   shows every weight on the screen in that unit (ADR 086).
    Under the tiles, "Na siłowniach" (#351) lists each gym where the exercise was done (and each named machine, e.g.
    "Wyciąg 1", for a machine-type exercise) with the last set and the best set, also with a single gym. With sessions at
    2+ gyms, a narrow gym dropdown (#304, ADR 040; compact since #381, styled as the tab strip since #400) sits in the
@@ -257,7 +258,8 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    „Maszyny”: kartę na maszynę („<maszyna> · <siłownia>”) z pewnością przełożenia, przełożeniem do
    zwykłej maszyny, liczbą treningów, ostatnimi seriami, najlepszym szacowanym 1RM i „40 kg na <zwykła> ≈ <x> kg tutaj”;
    wykres „Trend” jest wtedy przeliczony na zwykłą maszynę, a treningi na maszynie bez znanego jeszcze
-   przełożenia są pokazane bez przeliczenia jako puste kropki poza linią, z notką (ADR 037).
+   przełożenia są pokazane bez przeliczenia jako puste kropki poza linią, z notką (ADR 037). „kg | lb” obok wykresu
+   pokazuje wszystkie ciężary na ekranie w tej jednostce (ADR 086).
    Pod kafelkami „Na siłowniach” (#351) wylicza każdą siłownię, na której robiono ćwiczenie (i każdą nazwaną maszynę,
    np. „Wyciąg 1”, przy ćwiczeniu maszynowym), z ostatnią i najlepszą serią, także przy jednej siłowni. Przy treningach
    na 2+ siłowniach w rzędzie zakładek sekcji jest wąska lista wyboru siłowni (#304, ADR 040; zwarta od #381, w stylu

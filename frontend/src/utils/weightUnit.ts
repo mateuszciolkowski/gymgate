@@ -10,6 +10,10 @@ export type WeightUnit = "kg" | "lb";
 /** Device-level key, like the weight step. */
 export const WEIGHT_UNITS_STORAGE_KEY = "gymgate-weight-units";
 
+/** The one unit of statistics and charts (ADR 086), on the device. */
+export const STATS_UNIT_STORAGE_KEY = "gymgate-stats-unit";
+export const parseStatsUnit = (raw: string | null): WeightUnit => (raw === "lb" ? "lb" : "kg");
+
 const KG_PER_LB = 0.45359237;
 /** Stored kg have 2 decimals, so a weight typed in lb comes back at most this far off. */
 const LB_NOISE = 0.012;
@@ -32,6 +36,10 @@ export const fromKg = (kg: number, unit: WeightUnit): number => (unit === "lb" ?
 
 /** "135 lb", "62,5 kg". */
 export const weightText = (kg: string | number, unit: WeightUnit): string => `${formatNumber(fromKg(Number(kg), unit))} ${unit}`;
+
+/** Chart points (kg) in `unit`. */
+export const pointsInUnit = <P extends { value: number }>(points: P[], unit: WeightUnit): P[] =>
+  unit === "kg" ? points : points.map((p) => ({ ...p, value: fromKg(p.value, unit) }));
 
 /** The −/+ step in `unit`: 1, 2.5 or 5 kg in the settings are 2.5, 5 or 10 lb. */
 export const unitStep = (stepKg: number, unit: WeightUnit): number => (unit === "lb" ? (LB_STEPS[String(stepKg)] ?? 5) : stepKg);

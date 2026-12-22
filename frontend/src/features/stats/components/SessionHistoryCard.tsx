@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { Workout } from "@/types";
 import { sessionTimeline } from "@/utils/sessionTimeline";
+import { useStatsUnit } from "@/utils/weightUnitStore";
 
 /** Sessions per page; "Pokaż więcej" adds another page. */
 const SESSIONS_PAGE = 12;
@@ -9,9 +10,10 @@ const SESSIONS_PAGE = 12;
 export function SessionHistoryCard({ workouts, exerciseId, gymOf }: { workouts: Workout[]; exerciseId: string; gymOf: (workoutId: string) => string | null }) {
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
   const [shownSessions, setShownSessions] = useState(SESSIONS_PAGE);
+  const unit = useStatsUnit();
   const timeline = useMemo(
-    () => sessionTimeline(workouts, exerciseId, { order: dateSort, limit: shownSessions, gymOf }),
-    [workouts, exerciseId, dateSort, shownSessions, gymOf],
+    () => sessionTimeline(workouts, exerciseId, { order: dateSort, limit: shownSessions, gymOf, unit }),
+    [workouts, exerciseId, dateSort, shownSessions, gymOf, unit],
   );
   return (
     <div className="gg-card gg-look-panel gg-look-shadow rounded-2xl overflow-hidden">

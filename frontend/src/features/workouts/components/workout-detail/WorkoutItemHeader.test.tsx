@@ -21,7 +21,7 @@ describe("WorkoutItemHeader", () => {
   it("is one real button that says whether it is open, with '⋯' beside it", () => {
     const onToggle = vi.fn();
     const ui = (isExpanded: boolean) => (
-      <WorkoutItemHeader item={item} exerciseNumber={1} targetSets={3} planned isExpanded={isExpanded} canEdit canSwap onToggle={onToggle} onOpenSwap={() => {}} onDelete={() => {}} />
+      <WorkoutItemHeader item={item} exerciseNumber={1} targetSets={3} isExpanded={isExpanded} canEdit canSwap onToggle={onToggle} onOpenSwap={() => {}} onDelete={() => {}} />
     );
     const { rerender } = render(ui(false));
     // A native button answers to both Enter and Space.
