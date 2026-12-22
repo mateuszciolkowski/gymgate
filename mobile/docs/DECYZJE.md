@@ -388,3 +388,9 @@ Format: numer, data, decyzja, powód, skutek.
 **D-118 (2026-12-22) Jednostki w ustawieniach, statystyki w kg albo lb.** Prośba właściciela, oba klienty tak samo (ADR 086). Od siebie: lista pokazuje tylko ćwiczenia, które gdzieś są w lb, za to ze wszystkimi ich siłowniami; jednostkę statystyk zmienia też przełącznik przy wykresie; historia treningów i waga ciała zostają w kg.
 
 **D-119 (2026-12-22) „Wpisz sam” z wpisanym ostatnim ciężarem i „0 z 3 serii” na zwiniętym ćwiczeniu.** Prośby właściciela, oba klienty tak samo (ADR 087). Od siebie: po „Dobiorę sam” na innej maszynie pole ciężaru dalej jest puste.
+
+**D-120 (2026-12-22) Krótkie opisy ustawień i okna, które się przewijają.** Prośby właściciela (#466, #467), oba klienty tak samo. Pod każdym ustawieniem jest jedna krótka linijka bez przykładów liczbowych (zmienia BR1), „Sugestie korzystają z wagi” to teraz „Licz moją wagę”. Okno wyższe niż ekran przewija się pod swoim tytułem; w PWA dotyczy to każdego okna, w apce formularzy, w których nie ma już własnej listy.
+
+**D-121 (2026-12-22) W PWA przeciągnięcie od lewej krawędzi otwiera menu na każdym ekranie.** Prośba właściciela (#468), zastępuje D-111. Strona blokuje przy tej krawędzi cofanie iPhone'a, więc wraca się strzałką na ekranie. W apce bez zmian (D-08): na ekranach podrzędnych lewa krawędź to systemowe cofanie, którego użytkownicy apki się spodziewają.
+
+**D-122 (2026-12-22) Ikona GymGate w PWA.** Prośba właściciela, tylko PWA: ten sam znak co ikona apki zamiast tymczasowych dwóch kół, także na ekranie początkowym iPhone'a.
