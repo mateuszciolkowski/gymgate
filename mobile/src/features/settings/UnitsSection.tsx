@@ -30,6 +30,11 @@ function readGroups(db: Db, stored: string | null): UnitGroup[] {
   });
 }
 
+function useUnitGroups(): UnitGroup[] {
+  const stored = useWeightUnits();
+  return useDbQuery(useCallback((db: Db) => readGroups(db, stored), [stored])) ?? [];
+}
+
 function PlaceRow({ title, place }: { title: string; place: UnitPlace }) {
   const { theme } = useTheme();
   const unit = useWeightUnit(place.key);
@@ -46,11 +51,10 @@ export function UnitsSection() {
   const { theme } = useTheme();
   const c = theme.colors;
   const statsUnit = useStatsUnit();
-  const stored = useWeightUnits();
   const [pickStats, setPickStats] = useState(false);
   // Kept as it was on opening: a place switched to kg stays on the list, so it can be switched back.
   const [open, setOpen] = useState<UnitGroup[] | null>(null);
-  const groups = useDbQuery(useCallback((db: Db) => readGroups(db, stored), [stored])) ?? [];
+  const groups = useUnitGroups();
 
   return (
     <SettingsSection title="Jednostki">
