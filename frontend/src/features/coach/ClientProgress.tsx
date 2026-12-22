@@ -10,10 +10,11 @@ import { weeklyHistory } from "@/utils/weeklyStreak";
 import { ClientExercise } from "./ClientExercise";
 import { recordText, trainedExercises } from "./trainedExercises";
 import { coachApi, type CoachClient } from "./coachApi";
-import { message, shortDate } from "./coachText";
+import { message } from "./coachText";
 
 const WEEKS = 8;
 const PAGE = 10;
+const longDate = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
 const muted = { color: "var(--gg-text-muted)" } as const;
 const text = { color: "var(--gg-text)" } as const;
 
@@ -68,9 +69,11 @@ export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; 
   const most = Math.max(1, ...weeks.map((w) => w.count));
   const open = exercises.find((e) => e.id === exerciseId);
 
-  if (workouts && open) return <ClientExercise exercise={open} workouts={workouts} onBack={() => setExerciseId(null)} />;
-
   return (
+    <>
+    {workouts && open && <ClientExercise exercise={open} workouts={workouts} onBack={() => setExerciseId(null)} />}
+    {/* Hidden, not removed: opened workouts and the body map stay as they were for the way back. */}
+    <div hidden={!!open}>
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       <ScreenHeader title={`${client.firstName} ${client.lastName}`} onBack={onBack} />
       {tabs}
@@ -78,7 +81,7 @@ export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; 
       {!workouts && error && (
         <>
           <div role="alert"><EmptyState title={error} /></div>
-          <Button variant="secondary" fullWidth onClick={() => void load()}>Spróbuj ponownie</Button>
+          <Button variant="secondary" fullWidth onClick={() => { setError(""); void load(); }}>Spróbuj ponownie</Button>
         </>
       )}
       {workouts?.length === 0 && <EmptyState title="Ta osoba nie ma jeszcze treningów" description="Zobaczysz tu każdy zakończony trening." />}
@@ -121,7 +124,7 @@ export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; 
                 <details key={w.id} className="gg-card gg-look-card p-4">
                   <summary className="cursor-pointer text-[13px]" style={muted}>
                     <span className="text-[15px] font-bold" style={text}>{w.workoutName || "Trening"}</span>
-                    <span className="block mt-0.5">{[shortDate(w.workoutDate), formatDuration(w.durationSeconds)].filter(Boolean).join(" · ")}</span>
+                    <span className="block mt-0.5">{[longDate(w.workoutDate), formatDuration(w.durationSeconds)].filter(Boolean).join(" · ")}</span>
                   </summary>
                   <ul className="list-none m-0 mt-3 p-0 flex flex-col gap-2.5">
                     {w.items.map((item) => (
@@ -143,5 +146,7 @@ export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; 
         </>
       )}
     </div>
+    </div>
+    </>
   );
 }

@@ -19,12 +19,12 @@ export function trainedExercises(workouts: Workout[]): TrainedExercise[] {
 }
 
 export function recordText(workouts: Workout[], { id, bodyweight }: TrainedExercise): string {
-  if (bodyweight) {
+  const stats = localExerciseStats(workouts, id);
+  if (bodyweight || !stats?.maxWeight) {
     const best = bodyweightRecord(workouts, id);
     return !best ? "—" : best.weight > 0 ? `+${formatNumber(best.weight)} kg × ${best.reps}` : `${best.reps} powt.`;
   }
-  const stats = localExerciseStats(workouts, id);
-  return stats ? `${formatNumber(stats.maxWeight)} kg × ${stats.maxWeightReps}` : "—";
+  return `${formatNumber(stats.maxWeight)} kg × ${stats.maxWeightReps}`;
 }
 
 /** Most repetitions in one set per workout, oldest first: the chart of a bodyweight exercise done without added load. */

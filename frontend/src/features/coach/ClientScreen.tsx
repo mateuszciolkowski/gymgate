@@ -230,7 +230,7 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
       />
       <ConfirmModal
         title="Zakończ współpracę"
-        message={asked === "end" ? `Nie zobaczysz już planów, które ma ${client.firstName}. Plany zostają u tej osoby, a Twoje niewysłane szkice znikną.` : null}
+        message={asked === "end" ? `Nie zobaczysz już planów ani treningów, które ma ${client.firstName}. Plany zostają u tej osoby, a Twoje niewysłane szkice znikną.` : null}
         confirmLabel="Zakończ współpracę"
         onClose={() => setAsked(null)}
         onConfirm={() => void end()}

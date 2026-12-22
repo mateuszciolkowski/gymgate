@@ -424,6 +424,45 @@ describe("Postępy podopiecznego", () => {
     expect(await screen.findByRole("heading", { name: "FBW" })).toBeTruthy();
   });
 
+  it("going back finds the history as it was left, with years on the dates", async () => {
+    await openProgress();
+    const newest = (await screen.findByText("Trening 2")).closest("details")!;
+    expect(newest.textContent).toContain(String(new Date().getFullYear()));
+    newest.open = true;
+    fireEvent.click(screen.getByRole("button", { name: /Przysiad/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Wróć" }));
+    expect(screen.getByText("Trening 2").closest("details")!.open).toBe(true);
+  });
+
+  it("trying again shows that it is loading", async () => {
+    workouts = async () => { throw new OfflineError(); };
+    await openProgress();
+    await screen.findByRole("alert");
+    workouts = () => new Promise(() => undefined);
+    fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
+    expect(screen.getByText("Ładowanie...")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("an exercise done without weight counts repetitions; added load is named as such", async () => {
+    workouts = async () => ({
+      workouts: [
+        session("2", 0, [["g", "Guma", null as never, [[0, 25]]], ["p", "Podciąganie", "BODYWEIGHT", [[5, 6]]]]),
+        session("1", 7, [["g", "Guma", null as never, [[0, 10]]]]),
+      ],
+    });
+    await openProgress();
+    const row = await screen.findByRole("button", { name: /Guma/ });
+    expect(row.textContent).toContain("25 powt.");
+    fireEvent.click(row);
+    expect(await screen.findByText("Powtórzenia w czasie")).toBeTruthy();
+    expect(screen.queryByText(/1RM|wagi ciała/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
+    fireEvent.click(screen.getByRole("button", { name: /Podciąganie/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Dołożony ciężar" }));
+    expect(screen.getByText("Dołożony ciężar w czasie")).toBeTruthy();
+  });
+
   it("sends nothing but reads", async () => {
     await openProgress();
     await screen.findByTestId("client-weeks");

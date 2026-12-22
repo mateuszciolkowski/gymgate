@@ -8,9 +8,10 @@ import { formatNumber } from "@/utils/numberFormat";
 import { bestE1RM, localExerciseStats, sessionSeries } from "@/utils/strengthMetrics";
 import { recordText, repsSeries, type TrainedExercise } from "./trainedExercises";
 
-type Metric = "weight" | "e1rm" | "reps";
+type Metric = "weight" | "added" | "e1rm" | "reps";
 const LABELS: Record<Metric, { button: string; label: string; suffix: string }> = {
   weight: { button: "Ciężar", label: "Ciężar podnoszony w czasie", suffix: " kg" },
+  added: { button: "Dołożony ciężar", label: "Dołożony ciężar w czasie", suffix: " kg" },
   e1rm: { button: "1RM", label: "Szac. 1RM w czasie", suffix: " kg" },
   reps: { button: "Powtórzenia", label: "Powtórzenia w czasie", suffix: " powt." },
 };
@@ -32,15 +33,15 @@ function Choice<T extends string>({ options, value, onChange }: { options: { key
 export function ClientExercise({ exercise, workouts, onBack }: { exercise: TrainedExercise; workouts: Workout[]; onBack: () => void }) {
   const { id, name, bodyweight } = exercise;
   const stats = localExerciseStats(workouts, id);
-  const loaded = !bodyweight || (stats?.maxWeight ?? 0) > 0;
-  const metrics: Metric[] = !bodyweight ? ["weight", "e1rm"] : loaded ? ["reps", "weight"] : ["reps"];
+  const loaded = (stats?.maxWeight ?? 0) > 0;
+  const metrics: Metric[] = !loaded ? ["reps"] : bodyweight ? ["reps", "added"] : ["weight", "e1rm"];
   const [metric, setMetric] = useState<Metric>(metrics[0]!);
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
-  const all = useMemo(() => (metric === "reps" ? repsSeries(workouts, id) : sessionSeries(workouts, id, metric)), [workouts, id, metric]);
+  const all = useMemo(() => (metric === "reps" ? repsSeries(workouts, id) : sessionSeries(workouts, id, metric === "e1rm" ? "e1rm" : "weight")), [workouts, id, metric]);
   const points = useMemo(() => filterByRange(all, range.key, range.now), [all, range]);
   const tiles = [
     { label: "Rekord", value: recordText(workouts, exercise) },
-    ...(bodyweight ? [] : [{ label: "Szac. 1RM", value: `${formatNumber(bestE1RM(workouts, id))} kg` }]),
+    ...(bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: `${formatNumber(bestE1RM(workouts, id))} kg` }]),
     { label: "Sesje", value: String(stats?.totalWorkouts ?? 0) },
   ];
 
