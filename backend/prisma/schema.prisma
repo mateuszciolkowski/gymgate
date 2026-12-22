@@ -168,7 +168,6 @@ model User {
   clientLinks    CoachLink[]            @relation("CoachLinkClient")
   sentNotices    CoachPlanNotice[]      @relation("CoachNoticeCoach")
   coachNotices   CoachPlanNotice[]      @relation("CoachNoticeClient")
-  pushDevices    PushDevice[]
 
   @@map("users")
 }
@@ -544,19 +543,4 @@ model CoachPlanNotice {
 
   @@index([clientUserId, createdAt])
   @@map("coach_plan_notices")
-}
-
-/// Unused since ADR 079, which removed phone notifications. The table stays until the owner agrees to drop it.
-model PushDevice {
-  id        String   @id @default(uuid())
-  userId    String
-  /// WEB = Web Push. The native app gets its own kind once it can receive notifications.
-  kind      String   @default("WEB")
-  address   String   @unique
-  createdAt DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@map("push_devices")
 }
