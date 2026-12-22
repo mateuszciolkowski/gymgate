@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { noticeText, type CoachMe, type CoachNotice } from "@/domain/coachNotice";
 import { useSession, useSync } from "@/providers";
-import { Button, Modal } from "@/ui";
+import { Button, Modal, useGoToTab } from "@/ui";
 import { setIsCoach } from "./coachStore";
 import { NoticeBody } from "./NoticeBody";
 
@@ -12,7 +11,7 @@ import { NoticeBody } from "./NoticeBody";
  * successful sync, never during a workout: then it waits until the workout ends.
  */
 export function PlanChangedDialog({ isTraining }: { isTraining: boolean }) {
-  const router = useRouter();
+  const goToTab = useGoToTab();
   const { api } = useSession().session;
   const { engine, state } = useSync();
   const [notices, setNotices] = useState<CoachNotice[]>([]);
@@ -21,14 +20,15 @@ export function PlanChangedDialog({ isTraining }: { isTraining: boolean }) {
   const seen = useRef(new Set<string>());
 
   useEffect(() => {
-    if (isTraining || !state.lastSuccessAt) return;
+    if (!state.lastSuccessAt) return;
     let current = true;
     api.get("/api/coach/me").then(
       (res) => {
         const me = (res as { data: CoachMe }).data;
-        const unread = me.notices.filter((n) => !closed.current.has(n.id));
         if (!current) return;
         setIsCoach(me.isCoach);
+        if (isTraining) return;
+        const unread = me.notices.filter((n) => !closed.current.has(n.id));
         setNotices(unread); // none: closed on another device
         // A change sent after the last pull: bring its plan too. Only for new ones, or every sync would ask for the next.
         const isNew = unread.some((n) => !seen.current.has(n.id));
@@ -69,7 +69,7 @@ export function PlanChangedDialog({ isTraining }: { isTraining: boolean }) {
           variant="secondary"
           onPress={() => {
             close();
-            router.push("/plans");
+            goToTab("plans");
           }}
         >
           Zobacz plan

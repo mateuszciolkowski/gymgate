@@ -14,7 +14,7 @@ import { addAlternative } from "@/features/plans/draftStore";
 import { PlanItemsEditor } from "@/features/plans/PlanItemsEditor";
 import { ReorderList } from "@/features/plans/ReorderList";
 import { fonts, useTheme } from "@/theme";
-import { Button, confirmLeaveDraft, FormField, Icon, IconButton, Modal, ScreenHeader, showToast, Switch, TextField, useBarClearance } from "@/ui";
+import { Button, confirmLeaveDraft, FormField, Icon, IconButton, LoadingBlock, Modal, ScreenHeader, showToast, Switch, TextField, useBarClearance } from "@/ui";
 import { discardDraft, draftChanges, draftError, draftFromGroup, draftNotice, hasChanges, isSamePlan, newDay, publishBody, rebaseDraft, saveDraft, type ClientDraft, type DraftDay, type Known } from "./clientPlanDraft";
 import { useCoachApi, type ClientPlans } from "./coachApi";
 import { NoticeBody } from "./NoticeBody";
@@ -48,6 +48,9 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
   const [picking, setPicking] = useState<{ dayKey: string; alternativeFor?: string } | null>(null);
   /** One window whose content changes: iOS cannot open one while another fades out. */
   const [dialog, setDialog] = useState<"menu" | "summary" | "conflict" | "discard" | null>(null);
+  /** The last one, also while the window fades out after closing. */
+  const [shownDialog, setShownDialog] = useState(dialog);
+  if (dialog && dialog !== shownDialog) setShownDialog(dialog);
   const [menuKey, setMenuKey] = useState<string | null>(null);
   const [activate, setActivate] = useState(false);
   /** Asked at the start: once the trainee deletes the plan, the server no longer says it was the active one. */
@@ -134,7 +137,10 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
     if (answer === "leave") {
       if (!kept.current) discardDraft(coachId, clientId, draft.key); // an older, partial draft must not come back
       go(false);
-    } else if (answer === "send" && (await send(draft))) go(true);
+    } else if (answer === "send") {
+      if (await send(draft)) go(true);
+      else showToast(kept.current ? "Nie wysłano. Szkic czeka na tym telefonie." : "Nie wysłano. Zmiany są tylko na tym ekranie.");
+    }
   };
   const back = () => {
     if (picking) setPicking(null);
@@ -365,14 +371,21 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
         </View>
       ) : null}
 
+      {/* After "Wyślij i wyjdź" no window covers the editor, and a change made now would be in neither the send nor the draft. */}
+      {busy && !dialog ? (
+        <View testID="client-sending" accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]}>
+          <LoadingBlock text="Wysyłanie..." />
+        </View>
+      ) : null}
+
       <Modal
         isOpen={dialog !== null}
         onClose={closeDialog}
         maxWidth="sm"
-        title={dialog === "menu" ? menuDay?.name.trim() || "Dzień" : dialog === "summary" ? "Podsumowanie" : dialog === "conflict" ? "Plan się zmienił" : "Odrzuć zmiany"}
-        subtitle={dialog === "summary" ? "Tak zobaczy to podopieczny" : undefined}
+        title={shownDialog === "menu" ? menuDay?.name.trim() || "Dzień" : shownDialog === "summary" ? "Podsumowanie" : shownDialog === "conflict" ? "Plan się zmienił" : "Odrzuć zmiany"}
+        subtitle={shownDialog === "summary" ? "Tak zobaczy to podopieczny" : undefined}
       >
-        {dialog === "menu" ? (
+        {shownDialog === "menu" ? (
           <View style={styles.buttons}>
             <Button
               testID="client-day-optional"
@@ -397,7 +410,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
               Usuń dzień
             </Button>
           </View>
-        ) : dialog === "summary" ? (
+        ) : shownDialog === "summary" ? (
           <>
             <ScrollView style={styles.shrink}>
               <NoticeBody text={draftNotice(draft, activate)} />
@@ -409,7 +422,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
               </Button>
             </View>
           </>
-        ) : dialog === "conflict" ? (
+        ) : shownDialog === "conflict" ? (
           <>
             <Note tone="textSub">{`Plan zmienił się w trakcie edycji. ${clientName} ma go już w innej postaci niż ta, na której powstały Twoje zmiany.`}</Note>
             <View style={[styles.buttons, styles.below]}>
@@ -421,7 +434,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
               </Button>
             </View>
           </>
-        ) : dialog === "discard" ? (
+        ) : shownDialog === "discard" ? (
           <>
             <Note tone="textSub">Szkic zniknie, a plan wróci do tego, co ma teraz podopieczny.</Note>
             <View style={[styles.buttons, styles.below]}>

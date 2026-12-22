@@ -6,6 +6,7 @@ import { BottomBar } from "./BottomBar";
 import { Drawer } from "./Drawer";
 import { NavContext, type NavUser } from "./NavContext";
 import { isTabId, type TabId } from "./tabs";
+import { useGoToTab } from "./useGoToTab";
 
 const SETTLE = { duration: 300, easing: Easing.bezier(0.25, 0.1, 0.25, 1) };
 
@@ -55,12 +56,7 @@ export function NavShell({ children, user = null, onLogout, workoutPill, onFeedb
   const syncOpened = useCallback(() => setDrawerOpen(true), []);
   
 
-  const goToTab = useCallback(
-    (tab: TabId) => {
-      router.navigate(`/${tab}`);
-    },
-    [router],
-  );
+  const goToTab = useGoToTab();
 
   // Android back (PLAN section 3): drawer first, then any tab other than Start goes to Start.
   // Sub-screens pop through the stack and Start leaves the app (default handling).

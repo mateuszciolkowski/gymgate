@@ -1,5 +1,5 @@
 import { useIsFocused, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { workoutsWord } from "@/domain/formatters";
 import { useSync } from "@/providers";
@@ -39,13 +39,19 @@ export function ClientsScreen() {
   const [invite, setInvite] = useState<{ code: string; expiresAt: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
+  /** An answer after logging out must not make the next account a coach. */
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => void (mounted.current = false);
+  }, []);
   const load = useCallback(
     () =>
       api.clients().then(
         (l) => {
           setList(l);
           setError("");
-          setIsCoach(l.clients.length + l.invites.length > 0);
+          if (mounted.current) setIsCoach(l.clients.length + l.invites.length > 0);
         },
         (e) => setError(message(e)),
       ),
@@ -60,7 +66,7 @@ export function ClientsScreen() {
     setBusy(true);
     try {
       setInvite(await api.createInvite());
-      setIsCoach(true); // "Podopieczni" appears in the menu
+      if (mounted.current) setIsCoach(true); // "Podopieczni" appears in the menu
       void load();
     } catch (e) {
       showToast(message(e));

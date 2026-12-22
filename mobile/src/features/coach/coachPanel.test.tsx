@@ -6,6 +6,7 @@ import { createPlan } from "@/db/repositories";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
+import { subscribeToast } from "@/ui/toast";
 import { ClientScreen } from "./ClientScreen";
 import { ClientsScreen } from "./ClientsScreen";
 
@@ -129,7 +130,7 @@ const sendIt = async () => {
 };
 const published = () => calls.filter(([, p]) => p.endsWith("/publish")).map(([, , b]) => b as Record<string, unknown>);
 /** What the system back button, swipe or a tab in the bar does to the screen. */
-const navigate = async (type: "GO_BACK" | "NAVIGATE") => {
+const navigate = async (type: "GO_BACK" | "POP_TO") => {
   const guard = mockGuards.findLast((g) => g.on);
   const repeat = jest.fn();
   if (!guard) repeat();
@@ -324,15 +325,32 @@ describe("Edycja planu podopiecznego", () => {
     expect(published()).toHaveLength(1);
   });
 
+  it("while „Wyślij i wyjdź” sends, the editor is covered; a failure says the draft is kept", async () => {
+    const toasts: string[] = [];
+    const stop = subscribeToast((t) => t && toasts.push(t.message));
+    await editFbw();
+    await rename("Siła");
+    let fail!: (e: Error) => void;
+    publish = () => new Promise((_, reject) => (fail = reject));
+    answer("Wyślij i wyjdź");
+    await navigate("GO_BACK");
+    expect(await screen.findByTestId("client-sending")).toBeOnTheScreen();
+    await act(async () => fail(new HttpError(500, "HTTP 500", {})));
+    expect(screen.queryByTestId("client-sending")).toBeNull();
+    expect(planName()).toBe("Siła");
+    expect(toasts).toContain("Nie wysłano. Szkic czeka na tym telefonie.");
+    stop();
+  });
+
   it("a tab in the bar leaves the panel after the same question, but not when the send was refused", async () => {
     await editFbw();
     await rename("Siła");
     answer("Wyślij i wyjdź");
     publish = async () => { throw CONFLICT(); };
-    expect(await navigate("NAVIGATE")).not.toHaveBeenCalled();
+    expect(await navigate("POP_TO")).not.toHaveBeenCalled();
     expect(await screen.findByText("Plan się zmienił")).toBeOnTheScreen();
     answer("Zostaw szkic i wyjdź");
-    expect(await navigate("NAVIGATE")).toHaveBeenCalledTimes(1);
+    expect(await navigate("POP_TO")).toHaveBeenCalledTimes(1);
     expect([...mockStore.keys()]).toEqual(["gymgate_coach_draft:u1:ola:fbw"]);
   });
 
