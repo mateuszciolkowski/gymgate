@@ -388,16 +388,15 @@ describe("Postępy podopiecznego", () => {
   });
 
   it("an exercise opens at the top and going back returns to the same place", async () => {
-    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    const main = document.body.appendChild(document.createElement("main"));
     await openProgress();
-    const row = await screen.findByRole("button", { name: /Przysiad/ });
-    vi.stubGlobal("scrollY", 640);
-    fireEvent.click(row);
-    expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
+    main.scrollTop = 640;
+    fireEvent.scroll(main);
+    fireEvent.click(await screen.findByRole("button", { name: /Przysiad/ }));
+    expect(main.scrollTop).toBe(0);
     fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
-    expect(scrollTo).toHaveBeenLastCalledWith(0, 640);
-    vi.unstubAllGlobals();
-    scrollTo.mockRestore();
+    expect(main.scrollTop).toBe(640);
+    main.remove();
   });
 
   it("a bodyweight exercise has reps and added load, never an estimated 1RM", async () => {

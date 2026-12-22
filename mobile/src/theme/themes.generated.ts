@@ -29,9 +29,11 @@ export const themes = {
       "recordText": "#45DDA8",
       "navBg": "rgba(20, 26, 24, 0.90)",
       "activeBorder": "#F5A524",
+      "onActive": "#000000",
       "activeGlow": "rgba(245, 165, 36, 0.12)",
       "activeBg": "rgba(245, 165, 36, 0.08)",
-      "error": "#F26464"
+      "error": "#F26464",
+      "success": "#22C55E"
     },
     "shadow": [],
     "shadowElevated": [
@@ -127,9 +129,11 @@ export const themes = {
       "recordText": "#82BAFF",
       "navBg": "rgba(19, 25, 37, 0.90)",
       "activeBorder": "#F5A524",
+      "onActive": "#000000",
       "activeGlow": "rgba(245, 165, 36, 0.12)",
       "activeBg": "rgba(245, 165, 36, 0.08)",
-      "error": "#F26464"
+      "error": "#F26464",
+      "success": "#22C55E"
     },
     "shadow": [],
     "shadowElevated": [
@@ -225,9 +229,11 @@ export const themes = {
       "recordText": "#FFA066",
       "navBg": "rgba(25, 23, 22, 0.90)",
       "activeBorder": "#34D399",
+      "onActive": "#000000",
       "activeGlow": "rgba(52, 211, 153, 0.12)",
       "activeBg": "rgba(52, 211, 153, 0.08)",
-      "error": "#F26464"
+      "error": "#F26464",
+      "success": "#22C55E"
     },
     "shadow": [],
     "shadowElevated": [
@@ -323,9 +329,11 @@ export const themes = {
       "recordText": "#FF9DC4",
       "navBg": "rgba(28, 21, 28, 0.90)",
       "activeBorder": "#F5A524",
+      "onActive": "#000000",
       "activeGlow": "rgba(245, 165, 36, 0.12)",
       "activeBg": "rgba(245, 165, 36, 0.08)",
-      "error": "#F26464"
+      "error": "#F26464",
+      "success": "#22C55E"
     },
     "shadow": [],
     "shadowElevated": [
@@ -421,9 +429,11 @@ export const themes = {
       "recordText": "#065F46",
       "navBg": "rgba(255, 255, 255, 0.92)",
       "activeBorder": "#B45309",
+      "onActive": "#FFFFFF",
       "activeGlow": "rgba(180, 83, 9, 0.12)",
       "activeBg": "rgba(180, 83, 9, 0.08)",
-      "error": "#C92A2A"
+      "error": "#C92A2A",
+      "success": "#166534"
     },
     "shadow": [
       {
@@ -534,9 +544,11 @@ export const themes = {
       "recordText": "#184FB4",
       "navBg": "rgba(255, 255, 255, 0.92)",
       "activeBorder": "#B45309",
+      "onActive": "#FFFFFF",
       "activeGlow": "rgba(180, 83, 9, 0.12)",
       "activeBg": "rgba(180, 83, 9, 0.08)",
-      "error": "#C92A2A"
+      "error": "#C92A2A",
+      "success": "#166534"
     },
     "shadow": [
       {
@@ -647,9 +659,11 @@ export const themes = {
       "recordText": "#9D1A50",
       "navBg": "rgba(255, 255, 255, 0.92)",
       "activeBorder": "#B45309",
+      "onActive": "#FFFFFF",
       "activeGlow": "rgba(180, 83, 9, 0.12)",
       "activeBg": "rgba(180, 83, 9, 0.08)",
-      "error": "#C92A2A"
+      "error": "#C92A2A",
+      "success": "#166534"
     },
     "shadow": [
       {
@@ -760,9 +774,11 @@ export const themes = {
       "recordText": "#C8F76A",
       "navBg": "rgba(18, 18, 18, 0.92)",
       "activeBorder": "#38BDF8",
+      "onActive": "#000000",
       "activeGlow": "rgba(56, 189, 248, 0.12)",
       "activeBg": "rgba(56, 189, 248, 0.08)",
-      "error": "#F26464"
+      "error": "#F26464",
+      "success": "#22C55E"
     },
     "shadow": [],
     "shadowElevated": [
@@ -858,9 +874,11 @@ export const themes = {
       "recordText": "#3F6B00",
       "navBg": "rgba(255, 255, 255, 0.92)",
       "activeBorder": "#38BDF8",
+      "onActive": "#000000",
       "activeGlow": "rgba(56, 189, 248, 0.12)",
       "activeBg": "rgba(56, 189, 248, 0.08)",
-      "error": "#C62828"
+      "error": "#C62828",
+      "success": "#166534"
     },
     "shadow": [],
     "shadowElevated": [
@@ -956,9 +974,11 @@ export const themes = {
       "recordText": "#FFC23D",
       "navBg": "rgba(20, 20, 20, 0.92)",
       "activeBorder": "#5EC8E5",
+      "onActive": "#000000",
       "activeGlow": "rgba(94, 200, 229, 0)",
       "activeBg": "rgba(94, 200, 229, 0.08)",
-      "error": "#F26464"
+      "error": "#F26464",
+      "success": "#22C55E"
     },
     "shadow": [],
     "shadowElevated": [
@@ -1054,9 +1074,11 @@ export const themes = {
       "recordText": "#8A5A00",
       "navBg": "rgba(255, 255, 255, 0.92)",
       "activeBorder": "#5EC8E5",
+      "onActive": "#000000",
       "activeGlow": "rgba(94, 200, 229, 0)",
       "activeBg": "rgba(94, 200, 229, 0.08)",
-      "error": "#C62828"
+      "error": "#C62828",
+      "success": "#166534"
     },
     "shadow": [],
     "shadowElevated": [
@@ -1152,9 +1174,11 @@ export const themes = {
       "recordText": "#FF9ACB",
       "navBg": "rgba(28, 36, 89, 0.92)",
       "activeBorder": "#4FE3C1",
+      "onActive": "#000000",
       "activeGlow": "rgba(79, 227, 193, 0.12)",
       "activeBg": "rgba(79, 227, 193, 0.08)",
-      "error": "#F26464"
+      "error": "#F26464",
+      "success": "#22C55E"
     },
     "shadow": [],
     "shadowElevated": [
@@ -1254,9 +1278,11 @@ export const themes = {
       "recordText": "#B02A6F",
       "navBg": "rgba(255, 255, 255, 0.92)",
       "activeBorder": "#4FE3C1",
+      "onActive": "#000000",
       "activeGlow": "rgba(79, 227, 193, 0.12)",
       "activeBg": "rgba(79, 227, 193, 0.08)",
-      "error": "#C62828"
+      "error": "#C62828",
+      "success": "#166534"
     },
     "shadow": [],
     "shadowElevated": [
@@ -1356,9 +1382,11 @@ export const themes = {
       "recordText": "#5FD27D",
       "navBg": "rgba(26, 26, 26, 0.92)",
       "activeBorder": "#F2C230",
+      "onActive": "#000000",
       "activeGlow": "rgba(242, 194, 48, 0.12)",
       "activeBg": "rgba(242, 194, 48, 0.08)",
-      "error": "#F26464"
+      "error": "#F26464",
+      "success": "#22C55E"
     },
     "shadow": [],
     "shadowElevated": [
@@ -1463,9 +1491,11 @@ export const themes = {
       "recordText": "#17692F",
       "navBg": "rgba(255, 255, 255, 0.92)",
       "activeBorder": "#F2C230",
+      "onActive": "#000000",
       "activeGlow": "rgba(242, 194, 48, 0.12)",
       "activeBg": "rgba(242, 194, 48, 0.08)",
-      "error": "#C62828"
+      "error": "#C62828",
+      "success": "#166534"
     },
     "shadow": [],
     "shadowElevated": [

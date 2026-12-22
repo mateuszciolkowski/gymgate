@@ -13,7 +13,7 @@ interface PlanVersionsModalProps {
 }
 
 const CHANGE_STYLE: Record<PlanChange["type"], { sign: string; color: string }> = {
-  added: { sign: "+", color: "#22c55e" },
+  added: { sign: "+", color: "var(--gg-success)" },
   removed: { sign: "−", color: "var(--gg-error)" },
   moved: { sign: "↕", color: "var(--gg-a1)" },
   name: { sign: "✎", color: "var(--gg-text-sub)" },

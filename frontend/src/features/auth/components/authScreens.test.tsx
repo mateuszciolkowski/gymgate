@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { TERMS_VERSION } from "@/constants";
 import { ConfirmEmailScreen } from "./ConfirmEmailScreen";
 import { ForgotPasswordScreen } from "./ForgotPasswordScreen";
+import { LoginScreen } from "./LoginScreen";
 import { RegisterScreen } from "./RegisterScreen";
 import { ResetPasswordScreen } from "./ResetPasswordScreen";
 
@@ -173,5 +174,15 @@ describe("RegisterScreen terms checkbox", () => {
     expect(terms.getAttribute("href")).toBe("/regulamin.html");
     expect(privacy.getAttribute("href")).toBe("/polityka-prywatnosci.html");
     expect(terms.getAttribute("target")).toBe("_blank");
+  });
+});
+
+describe("login and registration errors", () => {
+  it("are announced to a screen reader (role alert)", async () => {
+    render(<LoginScreen onLogin={vi.fn().mockRejectedValue(new Error("Nieprawidłowy email lub hasło"))} onSwitchToRegister={() => {}} onForgotPassword={() => {}} />);
+    type("Email", "a@example.com");
+    type("Hasło", "secret12");
+    fireEvent.submit(document.querySelector("form")!);
+    expect((await screen.findByRole("alert")).textContent).toBe("Nieprawidłowy email lub hasło");
   });
 });

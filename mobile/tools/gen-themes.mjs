@@ -65,9 +65,11 @@ const COLOR_TOKENS = {
   recordText: "--gg-record-text",
   navBg: "--gg-nav-bg",
   activeBorder: "--gg-active-border",
+  onActive: "--gg-on-active",
   activeGlow: "--gg-active-glow",
   activeBg: "--gg-active-bg",
   error: "--gg-error",
+  success: "--gg-success",
 };
 
 function parseShadow(css) {

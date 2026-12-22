@@ -13,7 +13,7 @@ function ChangeLines({ change }: { change: ExerciseChange | null }) {
   if (!change) return null;
   return (
     <ul className="list-none m-0 p-0 mt-1.5 flex flex-col gap-0.5 text-[13px]">
-      {change.added.map((n) => <li key={`+${n}`} style={{ color: "#22c55e" }}>+ {n}</li>)}
+      {change.added.map((n) => <li key={`+${n}`} style={{ color: "var(--gg-success)" }}>+ {n}</li>)}
       {change.removed.map((n) => <li key={`-${n}`} style={{ color: "var(--gg-error)" }}>− {n}</li>)}
       {change.reordered && <li style={{ color: "var(--gg-a1)" }}>Zmieniona kolejność</li>}
     </ul>

@@ -118,7 +118,7 @@ export function DraftWorkoutCard({ workout, onClick }: { workout: Workout; onCli
         className="gg-btn-secondary px-3 py-1.5 rounded-xl font-bold text-[12px] flex items-center gap-1.5 shrink-0 shadow-sm"
         style={{
           background: "var(--gg-active-border)",
-          color: "#000",
+          color: "var(--gg-on-active)",
         }}
       >
         <span>Wróć</span>

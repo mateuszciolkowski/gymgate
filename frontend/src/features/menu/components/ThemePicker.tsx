@@ -1,5 +1,6 @@
-import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useDialogBehavior } from "@/hooks/useDialogBehavior";
 import { applyBand, customThemeVars, iconSetFor, isCrazyTheme, loadCustomTheme, saveCustomTheme, themeClasses, type Theme } from "@/hooks/useTheme";
 import { CUSTOM_ACCENTS, hexToHsv, hsvToHex, type CustomThemeSettings } from "@/utils/customTheme";
 import { CRAZY_THEMES, THEMES, type CrazyThemeOption, type ThemeOption } from "./themeOptions";
@@ -360,6 +361,8 @@ function CustomThemeCard({ theme, onPick }: { theme: Theme; onPick: (close: bool
 }
 
 export function ThemePicker({ theme, setTheme, onClose }: { theme: Theme; setTheme: (t: Theme) => void; onClose: () => void }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogBehavior(panelRef, true, onClose);
   // In a portal above the bottom bar, so the last themes are not hidden under it. The sheet fits the visible
   // screen (dynamic viewport minus the safe areas); only its content scrolls, the header stays in reach.
   return createPortal(
@@ -369,11 +372,13 @@ export function ThemePicker({ theme, setTheme, onClose }: { theme: Theme; setThe
       style={{ background: "rgba(0,0,0,0.65)", backdropFilter: "blur(4px)" }}
     >
       <div
+        ref={panelRef}
+        tabIndex={-1}
         data-testid="theme-sheet"
         role="dialog"
         aria-modal="true"
         aria-labelledby="theme-sheet-title"
-        className="w-full max-w-2xl mx-auto flex flex-col overflow-hidden"
+        className="outline-none w-full max-w-2xl mx-auto flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         style={{
           background: "var(--gg-surface)",

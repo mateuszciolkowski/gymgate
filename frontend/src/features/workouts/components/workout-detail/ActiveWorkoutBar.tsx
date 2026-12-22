@@ -38,7 +38,7 @@ export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNot
           </ThemedIcon>
         </IconButton>
         <div className="flex-1 min-w-0">
-          <h1 className="gg-screen-title text-[17px] font-extrabold font-barlow tracking-tight leading-tight truncate m-0" style={{ color: "var(--gg-text)" }}>
+          <h1 className="gg-screen-title gg-bar-title text-[17px] font-extrabold font-barlow tracking-tight leading-tight truncate m-0" style={{ color: "var(--gg-text)" }}>
             {workout.workoutName || "Trening"}
           </h1>
           {total > 0 && (

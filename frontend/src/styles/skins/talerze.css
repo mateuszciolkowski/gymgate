@@ -195,35 +195,17 @@
 .talerze-dark .gg-btn, .talerze-light .gg-btn { box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.18); }
 .talerze-dark .gg-action-bar, .talerze-light .gg-action-bar { border-radius: 999px; border-width: 2px !important; }
 
-/* ── Timer: the time inside a red plate ── */
-.talerze-dark .gg-timer-card, .talerze-light .gg-timer-card {
-  background:
-    repeating-radial-gradient(circle at 25% 50%, transparent 0 22px, var(--tz-groove) 22px 23px),
-    var(--gg-surface);
-}
-.talerze-dark .gg-timer-card .gg-section-label, .talerze-light .gg-timer-card .gg-section-label {
-  display: inline-block;
-  padding: 3px 10px 3px 6px;
-  border-radius: 999px;
-  background: var(--gg-surface);
-}
+/* ── Timer in the workout's top bar (ADR 076): the time in a red plate's rim ── */
 .talerze-dark .gg-timer, .talerze-light .gg-timer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 156px;
-  height: 156px;
-  margin: 6px 0 2px;
-  border-radius: 50%;
-  font-size: 40px;
-  letter-spacing: 0;
+  padding: 7px 10px;
+  border-radius: 999px;
+  font-size: 18px;
   color: var(--gg-text) !important;
   background: var(--gg-surface);
   box-shadow:
-    0 0 0 3px var(--tz-rim),
-    inset 0 0 0 7px var(--tz-red);
+    0 0 0 1px var(--tz-rim),
+    inset 0 0 0 3px var(--tz-red);
 }
-.talerze-dark .gg-timer-card .gg-chip, .talerze-light .gg-timer-card .gg-chip { background: var(--gg-surface2); }
 
 /* ── Banners: pills ── */
 .talerze-dark .gg-banner, .talerze-light .gg-banner {

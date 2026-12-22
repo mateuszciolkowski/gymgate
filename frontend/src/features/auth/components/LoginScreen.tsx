@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AuthField, AuthSubmit } from "./AuthLayout";
+import { AuthField, AuthMessage, AuthSubmit } from "./AuthLayout";
 
 interface LoginScreenProps {
   onLogin: (email: string, password: string) => Promise<void>;
@@ -53,12 +53,7 @@ export function LoginScreen({ onLogin, onSwitchToRegister, onForgotPassword }: L
         </div>
 
         {error && (
-          <div
-            className="rounded-xl text-[13px] mb-4"
-            style={{ padding: "12px 14px", background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)", color: "var(--gg-error)" }}
-          >
-            {error}
-          </div>
+          <AuthMessage error>{error}</AuthMessage>
         )}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">

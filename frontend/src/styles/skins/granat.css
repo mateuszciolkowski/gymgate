@@ -175,24 +175,9 @@
     var(--gn-ring) border-box !important;
 }
 
-/* ── Timer: neon numbers over a sunset ── */
-.granat-dark .gg-timer-card, .granat-light .gg-timer-card {
-  position: relative;
-  overflow: hidden;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cg stroke='%23FF6FB5' stroke-opacity='.35' fill='none'%3E%3Cpath d='M0 8H400M0 18H400M0 32H400M0 52H400'/%3E%3Cpath d='M200 0L200 60M200 0L120 60M200 0L280 60M200 0L30 60M200 0L370 60M200 0L-70 60M200 0L470 60'/%3E%3C/g%3E%3C/svg%3E") bottom / 100% 34% no-repeat,
-    radial-gradient(ellipse 60% 70% at 78% 105%, rgba(255, 211, 78, 0.28), transparent 70%),
-    linear-gradient(180deg, var(--gg-surface) 30%, #3A2068) !important;
-  border: 1px solid rgba(255, 111, 181, 0.35) !important;
-}
-.granat-light .gg-timer-card {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cg stroke='%23C0307A' stroke-opacity='.25' fill='none'%3E%3Cpath d='M0 8H400M0 18H400M0 32H400M0 52H400'/%3E%3Cpath d='M200 0L200 60M200 0L120 60M200 0L280 60M200 0L30 60M200 0L370 60M200 0L-70 60M200 0L470 60'/%3E%3C/g%3E%3C/svg%3E") bottom / 100% 34% no-repeat,
-    linear-gradient(180deg, #FFFFFF 35%, #FFE3F1) !important;
-  border: 1px solid rgba(192, 48, 122, 0.3) !important;
-}
+/* ── Timer in the workout's top bar (ADR 076): neon numbers ── */
 .granat-dark .gg-timer, .granat-light .gg-timer {
-  font-size: 52px;
+  font-size: 24px;
   font-style: italic;
   letter-spacing: 0.01em;
   text-shadow: var(--gn-glow);

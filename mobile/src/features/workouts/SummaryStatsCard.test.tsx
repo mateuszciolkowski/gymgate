@@ -29,6 +29,8 @@ describe("SummaryStatsCard", () => {
     await card(false);
     expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-workoutsThisYear"]);
     expect(screen.getByText("1/3")).toBeOnTheScreen();
+    // A screen reader hears the value, not only what the tap does.
+    expect(screen.getByLabelText(/: 1\/3 .*\. Zmień statystyki$/)).toBeOnTheScreen();
   });
 
   it("picks exactly 3 in tap order, saves them on the device", async () => {

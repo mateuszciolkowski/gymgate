@@ -154,19 +154,12 @@
   letter-spacing: 0.06em;
 }
 
-/* Timer: huge condensed digits on a framed card with a dimension rule above them. */
+/* Timer in the workout's top bar (ADR 076): condensed digits, a step larger than the name. */
 :is(.grafit-dark, .grafit-light) .gg-timer {
   font-family: 'Barlow Condensed', sans-serif !important;
   font-weight: 800;
-  font-size: 64px;
+  font-size: 28px;
   letter-spacing: 0.01em;
-  line-height: 0.9;
-}
-:is(.grafit-dark, .grafit-light) .gg-timer-card {
-  background:
-    var(--gf-ticks),
-    repeating-linear-gradient(90deg, var(--gf-line) 0 1px, transparent 1px 8px) left 10px top 0 / calc(100% - 20px) 5px no-repeat,
-    var(--gg-surface);
 }
 
 /* Stat values: big condensed numbers. */

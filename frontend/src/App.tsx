@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigation, useTheme } from "./hooks";
+import { useBackLayer } from "./hooks/useBackLayer";
 import { useAuth } from "./contexts/AuthContext";
 import { AuthenticatedApp } from "./components/app/AuthenticatedApp";
 import {
@@ -24,6 +25,8 @@ function App() {
 
   const { activeTab, setActiveTab, screen, setScreen } =
     useNavigation("home");
+
+  useBackLayer(!isLoading && !user && authScreen !== "login", () => setAuthScreen("login"), "screen");
 
   const PublicPage = PUBLIC_PAGES[window.location.pathname.replace(/\/+$/, "")];
   if (PublicPage) return <PublicPage />;

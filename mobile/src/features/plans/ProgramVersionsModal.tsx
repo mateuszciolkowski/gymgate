@@ -51,7 +51,7 @@ function ChangeLines({ change }: { change: ExerciseChange }) {
   return (
     <>
       {change.added.map((n) => (
-        <Text key={`+${n}`} style={[styles.line, { color: "#22c55e" }]}>
+        <Text key={`+${n}`} style={[styles.line, { color: c.success }]}>
           + {n}
         </Text>
       ))}

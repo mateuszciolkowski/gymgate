@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Workout } from "@/types";
 import { Button, EmptyState, ScreenHeader } from "@/components/ui";
 import { MusclesCard } from "@/features/stats/components/MusclesCard";
 import { WeeklyChartsCard } from "@/features/stats/components/WeeklyChartsCard";
+import { useBackLayer } from "@/hooks/useBackLayer";
+import { useViewScroll } from "@/hooks/useViewScroll";
 import { formatDuration } from "@/utils/formatDuration";
 import { workoutsWord } from "@/utils/plural";
 import { foldSets } from "@/utils/sessionTimeline";
@@ -52,17 +54,8 @@ export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; 
   }, [load]);
 
   // An exercise opens at the top; going back returns to the same place on the list.
-  const listY = useRef(0);
-  const openExercise = (id: string) => {
-    listY.current = window.scrollY;
-    setExerciseId(id);
-  };
-  const wasOpen = useRef(false);
-  useLayoutEffect(() => {
-    if (exerciseId) window.scrollTo(0, 0);
-    else if (wasOpen.current) window.scrollTo(0, listY.current);
-    wasOpen.current = exerciseId !== null;
-  }, [exerciseId]);
+  useBackLayer(exerciseId !== null, () => setExerciseId(null), "inner");
+  useViewScroll(exerciseId ?? "progress", exerciseId ? 1 : 0);
 
   const weeks = useMemo(() => weeklyHistory(workouts ?? [], new Date()).slice(0, WEEKS), [workouts]);
   const exercises = useMemo(() => trainedExercises(workouts ?? []), [workouts]);
@@ -107,7 +100,7 @@ export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; 
           <Section title="Ćwiczenia i rekordy">
             <div className="flex flex-col gap-2.5">
               {(allExercises ? exercises : exercises.slice(0, PAGE)).map((e) => (
-                <button key={e.id} type="button" onClick={() => openExercise(e.id)} className="gg-card gg-look-card w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer">
+                <button key={e.id} type="button" onClick={() => setExerciseId(e.id)} className="gg-card gg-look-card w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer">
                   <span className="min-w-0 text-[14px] font-semibold line-clamp-2" style={text}>{e.name}</span>
                   <span className="shrink-0 text-[14px] font-bold num-tabular" style={{ color: "var(--gg-a2)" }}>{recordText(workouts, e)}</span>
                 </button>

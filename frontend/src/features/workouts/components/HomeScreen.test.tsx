@@ -107,7 +107,7 @@ describe("HomeScreen: Waga tile (ADR 038, 053)", () => {
   it("no entry today: no extra button, the Waga tile is highlighted and opens the entry; not once logged (ADR 061)", () => {
     auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
     renderHome();
-    expect(screen.getAllByRole("button", { name: "Dodaj dzisiejszą wagę" })).toEqual([tile()]);
+    expect(screen.getAllByRole("button", { name: /Waga/ })).toEqual([tile()]);
     expect(tile().dataset.due).toBe("true");
     fireEvent.click(tile());
     expect(screen.getByRole("dialog")).toBeTruthy();

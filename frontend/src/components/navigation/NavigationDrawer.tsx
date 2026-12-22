@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { IconButton } from "@/components/ui/IconButton";
+import { useBackLayer } from "@/hooks/useBackLayer";
 import { useLogout } from "@/hooks/useLogout";
 import { FeedbackModal, useShake } from "@/features/feedback";
 import { coachApi, useIsCoach } from "@/features/coach/coachApi";
@@ -207,6 +208,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
     }
   }, [onClose]);
 
+  useBackLayer(isOpen, onClose, "dialog");
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {

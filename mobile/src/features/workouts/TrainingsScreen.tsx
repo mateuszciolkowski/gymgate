@@ -123,8 +123,8 @@ export function ActiveCard({ workout, onPress }: { workout: Workout; onPress: (i
         </Text>
       </View>
       <View style={[styles.back, { backgroundColor: c.activeBorder }]}>
-        <Text style={styles.backLabel}>Wróć</Text>
-        <Icon name="chevronRight" size={12} strokeWidth={3} color="#000000" />
+        <Text style={[styles.backLabel, { color: c.onActive }]}>Wróć</Text>
+        <Icon name="chevronRight" size={12} strokeWidth={3} color={c.onActive} />
       </View>
     </Pressable>
   );
@@ -338,5 +338,5 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 12,
   },
-  backLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, color: "#000000" },
+  backLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
 });
