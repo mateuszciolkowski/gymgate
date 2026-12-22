@@ -29,7 +29,7 @@ A schema change and its doc change land in the same commit. The doc guard asks f
 | [`rate_limit_hits`](rate_limit_hits.md) | shared counters of the auth rate limiters (server-only) |
 | [`coach_links`](coach_links.md) | a coach and a trainee, or an open invitation |
 | [`coach_plan_notices`](coach_plan_notices.md) | messages to a trainee about a coach's change |
-| [`push_devices`](push_devices.md) | browsers that get notifications about a coach's change |
+| [`push_devices`](push_devices.md) | unused since ADR 079 (phone notifications) |
 
 ## Enums
 
@@ -76,7 +76,7 @@ Zmiana schematu i zmiana dokumentacji trafiają do tego samego commita. Doc guar
 | [`rate_limit_hits`](rate_limit_hits.md) | wspólne liczniki limiterów auth (tylko serwer) |
 | [`coach_links`](coach_links.md) | trener i podopieczny albo otwarte zaproszenie |
 | [`coach_plan_notices`](coach_plan_notices.md) | wiadomości dla podopiecznego o zmianie trenera |
-| [`push_devices`](push_devices.md) | przeglądarki z powiadomieniami o zmianie trenera |
+| [`push_devices`](push_devices.md) | nieużywana od ADR 079 (powiadomienia na telefon) |
 
 ## Enumy
 

@@ -4,7 +4,6 @@ import { SettingsRow } from "@/features/menu/components/SettingsRow";
 import { showToast } from "@/utils/toast";
 import { CoachInviteDialog } from "./CoachInviteDialog";
 import { coachApi, type CoachMe } from "./coachApi";
-import { PushRow } from "./PushRow";
 
 const OFFLINE = "Trener wymaga połączenia z internetem.";
 
@@ -53,7 +52,6 @@ export function CoachRow({ isOnline }: { isOnline: boolean }) {
           }
         }}
       />
-      {isOnline && <PushRow hasCoach={!!coach} />}
       {open && coach === null && <CoachInviteDialog onClose={() => setOpen(false)} onAccepted={load} />}
       <ConfirmModal
         title={coach?.name ?? ""}

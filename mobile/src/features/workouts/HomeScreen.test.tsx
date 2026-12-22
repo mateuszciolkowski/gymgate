@@ -3,7 +3,9 @@ import { getProfile, listPlans, listWorkouts, setActivePlan, setBodyWeight } fro
 import { planItems, plans } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
+import type { CoachNotice } from "@/domain/coachNotice";
 import { DEFAULT_PROGRESSION } from "@/domain/progression";
+import { setCoachNews } from "@/features/coach/coachStore";
 import { saveProgressionSettings, setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
 import fixture from "../../../../shared/parity/homeHints.json";
@@ -292,7 +294,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     expect(screen.getByText("Ostatnio dobrze Ci idzie: Przysiad")).toBeOnTheScreen();
     expect(screen.queryByText("Dziś spróbuj 65 kg")).toBeNull();
     saveProgressionSettings({ ...DEFAULT_PROGRESSION, enabled: true });
-    screen.unmount();
+    await screen.unmount();
     await renderThemed(<HomeScreen />);
     expect(screen.getByText("Dziś spróbuj 65 kg")).toBeOnTheScreen();
     expect(screen.getByText("Wyciskanie leżąc · 3 × 6 powt.")).toBeOnTheScreen();
@@ -301,6 +303,17 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   it("no data: no hints", async () => {
     mockData.workouts = [];
     await renderThemed(<HomeScreen />);
+    expect(screen.getByText("Start")).toBeOnTheScreen();
     expect(screen.queryByTestId("home-hints")).toBeNull();
+  });
+
+  it("the coach's change is a card on Start until it is accepted (ADR 079)", async () => {
+    const accept = jest.fn(() => setCoachNews([]));
+    setCoachNews([{ id: "n1", coachName: "Mateusz Kowal" } as CoachNotice], accept);
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByText("Trener zmienił Twój plan")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("coach-accept-change"));
+    expect(accept).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("coach-change")).toBeNull();
   });
 });

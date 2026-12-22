@@ -11,6 +11,7 @@ import { dipNote, homeHints, quickStartPlans } from "@/domain/homeHints";
 import { summaryStats } from "@/domain/summaryStats";
 import type { WorkoutPlan } from "@/domain/types";
 import { localDayString, planLabel } from "@/domain/workoutDates";
+import { PlanChangedCard } from "@/features/coach";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/features/settings/progressionStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
@@ -98,6 +99,8 @@ export function HomeScreen() {
       <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
         Start
       </Text>
+
+      {draft ? null : <PlanChangedCard />}
 
       {draft ? (
         <View style={styles.section}>

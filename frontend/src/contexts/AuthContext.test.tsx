@@ -152,36 +152,6 @@ describe("AuthContext.login", () => {
   });
 });
 
-describe("notifications on a shared phone (ADR 075)", () => {
-  it("logging out gives the address up while the session still counts; signing in ends another person's", async () => {
-    seedSession();
-    localStorage.setItem("gymgate_push_owner", "u1");
-    const removed: (string | null)[] = [];
-    const added: string[] = [];
-    stubFetch(async (url, init) => {
-      if (url.endsWith("/push/devices")) added.push(String(init!.body));
-      if (url.endsWith("/push/devices/remove")) removed.push(new Headers(init!.headers).get("Authorization"));
-      return response(200, JSON.stringify({ success: true, data: url.endsWith("/login") ? { token: "t2", user: { ...user, id: "u2" } } : user }));
-    });
-    const unsubscribe = vi.fn(async () => true);
-    const registration = { pushManager: { getSubscription: async () => ({ endpoint: "https://fcm.googleapis.com/x", unsubscribe }) } };
-    Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { getRegistration: async () => registration } });
-    vi.stubGlobal("PushManager", class {});
-    vi.stubGlobal("Notification", class {});
-    const { result } = await renderAuth();
-    await waitFor(() => expect(result.current.user?.id).toBe("u1"));
-    await waitFor(() => expect(added).toEqual([JSON.stringify({ address: "https://fcm.googleapis.com/x" })])); // given again when the app opens
-    await act(async () => { await result.current.logout(); });
-    expect(removed).toEqual(["Bearer tok"]);
-    expect(unsubscribe).toHaveBeenCalledTimes(1);
-
-    localStorage.setItem("gymgate_push_owner", "u1"); // u1's session expired without a logout
-    await act(async () => { await result.current.login("b@b.pl", "x"); });
-    await waitFor(() => expect(unsubscribe).toHaveBeenCalledTimes(2));
-    delete (navigator as { serviceWorker?: unknown }).serviceWorker;
-  });
-});
-
 describe("AuthContext.logout", () => {
   const renderLoggedIn = async () => {
     seedSession();

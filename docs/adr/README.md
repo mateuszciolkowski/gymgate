@@ -85,8 +85,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 076 | [The plan leads into the workout, with fewer taps](076-plan-leads-into-the-workout.md) (supersedes 073, 067, 058 and 047 in part) |
 | 077 | [The browser's back closes one step in the PWA](077-browser-back-in-the-pwa.md) |
 | 078 | [Ćwiczenia and Historia are compact lists, filters are one window](078-compact-lists-and-filter-window.md) (partly supersedes 063) |
+| 079 | [A coach's change is a card on Start, without phone notifications](079-coach-change-is-a-card-on-start.md) (supersedes 075, and 074 in part) |
 
-Next free number: 079
+Next free number: 080
 
 ---
 
@@ -180,5 +181,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 076 | [Plan prowadzi do treningu, mniej stuknięć](076-plan-leads-into-the-workout.md) (częściowo zastępuje 073, 067, 058 i 047) |
 | 077 | [„Wstecz” przeglądarki zamyka w PWA jeden krok](077-browser-back-in-the-pwa.md) |
 | 078 | [Ćwiczenia i Historia to zwarte listy, filtry to jedno okno](078-compact-lists-and-filter-window.md) (częściowo zastępuje 063) |
+| 079 | [Zmiana trenera to karta na Starcie, bez powiadomień na telefon](079-coach-change-is-a-card-on-start.md) (zastępuje 075 i część 074) |
 
-Następny wolny numer: 079
+Następny wolny numer: 080
