@@ -27,7 +27,7 @@ export function AuthLayout({ subtitle, logoGap, children }: { subtitle: string; 
               { backgroundColor: c.btnBg, boxShadow: [{ offsetX: 0, offsetY: 4, blurRadius: 16, color: "rgba(0,0,0,0.3)" }] },
             ]}
           >
-            <Icon name="trophy" color={c.onAccent} />
+            <Icon name="brand" color={c.onAccent} />
           </View>
           <Text accessibilityRole="header" style={[styles.brand, display(800), { color: c.text }]}>
             GymGate

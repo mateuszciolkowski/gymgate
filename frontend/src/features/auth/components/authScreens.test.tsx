@@ -186,3 +186,8 @@ describe("login and registration errors", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("Nieprawidłowy email lub hasło");
   });
 });
+
+it("the login screen shows the GymGate mark", () => {
+  render(<LoginScreen onLogin={async () => {}} onSwitchToRegister={() => {}} onForgotPassword={() => {}} />);
+  expect(screen.getByTestId("brand-mark")).toBeTruthy();
+});
