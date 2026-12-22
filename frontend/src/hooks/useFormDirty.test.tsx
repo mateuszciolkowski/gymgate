@@ -55,7 +55,7 @@ describe("useFormDirty (#330)", () => {
     expect(closing()).toBe(true);
   });
 
-  it("leaves at once without changes, asks with changes and honours Zostań and Wyjdź", () => {
+  it("leaves at once without changes, asks with changes and honours the X (stay) and Wyjdź", () => {
     const leave = vi.fn();
     render(<Host leave={leave} />);
     fireEvent.click(screen.getByText("Inna zakładka"));
@@ -65,7 +65,7 @@ describe("useFormDirty (#330)", () => {
     fireEvent.click(screen.getByText("Inna zakładka"));
     expect(leave).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Niezapisane zmiany")).toBeTruthy();
-    fireEvent.click(screen.getByText("Zostań"));
+    fireEvent.click(screen.getByRole("button", { name: "Zamknij" }));
     expect(leave).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Niezapisane zmiany")).toBeNull();
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Modal } from "./Modal";
 
 describe("Modal (#175)", () => {
@@ -64,7 +64,8 @@ describe("Modal (#175)", () => {
     );
     fireEvent.keyDown(window, { key: "Escape" });
     expect(onClose).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Zostań" }));
+    expect(screen.queryByText("Zostań")).toBeNull();
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Niezapisane zmiany" })).getByRole("button", { name: "Zamknij" }));
     expect(screen.queryByText("Niezapisane zmiany")).toBeNull();
     fireEvent.click(document.querySelector(".fixed.inset-0")!);
     fireEvent.click(screen.getByRole("button", { name: "Wyjdź" }));
