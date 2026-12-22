@@ -54,6 +54,7 @@ import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { activeFilterCount, filterHistory, historyOptions, visibleOptions } from "./historyFilter";
 import { foldSets, sessionTimeline } from "./sessionTimeline";
 import { noticeText } from "./coachNotice";
+import { planChanges } from "./planChanges";
 import { DEFAULT_PROGRESSION } from "./progression";
 
  
@@ -62,6 +63,10 @@ const fixture = (name: string): any => JSON.parse(readFileSync(join(__dirname, "
 describe("shared parity fixtures", () => {
   it("coachChanges: noticeText (ADR 074)", () => {
     for (const c of fixture("coachChanges").noticeText) expect([c.name, noticeText(c.notice)]).toEqual([c.name, c.expected]);
+  });
+
+  it("coachChanges: planChanges (ADR 074)", () => {
+    for (const c of fixture("coachChanges").changes) expect([c.name, planChanges(c.before, c.after)]).toEqual([c.name, c.expected]);
   });
 
   it("shake", () => {

@@ -74,7 +74,7 @@ export function removeAlternativeFromDraft(key: string, exerciseId: string, alte
 }
 
 /** The full `alternatives` map of the draft (every exercise, empty lists clear), as plan.create / plan.update take it. */
-export const draftAlternatives = (draft: PlanDraft): Record<string, string[]> =>
+export const draftAlternatives = (draft: Pick<PlanDraft, "items">): Record<string, string[]> =>
   Object.fromEntries(draft.items.map((i) => [i.exerciseId, (i.alternatives ?? []).map((a) => a.id)]));
 
 const withGroups = (draft: PlanDraft, groups: Array<string | null>): PlanDraft => ({
@@ -86,7 +86,7 @@ const withGroups = (draft: PlanDraft, groups: Array<string | null>): PlanDraft =
 export const normalizeDraft = (draft: PlanDraft): PlanDraft => withGroups(draft, draftGroups(draft));
 
 /** The draft's superset groups in display order, only valid pairs (two neighbours, nobody else with the group). */
-export const draftGroups = (draft: PlanDraft): Array<string | null> => normalizeSupersets(draft.items.map((i) => i.supersetGroup));
+export const draftGroups = (draft: Pick<PlanDraft, "items">): Array<string | null> => normalizeSupersets(draft.items.map((i) => i.supersetGroup));
 
 /** Pairs the exercise at `index` with the one at `partner`; the partner moves right after it (ADR 051). */
 export function linkDraftWith(key: string, index: number, partner: number): void {
@@ -110,5 +110,5 @@ export function unlinkDraftSuperset(key: string, index: number): void {
 }
 
 /** The `supersetGroups` map of the draft (non-null entries of valid pairs only), as plan.create / plan.update take it; `{}` clears. */
-export const draftSupersetGroups = (draft: PlanDraft): Record<string, string> =>
+export const draftSupersetGroups = (draft: Pick<PlanDraft, "items">): Record<string, string> =>
   Object.fromEntries(draftGroups(draft).flatMap((g, n) => (g ? [[draft.items[n]!.exerciseId, g]] : [])));
