@@ -608,7 +608,6 @@ export function AuthenticatedApp({
         <NavigationDrawer
           isOpen={isDrawerOpen}
           onClose={() => setIsDrawerOpen(false)}
-          onOpen={() => setIsDrawerOpen(true)}
           activeTab={activeTab}
           onNavigate={changeTab}
           theme={theme}

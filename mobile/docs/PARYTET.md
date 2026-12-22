@@ -45,7 +45,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [ ] B6 Dolny pasek: żadna zakładka nie jest aktywna na ekranie treningu
 - [~] B7 Dolny pasek: pływający, rozmyte tło, margines bezpieczny od dołu — widoczne w Maestro i na zrzutach, bez dokładnego porównania
 - [~] B8 Szuflada: otwarcie przyciskiem, zamknięcie przyciskiem i tłem — przycisk w Maestro; dotknięcie tła niesprawdzone
-- [~] B9 Szuflada: gest otwarcia od krawędzi i zamknięcia przeciągnięciem, progi 35% / 30% — progi w teście jednostkowym; gest niesprawdzony na symulatorze
+- [~] B9 Szuflada: gest otwarcia od krawędzi (tylko apka, D-111) i zamknięcia przeciągnięciem, progi 35% / 30% — PWA: `NavigationDrawer.test.tsx`; apka: progi w teście jednostkowym; gest niesprawdzony na symulatorze
 - [x] B10 Szuflada: profil z inicjałami, imieniem, nazwiskiem, e-mailem — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] B11 Szuflada: pięć pozycji, wyróżnienie aktywnej, przejście i zamknięcie — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] B12 Szuflada: „Wyloguj się”, „GymGate v1.0.0” — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)

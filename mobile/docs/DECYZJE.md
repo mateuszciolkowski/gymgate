@@ -20,7 +20,7 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-07 (2026-11-15) Bez NativeWind; typowany obiekt motywu.** Powód: PWA używa zmiennych CSS i wartości w pikselach w stylach inline, które mapują się 1:1 na obiekt motywu; mniej warstw i ryzyka przy 12 motywach.
 
-**D-08 (2026-11-15) Gest szuflady tylko na ekranach zakładek.** Na ekranach podrzędnych lewa krawędź należy do systemowego gestu cofania iOS. W PWA szuflada otwiera się gestem wszędzie.
+**D-08 (2026-11-15) Gest szuflady tylko na ekranach zakładek.** Na ekranach podrzędnych lewa krawędź należy do systemowego gestu cofania iOS. W PWA szuflada otwierała się gestem wszędzie; od D-111 tylko przyciskiem ☰.
 
 **D-09 (2026-11-15) Dolny pasek widoczny na ekranach podrzędnych.** Jak w PWA; realizowany jako nakładka nad natywnym stosem.
 
@@ -366,3 +366,7 @@ Format: numer, data, decyzja, powód, skutek.
 **D-109 (2026-12-22) Ekran treningu: bieżące ćwiczenie i wiersze (ADR 080).** Właściciel zatwierdził makiety. Oba klienty działają tak samo. Od siebie: (1) chip maszyny i „Uwaga:” z poprzedniego razu są tylko przy otwartym ćwiczeniu; (2) w superserii A1/A2 zostaje w kółku, a „✓” stoi przed linią pod nazwą; (3) na wąskim telefonie pola ciężaru i powtórzeń są jedno pod drugim, a w PWA poniżej 380 px przyciski na dole nie mają ikon, żeby tekst mieścił się w jednej linii.
 
 **D-110 (2026-12-22) Plany: aktywny plan otwarty, pozostałe jako wiersze (ADR 081).** Właściciel zatwierdził makiety. Oba klienty działają tak samo. Od siebie: (1) plan jednodniowy ma ten sam układ, a jego jedyny wiersz nazywa się „Ćwiczenia”; (2) administrator zachowuje „⋯” przy każdym dniu planu wbudowanego; (3) gwiazdka znika z „Gotowych”, bo zmieniała tam tylko kolejność; (4) nowa kopia gotowego planu ląduje w „Moje” otwarta; (5) szukanie znajduje cały plan, gdy pasuje choć jeden jego dzień.
+
+## Gest od lewej krawędzi (#459)
+
+**D-111 (2026-12-22) W PWA menu otwiera tylko przycisk ☰, lewa krawędź należy do cofania.** Właściciel nie chce, żeby cofanie palcem otwierało menu z „Wyloguj się”. Telefon daje zainstalowanej PWA własny gest cofania od tej samej krawędzi, więc oba ruszały naraz, a przerwany gest zostawiał menu w połowie ekranu. Zamykanie przeciągnięciem w lewo zostaje. Od siebie: w apce nic się nie zmienia (D-08), bo gest menu działa tam tylko na zakładkach, gdzie iOS nie ma cofania, a przerwany gest zawsze kończy się menu otwartym albo zamkniętym.

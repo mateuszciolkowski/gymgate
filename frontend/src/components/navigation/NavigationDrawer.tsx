@@ -10,7 +10,6 @@ import type { Theme } from "@/hooks/useTheme";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 const DRAWER_WIDTH = 330;
-const OPEN_THRESHOLD = DRAWER_WIDTH * 0.35;
 const CLOSE_THRESHOLD = DRAWER_WIDTH * 0.3;
 const DRAG_START_SLOP = 8;
 
@@ -101,7 +100,6 @@ const clientsItem: (typeof drawerItems)[number] = {
 interface NavigationDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  onOpen: () => void;
   activeTab: TabType;
   onNavigate: (tab: TabType) => void;
   theme: Theme;
@@ -111,7 +109,6 @@ interface NavigationDrawerProps {
 export const NavigationDrawer = memo(function NavigationDrawer({
   isOpen,
   onClose,
-  onOpen,
   activeTab,
   onNavigate,
 }: NavigationDrawerProps) {
@@ -127,86 +124,38 @@ export const NavigationDrawer = memo(function NavigationDrawer({
   // Shake opens "Zgłoś uwagę" on devices where the sensor needs no permission (#145).
   useShake(() => setFeedbackOpen(true), !feedbackOpen);
 
-  const [dragState, setDragState] = useState<{
-    mode: "opening" | "closing" | null;
-    offset: number;
-  }>({ mode: null, offset: 0 });
-
+  // Swipe-to-close: how far the drawer follows the finger to the left, null when it is not dragged.
+  const [dragOffset, setDragOffset] = useState<number | null>(null);
   const touchStartX = useRef(0);
-  const currentOffset = useRef(0);
-  const dragModeRef = useRef<"opening" | "closing" | null>(null);
+  const currentOffset = useRef<number | null>(null);
 
-  const isDragging = dragState.mode !== null;
+  const isDragging = dragOffset !== null;
+  const drawerTransform = !isOpen ? "translateX(-100%)" : `translateX(-${dragOffset ?? 0}px)`;
+  const backdropOpacity = !isOpen ? 0 : Math.max(0, 1 - (dragOffset ?? 0) / DRAWER_WIDTH);
 
-  // Compute transform and backdrop opacity based on drag or isOpen
-  let drawerTransform: string;
-  let backdropOpacity: number;
-  if (dragState.mode === "opening") {
-    const clamped = Math.max(0, Math.min(DRAWER_WIDTH, dragState.offset));
-    drawerTransform = `translateX(calc(-100% + ${clamped}px))`;
-    backdropOpacity = clamped / DRAWER_WIDTH;
-  } else if (dragState.mode === "closing") {
-    const clamped = Math.max(0, dragState.offset);
-    drawerTransform = `translateX(-${clamped}px)`;
-    backdropOpacity = Math.max(0, 1 - clamped / DRAWER_WIDTH);
-  } else {
-    drawerTransform = isOpen ? "translateX(0)" : "translateX(-100%)";
-    backdropOpacity = isOpen ? 1 : 0;
-  }
-
-  // --- Edge zone handlers (swipe-to-open) ---
-  const handleEdgeTouchStart = useCallback((e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-    currentOffset.current = 0;
-    dragModeRef.current = null;
+  const endDrag = useCallback(() => {
+    currentOffset.current = null;
+    setDragOffset(null);
   }, []);
 
-  const handleEdgeTouchMove = useCallback((e: React.TouchEvent) => {
-    const delta = e.touches[0].clientX - touchStartX.current;
-    if (delta > DRAG_START_SLOP || dragModeRef.current === "opening") {
-      dragModeRef.current = "opening";
-      const offset = Math.max(0, delta);
-      currentOffset.current = offset;
-      setDragState({ mode: "opening", offset });
-    }
-  }, []);
-
-  const handleEdgeTouchEnd = useCallback(() => {
-    const finalOffset = currentOffset.current;
-    const wasOpening = dragModeRef.current === "opening";
-    dragModeRef.current = null;
-    setDragState({ mode: null, offset: 0 });
-    if (wasOpening && finalOffset >= OPEN_THRESHOLD) {
-      onOpen();
-    }
-  }, [onOpen]);
-
-  // --- Backdrop handlers (swipe-to-close) ---
   const handleBackdropTouchStart = useCallback((e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
-    currentOffset.current = 0;
-    dragModeRef.current = null;
+    currentOffset.current = null;
   }, []);
 
   const handleBackdropTouchMove = useCallback((e: React.TouchEvent) => {
     const delta = touchStartX.current - e.touches[0].clientX;
-    if (delta > DRAG_START_SLOP || dragModeRef.current === "closing") {
-      dragModeRef.current = "closing";
-      const offset = Math.max(0, delta);
-      currentOffset.current = offset;
-      setDragState({ mode: "closing", offset });
+    if (delta > DRAG_START_SLOP || currentOffset.current !== null) {
+      currentOffset.current = Math.max(0, delta);
+      setDragOffset(currentOffset.current);
     }
   }, []);
 
   const handleBackdropTouchEnd = useCallback(() => {
-    const finalOffset = currentOffset.current;
-    const wasClosing = dragModeRef.current === "closing";
-    dragModeRef.current = null;
-    setDragState({ mode: null, offset: 0 });
-    if (wasClosing && finalOffset >= CLOSE_THRESHOLD) {
-      onClose();
-    }
-  }, [onClose]);
+    const finalOffset = currentOffset.current ?? 0;
+    endDrag();
+    if (finalOffset >= CLOSE_THRESHOLD) onClose();
+  }, [endDrag, onClose]);
 
   useBackLayer(isOpen, onClose, "dialog");
   useEffect(() => {
@@ -219,7 +168,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
   }, [isOpen, onClose]);
 
   // A closed drawer is off screen: keep it out of the accessibility tree and the tab order.
-  const hidden = !isOpen && !isDragging;
+  const hidden = !isOpen;
 
   const initials = user
     ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase()
@@ -240,21 +189,8 @@ export const NavigationDrawer = memo(function NavigationDrawer({
 
   return (
     <>
-      {/* Edge zone for swipe-to-open (invisible, left edge, above nav) */}
-      <div
-        className="absolute left-0 top-0 z-[35]"
-        style={{
-          width: 24,
-          bottom: 80,
-          touchAction: "none",
-          pointerEvents: isOpen ? "none" : "auto",
-        }}
-        onTouchStart={handleEdgeTouchStart}
-        onTouchMove={handleEdgeTouchMove}
-        onTouchEnd={handleEdgeTouchEnd}
-        aria-hidden="true"
-      />
-
+      {/* No swipe-to-open: the left edge belongs to the system's "back" gesture, which iOS and Android also give to an
+          installed PWA (#459). The drawer opens with ☰. */}
       {/* Backdrop */}
       <div
         className="absolute inset-0 z-40"
@@ -262,7 +198,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
           background: "rgba(0,0,0,0.6)",
           backdropFilter: "blur(2px)",
           opacity: backdropOpacity,
-          pointerEvents: (isOpen || dragState.mode === "opening") ? "auto" : "none",
+          pointerEvents: isOpen ? "auto" : "none",
           transition: isDragging ? "none" : "opacity 0.3s",
           touchAction: "none",
         }}
@@ -270,6 +206,8 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         onTouchStart={isOpen ? handleBackdropTouchStart : undefined}
         onTouchMove={isOpen ? handleBackdropTouchMove : undefined}
         onTouchEnd={isOpen ? handleBackdropTouchEnd : undefined}
+        // The system took the touch over (its own gesture, a call): no touchend comes.
+        onTouchCancel={endDrag}
         aria-hidden="true"
       />
 
@@ -281,7 +219,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
           maxWidth: DRAWER_WIDTH,
           transform: drawerTransform,
           transition: isDragging ? "none" : "transform 0.3s",
-          boxShadow: (isOpen || isDragging) ? "8px 0 40px rgba(0,0,0,0.45)" : "none",
+          boxShadow: isOpen ? "8px 0 40px rgba(0,0,0,0.45)" : "none",
           willChange: "transform",
         }}
         role="dialog"
