@@ -20,7 +20,7 @@ export function CoachRow() {
   const [coach, setCoach] = useState<CoachMe["coach"] | undefined>(undefined);
   const [open, setOpen] = useState(false);
 
-  const load = useCallback(async () => setCoach(((await api.get("/api/coach/me")) as { data: CoachMe }).data.coach), [api]);
+  const load = useCallback(() => api.get("/api/coach/me").then((res) => setCoach((res as { data: CoachMe }).data.coach)), [api]);
   // Settings stays mounted, so the row is read again after each sync: the coach may have changed elsewhere.
   useEffect(() => {
     if (!offline) load().catch(() => undefined);
