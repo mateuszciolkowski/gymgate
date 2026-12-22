@@ -12,3 +12,8 @@ backend/backups/
 # superpowers plan workspaces (ledgers, briefs)
 .superpowers/
 __pycache__/
+
+# impeccable design skill: screenshots, sessions and private settings
+.impeccable/*
+!.impeccable/config.json
+!.impeccable/design.json
