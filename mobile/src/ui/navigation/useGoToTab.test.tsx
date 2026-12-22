@@ -1,4 +1,4 @@
-import { router, Stack, Tabs, usePreventRemove } from "expo-router";
+import { router, Stack, Tabs, usePreventRemove, type Href } from "expo-router";
 import { renderRouter, screen } from "expo-router/testing-library";
 import { act, fireEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
@@ -45,7 +45,7 @@ beforeEach(() => jest.clearAllMocks());
 
 it("asks a screen with unsaved input before leaving it", async () => {
   await start();
-  await act(async () => router.push("/form"));
+  await act(async () => router.push("/form" as Href));
   await fireEvent.press(screen.getByText("Pasek: Plany"));
   expect(asked).toHaveBeenCalledTimes(1);
   expect(["GO_BACK", "POP"]).not.toContain(asked.mock.calls[0]![0]); // a guard tells "one view back" by these two
@@ -54,7 +54,7 @@ it("asks a screen with unsaved input before leaving it", async () => {
 
 it("closes the screens above the tabs instead of stacking new tabs on them", async () => {
   await start();
-  await act(async () => router.push("/plain"));
+  await act(async () => router.push("/plain" as Href));
   await fireEvent.press(screen.getByText("Pasek: Plany"));
   expect(screen).toHavePathname("/plans");
   expect(screen.queryByText("Zwykły ekran", { includeHiddenElements: true })).toBeNull();
