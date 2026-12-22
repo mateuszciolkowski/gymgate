@@ -51,78 +51,49 @@ export function SetRow({
     );
   }
 
-  // Sets and whole exercises swipe-delete (ADR 014); the row swipes only while editable.
-  const row = (
-    <View
-      style={[styles.setRow, { backgroundColor: c.surface2, borderColor: c.border }]}
-      testID={`set-row-${set.setNumber}`}
-    >
-      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setNumber, { color: c.textMuted }]}>#{set.setNumber}</Text>
-      <Pressable
-        disabled={!canEdit}
-        onPress={() => setEditing(true)}
-        style={styles.setValues}
-        accessibilityLabel={canEdit ? `Edytuj serię ${set.setNumber}` : undefined}
-      >
+  // Sets and whole exercises swipe-delete (ADR 014); the row swipes only while editable. "✓ Seria 2 … 67,5 kg × 8" (ADR 080).
+  const values = (
+    <>
+      <View style={styles.check}>
+        <Icon name="check" size={16} strokeWidth={3} color={c.a2} />
+      </View>
+      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.name, { color: c.textSub }]}>Seria {set.setNumber}</Text>
+      <View style={styles.setValues}>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{formatNumber(set.weight)}</Text>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>kg</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setTimes, { color: c.text }]}>×</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setTimes, { color: c.textMuted }]}>×</Text>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{set.repetitions}</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>powt.</Text>
-      </Pressable>
+      </View>
+    </>
+  );
+  const row = (
+    <View style={[styles.setRow, { borderColor: c.border }]} testID={`set-row-${set.setNumber}`}>
       {canEdit ? (
-        <View style={styles.setActions}>
-          <Pressable
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Edytuj serię"
-            testID={`set-edit-${set.setNumber}`}
-            onPress={() => setEditing(true)}
-            style={[styles.smallButton, { backgroundColor: c.surface3 }]}
-          >
-            <Icon name="pencil" size={13} color={c.textSub} />
-          </Pressable>
-        </View>
-      ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Edytuj serię ${set.setNumber}: ${formatNumber(set.weight)} kg × ${set.repetitions}`}
+          testID={`set-edit-${set.setNumber}`}
+          onPress={() => setEditing(true)}
+          style={styles.line}
+        >
+          {values}
+          <Icon name="pencil" size={15} color={c.textMuted} />
+        </Pressable>
+      ) : (
+        <View style={styles.line}>{values}</View>
+      )}
     </View>
   );
   return canEdit ? <SwipeToDelete onDelete={() => onDelete(set.id)}>{row}</SwipeToDelete> : row;
 }
 
 const styles = StyleSheet.create({
-  setRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  setNumber: {
-    width: 24,
-    textAlign: "center",
-    fontFamily: fonts.dmSans[700],
-    fontVariant: ["tabular-nums"],
-    fontSize: 12,
-  },
-  setValues: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "center",
-    gap: 6,
-  },
-  setBig: { fontFamily: pwaBarlow[800], fontSize: 18 },
-  setUnit: { fontFamily: fonts.dmSans[500], fontSize: 12 },
-  setTimes: { fontFamily: fonts.dmSans[700], fontSize: 14, opacity: 0.4, paddingHorizontal: 2 },
-  setActions: { flexDirection: "row", alignItems: "center", gap: 4 },
-  smallButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  setRow: { borderTopWidth: 1 },
+  line: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 10 },
+  check: { width: 28, alignItems: "center" },
+  name: { fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21 },
+  setValues: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "baseline", justifyContent: "flex-end", gap: 6 },
+  setBig: { fontFamily: pwaBarlow[800], fontSize: 17 },
+  setUnit: { fontFamily: fonts.dmSans[500], fontSize: 13 },
+  setTimes: { fontFamily: fonts.dmSans[700], fontSize: 14 },
 });

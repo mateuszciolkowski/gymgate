@@ -10,7 +10,7 @@ import { fonts, useTheme } from "@/theme";
 import { Button } from "@/ui";
 import { canAddAllFromPlan } from "@/domain/planNext";
 import type { ItemMachineView } from "@/domain/machineSetups";
-import { SupersetFrame } from "./SupersetFrame";
+import { PAIR_GAP, SupersetFrame } from "./SupersetFrame";
 import { WorkoutItemCard, type ItemCardProps } from "./WorkoutItemCard";
 
 export type SwapChoice = { id: string; name: string };
@@ -125,38 +125,48 @@ export function WorkoutExerciseList({
           // The second exercise of a pair is shown right after the first (#341); a pair stands in one frame.
           const order = supersetDisplayOrder(items);
           const cards: ReactNode[] = [];
+          // Closed exercises standing next to each other are rows of one card (ADR 080). Each stays an element of its own in
+          // the list, so opening one keeps its state (an unsaved note). A superset pair joins only inside its frame.
+          const joined = (a: number | undefined, b: number | undefined) =>
+            a !== undefined && b !== undefined && expanded !== items[a]!.id && expanded !== items[b]!.id && labels[a]?.[0] === labels[b]?.[0];
           for (let pos = 0; pos < order.length; pos++) {
             const index = order[pos]!;
             const card = (i: number, p: number) => {
               const item = items[i]!;
+              const joinedAbove = joined(order[p - 1], i);
               return (
-                <WorkoutItemCard
-                  key={item.id}
-                  item={item}
-                  number={p + 1}
-                  canEdit={canEdit}
-                  isExpanded={expanded === item.id}
-                  stats={stats.get(item.exerciseId)}
-                  lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
-                  previousSets={previousSetsByExerciseId.get(item.exerciseId)}
-                  history={historyByExerciseId?.get(item.exerciseId)}
-                  bodyKg={bodyKg}
-                  machine={machineByItemId?.get(item.id)}
-                  swapChoices={swapPlan && item.sets.length === 0 ? swapChoices(swapPlan, item.exerciseId) : undefined}
-                  onSwap={onSwap}
-                  onToggle={onToggle}
-                  onAddSet={onAddSet}
-                  onRevealRow={onRevealRow}
-                  onExpanded={onExpanded}
-                  onPlannedSetsDone={onPlannedSetsDone}
-                  supersetLabel={labels[i]}
-                  onLinkSuperset={onLinkSuperset && supersetRole(items, i) === null ? onLinkSuperset : undefined}
-                  onUnlink={onUnlink && labels[i] ? onUnlink : undefined}
-                  onUpdateSet={onUpdateSet}
-                  onDeleteSet={onDeleteSet}
-                  onDeleteItem={onDeleteItem}
-                  onUpdateNotes={onUpdateNotes}
-                />
+                // The gap differs inside a pair's frame.
+                <View key={item.id} style={joinedAbove && { marginTop: labels[i] ? -PAIR_GAP : -LIST_GAP }}>
+                  <WorkoutItemCard
+                    planned={!isCompleted}
+                    joinedAbove={joinedAbove}
+                    joinedBelow={joined(i, order[p + 1])}
+                    item={item}
+                    number={p + 1}
+                    canEdit={canEdit}
+                    isExpanded={expanded === item.id}
+                    stats={stats.get(item.exerciseId)}
+                    lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
+                    previousSets={previousSetsByExerciseId.get(item.exerciseId)}
+                    history={historyByExerciseId?.get(item.exerciseId)}
+                    bodyKg={bodyKg}
+                    machine={machineByItemId?.get(item.id)}
+                    swapChoices={swapPlan && item.sets.length === 0 ? swapChoices(swapPlan, item.exerciseId) : undefined}
+                    onSwap={onSwap}
+                    onToggle={onToggle}
+                    onAddSet={onAddSet}
+                    onRevealRow={onRevealRow}
+                    onExpanded={onExpanded}
+                    onPlannedSetsDone={onPlannedSetsDone}
+                    supersetLabel={labels[i]}
+                    onLinkSuperset={onLinkSuperset && supersetRole(items, i) === null ? onLinkSuperset : undefined}
+                    onUnlink={onUnlink && labels[i] ? onUnlink : undefined}
+                    onUpdateSet={onUpdateSet}
+                    onDeleteSet={onDeleteSet}
+                    onDeleteItem={onDeleteItem}
+                    onUpdateNotes={onUpdateNotes}
+                  />
+                </View>
               );
             };
             if (supersetRole(items, index) === "first") {
@@ -180,8 +190,10 @@ export function WorkoutExerciseList({
   );
 }
 
+const LIST_GAP = 12;
+
 const styles = StyleSheet.create({
-  list: { gap: 12 },
+  list: { gap: LIST_GAP },
   none: {
     alignItems: "center",
     paddingVertical: 48,

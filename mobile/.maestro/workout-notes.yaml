@@ -59,7 +59,7 @@ appId: com.gymgate.app
     id: "add-set-1"
 - tapOn:
     id: "draft-confirm"
-- assertVisible: "Edytuj serię 1"
+- assertVisible: "Edytuj serię 1.*"
 - tapOn:
     id: "item-more-1"
 - tapOn:

@@ -192,13 +192,12 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.queryByText("Na której maszynie?")).toBeNull();
   });
 
-  it("'Dodaj notatkę' / 'Edytuj notatkę' live in the menu, open a collapsed card and save through the same handler (#334)", () => {
-    const onToggleExpand = vi.fn();
+  it("'Dodaj notatkę' / 'Edytuj notatkę' live in the menu and save through the same handler (#334)", () => {
     const onUpdateExerciseNotes = vi.fn(() => Promise.resolve());
-    const { unmount } = render(card({ isExpanded: false, onToggleExpand, onUpdateExerciseNotes }));
+    const { unmount } = render(card({ onUpdateExerciseNotes }));
     fireEvent.click(screen.getByTestId("workout-item-more-i1"));
     fireEvent.click(screen.getByText("Dodaj notatkę"));
-    expect(onToggleExpand).toHaveBeenCalledTimes(1);
+    expect(screen.getByPlaceholderText("Wpisz notatkę...")).toBeTruthy();
     unmount();
 
     render(card({ item: cableItem("i1", { notes: "stara" }), onUpdateExerciseNotes }));
@@ -283,7 +282,7 @@ describe("machine UI in the workout (#304)", () => {
     const { unmount } = render(card({ ...withStats, machine: sure() }));
     fireEvent.click(screen.getByText("Przelicz: ok. 22,5 kg"));
     expect(dialog()).toBeNull();
-    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio22,5 × 8");
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio22,5 kg × 8");
     unmount();
     // The same item again (undo of a delete, reload): no dialog. A re-added exercise has a new id: the dialog is back.
     const again = render(card({ ...withStats, machine: sure() }));
@@ -315,7 +314,7 @@ describe("machine UI in the workout (#304)", () => {
     const second = render(card({ ...withStats, machine: sure() }));
     fireEvent.click(screen.getByText("Dobiorę sam"));
     second.rerender(card({ ...withStats, item: cableItem("i1", { sets: [set(30, 9)] }), machine: sure() }));
-    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio30 × 9");
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio30 kg × 9");
   });
 
   it("'Przełożenie jak zwykle' stores it on the item; only offered when it makes sense", () => {

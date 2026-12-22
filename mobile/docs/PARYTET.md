@@ -807,3 +807,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CW1 Ćwiczenia: wiersz ze zdjęciem, partią, sprzętem, ostatnim wynikiem i rekordem; zdjęcie obok przycisku wiersza, nie w nim — fixture `exerciseResult.json`, `ExerciseList.test.tsx` / `exercises.test.tsx`; apka na urządzeniu niesprawdzona
 - [~] CW2 Historia: treningi po miesiącach, trening w toku w jednym wierszu, „Filtruj” i sortowanie w jednym rzędzie — fixture `historyFilter.json` (`months`), `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [~] CW3 „Filtruj” (zastępuje panel z CS2): okno z listami jako drugi krok, licznik wyników, chipy do usuwania — fixture `historyFilter.json` (`chips`, `search`, `resultsLabel`), testy jak CW2; apka na urządzeniu niesprawdzona
+
+## CX. Ekran treningu: bieżące ćwiczenie i wiersze (ADR 080, D-109)
+
+- [~] CX1 Otwarte ćwiczenie w ramce akcentu ze zdjęciem i „⋯”; zwinięte jako wiersze jednej karty z linią stanu (zmienia BZ1: „⋯” tylko przy otwartym) — fixture `workoutLine.json`, `WorkoutExerciseList.test.tsx` / `WorkoutItemCard.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CX2 „✓ Seria N”, cały wiersz otwiera edytor; następna seria podpisana — testy jak CX1; apka na urządzeniu niesprawdzona
+- [~] CX3 −/+ po bokach wartości (`StepField`, zmienia AB4) — `StepField.test.tsx` (PWA), `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CX4 Pasek postępu z odcinkiem na ćwiczenie, rośnie po każdej serii — fixture `nextExercise.json` (`parts`), `WorkoutFlow.test.tsx` (PWA); apka na urządzeniu niesprawdzona

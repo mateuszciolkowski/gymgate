@@ -9,8 +9,8 @@ import { useWorkoutElapsed } from "./queries";
 
 interface Props {
   workout: Workout;
-  /** Exercises with all planned sets, of all exercises in the workout. */
-  progress: { done: number; total: number };
+  /** Exercises with all planned sets, of all exercises in the workout; how full each one's part of the bar is (0–1). */
+  progress: { done: number; total: number; parts: number[] };
   onBack: () => void;
   onOpenNotes: () => void;
   /** Opens the details (name, gym, date) modal. */
@@ -37,7 +37,7 @@ export function ActiveWorkoutBar({ workout, progress, onBack, onOpenNotes, onOpe
     setMenuOpen(false);
     setTimeout(flushOpen, 400);
   };
-  const { done, total } = progress;
+  const { done, total, parts } = progress;
   return (
     <View style={styles.root}>
       <View style={styles.row}>
@@ -62,8 +62,12 @@ export function ActiveWorkoutBar({ workout, progress, onBack, onOpenNotes, onOpe
         </IconButton>
       </View>
       {total > 0 ? (
-        <View style={[styles.track, { backgroundColor: c.surface3 }]}>
-          <View style={[styles.fill, { width: `${(done / total) * 100}%`, backgroundColor: c.a1 }]} />
+        <View style={styles.bar}>
+          {parts.map((part, i) => (
+            <View key={i} testID="workout-progress-part" style={[styles.track, { backgroundColor: c.surface3 }]}>
+              <View style={[styles.fill, { width: `${part * 100}%`, backgroundColor: c.a1 }]} />
+            </View>
+          ))}
         </View>
       ) : null}
       <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={workout.workoutName || "Trening"} subtitle={workout.gymName || undefined} maxWidth="sm" onDismiss={flushOpen}>
@@ -100,7 +104,8 @@ const styles = StyleSheet.create({
   title: { fontFamily: pwaBarlow[800], fontSize: 17, lineHeight: 22 },
   progress: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18 },
   timer: { fontFamily: pwaBarlow[800], fontSize: 22, lineHeight: 28 },
-  track: { height: 4, borderRadius: 2, overflow: "hidden", marginTop: 10 },
+  bar: { flexDirection: "row", gap: 4, marginTop: 10 },
+  track: { flex: 1, height: 4, borderRadius: 2, overflow: "hidden" },
   fill: { height: 4, borderRadius: 2 },
   menu: { gap: 10 },
 });

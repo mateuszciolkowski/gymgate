@@ -8,8 +8,8 @@ interface ActiveWorkoutBarProps {
   workout: Workout;
   /** Seconds elapsed since the workout was created. */
   elapsed: number;
-  /** Exercises with all planned sets, of all exercises in the workout. */
-  progress: { done: number; total: number };
+  /** Exercises with all planned sets, of all exercises in the workout; how full each one's part of the bar is (0–1). */
+  progress: { done: number; total: number; parts: number[] };
   onBack: () => void;
   onOpenNotes: () => void;
   /** Opens the details (name, gym, date) modal. */
@@ -26,7 +26,7 @@ export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNot
     setMenuOpen(false);
     action();
   };
-  const { done, total } = progress;
+  const { done, total, parts } = progress;
   return (
     <div className="mb-3">
       <div className="flex items-center gap-2.5">
@@ -55,8 +55,12 @@ export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNot
         </IconButton>
       </div>
       {total > 0 && (
-        <div className="mt-2.5 h-1 rounded-full overflow-hidden" aria-hidden="true" style={{ background: "var(--gg-surface3)" }}>
-          <div className="h-full rounded-full transition-all" style={{ width: `${(done / total) * 100}%`, background: "var(--gg-a1)" }} />
+        <div className="mt-2.5 flex gap-1" aria-hidden="true">
+          {parts.map((part, i) => (
+            <div key={i} data-testid="workout-progress-part" className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: "var(--gg-surface3)" }}>
+              <div className="h-full rounded-full transition-all" style={{ width: `${part * 100}%`, background: "var(--gg-a1)" }} />
+            </div>
+          ))}
         </div>
       )}
 

@@ -26,7 +26,8 @@ import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
-import { doneCount, nextOpenItem } from "./nextExercise";
+import { doneCount, nextOpenItem, progressParts } from "./nextExercise";
+import { workoutLine } from "./workoutLine";
 import { ownCopyOf, starterDays, starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
@@ -381,8 +382,12 @@ describe("shared parity fixtures", () => {
 
   it("nextExercise", () => {
     for (const c of fixture("nextExercise").cases) {
-      expect([c.name, nextOpenItem(c.items, c.after), doneCount(c.items)]).toEqual([c.name, c.expected, c.done]);
+      expect([c.name, nextOpenItem(c.items, c.after), doneCount(c.items), progressParts(c.items)]).toEqual([c.name, c.expected, c.done, c.parts]);
     }
+  });
+
+  it("workoutLine", () => {
+    for (const c of fixture("workoutLine").cases) expect([c.name, workoutLine(c.in)]).toEqual([c.name, c.expected]);
   });
 
   it("restTimer", () => {

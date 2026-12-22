@@ -126,6 +126,7 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     renderScreen();
     expect(open()).toEqual([key(1)]);
     expect(screen.getByTestId("workout-progress").textContent).toBe("1 z 3 ćwiczeń zrobione");
+    expect(screen.getAllByTestId("workout-progress-part")).toHaveLength(3);
   });
 
   it("the last planned set opens the next exercise, a skipped one at the end; the last of all stays open", async () => {

@@ -56,5 +56,5 @@ appId: com.gymgate.app
 - takeScreenshot: ${OUT}/30-trening-zakonczony
 - tapOn:
     id: "item-header-1"
-- assertVisible: ".*powt\\..*"
+- assertVisible: "Seria 1"
 - takeScreenshot: ${OUT}/31-trening-zakonczony-cwiczenie-rozwiniete

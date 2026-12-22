@@ -133,7 +133,7 @@ describe("swipe right to delete a set (#146)", () => {
     fireEvent.click(screen.getByText("Cofnij"));
     expect(setRows()).toHaveLength(2);
     unmount();
-    render(<ExerciseHarness commit={commit} />);
+    render(<ExerciseHarness commit={commit} expanded />);
     fireEvent.click(screen.getByLabelText("Więcej akcji"));
     fireEvent.click(screen.getByTestId("workout-item-delete-item-1"));
     expect(screen.queryByText("Wyciskanie")).toBeNull();

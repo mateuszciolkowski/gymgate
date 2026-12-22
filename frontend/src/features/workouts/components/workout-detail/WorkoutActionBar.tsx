@@ -90,7 +90,7 @@ export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, allDone =
       >
         <button
           onClick={() => onAddExercise()}
-          className="gg-btn gg-btn-round min-h-12 px-3 font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+          className="gg-btn gg-btn-round min-h-12 px-3 font-bold text-[14px] whitespace-nowrap flex max-[379px]:[&_svg]:hidden items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
           style={secondary}
         >
           {plusIcon}
@@ -98,7 +98,7 @@ export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, allDone =
         </button>
         <button
           onClick={onComplete}
-          className="gg-btn gg-btn-round min-h-12 px-3 font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+          className="gg-btn gg-btn-round min-h-12 px-3 font-bold text-[14px] whitespace-nowrap flex max-[379px]:[&_svg]:hidden items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
           style={allDone ? buttonVariantStyle("primary") : secondary}
         >
           <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

@@ -46,46 +46,51 @@ export function SetRowEditable({ set, itemId, onSave, onDelete, bodyweight }: Se
   // Sets and whole exercises swipe-delete (ADR 014).
   return (
     <SwipeToDelete onDelete={() => onDelete(itemId, set.id)}>
-    <div
-      data-set-key={clientKey(set)}
-      className="gg-set-row gg-look-row flex items-center gap-2 w-full rounded-xl px-3 py-2.5 transition-colors group"
-    >
-      <span
-        className="gg-index text-[12px] font-bold w-6 shrink-0 text-center num-tabular"
-        style={{ color: "var(--gg-text-muted)" }}
-      >
-        #{set.setNumber}
-      </span>
-
-      {/* Set details */}
-      <div
+      <button
+        type="button"
+        data-set-key={clientKey(set)}
+        title="Edytuj serię"
+        aria-label={`Edytuj serię ${set.setNumber}: ${formatNumber(set.weight)} kg × ${set.repetitions}`}
         onClick={() => setIsEditing(true)}
-        className="flex-1 min-w-0 flex items-center justify-center gap-1.5 cursor-pointer num-tabular"
-        style={{ color: "var(--gg-text)" }}
-        title="Kliknij, aby edytować"
+        className={`${SET_ROW} border-0 cursor-pointer text-left`}
       >
-        <span className="gg-set-weight font-barlow font-extrabold text-[18px]">{formatNumber(set.weight)}</span>
-        <span className="gg-set-unit text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
-        <span className="text-[14px] px-0.5 font-bold opacity-40">×</span>
-        <span className="gg-set-reps font-barlow font-extrabold text-[18px]">{set.repetitions}</span>
-        <span className="gg-set-unit text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>powt.</span>
-      </div>
-
-      {/* Action controls */}
-      <div className="flex items-center gap-1 shrink-0">
-        <button
-          onClick={() => setIsEditing(true)}
-          className="gg-icon-btn gg-look-fill3 hit-44 w-9 h-9 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
-          style={{ color: "var(--gg-text-sub)" }}
-          title="Edytuj serię"
-        >
-          <svg className="gg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          </svg>
-        </button>
-      </div>
-    </div>
+        <SetValues set={set} />
+        <svg className="gg-icon shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "var(--gg-text-muted)" }}>
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+        </svg>
+      </button>
     </SwipeToDelete>
+  );
+}
+
+const SET_ROW = "gg-set-row gg-look-setline flex items-center gap-2.5 w-full min-h-[48px] p-0";
+
+/** "✓ Seria 2 … 67,5 kg × 8" (ADR 080). */
+function SetValues({ set }: { set: WorkoutSet }) {
+  return (
+    <>
+      <svg className="shrink-0 mx-1.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "var(--gg-a2)" }}>
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+      <span className="gg-set-name shrink-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>
+        Seria {set.setNumber}
+      </span>
+      <span className="gg-set-values flex-1 min-w-0 flex items-center justify-end gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
+        <span className="gg-set-weight font-barlow font-extrabold text-[17px]">{formatNumber(set.weight)}</span>
+        <span className="gg-set-unit text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
+        <span className="text-[14px] font-bold" style={{ color: "var(--gg-text-muted)" }}>×</span>
+        <span className="gg-set-reps font-barlow font-extrabold text-[17px]">{set.repetitions}</span>
+      </span>
+    </>
+  );
+}
+
+/** The same row in a finished workout, where nothing can be changed. */
+export function SetRowReadOnly({ set }: { set: WorkoutSet }) {
+  return (
+    <div className={SET_ROW}>
+      <SetValues set={set} />
+    </div>
   );
 }

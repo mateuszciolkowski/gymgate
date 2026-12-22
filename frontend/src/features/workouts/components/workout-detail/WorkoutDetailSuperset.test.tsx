@@ -197,7 +197,8 @@ describe("'⇄ Połącz w superserię' dialog (#341)", () => {
     seed(["curl", "press"], null);
     fake.state.items = fake.state.items.map((i) => ({ ...i, supersetGroup: "gx" }));
     renderScreen();
-    fireEvent.click(screen.getByTestId(`workout-item-more-${itemOf("press").id}`));
+    // The first exercise of the pair is open already.
+    fireEvent.click(screen.getByTestId(`workout-item-more-${itemOf("curl").id}`));
     fireEvent.click(screen.getByText("Rozłącz superserię"));
     await waitFor(() => expect(fake.setItemsSuperset).toHaveBeenCalledTimes(1));
     expect(fake.setItemsSuperset.mock.calls[0][0]).toEqual([

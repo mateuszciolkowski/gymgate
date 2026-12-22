@@ -3,12 +3,12 @@ import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { formatNumber } from "@/domain/numberFormat";
 import { validateSet, ValidationError } from "@/domain/validation";
-import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
+import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button } from "@/ui";
 import { isTypedSetValue, pressPadKey, stepSetValue } from "@/domain/setStep";
 import { loadWeightStep } from "@/features/settings/progressionStore";
 import { useNumPad } from "./NumPad";
-import { StepButtons } from "./StepButtons";
+import { StepField } from "./StepField";
 
 type Field = "weight" | "reps";
 
@@ -118,62 +118,66 @@ export function SetEditor({
     styles.input,
     display(800),
     tabularNums,
-    { backgroundColor: c.surface, borderColor: c.borderMed, color: c.text },
+    { color: c.text },
   ];
   return (
-    <View ref={root} collapsable={false} style={[styles.root, { backgroundColor: c.surface2, borderColor: c.a1 }]}>
+    <View ref={root} collapsable={false} style={styles.root}>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, { color: c.a2 }]}>Seria {setNumber}</Text>
+      {/* Side by side; one under the other where a value would not fit between the buttons. */}
       <View style={styles.row}>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.number, { color: c.a2 }]}>#{setNumber}</Text>
         <View style={styles.column}>
-          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.textMuted }]}>{weightLabel}</Text>
-          <TextInput
-            maxFontSizeMultiplier={MAX_FONT_SCALE}
-            accessibilityLabel={weightLabel}
-            testID={`${testIDPrefix}-weight`}
-            {...fieldProps("weight", weight.length)}
-            value={weight.replace(".", ",")}
-            keyboardType="decimal-pad"
-            placeholder={hintWeight ? formatNumber(hintWeight) : "0"}
-            placeholderTextColor={c.textMuted}
-            selectionColor={c.a1}
-            autoFocus
-            style={input}
-          />
-          <StepButtons
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.textSub }]}>{weightLabel}</Text>
+          <StepField
             what="ciężar"
             unit=" kg"
             step={loadWeightStep()}
             testID={`${testIDPrefix}-weight-step`}
+            focused={focused === "weight"}
             onStep={(d) => {
               setWeight((v) => String(stepSetValue(v, d, 0, hintWeight ?? "")));
               setError(null);
             }}
-          />
+          >
+            <TextInput
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              accessibilityLabel={weightLabel}
+              testID={`${testIDPrefix}-weight`}
+              {...fieldProps("weight", weight.length)}
+              value={weight.replace(".", ",")}
+              keyboardType="decimal-pad"
+              placeholder={hintWeight ? formatNumber(hintWeight) : "0"}
+              autoFocus
+              placeholderTextColor={c.textMuted}
+              selectionColor={c.a1}
+              style={input}
+            />
+          </StepField>
         </View>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.times, { color: c.text }]}>×</Text>
         <View style={styles.column}>
-          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.textMuted }]}>Powtórzenia</Text>
-          <TextInput
-            maxFontSizeMultiplier={MAX_FONT_SCALE}
-            accessibilityLabel="Powtórzenia"
-            testID={`${testIDPrefix}-reps`}
-            value={reps}
-            {...fieldProps("reps", reps.length)}
-            keyboardType="number-pad"
-            placeholder="1"
-            placeholderTextColor={c.textMuted}
-            selectionColor={c.a1}
-            style={input}
-          />
-          <StepButtons
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.textSub }]}>Powtórzenia</Text>
+          <StepField
             what="powtórzenia"
             step={1}
             testID={`${testIDPrefix}-reps-step`}
+            focused={focused === "reps"}
             onStep={(d) => {
               setReps((v) => String(stepSetValue(v, d, 1)));
               setError(null);
             }}
-          />
+          >
+            <TextInput
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              accessibilityLabel="Powtórzenia"
+              testID={`${testIDPrefix}-reps`}
+              value={reps}
+              {...fieldProps("reps", reps.length)}
+              keyboardType="number-pad"
+              placeholder="1"
+              placeholderTextColor={c.textMuted}
+              selectionColor={c.a1}
+              style={input}
+            />
+          </StepField>
         </View>
       </View>
       {hintWeight ? (
@@ -203,38 +207,15 @@ export function SetEditor({
 }
 
 const styles = StyleSheet.create({
-  root: { borderRadius: radius.md, borderWidth: 1.5, padding: 10, gap: 6 },
-  row: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  number: {
-    width: 24,
-    textAlign: "center",
-    fontFamily: fonts.dmSans[700],
-    fontVariant: ["tabular-nums"],
-    fontSize: 13,
-    paddingTop: 30,
-  },
-  column: { flex: 1, minWidth: 0 },
-  label: {
-    fontFamily: fonts.dmSans[700],
-    fontSize: typeScale.label,
-    lineHeight: 15,
-    textAlign: "center",
-    marginBottom: 4,
-  },
-  input: {
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    textAlign: "center",
-    fontFamily: pwaBarlow[800],
-    fontSize: 18,
-    minHeight: 44,
-  },
-  times: { fontFamily: fonts.dmSans[700], fontSize: 14, opacity: 0.4, paddingTop: 30 },
+  root: { paddingVertical: 8, gap: 8 },
+  title: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  column: { flex: 1, minWidth: 140 },
+  label: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5, marginBottom: 4 },
+  input: { flex: 1, minWidth: 0, paddingHorizontal: 2, paddingVertical: 0, textAlign: "center", fontFamily: pwaBarlow[800], fontSize: 18 },
   actions: { flexDirection: "row", gap: 8 },
   save: { flex: 1 },
-  hint: { fontFamily: fonts.dmSans[400], fontSize: typeScale.label, lineHeight: 16.5, textAlign: "center" },
+  hint: { fontFamily: fonts.dmSans[400], fontSize: typeScale.label, lineHeight: 16.5 },
   delete: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   deleteText: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
   error: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5, textAlign: "center" },

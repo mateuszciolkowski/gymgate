@@ -21,7 +21,7 @@ import {
 } from "@/db/repositories";
 import { supersetCandidates, startsRestAfterSet } from "@/domain/superset";
 import { nextFromPlan, remainingFromPlan, remainingPlanExerciseIds } from "@/domain/planNext";
-import { doneCount, nextOpenItem } from "@/domain/nextExercise";
+import { doneCount, nextOpenItem, progressParts } from "@/domain/nextExercise";
 import { exerciseTargetSets } from "@/domain/progression";
 import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { useAction } from "@/providers";
@@ -165,7 +165,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   if (!workout) return <LoadingBlock />;
   const isCompleted = workout.status === "COMPLETED";
   const canEdit = !isCompleted || editMode;
-  const progress = { done: doneCount(planned), total: planned.length };
+  const progress = { done: doneCount(planned), total: planned.length, parts: progressParts(planned) };
 
   const added = items.map((i) => i.exerciseId);
   const skipped = workout.skippedPlanExerciseIds ?? [];

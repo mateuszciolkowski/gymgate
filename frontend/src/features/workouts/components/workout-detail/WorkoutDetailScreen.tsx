@@ -24,7 +24,7 @@ import { useBodyWeight } from "@/features/bodyWeight/useBodyWeight";
 import { weightOn } from "@/utils/bodyWeight";
 import { entriesForAll, exercisesToAdd, supersetCandidates, unlinkSuperset } from "@/utils/superset";
 import { clientKey } from "@/types";
-import { doneCount, nextOpenItem } from "@/utils/nextExercise";
+import { doneCount, nextOpenItem, progressParts } from "@/utils/nextExercise";
 import { exerciseTargetSets } from "@/utils/progression";
 import { loadProgressionSettings } from "@/utils/progressionStore";
 import { dismissRestOffer } from "./restTimerStore";
@@ -303,7 +303,7 @@ export function WorkoutDetailScreen({
   }
 
   const isCompleted = workout.status === "COMPLETED";
-  const progress = { done: doneCount(plannedItems), total: plannedItems.length };
+  const progress = { done: doneCount(plannedItems), total: plannedItems.length, parts: progressParts(plannedItems) };
 
   // Details and notes modals: a vanished workout sends the user back.
   const saveWorkout = async (data: Parameters<typeof updateWorkout>[0]) => {

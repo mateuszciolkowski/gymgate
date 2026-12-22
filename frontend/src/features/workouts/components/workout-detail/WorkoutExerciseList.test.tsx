@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { WorkoutItem } from "@/types/workout";
 import { vi } from "vitest";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
@@ -67,6 +67,47 @@ describe("WorkoutExerciseList (#223)", () => {
 
     rerender(<Harness items={withSet("srv-set-1")} />);
     expect(screen.queryByTitle("Edytuj serię")).toBeNull();
+  });
+});
+
+describe("exercises of a workout (ADR 080)", () => {
+  afterEach(cleanup);
+
+  const items = ["a", "b", "c"].map((id, i) => item({ id, clientId: undefined, exerciseId: id, orderInWorkout: i, exercise: { id, name: `Ćwiczenie ${id}`, muscleGroups: [] } }));
+  const card = (id: string) => document.querySelector(`[data-item-key="${id}"]`)!.className;
+
+  it("joins closed neighbours into one card; the open one stands out alone", () => {
+    render(<Harness items={items} />);
+    expect(card("a")).toContain("gg-joined-below");
+    expect(card("b")).toContain("gg-joined-above");
+    expect(card("b")).toContain("gg-joined-below");
+    expect(card("c")).not.toContain("gg-joined-below");
+
+    fireEvent.click(screen.getByText("Ćwiczenie a"));
+    expect(card("a")).toContain("gg-item-open");
+    expect(card("a")).not.toContain("gg-joined");
+    expect(card("b")).not.toContain("gg-joined-above");
+    expect(card("c")).toContain("gg-joined-above");
+  });
+
+  it("keeps an unsaved note when another exercise is opened", () => {
+    render(<Harness items={items} />);
+    fireEvent.click(screen.getByText("Ćwiczenie b"));
+    fireEvent.click(screen.getByLabelText("Więcej akcji"));
+    fireEvent.click(screen.getByText("Dodaj notatkę"));
+    fireEvent.change(screen.getByPlaceholderText("Wpisz notatkę..."), { target: { value: "wąsko" } });
+    fireEvent.click(screen.getByText("Ćwiczenie a"));
+    fireEvent.click(screen.getByText("Ćwiczenie b"));
+    expect((screen.getByPlaceholderText("Wpisz notatkę...") as HTMLTextAreaElement).value).toBe("wąsko");
+  });
+
+  it("names the next set and marks a saved one as done; the whole row edits it", () => {
+    const set = { id: "s1", itemId: "a", setNumber: 1, weight: "67.5", repetitions: 8, createdAt: "", updatedAt: "" };
+    render(<Harness items={[{ ...items[0]!, sets: [set] }]} />);
+    fireEvent.click(screen.getByText("Ćwiczenie a"));
+    expect(screen.getByRole("heading", { name: "Seria 2" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Edytuj serię 1: 67,5 kg × 8" }));
+    expect((screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value).toBe("67,5");
   });
 });
 

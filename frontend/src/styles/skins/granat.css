@@ -115,7 +115,6 @@
   font-size: 13px;
   line-height: 1;
 }
-.granat-dark .gg-set-row .gg-index, .granat-light .gg-set-row .gg-index { width: auto; }
 
 /* ── Chips: pills with a gradient outline ── */
 .granat-dark .gg-chip:is(.gg-look-fill, .gg-look-tag, .gg-look-outline, .gg-look-row),
@@ -213,8 +212,11 @@
 /* ── Set rows: pills, pink weight and mint reps in italic ── */
 .granat-dark .gg-set-row, .granat-light .gg-set-row {
   border-radius: 999px;
-  padding-left: 8px;
+  border: 1px solid var(--gg-border);
+  background: var(--gg-surface2);
+  padding-inline: 8px 14px;
 }
+.granat-dark .gg-sets, .granat-light .gg-sets { gap: 8px; }
 .granat-dark .gg-set-weight, .granat-light .gg-set-weight,
 .granat-dark .gg-set-reps, .granat-light .gg-set-reps {
   font-style: italic;

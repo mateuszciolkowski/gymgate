@@ -1017,6 +1017,16 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 .gg-look-fill { background: var(--gg-surface2); }
 .gg-look-fill3 { background: var(--gg-surface3); }
 .gg-look-row { background: var(--gg-surface2); border: 1px solid var(--gg-border); }
+.gg-look-setline { background: transparent; border: 0; border-top: 1px solid var(--gg-border); }
+/* A workout's exercises (ADR 080): the open one in the accent colour; closed neighbours joined into one card of rows. */
+.gg-item-open { border: 1.5px solid var(--gg-a1); }
+.gg-joined-above { border-top: 1px solid var(--gg-border) !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+.gg-joined-below { border-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+:is(.gg-joined-above, .gg-joined-below) { background: var(--gg-surface) !important; box-shadow: none !important; }
+/* Number of an exercise, "✓" when it is done. */
+.gg-marker { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 700; color: var(--gg-text-sub); }
+.gg-marker-open { background: transparent; border: 1.5px solid var(--gg-a1); color: var(--gg-a2); }
+.gg-marker-done { background: color-mix(in srgb, var(--gg-a1) 16%, transparent); color: var(--gg-a2); }
 .gg-look-active { background: var(--gg-active-bg); border: 1px solid var(--gg-active-border); }
 .gg-look-active-fill { background: var(--gg-active-bg); }
 .gg-look-banner { background: var(--gg-surface); border: 1px solid var(--gg-active-border); }
