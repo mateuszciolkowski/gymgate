@@ -2188,6 +2188,47 @@ paths:
         "403": { description: "To nie jest Twój podopieczny" }
         "404": { description: "Nie znaleziono planu" }
 
+  /api/push/key:
+    get:
+      tags: [Push]
+      summary: Klucz publiczny do powiadomień (null = serwer ich nie wysyła)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { publicKey: { type: [string, "null"] } } }
+
+  /api/push/devices:
+    post:
+      tags: [Push]
+      summary: Włącz powiadomienia o zmianie trenera w tej przeglądarce
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [address], properties: { address: { type: string, format: uri, maxLength: 2000 } } }
+      responses:
+        "204": { description: OK }
+        "400": { description: "To nie jest adres znanej usługi powiadomień" }
+
+  /api/push/devices/remove:
+    post:
+      tags: [Push]
+      summary: Wyłącz powiadomienia w tej przeglądarce
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [address], properties: { address: { type: string, format: uri, maxLength: 2000 } } }
+      responses:
+        "204": { description: OK }
+        "400": { description: "To nie jest adres znanej usługi powiadomień" }
+
   /api/feedback:
     post:
       tags: [Feedback]

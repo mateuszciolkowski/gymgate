@@ -63,7 +63,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         // The map needs the internet anyway: do not download its library on install.
-        globIgnores: ['**/GymMap-*', '**/maplibre-gl*'],
+        globIgnores: ['**/GymMap-*', '**/maplibre-gl*', 'push-sw.js'],
+        // Notifications about a coach's change (ADR 075).
+        importScripts: ['/push-sw.js'],
         navigateFallback: '/index.html',
         // Static legal pages are real files, not SPA routes (any URL form, query string included).
         navigateFallbackDenylist: [/^\/api\//, LEGAL_PATH_PATTERN],
