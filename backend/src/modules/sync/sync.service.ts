@@ -15,6 +15,7 @@ import type { UpdateWorkoutDto } from "../workout/workout.schema.js";
 import * as repo from "./sync.repository.js";
 import { saveWeeklyGoals } from "../user/weeklyGoals.js";
 import { saveBodyWeight } from "../user/bodyWeights.js";
+import { coachSentAfter } from "../coach/coach.service.js";
 import {
   operationSchema,
   type OpOf,
@@ -388,6 +389,7 @@ const planHandlers = {
     if (!head) throw new NotFoundError("Nie znaleziono planu");
     if (!canModify(head, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
     if (isSuperseded(c.at, head.updatedAt)) return "superseded";
+    if (await coachSentAfter.plan(c.userId, head.programId ?? head.id, c.at)) return "superseded";
     await planService.updatePlan(
       op.id,
       {
@@ -411,6 +413,7 @@ const planHandlers = {
   "plan.newVersion": async (op: OpOf<"plan.newVersion">, c: Ctx): Promise<Outcome> => {
     const head = await repo.findPlanHead(op.id);
     if (!head) throw new NotFoundError("Nie znaleziono planu");
+    if (await coachSentAfter.plan(c.userId, head.programId ?? head.id, c.at)) return "superseded";
     // updatedAt never moves back: a later queued plan.update keeps winning over this one.
     const updatedAt = isSuperseded(c.at, head.updatedAt) ? head.updatedAt : c.at;
     await planService.startNewVersion(op.id, c.userId, c.isAdmin, { updatedAt });
@@ -420,6 +423,7 @@ const planHandlers = {
   "plan.delete": async (op: OpOf<"plan.delete">, c: Ctx): Promise<Outcome> => {
     const head = await repo.findPlanHead(op.id);
     if (!head) return "applied";
+    if (await coachSentAfter.deletion(c.userId, head.programId ?? head.id, c.at)) return "superseded";
     await planService.deletePlan(op.id, c.userId, c.isAdmin);
     return "applied";
   },
@@ -509,6 +513,8 @@ const profileHandlers = {
   },
   "profile.setActivePlan": async (op: OpOf<"profile.setActivePlan">, c: Ctx): Promise<Outcome> => {
     if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
+    // An offline choice made before the coach set the active plan must not undo it (ADR 074).
+    if (await coachSentAfter.activePlan(c.userId, c.at)) return "superseded";
     await repo.updateUser(c.userId, { activePlanKey: op.planKey });
     return "applied";
   },

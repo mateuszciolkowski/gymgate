@@ -25,6 +25,25 @@ components:
       bearerFormat: JWT
 
   schemas:
+    CoachPlanNotice:
+      type: object
+      description: Wiadomość dla podopiecznego o zmianie trenera (ADR 074)
+      properties:
+        id: { type: string, format: uuid }
+        coachName: { type: string }
+        planKey: { type: string }
+        planName: { type: string }
+        kind: { type: string, enum: [CREATED, UPDATED, DELETED, ACTIVATED] }
+        version: { type: [integer, "null"] }
+        changes:
+          type: object
+          properties:
+            days: { type: array, items: { type: object } }
+            daysReordered: { type: boolean }
+            startsVersion: { type: boolean }
+        activePlanName: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+
     MuscleGroup:
       type: string
       enum:
@@ -1954,6 +1973,202 @@ paths:
                   data: { $ref: "#/components/schemas/SyncPullResponse" }
         "400": { description: Nieprawidłowy kursor lub token, albo podane oba }
         "429": { description: Zbyt wiele żądań }
+
+  /api/coach/me:
+    get:
+      tags: [Coach]
+      summary: Mój trener, czy jestem trenerem i nieprzeczytane wiadomości
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { coach: { type: [object, "null"], properties: { linkId: { type: string }, name: { type: string } } }, isCoach: { type: boolean }, notices: { type: array, items: { $ref: "#/components/schemas/CoachPlanNotice" } } } }
+
+  /api/coach/invites:
+    post:
+      tags: [Coach]
+      summary: Zaproś podopiecznego (jednorazowy kod, ważny 7 dni)
+      responses:
+        "201":
+          description: Kod, pokazywany tylko teraz
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { id: { type: string }, code: { type: string }, expiresAt: { type: string, format: date-time } } }
+        "400": { description: "Za dużo otwartych zaproszeń" }
+
+  /api/coach/invites/preview:
+    post:
+      tags: [Coach]
+      summary: Sprawdź, kto zaprasza (niczego nie łączy)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [code], properties: { code: { type: string } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { coachName: { type: string } } }
+        "400": { description: "Własny kod" }
+        "404": { description: "Kod nieznany, użyty albo wygasły" }
+        "429": { description: "Zbyt wiele prób" }
+
+  /api/coach/invites/accept:
+    post:
+      tags: [Coach]
+      summary: Przyjmij zaproszenie trenera
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [code], properties: { code: { type: string } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { coachName: { type: string } } }
+        "400": { description: "Własny kod" }
+        "404": { description: "Kod nieznany, użyty albo wygasły" }
+        "409": { description: "Masz już trenera" }
+        "429": { description: "Zbyt wiele prób" }
+
+  /api/coach/links/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    delete:
+      tags: [Coach]
+      summary: Zakończ współpracę albo anuluj zaproszenie
+      responses:
+        "204": { description: "Zakończona" }
+        "404": { description: "Nie znaleziono" }
+
+  /api/coach/notices/seen:
+    post:
+      tags: [Coach]
+      summary: Oznacz wiadomości jako przeczytane
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [ids], properties: { ids: { type: array, minItems: 1, maxItems: 200, items: { type: string, format: uuid } } } }
+      responses:
+        "204": { description: "Oznaczone" }
+
+  /api/coach/clients:
+    get:
+      tags: [Coach]
+      summary: Podopieczni i otwarte zaproszenia (najdłużej bez treningu pierwsi)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { clients: { type: array, items: { type: object, properties: { linkId: { type: string }, userId: { type: string }, firstName: { type: string }, lastName: { type: string }, lastWorkoutAt: { type: [string, "null"], format: date-time }, recentWorkouts: { type: array, items: { type: string, format: date-time }, description: Zakończone treningi z ostatnich 8 dni }, activePlanName: { type: [string, "null"] } } } }, invites: { type: array, items: { type: object, properties: { id: { type: string }, expiresAt: { type: string, format: date-time } } } } } }
+
+  /api/coach/clients/{clientId}/plans:
+    parameters:
+      - { in: path, name: clientId, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Coach]
+      summary: Plany podopiecznego
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { plans: { type: array, items: { $ref: "#/components/schemas/WorkoutPlan" } }, activePlanKey: { type: [string, "null"] }, exercises: { type: array, description: Własne ćwiczenia tej osoby, items: { $ref: "#/components/schemas/Exercise" } }, changedByClient: { type: object, description: Klucz planu i czas zmiany podopiecznego po ostatniej wysyłce, additionalProperties: { type: string, format: date-time } } } }
+        "403": { description: "To nie jest Twój podopieczny" }
+
+  /api/coach/clients/{clientId}/plans/publish:
+    parameters:
+      - { in: path, name: clientId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Coach]
+      summary: Wyślij podopiecznemu cały plan (jedna transakcja, najwyżej jedna nowa wersja, jedna wiadomość)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [planKey, name, days, base], properties: { planKey: { type: [string, "null"], description: "null = nowy plan" }, name: { type: string, minLength: 3, maxLength: 100 }, days: { type: array, minItems: 1, maxItems: 20, items: { type: object, required: [id, dayName, exerciseIds], properties: { id: { type: [string, "null"], description: "null = nowy dzień" }, dayName: { type: [string, "null"], maxLength: 40, description: "null = plan jednodniowy" }, shortName: { type: [string, "null"], maxLength: 50 }, dayOptional: { type: boolean }, exerciseIds: { type: array, items: { type: string, format: uuid } }, alternatives: { type: object }, supersetGroups: { type: object } } } }, base: { type: array, description: Dni planu w chwili wczytania, items: { type: object, required: [id, updatedAt], properties: { id: { type: string }, updatedAt: { type: string, format: date-time } } } }, activate: { type: boolean } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { planKey: { type: string }, version: { type: [integer, "null"] }, noticeId: { type: string } } }
+        "400": { description: "Błąd walidacji, nic się nie zmieniło, zajęta nazwa albo ćwiczenie niedostępne dla tej osoby" }
+        "403": { description: "To nie jest Twój podopieczny" }
+        "404": { description: "Nie znaleziono planu" }
+        "409": { description: "Plan zmienił się w trakcie edycji" }
+
+  /api/coach/clients/{clientId}/plans/{planKey}:
+    parameters:
+      - { in: path, name: clientId, required: true, schema: { type: string, format: uuid } }
+      - { in: path, name: planKey, required: true, schema: { type: string } }
+    delete:
+      tags: [Coach]
+      summary: Usuń plan podopiecznego (nie aktywny)
+      responses:
+        "204": { description: "Usunięty" }
+        "403": { description: "To nie jest Twój podopieczny" }
+        "404": { description: "Nie znaleziono planu" }
+        "409": { description: "To aktywny plan" }
+
+  /api/coach/clients/{clientId}/active-plan:
+    parameters:
+      - { in: path, name: clientId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Coach]
+      summary: Ustaw podopiecznemu aktywny plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [planKey], properties: { planKey: { type: string } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { planKey: { type: string } } }
+        "403": { description: "To nie jest Twój podopieczny" }
+        "404": { description: "Nie znaleziono planu" }
 
   /api/feedback:
     post:

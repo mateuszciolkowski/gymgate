@@ -1,0 +1,38 @@
+# Source of diagrams/pl/overview.* and diagrams/en/overview.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "Trener i podopieczny — przegląd", en = "Coach and trainee — overview" }
+
+lanes = [
+  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 3 },
+]
+
+nodes = [
+  { id = "coach.invite", kind = "task", label = { pl = "Trener: zaproś podopiecznego kodem", en = "Coach: invite a trainee with a code" }, lane = "lane.pwa", col = 0, endpoint = "POST /api/coach/invites" },
+  { id = "coach.preview", kind = "task", label = { pl = "Podopieczny: wpisz kod i sprawdź, kto zaprasza", en = "Trainee: enter the code and see who invites" }, lane = "lane.pwa", col = 1, endpoint = "POST /api/coach/invites/preview" },
+  { id = "gw.consent", kind = "gateway", label = { pl = "Zgadzasz się?", en = "Do you agree?" }, lane = "lane.pwa", col = 2 },
+  { id = "coach.accept", kind = "task", label = { pl = "Podopieczny: przyjmij trenera", en = "Trainee: accept the coach" }, lane = "lane.pwa", col = 3, endpoint = "POST /api/coach/invites/accept" },
+  { id = "end.declined", kind = "end", label = { pl = "Nic nie udostępniono", en = "Nothing is shared" }, lane = "lane.pwa", col = 3, row = 1 },
+  { id = "status.linked", kind = "status", label = { pl = "Współpraca trwa", en = "Working together" }, lane = "lane.pwa", col = 4 },
+  { id = "coach.plans", kind = "task", label = { pl = "Trener: otwórz plany podopiecznego", en = "Coach: open the trainee's plans" }, lane = "lane.pwa", col = 5, endpoint = "GET /api/coach/clients/{clientId}/plans" },
+  { id = "coach.publish", kind = "task", label = { pl = "Trener: wyślij podopiecznemu zmieniony plan", en = "Coach: send the changed plan to the trainee" }, lane = "lane.pwa", col = 6, endpoint = "POST /api/coach/clients/{clientId}/plans/publish" },
+  { id = "coach.notice", kind = "task", label = { pl = "Podopieczny: przeczytaj, co się zmieniło", en = "Trainee: read what changed" }, lane = "lane.pwa", col = 7, endpoint = "GET /api/coach/me" },
+  { id = "gw.finish", kind = "gateway", label = { pl = "Kończycie współpracę?", en = "Stop working together?" }, lane = "lane.pwa", col = 7, row = 1 },
+  { id = "coach.unlink", kind = "task", label = { pl = "Zakończ współpracę", en = "End the cooperation" }, lane = "lane.pwa", col = 7, row = 2, endpoint = "DELETE /api/coach/links/{id}" },
+  { id = "status.ended", kind = "status", label = { pl = "Zakończona", en = "Ended" }, lane = "lane.pwa", col = 6, row = 2 },
+  { id = "end.stays", kind = "end", label = { pl = "Trener dalej układa plany", en = "The coach keeps arranging plans" }, lane = "lane.pwa", col = 5, row = 1 },
+]
+
+flows = [
+  { from = "coach.invite", to = "coach.preview" },
+  { from = "coach.preview", to = "gw.consent" },
+  { id = "flow.consent.yes", from = "gw.consent", to = "coach.accept", label = { pl = "tak", en = "yes" } },
+  { id = "flow.consent.no", from = "gw.consent", to = "end.declined", label = { pl = "nie", en = "no" } },
+  { from = "coach.accept", to = "status.linked" },
+  { from = "status.linked", to = "coach.plans" },
+  { from = "coach.plans", to = "coach.publish" },
+  { from = "coach.publish", to = "coach.notice" },
+  { from = "coach.notice", to = "gw.finish" },
+  { id = "flow.finish.yes", from = "gw.finish", to = "coach.unlink", label = { pl = "tak", en = "yes" } },
+  { id = "flow.finish.no", from = "gw.finish", to = "end.stays", label = { pl = "nie", en = "no" } },
+  { from = "coach.unlink", to = "status.ended" },
+]

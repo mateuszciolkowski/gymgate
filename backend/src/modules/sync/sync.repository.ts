@@ -37,7 +37,7 @@ export const findExerciseHead = (id: string) =>
 export const findPlanHead = (id: string) =>
   db().workoutPlan.findUnique({
     where: { id },
-    select: { id: true, creatorUserId: true, isPublic: true, updatedAt: true },
+    select: { id: true, creatorUserId: true, isPublic: true, updatedAt: true, programId: true },
   });
 
 export const updateUser = (id: string, data: Prisma.UserUpdateInput) =>

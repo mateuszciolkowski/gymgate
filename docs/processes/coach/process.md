@@ -1,0 +1,83 @@
+---
+id: coach
+diagrams:
+  - overview
+collection: coach.postman_collection.json
+code:
+  - backend/src/modules/coach/coach.routes.ts
+  - backend/src/modules/coach/coach.schema.ts
+  - backend/src/modules/coach/coach.controller.ts
+  - backend/src/modules/coach/coach.service.ts
+  - backend/src/modules/coach/coach.repository.ts
+  - backend/src/modules/coach/planChanges.ts
+---
+
+# Coach and trainee
+
+## How it works, step by step
+
+Picture: [`overview.svg`](diagrams/en/overview.svg) ([Polish version](diagrams/pl/overview.svg)). A coach arranges the
+training plans of other people on their accounts (ADR 074). The trainee sees who the coach is and, once, what changed.
+
+1. **Invitation.** The coach gets a code, valid 7 days and good for one person, and sends it any way they like.
+2. **Consent.** The trainee enters the code, sees who invites and agrees or not. Before that nothing is shared. A person has at most one coach.
+3. **Plans.** The coach opens the trainee's plans, changes one or makes a new one, and sends the whole plan at once. It lands on the trainee's account. The coach can also make another plan active and delete any plan except the active one.
+4. **Message.** Each send leaves the trainee one message: what changed on which day, the new version, the new active plan. Closing it on one device closes it everywhere.
+5. **End.** Either side ends the cooperation; the access is gone at once and the plans stay with the trainee.
+
+The rest of this section is the technical description.
+
+## Purpose
+
+`CoachLink` is an invitation (`PENDING`) or a cooperation (`ACTIVE`, then `ENDED`); `CoachPlanNotice` is one message.
+Tests: [`e2e/coach.postman_collection.json`](e2e/coach.postman_collection.json). Contract:
+`backend/src/modules/coach/API.md` and `docs/api/openapi.yaml`.
+
+## Rules
+
+- **Access.** Every coach request needs an `ACTIVE` link, otherwise 403 `Ta osoba nie jest Twoim podopiecznym`. The coach never gets the e-mail, phone, body weight, gyms, machines, notes or a running workout.
+- **Code.** Unknown, used and expired answer the same 404 `Kod jest nieprawidłowy lub wygasł`; the own code 400 `To Twój własny kod. Wyślij go podopiecznemu`; a person with a coach 409 `Masz już trenera. Najpierw zakończ współpracę`. 20 tries per 15 minutes.
+- **Send.** All or nothing. Changed exercises, their order or the set of days move every day to one new version; names, day order, extra days, alternatives and supersets do not. Removed days keep their workouts, which only lose the link to the plan.
+- **Refusals of a send:** 409 `Plan zmienił się w trakcie edycji` (the trainee changed the plan after the coach loaded it), 400 `Nic się nie zmieniło`, 400 `Ta osoba ma już plan o tej nazwie`, 400 `Plan zawiera ćwiczenia, których ta osoba nie ma` (only shared exercises and the trainee's own).
+- **Active plan.** Deleting it is refused: 409 `To aktywny plan. Najpierw ustaw tej osobie inny`.
+- **Late offline changes.** A trainee's offline change of the plan, its version, its deletion or the active plan made before the send answers `superseded`; a later one applies.
+
+## Not covered by the collection
+
+- An expired code (needs the real clock), the rate limit and late offline changes: covered by `coach.itest.ts`.
+
+<!-- PL -->
+
+# Trener i podopieczny
+
+## Jak to działa, krok po kroku
+
+Obrazek: [`overview.svg`](diagrams/pl/overview.svg) (po angielsku: [wersja angielska](diagrams/en/overview.svg)). Trener układa plany
+treningowe innym osobom na ich kontach (ADR 074). Podopieczny widzi, kto jest trenerem, i jeden raz, co się zmieniło.
+
+1. **Zaproszenie.** Trener dostaje kod, ważny 7 dni i dla jednej osoby, i wysyła go, jak chce.
+2. **Zgoda.** Podopieczny wpisuje kod, widzi, kto zaprasza, i zgadza się albo nie. Wcześniej nic nie jest udostępnione. Jedna osoba ma najwyżej jednego trenera.
+3. **Plany.** Trener otwiera plany podopiecznego, zmienia któryś albo tworzy nowy i wysyła cały plan naraz. Plan trafia na konto podopiecznego. Trener może też ustawić inny plan jako aktywny i usunąć każdy plan oprócz aktywnego.
+4. **Wiadomość.** Każda wysyłka zostawia podopiecznemu jedną wiadomość: co zmieniło się w którym dniu, nową wersję, nowy aktywny plan. Zamknięcie na jednym urządzeniu zamyka ją wszędzie.
+5. **Koniec.** Każda strona może zakończyć współpracę; dostęp znika od razu, a plany zostają u podopiecznego.
+
+Reszta tej części to opis techniczny.
+
+## Cel
+
+`CoachLink` to zaproszenie (`PENDING`) albo współpraca (`ACTIVE`, potem `ENDED`); `CoachPlanNotice` to jedna wiadomość.
+Testy: [`e2e/coach.postman_collection.json`](e2e/coach.postman_collection.json). Kontrakt:
+`backend/src/modules/coach/API.md` i `docs/api/openapi.yaml`.
+
+## Reguły
+
+- **Dostęp.** Każde żądanie trenera wymaga powiązania `ACTIVE`, inaczej 403 `Ta osoba nie jest Twoim podopiecznym`. Trener nigdy nie dostaje e-maila, telefonu, wagi ciała, siłowni, maszyn, notatek ani trwającego treningu.
+- **Kod.** Nieznany, użyty i wygasły dają to samo 404 `Kod jest nieprawidłowy lub wygasł`; własny kod 400 `To Twój własny kod. Wyślij go podopiecznemu`; osoba z trenerem 409 `Masz już trenera. Najpierw zakończ współpracę`. 20 prób na 15 minut.
+- **Wysyłka.** Wszystko albo nic. Zmiana ćwiczeń, ich kolejności albo zestawu dni przenosi każdy dzień na jedną nową wersję; nazwy, kolejność dni, dni dodatkowe, zamienniki i superserie nie. Treningi usuniętych dni zostają i tracą tylko powiązanie z planem.
+- **Odmowy wysyłki:** 409 `Plan zmienił się w trakcie edycji` (podopieczny zmienił plan po wczytaniu przez trenera), 400 `Nic się nie zmieniło`, 400 `Ta osoba ma już plan o tej nazwie`, 400 `Plan zawiera ćwiczenia, których ta osoba nie ma` (tylko ćwiczenia wspólne i własne podopiecznego).
+- **Aktywny plan.** Nie można go usunąć: 409 `To aktywny plan. Najpierw ustaw tej osobie inny`.
+- **Spóźnione zmiany offline.** Zmiana planu, jego wersji, usunięcie albo wybór aktywnego planu zrobione offline przez podopiecznego przed wysyłką dają `superseded`; późniejsze działają.
+
+## Czego kolekcja nie obejmuje
+
+- Wygasły kod (wymaga prawdziwego zegara), limit prób i spóźnione zmiany offline: pokrywa je `coach.itest.ts`.

@@ -124,7 +124,7 @@ Per-operation results (`data.results[]`, always HTTP 200):
 |---|---|---|
 | `applied` | done | none |
 | `duplicate` | replay of an applied operation, nothing done | none |
-| `superseded` | a newer change is on the server, `current` is its row | none |
+| `superseded` | a newer change is on the server, or a coach sent the plan later ([coach process](../coach/process.md)), `current` is its row | none |
 | `rejected` | permanent refusal, `error` is the message, `current` the server row or null | `validation`, `not_found`, `forbidden`, `conflict`, `bad_request`, `stale_start`, `unknown_type` |
 
 Examples of the representative operation: `workout.create` with `startedAt` older than 30 days
@@ -335,7 +335,7 @@ Wyniki operacji (`data.results[]`, zawsze HTTP 200):
 |---|---|---|
 | `applied` | wykonana | brak |
 | `duplicate` | powtórka wykonanej operacji, nic nie zrobiono | brak |
-| `superseded` | na serwerze jest nowsza zmiana, `current` to jej wiersz | brak |
+| `superseded` | na serwerze jest nowsza zmiana albo trener wysłał plan później ([proces trenera](../coach/process.md)), `current` to jej wiersz | brak |
 | `rejected` | trwała odmowa, `error` to komunikat, `current` wiersz z serwera albo null | `validation`, `not_found`, `forbidden`, `conflict`, `bad_request`, `stale_start`, `unknown_type` |
 
 Przykłady dla operacji reprezentatywnej: `workout.create` ze `startedAt` starszym niż 30 dni jest

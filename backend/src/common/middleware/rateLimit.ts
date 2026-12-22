@@ -67,3 +67,16 @@ export const feedbackRateLimiter = rateLimit({
   keyGenerator: (req) => (req as { userId?: string }).userId ?? "anonymous",
   message: { success: false, error: "Zbyt wiele zgłoszeń. Spróbuj ponownie później." },
 });
+
+/** Per-user limiter for typing a coach's invitation code (ADR 074): guessing codes is pointless. Mount after authMiddleware. */
+export const coachCodeRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: () => isTestEnv,
+  store: new PostgresRateLimitStore("coach:"), // shared across serverless instances (#344)
+  passOnStoreError: true,
+  keyGenerator: (req) => (req as { userId?: string }).userId ?? "anonymous",
+  message: { success: false, error: "Zbyt wiele prób. Spróbuj ponownie później." },
+});
