@@ -788,4 +788,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CO1 Ustawienia → „Trener”: kod, pytanie o zgodę („Zgadzam się” / „Nie teraz”), „Zakończ współpracę” z pytaniem, bez sieci tylko komunikat — `coach.test.tsx` w obu klientach; link `/#trener=` tylko w PWA; apka na urządzeniu niesprawdzona
 - [~] CO2 „Trener zmienił Twój plan”: jedno okno ze wszystkimi nieprzeczytanymi zmianami, „OK” i „Zobacz plan”, nigdy w trakcie treningu — fixture `coachChanges.json` (`noticeText`), `coach.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [x] CO3 Trwający trening zostaje na dniu planu, z którym się zaczął (podpowiedzi, zamiany, pary, pominięcia); własna edycja planu działa od razu — `workoutPlanSnapshot.test.ts` (PWA), `startPlan.test.ts` (apka)
-- [ ] CO4 Panel trenera „Podopieczni”: tylko PWA (D-102)
+- [x] CO4 Panel trenera „Podopieczni”: tylko PWA (D-102) — `coachPanel.test.tsx`, `clientPlanDraft.test.ts`, `planChanges.test.ts` (fixture `coachChanges.json`)

@@ -203,7 +203,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
             if (!fix) setSummary(true);
           }}
         >
-          Wyślij podopiecznemu{changed && count > 0 && ` · ${count} ${plural(count, "zmieniony dzień", "zmienione dni", "zmienionych dni")}`}
+          Wyślij podopiecznemu{draft.planKey !== null && count > 0 && ` · ${count} ${plural(count, "zmieniony dzień", "zmienione dni", "zmienionych dni")}`}
         </Button>
       </div>
 
@@ -215,15 +215,15 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
           <Button variant="danger" fullWidth onClick={() => { setDays((days) => days.filter((d) => d.key !== menuKey)); setMenuKey(null); }}>Usuń dzień</Button>
         </div>
       </Modal>
-      <Modal isOpen={summary} onClose={() => !busy && setSummary(false)} title="Tak to zobaczy podopieczny" maxWidth="sm">
+      <Modal isOpen={summary} onClose={() => !busy && setSummary(false)} title="Podsumowanie" subtitle="Tak zobaczy to podopieczny" maxWidth="sm">
         <div className="overflow-y-auto" style={{ maxHeight: "50vh" }}>
           <NoticeBody text={draftNotice(draft, activate)} />
         </div>
         {!isActive && <Switch checked={activate} onChange={setActivate} label="Ustaw jako aktywny plan" className="mt-4" />}
         <Button fullWidth className="mt-5" loading={busy} loadingText="Wysyłanie..." onClick={() => void send(draft).then((done) => done && onClose())}>Wyślij</Button>
       </Modal>
-      <Modal isOpen={conflict} onClose={() => !busy && setConflict(false)} title="Plan zmienił się w trakcie edycji" maxWidth="sm">
-        <p className="m-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>{clientName} ma już ten plan w innej postaci niż ta, na której powstały Twoje zmiany.</p>
+      <Modal isOpen={conflict} onClose={() => !busy && setConflict(false)} title="Plan się zmienił" maxWidth="sm">
+        <p className="m-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>Plan zmienił się w trakcie edycji. {clientName} ma go już w innej postaci niż ta, na której powstały Twoje zmiany.</p>
         <div className="flex flex-col gap-2.5 mt-5">
           <Button fullWidth disabled={busy} onClick={() => void resolve(false)}>Wczytaj aktualny plan</Button>
           <Button variant="secondary" fullWidth disabled={busy} onClick={() => void resolve(true)}>Zastąp moją wersją</Button>

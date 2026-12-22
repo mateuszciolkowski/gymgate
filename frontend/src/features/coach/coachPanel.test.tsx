@@ -208,7 +208,7 @@ describe("Edycja planu podopiecznego", () => {
     rename("Siła");
     fireEvent.click(sendButton());
     confirmSend();
-    await screen.findByText("Plan zmienił się w trakcie edycji");
+    await screen.findByText(/^Plan zmienił się w trakcie edycji/);
     server.plans = [day("d1", "A", 0, [["b", "Wyciskanie"]], { updatedAt: "2026-12-22T11:00:00.000Z", currentVersion: 4 })];
     publish = async () => ({ planKey: "fbw", version: 5, noticeId: "n" });
     fireEvent.click(screen.getByRole("button", { name: "Zastąp moją wersją" }));

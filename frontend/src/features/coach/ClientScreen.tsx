@@ -133,21 +133,21 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
             <div className="flex items-start gap-2">
               <h3 className="flex-1 min-w-0 m-0 font-barlow font-bold text-[17px] line-clamp-2" style={{ color: "var(--gg-text)" }}>{g.name}</h3>
               {active && <span className="gg-chip text-label font-bold px-2 py-0.5 rounded-full" style={{ color: "var(--gg-a2)" }}>Aktywny</span>}
+              {!active && (
+                <IconButton label="Więcej" size={32} aria-haspopup="dialog" onClick={() => setMenuFor(g)}>
+                  <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1, fontWeight: 700 }}>⋯</span>
+                </IconButton>
+              )}
             </div>
             <p className="m-0 mt-0.5 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
               Wersja {programVersion(g.days)}{g.programId && ` · ${g.days.length} ${plural(g.days.length, "dzień", "dni", "dni")}`}
             </p>
             {changed && <p className="m-0 mt-1 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>Zmieniony przez podopiecznego {shortDate(changed)}</p>}
             {draft && <p className="m-0 mt-1 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>Niewysłany szkic</p>}
-            <div className="flex flex-wrap gap-2 mt-3">
-              <Button variant={active ? "primary" : "secondary"} className="flex-1" onClick={() => setEditing(draft ?? draftFromGroup(g, isKnown))}>Edytuj plan</Button>
+            <div className="flex gap-2 mt-3">
+              <Button variant={active ? "primary" : "secondary"} className="flex-1 whitespace-nowrap" onClick={() => setEditing(draft ?? draftFromGroup(g, isKnown))}>Edytuj plan</Button>
               {!active && (
-                <>
-                  <Button variant="secondary" className="flex-1" onClick={() => void run(coachApi.setActivePlan(clientId, g.key), `Aktywny plan: ${g.name}`)}>Ustaw jako aktywny</Button>
-                  <IconButton label="Więcej" size={44} aria-haspopup="dialog" onClick={() => setMenuFor(g)}>
-                    <span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1, fontWeight: 700 }}>⋯</span>
-                  </IconButton>
-                </>
+                <Button variant="secondary" className="flex-1 whitespace-nowrap" onClick={() => void run(coachApi.setActivePlan(clientId, g.key), `Aktywny plan: ${g.name}`)}>Ustaw jako aktywny</Button>
               )}
             </div>
           </div>
