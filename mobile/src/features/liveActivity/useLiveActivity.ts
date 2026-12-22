@@ -10,11 +10,14 @@ import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
 import { statsForDefaults, type ItemMachineView } from "@/domain/machineSetups";
 import { machineKeyOf, readMachineContext } from "@/features/workouts/machineContext";
 import { useAction, useDb, useDbQuery } from "@/providers";
+import { settableWeight, unitKey } from "@/domain/weightUnit";
+import { loadWeightStep } from "@/features/settings/progressionStore";
+import { loadWeightUnit, useWeightUnits } from "@/features/settings/weightUnitStore";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
 import { startRest } from "@/features/workouts/restTimerStore";
 import { guardWrite } from "@/ui/alerts";
-import { proposedSet, reconcile, staleDateOf, workoutToActivity, type ActivityApi, type ActivityProps, type Reconciler } from "./content";
+import { currentItem, proposedSet, reconcile, staleDateOf, workoutToActivity, type ActivityApi, type ActivityProps, type Reconciler } from "./content";
 
 /** iOS only; lazy so Android never touches `createLiveActivity` (it throws there in SDK 58, expo#52675). */
 function iosApi(): ActivityApi {
@@ -35,24 +38,28 @@ type Previous = ReturnType<typeof computePreviousSets> | null;
 type Machines = Map<string, ItemMachineView>;
 
 /** Previous sets on each item's own machine setup and the machine views (#304), as on the workout screen. */
-export function readPrevious(db: Db, workout: Workout): { previous: Previous; machines: Machines } {
+export function readPrevious(db: Db, workout: Workout): { previous: Previous; machines: Machines; gymId: string | null } {
   const all = listWorkouts(db);
   const m = readMachineContext(db, workout, all);
-  return { previous: computePreviousSets(all, workout.id, m.setupOf, m.currentSetupOf), machines: m.items };
+  return { previous: computePreviousSets(all, workout.id, m.setupOf, m.currentSetupOf), machines: m.items, gymId: m.gymId };
 }
 
-export function buildGuide(workout: Workout, plan: Plan, previous: Previous, stats: Map<string, { lastWeight: string; lastReps: number }>, machines: Machines) {
+export function buildGuide(workout: Workout, plan: Plan, previous: Previous, stats: Map<string, { lastWeight: string; lastReps: number }>, machines: Machines, gymId: string | null = workout.gymId ?? null) {
   const added = workout.items.map((i) => i.exerciseId);
   const skipped = workout.skippedPlanExerciseIds ?? [];
   const n = nextFromPlan(plan, added, skipped);
   const total = plan?.items.length ?? 0;
-  return {
-    proposal: proposedSet(
+  const current = currentItem(workout);
+  const unit = current ? loadWeightUnit(unitKey(current.exerciseId, current.gymMachineId, gymId)) : "kg";
+  const proposal = proposedSet(
       workout,
       (id) => previous?.previousSetsByExerciseId.get(id),
       // The first item of the exercise decides its setup, as `currentSetupOf`.
       (id) => statsForDefaults(stats.get(id), previous?.previousSetsByExerciseId.get(id), machines.get(workout.items.find((i) => i.exerciseId === id)?.id ?? "")),
-    ),
+  );
+  return {
+    unit,
+    proposal: proposal && { ...proposal, weight: settableWeight(proposal.weight, unit, loadWeightStep()) },
     nextExerciseId: n?.exerciseId ?? null,
     nextName: (n && plan?.items.find((i) => i.exerciseId === n.exerciseId)?.exercise.name) || null,
     plan: plan ? { done: total - remainingFromPlan(plan, added, skipped), total } : null,
@@ -113,7 +120,12 @@ export function useLiveActivity(): void {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [db, workoutId, exerciseKey, machineKey],
   );
-  const guide = useMemo(() => (workout && read ? buildGuide(workout, plan, read.previous, stats, read.machines) : null), [workout, plan, read, stats]);
+  const units = useWeightUnits();
+  const guide = useMemo(
+    () => (workout && read ? buildGuide(workout, plan, read.previous, stats, read.machines, read.gymId) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `units`: buildGuide reads them from the device
+    [workout, plan, read, stats, units],
+  );
   const next = useMemo(
     () => workoutToActivity(workout, getClockOffset(db), theme.colors.a1, undefined, guide ?? {}),
     [workout, db, theme.colors.a1, guide],

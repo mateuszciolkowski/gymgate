@@ -14,6 +14,7 @@ import { localDayString, planLabel } from "@/domain/workoutDates";
 import { PlanChangedCard } from "@/features/coach";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/features/settings/progressionStore";
+import { loadWeightUnit } from "@/features/settings/weightUnitStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, PulseDot, showToast, useBarClearance } from "@/ui";
@@ -53,7 +54,7 @@ export function HomeScreen() {
   const hints = useMemo(() => {
     const settings = loadProgressionSettings();
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weights, today)?.kg ?? null) : null;
-    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg);
+    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg, loadWeightUnit);
   }, [workouts, nextPlan, tracking, weights, today]);
   const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
 

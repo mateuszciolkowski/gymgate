@@ -1,11 +1,12 @@
 import { memo, useEffect, useRef, useState, type ComponentRef } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/domain/readySet";
-import { formatNumber } from "@/domain/numberFormat";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, type ExerciseHistory } from "@/domain/progression";
 import { weightJump } from "@/domain/machineRatio";
 import { estimate1RM } from "@/domain/strengthMetrics";
 import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightTracking, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/features/settings/progressionStore";
+import { saveWeightUnit, useWeightUnit } from "@/features/settings/weightUnitStore";
+import { adviceStep, choicesInUnit, looksLikePounds, settableWeight, toKg, unitKey, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { SetChoiceRow } from "./SetChoiceRow";
 import { MachineDialog } from "./MachineDialog";
 import type { PreviousSetData } from "@/domain/previousSets";
@@ -55,6 +56,8 @@ export interface ItemCardProps {
   onSwap?: (itemId: string, exerciseId: string) => void;
   /** Machine-type exercises only (#304): chip, "Zmień maszynę", weight hint and the "Zmieniłeś maszynę?" question. */
   machine?: ItemMachineView;
+  /** The gym of the workout, the home one without it: the unit (kg or lb) is remembered per machine there (ADR 085). */
+  gymId?: string | null;
   /** A set added by a tap: the screen scrolls its row above the bottom bar / number pad when it is covered (#345). */
   onRevealRow?: (row: ViewHandle) => void;
   /** The card just expanded: the screen scrolls to it when it opened by itself (ADR 076). */
@@ -97,6 +100,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   swapChoices,
   onSwap,
   machine,
+  gymId,
   onRevealRow,
   onExpanded,
   onPlannedSetsDone,
@@ -106,6 +110,11 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 }: ItemCardProps) {
   const { theme } = useTheme();
   const c = theme.colors;
+  const poundKey = unitKey(item.exerciseId, item.gymMachineId, gymId);
+  const savedUnit = useWeightUnit(poundKey);
+  // A finished workout is history: in kg, until it is edited.
+  const unit = canEdit ? savedUnit : "kg";
+  const changeUnit = (next: WeightUnit) => saveWeightUnit(poundKey, next);
   const [draft, setDraft] = useState<ReadyValues | null>(null);
   const [wasExpanded, setWasExpanded] = useState(false);
   const [editingNotes, setEditingNotes] = useState(false);
@@ -113,6 +122,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const [notesValue, setNotesValue] = useState(item.notes ?? "");
   const [machineOpen, setMachineOpen] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
+  // The set that opened the question, when its number looks like pounds typed as kg (ADR 085).
+  const [poundSet, setPoundSet] = useState<string | null>(null);
   // The one-time machine dialog (#333): the answer is kept per item on this device. The old "hint off" flag counts as "Dobiorę sam".
   const [decision, setDecision] = useState<Exclude<MachineDecision, "pending"> | null>(() => {
     const stored = loadDeviceValue(`machineDecision:${item.id}`);
@@ -128,7 +139,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const revealAt = useRef(0);
   const lastRow = useRef<ViewHandle>(null);
   useEffect(() => {
-    const added = setIds.some((id) => !seenSets.current.has(id));
+    const newId = setIds.find((id) => !seenSets.current.has(id));
+    const added = newId !== undefined;
     setIds.forEach((id) => seenSets.current.add(id));
     if (added && Date.now() - revealAt.current < REVEAL_WINDOW_MS) {
       revealAt.current = 0;
@@ -137,6 +149,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     if (!added || !canEdit || !machine || loadDeviceFlag(`machineAsked:${item.id}`)) return;
     if (weightJump(loggedSets, machine.lastBest)) {
       saveDeviceFlag(`machineAsked:${item.id}`);
+      const set = item.sets.find((s) => s.id === newId);
+      setPoundSet(set && unit === "kg" && looksLikePounds(estimate1RM(Number(set.weight), set.repetitions), machine.lastBest) ? newId : null);
       setJumpOpen(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -162,7 +176,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   // Bodyweight exercises count the body weight when both switches are on (ADR 039, 053); a weight means the log has one.
   const bodyweight = item.exercise.equipment === "BODYWEIGHT";
   const adviceBodyKg = bodyweight && progression?.useBodyWeight && loadWeightTracking(true) ? bodyKg : null;
-  const advice = progression?.enabled ? progressionAdvice(history, progression, loadWeightStep(), adviceBodyKg) : null;
+  const advice = progression?.enabled ? progressionAdvice(history, progression, adviceStep(loadWeightStep(), unit), adviceBodyKg) : null;
 
   const hint = machine?.hint && canEdit ? machine.hint : null;
   const readyInput: ReadySetInput = {
@@ -175,7 +189,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     progression,
     machine: hint ? { decision: decision ?? "pending", weight: hint.kind === "sure" ? hint.weight : hint.kind === "rough" ? hint.min : null, reps: stats?.lastReps ?? null } : null,
   };
-  const choices = setChoices(readyInput);
+  const choices = choicesInUnit(setChoices(readyInput), unit, loadWeightStep());
   // The extra set the assistant asks for (ADR 020) is one above the planned sets.
   const targetSets = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
   const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
@@ -185,8 +199,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     saveDeviceValue(`machineDecision:${item.id}`, d);
     setDecision(d);
   };
-  const lastText = lastSetsSummary ?? (stats && defaultStats === stats ? `${formatNumber(stats.lastWeight)} kg × ${stats.lastReps}` : undefined);
-  const menuInfo = { last: lastText, record: stats ? `${formatNumber(stats.maxWeight)} kg × ${stats.maxWeightReps}` : undefined };
+  const inPounds = unit === "lb" && previousSets?.length ? previousSets.map((s) => `${weightText(s.weight, unit)} × ${s.repetitions}`).join(", ") : undefined;
+  const lastText = inPounds ?? lastSetsSummary ?? (stats && defaultStats === stats ? `${weightText(stats.lastWeight, unit)} × ${stats.lastReps}` : undefined);
+  const menuInfo = { last: lastText, record: stats ? `${weightText(stats.maxWeight, unit)} × ${stats.maxWeightReps}` : undefined };
 
   // One tap saves the set (#167).
   const addSetNow = (v: ReadyValues) => {
@@ -248,6 +263,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         onEditNote={canEdit ? startEditingNote : undefined}
         info={canEdit ? menuInfo : undefined}
         supersetLabel={supersetLabel}
+        unit={unit}
         onLinkSuperset={onLinkSuperset ? () => onLinkSuperset(item.id) : undefined}
         onUnlink={onUnlink ? () => onUnlink(item.id) : undefined}
       />
@@ -270,6 +286,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                     position={i + 1}
                     canEdit={canEdit}
                     bodyweight={bodyweight}
+                    unit={unit}
+                    onUnitChange={changeUnit}
                     onSave={onUpdateSet}
                     onDelete={onDeleteSet}
                   />
@@ -283,6 +301,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   onPickLast={() => choices.last && addSetNow(choices.last)}
                   onPickSuggested={() => choices.suggested && addSetNow(choices.suggested)}
                   onOwn={() => setDraft(editorValues(readyInput))}
+                  unit={unit}
                   ownTestID={`add-set-${number}`}
                 />
               ) : null}
@@ -295,6 +314,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   testIDPrefix="draft"
                   bodyweight={bodyweight}
                   hint={draft.weight === "" ? choices.last : null}
+                  unit={unit}
+                  onUnitChange={changeUnit}
                   onCancel={() => setDraft(null)}
                   onConfirm={(weight, repetitions) => {
                     addSetNow({ weight: String(weight), reps: String(repetitions) });
@@ -314,7 +335,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                 onPress={() => {
                   // Past the planned sets a tap saves the last values as before; the editor opens when nothing is known.
                   const last = lastKnownValues(readyInput);
-                  if (last) addSetNow(last);
+                  if (last) addSetNow({ ...last, weight: settableWeight(last.weight, unit, loadWeightStep()) });
                   else setDraft(editorValues(readyInput));
                 }}
                 style={[
@@ -350,7 +371,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
       ) : null}
       {machine ? (
         <>
-          {machine.hint && canEdit ? <MachineDialog number={number} itemId={item.id} view={{ ...machine, hint: machine.hint }} isOpen={askMachine} onDecide={decide} /> : null}
+          {machine.hint && canEdit ? <MachineDialog number={number} itemId={item.id} view={{ ...machine, hint: machine.hint }} isOpen={askMachine} onDecide={decide} unit={unit} /> : null}
           <MachineSheet isOpen={machineOpen} onClose={() => setMachineOpen(false)} itemId={item.id} view={machine} />
           <WeightJumpSheet
             isOpen={jumpOpen}
@@ -358,6 +379,15 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
             itemId={item.id}
             view={machine}
             currentValue={Math.max(0, ...loggedSets.map((s) => estimate1RM(s.weight, s.reps)))}
+            onPounds={
+              poundSet
+                ? () => {
+                    changeUnit("lb");
+                    const set = item.sets.find((s) => s.id === poundSet);
+                    if (set) onUpdateSet(set.id, { weight: toKg(Number(set.weight), "lb") });
+                  }
+                : undefined
+            }
           />
         </>
       ) : null}

@@ -66,17 +66,18 @@ export function useWorkoutScreen(id: string) {
   const w = data.workout;
   const exerciseKey = w?.items.map((i) => `${i.id}:${i.exerciseId}:${i.gymMachineId ?? ""}:${i.usualRatio ? 1 : 0}`).join(",") ?? "";
   const workoutDate = w?.status === "DRAFT" ? w.workoutDate : null;
-  const { previous, history, machineViews } = useMemo(() => {
+  const { previous, history, machineViews, gymId } = useMemo(() => {
     const all = listWorkouts(db);
     const m = w ? readMachineContext(db, w, all) : null;
     return {
       previous: computePreviousSets(all, id, m?.setupOf, m?.currentSetupOf),
       history: workoutDate ? exerciseHistory(all, { id, workoutDate }, m?.setupOf, m?.currentSetupOf) : null,
       machineViews: m?.items ?? new Map<string, ItemMachineView>(),
+      gymId: m?.gymId ?? null,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, id, exerciseKey, machineKey, workoutDate]);
-  return { ...data, stats, previous, history, machineViews };
+  return { ...data, stats, previous, history, machineViews, gymId };
 }
 
 export function usePlansForNewWorkout(userId: string) {

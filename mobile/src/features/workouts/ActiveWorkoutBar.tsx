@@ -1,9 +1,9 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { fmtTimer } from "@/domain/formatters";
 import type { Workout } from "@/domain/types";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Button, Icon, IconButton, Modal } from "@/ui";
+import { Button, Icon, IconButton, Modal, useOpenAfterClose } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { useWorkoutElapsed } from "./queries";
 
@@ -25,18 +25,7 @@ export function ActiveWorkoutBar({ workout, progress, onBack, onOpenNotes, onOpe
   const { theme, display } = useTheme();
   const c = theme.colors;
   const [menuOpen, setMenuOpen] = useState(false);
-  // The next window opens only once the menu is gone (iOS cannot present it during the fade-out); at the latest after 400 ms.
-  const pendingOpen = useRef<(() => void) | null>(null);
-  const flushOpen = () => {
-    const open = pendingOpen.current;
-    pendingOpen.current = null;
-    open?.();
-  };
-  const openAfterClose = (open: () => void) => {
-    pendingOpen.current = open;
-    setMenuOpen(false);
-    setTimeout(flushOpen, 400);
-  };
+  const { openAfterClose, onDismiss } = useOpenAfterClose(() => setMenuOpen(false));
   const { done, total, parts } = progress;
   return (
     <View style={styles.root}>
@@ -70,7 +59,7 @@ export function ActiveWorkoutBar({ workout, progress, onBack, onOpenNotes, onOpe
           ))}
         </View>
       ) : null}
-      <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={workout.workoutName || "Trening"} subtitle={workout.gymName || undefined} maxWidth="sm" onDismiss={flushOpen}>
+      <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={workout.workoutName || "Trening"} subtitle={workout.gymName || undefined} maxWidth="sm" onDismiss={onDismiss}>
         <View style={styles.menu}>
           {onOpenPlanChecklist ? (
             <Button variant="secondary" size="lg" fullWidth testID="plan-progress-button" onPress={() => openAfterClose(onOpenPlanChecklist)}>

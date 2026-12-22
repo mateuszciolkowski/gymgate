@@ -12,10 +12,10 @@ import {
 import { fromHundredths, normalizeWeight, toHundredths } from "./weight";
 
 describe("validateSet", () => {
-  it.each([[0, 1], [60, 5], ["62.5", 3], [9999.5, 1]])("accepts %s x %s", (w, r) => {
+  it.each([[0, 1], [60, 5], ["62.5", 3], [61.23, 1], [9999.99, 1]])("accepts %s x %s", (w, r) => {
     expect(() => validateSet(w, r)).not.toThrow();
   });
-  it.each([[-0.5, 1], ["", 1], ["abc", 1], [10.25, 1], [60, 0], [60, 1.5], [10000, 1]])("rejects %s x %s", (w, r) => {
+  it.each([[-0.5, 1], ["", 1], ["abc", 1], [60, 0], [60, 1.5], [10000, 1]])("rejects %s x %s", (w, r) => {
     expect(() => validateSet(w, r)).toThrow("Wpisz ciężar od 0 do 9999,99 kg i co najmniej 1 powtórzenie");
   });
 });

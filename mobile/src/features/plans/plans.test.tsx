@@ -826,13 +826,15 @@ describe("plan versions (ADR 046)", () => {
     expect(screen.queryByText(/Wersja/)).toBeNull();
     await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
     await fireEvent.press(screen.getByTestId(`plan-new-version-${plan.id}`));
-    expect(screen.getByText("Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.")).toBeOnTheScreen();
+    // iOS drops a window opened while the menu still fades out.
+    expect(screen.queryByTestId("new-version-confirm")).toBeNull();
+    expect(await screen.findByText("Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("new-version-cancel"));
     expect(getPlan(db, plan.id)?.currentVersion).toBe(1);
 
     await fireEvent.press(screen.getByTestId(`plan-more-${plan.id}`));
     await fireEvent.press(screen.getByTestId(`plan-new-version-${plan.id}`));
-    await fireEvent.press(screen.getByTestId("new-version-confirm"));
+    await fireEvent.press(await screen.findByTestId("new-version-confirm"));
     expect(getPlan(db, plan.id)?.currentVersion).toBe(2);
     await first.unmount();
     await renderThemed(<PlansScreen />); // the app re-reads the database; the test mock does not subscribe

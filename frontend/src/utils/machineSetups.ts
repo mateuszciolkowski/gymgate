@@ -140,7 +140,7 @@ export function machineContext(a: {
       ratios: r,
     });
   }
-  return { setupOf, currentSetupOf, items };
+  return { setupOf, currentSetupOf, items, gymId };
 }
 
 /**

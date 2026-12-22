@@ -1,3 +1,4 @@
+import { phoneError } from "@/domain/phone";
 import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { SessionUser } from "@/api/contract";
@@ -104,7 +105,7 @@ export function EditProfileModal({ user, session, onClose }: Close & { user: Ses
       testID="profile"
       doneText={PROFILE_SAVED_TEXT}
       saveOnLeave
-      validate={() => (firstName.trim().length < 2 ? SHORT_FIRST_NAME : lastName.trim().length === 1 ? SHORT_LAST_NAME : undefined)}
+      validate={() => (firstName.trim().length < 2 ? SHORT_FIRST_NAME : lastName.trim().length === 1 ? SHORT_LAST_NAME : (phoneError(phone, user.phone) ?? undefined))}
       dirty={useFormDirty({ firstName: user.firstName, lastName: user.lastName, phone: user.phone }, { firstName, lastName, phone }).isDirty}
       run={() => session.updateProfile({ firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() || null })}
       onClose={onClose}

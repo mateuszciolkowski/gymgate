@@ -1,3 +1,4 @@
+import { phoneError } from "@/utils/phone";
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
@@ -107,6 +108,11 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
 
   const saveProfile = (e?: FormEvent): Promise<boolean> => {
     e?.preventDefault();
+    const badPhone = phoneError(phone, user?.phone);
+    if (badPhone) {
+      profile.fail(badPhone);
+      return Promise.resolve(false);
+    }
     return profile.run(async () => {
       await accountRequest("/me", "PATCH", {
         firstName: firstName.trim(),

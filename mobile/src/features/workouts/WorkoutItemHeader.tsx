@@ -1,12 +1,13 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { mainPartLabels } from "@/domain/exerciseFilter";
 import { exerciseTargetSets } from "@/domain/progression";
 import type { WorkoutItem } from "@/domain/types";
+import type { WeightUnit } from "@/domain/weightUnit";
 import { workoutLine } from "@/domain/workoutLine";
 import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { fonts, typeScale, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Button, Icon, Modal } from "@/ui";
+import { Button, Icon, Modal, useOpenAfterClose } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 
 /**
@@ -33,6 +34,7 @@ export function WorkoutItemHeader({
   supersetLabel = null,
   onLinkSuperset,
   onUnlink,
+  unit,
 }: {
   item: WorkoutItem;
   number: number;
@@ -62,6 +64,8 @@ export function WorkoutItemHeader({
   onLinkSuperset?: () => void;
   /** "Rozłącz superserię": set only for an exercise in a pair. */
   onUnlink?: () => void;
+  /** How this machine is measured (ADR 085). */
+  unit?: WeightUnit;
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -73,21 +77,10 @@ export function WorkoutItemHeader({
     setMoreOpen(false);
     action();
   };
-  // The next window (swap, machine) opens only once this one is gone (iOS cannot present it during the fade-out); at the latest after 400 ms.
-  const pendingOpen = useRef<(() => void) | null>(null);
-  const flushOpen = () => {
-    const open = pendingOpen.current;
-    pendingOpen.current = null;
-    open?.();
-  };
-  const openAfterClose = (open: () => void) => {
-    pendingOpen.current = open;
-    setMoreOpen(false);
-    setTimeout(flushOpen, 400);
-  };
+  const { openAfterClose, onDismiss } = useOpenAfterClose(() => setMoreOpen(false));
   const photos = isExpanded && !!item.exercise.photos?.length;
   const more = isExpanded && (canSwap || canEdit);
-  const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, planned });
+  const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, planned, unit });
   return (
     <>
       <View>
@@ -169,7 +162,7 @@ export function WorkoutItemHeader({
         onClose={() => setMoreOpen(false)}
         title={item.exercise.name}
         maxWidth="sm"
-        onDismiss={flushOpen}
+        onDismiss={onDismiss}
       >
         <View style={styles.actions}>
           {info?.last || info?.record ? (

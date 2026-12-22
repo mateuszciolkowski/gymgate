@@ -1,10 +1,10 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
-import { formatNumber } from "@/domain/numberFormat";
 import type { ReadyValues } from "@/domain/readySet";
+import { weightText, type WeightUnit } from "@/domain/weightUnit";
 import { fonts, MAX_FONT_SCALE, tabularNums, useTheme } from "@/theme";
 
-const values = (v: ReadyValues) => `${formatNumber(v.weight)} kg × ${v.reps}`;
+const values = (v: ReadyValues, unit: WeightUnit) => `${weightText(v.weight, unit)} × ${v.reps}`;
 
 /** The choice before a new set (#333, ADR 047, PWA SetChoiceRow): equal buttons, nothing pre-selected; the first two save in one tap, "Wpisz sam" opens the editor. */
 export function SetChoiceRow({
@@ -15,6 +15,7 @@ export function SetChoiceRow({
   onPickSuggested,
   onOwn,
   ownTestID = "set-choice-own",
+  unit = "kg",
 }: {
   /** The set about to be added: "Seria 3". */
   setNumber: number;
@@ -25,6 +26,8 @@ export function SetChoiceRow({
   onOwn: () => void;
   /** The editor button keeps the `add-set-<n>` id the Maestro flows tap. */
   ownTestID?: string;
+  /** How this machine is measured (ADR 085). */
+  unit?: WeightUnit;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -45,9 +48,9 @@ export function SetChoiceRow({
     <View style={styles.root}>
       <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, { color: c.a2 }]}>Seria {setNumber}</Text>
       <View testID="set-choices" style={styles.row}>
-        {last ? button("set-choice-last", "Jak ostatnio", values(last), onPickLast) : null}
-        {suggested ? button("set-choice-suggested", "Sugerowane", values(suggested), onPickSuggested) : null}
-        {button(ownTestID, "Wpisz sam", "kg × powt.", onOwn)}
+        {last ? button("set-choice-last", "Jak ostatnio", values(last, unit), onPickLast) : null}
+        {suggested ? button("set-choice-suggested", "Sugerowane", values(suggested, unit), onPickSuggested) : null}
+        {button(ownTestID, "Wpisz sam", `${unit} × powt.`, onOwn)}
       </View>
     </View>
   );
