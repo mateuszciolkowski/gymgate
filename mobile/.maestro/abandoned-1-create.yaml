@@ -44,7 +44,7 @@ appId: com.gymgate.app
     commands:
       - tapOn:
           id: "draft-confirm"
-      - assertVisible: "Edytuj serię 1"
+      - assertVisible: "Edytuj serię 1.*"
 - extendedWaitUntil:
     notVisible: ".*pracujesz offline.*"
     timeout: 5000

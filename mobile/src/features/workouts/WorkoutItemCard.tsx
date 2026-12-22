@@ -11,7 +11,7 @@ import { MachineDialog } from "./MachineDialog";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem } from "@/domain/types";
-import { cardShape, fonts, typeScale, useTheme } from "@/theme";
+import { cardShape, groupedRow, fonts, typeScale, useTheme } from "@/theme";
 import { CardBand } from "@/ui";
 import { SetEditor } from "./SetEditor";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -31,6 +31,11 @@ export interface ItemCardProps {
   /** DRAFT workout or COMPLETED in edit mode: sets, notes and the exercise can be changed. */
   canEdit: boolean;
   isExpanded: boolean;
+  /** Closed exercises next to each other look like rows of one card (ADR 079). */
+  joinedAbove?: boolean;
+  joinedBelow?: boolean;
+  /** The workout is in progress: an untouched exercise shows its planned sets. */
+  planned?: boolean;
   stats?: ExerciseStatsResult;
   lastSetsSummary?: string;
   previousSets?: PreviousSetData[];
@@ -75,6 +80,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   number,
   canEdit,
   isExpanded,
+  joinedAbove = false,
+  joinedBelow = false,
+  planned = true,
   stats,
   lastSetsSummary,
   previousSets,
@@ -203,11 +211,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     if (!editingNotes) setNotesValue(item.notes ?? "");
     setEditingNotes((v) => !v);
   };
-  // The menu entry: the editor lives in the expanded body, so a collapsed card opens first (#334).
   const startEditingNote = () => {
     setNotesValue(item.notes ?? "");
     setEditingNotes(true);
-    if (!isExpanded) onToggle(item.id);
   };
 
   const canSwap = !!swapChoices?.length && !!onSwap;
@@ -217,14 +223,16 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
       collapsable={false}
       style={[
         styles.card,
-        cardShape(theme),
+        joinedAbove || joinedBelow ? groupedRow(theme, !joinedAbove, !joinedBelow) : cardShape(theme),
         { backgroundColor: c.surface, borderColor: c.border },
+        isExpanded && { borderColor: c.a1, borderWidth: Math.max(theme.cardBorderWidth, 1.5) },
       ]}
       testID={`item-card-${number}`}
     >
       <WorkoutItemHeader
         item={item}
         number={number}
+        planned={planned}
         isExpanded={isExpanded}
         canEdit={canEdit}
         canSwap={canSwap}
@@ -242,12 +250,12 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         onLinkSuperset={onLinkSuperset ? () => onLinkSuperset(item.id) : undefined}
         onUnlink={onUnlink ? () => onUnlink(item.id) : undefined}
       />
-      <CardBand />
+      {joinedAbove ? null : <CardBand />}
 
       {isExpanded ? (
-        <View style={[styles.body, { borderTopColor: c.border }]}>
+        <View style={styles.body}>
           {item.sets.length > 0 || showChoices || draft ? (
-            <View style={styles.sets}>
+            <View>
               {item.sets.map((s, i) => (
                 // collapsable={false}: the wrapper must stay a native view to be measured.
                 <View key={s.id} ref={i === item.sets.length - 1 ? lastRow : undefined} collapsable={false}>
@@ -267,6 +275,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
               ))}
               {showChoices && !draft ? (
                 <SetChoiceRow
+                  setNumber={nextSetNumber}
                   last={choices.last}
                   suggested={choices.suggested}
                   onPickLast={() => choices.last && addSetNow(choices.last)}
@@ -366,10 +375,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 
 const styles = StyleSheet.create({
   card: { overflow: "hidden" },
-  body: { borderTopWidth: 1, paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4 },
-  sets: { gap: 8, marginBottom: 12 },
+  body: { paddingHorizontal: 14, paddingBottom: 16 },
   startPoint: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5, marginBottom: 4 },
-  actions: { flexDirection: "row", gap: 8, marginTop: 4 },
+  actions: { flexDirection: "row", gap: 8, marginTop: 12 },
   addSet: {
     flex: 1,
     minHeight: 40,

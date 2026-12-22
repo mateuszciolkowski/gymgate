@@ -6,7 +6,7 @@ import { isTypedSetValue, pressPadKey, stepSetValue } from "@/utils/setStep";
 import { formatNumber } from "@/utils/numberFormat";
 import { loadWeightStep } from "@/utils/progressionStore";
 import { NumPad } from "./NumPad";
-import { StepButtons } from "./StepButtons";
+import { StepField } from "./StepField";
 
 const NUM_PAD_HEIGHT = 224;
 
@@ -128,75 +128,57 @@ export function SetEditor({
       ref={root}
       // Buttons do not take the focus, so the pad stays and nothing moves under the finger.
       onMouseDown={(e) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault(); }}
-      className="flex flex-col gap-1.5 w-full rounded-xl p-2.5 transition-all"
+      className="flex flex-col gap-2 w-full py-2"
       style={{
         scrollMarginBottom: `calc(${NUM_PAD_HEIGHT + 12}px + env(safe-area-inset-bottom))`,
-        background: "var(--gg-surface2)",
-        border: "1.5px solid var(--gg-a1)",
       }}
     >
-      <div className="flex items-start gap-2 w-full">
-        {/* Set number badge */}
-        <span
-          className="w-6 text-center font-bold text-[13px] num-tabular shrink-0 pt-[30px]"
-          style={{ color: "var(--gg-a2)" }}
-        >
-          #{setNumber}
-        </span>
+      <h4 className="m-0 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>
+        Seria {setNumber}
+      </h4>
 
-        {/* Weight column */}
-        <div className="flex-1 min-w-0 flex flex-col">
-          <label htmlFor={weightId} className="text-label font-bold text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
+      {/* Side by side; one under the other where a value would not fit between the buttons. */}
+      <div className="flex flex-wrap gap-2 w-full">
+        <div className="flex-1 min-w-[140px]">
+          <label htmlFor={weightId} className="block text-label font-semibold mb-1" style={{ color: "var(--gg-text-sub)" }}>
             {bodyweight ? "+ obciążenie (kg)" : "Ciężar (kg)"}
           </label>
-          <input
-            id={weightId}
-            ref={weightInput}
-            {...fieldProps("weight")}
-            value={weight.replace(".", ",")}
-            onKeyDown={handleKeyDown}
-            autoFocus
-            placeholder={hintWeight ? formatNumber(hintWeight) : "0"}
-            className="w-full px-2 py-2 rounded-xl font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
-            style={{
-              background: "var(--gg-surface)",
-              border: "1px solid var(--gg-border-med)",
-              color: "var(--gg-text)",
-            }}
-          />
-          <StepButtons what="ciężar" unit=" kg" step={loadWeightStep()} onStep={(d) => { setWeight((v) => String(stepSetValue(v, d, 0, hintWeight ?? ""))); setError(null); }} />
+          <StepField what="ciężar" unit=" kg" step={loadWeightStep()} onStep={(d) => { setWeight((v) => String(stepSetValue(v, d, 0, hintWeight ?? ""))); setError(null); }}>
+            <input
+              id={weightId}
+              ref={weightInput}
+              {...fieldProps("weight")}
+              value={weight.replace(".", ",")}
+              onKeyDown={handleKeyDown}
+              autoFocus
+              placeholder={hintWeight ? formatNumber(hintWeight) : "0"}
+              className="flex-1 min-w-0 w-0 px-0.5 border-none font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
+              style={{ background: "transparent", color: "var(--gg-text)" }}
+            />
+          </StepField>
         </div>
 
-        <span className="font-bold text-[14px] shrink-0 opacity-40 pt-[30px]" style={{ color: "var(--gg-text)" }}>
-          ×
-        </span>
-
-        {/* Reps column */}
-        <div className="flex-1 min-w-0 flex flex-col">
-          <label htmlFor={repsId} className="text-label font-bold text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
+        <div className="flex-1 min-w-[140px]">
+          <label htmlFor={repsId} className="block text-label font-semibold mb-1" style={{ color: "var(--gg-text-sub)" }}>
             Powtórzenia
           </label>
-          <input
-            id={repsId}
-            ref={repsInput}
-            {...fieldProps("reps")}
-            value={reps}
-            onKeyDown={handleKeyDown}
-            placeholder="1"
-            className="w-full px-2 py-2 rounded-xl font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
-            style={{
-              background: "var(--gg-surface)",
-              border: "1px solid var(--gg-border-med)",
-              color: "var(--gg-text)",
-            }}
-          />
-          <StepButtons what="powtórzenia" step={1} onStep={(d) => { setReps((v) => String(stepSetValue(v, d, 1))); setError(null); }} />
+          <StepField what="powtórzenia" step={1} onStep={(d) => { setReps((v) => String(stepSetValue(v, d, 1))); setError(null); }}>
+            <input
+              id={repsId}
+              ref={repsInput}
+              {...fieldProps("reps")}
+              value={reps}
+              onKeyDown={handleKeyDown}
+              placeholder="1"
+              className="flex-1 min-w-0 w-0 px-0.5 border-none font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
+              style={{ background: "transparent", color: "var(--gg-text)" }}
+            />
+          </StepField>
         </div>
-
       </div>
 
       {hintWeight && (
-        <p className="text-label text-center m-0" style={{ color: "var(--gg-text-muted)" }}>
+        <p className="text-label m-0" style={{ color: "var(--gg-text-muted)" }}>
           Ostatnio: {formatNumber(hintWeight)} kg × {hint!.reps}. Przyciski −/+ liczą od tego ciężaru.
         </p>
       )}

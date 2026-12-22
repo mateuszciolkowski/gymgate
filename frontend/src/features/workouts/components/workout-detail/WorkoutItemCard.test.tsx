@@ -91,7 +91,7 @@ describe("WorkoutItemCard draft prefill", () => {
     // Should reflect the newer DRAFT workout's real numbers (80x5), not the
     // older COMPLETED one (60x8) and not the unrelated stats fallback (999x1).
     const last = screen.getByTestId("set-choice-last");
-    expect(last.textContent).toBe("Jak ostatnio80 × 5");
+    expect(last.textContent).toBe("Jak ostatnio80 kg × 5");
     expect(last.textContent).not.toContain("999");
     fireEvent.click(screen.getByTestId("set-choice-own"));
     expect(screen.getByDisplayValue("5")).toBeTruthy();
@@ -126,7 +126,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
 
   it("is off by default: only 'Jak ostatnio' and 'Wpisz sam', no 'Sugerowane' (#138)", () => {
     renderCard(twelves);
-    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 × 12");
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 kg × 12");
     expect(screen.getByTestId("set-choice-own")).toBeTruthy();
     expect(screen.queryByText("Sugerowane")).toBeNull();
   });
@@ -142,8 +142,8 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   it("switched on, three equal buttons: last, suggested and 'Wpisz sam'", () => {
     enable();
     renderCard([{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }]);
-    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 × 12");
-    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Sugerowane62,5 × 8");
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 kg × 12");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Sugerowane62,5 kg × 8");
     expect(screen.getByTestId("set-choice-own").textContent).toBe("Wpisz samkg × powt.");
     expect(screen.getByTestId("set-choices").children).toHaveLength(3);
     // #385: all three buttons have the same two-line structure (label + muted second line)
@@ -153,8 +153,8 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   it("follows the exercise's default range: an exercise without muscles is single-joint, 8–12 (#137)", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, repMin: 8, repMax: 12, countedSets: "heaviest" }));
     renderCard([{ setNumber: 1, weight: "60", repetitions: 10 }]);
-    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 × 10");
-    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Sugerowane60 × 11");
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 kg × 10");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Sugerowane60 kg × 11");
   });
 
   it("without a previous session only 'Wpisz sam' is shown", () => {
@@ -195,7 +195,7 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
 
   it("'Jak ostatnio' saves the last set's values in one tap", () => {
     const onAddSet = renderCard([set("62.5", 7)]);
-    expect(screen.getByTestId("set-choices").textContent).toContain("62,5 × 7");
+    expect(screen.getByTestId("set-choices").textContent).toContain("62,5 kg × 7");
     fireEvent.click(screen.getByTestId("set-choice-last"));
     expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 62.5, repetitions: 7, setNumber: 2 });
   });
@@ -250,10 +250,10 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
   it("the suggestion stays on the card for the next set until it equals the last set", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
     renderCard([set("60", 12)]);
-    expect(screen.getByTestId("set-choices").textContent).toContain("62,5 × 8");
+    expect(screen.getByTestId("set-choices").textContent).toContain("62,5 kg × 8");
     cleanup();
     renderCard([set("62.5", 8)]);
-    expect(screen.getByTestId("set-choices").textContent).toContain("62,5 × 8");
+    expect(screen.getByTestId("set-choices").textContent).toContain("62,5 kg × 8");
     expect(screen.queryByTestId("set-choice-suggested")).toBeNull();
   });
 
@@ -306,7 +306,7 @@ describe("WorkoutItemCard photo button", () => {
         item={makeItem({ exercise: { id: "bench", name: "Wyciskanie sztangi", muscleGroups: ["CHEST"], photos } as WorkoutItem["exercise"] })}
         exerciseNumber={1}
         isCompleted={false}
-        isExpanded={false}
+        isExpanded
         onToggleExpand={onToggleExpand}
         onUpdateSet={noop}
         onDeleteSet={noop}
@@ -320,7 +320,7 @@ describe("WorkoutItemCard photo button", () => {
     expect(screen.getByAltText("Pozycja startowa")).toBeTruthy();
   });
 
-  it("header: the name on its own row, main body parts as tags (#304)", () => {
+  it("header: a closed exercise is a row with its number, full name, body parts and planned sets (ADR 079)", () => {
     const exercise = { id: "bss", name: "Przysiad bułgarski na maszynie Smitha", muscleGroups: ["QUADS", "GLUTES"], muscles: ["QUADS", "GLUTES", "ADDUCTORS"], primaryMuscles: ["QUADS", "GLUTES"] };
     render(
       <WorkoutItemCard
@@ -338,8 +338,7 @@ describe("WorkoutItemCard photo button", () => {
     );
     const name = screen.getByRole("heading", { name: exercise.name });
     expect(name.className).not.toContain("truncate");
-    expect(name.parentElement?.textContent).toBe(`#2${exercise.name}`);
-    expect(name.parentElement?.nextElementSibling?.textContent).toContain("NogiPośladki· 0/3 serie");
+    expect(name.parentElement?.parentElement?.textContent).toBe(`2${exercise.name}Nogi, Pośladki · 3 serie`);
   });
 
   const set = (n: number) => ({ id: `s${n}`, itemId: "item-1", setNumber: n, weight: "60", repetitions: 8, createdAt: "", updatedAt: "" });
@@ -359,16 +358,15 @@ describe("WorkoutItemCard photo button", () => {
       />,
     );
 
-  it("header: sets done out of the planned ones, accent and a check once reached (#304)", () => {
+  it("header: sets done out of the planned ones; all done: a check and the best set (#304, ADR 079)", () => {
     renderHeader(1);
-    const progress = screen.getByTestId("workout-item-sets-item-1");
-    expect(progress.textContent).toBe("· 1/3 serie");
-    expect(progress.style.color).toBe("var(--gg-text-muted)");
+    expect(screen.getByTestId("workout-item-sets-item-1").textContent).toBe("1 z 3 serii");
+    expect(screen.queryByRole("img", { name: "Zrobione" })).toBeNull();
     cleanup();
     localStorage.setItem("progression", JSON.stringify({ defaultSets: 2 }));
     renderHeader(2, true);
-    expect(screen.getByTestId("workout-item-sets-item-1").textContent).toBe("· ✓ 2/2 serie");
-    expect(screen.getByTestId("workout-item-sets-item-1").style.color).toBe("var(--gg-a2)");
+    expect(screen.getByTestId("workout-item-sets-item-1").textContent).toBe("2 serie · 60 kg × 8");
+    expect(screen.getByRole("img", { name: "Zrobione" })).toBeTruthy();
     localStorage.clear();
   });
 });
@@ -402,7 +400,7 @@ describe("WorkoutItemCard extra-set advice follows the planned sets (#304)", () 
   it("default 3 sets: the first set gets a rep, and no 4th set is offered", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
     renderAdvice();
-    expect(screen.getByTestId("set-choice-suggested").textContent).toContain("60 × 11");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toContain("60 kg × 11");
     cleanup();
     renderAdvice(three);
     expect(screen.queryByTestId("set-choices")).toBeNull();
@@ -453,7 +451,7 @@ describe("WorkoutItemCard bodyweight exercise (ADR 039)", () => {
   it("with a logged 80 kg body weight, 2 × 8 at 0 kg on a 6–8 range gets a first added load", () => {
     enable();
     renderBodyweight(80);
-    expect(screen.getByTestId("set-choice-suggested").textContent).toContain("2,5 × 6");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toContain("2,5 kg × 6");
   });
 
   it("without a body weight, or with the switch off, no load is advised from 0 kg", () => {

@@ -129,7 +129,9 @@
   background: var(--gg-surface2);
   border: 0;
   border-left: 3px solid var(--bz-ink);
+  padding-inline: 8px;
 }
+:is(.bursztyn-dark, .bursztyn-light) .gg-sets { gap: 6px; }
 :is(.bursztyn-dark, .bursztyn-light) .gg-set-row::before {
   content: ">" / "";
   font-family: 'Chakra Petch', sans-serif;

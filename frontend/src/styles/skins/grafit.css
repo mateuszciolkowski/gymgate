@@ -131,12 +131,12 @@
   padding-left: 2px;
   padding-right: 2px;
 }
-:is(.grafit-dark, .grafit-light) .gg-set-row > div.flex-1 {
+:is(.grafit-dark, .grafit-light) .gg-set-values {
   justify-content: flex-start;
   background: radial-gradient(circle, var(--gf-line) 1px, transparent 1.3px) left 58% / 6px 6px repeat-x;
 }
 :is(.grafit-dark, .grafit-light) .gg-card-active { --gf-row-bg: color-mix(in srgb, var(--gg-active-border) 8%, var(--gg-surface)); }
-:is(.grafit-dark, .grafit-light) .gg-set-row > div.flex-1 > span {
+:is(.grafit-dark, .grafit-light) .gg-set-values > span {
   background: var(--gf-row-bg, var(--gg-surface));
   padding-inline: 3px;
 }

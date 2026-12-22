@@ -1,14 +1,14 @@
 {
-  "_doc": "nextOpenItem(items, after): the exercise the workout screen opens by itself (ADR 076): the first one after `after` in display order (a superset pair stands together) with fewer sets than planned, wrapping round, never `after` itself; after null = from the start. doneCount(items): exercises with all planned sets.",
+  "_doc": "nextOpenItem(items, after): the exercise the workout screen opens by itself (ADR 076): the first one after `after` in display order (a superset pair stands together) with fewer sets than planned, wrapping round, never `after` itself; after null = from the start. doneCount(items): exercises with all planned sets. progressParts(items): how full each part of the progress bar is, 0 to 1, in display order (ADR 079).",
   "cases": [
-    {"name": "on opening: the first unfinished one", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 1, "target": 3}, {"key": "c", "sets": 0, "target": 3}], "after": null, "expected": "b", "done": 1},
-    {"name": "after the planned sets: the next one", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 0, "target": 3}, {"key": "c", "sets": 0, "target": 3}], "after": "a", "expected": "b", "done": 1},
-    {"name": "a finished one is passed over", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 4, "target": 3}, {"key": "c", "sets": 2, "target": 3}], "after": "a", "expected": "c", "done": 2},
-    {"name": "wraps round to one left out earlier", "items": [{"key": "a", "sets": 0, "target": 3}, {"key": "b", "sets": 3, "target": 3}, {"key": "c", "sets": 3, "target": 3}], "after": "c", "expected": "a", "done": 2},
-    {"name": "nothing left", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 2, "target": 2}], "after": "a", "expected": null, "done": 2},
-    {"name": "never the exercise just finished, even with an extra set wanted", "items": [{"key": "a", "sets": 3, "target": 4}], "after": "a", "expected": null, "done": 0},
-    {"name": "a pair stands together: its second exercise is next", "items": [{"key": "a", "sets": 3, "target": 3, "supersetGroup": "g"}, {"key": "b", "sets": 0, "target": 3}, {"key": "c", "sets": 0, "target": 3, "supersetGroup": "g"}], "after": "a", "expected": "c", "done": 1},
-    {"name": "no exercises", "items": [], "after": null, "expected": null, "done": 0},
-    {"name": "the item is gone: from the start", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 0, "target": 3}], "after": "x", "expected": "b", "done": 1}
+    {"name": "on opening: the first unfinished one", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 1, "target": 3}, {"key": "c", "sets": 0, "target": 3}], "after": null, "expected": "b", "done": 1, "parts": [1, 0.3333333333333333, 0]},
+    {"name": "after the planned sets: the next one", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 0, "target": 3}, {"key": "c", "sets": 0, "target": 3}], "after": "a", "expected": "b", "done": 1, "parts": [1, 0, 0]},
+    {"name": "a finished one is passed over", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 4, "target": 3}, {"key": "c", "sets": 2, "target": 3}], "after": "a", "expected": "c", "done": 2, "parts": [1, 1, 0.6666666666666666]},
+    {"name": "wraps round to one left out earlier", "items": [{"key": "a", "sets": 0, "target": 3}, {"key": "b", "sets": 3, "target": 3}, {"key": "c", "sets": 3, "target": 3}], "after": "c", "expected": "a", "done": 2, "parts": [0, 1, 1]},
+    {"name": "nothing left", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 2, "target": 2}], "after": "a", "expected": null, "done": 2, "parts": [1, 1]},
+    {"name": "never the exercise just finished, even with an extra set wanted", "items": [{"key": "a", "sets": 3, "target": 4}], "after": "a", "expected": null, "done": 0, "parts": [0.75]},
+    {"name": "a pair stands together: its second exercise is next", "items": [{"key": "a", "sets": 3, "target": 3, "supersetGroup": "g"}, {"key": "b", "sets": 0, "target": 3}, {"key": "c", "sets": 0, "target": 3, "supersetGroup": "g"}], "after": "a", "expected": "c", "done": 1, "parts": [1, 0, 0]},
+    {"name": "no exercises", "items": [], "after": null, "expected": null, "done": 0, "parts": []},
+    {"name": "the item is gone: from the start", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 0, "target": 3}], "after": "x", "expected": "b", "done": 1, "parts": [1, 0]}
   ]
 }

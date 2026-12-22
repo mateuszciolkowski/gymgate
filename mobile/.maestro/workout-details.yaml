@@ -78,7 +78,7 @@ appId: com.gymgate.app
     commands:
       - tapOn:
           id: "draft-confirm"
-      - assertVisible: "Edytuj serię 1"
+      - assertVisible: "Edytuj serię 1.*"
 - scroll
 - scrollUntilVisible:
     element:

@@ -1,7 +1,7 @@
 import { SwipeToDelete } from "./SwipeToDelete";
 import { useState, useEffect, useRef, memo } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
-import { SetRowEditable } from "./SetRowEditable";
+import { SetRowEditable, SetRowReadOnly } from "./SetRowEditable";
 import { SetEditor } from "./SetEditor";
 import { SetChoiceRow } from "./SetChoiceRow";
 import { MachineDialog } from "./MachineDialog";
@@ -30,6 +30,9 @@ interface WorkoutItemCardProps {
   isCompleted: boolean;
   isEditMode?: boolean;
   isExpanded: boolean;
+  /** Closed exercises next to each other look like rows of one card (ADR 079). */
+  joinedAbove?: boolean;
+  joinedBelow?: boolean;
   stats?: ExerciseStats;
   lastSetsSummary?: string;
   lastExerciseNote?: string;
@@ -72,6 +75,8 @@ export const WorkoutItemCard = memo(
     isEditMode,
     isExpanded,
     stats,
+    joinedAbove = false,
+    joinedBelow = false,
     lastSetsSummary,
     lastExerciseNote,
     previousSets,
@@ -203,11 +208,9 @@ export const WorkoutItemCard = memo(
       await onUpdateExerciseNotes(item.id, notes);
     };
 
-    // The menu entry: the editor lives in the expanded body, so a collapsed card opens first (#334).
     const startEditingNote = () => {
       setEditNotesValue(item.notes ?? "");
       setIsEditingNotes(true);
-      if (!isExpanded) onToggleExpand(clientKey(item));
     };
 
     const last = lastSetsSummary ?? (stats && defaultStats === stats ? `${formatNumber(stats.lastWeight)} kg × ${stats.lastReps}` : undefined);
@@ -216,10 +219,11 @@ export const WorkoutItemCard = memo(
     const card = (
       <div
         data-item-key={clientKey(item)}
-        className={`overflow-hidden gg-card gg-look-card gg-band transition-all${isExpanded ? " gg-card-active" : ""}`}
+        className={["overflow-hidden gg-card gg-look-card transition-all", isExpanded && "gg-card-active gg-item-open", joinedAbove ? "gg-joined-above" : "gg-band", joinedBelow && "gg-joined-below"].filter(Boolean).join(" ")}
       >
         <WorkoutItemHeader
           item={item}
+          planned={!isCompleted}
           exerciseNumber={exerciseNumber}
           targetSets={targetSets}
           isExpanded={isExpanded}
@@ -242,9 +246,9 @@ export const WorkoutItemCard = memo(
         />
 
         {isExpanded && (
-          <div className="px-4 pb-4 pt-1 border-t" style={{ borderColor: "var(--gg-border)" }}>
+          <div className="px-3.5 pb-4">
             {(item.sets.length > 0 || showChoices || draftSet) && (
-              <div ref={listRef} className="flex flex-col gap-2 mt-3 mb-3">
+              <div ref={listRef} className="gg-sets flex flex-col">
                 {item.sets.map((set) => {
                   const row = canEdit ? (
                     <SetRowEditable
@@ -256,24 +260,10 @@ export const WorkoutItemCard = memo(
                       bodyweight={bodyweight}
                     />
                   ) : (
-                    <div
-                      key={clientKey(set)}
-                      className="gg-set-row gg-look-row flex items-center gap-2 rounded-xl px-3 py-2.5"
-                    >
-                      <span className="gg-index text-[12px] num-tabular font-bold w-6 text-center shrink-0" style={{ color: "var(--gg-text-muted)" }}>
-                        #{set.setNumber}
-                      </span>
-                      <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
-                        <span className="gg-set-weight font-barlow font-extrabold text-[18px]">{formatNumber(set.weight)}</span>
-                        <span className="gg-set-unit text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
-                        <span className="text-[14px] px-0.5 font-bold opacity-40">×</span>
-                        <span className="gg-set-reps font-barlow font-extrabold text-[18px]">{set.repetitions}</span>
-                        <span className="gg-set-unit text-[12px] font-medium" style={{ color: "var(--gg-text-muted)" }}>powt.</span>
-                      </div>
-                    </div>
+                    <SetRowReadOnly key={clientKey(set)} set={set} />
                   );
                   return set === firstSet && machine?.newSetup ? (
-                    <div key={clientKey(set)} className="flex flex-col gap-1">
+                    <div key={clientKey(set)} className="flex flex-col">
                       <span data-testid={`workout-item-start-point-${item.id}`} className="text-label font-semibold" style={{ color: "var(--gg-a2)" }}>
                         Punkt wyjścia
                       </span>
@@ -284,6 +274,7 @@ export const WorkoutItemCard = memo(
 
                 {showChoices && !draftSet && (
                   <SetChoiceRow
+                    setNumber={nextSetNumber}
                     last={choices.last}
                     suggested={choices.suggested}
                     onPickLast={() => choices.last && addSetNow(choices.last)}
@@ -311,7 +302,7 @@ export const WorkoutItemCard = memo(
 
             {/* Bottom actions */}
             {canEdit && !showChoices && (
-              <div className="mt-1">
+              <div className="mt-3">
                 <button
                   onClick={() => {
                     if (draftSet) return;
@@ -380,6 +371,7 @@ export const WorkoutItemCard = memo(
     if (prevProps.isCompleted !== nextProps.isCompleted) return false;
     if (prevProps.isEditMode !== nextProps.isEditMode) return false;
     if (prevProps.isExpanded !== nextProps.isExpanded) return false;
+    if (prevProps.joinedAbove !== nextProps.joinedAbove || prevProps.joinedBelow !== nextProps.joinedBelow) return false;
     const pi = prevProps.item;
     const ni = nextProps.item;
     if (pi.exerciseId !== ni.exerciseId) return false;

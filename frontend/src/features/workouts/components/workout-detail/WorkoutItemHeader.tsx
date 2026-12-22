@@ -2,14 +2,17 @@ import { useState } from "react";
 import type { WorkoutItem } from "@/types";
 import { Button, Modal } from "@/components/ui";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
-import { PartTags } from "@/features/exercises/components/ExerciseMusclesInfo";
-import { setsWord } from "@/utils/plural";
+import { mainParts } from "@/features/exercises/musclePick";
+import { bodyPartLabel } from "@/utils/muscles";
+import { workoutLine } from "@/utils/workoutLine";
 
 interface WorkoutItemHeaderProps {
   item: WorkoutItem;
   exerciseNumber: number;
-  /** Planned working sets (#304): the header shows "1/3 serie". */
+  /** Planned working sets (#304): "1 z 3 serii" under the name. */
   targetSets: number;
+  /** The workout is in progress: an untouched exercise shows its planned sets. */
+  planned: boolean;
   isExpanded: boolean;
   canEdit: boolean;
   canSwap: boolean;
@@ -26,7 +29,7 @@ interface WorkoutItemHeaderProps {
   machineLabel?: string;
   /** The exercise already has a note: the menu says "Edytuj notatkę", else "Dodaj notatkę" (#334). */
   hasNote?: boolean;
-  /** Opens the note editor (expanding the card); undefined hides the menu entry. */
+  /** Opens the note editor; undefined hides the menu entry. */
   onEditNote?: () => void;
   /** "Ostatnio" and "Rekord" moved off the card (#333): one tap away, at the top of the menu. */
   info?: { last?: string; record?: string };
@@ -38,11 +41,21 @@ interface WorkoutItemHeaderProps {
   onUnlinkSuperset?: () => void;
 }
 
-/** The exercise card's clickable header: number and full-width name, machine chip (#304); then main-part tags and sets left, photo, "⋯" (note, machine, swap, delete sheet; #334) and chevron right; carry-over note. */
+const CHECK = (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Zrobione">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+/**
+ * The clickable header of an exercise (ADR 079). Closed: one row with the number (✓ when done), the name and what is done or
+ * planned. Open: a larger name, the photo, "⋯" (note, machine, swap, delete sheet; #334), the machine (#304) and the carry-over note.
+ */
 export function WorkoutItemHeader({
   item,
   exerciseNumber,
   targetSets,
+  planned,
   isExpanded,
   canEdit,
   canSwap,
@@ -69,92 +82,76 @@ export function WorkoutItemHeader({
   return (
     <>
       {/* The name is the toggle, stretched over the whole header; the photo and "⋯" lie above it as buttons of their own. */}
-      <div className="relative w-full text-left transition-colors p-4">
-        <div className="flex items-start gap-2">
+      <div className={`relative w-full text-left transition-colors px-3.5 ${isExpanded ? "py-3" : "py-2 min-h-[60px] grid content-center"}`}>
+        <div className="flex items-center gap-3">
           <span
             data-testid={supersetLabel ? `workout-item-superset-${item.id}` : undefined}
-            className="gg-index gg-look-fill text-label num-tabular font-bold px-1.5 py-0.5 rounded-lg shrink-0"
-            style={{ color: supersetLabel ? "var(--gg-a2)" : "var(--gg-text-sub)" }}
+            className={`gg-index gg-look-fill gg-marker num-tabular${isExpanded ? " gg-marker-open" : done ? " gg-marker-done" : ""}`}
           >
-            {supersetLabel ?? `#${exerciseNumber}`}
+            {supersetLabel ?? (done && !isExpanded ? CHECK : exerciseNumber)}
           </span>
-          <h3
-            className="font-barlow font-bold text-[15px] leading-snug break-words min-w-0"
-            style={{ color: "var(--gg-text)" }}
-          >
+          <div className="flex-1 min-w-0">
+            <h3
+              className={`m-0 font-barlow break-words ${isExpanded ? "font-bold text-[17px]" : "font-semibold text-[15px]"} leading-snug`}
+              style={{ color: done && !isExpanded ? "var(--gg-text-sub)" : "var(--gg-text)" }}
+            >
+              <button
+                type="button"
+                aria-expanded={isExpanded}
+                onClick={onToggle}
+                className="gg-stretched p-0 border-none bg-transparent text-left cursor-pointer"
+                style={{ font: "inherit", color: "inherit", letterSpacing: "inherit", textTransform: "inherit" }}
+              >
+                {item.exercise.name}
+              </button>
+            </h3>
+            <p data-testid={`workout-item-sets-${item.id}`} className="m-0 text-[13px] leading-snug num-tabular" style={{ color: isExpanded ? "var(--gg-text-sub)" : "var(--gg-text-muted)" }}>
+              {supersetLabel && done && <span style={{ color: "var(--gg-a2)" }}>✓ </span>}
+              {workoutLine({ parts: mainParts(item.exercise).map(bodyPartLabel).join(", "), sets: item.sets, target: targetSets, open: isExpanded, planned })}
+            </p>
+          </div>
+          {isExpanded && (
+            <span className="relative z-[1] flex empty:hidden">
+              <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={44} />
+            </span>
+          )}
+          {isExpanded && (canSwap || canEdit) ? (
             <button
               type="button"
-              aria-expanded={isExpanded}
-              onClick={onToggle}
-              className="gg-stretched p-0 border-none bg-transparent text-left cursor-pointer"
-              style={{ font: "inherit", color: "inherit", letterSpacing: "inherit", textTransform: "inherit" }}
+              data-testid={`workout-item-more-${item.id}`}
+              aria-label="Więcej akcji"
+              onClick={() => setActionsOpen(true)}
+              className="relative z-[1] -mr-2 w-11 h-11 shrink-0 p-0 rounded-lg border-none bg-transparent cursor-pointer flex items-center justify-center"
+              style={{ color: "var(--gg-text-sub)" }}
             >
-              {item.exercise.name}
+              <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="5" cy="12" r="2"/>
+                <circle cx="12" cy="12" r="2"/>
+                <circle cx="19" cy="12" r="2"/>
+              </svg>
             </button>
-          </h3>
+          ) : (
+            <svg
+              className="gg-icon shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"
+              stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
+              style={{ color: "var(--gg-text-muted)", transform: isExpanded ? "rotate(180deg)" : undefined }}
+            >
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          )}
         </div>
-        {machineChip && (
+        {isExpanded && machineChip && (
           <span
             data-testid={`workout-item-machine-chip-${item.id}`}
-            className="gg-look-row mt-1.5 inline-block max-w-full truncate align-top text-label font-semibold px-2 py-0.5 rounded-lg"
+            className="gg-look-row mt-2 inline-block max-w-full truncate align-top text-label font-semibold px-2 py-0.5 rounded-lg"
             style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: "var(--gg-text-sub)" }}
           >
             {machineChip}
           </span>
         )}
 
-        <div className="flex items-center justify-between gap-2 mt-2">
-          <div className="flex-1 min-w-0">
-            <PartTags exercise={item.exercise}>
-              <span
-                data-testid={`workout-item-sets-${item.id}`}
-                className={`text-label ml-1 ${done ? "font-bold" : "font-medium"}`}
-                style={{ color: done ? "var(--gg-a2)" : "var(--gg-text-muted)" }}
-              >
-                · {done && "✓ "}{item.sets.length}/{targetSets} {setsWord(targetSets)}
-              </span>
-            </PartTags>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="relative z-[1] flex empty:hidden">
-              <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={32} />
-            </span>
-            {(canSwap || canEdit) && (
-              <button
-                type="button"
-                data-testid={`workout-item-more-${item.id}`}
-                aria-label="Więcej akcji"
-                onClick={() => setActionsOpen(true)}
-                className="gg-icon-btn gg-look-fill hit-44 z-[1] w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
-                style={{ color: "var(--gg-text-muted)", minHeight: 32 }}
-              >
-                <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <circle cx="5" cy="12" r="2"/>
-                  <circle cx="12" cy="12" r="2"/>
-                  <circle cx="19" cy="12" r="2"/>
-                </svg>
-              </button>
-            )}
-            <div
-              className="gg-icon-btn gg-look-fill w-8 h-8 rounded-lg flex items-center justify-center"
-              style={{ color: "var(--gg-text-muted)" }}
-            >
-              <svg className="gg-icon"
-                width="14" height="14" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                style={{
-                  transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
-                  transition: "transform 0.15s ease",
-                }}
-              >
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-            </div>
-          </div>
-        </div>
-
         {/* Carry-over note directly in header */}
-        {noteToDisplay && (
+        {isExpanded && noteToDisplay && (
           <div
             className="gg-banner gg-look-row mt-2.5 flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg text-label"
           >

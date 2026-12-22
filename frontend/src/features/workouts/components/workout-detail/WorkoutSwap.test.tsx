@@ -47,7 +47,7 @@ function renderCard(props: Partial<Parameters<typeof WorkoutItemCard>[0]> = {}) 
       item={item}
       exerciseNumber={1}
       isCompleted={false}
-      isExpanded={false}
+      isExpanded
       swapOptions={options}
       onSwap={onSwap}
       onToggleExpand={onToggleExpand}

@@ -1,0 +1,15 @@
+{
+  "_doc": "workoutLine({parts, sets, target, open, planned}): the grey line under the name of an exercise in a workout (ADR 079). `parts` = main body parts already joined, `open` = the card is open, `planned` = the workout is in progress (an untouched exercise shows its plan). All planned sets done and closed: number of sets and the best one (heaviest, then most reps; 0 kg shows only reps).",
+  "cases": [
+    {"name": "waiting", "in": {"parts": "Klatka", "sets": [], "target": 3, "open": false, "planned": true}, "expected": "Klatka · 3 serie"},
+    {"name": "waiting, five sets", "in": {"parts": "Plecy, Biceps", "sets": [], "target": 5, "open": false, "planned": true}, "expected": "Plecy, Biceps · 5 serii"},
+    {"name": "started and closed", "in": {"parts": "Klatka", "sets": [{"weight": "60", "repetitions": 8}], "target": 3, "open": false, "planned": true}, "expected": "Klatka · 1 z 3 serii"},
+    {"name": "open, nothing yet", "in": {"parts": "Klatka", "sets": [], "target": 3, "open": true, "planned": true}, "expected": "Klatka · 0 z 3 serii"},
+    {"name": "open and done", "in": {"parts": "Klatka", "sets": [{"weight": "60", "repetitions": 8}, {"weight": "60", "repetitions": 8}], "target": 2, "open": true, "planned": true}, "expected": "Klatka · 2 z 2 serii"},
+    {"name": "open, more than planned", "in": {"parts": "Klatka", "sets": [{"weight": "60", "repetitions": 8}, {"weight": "60", "repetitions": 8}], "target": 1, "open": true, "planned": true}, "expected": "Klatka · 2 serie"},
+    {"name": "done: the heaviest set", "in": {"parts": "Klatka", "sets": [{"weight": "60", "repetitions": 10}, {"weight": "67.5", "repetitions": 6}, {"weight": "67.5", "repetitions": 8}], "target": 3, "open": false, "planned": true}, "expected": "3 serie · 67,5 kg × 8"},
+    {"name": "done without weight: only reps", "in": {"parts": "Plecy", "sets": [{"weight": "0", "repetitions": 9}, {"weight": 0, "repetitions": 12}], "target": 2, "open": false, "planned": true}, "expected": "2 serie · 12 powt."},
+    {"name": "finished workout, fewer sets than planned", "in": {"parts": "Barki", "sets": [], "target": 3, "open": false, "planned": false}, "expected": "Barki · 0 z 3 serii"},
+    {"name": "no body part known", "in": {"parts": "", "sets": [], "target": 1, "open": false, "planned": true}, "expected": "1 seria"}
+  ]
+}

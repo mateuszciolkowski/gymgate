@@ -30,7 +30,7 @@ function sourceFiles(d: string): string[] {
 // Files on the active workout screen whose Text caps system font scaling (ScaledText or per-element prop).
 const CAPPED = [
   "EmptyExercisesModal", "ExercisePhotoButton", "NumPad", "PlanBanner", "PlanChecklistModal", "SetEditor",
-  "StepButtons", "SetChoiceRow", "UndoToast", "WorkoutActionBar", "WorkoutEditModal", "WorkoutExerciseList",
+  "StepField", "SetChoiceRow", "UndoToast", "WorkoutActionBar", "WorkoutEditModal", "WorkoutExerciseList",
   "WorkoutNotesModal", "WorkoutSummaryCard", "WorkoutSummaryModal", "ActiveWorkoutBar", "WorkoutTopBar",
 ];
 

@@ -241,10 +241,11 @@
     var(--gg-surface2);
   background-clip: padding-box;
 }
-.talerze-dark .gg-set-row .gg-index, .talerze-light .gg-set-row .gg-index {
-  min-width: 32px; width: 32px; height: 32px; font-size: 13px;
-}
-.talerze-dark .gg-set-row > div:has(.gg-set-weight), .talerze-light .gg-set-row > div:has(.gg-set-weight) {
+.talerze-dark .gg-sets, .talerze-light .gg-sets { gap: 8px; }
+.talerze-dark :is(.gg-set-name, .gg-set-row > svg), .talerze-light :is(.gg-set-name, .gg-set-row > svg) { background: var(--gg-surface2); }
+.talerze-dark .gg-set-name, .talerze-light .gg-set-name { padding-right: 6px; }
+.talerze-dark .gg-set-row > svg:last-child, .talerze-light .gg-set-row > svg:last-child { margin-right: 12px; }
+.talerze-dark .gg-set-values, .talerze-light .gg-set-values {
   background: var(--gg-surface2);
   border-radius: 999px;
   padding: 2px 10px 2px 2px;
