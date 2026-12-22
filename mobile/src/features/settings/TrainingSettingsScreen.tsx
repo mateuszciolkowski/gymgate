@@ -17,6 +17,7 @@ import { progressionSettingDescription } from "@/domain/progression";
 import { goalHistory, loadBodyGender, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { ChoiceModal } from "./ChoiceModal";
+import { UnitsSection } from "./UnitsSection";
 import { Row, SettingsSection } from "./SettingsRow";
 
 /** Settings → Trening (PWA TrainingSettingsScreen, ADR 053): suggestions and the rest timer, goals, the workout screen and body weight; device-level except the goal and gym (account). */
@@ -107,6 +108,8 @@ export function TrainingSettingsScreen() {
             <Row testID="settings-weight" icon={<Icon name="scale" color={c.textSub} />} label="Dziennik wagi" desc="Wpisy i wykres wagi ciała" onPress={() => router.push("/weight")} />
           ) : null}
         </SettingsSection>
+
+        <UnitsSection />
 
         <SettingsSection title="Domyślne">
           <Row

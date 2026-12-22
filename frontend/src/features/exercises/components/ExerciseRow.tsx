@@ -6,6 +6,7 @@ import { bodyPartLabel, equipmentLabel } from "@/utils/muscles";
 import { mainParts } from "../musclePick";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { OwnExerciseIcon } from "./OwnExerciseIcon";
+import { useStatsUnit } from "@/utils/weightUnitStore";
 
 interface ExerciseRowProps {
   exercise: Exercise;
@@ -21,7 +22,8 @@ interface ExerciseRowProps {
  */
 export function ExerciseRow({ exercise, stats, divided, onSelect }: ExerciseRowProps) {
   const id = useId();
-  const result = stats && exerciseResult(stats);
+  const unit = useStatsUnit();
+  const result = stats && exerciseResult(stats, unit);
   const about = [mainParts(exercise).map(bodyPartLabel).join(", "), exercise.equipment && equipmentLabel(exercise.equipment)].filter(Boolean).join(" · ");
 
   return (

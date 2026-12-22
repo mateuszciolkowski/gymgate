@@ -30,7 +30,8 @@ import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSerie
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
 import { doneCount, nextOpenItem, progressParts } from "./nextExercise";
-import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
+import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
+import { unitPlaces } from "./unitPlaces";
 import { workoutLine } from "./workoutLine";
 import { openPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays, starterPlan } from "./starterPlans";
@@ -413,11 +414,17 @@ describe("shared parity fixtures", () => {
     for (const [kg, u, s, out] of f.settable) expect([kg, u, settableWeight(kg, u, s)]).toEqual([kg, u, out]);
     for (const [raw, d, base, u, out] of f.tap) expect([raw, d, base, u, stepWeight(raw, d, base, u)]).toEqual([raw, d, base, u, out]);
     for (const c of f.choices) expect([c.name, choicesInUnit(c.in, c.unit, 2.5)]).toEqual([c.name, c.expected]);
+    for (const [raw, unit] of f.statsUnit) expect(parseStatsUnit(raw)).toBe(unit);
+    for (const [kg, unit, out] of f.points) expect(pointsInUnit(kg.map((value: number) => ({ value })), unit).map((p) => p.value)).toEqual(out);
     for (const [e, m, g, key] of f.keys) expect(unitKey(e, m, g)).toBe(key);
     for (const [raw, keys] of f.stored) expect(parsePoundKeys(raw)).toEqual(keys);
     for (const [v, before, yes] of f.looksLikePounds) expect([v, before, looksLikePounds(v, before)]).toEqual([v, before, yes]);
     // Every half pound a stack can show survives the way to kg and back.
     for (let lb = 0; lb <= 1000; lb += 0.5) expect(fromKg(toKg(lb, "lb"), "lb")).toBe(lb);
+  });
+  it("unitPlaces", () => {
+    const f = fixture("unitPlaces");
+    for (const c of f.cases) expect([c.name, unitPlaces({ ...f.base, ...(c.workouts && { workouts: c.workouts }), keys: c.keys })]).toEqual([c.name, c.expected]);
   });
   it("workoutLine", () => {
     for (const c of fixture("workoutLine").cases) expect([c.name, workoutLine(c.in)]).toEqual([c.name, c.expected]);
@@ -542,7 +549,7 @@ describe("shared parity fixtures", () => {
       const gymOf = (id: string) => (c.oneGym ? "Zdrofit" : (f.gyms[id] ?? null));
       expect([c.name, sessionTimeline(f.workouts, f.exerciseId, { order: c.order, limit: c.limit, gymOf, timeZone: f.timeZone })]).toEqual([c.name, c.expected]);
     }
-    for (const c of f.fold) expect([c.sets, foldSets(c.sets)]).toEqual([c.sets, c.expected]);
+    for (const c of f.fold) expect([c.sets, foldSets(c.sets, c.unit)]).toEqual([c.sets, c.expected]);
   });
 
   it("historyFilter", () => {
@@ -561,7 +568,7 @@ describe("shared parity fixtures", () => {
   });
 
   it("exerciseResult", () => {
-    for (const c of fixture("exerciseResult").cases) expect([c.name, exerciseResult(c.stats)]).toEqual([c.name, c.expected]);
+    for (const c of fixture("exerciseResult").cases) expect([c.name, exerciseResult(c.stats, c.unit)]).toEqual([c.name, c.expected]);
   });
 
   it("homeHints", () => {

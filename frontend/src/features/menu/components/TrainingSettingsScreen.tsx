@@ -14,6 +14,7 @@ import { WEIGHT_STEPS } from "@/utils/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/utils/muscleLoad";
 import { formatNumber } from "@/utils/numberFormat";
 import { ChoiceModal } from "./ChoiceModal";
+import { UnitsSection } from "./UnitsSection";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { SettingsRow, SettingsSection } from "./SettingsRow";
 import { scaleIcon } from "@/features/bodyWeight";
@@ -140,6 +141,8 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
           />
           {weightTracking && <SettingsRow icon={scaleIcon()} label="Dziennik wagi" desc="Wpisy i wykres wagi ciała" onClick={onOpenBodyWeight} />}
         </SettingsSection>
+
+        <UnitsSection />
 
         <SettingsSection title="Domyślne">
           <SettingsRow

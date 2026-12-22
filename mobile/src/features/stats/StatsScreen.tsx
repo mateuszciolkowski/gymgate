@@ -9,16 +9,15 @@ import { useStats } from "./queries";
 import { WeeklyChartsCard } from "./WeeklyChartsCard";
 import { MusclesCard } from "./MusclesCard";
 import { StreakButton } from "./StreakButton";
-import { formatNumber } from "@/domain/numberFormat";
 import { HIT_SLOP_Y } from "@/ui/touch";
-
-
-const fmtKg = (w: string) => formatNumber(w);
+import { useStatsUnit } from "@/features/settings/weightUnitStore";
+import { weightText } from "@/domain/weightUnit";
 
 /** Statistics tab (PWA StatsScreen): overview tiles, records / current toggle, list of exercises. */
 export function StatsScreen() {
   const { theme, display } = useTheme();
   const c = theme.colors;
+  const unit = useStatsUnit();
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
@@ -142,7 +141,7 @@ export function StatsScreen() {
           {list.map((s) => {
             const cur = current.get(s.exerciseId);
             const hasData = !showCurrent || !!cur;
-            const weight = showCurrent ? (cur ? fmtKg(cur.weight) : "—") : fmtKg(s.maxWeight);
+            const weight = showCurrent ? (cur ? weightText(cur.weight, unit) : "—") : weightText(s.maxWeight, unit);
             return (
               <Pressable
                 key={s.exerciseId}
@@ -168,7 +167,7 @@ export function StatsScreen() {
                   <Text
                     style={[styles.rowWeight, { color: showCurrent ? c.text : c.a2 }, tabularNums]}
                   >
-                    {weight} kg
+                    {weight}
                   </Text>
                   <View style={[styles.chevron, { backgroundColor: c.surface2 }]}>
                     <Icon name="chevronRight" size={12} strokeWidth={2.5} color={c.textMuted} />

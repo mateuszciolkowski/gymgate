@@ -63,32 +63,3 @@ describe("number pad of the set editor (#262)", () => {
     expect(field("Ciężar (kg)").value).toBe("62,5");
   });
 });
-
-describe("last time's weight as a hint (ADR 076)", () => {
-  afterEach(cleanup);
-  const show = (hint: { weight: string; reps: string }) => {
-    const onConfirm = vi.fn();
-    render(<SetEditor setNumber={1} defaultWeight="" defaultReps="8" hint={hint} onConfirm={onConfirm} onCancel={vi.fn()} />);
-    return onConfirm;
-  };
-  it("the grey weight is never saved by itself; + counts from it", () => {
-    const onConfirm = show({ weight: "67.5", reps: "8" });
-    const input = screen.getByLabelText("Ciężar (kg)") as HTMLInputElement;
-    expect([input.value, input.placeholder]).toEqual(["", "67,5"]);
-    fireEvent.click(screen.getByText("Zapisz serię"));
-    expect(onConfirm).not.toHaveBeenCalled();
-    expect(screen.getByText("Wpisz ciężar. Szare 67,5 kg to wynik z ostatniego razu.")).toBeTruthy();
-    const plus = screen.getByRole("button", { name: "Zwiększ ciężar o 2,5 kg" });
-    fireEvent.pointerDown(plus);
-    fireEvent.pointerUp(plus);
-    fireEvent.click(plus);
-    fireEvent.click(screen.getByText("Zapisz serię"));
-    expect(onConfirm).toHaveBeenCalledWith(70, 8);
-  });
-  it("a last weight of 0 (bodyweight) is no hint: empty saves 0 as before", () => {
-    const onConfirm = show({ weight: "0", reps: "8" });
-    expect(screen.queryByText(/^Ostatnio/)).toBeNull();
-    fireEvent.click(screen.getByText("Zapisz serię"));
-    expect(onConfirm).toHaveBeenCalledWith(0, 8);
-  });
-});

@@ -39,6 +39,8 @@
     },
     { "name": "nothing known", "in": { "last": null, "suggested": null }, "unit": "lb", "expected": { "last": null, "suggested": null } }
   ],
+  "statsUnit": [[null, "kg"], ["lb", "lb"], ["kg", "kg"], ["x", "kg"]],
+  "points": [[[61.23, 60], "lb", [135, 132.3]], [[61.23, 60], "kg", [61.23, 60]]],
   "keys": [["e1", "m1", "g1", "m:m1"], ["e1", null, "g1", "e1@g1"], ["e1", null, null, "e1@none"]],
   "stored": [[null, []], ["[\"m:m1\"]", ["m:m1"]], ["{bad", []], ["{\"a\":1}", []], ["[1,\"a\"]", ["a"]]],
   "looksLikePounds": [[135, 61, true], [70, 61, false], [200, 61, false], [135, null, false]]

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { sessionTimeline } from "@/domain/sessionTimeline";
 import { fonts, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { HIT_SLOP_Y } from "@/ui/touch";
+import { useStatsUnit } from "@/features/settings/weightUnitStore";
 
 /** Sessions per page; "Pokaż więcej" adds another page. */
 const SESSIONS_PAGE = 12;
@@ -13,7 +14,8 @@ export function SessionHistoryCard({ rows, exerciseId, gymOf }: { rows: Paramete
   const c = theme.colors;
   const [order, setOrder] = useState<"desc" | "asc">("desc");
   const [shownSessions, setShownSessions] = useState(SESSIONS_PAGE);
-  const timeline = useMemo(() => sessionTimeline(rows, exerciseId, { order, limit: shownSessions, gymOf }), [rows, exerciseId, order, shownSessions, gymOf]);
+  const unit = useStatsUnit();
+  const timeline = useMemo(() => sessionTimeline(rows, exerciseId, { order, limit: shownSessions, gymOf, unit }), [rows, exerciseId, order, shownSessions, gymOf, unit]);
   return (
     <View
       style={[

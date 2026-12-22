@@ -357,6 +357,24 @@
         }
       ],
       "expected": "62,5 kg × 8, 2 × 8 · 60 kg"
+    },
+    {
+      "unit": "lb",
+      "sets": [
+        {
+          "weight": 61.23,
+          "reps": 8
+        },
+        {
+          "weight": 61.23,
+          "reps": 8
+        },
+        {
+          "weight": 60,
+          "reps": 8
+        }
+      ],
+      "expected": "2 × 8 · 135 lb, 132,3 lb × 8"
     }
   ]
 }

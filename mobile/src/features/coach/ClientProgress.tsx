@@ -15,6 +15,7 @@ import { ClientExercise } from "./ClientExercise";
 import { useCoachApi } from "./coachApi";
 import { LoadState, message, Note, useCard } from "./parts";
 import { recordText, trainedExercises } from "./trainedExercises";
+import { useStatsUnit } from "@/features/settings/weightUnitStore";
 
 const WEEKS = 8;
 const PAGE = 10;
@@ -38,6 +39,7 @@ export function ClientProgress({ clientId, header }: { clientId: string; header:
   const api = useCoachApi();
   const [workouts, setWorkouts] = useState<Workout[] | null>(null);
   const [error, setError] = useState("");
+  const unit = useStatsUnit();
   const [exerciseId, setExerciseId] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
   const [allExercises, setAllExercises] = useState(false);
@@ -53,9 +55,9 @@ export function ClientProgress({ clientId, header }: { clientId: string; header:
       weeks: weeklyHistory(done, now).slice(0, WEEKS),
       muscleSets: weeklyMuscleSets(done, now),
       loads: MUSCLE_PERIODS.map((p) => recentMuscleLoad(done, now, p.days)),
-      exercises: trainedExercises(done).map((e) => ({ ...e, record: recordText(done, e) })),
+      exercises: trainedExercises(done).map((e) => ({ ...e, record: recordText(done, e, unit) })),
     };
-  }, [workouts]);
+  }, [workouts, unit]);
   const most = Math.max(1, ...weeks.map((w) => w.count));
   const open = exercises.find((e) => e.id === exerciseId);
   const toggle = (id: string) =>
@@ -129,7 +131,7 @@ export function ClientProgress({ clientId, header }: { clientId: string; header:
                             <View key={item.id} style={styles.item}>
                               <Note tone="textSub">{item.exercise.name}</Note>
                               <Text style={[styles.sets, tabularNums, { color: c.text }]}>
-                                {foldSets(item.sets.map((s) => ({ weight: Number(s.weight), reps: s.repetitions }))) || "bez serii"}
+                                {foldSets(item.sets.map((s) => ({ weight: Number(s.weight), reps: s.repetitions })), unit) || "bez serii"}
                               </Text>
                             </View>
                           ))

@@ -11,7 +11,7 @@ vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user: { firstName: "Jan", lastName: "Kowalski", email: "jan@x.pl", weeklyGoals: account.weeklyGoals, bodyWeights: account.bodyWeights }, logout: vi.fn(), refreshUser: account.refresh }),
 }));
 vi.mock("@/utils/account", () => ({ accountRequest: account.request }));
-vi.mock("@/contexts/data", () => ({ useData: () => ({ resetLocalCache: vi.fn(), workouts: [] }), CacheResetRefusedError: class extends Error {} }));
+vi.mock("@/contexts/data", () => ({ useData: () => ({ resetLocalCache: vi.fn(), workouts: [], exercises: [] }), CacheResetRefusedError: class extends Error {} }));
 
 describe("Settings → Trening: suggestions switch (#138)", () => {
   afterEach(() => {
@@ -83,9 +83,9 @@ describe("Settings → Trening: Śledzenie wagi (ADR 053)", () => {
 describe("Settings → Trening: sections (ADR 054)", () => {
   afterEach(cleanup);
 
-  it("groups the settings under Podpowiedzi, Przerwa, Cel i waga, Domyślne", () => {
+  it("groups the settings under Podpowiedzi, Przerwa, Cel i waga, Jednostki, Domyślne", () => {
     render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Podpowiedzi", "Przerwa", "Cel i waga", "Domyślne"]);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Podpowiedzi", "Przerwa", "Cel i waga", "Jednostki", "Domyślne"]);
     expect(within(screen.getByRole("region", { name: "Przerwa" })).getByRole("switch", { name: "Timer przerwy" })).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Cel i waga" })).getByRole("switch", { name: "Śledzenie wagi" })).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Domyślne" })).getByText("Siłownia domyślna")).toBeTruthy();

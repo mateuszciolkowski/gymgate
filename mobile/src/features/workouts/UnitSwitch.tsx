@@ -7,10 +7,10 @@ const UNITS = [
   { id: "lb", label: "lb" },
 ] as const;
 
-/** "kg | lb" of the machine in use (ADR 085, PWA UnitSwitch). */
-export function UnitSwitch({ unit, onChange, testID }: { unit: WeightUnit; onChange: (unit: WeightUnit) => void; testID: string }) {
+/** "kg | lb" of the machine in use (ADR 085) or of the statistics (ADR 086, PWA UnitSwitch). */
+export function UnitSwitch({ unit, onChange, testID, label = "Jednostka ciężaru" }: { unit: WeightUnit; onChange: (unit: WeightUnit) => void; testID: string; label?: string }) {
   return (
-    <View accessibilityLabel="Jednostka ciężaru" style={styles.root}>
+    <View accessibilityLabel={label} style={styles.root}>
       <Segments quiet options={UNITS} value={unit} onChange={onChange} testID={testID} />
     </View>
   );

@@ -5,10 +5,10 @@ const UNITS: { id: WeightUnit; name: string }[] = [
   { id: "lb", name: "Funty" },
 ];
 
-/** "kg | lb" of the machine in use (ADR 085). */
-export function UnitSwitch({ unit, onChange }: { unit: WeightUnit; onChange: (unit: WeightUnit) => void }) {
+/** "kg | lb" of the machine in use (ADR 085) or of the statistics (ADR 086). */
+export function UnitSwitch({ unit, onChange, label = "Jednostka ciężaru" }: { unit: WeightUnit; onChange: (unit: WeightUnit) => void; label?: string }) {
   return (
-    <div role="group" aria-label="Jednostka ciężaru" className="gg-tabs gg-tabs-quiet flex">
+    <div role="group" aria-label={label} className="gg-tabs gg-tabs-quiet flex">
       {UNITS.map(({ id, name }) => (
         <button
           key={id}

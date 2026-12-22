@@ -835,3 +835,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DB1 „kg | lb” w edytorze serii, zapamiętane na urządzeniu dla maszyny w danej siłowni; zapis zawsze w kg, w edytorze widać „W historii: 61,23 kg” — fixture `weightUnit.json`, `weightUnitUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [~] DB2 „Jak ostatnio”, „Sugerowane”, −/+ (5 lb przy skoku 2,5 kg), okno innej maszyny i „Dziś spróbuj” na Starcie w lb, zaokrąglone do skoku — testy jak DB1; w apce także Live Activity; na urządzeniu niesprawdzone
 - [~] DB3 Ciężar ok. 2,2 raza większy niż ostatnio: „Ta sama, ale to były funty (lb)” przelicza serię i zapamiętuje jednostkę — testy jak DB1
+
+## DC. Jednostki w ustawieniach, statystyki w kg albo lb (ADR 086, 087, D-118, D-119)
+
+- [~] DC1 Ustawienia → Trening → „Jednostki”: „Funty na maszynach” z każdą siłownią ćwiczenia i przełącznikiem „kg | lb” — fixture `unitPlaces.json`, `UnitsSection.test.tsx` (PWA), `unitsSection.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] DC2 Statystyki, rekordy i wykresy w jednej jednostce, wybieranej w ustawieniach albo przy wykresie — `StatsExerciseDetailScreen.test.tsx` (PWA), `stats.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] DC3 „Wpisz sam” z wpisanymi ostatnimi wartościami (zmienia CV5) i „0 z 3 serii” na zwiniętym ćwiczeniu — fixture `readySet.json`, `workoutLine.json`, `WorkoutItemCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona

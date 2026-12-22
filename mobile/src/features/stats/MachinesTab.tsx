@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { RatioStatus } from "@/domain/machineRatio";
-import { formatNumber } from "@/domain/numberFormat";
 import type { exerciseMachines } from "@/domain/machineSetups";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
+import { useStatsUnit } from "@/features/settings/weightUnitStore";
+import { weightText } from "@/domain/weightUnit";
 
 const BADGE: Record<RatioStatus, string> = {
   reference: "Twoja zwykła",
@@ -14,6 +15,7 @@ const BADGE: Record<RatioStatus, string> = {
 
 /** Exercise tab "Maszyny" (#304): one card per machine the exercise was done on (PWA MachinesTab). */
 export function MachinesTab({ machines }: { machines: NonNullable<ReturnType<typeof exerciseMachines>> }) {
+  const unit = useStatsUnit();
   const { theme, display } = useTheme();
   const c = theme.colors;
   const ref = machines.referenceLabel;
@@ -35,10 +37,10 @@ export function MachinesTab({ machines }: { machines: NonNullable<ReturnType<typ
           ) : null}
           <Text style={[styles.line, { color: c.textSub }, tabularNums]}>Treningi: {m.sessions}</Text>
           <Text style={[styles.line, { color: c.textSub }, tabularNums]}>Ostatnio: {m.last}</Text>
-          <Text style={[styles.line, { color: c.textSub }, tabularNums]}>Najlepszy szacowany 1RM: {formatNumber(m.best)} kg</Text>
+          <Text style={[styles.line, { color: c.textSub }, tabularNums]}>Najlepszy szacowany 1RM: {weightText(m.best, unit)}</Text>
           {m.equivalence ? (
             <Text style={[styles.line, styles.strong, { color: c.a2 }, tabularNums]}>
-              {formatNumber(m.equivalence.reference)} kg na {ref} ≈ {formatNumber(m.equivalence.here)} kg tutaj
+              {weightText(m.equivalence.reference, unit)} na {ref} ≈ {weightText(m.equivalence.here, unit)} tutaj
             </Text>
           ) : null}
         </View>

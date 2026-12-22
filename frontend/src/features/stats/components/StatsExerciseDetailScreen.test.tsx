@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { StatsExerciseDetailScreen } from "./StatsExerciseDetailScreen";
 
 const set = (weight: string, repetitions: number, setNumber: number) => ({ weight, repetitions, setNumber });
@@ -75,6 +75,19 @@ describe("StatsExerciseDetailScreen", () => {
     expect(screen.getByTestId("exercise-main-groups").textContent).toBe("Główne · KlatkaKlatka (środek)");
     expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze · Barki, TricepsPrzód barkówTrójgłowy – głowa długaTrójgłowy – głowa bocznaTrójgłowy – głowa przyśrodkowa");
     expect(screen.queryByRole("button", { name: "Szczegóły" })).toBeNull();
+  });
+
+  it("the switch at the chart shows tiles, chart and history in lb and back (ADR 086)", () => {
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    const unit = within(screen.getByRole("group", { name: "Jednostka statystyk" }));
+    expect(screen.getByTestId("chart-latest").textContent).toBe("60 kg");
+    fireEvent.click(unit.getByRole("button", { name: "Funty" }));
+    expect(screen.getByTestId("chart-latest").textContent).toBe("132,3 lb");
+    expect(screen.getByRole("region", { name: "Osiągnięcia" }).textContent).toContain("Maks. ciężar220,5 lb");
+    expect(screen.getByRole("region", { name: "Historia" }).textContent).toContain("220,5 lb × 5");
+    expect(screen.getByRole("region", { name: "Trend" }).textContent).not.toContain(" kg");
+    fireEvent.click(unit.getByRole("button", { name: "Kilogramy" }));
+    expect(screen.getByTestId("chart-latest").textContent).toBe("60 kg");
   });
 
   it("tabs: 'Osiągnięcia' first; a tap selects a tab and scrolls to its page (#304)", () => {

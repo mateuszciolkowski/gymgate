@@ -15,7 +15,7 @@ import {
   type RatioResult,
   type SetupKey,
 } from "./machineRatio";
-import { formatNumber } from "./numberFormat";
+import { adviceStep, weightText, type WeightUnit } from "./weightUnit";
 import type { Workout } from "./types";
 
 /** One row of "Na której maszynie?": the standard machine of the gym or one of the user's machines there. */
@@ -186,7 +186,11 @@ export function exerciseMachines(a: {
   defaultGymId: string | null;
   step: number;
   now: string;
+  /** Unit of the texts and of the step a weight is rounded to (ADR 086). */
+  unit?: WeightUnit;
 }) {
+  const unit = a.unit ?? "kg";
+  const step = adviceStep(a.step, unit);
   if (!isMachineExercise(a.equipmentOf(a.exerciseId))) return null;
   const machineGym = Object.fromEntries(a.machines.map((m) => [m.id, m.gymId]));
   const home = homeGymId(a.defaultGymId, a.workouts);
@@ -220,7 +224,6 @@ export function exerciseMachines(a: {
   const newestRef = [...sessions].reverse().find((s) => effectiveSetup(s.setup, s.usualRatio, ratios) === reference);
   const refSets = newestRef ? itemsOn(newestRef.workoutId, (w, i) => effectiveSetup(rawKey(w, i), i.usualRatio === true, ratios) === reference) : [];
   const topWeight = refSets.length > 0 ? Math.max(...refSets.map((s) => Number(s.weight))) : null;
-  const decimals = (String(a.step).split(".")[1] ?? "").length;
   const keys = [...new Set(sessions.map((s) => s.setup))];
   const cards: MachineCard[] = keys.map((key) => {
     const here = sessions.filter((s) => s.setup === key);
@@ -234,10 +237,10 @@ export function exerciseMachines(a: {
       factor,
       sessions: here.length,
       last: itemsOn(here[here.length - 1]!.workoutId, (w, i) => rawKey(w, i) === key)
-        .map((s) => `${formatNumber(s.weight)} kg × ${s.repetitions}`)
+        .map((s) => `${weightText(s.weight, unit)} × ${s.repetitions}`)
         .join(", "),
       best: Math.max(0, ...here.map((s) => s.value)),
-      equivalence: convertible ? { reference: topWeight, here: Number((Math.round(topWeight / factor / a.step) * a.step).toFixed(decimals)) } : null,
+      equivalence: convertible ? { reference: topWeight, here: Number((Math.round(topWeight / factor / step) * step).toFixed(2)) } : null,
     };
   });
   cards.sort((x, y) => Number(y.key === reference) - Number(x.key === reference) || y.sessions - x.sessions);

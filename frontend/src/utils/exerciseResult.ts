@@ -2,7 +2,7 @@
  * The result on the right of a row on Ćwiczenia (ADR 078). Same module as `mobile/src/domain/exerciseResult.ts`;
  * fixture `shared/parity/exerciseResult.json`.
  */
-import { formatNumber } from "./numberFormat";
+import { weightText, type WeightUnit } from "./weightUnit";
 
 interface ResultStats {
   lastWeight: string | number;
@@ -11,11 +11,11 @@ interface ResultStats {
   maxWeightReps: number;
 }
 
-export function exerciseResult(s: ResultStats): { last: string; record: string | null; isRecord: boolean } {
+export function exerciseResult(s: ResultStats, unit: WeightUnit = "kg"): { last: string; record: string | null; isRecord: boolean } {
   const [last, max] = [Number(s.lastWeight), Number(s.maxWeight)];
   return {
-    last: last > 0 ? `${formatNumber(s.lastWeight)} kg × ${s.lastReps}` : `${s.lastReps} powt.`,
-    record: max > 0 ? `rekord ${formatNumber(s.maxWeight)} kg` : null,
+    last: last > 0 ? `${weightText(s.lastWeight, unit)} × ${s.lastReps}` : `${s.lastReps} powt.`,
+    record: max > 0 ? `rekord ${weightText(s.maxWeight, unit)}` : null,
     isRecord: max > 0 && last >= max && s.lastReps >= s.maxWeightReps,
   };
 }

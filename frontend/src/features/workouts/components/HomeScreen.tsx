@@ -16,6 +16,7 @@ import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { TodayPlan } from "./TodayPlan";
 import { DraftWorkoutCard } from "./TrainingsScreen";
+import { useStatsUnit } from "@/utils/weightUnitStore";
 
 interface HomeScreenProps {
   onSelectWorkout: (workoutId: string) => void;
@@ -67,9 +68,10 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   const [weighing, setWeighing] = useState(false);
   const weightLog = useMemo(() => parseBodyWeights(user?.bodyWeights), [user?.bodyWeights]);
   const tracking = loadWeightTracking(weightLog.length > 0);
+  const unit = useStatsUnit();
   const stats = useMemo(
-    () => summaryStats(workouts, new Date(), { goals: user?.weeklyGoals ?? deviceGoals(), bodyWeights: weightLog }),
-    [workouts, user?.weeklyGoals, weightLog],
+    () => summaryStats(workouts, new Date(), { goals: user?.weeklyGoals ?? deviceGoals(), bodyWeights: weightLog, unit }),
+    [workouts, user?.weeklyGoals, weightLog, unit],
   );
   const draft = workouts.find((w) => w.status === "DRAFT");
   const quick = useMemo(() => quickStartPlans(plans, workouts, user?.id), [plans, workouts, user?.id]);
