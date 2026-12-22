@@ -342,3 +342,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Przeglądarka wersji planu (ADR 052)
 
 **D-100 (2026-12-19) „Wersje” i „Historia zmian” to osobne widoki, wersja ma szczegóły.** Właściciel (#382, #375): rozdzielić wersje planu od historii zmian i dać się przeglądać każdej wersji. Od siebie: (1) jedno okno z trzema widokami (lista, szczegóły wersji, historia zmian) zamiast nowych tras, przycisk „Wersje” w edytorze w miejscu dawnej „Historii”, „Utwórz nową wersję” bez zmian; (2) ćwiczenia wersji bez serii i powtórzeń, bo migawka ich nie przechowuje, bez nowego pola w backendzie; (3) wyniki wersji to liczba treningów, suma serii i data ostatniego treningu z istniejącej odpowiedzi historii; (4) zakres dat wersji kończy się datą założenia następnej, bez długich myślników („od 10 sty”, „10 sty do 1 lut”); (5) w apce id przycisku to `plan-versions-open` (dawne `plan-history-open`), Maestro zaktualizowane. ADR 052 zastępuje punkt 6 ADR 046.
+
+## Pytanie „Niezapisane zmiany”
+
+**D-101 (2026-12-22) „Zostań” znika tylko w PWA.** Właściciel poprosił o usunięcie przycisku. W PWA zostaje się na formularzu przez X albo dotknięcie obok okna. Apka używa systemowego `Alert`, który na iOS nie ma X i nie zamyka się dotknięciem obok, więc bez „Zostań” nie dałoby się wrócić do formularza.

@@ -178,14 +178,14 @@ export function Modal({
 
 interface DiscardModalProps {
   isOpen: boolean;
-  /** Missing = the form cannot save by itself: only "Wyjdź" and "Zostań". */
+  /** Missing = the form cannot save by itself: only "Wyjdź". */
   onSave?: () => void;
   saving?: boolean;
   onLeave: () => void;
   onStay: () => void;
 }
 
-/** The question about unsaved input (#291, #330), the same for dialogs and full-screen forms. */
+/** The question about unsaved input (#291, #330), the same for dialogs and full-screen forms. The X or a tap outside stays on the form. */
 export function DiscardModal({ isOpen, onSave, saving = false, onLeave, onStay }: DiscardModalProps) {
   return (
     <Modal isOpen={isOpen} onClose={onStay} title="Niezapisane zmiany" maxWidth="sm">
@@ -200,9 +200,6 @@ export function DiscardModal({ isOpen, onSave, saving = false, onLeave, onStay }
         )}
         <Button variant="danger" size="md" fullWidth onClick={onLeave} disabled={saving}>
           {onSave ? "Wyjdź bez zapisywania" : "Wyjdź"}
-        </Button>
-        <Button variant="secondary" size="md" fullWidth onClick={onStay} disabled={saving}>
-          Zostań
         </Button>
       </div>
     </Modal>
