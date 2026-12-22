@@ -788,7 +788,7 @@
                   "pm.test(\"każdy plan wbudowany nie ma autora\", () => plans.forEach((p) => pm.expect(p.creatorUserId).to.eql(null)));",
                   "pm.test(\"każdy ma pole isFavorite\", () => plans.forEach((p) => pm.expect(p.isFavorite).to.be.a(\"boolean\")));",
                   "pm.collectionVariables.set(\"builtin_id\", plans[0].id);",
-                  "pm.collectionVariables.set(\"builtin_name\", plans[0].name);",
+                  "pm.collectionVariables.set(\"builtin_name\", plans[0].name); pm.collectionVariables.set(\"builtin_audience\", plans[0].audience);",
                   "pm.collectionVariables.set(\"builtin_exercises\", JSON.stringify(plans[0].items.map((i) => i.exerciseId)));"
                 ]
               }
@@ -881,7 +881,7 @@
                 "exec": [
                   "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
                   "const p = pm.response.json().data;",
-                  "pm.test(\"nazwa przycięta, kopia prywatna\", () => { pm.expect(p.name).to.eql(\"Mój plan e2e\"); pm.expect(p.isPublic).to.eql(false); pm.expect(p.audience).to.eql(null); });",
+                  "pm.test(\"nazwa przycięta, kopia prywatna\", () => { pm.expect(p.name).to.eql(\"Mój plan e2e\"); pm.expect(p.isPublic).to.eql(false); pm.expect(p.audience).to.eql(pm.collectionVariables.get(\"builtin_audience\") || null); });",
                   "pm.collectionVariables.set(\"named_copy_id\", p.id);"
                 ]
               }
@@ -1330,7 +1330,7 @@
                   "pm.test(\"każdy plan wbudowany nie ma autora\", () => plans.forEach((p) => pm.expect(p.creatorUserId).to.eql(null)));",
                   "pm.test(\"każdy ma pole isFavorite\", () => plans.forEach((p) => pm.expect(p.isFavorite).to.be.a(\"boolean\")));",
                   "pm.collectionVariables.set(\"builtin_id\", plans[0].id);",
-                  "pm.collectionVariables.set(\"builtin_name\", plans[0].name);",
+                  "pm.collectionVariables.set(\"builtin_name\", plans[0].name); pm.collectionVariables.set(\"builtin_audience\", plans[0].audience);",
                   "pm.collectionVariables.set(\"builtin_exercises\", JSON.stringify(plans[0].items.map((i) => i.exerciseId)));"
                 ]
               }
@@ -2460,7 +2460,7 @@
                   "pm.collectionVariables.set(\"ex2\", globalEx[1].id);",
                   "pm.collectionVariables.set(\"ex3\", globalEx[2].id);",
                   "pm.collectionVariables.set(\"builtin_id\", builtin[0].id);",
-                  "pm.collectionVariables.set(\"builtin_name\", builtin[0].name);",
+                  "pm.collectionVariables.set(\"builtin_name\", builtin[0].name); pm.collectionVariables.set(\"builtin_audience\", builtin[0].audience);",
                   "pm.collectionVariables.set(\"cursor\", d.cursor);"
                 ]
               }
@@ -3283,7 +3283,7 @@
                   "pm.collectionVariables.set(\"ex2\", globalEx[1].id);",
                   "pm.collectionVariables.set(\"ex3\", globalEx[2].id);",
                   "pm.collectionVariables.set(\"builtin_id\", builtin[0].id);",
-                  "pm.collectionVariables.set(\"builtin_name\", builtin[0].name);",
+                  "pm.collectionVariables.set(\"builtin_name\", builtin[0].name); pm.collectionVariables.set(\"builtin_audience\", builtin[0].audience);",
                   "pm.collectionVariables.set(\"cursor\", d.cursor);"
                 ]
               }

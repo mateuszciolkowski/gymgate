@@ -129,11 +129,11 @@ describe("repository write stamps (id / createdAt / updatedAt)", () => {
       expect(m.planCreate.mock.calls[0]![0].data).toMatchObject({ id: "p9", createdAt: created, updatedAt: at });
     });
 
-    it("update without stamp: no updatedAt; with stamp: updatedAt set", async () => {
+    it("update always writes updatedAt (Prisma skips it when only the items change); a stamp sets the time", async () => {
       m.planFindOrThrow.mockResolvedValue(plan);
       m.planUpdate.mockResolvedValue({ ...plan, favoritedBy: [] });
       await new PlanRepository().update("p1", { name: "Pull" }, "u1");
-      expect(m.planUpdate.mock.calls[0]![0].data).toEqual({ name: "Pull" });
+      expect(m.planUpdate.mock.calls[0]![0].data).toEqual({ name: "Pull", updatedAt: expect.any(Date) });
       await new PlanRepository().update("p1", { name: "Pull" }, "u1", { updatedAt: at });
       expect(m.planUpdate.mock.calls[1]![0].data).toEqual({ name: "Pull", updatedAt: at });
     });

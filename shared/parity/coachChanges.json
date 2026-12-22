@@ -1,0 +1,866 @@
+{
+  "changes": [
+    {
+      "name": "nothing changed",
+      "before": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "days": [],
+        "daysReordered": false,
+        "startsVersion": false
+      }
+    },
+    {
+      "name": "exercise added and removed",
+      "before": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "days": [
+          {
+            "name": "Trening A",
+            "kind": "changed",
+            "renamedFrom": null,
+            "added": [
+              "Wiosłowanie"
+            ],
+            "removed": [
+              "Wyciskanie"
+            ],
+            "reordered": false,
+            "alternativesChanged": false,
+            "supersetsChanged": false,
+            "optional": null
+          }
+        ],
+        "daysReordered": false,
+        "startsVersion": true
+      }
+    },
+    {
+      "name": "exercises reordered",
+      "before": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "days": [
+          {
+            "name": "Trening A",
+            "kind": "changed",
+            "renamedFrom": null,
+            "added": [],
+            "removed": [],
+            "reordered": true,
+            "alternativesChanged": false,
+            "supersetsChanged": false,
+            "optional": null
+          }
+        ],
+        "daysReordered": false,
+        "startsVersion": true
+      }
+    },
+    {
+      "name": "day added",
+      "before": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": null,
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "days": [
+          {
+            "name": "Trening B",
+            "kind": "added",
+            "renamedFrom": null,
+            "added": [
+              "Wiosłowanie"
+            ],
+            "removed": [],
+            "reordered": false,
+            "alternativesChanged": false,
+            "supersetsChanged": false,
+            "optional": null
+          }
+        ],
+        "daysReordered": false,
+        "startsVersion": true
+      }
+    },
+    {
+      "name": "day removed",
+      "before": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "days": [
+          {
+            "name": "Trening B",
+            "kind": "removed",
+            "renamedFrom": null,
+            "added": [],
+            "removed": [],
+            "reordered": false,
+            "alternativesChanged": false,
+            "supersetsChanged": false,
+            "optional": null
+          }
+        ],
+        "daysReordered": false,
+        "startsVersion": true
+      }
+    },
+    {
+      "name": "day renamed only",
+      "before": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "id": "1",
+          "name": "Nogi",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "days": [
+          {
+            "name": "Nogi",
+            "kind": "changed",
+            "renamedFrom": "Trening A",
+            "added": [],
+            "removed": [],
+            "reordered": false,
+            "alternativesChanged": false,
+            "supersetsChanged": false,
+            "optional": null
+          }
+        ],
+        "daysReordered": false,
+        "startsVersion": false
+      }
+    },
+    {
+      "name": "alternatives only",
+      "before": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [
+                "x"
+              ],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "days": [
+          {
+            "name": "Trening A",
+            "kind": "changed",
+            "renamedFrom": null,
+            "added": [],
+            "removed": [],
+            "reordered": false,
+            "alternativesChanged": true,
+            "supersetsChanged": false,
+            "optional": null
+          }
+        ],
+        "daysReordered": false,
+        "startsVersion": false
+      }
+    },
+    {
+      "name": "superset only; a new group id of the same pair is no change",
+      "before": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": "g1"
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": "g1"
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": "g2"
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": "g2"
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "days": [],
+        "daysReordered": false,
+        "startsVersion": false
+      }
+    },
+    {
+      "name": "superset linked",
+      "before": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": "g"
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": "g"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "days": [
+          {
+            "name": "Trening A",
+            "kind": "changed",
+            "renamedFrom": null,
+            "added": [],
+            "removed": [],
+            "reordered": false,
+            "alternativesChanged": false,
+            "supersetsChanged": true,
+            "optional": null
+          }
+        ],
+        "daysReordered": false,
+        "startsVersion": false
+      }
+    },
+    {
+      "name": "day becomes extra",
+      "before": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": true,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "days": [
+          {
+            "name": "Trening B",
+            "kind": "changed",
+            "renamedFrom": null,
+            "added": [],
+            "removed": [],
+            "reordered": false,
+            "alternativesChanged": false,
+            "supersetsChanged": false,
+            "optional": true
+          }
+        ],
+        "daysReordered": false,
+        "startsVersion": false
+      }
+    },
+    {
+      "name": "day order only",
+      "before": [
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "id": "2",
+          "name": "Trening B",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "r",
+              "name": "Wiosłowanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        },
+        {
+          "id": "1",
+          "name": "Trening A",
+          "optional": false,
+          "exercises": [
+            {
+              "exerciseId": "s",
+              "name": "Przysiad",
+              "alternatives": [],
+              "supersetGroup": null
+            },
+            {
+              "exerciseId": "b",
+              "name": "Wyciskanie",
+              "alternatives": [],
+              "supersetGroup": null
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "days": [],
+        "daysReordered": true,
+        "startsVersion": false
+      }
+    }
+  ]
+}

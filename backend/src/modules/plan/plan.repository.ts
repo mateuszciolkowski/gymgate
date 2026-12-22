@@ -226,7 +226,9 @@ export class PlanRepository {
           ...(data.dayName !== undefined && { dayName: data.dayName }),
           ...(data.dayOrder !== undefined && { dayOrder: data.dayOrder }),
           ...(data.dayOptional !== undefined && { dayOptional: data.dayOptional }),
-          ...(stamp?.updatedAt !== undefined && { updatedAt: stamp.updatedAt }),
+          // Always written: Prisma leaves @updatedAt alone when only the items change, and sync and a coach's
+          // conflict check (ADR 074) compare this time.
+          updatedAt: stamp?.updatedAt ?? new Date(),
         },
         include: { ...itemsInclude, ...favoritedByInclude(userId) },
       });

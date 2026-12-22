@@ -1,0 +1,1737 @@
+{
+  "info": {
+    "name": "Trener i podopieczny (coach)",
+    "description": "End-to-end tests of docs/processes/coach/: the paths of its overview diagram and the refusals of process.md. Each folder registers its own users. Conventions in docs/processes/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "client_ip",
+      "value": ""
+    },
+    {
+      "key": "coach_token",
+      "value": ""
+    },
+    {
+      "key": "coach_id",
+      "value": ""
+    },
+    {
+      "key": "client_token",
+      "value": ""
+    },
+    {
+      "key": "client_id",
+      "value": ""
+    },
+    {
+      "key": "other_token",
+      "value": ""
+    },
+    {
+      "key": "other_id",
+      "value": ""
+    },
+    {
+      "key": "ex1",
+      "value": ""
+    },
+    {
+      "key": "ex2",
+      "value": ""
+    },
+    {
+      "key": "ex1_name",
+      "value": ""
+    },
+    {
+      "key": "ex2_name",
+      "value": ""
+    },
+    {
+      "key": "code",
+      "value": ""
+    },
+    {
+      "key": "link_id",
+      "value": ""
+    },
+    {
+      "key": "plan_key",
+      "value": ""
+    },
+    {
+      "key": "plan_key2",
+      "value": ""
+    },
+    {
+      "key": "day1",
+      "value": ""
+    },
+    {
+      "key": "day2",
+      "value": ""
+    },
+    {
+      "key": "at1",
+      "value": ""
+    },
+    {
+      "key": "at2",
+      "value": ""
+    },
+    {
+      "key": "n1",
+      "value": ""
+    },
+    {
+      "key": "n2",
+      "value": ""
+    },
+    {
+      "key": "private_ex",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "PWA: od zaproszenia do końca współpracy",
+      "item": [
+        {
+          "name": "Rejestracja: Trener",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"coach_token\", d.token);",
+                  "pm.collectionVariables.set(\"coach_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Trener\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Rejestracja: Podopieczny",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"client_token\", d.token);",
+                  "pm.collectionVariables.set(\"client_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Podopieczny\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Globalne ćwiczenia z katalogu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const g = pm.response.json().data.filter((e) => e.creatorUserId === null || e.creatorUserId === \"1\");",
+                  "pm.collectionVariables.set(\"ex1\", g[0].id);",
+                  "pm.collectionVariables.set(\"ex2\", g[1].id);",
+                  "pm.collectionVariables.set(\"ex1_name\", g[0].name);",
+                  "pm.collectionVariables.set(\"ex2_name\", g[1].name);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises"
+          }
+        },
+        {
+          "name": "[coach.invite] Trener tworzy kod",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"code\", d.code);",
+                  "pm.collectionVariables.set(\"link_id\", d.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/invites"
+          }
+        },
+        {
+          "name": "[coach.preview] Podopieczny widzi, kto zaprasza",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"imię trenera\", () => pm.expect(pm.response.json().data).to.eql({ coachName: \"E2E Trener\" }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/invites/preview",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Przed zgodą trener nie ma dostępu → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Ta osoba nie jest Twoim podopiecznym\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans"
+          }
+        },
+        {
+          "name": "[gw.consent flow.consent.yes coach.accept] Podopieczny się zgadza",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/invites/accept",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[status.linked] Podopieczny jest na liście trenera, bez e-maila",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"jest na liście\", () => pm.expect(d.clients.some((c) => c.userId === pm.collectionVariables.get(\"client_id\"))).to.be.true);",
+                  "pm.test(\"bez e-maila\", () => pm.expect(!pm.response.text().includes(\"@gymgate.test\")).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients"
+          }
+        },
+        {
+          "name": "[coach.publish] Trener wysyła nowy, aktywny plan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"wersja 1\", () => pm.expect(d.version === 1).to.be.true);",
+                  "pm.collectionVariables.set(\"plan_key\", d.planKey);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans/publish",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planKey\": null,\n  \"name\": \"FBW\",\n  \"base\": [],\n  \"activate\": true,\n  \"days\": [\n    {\n      \"id\": null,\n      \"dayName\": \"A\",\n      \"exerciseIds\": [\n        \"{{ex1}}\"\n      ]\n    },\n    {\n      \"id\": null,\n      \"dayName\": \"B\",\n      \"exerciseIds\": [\n        \"{{ex2}}\"\n      ]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[coach.plans] Trener otwiera plany podopiecznego",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const rows = d.plans.filter((p) => p.programId === pm.collectionVariables.get(\"plan_key\")).sort((a, b) => a.dayOrder - b.dayOrder);",
+                  "pm.test(\"plan ma dwa dni\", () => pm.expect(rows.length === 2).to.be.true);",
+                  "pm.collectionVariables.set(\"day1\", rows[0].id);",
+                  "pm.collectionVariables.set(\"at1\", rows[0].updatedAt);",
+                  "pm.collectionVariables.set(\"day2\", rows[1].id);",
+                  "pm.collectionVariables.set(\"at2\", rows[1].updatedAt);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans"
+          }
+        },
+        {
+          "name": "[coach.publish] Trener zmienia dzień A: nowa wersja planu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"wersja 2\", () => pm.expect(d.version === 2).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans/publish",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planKey\": \"{{plan_key}}\",\n  \"name\": \"FBW\",\n  \"base\": [\n    {\n      \"id\": \"{{day1}}\",\n      \"updatedAt\": \"{{at1}}\"\n    },\n    {\n      \"id\": \"{{day2}}\",\n      \"updatedAt\": \"{{at2}}\"\n    }\n  ],\n  \"days\": [\n    {\n      \"id\": \"{{day1}}\",\n      \"dayName\": \"A\",\n      \"exerciseIds\": [\n        \"{{ex2}}\"\n      ]\n    },\n    {\n      \"id\": \"{{day2}}\",\n      \"dayName\": \"B\",\n      \"exerciseIds\": [\n        \"{{ex2}}\"\n      ]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[coach.notice] Podopieczny czyta, co się zmieniło",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"dwie wiadomości, najnowsza pierwsza\", () => pm.expect(d.notices.length === 2 && d.notices[0].kind === \"UPDATED\").to.be.true);",
+                  "pm.test(\"dzień A: jedno dodane, jedno usunięte\", () => pm.expect(d.notices[0].changes.days.length === 1 && d.notices[0].changes.days[0].added[0] === pm.collectionVariables.get(\"ex2_name\") && d.notices[0].changes.days[0].removed[0] === pm.collectionVariables.get(\"ex1_name\")).to.be.true);",
+                  "pm.collectionVariables.set(\"n1\", d.notices[0].id);",
+                  "pm.collectionVariables.set(\"n2\", d.notices[1].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/me"
+          }
+        },
+        {
+          "name": "Podopieczny zamyka wiadomości → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/notices/seen",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    \"{{n1}}\",\n    \"{{n2}}\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[coach.notice gw.finish flow.finish.no end.stays] Wiadomości pokazują się raz, trener zostaje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"brak wiadomości, jest trener\", () => pm.expect(d.notices.length === 0 && d.coach !== null).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/me"
+          }
+        },
+        {
+          "name": "Plan jest własny i aktywny u podopiecznego",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"dwa dni w wersji 2\", () => pm.expect(d.length === 2 && d.every((p) => p.currentVersion === 2 && p.creatorUserId === pm.collectionVariables.get(\"client_id\"))).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans?tab=mine"
+          }
+        },
+        {
+          "name": "Trener wysyła drugi plan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"plan_key2\", pm.response.json().data.planKey);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans/publish",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planKey\": null,\n  \"name\": \"PPL\",\n  \"base\": [],\n  \"activate\": false,\n  \"days\": [\n    {\n      \"id\": null,\n      \"dayName\": \"A\",\n      \"exerciseIds\": [\n        \"{{ex1}}\"\n      ]\n    },\n    {\n      \"id\": null,\n      \"dayName\": \"B\",\n      \"exerciseIds\": [\n        \"{{ex2}}\"\n      ]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Usunięcie aktywnego planu → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"To aktywny plan. Najpierw ustaw tej osobie inny\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans/{{plan_key}}"
+          }
+        },
+        {
+          "name": "Trener ustawia drugi plan jako aktywny",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/active-plan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planKey\": \"{{plan_key2}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Trener usuwa pierwszy plan → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans/{{plan_key}}"
+          }
+        },
+        {
+          "name": "[gw.finish flow.finish.yes coach.unlink] Podopieczny kończy współpracę → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/links/{{link_id}}"
+          }
+        },
+        {
+          "name": "[status.ended] Trener nie ma już dostępu → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Ta osoba nie jest Twoim podopiecznym\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PWA: odmowy",
+      "item": [
+        {
+          "name": "Rejestracja: Trener",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"coach_token\", d.token);",
+                  "pm.collectionVariables.set(\"coach_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Trener\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Rejestracja: Podopieczny",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"client_token\", d.token);",
+                  "pm.collectionVariables.set(\"client_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Podopieczny\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Rejestracja: Obcy",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new client address: the auth routes are rate-limited per address.",
+                  "const r = (n) => Math.floor(Math.random() * n);",
+                  "pm.collectionVariables.set(\"client_ip\", [1 + r(223), r(256), r(256), 1 + r(254)].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"other_token\", d.token);",
+                  "pm.collectionVariables.set(\"other_id\", d.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"e2e-{{$guid}}@gymgate.test\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"E2E\",\n  \"lastName\": \"Obcy\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Globalne ćwiczenia z katalogu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const g = pm.response.json().data.filter((e) => e.creatorUserId === null || e.creatorUserId === \"1\");",
+                  "pm.collectionVariables.set(\"ex1\", g[0].id);",
+                  "pm.collectionVariables.set(\"ex2\", g[1].id);",
+                  "pm.collectionVariables.set(\"ex1_name\", g[0].name);",
+                  "pm.collectionVariables.set(\"ex2_name\", g[1].name);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises"
+          }
+        },
+        {
+          "name": "[coach.invite] Trener tworzy kod",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"code\", d.code);",
+                  "pm.collectionVariables.set(\"link_id\", d.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/invites"
+          }
+        },
+        {
+          "name": "[coach.preview gw.consent flow.consent.no end.declined] Podopieczny sprawdza kod i się nie zgadza",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/invites/preview",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[end.declined] Nic nie udostępniono",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"brak podopiecznych, zaproszenie czeka\", () => pm.expect(d.clients.length === 0 && d.invites.length === 1).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients"
+          }
+        },
+        {
+          "name": "[coach.accept] Własny kod → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"To Twój własny kod. Wyślij go podopiecznemu\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/invites/accept",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[coach.accept] Nieznany kod → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Kod jest nieprawidłowy lub wygasł\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/invites/accept",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"XXXXXXXX\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[coach.accept] Podopieczny jednak się zgadza",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/invites/accept",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[coach.accept] Użyty kod → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Kod jest nieprawidłowy lub wygasł\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/invites/accept",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Obcy tworzy swój kod",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"code\", pm.response.json().data.code);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/invites"
+          }
+        },
+        {
+          "name": "[coach.accept] Drugi trener → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Masz już trenera. Najpierw zakończ współpracę\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/invites/accept",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "[coach.unlink] Obcy nie kończy cudzej współpracy → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Nie znaleziono współpracy\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/links/{{link_id}}"
+          }
+        },
+        {
+          "name": "[coach.publish] Obcy nie wysyła planu → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans/publish",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planKey\": null,\n  \"name\": \"FBW\",\n  \"base\": [],\n  \"activate\": true,\n  \"days\": [\n    {\n      \"id\": null,\n      \"dayName\": \"A\",\n      \"exerciseIds\": [\n        \"{{ex1}}\"\n      ]\n    },\n    {\n      \"id\": null,\n      \"dayName\": \"B\",\n      \"exerciseIds\": [\n        \"{{ex2}}\"\n      ]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[coach.publish] Trener wysyła plan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"plan_key\", pm.response.json().data.planKey);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans/publish",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planKey\": null,\n  \"name\": \"FBW\",\n  \"base\": [],\n  \"activate\": true,\n  \"days\": [\n    {\n      \"id\": null,\n      \"dayName\": \"A\",\n      \"exerciseIds\": [\n        \"{{ex1}}\"\n      ]\n    },\n    {\n      \"id\": null,\n      \"dayName\": \"B\",\n      \"exerciseIds\": [\n        \"{{ex2}}\"\n      ]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[coach.plans] Trener otwiera plany podopiecznego",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "const rows = d.plans.filter((p) => p.programId === pm.collectionVariables.get(\"plan_key\")).sort((a, b) => a.dayOrder - b.dayOrder);",
+                  "pm.test(\"plan ma dwa dni\", () => pm.expect(rows.length === 2).to.be.true);",
+                  "pm.collectionVariables.set(\"day1\", rows[0].id);",
+                  "pm.collectionVariables.set(\"at1\", rows[0].updatedAt);",
+                  "pm.collectionVariables.set(\"day2\", rows[1].id);",
+                  "pm.collectionVariables.set(\"at2\", rows[1].updatedAt);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans"
+          }
+        },
+        {
+          "name": "[coach.publish] Bez zmian → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Nic się nie zmieniło\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans/publish",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planKey\": \"{{plan_key}}\",\n  \"name\": \"FBW\",\n  \"base\": [\n    {\n      \"id\": \"{{day1}}\",\n      \"updatedAt\": \"{{at1}}\"\n    },\n    {\n      \"id\": \"{{day2}}\",\n      \"updatedAt\": \"{{at2}}\"\n    }\n  ],\n  \"days\": [\n    {\n      \"id\": \"{{day1}}\",\n      \"dayName\": \"A\",\n      \"exerciseIds\": [\n        \"{{ex1}}\"\n      ]\n    },\n    {\n      \"id\": \"{{day2}}\",\n      \"dayName\": \"B\",\n      \"exerciseIds\": [\n        \"{{ex2}}\"\n      ]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[coach.publish] Zajęta nazwa → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Ta osoba ma już plan o tej nazwie\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans/publish",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planKey\": null,\n  \"name\": \"FBW\",\n  \"base\": [],\n  \"activate\": true,\n  \"days\": [\n    {\n      \"id\": null,\n      \"dayName\": \"A\",\n      \"exerciseIds\": [\n        \"{{ex1}}\"\n      ]\n    },\n    {\n      \"id\": null,\n      \"dayName\": \"B\",\n      \"exerciseIds\": [\n        \"{{ex2}}\"\n      ]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Prywatne ćwiczenie trenera",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"private_ex\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/exercises",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tajne trenera\",\n  \"muscleGroups\": [\n    \"CHEST\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[coach.publish] Prywatne ćwiczenie trenera → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Plan zawiera ćwiczenia, których ta osoba nie ma\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans/publish",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planKey\": \"{{plan_key}}\",\n  \"name\": \"FBW\",\n  \"base\": [\n    {\n      \"id\": \"{{day1}}\",\n      \"updatedAt\": \"{{at1}}\"\n    },\n    {\n      \"id\": \"{{day2}}\",\n      \"updatedAt\": \"{{at2}}\"\n    }\n  ],\n  \"days\": [\n    {\n      \"id\": \"{{day1}}\",\n      \"dayName\": \"A\",\n      \"exerciseIds\": [\n        \"{{private_ex}}\"\n      ]\n    },\n    {\n      \"id\": \"{{day2}}\",\n      \"dayName\": \"B\",\n      \"exerciseIds\": [\n        \"{{ex2}}\"\n      ]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Podopieczny zmienia dzień B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/plans/{{day2}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exerciseIds\": [\n    \"{{ex1}}\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "[coach.publish] Plan zmieniony w międzyczasie → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Plan zmienił się w trakcie edycji\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans/publish",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planKey\": \"{{plan_key}}\",\n  \"name\": \"FBW\",\n  \"base\": [\n    {\n      \"id\": \"{{day1}}\",\n      \"updatedAt\": \"{{at1}}\"\n    },\n    {\n      \"id\": \"{{day2}}\",\n      \"updatedAt\": \"{{at2}}\"\n    }\n  ],\n  \"days\": [\n    {\n      \"id\": \"{{day1}}\",\n      \"dayName\": \"A\",\n      \"exerciseIds\": [\n        \"{{ex2}}\"\n      ]\n    },\n    {\n      \"id\": \"{{day2}}\",\n      \"dayName\": \"B\",\n      \"exerciseIds\": [\n        \"{{ex2}}\"\n      ]\n    }\n  ]\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

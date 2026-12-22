@@ -19,6 +19,9 @@ vi.mock("./plan.service.js", () => ({
   }),
 }));
 
+// Writes run in the user-row transaction; the controller test has no database.
+vi.mock("../../config/txContext.js", () => ({ runInUserTx: (_userId: string, fn: () => unknown) => fn() }));
+
 import { PlanController } from "./plan.controller.js";
 
 const makeReq = (overrides: Record<string, unknown> = {}) =>

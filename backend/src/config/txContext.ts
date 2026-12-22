@@ -21,11 +21,14 @@ export const runInTx = <T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Pr
   return ambient ? fn(ambient) : prisma.$transaction(fn);
 };
 
-/** One transaction that starts by locking the user row (serializes writes of one account). */
+/**
+ * One transaction that starts by locking the user row (serializes writes of one account). NO KEY: a row that only refers
+ * to this user (a coach's notice, ADR 074) can still be written, so two people coaching each other do not deadlock.
+ */
 export const runInUserTx = <T>(userId: string, fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
   prisma.$transaction(
     async (tx) => {
-      await tx.$queryRaw`SELECT id FROM "users" WHERE id = ${userId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM "users" WHERE id = ${userId} FOR NO KEY UPDATE`;
       return storage.run(tx, () => fn(tx));
     },
     { maxWait: 10_000, timeout: 30_000 },

@@ -1,0 +1,310 @@
+import { createHash, randomInt, randomUUID } from "node:crypto";
+import { Prisma } from "@prisma/client";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../../common/errors.js";
+import { isGlobalCreatorId } from "../../config/constants.js";
+import { runInUserTx } from "../../config/txContext.js";
+import { ExerciseService } from "../exercise/exercise.service.js";
+import { PlanService } from "../plan/plan.service.js";
+import * as repo from "./coach.repository.js";
+import type { PublishDto } from "./coach.schema.js";
+import { planChanges, type ChangeDay, type PlanChanges } from "./planChanges.js";
+
+/**
+ * Coach and trainee (ADR 074). Plans stay the trainee's own rows, so every write here runs in the trainee's locked
+ * transaction (the one sync push uses) after checking the link inside it.
+ */
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const INVITE_MS = 7 * DAY_MS;
+const MAX_INVITES = 20;
+const CODE_LENGTH = 8;
+/** No look-alikes (0/O, 1/I/L), so a code can be read out loud. */
+const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+const planService = new PlanService();
+const exerciseService = new ExerciseService();
+
+const hashOf = (code: string) => createHash("sha256").update(code).digest("hex");
+const nameOf = (person: { firstName: string; lastName: string }) => `${person.firstName} ${person.lastName}`;
+
+// ---- link ---------------------------------------------------------------------------
+
+export const createInvite = async (coachId: string) => {
+  const now = new Date();
+  await repo.deleteExpiredInvites(coachId, now);
+  if ((await repo.findInvites(coachId, now)).length >= MAX_INVITES) {
+    throw new BadRequestError("Masz już dużo nieprzyjętych zaproszeń. Anuluj któreś i spróbuj ponownie");
+  }
+  const code = Array.from({ length: CODE_LENGTH }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
+  return { ...(await repo.createInvite(coachId, hashOf(code), new Date(now.getTime() + INVITE_MS))), code };
+};
+
+/** One answer for an unknown, used and expired code. */
+const inviteOf = async (code: string, userId: string) => {
+  const invite = await repo.findInviteByHash(hashOf(code), new Date());
+  if (!invite) throw new NotFoundError("Kod jest nieprawidłowy lub wygasł");
+  if (invite.coachUserId === userId) throw new BadRequestError("To Twój własny kod. Wyślij go podopiecznemu");
+  return invite;
+};
+
+export const previewInvite = async (code: string, userId: string) => ({ coachName: nameOf((await inviteOf(code, userId)).coach) });
+
+export const acceptInvite = (code: string, userId: string) =>
+  runInUserTx(userId, async () => {
+    const invite = await inviteOf(code, userId);
+    if (await repo.findCoachOf(userId)) throw new ConflictError("Masz już trenera. Najpierw zakończ współpracę");
+    if (!(await repo.acceptInvite(invite.id, userId, new Date()))) throw new NotFoundError("Kod jest nieprawidłowy lub wygasł");
+    return { coachName: nameOf(invite.coach) };
+  });
+
+/** Either side ends an active link; the coach also cancels an invitation. */
+export const removeLink = async (id: string, userId: string) => {
+  const link = await repo.findLink(id);
+  if (!link || (link.coachUserId !== userId && link.clientUserId !== userId)) throw new NotFoundError("Nie znaleziono współpracy");
+  if (!link.clientUserId) {
+    await repo.deleteInvite(id);
+    // Accepted between the read and the delete: end it, that is what the coach asked for.
+    await repo.endLink(id, new Date());
+    return;
+  }
+  await runInUserTx(link.clientUserId, () => repo.endLink(id, new Date()));
+};
+
+const requireClient = async (coachId: string, clientId: string) => {
+  const link = await repo.findActiveLink(coachId, clientId);
+  if (!link) throw new ForbiddenError("Ta osoba nie jest Twoim podopiecznym");
+  return link;
+};
+
+export const getMe = async (userId: string) => {
+  const [link, isCoach, notices] = await Promise.all([
+    repo.findCoachOf(userId),
+    repo.isCoach(userId, new Date()),
+    repo.findUnseenNotices(userId),
+  ]);
+  return { coach: link && { linkId: link.id, name: nameOf(link.coach) }, isCoach, notices };
+};
+
+export const markSeen = async (userId: string, ids: string[]) => {
+  await repo.markSeen(userId, ids, new Date());
+};
+
+// ---- the coach's view ---------------------------------------------------------------
+
+export const listClients = async (coachId: string) => {
+  const now = new Date();
+  const [links, invites] = await Promise.all([repo.findClients(coachId), repo.findInvites(coachId, now)]);
+  const people = links.flatMap(({ id, client }) => (client ? [{ linkId: id, client }] : []));
+  const ids = people.map((p) => p.client.id);
+  const [last, recent, plans] = await Promise.all([
+    repo.lastWorkouts(ids),
+    repo.workoutDatesSince(ids, new Date(now.getTime() - 8 * DAY_MS)),
+    repo.planNames(ids),
+  ]);
+  const clients = people.map(({ linkId, client }) => {
+    const active = plans.find((p) => p.creatorUserId === client.id && (p.programId ?? p.id) === client.activePlanKey);
+    return {
+      linkId,
+      userId: client.id,
+      firstName: client.firstName,
+      lastName: client.lastName,
+      lastWorkoutAt: last.find((w) => w.userId === client.id)?._max.workoutDate ?? null,
+      /** Completed workouts of the last 8 days: the client counts its own calendar week. */
+      recentWorkouts: recent.filter((w) => w.userId === client.id).map((w) => w.workoutDate),
+      activePlanName: active ? (active.programName ?? active.name) : null,
+    };
+  });
+  clients.sort((a, b) => (a.lastWorkoutAt?.getTime() ?? 0) - (b.lastWorkoutAt?.getTime() ?? 0));
+  return { clients, invites };
+};
+
+export const getClientPlans = async (coachId: string, clientId: string) => {
+  await requireClient(coachId, clientId);
+  const [plans, activePlanKey, visible, sends] = await Promise.all([
+    planService.getAllPlans("mine", clientId),
+    repo.activePlanKeyOf(clientId),
+    exerciseService.getAllExercises({ userId: clientId }),
+    repo.lastSends(clientId),
+  ]);
+  const changedByClient: Record<string, Date> = {};
+  for (const { planKey, _max } of sends) {
+    const latest = Math.max(0, ...plans.filter((p) => (p.programId ?? p.id) === planKey).map((p) => p.updatedAt.getTime()));
+    if (_max.createdAt && latest > _max.createdAt.getTime()) changedByClient[planKey] = new Date(latest);
+  }
+  return { plans, activePlanKey, exercises: visible.filter((e) => e.creatorUserId === clientId), changedByClient };
+};
+
+// ---- writes -------------------------------------------------------------------------
+
+type Row = Awaited<ReturnType<typeof repo.planRows>>[number];
+
+const planNameOf = (rows: Row[]) => rows[0]!.programName ?? rows[0]!.name;
+
+const changeDayOf = (row: Row): ChangeDay => ({
+  id: row.id,
+  name: (row.programId && row.dayName) || row.name,
+  optional: row.dayOptional,
+  exercises: row.items.map((i) => ({
+    exerciseId: i.exerciseId,
+    name: i.exercise.name,
+    alternatives: i.alternativeExerciseIds,
+    supersetGroup: i.supersetGroup,
+  })),
+});
+
+const sameRows = (rows: Row[], base: PublishDto["base"]) => {
+  const loaded = new Map(base.map((b) => [b.id, b.updatedAt.getTime()]));
+  return rows.length === loaded.size && rows.every((r) => loaded.get(r.id) === r.updatedAt.getTime());
+};
+
+/** Names of the exercises, all of them shared ones or the trainee's own: never the coach's private ones. */
+const exerciseNames = async (days: PublishDto["days"], clientId: string) => {
+  const ids = [...new Set(days.flatMap((d) => [...d.exerciseIds, ...Object.values(d.alternatives).flat()]))];
+  const found = await repo.findExercises(ids);
+  const usable = found.filter((e) => isGlobalCreatorId(e.creatorUserId) || e.creatorUserId === clientId);
+  if (usable.length !== ids.length) throw new BadRequestError("Plan zawiera ćwiczenia, których ta osoba nie ma");
+  return new Map(usable.map((e) => [e.id, e.name]));
+};
+
+const NO_CHANGES: PlanChanges = { days: [], daysReordered: false, startsVersion: false };
+
+export const publishPlan = (coachId: string, clientId: string, dto: PublishDto) =>
+  runInUserTx(clientId, async () => {
+    const { coach } = await requireClient(coachId, clientId);
+    const rows = dto.planKey === null ? [] : await repo.planRows(clientId, dto.planKey);
+    if (dto.planKey !== null && rows.length === 0) throw new NotFoundError("Nie znaleziono planu");
+    if (!sameRows(rows, dto.base)) throw new ConflictError("Plan zmienił się w trakcie edycji");
+
+    const oneDay = dto.days[0]!.dayName === null;
+    if (rows.length > 0 && oneDay !== (rows[0]!.programId === null)) {
+      throw new BadRequestError("Plan jednodniowy nie może zmienić się w plan z dniami ani odwrotnie");
+    }
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    if (dto.days.some((d) => d.id !== null && !byId.has(d.id))) throw new BadRequestError("Dzień nie należy do tego planu");
+
+    const days = dto.days.map((d) => ({ ...d, name: oneDay ? dto.name : `${dto.name} - ${d.dayName}` }));
+    if (days.some((d) => d.name.length > 100)) throw new BadRequestError("Nazwa planu z nazwą dnia jest za długa");
+    const taken = new Set(await repo.otherPlanNames(clientId, rows.map((r) => r.id)));
+    if (days.some((d) => taken.has(d.name))) throw new BadRequestError("Ta osoba ma już plan o tej nazwie");
+    const names = await exerciseNames(dto.days, clientId);
+
+    const changes = planChanges(
+      rows.map(changeDayOf),
+      days.map((d) => ({
+        id: d.id,
+        name: d.dayName ?? dto.name,
+        optional: d.dayOptional,
+        exercises: d.exerciseIds.map((id) => ({
+          exerciseId: id,
+          name: names.get(id)!,
+          alternatives: d.alternatives[id] ?? [],
+          supersetGroup: d.supersetGroups[id] ?? null,
+        })),
+      })),
+    );
+    const activates = dto.activate && (dto.planKey === null || (await repo.activePlanKeyOf(clientId)) !== dto.planKey);
+    const renamed = rows.length > 0 && planNameOf(rows) !== dto.name;
+    if (changes.days.length === 0 && !changes.daysReordered && !renamed && !activates) throw new BadRequestError("Nic się nie zmieniło");
+
+    // One version for the whole plan (ADR 069). It starts before the new exercises are written, so the previous
+    // version keeps the old ones.
+    const current = Math.max(0, ...rows.map((r) => r.currentVersion));
+    const target = changes.startsVersion ? current + 1 : current;
+    const programId = oneDay ? null : (rows[0]?.programId ?? randomUUID());
+    const raise = async (id: string, from: number) => {
+      for (let v = from; v < target; v++) await planService.startNewVersion(id, clientId);
+    };
+
+    const kept = new Set(days.map((d) => d.id));
+    await repo.deletePlans(rows.filter((r) => !kept.has(r.id)).map((r) => r.id));
+    for (const d of days) if (d.id && byId.get(d.id)!.name !== d.name) await repo.parkPlanName(d.id);
+
+    let planKey = dto.planKey ?? programId;
+    for (const [dayOrder, d] of days.entries()) {
+      const fields = {
+        name: d.name,
+        exerciseIds: d.exerciseIds,
+        alternatives: Object.fromEntries(d.exerciseIds.map((id) => [id, d.alternatives[id] ?? []])),
+        supersetGroups: d.supersetGroups,
+        ...(!oneDay && { programId, programName: dto.name, dayName: d.dayName, dayOrder }),
+        dayOptional: d.dayOptional,
+      };
+      if (d.id) {
+        await raise(d.id, byId.get(d.id)!.currentVersion);
+        await planService.updatePlan(d.id, fields, clientId);
+      } else {
+        const created = await planService.createPlan({ ...fields, isPublic: false, shortName: d.shortName }, clientId);
+        await raise(created.id, 1);
+        planKey ??= created.id;
+      }
+    }
+    if (activates) await repo.setActivePlan(clientId, planKey!);
+
+    const version = changes.startsVersion ? target : null;
+    const notice = await repo.createNotice({
+      clientUserId: clientId,
+      coachUserId: coachId,
+      coachName: nameOf(coach),
+      planKey: planKey!,
+      planName: dto.name,
+      kind: dto.planKey === null ? "CREATED" : "UPDATED",
+      version,
+      changes: changes as unknown as Prisma.InputJsonValue,
+      activePlanName: activates ? dto.name : null,
+      createdAt: new Date(),
+    });
+    return { planKey: planKey!, version, noticeId: notice.id };
+  });
+
+/** A notice about the plan as a whole: made active or deleted. */
+const wholePlanNotice = (coach: { id: string; firstName: string; lastName: string }, clientId: string, planKey: string, planName: string, kind: "ACTIVATED" | "DELETED") =>
+  repo.createNotice({
+    clientUserId: clientId,
+    coachUserId: coach.id,
+    coachName: nameOf(coach),
+    planKey,
+    planName,
+    kind,
+    changes: NO_CHANGES as unknown as Prisma.InputJsonValue,
+    activePlanName: kind === "ACTIVATED" ? planName : null,
+    createdAt: new Date(),
+  });
+
+export const setActivePlan = (coachId: string, clientId: string, planKey: string) =>
+  runInUserTx(clientId, async () => {
+    const { coach } = await requireClient(coachId, clientId);
+    const rows = await repo.planRows(clientId, planKey);
+    if (rows.length === 0) throw new NotFoundError("Nie znaleziono planu");
+    if ((await repo.activePlanKeyOf(clientId)) !== planKey) {
+      await repo.setActivePlan(clientId, planKey);
+      await wholePlanNotice(coach, clientId, planKey, planNameOf(rows), "ACTIVATED");
+    }
+    return { planKey };
+  });
+
+export const deletePlan = (coachId: string, clientId: string, planKey: string) =>
+  runInUserTx(clientId, async () => {
+    const { coach } = await requireClient(coachId, clientId);
+    const rows = await repo.planRows(clientId, planKey);
+    if (rows.length === 0) throw new NotFoundError("Nie znaleziono planu");
+    if ((await repo.activePlanKeyOf(clientId)) === planKey) {
+      throw new ConflictError("To aktywny plan. Najpierw ustaw tej osobie inny");
+    }
+    await repo.deletePlans(rows.map((r) => r.id));
+    await wholePlanNotice(coach, clientId, planKey, planNameOf(rows), "DELETED");
+  });
+
+// ---- sync ---------------------------------------------------------------------------
+
+/**
+ * True when a coach sent something after the trainee's offline change at `at`, so the late change must not undo it.
+ * Accounts without a coach have no notices, so nothing changes for them.
+ */
+export const coachSentAfter = {
+  /** The plan's content (an edit or a new version). */
+  plan: (clientUserId: string, planKey: string, at: Date) =>
+    repo.noticeAfter({ clientUserId, planKey, kind: { in: ["CREATED", "UPDATED"] } }, at),
+  /** Anything about it: a deletion or a day added offline loses also to "active plan" and to the coach's deletion. */
+  anything: (clientUserId: string, planKey: string, at: Date) => repo.noticeAfter({ clientUserId, planKey }, at),
+  activePlan: (clientUserId: string, at: Date) => repo.noticeAfter({ clientUserId, activePlanName: { not: null } }, at),
+};

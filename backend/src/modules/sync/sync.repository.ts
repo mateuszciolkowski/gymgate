@@ -37,8 +37,16 @@ export const findExerciseHead = (id: string) =>
 export const findPlanHead = (id: string) =>
   db().workoutPlan.findUnique({
     where: { id },
-    select: { id: true, creatorUserId: true, isPublic: true, updatedAt: true },
+    select: { id: true, creatorUserId: true, isPublic: true, updatedAt: true, programId: true },
   });
+
+/**
+ * Sends the plan's workouts to the user's devices again although they did not change: a device that deleted the plan has
+ * cleared their link to it. Their updatedAt stays, so queued offline edits of them still win.
+ */
+export const resendPlanWorkouts = (userId: string, planId: string) =>
+  db().$executeRaw`INSERT INTO "sync_changes" ("scopeUserId", "entity", "entityId")
+    SELECT "userId", 'workout', "id" FROM "workouts" WHERE "userId" = ${userId} AND "workoutPlanId" = ${planId}`;
 
 export const updateUser = (id: string, data: Prisma.UserUpdateInput) =>
   db().user.update({ where: { id }, data, select: { id: true } });
