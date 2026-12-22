@@ -729,7 +729,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CO. Ustawienia w sekcjach i śledzenie wagi (ADR 053)
 
 - [~] CO1 Główny ekran Ustawień w sekcjach „Preferencje” (Trening, Motyw), „Twoje dane” (eksport CSV, odświeżenie), „Aplikacja” (wersja/aktualizacja, w apce też dokumenty); w PWA karta profilu otwiera Konto, w apce sekcja „Konto” z wierszami (ADR 054); bez osobnego wiersza „Waga” — `MenuScreen.test.tsx` (PWA), `settings.test.tsx` (apka); apka na urządzeniu niesprawdzona
-- [~] CO2 Ekran Trening w sekcjach „Podpowiedzi”, „Przerwa”, „Cel i waga”, „Domyślne” (ADR 054), każdy wiersz z krótkim opisem; dźwięk na koniec przerwy tylko w PWA (D z #339) — te same testy
+- [~] CO2 „Trener zmienił Twój plan”: karta na Starcie z „Zobacz zmiany” i „Akceptuj”, nigdy w trakcie treningu, żadnego okna (ADR 079, D-108) — fixture `coachChanges.json` (`noticeText`), `coach.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [~] CO3 „Śledzenie wagi” (klucz `gymgate-weight-button`, domyślnie wyłączone, chyba że konto ma wagę): włączone = „Waga” stałym trzecim kafelkiem, wybór dwóch statystyk, „Dziennik wagi” i waga w sugestiach; wyłączone = bez kafelka, trzy statystyki, sugestie bez wagi — `parseWeightTracking`, `cardStats`, fixture `summaryStats.json` (`tracking`, `card`), testy `SummaryStatsCard`, `HomeScreen`, `WorkoutItemCard` w obu klientach; apka na urządzeniu niesprawdzona
 
 ## CP. Filtr siłowni i „Ciężary na siłowniach” (#400, #401)
@@ -786,11 +786,11 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CO. Trener i podopieczny (ADR 074, D-102, D-103)
 
 - [~] CO1 Ustawienia → „Trener”: kod, pytanie o zgodę („Zgadzam się” / „Nie teraz”), „Zakończ współpracę” z pytaniem, bez sieci tylko komunikat — `coach.test.tsx` w obu klientach; link `/#trener=` tylko w PWA; apka na urządzeniu niesprawdzona
-- [~] CO2 „Trener zmienił Twój plan”: jedno okno ze wszystkimi nieprzeczytanymi zmianami, „OK” i „Zobacz plan”, nigdy w trakcie treningu ani na innym oknie (np. na podsumowaniu treningu); dotknięcie obok tylko chowa do następnego uruchomienia — fixture `coachChanges.json` (`noticeText`), `coach.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CO2 „Trener zmienił Twój plan”: karta na Starcie z „Zobacz zmiany” i „Akceptuj”, nigdy w trakcie treningu, żadnego okna (ADR 079, D-108) — fixture `coachChanges.json` (`noticeText`), `coach.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [x] CO3 Trwający trening zostaje na dniu planu, z którym się zaczął (podpowiedzi, zamiany, pary, pominięcia); własna edycja planu działa od razu — `workoutPlanSnapshot.test.ts` (PWA), `startPlan.test.ts` (apka)
 - [~] CO4 Panel trenera „Podopieczni” (lista, zaproszenie, plany, edytor ze szkicem, wysyłka) — `coachPanel.test.tsx`, `clientPlanDraft.test.ts` w obu klientach, fixture `coachChanges.json`; apka na urządzeniu niesprawdzona
 - [~] CO5 „Postępy” podopiecznego (tygodnie, mięśnie, rekordy, historia, wykres ćwiczenia), do odczytu — `coachPanel.test.tsx` w obu klientach, `coach.itest.ts`; apka na urządzeniu niesprawdzona
-- [x] CO6 „Powiadomienia o zmianach planu”: tylko PWA (D-104) — `push.test.ts`, `PushRow.test.tsx`, `push.itest.ts`
+- [x] CO6 Powiadomienia na telefon o zmianie planu: usunięte (ADR 079, D-108)
 
 ## CV. Plan prowadzi do treningu (ADR 076, D-105)
 

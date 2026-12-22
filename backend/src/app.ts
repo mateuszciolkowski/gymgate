@@ -22,7 +22,6 @@ import { planRouter } from "./modules/plan/plan.routes.js";
 import { syncRouter } from "./modules/sync/sync.routes.js";
 import { feedbackRouter } from "./modules/feedback/feedback.routes.js";
 import { coachRouter } from "./modules/coach/coach.routes.js";
-import { pushRouter } from "./modules/push/push.routes.js";
 
 // Prisma returns BigInt for some aggregate fields — serialize it as a string.
 (BigInt.prototype as unknown as { toJSON: () => string }).toJSON = function () {
@@ -112,7 +111,6 @@ export const createApp = (): Express => {
   app.use("/api/sync", syncRouter);
   app.use("/api/feedback", feedbackRouter);
   app.use("/api/coach", coachRouter);
-  app.use("/api/push", pushRouter);
 
   // Centralny error-handler: AppError -> jego status, ZodError -> 400, reszta -> 500.
   app.use(

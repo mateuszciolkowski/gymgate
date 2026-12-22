@@ -4,12 +4,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { showToast } from "@/utils/toast";
 import { CoachRow } from "./CoachRow";
 import { CoachInviteLink } from "./CoachInviteDialog";
-import { PlanChangedDialog } from "./PlanChangedDialog";
+import { PlanChangedCard } from "./PlanChangedCard";
+import { useCoachNotices } from "./useCoachNotices";
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock("@/utils/account", async (load) => ({ ...(await load<typeof import("@/utils/account")>()), apiRequest: api }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "ola" } }) }));
-vi.mock("./PushRow", () => ({ PushRow: ({ hasCoach }: { hasCoach: boolean }) => <p>{hasCoach ? "Powiadomienia" : "Bez trenera"}</p> }));
 vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
 
 const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany i treningi i może zmieniać plany.";
@@ -59,17 +59,6 @@ describe("CoachRow", () => {
     expect(await screen.findByText("Mateusz Kowal")).toBeTruthy();
   });
 
-  it("notifications are offered only to somebody with a coach, online", async () => {
-    render(<CoachRow isOnline />);
-    await screen.findByText("Mam kod od trenera");
-    expect(screen.queryByText("Powiadomienia")).toBeNull();
-    cleanup();
-    me.coach = { linkId: "l1", name: "Mateusz Kowal" };
-    const { rerender } = render(<CoachRow isOnline />);
-    expect(await screen.findByText("Powiadomienia")).toBeTruthy();
-    rerender(<CoachRow isOnline={false} />);
-    expect(screen.queryByText("Powiadomienia")).toBeNull();
-  });
 
   it("a tap before the coach is known waits for the answer; a failure says why", async () => {
     let answer!: () => void;
@@ -175,123 +164,95 @@ describe("CoachInviteLink", () => {
   });
 });
 
-describe("PlanChangedDialog", () => {
-  const props = () => ({ isOnline: true, isTraining: false, refresh: vi.fn(async () => void calls.push("refresh")), onOpenPlans: vi.fn() });
+describe("„Trener zmienił Twój plan” on Start (ADR 079)", () => {
+  const TITLE = "Trener zmienił Twój plan";
+  const props = () => ({ isOnline: true, isTraining: false, refresh: vi.fn(async () => void calls.push("refresh")) as () => Promise<unknown> });
+  const Start = (p: ReturnType<typeof props>) => <PlanChangedCard {...useCoachNotices(p)} />;
+  const comeBack = () => act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+  const accept = () => fireEvent.click(screen.getByRole("button", { name: "Akceptuj" }));
 
-  it("one dialog lists every unread change in the server's order, after the plans are refreshed", async () => {
+  it("a small card, never a window; the changes open on demand and „Akceptuj” marks them all read", async () => {
     me.notices = [notice("n2", { version: 4 }), notice("n1")];
-    const p = props();
-    render(<PlanChangedDialog {...p} />);
-    const dialog = await screen.findByRole("dialog");
-    expect(screen.getByText("Trener zmienił Twój plan")).toBeTruthy();
-    const text = dialog.textContent!;
+    const { container } = render(<Start {...props()} />);
+    await screen.findByText(TITLE);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(calls).toEqual(["GET /me", "refresh"]);
+    expect(container.textContent).toContain("Mateusz Kowal");
+    expect(container.textContent).not.toContain("Wiosłowanie");
+    fireEvent.click(screen.getByRole("button", { name: "Zobacz zmiany" }));
+    const text = container.textContent!;
     expect(text.indexOf("FBW: wersja 4")).toBeGreaterThan(-1);
     expect(text.indexOf("FBW: wersja 4")).toBeLessThan(text.indexOf("FBW: wersja 3"));
     expect(text).toContain("+ Wiosłowanie");
     expect(text).toContain("− Wyciskanie");
-    expect(calls).toEqual(["GET /me", "refresh"]);
-    fireEvent.click(screen.getByRole("button", { name: "OK" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    accept();
+    expect(screen.queryByText(TITLE)).toBeNull();
     await waitFor(() => expect(calls).toContain('POST /notices/seen {"ids":["n2","n1"]}'));
-    expect(p.onOpenPlans).not.toHaveBeenCalled();
-  });
-
-  it("„Zobacz plan” opens Plany and marks the change read", async () => {
-    me.notices = [notice("n1")];
-    const p = props();
-    render(<PlanChangedDialog {...p} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Zobacz plan" }));
-    expect(p.onOpenPlans).toHaveBeenCalledOnce();
-    await waitFor(() => expect(calls).toContain('POST /notices/seen {"ids":["n1"]}'));
   });
 
   it("waits until the workout is over", async () => {
     me.notices = [notice("n1")];
     const p = props();
-    const { rerender } = render(<PlanChangedDialog {...p} isTraining />);
+    const { rerender } = render(<Start {...p} isTraining />);
     await act(async () => undefined);
     expect(calls).toEqual([]);
-    rerender(<PlanChangedDialog {...p} isTraining={false} />);
-    expect(await screen.findByRole("dialog")).toBeTruthy();
+    rerender(<Start {...p} isTraining={false} />);
+    await screen.findByText(TITLE);
+    rerender(<Start {...p} isTraining />);
+    expect(screen.queryByText(TITLE)).toBeNull();
   });
 
   it("asks nothing offline, and again when the app comes back to the front", async () => {
     const p = props();
-    const { rerender } = render(<PlanChangedDialog {...p} isOnline={false} />);
+    const { rerender } = render(<Start {...p} isOnline={false} />);
     await act(async () => undefined);
     expect(calls).toEqual([]);
-    rerender(<PlanChangedDialog {...p} isOnline />);
+    rerender(<Start {...p} isOnline />);
     await waitFor(() => expect(calls).toEqual(["GET /me"]));
     me.notices = [notice("n1")];
-    act(() => void document.dispatchEvent(new Event("visibilitychange")));
-    expect(await screen.findByRole("dialog")).toBeTruthy();
+    await comeBack();
+    expect(await screen.findByText(TITLE)).toBeTruthy();
   });
 
-  it("asks at once when the service worker says a notification came or was tapped (ADR 075)", async () => {
-    const worker = new EventTarget();
-    Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: worker });
-    render(<PlanChangedDialog {...props()} />);
-    await waitFor(() => expect(calls).toEqual(["GET /me"]));
-    me.notices = [notice("n1")];
-    act(() => void worker.dispatchEvent(new MessageEvent("message", { data: "something else" })));
-    expect(calls).toEqual(["GET /me"]);
-    act(() => void worker.dispatchEvent(new MessageEvent("message", { data: "coach-plan" })));
-    expect(await screen.findByRole("dialog")).toBeTruthy();
-    delete (navigator as { serviceWorker?: unknown }).serviceWorker;
-  });
-
-  it("a change closed while the plans refresh again stays closed; one closed on another device goes away", async () => {
+  it("a change accepted while the plans refresh again stays away; one accepted on another device goes away", async () => {
     me.notices = [notice("n1")];
     let refreshed!: () => void;
     const refresh = vi.fn(async () => undefined as unknown);
-    render(<PlanChangedDialog isOnline isTraining={false} refresh={refresh} onOpenPlans={vi.fn()} />);
-    await screen.findByRole("dialog");
+    render(<Start {...props()} refresh={refresh} />);
+    await screen.findByText(TITLE);
     refresh.mockImplementationOnce(() => new Promise((r) => (refreshed = () => r(undefined))));
-    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
-    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    await comeBack();
+    accept();
     await act(async () => refreshed());
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByText(TITLE)).toBeNull();
     me.notices = [notice("n2")];
-    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
-    await screen.findByRole("dialog");
+    await comeBack();
+    await screen.findByText(TITLE);
     me.notices = [];
-    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    await comeBack();
+    expect(screen.queryByText(TITLE)).toBeNull();
   });
 
-  it("a tap outside only hides the change; the next start shows it again", async () => {
-    me.notices = [notice("n1")];
-    const { unmount } = render(<PlanChangedDialog {...props()} />);
-    fireEvent.click((await screen.findByRole("dialog")).parentElement!);
-    expect(screen.queryByRole("dialog")).toBeNull();
-    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(calls.some((c) => c.includes("seen"))).toBe(false);
-    unmount();
-    render(<PlanChangedDialog {...props()} />);
-    expect(await screen.findByRole("dialog")).toBeTruthy();
-  });
-
-  it("back in front, a trainee's plans refresh even when the change was read on another device", async () => {
-    render(<PlanChangedDialog {...props()} />);
+  it("back in front, a trainee's plans refresh even when the change was accepted on another device", async () => {
+    render(<Start {...props()} />);
     await waitFor(() => expect(calls).toEqual(["GET /me"]));
-    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    await comeBack();
     expect(calls).not.toContain("refresh"); // nobody's trainee
     me.coach = { linkId: "l1", name: "Mateusz Kowal" };
-    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    await comeBack();
     expect(calls).toContain("refresh");
   });
 
-  it("a change closed here does not come back when marking it read failed", async () => {
+  it("an accepted change does not come back when saying so failed; it is said again", async () => {
     me.notices = [notice("n1")];
-    render(<PlanChangedDialog {...props()} />);
-    await screen.findByRole("dialog");
+    render(<Start {...props()} />);
+    await screen.findByText(TITLE);
     api.mockRejectedValueOnce(new Error("500"));
-    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    accept();
     await act(async () => undefined);
     expect(calls.some((c) => c.includes("seen"))).toBe(false);
-    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(calls).toContain('POST /notices/seen {"ids":["n1"]}'); // said again
+    await comeBack();
+    expect(screen.queryByText(TITLE)).toBeNull();
+    expect(calls).toContain('POST /notices/seen {"ids":["n1"]}');
   });
 });

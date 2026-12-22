@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useState, type ReactNode } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { Button } from "@/components/ui";
@@ -23,6 +23,8 @@ interface HomeScreenProps {
   onStartPlan: (plan: WorkoutPlan) => void;
   /** The Plany tab, where a plan is set as active. */
   onOpenPlans: () => void;
+  /** "Trener zmienił Twój plan" (ADR 079). */
+  coachNews?: ReactNode;
 }
 
 const NO_EXERCISES: Exercise[] = [];
@@ -57,7 +59,7 @@ function StartRow({ plan, title, onStart }: { plan: WorkoutPlan; title: string; 
  * workout in progress, today's day of the active plan (ADR 067), the starter plan or the favourite plans; then the
  * achievements with today's weight and up to two quiet hints from the user's own data. The app's HomeScreen shows the same.
  */
-export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onOpenPlans }: HomeScreenProps) {
+export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onOpenPlans, coachNews }: HomeScreenProps) {
   const { workouts, plans, exercises, isLoading } = useData();
   const { user } = useAuth();
   const { today, save: saveWeight } = useBodyWeight();
@@ -90,6 +92,8 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
       <h1 className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none mb-4" style={{ color: "var(--gg-text)" }}>
         Start
       </h1>
+
+      {coachNews}
 
       {draft ? (
         <section className="mb-6">

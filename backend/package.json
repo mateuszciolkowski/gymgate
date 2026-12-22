@@ -37,7 +37,6 @@
     "test:integration": "tsx scripts/test-integration.ts",
     "check": "npm run typecheck && npm run test",
     "start": "node dist/index.js",
-    "vapid-key": "node -e \"const e=require('crypto').createECDH('prime256v1');e.generateKeys();console.log(e.getPrivateKey('base64url').padStart(43,'A'))\"",
     "start:railway": "prisma migrate deploy && node dist/index.js",
     "start:prod": "prisma migrate deploy && node dist/index.js",
     "postinstall": "prisma generate",

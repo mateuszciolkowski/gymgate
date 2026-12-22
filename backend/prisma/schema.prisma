@@ -546,7 +546,7 @@ model CoachPlanNotice {
   @@map("coach_plan_notices")
 }
 
-/// Where a phone notification about a coach's change goes (ADR 075). One row per browser; the newest sign-in owns it.
+/// Unused since ADR 079, which removed phone notifications. The table stays until the owner agrees to drop it.
 model PushDevice {
   id        String   @id @default(uuid())
   userId    String
