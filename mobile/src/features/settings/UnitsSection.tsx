@@ -18,6 +18,18 @@ const UNITS = [
   { value: "lb", label: "lb" },
 ] as const;
 
+function readGroups(db: Db, stored: string | null): UnitGroup[] {
+  const workouts = loadCompletedForStats(db);
+  return unitPlaces({
+    keys: parsePoundKeys(stored),
+    workouts,
+    home: homeGymId(getProfile(db)?.defaultGymId ?? null, workouts),
+    machines: listMachines(db),
+    gymNames: Object.fromEntries(listGyms(db).map((g) => [g.id, g.name])),
+    exerciseNames: Object.fromEntries(listExercises(db).map((e) => [e.id, e.name])),
+  });
+}
+
 function PlaceRow({ title, place }: { title: string; place: UnitPlace }) {
   const { theme } = useTheme();
   const unit = useWeightUnit(place.key);
@@ -38,23 +50,7 @@ export function UnitsSection() {
   const [pickStats, setPickStats] = useState(false);
   // Kept as it was on opening: a place switched to kg stays on the list, so it can be switched back.
   const [open, setOpen] = useState<UnitGroup[] | null>(null);
-  const groups =
-    useDbQuery(
-      useCallback(
-        (db: Db) => {
-          const workouts = loadCompletedForStats(db);
-          return unitPlaces({
-            keys: parsePoundKeys(stored),
-            workouts,
-            home: homeGymId(getProfile(db)?.defaultGymId ?? null, workouts),
-            machines: listMachines(db),
-            gymNames: Object.fromEntries(listGyms(db).map((g) => [g.id, g.name])),
-            exerciseNames: Object.fromEntries(listExercises(db).map((e) => [e.id, e.name])),
-          });
-        },
-        [stored],
-      ),
-    ) ?? [];
+  const groups = useDbQuery(useCallback((db: Db) => readGroups(db, stored), [stored])) ?? [];
 
   return (
     <SettingsSection title="Jednostki">
