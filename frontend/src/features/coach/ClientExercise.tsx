@@ -1,0 +1,68 @@
+import { useMemo, useState } from "react";
+import type { Workout } from "@/types";
+import { ScreenHeader } from "@/components/ui";
+import { SessionHistoryCard } from "@/features/stats/components/SessionHistoryCard";
+import { StatsProgressChart } from "@/features/stats/components/StatsProgressChart";
+import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
+import { formatNumber } from "@/utils/numberFormat";
+import { bestE1RM, localExerciseStats, sessionSeries } from "@/utils/strengthMetrics";
+import { recordText, repsSeries, type TrainedExercise } from "./trainedExercises";
+
+type Metric = "weight" | "added" | "e1rm" | "reps";
+const LABELS: Record<Metric, { button: string; label: string; suffix: string }> = {
+  weight: { button: "Ciężar", label: "Ciężar podnoszony w czasie", suffix: " kg" },
+  added: { button: "Dołożony ciężar", label: "Dołożony ciężar w czasie", suffix: " kg" },
+  e1rm: { button: "1RM", label: "Szac. 1RM w czasie", suffix: " kg" },
+  reps: { button: "Powtórzenia", label: "Powtórzenia w czasie", suffix: " powt." },
+};
+const noGym = () => null; // the coach never gets the gyms
+
+function Choice<T extends string>({ options, value, onChange }: { options: { key: T; label: string }[]; value: T; onChange: (key: T) => void }) {
+  return (
+    <div className="gg-tabs gg-tabs-soft flex mb-2">
+      {options.map((o) => (
+        <button key={o.key} type="button" aria-pressed={o.key === value} onClick={() => onChange(o.key)} className="gg-tab flex-1 text-label font-bold px-2 py-1.5 cursor-pointer">
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Records, chart and sessions of one exercise of a trainee; the same calculations as the user's own statistics. */
+export function ClientExercise({ exercise, workouts, onBack }: { exercise: TrainedExercise; workouts: Workout[]; onBack: () => void }) {
+  const { id, name, bodyweight } = exercise;
+  const stats = localExerciseStats(workouts, id);
+  const loaded = (stats?.maxWeight ?? 0) > 0;
+  const metrics: Metric[] = !loaded ? ["reps"] : bodyweight ? ["reps", "added"] : ["weight", "e1rm"];
+  const [metric, setMetric] = useState<Metric>(metrics[0]!);
+  const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
+  const all = useMemo(() => (metric === "reps" ? repsSeries(workouts, id) : sessionSeries(workouts, id, metric === "e1rm" ? "e1rm" : "weight")), [workouts, id, metric]);
+  const points = useMemo(() => filterByRange(all, range.key, range.now), [all, range]);
+  const tiles = [
+    { label: "Rekord", value: recordText(workouts, exercise) },
+    ...(bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: `${formatNumber(bestE1RM(workouts, id))} kg` }]),
+    { label: "Sesje", value: String(stats?.totalWorkouts ?? 0) },
+  ];
+
+  return (
+    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+      <ScreenHeader title={name} onBack={onBack} />
+      <div className="flex gap-2.5 mb-4">
+        {tiles.map((t) => (
+          <div key={t.label} className="gg-card gg-stat gg-look-card flex-auto min-w-0 p-3">
+            <p className="m-0 mb-1 text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>{t.label}</p>
+            <p className="gg-stat-value m-0 font-barlow font-black text-[16px] leading-tight num-tabular whitespace-nowrap" style={{ color: "var(--gg-text)" }}>{t.value}</p>
+          </div>
+        ))}
+      </div>
+      {metrics.length > 1 && <Choice options={metrics.map((key) => ({ key, label: LABELS[key].button }))} value={metric} onChange={setMetric} />}
+      <Choice options={CHART_RANGES} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
+      <StatsProgressChart points={points} label={LABELS[metric].label} height={180} ySuffix={LABELS[metric].suffix} emptyText="Brak sesji w wybranym okresie" />
+      <p className="m-0 mt-2 mb-5 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
+        Liczby mogą być inne niż u tej osoby: {bodyweight ? "nie widzisz jej wagi ciała, więc nie ma szacowanego maksimum" : "nie widzisz siłowni, więc wyniki z różnych maszyn są razem"}.
+      </p>
+      <SessionHistoryCard workouts={workouts} exerciseId={id} gymOf={noGym} />
+    </div>
+  );
+}

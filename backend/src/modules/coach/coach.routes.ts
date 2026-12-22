@@ -21,6 +21,7 @@ router.post("/notices/seen", validate(seenSchema), controller.seen);
 router.post("/invites", controller.invite);
 router.get("/clients", controller.clients);
 router.get("/clients/:clientId/plans", validate(clientSchema), controller.clientPlans);
+router.get("/clients/:clientId/workouts", validate(clientSchema), controller.clientWorkouts);
 router.post("/clients/:clientId/plans/publish", validate(publishSchema), controller.publish);
 router.delete("/clients/:clientId/plans/:planKey", validate(clientPlanSchema), controller.removePlan);
 router.post("/clients/:clientId/active-plan", validate(activePlanSchema), controller.activePlan);

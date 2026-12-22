@@ -23,9 +23,9 @@ import { useGymMachines } from "@/utils/gymMachines";
 import { useGyms } from "@/utils/gyms";
 import { convertSeries, homeGymId, isMachineExercise } from "@/utils/machineRatio";
 import { exerciseGyms, gymLabel, gymSetupResults, itemGym, workoutsAtGym } from "@/utils/gymResults";
-import { sessionTimeline } from "@/utils/sessionTimeline";
 import { loadWeightStep } from "@/utils/progressionStore";
 import { MachinesTab } from "./MachinesTab";
+import { SessionHistoryCard } from "./SessionHistoryCard";
 import { GymDropdown } from "./GymDropdown";
 import { ExerciseGymResults } from "./ExerciseGymResults";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
@@ -36,8 +36,6 @@ const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "e1rm", button: "1RM", label: "Szac. 1RM w czasie" },
 ];
 
-/** Sessions of "Ostatnie sesje" per page; "Pokaż więcej" adds another page. */
-const SESSIONS_PAGE = 12;
 const TABS = ["Osiągnięcia", "Trend", "Historia", "Wersje"] as const;
 /** Only for a machine-type exercise done on 2+ machines (#304). */
 const MACHINES_TAB = "Maszyny";
@@ -141,7 +139,6 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     const el = pagesRef.current;
     el?.scrollTo?.({ left: i * el.clientWidth, behavior: "smooth" });
   };
-  const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
   const [metric, setMetric] = useState<StrengthMetric>("weight");
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
   const [progression, setProgression] = useState(loadProgressionSettings);
@@ -224,16 +221,14 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   // Last 8 sessions from the workouts kept on the device (works offline; sessionSeries is oldest first).
   const sessions = useMemo(() => sessionSeries(scoped, exerciseId, "weight"), [scoped, exerciseId]);
   // "Ostatnie sesje" as a month timeline (ADR 064), the gym on each session when there were several.
-  const [shownSessions, setShownSessions] = useState(SESSIONS_PAGE);
-  const timeline = useMemo(() => {
-    const byId = new Map(scoped.map((w) => [w.id, w]));
-    const gymOf = (id: string) => {
-      const w = byId.get(id);
+  const gymOf = useCallback(
+    (id: string) => {
+      const w = scoped.find((x) => x.id === id);
       const item = w?.items.find((i) => i.exerciseId === exerciseId);
       return w && item ? gymLabel(itemGym(item, w.gymId, home, machineGym), gymNames) : null;
-    };
-    return sessionTimeline(scoped, exerciseId, { order: dateSort, limit: shownSessions, gymOf });
-  }, [scoped, exerciseId, dateSort, shownSessions, home, machineGym, gymNames]);
+    },
+    [scoped, exerciseId, home, machineGym, gymNames],
+  );
   const hasHistory = sessions.length > 0;
 
   // From the device's workouts like the chart and history (the server's stats row lags offline and for a new exercise).
@@ -501,92 +496,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         </section>
         <section ref={(el) => { sectionRefs.current[2] = el; }} aria-label="Historia" className="min-w-full" style={{ scrollSnapAlign: "start" }}>
           {!hasHistory ? noHistory : (
-            <div className="gg-card gg-look-panel gg-look-shadow rounded-2xl overflow-hidden">
-              <div
-                className="flex items-center justify-between px-4 py-3 border-b"
-                style={{ borderColor: "var(--gg-border)" }}
-              >
-                <p className="gg-section-label text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
-                  Ostatnie sesje
-                </p>
-                <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
-                  {(["desc", "asc"] as const).map((dir) => (
-                    <button
-                      key={dir}
-                      type="button"
-                      aria-pressed={dateSort === dir}
-                      onClick={() => setDateSort(dir)}
-                      className="px-2.5 py-1 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
-                      style={{
-                        background: dateSort === dir ? "var(--gg-a1)" : "transparent",
-                        color: dateSort === dir ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
-                      }}
-                    >
-                      {dir === "desc" ? "Najnowsze" : "Najstarsze"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {timeline.months.map((month) => (
-                <div key={month.key} data-testid="session-month">
-                  <div className="flex items-center gap-2 px-4 pt-3 pb-1">
-                    <span className="text-[12px] font-bold" style={{ color: "var(--gg-text-sub)" }}>
-                      {month.label}
-                    </span>
-                    <span className="flex-1 h-px" style={{ background: "var(--gg-border)" }} />
-                  </div>
-                  <ol className="list-none m-0 px-4 pb-1">
-                    {month.sessions.map((session, i) => (
-                      <li key={session.workoutId} data-testid="session-row" className="relative flex gap-3 num-tabular">
-                        <div className="relative flex flex-col items-center w-3 shrink-0" aria-hidden="true">
-                          <span className="w-px flex-1" style={{ background: i === 0 ? "transparent" : "var(--gg-border-med)" }} />
-                          <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0"
-                            style={{ background: session.change === "up" ? "var(--gg-a1)" : session.change === "down" ? "var(--gg-error)" : "var(--gg-border-med)" }}
-                          />
-                          <span className="w-px flex-1" style={{ background: i === month.sessions.length - 1 ? "transparent" : "var(--gg-border-med)" }} />
-                        </div>
-                        <div className="flex-1 min-w-0 py-2">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[12px] font-semibold" style={{ color: "var(--gg-text-muted)" }}>
-                              {session.day}
-                            </span>
-                            {session.change && session.change !== "same" && (
-                              <span
-                                className="text-[12px] font-bold"
-                                aria-label={session.change === "up" ? "cięższa niż poprzednio" : "lżejsza niż poprzednio"}
-                                style={{ color: session.change === "up" ? "var(--gg-a1)" : "var(--gg-error)" }}
-                              >
-                                {session.change === "up" ? "▲" : "▼"}
-                              </span>
-                            )}
-                            {session.gym && (
-                              <span data-testid="session-gym" className="gg-chip text-[12px] font-semibold px-2 py-0.5 rounded-full truncate" style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}>
-                                {session.gym}
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-[14px] font-bold" style={{ color: "var(--gg-text)" }}>
-                            {session.sets}
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
-              {timeline.total > shownSessions && (
-                <button
-                  type="button"
-                  onClick={() => setShownSessions((n) => n + SESSIONS_PAGE)}
-                  className="w-full py-3 text-[13px] font-semibold bg-transparent border-none border-t cursor-pointer"
-                  style={{ color: "var(--gg-a1)", borderTop: "1px solid var(--gg-border)" }}
-                >
-                  Pokaż więcej ({timeline.total - shownSessions})
-                </button>
-              )}
-            </div>
+            <SessionHistoryCard workouts={scoped} exerciseId={exerciseId} gymOf={gymOf} />
           )}
         </section>
         <section ref={(el) => { sectionRefs.current[3] = el; }} aria-label="Wersje" className="min-w-full" style={{ scrollSnapAlign: "start" }}>

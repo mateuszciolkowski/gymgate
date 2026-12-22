@@ -12,6 +12,7 @@ Coach and trainee (ADR 074). Base path `/api/coach`, every endpoint needs `Autho
 | `POST /notices/seen` `{ ids }` | trainee | 204 |
 | `GET /clients` | coach | `{ clients: [{ linkId, userId, firstName, lastName, lastWorkoutAt, recentWorkouts[], activePlanName }], invites: [{ id, expiresAt }] }`, longest without a workout first; `recentWorkouts` = dates of the last 8 days |
 | `GET /clients/:clientId/plans` | coach | `{ plans[], activePlanKey, exercises[], changedByClient }`; `exercises` = that person's own ones, `changedByClient` = plan key to the time of a change made after the coach's last send |
+| `GET /clients/:clientId/workouts` | coach | `{ workouts[] }`: completed ones, newest first, with exercises and sets; never notes, gyms, machines, the place or a running workout |
 | `POST /clients/:clientId/plans/publish` | coach | `{ planKey, version, noticeId }` |
 | `POST /clients/:clientId/active-plan` `{ planKey }` | coach | `{ planKey }`; no notice when it already is the active one |
 | `DELETE /clients/:clientId/plans/:planKey` | coach | 204. 409: the active plan |

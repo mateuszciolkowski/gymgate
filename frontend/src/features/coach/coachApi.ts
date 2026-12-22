@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { API_BASE } from "@/config/api";
-import type { Exercise, WorkoutPlan } from "@/types";
+import type { Exercise, Workout, WorkoutPlan } from "@/types";
 import { apiRequest } from "@/utils/account";
 
 /** Coach and trainee (ADR 074); contract: backend/src/modules/coach/API.md. Online only. */
@@ -107,6 +107,8 @@ export const coachApi = {
   createInvite: () => apiRequest<{ id: string; code: string; expiresAt: string }>(`${URL}/invites`, "POST"),
   clients: () => apiRequest<{ clients: CoachClient[]; invites: { id: string; expiresAt: string }[] }>(`${URL}/clients`, "GET"),
   clientPlans: (clientId: string) => apiRequest<ClientPlans>(`${URL}/clients/${clientId}/plans`, "GET"),
+  /** Completed workouts, newest first. The server leaves out notes, gyms and machines, which `Workout` has as optional. */
+  clientWorkouts: async (clientId: string) => (await apiRequest<{ workouts: Workout[] }>(`${URL}/clients/${clientId}/workouts`, "GET")).workouts,
   publish: (clientId: string, body: PublishBody) =>
     apiRequest<{ planKey: string; version: number | null; noticeId: string }>(`${URL}/clients/${clientId}/plans/publish`, "POST", body),
   setActivePlan: (clientId: string, planKey: string) => apiRequest(`${URL}/clients/${clientId}/active-plan`, "POST", { planKey }),

@@ -363,3 +363,48 @@ describe("publishing", () => {
     expect((await prisma.workoutPlan.findUniqueOrThrow({ where: { id: a!.id } })).isPublic).toBe(true);
   });
 });
+
+describe("the trainee's progress", () => {
+  const workout = async (over: object = {}) => {
+    const exercise = await createTestExercise(null, `Podciąganie ${uuid()}`);
+    const gym = await prisma.gym.create({ data: { name: "Tajna siłownia", creatorUserId: client.id } });
+    return prisma.workout.create({
+      data: {
+        userId: client.id, status: "COMPLETED", workoutName: "Dzień A", workoutDate: new Date("2026-12-20T10:00:00.000Z"), durationSeconds: 3600,
+        gymName: "Tajna siłownia", gymId: gym.id, location: "Tajny adres", workoutNotes: "Tajna notatka",
+        items: { create: [{ exerciseId: exercise.id, orderInWorkout: 1, notes: "Tajna notatka", previousNote: "Tajna notatka", sets: { create: [{ setNumber: 2, weight: 42.5, repetitions: 6 }, { setNumber: 1, weight: 40, repetitions: 8 }] } }] },
+        ...over,
+      },
+    });
+  };
+
+  it("holds completed workouts with sets, newest first, and nothing private", async () => {
+    await link();
+    const older = await workout({ workoutDate: new Date("2026-12-10T10:00:00.000Z") });
+    const newer = await workout();
+    await workout({ status: "DRAFT" });
+
+    const answer = await get(coach, `/clients/${client.id}/workouts`);
+    expect(answer.status).toBe(200);
+    const { workouts } = answer.body.data;
+    expect(workouts.map((w: { id: string }) => w.id)).toEqual([newer.id, older.id]);
+    expect(workouts[0]).toMatchObject({
+      status: "COMPLETED", workoutName: "Dzień A", durationSeconds: 3600,
+      items: [{ orderInWorkout: 1, sets: [{ setNumber: 1, weight: "40", repetitions: 8 }, { setNumber: 2, weight: "42.5", repetitions: 6 }] }],
+    });
+    expect(Object.keys(workouts[0].items[0].exercise).sort()).toEqual(["equipment", "id", "muscleGroups", "muscles", "name", "primaryMuscleGroups", "primaryMuscles"]);
+    const text = JSON.stringify(answer.body);
+    for (const secret of ["Tajn", client.email, "gym", "otes", "location"]) expect(text).not.toContain(secret);
+  });
+
+  it("is closed to a stranger, before consent and after the end", async () => {
+    await workout();
+    expect((await get(coach, `/clients/${client.id}/workouts`)).status).toBe(403);
+    const id = await link();
+    expect((await get(stranger, `/clients/${client.id}/workouts`)).status).toBe(403);
+    expect((await get(client, `/clients/${coach.id}/workouts`)).status).toBe(403);
+    expect((await get(coach, `/clients/nie-uuid/workouts`)).status).toBe(400);
+    await del(client, `/links/${id}`);
+    expect((await get(coach, `/clients/${client.id}/workouts`)).status).toBe(403);
+  });
+});

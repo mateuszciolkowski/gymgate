@@ -1213,6 +1213,36 @@
           }
         },
         {
+          "name": "GET /api/coach/clients/{{clientId}}/workouts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/coach/clients/{{clientId}}/workouts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coach",
+                "clients",
+                "{{clientId}}",
+                "workouts"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
           "name": "POST /api/coach/clients/{{clientId}}/plans/publish",
           "request": {
             "method": "POST",

@@ -26,6 +26,7 @@ export const accept = handle(200, (req) => service.acceptInvite(req.body.code, r
 export const removeLink = handle(204, (req) => service.removeLink(paramsOf(req).id, req.userId!));
 export const clients = handle(200, (req) => service.listClients(req.userId!));
 export const clientPlans = handle(200, (req) => service.getClientPlans(req.userId!, paramsOf(req).clientId));
+export const clientWorkouts = handle(200, (req) => service.getClientWorkouts(req.userId!, paramsOf(req).clientId));
 export const publish = handle(200, (req) => service.publishPlan(req.userId!, paramsOf(req).clientId, req.body));
 export const activePlan = handle(200, (req) => service.setActivePlan(req.userId!, paramsOf(req).clientId, req.body.planKey));
 export const removePlan = handle(204, (req) => service.deletePlan(req.userId!, paramsOf(req).clientId, paramsOf(req).planKey));

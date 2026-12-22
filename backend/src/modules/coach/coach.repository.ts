@@ -77,6 +77,31 @@ export const workoutDatesSince = (userIds: string[], since: Date) =>
     orderBy: { workoutDate: "desc" },
   });
 
+/** Completed workouts for the coach: no notes, gym, machine or place, so nothing private can slip in with a new column. */
+export const completedWorkouts = (userId: string) =>
+  db().workout.findMany({
+    where: { userId, status: "COMPLETED" },
+    select: {
+      id: true,
+      status: true,
+      workoutName: true,
+      workoutDate: true,
+      createdAt: true,
+      durationSeconds: true,
+      items: {
+        select: {
+          id: true,
+          exerciseId: true,
+          orderInWorkout: true,
+          exercise: { select: { id: true, name: true, equipment: true, muscleGroups: true, primaryMuscleGroups: true, muscles: true, primaryMuscles: true } },
+          sets: { select: { id: true, setNumber: true, weight: true, repetitions: true }, orderBy: { setNumber: "asc" } },
+        },
+        orderBy: { orderInWorkout: "asc" },
+      },
+    },
+    orderBy: [{ workoutDate: "desc" }, { createdAt: "desc" }],
+  });
+
 export const planNames = (userIds: string[]) =>
   db().workoutPlan.findMany({
     where: { creatorUserId: { in: userIds } },

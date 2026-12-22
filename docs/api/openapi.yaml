@@ -2107,6 +2107,24 @@ paths:
                   data: { type: object, properties: { plans: { type: array, items: { $ref: "#/components/schemas/WorkoutPlan" } }, activePlanKey: { type: [string, "null"] }, exercises: { type: array, description: Własne ćwiczenia tej osoby, items: { $ref: "#/components/schemas/Exercise" } }, changedByClient: { type: object, description: Klucz planu i czas zmiany podopiecznego po ostatniej wysyłce, additionalProperties: { type: string, format: date-time } } } }
         "403": { description: "To nie jest Twój podopieczny" }
 
+  /api/coach/clients/{clientId}/workouts:
+    parameters:
+      - { in: path, name: clientId, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Coach]
+      summary: Zakończone treningi podopiecznego z seriami, od najnowszego (bez notatek, siłowni, maszyn i trwającego treningu)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { workouts: { type: array, items: { type: object, properties: { id: { type: string }, status: { type: string, enum: [COMPLETED] }, workoutName: { type: [string, "null"] }, workoutDate: { type: string, format: date-time }, createdAt: { type: string, format: date-time }, durationSeconds: { type: [integer, "null"] }, items: { type: array, items: { type: object, properties: { id: { type: string }, exerciseId: { type: string }, orderInWorkout: { type: integer }, exercise: { type: object, properties: { id: { type: string }, name: { type: string }, equipment: { type: [string, "null"] }, muscleGroups: { type: array, items: { type: string } }, primaryMuscleGroups: { type: array, items: { type: string } }, muscles: { type: array, items: { type: string } }, primaryMuscles: { type: array, items: { type: string } } } }, sets: { type: array, items: { type: object, properties: { id: { type: string }, setNumber: { type: integer }, weight: { type: string, description: Liczba dziesiętna jako tekst }, repetitions: { type: integer } } } } } } } } } } } }
+        "403": { description: "To nie jest Twój podopieczny" }
+
   /api/coach/clients/{clientId}/plans/publish:
     parameters:
       - { in: path, name: clientId, required: true, schema: { type: string, format: uuid } }

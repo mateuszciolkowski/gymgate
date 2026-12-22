@@ -26,6 +26,7 @@ let server: { plans: unknown[]; activePlanKey: string | null; exercises: unknown
 let clients: unknown[];
 let calls: [string, string, unknown][];
 let publish: () => Promise<unknown>;
+let workouts: () => Promise<unknown>;
 
 beforeEach(() => {
   localStorage.clear();
@@ -39,6 +40,7 @@ beforeEach(() => {
   };
   calls = [];
   publish = async () => ({ planKey: "fbw", version: 3, noticeId: "n" });
+  workouts = async () => ({ workouts: [] });
   api.mockImplementation(async (url: string, method: string, body?: unknown) => {
     const path = url.slice(url.indexOf("/api/coach") + 10);
     calls.push([method, path, body]);
@@ -47,6 +49,7 @@ beforeEach(() => {
     if (path === "/invites") return { id: "i2", code: "ABCD2345", expiresAt: "2026-12-29T10:00:00.000Z" };
     if (path.endsWith("/plans") && method === "GET") return structuredClone(server);
     if (path.endsWith("/publish")) return publish();
+    if (path.endsWith("/workouts")) return workouts();
     return null;
   });
 });
@@ -336,5 +339,133 @@ describe("Edycja planu podopiecznego", () => {
     confirmSend();
     await screen.findByText("Ładowanie...");
     expect(screen.queryByRole("button", { name: "Edytuj plan" })).toBeNull();
+  });
+});
+
+describe("Postępy podopiecznego", () => {
+  const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+  const session = (id: string, days: number, items: [string, string, string, [number, number][]][]) => ({
+    id, status: "COMPLETED", workoutName: `Trening ${id}`, workoutDate: ago(days), createdAt: ago(days), durationSeconds: 3600,
+    items: items.map(([exerciseId, name, equipment, sets], orderInWorkout) => ({
+      id: `${id}-${exerciseId}`, exerciseId, orderInWorkout,
+      exercise: { id: exerciseId, name, equipment, muscleGroups: ["LEGS"], primaryMuscleGroups: ["LEGS"], muscles: [], primaryMuscles: [] },
+      sets: sets.map(([weight, repetitions], i) => ({ id: `${id}-${exerciseId}-${i}`, setNumber: i + 1, weight: String(weight), repetitions })),
+    })),
+  });
+  const openProgress = async () => {
+    await openOla();
+    fireEvent.click(screen.getByRole("button", { name: "Postępy" }));
+  };
+  beforeEach(() => {
+    workouts = async () => ({
+      workouts: [
+        session("2", 0, [["s", "Przysiad", "BARBELL", [[90, 8], [90, 8]]], ["p", "Podciąganie", "BODYWEIGHT", [[0, 12]]]]),
+        session("1", 7, [["s", "Przysiad", "BARBELL", [[80, 10]]], ["p", "Podciąganie", "BODYWEIGHT", [[0, 9]]]]),
+      ],
+    });
+  });
+
+  it("shows workouts per week, exercises with records and the history with sets", async () => {
+    await openProgress();
+    const weeks = await screen.findByTestId("client-weeks");
+    expect(within(weeks).getAllByRole("listitem").slice(0, 2).map((li) => li.getAttribute("data-count"))).toEqual(["1", "1"]);
+    expect(screen.getByRole("button", { name: /Przysiad/ }).textContent).toContain("90 kg × 8");
+    expect(screen.getByRole("button", { name: /Podciąganie/ }).textContent).toContain("12 powt.");
+    const newest = screen.getByText("Trening 2").closest("details")!;
+    expect(newest.textContent).toContain("2 × 8 · 90 kg");
+    expect(newest.textContent).toContain("1h 0m");
+  });
+
+  it("an exercise opens its records, chart and sessions, and goes back", async () => {
+    await openProgress();
+    fireEvent.click(await screen.findByRole("button", { name: /Przysiad/ }));
+    expect(await screen.findByRole("heading", { name: "Przysiad" })).toBeTruthy();
+    expect(screen.getByText("Szac. 1RM")).toBeTruthy();
+    expect(screen.getAllByTestId("session-row")).toHaveLength(2);
+    expect(screen.getByText(/mogą być inne niż u tej osoby/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
+    expect(await screen.findByTestId("client-weeks")).toBeTruthy();
+  });
+
+  it("an exercise opens at the top and going back returns to the same place", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    await openProgress();
+    const row = await screen.findByRole("button", { name: /Przysiad/ });
+    vi.stubGlobal("scrollY", 640);
+    fireEvent.click(row);
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
+    fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 640);
+    vi.unstubAllGlobals();
+    scrollTo.mockRestore();
+  });
+
+  it("a bodyweight exercise has reps and added load, never an estimated 1RM", async () => {
+    await openProgress();
+    fireEvent.click(await screen.findByRole("button", { name: /Podciąganie/ }));
+    await screen.findByRole("heading", { name: "Podciąganie" });
+    expect(screen.queryByText(/1RM/)).toBeNull();
+    expect(screen.getAllByText(/12 powt\./).length).toBeGreaterThan(0);
+    expect(screen.getByText("Powtórzenia w czasie")).toBeTruthy();
+  });
+
+  it("without workouts says so; a failed load can be tried again", async () => {
+    let fail = true;
+    workouts = async () => {
+      if (fail) throw new OfflineError();
+      return { workouts: [] };
+    };
+    await openProgress();
+    await screen.findByRole("alert");
+    fail = false;
+    fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
+    expect(await screen.findByText("Ta osoba nie ma jeszcze treningów")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Plan" }));
+    expect(await screen.findByRole("heading", { name: "FBW" })).toBeTruthy();
+  });
+
+  it("going back finds the history as it was left, with years on the dates", async () => {
+    await openProgress();
+    const newest = (await screen.findByText("Trening 2")).closest("details")!;
+    expect(newest.textContent).toContain(String(new Date().getFullYear()));
+    newest.open = true;
+    fireEvent.click(screen.getByRole("button", { name: /Przysiad/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Wróć" }));
+    expect(screen.getByText("Trening 2").closest("details")!.open).toBe(true);
+  });
+
+  it("trying again shows that it is loading", async () => {
+    workouts = async () => { throw new OfflineError(); };
+    await openProgress();
+    await screen.findByRole("alert");
+    workouts = () => new Promise(() => undefined);
+    fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
+    expect(screen.getByText("Ładowanie...")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("an exercise done without weight counts repetitions; added load is named as such", async () => {
+    workouts = async () => ({
+      workouts: [
+        session("2", 0, [["g", "Guma", null as never, [[0, 25]]], ["p", "Podciąganie", "BODYWEIGHT", [[5, 6]]]]),
+        session("1", 7, [["g", "Guma", null as never, [[0, 10]]]]),
+      ],
+    });
+    await openProgress();
+    const row = await screen.findByRole("button", { name: /Guma/ });
+    expect(row.textContent).toContain("25 powt.");
+    fireEvent.click(row);
+    expect(await screen.findByText("Powtórzenia w czasie")).toBeTruthy();
+    expect(screen.queryByText(/1RM|wagi ciała/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
+    fireEvent.click(screen.getByRole("button", { name: /Podciąganie/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Dołożony ciężar" }));
+    expect(screen.getByText("Dołożony ciężar w czasie")).toBeTruthy();
+  });
+
+  it("sends nothing but reads", async () => {
+    await openProgress();
+    await screen.findByTestId("client-weeks");
+    expect(calls.every(([method]) => method === "GET")).toBe(true);
   });
 });

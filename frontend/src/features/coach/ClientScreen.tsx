@@ -9,6 +9,7 @@ import { planTabs } from "@/utils/planTabs";
 import { plural } from "@/utils/plural";
 import { showToast } from "@/utils/toast";
 import { ClientPlanEditor } from "./ClientPlanEditor";
+import { ClientProgress } from "./ClientProgress";
 import { copyAsDraft, discardDraft, draftFromGroup, emptyDraft, loadDrafts, withoutUnknownAlternatives, type ClientDraft } from "./clientPlanDraft";
 import { coachApi, type ClientPlans, type CoachClient } from "./coachApi";
 import { message, shortDate } from "./coachText";
@@ -21,12 +22,13 @@ interface Props {
   onBack: () => void;
 }
 
-/** One trainee's plans, the active one first. */
+/** One trainee: "Plan" (the plans, the active one first) and "Postępy". */
 export function ClientScreen({ client, requestLeave, onBack }: Props) {
   const { user } = useAuth();
   const { exercises: ownExercises, plans: ownPlans, isLoading, isOnline } = useData();
   const coachId = user?.id ?? "";
   const clientId = client.userId;
+  const [view, setView] = useState<"plan" | "progress">("plan");
   const [data, setData] = useState<ClientPlans | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<ClientDraft | null>(null);
@@ -55,10 +57,21 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
     return { ...fresh, isKnown: (id: string) => ids.has(id) };
   };
 
+  const tabs = (
+    <div role="group" aria-label="Widok podopiecznego" className="gg-tabs flex mb-5">
+      {(["plan", "progress"] as const).map((v) => (
+        <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)} className="gg-tab flex-1 min-h-9 px-2 text-[13px] font-bold cursor-pointer transition-all">
+          {v === "plan" ? "Plan" : "Postępy"}
+        </button>
+      ))}
+    </div>
+  );
+  if (view === "progress") return <ClientProgress client={client} tabs={tabs} onBack={onBack} />;
   if (error && !data) {
     return (
       <div className="px-5 pt-6 pb-28 max-w-2xl mx-auto">
-        <ScreenHeader title={client.firstName} onBack={onBack} />
+        <ScreenHeader title={`${client.firstName} ${client.lastName}`} onBack={onBack} />
+        {tabs}
         <div role="alert"><EmptyState title={error} /></div>
         <Button variant="secondary" fullWidth onClick={() => void load().catch((e) => setError(message(e)))}>Spróbuj ponownie</Button>
       </div>
@@ -68,7 +81,8 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
   if (!data || isLoading || ownExercises.length === 0) {
     return (
       <div className="px-5 pt-6 pb-28 max-w-2xl mx-auto">
-        <ScreenHeader title={client.firstName} onBack={onBack} />
+        <ScreenHeader title={`${client.firstName} ${client.lastName}`} onBack={onBack} />
+        {tabs}
         <p className="text-[14px]" style={{ color: "var(--gg-text-muted)" }}>Ładowanie...</p>
       </div>
     );
@@ -135,6 +149,7 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
   return (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       <ScreenHeader title={`${client.firstName} ${client.lastName}`} onBack={onBack} />
+      {tabs}
       {groups.length + loose.length === 0 && <EmptyState title="Ta osoba nie ma jeszcze planu" description="Ułóż nowy albo użyj swojego." />}
 
       {groups.map((g) => {
@@ -215,7 +230,7 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
       />
       <ConfirmModal
         title="Zakończ współpracę"
-        message={asked === "end" ? `Nie zobaczysz już planów, które ma ${client.firstName}. Plany zostają u tej osoby, a Twoje niewysłane szkice znikną.` : null}
+        message={asked === "end" ? `Nie zobaczysz już planów ani treningów, które ma ${client.firstName}. Plany zostają u tej osoby, a Twoje niewysłane szkice znikną.` : null}
         confirmLabel="Zakończ współpracę"
         onClose={() => setAsked(null)}
         onConfirm={() => void end()}
