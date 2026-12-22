@@ -2392,201 +2392,79 @@
   },
   "settingDescriptions": [
     {
-      "name": "suggestions on",
+      "name": "suggestions",
       "key": "enabled",
       "settings": {
-        "enabled": true,
         "countedSets": "heaviest",
-        "defaultSets": 3,
-        "extraSets": true,
-        "useBodyWeight": true
+        "commonRange": null
       },
-      "expected": {
-        "summary": "Aplikacja podpowie ciężar, serię lub powtórzenie, gdy wynik na to pozwala."
-      }
+      "expected": "Podpowiada, kiedy dołożyć ciężar"
     },
     {
-      "name": "suggestions off",
-      "key": "enabled",
+      "name": "body weight",
+      "key": "useBodyWeight",
       "settings": {
-        "enabled": false,
         "countedSets": "heaviest",
-        "defaultSets": 3,
-        "extraSets": true,
-        "useBodyWeight": true
+        "commonRange": null
       },
-      "expected": {
-        "summary": "Aplikacja nic nie podpowiada, przy ćwiczeniu widzisz tylko poprzedni trening."
-      }
+      "expected": "Przy ćwiczeniach z masą ciała"
     },
     {
       "name": "heaviest sets",
       "key": "countedSets",
       "settings": {
-        "enabled": true,
         "countedSets": "heaviest",
-        "defaultSets": 3,
-        "extraSets": true,
-        "useBodyWeight": true
+        "commonRange": null
       },
-      "expected": {
-        "summary": "Liczą się tylko najcięższe serie, rozgrzewka nie blokuje podwyżki.",
-        "example": "Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (zakres 6–8) dwa razy z rzędu: propozycja 62,5 kg."
-      }
+      "expected": "Rozgrzewka się nie liczy"
     },
     {
       "name": "all sets",
       "key": "countedSets",
       "settings": {
-        "enabled": true,
         "countedSets": "all",
-        "defaultSets": 3,
-        "extraSets": true,
-        "useBodyWeight": true
+        "commonRange": null
       },
-      "expected": {
-        "summary": "Liczą się wszystkie serie, także rozgrzewka.",
-        "example": "Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (zakres 6–8): ciężar zostaje 60 kg."
-      }
+      "expected": "Rozgrzewka też się liczy"
     },
     {
-      "name": "3 sets",
+      "name": "sets",
       "key": "defaultSets",
       "settings": {
-        "enabled": true,
         "countedSets": "heaviest",
-        "defaultSets": 3,
-        "extraSets": true,
-        "useBodyWeight": true
+        "commonRange": null
       },
-      "expected": {
-        "summary": "Planujesz 3 serie, dodatkowa seria ma najwyżej 4.",
-        "example": "Np. przy 3 seriach możesz dostać propozycję 4, przy 4 już nie."
-      }
+      "expected": "Przy ćwiczeniu możesz ustawić inaczej"
     },
     {
-      "name": "5 sets",
-      "key": "defaultSets",
-      "settings": {
-        "enabled": true,
-        "countedSets": "heaviest",
-        "defaultSets": 5,
-        "extraSets": true,
-        "useBodyWeight": true
-      },
-      "expected": {
-        "summary": "Planujesz 5 serii, dodatkowa seria ma najwyżej 6.",
-        "example": "Np. przy 5 seriach możesz dostać propozycję 6, przy 6 już nie."
-      }
-    },
-    {
-      "name": "2 sets, extra off",
-      "key": "defaultSets",
-      "settings": {
-        "enabled": true,
-        "countedSets": "heaviest",
-        "defaultSets": 2,
-        "extraSets": false,
-        "useBodyWeight": true
-      },
-      "expected": {
-        "summary": "Planujesz 2 serie. Dodatkowa seria jest wyłączona, więc to nic nie zmienia."
-      }
-    },
-    {
-      "name": "extra on",
+      "name": "extra set",
       "key": "extraSets",
       "settings": {
-        "enabled": true,
         "countedSets": "heaviest",
-        "defaultSets": 3,
-        "extraSets": true,
-        "useBodyWeight": true
+        "commonRange": null
       },
-      "expected": {
-        "summary": "Gdy wynik stoi, a na partię jest mało serii w tygodniu, podpowie 1 serię więcej.",
-        "example": "Np. 4 serie zamiast 3."
-      }
-    },
-    {
-      "name": "extra off",
-      "key": "extraSets",
-      "settings": {
-        "enabled": true,
-        "countedSets": "heaviest",
-        "defaultSets": 3,
-        "extraSets": false,
-        "useBodyWeight": true
-      },
-      "expected": {
-        "summary": "Aplikacja podpowie tylko ciężar albo powtórzenie.",
-        "example": "Np. gdy wynik stoi: 1 powtórzenie więcej zamiast serii."
-      }
-    },
-    {
-      "name": "body weight on",
-      "key": "useBodyWeight",
-      "settings": {
-        "enabled": true,
-        "countedSets": "heaviest",
-        "defaultSets": 3,
-        "extraSets": true,
-        "useBodyWeight": true
-      },
-      "expected": {
-        "summary": "Przy ćwiczeniach z masą ciała do ciężaru wlicza się Twoja waga.",
-        "example": "Np. 80 kg wagi i 10 kg dodatku to 90 kg, dodatek można zaproponować już od 0 kg."
-      }
-    },
-    {
-      "name": "body weight off",
-      "key": "useBodyWeight",
-      "settings": {
-        "enabled": true,
-        "countedSets": "heaviest",
-        "defaultSets": 3,
-        "extraSets": true,
-        "useBodyWeight": false
-      },
-      "expected": {
-        "summary": "Przy ćwiczeniach z masą ciała liczy się tylko dodany ciężar.",
-        "example": "Np. 10 kg dodatku to 10 kg, bez dodatku są tylko propozycje powtórzeń."
-      }
+      "expected": "Gdy wynik stoi w miejscu"
     },
     {
       "name": "range by exercise",
       "key": "commonRange",
       "settings": {
-        "enabled": true,
         "countedSets": "heaviest",
-        "defaultSets": 3,
-        "extraSets": true,
-        "useBodyWeight": true,
         "commonRange": null
       },
-      "expected": {
-        "summary": "Zakres według sprzętu: wolny ciężar i talerze 6–8, stos i wyciąg 8–12, masa ciała 6–8 (wielostawowe) lub 8–12.",
-        "example": "Własny zakres ustawiony przy ćwiczeniu zawsze ma pierwszeństwo."
-      }
+      "expected": "Dobrany do sprzętu, najczęściej 6–8 albo 8–12"
     },
     {
       "name": "one common range",
       "key": "commonRange",
       "settings": {
-        "enabled": true,
         "countedSets": "heaviest",
-        "defaultSets": 3,
-        "extraSets": true,
-        "useBodyWeight": true,
         "commonRange": {
           "repMin": 12,
           "repMax": 15
         }
       },
-      "expected": {
-        "summary": "Każde ćwiczenie w zakresie 12–15 powtórzeń.",
-        "example": "Własny zakres ustawiony przy ćwiczeniu zawsze ma pierwszeństwo."
-      }
+      "expected": "Ten sam dla każdego ćwiczenia bez własnego zakresu"
     }
   ]
 }

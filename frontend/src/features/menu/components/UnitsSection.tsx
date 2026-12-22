@@ -51,17 +51,17 @@ export function UnitsSection() {
 
   return (
     <SettingsSection title="Jednostki">
-      <SettingsRow icon={chartIcon} label="Statystyki i wykresy" desc={statsUnit === "lb" ? "Wszystko w funtach (lb)" : "Wszystko w kilogramach (kg)"} onClick={() => setPickStats(true)} />
+      <SettingsRow icon={chartIcon} label="Statystyki i wykresy" desc={statsUnit === "lb" ? "W funtach (lb)" : "W kilogramach (kg)"} onClick={() => setPickStats(true)} />
       <SettingsRow
         icon={machineIcon}
         label="Funty na maszynach"
-        desc={groups.length > 0 ? groups.map((g) => g.title).join(", ") : "Teraz wszystko wpisujesz w kg"}
+        desc={groups.length > 0 ? groups.map((g) => g.title).join(", ") : "Brak, wszystko w kg"}
         onClick={() => setOpen(groups)}
       />
       {pickStats && (
         <ChoiceModal
           title="Statystyki i wykresy"
-          subtitle="W jakiej jednostce pokazywać rekordy, statystyki i wykresy. Ciężary z każdej maszyny są przeliczane na tę jedną."
+          subtitle="Przeliczamy na nią wszystkie ciężary"
           options={[{ value: "kg", label: "kg" }, { value: "lb", label: "lb" }] as const}
           value={statsUnit}
           onClose={() => setPickStats(false)}
@@ -72,10 +72,10 @@ export function UnitsSection() {
         />
       )}
       {open && (
-        <Modal isOpen onClose={() => setOpen(null)} title="Funty na maszynach" subtitle="W czym wpisujesz ciężar na każdej siłowni i maszynie" maxWidth="md">
+        <Modal isOpen onClose={() => setOpen(null)} title="Funty na maszynach" subtitle="W czym wpisujesz ciężar" maxWidth="md">
           {open.length === 0 ? (
             <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-              Nic nie jest jeszcze w funtach. W treningu wybierz „Wpisz sam” i przełącz kg na lb. Ćwiczenie pojawi się tutaj ze wszystkimi swoimi siłowniami.
+              Jeszcze żadnej. Przełączysz ją w treningu: „Wpisz sam”, potem kg → lb.
             </p>
           ) : (
             <div className="flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: "60vh" }}>

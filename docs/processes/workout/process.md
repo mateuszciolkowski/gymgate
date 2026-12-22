@@ -78,7 +78,7 @@ first and sends its changes when it is online.
    machine to pounds: the device remembers it for that machine in that gym, the choices, −/+ and suggestions are in lb, and the
    set is still saved in kg (ADR 085); Settings → Trening → "Jednostki" lists the machines in lb and picks the unit of statistics (ADR 086). With "Sugestie progresu" switched on, the exercise also says when
    to add weight, a set or a rep, and stays silent otherwise (ADR 020). For a bodyweight exercise the
-   weight field is "+ obciążenie (kg)" (0 = body weight only), and with "Sugestie korzystają z wagi" on the
+   weight field is "+ obciążenie (kg)" (0 = body weight only), and with "Licz moją wagę" on the
    advice counts the logged body weight, so it can propose a first added load (ADR 039). A finished workout has
    a small "Partie mięśni" button that opens a body map with the sets per muscle group; the workout
    in progress does not show it (D-58). The body
@@ -333,7 +333,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    na funty: urządzenie pamięta to dla tej maszyny w tej siłowni, wybory, −/+ i sugestie są w lb, a seria i tak zapisuje się w kg
    (ADR 085); Ustawienia → Trening → „Jednostki” pokazują maszyny w lb i wybierają jednostkę statystyk (ADR 086). Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
    kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Przy ćwiczeniu z masą
-   ciała pole ciężaru to „+ obciążenie (kg)” (0 = sama masa ciała), a przy włączonym „Sugestie korzystają z wagi”
+   ciała pole ciężaru to „+ obciążenie (kg)” (0 = sama masa ciała), a przy włączonym „Licz moją wagę”
    rada liczy wpisaną wagę ciała, więc może zaproponować pierwsze obciążenie (ADR 039). Zakończony trening
    ma mały przycisk „Partie mięśni”, który otwiera sylwetkę z liczbą serii na partię; trwający
    trening go nie pokazuje (D-58). Sylwetkę

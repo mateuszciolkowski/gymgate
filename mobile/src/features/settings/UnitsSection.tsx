@@ -58,18 +58,18 @@ export function UnitsSection() {
 
   return (
     <SettingsSection title="Jednostki">
-      <Row testID="settings-stats-unit" icon={<Icon name="stats" color={c.textSub} />} label="Statystyki i wykresy" desc={statsUnit === "lb" ? "Wszystko w funtach (lb)" : "Wszystko w kilogramach (kg)"} onPress={() => setPickStats(true)} />
+      <Row testID="settings-stats-unit" icon={<Icon name="stats" color={c.textSub} />} label="Statystyki i wykresy" desc={statsUnit === "lb" ? "W funtach (lb)" : "W kilogramach (kg)"} onPress={() => setPickStats(true)} />
       <Row
         testID="settings-machine-units"
         icon={<Icon name="dumbbell" color={c.textSub} />}
         label="Funty na maszynach"
-        desc={groups.length > 0 ? groups.map((g) => g.title).join(", ") : "Teraz wszystko wpisujesz w kg"}
+        desc={groups.length > 0 ? groups.map((g) => g.title).join(", ") : "Brak, wszystko w kg"}
         onPress={() => setOpen(groups)}
       />
       {pickStats ? (
         <ChoiceModal
           title="Statystyki i wykresy"
-          subtitle="W jakiej jednostce pokazywać rekordy, statystyki i wykresy. Ciężary z każdej maszyny są przeliczane na tę jedną."
+          subtitle="Przeliczamy na nią wszystkie ciężary"
           options={UNITS}
           value={statsUnit}
           testIDPrefix="stats-unit"
@@ -81,10 +81,10 @@ export function UnitsSection() {
         />
       ) : null}
       {open ? (
-        <Modal isOpen onClose={() => setOpen(null)} title="Funty na maszynach" subtitle="W czym wpisujesz ciężar na każdej siłowni i maszynie">
+        <Modal isOpen onClose={() => setOpen(null)} title="Funty na maszynach" subtitle="W czym wpisujesz ciężar">
           {open.length === 0 ? (
             <Text style={[styles.label, { color: c.textSub }]}>
-              Nic nie jest jeszcze w funtach. W treningu wybierz „Wpisz sam” i przełącz kg na lb. Ćwiczenie pojawi się tutaj ze wszystkimi swoimi siłowniami.
+              Jeszcze żadnej. Przełączysz ją w treningu: „Wpisz sam”, potem kg → lb.
             </Text>
           ) : (
             <ScrollView style={styles.list} contentContainerStyle={styles.groups}>

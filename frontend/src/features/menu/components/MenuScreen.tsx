@@ -135,13 +135,13 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>}
             label="Eksportuj treningi (CSV)"
-            desc="Zakończone treningi, seria po serii, do Excela"
+            desc="Plik do Excela"
             onClick={() => downloadWorkoutsCsv(workouts)}
           />
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.13-3.36L23 10M1 14l5.36 4.36A9 9 0 0020.49 15"/></svg>}
             label="Odśwież dane lokalne"
-            desc="Wyczyść dane na tym urządzeniu i pobierz od nowa z serwera"
+            desc="Pobierz wszystko od nowa"
             onClick={() => setAskRefresh(true)}
           />
         </SettingsSection>

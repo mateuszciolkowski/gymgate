@@ -324,72 +324,20 @@ export function adviceText(advice: ProgressionAdvice, weeklySets: number | null)
 
 export type ProgressionSettingKey = "commonRange" | "enabled" | "countedSets" | "defaultSets" | "extraSets" | "useBodyWeight";
 
-export interface SettingDescription {
-  /** One short sentence: what the app does at this value. */
-  summary: string;
-  /** Optional numeric example, starts with "Np.". */
-  example?: string;
-}
-
-/**
- * Polish description of what the assistant does with one setting at the chosen value (#331): a one-sentence summary and an optional example.
- * Mirrors the rules in `progressionAdvice`; the app has the same function, both checked by `shared/parity/progression.json`.
- */
-export function progressionSettingDescription(
-  key: ProgressionSettingKey,
-  settings: Pick<ProgressionSettings, "enabled" | "countedSets" | "defaultSets" | "extraSets" | "useBodyWeight" | "commonRange">,
-): SettingDescription {
+/** One short line under each suggestion setting (#467, both clients): what it does, not how it is computed. */
+export function progressionSettingDescription(key: ProgressionSettingKey, settings: Pick<ProgressionSettings, "countedSets" | "commonRange">): string {
   switch (key) {
-    case "commonRange":
-      return {
-        summary: settings.commonRange
-          ? `Każde ćwiczenie w zakresie ${rangeLabel(settings.commonRange)} powtórzeń.`
-          : "Zakres według sprzętu: wolny ciężar i talerze 6–8, stos i wyciąg 8–12, masa ciała 6–8 (wielostawowe) lub 8–12.",
-        example: "Własny zakres ustawiony przy ćwiczeniu zawsze ma pierwszeństwo.",
-      };
     case "enabled":
-      return settings.enabled
-        ? { summary: "Aplikacja podpowie ciężar, serię lub powtórzenie, gdy wynik na to pozwala." }
-        : { summary: "Aplikacja nic nie podpowiada, przy ćwiczeniu widzisz tylko poprzedni trening." };
-    case "countedSets":
-      return settings.countedSets === "heaviest"
-        ? {
-            summary: "Liczą się tylko najcięższe serie, rozgrzewka nie blokuje podwyżki.",
-            example: "Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (zakres 6–8) dwa razy z rzędu: propozycja 62,5 kg.",
-          }
-        : {
-            summary: "Liczą się wszystkie serie, także rozgrzewka.",
-            example: "Np. rozgrzewka 40 kg × 5 i serie 60 kg × 8 (zakres 6–8): ciężar zostaje 60 kg.",
-          };
-    case "defaultSets": {
-      const n = settings.defaultSets;
-      const planned = `Planujesz ${n} ${n >= 5 ? "serii" : "serie"}`;
-      return settings.extraSets
-        ? {
-            summary: `${planned}, dodatkowa seria ma najwyżej ${n + 1}.`,
-            example: `Np. przy ${n} seriach możesz dostać propozycję ${n + 1}, przy ${n + 1} już nie.`,
-          }
-        : { summary: `${planned}. Dodatkowa seria jest wyłączona, więc to nic nie zmienia.` };
-    }
-    case "extraSets":
-      return settings.extraSets
-        ? {
-            summary: "Gdy wynik stoi, a na partię jest mało serii w tygodniu, podpowie 1 serię więcej.",
-            example: "Np. 4 serie zamiast 3.",
-          }
-        : {
-            summary: "Aplikacja podpowie tylko ciężar albo powtórzenie.",
-            example: "Np. gdy wynik stoi: 1 powtórzenie więcej zamiast serii.",
-          };
+      return "Podpowiada, kiedy dołożyć ciężar";
     case "useBodyWeight":
-      return settings.useBodyWeight
-        ? {
-            summary: "Przy ćwiczeniach z masą ciała do ciężaru wlicza się Twoja waga.",
-            example: "Np. 80 kg wagi i 10 kg dodatku to 90 kg, dodatek można zaproponować już od 0 kg.",
-          }
-        : {
-            summary: "Przy ćwiczeniach z masą ciała liczy się tylko dodany ciężar.",
-            example: "Np. 10 kg dodatku to 10 kg, bez dodatku są tylko propozycje powtórzeń.",
-          };
+      return "Przy ćwiczeniach z masą ciała";
+    case "countedSets":
+      return settings.countedSets === "heaviest" ? "Rozgrzewka się nie liczy" : "Rozgrzewka też się liczy";
+    case "defaultSets":
+      return "Przy ćwiczeniu możesz ustawić inaczej";
+    case "extraSets":
+      return "Gdy wynik stoi w miejscu";
+    case "commonRange":
+      return settings.commonRange ? "Ten sam dla każdego ćwiczenia bez własnego zakresu" : "Dobrany do sprzętu, najczęściej 6–8 albo 8–12";
   }
 }

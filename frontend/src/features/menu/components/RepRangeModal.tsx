@@ -66,7 +66,7 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, on
       dirty={isDirty}
       onSave={() => submit()}
       title="Serie i powtórzenia"
-      subtitle="Według nich asystent podpowiada ciężar i powtórzenia"
+      subtitle="Według nich działają sugestie"
       maxWidth="md"
     >
       <form onSubmit={submit} className="flex flex-col gap-4">

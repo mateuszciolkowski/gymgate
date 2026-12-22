@@ -31,8 +31,8 @@ it("lists an exercise in lb with all its gyms; a switch changes one of them and 
 
 it("nothing in lb: says where to switch", () => {
   render(<UnitsSection />);
-  fireEvent.click(screen.getByRole("button", { name: /Funty na maszynach.*Teraz wszystko wpisujesz w kg/ }));
-  expect(screen.getByText(/Nic nie jest jeszcze w funtach/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /Funty na maszynach.*Brak, wszystko w kg/ }));
+  expect(screen.getByText(/Jeszcze żadnej/)).toBeTruthy();
 });
 
 it("the unit of statistics is picked and kept on the device", () => {
@@ -40,5 +40,5 @@ it("the unit of statistics is picked and kept on the device", () => {
   fireEvent.click(screen.getByRole("button", { name: /Statystyki i wykresy.*kilogramach/ }));
   fireEvent.click(screen.getByRole("button", { name: "lb" }));
   expect(localStorage.getItem("gymgate-stats-unit")).toBe("lb");
-  expect(screen.getByText("Wszystko w funtach (lb)")).toBeTruthy();
+  expect(screen.getByText("W funtach (lb)")).toBeTruthy();
 });

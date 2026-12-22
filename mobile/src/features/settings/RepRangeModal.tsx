@@ -48,10 +48,11 @@ export function RepRangeModal({
   return (
     <Modal
       isOpen
+      scroll
       onClose={onClose}
       dirty={isDirty} onSave={save}
       title="Serie i powtórzenia"
-      subtitle="Według nich asystent podpowiada ciężar i powtórzenia"
+      subtitle="Według nich działają sugestie"
     >
       <Text style={[styles.text, { color: c.textSub }]}>
         Domyślnie: {defaultSets} × {fallback.repMin}–{fallback.repMax} powt.

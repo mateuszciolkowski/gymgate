@@ -17,6 +17,7 @@ import { NavigationDrawer } from "./NavigationDrawer";
 
 const props = (isOpen: boolean, onClose = () => {}) => ({
   isOpen,
+  onOpen: () => {},
   onClose,
   activeTab: "trainings" as const,
   onNavigate: () => {},
@@ -55,7 +56,7 @@ describe("Podopieczni in the menu (ADR 074)", () => {
   });
 });
 
-describe("gestures (#459)", () => {
+describe("gestures (#459, #468)", () => {
   const touch = (clientX: number) => ({ touches: [{ clientX }] });
   const parts = (isOpen: boolean, onClose?: () => void) => {
     const { container } = render(<NavigationDrawer {...props(isOpen, onClose)} />);
@@ -63,15 +64,32 @@ describe("gestures (#459)", () => {
     return { container, panel, backdrop: panel.previousElementSibling as HTMLElement };
   };
 
-  it("while closed, nothing at the left edge takes the touch: it belongs to the system's back", () => {
-    const { container, panel } = parts(false);
-    for (const el of Array.from(container.children) as HTMLElement[]) {
-      if (el !== panel) expect(el.style.pointerEvents).toBe("none");
-      fireEvent.touchStart(el, touch(8));
-      fireEvent.touchMove(el, touch(200));
-      expect(panel.style.transform).toBe("translateX(-100%)");
-    }
+  const edgeSwipe = (end: "touchend" | "touchcancel", to: number) => {
+    const onOpen = vi.fn();
+    const { container } = render(<NavigationDrawer {...props(false)} onOpen={onOpen} />);
+    const edge = screen.getByTestId("drawer-edge");
+    const panel = container.querySelector('[role="dialog"]') as HTMLElement;
+    // fireEvent returns false when the touch was prevented: iOS then does not start its own "back".
+    const prevented = !fireEvent.touchStart(edge, touch(8));
+    fireEvent.touchMove(edge, touch(to));
+    const during = panel.style.transform;
+    fireEvent(edge, new Event(end, { bubbles: true }));
+    const after = panel.style.transform;
     cleanup();
+    return { onOpen, prevented, during, after };
+  };
+
+  it("a swipe from the left edge pulls the menu out and opens it; the system's back does not start (#468)", () => {
+    const r = edgeSwipe("touchend", 208);
+    expect(r).toMatchObject({ prevented: true, during: "translateX(calc(-100% + 200px))" });
+    expect(r.onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it("a short swipe, or one taken over by the system, puts it back", () => {
+    for (const r of [edgeSwipe("touchend", 60), edgeSwipe("touchcancel", 208)]) {
+      expect(r.onOpen).not.toHaveBeenCalled();
+      expect(r.after).toBe("translateX(-100%)");
+    }
   });
 
   it("a swipe to the left over the backdrop closes it", () => {

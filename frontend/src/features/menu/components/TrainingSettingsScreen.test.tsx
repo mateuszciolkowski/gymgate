@@ -34,17 +34,16 @@ describe("Settings → Trening: suggestions switch (#138)", () => {
     expect(JSON.parse(localStorage.getItem("progression") as string).enabled).toBe(true);
   });
 
-  it("'Sugestie korzystają z wagi' shows with suggestions and weight tracking on, is on by default and saves off (ADR 039, 053)", () => {
+  it("'Licz moją wagę' shows with suggestions and weight tracking on, is on by default and saves off (ADR 039, 053)", () => {
     localStorage.setItem("gymgate-weight-button", "1");
     renderMenu();
-    expect(screen.queryByRole("switch", { name: "Sugestie korzystają z wagi" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Licz moją wagę" })).toBeNull();
     fireEvent.click(screen.getByRole("switch", { name: "Sugestie progresu" }));
-    const toggle = screen.getByRole("switch", { name: "Sugestie korzystają z wagi" });
+    const toggle = screen.getByRole("switch", { name: "Licz moją wagę" });
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     expect(JSON.parse(localStorage.getItem("progression") as string)).toMatchObject({ enabled: true, useBodyWeight: false });
-    expect(screen.getByText(/liczy się tylko dodany ciężar/)).toBeTruthy();
   });
 });
 
@@ -76,7 +75,7 @@ describe("Settings → Trening: Śledzenie wagi (ADR 053)", () => {
   it("without tracking the suggestions do not offer the body weight switch", () => {
     render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
     fireEvent.click(screen.getByRole("switch", { name: "Sugestie progresu" }));
-    expect(screen.queryByRole("switch", { name: "Sugestie korzystają z wagi" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Licz moją wagę" })).toBeNull();
   });
 });
 
@@ -175,10 +174,10 @@ describe("Settings → Trening: body drawing of the muscle map (#147)", () => {
 
   it("defaults to male; picking Kobieta saves it and the map, opened by its small button, draws a woman", () => {
     render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
-    expect(screen.getByText("Mapa partii mięśni: mężczyzna")).toBeTruthy();
+    expect(screen.getByText("Mężczyzna")).toBeTruthy();
     fireEvent.click(screen.getByText("Sylwetka"));
     fireEvent.click(screen.getByRole("button", { name: "Kobieta" }));
-    expect(screen.getByText("Mapa partii mięśni: kobieta")).toBeTruthy();
+    expect(screen.getByText("Kobieta")).toBeTruthy();
     expect(localStorage.getItem("gymgate-body-gender")).toBe("female");
     cleanup();
 
@@ -207,7 +206,7 @@ describe("Settings → Trening: rest timer (#339)", () => {
     expect(screen.getAllByRole("button", { pressed: true })[0].textContent).toBe("90 s");
     fireEvent.click(screen.getByText("180 s"));
     expect(localStorage.getItem("gymgate-rest-seconds")).toBe("180");
-    expect(screen.getByText("180 s, w trakcie zmienisz o ±15 s")).toBeTruthy();
+    expect(screen.getByText("180 s")).toBeTruthy();
   });
 
   it("switching off is kept on the device and hides the length row", () => {

@@ -113,7 +113,7 @@ function FilterModal({ isOpen, onClose, filter, onChange, options, found, canCle
   return (
     <Modal isOpen={isOpen} onClose={close} title={shown?.title ?? "Filtruj treningi"} onBack={shown && (() => show(null))}>
       {shown ? (
-        <div className="flex flex-col gap-2 max-h-[calc(100dvh-9rem)]" data-testid="history-filter-list">
+        <div className="flex flex-col gap-2 max-h-[calc(100dvh-9rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]" data-testid="history-filter-list">
           {shown.items.length >= SEARCH_FROM && <SearchField value={query} onChange={setQuery} placeholder="Szukaj" label={`Szukaj: ${shown.title.toLowerCase()}`} />}
           <div className="overflow-y-auto min-h-0 -mx-2 px-2">
             {[...(query.trim() ? [] : [{ id: null, name: shown.any }]), ...searchOptions(shown.items, query)].map((o, i) => {
@@ -145,7 +145,7 @@ function FilterModal({ isOpen, onClose, filter, onChange, options, found, canCle
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-5 max-h-[calc(100dvh-9rem)]" data-testid="history-filter-panel">
+        <div className="flex flex-col gap-5 max-h-[calc(100dvh-9rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]" data-testid="history-filter-panel">
           <div className="overflow-y-auto min-h-0 flex flex-col gap-5 -m-1 p-1">
             <SearchField value={filter.query} onChange={(q) => onChange({ ...filter, query: q })} placeholder="Szukaj treningu" />
             <div>

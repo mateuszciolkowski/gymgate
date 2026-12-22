@@ -70,8 +70,7 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
             checked={progression.enabled}
             onChange={(enabled) => saveProgression({ enabled })}
             label="Sugestie progresu"
-            description={progressionSettingDescription("enabled", progression).summary}
-            example={progressionSettingDescription("enabled", progression).example}
+            description={progressionSettingDescription("enabled", progression)}
             icon={trendIcon(progression.enabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
           />
           {progression.enabled && (
@@ -81,9 +80,8 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
             <Switch
               checked={progression.useBodyWeight}
               onChange={(useBodyWeight) => saveProgression({ useBodyWeight })}
-              label="Sugestie korzystają z wagi"
-              description={progressionSettingDescription("useBodyWeight", progression).summary}
-              example={progressionSettingDescription("useBodyWeight", progression).example}
+              label="Licz moją wagę"
+              description={progressionSettingDescription("useBodyWeight", progression)}
               icon={<span style={{ color: progression.useBodyWeight ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
             />
           )}
@@ -97,14 +95,14 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
               setRestEnabled(on);
             }}
             label="Timer przerwy"
-            description="Po zapisaniu serii sam odlicza przerwę, na końcu wibruje"
+            description="Rusza sam po zapisaniu serii"
             icon={icon(<><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/><line x1="9" y1="2" x2="15" y2="2"/></>, restEnabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
           />
           {restEnabled && (
             <SettingsRow
               icon={icon(<><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/></>)}
               label="Czas przerwy"
-              desc={`${restSeconds} s, w trakcie zmienisz o ±15 s`}
+              desc={`${restSeconds} s`}
               onClick={() => setChoice("rest")}
             />
           )}
@@ -116,7 +114,7 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
                 setRestSound(on);
               }}
               label="Dźwięk na koniec przerwy"
-              description="Krótki sygnał, gdy przerwa się kończy"
+              description="Krótki sygnał"
               icon={icon(<><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></>, restSound ? "var(--gg-a1)" : "var(--gg-text-muted)")}
             />
           )}
@@ -136,10 +134,10 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
               setWeightTracking(on);
             }}
             label="Śledzenie wagi"
-            description={weightTracking ? "Kafel „Waga” stale na ekranie Treningi, waga liczy się w sugestiach" : "Bez kafla „Waga” i dziennika wagi"}
+            description="Kafelek z wagą na Starcie"
             icon={<span style={{ color: weightTracking ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
           />
-          {weightTracking && <SettingsRow icon={scaleIcon()} label="Dziennik wagi" desc="Wpisy i wykres wagi ciała" onClick={onOpenBodyWeight} />}
+          {weightTracking && <SettingsRow icon={scaleIcon()} label="Dziennik wagi" desc="Wpisy i wykres" onClick={onOpenBodyWeight} />}
         </SettingsSection>
 
         <UnitsSection />
@@ -148,19 +146,19 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
           <SettingsRow
             icon={icon(<><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></>)}
             label="Siłownia domyślna"
-            desc={defaultGym ? `${defaultGym.name}, nowy trening dostaje ją sam` : "Brak, nowy trening jest bez siłowni"}
+            desc={defaultGym?.name ?? "Brak"}
             onClick={() => setChoice("gym")}
           />
           <SettingsRow
             icon={icon(<><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>)}
             label="Krok ciężaru"
-            desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`}
+            desc={`${formatNumber(weightStep)} kg`}
             onClick={() => setChoice("step")}
           />
           <SettingsRow
             icon={icon(<><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></>)}
             label="Sylwetka"
-            desc={`Mapa partii mięśni: ${bodyGenderLabel(bodyGender)}`}
+            desc={bodyGenderLabel(bodyGender)}
             onClick={() => setChoice("body")}
           />
         </SettingsSection>
@@ -180,7 +178,7 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
       {choice === "goal" && (
         <ChoiceModal
           title="Cel tygodniowy"
-          subtitle="Ile treningów w tygodniu liczy się do serii. Zmiana działa od tego tygodnia, wcześniejsze zachowują swój cel."
+          subtitle="Ile treningów w tygodniu. Działa od tego tygodnia."
           options={Array.from({ length: MAX_WEEKLY_GOAL }, (_, i) => ({ value: i + 1, label: String(i + 1) }))}
           value={weeklyGoal}
           onClose={() => setChoice(null)}
@@ -191,7 +189,7 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
       )}
 
       {choice === "gym" && (
-        <Modal isOpen onClose={() => setChoice(null)} title="Siłownia domyślna" subtitle="Nowy trening dostaje ją sam">
+        <Modal isOpen onClose={() => setChoice(null)} title="Siłownia domyślna" subtitle="Dla nowych treningów">
           <GymPicker value={{ gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" }} onPick={(g) => void sendQueuedGym(g.gymId).catch(() => {}).then(() => saveOnAccount({ defaultGymId: g.gymId }, "Nie udało się zapisać siłowni"))} />
         </Modal>
       )}
@@ -199,7 +197,7 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
       {choice === "step" && (
         <ChoiceModal
           title="Krok ciężaru"
-          subtitle="O ile zmieniają ciężar przyciski −/+ przy serii"
+          subtitle="O ile zmieniają ciężar przyciski − i +"
           options={WEIGHT_STEPS.map((s) => ({ value: s, label: `${formatNumber(s)} kg` }))}
           value={weightStep}
           onClose={() => setChoice(null)}
@@ -214,7 +212,7 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
       {choice === "rest" && (
         <ChoiceModal
           title="Czas przerwy"
-          subtitle="Jak długo trwa przerwa po zapisaniu serii. W trakcie odliczania zmienisz ją przyciskami −15 i +15."
+          subtitle="W trakcie zmienisz ją o 15 s"
           options={REST_DURATIONS.map((s) => ({ value: s, label: `${s} s` }))}
           value={restSeconds}
           onClose={() => setChoice(null)}
@@ -229,7 +227,7 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
       {choice === "body" && (
         <ChoiceModal
           title="Sylwetka"
-          subtitle="Jaką sylwetkę pokazuje mapa partii mięśni"
+          subtitle="Na mapie mięśni"
           options={BODY_GENDERS}
           value={bodyGender}
           onClose={() => setChoice(null)}

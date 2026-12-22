@@ -16,11 +16,11 @@ The "logout screen" was the side drawer: a 24 px zone at the left edge opened it
 
 ## Fix
 
-The PWA has no swipe-to-open; ☰ opens the drawer (D-111). The swipe-to-close resets on `touchcancel`. The native app was not affected: its edge gesture runs only on tab screens, where iOS has no back swipe, and gesture-handler ends a cancelled pan by itself.
+First the PWA lost its swipe-to-open (D-111). The owner then asked for it on every screen (#468, D-121), so it is back with two differences: the strip at the edge calls `preventDefault()` on `touchstart`, which keeps iOS from starting its back swipe (a non-passive native listener; React's `onTouchStart` is passive), and a `touchcancel` puts the drawer back. The swipe-to-close resets on `touchcancel`. The native app was not affected: its edge gesture runs only on tab screens, where iOS has no back swipe, and gesture-handler ends a cancelled pan by itself.
 
 ## How to detect next time
 
-`NavigationDrawer.test.tsx` ("gestures"). Every touch or pointer drag handles its cancel event, and no PWA gesture starts at the left or right edge. In Playwright, dispatch `touchcancel` after a few `touchmove` events: the mouse and `tap()` never produce it.
+`NavigationDrawer.test.tsx` ("gestures"). Every touch or pointer drag handles its cancel event, and a PWA gesture that starts at a screen edge prevents its `touchstart`. Android's back gesture cannot be prevented by a page. In Playwright, dispatch `touchcancel` after a few `touchmove` events: the mouse and `tap()` never produce it.
 
 ---
 
@@ -38,8 +38,8 @@ The PWA has no swipe-to-open; ☰ opens the drawer (D-111). The swipe-to-close r
 
 ## Naprawa
 
-PWA nie ma otwierania przeciągnięciem; szufladę otwiera ☰ (D-111). Zamykanie przeciągnięciem resetuje się przy `touchcancel`. Aplikacji natywnej to nie dotyczyło: jej gest krawędzi działa tylko na zakładkach, gdzie iOS nie ma cofania, a gesture-handler sam kończy anulowany gest.
+Najpierw PWA straciła otwieranie przeciągnięciem (D-111). Potem właściciel poprosił o nie na każdym ekranie (#468, D-121), więc wróciło z dwiema różnicami: pasek przy krawędzi woła `preventDefault()` w `touchstart`, przez co iOS nie zaczyna cofania (natywny, niepasywny listener; `onTouchStart` Reacta jest pasywny), a `touchcancel` chowa szufladę. Zamykanie przeciągnięciem resetuje się przy `touchcancel`. Aplikacji natywnej to nie dotyczyło: jej gest krawędzi działa tylko na zakładkach, gdzie iOS nie ma cofania, a gesture-handler sam kończy anulowany gest.
 
 ## Jak wykryć następnym razem
 
-`NavigationDrawer.test.tsx` („gestures”). Każde przeciąganie dotykiem lub wskaźnikiem obsługuje swoje zdarzenie anulowania, a żaden gest PWA nie zaczyna się przy lewej ani prawej krawędzi. W Playwright wyślij `touchcancel` po kilku `touchmove`: mysz i `tap()` nigdy go nie wywołują.
+`NavigationDrawer.test.tsx` („gestures”). Każde przeciąganie dotykiem lub wskaźnikiem obsługuje swoje zdarzenie anulowania, a gest PWA, który zaczyna się przy krawędzi ekranu, blokuje swój `touchstart`. Gestu cofania w Androidzie strona nie może zablokować. W Playwright wyślij `touchcancel` po kilku `touchmove`: mysz i `tap()` nigdy go nie wywołują.

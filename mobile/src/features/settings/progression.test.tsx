@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { fireEvent, screen, within } from "@testing-library/react-native";
 import { DEFAULT_PROGRESSION } from "@/domain/progression";
 import { renderThemed } from "@/ui/testUtils";
 import { loadProgressionSettings, saveExerciseRange, saveExerciseSets, saveProgressionSettings, setProgressionStore } from "./progressionStore";
@@ -55,30 +55,25 @@ describe("progression settings (#125)", () => {
     await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.getByTestId("progression-range-exercise").props.accessibilityState).toEqual({ selected: true });
     await fireEvent.press(screen.getByTestId("progression-range-8–12"));
-    expect(screen.getByTestId("progression-desc-commonRange")).toHaveTextContent(/Każde ćwiczenie w zakresie 8–12 powtórzeń\./);
+    expect(screen.getByTestId("progression-desc-commonRange")).toHaveTextContent("Ten sam dla każdego ćwiczenia bez własnego zakresu");
     await fireEvent.press(screen.getByTestId("progression-save"));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ commonRange: { repMin: 8, repMax: 12 } }));
   });
 
-  it("modal describes each setting and updates the text when the value changes (#331)", async () => {
+  it("modal: one short line per setting, following its value (#331, #467); the content scrolls (#466)", async () => {
     await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={jest.fn()} onClose={jest.fn()} />);
-    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent(/rozgrzewka nie blokuje podwyżki/);
-    expect(screen.getByText(/^Np\. rozgrzewka 40 kg × 5/)).toBeOnTheScreen();
+    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent("Rozgrzewka się nie liczy");
     await fireEvent.press(screen.getByTestId("progression-counted-all"));
-    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent(/Liczą się wszystkie serie/);
-    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/najwyżej 4/);
-    await fireEvent.press(screen.getByTestId("progression-sets-5"));
-    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/najwyżej 6/);
-    expect(screen.getByText(/podpowie 1 serię więcej/)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("progression-extra-sets"));
-    expect(screen.getByText(/zamiast serii/)).toBeOnTheScreen();
+    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent("Rozgrzewka też się liczy");
+    expect(screen.queryByText(/Np\. /)).toBeNull();
+    expect(within(screen.getByTestId("modal-scroll")).getByTestId("progression-save")).toBeOnTheScreen();
   });
 
   it("modal saves the default number of sets; a stored count outside the chips shows selected (#304)", async () => {
     const onSave = jest.fn();
     await renderThemed(<ProgressionSettingsModal initial={{ ...DEFAULT_PROGRESSION, defaultSets: 7 }} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.getByText("Domyślna liczba serii")).toBeOnTheScreen();
-    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent(/Możesz to zmienić przy każdym ćwiczeniu\./);
+    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent("Przy ćwiczeniu możesz ustawić inaczej");
     expect(screen.getByTestId("progression-sets-7").props.accessibilityState).toEqual({ selected: true });
     await fireEvent.press(screen.getByTestId("progression-sets-4"));
     await fireEvent.press(screen.getByTestId("progression-save"));

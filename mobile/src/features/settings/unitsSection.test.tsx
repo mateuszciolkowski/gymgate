@@ -50,10 +50,10 @@ it("nothing in lb: says where to switch; the unit of statistics is kept on the d
   world();
   await renderThemed(<UnitsSection />);
   await fireEvent.press(screen.getByTestId("settings-machine-units"));
-  expect(screen.getByText(/Nic nie jest jeszcze w funtach/)).toBeOnTheScreen();
+  expect(screen.getByText(/Jeszcze żadnej/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByLabelText("Zamknij"));
   await fireEvent.press(screen.getByTestId("settings-stats-unit"));
   await fireEvent.press(screen.getByTestId("stats-unit-lb"));
   expect(kv.get("gymgate-stats-unit")).toBe("lb");
-  expect(screen.getByTestId("settings-stats-unit")).toHaveTextContent("Statystyki i wykresyWszystko w funtach (lb)");
+  expect(screen.getByTestId("settings-stats-unit")).toHaveTextContent("Statystyki i wykresyW funtach (lb)");
 });

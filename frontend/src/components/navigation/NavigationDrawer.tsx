@@ -10,8 +10,11 @@ import type { Theme } from "@/hooks/useTheme";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 const DRAWER_WIDTH = 330;
+const OPEN_THRESHOLD = DRAWER_WIDTH * 0.35;
 const CLOSE_THRESHOLD = DRAWER_WIDTH * 0.3;
 const DRAG_START_SLOP = 8;
+/** The strip at the left edge that opens the drawer: as wide as the page padding, so it covers no button. */
+const EDGE_WIDTH = 20;
 
 const drawerItems: { id: TabType; label: string; icon: ReactElement }[] = [
   {
@@ -99,6 +102,7 @@ const clientsItem: (typeof drawerItems)[number] = {
 
 interface NavigationDrawerProps {
   isOpen: boolean;
+  onOpen: () => void;
   onClose: () => void;
   activeTab: TabType;
   onNavigate: (tab: TabType) => void;
@@ -108,6 +112,7 @@ interface NavigationDrawerProps {
 
 export const NavigationDrawer = memo(function NavigationDrawer({
   isOpen,
+  onOpen,
   onClose,
   activeTab,
   onNavigate,
@@ -129,9 +134,54 @@ export const NavigationDrawer = memo(function NavigationDrawer({
   const touchStartX = useRef(0);
   const currentOffset = useRef<number | null>(null);
 
-  const isDragging = dragOffset !== null;
-  const drawerTransform = !isOpen ? "translateX(-100%)" : `translateX(-${dragOffset ?? 0}px)`;
-  const backdropOpacity = !isOpen ? 0 : Math.max(0, 1 - (dragOffset ?? 0) / DRAWER_WIDTH);
+  // Swipe-to-open (#468): how far the finger pulled the closed drawer out, null when it does not.
+  const [pull, setPull] = useState<number | null>(null);
+  const edgeRef = useRef<HTMLDivElement>(null);
+  const open = useRef(onOpen);
+  useEffect(() => {
+    open.current = onOpen;
+  });
+  useEffect(() => {
+    const edge = edgeRef.current;
+    if (!edge) return;
+    let startX = 0;
+    let pulled: number | null = null;
+    const end = () => {
+      pulled = null;
+      setPull(null);
+    };
+    const start = (e: TouchEvent) => {
+      // Without this an iPhone starts its own "back" from the same edge (#459). React's touchstart is passive, so it is a native listener.
+      if (e.cancelable) e.preventDefault();
+      startX = e.touches[0].clientX;
+      pulled = null;
+    };
+    const move = (e: TouchEvent) => {
+      const delta = e.touches[0].clientX - startX;
+      if (delta <= DRAG_START_SLOP && pulled === null) return;
+      pulled = Math.min(DRAWER_WIDTH, Math.max(0, delta));
+      setPull(pulled);
+    };
+    const finish = () => {
+      if ((pulled ?? 0) >= OPEN_THRESHOLD) open.current();
+      end();
+    };
+    edge.addEventListener("touchstart", start, { passive: false });
+    edge.addEventListener("touchmove", move, { passive: true });
+    edge.addEventListener("touchend", finish);
+    // The system took the touch over: the drawer goes back, it never stays halfway.
+    edge.addEventListener("touchcancel", end);
+    return () => {
+      edge.removeEventListener("touchstart", start);
+      edge.removeEventListener("touchmove", move);
+      edge.removeEventListener("touchend", finish);
+      edge.removeEventListener("touchcancel", end);
+    };
+  }, []);
+
+  const isDragging = dragOffset !== null || pull !== null;
+  const drawerTransform = isOpen ? `translateX(-${dragOffset ?? 0}px)` : pull !== null ? `translateX(calc(-100% + ${pull}px))` : "translateX(-100%)";
+  const backdropOpacity = isOpen ? Math.max(0, 1 - (dragOffset ?? 0) / DRAWER_WIDTH) : (pull ?? 0) / DRAWER_WIDTH;
 
   const endDrag = useCallback(() => {
     currentOffset.current = null;
@@ -189,8 +239,14 @@ export const NavigationDrawer = memo(function NavigationDrawer({
 
   return (
     <>
-      {/* No swipe-to-open: the left edge belongs to the system's "back" gesture, which iOS and Android also give to an
-          installed PWA (#459). The drawer opens with ☰. */}
+      {/* The left edge pulls the drawer out on every screen (#468). Above the bottom bar the strip ends. */}
+      <div
+        ref={edgeRef}
+        data-testid="drawer-edge"
+        className="absolute left-0 top-0 z-[35]"
+        style={{ width: EDGE_WIDTH, bottom: 80, touchAction: "none", pointerEvents: isOpen ? "none" : "auto" }}
+        aria-hidden="true"
+      />
       {/* Backdrop */}
       <div
         className="absolute inset-0 z-40"
@@ -219,7 +275,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
           maxWidth: DRAWER_WIDTH,
           transform: drawerTransform,
           transition: isDragging ? "none" : "transform 0.3s",
-          boxShadow: isOpen ? "8px 0 40px rgba(0,0,0,0.45)" : "none",
+          boxShadow: isOpen || isDragging ? "8px 0 40px rgba(0,0,0,0.45)" : "none",
           willChange: "transform",
         }}
         role="dialog"

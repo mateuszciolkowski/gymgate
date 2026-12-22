@@ -54,8 +54,7 @@ export function TrainingSettingsScreen() {
             checked={progression.enabled}
             onChange={(enabled) => updateProgression({ enabled })}
             label="Sugestie progresu"
-            description={progressionSettingDescription("enabled", progression).summary}
-            example={progressionSettingDescription("enabled", progression).example}
+            description={progressionSettingDescription("enabled", progression)}
             icon={<Icon name="stats" color={progression.enabled ? c.a1 : c.textMuted} />}
           />
           {progression.enabled ? (
@@ -66,9 +65,8 @@ export function TrainingSettingsScreen() {
               testID="settings-suggestions-body-weight"
               checked={progression.useBodyWeight}
               onChange={(useBodyWeight) => updateProgression({ useBodyWeight })}
-              label="Sugestie korzystają z wagi"
-              description={progressionSettingDescription("useBodyWeight", progression).summary}
-              example={progressionSettingDescription("useBodyWeight", progression).example}
+              label="Licz moją wagę"
+              description={progressionSettingDescription("useBodyWeight", progression)}
               icon={<Icon name="scale" color={progression.useBodyWeight ? c.a1 : c.textMuted} />}
             />
           ) : null}
@@ -83,11 +81,11 @@ export function TrainingSettingsScreen() {
               setRestEnabled(on);
             }}
             label="Timer przerwy"
-            description="Po zapisaniu serii sam odlicza przerwę, na końcu wibruje"
+            description="Rusza sam po zapisaniu serii"
             icon={<Icon name="clock" color={restEnabled ? c.a1 : c.textMuted} />}
           />
           {restEnabled ? (
-            <Row testID="settings-rest-seconds" icon={<Icon name="clock" color={c.textSub} />} label="Czas przerwy" desc={`${restSeconds} s, w trakcie zmienisz o ±15 s`} onPress={() => setChoice("rest")} />
+            <Row testID="settings-rest-seconds" icon={<Icon name="clock" color={c.textSub} />} label="Czas przerwy" desc={`${restSeconds} s`} onPress={() => setChoice("rest")} />
           ) : null}
         </SettingsSection>
 
@@ -101,11 +99,11 @@ export function TrainingSettingsScreen() {
               setWeightTracking(on);
             }}
             label="Śledzenie wagi"
-            description={weightTracking ? "Kafel „Waga” stale na ekranie Treningi, waga liczy się w sugestiach" : "Bez kafla „Waga” i dziennika wagi"}
+            description="Kafelek z wagą na Starcie"
             icon={<Icon name="scale" color={weightTracking ? c.a1 : c.textMuted} />}
           />
           {weightTracking ? (
-            <Row testID="settings-weight" icon={<Icon name="scale" color={c.textSub} />} label="Dziennik wagi" desc="Wpisy i wykres wagi ciała" onPress={() => router.push("/weight")} />
+            <Row testID="settings-weight" icon={<Icon name="scale" color={c.textSub} />} label="Dziennik wagi" desc="Wpisy i wykres" onPress={() => router.push("/weight")} />
           ) : null}
         </SettingsSection>
 
@@ -116,11 +114,11 @@ export function TrainingSettingsScreen() {
             testID="settings-default-gym"
             icon={<Icon name="dumbbell" color={c.textSub} />}
             label="Siłownia domyślna"
-            desc={defaultGym ? `${defaultGym.name}, nowy trening dostaje ją sam` : "Brak, nowy trening jest bez siłowni"}
+            desc={defaultGym?.name ?? "Brak"}
             onPress={() => setChoice("gym")}
           />
-          <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`Przyciski −/+ przy serii: ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
-          <Row testID="settings-body-gender" icon={<Icon name="user" color={c.textSub} />} label="Sylwetka" desc={`Mapa partii mięśni: ${bodyGenderLabel(bodyGender)}`} onPress={() => setChoice("body")} />
+          <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
+          <Row testID="settings-body-gender" icon={<Icon name="user" color={c.textSub} />} label="Sylwetka" desc={bodyGenderLabel(bodyGender)} onPress={() => setChoice("body")} />
         </SettingsSection>
       </View>
 
@@ -139,7 +137,7 @@ export function TrainingSettingsScreen() {
       {choice === "goal" ? (
         <ChoiceModal
           title="Cel tygodniowy"
-          subtitle="Ile treningów w tygodniu liczy się do serii. Zmiana działa od tego tygodnia, wcześniejsze zachowują swój cel."
+          subtitle="Ile treningów w tygodniu. Działa od tego tygodnia."
           options={Array.from({ length: MAX_WEEKLY_GOAL }, (_, i) => ({ value: i + 1, label: String(i + 1) }))}
           value={weeklyGoal}
           testIDPrefix="weekly-goal"
@@ -151,7 +149,7 @@ export function TrainingSettingsScreen() {
         />
       ) : null}
       {choice === "gym" ? (
-        <Modal isOpen onClose={() => setChoice(null)} title="Siłownia domyślna" subtitle="Nowy trening dostaje ją sam">
+        <Modal isOpen onClose={() => setChoice(null)} title="Siłownia domyślna" subtitle="Dla nowych treningów">
           <GymPicker
             value={{ gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" }}
             onPick={(gym) => {
@@ -164,7 +162,7 @@ export function TrainingSettingsScreen() {
       {choice === "step" ? (
         <ChoiceModal
           title="Krok ciężaru"
-          subtitle="O ile zmieniają ciężar przyciski −/+ przy serii"
+          subtitle="O ile zmieniają ciężar przyciski − i +"
           options={WEIGHT_STEPS.map((s) => ({ value: s, label: `${formatNumber(s)} kg` }))}
           value={weightStep}
           testIDPrefix="weight-step"
@@ -179,7 +177,7 @@ export function TrainingSettingsScreen() {
       {choice === "rest" ? (
         <ChoiceModal
           title="Czas przerwy"
-          subtitle="Jak długo trwa przerwa po zapisaniu serii. W trakcie odliczania zmienisz ją przyciskami −15 i +15."
+          subtitle="W trakcie zmienisz ją o 15 s"
           options={REST_DURATIONS.map((s) => ({ value: s, label: `${s} s` }))}
           value={restSeconds}
           testIDPrefix="rest-seconds"
@@ -194,7 +192,7 @@ export function TrainingSettingsScreen() {
       {choice === "body" ? (
         <ChoiceModal
           title="Sylwetka"
-          subtitle="Jaką sylwetkę pokazuje mapa partii mięśni"
+          subtitle="Na mapie mięśni"
           options={BODY_GENDERS}
           value={bodyGender}
           testIDPrefix="body-gender"
