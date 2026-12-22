@@ -2,7 +2,7 @@ import Constants from "expo-constants";
 import { useState } from "react";
 import { Share, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { CoachRow } from "@/features/coach";
+import { BecomeCoachRow, CoachRow } from "@/features/coach";
 import { logoutWithPrompt } from "@/features/auth/logout";
 import { useDb, useSession, useSync } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
@@ -95,6 +95,7 @@ export function SettingsScreen() {
         </SettingsSection>
         <SettingsSection title="Twoje dane">
           <CoachRow />
+          <BecomeCoachRow />
           <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Eksportuj treningi (CSV)" desc="Zakończone treningi, seria po serii, do Excela" onPress={() => void exportCsv()} />
           <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Wyczyść dane na tym urządzeniu i pobierz od nowa z serwera" onPress={() => void refresh()} />
         </SettingsSection>

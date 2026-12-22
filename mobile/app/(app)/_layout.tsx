@@ -1,4 +1,4 @@
-import { Redirect, Stack, usePathname, useSegments } from "expo-router";
+import { Redirect, Stack, usePathname, useRouter, useSegments } from "expo-router";
 import { useState } from "react";
 import { useActiveWorkout, useInitialPullDone } from "@/features/workouts/queries";
 import { AbandonedWorkoutDialog } from "@/features/workouts/AbandonedWorkoutDialog";
@@ -6,7 +6,7 @@ import { NumPadProvider } from "@/features/workouts/NumPad";
 import { ContinuePill } from "@/features/workouts/ContinuePill";
 import { useLiveActivity } from "@/features/liveActivity";
 import { logoutWithPrompt } from "@/features/auth";
-import { PlanChangedDialog } from "@/features/coach";
+import { PlanChangedDialog, useIsCoach } from "@/features/coach";
 import { DownloadScreen } from "@/features/sync/DownloadScreen";
 import { FeedbackModal, useShake } from "@/features/feedback";
 import { StatusFrame } from "@/features/sync/StatusFrame";
@@ -37,6 +37,8 @@ function Shell() {
   const { theme } = useTheme();
   const { state, logout, session } = useSession();
   const active = useActiveWorkout();
+  const router = useRouter();
+  const isCoach = useIsCoach();
   const [feedbackScreen, setFeedbackScreen] = useState<string | null>(null);
   const segments = useSegments() as string[];
   const pathname = usePathname();
@@ -53,6 +55,7 @@ function Shell() {
       onLogout={() => void onLogout()}
       workoutPill={active ? <ContinuePill workout={active} /> : undefined}
       onFeedback={setFeedbackScreen}
+      onClients={isCoach ? () => router.navigate("/clients") : undefined}
       hideBar={!!active && pathname === `/workout/${active.id}`}
     >
       <StatusFrame>

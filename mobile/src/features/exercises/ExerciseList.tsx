@@ -3,7 +3,7 @@ import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getAllStats, listWorkouts } from "@/db/repositories";
+import { getAllStats, listWorkouts, type ExerciseRow } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { doneExercises, filterExercises, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/domain/exerciseFilter";
 import { similarExercises } from "@/domain/muscles";
@@ -25,7 +25,11 @@ interface Props {
   bottomPadding?: number;
   /** Picking alternatives of this exercise: its other versions (same family), then exercises on the same main muscles (#304). */
   familyOf?: string;
+  /** Picking for somebody else (a coach's trainee): their exercises, without the user's own history. */
+  foreign?: { userId: string; exercises: ExerciseRow[] };
 }
+
+const NO_STATS: ReadonlyMap<string, ReturnType<typeof getAllStats>[number]> = new Map();
 
 /** PWA ExerciseList: search, filters, the last used exercises and the rest A-Z. One component for the tab and the picker. */
 export function ExerciseList({
@@ -35,18 +39,22 @@ export function ExerciseList({
   onSelect,
   bottomPadding,
   familyOf,
+  foreign,
 }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
-  const { userId } = useDb();
+  const { userId: ownId } = useDb();
+  const userId = foreign?.userId ?? ownId;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const focused = useIsFocused();
-  const all = useExercises(focused);
-  const stats = useDbQuery(
+  const own = useExercises(focused);
+  const all = foreign?.exercises ?? own;
+  const ownStats = useDbQuery(
     useCallback((db: Db) => new Map(getAllStats(db).map((s) => [s.exerciseId, s])), []),
     focused,
   );
+  const stats = foreign ? NO_STATS : ownStats;
   // Newest completed workout only, for the "Z ostatniego treningu" section (#340).
   const lastWorkouts = useDbQuery(useCallback((db: Db) => listWorkouts(db, { status: "COMPLETED", limit: 1 }), []), focused);
   const [query, setQuery] = useState("");
@@ -71,7 +79,7 @@ export function ExerciseList({
     const bodyweight = new Set(all.filter((e) => e.equipment === "BODYWEIGHT").map((e) => e.id));
     const byId = new Map(filtered.map((e) => [e.id, e]));
     const last =
-      mode === "select" && !familyOf && plain
+      mode === "select" && !familyOf && !foreign && plain
         ? lastWorkoutPicks(lastWorkouts ?? [], bodyweight, excludeIds ?? new Set<string>())
             .filter((p) => byId.has(p.exerciseId))
             .map((p) => ({ e: byId.get(p.exerciseId)!, summary: p.summary }))
@@ -90,7 +98,7 @@ export function ExerciseList({
         section: i === 0 && recent.length + last.length + family.length + similar.length > 0 ? "Pozostałe" : undefined,
       })),
     ];
-  }, [all, userId, query, picked, onlyMine, onlyDone, excludeIds, stats, familyOf, mode, lastWorkouts]);
+  }, [all, userId, query, picked, onlyMine, onlyDone, excludeIds, stats, familyOf, foreign, mode, lastWorkouts]);
   const select = useCallback(
     (id: string) => {
       Keyboard.dismiss();
@@ -143,7 +151,7 @@ export function ExerciseList({
         {mode === "manage" ? (
           <Pill testID="exercise-filter-mine" label="Moje własne" active={onlyMine} onPress={() => setOnlyMine((v) => !v)} />
         ) : null}
-        <Pill testID="exercise-filter-done" label="Wykonywane" active={onlyDone} onPress={() => setOnlyDone((v) => !v)} />
+        {foreign ? null : <Pill testID="exercise-filter-done" label="Wykonywane" active={onlyDone} onPress={() => setOnlyDone((v) => !v)} />}
       </View>
       <MusclePickerModal
         isOpen={musclesOpen}

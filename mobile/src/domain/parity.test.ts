@@ -152,7 +152,7 @@ describe("shared parity fixtures", () => {
 
   it("planDraft", () => {
     const f = fixture("planDraft");
-    for (const c of f.appendExercise) expect([c.name, appendExercise(c.draft, c.exercise).items.map((i) => i.exerciseId)]).toEqual([c.name, c.expectedIds]);
+    for (const c of f.appendExercise) expect([c.name, appendExercise(c.draft, c.exercise).items.map((i: { exerciseId: string }) => i.exerciseId)]).toEqual([c.name, c.expectedIds]);
     for (const c of f.planDraftError) expect([c.name, planDraftError(c.draft, (id) => f.creators[id])]).toEqual([c.name, c.expected]);
     expect(MAX_PLAN_EXERCISES).toBe(50);
   });

@@ -59,10 +59,10 @@ export function draftFromPlan(plan: WorkoutPlan | null | undefined): PlanDraft {
 }
 
 /** Appends an exercise; ignores duplicates (backend has a unique [planId, exerciseId]) and the 50-item cap. */
-export function appendExercise(
-  draft: PlanDraft,
+export function appendExercise<D extends { items: PlanExerciseItem[] }>(
+  draft: D,
   exercise: Pick<Exercise, "id" | "name" | "muscleGroups">,
-): PlanDraft {
+): D {
   if (draft.items.length >= MAX_PLAN_EXERCISES) return draft;
   if (draft.items.some((i) => i.exerciseId === exercise.id)) return draft;
   return {

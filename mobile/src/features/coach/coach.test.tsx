@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderThemed } from "@/ui/testUtils";
 import { subscribeToast } from "@/ui/toast";
 import { HttpError } from "@/api/errors";
+import { BecomeCoachRow } from "./BecomeCoachRow";
 import { CoachRow } from "./CoachRow";
 import { PlanChangedDialog } from "./PlanChangedDialog";
 
@@ -150,5 +151,18 @@ describe("PlanChangedDialog", () => {
     await renderThemed(<PlanChangedDialog isTraining={false} />);
     await act(async () => undefined);
     expect(mockApi.get).not.toHaveBeenCalled();
+  });
+
+  it("the server's answer turns the settings row into „Podopieczni”; logging out forgets it", async () => {
+    me.isCoach = true;
+    await renderThemed(<BecomeCoachRow />);
+    expect(screen.getByText("Zostań trenerem")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("settings-clients"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/clients");
+    const shell = await renderThemed(<PlanChangedDialog isTraining={false} />);
+    await renderThemed(<BecomeCoachRow />);
+    expect(await screen.findByText("Podopieczni")).toBeOnTheScreen();
+    await shell.unmount();
+    expect(screen.getByText("Zostań trenerem")).toBeOnTheScreen();
   });
 });

@@ -1,0 +1,76 @@
+import { useMemo, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { CHART_RANGES, filterByRange, type ChartRange } from "@/domain/chartScale";
+import { formatNumber } from "@/domain/numberFormat";
+import { exerciseStats } from "@/domain/stats";
+import { bestE1RM, sessionSeries } from "@/domain/strengthMetrics";
+import type { Workout } from "@/domain/types";
+import { SessionHistoryCard } from "@/features/stats/SessionHistoryCard";
+import { StatsProgressChart } from "@/features/stats/StatsProgressChart";
+import { pwaBarlow, tabularNums, useTheme } from "@/theme";
+import { ScreenContainer, ScreenHeader, Segments } from "@/ui";
+import { Note, useCard } from "./parts";
+import { recordText, repsSeries, type TrainedExercise } from "./trainedExercises";
+
+const METRICS = {
+  weight: { id: "weight", label: "Ciężar", title: "Ciężar podnoszony w czasie", suffix: " kg" },
+  added: { id: "added", label: "Dołożony ciężar", title: "Dołożony ciężar w czasie", suffix: " kg" },
+  e1rm: { id: "e1rm", label: "1RM", title: "Szac. 1RM w czasie", suffix: " kg" },
+  reps: { id: "reps", label: "Powtórzenia", title: "Powtórzenia w czasie", suffix: " powt." },
+} as const;
+type Metric = keyof typeof METRICS;
+const RANGES = CHART_RANGES.map((r) => ({ id: r.key, label: r.label }));
+const noGym = () => null; // the coach never gets the gyms
+
+/** Records, chart and sessions of one exercise of a trainee; the same calculations as the user's own statistics (PWA ClientExercise). */
+export function ClientExercise({ exercise, workouts, onBack }: { exercise: TrainedExercise; workouts: Workout[]; onBack: () => void }) {
+  const { theme, display } = useTheme();
+  const c = theme.colors;
+  const card = useCard();
+  const { id, name, bodyweight } = exercise;
+  const stats = useMemo(() => exerciseStats(workouts, id), [workouts, id]);
+  const loaded = Number(stats?.maxWeight ?? 0) > 0;
+  const metrics: Metric[] = !loaded ? ["reps"] : bodyweight ? ["reps", "added"] : ["weight", "e1rm"];
+  const [metric, setMetric] = useState<Metric>(metrics[0]!);
+  const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
+  const all = useMemo(() => (metric === "reps" ? repsSeries(workouts, id) : sessionSeries(workouts, id, metric === "e1rm" ? "e1rm" : "weight")), [workouts, id, metric]);
+  const points = useMemo(() => filterByRange(all, range.key, range.now), [all, range]);
+  const tiles = [
+    { label: "Rekord", value: recordText(workouts, exercise) },
+    ...(bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: `${formatNumber(bestE1RM(workouts, id))} kg` }]),
+    { label: "Sesje", value: String(stats?.totalWorkouts ?? 0) },
+  ];
+
+  return (
+    <ScreenContainer>
+      <ScreenHeader title={name} onBack={onBack} />
+      <View style={styles.tiles}>
+        {tiles.map((t) => (
+          <View key={t.label} style={[card, styles.tile]}>
+            <Note>{t.label}</Note>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.value, display(800), tabularNums, { color: c.text }]}>{t.value}</Text>
+          </View>
+        ))}
+      </View>
+      <View style={styles.choices}>
+        {metrics.length > 1 ? <Segments testID="client-metric" options={metrics.map((m) => METRICS[m])} value={metric} onChange={setMetric} /> : null}
+        <Segments testID="client-range" options={RANGES} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
+      </View>
+      <StatsProgressChart points={points} label={METRICS[metric].title} ySuffix={METRICS[metric].suffix} emptyText="Brak sesji w wybranym okresie" />
+      <View style={styles.hint}>
+        <Note>
+          {`Liczby mogą być inne niż u tej osoby: ${bodyweight ? "nie widzisz jej wagi ciała, więc nie ma szacowanego maksimum" : "nie widzisz siłowni, więc wyniki z różnych maszyn są razem"}.`}
+        </Note>
+      </View>
+      <SessionHistoryCard rows={workouts} exerciseId={id} gymOf={noGym} />
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  tiles: { flexDirection: "row", gap: 10 },
+  tile: { flexGrow: 1, flexShrink: 1, paddingHorizontal: 12 },
+  value: { fontFamily: pwaBarlow[800], fontSize: 16, lineHeight: 22 },
+  choices: { gap: 8, marginBottom: 8 },
+  hint: { marginTop: 8, marginBottom: 20 },
+});
