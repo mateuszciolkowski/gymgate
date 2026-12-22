@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app.js";
 import { createTestExercise, createTestUser, prisma, resetDb, tokenFor } from "../../test/db.js";
+import { runInUserTx } from "../../config/txContext.js";
 import { PlanRepository } from "../plan/plan.repository.js";
 
 /** Coach and trainee (ADR 074): invitations, access, publishing a plan with one notice, late offline changes. */
@@ -295,5 +296,70 @@ describe("publishing", () => {
     expect(await late(new Date())).toEqual(Array(4).fill("applied"));
     expect((await rows()).map((p) => p.dayName)).toEqual(["B"]);
     expect((await state()).activePlanKey).toBeNull();
+  });
+
+  it("a deletion that lost to the coach's send gives the phone its workouts' plan back", async () => {
+    await seed({ activate: true });
+    const [a] = await rows();
+    const w = await prisma.workout.create({ data: { userId: client.id, workoutDate: new Date(), status: "COMPLETED", workoutPlanId: a!.id } });
+    const pull = (cursor?: string) =>
+      request(app).get("/api/sync/pull").query(cursor ? { cursor } : {}).set(auth(client)).then((r) => r.body.data);
+    let page = await pull();
+    while (page.hasMore) page = await pull(page.nextCursor ?? page.cursor);
+    const cursor = page.nextCursor ?? page.cursor;
+    const { createdAt } = await prisma.coachPlanNotice.findFirstOrThrow();
+    expect((await push(client, "plan.delete", { id: a!.id }, new Date(createdAt.getTime() - 60_000))).status).toBe("superseded");
+    // The phone cleared workoutPlanId of its own rows when it deleted the plan.
+    const after = await pull(cursor);
+    expect(after.upserts.workouts).toMatchObject([{ id: w.id, workoutPlanId: a!.id }]);
+  });
+
+  it("a day added offline before the coach's send does not join the plan, nor bring a deleted one back", async () => {
+    const key = await seed();
+    const { createdAt } = await prisma.coachPlanNotice.findFirstOrThrow();
+    const add = (at: Date) =>
+      push(client, "plan.create", { id: uuid(), name: `Plan - ${uuid()}`, exerciseIds: [e[0]!.id], isPublic: false, programId: key, programName: "Plan", dayName: "C", dayOrder: 9 }, at);
+    const before = new Date(createdAt.getTime() - 60_000);
+    expect(await add(before)).toMatchObject({ status: "rejected", code: "conflict" });
+    expect((await add(new Date())).status).toBe("applied");
+    expect((await del(coach, `/clients/${client.id}/plans/${key}`)).status).toBe(204);
+    expect(await add(before)).toMatchObject({ status: "rejected", code: "conflict" });
+    expect(await rows()).toHaveLength(0);
+  });
+
+  it("the trainee's save in the PWA waits for a running send instead of mixing with it", async () => {
+    const key = await seed();
+    const [a] = await rows();
+    let release!: () => void;
+    let locked!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    const ready = new Promise<void>((r) => (locked = r));
+    const send = runInUserTx(client.id, async () => {
+      locked();
+      await held;
+    });
+    await ready;
+    let done = false;
+    const save = request(app).put(`/api/plans/${a!.id}`).set(auth(client)).send({ exerciseIds: [e[3]!.id] }).then((r) => ((done = true), r.status));
+    await new Promise((r) => setTimeout(r, 300));
+    expect(done).toBe(false);
+    release();
+    await send;
+    expect(await save).toBe(200);
+    expect(key).toBeTruthy();
+  });
+
+  it("a public plan stays public after the coach's change", async () => {
+    await seed();
+    const [a] = await rows();
+    await prisma.workoutPlan.update({ where: { id: a!.id }, data: { isPublic: true } });
+    const now = await rows();
+    const day = (r: (typeof now)[number], ids: string[]) => ({ id: r.id, dayName: r.dayName, exerciseIds: ids });
+    const res = await post(coach, `/clients/${client.id}/plans/publish`, {
+      planKey: a!.programId, name: a!.programName, base: now.map((r) => ({ id: r.id, updatedAt: r.updatedAt })),
+      days: now.map((r) => day(r, [e[3]!.id])),
+    });
+    expect(res.status).toBe(200);
+    expect((await prisma.workoutPlan.findUniqueOrThrow({ where: { id: a!.id } })).isPublic).toBe(true);
   });
 });

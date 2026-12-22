@@ -226,7 +226,6 @@ export const publishPlan = (coachId: string, clientId: string, dto: PublishDto) 
         exerciseIds: d.exerciseIds,
         alternatives: Object.fromEntries(d.exerciseIds.map((id) => [id, d.alternatives[id] ?? []])),
         supersetGroups: d.supersetGroups,
-        isPublic: false,
         ...(!oneDay && { programId, programName: dto.name, dayName: d.dayName, dayOrder }),
         dayOptional: d.dayOptional,
       };
@@ -234,7 +233,7 @@ export const publishPlan = (coachId: string, clientId: string, dto: PublishDto) 
         await raise(d.id, byId.get(d.id)!.currentVersion);
         await planService.updatePlan(d.id, fields, clientId);
       } else {
-        const created = await planService.createPlan({ ...fields, shortName: d.shortName }, clientId);
+        const created = await planService.createPlan({ ...fields, isPublic: false, shortName: d.shortName }, clientId);
         await raise(created.id, 1);
         planKey ??= created.id;
       }
@@ -305,7 +304,7 @@ export const coachSentAfter = {
   /** The plan's content (an edit or a new version). */
   plan: (clientUserId: string, planKey: string, at: Date) =>
     repo.noticeAfter({ clientUserId, planKey, kind: { in: ["CREATED", "UPDATED"] } }, at),
-  /** Deleting it: also after the coach made it active. */
-  deletion: (clientUserId: string, planKey: string, at: Date) => repo.noticeAfter({ clientUserId, planKey }, at),
+  /** Anything about it: a deletion or a day added offline loses also to "active plan" and to the coach's deletion. */
+  anything: (clientUserId: string, planKey: string, at: Date) => repo.noticeAfter({ clientUserId, planKey }, at),
   activePlan: (clientUserId: string, at: Date) => repo.noticeAfter({ clientUserId, activePlanName: { not: null } }, at),
 };

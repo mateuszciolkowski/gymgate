@@ -16,7 +16,7 @@ The owner arranges plans for other people and today has to sign in to their acco
 1. **The plan stays a row of the trainee** (`creatorUserId`). The coach gets the right to change it. Sync, offline work, history and installed app builds stay as they are.
 2. **Consent.** The coach sends a single-use code, valid 7 days; the trainee accepts it. One active coach per person; either side ends the link at once. Anyone may be a coach.
 3. **One send = one transaction, at most one new version, one notice.** A new version starts only when exercises, their order or the set of days changed. The notice stores what changed, because a deleted day loses its versions.
-4. **No silent overwrite.** The coach's request carries the times of the days it started from; a difference is a 409. An offline change of the trainee made before the send loses (edit, new version, deletion, active plan); a later one wins. Accounts without a coach are not affected.
+4. **No silent overwrite.** The coach's request carries the times of the days it started from; a difference is a 409. An offline change of the trainee made before the send loses (edit, new version, deletion, active plan; a new day of that plan is refused, so a deleted plan does not come back); a later one wins. Accounts without a coach are not affected.
 5. **The coach deletes any plan except the active one** (owner's decision).
 6. **The coach never gets** the e-mail, phone, body weight, gyms, machines, notes or a running workout, and cannot put their own private exercise into a trainee's plan.
 7. **No sets or repetitions in plans** (owner's decision).
@@ -46,7 +46,7 @@ Właściciel układa plany innym osobom i dziś musi logować się na ich konta 
 1. **Plan zostaje wierszem podopiecznego** (`creatorUserId`). Trener dostaje prawo go zmieniać. Synchronizacja, praca offline, historia i zainstalowane wersje aplikacji zostają bez zmian.
 2. **Zgoda.** Trener wysyła jednorazowy kod, ważny 7 dni; podopieczny go przyjmuje. Jeden aktywny trener na osobę; każda strona kończy współpracę od razu. Trenerem może być każdy.
 3. **Jedna wysyłka = jedna transakcja, najwyżej jedna nowa wersja, jedna wiadomość.** Nowa wersja zaczyna się tylko, gdy zmieniły się ćwiczenia, ich kolejność albo zestaw dni. Wiadomość zapisuje, co się zmieniło, bo usunięty dzień traci swoje wersje.
-4. **Bez cichego nadpisania.** Żądanie trenera niesie czasy dni, od których zaczął; różnica to 409. Zmiana offline podopiecznego zrobiona przed wysyłką przegrywa (edycja, nowa wersja, usunięcie, aktywny plan); późniejsza wygrywa. Kont bez trenera to nie dotyczy.
+4. **Bez cichego nadpisania.** Żądanie trenera niesie czasy dni, od których zaczął; różnica to 409. Zmiana offline podopiecznego zrobiona przed wysyłką przegrywa (edycja, nowa wersja, usunięcie, aktywny plan; nowy dzień tego planu jest odrzucany, więc usunięty plan nie wraca); późniejsza wygrywa. Kont bez trenera to nie dotyczy.
 5. **Trener usuwa każdy plan oprócz aktywnego** (decyzja właściciela).
 6. **Trener nigdy nie dostaje** e-maila, telefonu, wagi ciała, siłowni, maszyn, notatek ani trwającego treningu i nie może wstawić do planu podopiecznego własnego prywatnego ćwiczenia.
 7. **Bez serii i powtórzeń w planach** (decyzja właściciela).

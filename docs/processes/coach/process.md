@@ -40,7 +40,7 @@ Tests: [`e2e/coach.postman_collection.json`](e2e/coach.postman_collection.json).
 - **Send.** All or nothing. Changed exercises, their order or the set of days move every day to one new version; names, day order, extra days, alternatives and supersets do not. Removed days keep their workouts, which only lose the link to the plan.
 - **Refusals of a send:** 409 `Plan zmienił się w trakcie edycji` (the trainee changed the plan after the coach loaded it), 400 `Nic się nie zmieniło`, 400 `Ta osoba ma już plan o tej nazwie`, 400 `Plan zawiera ćwiczenia, których ta osoba nie ma` (only shared exercises and the trainee's own).
 - **Active plan.** Deleting it is refused: 409 `To aktywny plan. Najpierw ustaw tej osobie inny`.
-- **Late offline changes.** A trainee's offline change of the plan, its version, its deletion or the active plan made before the send answers `superseded`; a later one applies.
+- **Late offline changes.** A trainee's offline change of the plan, its version, its deletion or the active plan made before the send answers `superseded`; a day added to that plan is `rejected` (`conflict`); a later change applies. After a `superseded` deletion the server sends the plan's workouts to the phone again, because the phone has already cleared their link to the plan.
 
 ## Not covered by the collection
 
@@ -76,7 +76,7 @@ Testy: [`e2e/coach.postman_collection.json`](e2e/coach.postman_collection.json).
 - **Wysyłka.** Wszystko albo nic. Zmiana ćwiczeń, ich kolejności albo zestawu dni przenosi każdy dzień na jedną nową wersję; nazwy, kolejność dni, dni dodatkowe, zamienniki i superserie nie. Treningi usuniętych dni zostają i tracą tylko powiązanie z planem.
 - **Odmowy wysyłki:** 409 `Plan zmienił się w trakcie edycji` (podopieczny zmienił plan po wczytaniu przez trenera), 400 `Nic się nie zmieniło`, 400 `Ta osoba ma już plan o tej nazwie`, 400 `Plan zawiera ćwiczenia, których ta osoba nie ma` (tylko ćwiczenia wspólne i własne podopiecznego).
 - **Aktywny plan.** Nie można go usunąć: 409 `To aktywny plan. Najpierw ustaw tej osobie inny`.
-- **Spóźnione zmiany offline.** Zmiana planu, jego wersji, usunięcie albo wybór aktywnego planu zrobione offline przez podopiecznego przed wysyłką dają `superseded`; późniejsze działają.
+- **Spóźnione zmiany offline.** Zmiana planu, jego wersji, usunięcie albo wybór aktywnego planu zrobione offline przez podopiecznego przed wysyłką dają `superseded`; dzień dodany do tego planu jest odrzucany (`rejected`, `conflict`); późniejsze zmiany działają. Po usunięciu z odpowiedzią `superseded` serwer wysyła telefonowi treningi tego planu jeszcze raz, bo telefon zdążył już skasować ich powiązanie z planem.
 
 ## Czego kolekcja nie obejmuje
 

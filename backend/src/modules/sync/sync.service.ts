@@ -365,6 +365,10 @@ const planHandlers = {
       if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
       return "applied";
     }
+    // Rejected, not superseded: the phone must not keep a day the server never had.
+    if (op.programId && (await coachSentAfter.anything(c.userId, op.programId, c.at))) {
+      throw new Reject("conflict", "Trener zmienił ten plan w międzyczasie. Dodaj dzień jeszcze raz");
+    }
     await planService.createPlan(
       {
         name: op.name,
@@ -423,7 +427,10 @@ const planHandlers = {
   "plan.delete": async (op: OpOf<"plan.delete">, c: Ctx): Promise<Outcome> => {
     const head = await repo.findPlanHead(op.id);
     if (!head) return "applied";
-    if (await coachSentAfter.deletion(c.userId, head.programId ?? head.id, c.at)) return "superseded";
+    if (await coachSentAfter.anything(c.userId, head.programId ?? head.id, c.at)) {
+      await repo.resendPlanWorkouts(c.userId, op.id);
+      return "superseded";
+    }
     await planService.deletePlan(op.id, c.userId, c.isAdmin);
     return "applied";
   },
