@@ -488,8 +488,8 @@ Uwagi:
 
 ### 8.2 Szuflada (`NavigationDrawer`)
 
-- Panel z lewej, szerokość 330 px, z przyciemnionym tłem. Otwierana przyciskiem w dolnym pasku lub przeciągnięciem od lewej krawędzi; zamykana przyciskiem „Zamknij menu”, kliknięciem tła lub przeciągnięciem w lewo.
-- Gest: start po 8 px ruchu; otwarcie po przeciągnięciu ≥ 35% szerokości (115,5 px), zamknięcie po ≥ 30% (99 px); panel i przyciemnienie podążają za palcem.
+- Panel z lewej, szerokość 330 px, z przyciemnionym tłem. Otwierana przyciskiem ☰ (przeciągnięcie od lewej krawędzi usunięte w PWA, D-111); zamykana przyciskiem „Zamknij menu”, kliknięciem tła lub przeciągnięciem w lewo.
+- Gest: start po 8 px ruchu; otwarcie po przeciągnięciu ≥ 35% szerokości (115,5 px, dziś tylko apka), zamknięcie po ≥ 30% (99 px); panel i przyciemnienie podążają za palcem.
 - Zawartość: awatar z inicjałami (pierwsze litery imienia i nazwiska, wielkie; bez użytkownika „?”), imię i nazwisko, e-mail; pozycje „Historia treningów”, „Ćwiczenia”, „Statystyki”, „Plany treningowe”, „Ustawienia” (aktywna wyróżniona); na dole „Wyloguj się” i „GymGate v1.0.0”.
 - Wybór pozycji przełącza zakładkę i zamyka szufladę. Wylogowanie bez potwierdzenia.
 - W apce: gest od lewej krawędzi koliduje z systemowym gestem cofania na iOS; rozstrzygnięcie w `PLAN.md`.
