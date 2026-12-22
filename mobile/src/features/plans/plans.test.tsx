@@ -401,7 +401,7 @@ describe("whole plans: favourite, active, day order (ADR 067)", () => {
     const [a, b, c] = split(ctx);
     await renderThemed(<ProgramEditScreen programId={G} />);
     const before = outboxOps(ctx.db).length;
-    await fireEvent(screen.getByTestId(`program-day-row-${c.id}`), "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
+    await fireEvent(screen.getByTestId(`program-day-handle-${c.id}`), "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
     expect([a, b, c].map((d) => getPlan(ctx.db, d.id)?.dayOrder)).toEqual([0, 2, 1]);
     expect([a, b, c].map((d) => getPlan(ctx.db, d.id)?.currentVersion)).toEqual([1, 1, 1]);
     const ops = outboxOps(ctx.db).slice(before);
@@ -535,7 +535,7 @@ describe("PlanFormScreen", () => {
     await act(async () => appendToDraft("new", { id: "e2", name: "Martwy ciąg", muscleGroups: ["BACK"] }));
     await act(async () => appendToDraft("new", { id: "e1", name: "Wyciskanie", muscleGroups: ["CHEST"] })); // duplicate ignored
     expect(screen.getByTestId("plan-count")).toHaveTextContent("(2/50)");
-    await fireEvent(screen.getByTestId("plan-row-e2"), "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
+    await fireEvent(screen.getByTestId("plan-row-handle-e2"), "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
     await fireEvent.press(screen.getByTestId("plan-submit"));
     const [plan] = listAllPlans(db);
     expect(plan).toMatchObject({ name: "Plan A", shortName: "A", isPublic: false });
@@ -710,7 +710,7 @@ describe("PlanFormScreen supersets (#341)", () => {
     const second = createPlan(ctx, { name: "Plan B", exerciseIds: ["e1", "e2", "mine"], supersetGroups: { e1: "h", e2: "h" }, isPublic: false });
     await renderThemed(<PlanFormScreen editId={second.id} />);
     await act(async () => {
-      screen.getByTestId("plan-row-e2").props.onAccessibilityAction({ nativeEvent: { actionName: "increment" } }); // the e1+e2 block moves below "mine"
+      screen.getByTestId("plan-row-handle-e2").props.onAccessibilityAction({ nativeEvent: { actionName: "increment" } }); // the e1+e2 block moves below "mine"
     });
     expect(screen.getByTestId("plan-superset-frame-e1")).toBeOnTheScreen(); // the pair stays together
     await fireEvent.press(screen.getByTestId("plan-submit"));

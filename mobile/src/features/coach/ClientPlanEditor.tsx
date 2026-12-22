@@ -31,23 +31,26 @@ interface Props {
   /** Everything the trainee can use. */
   exercises: ExerciseRow[];
   activePlanKey: string | null;
+  /** The plans the trainee has when the editor opens. */
+  planKeys: string[];
   /** Reads the trainee's plans again, with what they can use now. */
   reload: () => Promise<ClientPlans & { known: Known }>;
   onClose: () => void;
 }
 
 /** The coach's editor (ADR 074, PWA ClientPlanEditor): changes gather in a draft and go to the trainee together. */
-export function ClientPlanEditor({ clientId, clientName, coachId, initial, exercises, activePlanKey, reload, onClose }: Props) {
+export function ClientPlanEditor({ clientId, clientName, coachId, initial, exercises, activePlanKey, planKeys, reload, onClose }: Props) {
   const c = useTheme().theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const api = useCoachApi();
   const [draft, setDraft] = useState(initial);
+  const [hadBefore] = useState(planKeys);
   const [dayKey, setDayKey] = useState<string | null>(null);
   /** Picking an exercise of the day, or an alternative of one. */
   const [picking, setPicking] = useState<{ dayKey: string; alternativeFor?: string } | null>(null);
   /** One window whose content changes: iOS cannot open one while another fades out. */
-  const [dialog, setDialog] = useState<"menu" | "summary" | "conflict" | "discard" | null>(null);
+  const [dialog, setDialog] = useState<"menu" | "summary" | "conflict" | "gone" | "discard" | null>(null);
   /** The last one, also while the window fades out after closing. */
   const [shownDialog, setShownDialog] = useState(dialog);
   if (dialog && dialog !== shownDialog) setShownDialog(dialog);
@@ -78,7 +81,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
     try {
       const now = await reload();
       return groupPlanDays(now.plans).some(
-        (g) => (toSend.planKey === null || g.key === toSend.planKey) && isSamePlan(toSend, g, now.known) && (!activate || g.key === now.activePlanKey),
+        (g) => (toSend.planKey === null ? !hadBefore.includes(g.key) : g.key === toSend.planKey) && isSamePlan(toSend, g, now.known) && (!activate || g.key === now.activePlanKey),
       );
     } catch {
       return false;
@@ -110,10 +113,11 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
         return true;
       }
       toPlan();
+      const status = e instanceof HttpError ? e.status : 0;
       // 409: the trainee changed the plan; 404: they deleted it.
-      const conflict = e instanceof HttpError && (e.status === 409 || e.status === 404);
-      setDialog(conflict ? "conflict" : null);
-      if (!conflict) setError(message(e));
+      const question = status === 409 ? "conflict" : status === 404 ? "gone" : null;
+      setDialog(question);
+      if (!question) setError(message(e));
       return false;
     } finally {
       setBusy(false);
@@ -156,7 +160,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
     });
   });
 
-  const resolve = async (keepMine: boolean) => {
+  const resolve = async (keepMine: boolean, discard = false) => {
     setBusy(true);
     try {
       const fresh = await reload();
@@ -174,7 +178,8 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
         setDraft(draftFromGroup(now, fresh.known));
         setError(null);
         setDialog(null);
-      } else finish();
+      } else if (discard) finish();
+      else setDialog("gone"); // deleted since the question: the draft is the only copy left
     } catch (e) {
       setDialog(null);
       setError(message(e));
@@ -288,15 +293,19 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
                     <View
                       testID={`client-day-row-${d.key}`}
                       accessible={false}
-                      accessibilityActions={[
-                        { name: "decrement", label: "Przesuń wyżej" },
-                        { name: "increment", label: "Przesuń niżej" },
-                      ]}
-                      onAccessibilityAction={(e) => moveDay(index, index + (e.nativeEvent.actionName === "decrement" ? -1 : 1))}
                       style={[styles.dayRow, { backgroundColor: c.surface, borderColor: c.borderMed }]}
                     >
                       {handle(
-                        <View accessible accessibilityLabel="Przeciągnij aby zmienić kolejność" style={styles.grip}>
+                        <View
+                          accessible
+                          accessibilityLabel="Przeciągnij aby zmienić kolejność"
+                          accessibilityActions={[
+                            { name: "decrement", label: "Przesuń wyżej" },
+                            { name: "increment", label: "Przesuń niżej" },
+                          ]}
+                          onAccessibilityAction={(e) => moveDay(index, index + (e.nativeEvent.actionName === "decrement" ? -1 : 1))}
+                          style={styles.grip}
+                        >
                           <Icon name="grip" color={c.textMuted} />
                         </View>,
                       )}
@@ -382,7 +391,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
         isOpen={dialog !== null}
         onClose={closeDialog}
         maxWidth="sm"
-        title={shownDialog === "menu" ? menuDay?.name.trim() || "Dzień" : shownDialog === "summary" ? "Podsumowanie" : shownDialog === "conflict" ? "Plan się zmienił" : "Odrzuć zmiany"}
+        title={shownDialog === "menu" ? menuDay?.name.trim() || "Dzień" : shownDialog === "summary" ? "Podsumowanie" : shownDialog === "conflict" ? "Plan się zmienił" : shownDialog === "gone" ? "Plan usunięty" : "Odrzuć zmiany"}
         subtitle={shownDialog === "summary" ? "Tak zobaczy to podopieczny" : undefined}
       >
         {shownDialog === "menu" ? (
@@ -434,11 +443,23 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
               </Button>
             </View>
           </>
+        ) : shownDialog === "gone" ? (
+          <>
+            <Note tone="textSub">{`${clientName} nie ma już tego planu. Twoje zmiany są w szkicu.`}</Note>
+            <View style={[styles.buttons, styles.below]}>
+              <Button testID="client-gone-new" fullWidth disabled={busy} onPress={() => void resolve(true)}>
+                Wyślij jako nowy plan
+              </Button>
+              <Button testID="client-gone-delete" variant="danger" fullWidth disabled={busy} onPress={finish}>
+                Usuń szkic
+              </Button>
+            </View>
+          </>
         ) : shownDialog === "discard" ? (
           <>
             <Note tone="textSub">Szkic zniknie, a plan wróci do tego, co ma teraz podopieczny.</Note>
             <View style={[styles.buttons, styles.below]}>
-              <Button testID="confirm-yes" variant="danger" fullWidth disabled={busy} onPress={() => void resolve(false)}>
+              <Button testID="confirm-yes" variant="danger" fullWidth disabled={busy} onPress={() => void resolve(false, true)}>
                 Odrzuć zmiany
               </Button>
               <Button testID="confirm-no" variant="secondary" fullWidth onPress={closeDialog}>

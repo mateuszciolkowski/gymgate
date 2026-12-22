@@ -41,6 +41,7 @@ components:
             days: { type: array, items: { type: object } }
             daysReordered: { type: boolean }
             startsVersion: { type: boolean }
+            planRenamedFrom: { type: string, description: "Poprzednia nazwa planu z dniami; brak = bez zmiany nazwy" }
         activePlanName: { type: [string, "null"] }
         createdAt: { type: string, format: date-time }
 
@@ -720,7 +721,7 @@ paths:
       tags: [Auth]
       summary: Eksport wszystkich danych konta (JSON)
       responses:
-        "200": { description: Profil, ćwiczenia, treningi z seriami, plany, statystyki, notatki }
+        "200": { description: "Profil, ćwiczenia, treningi z seriami, plany, statystyki, notatki, wiadomości od trenera i współprace" }
         "401": { description: Sesja nieważna }
 
   /api/auth/mobile/logout:

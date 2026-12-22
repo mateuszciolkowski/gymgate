@@ -358,6 +358,13 @@ const exerciseHandlers = {
   },
 };
 
+/** A day added or copied offline before a coach's send (ADR 074). Rejected, not superseded: the phone must not keep a day the server never had. */
+const refuseLateDay = async (op: { programId?: string | null | undefined }, c: Ctx): Promise<void> => {
+  if (op.programId && (await coachSentAfter.anything(c.userId, op.programId, c.at))) {
+    throw new Reject("conflict", "Trener zmienił ten plan w międzyczasie. Dodaj dzień jeszcze raz");
+  }
+};
+
 const planHandlers = {
   "plan.create": async (op: OpOf<"plan.create">, c: Ctx): Promise<Outcome> => {
     const existing = await repo.findPlanHead(op.id);
@@ -365,10 +372,7 @@ const planHandlers = {
       if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
       return "applied";
     }
-    // Rejected, not superseded: the phone must not keep a day the server never had.
-    if (op.programId && (await coachSentAfter.anything(c.userId, op.programId, c.at))) {
-      throw new Reject("conflict", "Trener zmienił ten plan w międzyczasie. Dodaj dzień jeszcze raz");
-    }
+    await refuseLateDay(op, c);
     await planService.createPlan(
       {
         name: op.name,
@@ -441,6 +445,7 @@ const planHandlers = {
       if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
       return "applied";
     }
+    await refuseLateDay(op, c);
     await planService.duplicatePlan(
       op.sourceId,
       c.userId,
@@ -522,6 +527,8 @@ const profileHandlers = {
     if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
     // An offline choice made before the coach set the active plan must not undo it (ADR 074).
     if (await coachSentAfter.activePlan(c.userId, c.at)) return "superseded";
+    // The chosen plan may be gone by now, e.g. deleted by the coach: the server's choice stays.
+    if (op.planKey !== null && !(await repo.planKeyExists(op.planKey))) return "superseded";
     await repo.updateUser(c.userId, { activePlanKey: op.planKey });
     return "applied";
   },

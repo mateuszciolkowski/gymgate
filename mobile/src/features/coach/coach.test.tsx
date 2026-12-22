@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { Text } from "react-native";
+import { Modal } from "@/ui";
 import { renderThemed } from "@/ui/testUtils";
 import { subscribeToast } from "@/ui/toast";
 import { HttpError } from "@/api/errors";
@@ -12,9 +14,10 @@ const mockSync = { engine: { requestSync: jest.fn() }, state: { status: "idle", 
 const mockSessionValue = { session: { api: mockApi }, state: { status: "active" } };
 jest.mock("@/providers", () => ({ useSession: () => mockSessionValue, useSync: () => mockSync }));
 const mockRouter = { push: jest.fn(), dismissTo: jest.fn() };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useSegments: () => ["(app)", "client"] }));
+let mockScreen = "client";
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useSegments: () => ["(app)", mockScreen] }));
 
-const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany i treningi i będzie mógł zmieniać plany.";
+const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany i treningi i może zmieniać plany.";
 const notice = (id: string, version = 3) => ({
   id, coachName: "Mateusz Kowal", planKey: "k", planName: "FBW", kind: "UPDATED", version, activePlanName: null, createdAt: "2026-12-22T10:00:00.000Z",
   changes: { days: [{ name: "Trening A", kind: "changed", renamedFrom: null, added: ["Wiosłowanie"], removed: [], reordered: false, alternativesChanged: false, supersetsChanged: false, optional: null }], daysReordered: false, startsVersion: true },
@@ -23,6 +26,7 @@ let me: { coach: { linkId: string; name: string } | null; isCoach: boolean; noti
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockScreen = "client";
   me = { coach: null, isCoach: false, notices: [] };
   Object.assign(mockSync, { offline: false, state: { status: "idle", lastSuccessAt: "t1" } });
   mockApi.get.mockImplementation(async () => ({ data: structuredClone(me) }));
@@ -134,6 +138,62 @@ describe("PlanChangedDialog", () => {
     await fireEvent.press(screen.getByTestId("coach-ok"));
     expect(screen.queryByText("Trener zmienił Twój plan")).toBeNull();
     expect(mockApi.post).toHaveBeenCalledWith("/api/coach/notices/seen", { ids: ["n2", "n1"] });
+  });
+
+  it("never opens over another window, such as the summary of the finished workout: iOS would drop it", async () => {
+    me.notices = [notice("n1")];
+    let set!: (s: { training: boolean; summary: boolean }) => void;
+    const Host = () => {
+      const [s, setS] = useState({ training: true, summary: false });
+      set = setS;
+      return (
+        <>
+          <Modal isOpen={s.summary} onClose={() => undefined}><Text>Trening zakończony</Text></Modal>
+          <PlanChangedDialog isTraining={s.training} />
+        </>
+      );
+    };
+    await renderThemed(<Host />);
+    await act(async () => set({ training: false, summary: true }));
+    await act(async () => undefined);
+    expect(screen.getByText("Trening zakończony")).toBeOnTheScreen();
+    expect(screen.queryByText("Trener zmienił Twój plan")).toBeNull();
+    await act(async () => set({ training: false, summary: false }));
+    expect(screen.queryByText("Trener zmienił Twój plan")).toBeNull(); // the summary still fades out
+    expect(await screen.findByText("Trener zmienił Twój plan")).toBeOnTheScreen();
+  });
+
+  it.each(["workout-new", "exercise-picker"])("waits while %s is open", async (name) => {
+    mockScreen = name;
+    me.notices = [notice("n1")];
+    await renderThemed(<PlanChangedDialog isTraining={false} />);
+    await act(async () => undefined);
+    expect(mockApi.get).toHaveBeenCalled();
+    expect(screen.queryByText("Trener zmienił Twój plan")).toBeNull();
+  });
+
+  it("a tap outside only hides the change; a failed „read” is said again after the next sync", async () => {
+    me.notices = [notice("n1")];
+    const first = await renderThemed(<PlanChangedDialog isTraining={false} />);
+    await screen.findByText("Trener zmienił Twój plan");
+    await fireEvent.press(screen.getByTestId("modal-backdrop"));
+    expect(screen.queryByText("Trener zmienił Twój plan")).toBeNull();
+    expect(mockApi.post).not.toHaveBeenCalled();
+    await first.unmount();
+    let synced!: () => void;
+    const Host = () => {
+      const [, setTick] = useState(0);
+      synced = () => setTick((n) => n + 1);
+      return <PlanChangedDialog isTraining={false} />;
+    };
+    await renderThemed(<Host />);
+    mockApi.post.mockRejectedValueOnce(new Error("offline"));
+    await fireEvent.press(await screen.findByTestId("coach-ok"));
+    mockSync.state = { status: "idle", lastSuccessAt: "t2" };
+    await act(async () => synced());
+    expect(mockApi.post).toHaveBeenCalledTimes(2);
+    expect(mockApi.post).toHaveBeenLastCalledWith("/api/coach/notices/seen", { ids: ["n1"] });
+    expect(screen.queryByText("Trener zmienił Twój plan")).toBeNull();
   });
 
   it("„Zobacz plan” opens Plany", async () => {

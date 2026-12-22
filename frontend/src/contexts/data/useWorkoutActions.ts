@@ -1,3 +1,4 @@
+import { PLAN_GONE } from "@/utils/planGone";
 import { useCallback, useMemo } from "react";
 import { saveStartPlan } from "@/utils/workoutPlanSnapshot";
 import { localStore } from "@/utils/localStore";
@@ -68,7 +69,7 @@ export function useWorkoutActions(store: DataStore) {
             if (response.status === 404) {
               // Plan ID may be stale — refresh plans and surface a clear message
               fetchAllFromServer().catch(() => {});
-              throw new Error("Plan nie istnieje — plany zostały odświeżone, spróbuj ponownie.");
+              throw new Error(PLAN_GONE);
             }
             throw new Error("Błąd tworzenia treningu");
           }

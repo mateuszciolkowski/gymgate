@@ -99,19 +99,19 @@ export function PlanItemsEditor({ items, onChange, exercises, onAdd, onAddAltern
             <View
               testID={`plan-row-${item.exerciseId}`}
               accessible={false}
-              accessibilityActions={[
-                { name: "decrement", label: "Przesuń wyżej" },
-                { name: "increment", label: "Przesuń niżej" },
-              ]}
-              onAccessibilityAction={(e) =>
-                move(index, index + (e.nativeEvent.actionName === "decrement" ? -1 : 1))
-              }
               style={[styles.row, { backgroundColor: c.surface2, borderColor: c.border }]}
             >
               {handle(
                 <View
                   accessible
                   accessibilityLabel="Przeciągnij aby zmienić kolejność"
+                  accessibilityActions={[
+                    { name: "decrement", label: "Przesuń wyżej" },
+                    { name: "increment", label: "Przesuń niżej" },
+                  ]}
+                  onAccessibilityAction={(e) =>
+                    move(index, index + (e.nativeEvent.actionName === "decrement" ? -1 : 1))
+                  }
                   testID={`plan-row-handle-${item.exerciseId}`}
                   style={styles.grip}
                 >
@@ -207,64 +207,74 @@ export function PlanItemsEditor({ items, onChange, exercises, onAdd, onAddAltern
           gender={loadBodyGender()}
         />
       </View>
-      <Modal isOpen={menuIndex >= 0} onClose={() => setMenuFor(null)} title={items[menuIndex]?.name ?? ""} maxWidth="sm">
-        <View testID="plan-row-menu" style={styles.menu}>
-          {role[menuIndex] ? (
-            <Button
-              fullWidth
-              size="lg"
-              variant="secondary"
-              testID={`plan-row-superset-unlink-${menuFor}`}
-              onPress={() => {
-                onChange((d) => unlinkItems(d, menuIndex));
-                setMenuFor(null);
-              }}
-            >
-              Rozłącz superserię
+      {/* One window with two contents: iOS does not open a second one while the first fades out. */}
+      <Modal
+        isOpen={menuIndex >= 0 || linkIndex >= 0}
+        onClose={() => {
+          setMenuFor(null);
+          setLinkFor(null);
+        }}
+        title={linkIndex >= 0 ? "Superseria" : (items[menuIndex]?.name ?? "")}
+        maxWidth="sm"
+      >
+        {linkIndex >= 0 ? (
+          <View testID="plan-superset-dialog" style={styles.menu}>
+            <Text style={[styles.menuHint, { color: c.textSub }]}>{`Z czym połączyć ${items[linkIndex]?.name ?? ""}?`}</Text>
+            {supersetCandidates(items, linkIndex).map((n) => (
+              <Button
+                key={items[n]!.exerciseId}
+                fullWidth
+                size="lg"
+                variant="secondary"
+                testID={`plan-superset-pick-${items[n]!.exerciseId}`}
+                onPress={() => {
+                  onChange((d) => linkItems(d, linkIndex, n));
+                  setLinkFor(null);
+                }}
+              >
+                {items[n]!.name}
+              </Button>
+            ))}
+            <Button fullWidth size="lg" variant="ghost" testID="plan-superset-cancel" onPress={() => setLinkFor(null)}>
+              Anuluj
             </Button>
-          ) : supersetCandidates(items, menuIndex).length > 0 ? (
-            <Button
-              fullWidth
-              size="lg"
-              variant="secondary"
-              testID={`plan-row-superset-link-${menuFor}`}
-              onPress={() => {
-                setLinkFor(menuFor);
-                setMenuFor(null);
-              }}
-            >
-              ⇄ Połącz w superserię
+          </View>
+        ) : (
+          <View testID="plan-row-menu" style={styles.menu}>
+            {role[menuIndex] ? (
+              <Button
+                fullWidth
+                size="lg"
+                variant="secondary"
+                testID={`plan-row-superset-unlink-${menuFor}`}
+                onPress={() => {
+                  onChange((d) => unlinkItems(d, menuIndex));
+                  setMenuFor(null);
+                }}
+              >
+                Rozłącz superserię
+              </Button>
+            ) : supersetCandidates(items, menuIndex).length > 0 ? (
+              <Button
+                fullWidth
+                size="lg"
+                variant="secondary"
+                testID={`plan-row-superset-link-${menuFor}`}
+                onPress={() => {
+                  setLinkFor(menuFor);
+                  setMenuFor(null);
+                }}
+              >
+                ⇄ Połącz w superserię
+              </Button>
+            ) : (
+              <Text style={[styles.menuHint, { color: c.textMuted }]}>Dodaj drugie ćwiczenie, żeby połączyć je w superserię.</Text>
+            )}
+            <Button fullWidth size="lg" variant="ghost" testID="plan-row-menu-cancel" onPress={() => setMenuFor(null)}>
+              Anuluj
             </Button>
-          ) : (
-            <Text style={[styles.menuHint, { color: c.textMuted }]}>Dodaj drugie ćwiczenie, żeby połączyć je w superserię.</Text>
-          )}
-          <Button fullWidth size="lg" variant="ghost" testID="plan-row-menu-cancel" onPress={() => setMenuFor(null)}>
-            Anuluj
-          </Button>
-        </View>
-      </Modal>
-      <Modal isOpen={linkIndex >= 0} onClose={() => setLinkFor(null)} title="Superseria" maxWidth="sm">
-        <View testID="plan-superset-dialog" style={styles.menu}>
-          <Text style={[styles.menuHint, { color: c.textSub }]}>{`Z czym połączyć ${items[linkIndex]?.name ?? ""}?`}</Text>
-          {supersetCandidates(items, linkIndex).map((n) => (
-            <Button
-              key={items[n]!.exerciseId}
-              fullWidth
-              size="lg"
-              variant="secondary"
-              testID={`plan-superset-pick-${items[n]!.exerciseId}`}
-              onPress={() => {
-                onChange((d) => linkItems(d, linkIndex, n));
-                setLinkFor(null);
-              }}
-            >
-              {items[n]!.name}
-            </Button>
-          ))}
-          <Button fullWidth size="lg" variant="ghost" testID="plan-superset-cancel" onPress={() => setLinkFor(null)}>
-            Anuluj
-          </Button>
-        </View>
+          </View>
+        )}
       </Modal>
     </>
   );

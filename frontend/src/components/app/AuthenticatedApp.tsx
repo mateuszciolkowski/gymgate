@@ -36,6 +36,7 @@ import { BodyWeightScreen } from "@/features/bodyWeight";
 import { useBackLayer } from "@/hooks/useBackLayer";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useViewScroll } from "@/hooks/useViewScroll";
+import { PLAN_GONE } from "@/utils/planGone";
 import { showToast } from "@/utils/toast";
 import { ToastHost } from "./ToastHost";
 import { SyncFailureBanner } from "./SyncFailureBanner";
@@ -55,6 +56,8 @@ interface AuthenticatedAppProps {
 
 /** Main (tab) screens show the ☰ button in the top strip (#141); sub-screens have their back button. */
 const MAIN_SCREENS: readonly Screen[] = ["home", "trainings", "exercises", "stats", "plans", "menu", "clients"];
+
+const startError = (error: unknown) => (error instanceof Error && error.message === PLAN_GONE ? PLAN_GONE : "Nie udało się utworzyć treningu");
 
 export function AuthenticatedApp({
   activeTab,
@@ -280,14 +283,15 @@ export function AuthenticatedApp({
 
   const handleDismissStaleWorkout = () => setStaleWorkout(null);
 
-  const handleAddWorkoutClick = () => {
-    if (activeWorkout && activeWorkout.status !== "COMPLETED") {
-      setSelectedWorkoutId(activeWorkoutId);
-      setScreen("workout-detail");
-    } else {
-      setIsWorkoutFormOpen(true);
-    }
-  };
+  const handleAddWorkoutClick = () =>
+    requestLeave(() => {
+      if (activeWorkout && activeWorkout.status !== "COMPLETED") {
+        setSelectedWorkoutId(activeWorkoutId);
+        setScreen("workout-detail");
+      } else {
+        setIsWorkoutFormOpen(true);
+      }
+    });
 
   const handleCreateWorkout = async (data: {
     workoutName?: string;
@@ -303,7 +307,7 @@ export function AuthenticatedApp({
       setSelectedWorkoutId(newWorkout.id);
       setScreen("workout-detail");
     } catch (error) {
-      showToast("Nie udało się utworzyć treningu");
+      showToast(startError(error));
       // Re-throw so the modal unlocks its button and allows retrying.
       throw error;
     }
@@ -322,8 +326,8 @@ export function AuthenticatedApp({
       });
       setSelectedWorkoutId(id);
       setScreen("workout-detail");
-    } catch {
-      showToast("Nie udało się utworzyć treningu");
+    } catch (error) {
+      showToast(startError(error));
     }
   };
 
@@ -637,8 +641,8 @@ export function AuthenticatedApp({
       <CoachInviteLink />
       <PlanChangedDialog
         isOnline={isOnline}
-        // Until the local data is read a running workout is not known yet.
-        isTraining={isLoading || !!workoutStartedAt}
+        // Until the local data is read a running workout is not known yet. Its summary is on the workout screen too.
+        isTraining={isLoading || !!workoutStartedAt || screen === "workout-detail"}
         refresh={() => Promise.all([refetchAll(), refreshUser()])}
         onOpenPlans={() => changeTab("plans")}
       />

@@ -164,7 +164,7 @@ describe("Podopieczni", () => {
     await press("client-add");
     expect(await screen.findByText("ABCD2345")).toBeOnTheScreen();
     await press("invite-share");
-    expect(share.mock.calls[0]![0]).toEqual({ message: expect.stringMatching(/^Zostań moim podopiecznym w GymGate: https:.*\/#trener=ABCD2345$/) });
+    expect(share.mock.calls[0]![0]).toEqual({ message: expect.stringMatching(/^Zostań moim podopiecznym w GymGate: https:.*\/#trener=ABCD2345\nKod do wpisania w aplikacji: ABCD2345$/) });
   });
 
   it("offline says so and asks nothing", async () => {
@@ -220,7 +220,7 @@ describe("Plany podopiecznego", () => {
     await openOla();
     await press("client-use-mine");
     await fireEvent.press(screen.getByText("Mój plan"));
-    expect(screen.getByText("Bez zamienników, których ta osoba nie ma: Tajne trenera")).toBeOnTheScreen();
+    expect(screen.getByText("Bez alternatyw, których ta osoba nie ma: Tajne trenera")).toBeOnTheScreen();
     await press("client-send");
     expect(screen.getByText("Zamień ćwiczenia, których ta osoba nie ma: Tajne trenera")).toBeOnTheScreen();
     await press("plan-row-remove-mine");
@@ -291,8 +291,8 @@ describe("Edycja planu podopiecznego", () => {
     await press("client-day-optional");
     await press("client-day-more-d1");
     await press("client-day-delete");
-    const rows = screen.getAllByTestId(/^client-day-row-/);
-    await fireEvent(rows[0]!, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+    const grips = screen.getAllByLabelText("Przeciągnij aby zmienić kolejność");
+    await fireEvent(grips[0]!, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
     await sendIt();
     await waitFor(() => expect(published()).toHaveLength(1));
     expect(published()[0]).toMatchObject({ days: [{ id: null, dayName: "C", exerciseIds: ["s"] }, { id: "d2", dayOptional: true }] });
@@ -387,15 +387,38 @@ describe("Edycja planu podopiecznego", () => {
     expect([...mockStore.keys()]).toEqual([]);
   });
 
+  it("„Wczytaj aktualny plan” never drops the draft of a plan deleted meanwhile", async () => {
+    publish = async () => { throw CONFLICT(); };
+    await editFbw();
+    await rename("Siła");
+    await sendIt();
+    await screen.findByTestId("client-conflict-load");
+    server = { ...server, plans: [] };
+    await press("client-conflict-load");
+    await screen.findByText(/^Ola nie ma już tego planu/);
+    expect(mockStore.size).toBe(1);
+    await press("client-gone-delete");
+    expect(mockStore.size).toBe(0);
+  });
+
+  it("drafts of people who are no longer trainees are dropped with the list", async () => {
+    const me = mockWorld.ctx.userId;
+    for (const k of [`${me}:gone:x`, `${me}:ola:x`, "other:gone:x"]) mockStore.set(`gymgate_coach_draft:${k}`, "{}");
+    await renderThemed(<ClientsScreen />);
+    await screen.findByTestId("client-ola");
+    expect([...mockStore.keys()]).toEqual([`gymgate_coach_draft:${me}:ola:x`, "gymgate_coach_draft:other:gone:x"]);
+  });
+
   it("a plan the trainee deleted goes as a new one, active again", async () => {
     publish = async () => { throw new HttpError(404, "Nie znaleziono planu", {}); };
     await editFbw();
     await rename("Siła");
     server = { ...server, plans: [server.plans[0]!], activePlanKey: null };
     await sendIt();
-    await screen.findByText("Plan się zmienił");
+    await screen.findByText(/^Ola nie ma już tego planu/);
+    expect(screen.queryByTestId("client-conflict-load")).toBeNull();
     publish = async () => ({ planKey: "new", version: 1, noticeId: "n" });
-    await press("client-conflict-replace");
+    await press("client-gone-new");
     await fireEvent.press(await screen.findByTestId("client-send-confirm"));
     await waitFor(() => expect(published()).toHaveLength(2));
     expect(published()[1]).toMatchObject({ planKey: null, activate: true, base: [], days: [{ id: null }, { id: null }] });
@@ -510,5 +533,18 @@ describe("Postępy podopiecznego", () => {
     expect(await screen.findByText("Ta osoba nie ma jeszcze treningów")).toBeOnTheScreen();
     await press("client-view-plan");
     expect(await screen.findByTestId("client-plan-fbw")).toBeOnTheScreen();
+  });
+});
+
+describe("Użyj mojego planu", () => {
+  it("a plan refused for its name is not taken for sent because an equal older one is there", async () => {
+    createPlan(mockWorld.ctx, { name: "Solo", exerciseIds: ["b"], isPublic: false });
+    publish = async () => { throw new HttpError(400, "Ta osoba ma już plan o tej nazwie", {}); };
+    await openOla();
+    await press("client-use-mine");
+    await fireEvent.press((await screen.findAllByText("Solo")).at(-1)!); // the trainee's own card has the same name
+    await sendIt();
+    expect(await screen.findByText("Ta osoba ma już plan o tej nazwie")).toBeOnTheScreen();
+    expect(mockStore.size).toBe(1);
   });
 });

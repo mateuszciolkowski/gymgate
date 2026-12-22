@@ -41,7 +41,7 @@ new day only.
   active plan changed. A new plan is version 1.
 - 400: nothing changed, a name the trainee already uses, a repeated day name, an exercise that is neither shared nor the
   trainee's own.
-- One notice: `kind` `CREATED` or `UPDATED`, `changes` as in `planChanges.ts`, `activePlanName` when it became the active plan.
+- One notice: `kind` `CREATED` or `UPDATED`, `changes` as in `planChanges.ts` (`planRenamedFrom` = the former name of a renamed plan with days), `activePlanName` when it became the active plan.
 
 ## Sync
 

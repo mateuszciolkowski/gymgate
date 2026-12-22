@@ -12,7 +12,7 @@ vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "ola" }
 vi.mock("./PushRow", () => ({ PushRow: ({ hasCoach }: { hasCoach: boolean }) => <p>{hasCoach ? "Powiadomienia" : "Bez trenera"}</p> }));
 vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
 
-const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany i treningi i będzie mógł zmieniać plany.";
+const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany i treningi i może zmieniać plany.";
 const notice = (id: string, over = {}) => ({
   id, coachName: "Mateusz Kowal", planKey: "k", planName: "FBW", kind: "UPDATED", version: 3, activePlanName: null, createdAt: "2026-12-22T10:00:00.000Z",
   changes: { days: [{ name: "Trening A", kind: "changed", renamedFrom: null, added: ["Wiosłowanie"], removed: ["Wyciskanie"], reordered: false, alternativesChanged: false, supersetsChanged: false, optional: null }], daysReordered: false, startsVersion: true },
@@ -259,13 +259,39 @@ describe("PlanChangedDialog", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("a tap outside only hides the change; the next start shows it again", async () => {
+    me.notices = [notice("n1")];
+    const { unmount } = render(<PlanChangedDialog {...props()} />);
+    fireEvent.click((await screen.findByRole("dialog")).parentElement!);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(calls.some((c) => c.includes("seen"))).toBe(false);
+    unmount();
+    render(<PlanChangedDialog {...props()} />);
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+  });
+
+  it("back in front, a trainee's plans refresh even when the change was read on another device", async () => {
+    render(<PlanChangedDialog {...props()} />);
+    await waitFor(() => expect(calls).toEqual(["GET /me"]));
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(calls).not.toContain("refresh"); // nobody's trainee
+    me.coach = { linkId: "l1", name: "Mateusz Kowal" };
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(calls).toContain("refresh");
+  });
+
   it("a change closed here does not come back when marking it read failed", async () => {
     me.notices = [notice("n1")];
     render(<PlanChangedDialog {...props()} />);
     await screen.findByRole("dialog");
     api.mockRejectedValueOnce(new Error("500"));
     fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    await act(async () => undefined);
+    expect(calls.some((c) => c.includes("seen"))).toBe(false);
     await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
     expect(screen.queryByRole("dialog")).toBeNull();
+    expect(calls).toContain('POST /notices/seen {"ids":["n1"]}'); // said again
   });
 });

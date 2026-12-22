@@ -68,6 +68,9 @@ export const findUserExport = (id: string) => {
       favoritePlans: true,
       stats: true,
       pendingNotes: true,
+      coachNotices: { select: { coachName: true, planName: true, kind: true, version: true, changes: true, activePlanName: true, createdAt: true, seenAt: true } },
+      coachLinks: { select: { status: true, createdAt: true, acceptedAt: true, endedAt: true } },
+      clientLinks: { select: { status: true, createdAt: true, acceptedAt: true, endedAt: true } },
       pushDevices: { select: { address: true, createdAt: true } },
     },
   })

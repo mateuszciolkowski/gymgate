@@ -62,7 +62,7 @@ function Host() {
   const { requestLeave, dialog } = useLeaveGuard();
   return (
     <>
-      <CoachPanel requestLeave={requestLeave} />
+      <main><CoachPanel requestLeave={requestLeave} /></main>
       <button onClick={() => requestLeave(() => undefined)}>Wpis w menu</button>
       {dialog}
     </>
@@ -220,6 +220,82 @@ describe("Edycja planu podopiecznego", () => {
     expect(published()[1]).toMatchObject({ name: "Siła", base: [{ id: "d1", updatedAt: "2026-12-22T11:00:00.000Z" }], days: [{ id: "d1", exerciseIds: ["s"] }, { id: null, dayName: "B" }] });
   });
 
+  it("a plan the trainee deleted: said so, and it can go as a new one or be dropped", async () => {
+    publish = async () => { throw new ApiResponseError("Nie znaleziono planu", 404); };
+    await editFbw();
+    rename("Siła");
+    fireEvent.click(sendButton());
+    server.plans = [];
+    confirmSend();
+    await screen.findByText(/^Ola nie ma już tego planu/);
+    expect(screen.queryByRole("button", { name: "Wczytaj aktualny plan" })).toBeNull();
+    publish = async () => ({ planKey: "new", version: 1, noticeId: "n" });
+    fireEvent.click(screen.getByRole("button", { name: "Wyślij jako nowy plan" }));
+    await screen.findByText("Nowy plan: Siła");
+    confirmSend();
+    await waitFor(() => expect(published()[1]).toMatchObject({ planKey: null, activate: true, name: "Siła" }));
+  });
+
+  it("„Wczytaj aktualny plan” never drops the draft of a plan deleted meanwhile", async () => {
+    publish = async () => { throw new ApiResponseError("Plan zmienił się w trakcie edycji", 409); };
+    await editFbw();
+    rename("Siła");
+    fireEvent.click(sendButton());
+    confirmSend();
+    const load = await screen.findByRole("button", { name: "Wczytaj aktualny plan" });
+    server.plans = [];
+    fireEvent.click(load);
+    await screen.findByText(/^Ola nie ma już tego planu/);
+    expect(Object.keys(localStorage)).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Usuń szkic" }));
+    expect(Object.keys(localStorage)).toEqual([]);
+  });
+
+  it("a new plan refused for its name is not taken for sent because an equal older one is there", async () => {
+    data.plans = [plan("own", { name: "Solo", creatorUserId: "coach", programId: null }, [["b", "Wyciskanie"]])];
+    publish = async () => { throw new ApiResponseError("Ta osoba ma już plan o tej nazwie", 400); };
+    await openOla();
+    fireEvent.click(screen.getByRole("button", { name: "Użyj mojego planu" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Solo" }));
+    fireEvent.click(sendButton());
+    confirmSend();
+    expect((await screen.findByRole("alert")).textContent).toBe("Ta osoba ma już plan o tej nazwie");
+    expect(Object.keys(localStorage)).toHaveLength(1);
+  });
+
+  it("a browser that cannot keep the draft asks before a reload and never calls a send a save", async () => {
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("full"); });
+    await editFbw();
+    const reload = () => !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+    expect(reload()).toBe(false);
+    rename("Siła");
+    await waitFor(() => expect(reload()).toBe(true));
+    fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
+    await screen.findByText("Wyjść bez zapisywania? Wpisane dane przepadną.");
+    expect(screen.queryByRole("button", { name: "Zapisz i wyjdź" })).toBeNull();
+    full.mockRestore();
+  });
+
+  it("a day opens at the top and closing it returns to the same place", async () => {
+    await editFbw();
+    const main = document.querySelector("main")!;
+    main.scrollTop = 300;
+    fireEvent.scroll(main);
+    fireEvent.click(screen.getAllByRole("button", { name: "Edytuj" })[1]!);
+    expect(main.scrollTop).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+    expect(main.scrollTop).toBe(300);
+  });
+
+  it("drafts of people who are no longer trainees are dropped with the list", async () => {
+    localStorage.setItem("gymgate_coach_draft:coach:gone:x", "{}");
+    localStorage.setItem("gymgate_coach_draft:coach:ola:x", "{}");
+    localStorage.setItem("gymgate_coach_draft:other:gone:x", "{}");
+    render(<Host />);
+    await screen.findByRole("button", { name: /Ola Nowak/ });
+    expect(Object.keys(localStorage).sort()).toEqual(["gymgate_coach_draft:coach:ola:x", "gymgate_coach_draft:other:gone:x"]);
+  });
+
   it("„Wczytaj aktualny plan” drops the draft", async () => {
     publish = async () => { throw new ApiResponseError("Plan zmienił się w trakcie edycji", 409); };
     await editFbw();
@@ -311,7 +387,7 @@ describe("Edycja planu podopiecznego", () => {
     await openOla();
     fireEvent.click(screen.getByRole("button", { name: "Użyj mojego planu" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Mój plan/ }));
-    expect(await screen.findByText("Bez zamienników, których ta osoba nie ma: Tajne trenera")).toBeTruthy();
+    expect(await screen.findByText("Bez alternatyw, których ta osoba nie ma: Tajne trenera")).toBeTruthy();
   });
 
   it("a stored draft loses an alternative the trainee has deleted since, so it can be sent", async () => {
@@ -388,15 +464,14 @@ describe("Postępy podopiecznego", () => {
   });
 
   it("an exercise opens at the top and going back returns to the same place", async () => {
-    const main = document.body.appendChild(document.createElement("main"));
     await openProgress();
+    const main = document.querySelector("main")!; // the app's only scroller
     main.scrollTop = 640;
     fireEvent.scroll(main);
     fireEvent.click(await screen.findByRole("button", { name: /Przysiad/ }));
     expect(main.scrollTop).toBe(0);
     fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
     expect(main.scrollTop).toBe(640);
-    main.remove();
   });
 
   it("a bodyweight exercise has reps and added load, never an estimated 1RM", async () => {

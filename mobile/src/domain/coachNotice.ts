@@ -17,7 +17,7 @@ export interface CoachNotice {
   planName: string;
   kind: "CREATED" | "UPDATED" | "DELETED" | "ACTIVATED";
   version: number | null;
-  changes: { days: DayChange[]; daysReordered: boolean; startsVersion: boolean };
+  changes: { days: DayChange[]; daysReordered: boolean; startsVersion: boolean; planRenamedFrom?: string };
   activePlanName: string | null;
   createdAt: string;
 }
@@ -37,10 +37,10 @@ export interface NoticeText {
 }
 
 const dayName = (d: DayChange, n: Pick<CoachNotice, "kind" | "planName">): string | null => {
-  if (d.name === n.planName) return null;
   if (d.kind === "removed") return `Usunięty dzień: ${d.name}`;
   // In a new plan every day is new.
-  return d.kind === "added" && n.kind !== "CREATED" ? `Nowy dzień: ${d.name}` : d.name;
+  if (d.kind === "added" && n.kind !== "CREATED") return `Nowy dzień: ${d.name}`;
+  return d.name === n.planName ? null : d.name;
 };
 
 const dayLines = (d: DayChange): string[] => [
@@ -48,7 +48,7 @@ const dayLines = (d: DayChange): string[] => [
   ...d.added.map((name) => `+ ${name}`),
   ...d.removed.map((name) => `− ${name}`),
   ...(d.reordered ? ["Nowa kolejność ćwiczeń"] : []),
-  ...(d.alternativesChanged ? ["Zmienione zamienniki"] : []),
+  ...(d.alternativesChanged ? ["Zmienione alternatywy"] : []),
   ...(d.supersetsChanged ? ["Zmienione superserie"] : []),
   ...(d.optional === null ? [] : [d.optional ? "Teraz to dzień dodatkowy" : "Teraz to zwykły dzień planu"]),
 ];
@@ -58,13 +58,14 @@ export function noticeText(n: Pick<CoachNotice, "kind" | "planName" | "version" 
   const active = n.activePlanName && `Twój aktywny plan to teraz: ${n.activePlanName}`;
   if (n.kind === "ACTIVATED") return { title: active || n.planName, days: [], notes: [] };
   if (n.kind === "DELETED") return { title: `Usunięty plan: ${n.planName}`, days: [], notes: [] };
-  const { days, daysReordered } = n.changes;
+  const { days, daysReordered, planRenamedFrom } = n.changes;
   return {
     title: n.kind === "CREATED" ? `Nowy plan: ${n.planName}` : n.version ? `${n.planName}: wersja ${n.version}` : n.planName,
     days: days.map((d) => ({ name: dayName(d, n), lines: dayLines(d) })),
     notes: [
       ...(daysReordered ? ["Nowa kolejność dni"] : []),
-      ...(days.length === 0 && !daysReordered && !active ? ["Nowa nazwa planu"] : []),
+      // Notices from before `planRenamedFrom` say so only when nothing else changed.
+      ...(planRenamedFrom ? [`Poprzednia nazwa planu: ${planRenamedFrom}`] : days.length === 0 && !daysReordered && !active ? ["Nowa nazwa planu"] : []),
       ...(active ? [active] : []),
     ],
   };

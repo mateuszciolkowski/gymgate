@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { visibleTo } from "@/features/exercises/musclePick";
+import { useViewScroll } from "@/hooks/useViewScroll";
 import type { Exercise, WorkoutPlan } from "@/types";
 import { Button, ConfirmModal, EmptyState, FormField, IconButton, Modal, ScreenHeader, TextField } from "@/components/ui";
 import { groupPlanDays, newProgramError, programVersion, type PlanGroup } from "@/utils/planDays";
@@ -32,6 +33,7 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
   const [data, setData] = useState<ClientPlans | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<ClientDraft | null>(null);
+  useViewScroll(editing ? "editor" : "plans", editing ? 1 : 0);
   const [menuFor, setMenuFor] = useState<PlanGroup<WorkoutPlan> | null>(null);
   const [deleting, setDeleting] = useState<PlanGroup<WorkoutPlan> | null>(null);
   const [asked, setAsked] = useState<"new" | "mine" | "end" | null>(null);
@@ -104,6 +106,7 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
         initial={editing}
         exercises={exercises}
         activePlanKey={data.activePlanKey}
+        planKeys={groups.map((g) => g.key)}
         reload={reload}
         requestLeave={requestLeave}
         onClose={() => {

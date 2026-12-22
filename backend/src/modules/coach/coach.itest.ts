@@ -104,6 +104,19 @@ describe("invitations and access", () => {
     expect((await get(stranger, "/clients")).body.data).toEqual({ clients: [], invites: [] });
   });
 
+  it("the data export has the coach's messages and links, without the invitation code", async () => {
+    await link();
+    const e = await createTestExercise(null, "A");
+    await post(coach, `/clients/${client.id}/plans/publish`, { planKey: null, name: "Plan", days: [{ id: null, dayName: "A", exerciseIds: [e.id] }], base: [] });
+    const data = async (u: User) => (await request(app).get("/api/auth/export").set(auth(u))).body;
+    const mine = JSON.stringify(await data(client));
+    expect(mine).toContain('"coachNotices":[{');
+    expect(mine).toContain('"clientLinks":[{');
+    const theirs = JSON.stringify(await data(coach));
+    expect(theirs).toContain('"coachLinks":[{');
+    expect(mine + theirs).not.toContain("codeHash");
+  });
+
   it("deleting an account removes its links; the trainee keeps the unread notices", async () => {
     await link();
     const e = await createTestExercise(null, "A");
@@ -247,6 +260,32 @@ describe("publishing", () => {
     expect((await publish({ planKey: theirs.id, name: "Solo 2", base: [{ id: theirs.id, updatedAt: theirs.updatedAt }], days: [{ id: theirs.id, dayName: null, exerciseIds: [e[1]!.id] }] })).status).toBe(200);
   });
 
+  it("the notice names the plan's former name next to other changes", async () => {
+    const key = await seed();
+    const [a, b] = await rows();
+    await publish({ planKey: key, name: "Siła", base: baseOf([a!, b!]), days: [{ ...dayOf(a!), exerciseIds: [e[3]!.id] }, dayOf(b!)] });
+    const [notice] = (await get(client, "/me")).body.data.notices;
+    expect(notice).toMatchObject({ planName: "Siła", version: 2, changes: { planRenamedFrom: "FBW" } });
+  });
+
+  it("a deleted exercise left among the alternatives is no change of the coach", async () => {
+    const key = await seed();
+    const [a] = await rows();
+    await prisma.workoutPlanItem.updateMany({ where: { planId: a!.id, exerciseId: e[0]!.id }, data: { alternativeExerciseIds: [uuid()] } });
+    const now = await rows();
+    await publish({ planKey: key, name: "FBW", base: baseOf(now), days: [dayOf(now[0]!), { ...dayOf(now[1]!), exerciseIds: [e[3]!.id] }] });
+    const [notice] = (await get(client, "/me")).body.data.notices;
+    expect(notice.changes.days.map((d: { name: string }) => d.name)).toEqual(["B"]);
+  });
+
+  it("a plan without a saved version keeps its real name in the history when it is renamed and changed", async () => {
+    const solo = await prisma.workoutPlan.create({ data: { name: "Solo", creatorUserId: client.id, items: { create: [{ exerciseId: e[0]!.id, orderInPlan: 0 }] } } });
+    const r = await publish({ planKey: solo.id, name: "Solo 2", base: [{ id: solo.id, updatedAt: solo.updatedAt }], days: [{ id: solo.id, dayName: null, exerciseIds: [e[1]!.id] }] });
+    expect(r.status).toBe(200);
+    const versions = await prisma.workoutPlanVersion.findMany({ where: { planId: solo.id }, orderBy: { version: "asc" } });
+    expect(versions.map((v) => v.name)).toEqual(["Solo", "Solo 2"]);
+  });
+
   it("the active plan cannot be deleted, another can; activating another leaves a notice", async () => {
     const key = await seed({ activate: true });
     expect((await del(coach, `${url()}/${key}`)).status).toBe(409);
@@ -325,6 +364,27 @@ describe("publishing", () => {
     expect((await del(coach, `/clients/${client.id}/plans/${key}`)).status).toBe(204);
     expect(await add(before)).toMatchObject({ status: "rejected", code: "conflict" });
     expect(await rows()).toHaveLength(0);
+  });
+
+  it("a day copied offline before the coach's send does not join the plan, nor bring a deleted one back", async () => {
+    const key = await seed();
+    const { createdAt } = await prisma.coachPlanNotice.findFirstOrThrow();
+    const before = new Date(createdAt.getTime() - 60_000);
+    const source = await prisma.workoutPlan.create({ data: { name: "Wbudowany - C", isPublic: true, programId: uuid(), programName: "Wbudowany", dayName: "C", items: { create: [{ exerciseId: e[0]!.id, orderInPlan: 0 }] } } });
+    const copy = (at: Date) => push(client, "plan.duplicate", { id: uuid(), sourceId: source.id, name: `Plan - ${uuid()}`, programId: key, programName: "Plan" }, at);
+    expect(await copy(before)).toMatchObject({ status: "rejected", code: "conflict" });
+    expect((await copy(new Date())).status).toBe("applied");
+    expect((await del(coach, `/clients/${client.id}/plans/${key}`)).status).toBe(204);
+    expect(await copy(before)).toMatchObject({ status: "rejected", code: "conflict" });
+    expect(await rows()).toHaveLength(0);
+  });
+
+  it("an offline choice of a plan that is gone leaves the active plan alone", async () => {
+    const key = await seed();
+    expect((await push(client, "profile.setActivePlan", { id: client.id, planKey: key }, new Date())).status).toBe("applied");
+    expect((await push(client, "profile.setActivePlan", { id: client.id, planKey: uuid() }, new Date())).status).toBe("superseded");
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: client.id } })).activePlanKey).toBe(key);
+    expect((await push(client, "profile.setActivePlan", { id: client.id, planKey: null }, new Date())).status).toBe("applied");
   });
 
   it("the trainee's save in the PWA waits for a running send instead of mixing with it", async () => {

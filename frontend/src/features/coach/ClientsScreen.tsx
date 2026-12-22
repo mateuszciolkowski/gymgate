@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button, EmptyState, Modal, ScreenHeader } from "@/components/ui";
+import { useAuth } from "@/contexts/AuthContext";
+import { keepDraftsOf } from "@/utils/coachDrafts";
 import { plural } from "@/utils/plural";
 import { showToast } from "@/utils/toast";
 import { coachApi, type CoachClient } from "./coachApi";
@@ -23,6 +25,7 @@ function thisWeek(dates: string[]): string {
 
 /** "Podopieczni": who the coach works with, and the invitations nobody has used yet. */
 export function ClientsScreen({ isOnline, onOpen }: { isOnline: boolean; onOpen: (client: CoachClient) => void }) {
+  const coachId = useAuth().user?.id;
   const [list, setList] = useState<Awaited<ReturnType<typeof coachApi.clients>> | null>(null);
   const [error, setError] = useState("");
   const [invite, setInvite] = useState<{ code: string; expiresAt: string } | null>(null);
@@ -33,11 +36,12 @@ export function ClientsScreen({ isOnline, onOpen }: { isOnline: boolean; onOpen:
       coachApi.clients().then(
         (l) => {
           setList(l);
+          if (coachId) keepDraftsOf(coachId, l.clients.map((person) => person.userId));
           setError("");
         },
         (e) => setError(message(e)),
       ),
-    [],
+    [coachId],
   );
   useEffect(() => {
     if (isOnline) void load();
@@ -57,7 +61,7 @@ export function ClientsScreen({ isOnline, onOpen }: { isOnline: boolean; onOpen:
   const cancel = (id: string) => coachApi.endLink(id).then(load, (e) => showToast(message(e)));
   const link = invite && `${window.location.origin}/#trener=${invite.code}`;
   const send = async () => {
-    const text = `Zostań moim podopiecznym w GymGate: ${link}`;
+    const text = `Zostań moim podopiecznym w GymGate: ${link}\nKod do wpisania w aplikacji: ${invite!.code}`;
     try {
       if (navigator.share) return await navigator.share({ text });
       await navigator.clipboard.writeText(text);
