@@ -38,7 +38,7 @@ Status: existing code — run `/mc-groundkeeper:audit`; reports land in docs/aud
 - Logic that exists in both clients gets a fixture in `shared/parity/*.json`: change the fixture first, then make both suites pass.
 - After an API change, update the module's `API.md` and `docs/api/openapi.yaml`, and `backend/postman/GymGate_API_Explorer.postman_collection.json` when the contract or the test flow changed.
 - Comments and identifiers are English; user-facing strings are Polish and are not translated.
-- Product principles are in `PRODUCT.md`; read it before a user-facing change.
+- Product principles are in `PRODUCT.md`, the look in `DESIGN.md`; read both before a user-facing change. Accepted ADRs win over design-skill advice (`docs/areas/design-skill.md`).
 - Docs written with the agent layer (`docs/areas/`, `docs/adr/` from 006, `docs/lessons/`, `docs/database/`, `docs/open-questions.md`) are bilingual: English first, then the same content in Polish below `<!-- PL -->`; change both halves in the same commit (`make docs-check`).
 - Branches start from the latest `dev`, and PRs/MRs target `dev`.
 - Pushing a branch, opening a PR to `dev` and merging it into `dev` after green CI need no confirmation (owner, 2026-12-20). Anything aimed at `main` (push, PR, merge) needs the user's explicit confirmation in that moment; the push-guard hook asks.
