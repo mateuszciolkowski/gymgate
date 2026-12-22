@@ -662,6 +662,19 @@ export const setPendingExerciseNote = (
   });
 };
 
+/** Puts a carry-over note back; a note written meanwhile wins. */
+export const restorePendingExerciseNote = (
+  userId: string,
+  exerciseId: string,
+  note: string,
+) => {
+  return db().exercisePendingNote.upsert({
+    where: { userId_exerciseId: { userId, exerciseId } },
+    create: { userId, exerciseId, note },
+    update: {},
+  });
+};
+
 export const clearPendingExerciseNote = (userId: string, exerciseId: string) => {
   return db().exercisePendingNote.deleteMany({
     where: {
