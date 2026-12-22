@@ -9,6 +9,7 @@ import { clearDeviceGoals, deviceGoals } from "@/utils/progressionStore";
 import type { GoalPeriod } from "@/utils/weeklyStreak";
 import { applyBodyWeight, parseBodyWeights, type BodyWeight } from "@/utils/bodyWeight";
 import { serverErrorText } from "@/utils/serverMessages";
+import { keepPushDeviceFor, turnPushOff } from "../utils/push";
 import { flushQueuedFeedback, queuedFeedbackCount } from "@/features/feedback/feedbackApi";
 import {
   accountRequest,
@@ -201,6 +202,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       { email, password },
       "Nieprawidłowy email lub hasło",
     );
+    void keepPushDeviceFor(user.id);
 
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -219,6 +221,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       data,
       "Błąd rejestracji",
     );
+    void keepPushDeviceFor(user.id);
 
     // Auto-login after successful registration
     localStorage.setItem(TOKEN_KEY, token);
@@ -236,6 +239,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         (await queuedFeedbackCount().catch(() => 0));
     if (pending > 0 && !(await options?.confirmUnsynced?.(pending))) return;
 
+    // While the token is still here. A deleted account has no token the server takes, and its addresses are gone with it.
+    await (options?.skipUnsyncedPrompt ? keepPushDeviceFor(null) : turnPushOff());
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     clearStartPlan();

@@ -168,6 +168,7 @@ model User {
   clientLinks    CoachLink[]            @relation("CoachLinkClient")
   sentNotices    CoachPlanNotice[]      @relation("CoachNoticeCoach")
   coachNotices   CoachPlanNotice[]      @relation("CoachNoticeClient")
+  pushDevices    PushDevice[]
 
   @@map("users")
 }
@@ -543,4 +544,19 @@ model CoachPlanNotice {
 
   @@index([clientUserId, createdAt])
   @@map("coach_plan_notices")
+}
+
+/// Where a phone notification about a coach's change goes (ADR 075). One row per browser; the newest sign-in owns it.
+model PushDevice {
+  id        String   @id @default(uuid())
+  userId    String
+  /// WEB = Web Push. The native app gets its own kind once it can receive notifications.
+  kind      String   @default("WEB")
+  address   String   @unique
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_devices")
 }
