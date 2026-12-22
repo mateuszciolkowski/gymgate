@@ -18,12 +18,13 @@ owner: @mateuszciolkowski
 - The detector knows web code. A clean result for `mobile/src` says little; there use the tests and a phone.
 - The first run on a machine downloads a 30 MB program to `~/.impeccable` and checks it against `scripts/engine-checksums.txt`. Without network the skill still works from its text files.
 - The hook is off on purpose: it would run that program on every edit, and this repository already has several hooks. `/impeccable hooks on` turns it on.
+- `/impeccable live` and `generate` do not work here: the owner did not want their 14,000-line browser script in the repository. Removed: `scripts/live-browser*.js`, `scripts/modern-screenshot.umd.js` and `.claude/agents/impeccable-manual-edit-applier.md`.
 - Do not edit the files of the skill; an update replaces them. Put rules for GymGate in `DESIGN.md`.
 - `.agent/skills/impeccable/` is a separate, older copy (4.1.1) for another tool. Claude Code does not read it.
 
 ## Where to look
 
-- Update: `npx impeccable@<version> install -y --providers=claude --scope=project --no-hooks`, then `impeccable doctor` and the scan above.
+- Update: `npx impeccable@<version> install -y --providers=claude --scope=project --no-hooks`, delete the `live` files listed above again (the installer brings them back), then `impeccable doctor` and the scan above.
 - When the look changes, change `DESIGN.md` in the same branch.
 
 ---
@@ -45,10 +46,11 @@ owner: @mateuszciolkowski
 - Detektor zna kod webowy. Czysty wynik dla `mobile/src` mało znaczy; tam liczą się testy i telefon.
 - Pierwsze uruchomienie na komputerze pobiera program 30 MB do `~/.impeccable` i sprawdza go z `scripts/engine-checksums.txt`. Bez sieci skill nadal działa ze swoich plików tekstowych.
 - Hook jest wyłączony celowo: uruchamiałby ten program przy każdej edycji, a repo ma już kilka hooków. Włącza go `/impeccable hooks on`.
+- `/impeccable live` i `generate` tu nie działają: właściciel nie chciał w repo ich skryptu przeglądarkowego na 14 000 linii. Usunięte: `scripts/live-browser*.js`, `scripts/modern-screenshot.umd.js` i `.claude/agents/impeccable-manual-edit-applier.md`.
 - Nie edytuj plików skilla; aktualizacja je podmienia. Zasady GymGate wpisuj w `DESIGN.md`.
 - `.agent/skills/impeccable/` to osobna, starsza kopia (4.1.1) dla innego narzędzia. Claude Code jej nie czyta.
 
 ## Gdzie szukać
 
-- Aktualizacja: `npx impeccable@<version> install -y --providers=claude --scope=project --no-hooks`, potem `impeccable doctor` i skan jak wyżej.
+- Aktualizacja: `npx impeccable@<version> install -y --providers=claude --scope=project --no-hooks`, ponowne usunięcie wymienionych wyżej plików `live` (instalator je przywraca), potem `impeccable doctor` i skan jak wyżej.
 - Gdy zmienia się wygląd, zmień `DESIGN.md` w tej samej gałęzi.
