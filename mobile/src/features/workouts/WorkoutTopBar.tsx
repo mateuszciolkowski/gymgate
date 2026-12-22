@@ -7,21 +7,19 @@ import { Icon, IconButton } from "@/ui";
 interface Props {
   workoutName: string | null | undefined;
   workoutDate: string;
-  isCompleted: boolean;
   editMode: boolean;
   onBack: () => void;
   /** Opens the details (name, gym, date, duration) modal. */
   onOpenDetails: () => void;
-  /** Completed workouts only: toggles the exercise/set edit mode. */
+  /** Toggles the exercise/set edit mode. */
   onToggleEditMode: () => void;
   onDelete: () => void;
 }
 
-/** Back button, title/date and the edit/delete actions of the workout screen (PWA WorkoutTopBar). */
+/** Top of a finished workout: back button, title/date and the edit/delete actions (in progress: ActiveWorkoutBar; PWA WorkoutTopBar). */
 export function WorkoutTopBar({
   workoutName,
   workoutDate,
-  isCompleted,
   editMode,
   onBack,
   onOpenDetails,
@@ -54,31 +52,19 @@ export function WorkoutTopBar({
         </View>
       </View>
       <View style={styles.topRight}>
-        {isCompleted ? (
-          <IconButton
-            label="Edytuj szczegóły treningu"
-            testID="workout-details"
-            onPress={() => onOpenDetails()}
-          >
-            <Icon name="calendar" size={15} color={c.textSub} />
-          </IconButton>
-        ) : null}
+        <IconButton label="Edytuj szczegóły treningu" testID="workout-details" onPress={onOpenDetails}>
+          <Icon name="calendar" size={15} color={c.textSub} />
+        </IconButton>
         <IconButton
-          label={
-            isCompleted
-              ? editMode
-                ? "Zakończ edycję ćwiczeń"
-                : "Edytuj ćwiczenia"
-              : "Edytuj szczegóły treningu"
-          }
+          label={editMode ? "Zakończ edycję ćwiczeń" : "Edytuj ćwiczenia"}
           testID="workout-edit"
-          onPress={() => (isCompleted ? onToggleEditMode() : onOpenDetails())}
+          onPress={onToggleEditMode}
           variant={editMode ? "primary" : "secondary"}
         >
           <Icon
-            name={isCompleted && editMode ? "check" : "pencil"}
+            name={editMode ? "check" : "pencil"}
             size={15}
-            strokeWidth={isCompleted && editMode ? 2.5 : 2}
+            strokeWidth={editMode ? 2.5 : 2}
             color={editMode ? c.onAccent : c.textSub}
           />
         </IconButton>

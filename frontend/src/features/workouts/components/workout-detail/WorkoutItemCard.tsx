@@ -54,6 +54,8 @@ interface WorkoutItemCardProps {
   onUpdateExerciseNotes: (itemId: string, notes: string) => Promise<void>;
   /** "A1", "B2", … when the exercise is in a superset pair (#341). */
   supersetLabel?: string | null;
+  /** A set just added completes the planned ones (with the assistant's extra set): the screen opens the next exercise (ADR 076). */
+  onPlannedSetsDone?: (key: string) => void;
   /** "⇄ Połącz w superserię" in the menu: opens the choice dialog of the screen. */
   onOpenSuperset?: (itemId: string) => void;
   onUnlinkSuperset?: (itemId: string) => void;
@@ -87,6 +89,7 @@ export const WorkoutItemCard = memo(
     supersetLabel = null,
     onOpenSuperset,
     onUnlinkSuperset,
+    onPlannedSetsDone,
   }: WorkoutItemCardProps) {
     const [isEditingNotes, setIsEditingNotes] = useState(false);
     const [editNotesValue, setEditNotesValue] = useState(item.notes ?? "");
@@ -174,6 +177,7 @@ export const WorkoutItemCard = memo(
     const addSetNow = (v: ReadyValues) => {
       revealAt.current = Date.now();
       onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps), setNumber: nextSetNumber });
+      if (!isCompleted && item.sets.length + 1 === readyLimit) onPlannedSetsDone?.(clientKey(item));
     };
 
     const noteToDisplay = item.previousNote ?? lastExerciseNote;
@@ -211,6 +215,7 @@ export const WorkoutItemCard = memo(
 
     const card = (
       <div
+        data-item-key={clientKey(item)}
         className={`overflow-hidden gg-card gg-look-card gg-band transition-all${isExpanded ? " gg-card-active" : ""}`}
       >
         <WorkoutItemHeader
@@ -293,9 +298,9 @@ export const WorkoutItemCard = memo(
                     defaultWeight={draftSet.weight}
                     defaultReps={draftSet.reps}
                     bodyweight={bodyweight}
+                    hint={draftSet.weight === "" ? choices.last : null}
                     onConfirm={(w, r) => {
-                      revealAt.current = Date.now();
-                      onAddSet(item.id, { weight: w, repetitions: r, setNumber: nextSetNumber });
+                      addSetNow({ weight: String(w), reps: String(r) });
                       setDraftSet(null);
                     }}
                     onCancel={() => setDraftSet(null)}
@@ -405,6 +410,7 @@ export const WorkoutItemCard = memo(
     if (prevProps.bodyKgToday !== nextProps.bodyKgToday) return false;
     if (pi.exercise.equipment !== ni.exercise.equipment) return false;
     if (prevProps.onSwap !== nextProps.onSwap) return false;
+    if (prevProps.onPlannedSetsDone !== nextProps.onPlannedSetsDone) return false;
     const swapIds = (p: WorkoutItemCardProps) => (p.swapOptions ?? []).map((o) => `${o.id}:${o.name}`).join("|");
     if (swapIds(prevProps) !== swapIds(nextProps)) return false;
     return true;

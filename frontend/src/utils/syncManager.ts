@@ -738,6 +738,20 @@ class SyncManager {
     return id;
   }
 
+  /** Queues several operations in order, then sends them in one pass: all are stored before the first is sent. */
+  async queueOperations(
+    operations: Omit<SyncOperation, "id" | "timestamp" | "retries">[],
+  ): Promise<void> {
+    const now = Date.now();
+    for (const [i, operation] of operations.entries()) {
+      await localStore.addPendingSync({ ...operation, timestamp: now + i, retries: 0 });
+    }
+    if (!navigator.onLine) return;
+    // A pass already running read the queue before these were added: run one more after it.
+    const running = this.isSyncing;
+    void this.syncNow().then(() => (running ? this.syncNow() : undefined));
+  }
+
   /**
    * Check whether we are online.
    */

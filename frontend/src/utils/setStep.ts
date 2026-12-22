@@ -4,9 +4,9 @@ export const WEIGHT_STEP_STORAGE_KEY = "gymgate-weight-step";
 export const WEIGHT_STEPS = [1, 2.5, 5] as const;
 const DEFAULT_WEIGHT_STEP = 2.5;
 
-/** A set field as typed (dot or comma; empty or invalid = 0) plus `delta`, rounded to 2 decimals, never below `min`. */
-export function stepSetValue(raw: string, delta: number, min: number): number {
-  const n = Number(raw.trim().replace(",", "."));
+/** A set field as typed (dot or comma; empty = `base`, the value hinted in grey; invalid = 0) plus `delta`, rounded to 2 decimals, never below `min`. */
+export function stepSetValue(raw: string, delta: number, min: number, base = ""): number {
+  const n = Number((raw.trim() || base).replace(",", "."));
   const next = Math.round(((Number.isFinite(n) ? n : 0) + delta) * 100) / 100;
   return Math.max(min, next);
 }

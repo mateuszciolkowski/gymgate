@@ -92,9 +92,9 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    link to the plan.
 7. **Starting a workout.** Every own plan card has a primary „Rozpocznij trening” button above the
    other actions, a day of a plan with days too (a built-in one has „Zacznij z tym planem” instead, and the new-workout sheet lists
-   only own plans; „Zacznij z gotowego planu” on the Start screen before the first workout copies the built-in plan
-   under its name, or reuses that copy, and starts on it): one tap creates a draft workout with the plan and its short name, or the full one when there is no
-   short one (ADR 024; date = now, no gym) and opens it. If a workout is already in progress, that one is opened instead.
+   only own plans; „Zacznij z gotowego planu” on the Start screen before the first workout copies the whole built-in plan, every day of it,
+   under its name, or reuses that copy, makes it the active plan when none is, and starts on it, ADR 076): one tap creates a draft workout with the plan and its short name, or the full one when there is no
+   short one (ADR 024; date = now, no gym), puts its exercises in it and opens it. If a workout is already in progress, that one is opened instead.
 
 In the app every change is first saved on the phone and reaches the server with the next sync,
 so it also works offline. In the PWA the plan actions need a connection. Starting a workout from
@@ -339,9 +339,9 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    planem.
 7. **Rozpoczęcie treningu.** Każda karta własnego planu ma główny przycisk „Rozpocznij trening” nad
    pozostałymi akcjami, także dzień planu z dniami (wbudowany ma zamiast niego „Zacznij z tym planem”, a arkusz nowego treningu
-   pokazuje tylko własne plany; „Zacznij z gotowego planu” na ekranie Start przed pierwszym treningiem kopiuje plan
-   wbudowany pod jego nazwą albo używa tej kopii i zaczyna na niej): jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
-   skrótu z pełną nazwą (ADR 024; data = teraz, bez siłowni) i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
+   pokazuje tylko własne plany; „Zacznij z gotowego planu” na ekranie Start przed pierwszym treningiem kopiuje cały plan
+   wbudowany, ze wszystkimi dniami, pod jego nazwą albo używa tej kopii, ustawia go jako aktywny, gdy żadnego nie ma, i zaczyna na nim, ADR 076): jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
+   skrótu z pełną nazwą (ADR 024; data = teraz, bez siłowni), wstawia do niego ćwiczenia i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
    właśnie on.
 
 W aplikacji każda zmiana zapisuje się najpierw na telefonie i trafia na serwer przy następnej

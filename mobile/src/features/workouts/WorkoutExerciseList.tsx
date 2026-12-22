@@ -46,6 +46,8 @@ interface Props {
   onToggle: ItemCardProps["onToggle"];
   onAddSet: ItemCardProps["onAddSet"];
   onRevealRow?: ItemCardProps["onRevealRow"];
+  onExpanded?: ItemCardProps["onExpanded"];
+  onPlannedSetsDone?: ItemCardProps["onPlannedSetsDone"];
   /** Superset pairs (#341): open the pair dialog for an item / unlink its pair. */
   onLinkSuperset?: ItemCardProps["onLinkSuperset"];
   onUnlink?: ItemCardProps["onUnlink"];
@@ -77,6 +79,8 @@ export function WorkoutExerciseList({
   onToggle,
   onAddSet,
   onRevealRow,
+  onExpanded,
+  onPlannedSetsDone,
   onLinkSuperset,
   onUnlink,
   onUpdateSet,
@@ -143,6 +147,8 @@ export function WorkoutExerciseList({
                   onToggle={onToggle}
                   onAddSet={onAddSet}
                   onRevealRow={onRevealRow}
+                  onExpanded={onExpanded}
+                  onPlannedSetsDone={onPlannedSetsDone}
                   supersetLabel={labels[i]}
                   onLinkSuperset={onLinkSuperset && supersetRole(items, i) === null ? onLinkSuperset : undefined}
                   onUnlink={onUnlink && labels[i] ? onUnlink : undefined}

@@ -18,6 +18,7 @@ vi.mock("../utils/syncManager", async () => {
     onSyncFailure: vi.fn(() => () => {}),
     onWorkoutNotFound: vi.fn(() => () => {}),
     queueOperation: vi.fn(async () => "op-x"),
+    queueOperations: vi.fn(async () => undefined),
     syncNow: vi.fn(async () => {}),
     getIsOnline: vi.fn(() => true),
   };
@@ -515,6 +516,32 @@ describe("DataContext.addExerciseToWorkout", () => {
     );
     const sentBody = JSON.parse((postCall?.[1] as RequestInit).body as string);
     expect(sentBody).toEqual({ exerciseId: "e1", clientId: expect.stringMatching(/^temp_item_/) });
+  });
+
+  it("addExercisesToWorkout adds all at once, in order, and queues each with its own client id (ADR 076)", async () => {
+    const second = { ...exercise, id: "e2", name: "Bench" };
+    mockedFetch.mockImplementation((url: unknown) => {
+      const u = String(url);
+      if (u.endsWith("/api/workouts/active")) return Promise.resolve(makeRes(200, { data: { activeWorkoutId: "w1" } }));
+      if (u.endsWith("/api/workouts/w1")) return Promise.resolve(makeRes(200, { data: workout }));
+      if (u.endsWith("/api/workouts")) return Promise.resolve(makeRes(200, { data: [workout] }));
+      if (u.includes("/api/exercises")) return Promise.resolve(makeRes(200, { data: [exercise, second] }));
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    await act(async () => {
+      await result.current.addExercisesToWorkout("w1", [{ exerciseId: "e2", supersetGroup: "g" }, { exerciseId: "gone" }, { exerciseId: "e1" }]);
+    });
+    expect(result.current.workouts[0].items.map((i) => [i.exerciseId, i.supersetGroup ?? null])).toEqual([["e2", "g"], ["e1", null]]);
+    expect(mockedSync.queueOperation).not.toHaveBeenCalled();
+    const [ops] = mockedSync.queueOperations.mock.calls[0] as [Array<{ endpoint: string; data: Record<string, unknown> }>];
+    expect(ops.map((o) => [o.endpoint, o.data.exerciseId, o.data.supersetGroup])).toEqual([
+      ["/api/workouts/w1/exercises", "e2", "g"],
+      ["/api/workouts/w1/exercises", "e1", undefined],
+    ]);
+    expect(ops.map((o) => o.data.clientTempItemId)).toEqual(result.current.workouts[0].items.map((i) => i.id));
+    expect(new Set(ops.map((o) => o.data.clientTempItemId)).size).toBe(2);
   });
 
   it("removing the item by its temp id after the server swapped it deletes it locally and on the server (ADR 014)", async () => {

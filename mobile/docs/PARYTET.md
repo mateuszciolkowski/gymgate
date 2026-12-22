@@ -791,3 +791,13 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CO4 Panel trenera „Podopieczni” (lista, zaproszenie, plany, edytor ze szkicem, wysyłka) — `coachPanel.test.tsx`, `clientPlanDraft.test.ts` w obu klientach, fixture `coachChanges.json`; apka na urządzeniu niesprawdzona
 - [~] CO5 „Postępy” podopiecznego (tygodnie, mięśnie, rekordy, historia, wykres ćwiczenia), do odczytu — `coachPanel.test.tsx` w obu klientach, `coach.itest.ts`; apka na urządzeniu niesprawdzona
 - [x] CO6 „Powiadomienia o zmianach planu”: tylko PWA (D-104) — `push.test.ts`, `PushRow.test.tsx`, `push.itest.ts`
+
+## CV. Plan prowadzi do treningu (ADR 076, D-105)
+
+- [~] CV1 Start i „Nowy trening”: „Dziś: <dzień>” z jednym wypełnionym przyciskiem, pozostałe dni niżej; karta planu z „Rozpocznij <dzień>” na całą szerokość — `HomeScreen`, `WorkoutFormModal` / `newWorkoutSheet`, `PlansScreen` / `plans` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CV2 Plan startowy kopiuje wszystkie dni i staje się aktywny; trening z planu ma od razu ćwiczenia (też offline) — fixture `starterPlans.json`, `startFromPlan.test.ts` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CV3 Pierwsze niezrobione ćwiczenie otwiera się samo na starcie, po powrocie i po zaplanowanych seriach — fixture `nextExercise.json`, `WorkoutFlow.test.tsx` / `workoutFlow.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CV4 Jeden pasek: powrót, „N z M ćwiczeń zrobione”, zegar, „Więcej”; „Zakończ trening” wyciszony do końca; usuwanie serii w edytorze — testy jak CV3; apka na urządzeniu niesprawdzona
+- [~] CV5 „Wpisz sam”: ostatni ciężar na szaro, −/+ liczą od niego, puste pole nie zapisuje podpowiedzi — fixture `setStep.json`, `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CV6 Propozycja timera przerwy raz na urządzenie, bez blokowania — fixture `restTimer.json`, testy jak CV3; apka na urządzeniu niesprawdzona
+- [x] CV7 Niewykorzystana notatka wraca po usunięciu ćwiczenia z trwającego treningu albo tego treningu — `workout.repository` (backend), `repositories.test.ts` (apka)

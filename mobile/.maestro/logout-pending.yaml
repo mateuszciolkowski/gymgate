@@ -17,6 +17,8 @@ appId: com.gymgate.app
       - tapOn:
           id: "bar-continue-workout"
       - tapOn:
+          id: "workout-more"
+      - tapOn:
           id: "workout-delete"
       - tapOn: "Usuń"
 - tapOn:
@@ -29,7 +31,8 @@ appId: com.gymgate.app
 - hideKeyboard
 - tapOn:
     id: "workout-submit"
-- assertVisible: "Czas trwania"
+- assertVisible:
+    id: "workout-timer"
 - tapOn:
     id: "top-menu"
 - tapOn:

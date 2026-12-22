@@ -67,6 +67,7 @@ export function useWorkoutData(id: string) {
   const {
     getWorkout,
     addExerciseToWorkout,
+    addExercisesToWorkout,
     removeExerciseFromWorkout,
     updateWorkoutItem,
     setItemsSuperset,
@@ -87,6 +88,7 @@ export function useWorkoutData(id: string) {
       refetch: () => refreshWorkout(id),
       addExercise: (data: { exerciseId: string; supersetGroup?: string | null }) =>
         addExerciseToWorkout(id, data.exerciseId, undefined, data.supersetGroup),
+      addExercises: (entries: Array<{ exerciseId: string; supersetGroup?: string | null }>) => addExercisesToWorkout(id, entries),
       setItemsSuperset: (changes: Array<{ itemId: string; supersetGroup: string | null }>) =>
         setItemsSuperset(id, changes),
       addSet: (
@@ -108,6 +110,7 @@ export function useWorkoutData(id: string) {
     [
       id,
       addExerciseToWorkout,
+      addExercisesToWorkout,
       removeExerciseFromWorkout,
       updateWorkoutItem,
       setItemsSuperset,

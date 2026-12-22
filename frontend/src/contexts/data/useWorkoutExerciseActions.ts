@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { API_BASE } from "@/config/api";
-import type { WorkoutItem } from "@/types";
+import type { Exercise, WorkoutItem } from "@/types";
 import { machineGymMap, refreshGymMachines, sendQueuedGymMachine, type GymMachine } from "@/utils/gymMachines";
 import { homeGymId, isMachineExercise, lastSetupFor } from "@/utils/machineRatio";
 import { WorkoutNotFoundError } from "./types";
@@ -16,6 +16,33 @@ export interface ItemMachine {
   gymMachineId: string | null;
   usualRatio: boolean;
 }
+
+/** A just added exercise as the UI shows it until the server answers; its order is set by the caller. */
+const optimisticItem = (workoutId: string, tempItemId: string, exercise: Exercise, machine: ItemMachine | undefined, supersetGroup?: string | null) => {
+  const now = new Date().toISOString();
+  return {
+    id: tempItemId,
+    clientId: tempItemId,
+    workoutId,
+    exerciseId: exercise.id,
+    orderInWorkout: 0,
+    notes: null,
+    previousNote: null,
+    createdAt: now,
+    updatedAt: now,
+    exercise: {
+      id: exercise.id,
+      name: exercise.name,
+      muscleGroups: exercise.muscleGroups,
+      description: exercise.description,
+      photos: exercise.photos,
+      equipment: exercise.equipment,
+    },
+    sets: [],
+    ...machine,
+    ...(supersetGroup ? { supersetGroup } : {}),
+  };
+};
 
 /**
  * Exercise actions of a workout (add, remove, notes, machine) - optimistic UI + IndexedDB
@@ -32,6 +59,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
     isOfflineError,
     mustQueue,
     queueSyncOperation,
+    queueSyncOperations,
     invalidateProgressionCache,
     refreshStatsData,
     refreshWorkout,
@@ -75,28 +103,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
       const machine = given ?? (await lastMachineFor(workoutId, exerciseId, exercise.equipment));
 
       // Optimistic update - add to the UI immediately, with no sets (the first set is a draftSet in the UI)
-      const newItem = {
-        id: tempItemId,
-        clientId: tempItemId,
-        workoutId,
-        exerciseId,
-        orderInWorkout: 0, // will be computed in the callback
-        notes: null,
-        previousNote: null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        exercise: {
-          id: exercise.id,
-          name: exercise.name,
-          muscleGroups: exercise.muscleGroups,
-          description: exercise.description,
-          photos: exercise.photos,
-          equipment: exercise.equipment,
-        },
-        sets: [],
-        ...machine,
-        ...(supersetGroup ? { supersetGroup } : {}),
-      };
+      const newItem = optimisticItem(workoutId, tempItemId, exercise, machine, supersetGroup);
 
       const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
         ...w,
@@ -216,6 +223,44 @@ export function useWorkoutExerciseActions(store: DataStore) {
       refreshWorkout,
       workoutsRef,
     ],
+  );
+
+  /**
+   * Several exercises at once, in order (ADR 076: a plan's exercises when its workout starts, "Dodaj wszystkie"): one
+   * optimistic update, then all requests through the sync queue, so a weak connection cannot leave half of them out.
+   * An exercise not on this device (deleted) is left out.
+   */
+  const addExercisesToWorkout = useCallback(
+    async (workoutId: string, entries: ReadonlyArray<{ exerciseId: string; supersetGroup?: string | null }>) => {
+      const realWorkoutId = getRealId(workoutId);
+      const base = Date.now();
+      const known = entries.flatMap((entry, i) => {
+        const exercise = exercisesRef.current.find((e) => e.id === entry.exerciseId);
+        return exercise ? [{ exercise, supersetGroup: entry.supersetGroup, tempItemId: `temp_item_${base}_${i}` }] : [];
+      });
+      if (known.length === 0) return;
+      const added = await Promise.all(known.map(async (k) => ({ ...k, machine: await lastMachineFor(workoutId, k.exercise.id, k.exercise.equipment) })));
+      const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
+        ...w,
+        items: [
+          ...w.items,
+          ...added.map((a, i) => ({ ...optimisticItem(workoutId, a.tempItemId, a.exercise, a.machine, a.supersetGroup), orderInWorkout: w.items.length + 1 + i }) as WorkoutItem),
+        ],
+      }));
+      if (updatedWorkout) await localStore.put("workouts", updatedWorkout);
+      if (navigator.onLine) await Promise.all(added.map((a) => sendQueuedGymMachine(a.machine?.gymMachineId).catch(() => {})));
+      await queueSyncOperations(
+        added.map((a) => ({
+          type: "create" as const,
+          entity: "workoutItem" as const,
+          workoutId: realWorkoutId,
+          endpoint: `/api/workouts/${realWorkoutId}/exercises`,
+          method: "POST",
+          data: { exerciseId: a.exercise.id, clientTempItemId: a.tempItemId, ...a.machine, ...(a.supersetGroup ? { supersetGroup: a.supersetGroup } : {}) },
+        })),
+      );
+    },
+    [applyWorkoutUpdate, exercisesRef, getRealId, lastMachineFor, queueSyncOperations],
   );
 
   const removeExerciseFromWorkout = useCallback(
@@ -440,7 +485,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
   );
 
   return useMemo(
-    () => ({ addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem, setItemMachine, setItemsSuperset }),
-    [addExerciseToWorkout, removeExerciseFromWorkout, updateWorkoutItem, setItemMachine, setItemsSuperset],
+    () => ({ addExerciseToWorkout, addExercisesToWorkout, removeExerciseFromWorkout, updateWorkoutItem, setItemMachine, setItemsSuperset }),
+    [addExerciseToWorkout, addExercisesToWorkout, removeExerciseFromWorkout, updateWorkoutItem, setItemMachine, setItemsSuperset],
   );
 }

@@ -208,6 +208,23 @@ describe("items, sets and pending notes", () => {
     expect(item3.previousNote).toBeNull();
   });
 
+  it("a carry-over note taken by an exercise that is removed waits again; a newer note is kept (ADR 076)", () => {
+    const { ctx, db } = setupWorld();
+    seedExercise(db, "e1", "Przysiad");
+    const at = "2026-01-01T00:00:00.000Z";
+    const add = (note: string) => db.insert(pendingNotes).values({ id: ctx.newId(), exerciseId: "e1", note, updatedAt: at }).run();
+    add("łokcie wąsko");
+    const w = createWorkout(ctx, {});
+    const item = addItem(ctx, w.id, "e1");
+    expect(getPendingNote(db, "e1")).toBeNull();
+    deleteItem(ctx, item.id);
+    expect(getPendingNote(db, "e1")).toBe("łokcie wąsko");
+    addItem(ctx, w.id, "e1");
+    add("nowsza");
+    deleteWorkout(ctx, w.id);
+    expect(getPendingNote(db, "e1")).toBe("nowsza");
+  });
+
   it("deleteItem removes its sets", () => {
     const { db, ctx } = world();
     const w = createWorkout(ctx, {});

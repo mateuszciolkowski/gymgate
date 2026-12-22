@@ -1070,6 +1070,16 @@ describe("new plan and extra days (ADR 070)", () => {
     expect(mockRouter.back).not.toHaveBeenCalled();
   });
 
+  it("the active plan's card has one main button for today's day; its workout has the day's exercises (ADR 076)", async () => {
+    const { ctx } = world();
+    const [a] = split(ctx);
+    setActivePlan(ctx, G);
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByTestId("plan-start-today")).toHaveTextContent("Rozpocznij A");
+    await fireEvent.press(screen.getByTestId("plan-start-today"));
+    expect(getActiveWorkout(ctx.db)).toMatchObject({ workoutPlanId: a.id, items: [expect.objectContaining({ exerciseId: "e1" })] });
+  });
+
   it("the card: 'Aktywny' and '✎ Edytuj plan' in one row; an extra day shows 'Dodatkowy'", async () => {
     const { ctx } = world();
     const [a, b] = split(ctx);

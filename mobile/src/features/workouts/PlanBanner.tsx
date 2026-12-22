@@ -4,24 +4,16 @@ import { fonts, useTheme } from "@/theme";
 import { Icon } from "@/ui";
 
 interface Props {
-  /** Name of the next plan exercise, or null when every plan exercise is added or skipped. */
-  nextName: string | null;
+  /** Name of the next plan exercise. */
+  nextName: string;
   onAdd: () => void;
   onSkip: () => void;
 }
 
-/** "Kolejne z planu" banner with "Pomiń", or the "all added" indicator (PWA WorkoutDetailScreen). */
+/** "Kolejne z planu" banner with "Pomiń", only while a plan exercise is missing (ADR 076, PWA PlanBanner). */
 export function PlanBanner({ nextName, onAdd, onSkip }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
-  if (nextName === null) {
-    return (
-      <View testID="plan-completed" style={[styles.done, { backgroundColor: c.activeBg, borderColor: c.activeBorder }]}>
-        <Icon name="check" size={14} strokeWidth={2.5} color={c.activeBorder} />
-        <Text style={[styles.doneText, { color: c.activeBorder }]}>Wszystkie ćwiczenia z planu zostały dodane</Text>
-      </View>
-    );
-  }
   return (
     <View style={[styles.banner, { borderColor: c.activeBorder, backgroundColor: c.surface }]}>
       <View style={styles.row}>
@@ -48,6 +40,4 @@ const styles = StyleSheet.create({
   name: { flexShrink: 1, fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
   skip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, borderLeftWidth: 1 },
   skipText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
-  done: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 12, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 16, marginBottom: 12 },
-  doneText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
 });

@@ -1,3 +1,4 @@
+import type { Exercise, WorkoutPlan } from "@/types";
 import { BODY_PARTS, bodyParts, exercisePrimaryMuscles, musclesOfPart, toLegacy } from "@/utils/muscles";
 import { resolvePrimary } from "@/utils/primaryMuscles";
 
@@ -25,6 +26,11 @@ export function muscleFilterLabel(picked: readonly string[]): string {
     (p) => musclesOfPart(p.value).length === picked.length && partState(picked, p.value) === "all",
   );
   return part ? `Partia: ${part.label}` : `Mięśnie: ${picked.length}`;
+}
+
+/** Main body parts of a plan's exercises (the full exercise when known, else the plan row's own groups), at most `max`. */
+export function planParts(plan: WorkoutPlan, exercisesById: ReadonlyMap<string, Exercise>, max = 3): string[] {
+  return [...new Set(plan.items.flatMap((i) => mainParts(exercisesById.get(i.exerciseId) ?? i.exercise)))].slice(0, max);
 }
 
 type Owned = { id: string; familyId?: string | null; creator?: { id: string } | null };

@@ -169,9 +169,9 @@ describe("HomeScreen: Waga tile", () => {
   });
 });
 
-const plan = (id: string, name: string, isFavorite: boolean) => ({ id, name, creatorUserId: "u1", isFavorite, items: [{ id: "i", exerciseId: "bench", orderInPlan: 1, exercise: { name: "Wyciskanie leżąc" } }] });
+const plan = (id: string, name: string, isFavorite: boolean) => ({ id, name, creatorUserId: "u1", isFavorite, items: [{ id: "i", exerciseId: "bench", orderInPlan: 1, exercise: { name: "Wyciskanie leżąc", muscleGroups: [] } }] });
 /** The same plan with a squat too, the exercise with the best recent progress in the fixture. */
-const withSquat = <P extends { items: unknown[] }>(p: P): P => ({ ...p, items: [...p.items, { id: "i2", exerciseId: "squat", orderInPlan: 2, exercise: { name: "Przysiad" } }] });
+const withSquat = <P extends { items: unknown[] }>(p: P): P => ({ ...p, items: [...p.items, { id: "i2", exerciseId: "squat", orderInPlan: 2, exercise: { name: "Przysiad", muscleGroups: [] } }] });
 const done = () => fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
 
 // Before the suites that unmount and render again in one test: that breaks the tests after them.
@@ -191,14 +191,13 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     jest.useRealTimers();
   });
 
-  it("shows the plan's days in order, the next one 'Zalecany dziś', instead of the favourites; a day starts a workout", async () => {
+  it("today's day of the plan has the one big button above the achievements, the other days follow; a day starts its workout (ADR 076)", async () => {
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
-    const section = screen.getByTestId("home-active-plan");
-    expect(section).toHaveTextContent(/^Szybki trening · Split.*Góra.*Dół.*Ręce/);
-    expect(screen.getAllByTestId("home-recommended")).toHaveLength(1);
-    expect(screen.getByTestId("quick-plan-d3")).toContainElement(screen.getByTestId("home-recommended"));
-    expect(screen.getByTestId("home-recommended")).toHaveTextContent("Zalecany dziś");
+    expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dziś.*Ręce.*Split · 1 ćwiczenie.*Rozpocznij trening$/);
+    expect(screen.getByTestId("quick-plan-d3")).toHaveTextContent("Rozpocznij trening");
+    expect(screen.getByTestId("other-days")).toHaveTextContent(/^Inny dzień planu.*Góra.*Dół/);
+    expect(screen.root).toHaveTextContent(/Rozpocznij trening.*Twoje osiągnięcia/);
     expect(screen.queryByTestId("quick-start")).toBeNull();
     expect(screen.queryByTestId("home-active-hint")).toBeNull();
     const at = "2026-12-01T10:00:00.000Z";
@@ -215,17 +214,15 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     expect(screen.getByTestId("home-hints")).toHaveTextContent(/^Podpowiedzi · Nogi.*Ostatnio dobrze Ci idzie: Przysiad/);
   });
 
-  it("an extra day (ADR 070) comes last with 'Dodatkowy' and is never 'Zalecany dziś'", async () => {
+  it("an extra day (ADR 070) comes last with 'Dodatkowy' and is never today's day", async () => {
     // Ręce is extra and first in day order: Góra, Dół, then Ręce; after Dół the rotation wraps to Góra.
     mockData.plans = [{ ...day("d3", "Ręce", 0), dayOptional: true }, day("d1", "Góra", 1), day("d2", "Dół", 2)];
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
-    expect(screen.getByTestId("home-active-plan")).toHaveTextContent(/Góra.*Dół.*Ręce.*Dodatkowy/);
+    expect(screen.getByTestId("today-plan")).toHaveTextContent(/Góra/);
+    expect(screen.getByTestId("other-days")).toHaveTextContent(/Dół.*Ręce.*Dodatkowy/);
     expect(screen.getByTestId("quick-plan-d3")).toContainElement(screen.getByTestId("home-extra-d3"));
-    expect(screen.getByTestId("home-extra-d3")).toHaveTextContent("Dodatkowy");
-    expect(screen.queryByTestId("home-extra-d1")).toBeNull();
-    expect(screen.getAllByTestId("home-recommended")).toHaveLength(1);
-    expect(screen.getByTestId("quick-plan-d1")).toContainElement(screen.getByTestId("home-recommended"));
+    expect(screen.queryByTestId("home-extra-d2")).toBeNull();
   });
 
   it("no active plan (or it is gone): the hint above the favourites' quick start", async () => {

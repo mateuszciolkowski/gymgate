@@ -129,13 +129,17 @@ describe("swipe right to delete a set (#146)", () => {
     expect(commit).not.toHaveBeenCalled();
   });
 
-  it("the bin button deletes without a question, with Cofnij (ADR 023)", async () => {
+  it("'Usuń serię' in the set's editor deletes without a question, with Cofnij (ADR 023, 076)", async () => {
     const commit = await setup();
-    await fireEvent.press(screen.getByTestId("set-delete-1"));
+    expect(screen.queryByText("Usuń serię")).toBeNull();
+    await fireEvent.press(screen.getByTestId("set-edit-1"));
+    await fireEvent.press(screen.getByTestId("set-1-delete"));
     expect(setRows()).toHaveLength(1);
     await fireEvent.press(screen.getByText("Cofnij"));
     expect(setRows()).toHaveLength(2);
-    await fireEvent.press(screen.getByTestId("set-delete-1"));
+    expect(screen.queryByText("Usuń serię")).toBeNull();
+    await fireEvent.press(screen.getByTestId("set-edit-1"));
+    await fireEvent.press(screen.getByTestId("set-1-delete"));
     await advance(UNDO_DELAY_MS);
     expect(commit).toHaveBeenCalledTimes(1);
   });

@@ -5,7 +5,7 @@ import { exercises, profile, workoutItems, workoutSets, workouts } from "../sche
 import { act, type Ctx, type Db } from "../types";
 import { emit, emptyToNull, forChunks, inChunks, NotFoundLocalError } from "./common";
 import { getDefaultGym } from "./gyms";
-import { syncPendingNote } from "./notes";
+import { restorePendingNote, syncPendingNote } from "./notes";
 import { getPlan } from "./plans";
 import { setActiveWorkoutPointer } from "./profile";
 
@@ -236,7 +236,10 @@ export function completeWorkout(ctx: Ctx, id: string, durationSeconds: number, o
 /** Cascade: items and their sets. Clears the active pointer if it points here. */
 export function deleteWorkout(ctx: Ctx, id: string): void {
   act(ctx, (tx, at) => {
+    const w = tx.select().from(workouts).where(eq(workouts.id, id)).get();
+    const items = w && w.status !== "COMPLETED" ? tx.select().from(workoutItems).where(eq(workoutItems.workoutId, id)).all() : [];
     deleteWorkoutRows(tx, id);
+    for (const i of items) restorePendingNote(tx, ctx.newId, i.exerciseId, i.previousNote, at);
     const p = tx.select().from(profile).where(eq(profile.id, ctx.userId)).get();
     if (p?.activeWorkoutId === id) setActiveWorkoutPointer(tx, ctx.userId, null);
     emit(ctx, tx, at, "workout.delete", "workout", id, { id });

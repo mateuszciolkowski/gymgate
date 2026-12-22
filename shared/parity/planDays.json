@@ -1,5 +1,5 @@
 {
-  "_doc": "Plans with days (ADR 065). groupPlanDays keeps the order of the input (first member decides a group's place), days sorted by dayOrder then name; dayTitle is the day name inside a plan with days; dayRowName joins plan and day; programChoice finds the own plan a day joins (same name, case and spaces ignored; its own spelling wins) or a new one; programCopyName offers a plan name whose every day name is free. Active plan (ADR 067): planKey is a plan with days' programId, else the plan id; activeGroup finds that plan's group (null when gone); recommendedDayId is the day after the plan's latest completed day, in day order, wrapping round, the first day when none is done, extra days (dayOptional, ADR 070) skipped; dayOrderChanges gives the days whose dayOrder must change for a new order. programRename gives every day row the new plan name, or the reason the name cannot be used (other own plans only). Plan versions (ADR 069): programVersion is the days' highest version; versionBumps the steps each day needs to reach a version; programVersionHistory the versions newest first with each day's exercises and its change against the version before; editSteps the changes inside one version from its edit log, newest first.",
+  "_doc": "Plans with days (ADR 065). groupPlanDays keeps the order of the input (first member decides a group's place), days sorted by dayOrder then name; dayTitle is the day name inside a plan with days; dayRowName joins plan and day; programChoice finds the own plan a day joins (same name, case and spaces ignored; its own spelling wins) or a new one; programCopyName offers a plan name whose every day name is free. Active plan (ADR 067): planKey is a plan with days' programId, else the plan id; activeGroup finds that plan's group (null when gone); recommendedDayId is the day after the plan's latest completed day, in day order, wrapping round, the first day when none is done, extra days (dayOptional, ADR 070) skipped; lastDoneDate is the day's latest completed workout date, null when none (ADR 076); dayOrderChanges gives the days whose dayOrder must change for a new order. programRename gives every day row the new plan name, or the reason the name cannot be used (other own plans only). Plan versions (ADR 069): programVersion is the days' highest version; versionBumps the steps each day needs to reach a version; programVersionHistory the versions newest first with each day's exercises and its change against the version before; editSteps the changes inside one version from its edit log, newest first.",
   "group": {
     "plans": [
       { "id": "solo", "name": "Push", "programId": null, "programName": null, "dayName": null, "dayOrder": null },
@@ -127,6 +127,15 @@
       }
     ],
     "startDays": [{ "days": [{ "id": "x", "dayOptional": true }, { "id": "a" }, { "id": "b", "dayOptional": false }], "expected": ["a", "b", "x"] }],
+    "lastDone": [
+      { "note": "the latest completed workout, not the first in the list; a workout in progress does not count", "planId": "a", "expected": "2026-12-10T10:00:00.000Z", "workouts": [
+        { "workoutPlanId": "a", "workoutDate": "2026-12-01T10:00:00.000Z", "status": "COMPLETED" },
+        { "workoutPlanId": "a", "workoutDate": "2026-12-10T10:00:00.000Z", "status": "COMPLETED" },
+        { "workoutPlanId": "a", "workoutDate": "2026-12-12T10:00:00.000Z", "status": "DRAFT" },
+        { "workoutPlanId": "b", "workoutDate": "2026-12-14T10:00:00.000Z", "status": "COMPLETED" }
+      ] },
+      { "note": "never done", "planId": "x", "expected": null, "workouts": [] }
+    ],
     "recommended": [
       {
         "note": "nothing done: the first day",

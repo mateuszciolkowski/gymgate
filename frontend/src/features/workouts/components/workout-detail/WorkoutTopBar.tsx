@@ -5,28 +5,26 @@ import { ThemedIcon } from "@/components/icons/ThemedIcon";
 interface WorkoutTopBarProps {
   workoutName: string | null | undefined;
   workoutDate: string;
-  isCompleted: boolean;
   isEditMode: boolean;
   onBack: () => void;
   /** Opens the details (name, gym, date, duration) modal. */
   onOpenDetails: () => void;
-  /** Completed workouts only: toggles the exercise/set edit mode. */
+  /** Toggles the exercise/set edit mode. */
   onToggleEditMode: () => void;
   onDelete: () => void;
 }
 
-/** Back button, title/date and the edit/delete actions of the workout screen. */
+/** Top of a finished workout: back button, title/date and the edit/delete actions (in progress: ActiveWorkoutBar). */
 export function WorkoutTopBar({
   workoutName,
   workoutDate,
-  isCompleted,
   isEditMode,
   onBack,
   onOpenDetails,
   onToggleEditMode,
   onDelete,
 }: WorkoutTopBarProps) {
-  const editLabel = isCompleted ? (isEditMode ? "Zakończ edycję ćwiczeń" : "Edytuj ćwiczenia") : "Edytuj szczegóły treningu";
+  const editLabel = isEditMode ? "Zakończ edycję ćwiczeń" : "Edytuj ćwiczenia";
   return (
     <div className="flex items-center justify-between gap-3 mb-4">
       <div className="flex items-center gap-2.5 min-w-0">
@@ -48,7 +46,6 @@ export function WorkoutTopBar({
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        {isCompleted && (
           <IconButton
             label="Edytuj szczegóły treningu"
             title="Edytuj szczegóły treningu"
@@ -62,18 +59,16 @@ export function WorkoutTopBar({
               <line x1="3" y1="10" x2="21" y2="10"/>
             </svg>
           </IconButton>
-        )}
 
-        {/* Edit button: draft workouts already allow editing sets directly, so it opens
-            the metadata modal; completed workouts toggle an edit mode for exercises/sets. */}
+        {/* Toggles the edit mode for exercises and sets. */}
         <IconButton
           label={editLabel}
           title={editLabel}
           variant={isEditMode ? "primary" : "secondary"}
-          onClick={() => (isCompleted ? onToggleEditMode() : onOpenDetails())}
+          onClick={onToggleEditMode}
           style={isEditMode ? undefined : { color: "var(--gg-text-sub)" }}
         >
-          {isCompleted && isEditMode ? (
+          {isEditMode ? (
             <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="20 6 9 17 4 12"/>
             </svg>

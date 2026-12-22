@@ -449,6 +449,22 @@ describe("syncManager", () => {
     expect(mockedStore.getPendingSyncOperations).not.toHaveBeenCalled();
   });
 
+  it("queueOperations stores all operations in order before the first is sent, in one pass", async () => {
+    const stored: number[] = [];
+    mockedStore.addPendingSync.mockImplementation(async (op: { timestamp: number }) => void stored.push(op.timestamp));
+    let atFirstRead = -1;
+    mockedStore.getPendingSyncOperations.mockImplementation(async () => {
+      if (atFirstRead < 0) atFirstRead = stored.length;
+      return [];
+    });
+    const { id: _id, timestamp: _t, retries: _r, ...op } = baseOp();
+    void [_id, _t, _r];
+    await syncManager.queueOperations([op, op, op]);
+    await vi.waitFor(() => expect(atFirstRead).toBe(3));
+    expect(stored).toEqual([...stored].sort((a, b) => a - b));
+    expect(new Set(stored).size).toBe(3);
+  });
+
   it("queueOperation persists the op via localStore.addPendingSync", async () => {
     const id = await syncManager.queueOperation({
       type: "create",

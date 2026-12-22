@@ -55,11 +55,11 @@
       <bpmn:outgoing>flow.plan.no</bpmn:outgoing>
       <bpmn:outgoing>flow.plan.yes</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="workout.add_exercise" name="Dodaj ćwiczenie z katalogu" gg:endpoint="POST /api/workouts/{workoutId}/exercises">
+    <bpmn:task id="workout.add_exercise" name="Dodaj ćwiczenia: z planu od razu, z katalogu ręcznie" gg:endpoint="POST /api/workouts/{workoutId}/exercises">
       <bpmn:incoming>flow.plan.no</bpmn:incoming>
       <bpmn:incoming>flow.take_suggestion.yes</bpmn:incoming>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="gw.take_suggestion" name="Robisz podpowiedziane?">
+    <bpmn:exclusiveGateway id="gw.take_suggestion" name="Robisz ćwiczenia planu?">
       <bpmn:incoming>flow.plan.yes</bpmn:incoming>
       <bpmn:incoming>flow.workout.skip_plan_exercise.to.gw.take_suggestion</bpmn:incoming>
       <bpmn:outgoing>flow.take_suggestion.yes</bpmn:outgoing>
@@ -78,12 +78,12 @@
       <bpmn:outgoing>flow.app_plan.no</bpmn:outgoing>
       <bpmn:outgoing>flow.app_plan.yes</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="app.workout.add_exercise" name="Dodaj ćwiczenie z katalogu" gg:endpoint="POST /api/sync/push" gg:op="item.add">
+    <bpmn:task id="app.workout.add_exercise" name="Dodaj ćwiczenia: z planu od razu, z katalogu ręcznie" gg:endpoint="POST /api/sync/push" gg:op="item.add">
       <bpmn:incoming>flow.app_plan.no</bpmn:incoming>
       <bpmn:incoming>flow.app_take_suggestion.yes</bpmn:incoming>
       <bpmn:outgoing>flow.app.workout.add_exercise.to.system.previous_note</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="gw.app_take_suggestion" name="Robisz podpowiedziane?">
+    <bpmn:exclusiveGateway id="gw.app_take_suggestion" name="Robisz ćwiczenia planu?">
       <bpmn:incoming>flow.app_plan.yes</bpmn:incoming>
       <bpmn:incoming>flow.app.workout.skip_plan_exercise.to.gw.app_take_suggestion</bpmn:incoming>
       <bpmn:outgoing>flow.app_take_suggestion.yes</bpmn:outgoing>
@@ -129,12 +129,12 @@
       <bpmndi:BPMNShape id="status.draft_di" bpmnElement="status.draft" bioc:fill="#dbeafe" bioc:stroke="#1e3a8a"><dc:Bounds x="500" y="207" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="528" y="247" width="57" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="gw.plan_di" bpmnElement="gw.plan" isMarkerVisible="true"><dc:Bounds x="623" y="200" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="604" y="168" width="88" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="workout.add_exercise_di" bpmnElement="workout.add_exercise"><dc:Bounds x="703" y="190" width="150" height="70"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="gw.take_suggestion_di" bpmnElement="gw.take_suggestion" isMarkerVisible="true"><dc:Bounds x="753" y="340" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="637" y="321" width="131" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw.take_suggestion_di" bpmnElement="gw.take_suggestion" isMarkerVisible="true"><dc:Bounds x="753" y="340" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="631" y="321" width="137" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="workout.skip_plan_exercise_di" bpmnElement="workout.skip_plan_exercise"><dc:Bounds x="867" y="330" width="150" height="70"/></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="app.workout.start_di" bpmnElement="app.workout.start"><dc:Bounds x="443" y="470" width="150" height="70"/></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="gw.app_plan_di" bpmnElement="gw.app_plan" isMarkerVisible="true"><dc:Bounds x="623" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="604" y="448" width="88" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="app.workout.add_exercise_di" bpmnElement="app.workout.add_exercise"><dc:Bounds x="703" y="470" width="150" height="70"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="gw.app_take_suggestion_di" bpmnElement="gw.app_take_suggestion" isMarkerVisible="true"><dc:Bounds x="753" y="620" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="637" y="601" width="131" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw.app_take_suggestion_di" bpmnElement="gw.app_take_suggestion" isMarkerVisible="true"><dc:Bounds x="753" y="620" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="631" y="601" width="137" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="app.workout.skip_plan_exercise_di" bpmnElement="app.workout.skip_plan_exercise"><dc:Bounds x="867" y="610" width="150" height="70"/></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="system.previous_note_di" bpmnElement="system.previous_note"><dc:Bounds x="1031" y="750" width="150" height="70"/></bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="flow.start.workout.to.gw.active_draft_di" bpmnElement="flow.start.workout.to.gw.active_draft"><di:waypoint x="146" y="85"/><di:waypoint x="199" y="85"/></bpmndi:BPMNEdge>

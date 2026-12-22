@@ -37,6 +37,7 @@ interface WorkoutExerciseListProps {
   /** Superset menu actions of an exercise (#341). */
   onOpenSuperset?: CardProps["onOpenSuperset"];
   onUnlinkSuperset?: CardProps["onUnlinkSuperset"];
+  onPlannedSetsDone?: CardProps["onPlannedSetsDone"];
   /** Items of the plan the workout was started from: a pair it recommends is framed "ZALECANA SUPERSERIA". */
   planItems?: Array<{ exerciseId: string; orderInPlan: number; alternativeExerciseIds?: string[]; supersetGroup?: string | null }>;
   /** Plan exercises still to add; with a plan the empty state offers to add them. */
@@ -68,6 +69,7 @@ export function WorkoutExerciseList({
   onUpdateExerciseNotes,
   onOpenSuperset,
   onUnlinkSuperset,
+  onPlannedSetsDone,
   planItems,
   planRemaining,
   onAddNextFromPlan,
@@ -104,6 +106,7 @@ export function WorkoutExerciseList({
         supersetLabel={labels[index]}
         onOpenSuperset={onOpenSuperset}
         onUnlinkSuperset={onUnlinkSuperset}
+        onPlannedSetsDone={onPlannedSetsDone}
       />
     );
   };

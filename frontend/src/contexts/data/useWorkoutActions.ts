@@ -77,6 +77,8 @@ export function useWorkoutActions(store: DataStore) {
           const newWorkout = result.data;
           saveStartPlan(newWorkout, plansRef.current);
 
+          // The ref too: the plan's exercises are added before the next render (ADR 076).
+          workoutsRef.current = [newWorkout, ...workoutsRef.current];
           setWorkouts((prev) => [newWorkout, ...prev]);
           setActiveWorkoutId(newWorkout.id);
           await localStore.put("workouts", newWorkout);
@@ -105,6 +107,8 @@ export function useWorkoutActions(store: DataStore) {
           };
 
           saveStartPlan(tempWorkout, plansRef.current);
+          // The ref too: the plan's exercises are added before the next render (ADR 076).
+          workoutsRef.current = [tempWorkout, ...workoutsRef.current];
           setWorkouts((prev) => [tempWorkout, ...prev]);
           setActiveWorkoutId(tempWorkoutId);
           await localStore.put("workouts", tempWorkout);

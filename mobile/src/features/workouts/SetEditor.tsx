@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
+import { formatNumber } from "@/domain/numberFormat";
 import { validateSet, ValidationError } from "@/domain/validation";
 import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
 import { Button } from "@/ui";
@@ -22,6 +23,10 @@ interface SetEditorProps {
   testIDPrefix: string;
   /** Bodyweight exercise (ADR 039): the weight is the added load. */
   bodyweight?: boolean;
+  /** Last time's values, for a new set with an empty weight: shown in grey, and the −/+ buttons count from the weight (ADR 076). */
+  hint?: { weight: string; reps: string } | null;
+  /** A saved set: "Usuń serię" under the buttons. */
+  onDelete?: () => void;
   onConfirm: (weight: number, reps: number) => void;
   onCancel: () => void;
 }
@@ -33,6 +38,8 @@ export function SetEditor({
   initialReps,
   testIDPrefix,
   bodyweight = false,
+  hint = null,
+  onDelete,
   onConfirm,
   onCancel,
 }: SetEditorProps) {
@@ -46,6 +53,7 @@ export function SetEditor({
   const [selected, setSelected] = useState(true);
   const root = useRef<ComponentRef<typeof View>>(null);
   const { show } = useNumPad();
+  const hintWeight = hint && Number(hint.weight) > 0 ? hint.weight : null;
 
   // State keeps a dot (as the API does), the field shows a comma.
   const change = (field: Field, text: string) => {
@@ -87,6 +95,11 @@ export function SetEditor({
   });
 
   const confirm = () => {
+    // The grey weight is only a hint: it is never saved unless the user picks it.
+    if (hintWeight && weight.trim() === "") {
+      setError(`Wpisz ciężar. Szare ${formatNumber(hintWeight)} kg to wynik z ostatniego razu.`);
+      return;
+    }
     const w = parseWeight(weight);
     const r = reps.trim() === "" ? NaN : Number(reps);
     try {
@@ -120,7 +133,7 @@ export function SetEditor({
             {...fieldProps("weight", weight.length)}
             value={weight.replace(".", ",")}
             keyboardType="decimal-pad"
-            placeholder="0"
+            placeholder={hintWeight ? formatNumber(hintWeight) : "0"}
             placeholderTextColor={c.textMuted}
             selectionColor={c.a1}
             autoFocus
@@ -132,7 +145,7 @@ export function SetEditor({
             step={loadWeightStep()}
             testID={`${testIDPrefix}-weight-step`}
             onStep={(d) => {
-              setWeight((v) => String(stepSetValue(v, d, 0)));
+              setWeight((v) => String(stepSetValue(v, d, 0, hintWeight ?? "")));
               setError(null);
             }}
           />
@@ -163,6 +176,11 @@ export function SetEditor({
           />
         </View>
       </View>
+      {hintWeight ? (
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} testID={`${testIDPrefix}-hint`} style={[styles.hint, { color: c.textMuted }]}>
+          Ostatnio: {formatNumber(hintWeight)} kg × {hint!.reps}. Przyciski −/+ liczą od tego ciężaru.
+        </Text>
+      ) : null}
       {/* Full-width save in thumb reach, at least 48 px (#206). */}
       <View style={styles.actions}>
         <Button variant="secondary" size="lg" accessibilityLabel="Anuluj" testID={`${testIDPrefix}-cancel`} onPress={onCancel}>
@@ -174,6 +192,11 @@ export function SetEditor({
           </Button>
         </View>
       </View>
+      {onDelete ? (
+        <Pressable accessibilityRole="button" testID={`${testIDPrefix}-delete`} onPress={onDelete} style={styles.delete}>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.deleteText, { color: c.error }]}>Usuń serię</Text>
+        </Pressable>
+      ) : null}
       {error ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.error, { color: c.error }]}>{error}</Text> : null}
     </View>
   );
@@ -211,5 +234,8 @@ const styles = StyleSheet.create({
   times: { fontFamily: fonts.dmSans[700], fontSize: 14, opacity: 0.4, paddingTop: 30 },
   actions: { flexDirection: "row", gap: 8 },
   save: { flex: 1 },
+  hint: { fontFamily: fonts.dmSans[400], fontSize: typeScale.label, lineHeight: 16.5, textAlign: "center" },
+  delete: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  deleteText: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
   error: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5, textAlign: "center" },
 });

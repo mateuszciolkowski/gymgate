@@ -28,6 +28,11 @@ export function takePendingNote(tx: Db, exerciseId: string): string | null {
   return row.note;
 }
 
+/** An exercise removed from an unfinished workout gives its carry-over note back (server `restoreUnusedNotes`); a newer note wins. */
+export function restorePendingNote(tx: Db, newId: () => string, exerciseId: string, note: string | null, at: string): void {
+  if (note) tx.insert(pendingNotes).values({ id: newId(), exerciseId, note, updatedAt: at }).onConflictDoNothing({ target: pendingNotes.exerciseId }).run();
+}
+
 export function getPendingNote(db: Db, exerciseId: string): string | null {
   return db.select().from(pendingNotes).where(eq(pendingNotes.exerciseId, exerciseId)).get()?.note ?? null;
 }

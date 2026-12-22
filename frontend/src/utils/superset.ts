@@ -204,6 +204,24 @@ export function exercisesToAdd(
   return out;
 }
 
+/** What adding several exercises adds (#341): each one with its pair partner, nothing twice; the app does it in `addExercisesWithPairs`. */
+export function entriesForAll(
+  planItems: readonly PlanItemLike[] | null | undefined,
+  exerciseIds: readonly string[],
+  inWorkoutExerciseIds: Iterable<string>,
+): Array<{ exerciseId: string; supersetGroup: string | null }> {
+  const present = new Set(inWorkoutExerciseIds);
+  const out: Array<{ exerciseId: string; supersetGroup: string | null }> = [];
+  for (const id of exerciseIds) {
+    if (present.has(id)) continue;
+    for (const entry of exercisesToAdd(planItems, id, present)) {
+      present.add(entry.exerciseId);
+      out.push(entry);
+    }
+  }
+  return out;
+}
+
 /** A pair carried from the plan ("Zalecana superseria") rather than made in the workout: the plan has its group. */
 export const isPlanSuperset = (planItems: readonly PlanItemLike[] | null | undefined, group: string | null | undefined): boolean =>
   !!group && !!planItems && planSupersetGroup(planItems, planItems.find((i) => i.supersetGroup === group)?.exerciseId ?? "") === group;

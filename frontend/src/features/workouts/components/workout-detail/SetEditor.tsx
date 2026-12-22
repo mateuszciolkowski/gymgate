@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { Button } from "@/components/ui";
 import { parseSetInput } from "@/utils/setValidation";
 import { isTypedSetValue, pressPadKey, stepSetValue } from "@/utils/setStep";
+import { formatNumber } from "@/utils/numberFormat";
 import { loadWeightStep } from "@/utils/progressionStore";
 import { NumPad } from "./NumPad";
 import { StepButtons } from "./StepButtons";
@@ -19,6 +20,10 @@ interface SetEditorProps {
   cancelLabel?: string;
   /** Bodyweight exercise (ADR 039): the field holds the added load only; 0 = body weight only. */
   bodyweight?: boolean;
+  /** Last time's values, for a new set with an empty weight: shown in grey, and the −/+ buttons count from the weight (ADR 076). */
+  hint?: { weight: string; reps: string } | null;
+  /** A saved set: "Usuń serię" under the buttons. */
+  onDelete?: () => void;
   onConfirm: (weight: number, reps: number) => void;
   onCancel: () => void;
 }
@@ -30,6 +35,8 @@ export function SetEditor({
   defaultReps,
   cancelLabel = "Anuluj",
   bodyweight = false,
+  hint = null,
+  onDelete,
   onConfirm,
   onCancel,
 }: SetEditorProps) {
@@ -44,6 +51,7 @@ export function SetEditor({
   const repsInput = useRef<HTMLInputElement>(null);
   // A touch screen gets our digits instead of the phone keyboard (#262); a mouse and a keyboard type as before.
   const [touch] = useState(() => window.matchMedia?.("(any-pointer: coarse)").matches ?? false);
+  const hintWeight = hint && Number(hint.weight) > 0 ? hint.weight : null;
   const padOpen = touch && focused !== null;
 
   // Room under the content, so the last exercise can also scroll above the pad. It goes on the element that scrolls
@@ -92,6 +100,11 @@ export function SetEditor({
   });
 
   const handleConfirm = () => {
+    // The grey weight is only a hint: it is never saved unless the user picks it.
+    if (hintWeight && weight.trim() === "") {
+      setError(`Wpisz ciężar. Szare ${formatNumber(hintWeight)} kg to wynik z ostatniego razu.`);
+      return;
+    }
     const parsed = parseSetInput(weight, reps);
     if (!parsed.ok) {
       setError(parsed.message);
@@ -143,7 +156,7 @@ export function SetEditor({
             value={weight.replace(".", ",")}
             onKeyDown={handleKeyDown}
             autoFocus
-            placeholder="0"
+            placeholder={hintWeight ? formatNumber(hintWeight) : "0"}
             className="w-full px-2 py-2 rounded-xl font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
             style={{
               background: "var(--gg-surface)",
@@ -151,7 +164,7 @@ export function SetEditor({
               color: "var(--gg-text)",
             }}
           />
-          <StepButtons what="ciężar" unit=" kg" step={loadWeightStep()} onStep={(d) => { setWeight((v) => String(stepSetValue(v, d, 0))); setError(null); }} />
+          <StepButtons what="ciężar" unit=" kg" step={loadWeightStep()} onStep={(d) => { setWeight((v) => String(stepSetValue(v, d, 0, hintWeight ?? ""))); setError(null); }} />
         </div>
 
         <span className="font-bold text-[14px] shrink-0 opacity-40 pt-[30px]" style={{ color: "var(--gg-text)" }}>
@@ -182,6 +195,12 @@ export function SetEditor({
 
       </div>
 
+      {hintWeight && (
+        <p className="text-label text-center m-0" style={{ color: "var(--gg-text-muted)" }}>
+          Ostatnio: {formatNumber(hintWeight)} kg × {hint!.reps}. Przyciski −/+ liczą od tego ciężaru.
+        </p>
+      )}
+
       {/* Full-width save in thumb reach, at least 48 px (#206). */}
       <div className="flex gap-2">
         <Button variant="secondary" size="lg" aria-label={cancelLabel} onClick={onCancel}>
@@ -191,6 +210,12 @@ export function SetEditor({
           Zapisz serię
         </Button>
       </div>
+
+      {onDelete && (
+        <Button variant="ghost" fullWidth style={{ color: "var(--gg-error)" }} onClick={onDelete}>
+          Usuń serię
+        </Button>
+      )}
 
       {error && (
         <p className="text-label text-center font-semibold" style={{ color: "var(--gg-error)" }}>

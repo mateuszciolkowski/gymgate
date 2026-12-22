@@ -151,6 +151,14 @@ export function recommendedDayId(days: readonly { id: string; dayOptional?: bool
   return rotation[(last + 1) % rotation.length]!.id;
 }
 
+/** When the plan (or day) was last done: the date of its latest completed workout, null when never. */
+export function lastDoneDate(planId: string, workouts: readonly DoneWorkout[]): string | null {
+  return workouts.reduce<string | null>(
+    (last, w) => (w.status === "COMPLETED" && w.workoutPlanId === planId && (!last || Date.parse(w.workoutDate) > Date.parse(last)) ? w.workoutDate : last),
+    null,
+  );
+}
+
 /** The days whose dayOrder changes when the plan's days take the order `orderedIds` (drag and drop, ADR 067). */
 export function dayOrderChanges(days: readonly DayFields[], orderedIds: readonly string[]): { id: string; dayOrder: number }[] {
   return orderedIds.flatMap((id, i) => (days.find((d) => d.id === id)?.dayOrder === i ? [] : [{ id, dayOrder: i }]));

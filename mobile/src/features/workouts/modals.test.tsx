@@ -88,11 +88,6 @@ describe("PlanBanner", () => {
     expect(screen.queryByText(/Dodaj wszystkie/)).toBeNull();
     expect(screen.queryByTestId("plan-add-all")).toBeNull();
   });
-  it("shows the completed indicator when nothing is left", async () => {
-    await renderThemed(<PlanBanner nextName={null} onAdd={jest.fn()} onSkip={jest.fn()} />);
-    expect(screen.getByText("Wszystkie ćwiczenia z planu zostały dodane")).toBeOnTheScreen();
-    expect(screen.queryByText("Pomiń")).toBeNull();
-  });
 });
 
 describe("PlanChecklistModal", () => {
