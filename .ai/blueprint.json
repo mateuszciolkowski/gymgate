@@ -142,6 +142,7 @@
       "Backend contract changes are additive and backward compatible, and migrations never drop or rename what either client reads: installed app builds cannot be force-updated.",
       "Every write path reaches the sync log. A new synced table or column needs the trigger, `GET /api/sync/pull` support, a `POST /api/sync/push` operation when the app writes it, and the local schema in `mobile/src/db/`.",
       "Before any migration, database reset, destructive seed or bulk data change, run `npm run --prefix backend backup:sql` and check that the new file is in `backend/backups/`.",
+      "Tests against the dev or prod site, app or API use only the test account `gymgate-test@example.com`, never another user's. Never delete or edit records it did not create (exercises, plans, workouts of others). Login and rules: `docs/areas/test-account.md`.",
       "Logic that exists in both clients gets a fixture in `shared/parity/*.json`: change the fixture first, then make both suites pass.",
       "After an API change, update the module's `API.md` and `docs/api/openapi.yaml`, and `backend/postman/GymGate_API_Explorer.postman_collection.json` when the contract or the test flow changed.",
       "Comments and identifiers are English; user-facing strings are Polish and are not translated.",
