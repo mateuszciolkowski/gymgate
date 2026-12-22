@@ -468,6 +468,7 @@ All values are calculated only from workouts with status `COMPLETED`.
    - System automatically updates stats and records
 7. **Delete workout (optional path):** `DELETE /api/workouts/:id`
    - System also removes nested workout items and sets.
+   - Deleting a workout that is not `COMPLETED`, or one exercise of it, puts the exercise's `previousNote` back as its carry-over note (a newer one wins).
 
 ## Idempotency (clientId)
 

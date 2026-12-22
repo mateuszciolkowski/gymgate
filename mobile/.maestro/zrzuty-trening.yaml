@@ -25,14 +25,16 @@ appId: com.gymgate.app
     id: "workout-cancel"
 - tapOn:
     id: "bar-continue-workout"
-- assertVisible: "Czas trwania"
+- assertVisible:
+    id: "workout-timer"
 - takeScreenshot: ${OUT}/20-trening-aktywny
-- tapOn:
-    id: "item-header-1"
+# the first exercise is open already (ADR 076)
 - assertVisible: ".*(Dodaj serię|Inna seria).*"
 - takeScreenshot: ${OUT}/21-trening-aktywny-cwiczenie-rozwiniete
 - tapOn:
     id: "item-header-1"
+- tapOn:
+    id: "workout-more"
 - tapOn:
     id: "workout-notes"
 - assertVisible: "Sesja treningowa"

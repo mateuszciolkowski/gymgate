@@ -14,7 +14,7 @@ const FILES = [
   "SetChoiceRow.tsx",
   "ExerciseNotes.tsx",
   "WorkoutOverview.tsx",
-  "WorkoutTimerCard.tsx",
+  "ActiveWorkoutBar.tsx",
   "WorkoutSummaryCard.tsx",
   "WorkoutSummaryModal.tsx",
 ];
@@ -31,7 +31,7 @@ function sourceFiles(d: string): string[] {
 const CAPPED = [
   "EmptyExercisesModal", "ExercisePhotoButton", "NumPad", "PlanBanner", "PlanChecklistModal", "SetEditor",
   "StepButtons", "SetChoiceRow", "UndoToast", "WorkoutActionBar", "WorkoutEditModal", "WorkoutExerciseList",
-  "WorkoutNotesModal", "WorkoutSummaryCard", "WorkoutSummaryModal", "WorkoutTimerCard", "WorkoutTopBar",
+  "WorkoutNotesModal", "WorkoutSummaryCard", "WorkoutSummaryModal", "ActiveWorkoutBar", "WorkoutTopBar",
 ];
 
 function luminance(hex: string) {

@@ -83,6 +83,6 @@ describe("touch targets (#168)", () => {
 
   it("saved-set buttons have a >= 44 hit area", async () => {
     await renderThemed(card(item));
-    expectTouchable("set-delete-1");
+    expectTouchable("set-edit-1");
   });
 });

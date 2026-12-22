@@ -1,5 +1,5 @@
 {
-  "description": "ownCopyOf(plans, template, userId): the user's own plan named like the template (reused by \"Rozpocznij\", ADR 058), null when none. starterPlan(plans, who): the built-in plan offered on an empty trainings list (#209). who = men | women picks the public plan without a creator whose name starts with 'FBW Mężczyzna - Trening A' / 'FBW Kobieta - Trening A'; with several (versions), the last by name; null when none.",
+  "description": "starterDays(plans, template): every day of the built-in plan the starter day belongs to, in day order (the whole plan is copied, ADR 076); just the template when it is a one-day plan. ownCopyOf(plans, template, userId): the user's own plan named like the template (reused by \"Rozpocznij\", ADR 058), null when none. starterPlan(plans, who): the built-in plan offered on an empty trainings list (#209). who = men | women picks the public plan without a creator whose name starts with 'FBW Mężczyzna - Trening A' / 'FBW Kobieta - Trening A'; with several (versions), the last by name; null when none.",
   "plans": [
     { "id": "own", "name": "FBW Mężczyzna - Trening A - moja", "isPublic": false, "creatorUserId": "u1" },
     { "id": "m-a-v1", "name": "FBW Mężczyzna - Trening A - v1", "isPublic": true, "creatorUserId": null },
@@ -11,6 +11,18 @@
     { "name": "men: newest built-in version, not the user's copy", "who": "men", "expected": "m-a-v2" },
     { "name": "women", "who": "women", "expected": "w-a" },
     { "name": "no plans", "who": "men", "plans": [], "expected": null }
+  ],
+  "starterDays": [
+    { "name": "all built-in days in day order, not a copy with the same programId", "template": "a", "expected": ["a", "b"], "plans": [
+      { "id": "b", "name": "FBW - Trening B", "isPublic": true, "creatorUserId": null, "programId": "g", "programName": "FBW", "dayName": "Trening B", "dayOrder": 1 },
+      { "id": "a", "name": "FBW - Trening A", "isPublic": true, "creatorUserId": null, "programId": "g", "programName": "FBW", "dayName": "Trening A", "dayOrder": 0 },
+      { "id": "own", "name": "FBW - Trening C", "isPublic": false, "creatorUserId": "u1", "programId": "g", "programName": "FBW", "dayName": "Trening C", "dayOrder": 2 },
+      { "id": "other", "name": "PPL - Push", "isPublic": true, "creatorUserId": null, "programId": "h", "programName": "PPL", "dayName": "Push", "dayOrder": 0 }
+    ] },
+    { "name": "a one-day plan", "template": "a", "expected": ["a"], "plans": [
+      { "id": "a", "name": "Solo", "isPublic": true, "creatorUserId": null, "programId": null },
+      { "id": "b", "name": "Inny", "isPublic": true, "creatorUserId": null, "programId": null }
+    ] }
   ],
   "ownCopyOf": [
     { "name": "the user's plan with the template's name", "template": "m-a-v2", "userId": "u1", "plans": [{ "id": "copy", "name": "FBW Mężczyzna - Trening A - v2", "isPublic": false, "creatorUserId": "u1" }], "expected": "copy" },

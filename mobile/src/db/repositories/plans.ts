@@ -342,11 +342,12 @@ export function duplicatePlan(ctx: Ctx, sourceId: string, chosenName?: string): 
 
 /**
  * "Zacznij z tym planem" on a plan with days (ADR 065): every day copied into one new plan `programName`, each named
- * "<programName> - <day>" and keeping its day name and order. One transaction: all days or none.
+ * "<programName> - <day>" and keeping its day name and order. One transaction: all days or none. `programId`: an own plan
+ * that is missing these days.
  */
-export function duplicateProgram(ctx: Ctx, dayIds: string[], programName: string): WorkoutPlan[] {
+export function duplicateProgram(ctx: Ctx, dayIds: string[], programName: string, programId: string = ctx.newId()): WorkoutPlan[] {
   return act(ctx, (tx, at) => {
-    const group = { programId: ctx.newId(), programName: programName.trim() };
+    const group = { programId, programName: programName.trim() };
     return dayIds.map((id) => {
       const source = getPlan(tx, id);
       if (!source) throw new NotFoundLocalError("Nie znaleziono planu");

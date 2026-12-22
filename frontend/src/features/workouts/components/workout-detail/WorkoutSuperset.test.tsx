@@ -7,7 +7,7 @@ import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
 import type { Workout, WorkoutItem } from "@/types/workout";
 
 const rest = vi.hoisted(() => ({ startRest: vi.fn() }));
-vi.mock("./restTimerStore", () => ({ startRest: rest.startRest }));
+vi.mock("./restTimerStore", () => ({ startRest: rest.startRest, dismissRestOffer: () => undefined }));
 
 const noop = () => {};
 const mk = (id: string, order: number, supersetGroup: string | null = null): WorkoutItem => ({

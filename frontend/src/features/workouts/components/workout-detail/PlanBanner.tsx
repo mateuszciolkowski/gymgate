@@ -7,7 +7,7 @@ interface PlanBannerProps {
   onSkip: (exerciseId: string) => void;
 }
 
-/** "Kolejne z planu" banner with "Pomiń", or the "all added" indicator. */
+/** "Kolejne z planu" banner with "Pomiń", only while a plan exercise is missing (ADR 076). */
 export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
   return (
     <>
@@ -37,19 +37,6 @@ export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
             <span>Pomiń</span>
           </button>
           </div>
-        </div>
-      )}
-
-      {/* Plan completed indicator */}
-      {!next && (
-        <div
-          className="gg-banner gg-look-active mb-3 flex items-center justify-center gap-2 rounded-xl py-3 px-4"
-          style={{ color: "var(--gg-active-border)" }}
-        >
-          <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 12l5 5 9-9"/>
-          </svg>
-          <span className="text-[12px] font-bold">Wszystkie ćwiczenia z planu zostały dodane</span>
         </div>
       )}
     </>

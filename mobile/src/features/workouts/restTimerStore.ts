@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { adjustRestEnd } from "@/domain/restTimer";
-import { loadRestEnabled, loadRestSeconds } from "@/features/settings/progressionStore";
+import { adjustRestEnd, REST_OFFERED_STORAGE_KEY, REST_TIMER_STORAGE_KEY, shouldOfferRest } from "@/domain/restTimer";
+import { loadDeviceFlag, loadDeviceValue, loadRestEnabled, loadRestSeconds, saveDeviceFlag, saveRestEnabled } from "@/features/settings/progressionStore";
 
 // The running rest (#339): which workout and when it ends. An end time, not a tick count, so it survives the app in the background.
 // Short-lived UI state of the open workout screen, a tiny store like the toast (PWA restTimerStore).
@@ -9,6 +9,13 @@ export interface RestTimerState {
   endAt: number;
 }
 
+/** The one-time question whether to count the rest (ADR 076): after which set it was asked. */
+export interface RestOffer {
+  workoutId: string;
+  at: number;
+}
+
+let offer: RestOffer | null = null;
 let state: RestTimerState | null = null;
 const listeners = new Set<() => void>();
 const set = (next: RestTimerState | null) => {
@@ -16,9 +23,38 @@ const set = (next: RestTimerState | null) => {
   listeners.forEach((l) => l());
 };
 
-/** After a saved set: starts (or restarts) the countdown with the default length, unless the timer is off in the settings. */
+const setOffer = (next: RestOffer | null) => {
+  offer = next;
+  listeners.forEach((l) => l());
+};
+
+/**
+ * After a saved set: starts (or restarts) the countdown with the default length. With the timer never switched on or off,
+ * the first such set on the device offers it instead, once; the next set takes an unanswered offer away.
+ */
 export function startRest(workoutId: string, now: number = Date.now()): void {
-  if (loadRestEnabled()) set({ workoutId, endAt: now + loadRestSeconds() * 1000 });
+  if (!loadRestEnabled()) {
+    if (offer) setOffer(null);
+    else if (shouldOfferRest(loadDeviceValue(REST_TIMER_STORAGE_KEY), loadDeviceFlag(REST_OFFERED_STORAGE_KEY))) {
+      saveDeviceFlag(REST_OFFERED_STORAGE_KEY);
+      setOffer({ workoutId, at: now });
+    }
+    return;
+  }
+  set({ workoutId, endAt: now + loadRestSeconds() * 1000 });
+}
+
+/** "Włącz timer": on from now on; the rest runs from the set the question came after. */
+export function acceptRestOffer(now: number = Date.now()): void {
+  if (!offer) return;
+  const { workoutId, at } = offer;
+  setOffer(null);
+  saveRestEnabled(true);
+  startRest(workoutId, at + loadRestSeconds() * 1000 > now ? at : now);
+}
+
+export function dismissRestOffer(): void {
+  if (offer) setOffer(null);
 }
 
 export function dismissRest(): void {
@@ -35,3 +71,5 @@ const subscribe = (l: () => void) => {
 };
 
 export const useRestTimer = (): RestTimerState | null => useSyncExternalStore(subscribe, () => state);
+
+export const useRestOffer = (): RestOffer | null => useSyncExternalStore(subscribe, () => offer);

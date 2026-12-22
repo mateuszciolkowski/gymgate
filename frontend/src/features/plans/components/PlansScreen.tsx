@@ -2,9 +2,9 @@ import { showRetryToast, showToast } from "@/utils/toast";
 import { memo, useMemo, useState, type ReactNode } from "react";
 import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
-import type { Exercise, WorkoutPlan } from "@/types";
+import type { Exercise, Workout, WorkoutPlan } from "@/types";
 import { bodyPartLabel } from "@/utils/muscles";
-import { mainParts } from "@/features/exercises/musclePick";
+import { planParts } from "@/features/exercises/musclePick";
 import { Button, FilterChip, FormField, IconButton, Modal, TextField } from "@/components/ui";
 import { AUDIENCE_FILTERS, AUDIENCE_LABEL, byAudience, copyName, copyNameError, defaultPlanTab, planTabs, type AudienceFilter, type PlanTab } from "@/utils/planTabs";
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
@@ -12,7 +12,7 @@ import { useUndoableSetDelete } from "@/features/workouts/components/workout-det
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
 import { supersetLabels } from "@/utils/superset";
 import { planVersionLabel } from "../planVersion";
-import { dayRowName, dayTitle, groupPlanDays, newProgramError, planKey, programVersion, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
+import { dayRowName, dayTitle, groupPlanDays, newProgramError, planKey, recommendedDayId, programVersion, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
@@ -25,12 +25,6 @@ interface PlansScreenProps {
   onEditProgram: (programId: string) => void;
   /** Starts a workout from the plan (or opens the one already in progress). */
   onStartWorkout: (plan: WorkoutPlan) => void | Promise<void>;
-}
-
-/** Main body parts of the plan's exercises (the full exercise when known, else the plan row's own groups). */
-function getPlanMuscles(plan: WorkoutPlan, exercisesById: Map<string, Exercise>): string[] {
-  const all = plan.items.flatMap((i) => mainParts(exercisesById.get(i.exerciseId) ?? i.exercise));
-  return [...new Set(all)].slice(0, 3);
 }
 
 interface PlanCardProps {
@@ -54,7 +48,7 @@ interface PlanCardProps {
 }
 
 const PlanCard = memo(function PlanCard({ plan, title, exercisesById, canEdit, onEdit, onStart, onCopy, onDelete, onNewVersion, onFavoriteToggle, extra }: PlanCardProps) {
-  const muscles = getPlanMuscles(plan, exercisesById);
+  const muscles = planParts(plan, exercisesById);
   const [expanded, setExpanded] = useState(false);
   const [starting, setStarting] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -74,15 +68,14 @@ const PlanCard = memo(function PlanCard({ plan, title, exercisesById, canEdit, o
     }
   };
 
+  // A day inside a plan is one row of the plan's card (ADR 076), not a card of its own.
+  const isDay = title !== undefined;
   return (
     <div
-      className="gg-card gg-look-plan"
-      style={{
-        padding: "18px 18px 14px",
-        marginBottom: 12,
-      }}
+      className={isDay ? "" : "gg-card gg-look-plan"}
+      style={isDay ? { padding: "12px 4px", borderTop: "1px solid var(--gg-border)" } : { padding: "18px 18px 14px", marginBottom: 12 }}
     >
-      <div className="flex items-start gap-2 mb-2">
+      <div className={`flex items-start gap-2 ${isDay ? "mb-1" : "mb-2"}`}>
         <button
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
@@ -106,6 +99,12 @@ const PlanCard = memo(function PlanCard({ plan, title, exercisesById, canEdit, o
             )}
           </p>
         </button>
+        {isDay && onStart && (
+          // One of several days: the plan's card has the one primary button (ADR 073).
+          <Button variant="secondary" size="sm" className="hit-44 shrink-0" onClick={handleStart} disabled={starting} aria-label={`Rozpocznij trening: ${title}`}>
+            Rozpocznij
+          </Button>
+        )}
         {onFavoriteToggle && <FavoriteStar on={!!plan.isFavorite} onToggle={onFavoriteToggle} />}
       </div>
 
@@ -171,26 +170,22 @@ const PlanCard = memo(function PlanCard({ plan, title, exercisesById, canEdit, o
         </div>
       )}
 
-      <div className="flex gap-2 mt-2">
-        {onCopy ? (
-          <Button className="flex-1 min-w-0" onClick={onCopy}>
-            Zacznij z tym planem
-          </Button>
-        ) : onStart ? (
-          // A day inside a plan is one of several: only a one-day plan has a primary button here (ADR 073).
-          <Button variant={title === undefined ? "primary" : "secondary"} className="flex-1 min-w-0" onClick={handleStart} disabled={starting}>
-            Rozpocznij trening
-          </Button>
-        ) : (
-          <span className="flex-1" />
-        )}
-        {extra}
-        {canEdit && (
-          <IconButton label="Więcej" size={44} onClick={() => setMenuOpen(true)} aria-haspopup="dialog">
-            <span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1, fontWeight: 700 }}>⋯</span>
-          </IconButton>
-        )}
-      </div>
+      {/* The main action has a row of its own: beside the others it did not fit on a narrow phone. */}
+      {!isDay && (onCopy || onStart) && (
+        <Button fullWidth className="mt-2" onClick={onCopy ?? handleStart} disabled={starting}>
+          {onCopy ? "Zacznij z tym planem" : "Rozpocznij trening"}
+        </Button>
+      )}
+      {(extra || canEdit) && (
+        <div className="flex gap-2 mt-2">
+          {extra ?? <span className="flex-1" />}
+          {canEdit && (
+            <IconButton label="Więcej" size={44} onClick={() => setMenuOpen(true)} aria-haspopup="dialog">
+              <span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1, fontWeight: 700 }}>⋯</span>
+            </IconButton>
+          )}
+        </div>
+      )}
 
       <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={plan.name} maxWidth="sm">
         <div className="flex flex-col gap-2">
@@ -229,6 +224,31 @@ function FavoriteStar({ on, onToggle }: { on: boolean; onToggle: () => void }) {
     >
       {on ? "★" : "☆"}
     </IconButton>
+  );
+}
+
+/** The active plan's main action (ADR 076): today's day, as on Start. */
+function StartTodayButton({ group, workouts, onStart }: { group: PlanGroup<WorkoutPlan>; workouts: Workout[]; onStart: (plan: WorkoutPlan) => void | Promise<void> }) {
+  const todayId = recommendedDayId(group.days, workouts);
+  const today = group.days.find((d) => d.id === todayId);
+  const [starting, setStarting] = useState(false);
+  if (!today) return null;
+  const start = async () => {
+    setStarting(true);
+    try {
+      await onStart(today);
+    } catch {
+      // the caller reports the error; unlock the button for a retry
+    } finally {
+      setStarting(false);
+    }
+  };
+  return (
+    <div className="px-1 mb-2">
+      <Button fullWidth data-testid="plan-start-today" disabled={starting} onClick={() => void start()}>
+        {`Rozpocznij ${dayTitle(today)}`}
+      </Button>
+    </div>
   );
 }
 
@@ -337,7 +357,7 @@ function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: 
 }
 
 export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onEditProgram, onStartWorkout }: PlansScreenProps) {
-  const { plans: allPlans, exercises, deletePlan, duplicatePlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
+  const { plans: allPlans, workouts, exercises, deletePlan, duplicatePlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const { user, setActivePlanKey } = useAuth();
   const [pickedTab, setPickedTab] = useState<PlanTab | null>(null);
@@ -429,7 +449,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         }
         onNewVersion={() => createPlanVersion(plan.id)}
         onFavoriteToggle={inGroup ? undefined : () => toggleGroupFavorite([plan])}
-        extra={activeTab === "mine" && !inGroup ? activeButton(planKey(plan)) : undefined}
+        extra={activeTab === "mine" && !inGroup ? activeButton(planKey(plan), "flex-1 min-w-0") : undefined}
       />
     );
   };
@@ -569,6 +589,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                       </div>
                       <FavoriteStar on={isFavoriteGroup(g)} onToggle={() => toggleGroupFavorite(g.days)} />
                     </div>
+                    {activeTab === "mine" && g.key === activeKey && <StartTodayButton group={g} workouts={workouts} onStart={onStartWorkout} />}
                     <div className="flex gap-2 mb-3 px-1">
                       {activeTab === "builtin" ? (
                         <Button onClick={() => setCopyFrom(g)}>Zacznij z tym planem</Button>

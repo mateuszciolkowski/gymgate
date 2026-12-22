@@ -28,7 +28,8 @@ import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
-import { ownCopyOf, starterPlan } from "./starterPlans";
+import { doneCount, nextOpenItem } from "./nextExercise";
+import { ownCopyOf, starterDays, starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
@@ -37,11 +38,11 @@ import { weeklyMuscleSets } from "./weeklyCharts";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
 import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, linkWithPartner, moveSupersetBlock, normalizeSupersets, planSupersetGroup, startsRestAfterSet, supersetCandidates, supersetDisplayOrder, supersetLabels, supersetPartner, unlinkSuperset } from "./superset";
-import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining } from "./restTimer";
+import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining, shouldOfferRest } from "./restTimer";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { byAudience, copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planList";
-import { activeGroup, dayOrderChanges, dayRowName, dayTitle, editSteps, groupPlanDays, planKey, programRename, programVersion, programVersionHistory, versionBumps, recommendedDayId, startDays, ownProgramNames, programChoice, programCopyError, programCopyName, newProgramError, type DayFields } from "./planDays";
+import { activeGroup, dayOrderChanges, dayRowName, dayTitle, editSteps, groupPlanDays, lastDoneDate, planKey, programRename, programVersion, programVersionHistory, versionBumps, recommendedDayId, startDays, ownProgramNames, programChoice, programCopyError, programCopyName, newProgramError, type DayFields } from "./planDays";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
 import { cardStats, parseWeightTracking, migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
@@ -235,6 +236,10 @@ describe("shared parity fixtures", () => {
 
   it("starterPlans", () => {
     const f = fixture("starterPlans");
+    for (const c of f.starterDays) {
+      const template = c.plans.find((p: { id: string }) => p.id === c.template);
+      expect([c.name, starterDays(c.plans as Parameters<typeof starterDays>[0], template).map((p) => p.id)]).toEqual([c.name, c.expected]);
+    }
     for (const c of f.cases) expect([c.name, starterPlan(c.plans ?? f.plans, c.who)?.id ?? null]).toEqual([c.name, c.expected]);
     for (const c of f.ownCopyOf) {
       const template = f.plans.find((p: { id: string }) => p.id === c.template);
@@ -360,7 +365,7 @@ describe("shared parity fixtures", () => {
 
   it("setStep", () => {
     const f = fixture("setStep");
-    for (const c of f.step) expect([c, stepSetValue(c.raw, c.delta, c.min)]).toEqual([c, c.expected]);
+    for (const c of f.step) expect([c, stepSetValue(c.raw, c.delta, c.min, c.base)]).toEqual([c, c.expected]);
     for (const c of f.parse) expect([c.raw, parseWeightStep(c.raw)]).toEqual([c.raw, c.expected]);
     for (const c of f.pad) expect([c, pressPadKey(c.text, c.key, c.start, c.end, c.decimal)]).toEqual([c, c.expected]);
   });
@@ -385,12 +390,19 @@ describe("shared parity fixtures", () => {
     for (const [group, expected] of f.isPlanSuperset.cases) expect([group, isPlanSuperset(f.isPlanSuperset.items, group)]).toEqual([group, expected]);
   });
 
+  it("nextExercise", () => {
+    for (const c of fixture("nextExercise").cases) {
+      expect([c.name, nextOpenItem(c.items, c.after), doneCount(c.items)]).toEqual([c.name, c.expected, c.done]);
+    }
+  });
+
   it("restTimer", () => {
     const f = fixture("restTimer");
     expect([[...REST_DURATIONS], DEFAULT_REST_SECONDS, REST_GRACE_MS, MAX_REST_SECONDS]).toEqual([f.durations, f.defaultSeconds, f.graceMs, f.maxSeconds]);
     for (const [raw, expected] of f.parseSeconds) expect([raw, parseRestSeconds(raw)]).toEqual([raw, expected]);
     for (const [raw, expected] of f.parseEnabled) expect([raw, parseRestEnabled(raw)]).toEqual([raw, expected]);
     for (const c of f.remaining) expect([c.name, restRemaining(c.endAt, c.now)]).toEqual([c.name, c.expected]);
+    for (const c of f.offer) expect([c.name, shouldOfferRest(c.stored, c.offered)]).toEqual([c.name, c.expected]);
     for (const c of f.phase) expect([c.name, restPhase(c.endAt, c.now)]).toEqual([c.name, c.expected]);
     for (const [seconds, expected] of f.format) expect([seconds, formatRest(seconds)]).toEqual([seconds, expected]);
     for (const c of f.adjust) expect([c.name, adjustRestEnd(c.endAt, c.now, c.deltaSeconds)]).toEqual([c.name, c.expected]);
@@ -465,6 +477,7 @@ describe("shared parity fixtures", () => {
     const a = f.active;
     for (const c of a.keys) expect(activeGroup(a.plans as DayFields[], c.key)?.days.map((d) => d.id) ?? null).toEqual(c.expected);
     for (const c of a.planKey) expect(planKey(c.plan)).toBe(c.expected);
+    for (const c of a.lastDone) expect([c.note, lastDoneDate(c.planId, c.workouts)]).toEqual([c.note, c.expected]);
     for (const c of a.recommended) expect([c.note, recommendedDayId(c.days.map((d: string | { id: string }) => (typeof d === "string" ? { id: d } : d)), c.workouts)]).toEqual([c.note, c.expected]);
     for (const c of f.newProgram) expect([c.name, newProgramError(c.name, c.own)]).toEqual([c.name, c.expected]);
     for (const c of a.startDays) expect(startDays(c.days as { id: string; dayOptional?: boolean }[]).map((d) => d.id)).toEqual(c.expected);

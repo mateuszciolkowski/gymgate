@@ -78,6 +78,11 @@ export interface DataContextType {
     /** Superset group of the plan pair the exercise belongs to (#341). */
     supersetGroup?: string | null,
   ) => Promise<void>;
+  /** Several exercises at once, in order, each with its superset group (ADR 076). */
+  addExercisesToWorkout: (
+    workoutId: string,
+    entries: ReadonlyArray<{ exerciseId: string; supersetGroup?: string | null }>,
+  ) => Promise<void>;
   removeExerciseFromWorkout: (
     workoutId: string,
     itemId: string,

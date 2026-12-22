@@ -7,6 +7,7 @@ import { Icon } from "@/ui";
 import { SetEditor } from "./SetEditor";
 import { SwipeToDelete } from "./SwipeToDelete";
 
+/** A saved set: tap to edit it; deleting is in the editor or a swipe (ADR 076), so the two targets cannot be mixed up. */
 export function SetRow({
   set,
   canEdit,
@@ -32,6 +33,10 @@ export function SetRow({
         initialReps={String(set.repetitions)}
         testIDPrefix={`set-${set.setNumber}`}
         bodyweight={bodyweight}
+        onDelete={() => {
+          setEditing(false);
+          onDelete(set.id);
+        }}
         onCancel={() => setEditing(false)}
         onConfirm={(weight, repetitions) => {
           // Only what changed; no write at all when nothing did (PWA).
@@ -71,20 +76,11 @@ export function SetRow({
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Edytuj serię"
+            testID={`set-edit-${set.setNumber}`}
             onPress={() => setEditing(true)}
             style={[styles.smallButton, { backgroundColor: c.surface3 }]}
           >
             <Icon name="pencil" size={13} color={c.textSub} />
-          </Pressable>
-          <Pressable
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Usuń serię"
-            testID={`set-delete-${set.setNumber}`}
-            onPress={() => onDelete(set.id)}
-            style={[styles.smallButton, { backgroundColor: c.surface3 }]}
-          >
-            <Icon name="bin" size={13} color={c.textMuted} />
           </Pressable>
         </View>
       ) : null}
@@ -123,8 +119,8 @@ const styles = StyleSheet.create({
   setTimes: { fontFamily: fonts.dmSans[700], fontSize: 14, opacity: 0.4, paddingHorizontal: 2 },
   setActions: { flexDirection: "row", alignItems: "center", gap: 4 },
   smallButton: {
-    width: 32,
-    height: 32,
+    width: 36,
+    height: 36,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",

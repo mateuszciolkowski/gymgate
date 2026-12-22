@@ -52,6 +52,10 @@ export interface ItemCardProps {
   machine?: ItemMachineView;
   /** A set added by a tap: the screen scrolls its row above the bottom bar / number pad when it is covered (#345). */
   onRevealRow?: (row: ViewHandle) => void;
+  /** The card just expanded: the screen scrolls to it when it opened by itself (ADR 076). */
+  onExpanded?: (itemId: string, card: ViewHandle) => void;
+  /** A set just added completes the planned ones (with the assistant's extra set): the screen opens the next exercise (ADR 076). */
+  onPlannedSetsDone?: (itemId: string) => void;
   /** "A1"/"A2" of the item's superset pair (#341), null or missing outside a pair. */
   supersetLabel?: string | null;
   /** Menu: "⇄ Połącz w superserię" (opens the pair dialog); given only for an item outside a pair. */
@@ -86,6 +90,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   onSwap,
   machine,
   onRevealRow,
+  onExpanded,
+  onPlannedSetsDone,
   supersetLabel,
   onLinkSuperset,
   onUnlink,
@@ -127,6 +133,11 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setIds.join()]);
+  const root = useRef<ViewHandle>(null);
+  useEffect(() => {
+    if (isExpanded && root.current) onExpanded?.(item.id, root.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isExpanded]);
   const nextSetNumber = Math.max(0, ...item.sets.map((s) => s.setNumber)) + 1;
   // First logged set of a first session on a new machine: the reference for the next one (#332, display only).
   const firstSet = item.sets.length ? item.sets.reduce((a, b) => (b.setNumber < a.setNumber ? b : a)) : null;
@@ -172,6 +183,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const addSetNow = (v: ReadyValues) => {
     revealAt.current = Date.now();
     onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps) });
+    if (item.sets.length + 1 === readyLimit) onPlannedSetsDone?.(item.id);
   };
 
   // Collapsing discards an open editor.
@@ -201,6 +213,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const canSwap = !!swapChoices?.length && !!onSwap;
   const card = (
     <View
+      ref={root}
+      collapsable={false}
       style={[
         styles.card,
         cardShape(theme),
@@ -269,10 +283,10 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   initialReps={draft.reps}
                   testIDPrefix="draft"
                   bodyweight={bodyweight}
+                  hint={draft.weight === "" ? choices.last : null}
                   onCancel={() => setDraft(null)}
                   onConfirm={(weight, repetitions) => {
-                    revealAt.current = Date.now();
-                    onAddSet(item.id, { weight, repetitions });
+                    addSetNow({ weight: String(weight), reps: String(repetitions) });
                     setDraft(null);
                   }}
                 />

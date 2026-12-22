@@ -11,6 +11,7 @@ const data = vi.hoisted(() => ({
   exercises: [] as { id: string; name: string }[],
   favoritePlan: vi.fn<(id: string) => Promise<void>>(() => Promise.resolve()),
   unfavoritePlan: vi.fn<(id: string) => Promise<void>>(() => Promise.resolve()),
+  workouts: [],
   updatePlan: vi.fn<(id: string, data: object) => Promise<void>>(() => Promise.resolve()),
 }));
 const auth = vi.hoisted(() => ({ user: { id: "u1", activePlanKey: null as string | null }, setActivePlanKey: vi.fn<(key: string | null) => Promise<void>>(() => Promise.resolve()) }));
@@ -281,7 +282,7 @@ describe("PlansScreen plans with days (ADR 065)", () => {
     const card = within(screen.getByTestId("program-g"));
     expect(card.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Split", "Góra", "Dół"]);
     expect(card.getByText("2 dni")).toBeTruthy();
-    fireEvent.click(card.getAllByRole("button", { name: "Rozpocznij trening" })[1]!);
+    fireEvent.click(card.getByRole("button", { name: "Rozpocznij trening: Dół" }));
     expect(onStartWorkout).toHaveBeenCalledWith(expect.objectContaining({ id: "b" }));
     // ADR 068: the days are edited from the plan's screen, so the card has no handles, no day menus and no "+ Dzień".
     expect(card.queryByRole("button", { name: "Przeciągnij, aby zmienić kolejność" })).toBeNull();
@@ -297,6 +298,18 @@ describe("PlansScreen plans with days (ADR 065)", () => {
     expect(onEditProgram).toHaveBeenCalledExactlyOnceWith("g");
     // A one-day plan keeps its own menu.
     expect(within(screen.getByRole("heading", { name: "Push" }).closest(".gg-card") as HTMLElement).getByRole("button", { name: "Więcej" })).toBeTruthy();
+  });
+
+  it("the active plan's card has one main button for today's day (ADR 076)", () => {
+    auth.user.activePlanKey = "g";
+    data.plans = [day("a", "g", "Split", "Góra", 0), day("b", "g", "Split", "Dół", 1)] as never;
+    data.workouts = [{ status: "COMPLETED", workoutPlanId: "a", workoutDate: "2026-12-10T10:00:00.000Z" }] as never;
+    const onStartWorkout = vi.fn();
+    renderScreen({ onStartWorkout });
+    fireEvent.click(within(screen.getByTestId("program-g")).getByRole("button", { name: "Rozpocznij Dół" }));
+    expect(onStartWorkout).toHaveBeenCalledWith(expect.objectContaining({ id: "b" }));
+    auth.user.activePlanKey = null;
+    data.workouts = [] as never;
   });
 
   it("'+ Nowy plan' asks for the name only (ADR 070): 3–60 characters, free among own plans, then opens the plan", () => {

@@ -18,6 +18,7 @@ const fake = vi.hoisted(() => {
     state, emit, makeItem, names,
     NotFound: class NotFound extends Error {},
     addExercise: vi.fn(),
+    addExercises: vi.fn(),
     setItemsSuperset: vi.fn(),
     updatePlan: vi.fn(),
     createPlan: vi.fn(),
@@ -48,6 +49,7 @@ vi.mock("@/contexts/data", () => ({
       loading: false,
       error: null,
       addExercise: fake.addExercise,
+      addExercises: fake.addExercises,
       addSet: vi.fn(),
       updateSet: vi.fn(),
       deleteSet: vi.fn(),
@@ -75,6 +77,10 @@ beforeEach(() => {
   fake.state.counter = 0;
   fake.addExercise.mockImplementation(async (data: { exerciseId: string; supersetGroup?: string | null }) => {
     fake.state.items.push(fake.makeItem(data.exerciseId, data.supersetGroup ?? null));
+    fake.emit();
+  });
+  fake.addExercises.mockImplementation(async (entries: Array<{ exerciseId: string; supersetGroup?: string | null }>) => {
+    fake.state.items.push(...entries.map((e) => fake.makeItem(e.exerciseId, e.supersetGroup ?? null)));
     fake.emit();
   });
   fake.setItemsSuperset.mockImplementation(async (changes: Array<{ itemId: string; supersetGroup: string | null }>) => {
@@ -116,11 +122,11 @@ describe("adding a paired plan exercise (#341)", () => {
     seed([], "p1");
     renderScreen();
     fireEvent.click(screen.getByText("Dodaj wszystkie (3)"));
-    await waitFor(() => expect(fake.addExercise).toHaveBeenCalledTimes(3));
-    expect(fake.addExercise.mock.calls.map(([d]) => d)).toEqual([
+    await waitFor(() => expect(fake.addExercises).toHaveBeenCalledTimes(1));
+    expect(fake.addExercises.mock.calls[0][0]).toEqual([
       { exerciseId: "bench", supersetGroup: "gp" },
       { exerciseId: "fly", supersetGroup: "gp" },
-      { exerciseId: "squat" },
+      { exerciseId: "squat", supersetGroup: null },
     ]);
   });
 

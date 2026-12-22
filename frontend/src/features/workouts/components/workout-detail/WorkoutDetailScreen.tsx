@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useData, useWorkoutData, WorkoutNotFoundError } from "@/contexts/data";
 import { ExerciseSelectionModal } from "@/features/exercises";
+import { ActiveWorkoutBar } from "./ActiveWorkoutBar";
 import { WorkoutTopBar } from "./WorkoutTopBar";
 import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutActionBar } from "./WorkoutActionBar";
@@ -21,7 +22,13 @@ import { UndoToast } from "./UndoToast";
 import { EmptyExercisesModal } from "./EmptyExercisesModal";
 import { useBodyWeight } from "@/features/bodyWeight/useBodyWeight";
 import { weightOn } from "@/utils/bodyWeight";
-import { exercisesToAdd, supersetCandidates, unlinkSuperset } from "@/utils/superset";
+import { entriesForAll, exercisesToAdd, supersetCandidates, unlinkSuperset } from "@/utils/superset";
+import { clientKey } from "@/types";
+import { doneCount, nextOpenItem } from "@/utils/nextExercise";
+import { exerciseTargetSets } from "@/utils/progression";
+import { loadProgressionSettings } from "@/utils/progressionStore";
+import { dismissRestOffer } from "./restTimerStore";
+import { withoutPendingSet } from "./useUndoableSetDelete";
 import { SupersetDialog } from "./SupersetDialog";
 
 interface WorkoutDetailScreenProps {
@@ -56,6 +63,7 @@ export function WorkoutDetailScreen({
     loading,
     error,
     addExercise,
+    addExercises,
     addSet,
     updateSet,
     deleteSet,
@@ -66,6 +74,8 @@ export function WorkoutDetailScreen({
     completeWorkout,
   } = useWorkoutData(workoutId);
 
+  // An exercise the user just added opens by itself (as in the app); one that comes with a sync does not.
+  const openAdded = useRef(false);
   const workoutRef = useRef(workout);
   workoutRef.current = workout;
 
@@ -115,6 +125,7 @@ export function WorkoutDetailScreen({
     (exerciseId: string) => {
       const current = workoutRef.current;
       if (!current) return;
+      openAdded.current = true;
       addWithPartner(exerciseId, new Set(current.items.map((i) => i.exerciseId))).catch((error) => {
         if (error instanceof WorkoutNotFoundError) {
           onBack();
@@ -124,22 +135,18 @@ export function WorkoutDetailScreen({
     [addWithPartner, onBack],
   );
 
-  // "Dodaj wszystkie": the remaining plan exercises one after another, in plan order, through the same path as one (skipped ones stay out).
-  // A partner added with its pair is not added again.
+  // "Dodaj wszystkie": the remaining plan exercises in plan order, each pair once (skipped ones stay out).
   const handleAddAllFromPlan = useCallback(async () => {
     const current = workoutRef.current;
     if (!current || !activePlan) return;
-    const present = new Set(current.items.map((i) => i.exerciseId));
-    const ids = remainingPlanExerciseIds(activePlan, [...present], current.skippedPlanExerciseIds ?? []);
+    const present = current.items.map((i) => i.exerciseId);
     try {
-      for (const exerciseId of ids) {
-        if (present.has(exerciseId)) continue;
-        await addWithPartner(exerciseId, present);
-      }
+      openAdded.current = true;
+      await addExercises(entriesForAll(activePlan.items, remainingPlanExerciseIds(activePlan, present, current.skippedPlanExerciseIds ?? []), present));
     } catch (error) {
       if (error instanceof WorkoutNotFoundError) onBack();
     }
-  }, [activePlan, addWithPartner, onBack]);
+  }, [activePlan, addExercises, onBack]);
 
   const handleAddExercise = useCallback(
     (exerciseId: string) => {
@@ -211,10 +218,64 @@ export function WorkoutDetailScreen({
     setSupersetPickerFor(null);
     if (!id) return;
     const group = crypto.randomUUID();
+    openAdded.current = true;
     setItemsSuperset([{ itemId: id, supersetGroup: group }])
       .then(() => addExercise({ exerciseId, supersetGroup: group }))
       .catch(failSuperset);
   };
+
+  // The next exercise opens by itself (ADR 076): on entering the workout, after the planned sets, and one just added.
+  const inProgress = !!workout && workout.status !== "COMPLETED";
+  const plannedItems = useMemo(() => {
+    const settings = loadProgressionSettings();
+    return withoutPendingSet(orderedWorkoutItems, pendingSetDelete).map((i) => ({
+      key: clientKey(i),
+      sets: i.sets.length,
+      target: exerciseTargetSets(i.exerciseId, settings).sets,
+      supersetGroup: i.supersetGroup,
+    }));
+  }, [orderedWorkoutItems, pendingSetDelete]);
+  const plannedRef = useRef(plannedItems);
+  plannedRef.current = plannedItems;
+  const revealKey = useRef<string | null>(null);
+  const openItem = useCallback((key: string) => {
+    revealKey.current = key;
+    setExpandedItemId(key);
+  }, []);
+  const knownKeys = useRef<Set<string> | null>(null);
+  const keys = plannedItems.map((i) => i.key).join("|");
+  useEffect(() => {
+    if (!inProgress) return;
+    const known = knownKeys.current;
+    const fresh = plannedRef.current.filter((i) => !known?.has(i.key));
+    knownKeys.current = new Set([...(known ?? []), ...fresh.map((i) => i.key)]);
+    if (!known) {
+      const next = nextOpenItem(plannedRef.current, null);
+      // The first exercise is on the screen already: scrolling to it would only hide the bar with the timer.
+      if (next && next !== plannedRef.current[0]?.key) openItem(next);
+      else setExpandedItemId(next);
+    } else if (openAdded.current && fresh.length > 0) {
+      openAdded.current = false;
+      const first = known.size === 0 ? nextOpenItem(plannedRef.current, null) : fresh[0]!.key;
+      if (first) openItem(first);
+    }
+  }, [inProgress, keys, openItem]);
+  const handlePlannedSetsDone = useCallback(
+    (key: string) => {
+      const next = nextOpenItem(plannedRef.current, key);
+      if (next) openItem(next);
+    },
+    [openItem],
+  );
+  useEffect(() => {
+    const key = revealKey.current;
+    revealKey.current = null;
+    if (!key || key !== expandedItemId) return;
+    Array.from(document.querySelectorAll<HTMLElement>("[data-item-key]"))
+      .find((el) => el.dataset.itemKey === key)
+      ?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  }, [expandedItemId]);
+  useEffect(() => dismissRestOffer, []);
 
   const handleToggleExpand = useCallback((itemId: string) => {
     setExpandedItemId((prev) => (prev === itemId ? null : itemId));
@@ -242,6 +303,7 @@ export function WorkoutDetailScreen({
   }
 
   const isCompleted = workout.status === "COMPLETED";
+  const progress = { done: doneCount(plannedItems), total: plannedItems.length };
 
   // Details and notes modals: a vanished workout sends the user back.
   const saveWorkout = async (data: Parameters<typeof updateWorkout>[0]) => {
@@ -274,25 +336,34 @@ export function WorkoutDetailScreen({
   return (
     <>
       <div className="px-4 sm:px-5 pt-4 screen-enter">
-        <WorkoutTopBar
-          workoutName={workout.workoutName}
-          workoutDate={workout.workoutDate}
-          isCompleted={isCompleted}
-          isEditMode={isEditMode}
-          onBack={onBack}
-          onOpenDetails={() => setIsWorkoutEditModalOpen(true)}
-          onToggleEditMode={() => setIsEditMode((v) => !v)}
-          onDelete={() => setConfirmDelete(true)}
-        />
+        {isCompleted ? (
+          <WorkoutTopBar
+            workoutName={workout.workoutName}
+            workoutDate={workout.workoutDate}
+            isEditMode={isEditMode}
+            onBack={onBack}
+            onOpenDetails={() => setIsWorkoutEditModalOpen(true)}
+            onToggleEditMode={() => setIsEditMode((v) => !v)}
+            onDelete={() => setConfirmDelete(true)}
+          />
+        ) : (
+          <ActiveWorkoutBar
+            workout={workout}
+            elapsed={elapsed}
+            progress={progress}
+            onBack={onBack}
+            onOpenNotes={() => setIsWorkoutNotesModalOpen(true)}
+            onOpenDetails={() => setIsWorkoutEditModalOpen(true)}
+            onOpenPlanChecklist={activePlan ? () => setIsPlanChecklistOpen(true) : undefined}
+            onDelete={() => setConfirmDelete(true)}
+          />
+        )}
 
         <WorkoutOverview
           workout={workout}
-          elapsed={elapsed}
           hasPlan={!!activePlan}
-          planProgress={planProgress}
           nextFromPlan={nextFromPlan}
           onOpenNotes={() => setIsWorkoutNotesModalOpen(true)}
-          onOpenPlanChecklist={() => setIsPlanChecklistOpen(true)}
           onAddFromPlan={handleAddFromPlan}
           onSkipPlanExercise={handleSkipPlanExercise}
         />
@@ -319,6 +390,7 @@ export function WorkoutDetailScreen({
           onUpdateExerciseNotes={updateExerciseNotes}
           onOpenSuperset={setSupersetForId}
           onUnlinkSuperset={handleUnlinkSuperset}
+          onPlannedSetsDone={handlePlannedSetsDone}
           planItems={activePlan?.items}
           planRemaining={activePlan ? { count: remainingFromPlanCount } : undefined}
           onAddNextFromPlan={() => nextFromPlan && handleAddFromPlan(nextFromPlan.exerciseId)}
@@ -331,7 +403,7 @@ export function WorkoutDetailScreen({
 
       {/* Outside the animated screen div (its transform would become the bar's containing block). */}
       {!isCompleted && (
-        <WorkoutActionBar isCompleted={false} workoutId={workoutId} isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
+        <WorkoutActionBar isCompleted={false} workoutId={workoutId} allDone={progress.total > 0 && progress.done === progress.total} isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
       )}
 
       <ConfirmModal

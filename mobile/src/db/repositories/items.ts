@@ -6,7 +6,7 @@ import { homeGymId, isMachineExercise, lastSetupFor } from "../../domain/machine
 import { emit, NotFoundLocalError } from "./common";
 import { machineGymMap } from "./gymMachines";
 import { getProfile } from "./profile";
-import { syncPendingNote, takePendingNote } from "./notes";
+import { restorePendingNote, syncPendingNote, takePendingNote } from "./notes";
 import { planOfWorkout, requireWorkout } from "./workouts";
 import { ValidationError } from "../../domain/validation";
 
@@ -205,8 +205,9 @@ function addWithPair(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId
 
 export function deleteItem(ctx: Ctx, itemId: string): void {
   act(ctx, (tx, at) => {
-    requireItem(tx, itemId);
+    const item = requireItem(tx, itemId);
     deleteItemRows(tx, itemId);
+    if (requireWorkout(tx, item.workoutId).status !== "COMPLETED") restorePendingNote(tx, ctx.newId, item.exerciseId, item.previousNote, at);
     emit(ctx, tx, at, "item.delete", "item", itemId, { id: itemId });
   });
 }

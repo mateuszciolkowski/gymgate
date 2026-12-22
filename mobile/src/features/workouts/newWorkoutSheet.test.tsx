@@ -35,11 +35,11 @@ describe("NewWorkoutSheet", () => {
     expect(screen.getByText("Push dzień")).toBeOnTheScreen(); // built-in plans share short names, so both show
     await fireEvent.press(screen.getByTestId(`plan-option-${planId}`));
     const w = getActiveWorkout(mockWorld.ctx.db)!;
-    expect(w).toMatchObject({ workoutPlanId: planId, workoutName: "Push" });
+    expect(w).toMatchObject({ workoutPlanId: planId, workoutName: "Push", items: [expect.objectContaining({ exerciseId: "e1" })] });
     expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: w.id } });
   });
 
-  it("'Pusty trening' starts without a plan and uses the name from 'Więcej opcji'", async () => {
+  it("'Pusty trening' starts without a plan and uses the name from 'Data i siłownia'", async () => {
     await renderThemed(<NewWorkoutSheet />);
     await fireEvent.press(screen.getByTestId("workout-options"));
     await fireEvent.changeText(screen.getByTestId("workout-name"), "Moja nazwa");
@@ -58,16 +58,16 @@ describe("NewWorkoutSheet", () => {
     expect(screen.queryByTestId(`plan-option-${other}`)).toBeNull();
   });
 
-  it("the active plan's days come first, the next one 'Zalecany dziś', and are not repeated below (ADR 073)", async () => {
+  it("the active plan comes first: today's day with the big button, the others under it, not repeated below (ADR 073, 076)", async () => {
     const day = (dayName: string, dayOrder: number) => createPlan(mockWorld.ctx, { name: `Split - ${dayName}`, exerciseIds: ["e1"], isPublic: false, programId: G, programName: "Split", dayName, dayOrder }).id;
     const [a, b] = [day("Góra", 0), day("Dół", 1)];
     setActivePlan(mockWorld.ctx, G);
     await renderThemed(<NewWorkoutSheet />);
-    expect(screen.getByTestId("sheet-active-plan")).toHaveTextContent(/^Split.*Góra.*Zalecany dziś.*Dół/);
-    expect(screen.getByTestId(`plan-option-${a}`)).toHaveTextContent(/Zalecany dziś/);
+    expect(screen.getByTestId("sheet-active-plan")).toHaveTextContent(/^Dziś.*Góra.*Split · 1 ćwiczenie.*Rozpocznij trening.*Inny dzień planu.*Dół/);
+    expect(screen.getByTestId(`plan-option-${a}`)).toHaveTextContent("Rozpocznij trening");
     expect(screen.queryByTestId("plans-show-others")).toBeNull();
     await fireEvent.press(screen.getByTestId(`plan-option-${b}`));
-    expect(getActiveWorkout(mockWorld.ctx.db)).toMatchObject({ workoutPlanId: b });
+    expect(getActiveWorkout(mockWorld.ctx.db)).toMatchObject({ workoutPlanId: b, items: [expect.objectContaining({ exerciseId: "e1" })] });
   });
 
   it("without favourites the plans still wait under 'Pozostałe plany'", async () => {

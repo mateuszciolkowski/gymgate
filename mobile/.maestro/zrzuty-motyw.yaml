@@ -10,5 +10,6 @@ appId: com.gymgate.app
 - takeScreenshot: ${OUT}/10-treningi
 - tapOn:
     id: "bar-continue-workout"
-- assertVisible: "Czas trwania"
+- assertVisible:
+    id: "workout-timer"
 - takeScreenshot: ${OUT}/20-trening-aktywny

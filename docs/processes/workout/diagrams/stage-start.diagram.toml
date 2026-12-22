@@ -16,14 +16,14 @@ nodes = [
   { id = "workout.resume", kind = "task", label = { pl = "Wróć do trwającego treningu", en = "Go back to the workout in progress" }, lane = "lane.pwa", col = 2, row = 1, endpoint = "GET /api/workouts/active" },
   { id = "status.draft", kind = "status", label = { pl = "W trakcie", en = "In progress" }, lane = "lane.pwa", col = 3, row = 1 },
   { id = "gw.plan", kind = "gateway", label = { pl = "Trening z planu?", en = "From a plan?" }, lane = "lane.pwa", col = 4, row = 1 },
-  { id = "workout.add_exercise", kind = "task", label = { pl = "Dodaj ćwiczenie z katalogu", en = "Add an exercise from the catalogue" }, lane = "lane.pwa", col = 5, row = 1, endpoint = "POST /api/workouts/{workoutId}/exercises" },
-  { id = "gw.take_suggestion", kind = "gateway", label = { pl = "Robisz podpowiedziane?", en = "Do the suggested one?" }, lane = "lane.pwa", col = 5, row = 2 },
+  { id = "workout.add_exercise", kind = "task", label = { pl = "Dodaj ćwiczenia: z planu od razu, z katalogu ręcznie", en = "Add exercises: the plan ones at once, others from the catalogue" }, lane = "lane.pwa", col = 5, row = 1, endpoint = "POST /api/workouts/{workoutId}/exercises" },
+  { id = "gw.take_suggestion", kind = "gateway", label = { pl = "Robisz ćwiczenia planu?", en = "Do the plan exercises?" }, lane = "lane.pwa", col = 5, row = 2 },
   { id = "workout.skip_plan_exercise", kind = "task", label = { pl = "Pomiń ćwiczenie planu", en = "Skip the plan exercise" }, lane = "lane.pwa", col = 6, row = 2, endpoint = "POST /api/workouts/{id}/skip-plan-exercise" },
   # the app
   { id = "app.workout.start", kind = "task", label = { pl = "Zacznij trening: pusty albo z planu", en = "Start a workout: empty or from a plan" }, lane = "lane.app", col = 3, endpoint = "POST /api/sync/push", op = "workout.create" },
   { id = "gw.app_plan", kind = "gateway", label = { pl = "Trening z planu?", en = "From a plan?" }, lane = "lane.app", col = 4 },
-  { id = "app.workout.add_exercise", kind = "task", label = { pl = "Dodaj ćwiczenie z katalogu", en = "Add an exercise from the catalogue" }, lane = "lane.app", col = 5, endpoint = "POST /api/sync/push", op = "item.add" },
-  { id = "gw.app_take_suggestion", kind = "gateway", label = { pl = "Robisz podpowiedziane?", en = "Do the suggested one?" }, lane = "lane.app", col = 5, row = 1 },
+  { id = "app.workout.add_exercise", kind = "task", label = { pl = "Dodaj ćwiczenia: z planu od razu, z katalogu ręcznie", en = "Add exercises: the plan ones at once, others from the catalogue" }, lane = "lane.app", col = 5, endpoint = "POST /api/sync/push", op = "item.add" },
+  { id = "gw.app_take_suggestion", kind = "gateway", label = { pl = "Robisz ćwiczenia planu?", en = "Do the plan exercises?" }, lane = "lane.app", col = 5, row = 1 },
   { id = "app.workout.skip_plan_exercise", kind = "task", label = { pl = "Pomiń ćwiczenie planu", en = "Skip the plan exercise" }, lane = "lane.app", col = 6, row = 1, endpoint = "POST /api/sync/push", op = "workout.skipPlanExercise" },
   # the system
   { id = "system.previous_note", kind = "task", label = { pl = "Pokaż notatkę z poprzedniego razu", en = "Show the note from last time" }, lane = "lane.system", col = 7, job = "backend/src/modules/workout/workout.repository.ts:addExerciseToWorkoutWithPendingNote" },

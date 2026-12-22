@@ -1,31 +1,24 @@
 import type { Workout, WorkoutPlanItem } from "@/types";
 import { WorkoutMuscleMap } from "@/components/muscles/MuscleMap";
-import { WorkoutTimerCard } from "./WorkoutTimerCard";
 import { WorkoutSummaryCard } from "./WorkoutSummaryCard";
 import { PlanBanner } from "./PlanBanner";
 
 interface WorkoutOverviewProps {
   workout: Workout;
-  elapsed: number;
   /** The workout's plan is active: the plan banner shows (in progress only). */
   hasPlan: boolean;
-  planProgress: { done: number; total: number } | null;
   nextFromPlan: WorkoutPlanItem | null;
   onOpenNotes: () => void;
-  onOpenPlanChecklist: () => void;
   onAddFromPlan: (exerciseId: string) => void;
   onSkipPlanExercise: (exerciseId: string) => void;
 }
 
-/** Under the top bar: timer and plan banner while in progress; summary card and muscle map once finished. */
+/** Under the top bar: the notes and a missing plan exercise while in progress; summary card and muscle map once finished. */
 export function WorkoutOverview({
   workout,
-  elapsed,
   hasPlan,
-  planProgress,
   nextFromPlan,
   onOpenNotes,
-  onOpenPlanChecklist,
   onAddFromPlan,
   onSkipPlanExercise,
 }: WorkoutOverviewProps) {
@@ -40,14 +33,22 @@ export function WorkoutOverview({
   }
   return (
     <>
-      <WorkoutTimerCard
-        workout={workout}
-        elapsed={elapsed}
-        planProgress={planProgress}
-        onOpenNotes={onOpenNotes}
-        onOpenPlanChecklist={onOpenPlanChecklist}
-      />
-      {hasPlan && <PlanBanner next={nextFromPlan} onAdd={onAddFromPlan} onSkip={onSkipPlanExercise} />}
+      {/* Workout notes display in active workout */}
+      {workout.workoutNotes && (
+        <div
+          onClick={() => onOpenNotes()}
+          className="gg-banner gg-look-panel mb-3 rounded-xl p-3.5 cursor-pointer transition-colors"
+          title="Kliknij, aby edytować notatki do sesji"
+        >
+          <span className="text-label font-bold block mb-1" style={{ color: "var(--gg-text-muted)" }}>
+            Notatki do treningu
+          </span>
+          <p className="text-[13px] m-0 font-medium whitespace-pre-wrap leading-relaxed" style={{ color: "var(--gg-text)" }}>
+            {workout.workoutNotes}
+          </p>
+        </div>
+      )}
+      {hasPlan && nextFromPlan && <PlanBanner next={nextFromPlan} onAdd={onAddFromPlan} onSkip={onSkipPlanExercise} />}
     </>
   );
 }

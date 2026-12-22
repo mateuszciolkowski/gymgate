@@ -4,12 +4,12 @@ import { memo, useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  createWorkout,
   deletePlan,
   duplicatePlan,
   duplicateProgram,
   getProfile,
   listAllPlans,
+  listWorkouts,
   setActivePlan,
   setPlanFavorite,
   startPlanVersion,
@@ -34,10 +34,11 @@ import {
 import { bodyPartLabel } from "@/domain/muscles";
 import { planVersionLabel } from "@/domain/planVersion";
 import { supersetLabels } from "@/domain/superset";
-import type { WorkoutPlan } from "@/domain/types";
+import type { Workout, WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { Button, FilterChip, FormField, guardWrite, Icon, IconButton, Modal, showToast, TextField, useBarClearance } from "@/ui";
+import { startFromPlan } from "@/features/workouts/startFromPlan";
 import { useActiveWorkout } from "@/features/workouts/queries";
 import { SupersetChip } from "@/features/workouts/SupersetChip";
 import { UndoToast } from "@/features/workouts/UndoToast";
@@ -45,8 +46,7 @@ import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { clearDraft } from "./draftStore";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 import { HIT_SLOP, HIT_SLOP_Y } from "@/ui/touch";
-import { planLabel } from "@/domain/workoutDates";
-import { dayTitle, groupPlanDays, newProgramError, planKey, programCopyError, programCopyName, programVersion, type PlanGroup } from "@/domain/planDays";
+import { dayTitle, groupPlanDays, newProgramError, planKey, recommendedDayId, programCopyError, programCopyName, programVersion, type PlanGroup } from "@/domain/planDays";
 import { randomUUID } from "expo-crypto";
 
 type Row = { group: PlanGroup<WorkoutPlan> } | { label: string };
@@ -73,6 +73,18 @@ interface CardProps {
   /** "Moje" only (ADR 067): whether this one-day plan is the active one; undefined = no button. */
   isActive?: boolean;
   onActivate?: (key: string | null) => void;
+}
+
+/** The active plan's main action (ADR 076): today's day, as on Start. */
+function StartTodayButton({ days, workouts, onStart }: { days: WorkoutPlan[]; workouts: Workout[]; onStart: (p: WorkoutPlan) => void }) {
+  const todayId = recommendedDayId(days, workouts);
+  const today = days.find((d) => d.id === todayId);
+  if (!today) return null;
+  return (
+    <Button fullWidth testID="plan-start-today" onPress={() => onStart(today)}>
+      {`Rozpocznij ${dayTitle(today)}`}
+    </Button>
+  );
 }
 
 /** "Ustaw jako aktywny" / "✓ Aktywny" (ADR 067): tapping the active one clears it. A state, not the main action, so never filled (ADR 073). */
@@ -288,6 +300,7 @@ export function PlansScreen() {
   const remove = useCallback((p: WorkoutPlan) => request({ id: p.id }), [request]);
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
   const activePlanKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
+  const doneWorkouts = useDbQuery(useCallback((db: Db) => (activePlanKey ? listWorkouts(db, { status: "COMPLETED" }) : []), [activePlanKey]));
   const active = useActiveWorkout();
   const [pickedTab, setPickedTab] = useState<PlanListTab | null>(null);
   const [search, setSearch] = useState("");
@@ -339,13 +352,7 @@ export function PlansScreen() {
         return;
       }
       try {
-        const w = act((ctx) =>
-          createWorkout(ctx, {
-            workoutDate: new Date().toISOString(),
-            workoutName: planLabel(p),
-            workoutPlanId: p.id,
-          }),
-        );
+        const w = act((ctx) => startFromPlan(ctx, p));
         router.push({ pathname: "/workout/[id]", params: { id: w.id } });
       } catch {
         showToast("Błąd tworzenia treningu");
@@ -497,7 +504,7 @@ export function PlansScreen() {
       data={rows}
       keyExtractor={(r) => ("group" in r ? r.group.key : r.label)}
       getItemType={(r) => ("group" in r ? (r.group.programId ? "program" : "plan") : "label")}
-      extraData={[userId, activePlanKey]}
+      extraData={[userId, activePlanKey, doneWorkouts]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
         paddingTop: insets.top + 20,
@@ -535,6 +542,7 @@ export function PlansScreen() {
               </View>
               {tab === "mine" ? (
                 <>
+                  {activePlanKey === r.group.key ? <StartTodayButton days={r.group.days} workouts={doneWorkouts} onStart={start} /> : null}
                   {/* "Aktywny" and "Edytuj plan" share one row, equal width and height (owner, 21.12.2026). */}
                   <View style={styles.programTools}>
                     <ActiveToggle wide planKey={r.group.key} isActive={activePlanKey === r.group.key} onActivate={activate} />
@@ -561,7 +569,7 @@ export function PlansScreen() {
                           Dodatkowy
                         </Text>
                       ) : null}
-                      <Button testID={`plan-start-${d.id}`} onPress={() => start(d)}>
+                      <Button variant="secondary" testID={`plan-start-${d.id}`} accessibilityLabel={`Rozpocznij trening: ${dayTitle(d)}`} onPress={() => start(d)}>
                         Rozpocznij
                       </Button>
                     </View>

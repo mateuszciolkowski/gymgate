@@ -35,6 +35,7 @@ vi.mock("./workout.repository.js", () => ({
   getAllUserStats: vi.fn(),
   setPendingExerciseNote: vi.fn(),
   clearPendingExerciseNote: vi.fn(),
+  restorePendingExerciseNote: vi.fn(),
   findWorkoutWithPlan: vi.fn(),
   setSkippedPlanExerciseIds: vi.fn(),
   findWorkoutStatus: vi.fn(),
@@ -860,6 +861,26 @@ describe("workout.service", () => {
       workoutService.deleteWorkoutItem("item-1", "u1"),
     ).rejects.toThrow(/uprawnień/);
     expect(workoutRepo.deleteWorkoutItem).not.toHaveBeenCalled();
+  });
+
+  it("deleteWorkoutItem / deleteWorkout: an unfinished workout gives the carry-over note back, a finished one does not (ADR 076)", async () => {
+    const item = { id: "item-1", workoutId: "w1", exerciseId: "ex-1", previousNote: "Węższy chwyt", sets: [] };
+    vi.mocked(workoutRepo.findWorkoutItemById).mockResolvedValue(item as any);
+    const workout = (status: string) => ({ id: "w1", userId: "u1", status, items: [item, { ...item, exerciseId: "ex-2", previousNote: null }] }) as any;
+
+    vi.mocked(workoutRepo.findWorkoutById).mockResolvedValue(workout("DRAFT"));
+    await workoutService.deleteWorkoutItem("item-1", "u1");
+    await workoutService.deleteWorkout("w1", "u1");
+    expect(vi.mocked(workoutRepo.restorePendingExerciseNote).mock.calls).toEqual([
+      ["u1", "ex-1", "Węższy chwyt"],
+      ["u1", "ex-1", "Węższy chwyt"],
+    ]);
+
+    vi.mocked(workoutRepo.restorePendingExerciseNote).mockClear();
+    vi.mocked(workoutRepo.findWorkoutWithPlan).mockResolvedValue(null as any);
+    vi.mocked(workoutRepo.findWorkoutById).mockResolvedValue(workout("COMPLETED"));
+    await workoutService.deleteWorkoutItem("item-1", "u1");
+    expect(workoutRepo.restorePendingExerciseNote).not.toHaveBeenCalled();
   });
 
   it("deleteWorkoutItem: deletes and rebuilds stats for a COMPLETED workout", async () => {

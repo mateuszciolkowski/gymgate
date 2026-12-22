@@ -13,6 +13,7 @@ interface SetRowEditableProps {
   bodyweight?: boolean;
 }
 
+/** A saved set: tap to edit it; deleting is in the editor or a swipe (ADR 076), so the two targets cannot be mixed up. */
 export function SetRowEditable({ set, itemId, onSave, onDelete, bodyweight }: SetRowEditableProps) {
   const [isEditing, setIsEditing] = useState(false);
 
@@ -32,6 +33,10 @@ export function SetRowEditable({ set, itemId, onSave, onDelete, bodyweight }: Se
         defaultReps={set.repetitions.toString()}
         cancelLabel="Anuluj edycję serii"
         bodyweight={bodyweight}
+        onDelete={() => {
+          setIsEditing(false);
+          onDelete(itemId, set.id);
+        }}
         onConfirm={handleSave}
         onCancel={() => setIsEditing(false)}
       />
@@ -70,24 +75,13 @@ export function SetRowEditable({ set, itemId, onSave, onDelete, bodyweight }: Se
       <div className="flex items-center gap-1 shrink-0">
         <button
           onClick={() => setIsEditing(true)}
-          className="gg-icon-btn gg-look-fill3 hit-44 w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
+          className="gg-icon-btn gg-look-fill3 hit-44 w-9 h-9 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
           style={{ color: "var(--gg-text-sub)" }}
           title="Edytuj serię"
         >
           <svg className="gg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          </svg>
-        </button>
-        <button
-          onClick={() => onDelete(itemId, set.id)}
-          className="gg-icon-btn gg-look-fill3 hit-44 w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
-          style={{ color: "var(--gg-text-muted)" }}
-          title="Usuń serię"
-        >
-          <svg className="gg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="3 6 5 6 21 6"/>
-            <path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>
           </svg>
         </button>
       </div>

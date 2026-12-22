@@ -6,16 +6,18 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createWorkout, getDefaultGym, getProfile, listWorkouts } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { activeGroup, dayTitle, recommendedDayId, startDays } from "@/domain/planDays";
+import { activeGroup } from "@/domain/planDays";
 import { GymField } from "@/features/gyms/GymField";
 import type { GymChoice } from "@/features/gyms/GymPicker";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
-import { confirmDiscard, Icon, showToast, TextField } from "@/ui";
+import { Button, confirmDiscard, Icon, showToast, TextField } from "@/ui";
 import type { WorkoutPlan } from "@/domain/types";
 import { HIT_SLOP } from "@/ui/touch";
 import { nextWorkoutName, planLabel, startPlans, workoutDateIso } from "./newWorkout";
 import { usePlansForNewWorkout } from "./queries";
+import { startFromPlan } from "./startFromPlan";
+import { TodayPlan } from "./TodayPlan";
 
 const longDate = (d: Date) => d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
 
@@ -28,11 +30,10 @@ export function NewWorkoutSheet() {
   const act = useAction();
   const { userId } = useDb();
   const plans = usePlansForNewWorkout(userId);
-  // The active plan's days come first, the next one marked as on Start (ADR 073); the rest without them.
+  // The active plan comes first, as on Start (ADR 073, 076); the rest without its days.
   const activeKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
   const active = useMemo(() => activeGroup(plans.filter((p) => p.creatorUserId === userId), activeKey), [plans, userId, activeKey]);
   const workouts = useDbQuery(useCallback((db: Db) => (activeKey ? listWorkouts(db, { status: "COMPLETED" }) : []), [activeKey]));
-  const recommendedId = active ? recommendedDayId(active.days, workouts) : null;
   const { favorites, others } = useMemo(() => startPlans(plans.filter((p) => !active?.days.includes(p)), userId), [plans, active, userId]);
   const [showOthers, setShowOthers] = useState(false);
   const today = new Date();
@@ -64,15 +65,8 @@ export function NewWorkoutSheet() {
     if (busy) return;
     setBusy(true);
     try {
-      const w = act((ctx) =>
-        createWorkout(ctx, {
-          workoutDate: workoutDateIso(day),
-          workoutName: nextWorkoutName(name, plan) || undefined,
-          gymName: gym.gymName || undefined,
-          gymId: gym.gymId,
-          workoutPlanId: plan?.id,
-        }),
-      );
+      const data = { workoutDate: workoutDateIso(day), workoutName: nextWorkoutName(name, plan) || undefined, gymName: gym.gymName || undefined, gymId: gym.gymId };
+      const w = act((ctx) => (plan ? startFromPlan(ctx, plan, data) : createWorkout(ctx, data)));
       router.replace({ pathname: "/workout/[id]", params: { id: w.id } });
     } catch {
       showToast("Błąd tworzenia treningu");
@@ -97,19 +91,20 @@ export function NewWorkoutSheet() {
           <Text style={[styles.subtitle, { color: c.textMuted }]}>Dotknij, żeby zacząć</Text>
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={styles.form} contentContainerStyle={styles.formContent}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: showOptions }}
-              testID="workout-options"
-              hitSlop={HIT_SLOP}
-              onPress={() => setShowOptions((v) => !v)}
-              style={styles.options}
-            >
-              <Text style={[styles.optionsText, { color: c.textSub }]}>Więcej opcji</Text>
-              <View style={{ transform: [{ rotate: showOptions ? "180deg" : "0deg" }] }}>
-                <Icon name="chevronDown" size={14} color={c.textSub} />
+            {active ? (
+              <View testID="sheet-active-plan">
+                <TodayPlan group={active} workouts={workouts} disabled={busy} testIDPrefix="plan-option" onStart={start} />
               </View>
-            </Pressable>
+            ) : null}
+            {/* The rarer ways to start come after the plan (ADR 076); the options apply to whichever start is tapped. */}
+            <View style={styles.rareRow}>
+              <Button variant="secondary" testID="workout-submit" disabled={busy} onPress={() => start()} style={styles.flex}>
+                Pusty trening
+              </Button>
+              <Button variant="secondary" testID="workout-options" onPress={() => setShowOptions((v) => !v)} style={styles.flex}>
+                Data i siłownia
+              </Button>
+            </View>
             {showOptions ? (
               <>
             <Field label="Nazwa treningu" optional>
@@ -131,15 +126,6 @@ export function NewWorkoutSheet() {
             ) : null}
 
             <View style={styles.rows}>
-              {active ? (
-                <View testID="sheet-active-plan" style={styles.activePlan}>
-                  <Text style={[styles.label, styles.activeName, { color: c.textSub }]}>{active.name}</Text>
-                  {startDays(active.days).map((d) => (
-                    <StartRow key={d.id} testID={`plan-option-${d.id}`} label={dayTitle(d)} subLabel={d.id === recommendedId ? "Zalecany dziś" : d.dayOptional ? "Dodatkowy" : undefined} recommended={d.id === recommendedId} detail={`${d.items.length} ćw.`} disabled={busy} onPress={() => start(d)} />
-                  ))}
-                </View>
-              ) : null}
-              <StartRow testID="workout-submit" label="Pusty trening" disabled={busy} onPress={() => start()} />
               {!active && favorites.length + others.length === 0 ? (
                 <Text testID="no-own-plans" style={[styles.subtitle, { color: c.textMuted, textAlign: "center" }]}>
                   Nie masz jeszcze planów. Gotowy plan skopiujesz w zakładce Plany → Gotowe.
@@ -173,13 +159,11 @@ interface StartRowProps {
   subLabel?: string;
   detail?: string;
   favorite?: boolean;
-  /** The active plan's next day: accent border and note. */
-  recommended?: boolean;
   disabled: boolean;
   onPress: () => void;
 }
 
-function StartRow({ testID, label, subLabel, detail, favorite, recommended, disabled, onPress }: StartRowProps) {
+function StartRow({ testID, label, subLabel, detail, favorite, disabled, onPress }: StartRowProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   return (
@@ -188,12 +172,12 @@ function StartRow({ testID, label, subLabel, detail, favorite, recommended, disa
       testID={testID}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.surface3 : c.surface2, borderColor: recommended ? c.a1 : c.border, opacity: disabled ? 0.5 : 1 }]}
+      style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.surface3 : c.surface2, borderColor: c.border, opacity: disabled ? 0.5 : 1 }]}
     >
       {favorite ? <Text accessibilityLabel="Ulubiony" style={{ color: c.a1 }}>★</Text> : null}
       <View style={styles.flex}>
         <Text style={[styles.rowLabel, { color: c.text }]}>{label}</Text>
-        {subLabel ? <Text style={[styles.rowDetail, { color: recommended ? c.a1 : c.textMuted }]}>{subLabel}</Text> : null}
+        {subLabel ? <Text style={[styles.rowDetail, { color: c.textMuted }]}>{subLabel}</Text> : null}
       </View>
       {detail ? <Text style={[styles.rowDetail, { color: c.textMuted }]}>{detail}</Text> : null}
       <View style={styles.rowArrow}>
@@ -233,11 +217,8 @@ const styles = StyleSheet.create({
   input: { minHeight: 46, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14 },
   picker: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   pickerText: { fontFamily: fonts.dmSans[400], fontSize: 14 },
-  options: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6 },
-  optionsText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
+  rareRow: { flexDirection: "row", gap: 8 },
   rows: { gap: 8 },
-  activePlan: { gap: 8, marginBottom: 8 },
-  activeName: { marginBottom: 0 },
   row: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
   flex: { flex: 1 },
   rowLabel: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },

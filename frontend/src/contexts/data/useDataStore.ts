@@ -154,6 +154,15 @@ export function useDataStore() {
     [refreshPendingSyncCount],
   );
 
+  /** Several operations at once, sent in order in one pass (a plan's exercises at the start of a workout, ADR 076). */
+  const queueSyncOperations = useCallback(
+    async (operations: Parameters<typeof syncManager.queueOperations>[0]) => {
+      await syncManager.queueOperations(operations);
+      void refreshPendingSyncCount();
+    },
+    [refreshPendingSyncCount],
+  );
+
   const removePendingOperationsReferencingIds = useCallback(
     async (ids: string[]) => {
       const nonEmptyIds = ids.filter(Boolean);
@@ -560,6 +569,7 @@ export function useDataStore() {
     applyWorkoutUpdate,
     applyExerciseUpdate,
     queueSyncOperation,
+    queueSyncOperations,
     removePendingOperationsReferencingIds,
     removePendingOperationsReferencingTempId,
     purgeLocalWorkout,

@@ -35,6 +35,8 @@ jest.mock("./restTimerStore", () => ({
   useRestTimer: () => null,
   dismissRest: jest.fn(),
   adjustRest: jest.fn(),
+  useRestOffer: () => null,
+  dismissRestOffer: jest.fn(),
 }));
 
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };

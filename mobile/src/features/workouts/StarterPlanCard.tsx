@@ -31,7 +31,7 @@ export function StarterPlanCard({ plans, onStart, onEmptyWorkout }: Props) {
         <Text style={[styles.title, display(800, true), { color: c.text }]}>Zacznij z gotowego planu</Text>
         <Text style={[styles.sub, { color: c.textSub }]}>
           {chosen
-            ? `${planLabel(chosen)} · ${chosen.items.length} ćwiczeń, trening całego ciała. Plan zapisze się w Twoich planach.`
+            ? `${planLabel(chosen)} · ${chosen.items.length} ćwiczeń, trening całego ciała. Cały plan zapisze się w Twoich planach.`
             : "Trening całego ciała (FBW). Wybierz wersję planu."}
         </Text>
       </View>

@@ -1,5 +1,5 @@
 {
-  "_doc": "stepSetValue(raw, delta, min): the value typed in a set field (dot or comma; empty or invalid = 0) plus delta, rounded to 2 decimals, never below min (weight min 0, reps min 1). parseWeightStep(raw): the weight step stored on the device, 1 | 2.5 | 5, otherwise 2.5 (#207). pressPadKey(text, key, start, end, decimal): a key of the number pad on the selection start..end, empty key = backspace; null = not taken (#262).",
+  "_doc": "stepSetValue(raw, delta, min, base): the value typed in a set field (dot or comma; empty = base, the grey last weight, 0 without one; invalid = 0) plus delta, rounded to 2 decimals, never below min (weight min 0, reps min 1). parseWeightStep(raw): the weight step stored on the device, 1 | 2.5 | 5, otherwise 2.5 (#207). pressPadKey(text, key, start, end, decimal): a key of the number pad on the selection start..end, empty key = backspace; null = not taken (#262).",
   "step": [
     { "raw": "60", "delta": 2.5, "min": 0, "expected": 62.5 },
     { "raw": "62,5", "delta": 2.5, "min": 0, "expected": 65 },
@@ -9,7 +9,11 @@
     { "raw": "0.1", "delta": 0.2, "min": 0, "expected": 0.3 },
     { "raw": "8", "delta": -1, "min": 1, "expected": 7 },
     { "raw": "1", "delta": -1, "min": 1, "expected": 1 },
-    { "raw": "", "delta": 1, "min": 1, "expected": 1 }
+    { "raw": "", "delta": 1, "min": 1, "expected": 1 },
+    { "raw": "", "delta": 2.5, "min": 0, "base": "100", "expected": 102.5 },
+    { "raw": " ", "delta": -2.5, "min": 0, "base": "67.5", "expected": 65 },
+    { "raw": "20", "delta": 2.5, "min": 0, "base": "100", "expected": 22.5 },
+    { "raw": "0", "delta": 2.5, "min": 0, "base": "100", "expected": 2.5 }
   ],
   "parse": [
     { "raw": null, "expected": 2.5 },
