@@ -30,7 +30,7 @@ interface WorkoutItemCardProps {
   isCompleted: boolean;
   isEditMode?: boolean;
   isExpanded: boolean;
-  /** Closed exercises next to each other look like rows of one card (ADR 079). */
+  /** Closed exercises next to each other look like rows of one card (ADR 080). */
   joinedAbove?: boolean;
   joinedBelow?: boolean;
   stats?: ExerciseStats;

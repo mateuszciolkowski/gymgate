@@ -68,7 +68,7 @@ interface StepFieldProps {
   children: ReactNode;
 }
 
-/** A set field with − and + on its sides (ADR 079): the weight step comes from the settings, reps step by 1 (#207). */
+/** A set field with − and + on its sides (ADR 080): the weight step comes from the settings, reps step by 1 (#207). */
 export function StepField({ what, step, unit = "", onStep, children }: StepFieldProps) {
   const n = formatNumber(step);
   return (

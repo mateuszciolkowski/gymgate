@@ -10,7 +10,7 @@ import { Button, Icon, Modal } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 
 /**
- * The tappable header of an exercise (ADR 079, PWA WorkoutItemHeader). Closed: one row with the number (✓ when done), the name
+ * The tappable header of an exercise (ADR 080, PWA WorkoutItemHeader). Closed: one row with the number (✓ when done), the name
  * and what is done or planned. Open: a larger name, the photo, "⋯" (sheet with note, machine, swap and delete; #334), the
  * machine (#304) and the carry-over note.
  */

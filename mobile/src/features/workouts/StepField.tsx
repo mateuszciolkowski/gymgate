@@ -56,7 +56,7 @@ interface StepFieldProps {
   children: ReactNode;
 }
 
-/** A set field with − and + on its sides (ADR 079, PWA StepField): the weight step comes from the settings, reps step by 1 (#207). */
+/** A set field with − and + on its sides (ADR 080, PWA StepField): the weight step comes from the settings, reps step by 1 (#207). */
 export function StepField({ what, step, unit = "", testID, focused, onStep, children }: StepFieldProps) {
   const { theme } = useTheme();
   const c = theme.colors;

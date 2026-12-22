@@ -1,5 +1,5 @@
 {
-  "_doc": "workoutLine({parts, sets, target, open, planned}): the grey line under the name of an exercise in a workout (ADR 079). `parts` = main body parts already joined, `open` = the card is open, `planned` = the workout is in progress (an untouched exercise shows its plan). All planned sets done and closed: number of sets and the best one (heaviest, then most reps; 0 kg shows only reps).",
+  "_doc": "workoutLine({parts, sets, target, open, planned}): the grey line under the name of an exercise in a workout (ADR 080). `parts` = main body parts already joined, `open` = the card is open, `planned` = the workout is in progress (an untouched exercise shows its plan). All planned sets done and closed: number of sets and the best one (heaviest, then most reps; 0 kg shows only reps).",
   "cases": [
     {"name": "waiting", "in": {"parts": "Klatka", "sets": [], "target": 3, "open": false, "planned": true}, "expected": "Klatka · 3 serie"},
     {"name": "waiting, five sets", "in": {"parts": "Plecy, Biceps", "sets": [], "target": 5, "open": false, "planned": true}, "expected": "Plecy, Biceps · 5 serii"},

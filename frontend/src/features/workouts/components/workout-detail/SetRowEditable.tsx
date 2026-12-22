@@ -66,7 +66,7 @@ export function SetRowEditable({ set, itemId, onSave, onDelete, bodyweight }: Se
 
 const SET_ROW = "gg-set-row gg-look-setline flex items-center gap-2.5 w-full min-h-[48px] p-0";
 
-/** "✓ Seria 2 … 67,5 kg × 8" (ADR 079). */
+/** "✓ Seria 2 … 67,5 kg × 8" (ADR 080). */
 function SetValues({ set }: { set: WorkoutSet }) {
   return (
     <>

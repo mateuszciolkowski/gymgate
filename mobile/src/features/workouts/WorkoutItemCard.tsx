@@ -31,7 +31,7 @@ export interface ItemCardProps {
   /** DRAFT workout or COMPLETED in edit mode: sets, notes and the exercise can be changed. */
   canEdit: boolean;
   isExpanded: boolean;
-  /** Closed exercises next to each other look like rows of one card (ADR 079). */
+  /** Closed exercises next to each other look like rows of one card (ADR 080). */
   joinedAbove?: boolean;
   joinedBelow?: boolean;
   /** The workout is in progress: an untouched exercise shows its planned sets. */

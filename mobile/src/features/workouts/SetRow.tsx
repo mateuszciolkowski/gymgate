@@ -51,7 +51,7 @@ export function SetRow({
     );
   }
 
-  // Sets and whole exercises swipe-delete (ADR 014); the row swipes only while editable. "✓ Seria 2 … 67,5 kg × 8" (ADR 079).
+  // Sets and whole exercises swipe-delete (ADR 014); the row swipes only while editable. "✓ Seria 2 … 67,5 kg × 8" (ADR 080).
   const values = (
     <>
       <View style={styles.check}>

@@ -125,7 +125,7 @@ export function WorkoutExerciseList({
           // The second exercise of a pair is shown right after the first (#341); a pair stands in one frame.
           const order = supersetDisplayOrder(items);
           const cards: ReactNode[] = [];
-          // Closed exercises standing next to each other are rows of one card (ADR 079). Each stays an element of its own in
+          // Closed exercises standing next to each other are rows of one card (ADR 080). Each stays an element of its own in
           // the list, so opening one keeps its state (an unsaved note). A superset pair joins only inside its frame.
           const joined = (a: number | undefined, b: number | undefined) =>
             a !== undefined && b !== undefined && expanded !== items[a]!.id && expanded !== items[b]!.id && labels[a]?.[0] === labels[b]?.[0];

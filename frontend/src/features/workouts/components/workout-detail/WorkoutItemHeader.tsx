@@ -48,7 +48,7 @@ const CHECK = (
 );
 
 /**
- * The clickable header of an exercise (ADR 079). Closed: one row with the number (✓ when done), the name and what is done or
+ * The clickable header of an exercise (ADR 080). Closed: one row with the number (✓ when done), the name and what is done or
  * planned. Open: a larger name, the photo, "⋯" (note, machine, swap, delete sheet; #334), the machine (#304) and the carry-over note.
  */
 export function WorkoutItemHeader({

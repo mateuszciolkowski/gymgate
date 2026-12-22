@@ -59,7 +59,7 @@ describe("touch targets (#168)", () => {
     expect(topBar).not.toMatch(/<button\b/);
     for (const f of ["WorkoutItemHeader.tsx"]) {
       const src = srcOf(`/workout-detail/${f}`);
-      // Either 44 px itself (w-11 h-11, "⋯" since ADR 079) or a smaller one with .hit-44.
+      // Either 44 px itself (w-11 h-11, "⋯" since ADR 080) or a smaller one with .hit-44.
       const iconButtons = src.match(/className="[^"]*\bw-(7|8|9|10|11) h-(7|8|9|10|11)\b[^"]*cursor-pointer[^"]*"/g) ?? [];
       expect(iconButtons.length, f).toBeGreaterThan(0);
       for (const b of iconButtons) expect(b, `${f}: ${b}`).toMatch(/hit-44|\bw-11 h-11\b/);

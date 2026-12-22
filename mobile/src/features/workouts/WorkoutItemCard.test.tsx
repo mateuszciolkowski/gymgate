@@ -299,7 +299,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   });
 });
 
-describe("exercises of a workout (ADR 079)", () => {
+describe("exercises of a workout (ADR 080)", () => {
   const set = { id: "s1", itemId: "i1", setNumber: 1, weight: "67.5", repetitions: 8, createdAt: "", updatedAt: "" };
   const items = ["i1", "i2", "i3"].map((id, n) => ({ ...item, id, orderInWorkout: n, exerciseId: id, exercise: { ...item.exercise, id, name: `Ćwiczenie ${id}` } }));
   const list = (expanded: string | null) => (

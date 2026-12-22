@@ -85,9 +85,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 076 | [The plan leads into the workout, with fewer taps](076-plan-leads-into-the-workout.md) (supersedes 073, 067, 058 and 047 in part) |
 | 077 | [The browser's back closes one step in the PWA](077-browser-back-in-the-pwa.md) |
 | 078 | [Ćwiczenia and Historia are compact lists, filters are one window](078-compact-lists-and-filter-window.md) (partly supersedes 063) |
-| 079 | [In a workout the current exercise stands out, the others are rows](079-current-exercise-stands-out.md) (partly supersedes 076) |
+| 080 | [In a workout the current exercise stands out, the others are rows](080-current-exercise-stands-out.md) (partly supersedes 076) |
 
-Next free number: 079
+Next free number: 081
 
 ---
 
@@ -181,6 +181,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 076 | [Plan prowadzi do treningu, mniej stuknięć](076-plan-leads-into-the-workout.md) (częściowo zastępuje 073, 067, 058 i 047) |
 | 077 | [„Wstecz” przeglądarki zamyka w PWA jeden krok](077-browser-back-in-the-pwa.md) |
 | 078 | [Ćwiczenia i Historia to zwarte listy, filtry to jedno okno](078-compact-lists-and-filter-window.md) (częściowo zastępuje 063) |
-| 079 | [W treningu bieżące ćwiczenie się wyróżnia, pozostałe to wiersze](079-current-exercise-stands-out.md) (częściowo zastępuje 076) |
+| 080 | [W treningu bieżące ćwiczenie się wyróżnia, pozostałe to wiersze](080-current-exercise-stands-out.md) (częściowo zastępuje 076) |
 
-Następny wolny numer: 079
+Następny wolny numer: 081

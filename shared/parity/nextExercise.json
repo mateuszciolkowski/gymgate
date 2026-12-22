@@ -1,5 +1,5 @@
 {
-  "_doc": "nextOpenItem(items, after): the exercise the workout screen opens by itself (ADR 076): the first one after `after` in display order (a superset pair stands together) with fewer sets than planned, wrapping round, never `after` itself; after null = from the start. doneCount(items): exercises with all planned sets. progressParts(items): how full each part of the progress bar is, 0 to 1, in display order (ADR 079).",
+  "_doc": "nextOpenItem(items, after): the exercise the workout screen opens by itself (ADR 076): the first one after `after` in display order (a superset pair stands together) with fewer sets than planned, wrapping round, never `after` itself; after null = from the start. doneCount(items): exercises with all planned sets. progressParts(items): how full each part of the progress bar is, 0 to 1, in display order (ADR 080).",
   "cases": [
     {"name": "on opening: the first unfinished one", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 1, "target": 3}, {"key": "c", "sets": 0, "target": 3}], "after": null, "expected": "b", "done": 1, "parts": [1, 0.3333333333333333, 0]},
     {"name": "after the planned sets: the next one", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 0, "target": 3}, {"key": "c", "sets": 0, "target": 3}], "after": "a", "expected": "b", "done": 1, "parts": [1, 0, 0]},

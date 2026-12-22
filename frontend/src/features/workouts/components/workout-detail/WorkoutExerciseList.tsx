@@ -79,7 +79,7 @@ export function WorkoutExerciseList({
   const labels = supersetLabels(visibleItems);
   const order = supersetDisplayOrder(visibleItems);
   const isOpen = (index: number | undefined) => index !== undefined && expandedItemId === clientKey(visibleItems[index]!);
-  // Closed exercises standing next to each other are rows of one card (ADR 079). Each stays an element of its own in the
+  // Closed exercises standing next to each other are rows of one card (ADR 080). Each stays an element of its own in the
   // list, so opening one keeps its state (an unsaved note). A superset pair is a list of its own inside its frame.
   const joined = (a: number | undefined, b: number | undefined) =>
     a !== undefined && b !== undefined && !isOpen(a) && !isOpen(b) && labels[a]?.[0] === labels[b]?.[0];

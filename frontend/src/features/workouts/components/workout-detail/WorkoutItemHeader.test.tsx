@@ -28,7 +28,7 @@ describe("WorkoutItemHeader", () => {
     const toggle = screen.getByRole("button", { name: "Przysiad" });
     expect(toggle.tagName).toBe("BUTTON");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    // A closed exercise is one row: its actions come with opening it (ADR 079).
+    // A closed exercise is one row: its actions come with opening it (ADR 080).
     expect(screen.queryByRole("button", { name: "Więcej akcji" })).toBeNull();
     rerender(ui(true));
     expect(toggle.getAttribute("aria-expanded")).toBe("true");

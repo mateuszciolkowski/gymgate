@@ -70,7 +70,7 @@ describe("WorkoutExerciseList (#223)", () => {
   });
 });
 
-describe("exercises of a workout (ADR 079)", () => {
+describe("exercises of a workout (ADR 080)", () => {
   afterEach(cleanup);
 
   const items = ["a", "b", "c"].map((id, i) => item({ id, clientId: undefined, exerciseId: id, orderInWorkout: i, exercise: { id, name: `Ćwiczenie ${id}`, muscleGroups: [] } }));

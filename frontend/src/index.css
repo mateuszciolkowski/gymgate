@@ -1018,7 +1018,7 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 .gg-look-fill3 { background: var(--gg-surface3); }
 .gg-look-row { background: var(--gg-surface2); border: 1px solid var(--gg-border); }
 .gg-look-setline { background: transparent; border: 0; border-top: 1px solid var(--gg-border); }
-/* A workout's exercises (ADR 079): the open one in the accent colour; closed neighbours joined into one card of rows. */
+/* A workout's exercises (ADR 080): the open one in the accent colour; closed neighbours joined into one card of rows. */
 .gg-item-open { border: 1.5px solid var(--gg-a1); }
 .gg-joined-above { border-top: 1px solid var(--gg-border) !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
 .gg-joined-below { border-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }

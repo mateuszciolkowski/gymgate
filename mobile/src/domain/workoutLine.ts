@@ -13,7 +13,7 @@ interface LineInput {
   planned: boolean;
 }
 
-/** The grey line under an exercise's name in a workout (ADR 079): what is done, or what is still to do. */
+/** The grey line under an exercise's name in a workout (ADR 080): what is done, or what is still to do. */
 export function workoutLine({ parts, sets, target, open, planned }: LineInput): string {
   const n = sets.length;
   if (!open && n > 0 && n >= target) {

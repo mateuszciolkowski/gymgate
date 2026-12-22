@@ -320,7 +320,7 @@ describe("WorkoutItemCard photo button", () => {
     expect(screen.getByAltText("Pozycja startowa")).toBeTruthy();
   });
 
-  it("header: a closed exercise is a row with its number, full name, body parts and planned sets (ADR 079)", () => {
+  it("header: a closed exercise is a row with its number, full name, body parts and planned sets (ADR 080)", () => {
     const exercise = { id: "bss", name: "Przysiad bułgarski na maszynie Smitha", muscleGroups: ["QUADS", "GLUTES"], muscles: ["QUADS", "GLUTES", "ADDUCTORS"], primaryMuscles: ["QUADS", "GLUTES"] };
     render(
       <WorkoutItemCard
@@ -358,7 +358,7 @@ describe("WorkoutItemCard photo button", () => {
       />,
     );
 
-  it("header: sets done out of the planned ones; all done: a check and the best set (#304, ADR 079)", () => {
+  it("header: sets done out of the planned ones; all done: a check and the best set (#304, ADR 080)", () => {
     renderHeader(1);
     expect(screen.getByTestId("workout-item-sets-item-1").textContent).toBe("1 z 3 serii");
     expect(screen.queryByRole("img", { name: "Zrobione" })).toBeNull();

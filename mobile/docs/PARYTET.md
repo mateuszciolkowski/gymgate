@@ -808,7 +808,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CW2 Historia: treningi po miesiącach, trening w toku w jednym wierszu, „Filtruj” i sortowanie w jednym rzędzie — fixture `historyFilter.json` (`months`), `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [~] CW3 „Filtruj” (zastępuje panel z CS2): okno z listami jako drugi krok, licznik wyników, chipy do usuwania — fixture `historyFilter.json` (`chips`, `search`, `resultsLabel`), testy jak CW2; apka na urządzeniu niesprawdzona
 
-## CX. Ekran treningu: bieżące ćwiczenie i wiersze (ADR 079, D-108)
+## CX. Ekran treningu: bieżące ćwiczenie i wiersze (ADR 080, D-109)
 
 - [~] CX1 Otwarte ćwiczenie w ramce akcentu ze zdjęciem i „⋯”; zwinięte jako wiersze jednej karty z linią stanu (zmienia BZ1: „⋯” tylko przy otwartym) — fixture `workoutLine.json`, `WorkoutExerciseList.test.tsx` / `WorkoutItemCard.test.tsx`; apka na urządzeniu niesprawdzona
 - [~] CX2 „✓ Seria N”, cały wiersz otwiera edytor; następna seria podpisana — testy jak CX1; apka na urządzeniu niesprawdzona

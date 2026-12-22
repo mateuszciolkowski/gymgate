@@ -15,7 +15,7 @@ const isDone = (i: PlannedItem): boolean => i.sets >= i.target;
 /** Exercises with all planned sets: "3 z 8 ćwiczeń zrobione". */
 export const doneCount = (items: readonly PlannedItem[]): number => items.filter(isDone).length;
 
-/** How full each exercise's part of the progress bar is, 0 to 1, in display order (ADR 079). */
+/** How full each exercise's part of the progress bar is, 0 to 1, in display order (ADR 080). */
 export const progressParts = (items: readonly PlannedItem[]): number[] =>
   supersetDisplayOrder(items).map((i) => (isDone(items[i]!) ? 1 : items[i]!.sets / items[i]!.target));
 

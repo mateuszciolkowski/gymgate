@@ -5,7 +5,7 @@ status: accepted
 date: 2026-12-22
 ---
 
-# ADR-079 – In a Workout the Current Exercise Stands Out, the Others Are Rows
+# ADR-080 – In a Workout the Current Exercise Stands Out, the Others Are Rows
 
 Supersedes in part: ADR 076 (the single progress bar that counts only finished exercises).
 
@@ -34,7 +34,7 @@ Wrapping closed neighbours in a shared container: opening an exercise would move
 
 <!-- PL -->
 
-# ADR-079 – W treningu bieżące ćwiczenie się wyróżnia, pozostałe to wiersze
+# ADR-080 – W treningu bieżące ćwiczenie się wyróżnia, pozostałe to wiersze
 
 Częściowo zastępuje: ADR 076 (jeden pasek postępu liczący tylko skończone ćwiczenia).
 
