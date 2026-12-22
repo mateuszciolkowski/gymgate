@@ -51,6 +51,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    and its days in order, each with its own card; an own one has „Edytuj”, which opens „Edytuj plan”
    (the name, the days with drag and drop, each day's form, „+ Dodaj dzień”, „Usuń plan”; ADR 068).
    „Zapisz zmiany” at the bottom saves the name; everything else there is saved at once.
+   Leaving a changed form asks: „Zapisz i wyjdź”, „Wyjdź bez zapisywania” or „Zostań”.
    The PWA asks the server each time; the app shows the plans it downloaded to the phone with the
    last sync, so it works offline.
 2. **Getting an own plan.** Built-in plans are templates (ADR 058): their card's main button is
@@ -296,6 +297,8 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    „Mężczyzna” i „Kobieta” pokazują też plany uniseks. Plan z dniami (ADR 065) to jedna karta:
    nazwa, „N dni” i dni po kolei, każdy z własną kartą; własny ma „Edytuj”, które otwiera „Edytuj plan”
    (nazwa, dni z przeciąganiem, formularz każdego dnia, „+ Dodaj dzień”, „Usuń plan”; ADR 068).
+   „Zapisz zmiany” na dole zapisuje nazwę; reszta zapisuje się od razu.
+   Wyjście ze zmienionego formularza pyta: „Zapisz i wyjdź”, „Wyjdź bez zapisywania” albo „Zostań”.
    PWA pyta serwer za każdym razem; aplikacja pokazuje plany pobrane na telefon
    przy ostatniej synchronizacji, więc działa bez sieci.
 2. **Własny plan.** Plany wbudowane to szablony (ADR 058): główny przycisk ich karty to
