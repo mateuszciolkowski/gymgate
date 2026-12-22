@@ -49,7 +49,8 @@ export function WorkoutOverview({
           <Text style={[notesStyles.notesText, { color: c.text }]}>{workout.workoutNotes}</Text>
         </Pressable>
       ) : null}
-      {nextName !== null ? <PlanBanner nextName={nextName} onAdd={onAddNext} onSkip={onSkipNext} /> : null}
+      {/* An empty workout has its own two buttons for the plan (ADR 083). */}
+      {nextName !== null && workout.items.length > 0 ? <PlanBanner nextName={nextName} onAdd={onAddNext} onSkip={onSkipNext} /> : null}
     </>
   );
 }

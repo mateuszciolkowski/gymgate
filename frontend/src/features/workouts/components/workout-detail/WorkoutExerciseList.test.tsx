@@ -122,10 +122,10 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
   it("offers the whole plan and the next exercise", () => {
     const onAll = vi.fn();
     const onNext = vi.fn();
-    render(<WorkoutExerciseList {...base} items={[]} planRemaining={{ count: 6 }} onAddAllFromPlan={onAll} onAddNextFromPlan={onNext} />);
-    expect(screen.queryByText(/Kolejne z planu/)).toBeNull(); // only the banner names it
+    render(<WorkoutExerciseList {...base} items={[]} planRemaining={{ count: 6, nextName: "Przysiad" }} onAddAllFromPlan={onAll} onAddNextFromPlan={onNext} />);
+    expect(screen.getByText("Po kolei zaczyna od: Przysiad")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Dodaj wszystkie (6)" }));
-    fireEvent.click(screen.getByRole("button", { name: "Dodaj następne" }));
+    fireEvent.click(screen.getByRole("button", { name: "Po kolei" }));
     expect(onAll).toHaveBeenCalledTimes(1);
     expect(onNext).toHaveBeenCalledTimes(1);
   });

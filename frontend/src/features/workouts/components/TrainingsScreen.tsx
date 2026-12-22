@@ -47,8 +47,18 @@ const WorkoutRow = memo(function WorkoutRow({
         </span>
         <span className="block text-[13px] truncate num-tabular" style={{ color: "var(--gg-text-muted)" }}>
           {exercisesCount} {exercisesWord(exercisesCount)} · {setsCount} {setsWord(setsCount)}
-          {workout.gymName ? ` · ${workout.gymName}` : ""}
         </span>
+        {/* A line of its own: at the end of the counts a gym's name was cut off (ADR 084). */}
+        {workout.gymName && (
+          <span data-testid="workout-gym" className="flex items-center gap-1 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
+            <svg className="gg-icon shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+            <span className="sr-only">Siłownia: </span>
+            <span className="truncate">{workout.gymName}</span>
+          </span>
+        )}
       </span>
       {duration && (
         <span className="shrink-0 text-[13px] font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>{duration}</span>

@@ -48,7 +48,8 @@ export function WorkoutOverview({
           </p>
         </div>
       )}
-      {hasPlan && nextFromPlan && <PlanBanner next={nextFromPlan} onAdd={onAddFromPlan} onSkip={onSkipPlanExercise} />}
+      {/* An empty workout has its own two buttons for the plan (ADR 083). */}
+      {hasPlan && nextFromPlan && workout.items.length > 0 && <PlanBanner next={nextFromPlan} onAdd={onAddFromPlan} onSkip={onSkipPlanExercise} />}
     </>
   );
 }

@@ -40,8 +40,8 @@ interface WorkoutExerciseListProps {
   onPlannedSetsDone?: CardProps["onPlannedSetsDone"];
   /** Items of the plan the workout was started from: a pair it recommends is framed "ZALECANA SUPERSERIA". */
   planItems?: Array<{ exerciseId: string; orderInPlan: number; alternativeExerciseIds?: string[]; supersetGroup?: string | null }>;
-  /** Plan exercises still to add; with a plan the empty state offers to add them. */
-  planRemaining?: { count: number };
+  /** Plan exercises still to add; with a plan the empty state offers all at once or one by one (ADR 083). */
+  planRemaining?: { count: number; nextName?: string };
   onAddNextFromPlan?: () => void;
   onAddAllFromPlan?: () => void;
 }
@@ -131,14 +131,21 @@ export function WorkoutExerciseList({
           </p>
           {!isCompleted && planRemaining && planRemaining.count > 0 && (
             <>
-              {/* The banner above already names the next exercise. */}
+              <p className="text-[13px] mb-2" style={{ color: "var(--gg-text-muted)" }}>
+                Jak chcesz iść przez plan?
+              </p>
               <div className="flex flex-col gap-2 mt-2 w-full max-w-[280px]">
                 {canAddAllFromPlan(items.length, planRemaining.count, !!isCompleted) && (
                   <Button onClick={onAddAllFromPlan}>Dodaj wszystkie ({planRemaining.count})</Button>
                 )}
                 <Button variant="secondary" onClick={onAddNextFromPlan}>
-                  Dodaj następne
+                  Po kolei
                 </Button>
+                {planRemaining.nextName && (
+                  <p className="text-[13px] m-0" style={{ color: "var(--gg-text-muted)" }}>
+                    Po kolei zaczyna od: {planRemaining.nextName}
+                  </p>
+                )}
               </div>
             </>
           )}

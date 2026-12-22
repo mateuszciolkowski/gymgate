@@ -16,7 +16,7 @@ Two quick taps on "Rozpocznij trening" in the PWA gave a workout with every plan
 
 ## Fix
 
-The PWA joins the whole start (`startWorkoutFromPlan`), not only its first request. The app opens the workout in progress on a one-tap start (`openOrStartFromPlan`), D-112.
+The PWA joins the whole start (`startWorkoutFromPlan`), not only its first request. The app opens the workout in progress on a one-tap start (`openOrStartFromPlan`), D-112. Since ADR 083 the exercises are added from the empty workout, and its two buttons are guarded the same way.
 
 ## How to detect next time
 
@@ -38,7 +38,7 @@ Dwa szybkie dotknięcia „Rozpocznij trening” w PWA dawały trening z każdym
 
 ## Naprawa
 
-PWA łączy cały start (`startWorkoutFromPlan`), nie tylko jego pierwsze żądanie. Apka przy starcie jednym dotknięciem otwiera trwający trening (`openOrStartFromPlan`), D-112.
+PWA łączy cały start (`startWorkoutFromPlan`), nie tylko jego pierwsze żądanie. Apka przy starcie jednym dotknięciem otwiera trwający trening (`openOrStartFromPlan`), D-112. Od ADR 083 ćwiczenia dodaje się z pustego treningu, a jego dwa przyciski mają taką samą blokadę.
 
 ## Jak wykryć następnym razem
 

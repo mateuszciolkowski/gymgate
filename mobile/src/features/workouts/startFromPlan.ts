@@ -1,7 +1,6 @@
-import { addExercisesWithPairs, createWorkout, duplicatePlan, duplicateProgram, getActiveWorkout, getPlan, getProfile, listAllPlans, setActivePlan } from "@/db/repositories";
+import { createWorkout, duplicatePlan, duplicateProgram, getActiveWorkout, getProfile, listAllPlans, setActivePlan } from "@/db/repositories";
 import type { Ctx } from "@/db/types";
 import { activeGroup, planKey } from "@/domain/planDays";
-import { remainingPlanExerciseIds } from "@/domain/planNext";
 import { ownCopyOf, starterDays } from "@/domain/starterPlans";
 import type { Workout, WorkoutPlan } from "@/domain/types";
 import { planLabel } from "@/domain/workoutDates";
@@ -31,11 +30,8 @@ export function openOrStartFromPlan(ctx: Ctx, plan: WorkoutPlan): Pick<Workout, 
   return getActiveWorkout(ctx.db) ?? startFromPlan(ctx, plan);
 }
 
-/** A new workout from a plan, with the plan's exercises already in it (ADR 076). A built-in plan runs on the user's own copy (ADR 058). */
+/** A new workout from a plan, empty: the user picks "Dodaj wszystkie" or "Po kolei" there (ADR 083). A built-in plan runs on the user's own copy (ADR 058). */
 export function startFromPlan(ctx: Ctx, template: WorkoutPlan, data: Partial<Parameters<typeof createWorkout>[1]> = {}): Pick<Workout, "id"> {
   const plan = template.creatorUserId === null ? ownStarterDay(ctx, template) : template;
-  const workout = createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: planLabel(plan), ...data, workoutPlanId: plan.id });
-  // Read again: the plan on screen may be older than the one on the device.
-  addExercisesWithPairs(ctx, workout.id, remainingPlanExerciseIds(getPlan(ctx.db, plan.id), [], []));
-  return workout;
+  return createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: planLabel(plan), ...data, workoutPlanId: plan.id });
 }

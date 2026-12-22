@@ -1,6 +1,6 @@
 import { useEffect as mockUseEffect, useState as mockUseState } from "react";
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { addItem, addSet, createPlan, getWorkout } from "@/db/repositories";
+import { addExercisesWithPairs, addItem, addSet, createPlan, getWorkout } from "@/db/repositories";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
@@ -71,6 +71,7 @@ function started() {
   for (const [id, name] of [["e1", "Wyciskanie"], ["e2", "Rozpiętki"], ["e3", "Przysiad"], ["e4", "Uginanie"]]) seedExercise(w.db, id!, name!);
   const plan = createPlan(w.ctx, { name: "Klatka", exerciseIds: ["e1", "e2", "e3"], isPublic: false });
   const workout = startFromPlan(w.ctx, plan);
+  addExercisesWithPairs(w.ctx, workout.id, ["e1", "e2", "e3"]);
   const itemId = (n: number) => getWorkout(w.db, workout.id)!.items[n - 1]!.id;
   const log = (n: number, times: number) => {
     for (let i = 0; i < times; i++) addSet(w.ctx, itemId(n), { weight: 50, repetitions: 5 });
@@ -175,5 +176,42 @@ describe("the rest timer is offered once per device (ADR 076)", () => {
     await renderThemed(<WorkoutScreen id={workout.id} />);
     await saveSet(1);
     expect(screen.queryByTestId("rest-offer")).toBeNull();
+  });
+});
+
+describe("an empty workout from a plan: all at once or one by one (ADR 083)", () => {
+  function empty() {
+    const w = setupWorld();
+    mockWorld.ctx = w.ctx;
+    for (const [id, name] of [["e1", "Wyciskanie"], ["e2", "Rozpiętki"], ["e3", "Przysiad"]]) seedExercise(w.db, id!, name!);
+    const plan = createPlan(w.ctx, { name: "Klatka", exerciseIds: ["e1", "e2", "e3"], isPublic: false });
+    const workout = startFromPlan(w.ctx, plan);
+    return { ...w, workout, ids: () => getWorkout(w.db, workout.id)!.items.map((i) => i.exerciseId) };
+  }
+
+  it("two quick taps on 'Dodaj wszystkie' add each exercise once", async () => {
+    const { workout, ids } = empty();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    expect(screen.queryByTestId("plan-add-next")).toBeNull();
+    const press = screen.getByTestId("plan-empty-add-all");
+    // Both taps land before the screen is drawn again.
+    await act(async () => {
+      press.props.onClick();
+      press.props.onClick();
+    });
+    expect(ids()).toEqual(["e1", "e2", "e3"]);
+    expect(isOpen(1)).toBe(true);
+  });
+
+  it("'Po kolei' opens the first exercise, the bar counts the whole plan and the banner has the next one", async () => {
+    const { workout, ids } = empty();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    expect(screen.getByText(/Po kolei zaczyna od: Wyciskanie/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("plan-empty-add-next"));
+    expect(ids()).toEqual(["e1"]);
+    expect(isOpen(1)).toBe(true);
+    expect(screen.getByTestId("workout-progress")).toHaveTextContent("0 z 3 ćwiczeń zrobione");
+    await fireEvent.press(screen.getByTestId("plan-add-next"));
+    expect(ids()).toEqual(["e1", "e2"]);
   });
 });

@@ -104,10 +104,10 @@ const renderScreen = () => render(<WorkoutDetailScreen workoutId="w1" onBack={no
 const itemOf = (exerciseId: string) => (fake.state.items as unknown as WorkoutItem[]).find((i) => i.exerciseId === exerciseId)!;
 
 describe("adding a paired plan exercise (#341)", () => {
-  it("'Dodaj następne' adds both exercises of the plan pair with the group and frames them as recommended", async () => {
+  it("'Po kolei' adds both exercises of the plan pair with the group and frames them as recommended", async () => {
     seed([], "p1");
     renderScreen();
-    fireEvent.click(screen.getByText("Dodaj następne"));
+    fireEvent.click(screen.getByText("Po kolei"));
     await waitFor(() => expect(fake.addExercise).toHaveBeenCalledTimes(2));
     expect(fake.addExercise.mock.calls.map(([d]) => d)).toEqual([
       { exerciseId: "bench", supersetGroup: "gp" },
@@ -121,7 +121,10 @@ describe("adding a paired plan exercise (#341)", () => {
   it("'Dodaj wszystkie' adds the pair once and then the rest", async () => {
     seed([], "p1");
     renderScreen();
-    fireEvent.click(screen.getByText("Dodaj wszystkie (3)"));
+    expect(screen.queryByText("Kolejne z planu")).toBeNull(); // the empty workout has its own buttons (ADR 083)
+    const all = screen.getByText("Dodaj wszystkie (3)");
+    fireEvent.click(all);
+    fireEvent.click(all); // a second quick tap adds nothing
     await waitFor(() => expect(fake.addExercises).toHaveBeenCalledTimes(1));
     expect(fake.addExercises.mock.calls[0][0]).toEqual([
       { exerciseId: "bench", supersetGroup: "gp" },

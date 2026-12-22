@@ -53,8 +53,13 @@ const WorkoutRow = memo(function WorkoutRow({ row, onPress }: { row: Extract<Row
         </Text>
         <Text numberOfLines={1} style={[styles.workoutMeta, tabularNums, { color: c.textMuted }]}>
           {n} {exercisesWord(n)} · {sets} {setsWord(sets)}
-          {workout.gymName ? ` · ${workout.gymName}` : ""}
         </Text>
+        {/* A line of its own: at the end of the counts a gym's name was cut off (ADR 084). */}
+        {workout.gymName ? (
+          <Text testID="workout-gym" accessibilityLabel={`Siłownia: ${workout.gymName}`} numberOfLines={1} style={[styles.workoutMeta, { color: c.textSub }]}>
+            {workout.gymName}
+          </Text>
+        ) : null}
       </View>
       {duration ? <Text style={[styles.duration, tabularNums, { color: c.textSub }]}>{duration}</Text> : null}
       <Icon name="chevronRight" size={14} strokeWidth={2.5} color={c.textMuted} />

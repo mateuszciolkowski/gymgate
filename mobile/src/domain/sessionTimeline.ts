@@ -1,6 +1,6 @@
 /**
  * "Ostatnie sesje" of an exercise as a timeline (ADR 064): sessions grouped by month, identical sets folded
- * ("3 × 8 · 90 kg"), the heaviest set compared with the session before, and the gym when there are several.
+ * ("3 × 8 · 90 kg"), the heaviest set compared with the session before, and the gym (ADR 084).
  * Same module as `frontend/src/utils/sessionTimeline.ts`; fixture `shared/parity/sessionTimeline.json`.
  */
 import { formatNumber } from "./numberFormat";
@@ -21,7 +21,7 @@ export interface TimelineSession {
   sets: string;
   /** The heaviest set against the previous (older) session; null for the first one. */
   change: "up" | "down" | "same" | null;
-  /** Only when the sessions span more than one gym. */
+  /** The session's gym (ADR 084). */
   gym: string | null;
 }
 export interface TimelineMonth {
@@ -51,7 +51,7 @@ export function foldSets(sets: ReadonlyArray<{ weight: number; reps: number }>):
 
 /**
  * The newest `limit` sessions of the exercise in `order`, grouped by local month. `gymOf` names a workout's gym (null
- * without one); a gym is shown on each session only when the sessions of the exercise were at more than one.
+ * without one).
  */
 export function sessionTimeline(
   workouts: readonly TimelineWorkout[],
@@ -70,7 +70,6 @@ export function sessionTimeline(
         .map((s) => ({ weight: Number(s.weight), reps: s.repetitions }));
       return sets.length ? [{ w, sets, top: Math.max(...sets.map((s) => s.weight)) }] : [];
     });
-  const showGym = new Set(all.map(({ w }) => gymOf(w.id))).size > 1;
   const sessions = all.map(({ w, sets, top }, i) => {
     const before = all[i - 1]?.top;
     return {
@@ -78,7 +77,7 @@ export function sessionTimeline(
       date: localDayString(new Date(w.workoutDate), timeZone),
       sets: foldSets(sets),
       change: before === undefined ? null : top > before ? ("up" as const) : top < before ? ("down" as const) : ("same" as const),
-      gym: showGym ? gymOf(w.id) : null,
+      gym: gymOf(w.id),
     };
   });
   const picked = sessions.slice(-limit).reverse();

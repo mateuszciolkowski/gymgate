@@ -28,7 +28,7 @@ import {
   useOfflinePhotos,
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
-import { PlansScreen, PlanEditScreen, PlanFormScreen, addPlanExercises, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
+import { PlansScreen, PlanEditScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
 import { CoachInviteLink, CoachPanel, forgetIsCoach, PlanChangedCard, useCoachNotices } from "@/features/coach";
@@ -79,7 +79,6 @@ export function AuthenticatedApp({
   const { user: authUser, refreshUser, setActivePlanKey } = useAuth();
   const {
     createWorkout,
-    addExercisesToWorkout,
     createExercise,
     updateExercise,
     deleteExercise,
@@ -305,7 +304,6 @@ export function AuthenticatedApp({
   }) => {
     try {
       const newWorkout = await createWorkout(data);
-      await addPlanExercises(newWorkout, plans.find((p) => p.id === data.workoutPlanId), addExercisesToWorkout);
       setIsWorkoutFormOpen(false);
       setSelectedWorkoutId(newWorkout.id);
       setScreen("workout-detail");
@@ -324,7 +322,6 @@ export function AuthenticatedApp({
       const id = await startWorkoutFromPlan(plan, {
         activeWorkout: activeWorkout ?? null,
         createWorkout,
-        addExercises: addExercisesToWorkout,
         copy: { plans, userId: authUser?.id ?? "", duplicatePlan, activePlanKey: authUser?.activePlanKey, setActivePlanKey },
       });
       setSelectedWorkoutId(id);

@@ -95,7 +95,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     expect(months()).toEqual(["Grudzień 2026", "Listopad 2026", "Październik 2026", "Czerwiec 2026", "Grudzień 2025"]);
     const row = within(screen.getByRole("region", { name: "Listopad 2026" })).getByRole("button");
     expect(row.textContent).toContain("10 wt");
-    expect(row.textContent).toContain("1 ćwiczenie · 0 serii · Siłownia Osiedlowa");
+    expect(row.textContent).toContain("1 ćwiczenie · 0 seriiSiłownia: Siłownia Osiedlowa");
     fireEvent.click(row);
     expect(open).toHaveBeenCalledWith("h2");
     fireEvent.click(screen.getByRole("button", { name: "Od najnowszych" }));

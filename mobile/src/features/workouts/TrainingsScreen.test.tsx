@@ -89,7 +89,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     await renderThemed(<TrainingsScreen />);
     const months = () => screen.getAllByRole("header").map((h) => h.props.children);
     expect(months()).toEqual(["Grudzień 2026", "Listopad 2026", "Październik 2026", "Czerwiec 2026", "Grudzień 2025"]);
-    expect(screen.getByTestId("workout-card-h2")).toHaveTextContent("10wtNogi1 ćwiczenie · 0 serii · Siłownia Osiedlowa");
+    expect(screen.getByTestId("workout-card-h2")).toHaveTextContent("10wtNogi1 ćwiczenie · 0 seriiSiłownia Osiedlowa");
     await press("workout-card-h2");
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: "h2" } });
     await press("sort-toggle");

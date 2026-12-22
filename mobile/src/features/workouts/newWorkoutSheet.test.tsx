@@ -35,7 +35,7 @@ describe("NewWorkoutSheet", () => {
     expect(screen.getByText("Push dzień")).toBeOnTheScreen(); // built-in plans share short names, so both show
     await fireEvent.press(screen.getByTestId(`plan-option-${planId}`));
     const w = getActiveWorkout(mockWorld.ctx.db)!;
-    expect(w).toMatchObject({ workoutPlanId: planId, workoutName: "Push", items: [expect.objectContaining({ exerciseId: "e1" })] });
+    expect(w).toMatchObject({ workoutPlanId: planId, workoutName: "Push", items: [] });
     expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: w.id } });
   });
 
@@ -67,7 +67,7 @@ describe("NewWorkoutSheet", () => {
     expect(screen.getByTestId(`plan-option-${a}`)).toHaveTextContent("Rozpocznij trening");
     expect(screen.queryByTestId("plans-show-others")).toBeNull();
     await fireEvent.press(screen.getByTestId(`plan-option-${b}`));
-    expect(getActiveWorkout(mockWorld.ctx.db)).toMatchObject({ workoutPlanId: b, items: [expect.objectContaining({ exerciseId: "e1" })] });
+    expect(getActiveWorkout(mockWorld.ctx.db)).toMatchObject({ workoutPlanId: b, items: [] });
   });
 
   it("without favourites the plans still wait under 'Pozostałe plany'", async () => {

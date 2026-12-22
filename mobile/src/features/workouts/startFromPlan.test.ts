@@ -17,15 +17,15 @@ function seedStarter(ctx: Ctx) {
   return listPlans(ctx.db, "builtin", "").find((p) => p.id === "bA")!;
 }
 
-describe("startFromPlan (ADR 076)", () => {
-  it("the workout has the plan's exercises in plan order, a pair keeps its group, and all of it goes to the outbox", () => {
+describe("startFromPlan (ADR 076, 083)", () => {
+  it("the workout starts empty and linked to the plan (ADR 083)", () => {
     const { ctx } = setupWorld();
-    for (const e of ["e1", "e2", "e3"]) seedExercise(ctx.db, e, e);
-    const plan = createPlan(ctx, { name: "Klatka", exerciseIds: ["e3", "e1", "e2"], supersetGroups: { e1: "g1", e2: "g1" }, isPublic: false });
+    seedExercise(ctx.db, "e1", "e1");
+    const plan = createPlan(ctx, { name: "Klatka", exerciseIds: ["e1"], isPublic: false });
     const before = outboxOps(ctx.db).length;
-    const w = startFromPlan(ctx, plan);
-    expect(getWorkout(ctx.db, w.id)!.items.map((i) => [i.exerciseId, i.supersetGroup ?? null])).toEqual([["e3", null], ["e1", "g1"], ["e2", "g1"]]);
-    expect(outboxOps(ctx.db).slice(before).map((o) => o.type)).toEqual(["workout.create", "item.add", "item.add", "item.add"]);
+    const w = getWorkout(ctx.db, startFromPlan(ctx, plan).id)!;
+    expect([w.workoutPlanId, w.items]).toEqual([plan.id, []]);
+    expect(outboxOps(ctx.db).slice(before).map((o) => o.type)).toEqual(["workout.create"]);
   });
 
   it("the starter copies every day of its plan into one plan, makes it active, and is reused next time", () => {
