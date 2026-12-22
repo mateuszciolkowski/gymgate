@@ -1,6 +1,6 @@
 import { useState, useMemo, type ReactNode } from "react";
 import { useData } from "@/contexts/data";
-import type { Exercise } from "@/types";
+import type { Exercise, ExerciseStats, Workout } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/utils/exerciseSearch";
 import { similarExercises } from "@/utils/muscles";
@@ -8,12 +8,17 @@ import { familyVersions, muscleFilterLabel, visibleTo } from "../musclePick";
 import { ExerciseItem } from "./ExerciseItem";
 import { MusclePickerModal } from "./MusclePickerModal";
 
+const NO_STATS: ExerciseStats[] = [];
+const NO_WORKOUTS: Workout[] = [];
+
 interface ExerciseListProps {
   mode: "select" | "manage";
   onSelectExercise?: (exerciseId: string) => void;
   excludeExerciseIds?: string[];
   /** Picking an alternative for this exercise: its other versions (same family), then similar exercises come first (#304). */
   familyOf?: string;
+  /** Show exactly this list (another person's exercises, ADR 074), without the signed-in user's own ones, stats and history. */
+  exercises?: Exercise[];
 }
 
 export function ExerciseList({
@@ -21,6 +26,7 @@ export function ExerciseList({
   onSelectExercise,
   excludeExerciseIds = [],
   familyOf,
+  exercises: given,
 }: ExerciseListProps) {
   const [picked, setPicked] = useState<string[]>([]);
   const [groupsOpen, setGroupsOpen] = useState(false);
@@ -28,7 +34,11 @@ export function ExerciseList({
   const [onlyDone, setOnlyDone] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { exercises: allExercises, stats: allStats, workouts = [], isLoading: loading } = useData();
+  const data = useData();
+  const allExercises = given ?? data.exercises;
+  const allStats = given ? NO_STATS : data.stats;
+  const workouts = given ? NO_WORKOUTS : (data.workouts ?? NO_WORKOUTS);
+  const loading = data.isLoading;
   const { user } = useAuth();
   const statsById = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s])), [allStats]);
   const lastUsed = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s.lastWorkoutDate])), [allStats]);
@@ -38,7 +48,7 @@ export function ExerciseList({
   const filtered = useMemo(() => {
     let list = [...exercises];
 
-    if (user) list = list.filter((ex) => visibleTo(ex, user.id));
+    if (user && !given) list = list.filter((ex) => visibleTo(ex, user.id));
 
     if (mode === "select" && excludeExerciseIds.length > 0) {
       list = list.filter((ex) => !excludeExerciseIds.includes(ex.id));
@@ -57,13 +67,13 @@ export function ExerciseList({
     list.sort((a, b) => rank.get(a)! - rank.get(b)! || a.name.localeCompare(b.name, "pl"));
     // "Wykonywane": only done exercises, last done first (#304).
     return onlyDone ? doneExercises(list, lastUsed) : list;
-  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, mode, picked, onlyDone, lastUsed]);
+  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, given, mode, picked, onlyDone, lastUsed]);
 
   // For an alternative: other versions, then exercises on the same main muscles, each within the current results.
   const { versions, similar } = useMemo(() => {
     const of = allExercises.find((e) => e.id === familyOf);
-    const versionIds = new Set(familyVersions(allExercises, of, user?.id).map((e) => e.id));
-    const visible = allExercises.filter((e) => visibleTo(e, user?.id));
+    const versionIds = new Set(familyVersions(allExercises, of, given ? undefined : user?.id).map((e) => e.id));
+    const visible = given ?? allExercises.filter((e) => visibleTo(e, user?.id));
     const inResults = new Map(filtered.map((e) => [e.id, e]));
     return {
       versions: filtered.filter((e) => versionIds.has(e.id)),
@@ -72,7 +82,7 @@ export function ExerciseList({
         .map((e) => inResults.get(e.id))
         .filter((e): e is (typeof filtered)[number] => e !== undefined && !versionIds.has(e.id)),
     };
-  }, [allExercises, familyOf, user?.id, filtered]);
+  }, [allExercises, familyOf, given, user?.id, filtered]);
   // "Z ostatniego treningu": the exercises of the last completed workout with what was logged (#340), only in the plain picker.
   const plain = !(searchQuery.trim() || picked.length > 0 || onlyDone);
   const lastWorkout = useMemo(() => {
@@ -146,9 +156,11 @@ export function ExerciseList({
             Moje własne
           </FilterPill>
         )}
-        <FilterPill active={onlyDone} pressed={onlyDone} onClick={() => setOnlyDone((v) => !v)}>
-          Wykonywane
-        </FilterPill>
+        {!given && (
+          <FilterPill active={onlyDone} pressed={onlyDone} onClick={() => setOnlyDone((v) => !v)}>
+            Wykonywane
+          </FilterPill>
+        )}
       </div>
       <MusclePickerModal isOpen={groupsOpen} onClose={() => setGroupsOpen(false)} picked={picked} onChange={setPicked} />
 

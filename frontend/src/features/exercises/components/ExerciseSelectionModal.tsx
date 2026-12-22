@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from "react";
+import type { Exercise } from "@/types";
 import { Button, IconButton } from "@/components/ui";
 import { ExerciseList } from "./ExerciseList";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
@@ -12,6 +13,8 @@ interface ExerciseSelectionModalProps {
   familyOf?: string;
   /** Heading; "Wybierz ćwiczenie" by default. */
   title?: string;
+  /** Pick from this list (another person's exercises, ADR 074) instead of the signed-in user's. */
+  exercises?: Exercise[];
 }
 
 export function ExerciseSelectionModal({
@@ -21,6 +24,7 @@ export function ExerciseSelectionModal({
   onCreateNewExercise,
   familyOf,
   title = "Wybierz ćwiczenie",
+  exercises,
 }: ExerciseSelectionModalProps) {
   useEffect(() => {
     const scrollY = window.scrollY;
@@ -119,6 +123,7 @@ export function ExerciseSelectionModal({
             onSelectExercise={handleSelect}
             excludeExerciseIds={existingExerciseIds}
             familyOf={familyOf}
+            exercises={exercises}
           />
         </div>
       </div>

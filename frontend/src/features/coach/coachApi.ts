@@ -1,4 +1,5 @@
 import { API_BASE } from "@/config/api";
+import type { Exercise, WorkoutPlan } from "@/types";
 import { apiRequest } from "@/utils/account";
 
 /** Coach and trainee (ADR 074); contract: backend/src/modules/coach/API.md. Online only. */
@@ -34,6 +35,44 @@ export interface CoachMe {
   notices: CoachNotice[];
 }
 
+export interface CoachClient {
+  linkId: string;
+  userId: string;
+  firstName: string;
+  lastName: string;
+  lastWorkoutAt: string | null;
+  /** Dates of the completed workouts of the last 8 days. */
+  recentWorkouts: string[];
+  activePlanName: string | null;
+}
+
+export interface ClientPlans {
+  plans: WorkoutPlan[];
+  activePlanKey: string | null;
+  /** The trainee's own exercises; the shared ones are the same for everybody. */
+  exercises: Exercise[];
+  /** Plan key to the time the trainee changed it after the coach's last send. */
+  changedByClient: Record<string, string>;
+}
+
+export interface PublishBody {
+  /** null = a new plan. */
+  planKey: string | null;
+  name: string;
+  days: {
+    id: string | null;
+    dayName: string | null;
+    shortName: string | null;
+    dayOptional: boolean;
+    exerciseIds: string[];
+    alternatives: Record<string, string[]>;
+    supersetGroups: Record<string, string>;
+  }[];
+  /** The plan's days as loaded: a difference is a 409. */
+  base: { id: string; updatedAt: string }[];
+  activate: boolean;
+}
+
 const URL = `${API_BASE}/api/coach`;
 
 export const coachApi = {
@@ -42,4 +81,11 @@ export const coachApi = {
   accept: (code: string) => apiRequest<{ coachName: string }>(`${URL}/invites/accept`, "POST", { code }),
   endLink: (linkId: string) => apiRequest(`${URL}/links/${linkId}`, "DELETE"),
   markSeen: (ids: string[]) => apiRequest(`${URL}/notices/seen`, "POST", { ids }),
+  createInvite: () => apiRequest<{ id: string; code: string; expiresAt: string }>(`${URL}/invites`, "POST"),
+  clients: () => apiRequest<{ clients: CoachClient[]; invites: { id: string; expiresAt: string }[] }>(`${URL}/clients`, "GET"),
+  clientPlans: (clientId: string) => apiRequest<ClientPlans>(`${URL}/clients/${clientId}/plans`, "GET"),
+  publish: (clientId: string, body: PublishBody) =>
+    apiRequest<{ planKey: string; version: number | null; noticeId: string }>(`${URL}/clients/${clientId}/plans/publish`, "POST", body),
+  setActivePlan: (clientId: string, planKey: string) => apiRequest(`${URL}/clients/${clientId}/active-plan`, "POST", { planKey }),
+  deletePlan: (clientId: string, planKey: string) => apiRequest(`${URL}/clients/${clientId}/plans/${planKey}`, "DELETE"),
 };
