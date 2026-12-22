@@ -49,6 +49,18 @@ describe("CoachRow", () => {
     expect(await screen.findByText("Mateusz Kowal")).toBeOnTheScreen();
   });
 
+  it("a tap before the coach is known waits for the answer", async () => {
+    let answer!: () => void;
+    mockApi.get.mockImplementationOnce(() => new Promise(() => undefined)); // the first request hangs
+    mockApi.get.mockImplementationOnce(() => new Promise((r) => (answer = () => r({ data: structuredClone(me) }))));
+    await renderThemed(<CoachRow />);
+    expect(screen.queryByText("Mam kod od trenera")).toBeNull();
+    await fireEvent.press(screen.getByTestId("settings-coach"));
+    expect(screen.queryByTestId("coach-code")).toBeNull();
+    await act(async () => answer());
+    expect(screen.getByTestId("coach-code")).toBeOnTheScreen();
+  });
+
   it("„Nie teraz” shares nothing", async () => {
     await renderThemed(<CoachRow />);
     await openCode();

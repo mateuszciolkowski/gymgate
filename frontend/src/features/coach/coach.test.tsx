@@ -56,6 +56,25 @@ describe("CoachRow", () => {
     expect(await screen.findByText("Mateusz Kowal")).toBeTruthy();
   });
 
+  it("a tap before the coach is known waits for the answer; a failure says why", async () => {
+    let answer!: () => void;
+    api.mockImplementationOnce(() => new Promise(() => undefined)); // the first request hangs
+    api.mockImplementationOnce(() => new Promise((r) => (answer = () => r(structuredClone(me)))));
+    render(<CoachRow isOnline />);
+    expect(screen.queryByText("Mam kod od trenera")).toBeNull();
+    fireEvent.click(screen.getByText("Trener"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await act(async () => answer());
+    expect(screen.getByLabelText("Kod od trenera")).toBeTruthy();
+    cleanup();
+    api.mockRejectedValueOnce(new Error("500")).mockRejectedValueOnce(new Error("Serwer nie odpowiada"));
+    render(<CoachRow isOnline />);
+    await act(async () => undefined);
+    fireEvent.click(screen.getByText("Trener"));
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith("Serwer nie odpowiada"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("„Nie teraz” shares nothing", async () => {
     render(<CoachRow isOnline />);
     fireEvent.click(await screen.findByText("Mam kod od trenera"));

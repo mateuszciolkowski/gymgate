@@ -9,6 +9,8 @@ import { CoachInviteModal } from "./CoachInviteModal";
 
 const OFFLINE = "Trener wymaga połączenia z internetem.";
 
+const UNKNOWN = "Osoba, która układa Ci plany";
+
 /** Ustawienia → "Trener" (PWA CoachRow): the trainee's coach, or the place to type a coach's code (ADR 074). */
 export function CoachRow() {
   const { theme } = useTheme();
@@ -18,10 +20,10 @@ export function CoachRow() {
   const [coach, setCoach] = useState<CoachMe["coach"] | undefined>(undefined);
   const [open, setOpen] = useState(false);
 
-  const load = useCallback(() => {
+  const load = useCallback((onError?: (e: unknown) => void) => {
     api.get("/api/coach/me").then(
       (res) => setCoach((res as { data: CoachMe }).data.coach),
-      () => undefined,
+      onError ?? (() => undefined),
     );
   }, [api]);
   useEffect(() => {
@@ -30,9 +32,14 @@ export function CoachRow() {
 
   const press = () => {
     if (offline) return showToast(OFFLINE);
-    // Not known yet (a failed or running request): ask again instead of offering a code to someone who has a coach.
-    if (coach === undefined) return load();
     setOpen(true);
+    // Not known yet: the right dialog opens with the answer, so nobody with a coach is offered a code.
+    if (coach === undefined) {
+      load((e) => {
+        setOpen(false);
+        showToast(authErrorMessage(e, SERVER_TEXT));
+      });
+    }
   };
   const end = async () => {
     setOpen(false);
@@ -52,10 +59,10 @@ export function CoachRow() {
         testID="settings-coach"
         icon={<Icon name="user" color={theme.colors.textSub} />}
         label="Trener"
-        desc={coach ? coach.name : offline ? "Wymaga połączenia z internetem" : "Mam kod od trenera"}
+        desc={coach?.name ?? (offline ? "Wymaga połączenia z internetem" : coach === null ? "Mam kod od trenera" : UNKNOWN)}
         onPress={press}
       />
-      {open && !coach ? <CoachInviteModal onClose={() => setOpen(false)} onAccepted={load} /> : null}
+      {open && coach === null ? <CoachInviteModal onClose={() => setOpen(false)} onAccepted={load} /> : null}
       <ConfirmModal
         title={coach?.name ?? ""}
         message={open && coach ? "To Twój trener. Po zakończeniu współpracy nie zobaczy już Twoich planów i treningów. Plany zostają u Ciebie." : null}
