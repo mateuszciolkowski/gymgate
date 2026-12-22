@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Share, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { BecomeCoachRow, CoachRow } from "@/features/coach";
+import { keepDraftsOf } from "@/features/coach/clientPlanDraft";
 import { logoutWithPrompt } from "@/features/auth/logout";
 import { useDb, useSession, useSync } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
@@ -122,6 +123,7 @@ export function SettingsScreen() {
         onClose={() => setDeleteOpen(false)}
         onConfirm={async (password) => {
           await session.deleteAccount(password);
+          if (user) keepDraftsOf(user.id, []);
           setDeleteOpen(false);
         }}
       />

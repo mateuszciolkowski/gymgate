@@ -15,6 +15,7 @@ import {
   type ThemeName,
 } from "@/theme";
 import { Icon } from "@/ui/icons";
+import { useReportWindow } from "@/ui/openWindows";
 import { BAR_TABS } from "@/ui/navigation/tabs";
 import { Switch } from "@/ui/Switch";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -278,6 +279,7 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
   // The modal covers the status bar (statusBarTranslucent), and screens under StatusFrame get a zero top inset.
   const top = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0);
   const [dragging, setDragging] = useState(false);
+  useReportWindow(isOpen);
 
   return (
     <RNModal visible={isOpen} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>

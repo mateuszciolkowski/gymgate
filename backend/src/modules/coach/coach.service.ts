@@ -146,14 +146,15 @@ type Row = Awaited<ReturnType<typeof repo.planRows>>[number];
 
 const planNameOf = (rows: Row[]) => rows[0]!.programName ?? rows[0]!.name;
 
-const changeDayOf = (row: Row): ChangeDay => ({
+/** `known`: exercises that still exist. A deleted one stays in the stored alternatives; dropping it is no change of the coach. */
+const changeDayOf = (row: Row, known: ReadonlySet<string>): ChangeDay => ({
   id: row.id,
   name: (row.programId && row.dayName) || row.name,
   optional: row.dayOptional,
   exercises: row.items.map((i) => ({
     exerciseId: i.exerciseId,
     name: i.exercise.name,
-    alternatives: i.alternativeExerciseIds,
+    alternatives: i.alternativeExerciseIds.filter((id) => known.has(id)),
     supersetGroup: i.supersetGroup,
   })),
 });
@@ -201,8 +202,10 @@ export const publishPlan = async (coachId: string, clientId: string, dto: Publis
     if (days.some((d) => taken.has(d.name))) throw new BadRequestError("Ta osoba ma już plan o tej nazwie");
     const names = await exerciseNames(dto.days, clientId);
 
+    const stored = await repo.findExercises([...new Set(rows.flatMap((r) => r.items.flatMap((i) => i.alternativeExerciseIds)))]);
+    const known = new Set(stored.map((x) => x.id));
     const changes = planChanges(
-      rows.map(changeDayOf),
+      rows.map((r) => changeDayOf(r, known)),
       days.map((d) => ({
         id: d.id,
         name: d.dayName ?? dto.name,
@@ -230,6 +233,8 @@ export const publishPlan = async (coachId: string, clientId: string, dto: Publis
 
     const kept = new Set(days.map((d) => d.id));
     await repo.deletePlans(rows.filter((r) => !kept.has(r.id)).map((r) => r.id));
+    // Before the names are parked: starting a version may save the previous one, with the name the plan has then.
+    for (const d of days) if (d.id) await raise(d.id, byId.get(d.id)!.currentVersion);
     for (const d of days) if (d.id && byId.get(d.id)!.name !== d.name) await repo.parkPlanName(d.id);
 
     let planKey = dto.planKey ?? programId;
@@ -243,7 +248,6 @@ export const publishPlan = async (coachId: string, clientId: string, dto: Publis
         dayOptional: d.dayOptional,
       };
       if (d.id) {
-        await raise(d.id, byId.get(d.id)!.currentVersion);
         await planService.updatePlan(d.id, fields, clientId);
       } else {
         const created = await planService.createPlan({ ...fields, isPublic: false, shortName: d.shortName }, clientId);
@@ -262,7 +266,7 @@ export const publishPlan = async (coachId: string, clientId: string, dto: Publis
       planName: dto.name,
       kind: dto.planKey === null ? "CREATED" : "UPDATED",
       version,
-      changes: changes as unknown as Prisma.InputJsonValue,
+      changes: { ...changes, ...(renamed && !oneDay && { planRenamedFrom: planNameOf(rows) }) } as unknown as Prisma.InputJsonValue,
       activePlanName: activates ? dto.name : null,
       createdAt: new Date(),
     });

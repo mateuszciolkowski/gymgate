@@ -2,9 +2,10 @@ import { useIsFocused, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { workoutsWord } from "@/domain/formatters";
-import { useSync } from "@/providers";
+import { useDb, useSync } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { Button, EmptyState, Modal, ScreenContainer, ScreenHeader, showToast } from "@/ui";
+import { keepDraftsOf } from "./clientPlanDraft";
 import { inviteLink, useCoachApi, type ClientList } from "./coachApi";
 import { setIsCoach } from "./coachStore";
 import { CardTitle, LoadState, message, Note, shortDate, useCard } from "./parts";
@@ -34,6 +35,7 @@ export function ClientsScreen() {
   const api = useCoachApi();
   const focused = useIsFocused();
   const { offline } = useSync();
+  const { userId: coachId } = useDb();
   const [list, setList] = useState<ClientList | null>(null);
   const [error, setError] = useState("");
   const [invite, setInvite] = useState<{ code: string; expiresAt: string } | null>(null);
@@ -50,12 +52,13 @@ export function ClientsScreen() {
       api.clients().then(
         (l) => {
           setList(l);
+          keepDraftsOf(coachId, l.clients.map((person) => person.userId));
           setError("");
           if (mounted.current) setIsCoach(l.clients.length + l.invites.length > 0);
         },
         (e) => setError(message(e)),
       ),
-    [api],
+    [api, coachId],
   );
   // Again after each visit to a person: their plan or the cooperation may have changed.
   useEffect(() => {
@@ -75,7 +78,7 @@ export function ClientsScreen() {
   };
   const cancel = (id: string) => api.endLink(id).then(load, (e) => showToast(message(e)));
   const share = (code: string) =>
-    Share.share({ message: `Zostań moim podopiecznym w GymGate: ${inviteLink(code)}` }).catch(() => showToast("Nie udało się wysłać. Przepisz kod."));
+    Share.share({ message: `Zostań moim podopiecznym w GymGate: ${inviteLink(code)}\nKod do wpisania w aplikacji: ${code}` }).catch(() => showToast("Nie udało się wysłać. Przepisz kod."));
   const back = () => (router.canGoBack() ? router.back() : router.replace("/home"));
 
   return (

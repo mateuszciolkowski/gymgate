@@ -52,6 +52,11 @@ describe("phone notifications in the browser (ADR 075)", () => {
     expect(await pushState("ola", KEY)).toBe("on");
   });
 
+  it("a refused subscription is explained in Polish, not in the browser's words", async () => {
+    subscribe.mockRejectedValueOnce(new DOMException("Registration failed - push service error", "AbortError"));
+    await expect(turnPushOn("ola", KEY)).rejects.toThrow("Nie udało się włączyć powiadomień");
+  });
+
   it("no permission: nothing is subscribed, and the state says it is blocked", async () => {
     permission = "denied";
     await turnPushOn("ola", KEY);

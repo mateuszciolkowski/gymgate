@@ -20,7 +20,7 @@ Response `data`: `{ serverTime, results: [{ opId, status, code?, error?, current
 |---|---|
 | `applied` | executed |
 | `duplicate` | replay of an operation already applied (stored result) |
-| `superseded` | a newer change exists on the server (`at` < record `updatedAt`), or a coach sent the plan after `at` (ADR 074: `plan.update`, `plan.newVersion`, `plan.delete`, `profile.setActivePlan`; a `plan.create` of a new day of that plan is `rejected` with `conflict` instead); `current` = server row |
+| `superseded` | a newer change exists on the server (`at` < record `updatedAt`), or a coach sent the plan after `at` (ADR 074: `plan.update`, `plan.newVersion`, `plan.delete`, `profile.setActivePlan`; a `plan.create` or `plan.duplicate` of a new day of that plan is `rejected` with `conflict` instead), or `profile.setActivePlan` names a plan that no longer exists; `current` = server row |
 | `rejected` | permanent: `code` = validation / not_found / forbidden / conflict / bad_request / stale_start / unknown_type; `error` = service message; `current` = server row or null |
 
 Integer fields are bounded: `repetitions` 1–10000; `setNumber`, `orderInWorkout`, `durationSeconds` fit Postgres INT4. An out-of-range value (or other invalid data the database refuses) rejects that single operation (`validation` / `bad_request`) instead of failing the whole request with 500.

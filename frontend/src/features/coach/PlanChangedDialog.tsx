@@ -16,8 +16,10 @@ interface Props {
 /** "Trener zmienił Twój plan": every unread change in one dialog, once (ADR 074). */
 export function PlanChangedDialog({ isOnline, isTraining, refresh, onOpenPlans }: Props) {
   const [notices, setNotices] = useState<CoachNotice[]>([]);
-  // Closed here; the server may still list them when marking them read failed.
+  // Closed here, so not shown again before the next start.
   const closed = useRef(new Set<string>());
+  // Read with a button; the server still lists them when marking them read failed.
+  const read = useRef(new Set<string>());
   const refreshRef = useRef(refresh);
   useEffect(() => {
     refreshRef.current = refresh;
@@ -26,24 +28,32 @@ export function PlanChangedDialog({ isOnline, isTraining, refresh, onOpenPlans }
   useEffect(() => {
     if (!isOnline || isTraining) return;
     let current = true;
-    const check = async () => {
+    const check = async (cameBack: boolean) => {
       if (document.visibilityState === "hidden") return;
       try {
         const stillOpen = (n: CoachNotice) => !closed.current.has(n.id);
-        const unread = (await coachApi.me()).notices.filter(stillOpen);
+        const { coach, notices: listed } = await coachApi.me();
         if (!current) return;
-        if (unread.length === 0) return setNotices([]); // closed on another device
+        const missed = listed.filter((n) => read.current.has(n.id)).map((n) => n.id);
+        if (missed.length > 0) coachApi.markSeen(missed).catch(() => undefined);
+        const unread = listed.filter(stillOpen);
+        if (unread.length === 0) {
+          setNotices([]); // closed on another device
+          // The change may have been read there: this device still has the plans from before it.
+          if (coach && cameBack) await refreshRef.current();
+          return;
+        }
         await refreshRef.current();
         if (current) setNotices(unread.filter(stillOpen)); // "OK" may have come during the refresh
       } catch {
         // Asked again when the app comes back to the front.
       }
     };
-    void check();
-    const onVisible = () => void check();
+    void check(false);
+    const onVisible = () => void check(true);
     // A notification came or was tapped while the app is open (`public/push-sw.js`).
     const onSignal = (e: MessageEvent) => {
-      if (e.data === "coach-plan") void check();
+      if (e.data === "coach-plan") void check(true);
     };
     document.addEventListener("visibilitychange", onVisible);
     navigator.serviceWorker?.addEventListener("message", onSignal);
@@ -56,15 +66,20 @@ export function PlanChangedDialog({ isOnline, isTraining, refresh, onOpenPlans }
 
   if (notices.length === 0 || isTraining) return null;
 
+  /** A tap outside may be an accident, and there is no way back to a read change: it only hides until the next start. */
+  const hide = () => {
+    notices.forEach((n) => closed.current.add(n.id));
+    setNotices([]);
+  };
   const close = () => {
     const ids = notices.map((n) => n.id);
-    ids.forEach((id) => closed.current.add(id));
-    setNotices([]);
+    ids.forEach((id) => read.current.add(id));
+    hide();
     coachApi.markSeen(ids).catch(() => undefined);
   };
 
   return (
-    <Modal isOpen onClose={close} title="Trener zmienił Twój plan" subtitle={notices[0].coachName}>
+    <Modal isOpen onClose={hide} title="Trener zmienił Twój plan" subtitle={notices[0].coachName}>
       <div className="flex flex-col gap-5 overflow-y-auto" style={{ maxHeight: "55vh" }}>
         {notices.map((n) => (
           <NoticeBody key={n.id} text={noticeText(n)} />

@@ -48,7 +48,7 @@ export function CoachInviteModal({ onClose, onAccepted }: { onClose: () => void;
     <Modal isOpen onClose={onClose} title="Trener" maxWidth="sm">
       {coachName ? (
         <View>
-          <Text style={[styles.text, { color: c.textSub }]}>{`${coachName} będzie Twoim trenerem. Zobaczy Twoje plany i treningi i będzie mógł zmieniać plany.`}</Text>
+          <Text style={[styles.text, { color: c.textSub }]}>{`${coachName} będzie Twoim trenerem. Zobaczy Twoje plany i treningi i może zmieniać plany.`}</Text>
           {problem}
           <View style={styles.buttons}>
             <Button testID="coach-accept" loading={busy} onPress={() => void accept()}>

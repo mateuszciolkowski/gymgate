@@ -138,7 +138,7 @@ changes only the fields it carries. And
 `profile.setDefaultGym` sets the default gym (the last write wins) and `profile.setWeeklyGoals`
 the weekly goals, merged into the stored ones by week under the user-row lock (ADR 026);
 `profile.setBodyWeight` sets or removes one day of the body weight log, merged the same way (ADR 038);
-`profile.setActivePlan` sets or clears the active plan (the last write wins, ADR 067).
+`profile.setActivePlan` sets or clears the active plan (the last write wins, ADR 067); a plan that no longer exists answers `superseded`.
 
 ### Change log (triggers)
 
@@ -349,7 +349,7 @@ zmienia tylko pola, które niesie. A
 `profile.setDefaultGym` ustawia siłownię domyślną (wygrywa ostatni zapis), a `profile.setWeeklyGoals`
 cele tygodniowe, scalane z zapisanymi po tygodniach pod blokadą wiersza użytkownika (ADR 026);
 `profile.setBodyWeight` ustawia albo usuwa jeden dzień dziennika wagi ciała, scalany tak samo (ADR 038);
-`profile.setActivePlan` ustawia albo czyści aktywny plan (wygrywa ostatni zapis, ADR 067).
+`profile.setActivePlan` ustawia albo czyści aktywny plan (wygrywa ostatni zapis, ADR 067); plan, którego już nie ma, daje `superseded`.
 
 ### Dziennik zmian (wyzwalacze)
 

@@ -918,7 +918,7 @@
           {
             "name": "Trening B",
             "lines": [
-              "Zmienione zamienniki",
+              "Zmienione alternatywy",
               "Zmienione superserie"
             ]
           }
@@ -1235,6 +1235,127 @@
       "expected": {
         "title": "Twój aktywny plan to teraz: FBW",
         "days": [],
+        "notes": []
+      }
+    },
+    {
+      "name": "a renamed plan with other changes keeps its former name in sight",
+      "notice": {
+        "kind": "UPDATED",
+        "planName": "Siła",
+        "version": 2,
+        "changes": {
+          "days": [
+            {
+              "name": "A",
+              "kind": "changed",
+              "renamedFrom": null,
+              "added": [
+                "Wiosłowanie"
+              ],
+              "removed": [],
+              "reordered": false,
+              "alternativesChanged": false,
+              "supersetsChanged": false,
+              "optional": null
+            }
+          ],
+          "daysReordered": false,
+          "startsVersion": true,
+          "planRenamedFrom": "FBW"
+        },
+        "activePlanName": "Siła"
+      },
+      "expected": {
+        "title": "Siła: wersja 2",
+        "days": [
+          {
+            "name": "A",
+            "lines": [
+              "+ Wiosłowanie"
+            ]
+          }
+        ],
+        "notes": [
+          "Poprzednia nazwa planu: FBW",
+          "Twój aktywny plan to teraz: Siła"
+        ]
+      }
+    },
+    {
+      "name": "only a new name, with the former one",
+      "notice": {
+        "kind": "UPDATED",
+        "planName": "Siła",
+        "version": null,
+        "changes": {
+          "days": [],
+          "daysReordered": false,
+          "startsVersion": false,
+          "planRenamedFrom": "FBW"
+        },
+        "activePlanName": null
+      },
+      "expected": {
+        "title": "Siła",
+        "days": [],
+        "notes": [
+          "Poprzednia nazwa planu: FBW"
+        ]
+      }
+    },
+    {
+      "name": "a day named like its plan is still a new or a removed day",
+      "notice": {
+        "kind": "UPDATED",
+        "planName": "FBW",
+        "version": 3,
+        "changes": {
+          "days": [
+            {
+              "name": "FBW",
+              "kind": "added",
+              "renamedFrom": null,
+              "added": [
+                "Przysiad"
+              ],
+              "removed": [],
+              "reordered": false,
+              "alternativesChanged": false,
+              "supersetsChanged": false,
+              "optional": null
+            },
+            {
+              "name": "FBW",
+              "kind": "removed",
+              "renamedFrom": null,
+              "added": [],
+              "removed": [],
+              "reordered": false,
+              "alternativesChanged": false,
+              "supersetsChanged": false,
+              "optional": null
+            }
+          ],
+          "daysReordered": false,
+          "startsVersion": true
+        },
+        "activePlanName": null
+      },
+      "expected": {
+        "title": "FBW: wersja 3",
+        "days": [
+          {
+            "name": "Nowy dzień: FBW",
+            "lines": [
+              "+ Przysiad"
+            ]
+          },
+          {
+            "name": "Usunięty dzień: FBW",
+            "lines": []
+          }
+        ],
         "notes": []
       }
     }

@@ -57,7 +57,7 @@ describe("clientPlanDraft", () => {
   it("a name alone is a change without a version", () => {
     const d = { ...draftFromGroup(fbw(), known), name: "Siła" };
     expect(hasChanges(d)).toBe(true);
-    expect(draftNotice(d)).toEqual({ title: "Siła", days: [], notes: ["Nowa nazwa planu"] });
+    expect(draftNotice(d)).toEqual({ title: "Siła", days: [], notes: ["Poprzednia nazwa planu: FBW"] });
   });
 
   it("a one-day plan stays one: its name is the plan's and dayName is null", () => {
@@ -70,7 +70,7 @@ describe("clientPlanDraft", () => {
   it("a copy of the coach's plan is a new plan without alternatives the trainee does not have", () => {
     const d = copyAsDraft(fbw(), names("s", "r"), names("s", "b", "r", "gone"));
     expect(publishBody(d)).toMatchObject({ planKey: null, base: [], days: [{ id: null, dayName: "A", alternatives: { s: [] } }, { id: null, dayName: "B" }] });
-    expect(d.note).toBe("Bez zamienników, których ta osoba nie ma: Ćw b, Ćw gone");
+    expect(d.note).toBe("Bez alternatyw, których ta osoba nie ma: Ćw b, Ćw gone");
     expect(draftNotice(d).title).toBe("Nowy plan: FBW");
     expect(draftError(d, names("s", "r"))).toBe("Zamień ćwiczenia, których ta osoba nie ma: Ćw b");
     expect(withoutUnknownAlternatives(draftFromGroup(fbw(), known), known).note).toBeUndefined();

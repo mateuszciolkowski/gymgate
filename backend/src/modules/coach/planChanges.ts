@@ -33,6 +33,8 @@ export interface PlanChanges {
   daysReordered: boolean;
   /** Exercises, their order or the set of days changed; anything else would show no difference between versions. */
   startsVersion: boolean;
+  /** Former name of a plan with days that was renamed (a one-day plan has it in its day). Missing in older notices. */
+  planRenamedFrom?: string;
 }
 
 /** The other exercise of a pair: group ids are arbitrary, the partner is what the user sees. */

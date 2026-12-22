@@ -48,6 +48,9 @@ export const resendPlanWorkouts = (userId: string, planId: string) =>
   db().$executeRaw`INSERT INTO "sync_changes" ("scopeUserId", "entity", "entityId")
     SELECT "userId", 'workout', "id" FROM "workouts" WHERE "userId" = ${userId} AND "workoutPlanId" = ${planId}`;
 
+export const planKeyExists = async (key: string): Promise<boolean> =>
+  (await db().workoutPlan.findFirst({ where: { OR: [{ programId: key }, { id: key }] }, select: { id: true } })) !== null;
+
 export const updateUser = (id: string, data: Prisma.UserUpdateInput) =>
   db().user.update({ where: { id }, data, select: { id: true } });
 
