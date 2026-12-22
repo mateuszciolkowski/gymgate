@@ -1,6 +1,6 @@
 # push_devices
 
-Purpose: One row is a browser that gets notifications about a coach's change (ADR 075).
+Purpose: unused since ADR 079, which removed phone notifications; nothing reads or writes it. One row was a browser that got notifications about a coach's change (ADR 075). Dropping the table waits for the owner.
 
 ## Columns
 
@@ -23,7 +23,7 @@ Purpose: One row is a browser that gets notifications about a coach's change (AD
 
 # push_devices
 
-Cel: Jeden wiersz to przeglądarka, która dostaje powiadomienia o zmianie trenera (ADR 075).
+Cel: nieużywana od ADR 079, który usunął powiadomienia na telefon; nic jej nie czyta ani nie zapisuje. Jeden wiersz to była przeglądarka z powiadomieniami o zmianie trenera (ADR 075). Usunięcie tabeli czeka na właściciela.
 
 ## Kolumny
 

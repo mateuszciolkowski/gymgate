@@ -31,7 +31,7 @@ import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/feat
 import { PlansScreen, PlanEditScreen, PlanFormScreen, addPlanExercises, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
-import { CoachInviteLink, CoachPanel, forgetIsCoach, PlanChangedDialog } from "@/features/coach";
+import { CoachInviteLink, CoachPanel, forgetIsCoach, PlanChangedCard, useCoachNotices } from "@/features/coach";
 import { BodyWeightScreen } from "@/features/bodyWeight";
 import { useBackLayer } from "@/hooks/useBackLayer";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
@@ -255,6 +255,12 @@ export function AuthenticatedApp({
 
   const storedActive = activeWorkoutId ? getWorkout(activeWorkoutId) : null;
   const activeWorkout = storedActive && storedActive.status !== "COMPLETED" ? storedActive : null;
+  const coachNews = useCoachNotices({
+    isOnline,
+    // Until the local data is read a running workout is not known yet.
+    isTraining: isLoading || !!activeWorkout,
+    refresh: () => Promise.all([refetchAll(), refreshUser()]),
+  });
 
   const handleCompleteStaleWorkout = async () => {
     if (!staleWorkout) return;
@@ -503,6 +509,7 @@ export function AuthenticatedApp({
             onNewWorkout={handleAddWorkoutClick}
             onStartPlan={(plan) => void handleStartFromPlan(plan)}
             onOpenPlans={() => changeTab("plans")}
+            coachNews={<PlanChangedCard {...coachNews} />}
           />
         );
       // Historia and Statystyki are two views of the Treningi tab (ADR 057).
@@ -635,13 +642,6 @@ export function AuthenticatedApp({
       )}
 
       <CoachInviteLink />
-      <PlanChangedDialog
-        isOnline={isOnline}
-        // Until the local data is read a running workout is not known yet. Its summary is on the workout screen too.
-        isTraining={isLoading || !!activeWorkout || screen === "workout-detail"}
-        refresh={() => Promise.all([refetchAll(), refreshUser()])}
-        onOpenPlans={() => changeTab("plans")}
-      />
 
       {staleWorkout && (
         <StaleWorkoutDialog

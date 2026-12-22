@@ -6,7 +6,7 @@ import { NumPadProvider } from "@/features/workouts/NumPad";
 import { ContinuePill } from "@/features/workouts/ContinuePill";
 import { useLiveActivity } from "@/features/liveActivity";
 import { logoutWithPrompt } from "@/features/auth";
-import { PlanChangedDialog, useIsCoach } from "@/features/coach";
+import { useCoachNews, useIsCoach } from "@/features/coach";
 import { DownloadScreen } from "@/features/sync/DownloadScreen";
 import { FeedbackModal, useShake } from "@/features/feedback";
 import { StatusFrame } from "@/features/sync/StatusFrame";
@@ -43,6 +43,7 @@ function Shell() {
   const segments = useSegments() as string[];
   const pathname = usePathname();
   useLiveActivity();
+  useCoachNews(!!active);
   // Shake opens "Zgłoś uwagę" with the current screen as context (#145); not while the form is already open.
   useShake(() => setFeedbackScreen((segments[1] === "(tabs)" ? segments[2] : segments[1]) ?? ""), feedbackScreen === null);
   const user = state.user ? { firstName: state.user.firstName, lastName: state.user.lastName, email: state.user.email } : null;
@@ -65,7 +66,6 @@ function Shell() {
         </Stack>
       </StatusFrame>
       {active ? <AbandonedWorkoutDialog workout={active} /> : null}
-      <PlanChangedDialog isTraining={!!active} />
       {feedbackScreen !== null ? (
         <FeedbackModal screen={feedbackScreen} send={(input) => session.sendFeedback(input)} onClose={() => setFeedbackScreen(null)} />
       ) : null}

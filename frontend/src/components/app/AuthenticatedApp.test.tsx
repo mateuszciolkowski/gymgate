@@ -57,7 +57,7 @@ vi.mock("@/components", () => ({
   NavigationDrawer: () => null,
 }));
 vi.mock("@/features/workouts", () => ({
-  HomeScreen: stub("home"),
+  HomeScreen: stub("home", (p) => p.coachNews as unknown as ReactNode),
   TrainingsScreen: stub("trainings", (p) => (
     <>
       <button onClick={() => p.onSelectWorkout("temp_w1" as never)}>open active</button>
@@ -84,6 +84,13 @@ vi.mock("@/features/stats", () => ({
 vi.mock("@/features/plans", () => ({ PlansScreen: stub("plans"), PlanFormScreen: stub("plan-form"), appendExercise: vi.fn(), startWorkoutFromPlan: vi.fn() }));
 vi.mock("@/features/menu", () => ({ MenuScreen: stub("menu"), AccountScreen: stub("account"), TrainingSettingsScreen: stub("training-settings") }));
 vi.mock("@/features/feedback", () => ({ useFeedbackQueue: () => {} }));
+vi.mock("@/features/coach", () => ({
+  CoachInviteLink: () => null,
+  CoachPanel: () => null,
+  forgetIsCoach: () => {},
+  useCoachNotices: () => ({ notices: [], onAccept: () => {} }),
+  PlanChangedCard: () => <p>coach card</p>,
+}));
 vi.mock("./ToastHost", () => ({ ToastHost: () => null }));
 vi.mock("./SyncFailureBanner", () => ({ SyncFailureBanner: () => null }));
 vi.mock("./ConnectionStatusBanner", () => ({ ConnectionStatusBanner: () => null }));
@@ -111,6 +118,14 @@ afterEach(() => {
 });
 
 describe("AuthenticatedApp", () => {
+  it("the coach's change is on Start only (ADR 079)", () => {
+    render(<App tab="home" />);
+    expect(screen.getByTestId("home").textContent).toBe("coach card");
+    cleanup();
+    render(<App tab="trainings" />);
+    expect(screen.queryByText("coach card")).toBeNull();
+  });
+
   it("hides the tab bar on the active workout, also when the screen still holds its temp id (#206)", () => {
     render(<App tab="trainings" />);
     fireEvent.click(screen.getByText("open active"));

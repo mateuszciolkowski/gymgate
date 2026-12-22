@@ -13,7 +13,6 @@ export type { IconButtonProps } from "./IconButton";
 export { Icon } from "./icons";
 export { LoadingBlock } from "./LoadingBlock";
 export { Modal } from "./Modal";
-export { useAnyWindowOpen, useReportWindow } from "./openWindows";
 export { PulseDot } from "./PulseDot";
 export { ScreenContainer } from "./ScreenContainer";
 export { ScreenHeader } from "./ScreenHeader";

@@ -5,7 +5,6 @@ import { isGlobalCreatorId } from "../../config/constants.js";
 import { runInUserTx } from "../../config/txContext.js";
 import { ExerciseService } from "../exercise/exercise.service.js";
 import { PlanService } from "../plan/plan.service.js";
-import { signalPlanChange } from "../push/push.service.js";
 import * as repo from "./coach.repository.js";
 import type { PublishDto } from "./coach.schema.js";
 import { planChanges, type ChangeDay, type PlanChanges } from "./planChanges.js";
@@ -173,17 +172,10 @@ const exerciseNames = async (days: PublishDto["days"], clientId: string) => {
   return new Map(usable.map((e) => [e.id, e.name]));
 };
 
-/** A write in the trainee's transaction; once it is committed and has left a message, their phone hears about it (ADR 075). */
-const writeForClient = async <T extends { signal: boolean }>(clientId: string, write: () => Promise<T>): Promise<T> => {
-  const result = await runInUserTx(clientId, write);
-  if (result.signal) signalPlanChange(clientId);
-  return result;
-};
-
 const NO_CHANGES: PlanChanges = { days: [], daysReordered: false, startsVersion: false };
 
 export const publishPlan = async (coachId: string, clientId: string, dto: PublishDto) => {
-  const { planKey, version, noticeId } = await writeForClient(clientId, async () => {
+  const { planKey, version, noticeId } = await runInUserTx(clientId, async () => {
     const { coach } = await requireClient(coachId, clientId);
     const rows = dto.planKey === null ? [] : await repo.planRows(clientId, dto.planKey);
     if (dto.planKey !== null && rows.length === 0) throw new NotFoundError("Nie znaleziono planu");
@@ -270,7 +262,7 @@ export const publishPlan = async (coachId: string, clientId: string, dto: Publis
       activePlanName: activates ? dto.name : null,
       createdAt: new Date(),
     });
-    return { planKey: planKey!, version, noticeId: notice.id, signal: true };
+    return { planKey: planKey!, version, noticeId: notice.id };
   });
   return { planKey, version, noticeId };
 };
@@ -290,20 +282,19 @@ const wholePlanNotice = (coach: { id: string; firstName: string; lastName: strin
   });
 
 export const setActivePlan = (coachId: string, clientId: string, planKey: string) =>
-  writeForClient(clientId, async () => {
+  runInUserTx(clientId, async () => {
     const { coach } = await requireClient(coachId, clientId);
     const rows = await repo.planRows(clientId, planKey);
     if (rows.length === 0) throw new NotFoundError("Nie znaleziono planu");
-    const signal = (await repo.activePlanKeyOf(clientId)) !== planKey;
-    if (signal) {
+    if ((await repo.activePlanKeyOf(clientId)) !== planKey) {
       await repo.setActivePlan(clientId, planKey);
       await wholePlanNotice(coach, clientId, planKey, planNameOf(rows), "ACTIVATED");
     }
-    return { planKey, signal };
-  }).then(() => ({ planKey }));
+    return { planKey };
+  });
 
 export const deletePlan = (coachId: string, clientId: string, planKey: string) =>
-  writeForClient(clientId, async () => {
+  runInUserTx(clientId, async () => {
     const { coach } = await requireClient(coachId, clientId);
     const rows = await repo.planRows(clientId, planKey);
     if (rows.length === 0) throw new NotFoundError("Nie znaleziono planu");
@@ -312,7 +303,6 @@ export const deletePlan = (coachId: string, clientId: string, planKey: string) =
     }
     await repo.deletePlans(rows.map((r) => r.id));
     await wholePlanNotice(coach, clientId, planKey, planNameOf(rows), "DELETED");
-    return { signal: true };
   });
 
 // ---- sync ---------------------------------------------------------------------------
