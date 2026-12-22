@@ -66,7 +66,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
       onClose={onClose}
       dirty={!isSubmitting && (workoutName.trim() !== "" || pickedGym !== null || workoutDate !== today)}
       title="Nowy trening" subtitle="Dotknij, żeby zacząć">
-      <div className="flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: "calc(100dvh - 180px)" }}>
+      <div className="flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: "calc(100dvh - 180px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))" }}>
         {active && (
           <div data-testid="sheet-active-plan">
             <TodayPlan group={active} workouts={workouts} exercises={exercises ?? []} disabled={isSubmitting} onStart={(day) => void start(day)} />

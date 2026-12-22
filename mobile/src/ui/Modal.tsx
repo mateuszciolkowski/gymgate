@@ -4,6 +4,7 @@ import {
   Modal as RNModal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -21,6 +22,8 @@ export interface ModalProps {
   children: ReactNode;
   maxWidth?: "sm" | "md" | "lg" | "xl";
   showCloseButton?: boolean;
+  /** A form that can be taller than the screen (small phone, keyboard): its content scrolls under the title (#466). Not with a list inside. */
+  scroll?: boolean;
   /** Unsaved input: a backdrop tap or Android back asks before closing (#291). The close button and the dialog's own buttons do not. */
   dirty?: boolean;
   /** The form's own save, which closes the dialog when it succeeds: adds "Zapisz i wyjdź" to that question. */
@@ -46,6 +49,7 @@ export function Modal({
   onSave,
   onDismiss,
   onBack,
+  scroll = false,
 }: ModalProps) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -105,7 +109,11 @@ export function Modal({
                 ) : null}
               </View>
             ) : null}
-            {children}
+            {scroll ? (
+              <ScrollView testID="modal-scroll" style={styles.scroll} keyboardShouldPersistTaps="handled" alwaysBounceVertical={false}>
+                {children}
+              </ScrollView>
+            ) : children}
           </Pressable>
         </Pressable>
       </KeyboardAvoidingView>
@@ -124,6 +132,7 @@ const styles = StyleSheet.create({
   },
   // Shrinks to the screen, so a long content scrolls instead of running off it.
   window: { width: "100%", flexShrink: 1, borderRadius: 16, borderWidth: 1, padding: 20, overflow: "hidden" },
+  scroll: { flexShrink: 1 },
   header: {
     flexDirection: "row",
     alignItems: "center",

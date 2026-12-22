@@ -38,7 +38,7 @@ First the PWA lost its swipe-to-open (D-111). The owner then asked for it on eve
 
 ## Naprawa
 
-Najpierw PWA straciła otwieranie przeciągnięciem (D-111). Potem właściciel poprosił o nie na każdym ekranie (#468, D-121), więc wróciło z dwiema różnicami: pasek przy krawędzi woła `preventDefault()` w `touchstart`, przez co iOS nie zaczyna cofania (natywny listener bez `passive`; `onTouchStart` Reacta jest pasywny), a `touchcancel` chowa szufladę. Zamykanie przeciągnięciem resetuje się przy `touchcancel`. Aplikacji natywnej to nie dotyczyło: jej gest krawędzi działa tylko na zakładkach, gdzie iOS nie ma cofania, a gesture-handler sam kończy anulowany gest.
+Najpierw PWA straciła otwieranie przeciągnięciem (D-111). Potem właściciel poprosił o nie na każdym ekranie (#468, D-121), więc wróciło z dwiema różnicami: pasek przy krawędzi woła `preventDefault()` w `touchstart`, przez co iOS nie zaczyna cofania (natywny, niepasywny listener; `onTouchStart` Reacta jest pasywny), a `touchcancel` chowa szufladę. Zamykanie przeciągnięciem resetuje się przy `touchcancel`. Aplikacji natywnej to nie dotyczyło: jej gest krawędzi działa tylko na zakładkach, gdzie iOS nie ma cofania, a gesture-handler sam kończy anulowany gest.
 
 ## Jak wykryć następnym razem
 

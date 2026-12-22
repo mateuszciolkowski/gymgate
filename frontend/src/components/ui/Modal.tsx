@@ -58,7 +58,8 @@ export function Modal({
   // In the body: inside an animated screen `fixed` would cover only that screen, not the bars around it.
   const panel = createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fadeIn"
+      style={{ padding: "calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px)" }}
       onClick={(e) => {
         e.stopPropagation();
         if (e.target === e.currentTarget) dismiss();
@@ -70,10 +71,10 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
-        className={`gg-modal gg-look-panel outline-none w-full ${maxWidthClass} rounded-2xl p-5 sm:p-6 shadow-2xl transition-all animate-scaleUp overflow-hidden`}
+        className={`gg-modal gg-look-panel outline-none w-full ${maxWidthClass} rounded-2xl p-5 sm:p-6 shadow-2xl transition-all animate-scaleUp overflow-hidden flex flex-col max-h-full`}
       >
         {(title || showCloseButton) && (
-          <div className="flex items-center justify-between gap-3 mb-5">
+          <div className="flex items-center justify-between gap-3 mb-5 shrink-0">
             {onBack && (
               <button
                 type="button"
@@ -124,7 +125,10 @@ export function Modal({
           </div>
         )}
 
-        {children}
+        {/* A window taller than the screen scrolls here, under its title (#466); the negative margin keeps focus rings whole. */}
+        <div className="min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain -mx-5 px-5 -mt-1 pt-1 -mb-5 pb-5 sm:-mx-6 sm:px-6 sm:-mb-6 sm:pb-6" data-testid="modal-body">
+          {children}
+        </div>
       </div>
     </div>,
     document.body,

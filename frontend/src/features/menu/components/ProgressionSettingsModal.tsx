@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal, Switch } from "@/components/ui";
 import { useFormDirty } from "@/hooks/useFormDirty";
-import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type CountedSets, type SettingDescription, type ProgressionRange, type ProgressionSettings } from "@/utils/progression";
+import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type CountedSets, type ProgressionRange, type ProgressionSettings } from "@/utils/progression";
 
 interface ProgressionSettingsModalProps {
   initial: ProgressionRange & Pick<ProgressionSettings, "defaultSets" | "commonRange">;
@@ -16,18 +16,11 @@ const COUNTED: Array<{ value: CountedSets; label: string }> = [
 
 const SET_CHOICES = [2, 3, 4, 5];
 
-/** "Ustawienia sugestii": which sets count and the extra set (ADR 020). */
-/** Summary in normal secondary text, the example (and an optional note) below it, smaller and muted. */
-function Describe({ d, note }: { d: SettingDescription; note?: string }) {
-  return (
-    <>
-      <p className="text-[12px] m-0 leading-snug" style={{ color: "var(--gg-text-sub)" }}>{d.summary}</p>
-      {d.example && <p className="text-label m-0 mt-0.5 leading-snug opacity-80" style={{ color: "var(--gg-text-muted)" }}>{d.example}</p>}
-      {note && <p className="text-label m-0 mt-0.5 leading-snug opacity-80" style={{ color: "var(--gg-text-muted)" }}>{note}</p>}
-    </>
-  );
+function Describe({ text }: { text: string }) {
+  return <p className="text-[12px] m-0 leading-snug" style={{ color: "var(--gg-text-sub)" }}>{text}</p>;
 }
 
+/** "Ustawienia sugestii": the rep range, which sets count and the extra set (ADR 020). */
 export function ProgressionSettingsModal({ initial, onSave, onClose }: ProgressionSettingsModalProps) {
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
   const [extraSets, setExtraSets] = useState(initial.extraSets);
@@ -44,7 +37,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
   const rangeChoices = COMMON_RANGES.some((r) => rangeLabel(r) === rangeLabel(initial.commonRange)) ? COMMON_RANGES : [...COMMON_RANGES, initial.commonRange];
 
   const describe = (key: Parameters<typeof progressionSettingDescription>[0]) =>
-    progressionSettingDescription(key, { enabled: true, useBodyWeight: true, countedSets, defaultSets, extraSets, commonRange });
+    progressionSettingDescription(key, { countedSets, commonRange });
 
   // `repMin`/`repMax` are the old device-wide range (before #137): kept as stored, not read; `commonRange` replaced it.
   const submit = (e?: FormEvent) => {
@@ -58,13 +51,8 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
       onClose={onClose}
       dirty={isDirty}
       onSave={() => submit()}
-      title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom" maxWidth="md">
+      title="Ustawienia sugestii" subtitle="Dołożysz, gdy dwa razy z rzędu trafisz w górę zakresu" maxWidth="md">
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <ul className="m-0 pl-4 list-disc flex flex-col gap-1 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-          <li>Więcej kg: dwa treningi z rzędu na górze zakresu albo jeden ponad nim.</li>
-          <li>Seria lub powtórzenie więcej: gdy wynik stoi w miejscu.</li>
-          <li>Po 10 dniach bez treningu: bez dokładania.</li>
-        </ul>
         <div className="flex flex-col gap-1.5">
           <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
             Zakres powtórzeń
@@ -88,7 +76,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
             ))}
           </div>
           <div data-testid="desc-commonRange">
-            <Describe d={describe("commonRange")} />
+            <Describe text={describe("commonRange")} />
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
@@ -113,7 +101,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
             ))}
           </div>
           <div data-testid="desc-countedSets">
-            <Describe d={describe("countedSets")} />
+            <Describe text={describe("countedSets")} />
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
@@ -139,15 +127,14 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
             ))}
           </div>
           <div data-testid="desc-defaultSets">
-            <Describe d={describe("defaultSets")} note="Możesz to zmienić przy każdym ćwiczeniu." />
+            <Describe text={describe("defaultSets")} />
           </div>
         </div>
         <Switch
           checked={extraSets}
           onChange={setExtraSets}
-          label="Proponuj dodatkową serię"
-          description={describe("extraSets").summary}
-          example={describe("extraSets").example}
+          label="Dodatkowa seria"
+          description={describe("extraSets")}
         />
         <Button type="submit" fullWidth disabled={!isDirty}>
           Zapisz

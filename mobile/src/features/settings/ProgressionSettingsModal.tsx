@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type CountedSets, type SettingDescription, type ProgressionRange, type ProgressionSettings } from "@/domain/progression";
+import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type CountedSets, type ProgressionRange, type ProgressionSettings } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
 import { Button, Modal, Switch, useFormDirty } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -13,20 +13,12 @@ const SET_CHOICES = [2, 3, 4, 5];
 
 type Settings = ProgressionRange & Pick<ProgressionSettings, "defaultSets" | "commonRange">;
 
-/** "Ustawienia sugestii" (PWA ProgressionSettingsModal): which sets count, the extra set (ADR 020) and the usual number of sets (#304). */
-/** Summary in normal secondary text, the example (and an optional note) below it, smaller and muted. */
-function Describe({ d, note }: { d: SettingDescription; note?: string }) {
+function Describe({ text }: { text: string }) {
   const { theme } = useTheme();
-  const c = theme.colors;
-  return (
-    <>
-      <Text style={[styles.summary, { color: c.textSub }]}>{d.summary}</Text>
-      {d.example ? <Text style={[styles.example, { color: c.textMuted }]}>{d.example}</Text> : null}
-      {note ? <Text style={[styles.example, { color: c.textMuted }]}>{note}</Text> : null}
-    </>
-  );
+  return <Text style={[styles.summary, { color: theme.colors.textSub }]}>{text}</Text>;
 }
 
+/** "Ustawienia sugestii" (PWA ProgressionSettingsModal): the rep range, the usual number of sets (#304), which sets count and the extra set (ADR 020). */
 export function ProgressionSettingsModal({
   initial,
   onSave,
@@ -53,7 +45,7 @@ export function ProgressionSettingsModal({
   const rangeChoices = COMMON_RANGES.some((r) => rangeLabel(r) === rangeLabel(initial.commonRange)) ? COMMON_RANGES : [...COMMON_RANGES, initial.commonRange];
 
   const describe = (key: Parameters<typeof progressionSettingDescription>[0]) =>
-    progressionSettingDescription(key, { enabled: true, useBodyWeight: true, countedSets, defaultSets, extraSets, commonRange });
+    progressionSettingDescription(key, { countedSets, commonRange });
 
   // `repMin`/`repMax` are the old device-wide range (before #137): kept as stored, not read; `commonRange` replaced it.
   const save = () => onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, extraSets, defaultSets, commonRange });
@@ -61,12 +53,10 @@ export function ProgressionSettingsModal({
   return (
     <Modal
       isOpen
+      scroll
       onClose={onClose}
       dirty={isDirty} onSave={save}
-      title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom">
-      <Text style={[styles.text, { color: c.textSub }]}>
-        {"• Więcej kg: dwa treningi z rzędu na górze zakresu albo jeden ponad nim.\n• Seria lub powtórzenie więcej: gdy wynik stoi w miejscu.\n• Po 10 dniach bez treningu: bez dokładania."}
-      </Text>
+      title="Ustawienia sugestii" subtitle="Dołożysz, gdy dwa razy z rzędu trafisz w górę zakresu">
       <Text style={[styles.label, { color: c.textMuted }]}>Zakres powtórzeń</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
         {rangeChoices.map((r) => {
@@ -86,7 +76,7 @@ export function ProgressionSettingsModal({
         })}
       </View>
       <View testID="progression-desc-commonRange" style={styles.section}>
-        <Describe d={describe("commonRange")} />
+        <Describe text={describe("commonRange")} />
       </View>
       <Text style={[styles.label, { color: c.textMuted }]}>Domyślna liczba serii</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
@@ -104,7 +94,7 @@ export function ProgressionSettingsModal({
         ))}
       </View>
       <View testID="progression-desc-defaultSets" style={styles.section}>
-        <Describe d={describe("defaultSets")} note="Możesz to zmienić przy każdym ćwiczeniu." />
+        <Describe text={describe("defaultSets")} />
       </View>
       <Text style={[styles.label, { color: c.textMuted }]}>Liczone serie</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
@@ -122,16 +112,15 @@ export function ProgressionSettingsModal({
         ))}
       </View>
       <View testID="progression-desc-countedSets">
-        <Describe d={describe("countedSets")} />
+        <Describe text={describe("countedSets")} />
       </View>
       <View style={styles.extra}>
         <Switch
           testID="progression-extra-sets"
           checked={extraSets}
           onChange={setExtraSets}
-          label="Proponuj dodatkową serię"
-          description={describe("extraSets").summary}
-          example={describe("extraSets").example}
+          label="Dodatkowa seria"
+          description={describe("extraSets")}
         />
       </View>
       <View style={styles.buttons}>
@@ -148,13 +137,11 @@ export function ProgressionSettingsModal({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  text: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, marginBottom: 16 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 6 },
   switch: { flexDirection: "row", padding: 2, borderRadius: 8 },
   switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8 },
   switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   summary: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 6 },
-  example: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 17, marginTop: 2, opacity: 0.8 },
   extra: { marginTop: 16 },
   section: { marginBottom: 16 },
   wide: { flex: 2 },

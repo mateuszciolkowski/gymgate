@@ -89,7 +89,7 @@ export function MachineSheet({ isOpen, onClose, itemId, view }: { isOpen: boolea
     }
   };
   return (
-    <Modal isOpen={isOpen} onClose={close} title="Na której maszynie?" maxWidth="sm">
+    <Modal scroll isOpen={isOpen} onClose={close} title="Na której maszynie?" maxWidth="sm">
       <View style={styles.list}>
         {view.choices.map((choice) =>
           renaming?.id === choice.gymMachineId ? (

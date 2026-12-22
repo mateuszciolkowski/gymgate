@@ -97,8 +97,8 @@ export function SettingsScreen() {
         <SettingsSection title="Twoje dane">
           <CoachRow />
           <BecomeCoachRow />
-          <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Eksportuj treningi (CSV)" desc="Zakończone treningi, seria po serii, do Excela" onPress={() => void exportCsv()} />
-          <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Wyczyść dane na tym urządzeniu i pobierz od nowa z serwera" onPress={() => void refresh()} />
+          <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Eksportuj treningi (CSV)" desc="Plik do Excela" onPress={() => void exportCsv()} />
+          <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Pobierz wszystko od nowa" onPress={() => void refresh()} />
         </SettingsSection>
         <SettingsSection title="Aplikacja">
           <Row testID="settings-version" chevron={false} icon={<Icon name="settings" color={c.textSub} />} label="Wersja aplikacji" desc={versionText()} />

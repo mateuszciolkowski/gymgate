@@ -19,7 +19,7 @@ describe("ProgressionSettingsModal (#125)", () => {
   it("saves the default number of sets; a stored count outside the chips shows as its own chip (#304)", () => {
     const onSave = vi.fn();
     render(<ProgressionSettingsModal initial={{ ...DEFAULT_PROGRESSION, defaultSets: 7 }} onSave={onSave} onClose={() => {}} />);
-    expect(screen.getByTestId("desc-defaultSets").textContent).toContain("Możesz to zmienić przy każdym ćwiczeniu.");
+    expect(screen.getByTestId("desc-defaultSets").textContent).toContain("Przy ćwiczeniu możesz ustawić inaczej");
     expect(screen.getByTestId("default-sets-7").getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByTestId("default-sets-4"));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
@@ -33,7 +33,7 @@ describe("ProgressionSettingsModal common range (#432)", () => {
     render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={() => {}} />);
     expect(screen.getByRole("button", { name: "Wg ćwiczenia" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "8–12" }));
-    expect(screen.getByTestId("desc-commonRange").textContent).toContain("Każde ćwiczenie w zakresie 8–12 powtórzeń.");
+    expect(screen.getByTestId("desc-commonRange").textContent).toContain("Ten sam dla każdego ćwiczenia");
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ commonRange: { repMin: 8, repMax: 12 } }));
   });
@@ -48,19 +48,22 @@ describe("ProgressionSettingsModal common range (#432)", () => {
   });
 });
 
-describe("ProgressionSettingsModal descriptions (#331)", () => {
-  it("describes each setting and updates the text when the value changes", () => {
+describe("ProgressionSettingsModal descriptions (#331, #467)", () => {
+  it("one short line per setting, following its value; no examples", () => {
     render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={vi.fn()} onClose={() => {}} />);
-    expect(screen.getByTestId("desc-countedSets").textContent).toContain("rozgrzewka nie blokuje podwyżki");
-    expect(screen.getByText(/^Np\. rozgrzewka 40 kg × 5/)).toBeTruthy();
+    expect(screen.getByTestId("desc-countedSets").textContent).toBe("Rozgrzewka się nie liczy");
     fireEvent.click(screen.getByRole("button", { name: "Wszystkie serie" }));
-    expect(screen.getByTestId("desc-countedSets").textContent).toContain("Liczą się wszystkie serie");
-    expect(screen.getByTestId("desc-defaultSets").textContent).toContain("najwyżej 4");
-    fireEvent.click(screen.getByTestId("default-sets-5"));
-    expect(screen.getByTestId("desc-defaultSets").textContent).toContain("najwyżej 6");
-    expect(screen.getByText(/podpowie 1 serię więcej/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("switch"));
-    expect(screen.getByText(/zamiast serii/)).toBeTruthy();
+    expect(screen.getByTestId("desc-countedSets").textContent).toBe("Rozgrzewka też się liczy");
+    expect(screen.queryByText(/Np\. /)).toBeNull();
+  });
+
+  it("a window taller than the screen scrolls under its title (#466)", () => {
+    render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={vi.fn()} onClose={() => {}} />);
+    expect(screen.getByRole("dialog").className).toContain("max-h-full");
+    const body = screen.getByTestId("modal-body");
+    expect(body.className).toContain("overflow-y-auto");
+    expect(body.contains(screen.getByRole("button", { name: "Zapisz" }))).toBe(true);
+    expect(body.contains(screen.getByRole("button", { name: "Zamknij" }))).toBe(false);
   });
 });
 
