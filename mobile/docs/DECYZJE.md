@@ -394,3 +394,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-121 (2026-12-22) W PWA przeciągnięcie od lewej krawędzi otwiera menu na każdym ekranie.** Prośba właściciela (#468), zastępuje D-111. Strona blokuje przy tej krawędzi cofanie iPhone'a, więc wraca się strzałką na ekranie. W apce bez zmian (D-08): na ekranach podrzędnych lewa krawędź to systemowe cofanie, którego użytkownicy apki się spodziewają.
 
 **D-122 (2026-12-22) Ikona GymGate w PWA.** Prośba właściciela, tylko PWA: ten sam znak co ikona apki zamiast tymczasowych dwóch kół, także na ekranie początkowym iPhone'a.
+
+**D-123 (2026-12-22) Znak GymGate zamiast pucharu na ekranach logowania.** Ciąg dalszy D-122, oba klienty: ten sam kształt co ikona apki, narysowany w kolorze motywu.

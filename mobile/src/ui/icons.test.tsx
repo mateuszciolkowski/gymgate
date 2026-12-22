@@ -18,6 +18,7 @@ describe("Icon", () => {
   it("exposes the PWA icon set", () => {
     for (const n of [
       "archive",
+      "brand",
       "chart",
       "dumbbell",
       "edit",
