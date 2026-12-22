@@ -23,6 +23,8 @@ export interface ModalProps {
   showCloseButton?: boolean;
   /** Unsaved input: a backdrop tap or Android back asks before closing (#291). The close button and the dialog's own buttons do not. */
   dirty?: boolean;
+  /** The form's own save, which closes the dialog when it succeeds: adds "Zapisz i wyjdź" to that question. */
+  onSave?: () => void;
   /** Runs once the window is gone (after its fade-out), e.g. to open the next window: iOS cannot show one while another fades. */
   onDismiss?: () => void;
 }
@@ -39,6 +41,7 @@ export function Modal({
   maxWidth = "md",
   showCloseButton = true,
   dirty = false,
+  onSave,
   onDismiss,
 }: ModalProps) {
   const { theme, display } = useTheme();
@@ -46,7 +49,7 @@ export function Modal({
   const insets = useSafeAreaInsets();
   // Screens under StatusFrame get a zero top inset, but this window covers the whole screen.
   const top = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0);
-  const dismiss = () => (dirty ? void confirmDiscard().then((leave) => leave && onClose()) : onClose());
+  const dismiss = () => (dirty ? void confirmDiscard(!!onSave).then((answer) => (answer === "save" ? onSave?.() : answer && onClose())) : onClose());
   return (
     <RNModal
       visible={isOpen}

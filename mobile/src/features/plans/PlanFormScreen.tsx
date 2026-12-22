@@ -147,7 +147,7 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
     planFormValues(draft),
   );
   // The draft goes when the screen is left, so "Zostań" in the unsaved-changes question keeps it.
-  useLeaveGuard(dirtyRef, isDirty, clearDraft);
+  useLeaveGuard(dirtyRef, isDirty, { onLeave: clearDraft, save: () => save() });
 
   const back = () => {
     if (!dirtyRef.current) clearDraft();
@@ -158,13 +158,17 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
   // A day of a plan with days is versioned with its plan on "Edytuj plan" (ADR 069).
   const ownVersions = editing && !plan?.programId;
 
-  const submit = () => {
+  /** False = not saved, the error is shown. */
+  const save = (): boolean => {
     Keyboard.dismiss();
     const creators = new Map(exercises.map((e) => [e.id, e.creatorUserId]));
     const nameTaken = program && ownPlans.some((p) => p.id !== editId && p.name === fullName.trim()) ? "Masz już plan o tej nazwie" : null;
     const invalid =
       (program && !draft.name.trim() ? "Podaj nazwę dnia" : null) ?? nameTaken ?? planDraftError({ ...draft, name: fullName }, (id) => creators.get(id));
-    if (invalid) return setError(invalid);
+    if (invalid) {
+      setError(invalid);
+      return false;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -195,11 +199,15 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
         act((ctx) => createPlan(ctx, { ...base, isGlobal: isAdmin ? draft.isGlobal : undefined }));
       }
       markSaved();
-      back();
+      return true;
     } catch (e) {
       setBusy(false);
       setError(e instanceof ValidationError ? e.message : "Błąd zapisu planu");
+      return false;
     }
+  };
+  const submit = () => {
+    if (save()) back();
   };
 
   const openPicker = () => router.push({ pathname: "/exercise-picker", params: { planKey: key } });

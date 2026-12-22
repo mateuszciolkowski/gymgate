@@ -26,8 +26,8 @@ export const WorkoutNotesModal = memo(function WorkoutNotesModal({
     }
   }, [isOpen, initialNotes]);
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSave = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setSaving(true);
     try {
       await onSave(notes.trim());
@@ -44,6 +44,7 @@ export const WorkoutNotesModal = memo(function WorkoutNotesModal({
       isOpen={isOpen}
       onClose={onClose}
       dirty={isDirty}
+      onSave={() => void handleSave()}
       title="Notatki do treningu"
       subtitle="Sesja treningowa"
       maxWidth="md"

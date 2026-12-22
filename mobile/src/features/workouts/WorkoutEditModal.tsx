@@ -69,7 +69,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
 
   const input = [styles.input, { backgroundColor: c.surface2, borderColor: c.borderMed, color: c.text }];
   return (
-    <Modal isOpen={isOpen} onClose={onClose} dirty={isDirty} title="Szczegóły treningu" subtitle={completed ? "Zakończony trening" : "Aktywny trening"}>
+    <Modal isOpen={isOpen} onClose={onClose} dirty={isDirty} onSave={save} title="Szczegóły treningu" subtitle={completed ? "Zakończony trening" : "Aktywny trening"}>
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={styles.scroll}>
         <FormField label="Nazwa treningu">
           <TextInput testID="edit-name" value={form.name} onChangeText={(name) => setForm((f) => ({ ...f, name }))} placeholder="Nazwa treningu" placeholderTextColor={c.textMuted} selectionColor={c.a1} style={input} />

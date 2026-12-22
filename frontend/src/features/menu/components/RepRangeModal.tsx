@@ -30,8 +30,8 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, on
   const [error, setError] = useState<string | null>(null);
   const { isDirty } = useFormDirty({ repMin: String(initial.repMin), repMax: String(initial.repMax), sets: initialSets }, { repMin, repMax, sets });
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault();
     const next = { repMin: Number(repMin), repMax: Number(repMax) };
     if (!isValidRepRange(next)) {
       setError(`Podaj zakres od 1 do ${MAX_REPS_SETTING}, dolna granica nie większa niż górna`);
@@ -64,6 +64,7 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, on
       isOpen
       onClose={onClose}
       dirty={isDirty}
+      onSave={() => submit()}
       title="Serie i powtórzenia"
       subtitle="Według nich asystent podpowiada ciężar i powtórzenia"
       maxWidth="md"

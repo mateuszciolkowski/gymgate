@@ -72,6 +72,17 @@ describe("Modal (#175)", () => {
     cleanup();
   });
 
+  it("with onSave the question has 'Zapisz i wyjdź', which saves instead of closing", () => {
+    const onClose = vi.fn();
+    const onSave = vi.fn();
+    render(<Modal isOpen onClose={onClose} dirty onSave={onSave} title="Notatki">treść</Modal>);
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz i wyjdź" }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    cleanup();
+  });
+
   it("closes at once on a backdrop click when nothing was typed", () => {
     const onClose = vi.fn();
     render(<Modal isOpen onClose={onClose} title="Notatki">treść</Modal>);

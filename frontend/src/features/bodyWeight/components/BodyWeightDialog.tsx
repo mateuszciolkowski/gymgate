@@ -16,7 +16,7 @@ export function BodyWeightDialog({ initialKg, onSave, onClose }: { initialKg: nu
     else onSave(kg);
   };
   return (
-    <Modal isOpen onClose={onClose} title="Waga ciała" maxWidth="sm" dirty={isDirty}>
+    <Modal isOpen onClose={onClose} title="Waga ciała" maxWidth="sm" dirty={isDirty} onSave={submit}>
       <form
         onSubmit={(e) => {
           e.preventDefault();

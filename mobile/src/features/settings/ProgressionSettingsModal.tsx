@@ -62,7 +62,7 @@ export function ProgressionSettingsModal({
     <Modal
       isOpen
       onClose={onClose}
-      dirty={isDirty}
+      dirty={isDirty} onSave={save}
       title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom">
       <Text style={[styles.text, { color: c.textSub }]}>
         {"• Więcej kg: dwa treningi z rzędu na górze zakresu albo jeden ponad nim.\n• Seria lub powtórzenie więcej: gdy wynik stoi w miejscu.\n• Po 10 dniach bez treningu: bez dokładania."}

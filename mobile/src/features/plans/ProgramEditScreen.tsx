@@ -61,19 +61,23 @@ export function ProgramEditScreen({ programId, draftName }: { programId: string;
 
   // The save button is at the bottom, so leaving with an unsaved name asks first (#330). A draft's name goes with its first day.
   const { isDirty, dirtyRef } = useFormDirty(gone ? "" : savedName, gone ? "" : name.trim());
-  useLeaveGuard(dirtyRef, isDirty);
+  useLeaveGuard(dirtyRef, isDirty, { save: () => saveName() });
 
-  const saveName = () => {
-    if (isDraft) return;
+  const saveName = (): boolean => {
+    if (isDraft) return true;
     const { error, changes } = programRename(allDays, name, own.map((p) => p.name));
     setNameError(error);
-    if (error) return showToast(error); // the field may be scrolled away from the button
-    guardWrite(() => {
+    if (error) {
+      showToast(error); // the field may be scrolled away from the button
+      return false;
+    }
+    return guardWrite(() => {
       act((ctx) => inOneTx(ctx, (tx) => {
         for (const ch of changes) updatePlan(tx, ch.id, { name: ch.name, programName: ch.programName });
       }));
       showToast("Zapisano nazwę planu");
-    });
+      return true;
+    }) ?? false;
   };
   // Drag and drop sets the days' order; only the days whose dayOrder changes are saved (ADR 067).
   const reorder = (from: number, to: number) => {
