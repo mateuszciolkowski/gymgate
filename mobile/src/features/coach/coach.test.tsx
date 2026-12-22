@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderThemed } from "@/ui/testUtils";
 import { subscribeToast } from "@/ui/toast";
@@ -47,6 +48,25 @@ describe("CoachRow", () => {
     await fireEvent.press(screen.getByTestId("coach-accept"));
     await waitFor(() => expect(mockApi.post).toHaveBeenLastCalledWith("/api/coach/invites/accept", { code: "abcd2345" }));
     expect(await screen.findByText("Mateusz Kowal")).toBeOnTheScreen();
+  });
+
+  it("a coach accepted or gone elsewhere shows after a sync, and a tap always asks the server", async () => {
+    let synced!: () => void;
+    const Host = () => {
+      const [, setTick] = useState(0);
+      synced = () => setTick((n) => n + 1);
+      return <CoachRow />;
+    };
+    await renderThemed(<Host />);
+    await screen.findByText("Mam kod od trenera");
+    me.coach = { linkId: "l1", name: "Mateusz Kowal" };
+    await fireEvent.press(screen.getByTestId("settings-coach"));
+    expect(await screen.findByText("Zakończ współpracę")).toBeOnTheScreen();
+    expect(screen.queryByTestId("coach-code")).toBeNull();
+    me.coach = null;
+    mockSync.state = { status: "idle", lastSuccessAt: "t2" };
+    await act(async () => synced());
+    expect(await screen.findByText("Mam kod od trenera")).toBeOnTheScreen();
   });
 
   it("a tap before the coach is known waits for the answer", async () => {

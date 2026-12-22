@@ -34,6 +34,7 @@ beforeEach(() => {
     return null;
   });
   window.history.replaceState(null, "", "/");
+  sessionStorage.clear();
 });
 afterEach(() => {
   cleanup();
@@ -123,6 +124,36 @@ describe("CoachInviteLink", () => {
     expect(window.location.hash).toBe("");
   });
 
+  it("the code outlives an expired session: the question comes back after the next login", async () => {
+    window.history.replaceState(null, "", "/#trener=ABCD2345");
+    const { unmount } = render(<CoachInviteLink />);
+    await screen.findByText(CONSENT);
+    unmount(); // the session was refused: the login screen
+    render(<CoachInviteLink />);
+    await screen.findByText(CONSENT);
+    fireEvent.click(screen.getByRole("button", { name: "Nie teraz" }));
+    cleanup();
+    render(<CoachInviteLink />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("a link opened in the running app asks too", async () => {
+    render(<CoachInviteLink />);
+    window.history.replaceState(null, "", "/#trener=ABCD2345");
+    act(() => void window.dispatchEvent(new HashChangeEvent("hashchange")));
+    await screen.findByText(CONSENT);
+    expect(window.location.hash).toBe("");
+  });
+
+  it("the code cannot change while the coach is being looked up", async () => {
+    render(<CoachRow isOnline />);
+    fireEvent.click(await screen.findByText("Mam kod od trenera"));
+    fireEvent.change(screen.getByLabelText("Kod od trenera"), { target: { value: "abcd2345" } });
+    api.mockImplementationOnce(() => new Promise(() => undefined));
+    fireEvent.click(screen.getByRole("button", { name: "Dalej" }));
+    expect((screen.getByLabelText("Kod od trenera") as HTMLInputElement).disabled).toBe(true);
+  });
+
   it("shows nothing without a code", () => {
     render(<CoachInviteLink />);
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -180,6 +211,25 @@ describe("PlanChangedDialog", () => {
     me.notices = [notice("n1")];
     act(() => void document.dispatchEvent(new Event("visibilitychange")));
     expect(await screen.findByRole("dialog")).toBeTruthy();
+  });
+
+  it("a change closed while the plans refresh again stays closed; one closed on another device goes away", async () => {
+    me.notices = [notice("n1")];
+    let refreshed!: () => void;
+    const refresh = vi.fn(async () => undefined as unknown);
+    render(<PlanChangedDialog isOnline isTraining={false} refresh={refresh} onOpenPlans={vi.fn()} />);
+    await screen.findByRole("dialog");
+    refresh.mockImplementationOnce(() => new Promise((r) => (refreshed = () => r(undefined))));
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    await act(async () => refreshed());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    me.notices = [notice("n2")];
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    await screen.findByRole("dialog");
+    me.notices = [];
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("a change closed here does not come back when marking it read failed", async () => {

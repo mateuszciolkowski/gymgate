@@ -28,10 +28,12 @@ export function PlanChangedDialog({ isOnline, isTraining, refresh, onOpenPlans }
     const check = async () => {
       if (document.visibilityState === "hidden") return;
       try {
-        const unread = (await coachApi.me()).notices.filter((n) => !closed.current.has(n.id));
-        if (!current || unread.length === 0) return;
+        const stillOpen = (n: CoachNotice) => !closed.current.has(n.id);
+        const unread = (await coachApi.me()).notices.filter(stillOpen);
+        if (!current) return;
+        if (unread.length === 0) return setNotices([]); // closed on another device
         await refreshRef.current();
-        if (current) setNotices(unread);
+        if (current) setNotices(unread.filter(stillOpen)); // "OK" may have come during the refresh
       } catch {
         // Asked again when the app comes back to the front.
       }

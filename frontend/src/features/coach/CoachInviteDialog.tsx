@@ -72,6 +72,7 @@ export function CoachInviteDialog({ code: given = "", onClose, onAccepted }: { c
               aria-label="Kod od trenera"
               value={code}
               onChange={(e) => setCode(e.target.value)}
+              disabled={busy}
               maxLength={20}
               autoCapitalize="characters"
               autoComplete="off"
@@ -89,13 +90,30 @@ export function CoachInviteDialog({ code: given = "", onClose, onAccepted }: { c
   );
 }
 
+const COACH_CODE_KEY = "gymgate_coach_code";
 const LINK = /^#trener=([A-Za-z0-9]{1,20})$/;
 
-/** An invitation link (`/#trener=<code>`) opens the question after login. The code is in the fragment, so it never reaches a server log. */
+/**
+ * An invitation link (`/#trener=<code>`) opens the question after login. The code is in the fragment, so it never
+ * reaches a server log; it waits in this tab until answered, because an expired session leads to the login screen first.
+ */
 export function CoachInviteLink() {
-  const [code, setCode] = useState(() => LINK.exec(window.location.hash)?.[1] ?? null);
+  const [code, setCode] = useState(() => LINK.exec(window.location.hash)?.[1] ?? sessionStorage.getItem(COACH_CODE_KEY));
   useEffect(() => {
-    if (LINK.test(window.location.hash)) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    const read = () => {
+      const linked = LINK.exec(window.location.hash)?.[1];
+      if (!linked) return;
+      sessionStorage.setItem(COACH_CODE_KEY, linked);
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      setCode(linked);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
   }, []);
-  return code ? <CoachInviteDialog code={code} onClose={() => setCode(null)} /> : null;
+  const close = () => {
+    sessionStorage.removeItem(COACH_CODE_KEY);
+    setCode(null);
+  };
+  return code ? <CoachInviteDialog key={code} code={code} onClose={close} /> : null;
 }

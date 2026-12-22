@@ -27,8 +27,8 @@ export function PlanChangedDialog({ isTraining }: { isTraining: boolean }) {
     api.get("/api/coach/me").then(
       (res) => {
         const unread = (res as { data: CoachMe }).data.notices.filter((n) => !closed.current.has(n.id));
-        if (!current || unread.length === 0) return;
-        setNotices(unread);
+        if (!current) return;
+        setNotices(unread); // none: closed on another device
         // A change sent after the last pull: bring its plan too. Only for new ones, or every sync would ask for the next.
         const isNew = unread.some((n) => !seen.current.has(n.id));
         unread.forEach((n) => seen.current.add(n.id));

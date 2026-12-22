@@ -15,31 +15,21 @@ const UNKNOWN = "Osoba, która układa Ci plany";
 export function CoachRow() {
   const { theme } = useTheme();
   const { api } = useSession().session;
-  const { offline } = useSync();
+  const { offline, state } = useSync();
   /** undefined = not known yet. */
   const [coach, setCoach] = useState<CoachMe["coach"] | undefined>(undefined);
   const [open, setOpen] = useState(false);
 
-  const load = useCallback((onError?: (e: unknown) => void) => {
-    api.get("/api/coach/me").then(
-      (res) => setCoach((res as { data: CoachMe }).data.coach),
-      onError ?? (() => undefined),
-    );
-  }, [api]);
+  const load = useCallback(async () => setCoach(((await api.get("/api/coach/me")) as { data: CoachMe }).data.coach), [api]);
+  // Settings stays mounted, so the row is read again after each sync: the coach may have changed elsewhere.
   useEffect(() => {
-    if (!offline) load();
-  }, [offline, load]);
+    if (!offline) load().catch(() => undefined);
+  }, [offline, load, state.lastSuccessAt]);
 
   const press = () => {
     if (offline) return showToast(OFFLINE);
-    setOpen(true);
-    // Not known yet: the right dialog opens with the answer, so nobody with a coach is offered a code.
-    if (coach === undefined) {
-      load((e) => {
-        setOpen(false);
-        showToast(authErrorMessage(e, SERVER_TEXT));
-      });
-    }
+    // Asked again first: nobody with a coach is offered a code, and nobody ends what is already over.
+    load().then(() => setOpen(true), (e) => showToast(authErrorMessage(e, SERVER_TEXT)));
   };
   const end = async () => {
     setOpen(false);
@@ -62,7 +52,7 @@ export function CoachRow() {
         desc={coach?.name ?? (offline ? "Wymaga połączenia z internetem" : coach === null ? "Mam kod od trenera" : UNKNOWN)}
         onPress={press}
       />
-      {open && coach === null ? <CoachInviteModal onClose={() => setOpen(false)} onAccepted={load} /> : null}
+      {open && coach === null ? <CoachInviteModal onClose={() => setOpen(false)} onAccepted={() => void load().catch(() => undefined)} /> : null}
       <ConfirmModal
         title={coach?.name ?? ""}
         message={open && coach ? "To Twój trener. Po zakończeniu współpracy nie zobaczy już Twoich planów i treningów. Plany zostają u Ciebie." : null}
