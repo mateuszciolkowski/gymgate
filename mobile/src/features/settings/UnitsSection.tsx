@@ -30,9 +30,9 @@ function readGroups(db: Db, stored: string | null): UnitGroup[] {
   });
 }
 
-function useUnitGroups(): UnitGroup[] {
-  const stored = useWeightUnits();
-  return useDbQuery(useCallback((db: Db) => readGroups(db, stored), [stored])) ?? [];
+// `?? []` stays out of the hook: with it the React Compiler cannot keep the callback.
+function useUnitGroups(stored: string | null): UnitGroup[] {
+  return useDbQuery(useCallback((db: Db) => readGroups(db, stored), [stored]));
 }
 
 function PlaceRow({ title, place }: { title: string; place: UnitPlace }) {
@@ -54,7 +54,7 @@ export function UnitsSection() {
   const [pickStats, setPickStats] = useState(false);
   // Kept as it was on opening: a place switched to kg stays on the list, so it can be switched back.
   const [open, setOpen] = useState<UnitGroup[] | null>(null);
-  const groups = useUnitGroups();
+  const groups = useUnitGroups(useWeightUnits()) ?? [];
 
   return (
     <SettingsSection title="Jednostki">
