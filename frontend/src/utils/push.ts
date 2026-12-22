@@ -32,6 +32,8 @@ async function silence(subscription: PushSubscription): Promise<void> {
   await Promise.race([subscription.unsubscribe().catch(() => false), new Promise((r) => setTimeout(r, UNSUBSCRIBE_MS))]);
 }
 
+const giveAddress = (subscription: PushSubscription) => apiRequest(`${API_BASE}/api/push/devices`, "POST", { address: subscription.endpoint });
+
 /** The server's public key; null = this server sends no notifications. */
 export const pushKey = async () => (await apiRequest<{ publicKey: string | null }>(`${API_BASE}/api/push/key`, "GET")).publicKey;
 
@@ -53,7 +55,7 @@ export async function turnPushOn(userId: string, key: string): Promise<void> {
   if (old && !isForKey(old, key)) await silence(old);
   const subscription = await push.subscribe({ userVisibleOnly: true, applicationServerKey: toBytes(key) });
   try {
-    await apiRequest(`${API_BASE}/api/push/devices`, "POST", { address: subscription.endpoint });
+    await giveAddress(subscription);
   } catch (error) {
     await silence(subscription);
     throw error;
@@ -69,8 +71,13 @@ export async function turnPushOff(): Promise<void> {
   await silence(subscription);
 }
 
-/** Ends notifications another account left on this device (its session expired, or the account is gone: null). */
+/**
+ * When somebody signs in or opens the app. Ends notifications another account left on this device (its session expired,
+ * or the account is gone: null). The owner's address is given again: the server may have lost it, or the browser changed it.
+ */
 export async function keepPushDeviceFor(userId: string | null): Promise<void> {
   const subscription = await current().catch(() => null);
-  if (subscription && localStorage.getItem(OWNER_KEY) !== userId) await silence(subscription);
+  if (!subscription) return;
+  if (!userId || localStorage.getItem(OWNER_KEY) !== userId) await silence(subscription);
+  else await giveAddress(subscription).catch(() => undefined);
 }

@@ -68,6 +68,7 @@ export const findUserExport = (id: string) => {
       favoritePlans: true,
       stats: true,
       pendingNotes: true,
+      pushDevices: { select: { address: true, createdAt: true } },
     },
   })
 }

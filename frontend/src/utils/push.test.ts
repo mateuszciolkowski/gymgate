@@ -44,8 +44,9 @@ afterEach(() => {
 describe("phone notifications in the browser (ADR 075)", () => {
   it("turning on asks for permission, subscribes and gives the address to the account", async () => {
     expect(await pushState("ola", KEY)).toBe("off");
-    await turnPushOn("ola", KEY);
-    expect(ask).toHaveBeenCalledTimes(1);
+    const turning = turnPushOn("ola", KEY);
+    expect(ask).toHaveBeenCalledTimes(1); // still inside the tap: after any await Safari refuses the question
+    await turning;
     expect(subscribe).toHaveBeenCalledWith({ userVisibleOnly: true, applicationServerKey: expect.any(Uint8Array) });
     expect(api).toHaveBeenCalledWith(`${API_BASE}/api/push/devices`, "POST", { address: subscription!.endpoint });
     expect(await pushState("ola", KEY)).toBe("on");
@@ -94,8 +95,11 @@ describe("phone notifications in the browser (ADR 075)", () => {
 
   it("a shared phone: another person's sign-in ends the previous one's notifications, the same person keeps them", async () => {
     await turnPushOn("ola", KEY);
+    api.mockClear();
     await keepPushDeviceFor("ola");
     expect(subscription).not.toBeNull();
+    // The server may have lost the address, or the browser may have changed it.
+    expect(api).toHaveBeenCalledWith(`${API_BASE}/api/push/devices`, "POST", { address: subscription!.endpoint });
     await keepPushDeviceFor("jan");
     expect(subscription).toBeNull();
   });
@@ -117,7 +121,8 @@ describe("phone notifications in the browser (ADR 075)", () => {
 describe("push-sw.js", () => {
   const listeners: Record<string, (e: unknown) => void> = {};
   const show = vi.fn(async () => undefined);
-  let windows: { focus: ReturnType<typeof vi.fn> }[];
+  const app = (url = "https://gymgate.app/") => ({ url, focus: vi.fn(async () => undefined), postMessage: vi.fn() });
+  let windows: ReturnType<typeof app>[];
   const openWindow = vi.fn(async () => undefined);
   const run = async (type: string, event: object) => {
     let work: Promise<unknown> = Promise.resolve();
@@ -132,7 +137,7 @@ describe("push-sw.js", () => {
 
   it("an empty signal shows the fixed text, one at a time", async () => {
     await run("push", { data: null });
-    expect(show).toHaveBeenCalledWith("Trener zmienił Twój plan", expect.objectContaining({ tag: "coach-plan", body: "Otwórz GymGate i zobacz, co się zmieniło." }));
+    expect(show).toHaveBeenCalledWith("Trener zmienił Twój plan", expect.objectContaining({ tag: "coach-plan", renotify: true, body: "Otwórz GymGate i zobacz, co się zmieniło." }));
   });
 
   it("a tap goes to the open app, or opens it", async () => {
@@ -140,9 +145,18 @@ describe("push-sw.js", () => {
     await run("notificationclick", { notification: { close } });
     expect(close).toHaveBeenCalled();
     expect(openWindow).toHaveBeenCalledWith("/");
-    windows = [{ focus: vi.fn(async () => undefined) }];
+    windows = [app("https://gymgate.app/regulamin.html"), app()];
     await run("notificationclick", { notification: { close } });
-    expect(windows[0]!.focus).toHaveBeenCalled();
+    expect(windows[0]!.focus).not.toHaveBeenCalled();
+    expect(windows[1]!.focus).toHaveBeenCalled();
     expect(openWindow).toHaveBeenCalledTimes(1);
+  });
+
+  it("an app that is already on the screen is told to show the change", async () => {
+    windows = [app()];
+    await run("push", { data: null });
+    expect(windows[0]!.postMessage).toHaveBeenCalledWith("coach-plan");
+    await run("notificationclick", { notification: { close: vi.fn() } });
+    expect(windows[0]!.postMessage).toHaveBeenCalledTimes(2);
   });
 });

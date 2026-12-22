@@ -96,6 +96,14 @@ describe("addresses", () => {
     expect(await devices()).toEqual([]);
   });
 
+  it("an address given again counts as new", async () => {
+    await post(client, "/push/devices", { address: FCM });
+    const long = new Date(Date.now() - 864e5);
+    await prisma.pushDevice.updateMany({ data: { createdAt: long } });
+    await post(client, "/push/devices", { address: FCM });
+    expect((await prisma.pushDevice.findFirstOrThrow({ where: { address: FCM } })).createdAt.getTime()).toBeGreaterThan(long.getTime());
+  });
+
   it("keeps the ten newest", async () => {
     for (let i = 0; i < 12; i++) await post(client, "/push/devices", { address: `${FCM}${String(i).padStart(2, "0")}` });
     expect((await devices()).map(([, a]) => a!.slice(-2))).toEqual(["02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]);
@@ -135,6 +143,8 @@ describe("a coach's change", () => {
     await until(() => sent.length === 1);
     await post(coach, `${base}/active-plan`, { planKey: first });
     expect((await request(app).delete(`/api${base}/plans/${first}`).set(auth(coach))).status).toBe(409);
+    await new Promise((r) => setTimeout(r, 150));
+    expect(sent).toHaveLength(1);
     const other = await prisma.workoutPlan.create({ data: { name: "Inny", creatorUserId: client.id } });
     expect((await request(app).delete(`/api${base}/plans/${other.id}`).set(auth(coach))).status).toBe(204);
     await until(() => sent.length === 2);

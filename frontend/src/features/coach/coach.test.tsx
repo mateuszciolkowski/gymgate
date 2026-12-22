@@ -9,7 +9,7 @@ import { PlanChangedDialog } from "./PlanChangedDialog";
 const api = vi.hoisted(() => vi.fn());
 vi.mock("@/utils/account", async (load) => ({ ...(await load<typeof import("@/utils/account")>()), apiRequest: api }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "ola" } }) }));
-vi.mock("./PushRow", () => ({ PushRow: () => <p>Powiadomienia</p> }));
+vi.mock("./PushRow", () => ({ PushRow: ({ hasCoach }: { hasCoach: boolean }) => <p>{hasCoach ? "Powiadomienia" : "Bez trenera"}</p> }));
 vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
 
 const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany i treningi i będzie mógł zmieniać plany.";
@@ -225,6 +225,19 @@ describe("PlanChangedDialog", () => {
     me.notices = [notice("n1")];
     act(() => void document.dispatchEvent(new Event("visibilitychange")));
     expect(await screen.findByRole("dialog")).toBeTruthy();
+  });
+
+  it("asks at once when the service worker says a notification came or was tapped (ADR 075)", async () => {
+    const worker = new EventTarget();
+    Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: worker });
+    render(<PlanChangedDialog {...props()} />);
+    await waitFor(() => expect(calls).toEqual(["GET /me"]));
+    me.notices = [notice("n1")];
+    act(() => void worker.dispatchEvent(new MessageEvent("message", { data: "something else" })));
+    expect(calls).toEqual(["GET /me"]);
+    act(() => void worker.dispatchEvent(new MessageEvent("message", { data: "coach-plan" })));
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    delete (navigator as { serviceWorker?: unknown }).serviceWorker;
   });
 
   it("a change closed while the plans refresh again stays closed; one closed on another device goes away", async () => {

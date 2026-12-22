@@ -53,7 +53,7 @@ export function CoachRow({ isOnline }: { isOnline: boolean }) {
           }
         }}
       />
-      {coach && isOnline && <PushRow />}
+      {isOnline && <PushRow hasCoach={!!coach} />}
       {open && coach === null && <CoachInviteDialog onClose={() => setOpen(false)} onAccepted={load} />}
       <ConfirmModal
         title={coach?.name ?? ""}

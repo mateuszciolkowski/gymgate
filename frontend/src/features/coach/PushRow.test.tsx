@@ -23,7 +23,7 @@ afterEach(() => {
 const row = () => screen.findByRole("button", { name: /Powiadomienia o zmianach planu/ });
 
 it("says whether it is on and a tap changes it", async () => {
-  render(<PushRow />);
+  render(<PushRow hasCoach />);
   expect((await row()).textContent).toContain("Wyłączone");
   fireEvent.click(await row());
   expect(push.turnPushOn).toHaveBeenCalledWith("ola", "K"); // straight from the tap: Safari refuses a later question
@@ -34,7 +34,7 @@ it("says whether it is on and a tap changes it", async () => {
 
 it("a failure says why and stays off", async () => {
   push.turnPushOn.mockRejectedValue(new Error("Brak połączenia"));
-  render(<PushRow />);
+  render(<PushRow hasCoach />);
   fireEvent.click(await row());
   await vi.waitFor(() => expect(showToast).toHaveBeenCalledWith("Brak połączenia"));
   expect(screen.getByText("Wyłączone")).toBeTruthy();
@@ -45,7 +45,7 @@ it.each([
   ["blocked", "w ustawieniach przeglądarki"],
 ])("%s explains what to do instead of asking", async (state, text) => {
   push.state = state;
-  render(<PushRow />);
+  render(<PushRow hasCoach />);
   fireEvent.click(await row());
   expect(screen.getByRole("dialog").textContent).toContain(text);
   expect(push.turnPushOn).not.toHaveBeenCalled();
@@ -53,7 +53,24 @@ it.each([
 
 it("shows nothing when the browser or the server cannot do it", async () => {
   push.state = "unsupported";
-  const { container } = render(<PushRow />);
+  const { container } = render(<PushRow hasCoach />);
   await act(async () => undefined);
   expect(container.textContent).toBe("");
+});
+
+it("after allowing notifications in the browser's settings the row works without leaving the screen", async () => {
+  push.state = "blocked";
+  render(<PushRow hasCoach />);
+  await row();
+  push.state = "off";
+  fireEvent(document, new Event("visibilitychange"));
+  expect(await screen.findByText("Wyłączone")).toBeTruthy();
+});
+
+it("without a coach it stays only while on, so it can always be turned off", async () => {
+  push.state = "on";
+  render(<PushRow hasCoach={false} />);
+  fireEvent.click(await row());
+  await vi.waitFor(() => expect(screen.queryByRole("button")).toBeNull());
+  expect(push.turnPushOff).toHaveBeenCalled();
 });

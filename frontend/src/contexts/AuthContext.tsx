@@ -153,6 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const result = await response.json();
             setToken(savedToken);
             setUser(result.data);
+            void keepPushDeviceFor(result.data.id);
             localStorage.setItem(USER_KEY, JSON.stringify(result.data));
             // The goal kept in this browser before ADR 022 moves to an account that has none.
             const goals = result.data.weeklyGoals === null ? deviceGoals() : null;

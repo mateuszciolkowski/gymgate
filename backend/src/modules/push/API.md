@@ -11,5 +11,6 @@ Phone notifications about a coach's change (ADR 075). Base path `/api/push`, eve
 After a coach's publish, active-plan change or plan deletion the server sends an empty signal to every address of the
 trainee, without waiting for it. An address answered with 404 or 410 is deleted.
 
-`npm run vapid-key` prints a new private key. Set it as `VAPID_PRIVATE_KEY` on the server. Changing it later turns
+`npm run vapid-key` prints a new private key. Set it as `VAPID_PRIVATE_KEY` on the server. Servers that share a
+database (dev and prod) need the same key. Changing it later turns
 notifications off for everybody until they switch them on again.

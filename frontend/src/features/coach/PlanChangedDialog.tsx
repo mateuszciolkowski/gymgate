@@ -41,10 +41,16 @@ export function PlanChangedDialog({ isOnline, isTraining, refresh, onOpenPlans }
     };
     void check();
     const onVisible = () => void check();
+    // A notification came or was tapped while the app is open (`public/push-sw.js`).
+    const onSignal = (e: MessageEvent) => {
+      if (e.data === "coach-plan") void check();
+    };
     document.addEventListener("visibilitychange", onVisible);
+    navigator.serviceWorker?.addEventListener("message", onSignal);
     return () => {
       current = false;
       document.removeEventListener("visibilitychange", onVisible);
+      navigator.serviceWorker?.removeEventListener("message", onSignal);
     };
   }, [isOnline, isTraining]);
 

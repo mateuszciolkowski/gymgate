@@ -81,9 +81,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 072 | [One common rep range can replace the defaults by exercise](072-common-rep-range.md) (partly supersedes 028, 030) |
 | 073 | [One clear way to start: the active plan first, one primary button](073-one-clear-start.md) |
 | 074 | [A coach changes the trainee's own plans, with one notice per change](074-coach-and-trainees.md) |
-| 075 | [Phone notifications about a coach\'s change are empty Web Push signals](075-coach-notifications-web-push.md) |
+| 075 | [Phone notifications about a coach's change are empty Web Push signals](075-coach-notifications-web-push.md) |
 
-Next free number: 075
+Next free number: 076
 
 ---
 
@@ -175,4 +175,4 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 074 | [Trener zmienia własne plany podopiecznego, jedna wiadomość na zmianę](074-coach-and-trainees.md) |
 | 075 | [Powiadomienia o zmianie trenera to puste sygnały Web Push](075-coach-notifications-web-push.md) |
 
-Następny wolny numer: 075
+Następny wolny numer: 076

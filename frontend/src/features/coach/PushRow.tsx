@@ -13,8 +13,11 @@ const DESC: Record<Exclude<PushState, "unsupported">, string> = {
   install: "Najpierw dodaj GymGate do ekranu",
 };
 
-/** Ustawienia → "Powiadomienia o zmianach planu", for somebody with a coach (ADR 075). Nothing is asked before a tap. */
-export function PushRow() {
+/**
+ * Ustawienia → "Powiadomienia o zmianach planu" (ADR 075), for somebody with a coach; without one only while on, so it
+ * can be turned off. Nothing is asked before a tap.
+ */
+export function PushRow({ hasCoach }: { hasCoach: boolean }) {
   const userId = useAuth().user?.id ?? "";
   const [key, setKey] = useState<string | null>(null);
   const [state, setState] = useState<PushState>("unsupported");
@@ -36,7 +39,15 @@ export function PushRow() {
     };
   }, [userId]);
 
-  if (state === "unsupported" || !key) return null;
+  // Back from the browser's settings, where the permission may have changed.
+  useEffect(() => {
+    if (!key) return;
+    const reread = () => void pushState(userId, key).then(setState);
+    document.addEventListener("visibilitychange", reread);
+    return () => document.removeEventListener("visibilitychange", reread);
+  }, [userId, key]);
+
+  if (state === "unsupported" || !key || (!hasCoach && state !== "on")) return null;
   const tap = async () => {
     if (state === "install" || state === "blocked") return setHelp(true);
     if (busy) return;

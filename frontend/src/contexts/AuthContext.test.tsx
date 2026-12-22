@@ -155,8 +155,11 @@ describe("AuthContext.login", () => {
 describe("notifications on a shared phone (ADR 075)", () => {
   it("logging out gives the address up while the session still counts; signing in ends another person's", async () => {
     seedSession();
+    localStorage.setItem("gymgate_push_owner", "u1");
     const removed: (string | null)[] = [];
+    const added: string[] = [];
     stubFetch(async (url, init) => {
+      if (url.endsWith("/push/devices")) added.push(String(init!.body));
       if (url.endsWith("/push/devices/remove")) removed.push(new Headers(init!.headers).get("Authorization"));
       return response(200, JSON.stringify({ success: true, data: url.endsWith("/login") ? { token: "t2", user: { ...user, id: "u2" } } : user }));
     });
@@ -167,6 +170,7 @@ describe("notifications on a shared phone (ADR 075)", () => {
     vi.stubGlobal("Notification", class {});
     const { result } = await renderAuth();
     await waitFor(() => expect(result.current.user?.id).toBe("u1"));
+    await waitFor(() => expect(added).toEqual([JSON.stringify({ address: "https://fcm.googleapis.com/x" })])); // given again when the app opens
     await act(async () => { await result.current.logout(); });
     expect(removed).toEqual(["Bearer tok"]);
     expect(unsubscribe).toHaveBeenCalledTimes(1);
