@@ -8,6 +8,7 @@ import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
 import { dipNote, homeHints, quickStartPlans } from "@/utils/homeHints";
 import { exercisesWord } from "@/utils/plural";
 import { deviceGoals, loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/utils/progressionStore";
+import { loadWeightUnit } from "@/utils/weightUnitStore";
 import { summaryStats } from "@/utils/summaryStats";
 import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
 import { planLabel } from "@/utils/workoutDates";
@@ -81,7 +82,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   const hints = useMemo(() => {
     const settings = loadProgressionSettings();
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weightLog, today)?.kg ?? null) : null;
-    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg);
+    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg, loadWeightUnit);
   }, [workouts, nextPlan, tracking, weightLog, today]);
   const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
 

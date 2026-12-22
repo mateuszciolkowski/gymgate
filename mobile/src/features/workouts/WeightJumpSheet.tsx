@@ -10,8 +10,9 @@ import { AddMachine, MachineRow } from "./MachineSheet";
 /**
  * "Zmieniłeś maszynę?" after a set far off the last session on this machine (#304). The setup whose factor explains
  * `currentValue` (best estimated 1RM of the item so far) goes first as "pasuje"; picking one moves the whole item.
+ * `onPounds`: about 2.2 times more than last time, so the number was probably in pounds (ADR 085).
  */
-export function WeightJumpSheet({ isOpen, onClose, itemId, view, currentValue }: { isOpen: boolean; onClose: () => void; itemId: string; view: ItemMachineView; currentValue: number }) {
+export function WeightJumpSheet({ isOpen, onClose, itemId, view, currentValue, onPounds }: { isOpen: boolean; onClose: () => void; itemId: string; view: ItemMachineView; currentValue: number; onPounds?: () => void }) {
   const act = useAction();
   const { theme } = useTheme();
   const others = view.choices.filter((ch) => ch.key !== view.setup);
@@ -25,6 +26,7 @@ export function WeightJumpSheet({ isOpen, onClose, itemId, view, currentValue }:
     <Modal isOpen={isOpen} onClose={onClose} title="Ciężar mocno inny niż ostatnio" maxWidth="sm">
       <Text style={[styles.text, { color: theme.colors.textSub }]}>Zmieniłeś maszynę?</Text>
       <View style={styles.list}>
+        {onPounds ? <MachineRow label="Ta sama, ale to były funty (lb)" testID="jump-pounds" onPress={() => { onPounds(); onClose(); }} /> : null}
         <MachineRow label="Nie, ta sama" testID="jump-same" onPress={onClose} />
         {ordered.map((ch) => (
           <MachineRow key={ch.key} label={ch.label} badge={ch.key === match ? "pasuje" : undefined} testID={`jump-choice-${ch.key}`} onPress={() => move(ch.gymMachineId)} />

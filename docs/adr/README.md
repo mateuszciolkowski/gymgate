@@ -91,8 +91,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 082 | [Four Calm Themes, Each Dark and Light](082-calm-themes.md) (adds to 032 and 042) |
 | 083 | [A workout from a plan starts with a choice: all at once or one by one](083-plan-workout-starts-with-a-choice.md) (partly supersedes 076) |
 | 084 | [The gym is always visible in the history](084-gym-visible-in-history.md) (partly supersedes 078 and 064) |
+| 085 | [Pounds on the machines the user picks, storage in kg](085-pounds-per-machine.md) |
 
-Next free number: 085
+Next free number: 086
 
 ---
 
@@ -192,5 +193,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 082 | [Cztery spokojne motywy, każdy ciemny i jasny](082-calm-themes.md) (uzupełnia 032 i 042) |
 | 083 | [Trening z planu zaczyna się od wyboru: wszystko naraz albo po kolei](083-plan-workout-starts-with-a-choice.md) (częściowo zastępuje 076) |
 | 084 | [Siłownia jest zawsze widoczna w historii](084-gym-visible-in-history.md) (częściowo zastępuje 078 i 064) |
+| 085 | [Funty na wybranych maszynach, zapis w kg](085-pounds-per-machine.md) |
 
-Następny wolny numer: 085
+Następny wolny numer: 086

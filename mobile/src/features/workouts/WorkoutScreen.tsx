@@ -283,6 +283,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         previousSetsByExerciseId={previous.previousSetsByExerciseId}
         historyByExerciseId={history}
         bodyKg={bodyKg}
+        gymId={workout.gymId}
         machineByItemId={machineViews}
         swapPlan={isCompleted ? null : plan}
         onSwap={(itemId, exerciseId) => guardWrite(() => act((ctx) => swapItem(ctx, itemId, exerciseId)))}

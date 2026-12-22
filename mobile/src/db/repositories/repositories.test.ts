@@ -266,7 +266,7 @@ describe("items, sets and pending notes", () => {
     expect([s1.setNumber, s1.weight, s2.setNumber, s2.weight]).toEqual([1, "62.5", 2, "0"]);
     expect(() => addSet(ctx, item.id, { weight: -1, repetitions: 5 })).toThrow(ValidationError);
     expect(() => addSet(ctx, item.id, { weight: 10, repetitions: 0 })).toThrow("Wpisz ciężar od 0 do 9999,99 kg i co najmniej 1 powtórzenie");
-    expect(() => addSet(ctx, item.id, { weight: 10.25, repetitions: 5 })).toThrow(ValidationError);
+    expect(() => addSet(ctx, item.id, { weight: 10000, repetitions: 5 })).toThrow(ValidationError);
     expect(countOf(db, workoutSets)).toBe(2);
     expect(outboxOps(db).filter((o) => o.type === "set.add")[0]).toMatchObject({ id: s1.id, itemId: item.id, setNumber: 1, weight: "62.5", repetitions: 5 });
     expectWireValid(db);

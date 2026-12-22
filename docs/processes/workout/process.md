@@ -74,7 +74,9 @@ first and sends its changes when it is online.
    add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) on digits shown at
    the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). "+ Dodaj serię"
    saves a set with the values of the last one at once, and a tap on a number corrects it (#167); without known
-   values it opens the editor. "Wpisz sam" shows the last weight in grey and −/+ count from it; the field is empty until you type or step (ADR 076). With "Sugestie progresu" switched on, the exercise also says when
+   values it opens the editor. "Wpisz sam" shows the last weight in grey and −/+ count from it; the field is empty until you type or step (ADR 076). "kg | lb" in the editor switches the
+   machine to pounds: the device remembers it for that machine in that gym, the choices, −/+ and suggestions are in lb, and the
+   set is still saved in kg, the unit of the history and statistics (ADR 085). With "Sugestie progresu" switched on, the exercise also says when
    to add weight, a set or a rep, and stays silent otherwise (ADR 020). For a bodyweight exercise the
    weight field is "+ obciążenie (kg)" (0 = body weight only), and with "Sugestie korzystają z wagi" on the
    advice counts the logged body weight, so it can propose a first added load (ADR 039). A finished workout has
@@ -327,7 +329,9 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je na cyfrach
    na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). „+ Dodaj serię”
    od razu zapisuje serię z wartościami ostatniej, a dotknięcie liczby ją poprawia (#167); bez znanych
-   wartości otwiera edytor. „Wpisz sam” pokazuje na szaro ostatni ciężar, a −/+ liczą od niego; pole jest puste, dopóki nie wpiszesz lub nie zmienisz ciężaru (ADR 076). Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
+   wartości otwiera edytor. „Wpisz sam” pokazuje na szaro ostatni ciężar, a −/+ liczą od niego; pole jest puste, dopóki nie wpiszesz lub nie zmienisz ciężaru (ADR 076). „kg | lb” w edytorze przełącza maszynę
+   na funty: urządzenie pamięta to dla tej maszyny w tej siłowni, wybory, −/+ i sugestie są w lb, a seria i tak zapisuje się w kg,
+   w których są historia i statystyki (ADR 085). Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
    kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Przy ćwiczeniu z masą
    ciała pole ciężaru to „+ obciążenie (kg)” (0 = sama masa ciała), a przy włączonym „Sugestie korzystają z wagi”
    rada liczy wpisaną wagę ciała, więc może zaproponować pierwsze obciążenie (ADR 039). Zakończony trening

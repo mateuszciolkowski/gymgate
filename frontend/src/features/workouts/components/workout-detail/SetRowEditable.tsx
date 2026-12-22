@@ -2,6 +2,7 @@ import { useState } from "react";
 import { clientKey, type WorkoutSet } from "@/types";
 import { SetEditor } from "./SetEditor";
 import { formatNumber } from "@/utils/numberFormat";
+import { fromKg, weightText, type WeightUnit } from "@/utils/weightUnit";
 import { SwipeToDelete } from "./SwipeToDelete";
 
 interface SetRowEditableProps {
@@ -13,10 +14,13 @@ interface SetRowEditableProps {
   onDelete: (itemId: string, setId: string) => void;
   /** Bodyweight exercise: the weight is the added load (ADR 039). */
   bodyweight?: boolean;
+  /** How this machine is measured (ADR 085); the set itself is in kg. */
+  unit?: WeightUnit;
+  onUnitChange?: (unit: WeightUnit) => void;
 }
 
 /** A saved set: tap to edit it; deleting is in the editor or a swipe (ADR 076), so the two targets cannot be mixed up. */
-export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodyweight }: SetRowEditableProps) {
+export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodyweight, unit = "kg", onUnitChange }: SetRowEditableProps) {
   const [isEditing, setIsEditing] = useState(false);
 
   const handleSave = (weight: number, reps: number) => {
@@ -35,6 +39,8 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
         defaultReps={set.repetitions.toString()}
         cancelLabel="Anuluj edycję serii"
         bodyweight={bodyweight}
+        unit={unit}
+        onUnitChange={onUnitChange}
         onDelete={() => {
           setIsEditing(false);
           onDelete(itemId, set.id);
@@ -52,11 +58,11 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
         type="button"
         data-set-key={clientKey(set)}
         title="Edytuj serię"
-        aria-label={`Edytuj serię ${position}: ${formatNumber(set.weight)} kg × ${set.repetitions}`}
+        aria-label={`Edytuj serię ${position}: ${weightText(set.weight, unit)} × ${set.repetitions}`}
         onClick={() => setIsEditing(true)}
         className={`${SET_ROW} border-0 cursor-pointer text-left`}
       >
-        <SetValues set={set} position={position} />
+        <SetValues set={set} position={position} unit={unit} />
         <svg className="gg-icon shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "var(--gg-text-muted)" }}>
           <path d="M12 20h9" />
           <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
@@ -69,7 +75,7 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
 const SET_ROW = "gg-set-row gg-look-setline flex items-center gap-2.5 w-full min-h-[48px] p-0";
 
 /** "✓ Seria 2 … 67,5 kg × 8" (ADR 080). */
-function SetValues({ set, position }: { set: WorkoutSet; position: number }) {
+function SetValues({ set, position, unit }: { set: WorkoutSet; position: number; unit: WeightUnit }) {
   return (
     <>
       <svg className="shrink-0 mx-1.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "var(--gg-a2)" }}>
@@ -79,8 +85,8 @@ function SetValues({ set, position }: { set: WorkoutSet; position: number }) {
         Seria {position}
       </span>
       <span className="gg-set-values flex-1 min-w-0 flex items-center justify-end gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
-        <span className="gg-set-weight font-barlow font-extrabold text-[17px]">{formatNumber(set.weight)}</span>
-        <span className="gg-set-unit text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg</span>
+        <span className="gg-set-weight font-barlow font-extrabold text-[17px]">{formatNumber(fromKg(Number(set.weight), unit))}</span>
+        <span className="gg-set-unit text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>{unit}</span>
         <span className="text-[14px] font-bold" style={{ color: "var(--gg-text-muted)" }}>×</span>
         <span className="gg-set-reps font-barlow font-extrabold text-[17px]">{set.repetitions}</span>
       </span>
@@ -88,11 +94,11 @@ function SetValues({ set, position }: { set: WorkoutSet; position: number }) {
   );
 }
 
-/** The same row in a finished workout, where nothing can be changed. */
+/** The same row in a finished workout, where nothing can be changed: always in kg, like the history. */
 export function SetRowReadOnly({ set, position }: { set: WorkoutSet; position: number }) {
   return (
     <div className={SET_ROW}>
-      <SetValues set={set} position={position} />
+      <SetValues set={set} position={position} unit="kg" />
     </div>
   );
 }

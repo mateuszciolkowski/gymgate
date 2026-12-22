@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { mainPartLabels } from "@/domain/exerciseFilter";
 import { exerciseTargetSets } from "@/domain/progression";
 import type { WorkoutItem } from "@/domain/types";
+import type { WeightUnit } from "@/domain/weightUnit";
 import { workoutLine } from "@/domain/workoutLine";
 import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { fonts, typeScale, pwaBarlow, tabularNums, useTheme } from "@/theme";
@@ -33,6 +34,7 @@ export function WorkoutItemHeader({
   supersetLabel = null,
   onLinkSuperset,
   onUnlink,
+  unit,
 }: {
   item: WorkoutItem;
   number: number;
@@ -62,6 +64,8 @@ export function WorkoutItemHeader({
   onLinkSuperset?: () => void;
   /** "Rozłącz superserię": set only for an exercise in a pair. */
   onUnlink?: () => void;
+  /** How this machine is measured (ADR 085). */
+  unit?: WeightUnit;
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -87,7 +91,7 @@ export function WorkoutItemHeader({
   };
   const photos = isExpanded && !!item.exercise.photos?.length;
   const more = isExpanded && (canSwap || canEdit);
-  const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, planned });
+  const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, planned, unit });
   return (
     <>
       <View>

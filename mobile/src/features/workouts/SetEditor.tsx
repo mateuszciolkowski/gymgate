@@ -6,9 +6,11 @@ import { validateSet, ValidationError } from "@/domain/validation";
 import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button } from "@/ui";
 import { isTypedSetValue, pressPadKey, stepSetValue } from "@/domain/setStep";
+import { fromKg, stepWeight, toKg, unitStep, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { loadWeightStep } from "@/features/settings/progressionStore";
 import { useNumPad } from "./NumPad";
 import { StepField } from "./StepField";
+import { UnitSwitch } from "./UnitSwitch";
 
 type Field = "weight" | "reps";
 
@@ -25,6 +27,10 @@ interface SetEditorProps {
   bodyweight?: boolean;
   /** Last time's values, for a new set with an empty weight: shown in grey, and the −/+ buttons count from the weight (ADR 076). */
   hint?: { weight: string; reps: string } | null;
+  /** How this machine is measured (ADR 085). Weights come in and go out in kg; only this editor shows the unit. */
+  unit?: WeightUnit;
+  /** "kg | lb" beside the title; without it there is no switch. */
+  onUnitChange?: (unit: WeightUnit) => void;
   /** A saved set: "Usuń serię" under the buttons. */
   onDelete?: () => void;
   onConfirm: (weight: number, reps: number) => void;
@@ -39,13 +45,23 @@ export function SetEditor({
   testIDPrefix,
   bodyweight = false,
   hint = null,
+  unit = "kg",
+  onUnitChange,
   onDelete,
   onConfirm,
   onCancel,
 }: SetEditorProps) {
   const { theme, display } = useTheme();
   const c = theme.colors;
-  const [weight, setWeight] = useState(initialWeight);
+  const inUnit = (kg: string, u: WeightUnit) => (kg.trim() === "" ? "" : String(fromKg(Number(kg), u)));
+  const [weight, setWeight] = useState(() => inUnit(initialWeight, unit));
+  // Where the number comes from: a typed one stays when the unit changes, any other is converted; an untouched one is saved as it was.
+  const [origin, setOrigin] = useState<"given" | "stepped" | "typed">("given");
+  const [shownUnit, setShownUnit] = useState(unit);
+  if (unit !== shownUnit) {
+    setShownUnit(unit);
+    if (weight.trim() !== "" && origin !== "typed") setWeight(inUnit(origin === "given" ? initialWeight : String(toKg(Number(weight), shownUnit)), unit));
+  }
   const [reps, setReps] = useState(initialReps);
   const [error, setError] = useState<string | null>(null);
   const [focused, setFocused] = useState<Field | null>(null);
@@ -53,13 +69,14 @@ export function SetEditor({
   const [selected, setSelected] = useState(true);
   const root = useRef<ComponentRef<typeof View>>(null);
   const { show } = useNumPad();
-  const hintWeight = hint && Number(hint.weight) > 0 ? hint.weight : null;
+  const hintWeight = hint && Number(hint.weight) > 0 ? inUnit(hint.weight, unit) : null;
 
   // State keeps a dot (as the API does), the field shows a comma.
   const change = (field: Field, text: string) => {
     const shown = text.replace(".", ",");
     if (!isTypedSetValue(shown, field === "weight")) return;
     (field === "weight" ? setWeight : setReps)(shown.replace(",", "."));
+    if (field === "weight") setOrigin("typed");
     setSelected(false);
     setError(null);
   };
@@ -97,7 +114,7 @@ export function SetEditor({
   const confirm = () => {
     // The grey weight is only a hint: it is never saved unless the user picks it.
     if (hintWeight && weight.trim() === "") {
-      setError(`Wpisz ciężar. Szare ${formatNumber(hintWeight)} kg to wynik z ostatniego razu.`);
+      setError(`Wpisz ciężar. Szare ${formatNumber(hintWeight)} ${unit} to wynik z ostatniego razu.`);
       return;
     }
     const w = parseWeight(weight);
@@ -110,10 +127,10 @@ export function SetEditor({
       );
       return;
     }
-    onConfirm(w, r);
+    onConfirm(origin === "given" ? parseWeight(initialWeight) : toKg(w, unit), r);
   };
 
-  const weightLabel = bodyweight ? "+ obciążenie (kg)" : "Ciężar (kg)";
+  const weightLabel = bodyweight ? `+ obciążenie (${unit})` : `Ciężar (${unit})`;
   const input = [
     styles.input,
     display(800),
@@ -122,19 +139,28 @@ export function SetEditor({
   ];
   return (
     <View ref={root} collapsable={false} style={styles.root}>
-      <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, { color: c.a2 }]}>Seria {setNumber}</Text>
+      <View style={styles.head}>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, { color: c.a2 }]}>Seria {setNumber}</Text>
+        {unit === "lb" && Number(weight) > 0 ? (
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} testID={`${testIDPrefix}-in-kg`} style={[styles.hint, styles.inKg, tabularNums, { color: c.textMuted }]}>
+            {`W historii: ${weightText(toKg(Number(weight), "lb"), "kg")}`}
+          </Text>
+        ) : null}
+        {onUnitChange ? <UnitSwitch unit={unit} onChange={onUnitChange} testID={`${testIDPrefix}-unit`} /> : null}
+      </View>
       {/* Side by side; one under the other where a value would not fit between the buttons. */}
       <View style={styles.row}>
         <View style={styles.column}>
           <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.textSub }]}>{weightLabel}</Text>
           <StepField
             what="ciężar"
-            unit=" kg"
-            step={loadWeightStep()}
+            unit={` ${unit}`}
+            step={unitStep(loadWeightStep(), unit)}
             testID={`${testIDPrefix}-weight-step`}
             focused={focused === "weight"}
             onStep={(d) => {
-              setWeight((v) => String(stepSetValue(v, d, 0, hintWeight ?? "")));
+              setOrigin((o) => (o === "typed" ? o : "stepped"));
+              setWeight((v) => String(stepWeight(v, d, hintWeight ?? "", unit)));
               setError(null);
             }}
           >
@@ -182,7 +208,7 @@ export function SetEditor({
       </View>
       {hintWeight ? (
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} testID={`${testIDPrefix}-hint`} style={[styles.hint, { color: c.textMuted }]}>
-          Ostatnio: {formatNumber(hintWeight)} kg × {hint!.reps}. Przyciski −/+ liczą od tego ciężaru.
+          Ostatnio: {formatNumber(hintWeight)} {unit} × {hint!.reps}. Przyciski −/+ liczą od tego ciężaru.
         </Text>
       ) : null}
       {/* Full-width save in thumb reach, at least 48 px (#206). */}
@@ -208,6 +234,8 @@ export function SetEditor({
 
 const styles = StyleSheet.create({
   root: { paddingVertical: 8, gap: 8 },
+  inKg: { flex: 1 },
+  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   title: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   column: { flex: 1, minWidth: 140 },

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { WorkoutSet } from "@/domain/types";
 import { formatNumber } from "@/domain/numberFormat";
+import { fromKg, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { fonts, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Icon } from "@/ui";
 import { SetEditor } from "./SetEditor";
@@ -12,6 +13,8 @@ export function SetRow({
   set,
   canEdit,
   bodyweight = false,
+  unit = "kg",
+  onUnitChange,
   onSave,
   onDelete,
   position,
@@ -21,6 +24,9 @@ export function SetRow({
   position: number;
   canEdit: boolean;
   bodyweight?: boolean;
+  /** How this machine is measured (ADR 085); the set itself is in kg. */
+  unit?: WeightUnit;
+  onUnitChange?: (unit: WeightUnit) => void;
   onSave: (setId: string, data: { weight?: number; repetitions?: number }) => void;
   onDelete: (id: string) => void;
 }) {
@@ -36,6 +42,8 @@ export function SetRow({
         initialReps={String(set.repetitions)}
         testIDPrefix={`set-${position}`}
         bodyweight={bodyweight}
+        unit={unit}
+        onUnitChange={onUnitChange}
         onDelete={() => {
           setEditing(false);
           onDelete(set.id);
@@ -62,8 +70,8 @@ export function SetRow({
       </View>
       <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.name, { color: c.textSub }]}>Seria {position}</Text>
       <View style={styles.setValues}>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{formatNumber(set.weight)}</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>kg</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{formatNumber(fromKg(Number(set.weight), unit))}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>{unit}</Text>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setTimes, { color: c.textMuted }]}>×</Text>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{set.repetitions}</Text>
       </View>
@@ -74,7 +82,7 @@ export function SetRow({
       {canEdit ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Edytuj serię ${position}: ${formatNumber(set.weight)} kg × ${set.repetitions}`}
+          accessibilityLabel={`Edytuj serię ${position}: ${weightText(set.weight, unit)} × ${set.repetitions}`}
           testID={`set-edit-${position}`}
           onPress={() => setEditing(true)}
           style={styles.line}

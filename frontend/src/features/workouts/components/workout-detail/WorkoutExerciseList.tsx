@@ -28,6 +28,7 @@ interface WorkoutExerciseListProps {
   swapOptionsByExerciseId?: Map<string, NonNullable<CardProps["swapOptions"]>>;
   onSwapExercise?: CardProps["onSwap"];
   bodyKgToday?: CardProps["bodyKgToday"];
+  gymId?: CardProps["gymId"];
   onToggleExpand: CardProps["onToggleExpand"];
   onUpdateSet: CardProps["onUpdateSet"];
   onDeleteSet: CardProps["onDeleteSet"];
@@ -61,6 +62,7 @@ export function WorkoutExerciseList({
   swapOptionsByExerciseId,
   onSwapExercise,
   bodyKgToday,
+  gymId,
   onToggleExpand,
   onUpdateSet,
   onDeleteSet,
@@ -100,6 +102,7 @@ export function WorkoutExerciseList({
           previousSets={previousSetsByExerciseId.get(item.exerciseId)}
           history={historyByExerciseId?.get(item.exerciseId)}
           machine={machineByItemId?.get(item.id)}
+          gymId={gymId}
           swapOptions={swapOptionsByExerciseId?.get(item.exerciseId)}
           onSwap={onSwapExercise}
           bodyKgToday={bodyKgToday}

@@ -36,6 +36,7 @@ interface Props {
   previousSetsByExerciseId: Map<string, PreviousSetData[]>;
   historyByExerciseId: Map<string, ExerciseHistory> | null;
   bodyKg?: ItemCardProps["bodyKg"];
+  gymId?: ItemCardProps["gymId"];
   /** Machine of each machine-type item (#304). */
   machineByItemId?: Map<string, ItemMachineView>;
   /** The workout's plan while it is in progress: cards without sets offer "Zamień" (#295). */
@@ -72,6 +73,7 @@ export function WorkoutExerciseList({
   previousSetsByExerciseId,
   historyByExerciseId,
   bodyKg,
+  gymId,
   machineByItemId,
   swapPlan,
   plan,
@@ -153,6 +155,7 @@ export function WorkoutExerciseList({
                     previousSets={previousSetsByExerciseId.get(item.exerciseId)}
                     history={historyByExerciseId?.get(item.exerciseId)}
                     bodyKg={bodyKg}
+                    gymId={gymId}
                     machine={machineByItemId?.get(item.id)}
                     swapChoices={swapPlan && item.sets.length === 0 ? swapChoices(swapPlan, item.exerciseId) : undefined}
                     onSwap={onSwap}

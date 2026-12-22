@@ -1,0 +1,45 @@
+{
+  "_doc": "ADR 085. Weights are stored in kg; a unit (kg or lb) is how a set is typed and shown on one machine. toKg(value, unit): 2 decimals. fromKg(kg, unit): a weight typed in quarter pounds comes back exactly, any other to 0.1 lb. step: [step in the settings (kg), unit, −/+ step]. tap: stepWeight(raw, delta, base, unit). settable(kg, unit, stepKg): a proposed weight typed in the other unit is rounded to the step, others stay. choices: choicesInUnit(in, unit, step). keys: unitKey(exerciseId, gymMachineId, gymId). looksLikePounds(value, before): about 2.2 times more than before.",
+  "toKg": [[135, "lb", 61.23], [2.5, "lb", 1.13], [12.3, "lb", 5.58], [0, "lb", 0], [62.5, "kg", 62.5]],
+  "fromKg": [[61.23, "lb", 135], [1.13, "lb", 2.5], [5.58, "lb", 12.3], [60, "lb", 132.3], [100, "lb", 220.5], [0, "lb", 0], [61.23, "kg", 61.23]],
+  "text": [["61.23", "lb", "135 lb"], ["60", "lb", "132,3 lb"], ["62.50", "kg", "62,5 kg"]],
+  "step": [[1, "lb", 2.5], [2.5, "lb", 5], [5, "lb", 10], [2.5, "kg", 2.5]],
+  "tap": [["132.3", 5, "", "lb", 135], ["132.3", -5, "", "lb", 130], ["135", 5, "", "lb", 140], ["", 5, "132.3", "lb", 135], ["2.3", -5, "", "lb", 0], ["61.23", 2.5, "", "kg", 63.73]],
+  "settable": [
+    ["61.23", "lb", 2.5, "61.23"],
+    ["21.55", "lb", 2.5, "21.55"],
+    ["60", "lb", 2.5, "58.97"],
+    ["52.5", "lb", 2.5, "52.16"],
+    ["62.27", "lb", 2.5, "61.23"],
+    ["1", "lb", 2.5, "2.27"],
+    ["0", "lb", 2.5, "0"],
+    ["62.5", "kg", 2.5, "62.5"],
+    ["61.23", "kg", 2.5, "60"],
+    ["22.7", "kg", 2.5, "22.7"],
+    ["22.68", "kg", 2.5, "22.5"]
+  ],
+  "choices": [
+    {
+      "name": "lb after lb: the suggestion is one step up",
+      "in": { "last": { "weight": "61.23", "reps": "12" }, "suggested": { "weight": "63.5", "reps": "8" } },
+      "unit": "lb",
+      "expected": { "last": { "weight": "61.23", "reps": "12" }, "suggested": { "weight": "63.5", "reps": "8" } }
+    },
+    {
+      "name": "first time in lb after kg: both rounded to 5 lb",
+      "in": { "last": { "weight": "60", "reps": "12" }, "suggested": { "weight": "62.27", "reps": "8" } },
+      "unit": "lb",
+      "expected": { "last": { "weight": "58.97", "reps": "12" }, "suggested": { "weight": "61.23", "reps": "8" } }
+    },
+    {
+      "name": "the same after rounding: one choice",
+      "in": { "last": { "weight": "60", "reps": "8" }, "suggested": { "weight": "59", "reps": "8" } },
+      "unit": "lb",
+      "expected": { "last": { "weight": "58.97", "reps": "8" }, "suggested": null }
+    },
+    { "name": "nothing known", "in": { "last": null, "suggested": null }, "unit": "lb", "expected": { "last": null, "suggested": null } }
+  ],
+  "keys": [["e1", "m1", "g1", "m:m1"], ["e1", null, "g1", "e1@g1"], ["e1", null, null, "e1@none"]],
+  "stored": [[null, []], ["[\"m:m1\"]", ["m:m1"]], ["{bad", []], ["{\"a\":1}", []], ["[1,\"a\"]", ["a"]]],
+  "looksLikePounds": [[135, 61, true], [70, 61, false], [200, 61, false], [135, null, false]]
+}

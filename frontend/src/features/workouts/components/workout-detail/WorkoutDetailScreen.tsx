@@ -396,6 +396,7 @@ export function WorkoutDetailScreen({
           previousSetsByExerciseId={previousSetsByExerciseId}
           historyByExerciseId={historyByExerciseId}
           machineByItemId={machineByItemId}
+          gymId={workout.gymId}
           swapOptionsByExerciseId={swapOptionsByExerciseId}
           onSwapExercise={handleSwapExercise}
           bodyKgToday={bodyKgToday}

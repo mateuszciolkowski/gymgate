@@ -1,5 +1,5 @@
-import { formatNumber } from "@/utils/numberFormat";
 import type { ReadyValues } from "@/utils/readySet";
+import { weightText, type WeightUnit } from "@/utils/weightUnit";
 
 interface SetChoiceRowProps {
   /** The set about to be added: "Seria 3". */
@@ -11,12 +11,14 @@ interface SetChoiceRowProps {
   onPickLast: () => void;
   onPickSuggested: () => void;
   onOwn: () => void;
+  /** How this machine is measured (ADR 085). */
+  unit?: WeightUnit;
 }
 
-const values = (v: ReadyValues) => `${formatNumber(v.weight)} kg × ${v.reps}`;
+const values = (v: ReadyValues, unit: WeightUnit) => `${weightText(v.weight, unit)} × ${v.reps}`;
 
 /** The choice before a new set (#333, ADR 047): equal buttons, nothing pre-selected; the first two save in one tap, "Wpisz sam" opens the editor. */
-export function SetChoiceRow({ setNumber, last, suggested, onPickLast, onPickSuggested, onOwn }: SetChoiceRowProps) {
+export function SetChoiceRow({ setNumber, last, suggested, onPickLast, onPickSuggested, onOwn, unit = "kg" }: SetChoiceRowProps) {
   const button = (testId: string, label: string, sub: string | null, onClick: () => void) => (
     <button
       key={testId}
@@ -40,9 +42,9 @@ export function SetChoiceRow({ setNumber, last, suggested, onPickLast, onPickSug
         Seria {setNumber}
       </h4>
       <div data-testid="set-choices" className="flex gap-2 w-full">
-        {last && button("set-choice-last", "Jak ostatnio", values(last), onPickLast)}
-        {suggested && button("set-choice-suggested", "Sugerowane", values(suggested), onPickSuggested)}
-        {button("set-choice-own", "Wpisz sam", "kg × powt.", onOwn)}
+        {last && button("set-choice-last", "Jak ostatnio", values(last, unit), onPickLast)}
+        {suggested && button("set-choice-suggested", "Sugerowane", values(suggested, unit), onPickSuggested)}
+        {button("set-choice-own", "Wpisz sam", `${unit} × powt.`, onOwn)}
       </div>
     </div>
   );

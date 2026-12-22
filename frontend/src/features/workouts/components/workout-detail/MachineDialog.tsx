@@ -1,8 +1,9 @@
 import { Button, Modal } from "@/components/ui";
-import { formatNumber } from "@/utils/numberFormat";
 import type { MachineDecision } from "@/utils/readySet";
 import { useSetItemMachine } from "./machineContext";
 import type { ItemMachineView } from "@/utils/machineSetups";
+import { settableWeight, weightText, type WeightUnit } from "@/utils/weightUnit";
+import { loadWeightStep } from "@/utils/progressionStore";
 
 /** One full-width button with a small second line, like the machine entry of the "⋯" menu. */
 function Choice({ label, sub, primary = false, testId, onClick }: { label: string; sub?: string; primary?: boolean; testId: string; onClick: () => void }) {
@@ -25,23 +26,27 @@ export function MachineDialog({
   view,
   isOpen,
   onDecide,
+  unit,
 }: {
   itemId: string;
   view: ItemMachineView & { hint: NonNullable<ItemMachineView["hint"]> };
   isOpen: boolean;
   onDecide: (decision: Exclude<MachineDecision, "pending">) => void;
+  /** How this machine is measured (ADR 085); the last weight from the other machine stays in kg. */
+  unit: WeightUnit;
 }) {
   const setMachine = useSetItemMachine(itemId);
   const { hint, referenceWeight, referenceLabel, canUsual } = view;
+  const here = (kg: number) => weightText(settableWeight(String(kg), unit, loadWeightStep()), unit);
   const known = referenceWeight !== null && referenceLabel !== "";
   const text = known
-    ? `Ostatnio: ${referenceLabel}, ${formatNumber(referenceWeight)} kg. Ta maszyna może mieć inne przełożenie.`
+    ? `Ostatnio: ${referenceLabel}, ${weightText(referenceWeight, "kg")}. Ta maszyna może mieć inne przełożenie.`
     : "Ta maszyna może mieć inne przełożenie niż zwykle.";
   const convert =
     hint.kind === "sure"
-      ? { label: `Przelicz: ok. ${formatNumber(hint.weight)} kg`, sub: known ? `tyle co ${formatNumber(referenceWeight)} kg (${referenceLabel})` : undefined }
+      ? { label: `Przelicz: ok. ${here(hint.weight)}`, sub: known ? `tyle co ${weightText(referenceWeight, "kg")} (${referenceLabel})` : undefined }
       : hint.kind === "rough"
-        ? { label: `Przelicz: ok. ${formatNumber(hint.min)}–${formatNumber(hint.max)} kg`, sub: undefined }
+        ? { label: `Przelicz: ok. ${here(hint.min).replace(` ${unit}`, "")}–${here(hint.max)}`, sub: undefined }
         : null;
   const usual = () => {
     setMachine({ gymMachineId: view.gymMachineId, usualRatio: true });
@@ -56,7 +61,7 @@ export function MachineDialog({
           <Choice
             primary={!convert}
             label="Przełożenie jak zwykle"
-            sub={known ? `zostaw ${formatNumber(referenceWeight)} kg` : undefined}
+            sub={known ? `zostaw ${here(referenceWeight)}` : undefined}
             testId={`workout-item-machine-usual-${itemId}`}
             onClick={usual}
           />

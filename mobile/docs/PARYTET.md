@@ -383,7 +383,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] AB3 Wspólna walidacja serii: ciężar 0..9999,99, powtórzenia całkowite 1..10000 — PWA `utils/setValidation.ts` (DraftSetRow, SetRowEditable); apka `domain/validation.ts`; fixture `setValidation.json` w obu runnerach
 - [x] AB4 Przyciski −/+ pod ciężarem i powtórzeniami w edytorze serii (#207): krok ciężaru z Ustawień („Krok ciężaru” 1 / 2,5 / 5 kg, domyślnie 2,5, na urządzeniu), powtórzenia o 1; przytrzymanie powtarza co 100 ms po 400 ms; pole dalej edytowalne — PWA `StepButtons` w `DraftSetRow`/`SetRowEditable`, apka `StepButtons` w `SetEditor`; fixture `setStep.json` w obu runnerach + `StepButtons.test.tsx` (PWA), `SetEditor.test.tsx` (apka); przytrzymanie na urządzeniu niesprawdzone
 - [x] AB5 Błędy bez blokujących okienek (#208): `showToast` + `ToastHost` (pasek nad dolną nawigacją, znika po 4 s, ogłaszany czytnikom) zamiast `alert()`/`showAlert` w treningu, planach, ćwiczeniach, odświeżaniu danych i wylogowaniu; „usunięte na innym urządzeniu” też jako toast; akcje tylko online mają w toaście „Ponów” (D-85), pytania w PWA w `ConfirmModal` zamiast `confirm()`, błąd nowej siłowni pod polem nazwy — `ToastHost.test.tsx`, `MenuScreen.test.tsx`, `GymPicker.test.tsx` (PWA), `toast.test.tsx`, `errorHandling.test.tsx`, `settings.test.tsx`, `gyms.test.tsx` (apka)
-- [ ] AB4 Krok 0,5 kg ciężaru obowiązuje tylko w apce — decyzja produktowa otwarta, OQ-4 (`TODO(OQ-4)`)
+- [x] AB4 Ciężar serii bez kroku 0,5 kg także w apce (OQ-4 rozstrzygnięte w ADR 085: 135 lb to 61,23 kg) — fixture `setValidation.json`
 - [x] AB5 Ciężar zapisanej serii z przecinkiem dziesiętnym (`formatNumber`) w `WorkoutItemCard` i `SetRowEditable` (PWA) oraz `WorkoutItemCard` (apka)
 
 - [x] AB6 Szukanie i filtr po szczegółowych mięśniach (#304, ADR 029): zapytanie pasuje do mięśnia i jego partii, filtr „Partia” grupuje mięśnie pod partią, dotknięcie partii zaznacza wszystkie jej mięśnie — fixture `exerciseSearch.json` i `muscles.json`, testy `MusclePickerModal` / `musclePick` w obu klientach
@@ -829,3 +829,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] DA1 Trening z planu zaczyna się pusty: „Dodaj wszystkie (n)” albo „Po kolei”, postęp liczy cały plan, dwa szybkie dotknięcia nic nie dublują (zmienia CV2) — `startFromPlan.test.ts` w obu klientach, `WorkoutDetailSuperset.test.tsx` / `workoutFlow.test.tsx`; apka na urządzeniu niesprawdzona
 - [~] DA2 Siłownia w osobnej linii w Historii i przy każdej sesji ćwiczenia — fixture `sessionTimeline.json`, `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## DB. Funty na wybranej maszynie (ADR 085, D-115)
+
+- [~] DB1 „kg | lb” w edytorze serii, zapamiętane na urządzeniu dla maszyny w danej siłowni; zapis zawsze w kg, w edytorze widać „W historii: 61,23 kg” — fixture `weightUnit.json`, `weightUnitUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] DB2 „Jak ostatnio”, „Sugerowane”, −/+ (5 lb przy skoku 2,5 kg), okno innej maszyny i „Dziś spróbuj” na Starcie w lb, zaokrąglone do skoku — testy jak DB1; w apce także Live Activity; na urządzeniu niesprawdzone
+- [~] DB3 Ciężar ok. 2,2 raza większy niż ostatnio: „Ta sama, ale to były funty (lb)” przelicza serię i zapamiętuje jednostkę — testy jak DB1

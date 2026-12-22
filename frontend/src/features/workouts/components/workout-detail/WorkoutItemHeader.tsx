@@ -4,6 +4,7 @@ import { Button, Modal } from "@/components/ui";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 import { mainParts } from "@/features/exercises/musclePick";
 import { bodyPartLabel } from "@/utils/muscles";
+import type { WeightUnit } from "@/utils/weightUnit";
 import { workoutLine } from "@/utils/workoutLine";
 
 interface WorkoutItemHeaderProps {
@@ -39,6 +40,8 @@ interface WorkoutItemHeaderProps {
   onOpenSuperset?: () => void;
   /** "Rozłącz superserię" in the menu; undefined hides the entry. */
   onUnlinkSuperset?: () => void;
+  /** How this machine is measured (ADR 085). */
+  unit?: WeightUnit;
 }
 
 const CHECK = (
@@ -72,6 +75,7 @@ export function WorkoutItemHeader({
   supersetLabel,
   onOpenSuperset,
   onUnlinkSuperset,
+  unit,
 }: WorkoutItemHeaderProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
   const done = item.sets.length >= targetSets;
@@ -107,7 +111,7 @@ export function WorkoutItemHeader({
             </h3>
             <p data-testid={`workout-item-sets-${item.id}`} className="m-0 text-[13px] leading-snug num-tabular" style={{ color: isExpanded ? "var(--gg-text-sub)" : "var(--gg-text-muted)" }}>
               {supersetLabel && done && <span style={{ color: "var(--gg-a2)" }}>✓ </span>}
-              {workoutLine({ parts: mainParts(item.exercise).map(bodyPartLabel).join(", "), sets: item.sets, target: targetSets, open: isExpanded, planned })}
+              {workoutLine({ parts: mainParts(item.exercise).map(bodyPartLabel).join(", "), sets: item.sets, target: targetSets, open: isExpanded, planned, unit })}
             </p>
           </div>
           {isExpanded && (
