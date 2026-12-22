@@ -820,3 +820,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CY1 „Moje”: aktywny plan na górze, otwarty, z jedynym wypełnionym przyciskiem; pozostałe jako wiersze, jeden otwarty naraz — fixture `planShelf.json` (`order`, `open`), `PlansScreen.test.tsx` / `plans.test.tsx`; apka na urządzeniu niesprawdzona
 - [~] CY2 Dzień jako wiersz z ćwiczeniami po stuknięciu, „Dziś” albo „Zacznij”; edycja, ulubione i wyłączenie aktywnego w „⋯” (zmienia CV1 dla karty planu) — testy jak CY1; apka na urządzeniu niesprawdzona
 - [~] CY3 „Gotowe” bez gwiazdki, filtr „Dla kogo” bez wypełnienia; szukanie i sortowanie od 6 planów — fixture `planShelf.json` (`tools`), testy jak CY1; apka na urządzeniu niesprawdzona
+
+## CZ. Spokojne motywy (ADR 082, D-113)
+
+- [~] CZ1 Sekcja „Spokojne” pod „Własnym”: Kreda, Las, Piernik, Fiord, każdy z przełącznikiem „Ciemny | Jasny”; kolory z `npm run gen:themes`, czytelność 4,5:1 — fixture `themeFallback.json`, `useTheme.test.ts` i `ThemePicker.test.tsx` (PWA), `themes.test.ts` i `settings.test.tsx` (apka); apka na urządzeniu niesprawdzona

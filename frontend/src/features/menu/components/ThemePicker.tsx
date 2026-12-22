@@ -1,24 +1,24 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDialogBehavior } from "@/hooks/useDialogBehavior";
-import { applyBand, customThemeVars, iconSetFor, isCrazyTheme, loadCustomTheme, saveCustomTheme, themeClasses, type Theme } from "@/hooks/useTheme";
+import { applyBand, customThemeVars, iconSetFor, loadCustomTheme, saveCustomTheme, themeClasses, type Theme } from "@/hooks/useTheme";
 import { CUSTOM_ACCENTS, hexToHsv, hsvToHex, type CustomThemeSettings } from "@/utils/customTheme";
-import { CRAZY_THEMES, THEMES, type CrazyThemeOption, type ThemeOption } from "./themeOptions";
+import { CALM_THEMES, CRAZY_THEMES, THEMES, type PairedThemeOption, type ThemeOption } from "./themeOptions";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { NavTabIcon } from "@/components/navigation/BottomNavigation";
 
 /** A tiny training screen. The theme class on the wrapper gives it that theme's own tokens. */
 function ThemePreview({ id, style }: { id: Theme; style?: CSSProperties }) {
-  // A crazy theme also shows its shape: display font, radii, card border, shadow, band and texture (ADR 032).
-  const crazy = isCrazyTheme(id);
+  // A theme with two variants also shows its shape: display font, radii, card border, shadow, band, texture (ADR 032, 082).
+  const shaped = id.includes("-");
   return (
     <div
-      ref={crazy ? (el) => { if (el) applyBand(el); } : undefined}
-      className={`${themeClasses(id)}${crazy ? " gg-texture" : ""} flex flex-col gap-1.5 p-2.5`}
+      ref={shaped ? (el) => { if (el) applyBand(el); } : undefined}
+      className={`${themeClasses(id)}${shaped ? " gg-texture" : ""} flex flex-col gap-1.5 p-2.5`}
       style={{ ...style, background: "var(--gg-bg)" }}
       aria-hidden="true"
     >
-      {crazy ? (
+      {shaped ? (
         <div className="font-barlow text-label leading-none" style={{ color: "var(--gg-text)", textTransform: "var(--gg-display-transform)" }}>
           Trening 120
         </div>
@@ -26,11 +26,11 @@ function ThemePreview({ id, style }: { id: Theme; style?: CSSProperties }) {
         <div className="h-1.5 w-1/2 rounded-full" style={{ background: "var(--gg-text)" }} />
       )}
       <div
-        className={`${crazy ? "gg-band " : ""}flex items-center justify-between rounded-lg p-2`}
+        className={`${shaped ? "gg-band " : ""}flex items-center justify-between rounded-lg p-2`}
         style={{
           background: "var(--gg-surface)",
           border: "1px solid var(--gg-border)",
-          ...(crazy && { borderRadius: "var(--gg-radius-md)", borderWidth: "var(--gg-card-border-width)", boxShadow: "var(--gg-card-shadow)" }),
+          ...(shaped && { borderRadius: "var(--gg-radius-md)", borderWidth: "var(--gg-card-border-width)", boxShadow: "var(--gg-card-shadow)" }),
         }}
       >
         <div className="h-1 w-2/5 rounded-full" style={{ background: "var(--gg-text-muted)" }} />
@@ -38,7 +38,7 @@ function ThemePreview({ id, style }: { id: Theme; style?: CSSProperties }) {
       </div>
       <div
         className="h-4 rounded-md flex items-center justify-center"
-        style={{ background: "var(--gg-btn-bg)", ...(crazy && { borderRadius: "var(--gg-radius-md)" }) }}
+        style={{ background: "var(--gg-btn-bg)", ...(shaped && { borderRadius: "var(--gg-radius-md)" }) }}
       >
         <div className="h-1 w-1/3 rounded-full" style={{ background: "var(--gg-on-accent)" }} />
       </div>
@@ -81,14 +81,14 @@ const VARIANTS = [
   { mode: "light", label: "Jasny" },
 ] as const;
 
-/** A crazy theme: the card picks the variant on its "Ciemny | Jasny" switch; the switch picks it at once. */
-function CrazyThemeCard({ option, theme, onPick }: { option: CrazyThemeOption; theme: Theme; onPick: (t: Theme, close: boolean) => void }) {
+/** A calm or crazy theme: the card picks the variant on its "Ciemny | Jasny" switch; the switch picks it at once. */
+function PairedThemeCard({ kind, option, theme, onPick }: { kind: "calm" | "crazy"; option: PairedThemeOption; theme: Theme; onPick: (t: Theme, close: boolean) => void }) {
   const activeMode = theme.startsWith(`${option.base}-`) ? (theme.endsWith("-dark") ? "dark" : "light") : null;
   const [mode, setMode] = useState<"dark" | "light">(activeMode ?? option.first);
   const id = `${option.base}-${mode}` as Theme;
   return (
     <div
-      data-testid={`crazy-theme-${option.base}`}
+      data-testid={`${kind}-theme-${option.base}`}
       className="rounded-2xl overflow-hidden"
       style={{
         background: "var(--gg-surface2)",
@@ -429,6 +429,23 @@ export function ThemePicker({ theme, setTheme, onClose }: { theme: Theme; setThe
               }}
             />
           </div>
+          <section className="mb-5">
+            <h4 className="text-[12px] font-bold mb-2.5" style={{ color: "var(--gg-text-sub)" }}>Spokojne</h4>
+            <div className="grid grid-cols-2 gap-3">
+              {CALM_THEMES.map((c) => (
+                <PairedThemeCard
+                  kind="calm"
+                  key={c.base}
+                  option={c}
+                  theme={theme}
+                  onPick={(t, close) => {
+                    setTheme(t);
+                    if (close) onClose();
+                  }}
+                />
+              ))}
+            </div>
+          </section>
           {[true, false].map((isDark) => (
             <section key={String(isDark)} className="mb-5">
               <h4 className="text-[12px] font-bold mb-2.5" style={{ color: "var(--gg-text-sub)" }}>{isDark ? "Ciemne" : "Jasne"}</h4>
@@ -451,7 +468,8 @@ export function ThemePicker({ theme, setTheme, onClose }: { theme: Theme; setThe
             <h4 className="text-[12px] font-bold mb-2.5" style={{ color: "var(--gg-text-sub)" }}>Crazy themes</h4>
             <div className="grid grid-cols-2 gap-3">
               {CRAZY_THEMES.map((c) => (
-                <CrazyThemeCard
+                <PairedThemeCard
+                  kind="crazy"
                   key={c.base}
                   option={c}
                   theme={theme}

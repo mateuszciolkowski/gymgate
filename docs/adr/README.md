@@ -88,8 +88,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 079 | [A coach's change is a card on Start, without phone notifications](079-coach-change-is-a-card-on-start.md) (supersedes 075, and 074 in part) |
 | 080 | [In a workout the current exercise stands out, the others are rows](080-current-exercise-stands-out.md) (partly supersedes 076) |
 | 081 | [On Plany the active plan is first and open, the others are rows](081-active-plan-first-others-are-rows.md) (partly supersedes 067, 070, 073, 076) |
+| 082 | [Four Calm Themes, Each Dark and Light](082-calm-themes.md) (adds to 032 and 042) |
 
-Next free number: 082
+Next free number: 083
 
 ---
 
@@ -186,5 +187,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 079 | [Zmiana trenera to karta na Starcie, bez powiadomień na telefon](079-coach-change-is-a-card-on-start.md) (zastępuje 075 i część 074) |
 | 080 | [W treningu bieżące ćwiczenie się wyróżnia, pozostałe to wiersze](080-current-exercise-stands-out.md) (częściowo zastępuje 076) |
 | 081 | [W Planach aktywny plan jest pierwszy i otwarty, pozostałe to wiersze](081-active-plan-first-others-are-rows.md) (częściowo zastępuje 067, 070, 073, 076) |
+| 082 | [Cztery spokojne motywy, każdy ciemny i jasny](082-calm-themes.md) (uzupełnia 032 i 042) |
 
-Następny wolny numer: 082
+Następny wolny numer: 083

@@ -98,6 +98,22 @@
       "expected": "talerze-light"
     },
     {
+      "stored": "kreda-dark",
+      "expected": "kreda-dark"
+    },
+    {
+      "stored": "las-light",
+      "expected": "las-light"
+    },
+    {
+      "stored": "piernik-dark",
+      "expected": "piernik-dark"
+    },
+    {
+      "stored": "fiord-light",
+      "expected": "fiord-light"
+    },
+    {
       "stored": "lupek",
       "expected": "dark"
     },

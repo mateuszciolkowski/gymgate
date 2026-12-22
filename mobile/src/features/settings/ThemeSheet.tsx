@@ -19,17 +19,17 @@ import { BAR_TABS } from "@/ui/navigation/tabs";
 import { Switch } from "@/ui/Switch";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { ColorPalette } from "./ColorPalette";
-import { CRAZY_THEMES, THEME_OPTIONS, type CrazyThemeOption, type ThemeOption } from "./themeOptions";
+import { CALM_THEMES, CRAZY_THEMES, THEME_OPTIONS, type PairedThemeOption, type ThemeOption } from "./themeOptions";
 
 /**
- * A tiny training screen in that theme's own colours (PWA ThemePreview). A crazy theme also shows its shape:
- * display font, radii, card border, shadow and band (ADR 032).
+ * A tiny training screen in that theme's own colours (PWA ThemePreview). A theme with two variants also shows its shape:
+ * display font, radii, card border, shadow and band (ADR 032, 082).
  */
-function ThemePreview({ t, crazy = false }: { t: Theme; crazy?: boolean }) {
+function ThemePreview({ t, shaped = false }: { t: Theme; shaped?: boolean }) {
   const p = t.colors;
   return (
     <View style={[styles.preview, { backgroundColor: p.bg }]}>
-      {crazy ? (
+      {shaped ? (
         <Text
           style={[
             styles.previewTitle,
@@ -45,10 +45,10 @@ function ThemePreview({ t, crazy = false }: { t: Theme; crazy?: boolean }) {
         style={[
           styles.previewCard,
           { backgroundColor: p.surface, borderColor: p.border },
-          crazy && { borderRadius: t.radii.md, borderWidth: t.cardBorderWidth, boxShadow: toBoxShadow(t.shadow) },
+          shaped && { borderRadius: t.radii.md, borderWidth: t.cardBorderWidth, boxShadow: toBoxShadow(t.shadow) },
         ]}
       >
-        {crazy && t.band ? (
+        {shaped && t.band ? (
           <View style={[styles.previewBand, { borderTopLeftRadius: t.radii.md, borderTopRightRadius: t.radii.md }]}>
             {t.band.map((color, i) => (
               <View key={i} style={[styles.previewStripe, { backgroundColor: color }]} />
@@ -58,7 +58,7 @@ function ThemePreview({ t, crazy = false }: { t: Theme; crazy?: boolean }) {
         <View style={[styles.line, { width: "40%", backgroundColor: p.textMuted }]} />
         <View style={[styles.bar, { width: "20%", backgroundColor: p.a2 }]} />
       </View>
-      <View style={[styles.previewButton, { backgroundColor: p.btnBg }, crazy && { borderRadius: t.radii.md }]}>
+      <View style={[styles.previewButton, { backgroundColor: p.btnBg }, shaped && { borderRadius: t.radii.md }]}>
         <View style={[styles.line, { width: "33%", backgroundColor: p.onAccent }]} />
       </View>
       {/* The theme's bottom-bar icons, the first one active. */}
@@ -102,12 +102,14 @@ const VARIANTS = [
   { mode: "light", label: "Jasny" },
 ] as const;
 
-/** A crazy theme: the card picks the variant on its "Ciemny | Jasny" switch; the switch picks it at once (PWA CrazyThemeCard). */
-function CrazyThemeCard({
+/** A calm or crazy theme: the card picks the variant on its "Ciemny | Jasny" switch; the switch picks it at once (PWA PairedThemeCard). */
+function PairedThemeCard({
+  kind,
   option,
   onPick,
 }: {
-  option: CrazyThemeOption;
+  kind: "calm" | "crazy";
+  option: PairedThemeOption;
   onPick: (id: ThemeName, close: boolean) => void;
 }) {
   const { theme, themeName } = useTheme();
@@ -118,18 +120,18 @@ function CrazyThemeCard({
   const active = activeMode !== null;
   return (
     <View
-      testID={`crazy-theme-${option.base}`}
+      testID={`${kind}-theme-${option.base}`}
       style={[styles.card, { backgroundColor: c.surface2, borderColor: active ? c.a1 : c.borderMed, borderWidth: active ? 2 : 1 }]}
     >
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: active }}
         accessibilityLabel={`${option.label}, ${option.desc}`}
-        testID={`crazy-theme-pick-${option.base}`}
+        testID={`${kind}-theme-pick-${option.base}`}
         onPress={() => onPick(id, true)}
         style={({ pressed }) => pressed && styles.pressed}
       >
-        <ThemePreview t={themes[id]} crazy />
+        <ThemePreview t={themes[id]} shaped />
         <View style={styles.crazyText}>
           <Text style={[styles.label, { color: c.text }]}>{option.label}</Text>
           <Text style={[styles.desc, { color: c.textMuted }]}>{option.desc}</Text>
@@ -142,7 +144,7 @@ function CrazyThemeCard({
             key={v.mode}
             accessibilityRole="button"
             accessibilityState={{ selected: mode === v.mode }}
-            testID={`crazy-theme-${option.base}-${v.mode}`}
+            testID={`${kind}-theme-${option.base}-${v.mode}`}
             onPress={() => {
               setMode(v.mode);
               onPick(`${option.base}-${v.mode}` as ThemeName, false);
@@ -267,7 +269,7 @@ function CustomThemeCard({ onPicked, onDragging }: { onPicked: () => void; onDra
 }
 
 /**
- * Bottom sheet "Wybierz motyw" (PWA ThemePicker): "Własny", dark, light and crazy sections; picking applies and
+ * Bottom sheet "Wybierz motyw" (PWA ThemePicker): "Własny", calm, dark, light and crazy sections; picking applies and
  * closes. It stays inside the screen: at most the window minus the top inset and a gap, the list scrolls inside.
  */
 export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
@@ -299,6 +301,22 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
             <View style={styles.section}>
               <CustomThemeCard onPicked={onClose} onDragging={setDragging} />
             </View>
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: c.textSub }]}>Spokojne</Text>
+              <View style={styles.grid}>
+                {CALM_THEMES.map((o) => (
+                  <PairedThemeCard
+                    kind="calm"
+                    key={o.base}
+                    option={o}
+                    onPick={(id, close) => {
+                      setTheme(id);
+                      if (close) onClose();
+                    }}
+                  />
+                ))}
+              </View>
+            </View>
             {[true, false].map((isDark) => (
               <View key={String(isDark)} style={styles.section}>
                 <Text style={[styles.sectionTitle, { color: c.textSub }]}>{isDark ? "Ciemne" : "Jasne"}</Text>
@@ -321,7 +339,8 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
               <Text style={[styles.sectionTitle, { color: c.textSub }]}>Crazy themes</Text>
               <View style={styles.grid}>
                 {CRAZY_THEMES.map((o) => (
-                  <CrazyThemeCard
+                  <PairedThemeCard
+                    kind="crazy"
                     key={o.base}
                     option={o}
                     onPick={(id, close) => {

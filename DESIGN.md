@@ -80,7 +80,7 @@ components:
 
 Ekran ogląda ktoś między seriami: telefon w jednej ręce, spocone palce, kilkadziesiąt sekund. Wygląd ma zniknąć za zadaniem. Każdy ekran aplikacji to tryb **Operate**: znane wzorce, spójność i mało stuknięć są ważniejsze niż efekt. Ambicja oznacza tu precyzję, nie ozdoby.
 
-Wartości wyżej to motyw domyślny, Szmaragd. Motywów jest 16: siedem klasycznych, „Własny” z palety użytkownika (ADR 033) i cztery „crazy” w wersji ciemnej i jasnej (ADR 032, 042). Jedynym źródłem tokenów jest `frontend/src/index.css`; motywy aplikacji natywnej generuje z niego `npm run --prefix mobile gen:themes`.
+Wartości wyżej to motyw domyślny, Szmaragd. Motywów jest 24: siedem klasycznych, „Własny” z palety użytkownika (ADR 033), cztery spokojne w wersji ciemnej i jasnej (ADR 082: kolor niosą powierzchnie, krój zostaje DM Sans) i cztery „crazy” w wersji ciemnej i jasnej (ADR 032, 042). Jedynym źródłem tokenów jest `frontend/src/index.css`; motywy aplikacji natywnej generuje z niego `npm run --prefix mobile gen:themes`.
 
 **Key Characteristics:**
 - Dwa klienty, jeden wygląd: PWA (`frontend/`) i aplikacja natywna (`mobile/`).
