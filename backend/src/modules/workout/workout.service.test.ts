@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Prisma } from "@prisma/client";
+import { ExerciseService } from "../exercise/exercise.service.js";
 import * as workoutService from "./workout.service.js";
 import * as workoutRepo from "./workout.repository.js";
 import { PlanService } from "../plan/plan.service.js";
@@ -1097,14 +1098,20 @@ describe("workout.service", () => {
       expect(result.skippedPlanExerciseIds).toEqual(["e1"]);
     });
 
-    it("rejects when exercise does not belong to plan", async () => {
+    it("rejects an exercise outside the plan that the user cannot see", async () => {
       vi.mocked(workoutRepo.findWorkoutWithPlan).mockResolvedValue(
         planWorkout() as any,
       );
+      const lookup = vi
+        .spyOn(ExerciseService.prototype, "getExerciseById")
+        .mockRejectedValue(new Error("Nie znaleziono ćwiczenia"));
 
       await expect(
         workoutService.skipPlanExercise("w1", "u1", "e-outside"),
-      ).rejects.toThrow(/Ćwiczenie nie należy/);
+      ).rejects.toThrow(/Nie znaleziono ćwiczenia/);
+      expect(lookup).toHaveBeenCalledWith("e-outside", "u1");
+      expect(workoutRepo.setSkippedPlanExerciseIds).not.toHaveBeenCalled();
+      lookup.mockRestore();
     });
 
     it("rejects when caller is not the owner", async () => {

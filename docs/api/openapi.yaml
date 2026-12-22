@@ -1260,9 +1260,8 @@ paths:
                       skippedPlanExerciseIds:
                         type: array
                         items: { type: string, format: uuid }
-        "400": { description: Ćwiczenie nie należy do planu treningu albo trening nie ma planu }
         "403": { description: Cudzy trening }
-        "404": { description: Nie znaleziono }
+        "404": { description: Nie znaleziono treningu albo ćwiczenia (ćwiczenie nie musi już być w planie) }
 
   /api/workouts/{workoutId}/exercises:
     post:
