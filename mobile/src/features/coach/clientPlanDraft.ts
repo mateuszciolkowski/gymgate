@@ -90,7 +90,7 @@ export function withoutUnknownAlternatives(draft: ClientDraft, known: Known): Cl
   if (gone.size === 0) return draft;
   return {
     ...draft,
-    note: `Bez zamienników, których ta osoba nie ma: ${[...gone.values()].join(", ")}`,
+    note: `Bez alternatyw, których ta osoba nie ma: ${[...gone.values()].join(", ")}`,
     days: draft.days.map((d) => ({ ...d, items: d.items.map((i) => ({ ...i, alternatives: (i.alternatives ?? []).filter((a) => known.has(a.id)) })) })),
   };
 }
@@ -133,11 +133,12 @@ export function hasChanges(draft: ClientDraft): boolean {
 /** The message as the trainee will read it. */
 export function draftNotice(draft: ClientDraft, activate = false): NoticeText {
   const changes = draftChanges(draft);
+  const renamed = draft.planKey !== null && !draft.oneDay && draft.name.trim() !== draft.before.name;
   return noticeText({
     kind: draft.planKey === null ? "CREATED" : "UPDATED",
     planName: draft.name.trim(),
     version: changes.startsVersion ? draft.before.version + 1 : null,
-    changes,
+    changes: { ...changes, ...(renamed && { planRenamedFrom: draft.before.name }) },
     activePlanName: activate ? draft.name.trim() : null,
   });
 }
@@ -171,7 +172,19 @@ export const publishBody = (draft: ClientDraft, activate = false): PublishBody =
   })),
 });
 
-const prefix = (coachId: string, clientId: string) => `gymgate_coach_draft:${coachId}:${clientId}:`;
+const ofCoach = (coachId: string) => `gymgate_coach_draft:${coachId}:`;
+const prefix = (coachId: string, clientId: string) => `${ofCoach(coachId)}${clientId}:`;
+
+/** Drops this coach's drafts for everybody else: people who ended the cooperation, or all of them with the account. Never throws. */
+export function keepDraftsOf(coachId: string, clientIds: readonly string[]): void {
+  try {
+    for (const key of Storage.getAllKeysSync()) {
+      if (key.startsWith(ofCoach(coachId)) && !clientIds.some((id) => key.startsWith(prefix(coachId, id)))) Storage.removeItemSync(key);
+    }
+  } catch {
+    // Tidying up must not fail the list or the account's deletion; the next visit to the list tries again.
+  }
+}
 
 /** False when the phone refused to store it (no space). */
 export function saveDraft(coachId: string, clientId: string, draft: ClientDraft): boolean {

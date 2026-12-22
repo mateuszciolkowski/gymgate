@@ -169,19 +169,24 @@ export function ProgramEditScreen({ programId, draftName }: { programId: string;
             <View
               testID={`program-day-row-${d.id}`}
               accessible={false}
-              accessibilityActions={[
-                { name: "decrement", label: "Przesuń wyżej" },
-                { name: "increment", label: "Przesuń niżej" },
-              ]}
-              onAccessibilityAction={(e) => {
-                const to = index + (e.nativeEvent.actionName === "decrement" ? -1 : 1);
-                if (to >= 0 && to < days.length) reorder(index, to);
-              }}
               style={[styles.dayRow, { backgroundColor: c.surface, borderColor: c.borderMed }]}
             >
               <View style={styles.dayTop}>
                 {handle(
-                  <View accessible accessibilityLabel="Przeciągnij aby zmienić kolejność" style={styles.grip}>
+                  <View
+                    accessible
+                    accessibilityLabel="Przeciągnij aby zmienić kolejność"
+                    testID={`program-day-handle-${d.id}`}
+                    accessibilityActions={[
+                      { name: "decrement", label: "Przesuń wyżej" },
+                      { name: "increment", label: "Przesuń niżej" },
+                    ]}
+                    onAccessibilityAction={(e) => {
+                      const to = index + (e.nativeEvent.actionName === "decrement" ? -1 : 1);
+                      if (to >= 0 && to < days.length) reorder(index, to);
+                    }}
+                    style={styles.grip}
+                  >
                     <Icon name="grip" color={c.textMuted} />
                   </View>,
                 )}

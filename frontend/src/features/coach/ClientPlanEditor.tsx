@@ -24,6 +24,8 @@ interface Props {
   /** Everything the trainee can use. */
   exercises: Exercise[];
   activePlanKey: string | null;
+  /** The plans the trainee has when the editor opens. */
+  planKeys: string[];
   /** Reads the trainee's plans again, with what they can use now. */
   reload: () => Promise<ClientPlans & { isKnown: (exerciseId: string) => boolean }>;
   requestLeave: (action: () => void) => void;
@@ -31,12 +33,14 @@ interface Props {
 }
 
 /** The coach's editor (ADR 074): changes gather in a draft and go to the trainee together. */
-export function ClientPlanEditor({ clientId, clientName, coachId, initial, exercises, activePlanKey, reload, requestLeave, onClose }: Props) {
+export function ClientPlanEditor({ clientId, clientName, coachId, initial, exercises, activePlanKey, planKeys, reload, requestLeave, onClose }: Props) {
   const [draft, setDraft] = useState(initial);
   const [dayKey, setDayKey] = useState<string | null>(null);
   const [menuKey, setMenuKey] = useState<string | null>(null);
   const [summary, setSummary] = useState(false);
-  const [conflict, setConflict] = useState(false);
+  /** "changed" = the trainee changed the plan meanwhile, "gone" = they deleted it. */
+  const [conflict, setConflict] = useState<"changed" | "gone" | null>(null);
+  const [hadBefore] = useState(planKeys);
   const [activate, setActivate] = useState(false);
   const [discarding, setDiscarding] = useState(false);
   /** The browser keeps the draft; false = leaving would lose it. */
@@ -65,7 +69,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
     try {
       const now = await reload();
       return groupPlanDays(now.plans).some(
-        (g) => (toSend.planKey === null || g.key === toSend.planKey) && isSamePlan(toSend, g, now.isKnown) && (!activate || g.key === now.activePlanKey),
+        (g) => (toSend.planKey === null ? !hadBefore.includes(g.key) : g.key === toSend.planKey) && isSamePlan(toSend, g, now.isKnown) && (!activate || g.key === now.activePlanKey),
       );
     } catch {
       return false;
@@ -93,8 +97,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
       }
       setSummary(false);
       setDayKey(null); // the reason and the choice are on the plan's view
-      // 409: the trainee changed the plan; 404: they deleted it.
-      if (e instanceof ApiResponseError && (e.status === 409 || e.status === 404)) setConflict(true);
+      if (e instanceof ApiResponseError && (e.status === 409 || e.status === 404)) setConflict(e.status === 404 ? "gone" : "changed");
       else setError(e instanceof Error ? e.message : "Nie udało się wysłać. Spróbuj ponownie.");
       return false;
     } finally {
@@ -114,19 +117,26 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
   }, [draft, changed, coachId, clientId]);
   useEffect(() => {
     const id = formId.current;
-    setFormDirty(id, changed && !sent.current, () => latestSend.current(), kept);
+    // A draft the browser cannot keep: the question must not offer "Zapisz", which here would send the plan.
+    setFormDirty(id, changed && !sent.current, kept ? () => latestSend.current() : null, kept);
     return () => setFormDirty(id, false);
+  }, [changed, kept]);
+  useEffect(() => {
+    if (kept || !changed) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
   }, [changed, kept]);
   useEffect(() => {
     if (!kept) showToast("Przeglądarka nie zapisała szkicu. Wyślij zmiany przed wyjściem.");
   }, [kept]);
 
-  const resolve = async (keepMine: boolean) => {
+  const resolve = async (keepMine: boolean, discard = false) => {
     setBusy(true);
     try {
       const fresh = await reload();
       const now = groupPlanDays(fresh.plans).find((g) => g.key === draft.planKey) ?? null;
-      setConflict(false);
+      setConflict(null);
       if (keepMine) {
         const mine = rebaseDraft(draft, now, fresh.isKnown);
         setDraft(mine);
@@ -138,9 +148,10 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
         }
       } else if (now) {
         setDraft(draftFromGroup(now, fresh.isKnown));
-      } else finish();
+      } else if (discard) finish();
+      else setConflict("gone"); // deleted since the question: the draft is the only copy left
     } catch (e) {
-      setConflict(false);
+      setConflict(null);
       setError(e instanceof Error ? e.message : "Nie udało się wczytać planu.");
     } finally {
       setBusy(false);
@@ -268,14 +279,21 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
         onClose={() => setDiscarding(false)}
         onConfirm={() => {
           setDiscarding(false);
-          void resolve(false);
+          void resolve(false, true);
         }}
       />
-      <Modal isOpen={conflict} onClose={() => !busy && setConflict(false)} title="Plan się zmienił" maxWidth="sm">
+      <Modal isOpen={conflict === "changed"} onClose={() => !busy && setConflict(null)} title="Plan się zmienił" maxWidth="sm">
         <p className="m-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>Plan zmienił się w trakcie edycji. {clientName} ma go już w innej postaci niż ta, na której powstały Twoje zmiany.</p>
         <div className="flex flex-col gap-2.5 mt-5">
           <Button fullWidth disabled={busy} onClick={() => void resolve(false)}>Wczytaj aktualny plan</Button>
           <Button variant="secondary" fullWidth disabled={busy} onClick={() => void resolve(true)}>Zastąp moją wersją</Button>
+        </div>
+      </Modal>
+      <Modal isOpen={conflict === "gone"} onClose={() => !busy && setConflict(null)} title="Plan usunięty" maxWidth="sm">
+        <p className="m-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>{clientName} nie ma już tego planu. Twoje zmiany są w szkicu.</p>
+        <div className="flex flex-col gap-2.5 mt-5">
+          <Button fullWidth disabled={busy} onClick={() => void resolve(true)}>Wyślij jako nowy plan</Button>
+          <Button variant="danger" fullWidth disabled={busy} onClick={finish}>Usuń szkic</Button>
         </div>
       </Modal>
     </div>

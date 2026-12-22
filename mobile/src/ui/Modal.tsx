@@ -12,6 +12,7 @@ import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { confirmDiscard } from "./alerts";
 import { Icon } from "./icons";
+import { useReportWindow } from "./openWindows";
 
 export interface ModalProps {
   isOpen: boolean;
@@ -47,6 +48,7 @@ export function Modal({
   onDismiss,
   onBack,
 }: ModalProps) {
+  useReportWindow(isOpen);
   const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();

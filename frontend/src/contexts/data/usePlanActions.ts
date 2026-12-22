@@ -1,3 +1,4 @@
+import { PLAN_GONE } from "@/utils/planGone";
 import { useCallback, useMemo } from "react";
 import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
@@ -96,7 +97,7 @@ export function usePlanActions(store: DataStore) {
       if (!response.ok) {
         if (response.status === 404) {
           fetchAllFromServer().catch(() => {});
-          throw new Error("Plan nie istnieje — plany zostały odświeżone, spróbuj ponownie.");
+          throw new Error(PLAN_GONE);
         }
         const err = await response.json().catch(() => ({}));
         throw new Error(serverErrorText(err, "Błąd duplikacji planu"));

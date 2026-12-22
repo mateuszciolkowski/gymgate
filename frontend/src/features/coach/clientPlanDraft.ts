@@ -1,6 +1,7 @@
 import type { WorkoutPlan } from "@/types";
 import { alternativesPayload, draftFromPlan, supersetGroupsPayload, type PlanExerciseItem } from "@/features/plans/planDraft";
 import { dayTitle, programVersion, type PlanGroup } from "@/utils/planDays";
+import { draftPrefix } from "@/utils/coachDrafts";
 import type { PublishBody } from "./coachApi";
 import { noticeText, type NoticeText } from "./noticeText";
 import { planChanges, type ChangeDay, type PlanChanges } from "./planChanges";
@@ -82,7 +83,7 @@ export function withoutUnknownAlternatives(draft: ClientDraft, isKnown: Known, n
   const names = [...gone].flatMap((id) => nameOf(id) ?? []);
   return {
     ...draft,
-    note: `Bez zamienników, których ta osoba nie ma${names.length > 0 ? `: ${names.join(", ")}` : ""}`,
+    note: `Bez alternatyw, których ta osoba nie ma${names.length > 0 ? `: ${names.join(", ")}` : ""}`,
     days: draft.days.map((d) => ({ ...d, items: d.items.map((i) => ({ ...i, alternativeExerciseIds: (i.alternativeExerciseIds ?? []).filter(isKnown) })) })),
   };
 }
@@ -125,11 +126,12 @@ export function hasChanges(draft: ClientDraft): boolean {
 /** The message as the trainee will read it. */
 export function draftNotice(draft: ClientDraft, activate = false): NoticeText {
   const changes = draftChanges(draft);
+  const renamed = draft.planKey !== null && !draft.oneDay && draft.name.trim() !== draft.before.name;
   return noticeText({
     kind: draft.planKey === null ? "CREATED" : "UPDATED",
     planName: draft.name.trim(),
     version: changes.startsVersion ? draft.before.version + 1 : null,
-    changes,
+    changes: { ...changes, ...(renamed && { planRenamedFrom: draft.before.name }) },
     activePlanName: activate ? draft.name.trim() : null,
   });
 }
@@ -164,22 +166,20 @@ export const publishBody = (draft: ClientDraft, activate = false): PublishBody =
   })),
 });
 
-const prefix = (coachId: string, clientId: string) => `gymgate_coach_draft:${coachId}:${clientId}:`;
-
 /** False when the browser refused to store it (no space, private mode). */
 export function saveDraft(coachId: string, clientId: string, draft: ClientDraft): boolean {
   try {
-    localStorage.setItem(prefix(coachId, clientId) + draft.key, JSON.stringify(draft));
+    localStorage.setItem(draftPrefix(coachId, clientId) + draft.key, JSON.stringify(draft));
     return true;
   } catch {
     return false;
   }
 }
 
-export const discardDraft = (coachId: string, clientId: string, key: string): void => localStorage.removeItem(prefix(coachId, clientId) + key);
+export const discardDraft = (coachId: string, clientId: string, key: string): void => localStorage.removeItem(draftPrefix(coachId, clientId) + key);
 
 export function loadDrafts(coachId: string, clientId: string): ClientDraft[] {
-  const start = prefix(coachId, clientId);
+  const start = draftPrefix(coachId, clientId);
   return Object.keys(localStorage)
     .filter((k) => k.startsWith(start))
     .flatMap((k) => {

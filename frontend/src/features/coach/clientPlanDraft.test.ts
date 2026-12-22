@@ -43,7 +43,7 @@ describe("clientPlanDraft", () => {
   it("a name alone is a change without a version", () => {
     const d = { ...draftFromGroup(fbw(), known), name: "Siła" };
     expect(hasChanges(d)).toBe(true);
-    expect(draftNotice(d)).toEqual({ title: "Siła", days: [], notes: ["Nowa nazwa planu"] });
+    expect(draftNotice(d)).toEqual({ title: "Siła", days: [], notes: ["Poprzednia nazwa planu: FBW"] });
   });
 
   it("a one-day plan stays one: its name is the plan's and dayName is null", () => {

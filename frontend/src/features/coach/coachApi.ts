@@ -24,7 +24,7 @@ export interface CoachNotice {
   planName: string;
   kind: "CREATED" | "UPDATED" | "DELETED" | "ACTIVATED";
   version: number | null;
-  changes: { days: DayChange[]; daysReordered: boolean; startsVersion: boolean };
+  changes: { days: DayChange[]; daysReordered: boolean; startsVersion: boolean; planRenamedFrom?: string };
   activePlanName: string | null;
   createdAt: string;
 }

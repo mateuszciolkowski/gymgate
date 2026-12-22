@@ -53,7 +53,9 @@ export async function turnPushOn(userId: string, key: string): Promise<void> {
   if (!push) throw new Error("Powiadomienia działają dopiero po ponownym otwarciu aplikacji.");
   const old = await push.getSubscription();
   if (old && !isForKey(old, key)) await silence(old);
-  const subscription = await push.subscribe({ userVisibleOnly: true, applicationServerKey: toBytes(key) });
+  const subscription = await push.subscribe({ userVisibleOnly: true, applicationServerKey: toBytes(key) }).catch(() => {
+    throw new Error("Nie udało się włączyć powiadomień. Sprawdź internet i spróbuj ponownie."); // the browser's own text is English
+  });
   try {
     await giveAddress(subscription);
   } catch (error) {

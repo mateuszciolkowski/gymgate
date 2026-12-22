@@ -88,10 +88,12 @@ export class PlanController {
     try {
       const { id } = req.params as { id: string };
       const body = req.body as { name?: string; programId?: string; programName?: string | null } | undefined;
-      const plan = await this.service.duplicatePlan(id, req.userId!, body?.name, undefined, {
-        programId: body?.programId,
-        programName: body?.programName,
-      });
+      const plan = await write(req, () =>
+        this.service.duplicatePlan(id, req.userId!, body?.name, undefined, {
+          programId: body?.programId,
+          programName: body?.programName,
+        }),
+      );
 
       res.status(201).json({ success: true, data: plan });
     } catch (error) {

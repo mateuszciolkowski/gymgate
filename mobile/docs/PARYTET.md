@@ -786,7 +786,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CO. Trener i podopieczny (ADR 074, D-102, D-103)
 
 - [~] CO1 Ustawienia → „Trener”: kod, pytanie o zgodę („Zgadzam się” / „Nie teraz”), „Zakończ współpracę” z pytaniem, bez sieci tylko komunikat — `coach.test.tsx` w obu klientach; link `/#trener=` tylko w PWA; apka na urządzeniu niesprawdzona
-- [~] CO2 „Trener zmienił Twój plan”: jedno okno ze wszystkimi nieprzeczytanymi zmianami, „OK” i „Zobacz plan”, nigdy w trakcie treningu — fixture `coachChanges.json` (`noticeText`), `coach.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CO2 „Trener zmienił Twój plan”: jedno okno ze wszystkimi nieprzeczytanymi zmianami, „OK” i „Zobacz plan”, nigdy w trakcie treningu ani na innym oknie (np. na podsumowaniu treningu); dotknięcie obok tylko chowa do następnego uruchomienia — fixture `coachChanges.json` (`noticeText`), `coach.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [x] CO3 Trwający trening zostaje na dniu planu, z którym się zaczął (podpowiedzi, zamiany, pary, pominięcia); własna edycja planu działa od razu — `workoutPlanSnapshot.test.ts` (PWA), `startPlan.test.ts` (apka)
 - [~] CO4 Panel trenera „Podopieczni” (lista, zaproszenie, plany, edytor ze szkicem, wysyłka) — `coachPanel.test.tsx`, `clientPlanDraft.test.ts` w obu klientach, fixture `coachChanges.json`; apka na urządzeniu niesprawdzona
 - [~] CO5 „Postępy” podopiecznego (tygodnie, mięśnie, rekordy, historia, wykres ćwiczenia), do odczytu — `coachPanel.test.tsx` w obu klientach, `coach.itest.ts`; apka na urządzeniu niesprawdzona

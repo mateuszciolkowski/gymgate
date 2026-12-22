@@ -109,6 +109,7 @@ export function ClientScreen({ linkId, userId: clientId, firstName, lastName }: 
         initial={editing}
         exercises={exercises}
         activePlanKey={data.activePlanKey}
+        planKeys={groups.map((g) => g.key)}
         reload={reload}
         onClose={() => {
           // The plans on screen are from before the send: nothing to edit until the new ones are here.
