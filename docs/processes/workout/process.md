@@ -56,7 +56,8 @@ first and sends its changes when it is online.
    built-in one or a public one). "Nowy trening" shows the active plan's next day first ("Dziś: …", ADR 076), its other days, "Pusty trening" and your starred plans;
    "Pozostałe plany" shows your other plans and the built-in ones; one tap starts, and name, gym and date wait under "Data i siłownia". The Start tab (ADR 056) also starts one with one tap: up to three starred plans (else your own), the one done longest ago first, then "Pusty trening" (opens "Nowy trening"); with a workout in progress it shows that workout instead, and leaving a workout goes back to the tab it was opened from, also with the browser's back in the PWA (ADR 077). In the PWA, a workout that is still in progress comes back
    instead: the PWA opens it, and the server also answers a second start with that same
-   workout. The app always starts a new one on the phone, even offline; when it reaches the
+   workout. In the app one tap on a plan (Start tab, plans) opens the workout in progress too, so two quick taps never
+   make two workouts; the "Nowy trening" sheet always starts a new one on the phone, even offline; when it reaches the
    server, the later start is the one in progress and an earlier one stays in progress too.
    The workout gets your default gym; you can pick another one (by name, street or
    city, or on a map, also with "W pobliżu"), add a missing one or choose none, at the start or
@@ -81,6 +82,7 @@ first and sends its changes when it is online.
    in progress does not show it (D-58). The body
    (male or female) is picked in the training settings and kept on the device (#147). A wrong set can be corrected or deleted (in its editor or with a swipe), and a whole exercise can
    be removed with its sets; both go at once and "Cofnij" brings them back for 5 s (ADR 023).
+   The rows are numbered by their place, so deleting a middle set leaves no gap.
 4. **Notes.** You can write a note on an exercise. The system keeps it for the next time: when
    you add the same exercise to a later workout, the note from last time shows there once.
    Removing that exercise from the workout in progress, or that workout, keeps the note for the next time.
@@ -307,8 +309,9 @@ na telefonie i wysyła zmiany, gdy ma sieć.
 1. **Start.** Zaczynasz trening, pusty albo z planu treningowego, który widzisz (własnego,
    wbudowanego albo publicznego). „Nowy trening” pokazuje dni aktywnego planu (następny jako „Dziś: …”, ADR 076), „Pusty trening” oraz plany z gwiazdką;
    „Pozostałe plany” pokazuje resztę własnych i wbudowane; jedno dotknięcie zaczyna, a nazwa, siłownia i data czekają pod „Data i siłownia”. Zakładka Start (ADR 056) też zaczyna jednym dotknięciem: do trzech planów z gwiazdką (bez nich własne), najdawniej robiony pierwszy, potem „Pusty trening” (otwiera „Nowy trening”); gdy trening trwa, pokazuje go zamiast tego, a wyjście z treningu wraca do zakładki, z której go otwarto, w PWA także przez „wstecz” przeglądarki (ADR 077). W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
-   otwiera, a serwer też odpowiada na drugi start tym samym treningiem. Aplikacja zawsze
-   zaczyna nowy na telefonie, także bez sieci; gdy dotrze do serwera, trwającym jest późniejszy
+   otwiera, a serwer też odpowiada na drugi start tym samym treningiem. W aplikacji
+   jedno dotknięcie planu (Start, plany) też otwiera trwający trening, więc dwa szybkie dotknięcia nie robią dwóch
+   treningów; okno „Nowy trening” zawsze zaczyna nowy na telefonie, także bez sieci; gdy dotrze do serwera, trwającym jest późniejszy
    start, a wcześniejszy też zostaje w trakcie. Trening dostaje Twoją siłownię domyślną; możesz
    wybrać inną (po nazwie, ulicy albo mieście, albo na mapie, także przez
    „W pobliżu”), dodać brakującą albo nie wybrać żadnej, na początku albo później w edycji. Bez
@@ -332,6 +335,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    trening go nie pokazuje (D-58). Sylwetkę
    (mężczyzna albo kobieta) wybiera się w ustawieniach treningu i zostaje na urządzeniu (#147). Błędną serię można poprawić albo usunąć (w jej edytorze lub przesunięciem), a całe ćwiczenie
    usunąć razem z seriami; znikają od razu, a „Cofnij” przywraca je przez 5 s (ADR 023).
+   Wiersze mają numery według miejsca, więc po usunięciu środkowej serii nie ma luki.
 4. **Notatki.** Do ćwiczenia możesz zapisać notatkę. System odkłada ją na następny raz: gdy
    dodasz to samo ćwiczenie do późniejszego treningu, notatka z poprzedniego razu pokaże się
    tam jeden raz. Usunięcie tego ćwiczenia z trwającego treningu albo całego treningu zostawia notatkę na następny raz.

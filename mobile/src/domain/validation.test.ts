@@ -16,7 +16,7 @@ describe("validateSet", () => {
     expect(() => validateSet(w, r)).not.toThrow();
   });
   it.each([[-0.5, 1], ["", 1], ["abc", 1], [10.25, 1], [60, 0], [60, 1.5], [10000, 1]])("rejects %s x %s", (w, r) => {
-    expect(() => validateSet(w, r)).toThrow("Wpisz poprawny ciężar (≥0) i powtórzenia (≥1)");
+    expect(() => validateSet(w, r)).toThrow("Wpisz ciężar od 0 do 9999,99 kg i co najmniej 1 powtórzenie");
   });
 });
 

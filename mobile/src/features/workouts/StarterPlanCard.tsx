@@ -32,7 +32,9 @@ export function StarterPlanCard({ plans, onStart, onEmptyWorkout }: Props) {
         <Text style={[styles.sub, { color: c.textSub }]}>
           {chosen
             ? `${planLabel(chosen)} · ${chosen.items.length} ćwiczeń, trening całego ciała. Cały plan zapisze się w Twoich planach.`
-            : "Trening całego ciała (FBW). Wybierz wersję planu."}
+            : offered.length > 0
+              ? "Trening całego ciała (FBW). Wybierz wersję planu."
+              : "Gotowe plany pobiorą się po połączeniu z internetem. Możesz zacząć od pustego treningu."}
         </Text>
       </View>
       {offered.length > 0 ? (

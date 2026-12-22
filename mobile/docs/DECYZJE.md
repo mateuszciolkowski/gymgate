@@ -370,3 +370,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Gest od lewej krawędzi (#459)
 
 **D-111 (2026-12-22) W PWA menu otwiera tylko przycisk ☰, lewa krawędź należy do cofania.** Właściciel nie chce, żeby cofanie palcem otwierało menu z „Wyloguj się”. Telefon daje zainstalowanej PWA własny gest cofania od tej samej krawędzi, więc oba ruszały naraz, a przerwany gest zostawiał menu w połowie ekranu. Zamykanie przeciągnięciem w lewo zostaje. Od siebie: w apce nic się nie zmienia (D-08), bo gest menu działa tam tylko na zakładkach, gdzie iOS nie ma cofania, a przerwany gest zawsze kończy się menu otwartym albo zamkniętym.
+
+## Błędy z przeklikania całej aplikacji (2026-12-22)
+
+**D-112 (2026-12-22) Poprawki po przejściu całej aplikacji.** Zlecenie właściciela: znaleźć i usunąć błędy. Oba klienty działają tak samo: (1) dwa szybkie dotknięcia „Rozpocznij” dają jeden trening (w PWA dublowały ćwiczenia, w apce tworzyły drugi trening); w apce start z planu jednym dotknięciem otwiera trwający trening, a okno „Nowy trening” dalej zawsze zaczyna nowy; (2) serie mają numery według miejsca, także w CSV i na ekranie blokady, bo zapisany numer po usunięciu środkowej serii ma lukę; (3) szukanie stawia nazwy z wpisanym słowem przed nazwami tylko podobnymi; (4) karta startowa bez gotowych planów na urządzeniu nie każe wybierać wersji; (5) komunikat o złej serii podaje zakres. Tylko w PWA: podsumowanie po „Usuń puste i zakończ” pokazywało usunięte ćwiczenia, gdy w tym czasie wróciła sieć i zmieniły się tymczasowe id; apka ma stałe id.

@@ -44,6 +44,16 @@ describe("startWorkoutFromPlan", () => {
     expect(createWorkout.mock.calls[0][0].workoutName).toBe("Push dzień");
   });
 
+  it("a second quick tap opens the same workout and adds the exercises once", async () => {
+    const createWorkout = vi.fn().mockResolvedValue({ id: "w1", items: [] });
+    const add = vi.fn().mockResolvedValue(undefined);
+    const deps = { activeWorkout: null, createWorkout, addExercises: add };
+    expect(await Promise.all([startWorkoutFromPlan(plan, deps), startWorkoutFromPlan(plan, deps)])).toEqual(["w1", "w1"]);
+    expect(add).toHaveBeenCalledTimes(1);
+    await startWorkoutFromPlan(plan, deps);
+    expect(createWorkout).toHaveBeenCalledTimes(2); // later starts are not held back
+  });
+
   it("opens the workout in progress instead of creating another", async () => {
     const createWorkout = vi.fn();
     const id = await startWorkoutFromPlan(plan, { activeWorkout: { id: "w0", status: "DRAFT" }, createWorkout, addExercises });

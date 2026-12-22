@@ -14,8 +14,11 @@ export function SetRow({
   bodyweight = false,
   onSave,
   onDelete,
+  position,
 }: {
   set: WorkoutSet;
+  /** Place on the list from 1, shown as "Seria N"; the stored number has gaps after a delete. */
+  position: number;
   canEdit: boolean;
   bodyweight?: boolean;
   onSave: (setId: string, data: { weight?: number; repetitions?: number }) => void;
@@ -28,10 +31,10 @@ export function SetRow({
   if (editing) {
     return (
       <SetEditor
-        setNumber={set.setNumber}
+        setNumber={position}
         initialWeight={set.weight}
         initialReps={String(set.repetitions)}
-        testIDPrefix={`set-${set.setNumber}`}
+        testIDPrefix={`set-${position}`}
         bodyweight={bodyweight}
         onDelete={() => {
           setEditing(false);
@@ -57,7 +60,7 @@ export function SetRow({
       <View style={styles.check}>
         <Icon name="check" size={16} strokeWidth={3} color={c.a2} />
       </View>
-      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.name, { color: c.textSub }]}>Seria {set.setNumber}</Text>
+      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.name, { color: c.textSub }]}>Seria {position}</Text>
       <View style={styles.setValues}>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{formatNumber(set.weight)}</Text>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>kg</Text>
@@ -67,12 +70,12 @@ export function SetRow({
     </>
   );
   const row = (
-    <View style={[styles.setRow, { borderColor: c.border }]} testID={`set-row-${set.setNumber}`}>
+    <View style={[styles.setRow, { borderColor: c.border }]} testID={`set-row-${position}`}>
       {canEdit ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Edytuj serię ${set.setNumber}: ${formatNumber(set.weight)} kg × ${set.repetitions}`}
-          testID={`set-edit-${set.setNumber}`}
+          accessibilityLabel={`Edytuj serię ${position}: ${formatNumber(set.weight)} kg × ${set.repetitions}`}
+          testID={`set-edit-${position}`}
           onPress={() => setEditing(true)}
           style={styles.line}
         >

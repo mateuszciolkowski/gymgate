@@ -5,8 +5,13 @@ export interface CachedPhoto {
   photoUrl: string;
 }
 
-/** Absolute URLs stay; anything else is a file under the backend's `/uploads/` (same rule in the PWA and the app). */
+/**
+ * A file under the backend's `/uploads/` is read from the current API, also when the row holds the full URL of another
+ * of our hosts (dev and prod share the rows). Other absolute URLs stay. Same rule in the PWA and the app.
+ */
 export function resolvePhotoUrl(photoUrl: string, apiBase: string): string {
+  const own = /^https?:\/\/[^/]+\/uploads\/(exercise-photos\/.+)$/.exec(photoUrl);
+  if (own) return `${apiBase}/uploads/${own[1]}`;
   if (/^https?:\/\//.test(photoUrl)) return photoUrl;
   return `${apiBase}/uploads/${photoUrl.replace(/^\/?uploads\//, "")}`;
 }

@@ -69,7 +69,17 @@ async function ownStarterDay(template: WorkoutPlan, { plans, userId, duplicatePl
  * opened instead of starting a second one. Otherwise creates a draft with the plan id and the plan's
  * label (as WorkoutFormModal does), date = now, no gym, and the plan's exercises in it. Resolves to the id of the workout to open.
  */
-export async function startWorkoutFromPlan(template: WorkoutPlan, { activeWorkout, createWorkout, addExercises, copy }: StartDeps): Promise<string> {
+export function startWorkoutFromPlan(template: WorkoutPlan, deps: StartDeps): Promise<string> {
+  // A second tap while the first is still running opens the same workout; it must not add the exercises again.
+  starting ??= start(template, deps).finally(() => {
+    starting = null;
+  });
+  return starting;
+}
+
+let starting: Promise<string> | null = null;
+
+async function start(template: WorkoutPlan, { activeWorkout, createWorkout, addExercises, copy }: StartDeps): Promise<string> {
   if (activeWorkout && activeWorkout.status !== "COMPLETED") return activeWorkout.id;
   // A built-in plan is a template: the workout runs on the user's own copy.
   const plan = copy && template.creatorUserId === null ? await ownStarterDay(template, copy) : template;

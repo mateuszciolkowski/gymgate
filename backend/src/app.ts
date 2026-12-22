@@ -47,6 +47,11 @@ export const createApp = (): Express => {
   app.set("trust proxy", 1);
   const allowedOrigins = parseAllowedOrigins();
 
+  // Exercise photos (backend/uploads) are public files, so any page may read them. This stands before the allowlist
+  // below, which answers an unlisted origin with an error: a photo then broke on the dev site and on previews.
+  const dirname = path.dirname(fileURLToPath(import.meta.url));
+  app.use("/uploads", cors({ origin: "*" }), express.static(path.join(dirname, "..", "uploads")));
+
   app.use(
     cors({
       origin: (
@@ -76,10 +81,6 @@ export const createApp = (): Express => {
   // 1 MB: a full sync push (100 operations with notes) must fit; the 100 kb default
   // would answer 413 forever and block the app's outbox.
   app.use(express.json({ limit: "1mb" }));
-
-  // Serves files from backend/uploads (e.g. exercise photos) under /uploads/...
-  const dirname = path.dirname(fileURLToPath(import.meta.url));
-  app.use("/uploads", express.static(path.join(dirname, "..", "uploads")));
 
   // Health checks
   app.get("/", (_req: Request, res: Response) => {

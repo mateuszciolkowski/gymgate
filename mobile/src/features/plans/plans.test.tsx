@@ -23,7 +23,7 @@ jest.mock("react-native-gesture-handler", () => ({ GestureDetector: ({ children 
 jest.mock("expo-sqlite/kv-store", () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined } }));
 let mockUuid = 0;
 jest.mock("expo-crypto", () => ({ randomUUID: () => `bbbbbbbb-0000-4000-8000-${String(++mockUuid).padStart(12, "0")}` }));
-const mockRouter = { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() };
+const mockRouter = { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn(), navigate: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true, usePreventRemove: jest.fn() }));
 const mockApi = { get: jest.fn(), post: jest.fn() };
 const mockSession = { session: { api: mockApi } }; // stable: the history effect depends on it
@@ -154,7 +154,10 @@ describe("PlansScreen", () => {
     await fireEvent.press(screen.getByTestId(`plan-start-${plan.id}`));
     const active = getActiveWorkout(ctx.db)!;
     expect(active).toMatchObject({ status: "DRAFT", workoutPlanId: plan.id, workoutName: "Push", gymName: null });
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: active.id } });
+    expect(mockRouter.navigate).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: active.id } });
+    // A second quick tap opens the same workout.
+    await fireEvent.press(screen.getByTestId(`plan-start-${plan.id}`));
+    expect(ctx.db.select().from(workouts).all()).toHaveLength(1);
     expect(outboxOps(ctx.db).map((o) => o.type)).toContain("workout.create");
   });
 
@@ -279,7 +282,7 @@ describe("plans with days (ADR 065)", () => {
     await press(`program-toggle-${G}`);
     expect(screen.getByTestId(`program-${G}`)).toHaveTextContent(/Split.*2 dni.*Góra.*Dół/);
     await fireEvent.press(screen.getByTestId(`plan-start-${b.id}`));
-    expect(mockRouter.push).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: "/workout/[id]" }));
+    expect(mockRouter.navigate).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: "/workout/[id]" }));
     expect(screen.getByTestId(`plan-start-${a.id}`)).toBeOnTheScreen();
     expect(screen.getByTestId(`plan-${a.id}`)).toHaveTextContent(/Góra.*1 ćwiczenie/);
     // The card only starts days (ADR 068): no "⋯", "+ Dzień" or "Kolejność dni" on it.

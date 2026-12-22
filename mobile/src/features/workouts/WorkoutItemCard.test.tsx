@@ -64,6 +64,12 @@ describe("WorkoutItemCard", () => {
     await fireEvent.press(screen.getByTestId("draft-confirm"));
     expect(p.onAddSet).toHaveBeenCalledWith("i1", { weight: 62.5, repetitions: 8 });
   });
+  it("after a deleted middle set the rows and the next set are numbered without a gap", async () => {
+    const mk = (n: number) => ({ id: `s${n}`, itemId: "i1", setNumber: n, weight: "62.5", repetitions: 7, createdAt: "", updatedAt: "" });
+    await renderThemed(<WorkoutItemCard {...props()} item={{ ...item, sets: [mk(1), mk(3)] }} />);
+    for (const n of [1, 2, 3]) expect(screen.getByText(`Seria ${n}`)).toBeOnTheScreen();
+    expect(screen.queryByText("Seria 4")).toBeNull();
+  });
   it("the next 'Jak ostatnio' follows the last logged set and the choices go away at the planned count", async () => {
     const mk = (n: number) => ({ id: `s${n}`, itemId: "i1", setNumber: n, weight: "62.5", repetitions: 7, createdAt: "", updatedAt: "" });
     const p = props();
@@ -107,7 +113,7 @@ describe("WorkoutItemCard", () => {
     await fireEvent.changeText(screen.getByTestId("draft-weight"), "60");
     await fireEvent.changeText(screen.getByTestId("draft-reps"), "0");
     await fireEvent.press(screen.getByTestId("draft-confirm"));
-    expect(screen.getByText("Wpisz poprawny ciężar (≥0) i powtórzenia (≥1)")).toBeOnTheScreen();
+    expect(screen.getByText("Wpisz ciężar od 0 do 9999,99 kg i co najmniej 1 powtórzenie")).toBeOnTheScreen();
     expect(p.onAddSet).not.toHaveBeenCalled();
   });
   it("is read-only when completed", async () => {

@@ -31,6 +31,7 @@ describe("StarterPlanCard (#209)", () => {
   it("without built-in plans on the device only the blank workout is offered", () => {
     render(<StarterPlanCard plans={[]} onStart={vi.fn()} onEmptyWorkout={vi.fn()} />);
     expect(screen.queryByText("Mężczyzna")).toBeNull();
+    expect(screen.queryByText(/Wybierz wersję planu/)).toBeNull();
     expect(screen.getByText("Pusty trening")).toBeTruthy();
   });
 });

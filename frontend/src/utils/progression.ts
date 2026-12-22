@@ -224,7 +224,7 @@ export function exerciseHistory(
       if (setupOf && currentSetupOf && setupOf(w, item) !== currentSetupOf(item.exerciseId)) continue;
       const sets = [...item.sets]
         .sort((a, b) => a.setNumber - b.setNumber)
-        .map(({ setNumber, weight, repetitions }) => ({ setNumber, weight, repetitions }));
+        .map(({ weight, repetitions }, i) => ({ setNumber: i + 1, weight, repetitions }));
       const known = result.get(item.exerciseId);
       if (known) {
         if (known.sessions.length < 3) known.sessions.push(sets);

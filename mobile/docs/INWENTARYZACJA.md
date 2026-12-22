@@ -98,7 +98,7 @@ Edycja dozwolona (`canEdit`) = trening aktywny albo zakończony w trybie edycji.
 - **Numer następnej serii:** `max(setNumber) + 1` (dla pustej listy 1).
 - **Wartości domyślne szkicu automatycznego:** seria o tym samym numerze z poprzedniego treningu (`previousSets`), a gdy jej nie ma: `stats.lastWeight` / `stats.lastReps`, a gdy brak statystyk: `0` / `1`.
 - **Wartości domyślne po „+ Dodaj serię”:** ostatnia seria bieżącego ćwiczenia (ciężar nie mniejszy niż 0, te same powtórzenia); gdy brak serii: seria o tym numerze z poprzedniego treningu; dalej statystyki; dalej `0` / `1`.
-- **Walidacja** (szkic i edycja): puste pole ciężaru = 0; błąd, gdy wartości nie są liczbami, ciężar < 0 lub powtórzenia < 1. Komunikat: „Wpisz poprawny ciężar (≥0) i powtórzenia (≥1)”. Błąd znika przy zmianie pola.
+- **Walidacja** (szkic i edycja): puste pole ciężaru = 0; błąd, gdy wartości nie są liczbami, ciężar < 0 lub powtórzenia < 1. Komunikat: „Wpisz ciężar od 0 do 9999,99 kg i co najmniej 1 powtórzenie”. Błąd znika przy zmianie pola.
 - Pola liczbowe: ciężar z krokiem 0,5 i minimum 0, placeholder „0”, etykieta „Ciężar (kg)”; powtórzenia z minimum 1, placeholder „1”, etykieta „Powtórzenia”. Autofocus na ciężarze. Enter zatwierdza, Escape anuluje.
 - Przyciski: „Zapisz serię”, „Anuluj” (w edycji istniejącej serii `aria-label` „Anuluj edycję serii”).
 - Zapis szkicu wysyła `setNumber` = numer następnej serii i zamyka szkic.

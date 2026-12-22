@@ -33,7 +33,7 @@ import {
 import { openPlans, planToolsShown, shelfOrder } from "@/domain/planShelf";
 import type { WorkoutPlan } from "@/domain/types";
 import { useActiveWorkout } from "@/features/workouts/queries";
-import { startFromPlan } from "@/features/workouts/startFromPlan";
+import { openOrStartFromPlan } from "@/features/workouts/startFromPlan";
 import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { useAction, useDb, useDbQuery } from "@/providers";
@@ -123,8 +123,8 @@ export function PlansScreen() {
         return;
       }
       try {
-        const w = act((ctx) => startFromPlan(ctx, p));
-        router.push({ pathname: "/workout/[id]", params: { id: w.id } });
+        const w = act((ctx) => openOrStartFromPlan(ctx, p));
+        router.navigate({ pathname: "/workout/[id]", params: { id: w.id } });
       } catch {
         showToast("Błąd tworzenia treningu");
       }
