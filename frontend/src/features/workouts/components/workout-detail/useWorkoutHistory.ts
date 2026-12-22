@@ -32,5 +32,5 @@ export function useWorkoutHistory(workouts: Workout[], workoutId: string, workou
     [workouts, workoutId, draftDate, machine],
   );
   const machineByItemId = machine?.items ?? new Map<string, ItemMachineView>();
-  return { latestSetsByExerciseId, previousSetsByExerciseId, historyByExerciseId, machineByItemId };
+  return { latestSetsByExerciseId, previousSetsByExerciseId, historyByExerciseId, machineByItemId, gymId: machine?.gymId ?? null };
 }

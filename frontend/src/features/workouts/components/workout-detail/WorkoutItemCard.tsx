@@ -46,7 +46,7 @@ interface WorkoutItemCardProps {
   onSwap?: (itemId: string, exerciseId: string) => void;
   /** Machine-type exercises only (#304): chip, "Zmień maszynę", weight hint and the "Zmieniłeś maszynę?" question. */
   machine?: ItemMachineView;
-  /** The gym of the workout: the unit (kg or lb) is remembered per machine there (ADR 085). */
+  /** The gym of the workout, the home one without it: the unit (kg or lb) is remembered per machine there (ADR 085). */
   gymId?: string | null;
   /** Today's body weight from the log, null when unknown (bodyweight exercises, ADR 039). */
   bodyKgToday?: number | null;

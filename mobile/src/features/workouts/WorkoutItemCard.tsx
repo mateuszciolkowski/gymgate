@@ -56,7 +56,7 @@ export interface ItemCardProps {
   onSwap?: (itemId: string, exerciseId: string) => void;
   /** Machine-type exercises only (#304): chip, "Zmień maszynę", weight hint and the "Zmieniłeś maszynę?" question. */
   machine?: ItemMachineView;
-  /** The gym of the workout: the unit (kg or lb) is remembered per machine there (ADR 085). */
+  /** The gym of the workout, the home one without it: the unit (kg or lb) is remembered per machine there (ADR 085). */
   gymId?: string | null;
   /** A set added by a tap: the screen scrolls its row above the bottom bar / number pad when it is covered (#345). */
   onRevealRow?: (row: ViewHandle) => void;

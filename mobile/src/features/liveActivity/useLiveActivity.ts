@@ -38,19 +38,19 @@ type Previous = ReturnType<typeof computePreviousSets> | null;
 type Machines = Map<string, ItemMachineView>;
 
 /** Previous sets on each item's own machine setup and the machine views (#304), as on the workout screen. */
-export function readPrevious(db: Db, workout: Workout): { previous: Previous; machines: Machines } {
+export function readPrevious(db: Db, workout: Workout): { previous: Previous; machines: Machines; gymId: string | null } {
   const all = listWorkouts(db);
   const m = readMachineContext(db, workout, all);
-  return { previous: computePreviousSets(all, workout.id, m.setupOf, m.currentSetupOf), machines: m.items };
+  return { previous: computePreviousSets(all, workout.id, m.setupOf, m.currentSetupOf), machines: m.items, gymId: m.gymId };
 }
 
-export function buildGuide(workout: Workout, plan: Plan, previous: Previous, stats: Map<string, { lastWeight: string; lastReps: number }>, machines: Machines) {
+export function buildGuide(workout: Workout, plan: Plan, previous: Previous, stats: Map<string, { lastWeight: string; lastReps: number }>, machines: Machines, gymId: string | null = workout.gymId ?? null) {
   const added = workout.items.map((i) => i.exerciseId);
   const skipped = workout.skippedPlanExerciseIds ?? [];
   const n = nextFromPlan(plan, added, skipped);
   const total = plan?.items.length ?? 0;
   const current = currentItem(workout);
-  const unit = current ? loadWeightUnit(unitKey(current.exerciseId, current.gymMachineId, workout.gymId)) : "kg";
+  const unit = current ? loadWeightUnit(unitKey(current.exerciseId, current.gymMachineId, gymId)) : "kg";
   const proposal = proposedSet(
       workout,
       (id) => previous?.previousSetsByExerciseId.get(id),
@@ -122,7 +122,7 @@ export function useLiveActivity(): void {
   );
   const units = useWeightUnits();
   const guide = useMemo(
-    () => (workout && read ? buildGuide(workout, plan, read.previous, stats, read.machines) : null),
+    () => (workout && read ? buildGuide(workout, plan, read.previous, stats, read.machines, read.gymId) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `units`: buildGuide reads them from the device
     [workout, plan, read, stats, units],
   );

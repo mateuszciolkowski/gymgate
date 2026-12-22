@@ -191,7 +191,7 @@ export function WorkoutDetailScreen({
     if (!loading && !workout) onBack();
   }, [loading, workout, onBack]);
 
-  const { latestSetsByExerciseId, previousSetsByExerciseId, historyByExerciseId, machineByItemId } = useWorkoutHistory(workouts, workoutId, workout);
+  const { latestSetsByExerciseId, previousSetsByExerciseId, historyByExerciseId, machineByItemId, gymId } = useWorkoutHistory(workouts, workoutId, workout);
   const orderedWorkoutItems = useMemo(
     () => (workout ? [...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout) : []),
     [workout?.items],
@@ -396,7 +396,7 @@ export function WorkoutDetailScreen({
           previousSetsByExerciseId={previousSetsByExerciseId}
           historyByExerciseId={historyByExerciseId}
           machineByItemId={machineByItemId}
-          gymId={workout.gymId}
+          gymId={gymId}
           swapOptionsByExerciseId={swapOptionsByExerciseId}
           onSwapExercise={handleSwapExercise}
           bodyKgToday={bodyKgToday}

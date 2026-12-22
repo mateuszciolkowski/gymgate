@@ -7,6 +7,7 @@
 import { formatNumber } from "./numberFormat";
 import { setsWord } from "./formatters";
 import { exerciseHistory, exerciseRepRange, exerciseTargetSets, progressionAdvice, type ProgressionSettings } from "./progression";
+import { homeGymId } from "./machineRatio";
 import { exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { adviceStep, settableWeight, unitKey, weightText, type WeightUnit } from "./weightUnit";
 import { startPlans } from "./workoutDates";
@@ -73,6 +74,7 @@ type UnitOf = (key: string) => WeightUnit;
 function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null, unitOf: UnitOf): HomeHint | null {
   if (!plan || !settings.enabled) return null;
   const history = exerciseHistory(done, { id: "", workoutDate: now.toISOString() });
+  const home = homeGymId(null, done);
   const newestFirst = [...done].sort((a, b) => Date.parse(b.workoutDate) - Date.parse(a.workoutDate));
   const advices = [...plan.items]
     .sort((a, b) => a.orderInPlan - b.orderInPlan)
@@ -81,7 +83,7 @@ function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, setti
       // ponytail: a named machine's setups are compared only on the workout screen (#304); here it is skipped.
       if (!last || last.gymMachineId) return [];
       const progression = { ...settings, ...exerciseRepRange(last.exercise, settings), targetSets: exerciseTargetSets(item.exerciseId, settings).sets };
-      const unit = unitOf(unitKey(item.exerciseId, null, last.gymId));
+      const unit = unitOf(unitKey(item.exerciseId, null, last.gymId ?? home));
       const advice = progressionAdvice(history.get(item.exerciseId), progression, adviceStep(step, unit), last.exercise.equipment === "BODYWEIGHT" ? bodyKg : null);
       return advice ? [{ name: item.exercise.name, exerciseId: item.exerciseId, advice, unit }] : [];
     });
