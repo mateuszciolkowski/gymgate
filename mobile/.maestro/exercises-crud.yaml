@@ -9,7 +9,7 @@ appId: com.gymgate.app
 - assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - tapOn:
     id: "bar-tab-exercises"
-- assertVisible: "Nowe ćwiczenie"
+- assertVisible: "Ćwiczenia"
 - takeScreenshot: ${OUT}/40-cwiczenia
 # create: validation first
 - tapOn:
@@ -47,12 +47,12 @@ appId: com.gymgate.app
 - tapOn:
     id: "exercise-search"
 - inputText: "maestro przysaid"
-- assertVisible: "Maestro Przysiad"
+- assertVisible: "Maestro Przysiad.*"
 - hideKeyboard
 # filter "Moje własne"
 - tapOn:
     id: "exercise-filter-mine"
-- assertVisible: "Maestro Przysiad"
+- assertVisible: "Maestro Przysiad.*"
 - tapOn:
     id: "exercise-search-clear"
 - tapOn:
@@ -81,7 +81,7 @@ appId: com.gymgate.app
 - inputText: "maestro przysiad"
 - hideKeyboard
 # the card opens the exercise screen; editing is there (author or admin)
-- tapOn: "Maestro Przysiad"
+- tapOn: "Maestro Przysiad.*"
 - assertVisible:
     id: "exercise-no-history"
 - tapOn:

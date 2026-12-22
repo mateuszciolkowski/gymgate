@@ -2,30 +2,29 @@ import { memo, useMemo, useState } from "react";
 import { EmptyState } from "@/components/ui";
 import { useData } from "@/contexts/data";
 import type { Workout } from "@/types";
+import { RowChevron } from "@/components/icons";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { formatDuration } from "@/utils/formatDuration";
-import { exercisesWord, setsWord } from "@/utils/plural";
-import { EMPTY_HISTORY_FILTER, filterHistory, historyOptions } from "@/utils/historyFilter";
+import { exercisesWord, setsWord, workoutsWord } from "@/utils/plural";
+import { EMPTY_HISTORY_FILTER, filterHistory, historyMonths, historyOptions } from "@/utils/historyFilter";
 import { HistoryFilters } from "./HistoryFilters";
 
 interface TrainingsScreenProps {
   onSelectWorkout: (workoutId: string) => void;
 }
 
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString("pl-PL", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-const WorkoutCard = memo(function WorkoutCard({
+const WorkoutRow = memo(function WorkoutRow({
   workout,
-  onClick,
+  day,
+  weekday,
+  divided,
+  onSelect,
 }: {
   workout: Workout;
-  onClick: () => void;
+  day: number;
+  weekday: string;
+  divided: boolean;
+  onSelect: (id: string) => void;
 }) {
   const exercisesCount = workout.items.length;
   const setsCount = workout.items.reduce((s, i) => s + i.sets.length, 0);
@@ -33,86 +32,67 @@ const WorkoutCard = memo(function WorkoutCard({
 
   return (
     <button
-      onClick={onClick}
-      className="w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] group gg-card gg-look-card p-4 flex items-center justify-between"
+      type="button"
+      onClick={() => onSelect(workout.id)}
+      className="gg-row w-full py-2.5 pl-2 pr-3 flex items-center gap-3 text-left bg-transparent border-none cursor-pointer"
+      style={{ minHeight: 62, borderTop: divided ? "1px solid var(--gg-border)" : undefined }}
     >
-      <div className="flex-1 min-w-0 pr-3">
-        <div className="flex items-center gap-2 mb-1">
-          <span
-            className="font-barlow font-bold text-[15px] truncate tracking-tight"
-            style={{ color: "var(--gg-text)" }}
-          >
-            {workout.workoutName || "Trening"}
-          </span>
-          {duration && (
-            <span
-              className="gg-chip gg-look-fill text-label font-medium px-2 py-0.5 rounded-full whitespace-nowrap num-tabular"
-              style={{ color: "var(--gg-text-sub)" }}
-            >
-              {duration}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
-          <span>{formatDate(workout.workoutDate)}</span>
-          {workout.gymName && (
-            <>
-              <span>•</span>
-              <span className="truncate">{workout.gymName}</span>
-            </>
-          )}
-        </div>
-      </div>
-
-      <div className="flex items-center gap-3 shrink-0">
-        <div className="text-right">
-          <div
-            className="font-barlow font-extrabold text-[15px] num-tabular"
-            style={{ color: "var(--gg-text)" }}
-          >
-            {exercisesCount} <span className="text-label font-normal text-muted-foreground" style={{ color: "var(--gg-text-muted)" }}>ćw.</span>
-          </div>
-          <div className="text-label font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-            {setsCount} {setsWord(setsCount)}
-          </div>
-        </div>
-
-        <div
-          className="gg-icon-btn gg-row-chevron gg-look-fill w-8 h-8 rounded-xl flex items-center justify-center transition-colors group-hover:bg-[var(--gg-surface3)]"
-          style={{ color: "var(--gg-text-muted)" }}
-        >
-          <ThemedIcon id="chevronRight" size={14}>
-            <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </ThemedIcon>
-        </div>
-      </div>
+      <span className="w-11 shrink-0 flex flex-col items-center num-tabular">
+        <span className="font-barlow font-bold text-[18px] leading-[22px]" style={{ color: "var(--gg-text)" }}>{day}</span>{" "}
+        <span className="text-[12px] leading-4" style={{ color: "var(--gg-text-muted)" }}>{weekday}</span>
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block font-barlow font-bold text-[15px] truncate" style={{ color: "var(--gg-text)" }}>
+          {workout.workoutName || "Trening"}
+        </span>
+        <span className="block text-[13px] truncate num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+          {exercisesCount} {exercisesWord(exercisesCount)} · {setsCount} {setsWord(setsCount)}
+          {workout.gymName ? ` · ${workout.gymName}` : ""}
+        </span>
+      </span>
+      {duration && (
+        <span className="shrink-0 text-[13px] font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>{duration}</span>
+      )}
+      <RowChevron />
     </button>
   );
 });
 
-/** The workout in progress: a prominent card that goes back to it (Start and Treningi). */
-export function DraftWorkoutCard({ workout, onClick }: { workout: Workout; onClick: () => void }) {
+/** The workout in progress: a card that goes back to it; `compact` is the single line above the history (ADR 078). */
+export function DraftWorkoutCard({ workout, onClick, compact = false }: { workout: Workout; onClick: () => void; compact?: boolean }) {
   const loggedSets = workout.items.reduce((s, i) => s + i.sets.length, 0);
   return (
     <button
       onClick={onClick}
-      className="gg-card gg-card-active gg-look-active w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] rounded-2xl p-4 flex items-center justify-between"
+      className={`gg-card gg-card-active gg-look-active w-full text-left cursor-pointer transition-all duration-150 active:scale-[0.99] rounded-2xl flex items-center justify-between ${compact ? "py-1.5 pl-4 pr-2.5" : "p-4"}`}
+      style={compact ? { minHeight: 52 } : undefined}
     >
-      <div className="flex-1 min-w-0 pr-3">
-        <div
-          className="font-barlow font-bold text-[16px] truncate mb-1"
-          style={{ color: "var(--gg-text)" }}
-        >
-          {workout.workoutName || "Aktywny trening"}
+      {compact ? (
+        <div className="flex-1 min-w-0 pr-3 flex items-center gap-2.5">
+          <span className="w-2 h-2 shrink-0 rounded-full bg-amber-400 animate-pulse" />
+          <span className="font-barlow font-bold text-[15px] truncate" style={{ color: "var(--gg-text)" }}>
+            {workout.workoutName || "Aktywny trening"}
+          </span>
+          <span className="shrink-0 text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
+            w toku
+            {/* A narrow phone keeps the room for the name. */}
+            <span className="max-[389px]:hidden">, {loggedSets} {setsWord(loggedSets)}</span>
+          </span>
         </div>
-        <div className="text-[12px] font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-          {workout.items.length} {exercisesWord(workout.items.length)} ·{" "}
-          {loggedSets} {setsWord(loggedSets)}
+      ) : (
+        <div className="flex-1 min-w-0 pr-3">
+          <div
+            className="font-barlow font-bold text-[16px] truncate mb-1"
+            style={{ color: "var(--gg-text)" }}
+          >
+            {workout.workoutName || "Aktywny trening"}
+          </div>
+          <div className="text-[12px] font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>
+            {workout.items.length} {exercisesWord(workout.items.length)} ·{" "}
+            {loggedSets} {setsWord(loggedSets)}
+          </div>
         </div>
-      </div>
+      )}
 
       <div
         className="gg-btn-secondary px-3 py-1.5 rounded-xl font-bold text-[12px] flex items-center gap-1.5 shrink-0 shadow-sm"
@@ -154,6 +134,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
     () => filterHistory(workouts, filter, new Date()).sort(sortFn),
     [workouts, dateSort, filter],
   );
+  const months = useMemo(() => historyMonths(completedWorkouts), [completedWorkouts]);
 
   if (loading) {
     return (
@@ -176,54 +157,33 @@ export const TrainingsScreen = memo(function TrainingsScreen({
       {/* No visible title: the "Treningi | Statystyki" switch above names the screen (owner, 20.12.2026). */}
       <h1 className="sr-only">Historia</h1>
 
-      {/* Active draft workouts */}
       {draftWorkouts.length > 0 && (
-        <div className="mb-6">
-          <div className="flex items-center gap-2 mb-2.5">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span className="gg-section-label text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>
-              Trening w toku
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-2.5">
-            {draftWorkouts.map((workout) => (
-              <DraftWorkoutCard key={workout.id} workout={workout} onClick={() => onSelectWorkout(workout.id)} />
-            ))}
-          </div>
+        <div className="mb-4 flex flex-col gap-2.5">
+          {draftWorkouts.map((workout) => (
+            <DraftWorkoutCard key={workout.id} compact workout={workout} onClick={() => onSelectWorkout(workout.id)} />
+          ))}
         </div>
       )}
 
       {/* Completed workouts history */}
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <span className="gg-section-label text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
-              Historia sesji
-            </span>
-            <span
-              className="gg-chip gg-look-fill text-label font-bold px-2 py-0.5 rounded-lg num-tabular"
-              style={{ color: "var(--gg-text-sub)" }}
-            >
-              {completedWorkouts.length}
-            </span>
-          </div>
-
-          {completedWorkouts.length > 1 && (
-            <button
-              onClick={() => setDateSort((prev) => (prev === "desc" ? "asc" : "desc"))}
-              className="flex items-center gap-1 text-label font-semibold border-none bg-transparent cursor-pointer px-2 py-1 rounded-lg transition-colors"
-              style={{ color: "var(--gg-text-sub)" }}
-            >
-              <span>{dateSort === "desc" ? "Od najnowszych" : "Od najstarszych"}</span>
-              <svg className="gg-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points={dateSort === "desc" ? "6 9 12 15 18 9" : "18 15 12 9 6 9"}/>
-              </svg>
-            </button>
-          )}
-        </div>
-
-        {allCompleted > 0 && <HistoryFilters filter={filter} onChange={setFilter} options={options} />}
+        {allCompleted > 0 && (
+          <HistoryFilters filter={filter} onChange={setFilter} options={options} found={completedWorkouts.length}>
+            {completedWorkouts.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setDateSort((prev) => (prev === "desc" ? "asc" : "desc"))}
+                className="min-h-11 flex items-center gap-1.5 text-[14px] font-semibold border-none bg-transparent cursor-pointer pl-2 pr-0 whitespace-nowrap"
+                style={{ color: "var(--gg-text-sub)" }}
+              >
+                {dateSort === "desc" ? "Od najnowszych" : "Od najstarszych"}
+                <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" />
+                </svg>
+              </button>
+            )}
+          </HistoryFilters>
+        )}
 
         {allCompleted > 0 && completedWorkouts.length === 0 ? (
           <div className="gg-empty rounded-2xl p-6 text-center" data-testid="history-no-match" style={{ background: "var(--gg-surface)", border: "1px dashed var(--gg-border-med)" }}>
@@ -250,13 +210,21 @@ export const TrainingsScreen = memo(function TrainingsScreen({
             />
           </div>
         ) : (
-          <div className="flex flex-col gap-2.5">
-            {completedWorkouts.map((workout) => (
-              <WorkoutCard
-                key={workout.id}
-                workout={workout}
-                onClick={() => onSelectWorkout(workout.id)}
-              />
+          <div className="flex flex-col gap-5">
+            {months.map((m) => (
+              <section key={m.key} aria-label={m.label}>
+                <div className="flex items-baseline justify-between gap-3 mb-2">
+                  <h2 className="gg-section-label m-0 text-[13px] font-bold" style={{ color: "var(--gg-text-sub)" }}>{m.label}</h2>
+                  <span className="text-[13px] num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+                    {m.rows.length} {workoutsWord(m.rows.length)}
+                  </span>
+                </div>
+                <div className="gg-card gg-look-card overflow-hidden">
+                  {m.rows.map(({ workout, day, weekday }, i) => (
+                    <WorkoutRow key={workout.id} workout={workout} day={day} weekday={weekday} divided={i > 0} onSelect={onSelectWorkout} />
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         )}

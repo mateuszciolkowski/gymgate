@@ -24,10 +24,12 @@ export function ExercisesScreen() {
           </View>
           <Button
             testID="exercise-add"
-            icon={<Icon name="plusLines" size={15} strokeWidth={2.5} color={c.onAccent} />}
+            variant="secondary"
+            accessibilityLabel="Nowe ćwiczenie"
+            icon={<Icon name="plusLines" size={15} strokeWidth={2.5} color={c.text} />}
             onPress={() => router.push("/exercise-new")}
           >
-            Nowe ćwiczenie
+            Nowe
           </Button>
         </View>
       }

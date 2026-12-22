@@ -1,117 +1,226 @@
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState, type ReactNode } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
-  activeFilterCount,
   EMPTY_HISTORY_FILTER,
+  filterChips,
   HISTORY_PERIODS,
-  OPTIONS_SHOWN,
-  visibleOptions,
+  resultsLabel,
+  searchOptions,
   type HistoryFilter,
-  type HistoryOption,
+  type historyOptions,
 } from "@/domain/historyFilter";
-import { cardShape, fonts, useTheme } from "@/theme";
-import { FilterChip, TextField } from "@/ui";
+import { fonts, useTheme } from "@/theme";
+import { Button, Icon, Modal, SearchField } from "@/ui";
+import { HIT_SLOP_Y } from "@/ui/touch";
 
-interface Options {
-  plans: HistoryOption[];
-  exercises: HistoryOption[];
-  gyms: HistoryOption[];
-}
+type Options = ReturnType<typeof historyOptions>;
+type ListKey = "exerciseId" | "planId" | "gym";
 
-/** One group of the "Filtry" panel: tap a chip to pick it, tap it again to clear; a long list gets its own search. */
-function Group({ title, items, value, onPick, testID }: { title: string; items: HistoryOption[]; value: string | null; onPick: (id: string | null) => void; testID: string }) {
-  const { theme } = useTheme();
-  const [query, setQuery] = useState("");
-  if (items.length === 0) return null;
-  const shown = visibleOptions(items, query, value);
-  return (
-    <View>
-      <Text style={[styles.groupTitle, { color: theme.colors.textMuted }]}>{title}</Text>
-      {items.length > OPTIONS_SHOWN ? (
-        <TextField
-          testID={`${testID}-search`}
-          accessibilityLabel={`Szukaj: ${title.toLowerCase()}`}
-          placeholder={`Szukaj (${items.length})`}
-          value={query}
-          onChangeText={setQuery}
-          style={styles.groupSearch}
-        />
-      ) : null}
-      <View style={styles.wrap}>
-        {shown.length === 0 ? <Text style={[styles.none, { color: theme.colors.textMuted }]}>Nic nie pasuje</Text> : null}
-        {shown.map((o) => (
-          <FilterChip key={o.id} testID={`${testID}-${o.id}`} label={o.name} isActive={value === o.id} onPress={() => onPick(value === o.id ? null : o.id)} />
-        ))}
-      </View>
-    </View>
-  );
+/** From this many options a list gets its own search field. */
+const SEARCH_FROM = 8;
+
+interface Props {
+  filter: HistoryFilter;
+  onChange: (f: HistoryFilter) => void;
+  options: Options;
+  /** How many workouts pass the filter now. */
+  found: number;
+  /** Right side of the "Filtruj" row (sorting). */
+  children?: ReactNode;
 }
 
 /**
- * Filters above the completed workouts on Historia → Treningi (ADR 063): one "Filtruj" button (with the count of set
- * filters) opens a panel with search, period, plan, exercise and gym. Same as the PWA's HistoryFilters.
+ * Filters of the completed workouts on Historia → Treningi (ADR 063, 078): "Filtruj" opens one window with search, period
+ * and a row per list (exercise, plan, gym); set filters are chips above the workouts, a tap removes one. Every choice
+ * works at once. Same as the PWA's HistoryFilters.
  */
-export function HistoryFilters({ filter, onChange, options }: { filter: HistoryFilter; onChange: (f: HistoryFilter) => void; options: Options }) {
+export function HistoryFilters({ filter, onChange, options, found, children }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
   const [open, setOpen] = useState(false);
-  const active = activeFilterCount(filter);
-  const set = (patch: Partial<HistoryFilter>) => onChange({ ...filter, ...patch });
+  const chips = filterChips(filter, options);
+  const clear = () => onChange(EMPTY_HISTORY_FILTER);
 
-  const count = active + (filter.period !== "all" ? 1 : 0);
   return (
     <View style={styles.root} testID="history-filters">
       <View style={styles.row}>
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
           testID="history-filters-toggle"
-          onPress={() => setOpen((v) => !v)}
-          style={[styles.toggle, { backgroundColor: count > 0 ? c.btnBg : c.surface2 }]}
+          onPress={() => setOpen(true)}
+          style={[styles.toggle, { backgroundColor: c.surface2, borderColor: c.border }]}
         >
-          <Text style={[styles.toggleText, { color: count > 0 ? c.onAccent : c.textSub }]}>Filtruj{count > 0 ? ` · ${count}` : ""}</Text>
+          <Icon name="sortLines" size={15} strokeWidth={2.2} color={c.text} />
+          <Text style={[styles.toggleText, { color: c.text }]}>{chips.length > 0 ? `Filtruj · ${chips.length}` : "Filtruj"}</Text>
         </Pressable>
-        {count > 0 ? (
-          <Pressable accessibilityRole="button" testID="history-clear" onPress={() => onChange(EMPTY_HISTORY_FILTER)}>
-            <Text style={[styles.clear, { color: c.a1 }]}>Wyczyść</Text>
-          </Pressable>
-        ) : null}
+        {children}
       </View>
-      {open ? (
-        <View testID="history-filter-panel" style={[styles.panel, cardShape(theme), { backgroundColor: c.surface, borderColor: c.border }]}>
-          <TextField
-            testID="history-search"
-            accessibilityLabel="Szukaj treningu"
-            placeholder="Szukaj treningu"
-            value={filter.query}
-            onChangeText={(query) => set({ query })}
-          />
-          <View>
-            <Text style={[styles.groupTitle, { color: c.textMuted }]}>Okres</Text>
-            <View style={styles.wrap}>
-              {HISTORY_PERIODS.map((p) => (
-                <FilterChip key={p.id} testID={`history-period-${p.id}`} label={p.label} isActive={filter.period === p.id} onPress={() => set({ period: p.id })} />
-              ))}
-            </View>
-          </View>
-          <Group testID="history-plan" title="Plan" items={options.plans} value={filter.planId} onPick={(planId) => set({ planId })} />
-          <Group testID="history-exercise" title="Ćwiczenie" items={options.exercises} value={filter.exerciseId} onPick={(exerciseId) => set({ exerciseId })} />
-          {options.gyms.length > 1 ? <Group testID="history-gym" title="Siłownia" items={options.gyms} value={filter.gym} onPick={(gym) => set({ gym })} /> : null}
+      {chips.length > 0 ? (
+        <View style={styles.chips}>
+          {chips.map((chip) => (
+            <Pressable
+              key={chip.key}
+              hitSlop={HIT_SLOP_Y}
+              accessibilityRole="button"
+              accessibilityLabel={`Usuń filtr: ${chip.label}`}
+              testID={`history-chip-${chip.key}`}
+              onPress={() => onChange({ ...filter, [chip.key]: EMPTY_HISTORY_FILTER[chip.key] })}
+              style={[styles.chip, { backgroundColor: c.surface, borderColor: c.a1 }]}
+            >
+              <Text numberOfLines={1} style={[styles.chipText, { color: c.a2 }]}>{chip.label}</Text>
+              <Icon name="close" size={13} strokeWidth={2.5} color={c.a2} />
+            </Pressable>
+          ))}
+          {chips.length > 1 ? (
+            <Pressable hitSlop={HIT_SLOP_Y} accessibilityRole="button" testID="history-clear" onPress={clear} style={styles.clear}>
+              <Text style={[styles.clearText, { color: c.textSub }]}>Wyczyść</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
+      <FilterModal isOpen={open} onClose={() => setOpen(false)} filter={filter} onChange={onChange} options={options} found={found} canClear={chips.length > 0} onClear={clear} />
     </View>
   );
 }
 
+function FilterModal({ isOpen, onClose, filter, onChange, options, found, canClear, onClear }: {
+  isOpen: boolean;
+  onClose: () => void;
+  filter: HistoryFilter;
+  onChange: (f: HistoryFilter) => void;
+  options: Options;
+  found: number;
+  canClear: boolean;
+  onClear: () => void;
+}) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  const [list, setList] = useState<ListKey | null>(null);
+  const [query, setQuery] = useState("");
+  const lists = [
+    { key: "exerciseId" as const, title: "Ćwiczenie", any: "Dowolne", items: options.exercises },
+    { key: "planId" as const, title: "Plan", any: "Dowolny", items: options.plans },
+    { key: "gym" as const, title: "Siłownia", any: "Dowolna", items: options.gyms.length > 1 ? options.gyms : [] },
+  ].filter((l) => l.items.length > 0);
+  const shown = lists.find((l) => l.key === list);
+  const matching = shown ? searchOptions(shown.items, query) : [];
+  const show = (key: ListKey | null) => {
+    setQuery("");
+    setList(key);
+  };
+  const close = () => {
+    show(null);
+    onClose();
+  };
+  const divider = (i: number) => (i > 0 ? { borderTopWidth: 1, borderTopColor: c.border } : null);
+
+  return (
+    <Modal isOpen={isOpen} onClose={close} title={shown?.title ?? "Filtruj treningi"} onBack={shown ? () => show(null) : undefined}>
+      {shown ? (
+        <View style={styles.list} testID="history-filter-list">
+          {shown.items.length >= SEARCH_FROM ? (
+            <SearchField testID="history-list-search" value={query} onChange={setQuery} placeholder="Szukaj" label={`Szukaj: ${shown.title.toLowerCase()}`} />
+          ) : null}
+          <ScrollView style={styles.shrink} keyboardShouldPersistTaps="handled">
+            {[...(query.trim() ? [] : [{ id: null, name: shown.any }]), ...matching].map((o, i) => {
+              const on = filter[shown.key] === o.id;
+              return (
+                <Pressable
+                  key={o.id ?? ""}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  testID={`history-option-${o.id ?? "any"}`}
+                  onPress={() => {
+                    onChange({ ...filter, [shown.key]: o.id });
+                    show(null);
+                  }}
+                  style={[styles.option, divider(i)]}
+                >
+                  <Text style={[styles.optionText, { color: on ? c.a2 : c.text }]}>{o.name}</Text>
+                  {on ? <Icon name="check" size={18} color={c.a2} /> : null}
+                </Pressable>
+              );
+            })}
+            {query.trim() && matching.length === 0 ? <Text style={[styles.none, { color: c.textMuted }]}>Nic nie pasuje</Text> : null}
+          </ScrollView>
+        </View>
+      ) : (
+        <View style={styles.panel} testID="history-filter-panel">
+          <ScrollView style={styles.shrink} contentContainerStyle={styles.panelContent} keyboardShouldPersistTaps="handled">
+            <SearchField testID="history-search" value={filter.query} onChange={(q) => onChange({ ...filter, query: q })} placeholder="Szukaj treningu" />
+            <View>
+              <Text accessibilityRole="header" style={[styles.groupTitle, { color: c.textSub }]}>Okres</Text>
+              <View style={styles.periods}>
+                {HISTORY_PERIODS.map((p) => {
+                  const on = filter.period === p.id;
+                  return (
+                    <Pressable
+                      key={p.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                      testID={`history-period-${p.id}`}
+                      onPress={() => onChange({ ...filter, period: p.id })}
+                      style={[styles.period, { backgroundColor: c.surface2, borderColor: on ? c.a1 : c.border }]}
+                    >
+                      <Text style={[styles.periodText, { color: on ? c.a2 : c.textSub }]}>{p.label}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+            {lists.length > 0 ? (
+              <View style={[styles.lists, { backgroundColor: c.surface2, borderColor: c.border, borderRadius: theme.radii.md }]}>
+                {lists.map((l, i) => {
+                  const value = filter[l.key];
+                  return (
+                    <Pressable key={l.key} accessibilityRole="button" testID={`history-list-${l.key}`} onPress={() => show(l.key)} style={[styles.listRow, divider(i)]}>
+                      <Text style={[styles.listTitle, { color: c.text }]}>{l.title}</Text>
+                      <Text numberOfLines={1} style={[styles.listValue, { color: value === null ? c.textMuted : c.a2 }]}>
+                        {value === null ? l.any : (l.items.find((o) => o.id === value)?.name ?? l.title)}
+                      </Text>
+                      <Icon name="chevronRight" size={14} strokeWidth={2.5} color={c.textMuted} />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
+          </ScrollView>
+          <View style={styles.actions}>
+            <Button testID="history-filter-clear" variant="secondary" size="lg" disabled={!canClear} onPress={onClear} style={styles.clearButton}>Wyczyść</Button>
+            <Button testID="history-filter-show" size="lg" disabled={found === 0} onPress={close} style={styles.showButton}>{resultsLabel(found)}</Button>
+          </View>
+        </View>
+      )}
+    </Modal>
+  );
+}
+
 const styles = StyleSheet.create({
-  root: { gap: 10, marginBottom: 12 },
-  row: { flexDirection: "row", gap: 12, alignItems: "center" },
-  toggle: { minHeight: 36, paddingHorizontal: 14, borderRadius: 999, justifyContent: "center" },
+  root: { gap: 10, marginBottom: 16 },
+  row: { flexDirection: "row", gap: 12, alignItems: "center", justifyContent: "space-between" },
+  toggle: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 8 },
   toggleText: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
-  panel: { borderWidth: 1, padding: 14, gap: 12 },
-  groupTitle: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 6 },
-  groupSearch: { marginBottom: 6 },
-  none: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18 },
-  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  clear: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: { minHeight: 36, maxWidth: "100%", paddingLeft: 12, paddingRight: 10, borderRadius: 8, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 6 },
+  chipText: { flexShrink: 1, fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18 },
+  clear: { minHeight: 36, paddingHorizontal: 8, justifyContent: "center" },
+  clearText: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18 },
+  shrink: { flexShrink: 1, flexGrow: 0 },
+  panel: { flexShrink: 1, gap: 20 },
+  panelContent: { gap: 20 },
+  groupTitle: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 18, marginBottom: 8 },
+  periods: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  period: { flexBasis: "45%", flexGrow: 1, minHeight: 44, paddingHorizontal: 8, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  periodText: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
+  lists: { borderWidth: 1, overflow: "hidden" },
+  listRow: { minHeight: 56, paddingLeft: 16, paddingRight: 12, flexDirection: "row", alignItems: "center", gap: 10 },
+  listTitle: { fontFamily: fonts.dmSans[600], fontSize: 15, lineHeight: 22 },
+  listValue: { flex: 1, textAlign: "right", fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
+  actions: { flexDirection: "row", gap: 10 },
+  clearButton: { paddingHorizontal: 16 },
+  showButton: { flex: 1, paddingHorizontal: 10 },
+  list: { flexShrink: 1, gap: 8 },
+  option: { minHeight: 52, paddingVertical: 8, paddingHorizontal: 4, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  optionText: { flexShrink: 1, fontFamily: fonts.dmSans[600], fontSize: 15, lineHeight: 21 },
+  none: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18, textAlign: "center", paddingVertical: 24 },
 });

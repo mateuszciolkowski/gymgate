@@ -52,7 +52,7 @@ exercises, which only their author sees.
    filter list the exercises with a picked muscle as a main one first, then those where it is
    secondary, each part A-Z (fixture `shared/parity/exerciseSearch.json`); the
    catalogue screen can also show only their own. While a search or a filter is on, "Ostatnio używane" is hidden. The "Wykonywane" chip shows only the exercises the user has done, last done first.
-   Cards show the equipment badge under the name and the main body parts only. In the PWA the list comes from the server; the app keeps the
+   The catalogue shows one line per exercise (ADR 078): the photo, the name, the main body parts and the equipment, and on the right the last result with the record ("to Twój rekord" when they are the same; fixture `shared/parity/exerciseResult.json`). The picker's cards show the equipment badge under the name and the main body parts only. In the PWA the list comes from the server; the app keeps the
    catalogue on the phone (downloaded with the sync) and browses it without a network.
    A tap on an exercise in the catalogue opens the exercise screen (the same one as from
    Statystyki): a top card with the photo, the name, the equipment badge, the kind and the rep
@@ -244,7 +244,7 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    mięśniem przełącza go od razu (ADR 029, ADR 034); wyszukiwanie i filtr pokazują najpierw ćwiczenia,
    w których wybrany mięsień jest główny, potem te, w których jest dodatkowy, każdą część od A do Z (fixture `shared/parity/exerciseSearch.json`);
    ekran katalogu może też pokazać tylko jego własne. Przy wyszukiwaniu albo filtrze „Ostatnio używane” są ukryte. Chip „Wykonywane” pokazuje tylko ćwiczenia, które użytkownik wykonał, od ostatnio wykonanego.
-   Karty pokazują plakietkę sprzętu pod nazwą i tylko główne partie. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
+   Katalog pokazuje jeden wiersz na ćwiczenie (ADR 078): zdjęcie, nazwę, główne partie i sprzęt, a po prawej ostatni wynik z rekordem („to Twój rekord”, gdy to ta sama wartość; fixture `shared/parity/exerciseResult.json`). Karty przy wyborze ćwiczenia pokazują plakietkę sprzętu pod nazwą i tylko główne partie. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
    na telefonie (pobrany synchronizacją) i przegląda go bez sieci.
    Dotknięcie ćwiczenia w katalogu otwiera ekran ćwiczenia (ten sam co ze Statystyk): górną kartę
    ze zdjęciem, nazwą, plakietką sprzętu, rodzajem i zakresem powtórzeń (domyślny według sprzętu, ADR 030, albo wspólny z „Ustawień sugestii”, ADR 072,

@@ -22,31 +22,82 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
   beforeEach(() => jest.useFakeTimers({ now: new Date(fixture.now) }));
   afterEach(() => jest.useRealTimers());
 
-  it("no visible title (the switch names it); everything sits behind Filtruj: search, period, plan, exercise (ADR 063)", async () => {
+  const press = (id: string) => fireEvent.press(screen.getByTestId(id));
+  const pick = async (list: string, option: string) => {
+    await press(`history-list-${list}`);
+    await press(`history-option-${option}`);
+  };
+
+  it("no visible title (the switch names it); every filter sits in one window (ADR 063, 078)", async () => {
     await renderThemed(<TrainingsScreen />);
     expect(screen.queryByText("Historia")).toBeNull();
     expect(cards()).toHaveLength(5);
     expect(screen.queryByTestId("history-search")).toBeNull();
-    await fireEvent.press(screen.getByTestId("history-filters-toggle"));
-    await fireEvent.press(screen.getByTestId("history-period-month"));
+    await press("history-filters-toggle");
+    await press("history-period-month");
     expect(cards()).toEqual(["workout-card-h1"]);
-    expect(screen.getByText("Filtruj · 1")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("history-period-all"));
+    await press("history-period-all");
     await fireEvent.changeText(screen.getByTestId("history-search"), "osiedl");
     expect(cards()).toEqual(["workout-card-h2"]);
-    await fireEvent.changeText(screen.getByTestId("history-search"), "");
-    await fireEvent.press(screen.getByTestId("history-plan-none"));
-    expect(cards()).toEqual(["workout-card-h4"]);
-    await fireEvent.press(screen.getByTestId("history-exercise-squat"));
+    await press("history-filter-clear");
+    await pick("gym", "g1");
+    expect(screen.getByTestId("history-list-gym")).toHaveTextContent("SiłowniaZdrofit");
+    expect(screen.getByTestId("history-filter-show")).toHaveTextContent("Pokaż 3 treningi");
+    await press("history-filter-show");
+    expect(screen.queryByTestId("history-filter-panel")).toBeNull();
+    expect(cards()).toEqual(["workout-card-h1", "workout-card-h3", "workout-card-h5"]);
+  });
+
+  it("set filters are chips above the list; a tap removes one, 'Wyczyść' all", async () => {
+    await renderThemed(<TrainingsScreen />);
+    await press("history-filters-toggle");
+    await pick("planId", "none");
+    await pick("exerciseId", "squat");
+    expect(screen.getByTestId("history-filter-show")).toBeDisabled();
+    await fireEvent.press(screen.getByLabelText("Zamknij"));
     expect(screen.getByTestId("history-no-match")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("history-clear"));
+    expect(screen.getByText("Filtruj · 2")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText("Usuń filtr: Bez planu"));
+    expect(cards()).toEqual(["workout-card-h2"]);
+    await press("history-chip-exerciseId");
+    expect(cards()).toHaveLength(5);
+    expect(screen.queryByTestId("history-chip-exerciseId")).toBeNull();
+  });
+
+  it("a list is a second step: the arrow goes back to the filters, 'Dowolne' clears it", async () => {
+    await renderThemed(<TrainingsScreen />);
+    await press("history-filters-toggle");
+    await pick("exerciseId", "squat");
+    await press("history-list-exerciseId");
+    await press("modal-back");
+    expect(screen.getByText("Filtruj treningi")).toBeOnTheScreen();
+    await pick("exerciseId", "any");
     expect(cards()).toHaveLength(5);
   });
 
-  it("the gym group shows only with more than one gym", async () => {
+  it("the gym row shows only with more than one gym", async () => {
+    const all = mockData.workouts;
+    mockData.workouts = all.filter((w) => w.gymId !== "g2");
     await renderThemed(<TrainingsScreen />);
-    await fireEvent.press(screen.getByTestId("history-filters-toggle"));
-    await fireEvent.press(screen.getByTestId("history-gym-g1"));
-    expect(cards()).toEqual(["workout-card-h1", "workout-card-h3", "workout-card-h5"]);
+    mockData.workouts = all;
+    await press("history-filters-toggle");
+    expect(screen.queryByTestId("history-list-gym")).toBeNull();
+    expect(screen.getByTestId("history-list-planId")).toBeOnTheScreen();
+  });
+
+  it("workouts are grouped by month, in the chosen order; a tap opens one (ADR 078)", async () => {
+    await renderThemed(<TrainingsScreen />);
+    const months = () => screen.getAllByRole("header").map((h) => h.props.children);
+    expect(months()).toEqual(["Grudzień 2026", "Listopad 2026", "Październik 2026", "Czerwiec 2026", "Grudzień 2025"]);
+    expect(screen.getByTestId("workout-card-h2")).toHaveTextContent("10wtNogi1 ćwiczenie · 0 serii · Siłownia Osiedlowa");
+    await press("workout-card-h2");
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: "h2" } });
+    await press("sort-toggle");
+    expect(months()[0]).toBe("Grudzień 2025");
+  });
+
+  it("the workout in progress is one line that goes back to it", async () => {
+    await renderThemed(<TrainingsScreen />);
+    expect(screen.getByTestId("draft-card-h6")).toHaveTextContent("Push Aw toku, 0 seriiWróć");
   });
 });

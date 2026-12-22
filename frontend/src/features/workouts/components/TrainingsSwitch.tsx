@@ -5,12 +5,12 @@ const VIEWS = [
 
 /**
  * "Treningi | Statystyki" on top of the Historia tab (ADR 057, 063): the two screens stay separate and this strip
- * switches between them, in the theme's tab look (`gg-tabs`). Same as the app's TrainingsSwitch.
+ * switches between them, in the theme's tab look (`gg-tabs`), without the accent fill in the "pill" themes (ADR 078). Same as the app's TrainingsSwitch.
  */
 export function TrainingsSwitch({ value, onChange }: { value: "trainings" | "stats"; onChange: (view: "trainings" | "stats") => void }) {
   return (
     <div className="px-5 pt-4 max-w-2xl mx-auto">
-      <div role="tablist" aria-label="Historia" className="gg-tabs flex" data-testid="trainings-switch">
+      <div role="tablist" aria-label="Historia" className="gg-tabs gg-tabs-quiet flex" data-testid="trainings-switch">
         {VIEWS.map((v) => (
           <button
             key={v.id}

@@ -1,5 +1,5 @@
 {
-  "_doc": "ADR 063. filterHistory(workouts, filter, now, timeZone) -> ids of the COMPLETED workouts passing every set filter, in input order. period: 'all'; 'month' / 'year' = the local calendar month / year of now; '3months' = the last 91 local days up to today. planId: a plan id or 'none' (no workoutPlanId). exerciseId: any item with it. gym: gymId, else gymName. query: every word (lower case, Polish marks dropped, ł = l) found in the workout name, gym name or exercise names. options = historyOptions(workouts, planNames): plans (name from planNames, else the newest workout's name; 'Bez planu' last), exercises and gyms by use (distinct per workout), ties by Polish name. activeCount = activeFilterCount(filter): set filters other than the period.",
+  "_doc": "ADR 063. filterHistory(workouts, filter, now, timeZone) -> ids of the COMPLETED workouts passing every set filter, in input order. period: 'all'; 'month' / 'year' = the local calendar month / year of now; '3months' = the last 91 local days up to today. planId: a plan id or 'none' (no workoutPlanId). exerciseId: any item with it. gym: gymId, else gymName. query: every word (lower case, Polish marks dropped, ł = l) found in the workout name, gym name or exercise names. options = historyOptions(workouts, planNames): plans (name from planNames, else the newest workout's name; 'Bez planu' last), exercises and gyms by use (distinct per workout), ties by Polish name. months = historyMonths(workouts in the given order, timeZone): one group per run of the same local month, with its Polish label, and rows {id, day, weekday}. chips = filterChips(filter, options): the set filters as removable labels, in the order period, exercise, plan, gym, search; name = the option's name. search = searchOptions(items, query): every option in order whose name has all the words (marks ignored), all of them for an empty query. resultsLabel(n): the button that closes the filter window.",
   "timeZone": "Europe/Warsaw",
   "now": "2026-12-20T12:00:00.000Z",
   "workouts": [
@@ -333,57 +333,267 @@
       }
     ]
   },
-  "activeCount": [
+  "months": [
     {
-      "filter": {
-        "period": "all",
-        "planId": null,
-        "exerciseId": null,
-        "gym": null,
-        "query": ""
-      },
-      "expected": 0
+      "name": "newest first",
+      "order": [
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5"
+      ],
+      "expected": [
+        {
+          "key": "2026-12",
+          "label": "Grudzień 2026",
+          "rows": [
+            {
+              "id": "h1",
+              "day": 15,
+              "weekday": "wt"
+            }
+          ]
+        },
+        {
+          "key": "2026-11",
+          "label": "Listopad 2026",
+          "rows": [
+            {
+              "id": "h2",
+              "day": 10,
+              "weekday": "wt"
+            }
+          ]
+        },
+        {
+          "key": "2026-10",
+          "label": "Październik 2026",
+          "rows": [
+            {
+              "id": "h3",
+              "day": 1,
+              "weekday": "czw"
+            }
+          ]
+        },
+        {
+          "key": "2026-06",
+          "label": "Czerwiec 2026",
+          "rows": [
+            {
+              "id": "h4",
+              "day": 1,
+              "weekday": "pon"
+            }
+          ]
+        },
+        {
+          "key": "2025-12",
+          "label": "Grudzień 2025",
+          "rows": [
+            {
+              "id": "h5",
+              "day": 10,
+              "weekday": "śr"
+            }
+          ]
+        }
+      ]
     },
     {
-      "filter": {
-        "period": "year",
-        "planId": null,
-        "exerciseId": null,
-        "gym": null,
-        "query": ""
-      },
-      "expected": 0
+      "name": "the local day decides: 23:30 UTC on 30 November is 1 December in Warsaw",
+      "workouts": [
+        {
+          "id": "a",
+          "workoutDate": "2026-12-05T10:00:00.000Z"
+        },
+        {
+          "id": "b",
+          "workoutDate": "2026-11-30T23:30:00.000Z"
+        },
+        {
+          "id": "c",
+          "workoutDate": "2026-11-29T10:00:00.000Z"
+        }
+      ],
+      "expected": [
+        {
+          "key": "2026-12",
+          "label": "Grudzień 2026",
+          "rows": [
+            {
+              "id": "a",
+              "day": 5,
+              "weekday": "sob"
+            },
+            {
+              "id": "b",
+              "day": 1,
+              "weekday": "wt"
+            }
+          ]
+        },
+        {
+          "key": "2026-11",
+          "label": "Listopad 2026",
+          "rows": [
+            {
+              "id": "c",
+              "day": 29,
+              "weekday": "nd"
+            }
+          ]
+        }
+      ]
     },
     {
-      "filter": {
-        "period": "all",
-        "planId": "none",
-        "exerciseId": null,
-        "gym": "g1",
-        "query": "  "
-      },
-      "expected": 2
-    },
-    {
-      "filter": {
-        "period": "all",
-        "planId": null,
-        "exerciseId": "squat",
-        "gym": null,
-        "query": "x"
-      },
-      "expected": 2
+      "name": "nothing",
+      "workouts": [],
+      "expected": []
     }
   ],
-  "_visibleDoc": "visibleOptions(items, query, selected): empty query -> the first OPTIONS_SHOWN (6) items; else every item whose name has all the words (lower case, Polish marks dropped, ł = l); the selected item is always kept, first when it would be cut.",
-  "visible": {
-    "items": [{"id": "e0", "name": "Wyciskanie leżąc"}, {"id": "e1", "name": "Przysiad"}, {"id": "e2", "name": "Martwy ciąg"}, {"id": "e3", "name": "Wiosłowanie sztangą"}, {"id": "e4", "name": "Podciąganie"}, {"id": "e5", "name": "Wyciskanie hantli skos"}, {"id": "e6", "name": "Ławka rzymska"}, {"id": "e7", "name": "Wznosy bokiem"}],
+  "chips": [
+    {
+      "filter": {
+        "period": "all",
+        "planId": null,
+        "exerciseId": null,
+        "gym": null,
+        "query": ""
+      },
+      "expected": []
+    },
+    {
+      "filter": {
+        "period": "3months",
+        "planId": "none",
+        "exerciseId": "squat",
+        "gym": "g1",
+        "query": " push "
+      },
+      "expected": [
+        {
+          "key": "period",
+          "label": "3 miesiące"
+        },
+        {
+          "key": "exerciseId",
+          "label": "Przysiad"
+        },
+        {
+          "key": "planId",
+          "label": "Bez planu"
+        },
+        {
+          "key": "gym",
+          "label": "Zdrofit"
+        },
+        {
+          "key": "query",
+          "label": "„push”"
+        }
+      ]
+    },
+    {
+      "filter": {
+        "period": "all",
+        "planId": null,
+        "exerciseId": "gone",
+        "gym": null,
+        "query": ""
+      },
+      "expected": [
+        {
+          "key": "exerciseId",
+          "label": "Ćwiczenie"
+        }
+      ]
+    }
+  ],
+  "search": {
+    "items": [
+      {
+        "id": "e0",
+        "name": "Wyciskanie leżąc"
+      },
+      {
+        "id": "e1",
+        "name": "Przysiad"
+      },
+      {
+        "id": "e2",
+        "name": "Martwy ciąg"
+      },
+      {
+        "id": "e3",
+        "name": "Wiosłowanie sztangą"
+      },
+      {
+        "id": "e4",
+        "name": "Podciąganie"
+      },
+      {
+        "id": "e5",
+        "name": "Wyciskanie hantli skos"
+      },
+      {
+        "id": "e6",
+        "name": "Ławka rzymska"
+      },
+      {
+        "id": "e7",
+        "name": "Wznosy bokiem"
+      }
+    ],
     "cases": [
-      {"name": "empty query: the 6 most used", "query": "", "selected": null, "expected": ["e0", "e1", "e2", "e3", "e4", "e5"]},
-      {"name": "empty query keeps a selected option beyond 6, first", "query": "", "selected": "e7", "expected": ["e7", "e0", "e1", "e2", "e3", "e4", "e5"]},
-      {"name": "search without marks over every option", "query": "lawka", "selected": null, "expected": ["e6"]},
-      {"name": "every word must match", "query": "wycisk skos", "selected": null, "expected": ["e5"]},
-      {"name": "selected stays while searching", "query": "przys", "selected": "e4", "expected": ["e4", "e1"]}
+      {
+        "query": "",
+        "expected": [
+          "e0",
+          "e1",
+          "e2",
+          "e3",
+          "e4",
+          "e5",
+          "e6",
+          "e7"
+        ]
+      },
+      {
+        "query": "lawka",
+        "expected": [
+          "e6"
+        ]
+      },
+      {
+        "query": "wycisk skos",
+        "expected": [
+          "e5"
+        ]
+      },
+      {
+        "query": "zzz",
+        "expected": []
+      }
     ]
-  }
+  },
+  "resultsLabel": [
+    {
+      "n": 0,
+      "expected": "Brak treningów"
+    },
+    {
+      "n": 1,
+      "expected": "Pokaż 1 trening"
+    },
+    {
+      "n": 3,
+      "expected": "Pokaż 3 treningi"
+    },
+    {
+      "n": 12,
+      "expected": "Pokaż 12 treningów"
+    }
+  ]
 }

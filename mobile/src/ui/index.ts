@@ -17,6 +17,7 @@ export { useAnyWindowOpen, useReportWindow } from "./openWindows";
 export { PulseDot } from "./PulseDot";
 export { ScreenContainer } from "./ScreenContainer";
 export { ScreenHeader } from "./ScreenHeader";
+export { SearchField } from "./SearchField";
 export { Segments } from "./Segments";
 export { Spinner } from "./Spinner";
 export { Switch } from "./Switch";

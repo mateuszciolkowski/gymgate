@@ -84,8 +84,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 075 | [Phone notifications about a coach's change are empty Web Push signals](075-coach-notifications-web-push.md) |
 | 076 | [The plan leads into the workout, with fewer taps](076-plan-leads-into-the-workout.md) (supersedes 073, 067, 058 and 047 in part) |
 | 077 | [The browser's back closes one step in the PWA](077-browser-back-in-the-pwa.md) |
+| 078 | [Ćwiczenia and Historia are compact lists, filters are one window](078-compact-lists-and-filter-window.md) (partly supersedes 063) |
 
-Next free number: 078
+Next free number: 079
 
 ---
 
@@ -178,5 +179,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 075 | [Powiadomienia o zmianie trenera to puste sygnały Web Push](075-coach-notifications-web-push.md) |
 | 076 | [Plan prowadzi do treningu, mniej stuknięć](076-plan-leads-into-the-workout.md) (częściowo zastępuje 073, 067, 058 i 047) |
 | 077 | [„Wstecz” przeglądarki zamyka w PWA jeden krok](077-browser-back-in-the-pwa.md) |
+| 078 | [Ćwiczenia i Historia to zwarte listy, filtry to jedno okno](078-compact-lists-and-filter-window.md) (częściowo zastępuje 063) |
 
-Następny wolny numer: 078
+Następny wolny numer: 079

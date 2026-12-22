@@ -130,6 +130,9 @@ Gotowe elementy są w `frontend/src/components/ui/` i `mobile/src/ui/`: Button, 
 - **Button:** primary, secondary, danger, ghost. Wciśnięty zmniejsza się do 0,98, wyłączony ma 50% krycia, ładowanie pokazuje kółko z tekstem.
 - **Karta głównego wyboru** („Dziś: Trening B”): ramka w akcencie i jedyny wypełniony przycisk na ekranie (ADR 073, 076).
 - **Karta ćwiczenia i edytor serii:** własna klawiatura cyfr, szara podpowiedź ostatniego ciężaru, która nigdy sama się nie zapisuje (ADR 047, 076).
+- **Lista:** wiersze w jednej karcie z kreską między nimi, nie osobne karty; liczba po prawej, akcent tylko dla rekordu (ADR 078).
+- **Filtry:** jedno okno, wybór działa od razu, włączone filtry jako chipy nad listą (ADR 078).
+- **Szukanie:** `SearchField`, 48 px. Przełącznik widoków ekranu nie ma wypełnienia akcentem.
 - **Usuwanie:** od razu, z „Cofnij” przez 5 s, bez pytania; pyta tylko usunięcie całego treningu (ADR 023).
 - **Ruch:** 150 ms na zmianę stanu, krótkie wejście ekranu, bez choreografii. `prefers-reduced-motion` wyłącza animacje.
 

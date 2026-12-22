@@ -1,7 +1,7 @@
 import { useIsFocused } from "expo-router";
 import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getAllStats, listWorkouts, type ExerciseRow } from "@/db/repositories";
 import type { Db } from "@/db/types";
@@ -10,9 +10,8 @@ import { similarExercises } from "@/domain/muscles";
 import { useExercises } from "@/features/workouts/queries";
 import { useDb, useDbQuery } from "@/providers";
 import { fonts, useTheme } from "@/theme";
-import { Icon, useBarClearance } from "@/ui";
-import { HIT_SLOP } from "@/ui/touch";
-import { Card, Pill } from "./ExerciseCard";
+import { SearchField, useBarClearance } from "@/ui";
+import { Card, ExerciseLine, Pill } from "./ExerciseCard";
 import { MusclePickerModal, muscleFilterLabel } from "./MusclePickerModal";
 
 interface Props {
@@ -111,29 +110,7 @@ export function ExerciseList({
     <View>
       {header}
       <View style={[styles.section, { borderBottomColor: c.border }]}>
-        <View style={[styles.search, { backgroundColor: c.surface2, borderColor: c.border }]}>
-          <Icon name="search" color={c.textMuted} />
-          <TextInput
-            testID={mode === "select" ? "picker-search" : "exercise-search"}
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Szukaj ćwiczenia..."
-            placeholderTextColor={c.textMuted}
-            selectionColor={c.a1}
-            autoCorrect={false}
-            style={[styles.searchInput, { color: c.text }]}
-          />
-          {query ? (
-            <Pressable hitSlop={HIT_SLOP}
-              accessibilityRole="button"
-              accessibilityLabel="Wyczyść"
-              testID="exercise-search-clear"
-              onPress={() => setQuery("")}
-            >
-              <Text style={[styles.clear, { color: c.textMuted }]}>✕</Text>
-            </Pressable>
-          ) : null}
-        </View>
+        <SearchField testID={mode === "select" ? "picker-search" : "exercise-search"} value={query} onChange={setQuery} placeholder="Szukaj ćwiczenia..." />
       </View>
       <View
         style={[styles.section, styles.pills, { borderBottomColor: c.border, paddingVertical: 10 }]}
@@ -175,7 +152,7 @@ export function ExerciseList({
       contentContainerStyle={{
         paddingBottom: (bottomPadding ?? clearance) + (mode === "select" ? insets.bottom : 0),
       }}
-      ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+      ItemSeparatorComponent={mode === "select" ? () => <View style={{ height: 10 }} /> : undefined}
       ListHeaderComponent={top}
       ListEmptyComponent={
         <Text style={[styles.none, { color: c.textMuted }]}>
@@ -186,16 +163,16 @@ export function ExerciseList({
               : "Nie znaleziono ćwiczeń"}
         </Text>
       }
-      renderItem={({ item: { e, section, summary } }) => (
+      renderItem={({ item: { e, section, summary }, index }) => (
         <View style={styles.cardWrap}>
-          {section ? <Text accessibilityRole="header" style={[styles.sectionLabel, { color: c.textSub }]}>{section}</Text> : null}
-          <Card
-            exercise={e}
-            mode={mode}
-            stats={stats.get(e.id)}
-            summary={summary}
-            onSelect={select}
-          />
+          {section ? (
+            <Text accessibilityRole="header" style={[styles.sectionLabel, mode === "manage" && index > 0 && styles.nextSection, { color: c.textSub }]}>{section}</Text>
+          ) : null}
+          {mode === "manage" ? (
+            <ExerciseLine exercise={e} stats={stats.get(e.id)} first={index === 0 || !!section} last={index === list.length - 1 || !!list[index + 1]!.section} onSelect={select} />
+          ) : (
+            <Card exercise={e} stats={stats.get(e.id)} summary={summary} onSelect={select} />
+          )}
         </View>
       )}
     />
@@ -204,19 +181,9 @@ export function ExerciseList({
 
 const styles = StyleSheet.create({
   section: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12, borderBottomWidth: 1 },
-  search: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  searchInput: { flex: 1, padding: 0, fontFamily: fonts.dmSans[400], fontSize: 14 },
-  clear: { fontFamily: fonts.dmSans[400], fontSize: 12 },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginTop: 4, marginBottom: 10 },
+  nextSection: { marginTop: 20 },
   none: {
     fontFamily: fonts.dmSans[400],
     fontSize: 13,

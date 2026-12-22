@@ -50,8 +50,8 @@ appId: com.gymgate.app
 - tapOn:
     id: "workout-back"
 - scrollUntilVisible:
-    element: "Barki i ramiona.*"
-- tapOn: "Barki i ramiona.*"
+    element: ".*Barki i ramiona.*"
+- tapOn: ".*Barki i ramiona.*"
 - assertVisible: "Czas treningu"
 - takeScreenshot: ${OUT}/30-trening-zakonczony
 - tapOn:

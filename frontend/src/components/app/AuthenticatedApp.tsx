@@ -253,11 +253,8 @@ export function AuthenticatedApp({
     }
   }, [activeWorkoutId, isLoading, getWorkout]);
 
-  const activeWorkout = activeWorkoutId ? getWorkout(activeWorkoutId) : null;
-  const workoutStartedAt =
-    activeWorkout && activeWorkout.status !== "COMPLETED"
-      ? activeWorkout.createdAt
-      : null;
+  const storedActive = activeWorkoutId ? getWorkout(activeWorkoutId) : null;
+  const activeWorkout = storedActive && storedActive.status !== "COMPLETED" ? storedActive : null;
 
   const handleCompleteStaleWorkout = async () => {
     if (!staleWorkout) return;
@@ -622,8 +619,7 @@ export function AuthenticatedApp({
           onTabChange={changeTab}
           onAddWorkout={handleAddWorkoutClick}
           isWorkoutDetail={screen === "workout-detail"}
-          hasActiveWorkout={!!workoutStartedAt}
-          workoutStartedAt={workoutStartedAt}
+          activeWorkout={activeWorkout}
         />
         )
       }
@@ -642,7 +638,7 @@ export function AuthenticatedApp({
       <PlanChangedDialog
         isOnline={isOnline}
         // Until the local data is read a running workout is not known yet. Its summary is on the workout screen too.
-        isTraining={isLoading || !!workoutStartedAt || screen === "workout-detail"}
+        isTraining={isLoading || !!activeWorkout || screen === "workout-detail"}
         refresh={() => Promise.all([refetchAll(), refreshUser()])}
         onOpenPlans={() => changeTab("plans")}
       />

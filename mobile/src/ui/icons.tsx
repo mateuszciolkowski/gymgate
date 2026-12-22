@@ -225,6 +225,7 @@ const defs = {
     ],
   },
   /** Three shrinking lines of the plans "Sortuj" button. */
+  sortArrows: { size: 14, stroke: 2.2, round: true, nodes: [["path", { d: "M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" }]] },
   sortLines: { size: 13, stroke: 2.5, round: true, nodes: [line(4, 6, 20, 6), line(8, 12, 16, 12), line(11, 18, 13, 18)] },
   /** Six-dot drag handle of the plan form rows. */
   grip: {

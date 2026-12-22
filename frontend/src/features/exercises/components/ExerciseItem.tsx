@@ -2,21 +2,20 @@ import type { Exercise, ExerciseStats } from "@/types";
 import { formatNumber } from "@/utils/numberFormat";
 import { EquipmentBadge } from "./EquipmentBadge";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
+import { OwnExerciseIcon } from "./OwnExerciseIcon";
 import { PartTags } from "./ExerciseMusclesInfo";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface ExerciseItemProps {
   exercise: Exercise;
-  mode: "select" | "manage";
   stats?: ExerciseStats;
   /** What was logged in the last workout ("60 kg × 8 × 3", #340); shown in place of the stats line. */
   summary?: string;
   onSelect?: (exerciseId: string) => void;
 }
 
-export function ExerciseItem({ exercise, mode, stats, summary, onSelect }: ExerciseItemProps) {
-  const creatorId = exercise.creator?.id ?? exercise.creatorUserId;
-
+/** A card of the exercise picker; a tap picks it. The Ćwiczenia tab shows `ExerciseRow` (ADR 078). */
+export function ExerciseItem({ exercise, stats, summary, onSelect }: ExerciseItemProps) {
   return (
     <div
       role="button"
@@ -39,41 +38,24 @@ export function ExerciseItem({ exercise, mode, stats, summary, onSelect }: Exerc
           className="font-barlow font-bold text-[15px] leading-snug"
           style={{ color: "var(--gg-text)" }}
         >
-          {creatorId != null && creatorId !== "1" && (
-            <svg className="gg-icon"
-              width="13" height="13" viewBox="0 0 24 24" fill="none"
-              stroke="var(--gg-a2)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
-              style={{ display: "inline", marginRight: 6, marginBottom: 2, verticalAlign: "middle" }}
-            >
-              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
-          )}
+          <OwnExerciseIcon exercise={exercise} />
           {exercise.name}
         </h3>
         <EquipmentBadge equipment={exercise.equipment} />
         </div>
         <div className="flex gap-1.5 shrink-0 ml-2">
           <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail size={44} />
-          {mode === "select" ? (
-            <div
-              className="gg-icon-btn w-8 h-8 rounded-lg flex items-center justify-center text-[var(--gg-on-accent)]"
-              style={{ background: "var(--gg-btn-bg)" }}
-            >
-              <ThemedIcon id="plus" size={14}>
-                <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="5" x2="12" y2="19"/>
-                  <line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-              </ThemedIcon>
-            </div>
-          ) : (
-            <ThemedIcon id="chevronRight" size={14} className="gg-row-chevron self-center" style={{ color: "var(--gg-text-muted)" }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="gg-icon gg-row-chevron self-center">
-                <polyline points="9 6 15 12 9 18"/>
+          <div
+            className="gg-icon-btn w-8 h-8 rounded-lg flex items-center justify-center text-[var(--gg-on-accent)]"
+            style={{ background: "var(--gg-btn-bg)" }}
+          >
+            <ThemedIcon id="plus" size={14}>
+              <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
             </ThemedIcon>
-          )}
+          </div>
         </div>
       </div>
 
