@@ -8,7 +8,7 @@ import { supersetLabels } from "@/domain/superset";
 import type { Workout, WorkoutPlan } from "@/domain/types";
 import { SupersetChip } from "@/features/workouts/SupersetChip";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { Button, Icon, IconButton, Modal } from "@/ui";
+import { Button, Icon, IconButton, Modal, useOpenAfterClose } from "@/ui";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 
 const dayMonth = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
@@ -25,13 +25,14 @@ function PlanMenu({ id, title, actions, onNewVersion }: { id: string; title: str
   const { theme } = useTheme();
   const [open, setOpen] = useState(false);
   const [versionOpen, setVersionOpen] = useState(false);
-  const all: MenuAction[] = onNewVersion ? [...actions, { label: "Utwórz nową wersję", testID: `plan-new-version-${id}`, onPress: () => setVersionOpen(true) }] : actions;
+  const { openAfterClose, onDismiss } = useOpenAfterClose(() => setOpen(false));
+  const all: MenuAction[] = onNewVersion ? [...actions, { label: "Utwórz nową wersję", testID: `plan-new-version-${id}`, onPress: () => openAfterClose(() => setVersionOpen(true)) }] : actions;
   return (
     <>
       <IconButton label="Więcej" variant="ghost" size={44} testID={`plan-more-${id}`} onPress={() => setOpen(true)}>
         <Icon name="more" size={18} color={theme.colors.textSub} />
       </IconButton>
-      <Modal isOpen={open} onClose={() => setOpen(false)} title={title} maxWidth="sm">
+      <Modal isOpen={open} onClose={() => setOpen(false)} title={title} maxWidth="sm" onDismiss={onDismiss}>
         <View style={styles.menu}>
           {[...all.filter((a) => !a.danger), ...all.filter((a) => a.danger)].map((a) => (
             <Button

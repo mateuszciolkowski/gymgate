@@ -380,3 +380,7 @@ Format: numer, data, decyzja, powód, skutek.
 **D-114 (2026-12-22) Wybór przy pustym treningu i siłownia w historii.** Prośby właściciela (#457, #458), oba klienty tak samo: trening z planu zaczyna się pusty z przyciskami „Dodaj wszystkie” i „Po kolei” (ADR 083), a siłownia ma w historii osobną linię i jest przy każdej sesji ćwiczenia (ADR 084). Od siebie: wyboru nie zapamiętujemy, a pasek postępu liczy także ćwiczenia z planu jeszcze niedodane.
 
 **D-115 (2026-12-22) Funty na wybranej maszynie.** Prośba właściciela, oba klienty tak samo (ADR 085). Od siebie: baza zostaje w kg, jednostkę pamięta urządzenie (osobno telefon i przeglądarka), ukończony trening i statystyki są w kg, a proponowany ciężar jest zaokrąglany do skoku, który da się ustawić. Reguła 0,5 kg w apce zniknęła, bo 135 lb to 61,23 kg (OQ-4).
+
+**D-116 (2026-12-22) Telefon w profilu musi wyglądać jak numer.** Oba klienty zapisywały dowolny tekst. Teraz pole przyjmuje 7–15 cyfr ze spacjami, myślnikami, nawiasami i „+” na początku (fixture `phone.json`) i dalej może zostać puste. Od siebie: serwer sprawdza tylko długość jak dotąd, bo starsze wersje apki mogą wysłać wcześniej zapisany tekst, a niezmieniony stary numer nie blokuje zapisu imienia.
+
+**D-117 (2026-12-22) Pytanie o nową wersję planu czeka, aż zamknie się menu (tylko apka).** iOS nie pokazuje okna otwartego w trakcie znikania poprzedniego, więc „Utwórz nową wersję” z „⋯” na Planach mogło nic nie zrobić. Reguła jest teraz w jednym miejscu (`useOpenAfterClose`), wspólnym z menu treningu i ćwiczenia. PWA nie ma tego ograniczenia.
