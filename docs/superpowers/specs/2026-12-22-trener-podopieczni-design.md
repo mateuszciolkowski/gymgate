@@ -52,7 +52,7 @@ Etapy 1 i 2 to osobne PR-y; każdy nadaje się do użycia sam.
 ### Panel trenera (PWA, tylko online)
 
 - **„Podopieczni”**: lista osób z imieniem, datą ostatniego treningu, liczbą treningów w tym tygodniu i nazwą aktywnego planu. Osoby, które najdłużej nie trenowały, są na górze.
-- **Osoba** ma w etapie 1 jeden widok „Plan”: jej plany, aktywny na górze. Przy planie „✎ Edytuj plan” i „Ustaw jako aktywny”, a pod listą „+ Nowy plan” i „Daj jej mój plan” (kopia planu trenera na konto tej osoby).
+- **Osoba** ma w etapie 1 jeden widok „Plan”: jej plany, aktywny na górze. Przy planie „✎ Edytuj plan” i „Ustaw jako aktywny”, w menu „⋯” „Usuń plan” (nie przy aktywnym), a pod listą „+ Nowy plan” i „Daj jej mój plan” (kopia planu trenera na konto tej osoby).
 - **Edycja** używa wyglądu i reguł ekranów „Edytuj plan” i formularza dnia, ale zmiany zbierają się w szkicu: nazwa, dni, kolejność, dzień dodatkowy, ćwiczenia, zamienniki i superserie. Na dole stale widać „Wyślij podopiecznemu” z liczbą zmienionych dni. Przed wysłaniem jest krótkie podsumowanie, takie samo, jakie zobaczy podopieczny.
 - Szkic jest zapisany w przeglądarce trenera, osobno dla osoby i planu. Wyjście z niewysłanym szkicem pyta: „Wyślij i wyjdź” albo „Zostaw szkic i wyjdź”.
 - W edytorze są tylko ćwiczenia wspólne i własne tej osoby. Gdy „Daj jej mój plan” zawiera prywatne ćwiczenia trenera, panel wymienia je i prosi o zamianę przed wysłaniem.
@@ -62,7 +62,7 @@ Etapy 1 i 2 to osobne PR-y; każdy nadaje się do użycia sam.
 - Jedno żądanie z całym nowym stanem planu, w jednej transakcji: zapis dni, nowe i usunięte dni, najwyżej jedna nowa wersja dla wszystkich dni (reguły z ADR 069), ewentualnie ustawienie aktywnego planu i jeden wpis wiadomości. Albo zapisze się wszystko, albo nic.
 - **Nowa wersja** powstaje, gdy zmieniły się ćwiczenia, ich kolejność albo zestaw dni. Sama nazwa, kolejność dni, dzień dodatkowy, zamienniki, superserie i „Ustaw jako aktywny” nie tworzą wersji, bo „Wersje planu” nie pokazałyby żadnej różnicy. Wiadomość jest wtedy bez numeru wersji.
 - Wersja sprzed zmian zachowuje swój stary stan ćwiczeń. Nowy plan (także kopia) zaczyna od wersji 1.
-- **Usuwanie:** trener może usunąć dzień, ale nie ostatni i nie cały plan; to robi tylko podopieczny. Usunięcie dnia działa jak dziś u samego użytkownika: treningi zostają ze wszystkimi seriami, tracą tylko powiązanie z planem.
+- **Usuwanie (decyzja właściciela, 22.12.2026):** trener może usuwać dni i całe plany podopiecznego, oprócz aktywnego planu. Żeby usunąć aktywny, najpierw ustawia inny; w aktywnym musi zostać co najmniej jeden dzień. Serwer pilnuje tego sam. Usunięcie planu pyta o potwierdzenie, działa od razu (bez szkicu) i wysyła wiadomość „Trener usunął plan X”. Usunięcie działa jak dziś u samego użytkownika: treningi zostają ze wszystkimi seriami, tracą tylko powiązanie z planem.
 - **Konflikt:** żądanie niesie czasy zmian dni, z którymi trener zaczął. Gdy podopieczny zmienił plan w międzyczasie, serwer odmawia, a panel pokazuje: „Plan zmienił się w trakcie edycji” z wyborem „Wczytaj aktualny plan” albo „Zastąp moją wersją”.
 - Późniejsza zmiana podopiecznego jest dozwolona. Trener widzi przy planie „Zmieniony przez podopiecznego” z datą.
 - **Zmiany offline podopiecznego:** zrobione przed wysłaniem przegrywają z nim. Dziś ta reguła działa tylko dla edycji planu, więc serwer stosuje ją też do nowej wersji, usunięcia planu i wyboru aktywnego planu, ale tylko względem wysyłki trenera dla tego planu. Konta bez trenera działają bez zmian.
