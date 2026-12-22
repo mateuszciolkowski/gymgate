@@ -60,6 +60,22 @@ export function confirmDiscard(canSave = false): Promise<"leave" | "save" | null
   });
 }
 
+/** Asked before leaving changes meant for somebody else (ADR 074); null = "Zostań". `kept`: this phone has them as a draft. */
+export function confirmLeaveDraft(kept: boolean): Promise<"leave" | "send" | null> {
+  return new Promise((resolve) => {
+    Alert.alert(
+      "Niewysłane zmiany",
+      kept ? "Wysłać zmiany teraz? Szkic zostanie na tym telefonie." : "Telefon nie zapisał szkicu. Bez wysłania zmiany przepadną.",
+      [
+        { text: "Zostań", style: "cancel", onPress: () => resolve(null) },
+        { text: kept ? "Zostaw szkic i wyjdź" : "Wyjdź bez zapisywania", style: kept ? "default" : "destructive", onPress: () => resolve("leave") },
+        { text: "Wyślij i wyjdź", onPress: () => resolve("send") },
+      ],
+      { cancelable: true, onDismiss: () => resolve(null) },
+    );
+  });
+}
+
 /** Three-way choice for logging out with unsent changes. Resolves null on cancel. */
 export function chooseLogout(pending: number): Promise<"keep" | "discard" | null> {
   return new Promise((resolve) => {

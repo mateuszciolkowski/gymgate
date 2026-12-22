@@ -6,6 +6,7 @@ import { BottomBar } from "./BottomBar";
 import { Drawer } from "./Drawer";
 import { NavContext, type NavUser } from "./NavContext";
 import { isTabId, type TabId } from "./tabs";
+import { useGoToTab } from "./useGoToTab";
 
 const SETTLE = { duration: 300, easing: Easing.bezier(0.25, 0.1, 0.25, 1) };
 
@@ -18,6 +19,8 @@ interface NavShellProps {
   workoutPill?: ReactNode;
   /** Opens "Zgłoś uwagę" with the tab the drawer was opened from. */
   onFeedback?: (screen: string) => void;
+  /** Opens "Podopieczni"; only for a coach (ADR 074). */
+  onClients?: () => void;
   /** The open active workout shows its own action bar instead of the tabs (#206). */
   hideBar?: boolean;
 }
@@ -26,7 +29,7 @@ interface NavShellProps {
  * Renders the stack (children) with the floating bar and the drawer above it, so both stay visible on
  * sub-screens (D-09). The edge swipe only works on tab screens (D-08).
  */
-export function NavShell({ children, user = null, onLogout, workoutPill, onFeedback, hideBar = false }: NavShellProps) {
+export function NavShell({ children, user = null, onLogout, workoutPill, onFeedback, onClients, hideBar = false }: NavShellProps) {
   const router = useRouter();
   const segments = useSegments() as string[];
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -53,12 +56,7 @@ export function NavShell({ children, user = null, onLogout, workoutPill, onFeedb
   const syncOpened = useCallback(() => setDrawerOpen(true), []);
   
 
-  const goToTab = useCallback(
-    (tab: TabId) => {
-      router.navigate(`/${tab}`);
-    },
-    [router],
-  );
+  const goToTab = useGoToTab();
 
   // Android back (PLAN section 3): drawer first, then any tab other than Start goes to Start.
   // Sub-screens pop through the stack and Start leaves the app (default handling).
@@ -110,6 +108,14 @@ export function NavShell({ children, user = null, onLogout, workoutPill, onFeedb
             onLogout?.();
             closeDrawer();
           }}
+          onClients={
+            onClients
+              ? () => {
+                  onClients();
+                  closeDrawer();
+                }
+              : undefined
+          }
           onFeedback={
             onFeedback
               ? () => {

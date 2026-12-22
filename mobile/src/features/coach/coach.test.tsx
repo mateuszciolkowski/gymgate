@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderThemed } from "@/ui/testUtils";
 import { subscribeToast } from "@/ui/toast";
 import { HttpError } from "@/api/errors";
+import { BecomeCoachRow } from "./BecomeCoachRow";
 import { CoachRow } from "./CoachRow";
 import { PlanChangedDialog } from "./PlanChangedDialog";
 
@@ -10,8 +11,8 @@ const mockApi = { get: jest.fn(), post: jest.fn(), delete: jest.fn() };
 const mockSync = { engine: { requestSync: jest.fn() }, state: { status: "idle", lastSuccessAt: "t1" as string | null }, offline: false };
 const mockSessionValue = { session: { api: mockApi }, state: { status: "active" } };
 jest.mock("@/providers", () => ({ useSession: () => mockSessionValue, useSync: () => mockSync }));
-const mockRouter = { push: jest.fn() };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+const mockRouter = { push: jest.fn(), dismissTo: jest.fn() };
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useSegments: () => ["(app)", "client"] }));
 
 const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany i treningi i będzie mógł zmieniać plany.";
 const notice = (id: string, version = 3) => ({
@@ -139,16 +140,39 @@ describe("PlanChangedDialog", () => {
     me.notices = [notice("n1")];
     await renderThemed(<PlanChangedDialog isTraining={false} />);
     await fireEvent.press(await screen.findByTestId("coach-open-plan"));
-    expect(mockRouter.push).toHaveBeenCalledWith("/plans");
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/plans");
     expect(mockApi.post).toHaveBeenCalledWith("/api/coach/notices/seen", { ids: ["n1"] });
   });
 
-  it("asks nothing during a workout or before the first sync", async () => {
+  it("asks nothing before the first sync; during a workout it only learns who is a coach", async () => {
     me.notices = [notice("n1")];
-    await renderThemed(<PlanChangedDialog isTraining />);
+    me.isCoach = true;
     mockSync.state = { status: "idle", lastSuccessAt: null };
-    await renderThemed(<PlanChangedDialog isTraining={false} />);
+    const first = await renderThemed(<PlanChangedDialog isTraining={false} />);
     await act(async () => undefined);
     expect(mockApi.get).not.toHaveBeenCalled();
+    await first.unmount();
+    mockSync.state = { status: "idle", lastSuccessAt: "t1" };
+    const shell = await renderThemed(<PlanChangedDialog isTraining />);
+    await renderThemed(<BecomeCoachRow />);
+    expect(await screen.findByText("Podopieczni")).toBeOnTheScreen();
+    expect(screen.queryByText("Trener zmienił Twój plan")).toBeNull();
+    expect(mockSync.engine.requestSync).not.toHaveBeenCalled(); // the plan waits too
+    await shell.unmount();
+    await renderThemed(<PlanChangedDialog isTraining={false} />);
+    expect(await screen.findByText("Trener zmienił Twój plan")).toBeOnTheScreen();
+  });
+
+  it("the server's answer turns the settings row into „Podopieczni”; logging out forgets it", async () => {
+    me.isCoach = true;
+    await renderThemed(<BecomeCoachRow />);
+    expect(screen.getByText("Zostań trenerem")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("settings-clients"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/clients");
+    const shell = await renderThemed(<PlanChangedDialog isTraining={false} />);
+    await renderThemed(<BecomeCoachRow />);
+    expect(await screen.findByText("Podopieczni")).toBeOnTheScreen();
+    await shell.unmount();
+    expect(screen.getByText("Zostań trenerem")).toBeOnTheScreen();
   });
 });
