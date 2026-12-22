@@ -20,7 +20,7 @@ import { CRAZY_THEMES, THEME_OPTIONS } from "./themeOptions";
 const mockSession = {
   state: { status: "active", user: { id: "u1", firstName: "Jan", lastName: "Kowalski", email: "jan@x.pl" } },
   logout: jest.fn(),
-  session: { deleteAccount: jest.fn(), updateProfile: jest.fn(), changePassword: jest.fn(), changeEmail: jest.fn() },
+  session: { deleteAccount: jest.fn(), updateProfile: jest.fn(), changePassword: jest.fn(), changeEmail: jest.fn(), api: { get: jest.fn(async () => ({ data: { coach: null, isCoach: false, notices: [] } })) } },
 };
 const mockSync = { engine: null as unknown, state: { pending: 0 }, offline: false };
 jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null })); // native map

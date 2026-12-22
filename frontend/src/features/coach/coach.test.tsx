@@ -1,0 +1,175 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { showToast } from "@/utils/toast";
+import { CoachRow } from "./CoachRow";
+import { CoachInviteLink } from "./CoachInviteDialog";
+import { PlanChangedDialog } from "./PlanChangedDialog";
+
+const api = vi.hoisted(() => vi.fn());
+vi.mock("@/utils/account", async (load) => ({ ...(await load<typeof import("@/utils/account")>()), apiRequest: api }));
+vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
+
+const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany i treningi i będzie mógł zmieniać plany.";
+const notice = (id: string, over = {}) => ({
+  id, coachName: "Mateusz Kowal", planKey: "k", planName: "FBW", kind: "UPDATED", version: 3, activePlanName: null, createdAt: "2026-12-22T10:00:00.000Z",
+  changes: { days: [{ name: "Trening A", kind: "changed", renamedFrom: null, added: ["Wiosłowanie"], removed: ["Wyciskanie"], reordered: false, alternativesChanged: false, supersetsChanged: false, optional: null }], daysReordered: false, startsVersion: true },
+  ...over,
+});
+let me: { coach: { linkId: string; name: string } | null; isCoach: boolean; notices: unknown[] };
+let calls: string[];
+
+beforeEach(() => {
+  me = { coach: null, isCoach: false, notices: [] };
+  calls = [];
+  api.mockImplementation(async (url: string, method: string, body?: unknown) => {
+    const path = url.slice(url.indexOf("/api/coach") + 10);
+    calls.push([method, path, ...(body ? [JSON.stringify(body)] : [])].join(" "));
+    if (path === "/me") return structuredClone(me);
+    if (path.startsWith("/invites/")) {
+      if (path.endsWith("accept")) me.coach = { linkId: "l1", name: "Mateusz Kowal" };
+      return { coachName: "Mateusz Kowal" };
+    }
+    if (method === "DELETE") me.coach = null;
+    return null;
+  });
+  window.history.replaceState(null, "", "/");
+});
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe("CoachRow", () => {
+  it("a code leads to the consent question; only „Zgadzam się” shares anything", async () => {
+    render(<CoachRow isOnline />);
+    fireEvent.click(await screen.findByText("Mam kod od trenera"));
+    fireEvent.change(screen.getByLabelText("Kod od trenera"), { target: { value: "abcd2345" } });
+    fireEvent.click(screen.getByRole("button", { name: "Dalej" }));
+    expect((await screen.findByRole("dialog")).textContent).toBeTruthy();
+    await screen.findByText(CONSENT);
+    expect(calls).toContain('POST /invites/preview {"code":"abcd2345"}');
+    expect(calls.some((c) => c.includes("accept"))).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Zgadzam się" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(calls).toContain('POST /invites/accept {"code":"abcd2345"}');
+    expect(await screen.findByText("Mateusz Kowal")).toBeTruthy();
+  });
+
+  it("„Nie teraz” shares nothing", async () => {
+    render(<CoachRow isOnline />);
+    fireEvent.click(await screen.findByText("Mam kod od trenera"));
+    fireEvent.change(screen.getByLabelText("Kod od trenera"), { target: { value: "ABCD2345" } });
+    fireEvent.click(screen.getByRole("button", { name: "Dalej" }));
+    await screen.findByText(CONSENT);
+    fireEvent.click(screen.getByRole("button", { name: "Nie teraz" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(calls.some((c) => c.includes("accept"))).toBe(false);
+  });
+
+  it("a wrong code shows the server's text and keeps the dialog open", async () => {
+    render(<CoachRow isOnline />);
+    fireEvent.click(await screen.findByText("Mam kod od trenera"));
+    api.mockRejectedValueOnce(new Error("Kod jest nieprawidłowy albo wygasł"));
+    fireEvent.change(screen.getByLabelText("Kod od trenera"), { target: { value: "ZZZZ" } });
+    fireEvent.click(screen.getByRole("button", { name: "Dalej" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Kod jest nieprawidłowy albo wygasł");
+    expect(screen.getByLabelText("Kod od trenera")).toBeTruthy();
+  });
+
+  it("„Zakończ współpracę” asks first", async () => {
+    me.coach = { linkId: "l1", name: "Mateusz Kowal" };
+    render(<CoachRow isOnline />);
+    fireEvent.click(await screen.findByText("Mateusz Kowal"));
+    expect(calls).toEqual(["GET /me"]);
+    fireEvent.click(screen.getByRole("button", { name: "Zakończ współpracę" }));
+    await waitFor(() => expect(calls).toContain("DELETE /links/l1"));
+    expect(await screen.findByText("Mam kod od trenera")).toBeTruthy();
+  });
+
+  it("offline asks nothing of the server and says why", () => {
+    render(<CoachRow isOnline={false} />);
+    fireEvent.click(screen.getByText("Trener"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(showToast).toHaveBeenCalledWith("Trener wymaga połączenia z internetem.");
+    expect(calls).toEqual([]);
+  });
+});
+
+describe("CoachInviteLink", () => {
+  it("a link opens the consent question straight away and leaves no code in the address", async () => {
+    window.history.replaceState(null, "", "/#trener=ABCD2345");
+    render(<CoachInviteLink />);
+    await screen.findByText(CONSENT);
+    expect(window.location.hash).toBe("");
+  });
+
+  it("shows nothing without a code", () => {
+    render(<CoachInviteLink />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(calls).toEqual([]);
+  });
+});
+
+describe("PlanChangedDialog", () => {
+  const props = () => ({ isOnline: true, isTraining: false, refresh: vi.fn(async () => void calls.push("refresh")), onOpenPlans: vi.fn() });
+
+  it("one dialog lists every unread change in the server's order, after the plans are refreshed", async () => {
+    me.notices = [notice("n2", { version: 4 }), notice("n1")];
+    const p = props();
+    render(<PlanChangedDialog {...p} />);
+    const dialog = await screen.findByRole("dialog");
+    expect(screen.getByText("Trener zmienił Twój plan")).toBeTruthy();
+    const text = dialog.textContent!;
+    expect(text.indexOf("FBW: wersja 4")).toBeGreaterThan(-1);
+    expect(text.indexOf("FBW: wersja 4")).toBeLessThan(text.indexOf("FBW: wersja 3"));
+    expect(text).toContain("+ Wiosłowanie");
+    expect(text).toContain("− Wyciskanie");
+    expect(calls).toEqual(["GET /me", "refresh"]);
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(calls).toContain('POST /notices/seen {"ids":["n2","n1"]}'));
+    expect(p.onOpenPlans).not.toHaveBeenCalled();
+  });
+
+  it("„Zobacz plan” opens Plany and marks the change read", async () => {
+    me.notices = [notice("n1")];
+    const p = props();
+    render(<PlanChangedDialog {...p} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Zobacz plan" }));
+    expect(p.onOpenPlans).toHaveBeenCalledOnce();
+    await waitFor(() => expect(calls).toContain('POST /notices/seen {"ids":["n1"]}'));
+  });
+
+  it("waits until the workout is over", async () => {
+    me.notices = [notice("n1")];
+    const p = props();
+    const { rerender } = render(<PlanChangedDialog {...p} isTraining />);
+    await act(async () => undefined);
+    expect(calls).toEqual([]);
+    rerender(<PlanChangedDialog {...p} isTraining={false} />);
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+  });
+
+  it("asks nothing offline, and again when the app comes back to the front", async () => {
+    const p = props();
+    const { rerender } = render(<PlanChangedDialog {...p} isOnline={false} />);
+    await act(async () => undefined);
+    expect(calls).toEqual([]);
+    rerender(<PlanChangedDialog {...p} isOnline />);
+    await waitFor(() => expect(calls).toEqual(["GET /me"]));
+    me.notices = [notice("n1")];
+    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+  });
+
+  it("a change closed here does not come back when marking it read failed", async () => {
+    me.notices = [notice("n1")];
+    render(<PlanChangedDialog {...props()} />);
+    await screen.findByRole("dialog");
+    api.mockRejectedValueOnce(new Error("500"));
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});

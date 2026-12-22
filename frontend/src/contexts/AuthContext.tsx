@@ -1,3 +1,4 @@
+import { clearStartPlan } from "@/utils/workoutPlanSnapshot";
 import { createContext, useContext, useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import { API_BASE } from "@/config/api";
@@ -237,6 +238,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    clearStartPlan();
     // Stop the sync and await the wipe before the session ends, so an
     // in-flight sync cannot write this account's data back afterwards.
     await syncManager.shutdown();

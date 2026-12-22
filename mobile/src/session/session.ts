@@ -160,9 +160,10 @@ export function createSession(opts: SessionOptions) {
     }
   }
 
-  const api: Transport = {
+  const api: Transport & { delete: (path: string) => Promise<unknown> } = {
     get: (path) => request(path),
     post: (path, body) => request(path, { method: "POST", body }),
+    delete: (path) => request(path, { method: "DELETE" }),
   };
 
   async function enter(data: AuthData, accept: AccountSwitchOptions): Promise<Db> {

@@ -3,7 +3,7 @@
 title = { pl = "Trener i podopieczny — przegląd", en = "Coach and trainee — overview" }
 
 lanes = [
-  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 3 },
+  { id = "lane.pwa", name = { pl = "PWA (podopieczny też w apce)", en = "PWA (trainee also in the app)" }, rows = 3 },
 ]
 
 nodes = [

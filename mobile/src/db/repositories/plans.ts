@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, or } from "drizzle-orm";
 import type { PlanAudience, WorkoutPlan } from "../../domain/types";
 import {
   assertPublicPlanExercises,
@@ -296,7 +296,10 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
       ...(patch.audience && { audience: patch.audience }),
       ...dayFields(patch),
     });
-    return getPlan(tx, id)!;
+    const updated = getPlan(tx, id)!;
+    // The user's own edit does apply to the workout running on this day; only a pulled change does not (ADR 074).
+    tx.update(workouts).set({ startPlan: updated }).where(and(eq(workouts.workoutPlanId, id), isNotNull(workouts.startPlan))).run();
+    return updated;
   });
 }
 

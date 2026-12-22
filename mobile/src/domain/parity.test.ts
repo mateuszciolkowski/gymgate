@@ -53,12 +53,17 @@ import { exerciseMachines, machineContext, statsForDefaults } from "./machineSet
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { activeFilterCount, filterHistory, historyOptions, visibleOptions } from "./historyFilter";
 import { foldSets, sessionTimeline } from "./sessionTimeline";
+import { noticeText } from "./coachNotice";
 import { DEFAULT_PROGRESSION } from "./progression";
 
  
 const fixture = (name: string): any => JSON.parse(readFileSync(join(__dirname, "../../../shared/parity", `${name}.json`), "utf8"));
 
 describe("shared parity fixtures", () => {
+  it("coachChanges: noticeText (ADR 074)", () => {
+    for (const c of fixture("coachChanges").noticeText) expect([c.name, noticeText(c.notice)]).toEqual([c.name, c.expected]);
+  });
+
   it("shake", () => {
     const f = fixture("shake");
     for (const c of f.cases) {

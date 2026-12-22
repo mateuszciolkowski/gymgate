@@ -862,5 +862,381 @@
         "startsVersion": false
       }
     }
+  ],
+  "noticeText": [
+    {
+      "name": "a new version lists each changed day",
+      "notice": {
+        "kind": "UPDATED",
+        "planName": "FBW",
+        "version": 3,
+        "changes": {
+          "days": [
+            {
+              "name": "Trening A",
+              "kind": "changed",
+              "renamedFrom": null,
+              "added": [
+                "Wiosłowanie"
+              ],
+              "removed": [
+                "Wyciskanie"
+              ],
+              "reordered": true,
+              "alternativesChanged": false,
+              "supersetsChanged": false,
+              "optional": null
+            },
+            {
+              "name": "Trening B",
+              "kind": "changed",
+              "renamedFrom": null,
+              "added": [],
+              "removed": [],
+              "reordered": false,
+              "alternativesChanged": true,
+              "supersetsChanged": true,
+              "optional": null
+            }
+          ],
+          "daysReordered": false,
+          "startsVersion": false
+        },
+        "activePlanName": null
+      },
+      "expected": {
+        "title": "FBW: wersja 3",
+        "days": [
+          {
+            "name": "Trening A",
+            "lines": [
+              "+ Wiosłowanie",
+              "− Wyciskanie",
+              "Nowa kolejność ćwiczeń"
+            ]
+          },
+          {
+            "name": "Trening B",
+            "lines": [
+              "Zmienione zamienniki",
+              "Zmienione superserie"
+            ]
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "name": "days added, removed and renamed",
+      "notice": {
+        "kind": "UPDATED",
+        "planName": "FBW",
+        "version": 2,
+        "changes": {
+          "days": [
+            {
+              "name": "Trening C",
+              "kind": "added",
+              "renamedFrom": null,
+              "added": [
+                "Przysiad"
+              ],
+              "removed": [],
+              "reordered": false,
+              "alternativesChanged": false,
+              "supersetsChanged": false,
+              "optional": null
+            },
+            {
+              "name": "Góra",
+              "kind": "changed",
+              "renamedFrom": "Trening A",
+              "added": [],
+              "removed": [],
+              "reordered": false,
+              "alternativesChanged": false,
+              "supersetsChanged": false,
+              "optional": null
+            },
+            {
+              "name": "Trening B",
+              "kind": "removed",
+              "renamedFrom": null,
+              "added": [],
+              "removed": [],
+              "reordered": false,
+              "alternativesChanged": false,
+              "supersetsChanged": false,
+              "optional": null
+            }
+          ],
+          "daysReordered": false,
+          "startsVersion": false
+        },
+        "activePlanName": null
+      },
+      "expected": {
+        "title": "FBW: wersja 2",
+        "days": [
+          {
+            "name": "Nowy dzień: Trening C",
+            "lines": [
+              "+ Przysiad"
+            ]
+          },
+          {
+            "name": "Góra",
+            "lines": [
+              "Poprzednia nazwa: Trening A"
+            ]
+          },
+          {
+            "name": "Usunięty dzień: Trening B",
+            "lines": []
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "name": "extra day on and off, day order, no version",
+      "notice": {
+        "kind": "UPDATED",
+        "planName": "FBW",
+        "version": null,
+        "changes": {
+          "days": [
+            {
+              "name": "Cardio",
+              "kind": "changed",
+              "renamedFrom": null,
+              "added": [],
+              "removed": [],
+              "reordered": false,
+              "alternativesChanged": false,
+              "supersetsChanged": false,
+              "optional": true
+            },
+            {
+              "name": "Trening A",
+              "kind": "changed",
+              "renamedFrom": null,
+              "added": [],
+              "removed": [],
+              "reordered": false,
+              "alternativesChanged": false,
+              "supersetsChanged": false,
+              "optional": false
+            }
+          ],
+          "daysReordered": true,
+          "startsVersion": false
+        },
+        "activePlanName": null
+      },
+      "expected": {
+        "title": "FBW",
+        "days": [
+          {
+            "name": "Cardio",
+            "lines": [
+              "Teraz to dzień dodatkowy"
+            ]
+          },
+          {
+            "name": "Trening A",
+            "lines": [
+              "Teraz to zwykły dzień planu"
+            ]
+          }
+        ],
+        "notes": [
+          "Nowa kolejność dni"
+        ]
+      }
+    },
+    {
+      "name": "only the plan's name",
+      "notice": {
+        "kind": "UPDATED",
+        "planName": "FBW 2",
+        "version": null,
+        "changes": {
+          "days": [],
+          "daysReordered": false,
+          "startsVersion": false
+        },
+        "activePlanName": null
+      },
+      "expected": {
+        "title": "FBW 2",
+        "days": [],
+        "notes": [
+          "Nowa nazwa planu"
+        ]
+      }
+    },
+    {
+      "name": "a one-day plan does not repeat its name",
+      "notice": {
+        "kind": "UPDATED",
+        "planName": "Nogi",
+        "version": 2,
+        "changes": {
+          "days": [
+            {
+              "name": "Nogi",
+              "kind": "changed",
+              "renamedFrom": null,
+              "added": [
+                "Przysiad"
+              ],
+              "removed": [],
+              "reordered": false,
+              "alternativesChanged": false,
+              "supersetsChanged": false,
+              "optional": null
+            }
+          ],
+          "daysReordered": false,
+          "startsVersion": false
+        },
+        "activePlanName": null
+      },
+      "expected": {
+        "title": "Nogi: wersja 2",
+        "days": [
+          {
+            "name": null,
+            "lines": [
+              "+ Przysiad"
+            ]
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "name": "a new plan set as active",
+      "notice": {
+        "kind": "CREATED",
+        "planName": "FBW",
+        "version": 1,
+        "changes": {
+          "days": [
+            {
+              "name": "Trening A",
+              "kind": "added",
+              "renamedFrom": null,
+              "added": [
+                "Przysiad",
+                "Wyciskanie"
+              ],
+              "removed": [],
+              "reordered": false,
+              "alternativesChanged": false,
+              "supersetsChanged": false,
+              "optional": null
+            }
+          ],
+          "daysReordered": false,
+          "startsVersion": false
+        },
+        "activePlanName": "FBW"
+      },
+      "expected": {
+        "title": "Nowy plan: FBW",
+        "days": [
+          {
+            "name": "Trening A",
+            "lines": [
+              "+ Przysiad",
+              "+ Wyciskanie"
+            ]
+          }
+        ],
+        "notes": [
+          "Twój aktywny plan to teraz: FBW"
+        ]
+      }
+    },
+    {
+      "name": "a new one-day plan",
+      "notice": {
+        "kind": "CREATED",
+        "planName": "Nogi",
+        "version": 1,
+        "changes": {
+          "days": [
+            {
+              "name": "Nogi",
+              "kind": "added",
+              "renamedFrom": null,
+              "added": [
+                "Przysiad"
+              ],
+              "removed": [],
+              "reordered": false,
+              "alternativesChanged": false,
+              "supersetsChanged": false,
+              "optional": null
+            }
+          ],
+          "daysReordered": false,
+          "startsVersion": false
+        },
+        "activePlanName": null
+      },
+      "expected": {
+        "title": "Nowy plan: Nogi",
+        "days": [
+          {
+            "name": null,
+            "lines": [
+              "+ Przysiad"
+            ]
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "name": "a deleted plan",
+      "notice": {
+        "kind": "DELETED",
+        "planName": "FBW",
+        "version": null,
+        "changes": {
+          "days": [],
+          "daysReordered": false,
+          "startsVersion": false
+        },
+        "activePlanName": null
+      },
+      "expected": {
+        "title": "Usunięty plan: FBW",
+        "days": [],
+        "notes": []
+      }
+    },
+    {
+      "name": "only the active plan",
+      "notice": {
+        "kind": "ACTIVATED",
+        "planName": "FBW",
+        "version": null,
+        "changes": {
+          "days": [],
+          "daysReordered": false,
+          "startsVersion": false
+        },
+        "activePlanName": "FBW"
+      },
+      "expected": {
+        "title": "Twój aktywny plan to teraz: FBW",
+        "days": [],
+        "notes": []
+      }
+    }
   ]
 }

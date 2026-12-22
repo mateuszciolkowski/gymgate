@@ -346,3 +346,7 @@ Format: numer, data, decyzja, powód, skutek.
 ## Pytanie „Niezapisane zmiany”
 
 **D-101 (2026-12-22) „Zostań” znika tylko w PWA.** Właściciel poprosił o usunięcie przycisku. W PWA zostaje się na formularzu przez X albo dotknięcie obok okna. Apka używa systemowego `Alert`, który na iOS nie ma X i nie zamyka się dotknięciem obok, więc bez „Zostań” nie dałoby się wrócić do formularza.
+
+## Trener i podopieczny (ADR 074)
+
+**D-102 (2026-12-22) Panel trenera jest tylko w PWA, apka ma stronę podopiecznego.** Właściciel zatwierdził etap 1 z panelem trenera w PWA. W apce: Ustawienia → „Trener” (kod, zgoda, koniec współpracy) i okno „Trener zmienił Twój plan”. Od siebie: (1) apka nie otwiera linku z zaproszeniem, kod wpisuje się ręcznie; (2) o wiadomości apka pyta po udanej synchronizacji, a nie przy każdym powrocie na wierzch, bo wtedy ma już nowy plan; (3) dzień planu trwającego treningu leży w kolumnie `workouts.start_plan` (tylko lokalnie), w PWA w localStorage; (4) własna edycja planu w trakcie treningu działa od razu jak dotąd, zamrożone są tylko zmiany trenera.

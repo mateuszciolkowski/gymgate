@@ -10,6 +10,15 @@ code:
   - backend/src/modules/coach/coach.service.ts
   - backend/src/modules/coach/coach.repository.ts
   - backend/src/modules/coach/planChanges.ts
+  - frontend/src/features/coach/CoachInviteDialog.tsx
+  - frontend/src/features/coach/CoachRow.tsx
+  - frontend/src/features/coach/PlanChangedDialog.tsx
+  - frontend/src/features/coach/noticeText.ts
+  - frontend/src/utils/workoutPlanSnapshot.ts
+  - mobile/src/features/coach/CoachInviteModal.tsx
+  - mobile/src/features/coach/CoachRow.tsx
+  - mobile/src/features/coach/PlanChangedDialog.tsx
+  - mobile/src/domain/coachNotice.ts
 ---
 
 # Coach and trainee
@@ -41,6 +50,8 @@ Tests: [`e2e/coach.postman_collection.json`](e2e/coach.postman_collection.json).
 - **Refusals of a send:** 409 `Plan zmienił się w trakcie edycji` (the trainee changed the plan after the coach loaded it), 400 `Nic się nie zmieniło`, 400 `Ta osoba ma już plan o tej nazwie`, 400 `Plan zawiera ćwiczenia, których ta osoba nie ma` (only shared exercises and the trainee's own).
 - **Active plan.** Deleting it is refused: 409 `To aktywny plan. Najpierw ustaw tej osobie inny`.
 - **Late offline changes.** A trainee's offline change of the plan, its version, its deletion or the active plan made before the send answers `superseded`; a day added to that plan is `rejected` (`conflict`); a later change applies. After a `superseded` deletion the server sends the plan's workouts to the phone again, because the phone has already cleared their link to the plan.
+- **Trainee's side (PWA and app).** Settings → "Trener": the code, the consent question, "Zakończ współpracę". The PWA also opens the question from a link `/#trener=<code>` after login; the app takes only the typed code. "Trener zmienił Twój plan" lists all unread messages, newest first; the PWA asks for them when it opens or comes back to the front, the app after a sync. Never during a workout.
+- **Running workout.** The device keeps the plan day the workout started with and takes hints, swaps, pairs, skips and progress from it until the workout ends (PWA: `gymgate_start_plan` in localStorage; app: `workouts.start_plan`). The user's own edit of the plan refreshes it; a workout continued on another device follows the live plan.
 
 ## Not covered by the collection
 
@@ -77,6 +88,8 @@ Testy: [`e2e/coach.postman_collection.json`](e2e/coach.postman_collection.json).
 - **Odmowy wysyłki:** 409 `Plan zmienił się w trakcie edycji` (podopieczny zmienił plan po wczytaniu przez trenera), 400 `Nic się nie zmieniło`, 400 `Ta osoba ma już plan o tej nazwie`, 400 `Plan zawiera ćwiczenia, których ta osoba nie ma` (tylko ćwiczenia wspólne i własne podopiecznego).
 - **Aktywny plan.** Nie można go usunąć: 409 `To aktywny plan. Najpierw ustaw tej osobie inny`.
 - **Spóźnione zmiany offline.** Zmiana planu, jego wersji, usunięcie albo wybór aktywnego planu zrobione offline przez podopiecznego przed wysyłką dają `superseded`; dzień dodany do tego planu jest odrzucany (`rejected`, `conflict`); późniejsze zmiany działają. Po usunięciu z odpowiedzią `superseded` serwer wysyła telefonowi treningi tego planu jeszcze raz, bo telefon zdążył już skasować ich powiązanie z planem.
+- **Strona podopiecznego (PWA i aplikacja).** Ustawienia → „Trener”: kod, pytanie o zgodę, „Zakończ współpracę”. PWA otwiera pytanie także z linku `/#trener=<code>` po zalogowaniu; aplikacja przyjmuje tylko wpisany kod. „Trener zmienił Twój plan” pokazuje wszystkie nieprzeczytane wiadomości, od najnowszej; PWA pyta o nie po otwarciu i po powrocie na wierzch, aplikacja po synchronizacji. Nigdy w trakcie treningu.
+- **Trwający trening.** Urządzenie pamięta dzień planu, z którym trening się zaczął, i bierze z niego podpowiedzi, zamiany, pary, pominięcia i postęp do końca treningu (PWA: `gymgate_start_plan` w localStorage; aplikacja: `workouts.start_plan`). Własna edycja planu go odświeża; trening kontynuowany na innym urządzeniu idzie za bieżącym planem.
 
 ## Czego kolekcja nie obejmuje
 

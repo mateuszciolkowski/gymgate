@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import type { BodyWeight } from "../domain/bodyWeight";
-import type { PlanAudience } from "../domain/types/workout";
+import type { PlanAudience, WorkoutPlan } from "../domain/types/workout";
 import type { GoalPeriod } from "../domain/weeklyStreak";
 
 // Timestamps are ISO-8601 UTC strings with milliseconds (what the server sends), so text order == time order.
@@ -28,6 +28,8 @@ export const workouts = sqliteTable(
       .$type<string[]>()
       .notNull()
       .default(sql`'[]'`),
+    /** The plan day the running workout started with, on this device only (ADR 074); null when finished or started elsewhere. */
+    startPlan: text("start_plan", { mode: "json" }).$type<WorkoutPlan>(),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },

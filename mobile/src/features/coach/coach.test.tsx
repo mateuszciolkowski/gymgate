@@ -1,0 +1,122 @@
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { renderThemed } from "@/ui/testUtils";
+import { subscribeToast } from "@/ui/toast";
+import { HttpError } from "@/api/errors";
+import { CoachRow } from "./CoachRow";
+import { PlanChangedDialog } from "./PlanChangedDialog";
+
+const mockApi = { get: jest.fn(), post: jest.fn(), delete: jest.fn() };
+const mockSync = { engine: { requestSync: jest.fn() }, state: { status: "idle", lastSuccessAt: "t1" as string | null }, offline: false };
+const mockSessionValue = { session: { api: mockApi }, state: { status: "active" } };
+jest.mock("@/providers", () => ({ useSession: () => mockSessionValue, useSync: () => mockSync }));
+const mockRouter = { push: jest.fn() };
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+
+const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany i treningi i będzie mógł zmieniać plany.";
+const notice = (id: string, version = 3) => ({
+  id, coachName: "Mateusz Kowal", planKey: "k", planName: "FBW", kind: "UPDATED", version, activePlanName: null, createdAt: "2026-12-22T10:00:00.000Z",
+  changes: { days: [{ name: "Trening A", kind: "changed", renamedFrom: null, added: ["Wiosłowanie"], removed: [], reordered: false, alternativesChanged: false, supersetsChanged: false, optional: null }], daysReordered: false, startsVersion: true },
+});
+let me: { coach: { linkId: string; name: string } | null; isCoach: boolean; notices: unknown[] };
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  me = { coach: null, isCoach: false, notices: [] };
+  Object.assign(mockSync, { offline: false, state: { status: "idle", lastSuccessAt: "t1" } });
+  mockApi.get.mockImplementation(async () => ({ data: structuredClone(me) }));
+  mockApi.post.mockImplementation(async (path: string) => {
+    if (path.endsWith("accept")) me.coach = { linkId: "l1", name: "Mateusz Kowal" };
+    return path.includes("/invites/") ? { data: { coachName: "Mateusz Kowal" } } : undefined;
+  });
+  mockApi.delete.mockImplementation(async () => void (me.coach = null));
+});
+
+const openCode = async () => {
+  await screen.findByText("Mam kod od trenera");
+  await fireEvent.press(screen.getByTestId("settings-coach"));
+  await fireEvent.changeText(screen.getByTestId("coach-code"), "abcd2345");
+  await fireEvent.press(screen.getByTestId("coach-check"));
+};
+
+describe("CoachRow", () => {
+  it("a code leads to the consent question; only „Zgadzam się” shares anything", async () => {
+    await renderThemed(<CoachRow />);
+    await openCode();
+    await screen.findByText(CONSENT);
+    expect(mockApi.post.mock.calls).toEqual([["/api/coach/invites/preview", { code: "abcd2345" }]]);
+    await fireEvent.press(screen.getByTestId("coach-accept"));
+    await waitFor(() => expect(mockApi.post).toHaveBeenLastCalledWith("/api/coach/invites/accept", { code: "abcd2345" }));
+    expect(await screen.findByText("Mateusz Kowal")).toBeOnTheScreen();
+  });
+
+  it("„Nie teraz” shares nothing", async () => {
+    await renderThemed(<CoachRow />);
+    await openCode();
+    await screen.findByText(CONSENT);
+    await fireEvent.press(screen.getByTestId("coach-decline"));
+    expect(screen.queryByText(CONSENT)).toBeNull();
+    expect(mockApi.post).toHaveBeenCalledTimes(1);
+  });
+
+  it("a wrong code shows the server's text and keeps the dialog open", async () => {
+    mockApi.post.mockRejectedValueOnce(new HttpError(404, "Kod jest nieprawidłowy albo wygasł", {}));
+    await renderThemed(<CoachRow />);
+    await openCode();
+    expect(await screen.findByText("Kod jest nieprawidłowy albo wygasł")).toBeOnTheScreen();
+    expect(screen.getByTestId("coach-code")).toBeOnTheScreen();
+  });
+
+  it("„Zakończ współpracę” asks first", async () => {
+    me.coach = { linkId: "l1", name: "Mateusz Kowal" };
+    await renderThemed(<CoachRow />);
+    await screen.findByText("Mateusz Kowal");
+    await fireEvent.press(screen.getByTestId("settings-coach"));
+    expect(mockApi.delete).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId("confirm-yes"));
+    await waitFor(() => expect(mockApi.delete).toHaveBeenCalledWith("/api/coach/links/l1"));
+    expect(await screen.findByText("Mam kod od trenera")).toBeOnTheScreen();
+  });
+
+  it("offline asks nothing of the server and says why", async () => {
+    mockSync.offline = true;
+    const toasts: string[] = [];
+    const stop = subscribeToast((t) => void (t && toasts.push(typeof t === "string" ? t : t.message)));
+    await renderThemed(<CoachRow />);
+    await fireEvent.press(screen.getByTestId("settings-coach"));
+    stop();
+    expect(mockApi.get).not.toHaveBeenCalled();
+    expect(toasts).toContain("Trener wymaga połączenia z internetem.");
+  });
+});
+
+describe("PlanChangedDialog", () => {
+  it("after a sync one dialog lists every unread change and OK marks them read", async () => {
+    me.notices = [notice("n2", 4), notice("n1")];
+    await renderThemed(<PlanChangedDialog isTraining={false} />);
+    expect(await screen.findByText("Trener zmienił Twój plan")).toBeOnTheScreen();
+    expect(screen.getByText("FBW: wersja 4")).toBeOnTheScreen();
+    expect(screen.getByText("FBW: wersja 3")).toBeOnTheScreen();
+    expect(screen.getAllByText("+ Wiosłowanie")).toHaveLength(2);
+    expect(mockSync.engine.requestSync).toHaveBeenCalled(); // the plans come with the same news
+    await fireEvent.press(screen.getByTestId("coach-ok"));
+    expect(screen.queryByText("Trener zmienił Twój plan")).toBeNull();
+    expect(mockApi.post).toHaveBeenCalledWith("/api/coach/notices/seen", { ids: ["n2", "n1"] });
+  });
+
+  it("„Zobacz plan” opens Plany", async () => {
+    me.notices = [notice("n1")];
+    await renderThemed(<PlanChangedDialog isTraining={false} />);
+    await fireEvent.press(await screen.findByTestId("coach-open-plan"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/plans");
+    expect(mockApi.post).toHaveBeenCalledWith("/api/coach/notices/seen", { ids: ["n1"] });
+  });
+
+  it("asks nothing during a workout or before the first sync", async () => {
+    me.notices = [notice("n1")];
+    await renderThemed(<PlanChangedDialog isTraining />);
+    mockSync.state = { status: "idle", lastSuccessAt: null };
+    await renderThemed(<PlanChangedDialog isTraining={false} />);
+    await act(async () => undefined);
+    expect(mockApi.get).not.toHaveBeenCalled();
+  });
+});

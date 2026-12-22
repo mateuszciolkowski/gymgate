@@ -123,6 +123,8 @@ export interface DataContextType {
 
   // Sync
   syncNow: () => Promise<void>;
+  /** Reads everything from the server again; unsent changes stay. */
+  refetchAll: () => Promise<void>;
   refreshWorkout: (id: string) => Promise<void>;
   resetLocalCache: () => Promise<void>;
   failedSyncOperations: SyncOperation[];

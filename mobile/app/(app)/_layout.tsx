@@ -6,6 +6,7 @@ import { NumPadProvider } from "@/features/workouts/NumPad";
 import { ContinuePill } from "@/features/workouts/ContinuePill";
 import { useLiveActivity } from "@/features/liveActivity";
 import { logoutWithPrompt } from "@/features/auth";
+import { PlanChangedDialog } from "@/features/coach";
 import { DownloadScreen } from "@/features/sync/DownloadScreen";
 import { FeedbackModal, useShake } from "@/features/feedback";
 import { StatusFrame } from "@/features/sync/StatusFrame";
@@ -61,6 +62,7 @@ function Shell() {
         </Stack>
       </StatusFrame>
       {active ? <AbandonedWorkoutDialog workout={active} /> : null}
+      <PlanChangedDialog isTraining={!!active} />
       {feedbackScreen !== null ? (
         <FeedbackModal screen={feedbackScreen} send={(input) => session.sendFeedback(input)} onClose={() => setFeedbackScreen(null)} />
       ) : null}

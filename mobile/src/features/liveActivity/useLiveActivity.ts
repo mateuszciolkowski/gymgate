@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Platform } from "react-native";
 import { useActiveWorkout, useAllStats } from "@/features/workouts/queries";
-import { addExerciseWithPair, addSet, getActiveWorkout, getPlan, getStatsMap, listWorkouts } from "@/db/repositories";
+import { addExerciseWithPair, addSet, getActiveWorkout, getStatsMap, listWorkouts, planOfWorkout } from "@/db/repositories";
 import type { Workout } from "@/domain/types";
 import { startsRestAfterSet } from "@/domain/superset";
 import { computePreviousSets } from "@/domain/previousSets";
@@ -30,7 +30,7 @@ function iosApi(): ActivityApi {
   };
 }
 
-type Plan = ReturnType<typeof getPlan>;
+type Plan = ReturnType<typeof planOfWorkout>;
 type Previous = ReturnType<typeof computePreviousSets> | null;
 type Machines = Map<string, ItemMachineView>;
 
@@ -63,7 +63,7 @@ export function buildGuide(workout: Workout, plan: Plan, previous: Previous, sta
 function readActivity(db: Db, accent: string): ActivityProps | null {
   const w = getActiveWorkout(db);
   if (!w) return null;
-  const plan = w.workoutPlanId ? getPlan(db, w.workoutPlanId) : null;
+  const plan = planOfWorkout(db, w.id);
   const stats = getStatsMap(db);
   const { previous, machines } = readPrevious(db, w);
   return workoutToActivity(w, getClockOffset(db), accent, undefined, buildGuide(w, plan, previous, stats, machines));
@@ -100,12 +100,11 @@ export function useLiveActivity(): void {
   const { db } = useDb();
   const { theme } = useTheme();
   const workout = useActiveWorkout();
-  const planId = workout?.workoutPlanId ?? null;
-  const plan = useDbQuery(useCallback((d: Db) => (planId ? getPlan(d, planId) : null), [planId]));
+  const workoutId = workout?.id ?? null;
+  const plan = useDbQuery(useCallback((d: Db) => (workoutId ? planOfWorkout(d, workoutId) : null), [workoutId]));
   const stats = useAllStats();
   // Previous sessions only change with this workout's exercises and their machines (same rule as the workout screen).
   const exerciseKey = workout?.items.map((i) => `${i.id}:${i.exerciseId}:${i.gymMachineId ?? ""}:${i.usualRatio ? 1 : 0}`).join(",") ?? "";
-  const workoutId = workout?.id ?? null;
   // A machine renamed or the default gym changed mid-workout changes the setups and labels too.
   const gymId = workout?.gymId ?? null;
   const machineKey = useDbQuery(useCallback((d: Db) => machineKeyOf(d, gymId), [gymId]));

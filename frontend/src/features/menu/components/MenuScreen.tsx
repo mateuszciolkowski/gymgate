@@ -5,6 +5,7 @@ import { useData, CacheResetRefusedError } from "@/contexts/data";
 import { ConfirmModal } from "@/components/ui";
 import { useLogout } from "@/hooks/useLogout";
 import type { Theme } from "@/hooks/useTheme";
+import { CoachRow } from "@/features/coach";
 import { themeLabel } from "./themeOptions";
 import { ThemePicker } from "./ThemePicker";
 import { downloadWorkoutsCsv } from "@/utils/workoutsCsv";
@@ -29,7 +30,7 @@ interface MenuScreenProps {
 export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAccount, onOpenTraining }: MenuScreenProps) {
   const { user } = useAuth();
   const { logout, dialog: logoutDialog } = useLogout();
-  const { resetLocalCache, workouts } = useData();
+  const { resetLocalCache, workouts, isOnline } = useData();
   const [showThemePicker, setShowThemePicker] = useState(false);
   const [askRefresh, setAskRefresh] = useState(false);
   const [updateReady, setUpdateReady] = useState(false);
@@ -128,6 +129,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
         </SettingsSection>
 
         <SettingsSection title="Twoje dane">
+          <CoachRow isOnline={isOnline} />
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>}
             label="Eksportuj treningi (CSV)"

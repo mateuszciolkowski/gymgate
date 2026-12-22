@@ -31,6 +31,7 @@ import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/feat
 import { PlansScreen, PlanEditScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
+import { CoachInviteLink, PlanChangedDialog } from "@/features/coach";
 import { BodyWeightScreen } from "@/features/bodyWeight";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { showToast } from "@/utils/toast";
@@ -63,7 +64,7 @@ export function AuthenticatedApp({
 }: AuthenticatedAppProps) {
   const { requestLeave, dialog: leaveDialog } = useLeaveGuard();
   const changeTab = (tab: TabType) => requestLeave(() => setActiveTab(tab));
-  const { user: authUser } = useAuth();
+  const { user: authUser, refreshUser } = useAuth();
   const {
     createWorkout,
     createExercise,
@@ -77,6 +78,7 @@ export function AuthenticatedApp({
     failedSyncOperations,
     dismissSyncFailures,
     syncNow,
+    refetchAll,
     isOnline,
     pendingSyncCount,
     plans,
@@ -564,6 +566,15 @@ export function AuthenticatedApp({
           onSubmit={handleCreateWorkout}
         />
       )}
+
+      <CoachInviteLink />
+      <PlanChangedDialog
+        isOnline={isOnline}
+        // Until the local data is read a running workout is not known yet.
+        isTraining={isLoading || !!workoutStartedAt}
+        refresh={() => Promise.all([refetchAll(), refreshUser()])}
+        onOpenPlans={() => changeTab("plans")}
+      />
 
       {staleWorkout && (
         <StaleWorkoutDialog

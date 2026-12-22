@@ -338,7 +338,7 @@ export function useDataSync(store: DataStore) {
   }, [setFailedSyncOperations]);
 
   return useMemo(
-    () => ({ syncNow, resetLocalCache, dismissSyncFailures }),
-    [syncNow, resetLocalCache, dismissSyncFailures],
+    () => ({ syncNow, refetchAll: fetchAllFromServer, resetLocalCache, dismissSyncFailures }),
+    [syncNow, fetchAllFromServer, resetLocalCache, dismissSyncFailures],
   );
 }

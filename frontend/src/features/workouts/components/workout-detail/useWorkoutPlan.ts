@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { nextFromPlan as nextFromPlanItems, remainingFromPlan } from "@/utils/planChecklist";
+import { planForWorkout } from "@/utils/workoutPlanSnapshot";
 import type { Exercise, Workout, WorkoutPlan } from "@/types";
 
 export type SwapOption = { id: string; name: string };
@@ -15,8 +16,10 @@ export function planSwapIds(plan: Pick<WorkoutPlan, "items"> | null | undefined,
 /** The plan a workout was started from, the next plan exercise still to add, and the added/skipped progress. */
 export function useWorkoutPlan(workout: Workout | null | undefined, plans: WorkoutPlan[], exercises: Exercise[]) {
   const activePlan = useMemo(
-    () => (workout?.workoutPlanId ? plans.find((p) => p.id === workout.workoutPlanId) : undefined),
-    [workout?.workoutPlanId, plans],
+    () => (workout ? planForWorkout(workout, plans) : undefined),
+    // The saved day changes only with the workout or, on the user's own edit, together with `plans`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [workout?.id, workout?.status, workout?.workoutPlanId, plans],
   );
 
   const nextFromPlan = useMemo(

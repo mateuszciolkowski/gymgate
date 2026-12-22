@@ -167,5 +167,12 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797841848820,
     "hash": "0016_day_optional"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `workouts` ADD `start_plan` text;"
+    ],
+    "folderMillis": 1797923318782,
+    "hash": "0017_start_plan"
   }
 ];
