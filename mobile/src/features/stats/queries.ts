@@ -8,7 +8,7 @@ import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
 import { goalHistory, loadWeightStep } from "@/features/settings/progressionStore";
 import { exerciseMachines } from "@/domain/machineSetups";
 import { convertSeries, homeGymId, isMachineExercise } from "@/domain/machineRatio";
-import { exerciseGyms, gymLabel, gymSetupResults, itemGym, workoutsAtGym } from "@/domain/gymResults";
+import { NO_GYM, exerciseGyms, gymLabel, gymSetupResults, itemGym, workoutsAtGym } from "@/domain/gymResults";
 import { bestE1RM, bodyweightRecord, sessionSeries } from "@/domain/strengthMetrics";
 import { parseBodyWeights, weightOn } from "@/domain/bodyWeight";
 import { localDayString } from "@/domain/workoutDates";
@@ -110,7 +110,8 @@ export function useExerciseHistory(exerciseId: string, pickedGym: string | null 
           sessionGyms: Object.fromEntries(
             rows.flatMap((w) => {
               const item = w.items.find((i) => i.exerciseId === exerciseId);
-              return item ? [[w.id, gymLabel(itemGym(item, w.gymId, home, machineGym), gymNames)]] : [];
+              const at = item && itemGym(item, w.gymId, home, machineGym);
+              return at && at !== NO_GYM ? [[w.id, gymLabel(at, gymNames)]] : [];
             }),
           ) as Record<string, string>,
           e1rm: bestE1RM(rows, exerciseId, bodyKgOn),

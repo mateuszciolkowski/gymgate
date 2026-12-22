@@ -126,7 +126,7 @@ export function WorkoutDetailScreen({
       const current = workoutRef.current;
       if (!current) return;
       openAdded.current = true;
-      addWithPartner(exerciseId, new Set(current.items.map((i) => i.exerciseId))).catch((error) => {
+      return addWithPartner(exerciseId, new Set(current.items.map((i) => i.exerciseId))).catch((error) => {
         if (error instanceof WorkoutNotFoundError) {
           onBack();
         }
@@ -134,6 +134,18 @@ export function WorkoutDetailScreen({
     },
     [addWithPartner, onBack],
   );
+
+  // The two buttons of an empty workout (ADR 083): a second quick tap, on either, must not add an exercise twice.
+  const startingPlan = useRef(false);
+  const startPlanOnce = async (add: () => Promise<void> | void) => {
+    if (startingPlan.current) return;
+    startingPlan.current = true;
+    try {
+      await add();
+    } finally {
+      startingPlan.current = false;
+    }
+  };
 
   // "Dodaj wszystkie": the remaining plan exercises in plan order, each pair once (skipped ones stay out).
   const handleAddAllFromPlan = useCallback(async () => {
@@ -303,7 +315,12 @@ export function WorkoutDetailScreen({
   }
 
   const isCompleted = workout.status === "COMPLETED";
-  const progress = { done: doneCount(plannedItems), total: plannedItems.length, parts: progressParts(plannedItems) };
+  // Plan exercises not added yet count too, so going one by one shows the whole plan (ADR 083).
+  const progress = {
+    done: doneCount(plannedItems),
+    total: plannedItems.length + remainingFromPlanCount,
+    parts: [...progressParts(plannedItems), ...Array<number>(remainingFromPlanCount).fill(0)],
+  };
 
   // Details and notes modals: a vanished workout sends the user back.
   const saveWorkout = async (data: Parameters<typeof updateWorkout>[0]) => {
@@ -392,9 +409,9 @@ export function WorkoutDetailScreen({
           onUnlinkSuperset={handleUnlinkSuperset}
           onPlannedSetsDone={handlePlannedSetsDone}
           planItems={activePlan?.items}
-          planRemaining={activePlan ? { count: remainingFromPlanCount } : undefined}
-          onAddNextFromPlan={() => nextFromPlan && handleAddFromPlan(nextFromPlan.exerciseId)}
-          onAddAllFromPlan={handleAddAllFromPlan}
+          planRemaining={activePlan ? { count: remainingFromPlanCount, nextName: nextFromPlan?.exercise.name } : undefined}
+          onAddNextFromPlan={() => nextFromPlan && void startPlanOnce(() => handleAddFromPlan(nextFromPlan.exerciseId))}
+          onAddAllFromPlan={() => void startPlanOnce(handleAddAllFromPlan)}
         />
         {isCompleted && (
           <WorkoutActionBar isCompleted isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />

@@ -56,7 +56,7 @@ interface Props {
   onDeleteItem: ItemCardProps["onDeleteItem"];
   onUpdateNotes: ItemCardProps["onUpdateNotes"];
   /** Plan exercises still to add; with a plan the empty state offers to add them. */
-  planRemaining?: { count: number };
+  planRemaining?: { count: number; nextName?: string };
   onAddNext?: () => void;
   onAddAll?: () => void;
 }
@@ -101,7 +101,7 @@ export function WorkoutExerciseList({
           <Text style={[styles.noneTitle, { color: c.text }]}>Brak ćwiczeń w tej sesji</Text>
           {!isCompleted && planRemaining && planRemaining.count > 0 ? (
             <>
-              {/* The banner above already names the next exercise. */}
+              <Text style={[styles.noneHint, { color: c.textMuted }]}>Jak chcesz iść przez plan?</Text>
               <View style={styles.noneActions}>
                 {canAddAllFromPlan(items.length, planRemaining.count, isCompleted) ? (
                   <Button fullWidth testID="plan-empty-add-all" onPress={onAddAll}>
@@ -109,8 +109,11 @@ export function WorkoutExerciseList({
                   </Button>
                 ) : null}
                 <Button variant="secondary" fullWidth testID="plan-empty-add-next" onPress={onAddNext}>
-                  Dodaj następne
+                  Po kolei
                 </Button>
+                {planRemaining.nextName ? (
+                  <Text style={[styles.noneHint, { color: c.textMuted }]}>Po kolei zaczyna od: {planRemaining.nextName}</Text>
+                ) : null}
               </View>
             </>
           ) : null}

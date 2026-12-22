@@ -1,4 +1,4 @@
-# Workout from a plan: both exercises are in it at once and the first is open; a removed one comes back from the "Kolejne z planu" banner. Leaves the workout open
+# Workout from a plan: it starts empty, "Dodaj wszystkie" adds both exercises and the first is open (ADR 083); a removed one comes back from the "Kolejne z planu" banner. Leaves the workout open
 # (the next flow's cleanup deletes it) so the server state can be checked. Needs plan "E2E mini plan" (2 exercises) in the DB.
 appId: com.gymgate.app
 ---
@@ -29,6 +29,9 @@ appId: com.gymgate.app
 - assertVisible:
     id: "workout-timer"
 - assertVisible: "0 z 2 ćwiczeń zrobione"
+- assertVisible: "Po kolei"
+- tapOn:
+    id: "plan-empty-add-all"
 - assertVisible:
     id: "add-set-1"
 - assertNotVisible: ".*Kolejne z planu.*"

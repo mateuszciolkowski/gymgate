@@ -1,5 +1,5 @@
 {
-  "_doc": "ADR 064. sessionTimeline(workouts, exerciseId, { order, limit, gymOf, timeZone }) -> { total, months }: COMPLETED sessions with sets of the exercise (every card of it in orderInWorkout, sets by number), oldest first; change = the heaviest set against the previous session (null for the first); gym = gymOf(workoutId) only when the sessions span more than one gym; the newest `limit` in `order`, grouped by local month ('Grudzień 2026', day '17 gru'). foldSets: a run of identical sets is 'n × reps · kg kg' (no weight: 'n × reps powt.'), a single one 'kg kg × reps' / 'reps powt.'.",
+  "_doc": "ADR 064. sessionTimeline(workouts, exerciseId, { order, limit, gymOf, timeZone }) -> { total, months }: COMPLETED sessions with sets of the exercise (every card of it in orderInWorkout, sets by number), oldest first; change = the heaviest set against the previous session (null for the first); gym = gymOf(workoutId), null without one (ADR 084); the newest `limit` in `order`, grouped by local month ('Grudzień 2026', day '17 gru'). foldSets: a run of identical sets is 'n × reps · kg kg' (no weight: 'n × reps powt.'), a single one 'kg kg × reps' / 'reps powt.'.",
   "timeZone": "Europe/Warsaw",
   "exerciseId": "bench",
   "workouts": [
@@ -254,7 +254,7 @@
       }
     },
     {
-      "name": "oldest first, one gym: no gym on the sessions",
+      "name": "oldest first, one gym: it shows on the sessions too (ADR 084)",
       "order": "asc",
       "limit": 8,
       "oneGym": true,
@@ -270,7 +270,7 @@
                 "day": "13 paź",
                 "sets": "3 × 8 · 80 kg",
                 "change": null,
-                "gym": null
+                "gym": "Zdrofit"
               }
             ]
           },
@@ -283,14 +283,14 @@
                 "day": "10 lis",
                 "sets": "3 × 8 · 70 kg",
                 "change": "down",
-                "gym": null
+                "gym": "Zdrofit"
               },
               {
                 "workoutId": "t3",
                 "day": "19 lis",
                 "sets": "2 × 8 · 80 kg",
                 "change": "up",
-                "gym": null
+                "gym": "Zdrofit"
               }
             ]
           },
@@ -303,14 +303,14 @@
                 "day": "3 gru",
                 "sets": "3 × 8 · 85 kg, 85 kg × 6",
                 "change": "up",
-                "gym": null
+                "gym": "Zdrofit"
               },
               {
                 "workoutId": "t5",
                 "day": "17 gru",
                 "sets": "2 × 8 · 90 kg, 85 kg × 10",
                 "change": "up",
-                "gym": null
+                "gym": "Zdrofit"
               }
             ]
           }

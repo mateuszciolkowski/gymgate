@@ -481,10 +481,10 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
   it("offers the whole plan and the next exercise", async () => {
     const onAddAll = jest.fn();
     const onAddNext = jest.fn();
-    await renderThemed(list({ planRemaining: { count: 6 }, onAddAll, onAddNext }));
-    expect(screen.queryByText(/Kolejne z planu/)).toBeNull(); // only the banner names it
+    await renderThemed(list({ planRemaining: { count: 6, nextName: "Przysiad" }, onAddAll, onAddNext }));
+    expect(screen.getByText("Po kolei zaczyna od: Przysiad")).toBeOnTheScreen();
     await fireEvent.press(screen.getByText("Dodaj wszystkie (6)"));
-    await fireEvent.press(screen.getByText("Dodaj następne"));
+    await fireEvent.press(screen.getByText("Po kolei"));
     expect(onAddAll).toHaveBeenCalledTimes(1);
     expect(onAddNext).toHaveBeenCalledTimes(1);
   });

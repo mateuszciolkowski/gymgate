@@ -22,7 +22,7 @@ import { exerciseMachines } from "@/utils/machineSetups";
 import { useGymMachines } from "@/utils/gymMachines";
 import { useGyms } from "@/utils/gyms";
 import { convertSeries, homeGymId, isMachineExercise } from "@/utils/machineRatio";
-import { exerciseGyms, gymLabel, gymSetupResults, itemGym, workoutsAtGym } from "@/utils/gymResults";
+import { NO_GYM, exerciseGyms, gymLabel, gymSetupResults, itemGym, workoutsAtGym } from "@/utils/gymResults";
 import { loadWeightStep } from "@/utils/progressionStore";
 import { MachinesTab } from "./MachinesTab";
 import { SessionHistoryCard } from "./SessionHistoryCard";
@@ -220,12 +220,13 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
 
   // Last 8 sessions from the workouts kept on the device (works offline; sessionSeries is oldest first).
   const sessions = useMemo(() => sessionSeries(scoped, exerciseId, "weight"), [scoped, exerciseId]);
-  // "Ostatnie sesje" as a month timeline (ADR 064), the gym on each session when there were several.
+  // "Ostatnie sesje" as a month timeline (ADR 064), the gym on each session (ADR 084).
   const gymOf = useCallback(
     (id: string) => {
       const w = scoped.find((x) => x.id === id);
       const item = w?.items.find((i) => i.exerciseId === exerciseId);
-      return w && item ? gymLabel(itemGym(item, w.gymId, home, machineGym), gymNames) : null;
+      const at = w && item && itemGym(item, w.gymId, home, machineGym);
+      return at && at !== NO_GYM ? gymLabel(at, gymNames) : null;
     },
     [scoped, exerciseId, home, machineGym, gymNames],
   );

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   addExerciseWithPair,
   addExercisesWithPairs,
+  getWorkout,
   addItemPairedWith,
   addSet,
   linkItems,
@@ -19,6 +20,7 @@ import {
   updateSet,
   updateWorkout,
 } from "@/db/repositories";
+import type { Ctx } from "@/db/types";
 import { supersetCandidates, startsRestAfterSet } from "@/domain/superset";
 import { nextFromPlan, remainingFromPlan, remainingPlanExerciseIds } from "@/domain/planNext";
 import { doneCount, nextOpenItem, progressParts } from "@/domain/nextExercise";
@@ -165,7 +167,6 @@ export function WorkoutScreen({ id }: { id: string }) {
   if (!workout) return <LoadingBlock />;
   const isCompleted = workout.status === "COMPLETED";
   const canEdit = !isCompleted || editMode;
-  const progress = { done: doneCount(planned), total: planned.length, parts: progressParts(planned) };
 
   const added = items.map((i) => i.exerciseId);
   const skipped = workout.skippedPlanExerciseIds ?? [];
@@ -174,12 +175,21 @@ export function WorkoutScreen({ id }: { id: string }) {
     ? (plan?.items.find((i) => i.exerciseId === next.exerciseId)?.exercise.name ?? "")
     : null;
   const planRemainingCount = remainingFromPlan(plan, added, skipped);
+  // Plan exercises not added yet count too, so going one by one shows the whole plan (ADR 083).
+  const progress = {
+    done: doneCount(planned),
+    total: planned.length + planRemainingCount,
+    parts: [...progressParts(planned), ...Array<number>(planRemainingCount).fill(0)],
+  };
   // "Dodaj wszystkie": the same local write as adding one (addItem), in plan order, skipped ones left out; one sync request.
   // An exercise the plan pairs brings its partner along (#341): every add path goes through addExerciseWithPair.
-  const addNextFromPlan = () => next && guardWrite(() => act((ctx) => addExerciseWithPair(ctx, id, next.exerciseId)));
+  // A second quick tap comes before the screen is drawn again: what is in the workout is read anew (ADR 083).
+  const inWorkout = (ctx: Ctx) => getWorkout(ctx.db, id)?.items.map((i) => i.exerciseId) ?? [];
+  const addNextFromPlan = () =>
+    next && guardWrite(() => act((ctx) => (inWorkout(ctx).includes(next.exerciseId) ? undefined : addExerciseWithPair(ctx, id, next.exerciseId))));
   const addAllFromPlan = () =>
     guardWrite(() =>
-      act((ctx) => addExercisesWithPairs(ctx, id, remainingPlanExerciseIds(plan, added, skipped))),
+      act((ctx) => addExercisesWithPairs(ctx, id, remainingPlanExerciseIds(plan, inWorkout(ctx), skipped))),
     );
 
   // Pair dialog (#341): workout exercises that can be paired, and plan exercises not added yet. A pair made here is kept
@@ -312,7 +322,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         }}
         onDeleteItem={(itemId) => requestDelete({ id: itemId, item: true })}
         onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
-        planRemaining={plan && !isCompleted ? { count: planRemainingCount } : undefined}
+        planRemaining={plan && !isCompleted ? { count: planRemainingCount, nextName: nextName ?? undefined } : undefined}
         onAddNext={addNextFromPlan}
         onAddAll={addAllFromPlan}
       />

@@ -824,3 +824,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CZ. Spokojne motywy (ADR 082, D-113)
 
 - [~] CZ1 Sekcja „Spokojne” pod „Własnym”: Kreda, Las, Piernik, Fiord, każdy z przełącznikiem „Ciemny | Jasny”; kolory z `npm run gen:themes`, czytelność 4,5:1 — fixture `themeFallback.json`, `useTheme.test.ts` i `ThemePicker.test.tsx` (PWA), `themes.test.ts` i `settings.test.tsx` (apka); apka na urządzeniu niesprawdzona
+
+## DA. Wybór przy pustym treningu i siłownia w historii (ADR 083, 084, D-114)
+
+- [~] DA1 Trening z planu zaczyna się pusty: „Dodaj wszystkie (n)” albo „Po kolei”, postęp liczy cały plan, dwa szybkie dotknięcia nic nie dublują (zmienia CV2) — `startFromPlan.test.ts` w obu klientach, `WorkoutDetailSuperset.test.tsx` / `workoutFlow.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] DA2 Siłownia w osobnej linii w Historii i przy każdej sesji ćwiczenia — fixture `sessionTimeline.json`, `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona

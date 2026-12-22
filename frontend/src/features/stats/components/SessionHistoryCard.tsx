@@ -5,7 +5,7 @@ import { sessionTimeline } from "@/utils/sessionTimeline";
 /** Sessions per page; "Pokaż więcej" adds another page. */
 const SESSIONS_PAGE = 12;
 
-/** "Ostatnie sesje" of an exercise as a month timeline (ADR 064), the gym on each session when there were several. */
+/** "Ostatnie sesje" of an exercise as a month timeline (ADR 064), the gym on each session (ADR 084). */
 export function SessionHistoryCard({ workouts, exerciseId, gymOf }: { workouts: Workout[]; exerciseId: string; gymOf: (workoutId: string) => string | null }) {
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
   const [shownSessions, setShownSessions] = useState(SESSIONS_PAGE);
